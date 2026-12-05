@@ -1,4 +1,8 @@
 {
+  "0.39.37": {
+    "title": "Bienvenida privada y verificación más claras",
+    "description": "• Se reforzó el envío de la bienvenida privada: ahora registra los errores y, si falla un embed o sus botones, intenta enviar el texto de bienvenida.\n• El mensaje de confirmación de verificación se elimina automáticamente después de 8 segundos.\n• Se retiró el comando antiguo /automessage y su referencia en el panel de comandos; se conserva la bienvenida configurada desde Comunidad.\n• Se actualizaron las novedades de Molly."
+  },
   "0.39.1": {
     "title": "Novedades automáticas y administración simplificada",
     "summary": "Molly notifica automáticamente a quienes se suscribieron cuando se publica una nueva versión.",
