@@ -652,34 +652,32 @@ export async function handleGuildMemberAdd(member) {
   if (["private","both"].includes(mode)) {
     const replace=value=>fillEventText(value,member.guild,null,member);
     const content=replace(settings.welcomeDmMessage||"¡Hola {member}! 🌷 Bienvenido/a a {server}. Nos alegra tenerte acá.").slice(0,1900);
-    const savedDmEmbed=settings.welcomeDmEmbedTemplateId?getSavedEmbed(member.guild.id,settings.welcomeDmEmbedTemplateId):null;
     const payload={content,allowedMentions:{users:[member.id]}};
-    if(savedDmEmbed){
-      payload.embeds=[buildSavedCommunityEmbed(savedDmEmbed,member.guild,null,member)];
-      payload.components=buildSavedEmbedButtonRows(savedDmEmbed,member.guild.id);
-    }else{
-      const title=settings.welcomeDmEmbedTitle||"",description=settings.welcomeDmEmbedDescription||"",image=settings.welcomeDmEmbedImage||"";
-      if(title||description||image){
-        const rawColor=String(settings.welcomeDmEmbedColor||"E8A8D8").replace(/^#/,"");
-        const color=/^[0-9a-f]{6}$/i.test(rawColor)?Number.parseInt(rawColor,16):0xE8A8D8;
-        const embed=new EmbedBuilder().setColor(color);
-        if(title)embed.setTitle(replace(title).slice(0,256));
-        if(description)embed.setDescription(replace(description).slice(0,4096));
-        if(image)embed.setImage(image);
-        payload.embeds=[embed];
-      }
-    }
     try {
+      const savedDmEmbed=settings.welcomeDmEmbedTemplateId?getSavedEmbed(member.guild.id,settings.welcomeDmEmbedTemplateId):null;
+      if(savedDmEmbed){
+        payload.embeds=[buildSavedCommunityEmbed(savedDmEmbed,member.guild,null,member)];
+        payload.components=buildSavedEmbedButtonRows(savedDmEmbed,member.guild.id);
+      }else{
+        const title=settings.welcomeDmEmbedTitle||"",description=settings.welcomeDmEmbedDescription||"",image=settings.welcomeDmEmbedImage||"";
+        if(title||description||image){
+          const rawColor=String(settings.welcomeDmEmbedColor||"E8A8D8").replace(/^#/,"");
+          const color=/^[0-9a-f]{6}$/i.test(rawColor)?Number.parseInt(rawColor,16):0xE8A8D8;
+          const embed=new EmbedBuilder().setColor(color);
+          if(title)embed.setTitle(replace(title).slice(0,256));
+          if(description)embed.setDescription(replace(description).slice(0,4096));
+          if(image)embed.setImage(image);
+          payload.embeds=[embed];
+        }
+      }
       await member.user.send(payload);
     } catch (error) {
-      console.warn(`[MOLLY] No se pudo enviar la bienvenida privada a ${member.user.tag} en ${member.guild.name} (${member.guild.id}):`, error.message);
-      // Si el embed o sus botones provocan el rechazo, intentar al menos el mensaje de texto.
-      if (payload.embeds?.length || payload.components?.length) {
-        try {
-          await member.user.send({ content, allowedMentions: { users: [member.id] } });
-        } catch (fallbackError) {
-          console.warn(`[MOLLY] También falló el mensaje de bienvenida simple para ${member.id}:`, fallbackError.message);
-        }
+      console.warn(`[MOLLY] Falló la bienvenida privada completa para ${member.user.tag} en ${member.guild.name} (${member.guild.id}):`, error.message);
+      // Mantener el mensaje de bienvenida aunque el embed, sus botones o su envío fallen.
+      try {
+        await member.user.send({ content, allowedMentions: { users: [member.id] } });
+      } catch (fallbackError) {
+        console.warn(`[MOLLY] No se pudo enviar tampoco la bienvenida privada simple a ${member.id}:`, fallbackError.message);
       }
     }
   }
