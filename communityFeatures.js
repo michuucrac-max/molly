@@ -253,13 +253,13 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     xp: [["rankup","/rankup"],["rankupdisable","Desactivar rankup"],["rewards","Añadir recompensa"],["rewardremove","Eliminar recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador"],["recover","Recuperar niveles"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["afk","m;afk"],["tip","m;tip"]],
     community: [["community","/community"],["allianceadd","Añadir alianza"],["allianceremove","Eliminar alianza"],["allianceannounce","Publicar alianza"],["alliancelist","Ver alianzas"],["interactionadd","Añadir interaction role"],["interactionremove","Eliminar interaction role"],["interactionlist","Ver interaction roles"],["giveawaystart","Crear sorteo"],["giveawayend","Finalizar sorteo"],["apply","/apply setup"],["invites","/invites configurar"]],
     security: [["verification","/verification"],["security-config","/security-config"],["automod","/automod"],["counter","/counter"],["counting","/counting"],["serverstatus","/serverstatus"],["tagrole","/tagrole"],["ban","/ban"],["unban","/unban"],["purge","/purge"],["purgeall","/purgeall"]],
-    tools: [["embed","/embed"],["autoreact","/autoreact"],["automessage","/automessage"],["placeholders","/placeholders"],["dashboard","/dashboard"]],
+    tools: [["embed","/embed"],["autoreact","/autoreact"],["placeholders","/placeholders"],["dashboard","/dashboard"]],
     commands: [
       ["profile","/profile"],["voice","/voice"],["leaderboard","/leaderboard"],["imageurl","/imageurl"],["community","/community"],
       ["security","/security"],["bump","/bump"],["verification","/verification"],["security-config","/security-config"],["tagrole","/tagrole"],
       ["rankup","/rankup"],["alliance","/alliance"],["interactionrole","/interactionrole"],["ban","/ban"],["unban","/unban"],
       ["purge","/purge"],["purgeall","/purgeall"],["giveaway","/giveaway"],["embed","/embed"],["autoreact","/autoreact"],
-      ["placeholders","/placeholders"],["automod","/automod"],["counter","/counter"],["counting","/counting"],["automessage","/automessage"]
+      ["placeholders","/placeholders"],["automod","/automod"],["counter","/counter"],["counting","/counting"]
     ],
     commands2: [
       ["serverstatus","/serverstatus"],["economy","/economy"],["balance","/balance"],["bag","/bag"],["work","/work"],
@@ -669,7 +669,19 @@ export async function handleGuildMemberAdd(member) {
         payload.embeds=[embed];
       }
     }
-    await member.user.send(payload).catch(()=>{});
+    try {
+      await member.user.send(payload);
+    } catch (error) {
+      console.warn(`[MOLLY] No se pudo enviar la bienvenida privada a ${member.user.tag} en ${member.guild.name} (${member.guild.id}):`, error.message);
+      // Si el embed o sus botones provocan el rechazo, intentar al menos el mensaje de texto.
+      if (payload.embeds?.length || payload.components?.length) {
+        try {
+          await member.user.send({ content, allowedMentions: { users: [member.id] } });
+        } catch (fallbackError) {
+          console.warn(`[MOLLY] También falló el mensaje de bienvenida simple para ${member.id}:`, fallbackError.message);
+        }
+      }
+    }
   }
   await sendConfiguredLog(member.guild, "📥 Entró " + member.user.tag + " (" + member.id + ").");
 }
@@ -933,7 +945,8 @@ async function handleVerificationMessage(message) {
     } else if (settings.finalRoleId) {
       await member.roles.add(settings.finalRoleId, "Rol posterior a la verificación");
     }
-    await message.channel.send({ content: `✅ <@${message.author.id}>, ¡verificación completada! Ya tienes el rol ${role}.`, allowedMentions: { users: [message.author.id], roles: [role.id] } });
+    const confirmation = await message.channel.send({ content: `✅ <@${message.author.id}>, ¡verificación completada! Ya tienes el rol ${role}.`, allowedMentions: { users: [message.author.id], roles: [role.id] } });
+    setTimeout(() => confirmation.delete().catch(() => {}), 8000).unref?.();
   } catch (error) {
     console.error("[MOLLY] Error asignando el rol de verificación:", error);
     await message.channel.send({ content: `⚠️ <@${message.author.id}>, el código era correcto, pero no pude asignarte el rol. Avísale a un moderador.`, allowedMentions: { users: [message.author.id] } }).catch(() => {});
