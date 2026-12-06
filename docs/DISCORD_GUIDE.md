@@ -818,3 +818,9 @@ Los administradores pueden registrar su servidor de tres formas: desde el botón
 - La documentación combina los IDs guardados con una búsqueda del historial para recuperar publicaciones anteriores.
 - El anuncio informativo combina el ID guardado con los mensajes oficiales encontrados y actualiza el más reciente.
 - Requisitos: View Channel, Read Message History, Send Messages y Embed Links en ambos canales. Render debe ejecutar la versión nueva y el bot debe estar en línea.
+
+## 22. Corrección crítica del inicio (0.40.17)
+
+- Se agregó la función de carga de documentos de comunidad que faltaba y la definición del estado predeterminado.
+- La configuración se recupera desde JSON local antes de inicializar PostgreSQL.
+- Si el archivo falta o está dañado, Molly utiliza valores predeterminados y registra una advertencia en lugar de detener el inicio.
