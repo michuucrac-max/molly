@@ -1,6 +1,6 @@
 # Molly — Manual oficial para Discord
 
-**Versión de la guía: 0.40.20**  
+**Versión de la guía: 0.40.21**  
 **Manual web interactivo:** https://mitty-stoz.onrender.com/help  
 **Dashboard:** https://mitty-stoz.onrender.com/dashboard  
 **Sitio:** https://mitty-stoz.onrender.com/  
