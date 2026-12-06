@@ -11,7 +11,7 @@ import { getSavedEmbeds, saveEmbedTemplate } from "./embedStorage.js";
 import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "./ticketFeatures.js";
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "./automodFeatures.js";
 import { getModerationDashboardSettings, updateModerationLogChannel } from "./moderationFeatures.js";
-import { getWebApplicationForm, getWebApplicationSettings, updateWebApplicationForm, publishWebApplicationPanel, flushEngagementStorage, submitWebApplication, notifyApplicationResponse, deleteApplicationForm } from "./engagementFeatures.js";
+import { getWebApplicationForm, getWebApplicationSettings, listWebApplicationForms, createWebApplicationForm, updateWebApplicationForm, publishWebApplicationPanel, flushEngagementStorage, submitWebApplication, notifyApplicationResponse, deleteApplicationForm } from "./engagementFeatures.js";
 
 const SESSION_KEY = "molly-web-sessions.json";
 const DIRECTORY_KEY = "molly-server-directory.json";
@@ -196,7 +196,7 @@ function avatarUrl(user) {
 function userCanManageGuild(guildInfo) {
   try {
     const permissions = BigInt(guildInfo.permissions || "0");
-    return guildInfo.owner === true || (permissions & 0x8n) === 0x8n || (permissions & 0x20n) === 0x20n;
+    return guildInfo.owner === true || (permissions & 0x8n) === 0x8n || (permissions & 0x20n) === 0x20n || (permissions & 0x2000n) === 0x2000n || (permissions & 0x10000000n) === 0x10000000n || (permissions & 0x10000000000n) === 0x10000000000n;
   } catch { return false; }
 }
 async function authorizeGuild(client, session, guildId) {
@@ -433,7 +433,43 @@ export function mountWebPortal(app, client) {
   app.get("/api/dashboard/:guildId/forms", requireSession, async (req, res) => {
     const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
     if (!guild) return res.status(403).json({ error: "No podés administrar este servidor." });
-    return res.json({ form: getWebApplicationSettings(guild.id) });
+    return res.json({ forms: listWebApplicationForms(guild.id) });
+  });
+  app.post("/api/dashboard/:guildId/forms", requireSession, async (req,res)=>{
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"No podés administrar este servidor."});
+    if(!requireCsrf(req,res,req.mollySession))return;
+    try{return res.status(201).json({ok:true,form:createWebApplicationForm(guild.id,req.mollySession.user.id)});}
+    catch(error){return res.status(400).json({error:error.message||"No se pudo crear el formulario."});}
+  });
+  app.put("/api/dashboard/:guildId/forms/:formId", requireSession, async (req,res)=>{
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"No podés administrar este servidor."});
+    if(!requireCsrf(req,res,req.mollySession))return;
+    const channelId=safeText(req.body?.channelId,20),responseChannelId=safeText(req.body?.responseChannelId,20);
+    for(const id of [channelId,responseChannelId].filter(Boolean)){
+      if(!snowflake(id))return res.status(400).json({error:"El ID del canal no es válido."});
+      const channel=await guild.channels.fetch(id).catch(()=>null);
+      if(!channel?.isTextBased()||channel.guildId!==guild.id)return res.status(400).json({error:"Elegí canales de texto de este servidor."});
+    }
+    try{
+      const form=updateWebApplicationForm(guild.id,{title:req.body?.title,description:req.body?.description,questions:req.body?.questions,channelId,responseChannelId,mode:req.body?.mode,enabled:Array.isArray(req.body?.questions)?req.body.questions.length>0:undefined},req.params.formId);
+      await flushEngagementStorage();return res.json({ok:true,form});
+    }catch(error){return res.status(400).json({error:error.message||"No se pudo guardar el formulario."});}
+  });
+  app.delete("/api/dashboard/:guildId/forms/:formId",requireSession,async(req,res)=>{
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"No podés administrar este servidor."});
+    if(!requireCsrf(req,res,req.mollySession))return;
+    try{await deleteApplicationForm(client,guild.id,req.params.formId);return res.json({ok:true});}
+    catch(error){return res.status(400).json({error:error.message||"No se pudo eliminar el formulario."});}
+  });
+  app.post("/api/dashboard/:guildId/forms/:formId/publish",requireSession,async(req,res)=>{
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"No podés administrar este servidor."});
+    if(!requireCsrf(req,res,req.mollySession))return;
+    try{return res.json({ok:true,...await publishWebApplicationPanel(client,guild.id,req.params.formId)});}
+    catch(error){return res.status(400).json({error:error.message||"No se pudo publicar el formulario."});}
   });
   app.put("/api/dashboard/:guildId/forms", requireSession, async (req, res) => {
     const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
@@ -476,31 +512,30 @@ export function mountWebPortal(app, client) {
       return res.json({ ok: true, ...published });
     } catch (error) { return res.status(400).json({ error: error.message || "No se pudo publicar el formulario." }); }
   });
-  app.get("/apply/:guildId", (req, res) => {
-    if (!snowflake(String(req.params.guildId))) return res.status(404).send("Cuestionario no encontrado.");
-    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
-    res.sendFile("apply.html", { root: "public" });
+  app.get("/apply/:guildId/:formId",(req,res)=>{
+    if(!snowflake(String(req.params.guildId)))return res.status(404).send("Cuestionario no encontrado.");
+    res.setHeader("Cache-Control","no-store, no-cache, must-revalidate, private");res.sendFile("apply.html",{root:"public"});
   });
-  app.get("/api/public-forms/:guildId", (req, res) => {
-    if (!snowflake(String(req.params.guildId))) return res.status(404).json({ error: "Este cuestionario no está disponible." });
-    const form = getWebApplicationForm(String(req.params.guildId));
-    if (!form) return res.status(404).json({ error: "Este cuestionario no está disponible." });
-    res.setHeader("Cache-Control", "no-store, private");
-    return res.json({ form });
+  app.get("/apply/:guildId",(req,res)=>{
+    if(!snowflake(String(req.params.guildId)))return res.status(404).send("Cuestionario no encontrado.");
+    res.setHeader("Cache-Control","no-store, no-cache, must-revalidate, private");res.sendFile("apply.html",{root:"public"});
   });
-  app.post("/api/public-forms/:guildId/responses", async (req, res) => {
-    if (!snowflake(String(req.params.guildId))) return res.status(404).json({ error: "Este cuestionario no está disponible." });
+  app.get("/api/public-forms/:guildId/:formId",(req,res)=>{
+    if(!snowflake(String(req.params.guildId)))return res.status(404).json({error:"Este cuestionario no está disponible."});
+    const form=getWebApplicationForm(String(req.params.guildId),String(req.params.formId));
+    if(!form)return res.status(404).json({error:"Este cuestionario no está disponible."});
+    res.setHeader("Cache-Control","no-store, private");return res.json({form});
+  });
+  app.post("/api/public-forms/:guildId/:formId/responses",async(req,res)=>{
+    if(!snowflake(String(req.params.guildId)))return res.status(404).json({error:"Este cuestionario no está disponible."});
     const key = String(req.ip || req.socket?.remoteAddress || "unknown");
     const now = Date.now();
     const recent = (publicFormRate.get(key) || []).filter(time => now - time < 15 * 60 * 1000);
     if (recent.length >= 10) return res.status(429).json({ error: "Se alcanzó el límite temporal de respuestas. Intentá más tarde." });
     recent.push(now); publicFormRate.set(key, recent);
-    const result = await submitWebApplication(String(req.params.guildId), String(req.body?.respondentId || ""), String(req.body?.name || ""), req.body?.answers);
+    const result = await submitWebApplication(String(req.params.guildId), String(req.body?.respondentId || ""), String(req.body?.name || ""), req.body?.answers,String(req.params.formId));
     if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
-    const stored = await getStoredJson("community-engagement.json", {});
-    const appData = stored?.guilds?.[String(req.params.guildId)]?.application;
-    const submission = appData?.submissions?.find(item => item.id === result.id);
-    if (submission) await notifyApplicationResponse(client,String(req.params.guildId),submission).catch(error=>console.error("[MOLLY] No se pudo notificar la respuesta web:",error));
+    if(result.submission)await notifyApplicationResponse(client,String(req.params.guildId),result.submission,String(req.params.formId)).catch(error=>console.error("[MOLLY] No se pudo notificar la respuesta web:",error));
     return res.status(201).json({ ok: true, message: "¡Respuesta enviada correctamente!" });
   });
   app.get("/dashboard", (_req, res) => {
