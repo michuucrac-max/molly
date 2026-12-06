@@ -10,6 +10,22 @@ Este documento está organizado para los canales de documentación de Discord. P
 
 ---
 
+## 0. Inicio de sesión e incorporación a la comunidad (0.40.21)
+
+El acceso web usa Discord OAuth2. Al iniciar sesión, Discord solicita los permisos `identify`, `guilds` y `guilds.join`. El usuario debe autorizar expresamente la solicitud; Molly no añade cuentas sin consentimiento.
+
+Después de la autorización, Molly intenta incorporar al usuario al servidor oficial `1578155596480249927`. Si ya es miembro, no realiza una segunda incorporación. Si la API rechaza la operación o el bot no puede acceder al servidor, el inicio de sesión continúa y la persona puede entrar mediante la invitación pública.
+
+**Requisitos de configuración:**
+- En Discord Developer Portal, registrar la URL de callback configurada en `DISCORD_REDIRECT_URI`.
+- Configurar `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI` y `WEB_SESSION_SECRET` (mínimo 32 caracteres) en el entorno de despliegue.
+- Mantener el bot dentro del servidor oficial y concederle los permisos que Discord exige para añadir miembros.
+- No compartir el secreto OAuth ni tokens de usuario.
+
+El servidor de destino se puede cambiar mediante `MOLLY_HOME_GUILD_ID`; si no se define, se utiliza el servidor oficial indicado arriba.
+
+---
+
 ## 1. Introducción y primeros pasos
 
 Molly combina comandos Slash, comandos de texto con prefijo, interacciones con botones y menús, automatizaciones por eventos y un dashboard web.
