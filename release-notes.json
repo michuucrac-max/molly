@@ -379,5 +379,9 @@
   "0.40.38": {
     "title": "Interacciones con animaciones integradas y contadores",
     "description": "• Las animaciones MP4/WebM se convierten temporalmente a GIF optimizados para mostrarse dentro del embed, sin publicar el enlace multimedia fuera de la tarjeta.\n• Los embeds de interacción muestran cuántas veces la persona remitente ha enviado esa acción y cuántas veces la persona destinataria la ha recibido.\n• El comando /interactions ahora incluye interacciones enviadas y recibidas, además de GIF enviados y recibidos.\n• Las respuestas con el botón Corresponder también muestran sus contadores actualizados."
+  },
+  "0.40.39": {
+    "title": "Estadísticas de interacciones integradas en los perfiles",
+    "description": "• Se retira el comando independiente /interactions: las estadísticas se consultan desde /profile en Discord.\n• La categoría Interacciones del perfil de Discord ahora reúne interacciones dadas, recibidas y GIF enviados/recibidos.\n• El perfil web mantiene las mismas estadísticas, con totales y desglose de acciones enviadas y recibidas.\n• Se simplifica la navegación del perfil de Discord al eliminar la categoría Multimedia separada."
   }
 }
