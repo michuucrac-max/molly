@@ -67,7 +67,7 @@ export async function handleModerationSlash(i){
    const entry=createCase(d,"Advertencia",user.id,i.user.id,reason);d.warnings.push({caseId:entry.id,userId:user.id,reason:entry.reason,createdAt:entry.createdAt});await save();await log(i.guild,d,entry);
    await user.send("Has recibido una advertencia en "+i.guild.name+". Motivo: "+reason).catch(()=>{});await reply("Advertencia registrada para <@"+user.id+"> · Caso #"+entry.id+".");
   }else if(sub==="warnings"){
-   const rows=d.warnings.filter(x=>x.userId===user.id).slice(-15);await reply(rows.length?"Advertencias de <@"+user.id+">:\\n"+rows.map(x=>"• Caso #"+x.caseId+" · "+x.reason+" · <t:"+Math.floor(new Date(x.createdAt).getTime()/1000)+":R>").join("\\n"):"Este miembro no tiene advertencias registradas.");
+   const rows=d.warnings.filter(x=>x.userId===user.id).slice(-15);await reply(rows.length?"Advertencias de <@"+user.id+">:\n"+rows.map(x=>"• Caso #"+x.caseId+" · "+x.reason+" · <t:"+Math.floor(new Date(x.createdAt).getTime()/1000)+":R>").join("\n"):"Este miembro no tiene advertencias registradas.");
   }else if(sub==="clear-warnings"){
    const before=d.warnings.length;d.warnings=d.warnings.filter(x=>x.userId!==user.id);const entry=createCase(d,"Limpiar advertencias",user.id,i.user.id,i.options.getString("motivo")||"Limpieza administrativa",{removed:before-d.warnings.length});await save();await log(i.guild,d,entry);await reply("Se limpiaron "+entry.removed+" advertencias · Caso #"+entry.id+".");
   }else if(sub==="timeout"){
@@ -79,7 +79,7 @@ export async function handleModerationSlash(i){
   }else if(sub==="ban"){
    const days=i.options.getInteger("dias")??0;await i.guild.members.ban(user.id,{reason,deleteMessageSeconds:days*86400});const e=await record(i.guild,d,"Baneo",user.id,i.user.id,reason,{deleteMessageDays:days});await reply("Cuenta baneada · Caso #"+e.id+".");
   }else if(sub==="unban"){
-   const id=i.options.getString("usuario_id",true).trim();if(!/^\\d{17,20}$/.test(id)){await reply("El ID de Discord no parece válido.");return true;}await i.guild.members.unban(id,reason);const e=await record(i.guild,d,"Retirar baneo",id,i.user.id,reason);await reply("Baneo retirado · Caso #"+e.id+".");
+   const id=i.options.getString("usuario_id",true).trim();if(!/^\d{17,20}$/.test(id)){await reply("El ID de Discord no parece válido.");return true;}await i.guild.members.unban(id,reason);const e=await record(i.guild,d,"Retirar baneo",id,i.user.id,reason);await reply("Baneo retirado · Caso #"+e.id+".");
   }else if(sub==="purge"){
    await i.deferReply({ephemeral:true});const amount=i.options.getInteger("cantidad",true),only=i.options.getUser("usuario");let msgs=await i.channel.messages.fetch({limit:100});if(only)msgs=msgs.filter(m=>m.author.id===only.id);const deleted=await i.channel.bulkDelete(msgs.first(amount),true);const e=await record(i.guild,d,"Limpieza de mensajes",i.channel.id,i.user.id,"Mensajes eliminados: "+deleted.size,{count:deleted.size});await reply("Se eliminaron "+deleted.size+" mensajes recientes · Caso #"+e.id+".");
   }else if(sub==="slowmode"){
@@ -92,7 +92,7 @@ export async function handleModerationSlash(i){
    const role=i.options.getRole("rol",true);if(role.managed||role.id===i.guild.id||bot.roles.highest.comparePositionTo(role)<=0||(actor.id!==i.guild.ownerId&&actor.roles.highest.comparePositionTo(role)<=0)){await reply("No puedo modificar ese rol por su jerarquía o porque es administrado.");return true;}
    await target.roles[sub==="role-add"?"add":"remove"](role,"Moderación por "+i.user.tag);const e=await record(i.guild,d,sub==="role-add"?"Asignar rol":"Retirar rol",user.id,i.user.id,role.name,{roleId:role.id});await reply("Rol actualizado · Caso #"+e.id+".");
   }else if(sub==="modlog"){d.logChannelId=i.options.getChannel("canal",true).id;await save();await reply("Canal de registros configurado: <#"+d.logChannelId+">.");}
-  else if(sub==="case"){const n=i.options.getInteger("numero",true),e=d.cases.find(x=>x.id===n);await reply(e?"Caso #"+e.id+"\\nAcción: "+e.action+"\\nUsuario/recurso: "+e.targetId+"\\nModerador: <@"+e.moderatorId+">\\nMotivo: "+e.reason+"\\nFecha: <t:"+Math.floor(new Date(e.createdAt).getTime()/1000)+":F>":"No existe el caso #"+n+".");}
+  else if(sub==="case"){const n=i.options.getInteger("numero",true),e=d.cases.find(x=>x.id===n);await reply(e?"Caso #"+e.id+"\nAcción: "+e.action+"\nUsuario/recurso: "+e.targetId+"\nModerador: <@"+e.moderatorId+">\nMotivo: "+e.reason+"\nFecha: <t:"+Math.floor(new Date(e.createdAt).getTime()/1000)+":F>":"No existe el caso #"+n+".");}
  }catch(error){console.error("[MOLLY][MODERATION]",error);await reply("No se pudo completar la acción. Comprueba permisos, jerarquía de roles y que el miembro siga en el servidor.");}
  return true;
 }
