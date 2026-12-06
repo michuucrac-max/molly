@@ -81,6 +81,10 @@
     "love": {
       "label": "Enviar cariño",
       "links": []
+    },
+    "wedding": {
+      "label": "Boda",
+      "links": []
     }
   }
 }
