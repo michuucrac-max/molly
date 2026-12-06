@@ -522,7 +522,11 @@ export function mountWebPortal(app, client) {
       return res.status(503).send("El inicio de sesión todavía no está configurado. Revisá las variables OAuth de Discord en Render.");
     }
     const state = randomToken();
-    res.setHeader("Set-Cookie", "molly_oauth_state=" + encodeURIComponent(state) + "; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=600" + (secureRequest(req) ? "; Secure" : ""));
+    const next = String(req.query.next || "") === "servers" ? "/servers" : "/dashboard";
+    res.setHeader("Set-Cookie", [
+      "molly_oauth_state=" + encodeURIComponent(state) + "; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=600" + (secureRequest(req) ? "; Secure" : ""),
+      "molly_oauth_next=" + encodeURIComponent(next) + "; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=600" + (secureRequest(req) ? "; Secure" : "")
+    ]);
     const params = new URLSearchParams({ client_id: clientId, redirect_uri: redirectUri, response_type: "code", scope: "identify guilds", state, prompt: "consent" });
     res.redirect("https://discord.com/oauth2/authorize?" + params.toString());
   });
@@ -531,7 +535,9 @@ export function mountWebPortal(app, client) {
     if (!oauthConfigured) return res.status(503).send("OAuth de Discord no configurado.");
     const { code, state, error } = req.query;
     const expectedState = cookieValue(req, "molly_oauth_state");
+    const oauthNext = cookieValue(req, "molly_oauth_next") === "/servers" ? "/servers" : "/dashboard";
     res.append("Set-Cookie", "molly_oauth_state=; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=0" + (secureRequest(req) ? "; Secure" : ""));
+    res.append("Set-Cookie", "molly_oauth_next=; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=0" + (secureRequest(req) ? "; Secure" : ""));
     console.info("[MOLLY][OAUTH] Callback recibido", { hasCode: Boolean(code), hasState: Boolean(state), hasStateCookie: Boolean(expectedState), discordError: Boolean(error), secure: secureRequest(req) });
     if (error || !code || !state || !expectedState || String(state) !== expectedState) {
       console.error("[MOLLY][OAUTH][STATE] Callback rechazado", { discordError: error || null, hasCode: Boolean(code), hasState: Boolean(state), hasStateCookie: Boolean(expectedState), stateMatches: Boolean(state && expectedState && String(state) === expectedState) });
@@ -577,7 +583,7 @@ export function mountWebPortal(app, client) {
       console.info("[MOLLY][OAUTH] Sesión persistida", { userId: user.id, managedGuilds: managedGuilds.length, sessionCount: Object.keys(sessions).length });
       setSessionCookie(res, rawSession, secureRequest(req));
       console.info("[MOLLY][OAUTH] Inicio completado; redirigiendo al dashboard", { secureCookie: secureRequest(req) });
-      res.redirect("/dashboard?login=success");
+      res.redirect(oauthNext + "?login=success");
     } catch (error) {
       console.error("[MOLLY][OAUTH][ERROR] Falló OAuth", { stage: oauthStage, name: error.name, message: error.message, databaseReady: isDatabaseReady() });
       res.redirect("/dashboard?login=error&stage=" + encodeURIComponent(oauthStage));
@@ -1659,6 +1665,27 @@ export function mountWebPortal(app, client) {
     if (!result.ok) return res.status(503).json({ error: "Oops, no pudimos registrar el bump. Intentá de nuevo." });
     res.json({ ok: true, nextBumpAt: result.nextBumpAt });
   });
+}
+
+export async function recordServerRegistration(guildId, userId) {
+  if (!isDatabaseReady()) return { ok: false, error: "database_unavailable" };
+  if (!snowflake(String(guildId))) return { ok: false, error: "invalid_guild" };
+  const guild = portalClient?.guilds?.cache?.get(String(guildId));
+  if (!guild) return { ok: false, error: "bot_not_in_server" };
+  const directory = await loadDirectory();
+  const current = directory.servers[guild.id] || {};
+  const alreadyRegistered = Boolean(current.verifiedAt);
+  directory.servers[guild.id] = {
+    guildId: guild.id, ownerId: guild.ownerId,
+    description: current.description || "¡Bienvenidos a nuestra comunidad!",
+    invite: current.invite || "", tags: current.tags || [], category: current.category || "community", language: current.language || "es",
+    website: current.website || "", banner: current.banner || "",
+    bumpCount: current.bumpCount || 0, lastBumpAt: current.lastBumpAt || null,
+    verifiedAt: current.verifiedAt || Date.now(),
+    registeredBy: current.registeredBy || String(userId || "")
+  };
+  await saveDirectory();
+  return { ok: true, alreadyRegistered, server: { id: guild.id, name: guild.name } };
 }
 
 export async function recordServerMetric(guildId, type, amount = 1) { await addMetric(guildId, type, amount); }
