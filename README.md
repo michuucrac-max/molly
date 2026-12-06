@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.45**
+**Versión actual: 0.40.51**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -91,3 +91,8 @@ Los formularios permiten configurar un canal independiente para publicar el pane
 ### Formularios múltiples y retención
 
 Cada servidor puede mantener hasta 20 formularios independientes. Cada formulario guarda su creador, preguntas, enlace web, canales y respuestas. Administradores y staff con permisos de gestión pueden administrarlos desde el dashboard. La limpieza automática elimina formularios sin actividad durante 90 días, respuestas de más de 90 días, sesiones incompletas de más de 24 horas y registros individuales de invitaciones de más de 90 días; conserva configuraciones y estadísticas agregadas.
+
+
+### Formularios múltiples y retención de datos
+
+Cada servidor puede crear hasta 20 formularios independientes desde Comunidad → Formularios. Cada uno mantiene sus propias preguntas, enlace web, canal de publicación y canal privado de respuestas. Crear y administrar formularios requiere permisos de administrador o staff; el creador autorizado y los administradores pueden modificarlos o eliminarlos. Al eliminar un formulario, Molly retira su panel publicado y borra sus respuestas y sesiones. La limpieza automática elimina formularios inactivos durante 90 días, respuestas con más de 90 días y sesiones sin terminar después de 24 horas; también depura registros antiguos de invitaciones.
