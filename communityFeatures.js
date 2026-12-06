@@ -946,17 +946,12 @@ export async function handleCommunityMessage(message) {
   saveState();
 }
 
-export async function handleBumpMessage(message, checkServerRegistration = async () => false) {
+export async function handleBumpMessage(message) {
   if (!message.guild || message.author.id !== (config.bump.botIds?.[message.guild.id] || config.bump.botId)) return false;
   const text = [message.content, ...message.embeds.map(embed => [embed.title, embed.description, ...(embed.fields || []).map(field => field.value)].filter(Boolean).join(" "))].join(" ").toLowerCase();
   const confirmed = /bump done|bump successful|successfully bumped|has been bumped|bump realizado|bump completado/.test(text);
   if (!confirmed) return false;
-  // DISBOARD confirmations are not Molly Servers bumps. Ignore them unless
-  // this guild has an active, verified directory entry.
-  let registered = false;
-  try { registered = await checkServerRegistration(String(message.guild.id)); }
-  catch (error) { console.warn("[MOLLY][BUMP] No se pudo comprobar el registro del servidor:", error.message); }
-  if (!registered) return false;
+  // Esta confirmación solo actualiza el recordatorio externo; nunca el contador de Molly Servers.
   const guildState = getGuildState(message.guild.id);
   guildState.lastBumpAt = Date.now();
   guildState.lastBumpChannelId = message.channel.id;
