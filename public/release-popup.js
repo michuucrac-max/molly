@@ -2,7 +2,7 @@
 "use strict";
 const VERSION="0.40.33";
 const KEY="molly_release_seen_"+VERSION;
-let latestData={version:VERSION,title:"Interacciones Slash y bump verificado",description:"Usa /hug, /kiss, /cuddle y más acciones directas. Las estadísticas se sincronizan con los perfiles web y de Discord. Las confirmaciones externas de bump no se cuentan para servidores que no estén registrados en Molly Servers. El dashboard de Discord tiene una vista general renovada y Molly escucha la configuración de AutoMod nativo."};
+let latestData={version:VERSION,title:"Interacciones Slash y bump separado",description:"Usa /hug, /kiss, /cuddle y más acciones directas. Las estadísticas se sincronizan con los perfiles web y de Discord. Los bumps de DISBOARD actualizan el recordatorio del servidor, pero no el contador de Molly Servers. /bump solo registra servidores verificados en el directorio. El dashboard de Discord tiene una vista general renovada y Molly escucha la configuración de AutoMod nativo."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
