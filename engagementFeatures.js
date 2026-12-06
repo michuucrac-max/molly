@@ -61,7 +61,8 @@ export async function cleanupEngagementData(client){
  const now=Date.now(),formTtl=90*24*60*60*1000,responseTtl=90*24*60*60*1000,sessionTtl=24*60*60*1000;
  let changed=false;
  for(const guildId of Object.keys(store.guilds||{})){
-  const d=guildData(guildId);
+  const original=store.guilds[guildId],needsMigration=!Array.isArray(original.applications)||!original.application?.id||(original.applications||[]).some(f=>!f.id);
+  const d=guildData(guildId);if(needsMigration)changed=true;
   const forms=Array.isArray(d.applications)?d.applications:(d.application?[d.application]:[]);
   for(const form of forms){
    const before=form.submissions?.length||0;
@@ -199,9 +200,10 @@ export async function handleEngagementInteraction(i){
   await i.reply({embeds:[em("🔗 Invitaciones","Estado: "+(d.invites.enabled?"Activado":"Desactivado")+"\n"+(stats.map(([id,s],n)=>(n+1)+". "+(id==="unknown"?"Invitación desconocida":"<@"+id+">")+" · Entradas: "+s.joins+" · Salidas: "+s.leaves+" · Invitaciones atribuidas: "+s.uses).join("\n")||"Todavía no hay registros.") )],ephemeral:true});return true;
  }
  if(i.isButton()&&i.customId.startsWith("molly_apply_start")){
-  const [,guildId,formId]=i.customId.split(":");
-  if(!guildId||!formId){await i.reply({content:"No pude identificar este formulario."});return true;}
-  const app=getApplication(guildId,formId);
+  const [,guildId,rawFormId]=i.customId.split(":");
+  if(!guildId){await i.reply({content:"No pude identificar este formulario."});return true;}
+  const formId=rawFormId||guildData(guildId).applications[0]?.id;
+  const app=formId?getApplication(guildId,formId):null;
   if(!app){await i.reply({content:at(guildId,"notReady"),ephemeral:true});return true;}
   if(!app.enabled||app.mode==="web"||!app.questions.length){await i.reply({content:at(guildId,"notReady"),ephemeral:true});return true;}
   if(app.submissions.some(x=>x.userId===i.user.id&&x.status==="pending")||app.sessions[i.user.id]){
