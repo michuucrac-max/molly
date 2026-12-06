@@ -788,3 +788,10 @@ Al iniciar una nueva versión, Molly intenta actualizar las publicaciones existe
 ### Registro de comunidades en Molly Servers
 
 Los administradores pueden registrar su servidor de tres formas: desde el botón «Añadir mi servidor» de `/servers`, desde el dashboard o con el comando `/servers register` dentro de Discord. Para registrarlo desde la web, deben iniciar sesión con Discord y tener permisos para administrar el servidor; Molly también debe estar instalada en él. El comando de Discord requiere el permiso «Administrar servidor». Una vez registrado, la ficha se completa o modifica desde el dashboard.
+
+## 18. Corrección de publicaciones y novedades (0.40.13)
+
+- Se reparó el archivo de novedades de versión para que la web pueda leerlo y mostrar la actualización.
+- La sincronización de documentación de Discord ahora actualiza los mensajes existentes, crea las partes que falten y retira únicamente las partes antiguas sobrantes de la documentación de Molly.
+- El mensaje informativo se edita si ya existe o se crea si todavía no hay uno.
+- La sincronización se ejecuta al iniciar Molly, después de que Discord esté listo. Para publicar, el bot necesita permisos de ver canal, leer historial, enviar mensajes y publicar enlaces según el canal.
