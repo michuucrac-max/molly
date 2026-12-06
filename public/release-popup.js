@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.40.24";
+const VERSION="0.40.25";
 const KEY="molly_release_seen_"+VERSION;
-let latestData={version:VERSION,title:"Centro de moderación conectado al dashboard",description:"Configura AutoMod, anti-raid, excepciones y registros desde la web; los cambios se sincronizan con los comandos de Discord y puedes consultar expedientes recientes."};
+let latestData={version:VERSION,title:"Paneles interactivos y bump público",description:"Configura AutoMod con botones desde Discord, publica anuncios públicos al confirmar bumps y envía interacciones también con comandos m;."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
