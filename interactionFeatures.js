@@ -253,12 +253,14 @@ async function prepareInteractionMedia(url){
  }finally{await fs.promises.rm(dir,{recursive:true,force:true}).catch(()=>{});}
 }
 function interactionCountersEmbed(embed,senderName,targetName,action,sender,target){
- const given=Number(sender.given||0);
- const received=Number(target.received||0);
- const compact="📤 **"+senderName+"** ha dado **"+given+"** interacciones\n"+
-  "📥 **"+targetName+"** ha recibido **"+received+"** interacciones";
+ const rawLabel=String(catalog.actions?.[action]?.label||ACTION_DEFINITIONS[action]?.[0]||action).trim().toLowerCase();
+ const label=rawLabel.replace(/^./,letter=>letter.toLocaleLowerCase());
+ const given=Number(sender.actions?.[action]||0);
+ const received=Number(target.receivedActions?.[action]||0);
+ const compact="📤 **"+senderName+"** dio **"+given+" "+label+"**\n"+
+  "📥 **"+targetName+"** recibió **"+received+" "+label+"**";
  const current=embed.data.description||"";
- return embed.setDescription(current+"\n\n"+compact);
+ return embed.setDescription(current+"\n"+compact);
 }
 
 const actionAliases=Object.fromEntries(Object.entries(ACTION_DEFINITIONS).map(([key,[,aliases]])=>[key,aliases]));
