@@ -58,7 +58,17 @@ const actionNames=Object.keys(catalog.actions).filter(key=>!["wedding","marriage
 export async function initializeInteractionLibrary(){
  if(!isDatabaseReady())return false;
  const stored=await getStoredJson("interaction-links.json",null).catch(()=>null);
- if(stored&&stored.actions&&typeof stored.actions==="object"){catalog=stored;return true;}
+ if(stored&&stored.actions&&typeof stored.actions==="object"){
+  catalog=stored;
+  catalog.actions ||= {};
+  for(const [key,[label]] of Object.entries(ACTION_DEFINITIONS)){
+   const entry=catalog.actions[key] ||= {label,links:[]};
+   entry.label ||= label;
+   entry.links=Array.isArray(entry.links)?entry.links:[];
+  }
+  await saveCatalog();
+  return true;
+ }
  return false;
 }
 async function saveCatalog(){
