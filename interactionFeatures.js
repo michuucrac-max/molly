@@ -26,6 +26,8 @@ const marriage=new SlashCommandBuilder().setName("wedding").setDescription("Sist
 export const interactionSlashCommands=[interact.toJSON(),stats.toJSON(),marriage.toJSON()];
 function pick(list){return list[Math.floor(Math.random()*list.length)];}
 function validUrl(value){try{const u=new URL(value);return u.protocol==="https:";}catch{return false;}}
+function findAction(raw){const value=String(raw||"").toLowerCase();return actionNames.find(key=>key===value||String(catalog.actions[key]?.label||"").toLowerCase()===value)||null;}
+
 function buttons(action,targetId){return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_interact:"+action+":"+targetId).setLabel("Corresponder").setStyle(ButtonStyle.Primary));}
 export async function handleInteractionFeatures(i){
  if(!i.isChatInputCommand())return false;
@@ -85,4 +87,22 @@ export async function handleInteractionFeatureButton(i){
   await i.update({content:action==="accept"?"💍 ¡Boda confirmada! <@"+proposal.a+"> y <@"+proposal.b+"> ahora figuran como pareja.":"La propuesta de boda fue rechazada.",components:[],allowedMentions:{parse:[]}});return true;
  }
  return false;
+}
+
+export async function handleInteractionPrefix(message,command,args=[]){
+ if(!message.guild||message.author.bot)return false;
+ if(command==="interactions"||command==="interaction-stats"){
+  const mentioned=message.mentions.users.first(),p=profile(mentioned?.id||message.author.id);
+  await message.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interacciones de "+(mentioned?.username||message.author.username)).addFields({name:"Enviadas",value:String(p.given),inline:true},{name:"Recibidas",value:String(p.received),inline:true}).setDescription(Object.entries(p.actions||{}).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>"• "+(catalog.actions[k]?.label||k)+": "+v).join("\n")||"Aún no hay interacciones registradas.")]});return true;
+ }
+ if(command!=="interact"&&command!=="interaction")return false;
+ const action=findAction(args[0]);
+ if(!action){await message.reply("Indica una interacción válida. Ejemplo: m;interact hug @usuario. Acciones: "+actionNames.map(k=>catalog.actions[k]?.label||k).join(", "));return true;}
+ const target=message.mentions.users.first()||message.guild.members.cache.get(String(args[1]||"").replace(/[<@!>]/g,""))?.user;
+ if(!target||target.bot||target.id===message.author.id){await message.reply("Menciona a una persona válida para la interacción.");return true;}
+ const config=catalog.actions?.[action],urls=(config?.links||[]).filter(validUrl);
+ if(!urls.length){await message.reply("La interacción está disponible, pero todavía no tiene GIF configurados en la biblioteca local.");return true;}
+ const sender=profile(message.author.id),receiver=profile(target.id);sender.given++;receiver.received++;sender.actions[action]=(sender.actions[action]||0)+1;await save();
+ await message.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setDescription("**"+message.author.username+"** ha enviado **"+(config.label||action)+"** a **"+target.username+"**.").setImage(pick(urls)).setFooter({text:sender.given+" enviadas · "+receiver.received+" recibidas"})],components:[buttons(action,message.author.id)],allowedMentions:{parse:[]}});
+ return true;
 }
