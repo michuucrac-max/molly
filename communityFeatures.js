@@ -285,7 +285,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     xp: [["rankup","/rankup"],["rankupdisable","Desactivar rankup"],["rewards","Añadir recompensa"],["rewardremove","Eliminar recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador"],["recover","Recuperar niveles"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["afk","m;afk"],["tip","m;tip"]],
     community: [["community","/community"],["allianceadd","Añadir alianza"],["allianceremove","Eliminar alianza"],["allianceannounce","Publicar alianza"],["alliancelist","Ver alianzas"],["interactionadd","Añadir interaction role"],["interactionremove","Eliminar interaction role"],["interactionlist","Ver interaction roles"],["apply","/apply setup"],["invites","/invites configurar"]],
     security: [["security_center","Centro de seguridad y moderación"]],
-    tools: [["embed","/embed"],["autoreact","/autoreact"],["placeholders","/placeholders"],["dashboard","/dashboard"]],
+    tools: [["autoreact","Autorreacciones"],["placeholders","Placeholders"]],
     commands: [
       ["profile","/profile"],["voice","/voice"],["leaderboard","/leaderboard"],["upload-file","/upload-file"],["community","/community"],
       ["security","/security"],["bump","/bump"],["verification","/verification"],["security-config","/security-config"],["tagrole","/tagrole"],
@@ -305,8 +305,8 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
       .addOptions([{label:"General",value:"general",emoji:"📚"},{label:"XP y rangos",value:"xp",emoji:"🏆"},{label:"Comunidad",value:"community",emoji:"🌷"},{label:"Seguridad y moderación",value:"security",emoji:"🛡️"},{label:"Herramientas",value:"tools",emoji:"🧩"},{label:"Tickets",value:"tickets",emoji:"🎟️"},{label:"Economía",value:"economy",emoji:"🪙"},{label:"Comunidad avanzada",value:"community_plus",emoji:"🪄"}])
   );
   const commandSelect = new ActionRowBuilder().addComponents(
-    new StringSelectMenuBuilder().setCustomId("molly_dash_commands:"+category).setPlaceholder("2 · Elige un comando")
-      .addOptions((groups[category] || groups.general).map(([value,label]) => ({label, value, description:(category==="commands" || category==="commands2") ? "Administrar disponibilidad de este comando" : "Ver qué hace este comando"})))
+    new StringSelectMenuBuilder().setCustomId("molly_dash_commands:"+category).setPlaceholder("2 · Funciones de esta categoría")
+      .addOptions((groups[category] || groups.general).map(([value,label]) => ({label, value, description:(category==="commands" || category==="commands2") ? "Administrar disponibilidad de este comando" : "Abrir esta función desde el panel"})))
   );
   const toggles = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("molly_dash_toggle:revival").setLabel(`Chat Revival: ${config.chatRevival.enabled ? "ON" : "OFF"}`).setStyle(config.chatRevival.enabled ? ButtonStyle.Success : ButtonStyle.Danger),
@@ -335,13 +335,13 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     }
     if(target==="bump"){
       const editRow=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_general_edit:bump").setLabel("✏️ Editar recordatorio").setStyle(ButtonStyle.Primary));
-      return [categorySelect,commandSelect,targetRow,editRow,toggles];
+      return [categorySelect,targetRow,editRow,toggles];
     }
     if(target==="prefix"){
       const editRow=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_prefix_edit").setLabel("✏️ Cambiar prefijo").setStyle(ButtonStyle.Primary));
       return [categorySelect,targetRow,editRow];
     }
-    return [categorySelect,commandSelect,targetRow,toggles];
+    return [categorySelect,targetRow,toggles];
   }
   if (category === "community_plus") {
     return [categorySelect, new ActionRowBuilder().addComponents(
