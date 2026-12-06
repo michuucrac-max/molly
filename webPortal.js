@@ -1643,12 +1643,12 @@ export function mountWebPortal(app, client) {
     const themeColor = safeText(pageStyle.themeColor || "#211333", 7);
     const accentColor = safeText(pageStyle.accentColor || "#ff9ed2", 7);
     const pageLayout = ["classic","wide","minimal"].includes(pageStyle.layout) ? pageStyle.layout : "classic";
-    const pageTitle = safeText(pageStyle.title || "", 80);
+    const pageTitle = safeText(pageStyle.title || "", 80);\n    const backgroundUrl = safeText(pageStyle.backgroundUrl || "", 500);
     const allowedCategories = ["community","gaming","anime","art","music","education","technology","roleplay","social","support","other"];
     if (!allowedCategories.includes(category)) return res.status(400).json({ error: "Elegí una categoría válida." });
     if (!/^[a-z]{2,3}(-[a-z]{2})?$/.test(language)) return res.status(400).json({ error: "El idioma debe ser un código corto, por ejemplo es o en." });
     if (invite && !validInvite(invite)) return res.status(400).json({ error: "La invitación debe ser un enlace oficial de Discord." });
-    if (!validHttps(website) || !validHttps(banner)) return res.status(400).json({ error: "Los enlaces deben utilizar HTTPS." });
+    if (!validHttps(website) || !validHttps(banner) || !validHttps(backgroundUrl)) return res.status(400).json({ error: "Los enlaces deben utilizar HTTPS." });
     if (banner && !/^https:\/\//i.test(banner)) return res.status(400).json({ error: "El banner debe usar HTTPS." });
     item.description = description;
     item.invite = invite;
@@ -1658,7 +1658,7 @@ export function mountWebPortal(app, client) {
     item.category = category;
     item.language = language;
     if (!/^#[0-9a-fA-F]{6}$/.test(themeColor) || !/^#[0-9a-fA-F]{6}$/.test(accentColor)) return res.status(400).json({ error: "Los colores deben estar en formato hexadecimal." });
-    item.pageStyle = { themeColor, accentColor, layout: pageLayout, title: pageTitle };
+    item.pageStyle = { themeColor, accentColor, layout: pageLayout, title: pageTitle, backgroundUrl };
     await saveDirectory();
     res.json({ ok: true });
   });
