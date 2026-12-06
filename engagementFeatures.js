@@ -46,11 +46,12 @@ const safe=(s,n=1000)=>String(s||"").slice(0,n);
 function fill(template,member,inviter,invite,stats){return String(template||"").replace(/\{(member|username|userId|server|inviter|inviterId|inviteCode|inviteUses|inviterInvites|joins|leaves)\}/gi,(m,k)=>({member:"<@"+member.id+">",username:member.user.username,userId:member.id,server:member.guild.name,inviter:inviter?"<@"+inviter.id+">":"Desconocido",inviterId:inviter?.id||"desconocido",inviteCode:invite?.code||"desconocido",inviteUses:String(invite?.uses??"—"),inviterInvites:String(stats?.uses||0),joins:String(stats?.joins||0),leaves:String(stats?.leaves||0)})[k]??m);}
 const inviteCache=new Map();
 export const engagementSlashCommands=[
- new SlashCommandBuilder().setName("apply").setDescription("Administrar el formulario de postulaciones: editar preguntas, publicar el panel y revisar respuestas")
+ new SlashCommandBuilder().setName("apply").setDescription("Administrar los formularios del servidor")
+  .addSubcommand(s=>s.setName("crear").setDescription("Crear un formulario nuevo"))
   .addSubcommand(s=>s.setName("editar").setDescription("Abrir el editor para crear preguntas, ordenar campos y ajustar el formulario"))
   .addSubcommand(s=>s.setName("publicar").setDescription("Publicar el panel para que los miembros puedan enviar una postulación"))
   .addSubcommand(s=>s.setName("revisar").setDescription("Abrir la bandeja privada para revisar y resolver postulaciones pendientes"))
-  .addSubcommand(s=>s.setName("eliminar").setDescription("Eliminar el formulario y sus respuestas guardadas")),
+  .addSubcommand(s=>s.setName("eliminar").setDescription("Eliminar un formulario").addStringOption(o=>o.setName("formulario").setDescription("ID del formulario").setRequired(true))),
  new SlashCommandBuilder().setName("invites").setDescription("Configurar el seguimiento de invitaciones y consultar estadísticas de entradas y salidas")
   .addSubcommand(s=>s.setName("configurar").setDescription("Elegir el canal de registro, personalizar los mensajes y activar o pausar el seguimiento").addChannelOption(o=>o.setName("canal").setDescription("Canal de registro").addChannelTypes(ChannelType.GuildText).setRequired(true)).addStringOption(o=>o.setName("entrada").setDescription("Mensaje al entrar; admite placeholders").setMaxLength(1500).setRequired(false)).addStringOption(o=>o.setName("salida").setDescription("Mensaje al salir; admite placeholders").setMaxLength(1500).setRequired(false)).addBooleanOption(o=>o.setName("activar").setDescription("Activar seguimiento").setRequired(false)))
   .addSubcommand(s=>s.setName("estado").setDescription("Consultar entradas, salidas y estadísticas atribuidas a cada invitación"))
@@ -264,7 +265,7 @@ export async function handleEngagementInteraction(i){
   target.status=status;target.reviewedBy=i.user.id;target.reviewedAt=Date.now();save();
   await i.update({content:"✅ Postulación de "+(target.userId?"<@"+target.userId+">":(target.respondentName||"participante web"))+" marcada como "+(status==="accepted"?"aceptada":"rechazada")+".",embeds:[],components:[]});return true;
  }
- if(i.isButton()&&i.customId==="molly_apply_next"){
+ if(i.isButton()&&i.customId.startsWith("molly_apply_next:")){
   if(!i.guild||!admin(i)){await i.reply({content:"No tenés permiso para revisar.",ephemeral:true});return true;}
   const [,formId]=i.customId.split(":"),app=getApplication(i.guild.id,formId),pending=app?.submissions.filter(x=>x.status==="pending")||[];
   if(!pending.length){await i.update({content:"No hay más postulaciones pendientes.",embeds:[],components:[]});return true;}
@@ -339,17 +340,17 @@ export async function handleEngagementDashboardInteraction(i){
  return false;
 }
 
-export async function publishWebApplicationPanel(client, guildId) {
+export async function publishWebApplicationPanel(client, guildId,formId) {
  const guild=client.guilds.cache.get(String(guildId));
  if(!guild)throw new Error("Molly no está disponible en ese servidor.");
- const app=guildData(String(guildId)).application;
- if(!app.enabled||!app.questions.length)throw new Error("Guardá al menos una pregunta antes de publicar.");
+ const app=formId?getApplication(String(guildId),formId):guildData(String(guildId)).application;
+ if(!app||!app.enabled||!app.questions.length)throw new Error("Guardá al menos una pregunta antes de publicar.");
  const channel=app.channelId?await guild.channels.fetch(app.channelId).catch(()=>null):null;
  if(!channel?.isTextBased())throw new Error("Seleccioná un canal de texto válido para publicar el panel de Discord.");
  const bot=await guild.members.fetchMe().catch(()=>null);
  if(!bot||!channel.permissionsFor(bot)?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.SendMessages,PermissionFlagsBits.EmbedLinks]))throw new Error("Molly necesita Ver canal, Enviar mensajes e Insertar enlaces en el canal seleccionado.");
  const message=await channel.send(applicationPanel(app,String(guildId)));
- app.panelMessageId=message.id;save();await flushEngagementStorage();
+ app.panelMessageId=message.id;touchApplication(app);save();await flushEngagementStorage();
  return {channelId:channel.id,messageId:message.id};
 }
 
