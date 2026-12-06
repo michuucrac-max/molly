@@ -1263,12 +1263,13 @@ export async function publishDiscordGuideOnVersionUpdate(client) {
           if (message?.author?.id === client.user.id) messages.push(message);
         }
         if (!messages.length) {
-          messages = await fetchExistingBotMessages(channel, client, message =>
-            message.embeds?.some(embed => {
-              const searchable = String(embed.title || "") + " " + String(embed.description || "") + " " + String(embed.footer?.text || "");
-              return /documentación|documentacion|guía|guia|manual|comandos/i.test(searchable);
-            })
-          );
+          messages = await fetchExistingBotMessages(channel, client, message => {
+            const embedText = (message.embeds || []).map(embed =>
+              String(embed.title || "") + " " + String(embed.description || "") + " " + String(embed.footer?.text || "")
+            ).join(" ");
+            const searchable = String(message.content || "") + " " + embedText;
+            return /documentación oficial|documentacion oficial|guía oficial|guia oficial|manual oficial|molly.*documentación|molly.*documentacion/i.test(searchable);
+          });
         }
 
         messages.sort((a, b) => a.createdTimestamp - b.createdTimestamp);
@@ -1319,13 +1320,15 @@ export async function publishDiscordGuideOnVersionUpdate(client) {
           if (message?.author?.id !== client.user.id) message = null;
         }
         if (!message) {
-          const matches = await fetchExistingBotMessages(channel, client, candidate =>
-            candidate.embeds?.some(embed => {
-              const searchable = String(embed.title || "") + " " + String(embed.description || "") + " " + String(embed.footer?.text || "");
-              return /molly|información|informacion|novedades|actualización|actualizacion|versión|version/i.test(searchable);
-            })
-          );
-          message = matches[0] || null;
+          const matches = await fetchExistingBotMessages(channel, client, candidate => {
+            const embedText = (candidate.embeds || []).map(embed =>
+              String(embed.title || "") + " " + String(embed.description || "") + " " + String(embed.footer?.text || "")
+            ).join(" ");
+            const searchable = String(candidate.content || "") + " " + embedText;
+            return /molly.*(información|informacion|novedades|actualización|actualizacion|versión|version)|información oficial|informacion oficial|novedades oficiales/i.test(searchable);
+          });
+          // Usar la publicación oficial más reciente; la primera era la más antigua.
+          message = matches.at(-1) || null;
         }
 
         let notes = {};
@@ -1340,7 +1343,7 @@ export async function publishDiscordGuideOnVersionUpdate(client) {
           .setTitle("🐾 Molly · " + String(release.title || "Información y novedades oficiales").slice(0, 240))
           .setDescription(String(release.description || "La información oficial de Molly fue actualizada.").slice(0, 4000))
           .addFields({ name: "📦 Versión", value: version, inline: true })
-          .setFooter({ text: "Molly • Información oficial · Mensaje actualizado automáticamente" });
+          .setFooter({ text: "MOLLY_INFO_PUBLICATION · Molly • Información oficial · Mensaje actualizado automáticamente" });
 
         if (!message) {
           console.log("[MOLLY][INFO] No existe una publicación informativa previa en " + target.id + "; se creará el mensaje inicial.");
