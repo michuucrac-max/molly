@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.40.28";
+const VERSION="0.40.29";
 const KEY="molly_release_seen_"+VERSION;
-let latestData={version:VERSION,title:"Dashboard centralizado y biblioteca de GIF",description:"Administra Molly desde /dashboard y registra GIF sociales publicándolos en el canal de biblioteca con el nombre de cada acción."};
+let latestData={version:VERSION,title:"Moderación y contadores desde el dashboard",description:"Administra moderación, contadores y juego de conteo desde paneles privados. La biblioteca social ahora admite más acciones y GIF sin límite fijo por acción."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
