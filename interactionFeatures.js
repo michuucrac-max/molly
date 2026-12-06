@@ -111,8 +111,8 @@ async function saveCatalog(){
 function getMessageGifUrls(message){
  const attachments=[...(message.attachments?.values?.()||[])];
  const attachmentGifs=attachments.filter(file=>String(file.contentType||"").toLowerCase()==="image/gif"||String(file.name||"").toLowerCase().endsWith(".gif")).map(file=>file.url);
- const embedGifs=(message.embeds||[]).flatMap(embed=>[embed.image?.url,embed.thumbnail?.url,embed.video?.url]).filter(url=>typeof url==="string"&&/\\.gif(?:[?#]|$)/i.test(url));
- const linkedGifs=(String(message.content||"").match(/https:\/\/[^\\s<>]+/gi)||[]).filter(url=>/\\.gif(?:[?#]|$)/i.test(url));
+ const embedGifs=(message.embeds||[]).flatMap(embed=>[embed.image?.url,embed.thumbnail?.url,embed.video?.url]).filter(url=>typeof url==="string"&&/\.gif(?:[?#]|$)/i.test(url));
+ const linkedGifs=(String(message.content||"").match(/https:\/\/[^\s<>]+/gi)||[]).filter(url=>/\.gif(?:[?#]|$)/i.test(url));
  return [...new Set([...attachmentGifs,...embedGifs,...linkedGifs])];
 }
 async function ingestInteractionLibraryMessage(message,{confirm=false}={}){
