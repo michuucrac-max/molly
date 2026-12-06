@@ -1647,8 +1647,8 @@ export function mountWebPortal(app, client) {
     const backgroundUrl = safeText(pageStyle.backgroundUrl || "", 500);
     const backgroundFit = ["cover","contain"].includes(pageStyle.backgroundFit) ? pageStyle.backgroundFit : "cover";
     const backgroundOpacity = Number(pageStyle.backgroundOpacity ?? 0.55);
-    const backgroundOverlay = Number(pageStyle.backgroundOverlay ?? 0.7);
-    if (!Number.isFinite(backgroundOpacity) || backgroundOpacity < 0.1 || backgroundOpacity > 1 || !Number.isFinite(backgroundOverlay) || backgroundOverlay < 0 || backgroundOverlay > 0.9) return res.status(400).json({ error: "La opacidad y el oscurecimiento del fondo no son válidos." });
+    const backgroundOverlay = Number(pageStyle.backgroundOverlay ?? 0.7);\n    const backgroundPosition = ["center","top","bottom","left","right"].includes(pageStyle.backgroundPosition) ? pageStyle.backgroundPosition : "center";\n    const backgroundBlur = Number(pageStyle.backgroundBlur ?? 0);
+    if (!Number.isFinite(backgroundOpacity) || backgroundOpacity < 0.1 || backgroundOpacity > 1 || !Number.isFinite(backgroundOverlay) || backgroundOverlay < 0 || backgroundOverlay > 0.9 || !Number.isFinite(backgroundBlur) || backgroundBlur < 0 || backgroundBlur > 12) return res.status(400).json({ error: "La opacidad y el oscurecimiento del fondo no son válidos." });
     const allowedCategories = ["community","gaming","anime","art","music","education","technology","roleplay","social","support","other"];
     if (!allowedCategories.includes(category)) return res.status(400).json({ error: "Elegí una categoría válida." });
     if (!/^[a-z]{2,3}(-[a-z]{2})?$/.test(language)) return res.status(400).json({ error: "El idioma debe ser un código corto, por ejemplo es o en." });
@@ -1663,7 +1663,7 @@ export function mountWebPortal(app, client) {
     item.category = category;
     item.language = language;
     if (!/^#[0-9a-fA-F]{6}$/.test(themeColor) || !/^#[0-9a-fA-F]{6}$/.test(accentColor)) return res.status(400).json({ error: "Los colores deben estar en formato hexadecimal." });
-    item.pageStyle = { themeColor, accentColor, layout: pageLayout, title: pageTitle, backgroundUrl, backgroundFit, backgroundOpacity, backgroundOverlay };
+    item.pageStyle = { themeColor, accentColor, layout: pageLayout, title: pageTitle, backgroundUrl, backgroundFit, backgroundOpacity, backgroundOverlay, backgroundPosition, backgroundBlur };
     await saveDirectory();
     res.json({ ok: true });
   });
