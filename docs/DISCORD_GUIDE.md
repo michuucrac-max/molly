@@ -145,8 +145,8 @@ AutoMod no reemplaza al equipo de moderación. Ajusta una regla a la vez, revisa
 
 ## 6. Herramientas del servidor
 
-- `/counter crear canal tipo etiqueta [rol]`: crea un contador en un canal de voz. Tipos: miembros, personas, bots, baneados o miembros con un rol.
-- `/counter renombrar canal_id etiqueta`: cambia la etiqueta del contador.
+- `/counter crear`: crea un canal contador nuevo. Elige el tipo de canal (texto, voz o foro si el servidor tiene Comunidad), el dato que se contará, la etiqueta y, opcionalmente, la categoría donde se creará. Si no eliges categoría, se crea fuera de una categoría. Los miembros pueden ver el canal, pero no acceder a su contenido ni publicar.
+- `/counter etiqueta canal_id etiqueta`: cambia la etiqueta del contador.
 - `/counter listar`: muestra contadores.
 - `/counter eliminar canal_id`: elimina un contador.
 - `/counting configurar canal [inicio]`: configura un canal de texto y un primer número opcional (1–1.000.000).
@@ -214,8 +214,6 @@ Cooldowns predeterminados: trabajo 15 minutos; minería, pesca y recolección 10
 
 - `/profile-customize`: personaliza tu perfil público.
 - `/molly-customize`: personaliza el perfil de Molly en el servidor.
-- `/updates subscribe`: recibe novedades por DM.
-- `/updates unsubscribe`: deja de recibirlas.
 - `/social-config`: configura mensajes anónimos, respuestas, museo y roles persistentes.
 - `/anonimo mensaje`: publica un mensaje anónimo en el canal configurado (máximo 1800 caracteres).
 - `/sugerencia idea`: envía una sugerencia al equipo de Molly (máximo 1800 caracteres).
@@ -512,9 +510,9 @@ Importa anuncios de nivel publicados por un bot anterior desde un canal seleccio
 
 ## E. Herramientas del servidor
 
-### `/counter crear`, `renombrar`, `listar` y `eliminar`
+### `/counter crear`, `etiqueta`, `listar` y `eliminar`
 **Crear:** elige un canal de voz, tipo de contador, etiqueta y opcionalmente un rol. Tipos documentados: miembros, personas, bots, baneados o miembros que tienen un rol.
-**Ejemplo:** `/counter crear canal: #miembros tipo: members etiqueta: Miembros` (elige el valor exacto que Discord ofrezca).
+**Ejemplo:** `/counter crear tipo_canal: Texto categoria: Estadísticas tipo: Miembros etiqueta: Miembros`. La opción `categoria` es opcional.
 **Renombrar:** proporciona el ID del canal y la nueva etiqueta.
 **Listar:** muestra los contadores configurados.
 **Eliminar:** proporciona el ID del canal.
@@ -629,11 +627,6 @@ Publica un mensaje anónimo en el canal que haya configurado la administración.
 Envía una propuesta al equipo de Molly. Máximo documentado: 1800 caracteres.
 **Ejemplo:** `/sugerencia idea: Sería útil añadir una sección de preguntas frecuentes al dashboard.`.
 Describe el problema y la mejora deseada con claridad.
-
-### `/updates subscribe` y `/updates unsubscribe`
-`subscribe` activa avisos de novedades por mensaje privado; `unsubscribe` cancela la suscripción.
-**Ejemplos:** `/updates subscribe` y `/updates unsubscribe`.
-Para recibir avisos, permite los mensajes directos de Molly.
 
 ### Interacciones sociales de prefijo
 Las interacciones disponibles en `interactions.json` incluyen `hug` (alias `abrazo`), `pat` (alias `palmaditas`), `boop`, `cuddle` (alias `acurrucon`), `poke`, `meow` (alias `miau`), `wave` (alias `saludar`), `highfive` (alias `high`), `dance` (alias `bailar`), `happy` (alias `feliz`), `bonk`, `snuggle`, `blep`, `spin` (alias `girar`), `sleep` (alias `dormir`) y `nom`.
