@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.23**
+**Versión actual: 0.40.24**
 
 Molly es un bot de Discord acompañado por un sitio web y un dashboard de administración. Incluye herramientas comunitarias, moderación manual y automática, protección anti-raid, interacciones sociales con GIF locales, bodas, economía, perfiles, formularios, tickets y un directorio de servidores.
 
@@ -40,7 +40,10 @@ El prefijo predeterminado de los comandos de texto es `m;`. Las opciones vigente
 
 AutoMod se configura por servidor y comienza desactivado. Puede detectar invitaciones, enlaces no permitidos, menciones masivas, exceso de mayúsculas, palabras bloqueadas y spam/flood. Sus umbrales y excepciones se pueden ajustar.
 
-La protección anti-raid detecta ráfagas de entradas. Puede registrar alertas o aplicar timeout a cuentas recientes durante una ráfaga, según la configuración del servidor. Las acciones automáticas se guardan como expedientes y se envían al canal configurado con `/mod modlog`.
+La protección anti-raid detecta ráfagas de entradas. Puede registrar alertas o aplicar timeout a cuentas recientes durante una ráfaga, según la configuración del servidor. Las acciones automáticas se guardan como expedientes y se envían al canal configurado con `/mod modlog`. AutoMod, anti-raid y el canal de registros también se administran desde **Dashboard → Seguridad → AutoMod y anti-raid**. La configuración se comparte con los comandos de Discord.
+
+- Dashboard de moderación: https://mitty-stoz.onrender.com/dashboard
+- Manual de seguridad: https://mitty-stoz.onrender.com/help#seguridad
 
 ## Interacciones y biblioteca de GIF
 
@@ -54,6 +57,12 @@ Las estadísticas registran interacciones enviadas y recibidas. El botón **Corr
 - Antes de activar filtros estrictos, configura excepciones y prueba los umbrales.
 - No compartas tokens, credenciales, cookies ni claves de entorno en reportes o canales públicos.
 - No publiques enlaces a archivos privados en la biblioteca de GIF o en canales públicos.
+
+## Versión 0.40.24
+
+- Centro de moderación web con AutoMod, anti-raid, excepciones y canal de registros.
+- Configuración compartida entre el dashboard y los comandos de Discord.
+- Vista de expedientes recientes y validación de canales/roles.
 
 ## Versión 0.40.23
 
