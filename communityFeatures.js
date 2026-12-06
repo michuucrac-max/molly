@@ -1271,15 +1271,20 @@ export async function publishDiscordGuideOnVersionUpdate(client) {
           );
         }
 
-        if (!messages.length) {
-          console.error("[MOLLY][DOCS] No encontré publicaciones existentes de Molly que pueda editar en " + target.id + ". No se enviará un mensaje nuevo.");
-          await saveDiscordPublicationState(target.key, { ...saved, channelId: target.id, version, status: "no-existing-message", lastError: "No se encontró una publicación previa de Molly para editar.", checkedAt: new Date().toISOString() });
-          allUpdated = false;
-          continue;
-        }
-
         messages.sort((a, b) => a.createdTimestamp - b.createdTimestamp);
-        const usable = Math.min(messages.length, guideParts.length);
+        // Crear las partes faltantes y reutilizar las publicaciones existentes.
+        while (messages.length < guideParts.length) {
+          const nextIndex = messages.length;
+          const embed = new EmbedBuilder()
+            .setTitle("Molly · Documentación oficial " + version + " · " + (nextIndex + 1) + "/" + guideParts.length)
+            .setDescription(guideParts[nextIndex])
+            .setColor(0xE8A8D8)
+            .setFooter({ text: "Guía oficial de Molly · Versión " + version + " · Publicación automática" });
+          const created = await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
+          messages.push(created);
+          console.log("[MOLLY][DOCS] Creado mensaje " + created.id + " (" + (nextIndex + 1) + "/" + guideParts.length + ").");
+        }
+        const usable = guideParts.length;
         for (let index = 0; index < usable; index++) {
           const embed = new EmbedBuilder()
             .setTitle("Molly · Documentación oficial " + version + " · " + (index + 1) + "/" + guideParts.length)
@@ -1291,7 +1296,11 @@ export async function publishDiscordGuideOnVersionUpdate(client) {
           if (index < usable - 1) await new Promise(resolve => setTimeout(resolve, 1100));
         }
 
-        const complete = usable === guideParts.length;
+        // Retirar únicamente mensajes sobrantes identificados como documentación de Molly.
+        for (const obsolete of messages.slice(usable)) {
+          await obsolete.delete().catch(error => console.warn("[MOLLY][DOCS] No se pudo borrar mensaje antiguo " + obsolete.id + ":", error.message));
+        }
+        const complete = true;
         await saveDiscordPublicationState(target.key, {
           channelId: target.id,
           version,
@@ -1299,7 +1308,7 @@ export async function publishDiscordGuideOnVersionUpdate(client) {
           sentParts: usable,
           totalParts: guideParts.length,
           status: complete ? "complete" : "incomplete-existing-messages",
-          lastError: complete ? null : "Hay " + guideParts.length + " partes de documentación y solo " + messages.length + " mensajes existentes. No se crearon mensajes nuevos.",
+          lastError: null,
           updatedAt: new Date().toISOString()
         });
         if (!complete) allUpdated = false;
