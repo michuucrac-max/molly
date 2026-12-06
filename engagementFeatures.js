@@ -32,15 +32,15 @@ function blankApplication(id,creatorId=null){const now=Date.now();return {id:id|
 function guildData(id){
  store.guilds||={};store.guilds[id]||={application:blankApplication("legacy"),invites:{enabled:false,joins:{},leaves:{},inviterStats:{}}};
  const d=store.guilds[id];d.application||=blankApplication("legacy");d.application.questions||=[];d.application.submissions||=[];d.application.sessions||={};d.application.responseChannelId??=null;d.application.mode||="both";
- d.applications=Array.isArray(d.applications)?d.applications:[];if(!d.applications.length)d.applications=[d.application];if(!d.applications.some(x=>x.id===d.application.id))d.applications.unshift(d.application);
+ d.applications=Array.isArray(d.applications)?d.applications:[d.application];if(d.applications.length&&!d.applications.some(x=>x.id===d.application.id))d.applications.unshift(d.application);
  for(const f of d.applications){f.id||=crypto.randomBytes(6).toString("hex");f.questions||=[];f.submissions||=[];f.sessions||={};f.responseChannelId??=null;f.mode||="both";f.createdAt||=Date.now();f.updatedAt||=f.createdAt;f.lastActivityAt||=f.updatedAt;f.createdBy??=null;}
- d.activeApplicationId||=d.application.id;d.application=d.applications.find(x=>x.id===d.activeApplicationId)||d.applications[0];d.activeApplicationId=d.application.id;
+ if(d.applications.length){d.activeApplicationId||=d.application.id;d.application=d.applications.find(x=>x.id===d.activeApplicationId)||d.applications[0];d.activeApplicationId=d.application.id;}else{d.application=blankApplication(null,null);d.activeApplicationId=null;}
  d.invites||={enabled:false,joins:{},leaves:{},inviterStats:{}};d.invites.joins||={};d.invites.leaves||={};d.invites.inviterStats||={};return d;
 }
 function getApplication(guildId,formId){const d=guildData(String(guildId));const f=d.applications.find(x=>x.id===String(formId))||null;if(f){d.application=f;d.activeApplicationId=f.id;}return f;}
 function touchApplication(app){const now=Date.now();app.updatedAt=now;app.lastActivityAt=now;}
 function canManageApplications(member){const p=member?.permissions;return Boolean(p?.has(PermissionFlagsBits.Administrator)||p?.has(PermissionFlagsBits.ManageGuild)||p?.has(PermissionFlagsBits.ManageMessages)||p?.has(PermissionFlagsBits.ManageRoles)||p?.has(PermissionFlagsBits.ModerateMembers));}
-const admin=i=>canManageApplications(i.member);
+const admin=i=>Boolean(i.memberPermissions?.has(PermissionFlagsBits.Administrator)||i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)||i.memberPermissions?.has(PermissionFlagsBits.ManageMessages)||i.memberPermissions?.has(PermissionFlagsBits.ManageRoles)||i.memberPermissions?.has(PermissionFlagsBits.ModerateMembers));
 const em=(title,description)=>new EmbedBuilder().setColor(0xE8A8D8).setTitle(title).setDescription(description).setFooter({text:"Molly • Comunidad"});
 const safe=(s,n=1000)=>String(s||"").slice(0,n);
 function fill(template,member,inviter,invite,stats){return String(template||"").replace(/\{(member|username|userId|server|inviter|inviterId|inviteCode|inviteUses|inviterInvites|joins|leaves)\}/gi,(m,k)=>({member:"<@"+member.id+">",username:member.user.username,userId:member.id,server:member.guild.name,inviter:inviter?"<@"+inviter.id+">":"Desconocido",inviterId:inviter?.id||"desconocido",inviteCode:invite?.code||"desconocido",inviteUses:String(invite?.uses??"—"),inviterInvites:String(stats?.uses||0),joins:String(stats?.joins||0),leaves:String(stats?.leaves||0)})[k]??m);}
@@ -73,7 +73,7 @@ export async function cleanupEngagementData(client){
    for(const expired of forms.filter(f=>!active.includes(f))){if(client&&expired.channelId&&expired.panelMessageId){const channel=await client.channels.fetch(expired.channelId).catch(()=>null);if(channel?.isTextBased()){const message=await channel.messages.fetch(expired.panelMessageId).catch(()=>null);if(message)await message.delete().catch(()=>{});}}}
    d.applications=active;changed=true;
   }
-  if(!d.applications.length){d.applications=[blankApplication(null,null)];d.application=d.applications[0];d.activeApplicationId=d.application.id;}
+  if(!d.applications.length){d.application=blankApplication(null,null);d.activeApplicationId=null;}
   else if(!d.applications.some(f=>f.id===d.activeApplicationId)){d.application=d.applications[0];d.activeApplicationId=d.application.id;}
   const invites=d.invites||{};
   for(const key of ["joins","leaves"]){for(const [id,entry] of Object.entries(invites[key]||{})){if(now-Number(entry.at||0)>formTtl){delete invites[key][id];changed=true;}}}
@@ -129,6 +129,7 @@ async function publishApplication(i,d){
   await i.reply({content:"Molly necesita Ver canal, Enviar mensajes e Insertar enlaces en el canal seleccionado.",ephemeral:true});return;
  }
  app.enabled=true;
+ if(app.panelMessageId){const previous=await channel.messages.fetch(app.panelMessageId).catch(()=>null);if(previous)await previous.delete().catch(()=>{});}
  const sent=await channel.send(applicationPanel(app,i.guild.id));
  app.panelMessageId=sent.id;touchApplication(app);save();await flushEngagementStorage();
  await i.reply({content:"Panel de postulaciones publicado en "+channel+". El botón web abre el formulario en la página de Molly.",ephemeral:true});
@@ -296,9 +297,9 @@ export async function handleEngagementInteraction(i){
   if(!i.guild||!admin(i)){await i.reply({content:"No tenés permiso para revisar.",ephemeral:true});return true;}
   const [,formId]=i.customId.split(":"),app=getApplication(i.guild.id,formId),pending=app?.submissions.filter(x=>x.status==="pending")||[];
   if(!pending.length){await i.update({content:"No hay más postulaciones pendientes.",embeds:[],components:[]});return true;}
-  const currentId=i.message?.components?.[0]?.components?.[0]?.customId?.split(":")[1];
+  const currentId=i.message?.components?.[0]?.components?.[0]?.customId?.split(":")[2];
   const next=pending.find(x=>x.id!==currentId)||pending[0],questions=next.questions||app.questions,desc=next.answers.map((a,n)=>"**"+(n+1)+". "+(questions[n]||"Pregunta "+(n+1))+"**\n"+a).join("\n\n").slice(0,3800);
-  const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_apply_decide:"+next.id+":accepted").setLabel("✅ Aceptar").setStyle(ButtonStyle.Success),new ButtonBuilder().setCustomId("molly_apply_decide:"+next.id+":rejected").setLabel("❌ Rechazar").setStyle(ButtonStyle.Danger),new ButtonBuilder().setCustomId("molly_apply_next").setLabel("➡️ Siguiente").setStyle(ButtonStyle.Secondary));
+  const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_apply_decide:"+app.id+":"+next.id+":accepted").setLabel("Aceptar").setStyle(ButtonStyle.Success),new ButtonBuilder().setCustomId("molly_apply_decide:"+app.id+":"+next.id+":rejected").setLabel("Rechazar").setStyle(ButtonStyle.Danger),new ButtonBuilder().setCustomId("molly_apply_next:"+app.id).setLabel("Siguiente").setStyle(ButtonStyle.Secondary));
   await i.update({embeds:[em("📨 Postulación de "+(next.username||next.respondentName||"Participante web"),desc+"\n\nOrigen: "+(next.source==="web"?"Página web":"Discord"))],components:[row]});return true;
  }
  return false;
@@ -376,6 +377,7 @@ export async function publishWebApplicationPanel(client, guildId,formId) {
  if(!channel?.isTextBased())throw new Error("Seleccioná un canal de texto válido para publicar el panel de Discord.");
  const bot=await guild.members.fetchMe().catch(()=>null);
  if(!bot||!channel.permissionsFor(bot)?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.SendMessages,PermissionFlagsBits.EmbedLinks]))throw new Error("Molly necesita Ver canal, Enviar mensajes e Insertar enlaces en el canal seleccionado.");
+ if(app.panelMessageId){const previous=await channel.messages.fetch(app.panelMessageId).catch(()=>null);if(previous)await previous.delete().catch(()=>{});}
  const message=await channel.send(applicationPanel(app,String(guildId)));
  app.panelMessageId=message.id;touchApplication(app);save();await flushEngagementStorage();
  return {channelId:channel.id,messageId:message.id};
@@ -399,7 +401,7 @@ export async function notifyApplicationResponse(client,guildId,submission,formId
 export async function deleteApplicationForm(client,guildId,formId){
  const d=guildData(String(guildId)),app=getApplication(String(guildId),formId);if(!app)throw new Error("No se encontró ese formulario.");
  if(app.channelId&&app.panelMessageId){const channel=await client.channels.fetch(app.channelId).catch(()=>null);if(channel?.isTextBased()){const message=await channel.messages.fetch(app.panelMessageId).catch(()=>null);if(message)await message.delete().catch(()=>{});}}
- d.applications=d.applications.filter(x=>x.id!==app.id);if(!d.applications.length)d.applications=[blankApplication(null,null)];d.activeApplicationId=d.applications[0].id;d.application=d.applications[0];save();await flushEngagementStorage();return true;
+ d.applications=d.applications.filter(x=>x.id!==app.id);if(d.applications.length){d.activeApplicationId=d.applications[0].id;d.application=d.applications[0];}else{d.activeApplicationId=null;d.application=blankApplication(null,null);}save();await flushEngagementStorage();return true;
 }
 
 export function getWebApplicationSettings(guildId,formId) {
