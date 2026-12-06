@@ -1,6 +1,6 @@
 # Molly — Manual oficial para Discord
 
-**Versión de la guía: 0.40.21**  
+**Versión de la guía: 0.40.22**  
 **Manual web interactivo:** https://mitty-stoz.onrender.com/help  
 **Dashboard:** https://mitty-stoz.onrender.com/dashboard  
 **Sitio:** https://mitty-stoz.onrender.com/  
@@ -880,6 +880,46 @@ Los administradores pueden registrar su servidor de tres formas: desde el botón
 - Las futuras interacciones de comunidad por prefijo y la IA están en planificación y todavía no forman parte de esta versión.
 
 
-### Próximas funciones (planificación)
 
-Se está considerando añadir comandos de prefijo para interacciones comunitarias (por ejemplo, abrazos y besos) y una función de IA. Estas funciones todavía no están implementadas ni disponibles en la versión 0.40.20; se documentarán cuando estén listas.
+---
+
+## 15. AutoMod avanzado (0.40.22)
+
+El módulo AutoMod guarda una configuración independiente por servidor. Necesitas **Gestionar servidor** para administrarlo.
+
+| Comando | Función |
+|---|---|
+| `/automod status` | Consulta las reglas y límites activos. |
+| `/automod toggle activo:true/false` | Activa o pausa la protección automática. |
+| `/automod rule regla:<regla> activo:true/false` | Configura invitaciones, enlaces, menciones, mayúsculas o spam. |
+| `/automod limits` | Ajusta máximo de menciones, cantidad de mensajes, ventana de tiempo y timeout. |
+| `/automod exempt-channel canal_id:<ID>` | Añade un canal a las excepciones. |
+| `/automod exempt-role rol_id:<ID>` | Añade un rol a las excepciones. |
+
+**Reglas disponibles:** detección de invitaciones de Discord, enlaces no permitidos, exceso de menciones, uso excesivo de mayúsculas y spam/flood. Los mensajes detectados se eliminan; las infracciones repetidas pueden activar un timeout. Las personas con permisos de administración o gestión de mensajes quedan exentas.
+
+**Configuración inicial:** AutoMod comienza desactivado. Actívalo con `/automod toggle activo:true`, revisa los límites y configura las excepciones antes de habilitar reglas estrictas. Los enlaces están desactivados inicialmente para evitar borrar enlaces legítimos.
+
+---
+
+## 16. Interacciones sociales y estadísticas
+
+Molly incluye interacciones sociales mediante `/interact`. Elige una acción y una persona; Molly publica un GIF desde su biblioteca local y registra las estadísticas.
+
+- `/interact accion:<acción> usuario:<persona>`: envía una interacción.
+- `/interactions`: consulta las interacciones enviadas, recibidas y el desglose por acción.
+- El botón **Corresponder** permite responder a la interacción con la misma acción.
+- No se permite interactuar contigo mismo ni con bots.
+
+### Biblioteca local de GIF
+
+Los enlaces se administran en el archivo `interaction-links.json`, dentro de `actions`. Cada acción tiene una lista `links` con enlaces HTTPS directos a GIF. Se pueden añadir varias direcciones por acción; Molly elige una al azar. No se consulta una API externa. Si una acción no tiene enlaces configurados, Molly avisa que todavía no hay GIF disponibles.
+
+### Bodas
+
+- `/wedding propose usuario:<persona>`: envía una propuesta.
+- La persona destinataria puede aceptar o rechazar desde los botones del mensaje.
+- `/wedding accept` y `/wedding decline`: responden a una propuesta pendiente.
+- `/wedding status`: consulta la boda registrada.
+
+Solo la persona destinataria puede responder. No se permiten propuestas a bots, a uno mismo ni propuestas simultáneas que involucren a personas con una boda o propuesta pendiente.
