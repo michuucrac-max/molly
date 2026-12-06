@@ -10,6 +10,13 @@ let store=isDatabaseReady()?(await getStoredJson("automod-data.json",null)??read
 async function save(){const tmp=FILE+".tmp";fs.writeFileSync(tmp,JSON.stringify(store,null,2));fs.renameSync(tmp,FILE);if(isDatabaseReady())await setStoredJson("automod-data.json",store);}
 const defaults={enabled:false,invites:true,links:false,mentions:true,caps:true,spam:true,maxMentions:5,capsPercent:80,spamMessages:6,windowSeconds:8,timeoutMinutes:5,exemptRoles:[],exemptChannels:[],blockedWords:[],allowedDomains:[],raidEnabled:false,raidThreshold:8,raidWindowSeconds:20,raidAccountAgeHours:24,raidAction:"alert",raidTimeoutMinutes:10};
 function settings(id){store.guilds[id]||=structuredClone(defaults);const s=store.guilds[id];for(const [k,v] of Object.entries(defaults))if(s[k]===undefined)s[k]=structuredClone(v);return s;}
+export function getAutoModerationDashboardSettings(guildId){return structuredClone(settings(String(guildId)));}
+export async function updateAutoModerationDashboardSettings(guildId,patch){
+ const s=settings(String(guildId));
+ const allowed=["enabled","invites","links","mentions","caps","spam","maxMentions","capsPercent","spamMessages","windowSeconds","timeoutMinutes","exemptRoles","exemptChannels","blockedWords","allowedDomains","raidEnabled","raidThreshold","raidWindowSeconds","raidAccountAgeHours","raidAction","raidTimeoutMinutes"];
+ for(const key of allowed)if(patch[key]!==undefined)s[key]=Array.isArray(s[key])?[...patch[key]]:patch[key];
+ await save();return structuredClone(s);
+}
 const cmd=new SlashCommandBuilder().setName("automod").setDescription("Configurar la protección automática del servidor.")
 .addSubcommand(s=>s.setName("status").setDescription("Consultar la configuración actual."))
 .addSubcommand(s=>s.setName("toggle").setDescription("Activar o pausar toda la protección.").addBooleanOption(o=>o.setName("activo").setDescription("Activar protección").setRequired(true)))
