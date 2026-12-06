@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.40.5";
+const VERSION="0.40.6";
 const KEY="molly_release_seen_"+VERSION;
-let latestData={version:VERSION,title:"Sincronización informativa y comandos actualizados",description:"/counter permite elegir la categoría del canal contador. La documentación y las novedades se actualizan editando mensajes existentes en Discord, sin duplicarlos. Se retiraron los avisos de versiones por mensaje privado."};
+let latestData={version:VERSION,title:"Sincronización automática de información en Discord",description:"La sincronización de información ya funciona con PostgreSQL o almacenamiento local. Molly actualiza las publicaciones existentes de documentación y novedades sin duplicarlas, y registra los errores para poder corregirlos."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
