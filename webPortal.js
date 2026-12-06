@@ -9,6 +9,8 @@ import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest } from "./communityFeatures.js";
 import { getSavedEmbeds, saveEmbedTemplate } from "./embedStorage.js";
 import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "./ticketFeatures.js";
+import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "./automodFeatures.js";
+import { getModerationDashboardSettings, updateModerationLogChannel } from "./moderationFeatures.js";
 import { getWebApplicationForm, getWebApplicationSettings, updateWebApplicationForm, publishWebApplicationPanel, flushEngagementStorage, submitWebApplication } from "./engagementFeatures.js";
 
 const SESSION_KEY = "molly-web-sessions.json";
@@ -819,6 +821,53 @@ export function mountWebPortal(app, client) {
     } catch (error) {
       console.error("[MOLLY][DASHBOARD][OVERVIEW][ERROR]", { guildId: guild.id, message: error.message });
       return res.status(500).json({ error: "No se pudo cargar la información del servidor." });
+    }
+  });
+
+  app.get("/api/dashboard/:guildId/moderation", requireSession, async (req, res) => {
+    const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
+    if (!guild) return res.status(403).json({ error: "No podés administrar este servidor." });
+    const member = await guild.members.fetch(req.mollySession.user.id).catch(() => null);
+    if (!member?.permissions.has(PermissionFlagsBits.ManageGuild) && !member?.permissions.has(PermissionFlagsBits.Administrator)) return res.status(403).json({ error: "Necesitás Gestionar servidor para configurar la moderación." });
+    try { return res.json({ automod: getAutoModerationDashboardSettings(guild.id), moderation: await getModerationDashboardSettings(guild.id) }); }
+    catch (error) { console.error("[MOLLY][DASHBOARD][MODERATION][READ]", error); return res.status(500).json({ error: "No se pudo cargar la configuración de moderación." }); }
+  });
+
+  app.put("/api/dashboard/:guildId/moderation", requireSession, async (req, res) => {
+    if (!requireCsrf(req, res, req.mollySession)) return;
+    const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
+    if (!guild) return res.status(403).json({ error: "No podés administrar este servidor." });
+    const member = await guild.members.fetch(req.mollySession.user.id).catch(() => null);
+    if (!member?.permissions.has(PermissionFlagsBits.ManageGuild) && !member?.permissions.has(PermissionFlagsBits.Administrator)) return res.status(403).json({ error: "Necesitás Gestionar servidor para configurar la moderación." });
+    try {
+      const body = req.body || {}, a = body.automod || {}, m = body.moderation || {}, patch = {};
+      const boolKeys = ["enabled","invites","links","mentions","caps","spam","raidEnabled"];
+      const intRules = {maxMentions:[1,20],capsPercent:[50,100],spamMessages:[3,15],windowSeconds:[3,30],timeoutMinutes:[1,60],raidThreshold:[3,30],raidWindowSeconds:[5,60],raidAccountAgeHours:[1,168],raidTimeoutMinutes:[1,60]};
+      for (const key of boolKeys) if (a[key] !== undefined) { if(typeof a[key]!=="boolean")return res.status(400).json({error:"Valor booleano no válido: "+key});patch[key]=a[key]; }
+      for (const [key,[min,max]] of Object.entries(intRules)) if(a[key]!==undefined){const value=Number(a[key]);if(!Number.isInteger(value)||value<min||value>max)return res.status(400).json({error:key+" debe estar entre "+min+" y "+max+"."});patch[key]=value;}
+      if(a.raidAction!==undefined){if(!["alert","timeout"].includes(a.raidAction))return res.status(400).json({error:"Acción anti-raid no válida."});patch.raidAction=a.raidAction;}
+      for(const key of ["exemptChannels","exemptRoles"])if(a[key]!==undefined){
+        if(!Array.isArray(a[key])||a[key].length>50||a[key].some(id=>!snowflake(String(id))))return res.status(400).json({error:"La lista "+key+" contiene IDs no válidos."});
+        const list=[...new Set(a[key].map(String))];
+        for(const id of list){const item=key==="exemptChannels"?await guild.channels.fetch(id).catch(()=>null):await guild.roles.fetch(id).catch(()=>null);if(!item)return res.status(400).json({error:"Un canal o rol de excepción no pertenece a este servidor."});}
+        patch[key]=list;
+      }
+      for(const [key,max] of [["blockedWords",80],["allowedDomains",253]])if(a[key]!==undefined){
+        if(!Array.isArray(a[key])||a[key].length>100)return res.status(400).json({error:"Lista no válida: "+key});
+        const list=a[key].map(x=>safeText(x,max)).filter(Boolean);
+        if(key==="allowedDomains"&&list.some(x=>!/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/i.test(x)))return res.status(400).json({error:"Hay un dominio no válido."});
+        patch[key]=[...new Set(list)];
+      }
+      if(m.logChannelId!==undefined){
+        const id=String(m.logChannelId||"").trim();
+        if(id){if(!snowflake(id))return res.status(400).json({error:"ID del canal de registros no válido."});const channel=await guild.channels.fetch(id).catch(()=>null);if(!channel||!channel.isTextBased()||channel.type===ChannelType.GuildVoice)return res.status(400).json({error:"El canal de registros debe ser un canal de texto de este servidor."});await updateModerationLogChannel(guild.id,id);}
+        else await updateModerationLogChannel(guild.id,null);
+      }
+      const automod=Object.keys(patch).length?await updateAutoModerationDashboardSettings(guild.id,patch):getAutoModerationDashboardSettings(guild.id);
+      return res.json({ok:true,automod,moderation:await getModerationDashboardSettings(guild.id),message:"Moderación sincronizada con los comandos de Discord."});
+    } catch(error) {
+      console.error("[MOLLY][DASHBOARD][MODERATION][WRITE]",error);
+      return res.status(500).json({error:"No se pudo guardar la configuración de moderación."});
     }
   });
 
