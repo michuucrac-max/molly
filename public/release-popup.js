@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const VERSION="0.40.0";
+const VERSION="0.40.1";
 const KEY="molly_release_seen_"+VERSION;
 let latestData={version:VERSION,title:"Novedades de Molly",description:"Hay mejoras nuevas disponibles."};
 function show(data,force=false){
@@ -28,7 +28,7 @@ function show(data,force=false){
  card.append(eyebrow,title,version,description,docsLink,close);backdrop.append(card);document.body.append(backdrop);
 }
 async function init(){
- let data={version:VERSION,title:"Molly 0.40 · comandos y apariencia unificados",description:"• Se retiraron entradas duplicadas y se agruparon las pruebas de comunidad.\n• Se renombraron comandos para que su función se entienda desde el selector de Discord.\n• La documentación web y la guía de Discord incorporan los nombres y ejemplos nuevos.\n• La apariencia global sincroniza tema, estilo visual y preferencias entre páginas.\n• Se mejoraron las novedades y el aviso de cookies con enlaces legales más visibles.\n• Los administradores pueden publicar o reanudar la guía en el canal oficial con /docs publish."};
+ let data={version:VERSION,title:"Molly 0.40.1 · sorteos y documentación automática",description:"• Se aclaró el uso del comando /giveaway: start publica un sorteo y end finaliza uno activo.\n• Se retiraron referencias duplicadas de sorteos en las guías.\n• La documentación oficial del canal de Discord se publica automáticamente en embeds cuando Molly inicia una versión nueva.\n• Ya no existe un comando manual para publicar la guía."};
 document.addEventListener("click",event=>{const trigger=event.target instanceof Element?event.target.closest("#molly-open-news"):null;if(trigger){event.preventDefault();window.MollyReleaseNews.open();}});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(init,350),{once:true});else setTimeout(init,350);
 })();
