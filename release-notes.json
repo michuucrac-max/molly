@@ -218,5 +218,10 @@
     "title": "Pruebas de comunidad y encuestas mejoradas",
     "summary": "Vistas previas de eventos conectadas a Discord y al dashboard web, con un constructor de encuestas más cómodo.",
     "description": "• Nuevo comando /community-test para probar bienvenida, bienvenida privada, despedida, boosts y registros.\n• Botón Probar evento en el dashboard web, conectado a la configuración del servidor seleccionado.\n• Las pruebas no modifican roles ni simulan entradas o salidas reales.\n• El constructor de formularios incorpora vista previa en vivo, contador de caracteres, duplicación y reordenamiento de preguntas."
+  },
+  "0.40.0": {
+    "title": "Comandos unificados, apariencia sincronizada y documentación renovada",
+    "summary": "Se reorganizó el catálogo de comandos, se corrigió la sincronización de estilos y se actualizaron los manuales.",
+    "description": "• Se retiraron entradas duplicadas de configuración y se agruparon las pruebas de comunidad bajo /community test.\n• Se renombraron comandos para que su función se entienda mejor: /upload-image, /bump-reminder, /tag-role, /server-info, /inventory, /adventure, /coin-daily y /coin-leaderboard.\n• /community setup reúne la configuración rápida de comunidad y /social-config abre las herramientas sociales avanzadas.\n• Se mejoraron las descripciones de comandos y se añadieron ejemplos de uso en el manual web y la guía de Discord.\n• Se corrigió la sincronización de tema claro/oscuro, estilo visual, color de acento, distribución y preferencias entre páginas.\n• Se actualizaron el aviso de cookies, los enlaces legales y la ventana de novedades.\n• Se mantuvieron alias internos durante la transición para reducir errores al actualizar comandos."
   }
 }
