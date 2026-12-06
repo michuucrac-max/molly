@@ -31,6 +31,30 @@ import {
 
 const CONFIG_PATH = path.resolve("./community-config.json");
 const STATE_PATH = path.resolve("./community-state.json");
+const DEFAULT_STATE = { guilds: {} };
+
+// Load local JSON before PostgreSQL initialization. The database migration runs
+// later during ClientReady, so this helper must not assume the DB is ready here.
+async function loadCommunityDocument(name, file, fallback) {
+  if (isDatabaseReady()) {
+    try {
+      const stored = await getStoredJson(name, null);
+      if (stored && typeof stored === "object" && !Array.isArray(stored)) return stored;
+    } catch (error) {
+      console.warn("[MOLLY][DB] No se pudo leer " + name + "; se usará el respaldo local:", error.message);
+    }
+  }
+  try {
+    if (fs.existsSync(file)) {
+      const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+      console.warn("[MOLLY] El archivo " + name + " no contiene un objeto JSON; se usarán valores predeterminados.");
+    }
+  } catch (error) {
+    console.error("[MOLLY] No se pudo leer " + name + "; se usarán valores predeterminados:", error.message);
+  }
+  return structuredClone(fallback);
+}
 const DEFAULT_CONFIG = {
   guildId: "1570198645440127119",
   chatRevival: { enabled: true, roleId: "1570462906192232591", inactiveMinutes: 90, channelIds: {},
