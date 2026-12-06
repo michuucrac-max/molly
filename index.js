@@ -302,7 +302,7 @@ const PUBLIC_COMMANDS = [
     { name: "/tickets", description: "Configura y publica el sistema de tickets con botones." },
     { name: "/verification setup", description: "Configura el sistema de verificación para nuevos miembros." },
     { name: "/security", description: "Consulta el estado de seguridad y los permisos del servidor." },
-    { name: "/serverstatus", description: "Muestra estadísticas generales del servidor." },
+    { name: "/server-info", description: "Consulta información y estadísticas generales del servidor." },
     { name: "/bump", description: "Destaca el servidor en Molly Servers cuando esté disponible." },
     { name: "/imageurl", description: "Guarda una imagen adjunta en el canal privado y devuelve su enlace." }
 ];
@@ -706,7 +706,7 @@ client.on(
     async interaction => {
 
         try {
-            if (interaction.isChatInputCommand() && ["bump", "recordatorio"].includes(interaction.commandName)) {
+            if (interaction.isChatInputCommand() && ["bump", "recordatorio", "bump-reminder"].includes(interaction.commandName)) {
                 if (!interaction.guild) {
                     await interaction.reply({ content: "Este comando funciona dentro de un servidor.", ephemeral: true });
                     return;
@@ -715,7 +715,7 @@ client.on(
                     await interaction.reply({ content: "Este comando está desactivado en este servidor.", ephemeral: true });
                     return;
                 }
-                if (interaction.commandName === "recordatorio") {
+                if (["recordatorio","bump-reminder"].includes(interaction.commandName)) {
                     const status = getBumpReminderStatus(interaction.guild.id);
                     const reply = !status.enabled
                         ? "Los recordatorios de bump están desactivados."
