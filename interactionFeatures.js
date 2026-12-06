@@ -81,7 +81,10 @@ if(catalog.actions.wavehand){
  wave.links=[...new Set([...(wave.links||[]),...(catalog.actions.wavehand.links||[])])];
  delete catalog.actions.wavehand;
 }
-const actionNames=Object.keys(catalog.actions).filter(key=>!["wedding","marriage","wavehand"].includes(key));
+// La lista de acciones debe salir de las definiciones, no del catálogo cargado al arrancar.
+// El catálogo persistente se carga después de iniciar PostgreSQL; calcularla antes dejaba []
+// cuando el archivo local estaba vacío y por eso nunca se reconocían los nombres al guardar GIF.
+const actionNames=Object.keys(ACTION_DEFINITIONS);
 export async function initializeInteractionLibrary(){
  if(!isDatabaseReady())return false;
  const stored=await getStoredJson("interaction-links.json",null).catch(()=>null);
