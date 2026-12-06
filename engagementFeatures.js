@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, ChannelSelectMenuBuilder, EmbedBuilder,
+  ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, ChannelSelectMenuBuilder, EmbedBuilder, AttachmentBuilder,
   ModalBuilder, PermissionFlagsBits, TextInputBuilder, TextInputStyle,
   SlashCommandBuilder
 } from "discord.js";
@@ -27,7 +27,7 @@ function save(){
  }catch(e){try{fs.unlinkSync(tmp);}catch{}console.error("[MOLLY] No se pudo guardar community-engagement.json:",e);return false;}
 }
 export async function flushEngagementStorage(){await pendingWrite;}
-function guildData(id){store.guilds||={};store.guilds[id]||={application:{questions:[],submissions:[],channelId:null,title:"Formulario de Molly",description:"Responde con sinceridad.",mode:"both",enabled:false},invites:{enabled:false,channelId:null,joinMessage:"🌷 {member} llegó gracias a {inviter}.",leaveMessage:"🍃 {member} salió del servidor. Invitó: {inviter}.",joins:{},leaves:{},inviterStats:{}}};const d=store.guilds[id];d.application||={questions:[],submissions:[],channelId:null,title:"Formulario de Molly",description:"Responde con sinceridad.",mode:"both",enabled:false};d.application.questions||=[];d.application.submissions||=[];d.application.sessions||={};d.application.mode||="both";d.invites||={enabled:false,joins:{},leaves:{},inviterStats:{}};d.invites.joins||={};d.invites.leaves||={};d.invites.inviterStats||={};return d;}
+function guildData(id){store.guilds||={};store.guilds[id]||={application:{questions:[],submissions:[],channelId:null,responseChannelId:null,title:"Formulario de Molly",description:"Responde con sinceridad.",mode:"both",enabled:false},invites:{enabled:false,channelId:null,joinMessage:"🌷 {member} llegó gracias a {inviter}.",leaveMessage:"🍃 {member} salió del servidor. Invitó: {inviter}.",joins:{},leaves:{},inviterStats:{}}};const d=store.guilds[id];d.application||={questions:[],submissions:[],channelId:null,responseChannelId:null,title:"Formulario de Molly",description:"Responde con sinceridad.",mode:"both",enabled:false};d.application.questions||=[];d.application.submissions||=[];d.application.sessions||={};d.application.responseChannelId??=null;d.application.mode||="both";d.invites||={enabled:false,joins:{},leaves:{},inviterStats:{}};d.invites.joins||={};d.invites.leaves||={};d.invites.inviterStats||={};return d;}
 const admin=i=>Boolean(i.memberPermissions?.has(PermissionFlagsBits.Administrator)||i.memberPermissions?.has(PermissionFlagsBits.ManageGuild));
 const em=(title,description)=>new EmbedBuilder().setColor(0xE8A8D8).setTitle(title).setDescription(description).setFooter({text:"Molly • Comunidad"});
 const safe=(s,n=1000)=>String(s||"").slice(0,n);
@@ -37,7 +37,8 @@ export const engagementSlashCommands=[
  new SlashCommandBuilder().setName("apply").setDescription("Administrar el formulario de postulaciones: editar preguntas, publicar el panel y revisar respuestas").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
   .addSubcommand(s=>s.setName("editar").setDescription("Abrir el editor para crear preguntas, ordenar campos y ajustar el formulario"))
   .addSubcommand(s=>s.setName("publicar").setDescription("Publicar el panel para que los miembros puedan enviar una postulación"))
-  .addSubcommand(s=>s.setName("revisar").setDescription("Abrir la bandeja privada para revisar y resolver postulaciones pendientes")),
+  .addSubcommand(s=>s.setName("revisar").setDescription("Abrir la bandeja privada para revisar y resolver postulaciones pendientes"))
+  .addSubcommand(s=>s.setName("eliminar").setDescription("Eliminar el formulario y sus respuestas guardadas")),
  new SlashCommandBuilder().setName("invites").setDescription("Configurar el seguimiento de invitaciones y consultar estadísticas de entradas y salidas")
   .addSubcommand(s=>s.setName("configurar").setDescription("Elegir el canal de registro, personalizar los mensajes y activar o pausar el seguimiento").addChannelOption(o=>o.setName("canal").setDescription("Canal de registro").addChannelTypes(ChannelType.GuildText).setRequired(true)).addStringOption(o=>o.setName("entrada").setDescription("Mensaje al entrar; admite placeholders").setMaxLength(1500).setRequired(false)).addStringOption(o=>o.setName("salida").setDescription("Mensaje al salir; admite placeholders").setMaxLength(1500).setRequired(false)).addBooleanOption(o=>o.setName("activar").setDescription("Activar seguimiento").setRequired(false)))
   .addSubcommand(s=>s.setName("estado").setDescription("Consultar entradas, salidas y estadísticas atribuidas a cada invitación"))
@@ -196,11 +197,11 @@ export async function handleEngagementInteraction(i){
    await i.reply({content:at(guildId,"saved")});
    try{await sendNextApplicationQuestion(i.user,app,guildId,session);}catch(error){console.error("[MOLLY] No pude enviar la siguiente pregunta:",error);}
   }else{
-   app.submissions.push({id:Date.now().toString(36)+i.user.id.slice(-5),userId:i.user.id,username:i.user.username,answers:[...session.answers],questions:[...(session.questions||app.questions)],status:"pending",createdAt:Date.now()});
+   const submission={id:Date.now().toString(36)+i.user.id.slice(-5),userId:i.user.id,username:i.user.username,answers:[...session.answers],questions:[...(session.questions||app.questions)],source:"discord",status:"pending",createdAt:Date.now()};
+   app.submissions.push(submission);
    delete app.sessions[i.user.id];save();
    await i.reply({content:at(guildId,"done")});
-   const channel=app.channelId?await i.client.channels.fetch(app.channelId).catch(()=>null):null;
-   if(channel?.isTextBased())await channel.send({embeds:[em("📨 Nueva postulación recibida","Llegó una nueva respuesta de <@"+i.user.id+">. El equipo puede revisarla con /apply revisar.")],allowedMentions:{users:[]}}).catch(()=>{});
+   await notifyApplicationResponse(i.client,guildId,submission).catch(error=>console.error("[MOLLY] No se pudo notificar la respuesta:",error));
   }
   return true;
  }
@@ -284,6 +285,7 @@ export function engagementDashboardRows(guildId,target){
  const d=guildData(guildId),app=d.application,inv=d.invites;
  if(target==="apply")return [
   new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_engage_dash_apply_channel").setPlaceholder("Selecciona el canal de postulaciones").setChannelTypes(ChannelType.GuildText)),
+  new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_engage_dash_apply_response_channel").setPlaceholder("Canal privado para recibir respuestas").setChannelTypes(ChannelType.GuildText)),
   new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_engage_dash_apply_edit").setLabel("✏️ Editar formulario").setStyle(ButtonStyle.Primary),new ButtonBuilder().setCustomId("molly_engage_dash_apply_publish").setLabel("📢 Publicar formulario").setStyle(ButtonStyle.Success),new ButtonBuilder().setCustomId("molly_engage_dash_apply_review").setLabel("📨 Revisar respuestas").setStyle(ButtonStyle.Secondary))
  ];
  if(target==="invites")return [
@@ -334,9 +336,33 @@ export async function publishWebApplicationPanel(client, guildId) {
  app.panelMessageId=message.id;save();await flushEngagementStorage();
  return {channelId:channel.id,messageId:message.id};
 }
+
+export async function notifyApplicationResponse(client,guildId,submission){
+ const app=guildData(String(guildId)).application,channelId=app.responseChannelId||"";
+ if(!channelId||!submission)return null;
+ const channel=await client.channels.fetch(channelId).catch(()=>null);
+ if(!channel?.isTextBased())return null;
+ const questions=submission.questions||app.questions||[];
+ const lines=["Formulario: "+safe(app.title,180),"Participante: "+safe(submission.username||submission.respondentName||"Participante",100),"Origen: "+(submission.source==="web"?"Web":"Discord"),"Fecha: "+new Date(submission.createdAt||Date.now()).toLocaleString("es-CO"),""];
+ for(let n=0;n<submission.answers.length;n++)lines.push((n+1)+". "+safe(questions[n]||"Pregunta "+(n+1),1000)+"\n"+safe(submission.answers[n],4000)+"\n");
+ const file=new AttachmentBuilder(Buffer.from(lines.join("\n"),"utf8"),{name:"respuestas-"+safe(submission.id,40)+".txt"});
+ const posted=await channel.send({content:"Nueva respuesta recibida para **"+safe(app.title,120)+"**.",files:[file],allowedMentions:{parse:[]}});
+ await channel.send({content:"Ver respuestas de "+safe(submission.username||submission.respondentName||"participante",80)+": "+posted.url,allowedMentions:{parse:[]}});
+ return posted.url;
+}
+export async function deleteApplicationForm(client,guildId){
+ const app=guildData(String(guildId)).application;
+ if(app.channelId&&app.panelMessageId){
+  const channel=await client.channels.fetch(app.channelId).catch(()=>null);
+  if(channel?.isTextBased()){const message=await channel.messages.fetch(app.panelMessageId).catch(()=>null);if(message)await message.delete().catch(()=>{});}
+ }
+ app.questions=[];app.submissions=[];app.sessions={};app.enabled=false;app.panelMessageId=null;app.title="Formulario de Molly";app.description="Responde con sinceridad.";app.mode="both";
+ save();await flushEngagementStorage();return true;
+}
+
 export function getWebApplicationSettings(guildId) {
  const app=guildData(String(guildId)).application;
- return {title:safe(app.title,180),description:safe(app.description,900),questions:app.questions.map(q=>safe(q,1000)),channelId:app.channelId||"",mode:["discord","web","both"].includes(app.mode)?app.mode:"both",enabled:Boolean(app.enabled)};
+ return {title:safe(app.title,180),description:safe(app.description,900),questions:app.questions.map(q=>safe(q,1000)),channelId:app.channelId||"",responseChannelId:app.responseChannelId||"",mode:["discord","web","both"].includes(app.mode)?app.mode:"both",enabled:Boolean(app.enabled)};
 }
 export function updateWebApplicationForm(guildId, patch = {}) {
  const app=guildData(String(guildId)).application;
