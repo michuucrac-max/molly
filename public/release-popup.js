@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const VERSION="0.39.34";
+const VERSION="0.40.0";
 const KEY="molly_release_seen_"+VERSION;
 let latestData={version:VERSION,title:"Novedades de Molly",description:"Hay mejoras nuevas disponibles."};
 function show(data,force=false){
@@ -10,21 +10,22 @@ function show(data,force=false){
  const backdrop=document.createElement("div");backdrop.id="molly-release-backdrop";
  backdrop.setAttribute("role","dialog");backdrop.setAttribute("aria-modal","true");
  backdrop.style.cssText="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:16px;background:#08040bdc;backdrop-filter:blur(9px)";
- const card=document.createElement("section");card.style.cssText="width:min(520px,100%);max-height:calc(100dvh - 32px);min-height:0;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain;box-sizing:border-box;flex:0 1 auto;margin:auto;padding:clamp(18px,4vw,28px);border:1px solid #ff9ed277;border-radius:24px;background:linear-gradient(145deg,#2a1b3b,#160f23);color:#fff5ff;box-shadow:0 28px 100px #0009;font:inherit";
- const eyebrow=document.createElement("div");eyebrow.textContent="♡ MOLLY SE ACTUALIZÓ";eyebrow.style.cssText="color:#ffacd9;font-size:.76rem;font-weight:900;letter-spacing:.13em";
+ const card=document.createElement("section");card.style.cssText="width:min(520px,100%);max-height:calc(100dvh - 32px);min-height:0;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain;box-sizing:border-box;flex:0 1 auto;margin:auto;padding:clamp(18px,4vw,28px);border:1px solid var(--line,#ffffff30);border-radius:var(--molly-radius,24px);background:var(--panel,#21152f);color:var(--text,#fff5ff);box-shadow:0 28px 100px #0009;font:inherit";
+ const eyebrow=document.createElement("div");eyebrow.textContent="♡ MOLLY SE ACTUALIZÓ";eyebrow.style.cssText="color:var(--accent,#ff9ed2);font-size:.76rem;font-weight:900;letter-spacing:.13em";
  const title=document.createElement("h2");title.textContent=data.title||"Novedades de Molly";title.style.cssText="margin:12px 0 8px;font-size:1.8rem;line-height:1.2";
- const version=document.createElement("div");version.textContent="Versión "+data.version;version.style.cssText="display:inline-block;margin:4px 0 12px;padding:6px 10px;border:1px solid #c69aff55;border-radius:999px;color:#d7c2ff;font-size:.8rem;font-weight:800";
- const description=document.createElement("div");description.style.cssText="flex:1 1 auto;min-height:0;max-height:none;margin:8px 0 18px;padding:0 10px 8px 0;color:#e3d5ec;line-height:1.7;overflow-y:auto;overflow-x:hidden;overflow-wrap:anywhere;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#d98fc4 #ffffff18;touch-action:pan-y";
- const pinned=document.createElement("aside");pinned.setAttribute("role","note");pinned.style.cssText="margin:0 0 14px;padding:13px 14px;border:1px solid #ff9ed277;border-left:4px solid #ff9ed2;border-radius:14px;background:#ff9ed214;color:#ffe3f3;line-height:1.55";
+ const version=document.createElement("div");version.textContent="Versión "+data.version;version.style.cssText="display:inline-block;margin:4px 0 12px;padding:6px 10px;border:1px solid var(--line,#ffffff30);border-radius:999px;color:var(--accent2,#b99aff);font-size:.8rem;font-weight:800";
+ const description=document.createElement("div");description.style.cssText="flex:1 1 auto;min-height:0;max-height:none;margin:8px 0 18px;padding:0 10px 8px 0;color:var(--muted,#d3c3dd);line-height:1.7;overflow-y:auto;overflow-x:hidden;overflow-wrap:anywhere;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#d98fc4 #ffffff18;touch-action:pan-y";
+ const pinned=document.createElement("aside");pinned.setAttribute("role","note");pinned.style.cssText="margin:0 0 14px;padding:13px 14px;border:1px solid var(--line,#ffffff30);border-left:4px solid var(--accent,#ff9ed2);border-radius:var(--molly-radius,14px);background:var(--panel2,#2b1b3b);color:var(--text,#ffe3f3);line-height:1.55";
  const pinnedTitle=document.createElement("strong");pinnedTitle.textContent="📌 Mitty ahora es Molly";pinnedTitle.style.cssText="display:block;margin-bottom:5px;color:#ffb9dc;font-size:1rem";
  const pinnedText=document.createElement("span");pinnedText.textContent="Mitty evolucionó y adoptó el nombre Molly para representar la identidad actual del proyecto. Este aviso es permanente y seguirá formando parte de las novedades en futuras actualizaciones.";
  pinned.append(pinnedTitle,pinnedText);
  const releaseMessage=document.createElement("div");releaseMessage.textContent=data.description||"Hay mejoras nuevas disponibles.";releaseMessage.style.cssText="padding:0 0 8px;white-space:pre-line";
  description.append(pinned,releaseMessage);
- const close=document.createElement("button");close.type="button";close.textContent="¡Entendido!";close.style.cssText="flex:0 0 auto;width:100%;min-height:46px;border:0;border-radius:13px;background:linear-gradient(110deg,#d96db4,#9473ec);color:white;font:inherit;font-weight:850;cursor:pointer";
+ const docsLink=document.createElement("a");docsLink.href="/help#cambios-040";docsLink.textContent="Ver cambios y ejemplos en la documentación";docsLink.style.cssText="display:inline-block;margin:4px 0 16px;color:var(--accent,#ff9ed2);font-weight:800;text-decoration:none";
+ const close=document.createElement("button");close.type="button";close.textContent="¡Entendido!";close.style.cssText="flex:0 0 auto;width:100%;min-height:46px;border:0;border-radius:13px;background:linear-gradient(110deg,var(--accent,#d96db4),var(--accent2,#9473ec));color:white;font:inherit;font-weight:850;cursor:pointer";
  close.addEventListener("click",()=>{try{localStorage.setItem(KEY,"1");}catch{}backdrop.remove();});
  backdrop.addEventListener("click",e=>{if(e.target===backdrop)close.click();});
- card.append(eyebrow,title,version,description,close);backdrop.append(card);document.body.append(backdrop);
+ card.append(eyebrow,title,version,description,docsLink,close);backdrop.append(card);document.body.append(backdrop);
 }
 async function init(){
  let data={version:VERSION,title:"Paneles transparentes y fondos personalizados",description:"• Ahora puedes hacer transparentes los paneles donde aparece la información de tu perfil para dejar visible el fondo de página.\n• La opción se guarda en tu perfil y puedes desactivarla cuando quieras para recuperar el fondo habitual.\n• Se conserva la personalización de fondo con imagen, GIF o vídeo y el fondo de temporada cuando no hay uno personalizado."}
@@ -34,7 +35,7 @@ async function init(){
 function installNewsLauncher(){
  if(document.getElementById("molly-news-launcher"))return;
  const style=document.createElement("style");
- style.textContent="#molly-news-launcher{position:fixed;right:18px;bottom:86px;z-index:2147482000;display:flex;align-items:center;gap:8px;padding:11px 15px;border:1px solid #ff9ed288;border-radius:999px;background:linear-gradient(120deg,#392348f5,#171020f5);color:#fff5ff;box-shadow:0 8px 28px #0008;font:800 13px system-ui;cursor:pointer;backdrop-filter:blur(12px)}#molly-news-launcher:hover{transform:translateY(-2px);box-shadow:0 12px 32px #c66cba55}#molly-news-launcher .dot{width:8px;height:8px;border-radius:50%;background:#ff9ed2;box-shadow:0 0 12px #ff9ed2}@media(max-width:600px){#molly-news-launcher{right:12px;bottom:76px;padding:10px 12px}}";
+ style.textContent="#molly-news-launcher{position:fixed;right:18px;bottom:86px;z-index:2147482000;display:flex;align-items:center;gap:8px;padding:11px 15px;border:1px solid var(--line,#ff9ed288);border-radius:999px;background:var(--panel,#21152f);color:var(--text,#fff5ff);box-shadow:0 8px 28px #0008;font:800 13px system-ui;cursor:pointer;backdrop-filter:blur(12px)}#molly-news-launcher:hover{transform:translateY(-2px);box-shadow:0 12px 32px #c66cba55}#molly-news-launcher .dot{width:8px;height:8px;border-radius:50%;background:var(--accent,#ff9ed2);box-shadow:0 0 12px var(--accent,#ff9ed2)}@media(max-width:600px){#molly-news-launcher{right:12px;bottom:76px;padding:10px 12px}}";
  document.head.append(style);
  const button=document.createElement("button");button.id="molly-news-launcher";button.type="button";button.innerHTML='<span class="dot"></span><span>📌 Novedades</span>';button.setAttribute("aria-label","Abrir novedades de Molly");button.addEventListener("click",()=>show(latestData,true));document.body.append(button);
 }
