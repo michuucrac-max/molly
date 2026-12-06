@@ -221,50 +221,6 @@ async function downloadGuildImage(url) {
   return bytes;
 }
 
-export async function notifySubscribersOnNewRelease(client) {
-  // La base puede inicializarse después de cargar este módulo; refrescar suscriptores al iniciar.
-  if (isDatabaseReady()) {
-    const storedUpdates = await getStoredJson("updates-state.json", null);
-    if (storedUpdates && typeof storedUpdates === "object") {
-      updates = { ...updates, ...storedUpdates };
-      updates.subscribers = Array.isArray(updates.subscribers) ? updates.subscribers : [];
-    }
-  }
-  const pkg = readJson(PACKAGE_PATH, { version: "0.0.0" });
-  const version = String(pkg.version || "0.0.0");
-  if (updates.lastNotifiedVersion === version) return false;
-
-  const storedNotes = isDatabaseReady() ? await getStoredJson("release-notes.json", null) : null;
-  const notes = storedNotes && typeof storedNotes === "object"
-    ? storedNotes
-    : readJson(RELEASE_NOTES_PATH, {});
-  const release = notes[version] || {};
-  const description = String(release.description || release.summary || "Molly recibió una nueva actualización.");
-  const embed = new EmbedBuilder()
-    .setColor(0xE8A8D8)
-    .setTitle("🐾 Molly · " + String(release.title || "Novedades de Molly").slice(0, 240))
-    .setDescription(description.slice(0, 4000))
-    .addFields({ name: "📦 Versión", value: version, inline: true })
-    .setFooter({ text: "Molly • Novedades oficiales" });
-
-  // Guardar antes de enviar para evitar repetir avisos si el proceso se reinicia.
-  updates.lastNotifiedVersion = version;
-  writeJson(UPDATES_PATH, updates);
-  await flushSocialStorage();
-
-  const recipients = [...new Set(updates.subscribers)];
-  for (let i = 0; i < recipients.length; i += 5) {
-    await Promise.all(recipients.slice(i, i + 5).map(async id => {
-      try {
-        const subscriber = await client.users.fetch(id);
-        await subscriber.send({ embeds: [embed] });
-      } catch (error) {
-        console.warn("[MOLLY][UPDATES] No se pudo notificar al suscriptor " + id + ":", error?.message || error);
-      }
-    }));
-  }
-  return true;
-}
 
 export async function handleSocialInteraction(interaction) {
   if (interaction.isChatInputCommand()) {
@@ -284,22 +240,6 @@ export async function handleSocialInteraction(interaction) {
       );
       await interaction.reply({ content: "🐾 **Personalización de Molly en este servidor**\nLos cambios solo afectan a este servidor. Se aplican mediante las opciones de perfil de miembro que ofrece Discord.", components: [row], ephemeral: true });
       return true;
-    }
-    if (interaction.commandName === "updates") {
-      const action = interaction.options.getSubcommand();
-      if (action === "subscribe") {
-        if (!updates.subscribers.includes(interaction.user.id)) updates.subscribers.push(interaction.user.id);
-        writeJson(UPDATES_PATH, updates);
-        await interaction.reply({ content: "🔔 Te suscribiste a las novedades de Molly. Podés salir con /updates unsubscribe.", ephemeral: true });
-        return true;
-      }
-      if (action === "unsubscribe") {
-        updates.subscribers = updates.subscribers.filter(id => id !== interaction.user.id);
-        writeJson(UPDATES_PATH, updates);
-        await interaction.reply({ content: "🔕 Ya no recibirás novedades por mensaje privado.", ephemeral: true });
-        return true;
-      }
-
     }
   }
 
