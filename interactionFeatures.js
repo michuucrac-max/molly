@@ -108,12 +108,30 @@ async function saveCatalog(){
  fs.renameSync(tmp,CATALOG);
  if(isDatabaseReady())await setStoredJson("interaction-links.json",catalog);
 }
+function isAnimationUrl(rawUrl){
+ try{
+  const url=new URL(String(rawUrl));
+  if(url.protocol!=="https:")return false;
+  // Discord/tenor/klipy can serve animated GIFs as MP4 or WebM, including
+  // images-ext proxy URLs whose path contains the original media URL.
+  return /\.(?:gif|gifv|mp4|webm)(?:$|[?#/])/i.test(url.href);
+ }catch{return false;}
+}
 function getMessageGifUrls(message){
  const attachments=[...(message.attachments?.values?.()||[])];
- const attachmentGifs=attachments.filter(file=>String(file.contentType||"").toLowerCase()==="image/gif"||String(file.name||"").toLowerCase().endsWith(".gif")).map(file=>file.url);
- const embedGifs=(message.embeds||[]).flatMap(embed=>[embed.image?.url,embed.thumbnail?.url,embed.video?.url]).filter(url=>typeof url==="string"&&/\.gif(?:[?#]|$)/i.test(url));
- const linkedGifs=(String(message.content||"").match(/https:\/\/[^\s<>]+/gi)||[]).filter(url=>/\.gif(?:[?#]|$)/i.test(url));
- return [...new Set([...attachmentGifs,...embedGifs,...linkedGifs])];
+ const attachmentGifs=attachments
+  .filter(file=>{
+   const type=String(file.contentType||"").toLowerCase();
+   const name=String(file.name||"").toLowerCase();
+   return type.startsWith("image/gif")||type.startsWith("video/")||/\.(?:gif|gifv|mp4|webm)$/i.test(name);
+  })
+  .map(file=>file.url);
+ const embedMedia=(message.embeds||[]).flatMap(embed=>[
+  embed.image?.url,embed.thumbnail?.url,embed.video?.url,embed.url
+ ]);
+ // Accept both plain links and Discord Markdown links such as [GIF](https://...mp4).
+ const linkedMedia=(String(message.content||"").match(/https:\/\/[^\s<>\])]+/gi)||[]);
+ return [...new Set([...attachmentGifs,...embedMedia,...linkedMedia].filter(isAnimationUrl))];
 }
 async function ingestInteractionLibraryMessage(message,{confirm=false}={}){
  if(!message||message.author?.bot||message.channelId!=="1579210470450143403")return {handled:false,added:0};
@@ -129,7 +147,7 @@ async function ingestInteractionLibraryMessage(message,{confirm=false}={}){
    return {handled:true,added:0};
   }
   if(confirm&&[...(message.attachments?.values?.()||[])].length){
-   await message.reply("Solo puedo registrar archivos GIF o enlaces directos a GIF en esta biblioteca.").catch(()=>{});
+   await message.reply("Solo puedo registrar GIF y animaciones MP4/WebM o enlaces directos a esos archivos.").catch(()=>{});
    return {handled:true,added:0};
   }
   return {handled:false,added:0};
@@ -154,7 +172,7 @@ async function ingestInteractionLibraryMessage(message,{confirm=false}={}){
  catalog.actions[action]=entry;
  if(added)await saveCatalog();
  if(confirm)await message.reply(added
-  ? "✅ ¡GIF recibido y guardado en PostgreSQL! Añadí **"+added+"** a **"+(entry.label||action)+"**. Esta categoría tiene ahora **"+entry.links.length+"** GIF."
+  ? "✅ ¡Animación recibida y guardada en PostgreSQL. Añadí **"+added+"** archivo(s) a **"+(entry.label||action)+"**. Esta categoría tiene ahora **"+entry.links.length+"** elementos."
   : "ℹ️ Ese GIF ya estaba guardado en **"+(entry.label||action)+"**; no creé un duplicado.").catch(()=>{});
  return {handled:true,added};
 }
