@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
-import { registerInteraction } from "./logic.js";
+import { registerInteraction, getProfile } from "./logic.js";
 
 const FILE=path.resolve("./interaction-data.json");
 const CATALOG=path.resolve("./interaction-links.json");
@@ -11,7 +11,7 @@ function read(file,fallback){try{return JSON.parse(fs.readFileSync(file,"utf8"))
 let data=isDatabaseReady()?(await getStoredJson("interaction-data.json",null)??read(FILE,DEFAULT)):read(FILE,DEFAULT);
 data.guilds||={};data.users||={};data.marriages||={};
 async function save(){const tmp=FILE+".tmp";fs.writeFileSync(tmp,JSON.stringify(data,null,2));fs.renameSync(tmp,FILE);if(isDatabaseReady())await setStoredJson("interaction-data.json",data);}
-function profile(id){data.users[id]||={given:0,received:0,actions:{}};return data.users[id];}
+function profile(id){const p=getProfile(id);return {given:Object.values(p.interactions?.given||{}).reduce((a,b)=>a+Number(b||0),0),received:Object.values(p.interactions?.received||{}).reduce((a,b)=>a+Number(b||0),0),actions:p.interactions?.given||{}};}
 let catalog=read(CATALOG,{});
 catalog.actions ||= {};
 const ACTION_DEFINITIONS = {
@@ -171,10 +171,8 @@ export async function handleInteractionFeatures(i){
   if(target.bot||target.id===i.user.id){await i.reply({content:"Menciona a otra persona; no puedes enviarte una interacción a ti mismo ni a un bot.",ephemeral:true});return true;}
   const action=i.commandName,config=catalog.actions?.[action],urls=(config?.links||[]).filter(validUrl);
   if(!urls.length){await i.reply({content:"Esta interacción todavía no tiene GIF configurados.",ephemeral:true});return true;}
-  const sender=profile(i.user.id),receiver=profile(target.id);
-  sender.given++;receiver.received++;sender.actions[action]=(sender.actions[action]||0)+1;
   registerInteraction(i.user.id,action,target.id,{countGif:true});
-  await save();
+  const sender=profile(i.user.id),receiver=profile(target.id);
   await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 "+(config.label||slashAction[0])+" · Molly")
    .setDescription("**"+i.user.username+"** "+(config.label||slashAction[0]).toLowerCase()+" a **"+target.username+"**.")
    .setImage(pick(urls)).setFooter({text:"Interacciones conectadas a tu perfil"})],
@@ -246,7 +244,8 @@ export async function handleInteractionPrefix(message,command,args=[]){
  if(!target||target.bot||target.id===message.author.id){await message.reply("Menciona a una persona válida para la interacción.");return true;}
  const config=catalog.actions?.[action],urls=(config?.links||[]).filter(validUrl);
  if(!urls.length){await message.reply("La interacción está disponible, pero todavía no tiene GIF configurados en la biblioteca local.");return true;}
- const sender=profile(message.author.id),receiver=profile(target.id);sender.given++;receiver.received++;sender.actions[action]=(sender.actions[action]||0)+1;registerInteraction(message.author.id,action,target.id,{countGif:true});await save();
+ registerInteraction(message.author.id,action,target.id,{countGif:true});
+ const sender=profile(message.author.id),receiver=profile(target.id);
  await message.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setDescription("**"+message.author.username+"** ha enviado **"+(config.label||action)+"** a **"+target.username+"**.").setImage(pick(urls)).setFooter({text:sender.given+" enviadas · "+receiver.received+" recibidas"})],components:[buttons(action,message.author.id)],allowedMentions:{parse:[]}});
  return true;
 }
