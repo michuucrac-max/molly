@@ -795,3 +795,11 @@ Los administradores pueden registrar su servidor de tres formas: desde el botón
 - La sincronización de documentación de Discord ahora actualiza los mensajes existentes, crea las partes que falten y retira únicamente las partes antiguas sobrantes de la documentación de Molly.
 - El mensaje informativo se edita si ya existe o se crea si todavía no hay uno.
 - La sincronización se ejecuta al iniciar Molly, después de que Discord esté listo. Para publicar, el bot necesita permisos de ver canal, leer historial, enviar mensajes y publicar enlaces según el canal.
+
+## 19. Correcciones de sincronización y páginas públicas (0.40.14)
+
+- La sincronización del canal informativo busca publicaciones en texto y embeds, y selecciona la publicación oficial más reciente para editarla. Esto evita que una publicación antigua quede modificada mientras la más reciente permanece igual.
+- La sincronización de documentación reconoce las publicaciones oficiales existentes en texto y embeds para poder actualizarlas.
+- La ficha pública de cada servidor usa respuestas sin caché para reflejar los cambios guardados sin esperar al vencimiento de una copia anterior.
+- Los diseños «Amplio» y «Minimalista» ahora modifican la presentación de la ficha pública.
+- Para que estos cambios lleguen al sitio y a Discord, Render debe desplegar el commit y Molly debe iniciar con la versión nueva. El bot necesita permisos de ver canal, leer historial, enviar mensajes y publicar enlaces.
