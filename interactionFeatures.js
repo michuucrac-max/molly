@@ -47,7 +47,17 @@ const ACTION_DEFINITIONS = {
  shrug:["Encogerse de hombros",["shrug"]],
  facepalm:["Facepalm",["facepalm"]],
  stare:["Mirar fijamente",["stare"]],
- wavehand:["Saludar con la mano",["wave hand"]]
+ wavehand:["Saludar con la mano",["wave hand"]],
+ handshake:["Dar la mano",["handshake","shake hands"]],
+ fistbump:["Chocar puños",["fist bump","fist-bump","fistbump"]],
+ nuzzle:["Frotar la nariz",["nuzzle","nuzzles"]],
+ pout:["Hacer puchero",["pout","pouts"]],
+ nod:["Asentir",["nod","nods"]],
+ clap:["Aplaudir",["clap","claps"]],
+ happy:["Alegrarse",["happy"]],
+ confused:["Confundirse",["confused"]],
+ scared:["Asustarse",["scared"]],
+ sleep:["Dormir",["sleep","sleeps"]]
 };
 for (const [key,[label]] of Object.entries(ACTION_DEFINITIONS)) {
  const entry=catalog.actions[key] ||= {label,links:[]};
