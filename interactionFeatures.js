@@ -48,8 +48,10 @@ export async function handleInteractionLibraryMessage(message){
  const known=new Set(entry.links.map(value=>String(value).split("?")[0]));
  let added=0;
  for(const file of gifFiles){
-  if(!/^https:\/\//i.test(file.url)||known.has(file.url.split("?")[0]))continue;
-  entry.links.push(file.url);known.add(file.url.split("?")[0]);added++;
+  let stableUrl="";
+  try { const parsed=new URL(file.url); if(!["cdn.discordapp.com","media.discordapp.net"].includes(parsed.hostname))continue; parsed.search="";parsed.hash="";stableUrl=parsed.toString(); } catch { continue; }
+  if(!stableUrl||known.has(stableUrl))continue;
+  entry.links.push(stableUrl);known.add(stableUrl);added++;
  }
  catalog.actions[action]=entry;
  if(added)await saveCatalog();
