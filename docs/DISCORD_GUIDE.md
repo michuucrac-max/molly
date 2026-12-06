@@ -76,15 +76,7 @@ La configuración de bienvenida se centraliza en el dashboard; el comando antigu
 /security-config configure anti_spam:true max_mensajes:6 timeout_minutos:10
 ```
 
-### Publicar la guía en el canal oficial
-
-Un administrador con permiso **Gestionar servidor** puede ejecutar `/docs publish`. Molly lee `docs/DISCORD_GUIDE.md` y publica el contenido como una secuencia de embeds en el canal oficial configurado. El progreso se guarda para reanudar una publicación interrumpida y la versión ya publicada no se duplica. Esta acción es manual: Molly no publica la guía automáticamente al iniciar.
-
-Ejemplo:
-
-```text
-/docs publish
-```
+La documentación de este canal se actualiza automáticamente con embeds cuando Molly inicia una versión nueva. No hace falta ejecutar un comando de publicación.
 
 ## 3. Configuración de comunidad
 
@@ -234,7 +226,7 @@ Cooldowns predeterminados: trabajo 15 minutos; minería, pesca y recolección 10
 
 **Roles por interacción:** `/interactionrole add canal mensaje emoji rol` vincula una reacción con un rol; `remove mensaje emoji` elimina la regla; `list` muestra reglas.
 
-**Sorteos:** `/giveaway start canal premio duracion_minutos [ganadores]` crea un sorteo (1–10080 minutos, 1–10 ganadores); `/giveaway end mensaje_id` lo finaliza manualmente.
+**Sorteos:** existe un solo comando `/giveaway` con dos acciones: `start` publica el sorteo y `end` finaliza uno activo. Ejemplos: `/giveaway start canal:#sorteos premio:Premio duracion_minutos:1440 ganadores:1` y `/giveaway end mensaje_id:123456789012345678`.
 
 ## 12. Voz
 
