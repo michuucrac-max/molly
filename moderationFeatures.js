@@ -39,7 +39,7 @@ const requiredPerm={
  "role-add":PermissionFlagsBits.ManageRoles,"role-remove":PermissionFlagsBits.ManageRoles,
  modlog:PermissionFlagsBits.ManageGuild,case:PermissionFlagsBits.ModerateMembers
 };
-const has=(m,p)=>Boolean(m?.permissions?.has(PermissionFlagsBits.Administrator)||m?.permissions?.has(p));
+const has=(interaction,p)=>Boolean(interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)||interaction.memberPermissions?.has(p));
 function createCase(d,action,targetId,moderatorId,reason,extra={}){const entry={id:d.nextCase++,action,targetId:String(targetId),moderatorId:String(moderatorId),reason:String(reason||"Sin motivo indicado").slice(0,500),createdAt:new Date().toISOString(),...extra};d.cases.push(entry);if(d.cases.length>1000)d.cases.splice(0,d.cases.length-1000);return entry;}
 async function log(guild,d,entry){if(!d.logChannelId)return;const ch=await guild.channels.fetch(d.logChannelId).catch(()=>null);if(!ch?.isTextBased?.()||!ch.send)return;const e=new EmbedBuilder().setColor(0xE8A8D8).setTitle("Registro de moderación · Caso #"+entry.id).addFields({name:"Acción",value:entry.action,inline:true},{name:"Usuario / recurso",value:String(entry.targetId),inline:true},{name:"Moderador",value:"<@"+entry.moderatorId+">",inline:true},{name:"Motivo",value:entry.reason}).setTimestamp(new Date(entry.createdAt));await ch.send({embeds:[e],allowedMentions:{parse:[]}}).catch(()=>{});}
 async function record(guild,d,action,targetId,moderatorId,reason,extra={}){const entry=createCase(d,action,targetId,moderatorId,reason,extra);await save();await log(guild,d,entry);return entry;}
@@ -54,7 +54,8 @@ export async function handleModerationSlash(i){
  const bot=await i.guild.members.fetchMe().catch(()=>null),actor=await i.guild.members.fetch(i.user.id).catch(()=>null);
  try{
   if(["warn","timeout","untimeout","kick","ban","nick","reset-nick","role-add","role-remove"].includes(sub)){
-   if(!target){await reply("No encontré al miembro en este servidor.");return true;}\n   if(!actor){await reply("No pude comprobar tu rol dentro del servidor.");return true;}
+   if(!target){await reply("No encontré al miembro en este servidor.");return true;}
+   if(!actor){await reply("No pude comprobar tu rol dentro del servidor.");return true;}
    if(target.id===actor.id||target.id===i.guild.ownerId){await reply("No puedes aplicar esta acción a ese miembro.");return true;}
    if(actor.id!==i.guild.ownerId&&actor.roles.highest.comparePositionTo(target.roles.highest)<=0){await reply("Tu rol debe estar por encima del rol del miembro.");return true;}
    if(!bot||bot.roles.highest.comparePositionTo(target.roles.highest)<=0){await reply("El rol de Molly debe estar por encima del rol del miembro.");return true;}
