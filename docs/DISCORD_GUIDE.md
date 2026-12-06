@@ -770,3 +770,8 @@ No concedas Administrador por comodidad. Otorga únicamente permisos que cada m�
 
 ---
 **Fin del catálogo extendido.** La lista de comandos puede evolucionar con nuevas versiones. La interfaz Slash de Discord es la referencia final de opciones y campos disponibles.
+
+
+## Sincronización automática de información en Discord
+
+Al iniciar una nueva versión, Molly intenta actualizar las publicaciones existentes en los canales oficiales de documentación e información. Edita únicamente mensajes enviados por Molly; no crea publicaciones nuevas ni modifica mensajes de otros usuarios. La sincronización funciona con PostgreSQL o con almacenamiento local. Si no encuentra un mensaje que pueda editar, o faltan permisos, lo registra en los logs para que pueda corregirse sin duplicar publicaciones.
