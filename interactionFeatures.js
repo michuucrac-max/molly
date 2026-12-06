@@ -232,22 +232,3 @@ export async function handleInteractionFeatureButton(i){
  }
  return false;
 }
-
-export async function handleInteractionPrefix(message,command,args=[]){
- if(!message.guild||message.author.bot)return false;
- if(command==="interactions"){
-  const mentioned=message.mentions.users.first(),p=profile(mentioned?.id||message.author.id);
-  await message.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interacciones de "+(mentioned?.username||message.author.username)).addFields({name:"Enviadas",value:String(p.given),inline:true},{name:"Recibidas",value:String(p.received),inline:true}).setDescription(Object.entries(p.actions||{}).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>"• "+(catalog.actions[k]?.label||k)+": "+v).join("\n")||"Aún no hay interacciones registradas.")]});return true;
- }
- const directAction=findAction(command);
- if(!directAction)return false;
- const action=directAction;
- const target=message.mentions.users.first()||message.guild.members.cache.get(String(args[0]||"").replace(/[<@!>]/g,""))?.user;
- if(!target||target.bot||target.id===message.author.id){await message.reply("Menciona a una persona válida para la interacción.");return true;}
- const config=catalog.actions?.[action],urls=(config?.links||[]).filter(validUrl);
- if(!urls.length){await message.reply("La interacción está disponible, pero todavía no tiene GIF configurados en la biblioteca local.");return true;}
- registerInteraction(message.author.id,action,target.id,{countGif:true});
- const sender=profile(message.author.id),receiver=profile(target.id);
- await message.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setDescription("**"+message.author.username+"** ha enviado **"+(config.label||action)+"** a **"+target.username+"**.").setImage(pick(urls)).setFooter({text:sender.given+" enviadas · "+receiver.received+" recibidas"})],components:[buttons(action,message.author.id)],allowedMentions:{parse:[]}});
- return true;
-}
