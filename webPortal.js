@@ -11,7 +11,7 @@ import { getSavedEmbeds, saveEmbedTemplate } from "./embedStorage.js";
 import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "./ticketFeatures.js";
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "./automodFeatures.js";
 import { getModerationDashboardSettings, updateModerationLogChannel } from "./moderationFeatures.js";
-import { getWebApplicationForm, getWebApplicationSettings, listWebApplicationForms, createWebApplicationForm, updateWebApplicationForm, publishWebApplicationPanel, flushEngagementStorage, submitWebApplication, notifyApplicationResponse, deleteApplicationForm } from "./engagementFeatures.js";
+import { getWebApplicationForm, getWebApplicationSettings, listWebApplicationForms, createWebApplicationForm, updateWebApplicationForm, publishWebApplicationPanel, flushEngagementStorage, submitWebApplication, notifyApplicationResponse, deleteApplicationForm, canManageApplications, canManageApplicationForm } from "./engagementFeatures.js";
 
 const SESSION_KEY = "molly-web-sessions.json";
 const DIRECTORY_KEY = "molly-server-directory.json";
