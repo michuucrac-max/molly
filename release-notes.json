@@ -363,5 +363,9 @@
   "0.40.34": {
     "title": "Dashboard más claro y registro simplificado",
     "description": "Se reorganizaron las categorías del dashboard de Discord y de la web, el registro de Molly Servers ahora usa /register y los mensajes de interacciones tienen frases más naturales."
+  },
+  "0.40.35": {
+    "title": "Corrección de la biblioteca de GIF",
+    "description": "Se corrigió la detección de acciones al guardar GIF: ahora los nombres se reconocen aunque el catálogo se cargue desde PostgreSQL después del inicio. También se conservan las acciones definidas independientemente del contenido inicial del archivo local."
   }
 }
