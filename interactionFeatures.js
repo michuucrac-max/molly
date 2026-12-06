@@ -14,7 +14,7 @@ function profile(id){data.users[id]||={given:0,received:0,actions:{}};return dat
 const catalog=read(CATALOG,{});
 const actionNames=Object.keys(catalog.actions||{});
 const interact=new SlashCommandBuilder().setName("interact").setDescription("Enviar una interacción social con GIF.")
- .addStringOption(o=>o.setName("accion").setDescription("Tipo de interacción").setRequired(true).addChoices(...actionNames.slice(0,25).map(x=>({name:x,value:x}))))
+ .addStringOption(o=>o.setName("accion").setDescription("Tipo de interacción").setRequired(true).addChoices(...actionNames.slice(0,25).map(x=>({name:String(catalog.actions[x]?.label||x).slice(0,100),value:x}))))
  .addUserOption(o=>o.setName("usuario").setDescription("Persona con quien interactuar").setRequired(true));
 const stats=new SlashCommandBuilder().setName("interactions").setDescription("Consultar tus estadísticas de interacciones.")
  .addUserOption(o=>o.setName("usuario").setDescription("Consultar a otra persona"));
