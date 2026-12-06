@@ -371,5 +371,9 @@
   "0.40.36": {
     "title": "Biblioteca de GIF automática y recuperación del historial",
     "description": "• Al enviar GIF después de seleccionar una categoría en el canal de biblioteca, Molly confirma su recepción y los guarda automáticamente en PostgreSQL.\\n• Al iniciar, Molly revisa el historial anterior del canal e importa los GIF que aún no estaban registrados, evitando duplicados.\\n• Los GIF nuevos quedan disponibles para los comandos sociales sin reiniciar el bot."
+  },
+  "0.40.37": {
+    "title": "Biblioteca de interacciones compatible con GIF, MP4 y WebM",
+    "description": "• La biblioteca reconoce GIF tradicionales y animaciones MP4/WebM, incluidos enlaces multimedia de Klipy servidos mediante el proxy de Discord.\n• Al seleccionar una categoría y enviar una animación, Molly confirma el registro después de guardarlo en PostgreSQL.\n• La importación del historial del canal también procesa estos formatos, por lo que puede recuperar animaciones publicadas antes de esta actualización."
   }
 }
