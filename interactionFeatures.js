@@ -276,8 +276,11 @@ export async function handleInteractionFeatures(i){
   if(target.bot||target.id===i.user.id){await i.reply({content:"Menciona a otra persona; no puedes enviarte una interacción a ti mismo ni a un bot.",ephemeral:true});return true;}
   const action=i.commandName,config=catalog.actions?.[action],urls=(config?.links||[]).filter(validUrl);
   if(!urls.length){await i.reply({content:"Esta interacción todavía no tiene GIF configurados.",ephemeral:true});return true;}
+  // MP4/WebM conversion can take longer than Discord's initial response window.
+  // Acknowledge immediately, then edit the deferred response with the finished embed.
+  await i.deferReply();
   const media=await prepareInteractionMedia(pick(urls)).catch(error=>{console.error("[MOLLY][GIF] No se pudo preparar la animación:",error.message);return null;});
-  if(!media){await i.reply({content:"No pude preparar esta animación para mostrarla dentro del embed. Inténtalo con otro GIF.",ephemeral:true});return true;}
+  if(!media){await i.editReply({content:"No pude preparar esta animación para mostrarla dentro del embed. Inténtalo con otro GIF."});return true;}
   registerInteraction(i.user.id,action,target.id,{countGif:true});
   const sender=profile(i.user.id),receiver=profile(target.id);
   const interactionEmbed=new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 "+(config.label||slashAction[0])+" · Molly")
@@ -285,7 +288,7 @@ export async function handleInteractionFeatures(i){
    .setFooter({text:"Molly · Interacciones de la comunidad"});
   interactionEmbed.setImage(media.image);
   interactionCountersEmbed(interactionEmbed,i.user.username,target.username,action,sender,receiver);
-  await i.reply({embeds:[interactionEmbed],files:media.files,
+  await i.editReply({embeds:[interactionEmbed],files:media.files,
    components:[buttons(action,i.user.id,target.id)],allowedMentions:{parse:[]}});
   return true;;
  }
@@ -331,8 +334,10 @@ export async function handleInteractionFeatureButton(i){
   if(i.user.id!==targetId){await i.reply({content:"Este botón es para la persona que recibió la interacción.",ephemeral:true});return true;}
   const urls=(catalog.actions?.[action]?.links||[]).filter(validUrl);
   if(!urls.length){await i.reply({content:"No hay GIF disponibles para esta acción.",ephemeral:true});return true;}
+  // Acknowledge before converting the media so Discord does not expire the button interaction.
+  await i.deferReply();
   const media=await prepareInteractionMedia(pick(urls)).catch(error=>{console.error("[MOLLY][GIF] No se pudo preparar la respuesta:",error.message);return null;});
-  if(!media){await i.reply({content:"No pude preparar esta animación para mostrarla dentro del embed.",ephemeral:true});return true;}
+  if(!media){await i.editReply({content:"No pude preparar esta animación para mostrarla dentro del embed."});return true;}
   registerInteraction(i.user.id,action,originalId,{countGif:true});
   const sender=profile(i.user.id),target=profile(originalId);
   const replyEmbed=new EmbedBuilder().setColor(0xE8A8D8).setTitle("💗 Interacción correspondida")
@@ -340,7 +345,7 @@ export async function handleInteractionFeatureButton(i){
    .setFooter({text:"Molly · Interacciones de la comunidad"});
   replyEmbed.setImage(media.image);
   interactionCountersEmbed(replyEmbed,i.user.username,"<@"+originalId+">",action,sender,target);
-  await i.reply({embeds:[replyEmbed],files:media.files,allowedMentions:{parse:[]}});
+  await i.editReply({embeds:[replyEmbed],files:media.files,allowedMentions:{parse:[]}});
   return true;;
  }
  if(i.customId.startsWith("molly_wedding:")){
