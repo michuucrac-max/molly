@@ -266,7 +266,7 @@ Prefijo predeterminado: `m;`. Se cambia con `/prefix`.
 - Consejo: `m;tip`, `m;thought`, `m;consejo`.
 - Placeholders: `m;placeholders`, `m;variables`.
 - Perfil: `m;profile`, `m;perfil`.
-- Imagen: `m;imageurl`, `m;imagen`, `m;img`.
+- Imagen: `m;fileurl`, `m;upload`, `m;uploadfile`, `m;imageurl`, `m;imagen`, `m;img`.
 
 Economía con prefijo: `balance/bal`, `inventory/inv/inventory`, `wordgame/word`, `work`, `mine/minar`, `fish/pescar`, `gather/recolectar`, `shop/tienda`, `buy/comprar`, `sell/vender`, `adventure/aventura`, `coin-daily`, `economy/economia`, `coin-leaderboard`.
 
@@ -674,7 +674,7 @@ Consulta el prefijo actual. Para cambiarlo, utiliza `/prefix nuevo: !`. Para vol
 - `m;tip`, `m;thought`, `m;consejo`: consejo aleatorio.
 - `m;placeholders`, `m;variables`: lista de variables.
 - `m;profile`, `m;perfil`: perfil.
-- `m;imageurl`, `m;imagen`, `m;img`: flujo de enlace de imagen, si está habilitado para el tipo de mensaje.
+- `m;imageurl`, `m;imagen`, `m;img`: flujo de enlace de archivo para cualquier adjunto.
 **Ejemplo:** `m;rank`.
 
 ### Economía con prefijo
