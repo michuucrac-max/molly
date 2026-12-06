@@ -36,18 +36,52 @@ Para empezar:
 | `/profile [usuario]` | Consulta tu perfil o el de otro usuario. |
 | `/leaderboard` | Muestra la clasificación de experiencia del servidor. |
 | `/placeholders` | Consulta variables disponibles para mensajes compatibles. |
-| `/imageurl archivo` | Sube un adjunto de imagen y devuelve un enlace CDN público. Límite de 7 MB. |
-| `/recordatorio` | Consulta cuándo corresponde el siguiente recordatorio de bump. |
+| `/upload-image archivo` | Sube un adjunto de imagen y devuelve un enlace CDN público. Límite de 7 MB. |
+| `/bump-reminder` | Consulta cuándo corresponde el siguiente recordatorio de bump. |
 | `/bump` | Destaca el servidor en Molly Servers. |
 | `/security` | Consulta el estado de seguridad del servidor. |
 
+### Cambios de nombres y comandos agrupados en 0.40.0
+
+| Nombre anterior | Nombre actual | Uso |
+|---|---|---|
+| `/recordatorio` | `/bump-reminder` | Consultar el próximo recordatorio de bump. |
+| `/imageurl` | `/upload-image` | Guardar una imagen adjunta y recibir su enlace. |
+| `/tagrole` | `/tag-role` | Configurar el rol automático por etiqueta. |
+| `/community set` | `/community setup` | Configurar canales y mensajes de comunidad. |
+| `/community-test` | `/community test` | Probar eventos desde el grupo Comunidad. |
+| `/community-setup` | `/social-config` | Abrir herramientas sociales avanzadas. |
+| `/serverstatus` | `/server-info` | Consultar información del servidor. |
+| `/bag` | `/inventory` | Consultar los objetos de tu bolsa. |
+| `/crime` | `/adventure` | Iniciar una aventura narrativa ficticia. |
+| `/daily` | `/coin-daily` | Reclamar monedas diarias. |
+| `/economy-top` | `/coin-leaderboard` | Ver la clasificación de monedas. |
+
+La configuración de bienvenida se centraliza en el dashboard; el comando antiguo `/configurar bienvenida` deja de aparecer. Para el estado de seguridad usa `/security`; `/security-config configure` modifica Honeypot y anti-spam.
+
+**Ejemplos de uso:**
+
+```text
+/community setup bienvenida:#bienvenida despedida:#salidas
+/community test evento:welcome
+/bump-reminder
+/upload-image archivo:[adjunta una imagen]
+/social-config
+/inventory
+/adventure actividad:prank
+/coin-daily
+/coin-leaderboard
+/server-info
+/tag-role set rol:@Miembros
+/security-config configure anti_spam:true max_mensajes:6 timeout_minutos:10
+```
 ## 3. Configuración de comunidad
 
-- `/configurar bienvenida`: abre el panel de bienvenida.
-- `/community set`: alternativa para configurar canales y mensajes de bienvenida, despedida, boosts y registros.
+- `/dashboard → Comunidad → Bienvenida`: abre el panel de bienvenida.
+- `/community setup`: alternativa para configurar canales y mensajes de bienvenida, despedida, boosts y registros.
 - `/community thoughts`: programa consejos aleatorios. Requiere canal, intervalo de 30 a 10080 minutos y activación.
 - `/community status`: consulta la configuración de comunidad.
-- `/community-test evento`: envía una muestra de `welcome`, `welcomeDm`, `goodbye`, `boost` o `logs`.
+- `/community test evento`: envía una muestra de `welcome`, `welcomeDm`, `goodbye`, `boost` o `logs`.
 - `/prefix [nuevo]`: consulta o cambia el prefijo. Admite entre 1 y 5 caracteres, sin espacios ni menciones. Usa `reset` para volver a `m;`.
 
 ### Eventos disponibles desde el dashboard
@@ -78,7 +112,7 @@ Chat Revival permite activar el aviso, elegir canal, rol, mensaje y minutos de i
 - `/verification disable`: desactiva la verificación.
 - `/verification status`: consulta su configuración.
 - `/security-config set`: configura canal trampa, acción de honeypot (banear o eliminar), días de historial (0–7), anti-spam, máximo de mensajes (3–20 por ventana de 6 segundos) y timeout (1–1440 minutos).
-- `/security-config status`: consulta seguridad.
+- `/security`: consulta seguridad.
 - `/automod configurar`: activa/desactiva AutoMod y ajusta spam, enlaces, invitaciones, mayúsculas, menciones, palabras bloqueadas separadas por comas y timeout (1–1440 minutos).
 - `/automod estado`: consulta AutoMod.
 - `/ban usuario [motivo]`: banea a un miembro.
@@ -88,8 +122,8 @@ Chat Revival permite activar el aviso, elegir canal, rol, mensaje y minutos de i
 - `/autoreact add palabra emoji`: añade una autorreacción.
 - `/autoreact remove palabra`: elimina una regla.
 - `/autoreact list`: muestra las reglas.
-- `/tagrole set rol`: configura el rol automático por etiqueta.
-- `/tagrole disable`: desactiva esa asignación.
+- `/tag-role set rol`: configura el rol automático por etiqueta.
+- `/tag-role disable`: desactiva esa asignación.
 
 AutoMod no reemplaza al equipo de moderación. Ajusta una regla a la vez, revisa falsos positivos y limita el acceso a la configuración de seguridad.
 
@@ -114,7 +148,7 @@ AutoMod no reemplaza al equipo de moderación. Ajusta una regla a la vez, revisa
 - `/counter eliminar canal_id`: elimina un contador.
 - `/counting configurar canal [inicio]`: configura un canal de texto y un primer número opcional (1–1.000.000).
 - `/counting estado`: muestra el conteo actual.
-- `/serverstatus`: consulta el estado del servidor.
+- `/server-info`: consulta el estado del servidor.
 
 ## 7. Tickets y formularios
 
@@ -155,7 +189,7 @@ Guardar una plantilla no la publica. Después de guardar, selecciona un canal y 
 |---|---|
 | `/economy` | Guía de economía. |
 | `/balance` | Consulta monedas. |
-| `/bag` | Abre inventario. |
+| `/inventory` | Abre inventario. |
 | `/wordgame` | Desafío de palabras. |
 | `/openbox` | Abre una caja disponible. |
 | `/work [puesto]` | Trabajo interactivo: Maid, Herrero, Panadero, Jardinero o Mensajero. |
@@ -165,9 +199,9 @@ Guardar una plantilla no la publica. Después de guardar, selecciona un canal y 
 | `/shop` | Visita la tienda. |
 | `/buy objeto` | Compra un objeto de la tienda. |
 | `/sell` | Selecciona objetos para vender. |
-| `/crime actividad` | Aventura ficticia: Travesura, Paquete misterioso, Acertijo de la bóveda o Misterio del museo. |
-| `/daily` | Recompensa diaria de monedas. |
-| `/economy-top` | Clasificación de monedas. |
+| `/adventure actividad` | Aventura ficticia: Travesura, Paquete misterioso, Acertijo de la bóveda o Misterio del museo. |
+| `/coin-daily` | Recompensa diaria de monedas. |
+| `/coin-leaderboard` | Clasificación de monedas. |
 | `/market view` | Consulta el mercado nocturno. |
 | `/market channel canal` | Configura el canal de anuncios. |
 
@@ -183,7 +217,7 @@ El mercado nocturno puede aparecer entre las 20:00 y las 05:00, hora de Colombia
 - `/molly-customize`: personaliza el perfil de Molly en el servidor.
 - `/updates subscribe`: recibe novedades por DM.
 - `/updates unsubscribe`: deja de recibirlas.
-- `/community-setup`: configura mensajes anónimos, respuestas, museo y roles persistentes.
+- `/social-config`: configura mensajes anónimos, respuestas, museo y roles persistentes.
 - `/anonimo mensaje`: publica un mensaje anónimo en el canal configurado (máximo 1800 caracteres).
 - `/sugerencia idea`: envía una sugerencia al equipo de Molly (máximo 1800 caracteres).
 
@@ -215,7 +249,7 @@ Prefijo predeterminado: `m;`. Se cambia con `/prefix`.
 - Perfil: `m;profile`, `m;perfil`.
 - Imagen: `m;imageurl`, `m;imagen`, `m;img`.
 
-Economía con prefijo: `balance/bal`, `inventory/inv/bag`, `wordgame/word`, `openbox`, `work`, `mine/minar`, `fish/pescar`, `gather/recolectar`, `shop/tienda`, `buy/comprar`, `sell/vender`, `crime/crimen`, `econ-daily`, `economy/economia`, `market/mercado`, `economy-top/topmoney`.
+Economía con prefijo: `balance/bal`, `inventory/inv/inventory`, `wordgame/word`, `openbox`, `work`, `mine/minar`, `fish/pescar`, `gather/recolectar`, `shop/tienda`, `buy/comprar`, `sell/vender`, `crime/adventuren`, `econ-daily`, `economy/economia`, `market/mercado`, `economy-top/topmoney`.
 
 Ejemplos:
 ```
@@ -280,7 +314,7 @@ Utiliza el principio de privilegio mínimo: no concedas Administrador si los per
 - No uses mensajes anónimos para acosar o divulgar datos personales.
 - Ajusta AutoMod gradualmente y revisa falsos positivos.
 - Solicita en formularios únicamente los datos necesarios.
-- Los enlaces de `/imageurl` son públicos: no subas archivos privados.
+- Los enlaces de `/upload-image` son públicos: no subas archivos privados.
 
 Para explicaciones detalladas, tablas, ejemplos de configuración y laboratorios interactivos consulta el [manual web completo](https://mitty-stoz.onrender.com/help).
 
@@ -343,9 +377,9 @@ Esta sección amplía el resumen anterior. Cada ejemplo indica qué seleccionar 
 **Ejemplo:** `¡Hola {member}! Te damos la bienvenida a {server}.`
 **Importante:** una variable válida para bienvenida no necesariamente existe en un mensaje de sorteo o ticket.
 
-### `/imageurl archivo` — Enlace de imagen
+### `/upload-image archivo` — Enlace de imagen
 **Para qué sirve:** recibe una imagen adjunta y devuelve un enlace público de CDN.
-**Pasos:** 1) ejecuta `/imageurl`; 2) adjunta el archivo en `archivo`; 3) confirma que sea una imagen apropiada y que no contenga información privada; 4) envía; 5) copia el enlace que devuelve Molly.
+**Pasos:** 1) ejecuta `/upload-image`; 2) adjunta el archivo en `archivo`; 3) confirma que sea una imagen apropiada y que no contenga información privada; 4) envía; 5) copia el enlace que devuelve Molly.
 **Límite documentado:** 7 MB.
 **Privacidad:** el enlace es público. No subas documentos privados, capturas con datos personales ni imágenes que no puedas publicar.
 
@@ -353,22 +387,22 @@ Esta sección amplía el resumen anterior. Cada ejemplo indica qué seleccionar 
 **Para qué sirve:** consulta un resumen del estado de seguridad configurado.
 **Pasos:** ejecuta `/security`, revisa el resumen y, si falta un módulo, abre el dashboard o los comandos de configuración correspondientes.
 
-### `/serverstatus` — Estado del servidor
+### `/server-info` — Estado del servidor
 **Para qué sirve:** muestra estadísticas generales del servidor disponibles para Molly.
-**Pasos:** ejecuta `/serverstatus` y revisa la información. Las cifras pueden depender de la caché de Discord y de los permisos de lectura.
+**Pasos:** ejecuta `/server-info` y revisa la información. Las cifras pueden depender de la caché de Discord y de los permisos de lectura.
 
 ## B. Comunidad, bienvenida y automatizaciones
 
-### `/configurar bienvenida`
+### `/dashboard → Comunidad → Bienvenida`
 **Para qué sirve:** abre el panel de configuración de bienvenida.
 **Pasos:** 1) ejecuta `/configurar`; 2) selecciona el subcomando `bienvenida`; 3) sigue los controles interactivos; 4) elige canal y modalidad; 5) define el texto o embed; 6) guarda; 7) prueba desde el dashboard.
 **Recomendación:** crea primero una bienvenida simple y luego añade imagen, rol y plantilla.
 
-### `/community set`
+### `/community setup`
 **Para qué sirve:** configura canales y mensajes de bienvenida, despedida, boosts y logs.
 **Campos principales:** canales `bienvenida`, `despedida`, `boost`, `logs`; textos `mensaje_bienvenida`, `mensaje_despedida`, `mensaje_boost`; títulos y descripciones de embeds; plantillas guardadas.
-**Pasos:** 1) ejecuta `/community set`; 2) selecciona solo los campos que quieres cambiar; 3) elige canales de texto; 4) escribe mensajes cortos y claros; 5) elige una plantilla por nombre exacto cuando corresponda; 6) envía; 7) revisa el estado y ejecuta pruebas.
-**Ejemplo:** `/community set bienvenida: #bienvenidas mensaje_bienvenida: ¡Hola {member}! Bienvenido a {server}.`
+**Pasos:** 1) ejecuta `/community setup`; 2) selecciona solo los campos que quieres cambiar; 3) elige canales de texto; 4) escribe mensajes cortos y claros; 5) elige una plantilla por nombre exacto cuando corresponda; 6) envía; 7) revisa el estado y ejecuta pruebas.
+**Ejemplo:** `/community setup bienvenida: #bienvenidas mensaje_bienvenida: ¡Hola {member}! Bienvenido a {server}.`
 **Nota:** deja sin seleccionar los campos que no deseas modificar.
 
 ### `/community thoughts`
@@ -381,16 +415,16 @@ Esta sección amplía el resumen anterior. Cada ejemplo indica qué seleccionar 
 ### `/community status`
 Muestra el estado de la configuración de comunidad. Ejecútalo después de cambiar ajustes para comprobar qué canales y mensajes están configurados.
 
-### `/community-test evento`
+### `/community test evento`
 **Para qué sirve:** envía una vista previa de un evento compatible.
 **Eventos:** `welcome`, `welcomeDm`, `goodbye`, `boost`, `logs`.
-**Pasos:** 1) configura el evento; 2) ejecuta `/community-test`; 3) selecciona el evento exacto; 4) envía; 5) revisa el canal o la respuesta de prueba.
-**Ejemplo:** `/community-test evento: welcome`.
+**Pasos:** 1) configura el evento; 2) ejecuta `/community test`; 3) selecciona el evento exacto; 4) envía; 5) revisa el canal o la respuesta de prueba.
+**Ejemplo:** `/community test evento: welcome`.
 **Límite:** una prueba de DM no puede obligar a Discord a aceptar mensajes privados si el destinatario los tiene bloqueados.
 
-### `/recordatorio` y `/bump`
-`/recordatorio` consulta cuándo corresponde el siguiente recordatorio. `/bump` destaca el servidor en Molly Servers cuando la función esté disponible.
-**Pasos:** ejecuta `/bump` cuando corresponda; espera la confirmación; consulta `/recordatorio` para revisar el siguiente momento. El recordatorio automático se configura en el dashboard.
+### `/bump-reminder` y `/bump`
+`/bump-reminder` consulta cuándo corresponde el siguiente recordatorio. `/bump` destaca el servidor en Molly Servers cuando la función esté disponible.
+**Pasos:** ejecuta `/bump` cuando corresponda; espera la confirmación; consulta `/bump-reminder` para revisar el siguiente momento. El recordatorio automático se configura en el dashboard.
 **Configuración web:** activa el módulo, comprueba el intervalo (15–10080 minutos), personaliza el texto y guarda.
 
 ### Chat Revival
@@ -421,7 +455,7 @@ No es un comando independiente: se configura desde el dashboard. Selecciona el c
 **Ejemplo:** `/security-config set anti_spam: true max_mensajes: 6 timeout_minutos: 10`.
 **Advertencia:** una acción de baneo automática es estricta. Revisa cuidadosamente el canal trampa y considera comenzar con eliminación de mensajes.
 
-### `/security-config status`
+### `/security`
 Consulta el estado de Honeypot y anti-spam. Comprueba que el canal trampa y los permisos están correctos antes de confiar en la automatización.
 
 ### `/automod configurar` y `/automod estado`
@@ -449,8 +483,8 @@ Consulta el estado de Honeypot y anti-spam. Comprueba que el canal trampa y los 
 **Listar:** `/autoreact list`.
 **Consejo:** usa palabras específicas para evitar reacciones no deseadas en conversaciones normales.
 
-### `/tagrole set` y `/tagrole disable`
-Configura el rol que Molly asignará por la etiqueta de servidor cuando la función esté disponible. Ejecuta `/tagrole set rol: @Comunidad`, comprueba la jerarquía y desactívalo con `/tagrole disable` si ya no debe asignarse.
+### `/tag-role set` y `/tag-role disable`
+Configura el rol que Molly asignará por la etiqueta de servidor cuando la función esté disponible. Ejecuta `/tag-role set rol: @Comunidad`, comprueba la jerarquía y desactívalo con `/tag-role disable` si ya no debe asignarse.
 
 ## D. Experiencia, niveles y recompensas
 
@@ -546,7 +580,7 @@ Abre la guía del sistema económico. Úsala antes de comenzar para conocer acti
 ### `/balance`
 Muestra tu saldo actual. Ejemplo: `/balance`. También puede utilizarse el alias de prefijo `m;balance`.
 
-### `/bag`
+### `/inventory`
 Abre tu inventario y muestra objetos disponibles. Revisa aquí si tienes herramientas necesarias para minería, pesca o recolección.
 
 ### `/shop` y `/buy objeto`
@@ -563,7 +597,7 @@ Inicia un trabajo interactivo. Puestos documentados: Maid, Herrero, Panadero, Ja
 - `/mine`: minería; requiere pico.
 - `/fish`: pesca; requiere caña.
 - `/gather`: recolección; requiere bolsa.
-**Pasos:** consulta `/bag`; compra la herramienta si falta; ejecuta la actividad; sigue el juego interactivo; revisa los objetos recibidos.
+**Pasos:** consulta `/inventory`; compra la herramienta si falta; ejecuta la actividad; sigue el juego interactivo; revisa los objetos recibidos.
 **Cooldowns predeterminados:** 10 minutos por actividad.
 
 ### `/wordgame`
@@ -575,12 +609,12 @@ Abre una caja disponible y revela su contenido. Comprueba que tienes una caja en
 ### `/sell`
 Abre el flujo para seleccionar objetos que deseas vender. Revisa cantidades y objetos seleccionados antes de confirmar; algunos objetos pueden ser herramientas útiles.
 
-### `/crime actividad`
+### `/adventure actividad`
 Inicia una aventura ficticia interactiva. Las actividades documentadas incluyen Travesura, Paquete misterioso, Acertijo de la bóveda y Misterio del museo. Elige una opción del selector, sigue el flujo y revisa el resultado.
 **Cooldown predeterminado:** 30 minutos. Se trata de una mecánica de juego ficticia, no de instrucciones sobre actividades reales.
 
-### `/daily` y `/economy-top`
-`/daily` reclama la recompensa diaria de monedas; `/economy-top` muestra la clasificación económica.
+### `/coin-daily` y `/coin-leaderboard`
+`/coin-daily` reclama la recompensa diaria de monedas; `/coin-leaderboard` muestra la clasificación económica.
 **Consejo:** revisa el saldo antes de comprar y vuelve a consultar el inventario después de una transacción.
 
 ### `/market view` y `/market channel`
@@ -589,7 +623,7 @@ El mercado predeterminado puede aparecer entre las 20:00 y las 05:00, hora de Co
 
 ## I. Funciones sociales y comunidad
 
-### `/community-setup`
+### `/social-config`
 Abre el panel de configuración de mensajes anónimos, respuestas automáticas, museo de comunidad y roles persistentes. Revisa cada sección, configura un canal de destino, guarda y prueba las funciones con mensajes apropiados.
 
 ### `/anonimo mensaje`
@@ -635,7 +669,7 @@ Consulta el prefijo actual. Para cambiarlo, utiliza `/prefix nuevo: !`. Para vol
 **Ejemplo:** `m;rank`.
 
 ### Economía con prefijo
-Los alias de texto incluyen `balance/bal`, `inventory/inv/bag`, `wordgame/word`, `openbox`, `work`, `mine/minar`, `fish/pescar`, `gather/recolectar`, `shop/tienda`, `buy/comprar`, `sell/vender`, `crime/crimen`, `econ-daily`, `economy/economia`, `market/mercado` y `economy-top/topmoney`.
+Los alias de texto incluyen `balance/bal`, `inventory/inv/inventory`, `wordgame/word`, `openbox`, `work`, `mine/minar`, `fish/pescar`, `gather/recolectar`, `shop/tienda`, `buy/comprar`, `sell/vender`, `crime/adventuren`, `econ-daily`, `economy/economia`, `market/mercado` y `economy-top/topmoney`.
 **Secuencia de ejemplo:** `m;balance` → `m;shop` → `m;buy rusty_pickaxe` → `m;mine`. Usa los nombres de objetos y opciones que aparezcan en la tienda; el ejemplo puede variar según el catálogo vigente.
 
 ## K. Placeholders: referencia ampliada
