@@ -277,13 +277,21 @@ async function loadForms(){
 async function saveForms(publish=false){
  const questions=[...document.querySelectorAll("#form-questions textarea")].map(x=>x.value.trim());
  if(!questions.length||questions.some(x=>!x)){msg("form-message","Agregá al menos una pregunta y completalas todas.",true);return;}
- const body={title:$("form-title").value,description:$("form-description").value,mode:$("form-mode").value,channelId:$("form-channel").value.trim(),questions};
+ const body={title:$("form-title").value.trim(),description:$("form-description").value.trim(),mode:$("form-mode").value,channelId:$("form-channel").value.trim(),questions};
+ if(publish&&!body.channelId){msg("form-message","Seleccioná el canal donde Molly publicará el panel de acceso.",true);return;}
+ const saveButton=$("form-save"),publishButton=$("form-publish");
+ saveButton.disabled=true;publishButton.disabled=true;
  try{
-  await api("/api/dashboard/"+selected+"/forms",{method:"PUT",body:JSON.stringify(body)});
+  const saved=await api("/api/dashboard/"+selected+"/forms",{method:"PUT",body:JSON.stringify(body)});
+  formQuestions=[...(saved.form?.questions||questions)];renderFormQuestions();
+  $("form-preview-link").href="/apply/"+selected;
   $("form-preview-link").hidden=body.mode==="discord";
-  if(publish){const result=await api("/api/dashboard/"+selected+"/forms/publish",{method:"POST",body:"{}"});msg("form-message","✓ Formulario publicado en el canal configurado. El panel ofrece "+(body.mode==="both"?"Discord por DM y formulario web":body.mode==="discord"?"Discord por DM":"formulario web")+".");}
-  else msg("form-message","✓ Formulario guardado. Podés publicarlo cuando esté listo.");
+  if(publish){
+   const result=await api("/api/dashboard/"+selected+"/forms/publish",{method:"POST",body:"{}"});
+   msg("form-message","Formulario publicado correctamente. Canal: "+(result.channelId||body.channelId)+". La publicación incluye "+(body.mode==="both"?"respuestas por Discord y web":body.mode==="discord"?"respuestas por Discord":"respuestas desde la web")+".");
+  }else msg("form-message","Formulario guardado. Las "+questions.length+" preguntas quedaron almacenadas y visibles en la vista previa.");
  }catch(e){msg("form-message",e.message||friendly,true);}
+ finally{saveButton.disabled=false;publishButton.disabled=false;}
 }
 async function loadReminder(){const d=await api("/api/dashboard/"+selected+"/settings");$("reminder-enabled").checked=d.bump.enabled;$("reminder-minutes").value=d.bump.reminderMinutes||120;$("reminder-message").value=d.bump.message||"";$("reminder-bot-id").value=d.bump.botId||"";}
 async function saveReminder(){try{await api("/api/dashboard/"+selected+"/settings",{method:"PUT",body:JSON.stringify({bump:{enabled:$("reminder-enabled").checked,reminderMinutes:Number($("reminder-minutes").value),message:$("reminder-message").value,botId:$("reminder-bot-id").value.trim()}})});msg("reminder-message-status","✓ Recordatorio guardado.");}catch(e){msg("reminder-message-status",friendly,true);}}
