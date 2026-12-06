@@ -74,7 +74,7 @@ import {
 import { handleTicketsInteraction, flushTicketStorage } from "./ticketFeatures.js";
 import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
-import { handleModerationSlash, handleModerationComponent } from "./moderationFeatures.js";
+import { handleModerationSlash, handleModerationComponent, handleModerationPrefix } from "./moderationFeatures.js";
 import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionPrefix } from "./interactionFeatures.js";
 import { handleAutoModerationCommand, handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationPrefix, handleAutoModerationComponent } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools } from "./serverToolsFeatures.js";
@@ -557,6 +557,10 @@ client.on(
             if (["interact","interaction","interactions","interaction-stats"].includes(prefixCommand)) {
                 try { if (await handleInteractionPrefix(message,prefixCommand,prefixParts.slice(1))) return; }
                 catch(error){ console.error("[MOLLY][INTERACTIONS] Error en comando de prefijo:",error); await message.reply("No pude completar esa interacción.").catch(()=>{}); return; }
+            }
+            if (prefixCommand === "mod") {
+                try { if (await handleModerationPrefix(message)) return; }
+                catch(error){ console.error("[MOLLY][MOD] Error abriendo panel:",error); await message.reply("No pude abrir el panel de moderación.").catch(()=>{}); return; }
             }
             if (prefixCommand === "automod") {
                 try { if (await handleAutoModerationPrefix(message)) return; }
