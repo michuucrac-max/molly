@@ -320,5 +320,9 @@
   "0.40.24": {
     "title": "Centro de moderación conectado al dashboard",
     "description": "• Se añade una sección de seguridad en el dashboard para configurar AutoMod, filtros, límites, palabras bloqueadas y dominios permitidos.\n• La web permite ajustar la protección anti-raid, elegir entre alerta y timeout, y configurar excepciones por canal y rol.\n• El canal de registros de moderación se puede seleccionar desde el dashboard y se mantiene sincronizado con /mod modlog.\n• El panel muestra los expedientes recientes y utiliza la misma configuración que los comandos de Discord.\n• Se actualizan el README y el manual web."
+  },
+  "0.40.25": {
+    "title": "Paneles interactivos, bump público e interacciones por prefijo",
+    "description": "• /automod panel y m;automod abren un panel interactivo con botones para activar o pausar filtros y anti-raid, además de un formulario para ajustar límites.\n• Las confirmaciones reales de bump publican un anuncio visible en el canal donde se confirma el bump; las respuestas del comando /bump dejan de ser efímeras.\n• Las interacciones sociales pueden enviarse con /interact y m;interact; m;interactions consulta estadísticas.\n• Se conserva la biblioteca local de GIF sin añadir enlaces inventados."
   }
 }
