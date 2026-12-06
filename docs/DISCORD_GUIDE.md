@@ -59,7 +59,7 @@ Para empezar:
 | `/daily` | `/coin-daily` | Reclamar monedas diarias. |
 | `/economy-top` | `/coin-leaderboard` | Ver la clasificación de monedas. |
 
-La ficha pública de Molly Servers se administra con `/servers register` para publicarla y `/servers edit` para abrir su editor. La página pública de cada servidor permite consultar su información y apariencia. El recordatorio de bump admite configurar el ID del bot que confirma el bump desde Dashboard → Servidor → Recordatorio; no depende de un bot específico.
+La ficha pública de Molly Servers se administra con `/servers register` para publicarla y `/servers edit` para abrir su editor. La página pública de cada servidor permite consultar su información y apariencia. Desde Dashboard → Servidor → Perfil público puedes configurar el banner, el fondo de toda la página, los colores, el diseño, el ajuste del fondo, la opacidad y el oscurecimiento. La vista previa permite comprobar el fondo antes de guardar. Se admiten enlaces HTTPS directos a imágenes, GIF y vídeos MP4, WebM, MOV o M4V; los vídeos se muestran en bucle, silenciados y adaptados a móviles. El recordatorio de bump admite configurar el ID del bot que confirma el bump desde Dashboard → Servidor → Recordatorio; no depende de un bot específico.
 
 La configuración de bienvenida se centraliza en el dashboard; el comando antiguo `/configurar bienvenida` deja de aparecer. Para el estado de seguridad usa `/security`; `/security-config configure` modifica Honeypot y anti-spam.
 
@@ -775,6 +775,10 @@ No concedas Administrador por comodidad. Otorga únicamente permisos que cada m�
 ---
 **Fin del catálogo extendido.** La lista de comandos puede evolucionar con nuevas versiones. La interfaz Slash de Discord es la referencia final de opciones y campos disponibles.
 
+
+## Personalización de páginas públicas de Molly Servers (0.40.11)
+
+En Dashboard → Servidor → Perfil público, cada administrador puede ajustar la apariencia de su propia ficha: colores, título, diseño, banner y fondo de página. Para el fondo, pega un enlace HTTPS directo a una imagen, GIF o vídeo; la vista previa muestra el recurso antes de guardar. También puedes seleccionar el ajuste (cubrir o mostrar completo), la opacidad del medio y el nivel de oscurecimiento superpuesto. Si no aparece la vista previa, comprueba que el enlace sea público, directo y que el proveedor permita cargarlo desde otros sitios. Los vídeos se reproducen en bucle, sin sonido y con reproducción adaptable.
 
 ## Sincronización automática de información en Discord
 
