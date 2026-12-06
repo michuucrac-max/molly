@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.40.8";
+const VERSION="0.40.9";
 const KEY="molly_release_seen_"+VERSION;
-let latestData={version:VERSION,title:"Molly Servers: selección visual de servidores",description:"El selector muestra solo servidores administrados donde Molly ya está instalada, con su icono y portada de Discord cuando están disponibles. La publicación conserva las fichas existentes para evitar duplicados."};
+let latestData={version:VERSION,title:"Molly Servers: páginas públicas y edición integrada",description:"Cada servidor publicado tiene una página personalizable. /servers register publica la ficha y /servers edit abre su editor. Los recordatorios permiten elegir el ID del bot que confirma el bump."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
