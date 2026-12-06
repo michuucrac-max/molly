@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.40.12";
+const VERSION="0.40.13";
 const KEY="molly_release_seen_"+VERSION;
-let latestData={version:VERSION,title:"Molly Servers: personalización visual ampliada",description:"Personalizá el fondo con posición, ajuste, opacidad, oscurecimiento y desenfoque. La vista previa permite revisar los cambios antes de guardar y se aplican a la página pública del servidor."};
+let latestData={version:VERSION,title:"Sincronización de documentación y novedades reparada",description:"Se corrigió la lectura de novedades en la web y la sincronización de documentación en Discord. Molly ahora completa las partes faltantes y actualiza las publicaciones existentes."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
