@@ -1302,7 +1302,7 @@ export async function handleDashboardInteraction(interaction) {
       if(role&&(role.managed||role.id===interaction.guild.id||role.position>=interaction.guild.members.me.roles.highest.position)){
         await interaction.reply({content:"Molly no puede asignar o mencionar ese rol por su jerarquía.",ephemeral:true});return true;
       }
-      if(channel)config.chatRevival.channelIds[interaction.guild.id]=channel.id;
+      if(channel){config.chatRevival.channelIds ||= {};config.chatRevival.channelIds[interaction.guild.id]=channel.id;}
       if(role)config.chatRevival.roleId=role.id;
       if(minutes!==null)config.chatRevival.inactiveMinutes=minutes;
       if(message!==null)config.chatRevival.message=message;
