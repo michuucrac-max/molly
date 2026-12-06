@@ -803,3 +803,10 @@ Los administradores pueden registrar su servidor de tres formas: desde el botón
 - La ficha pública de cada servidor usa respuestas sin caché para reflejar los cambios guardados sin esperar al vencimiento de una copia anterior.
 - Los diseños «Amplio» y «Minimalista» ahora modifican la presentación de la ficha pública.
 - Para que estos cambios lleguen al sitio y a Discord, Render debe desplegar el commit y Molly debe iniciar con la versión nueva. El bot necesita permisos de ver canal, leer historial, enviar mensajes y publicar enlaces.
+
+## 20. Vista previa multimedia y sincronización (0.40.15)
+
+- El editor de Molly Servers muestra una vista previa de la portada con imágenes, GIF animados y vídeos compatibles mediante enlaces HTTPS directos.
+- El fondo de página conserva su vista previa y controles de ajuste, opacidad, posición, oscurecimiento y desenfoque.
+- El sincronizador de Discord actualiza la publicación informativa oficial más reciente y detecta documentación previa tanto en texto como en embeds.
+- Las fichas públicas solicitan datos sin caché y aplican los diseños guardados.
