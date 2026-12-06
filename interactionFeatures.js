@@ -12,7 +12,49 @@ data.guilds||={};data.users||={};data.marriages||={};
 async function save(){const tmp=FILE+".tmp";fs.writeFileSync(tmp,JSON.stringify(data,null,2));fs.renameSync(tmp,FILE);if(isDatabaseReady())await setStoredJson("interaction-data.json",data);}
 function profile(id){data.users[id]||={given:0,received:0,actions:{}};return data.users[id];}
 let catalog=read(CATALOG,{});
-const actionNames=Object.keys(catalog.actions||{});
+catalog.actions ||= {};
+const ACTION_DEFINITIONS = {
+ hug:["Abrazo",["hug","hugs"]],
+ kiss:["Beso",["kiss","kisses"]],
+ pat:["Caricia",["pat pat","headpat","head pat","pat"]],
+ cuddle:["Acurrucarse",["cuddle","cuddles"]],
+ slap:["Bofetada de broma",["slap","slaps"]],
+ highfive:["Chocar los cinco",["high five","high-five","highfive"]],
+ handhold:["Tomarse de la mano",["hand hold","hold hands","handhold"]],
+ bite:["Mordisquito de broma",["bite","bites"]],
+ poke:["Tocar",["poke","pokes"]],
+ wave:["Saludar",["wave","waves","wabe"]],
+ dance:["Bailar",["dance","dances"]],
+ blush:["Sonrojarse",["blush"]],
+ cry:["Llorar",["cry","cries"]],
+ smile:["Sonreír",["smile","smiles"]],
+ bonk:["Golpecito de broma",["bonk","bonks"]],
+ cheer:["Animar",["cheer","cheers"]],
+ laugh:["Reír",["laugh","laughs"]],
+ wink:["Guiñar",["wink","winks"]],
+ nom:["Compartir comida",["nom"]],
+ love:["Enviar cariño",["love"]],
+ boop:["Hacer boop",["boop"]],
+ comfort:["Consolar",["comfort","comforts"]],
+ celebrate:["Celebrar",["celebrate","celebrates"]],
+ salute:["Saludar formalmente",["salute"]],
+ welcome:["Dar la bienvenida",["welcome"]],
+ thank:["Dar las gracias",["thank","thanks"]],
+ highfive:["Chocar los cinco",["high five","high-five","highfive"]],
+ spin:["Dar una vuelta",["spin"]],
+ carry:["Llevar en brazos",["carry"]],
+ feed:["Dar comida",["feed"]],
+ shrug:["Encogerse de hombros",["shrug"]],
+ facepalm:["Facepalm",["facepalm"]],
+ stare:["Mirar fijamente",["stare"]],
+ wavehand:["Saludar con la mano",["wave hand"]]
+};
+for (const [key,[label]] of Object.entries(ACTION_DEFINITIONS)) {
+ const entry=catalog.actions[key] ||= {label,links:[]};
+ entry.label ||= label;
+ entry.links=Array.isArray(entry.links)?entry.links:[];
+}
+const actionNames=Object.keys(catalog.actions).filter(key=>!["wedding","marriage"].includes(key));
 export async function initializeInteractionLibrary(){
  if(!isDatabaseReady())return false;
  const stored=await getStoredJson("interaction-links.json",null).catch(()=>null);
@@ -70,7 +112,7 @@ export async function handleInteractionLibraryMessage(message){
  catalog.actions[action]=entry;
  await saveCatalog();
  await message.reply(added
-  ? "✅ Añadí **"+added+"** GIF a **"+(entry.label||action)+"**. La biblioteca ahora tiene **"+entry.links.length+"** GIF para esta acción."
+  ? "✅ Añadí **"+added+"** GIF a **"+(entry.label||action)+"**. Esta acción ya tiene **"+entry.links.length+"** GIF guardados; puedes seguir añadiendo todos los que quieras."
   : "Esos GIF ya estaban registrados o no pude validar sus enlaces.").catch(()=>{});
  return true;
 }
@@ -87,7 +129,7 @@ const marriage=new SlashCommandBuilder().setName("wedding").setDescription("Sist
 export const interactionSlashCommands=[interact.toJSON(),stats.toJSON(),marriage.toJSON()];
 function pick(list){return list[Math.floor(Math.random()*list.length)];}
 function validUrl(value){try{const u=new URL(value);return u.protocol==="https:";}catch{return false;}}
-const actionAliases={pat:["pat pat","headpat","head pat"],hug:["hug","hugs"],kiss:["kiss","kisses"],cuddle:["cuddle","cuddles"],highfive:["high five","high-five"],handhold:["hand hold","hold hands"],slap:["slap","slaps"],bite:["bite","bites"],poke:["poke","pokes"],wave:["wave","waves"],dance:["dance","dances"],blush:["blush"],cry:["cry"],smile:["smile"],bonk:["bonk"],cheer:["cheer"],laugh:["laugh"],wink:["wink"],nom:["nom"],love:["love"]};
+const actionAliases=Object.fromEntries(Object.entries(ACTION_DEFINITIONS).map(([key,[,aliases]])=>[key,aliases]));
 function findAction(raw){
  const value=String(raw||"").trim().toLowerCase().replace(/\s+/g," ");
  return actionNames.find(key=>key===value||String(catalog.actions[key]?.label||"").toLowerCase()===value||(actionAliases[key]||[]).includes(value))||null;
