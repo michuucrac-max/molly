@@ -75,9 +75,9 @@ import {
 import { handleTicketsInteraction, flushTicketStorage } from "./ticketFeatures.js";
 import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
-import { handleModerationSlash, handleModerationComponent, handleModerationPrefix, openModerationPanel } from "./moderationFeatures.js";
+import { handleModerationSlash, handleModerationComponent, openModerationPanel } from "./moderationFeatures.js";
 import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionPrefix, handleInteractionLibraryMessage, initializeInteractionLibrary } from "./interactionFeatures.js";
-import { handleAutoModerationCommand, handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationPrefix, handleAutoModerationComponent, openAutoModerationPanel } from "./automodFeatures.js";
+import { handleAutoModerationCommand, handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationComponent, openAutoModerationPanel } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
 import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove } from "./multiServerFeatures.js";
