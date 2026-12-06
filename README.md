@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.52**
+**Versión actual: 0.40.53**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -19,6 +19,17 @@ Las postulaciones admiten preguntas configurables, publicación en Discord y res
 En Seguridad y moderación hay un único centro privado con tres vistas: acciones manuales, protección automática (AutoMod) y registros/expedientes. AutoMod y las acciones manuales comparten el mismo sistema de casos. En Herramientas puedes abrir el creador de embeds, Contadores y Juego de conteo. Las acciones de administración se responden de forma privada; los anuncios que deben ver los miembros se publican en sus canales configurados. La vista general del dashboard resume los módulos y su estado.
 
 Los antiguos comandos administrativos **`/mod`**, **`/automod`**, **`/counter`** y **`/counting`** fueron retirados del registro: sus funciones se administran desde los botones del `/dashboard`.
+
+## Comandos Slash para controles del dashboard
+
+- `/automation revival`: activar o pausar Chat Revival, configurar canal, rol, intervalo y mensaje.
+- `/automation bump`: activar o pausar recordatorios, configurar intervalo y mensaje, y establecer el ID del bot que confirma el bump.
+- `/automation prefijo`: cambiar el prefijo clásico del servidor.
+- `/automation estado`: consultar el estado de Chat Revival, bump y el prefijo.
+- `/welcome`, `/goodbye` y `/boost-config`: configurar eventos de bienvenida, despedida y boosts.
+- Los controles de formularios, XP, seguridad, moderación, economía, tickets y herramientas conservan sus comandos o paneles propios cuando están disponibles.
+
+El panel `/dashboard` se mantiene como alternativa visual; estos comandos no eliminan sus botones.
 
 ## Comandos de usuario
 
