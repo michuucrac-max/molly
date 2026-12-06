@@ -1,0 +1,88 @@
+import fs from "node:fs";
+import path from "node:path";
+import { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits } from "discord.js";
+import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
+
+const FILE=path.resolve("./interaction-data.json");
+const CATALOG=path.resolve("./interaction-links.json");
+const DEFAULT={guilds:{},users:{},marriages:{}};
+function read(file,fallback){try{return JSON.parse(fs.readFileSync(file,"utf8"));}catch{return structuredClone(fallback);}}
+let data=isDatabaseReady()?(await getStoredJson("interaction-data.json",null)??read(FILE,DEFAULT)):read(FILE,DEFAULT);
+data.guilds||={};data.users||={};data.marriages||={};
+async function save(){const tmp=FILE+".tmp";fs.writeFileSync(tmp,JSON.stringify(data,null,2));fs.renameSync(tmp,FILE);if(isDatabaseReady())await setStoredJson("interaction-data.json",data);}
+function profile(id){data.users[id]||={given:0,received:0,actions:{}};return data.users[id];}
+const catalog=read(CATALOG,{});
+const actionNames=Object.keys(catalog.actions||{});
+const interact=new SlashCommandBuilder().setName("interact").setDescription("Enviar una interacción social con GIF.")
+ .addStringOption(o=>o.setName("accion").setDescription("Tipo de interacción").setRequired(true).addChoices(...actionNames.slice(0,25).map(x=>({name:x,value:x}))))
+ .addUserOption(o=>o.setName("usuario").setDescription("Persona con quien interactuar").setRequired(true));
+const stats=new SlashCommandBuilder().setName("interactions").setDescription("Consultar tus estadísticas de interacciones.")
+ .addUserOption(o=>o.setName("usuario").setDescription("Consultar a otra persona"));
+const marriage=new SlashCommandBuilder().setName("wedding").setDescription("Sistema de bodas de Molly.")
+ .addSubcommand(s=>s.setName("propose").setDescription("Enviar una propuesta de boda.").addUserOption(o=>o.setName("usuario").setDescription("Persona a quien proponer").setRequired(true)))
+ .addSubcommand(s=>s.setName("accept").setDescription("Aceptar una propuesta pendiente."))
+ .addSubcommand(s=>s.setName("decline").setDescription("Rechazar una propuesta pendiente."))
+ .addSubcommand(s=>s.setName("status").setDescription("Consultar tu estado de boda."));
+export const interactionSlashCommands=[interact.toJSON(),stats.toJSON(),marriage.toJSON()];
+function pick(list){return list[Math.floor(Math.random()*list.length)];}
+function validUrl(value){try{const u=new URL(value);return u.protocol==="https:";}catch{return false;}}
+function buttons(action,targetId){return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_interact:"+action+":"+targetId).setLabel("Corresponder").setStyle(ButtonStyle.Primary));}
+export async function handleInteractionFeatures(i){
+ if(!i.isChatInputCommand())return false;
+ if(i.commandName==="interactions"){
+  const id=i.options.getUser("usuario")?.id||i.user.id,p=profile(id);
+  await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interacciones de "+(i.options.getUser("usuario")?.username||i.user.username)).addFields({name:"Interacciones enviadas",value:String(p.given),inline:true},{name:"Interacciones recibidas",value:String(p.received),inline:true}).setDescription(Object.entries(p.actions||{}).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>"• "+k+": "+v).join("\n")||"Aún no hay interacciones registradas.")],ephemeral:true});return true;
+ }
+ if(i.commandName==="wedding"){
+  const sub=i.options.getSubcommand(),me=i.user.id;
+  if(sub==="propose"){
+   const target=i.options.getUser("usuario",true);
+   if(target.bot||target.id===me){await i.reply({content:"Elige a otra persona; no puedes proponerte matrimonio a ti mismo ni a un bot.",ephemeral:true});return true;}
+   const existing=Object.values(data.marriages).find(x=>x.status==="married"&&(x.a===me||x.b===me||x.a===target.id||x.b===target.id));
+   if(existing){await i.reply({content:"Una de las dos personas ya tiene una boda registrada.",ephemeral:true});return true;}
+   const pending=Object.values(data.marriages).find(x=>x.status==="pending"&&(x.a===me||x.b===me||x.a===target.id||x.b===target.id));
+   if(pending){await i.reply({content:"Ya existe una propuesta pendiente que involucra a una de las dos personas.",ephemeral:true});return true;}
+   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);data.marriages[id]={id,a:me,b:target.id,status:"pending",createdAt:Date.now(),guildId:i.guildId};await save();
+   const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_wedding:accept:"+id).setLabel("Aceptar").setStyle(ButtonStyle.Success),new ButtonBuilder().setCustomId("molly_wedding:decline:"+id).setLabel("Rechazar").setStyle(ButtonStyle.Secondary));
+   await i.reply({content:"💍 <@"+me+"> ha enviado una propuesta de boda a <@"+target.id+">. Solo esa persona puede responder.",components:[row],allowedMentions:{users:[target.id]}});return true;
+  }
+  if(sub==="accept"||sub==="decline"){
+   const pending=Object.values(data.marriages).find(x=>x.status==="pending"&&x.b===me);
+   if(!pending){await i.reply({content:"No tienes propuestas pendientes.",ephemeral:true});return true;}
+   pending.status=sub==="accept"?"married":"declined";pending.respondedAt=Date.now();await save();
+   await i.reply({content:sub==="accept"?"💍 ¡La boda ha sido confirmada! <@"+pending.a+"> y <@"+pending.b+"> ahora figuran como pareja.":"La propuesta ha sido rechazada.",allowedMentions:{parse:[]}});return true;
+  }
+  const married=Object.values(data.marriages).find(x=>x.status==="married"&&(x.a===me||x.b===me));
+  await i.reply({content:married?"💍 Tu boda registrada es con <@"+(married.a===me?married.b:married.a)+">.":"No tienes una boda registrada.",ephemeral:true});return true;
+ }
+ if(i.commandName==="interact"){
+  const action=i.options.getString("accion",true),target=i.options.getUser("usuario",true);
+  if(!i.guild){await i.reply({content:"Usa esta interacción dentro de un servidor.",ephemeral:true});return true;}
+  if(target.bot||target.id===i.user.id){await i.reply({content:"Elige a otra persona que participe en la interacción.",ephemeral:true});return true;}
+  const config=catalog.actions?.[action],urls=(config?.links||[]).filter(validUrl);
+  if(!urls.length){await i.reply({content:"Esta interacción todavía no tiene GIF configurados.",ephemeral:true});return true;}
+  const sender=profile(i.user.id),receiver=profile(target.id);sender.given++;receiver.received++;sender.actions[action]=(sender.actions[action]||0)+1;
+  await save();
+  const embed=new EmbedBuilder().setColor(0xE8A8D8).setDescription("**"+i.user.username+"** ha enviado **"+action+"** a **"+target.username+"**.").setImage(pick(urls)).setFooter({text:""+sender.given+" enviadas · "+receiver.received+" recibidas"});
+  await i.reply({embeds:[embed],components:[buttons(action,i.user.id)],allowedMentions:{parse:[]}});return true;
+ }
+ return false;
+}
+export async function handleInteractionFeatureButton(i){
+ if(!i.isButton())return false;
+ if(i.customId.startsWith("molly_interact:")){
+  const [,action,originalId]=i.customId.split(":");
+  if(i.user.id===originalId){await i.reply({content:"No puedes corresponderte a ti mismo.",ephemeral:true});return true;}
+  const urls=(catalog.actions?.[action]?.links||[]).filter(validUrl);if(!urls.length){await i.reply({content:"No hay GIF disponibles para esta acción.",ephemeral:true});return true;}
+  const sender=profile(i.user.id),receiver=profile(originalId);sender.given++;receiver.received++;sender.actions[action]=(sender.actions[action]||0)+1;await save();
+  await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setDescription("**"+i.user.username+"** ha correspondido **"+action+"** a <@"+originalId+">.").setImage(pick(urls))],allowedMentions:{parse:[]}});return true;
+ }
+ if(i.customId.startsWith("molly_wedding:")){
+  const [,action,id]=i.customId.split(":"),proposal=data.marriages[id];
+  if(!proposal||proposal.status!=="pending"){await i.reply({content:"Esta propuesta ya no está disponible.",ephemeral:true});return true;}
+  if(i.user.id!==proposal.b){await i.reply({content:"Solo la persona destinataria puede responder.",ephemeral:true});return true;}
+  proposal.status=action==="accept"?"married":"declined";proposal.respondedAt=Date.now();await save();
+  await i.update({content:action==="accept"?"💍 ¡Boda confirmada! <@"+proposal.a+"> y <@"+proposal.b+"> ahora figuran como pareja.":"La propuesta de boda fue rechazada.",components:[],allowedMentions:{parse:[]}});return true;
+ }
+ return false;
+}
