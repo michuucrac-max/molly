@@ -288,5 +288,9 @@
   "0.40.16": {
     "title": "Sincronización persistente de documentación y novedades",
     "description": "• Molly reintenta la sincronización de Discord cada 60 segundos si falla al iniciar por permisos, conexión o disponibilidad del canal.\n• La documentación combina los IDs guardados con una búsqueda del historial para actualizar publicaciones existentes aunque el estado guardado esté incompleto.\n• El anuncio informativo combina el ID guardado con las publicaciones oficiales encontradas y edita la más reciente.\n• README, ayuda web y guía de Discord actualizados."
+  },
+  "0.40.17": {
+    "title": "Corrección crítica del inicio del bot",
+    "description": "• Se corrige el error que impedía iniciar Molly: faltaba la función loadCommunityDocument y la definición DEFAULT_STATE en communityFeatures.js.\n• La configuración y el estado se cargan desde los respaldos JSON locales antes de inicializar PostgreSQL.\n• Si un archivo de configuración está dañado o falta, Molly usa valores predeterminados sin detener el proceso.\n• Se actualizan las notas, el manual, la ayuda web y la versión del proyecto."
   }
 }
