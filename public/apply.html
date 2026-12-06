@@ -38,14 +38,14 @@ header{padding:18px 0;border-bottom:1px solid var(--line);background:#170f22d9}.
 <section class="panel hidden success" id="success"><div class="eyebrow">MOLLY · FORMULARIOS</div><strong>¡Respuesta enviada!</strong><p class="muted">Gracias por completar el cuestionario. El equipo del servidor podrá revisar tu respuesta.</p><a href="/">Volver a Molly</a></section>
 </main>
 <script>
-const guildId=location.pathname.split("/").filter(Boolean).pop();
+const pathParts=location.pathname.split("/").filter(Boolean);const guildId=pathParts[1]||"";const formId=pathParts[2]||"";
 const $=id=>document.getElementById(id);
 let formData=null;
 function respondentToken(){try{let id=localStorage.getItem("molly_form_respondent");if(!id){id=(crypto.randomUUID?crypto.randomUUID():("r"+Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)));localStorage.setItem("molly_form_respondent",id);}return id;}catch{return "r"+Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);}}
 function showError(text){$("loading").classList.remove("hidden");$("loading").textContent=text;}
 async function init(){
  try{
-  const r=await fetch("/api/public-forms/"+encodeURIComponent(guildId),{cache:"no-store"});
+  const r=await fetch("/api/public-forms/"+encodeURIComponent(guildId)+"/"+encodeURIComponent(formId),{cache:"no-store"});
   const d=await r.json();if(!r.ok)throw new Error(d.error||"Este cuestionario no está disponible.");
   formData=d.form;$("form-title").textContent=formData.title;$("form-description").textContent=formData.description||"Completá las preguntas y enviá tus respuestas.";
   const host=$("questions");host.replaceChildren();
@@ -65,7 +65,7 @@ $("public-form").addEventListener("submit",async event=>{
  if(answers.some(x=>!x)){ $("form-message").textContent="Completá todas las preguntas antes de enviar.";return; }
  $("submit").disabled=true;$("form-message").textContent="Enviando respuestas…";
  try{
-  const r=await fetch("/api/public-forms/"+encodeURIComponent(guildId)+"/responses",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({respondentId:respondentToken(),name:$("respondent-name").value,answers})});
+  const r=await fetch("/api/public-forms/"+encodeURIComponent(guildId)+"/"+encodeURIComponent(formId)+"/responses",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({respondentId:respondentToken(),name:$("respondent-name").value,answers})});
   const d=await r.json();if(!r.ok)throw new Error(d.error||"No se pudo enviar el formulario.");
   $("form-panel").classList.add("hidden");$("success").classList.remove("hidden");
  }catch(e){$("form-message").textContent=e.message;$("submit").disabled=false;}
