@@ -520,6 +520,19 @@ export function mountWebPortal(app, client) {
     if(!snowflake(String(req.params.guildId)))return res.status(404).send("Cuestionario no encontrado.");
     res.setHeader("Cache-Control","no-store, no-cache, must-revalidate, private");res.sendFile("apply.html",{root:"public"});
   });
+  app.get("/api/public-forms/:guildId",(req,res)=>{
+    if(!snowflake(String(req.params.guildId)))return res.status(404).json({error:"Este cuestionario no está disponible."});
+    const form=getWebApplicationForm(String(req.params.guildId));
+    if(!form)return res.status(404).json({error:"Este cuestionario no está disponible."});
+    res.setHeader("Cache-Control","no-store, private");return res.json({form});
+  });
+  app.post("/api/public-forms/:guildId/responses",async(req,res)=>{
+    if(!snowflake(String(req.params.guildId)))return res.status(404).json({error:"Este cuestionario no está disponible."});
+    const result=await submitWebApplication(String(req.params.guildId),String(req.body?.respondentId||""),String(req.body?.name||""),req.body?.answers);
+    if(!result.ok)return res.status(result.status||400).json({error:result.error});
+    if(result.submission)await notifyApplicationResponse(client,String(req.params.guildId),result.submission,result.formId).catch(error=>console.error("[MOLLY] No se pudo notificar la respuesta web:",error));
+    return res.status(201).json({ok:true,message:"¡Respuesta enviada correctamente!"});
+  });
   app.get("/api/public-forms/:guildId/:formId",(req,res)=>{
     if(!snowflake(String(req.params.guildId)))return res.status(404).json({error:"Este cuestionario no está disponible."});
     const form=getWebApplicationForm(String(req.params.guildId),String(req.params.formId));
