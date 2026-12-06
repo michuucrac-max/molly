@@ -1,5 +1,6 @@
 # Molly — Manual oficial para Discord
 
+**Versión de la guía: 0.40.19**  
 **Manual web interactivo:** https://mitty-stoz.onrender.com/help  
 **Dashboard:** https://mitty-stoz.onrender.com/dashboard  
 **Sitio:** https://mitty-stoz.onrender.com/  
@@ -59,7 +60,7 @@ Para empezar:
 | `/daily` | `/coin-daily` | Reclamar monedas diarias. |
 | `/economy-top` | `/coin-leaderboard` | Ver la clasificación de monedas. |
 
-La ficha pública de Molly Servers se administra con `/servers register` para publicarla y `/servers edit` para abrir su editor. La página pública de cada servidor permite consultar su información y apariencia. Desde Dashboard → Servidor → Perfil público puedes configurar el banner, el fondo de toda la página, los colores, el diseño, el ajuste del fondo, la opacidad y el oscurecimiento. La vista previa permite comprobar el fondo antes de guardar. Se admiten enlaces HTTPS directos a imágenes, GIF y vídeos MP4, WebM, MOV o M4V; los vídeos se muestran en bucle, silenciados y adaptados a móviles. El recordatorio de bump admite configurar el ID del bot que confirma el bump desde Dashboard → Servidor → Recordatorio; no depende de un bot específico.
+La ficha de Molly Servers se publica con `/servers register` y se edita desde Dashboard → Servidor → Ficha de Molly Servers (o con `/servers edit`, si está disponible en tu instalación). El editor conserva solo los datos necesarios para el directorio: descripción, invitación de Discord, sitio web, banner, etiquetas, categoría e idioma. Al seleccionar una comunidad en `/servers`, se abre una ventana emergente con la información de ese mismo servidor y sus enlaces; ya no se utiliza una página independiente ni opciones para personalizar el fondo, los colores o la distribución de una página. El banner admite imágenes, GIF y vídeos compatibles mediante enlaces HTTPS directos. El recordatorio de bump admite configurar el ID del bot que confirma el bump desde Dashboard → Servidor → Recordatorio; no depende de un bot específico.
 
 La configuración de bienvenida se centraliza en el dashboard; el comando antiguo `/configurar bienvenida` deja de aparecer. Para el estado de seguridad usa `/security`; `/security-config configure` modifica Honeypot y anti-spam.
 
@@ -832,3 +833,10 @@ Los administradores pueden registrar su servidor de tres formas: desde el botón
 - La ventana muestra icono, portada, descripción, miembros, categoría, idioma, etiquetas y enlaces disponibles.
 - El botón de invitación permite unirse sin abandonar el directorio; los enlaces externos se abren aparte.
 - El anuncio informativo oficial edita la publicación existente y guarda la versión sincronizada.
+
+
+### Actualización 0.40.19 — Molly Servers
+
+- Las fichas del directorio se consultan en una ventana emergente.
+- Se elimina la personalización visual de páginas individuales de servidor.
+- El editor se limita a la información básica de cada comunidad y a sus enlaces.
