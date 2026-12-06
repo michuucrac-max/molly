@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "description": "Biblioteca local de GIF para las interacciones de Molly. Añade enlaces HTTPS directos a GIF en cada lista; no se consulta ninguna API externa.",
+  "actions": {
+    "hug": {
+      "label": "Abrazo",
+      "links": []
+    },
+    "kiss": {
+      "label": "Beso",
+      "links": []
+    },
+    "pat": {
+      "label": "Caricia",
+      "links": []
+    },
+    "cuddle": {
+      "label": "Acurrucarse",
+      "links": []
+    },
+    "slap": {
+      "label": "Bofetada de broma",
+      "links": []
+    },
+    "highfive": {
+      "label": "Chocar los cinco",
+      "links": []
+    },
+    "handhold": {
+      "label": "Tomarse de la mano",
+      "links": []
+    },
+    "bite": {
+      "label": "Mordisquito de broma",
+      "links": []
+    },
+    "poke": {
+      "label": "Tocar",
+      "links": []
+    },
+    "wave": {
+      "label": "Saludar",
+      "links": []
+    },
+    "dance": {
+      "label": "Bailar",
+      "links": []
+    },
+    "blush": {
+      "label": "Sonrojarse",
+      "links": []
+    },
+    "cry": {
+      "label": "Llorar",
+      "links": []
+    },
+    "smile": {
+      "label": "Sonreír",
+      "links": []
+    },
+    "bonk": {
+      "label": "Golpecito de broma",
+      "links": []
+    },
+    "cheer": {
+      "label": "Animar",
+      "links": []
+    },
+    "laugh": {
+      "label": "Reír",
+      "links": []
+    },
+    "wink": {
+      "label": "Guiñar",
+      "links": []
+    },
+    "nom": {
+      "label": "Compartir comida",
+      "links": []
+    },
+    "love": {
+      "label": "Enviar cariño",
+      "links": []
+    }
+  }
+}
