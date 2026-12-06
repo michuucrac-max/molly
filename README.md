@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.32**
+**Versión actual: 0.40.33**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -50,6 +50,13 @@ AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estricta
 - Mantén `public/help.html`, `release-notes.json` y este README sincronizados.
 - No publiques tokens, credenciales, cookies ni claves de entorno.
 - Verifica los permisos y la jerarquía de roles antes de habilitar sanciones automáticas.
+
+## Versión 0.40.33
+
+- Las interacciones sociales usan comandos Slash directos y actualizan el perfil compartido de Molly.
+- Las confirmaciones de bump externas se ignoran en servidores que no están registrados y verificados en Molly Servers.
+- El dashboard de Discord presenta una vista general renovada y mantiene las herramientas administrativas agrupadas.
+- La sincronización global deduplica comandos por nombre y elimina registros antiguos por servidor.
 
 ## Versión 0.40.30
 
