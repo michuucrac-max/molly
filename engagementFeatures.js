@@ -139,8 +139,10 @@ export async function handleEngagementInteraction(i){
   const d=guildData(i.guild.id),sub=i.options.getSubcommand();
   if(i.commandName==="apply"){
    if(!admin(i)){await i.reply({content:at(i.guild.id,"needAdmin"),ephemeral:true});return true;}
+   if(sub==="crear"){const form=createWebApplicationForm(i.guild.id,i.user.id);d.application=getApplication(i.guild.id,form.id);await i.reply({content:"Formulario creado. ID: "+form.id+" · Editalo desde /dashboard → Comunidad → Formularios.",ephemeral:true});return true;}
    if(sub==="editar"){await openApplicationEditor(i);return true;}
    if(sub==="publicar"){await publishApplication(i,d);return true;}
+   if(sub==="eliminar"){const formId=i.options.getString("formulario",true);await deleteApplicationForm(i.client,i.guild.id,formId);await i.reply({content:"Formulario eliminado y retirado de la web.",ephemeral:true});return true;}
    await showReview(i,d.application,i.guild.id);return true;
   }
   if(sub==="configurar"){
