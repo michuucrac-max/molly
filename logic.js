@@ -132,7 +132,7 @@ export async function openEmbedBuilderFromDashboard(interaction) {
     const draft = { title: "", description: "", color: "E8A8D8", image: "", buttons: [], guildId: interaction.guildId };
     embedDrafts.set(interaction.user.id, draft);
     await interaction.reply({
-        content: "🧩 **Creador de embeds de Molly**\\nElige qué quieres editar. La vista previa se actualiza aquí; después puedes guardar una plantilla o publicar el embed.",
+        content: "🧩 **Creador de embeds de Molly**\nElige qué quieres editar. La vista previa se actualiza aquí; después puedes guardar una plantilla o publicar el embed.",
         embeds: [buildDraftEmbed(draft)],
         components: embedBuilderRows(interaction.user.id),
         ephemeral: true
