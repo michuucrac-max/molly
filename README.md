@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.27**
+**Versión actual: 0.40.28**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -36,7 +36,7 @@ La guía `m;help` enumera los comandos de prefijo, alias y ejemplos.
 
 ## Interacciones sociales y biblioteca de GIF
 
-Las acciones sociales se ejecutan con comandos directos de prefijo, por ejemplo:
+Las acciones sociales se ejecutan con comandos directos de prefijo. La biblioteca no limita la cantidad de GIF por acción: puedes seguir acumulándolos en mensajes separados. Molly selecciona uno al azar al enviar la interacción. Se añadieron acciones como boop, comfort, celebrate, salute, welcome, thank, spin, carry, feed, shrug, facepalm y stare. También se reconoce el alias `m;wabe` como `wave`. Ejemplos:
 
 - `m;hug @usuario`
 - `m;pat @usuario`
@@ -59,7 +59,7 @@ La biblioteca se alimenta desde el canal dedicado **1579210470450143403**:
 4. Todos se añaden a la acción seleccionada hasta que publiques otro nombre de acción.
 5. Puedes repetir el proceso para acumular más GIF; Molly evita registrar enlaces duplicados.
 
-Se aceptan adjuntos GIF de Discord. Los enlaces se guardan en `interaction-links.json` y en el almacenamiento persistente cuando la base de datos está disponible. No se utiliza una API externa para seleccionar GIF.
+Se aceptan adjuntos GIF de Discord y enlaces directos HTTPS terminados en `.gif`. No hay un límite de tres GIF: se pueden añadir tantos como quieras en mensajes sucesivos. Los enlaces se guardan en `interaction-links.json` y en el almacenamiento persistente cuando la base de datos está disponible. No se utiliza una API externa para seleccionar GIF.
 
 ## Seguridad
 
@@ -72,8 +72,11 @@ AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estricta
 - No añadas archivos privados a la biblioteca de GIF.
 - Verifica los permisos y la jerarquía de roles antes de habilitar sanciones automáticas.
 
-## Versión 0.40.27
+## Versión 0.40.28
 
+- El panel privado de moderación, accesible desde `/dashboard`, incorpora botones y formularios para advertir, aplicar o retirar timeout, expulsar, banear, consultar/limpiar advertencias y limpiar mensajes.
+- Se conservan las comprobaciones de permisos, jerarquía de roles y registro de expedientes.
+- La biblioteca social admite una cantidad ilimitada de GIF por acción y amplía el catálogo de interacciones.
 - Se centralizan más opciones administrativas en el panel privado `/dashboard`.
 - Se agregan accesos directos desde Seguridad a los paneles privados de AutoMod y moderación.
 - Se agrega el acceso al creador de embeds desde Herramientas.
