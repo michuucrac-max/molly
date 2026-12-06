@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.40.7";
+const VERSION="0.40.8";
 const KEY="molly_release_seen_"+VERSION;
-let latestData={version:VERSION,title:"Registro de servidores desde Molly Servers y Discord",description:"Molly Servers permite registrar comunidades desde su propia página, desde el dashboard o con /servers register en Discord. Las opciones comparten el mismo directorio y evitan duplicar fichas."};
+let latestData={version:VERSION,title:"Molly Servers: selección visual de servidores",description:"El selector muestra solo servidores administrados donde Molly ya está instalada, con su icono y portada de Discord cuando están disponibles. La publicación conserva las fichas existentes para evitar duplicados."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
