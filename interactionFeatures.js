@@ -1,6 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
-import { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits } from "discord.js";
+import { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, AttachmentBuilder } from "discord.js";
+import { spawn } from "node:child_process";
+import os from "node:os";
+import ffmpegPath from "ffmpeg-static";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { registerInteraction, getProfile } from "./logic.js";
 
@@ -11,7 +14,7 @@ function read(file,fallback){try{return JSON.parse(fs.readFileSync(file,"utf8"))
 let data=isDatabaseReady()?(await getStoredJson("interaction-data.json",null)??read(FILE,DEFAULT)):read(FILE,DEFAULT);
 data.guilds||={};data.users||={};data.marriages||={};
 async function save(){const tmp=FILE+".tmp";fs.writeFileSync(tmp,JSON.stringify(data,null,2));fs.renameSync(tmp,FILE);if(isDatabaseReady())await setStoredJson("interaction-data.json",data);}
-function profile(id){const p=getProfile(id);return {given:Object.values(p.interactions?.given||{}).reduce((a,b)=>a+Number(b||0),0),received:Object.values(p.interactions?.received||{}).reduce((a,b)=>a+Number(b||0),0),actions:p.interactions?.given||{}};}
+function profile(id){const p=getProfile(id);return {given:Object.values(p.interactions?.given||{}).reduce((a,b)=>a+Number(b||0),0),received:Object.values(p.interactions?.received||{}).reduce((a,b)=>a+Number(b||0),0),actions:p.interactions?.given||{},receivedActions:p.interactions?.received||{},gifs:p.gifs||{}};}
 let catalog=read(CATALOG,{});
 catalog.actions ||= {};
 const ACTION_DEFINITIONS = {
@@ -223,6 +226,38 @@ const interactionStatsSlash = new SlashCommandBuilder().setName("interactions").
 export const interactionSlashCommands=[...actionSlashCommands,interactionStatsSlash.toJSON(),marriage.toJSON()];
 function pick(list){return list[Math.floor(Math.random()*list.length)];}
 function validUrl(value){try{const u=new URL(value);return u.protocol==="https:";}catch{return false;}}
+async function prepareInteractionMedia(url){
+ if(/\\.gif(?:$|[?#])/i.test(url))return {image:url,files:[]};
+ if(!/\\.(?:mp4|webm)(?:$|[?#/])/i.test(url))return {image:url,files:[]};
+ if(!ffmpegPath)throw new Error("FFmpeg no está disponible.");
+ const response=await fetch(url);
+ if(!response.ok)throw new Error("No se pudo descargar la animación.");
+ const input=Buffer.from(await response.arrayBuffer());
+ if(input.length>20*1024*1024)throw new Error("La animación supera 20 MB.");
+ const dir=await fs.promises.mkdtemp(path.join(os.tmpdir(),"molly-media-"));
+ const inputPath=path.join(dir,"source.media"),outputPath=path.join(dir,"interaction.gif");
+ try{
+  await fs.promises.writeFile(inputPath,input);
+  await new Promise((resolve,reject)=>{
+   const args=["-y","-i",inputPath,"-t","4","-vf","fps=10,scale=420:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=96[p];[s1][p]paletteuse","-loop","0","-fs","7600000",outputPath];
+   const child=spawn(ffmpegPath,args,{stdio:"ignore"});
+   const timer=setTimeout(()=>child.kill("SIGKILL"),20000);
+   child.once("error",error=>{clearTimeout(timer);reject(error);});
+   child.once("close",code=>{clearTimeout(timer);code===0?resolve():reject(new Error("Falló la conversión a GIF."));});
+  });
+  const output=await fs.promises.readFile(outputPath);
+  if(!output.length||output.length>7.8*1024*1024)throw new Error("El GIF convertido supera el límite.");
+  return {image:"attachment://molly-interaction.gif",files:[new AttachmentBuilder(output,{name:"molly-interaction.gif"})]};
+ }finally{await fs.promises.rm(dir,{recursive:true,force:true}).catch(()=>{});}
+}
+function interactionCountersEmbed(embed,senderName,targetName,action,sender,target){
+ const label=String(catalog.actions?.[action]?.label||ACTION_DEFINITIONS[action]?.[0]||action).toLowerCase();
+ return embed.addFields(
+  {name:"📤 Enviadas por "+senderName,value:"**"+Number(sender.actions[action]||0)+"** "+label,inline:true},
+  {name:"📥 Recibidas por "+targetName,value:"**"+Number(target.receivedActions[action]||0)+"** "+label,inline:true}
+ );
+}
+
 const actionAliases=Object.fromEntries(Object.entries(ACTION_DEFINITIONS).map(([key,[,aliases]])=>[key,aliases]));
 function findAction(raw){
  const value=String(raw||"").trim().toLowerCase().replace(/\s+/g," ");
@@ -239,16 +274,18 @@ export async function handleInteractionFeatures(i){
   if(target.bot||target.id===i.user.id){await i.reply({content:"Menciona a otra persona; no puedes enviarte una interacción a ti mismo ni a un bot.",ephemeral:true});return true;}
   const action=i.commandName,config=catalog.actions?.[action],urls=(config?.links||[]).filter(validUrl);
   if(!urls.length){await i.reply({content:"Esta interacción todavía no tiene GIF configurados.",ephemeral:true});return true;}
+  const media=await prepareInteractionMedia(pick(urls)).catch(error=>{console.error("[MOLLY][GIF] No se pudo preparar la animación:",error.message);return null;});
+  if(!media){await i.reply({content:"No pude preparar esta animación para mostrarla dentro del embed. Inténtalo con otro GIF.",ephemeral:true});return true;}
   registerInteraction(i.user.id,action,target.id,{countGif:true});
   const sender=profile(i.user.id),receiver=profile(target.id);
-  const mediaUrl=pick(urls),isVideoMedia=/\.(?:mp4|webm)(?:$|[?#/])/i.test(mediaUrl);
   const interactionEmbed=new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 "+(config.label||slashAction[0])+" · Molly")
    .setDescription("**"+i.user.username+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+target.username+"**.")
-   .setFooter({text:"Interacciones conectadas a tu perfil"});
-  if(!isVideoMedia)interactionEmbed.setImage(mediaUrl);
-  await i.reply({content:isVideoMedia?mediaUrl:undefined,embeds:[interactionEmbed],
+   .setFooter({text:"Molly · Interacciones de la comunidad"});
+  interactionEmbed.setImage(media.image);
+  interactionCountersEmbed(interactionEmbed,i.user.username,target.username,action,sender,receiver);
+  await i.reply({embeds:[interactionEmbed],files:media.files,
    components:[buttons(action,i.user.id,target.id)],allowedMentions:{parse:[]}});
-  return true;
+  return true;;
  }
  if(i.commandName==="interactions"){
   const target=i.options.getUser("usuario")||i.user,p=getProfile(target.id);
@@ -256,7 +293,7 @@ export async function handleInteractionFeatures(i){
   const received=Object.values(p.interactions?.received||{}).reduce((sum,count)=>sum+(Number(count)||0),0);
   const summary=Object.entries(p.interactions?.given||{}).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,10).map(([key,count])=>"• "+(catalog.actions[key]?.label||key)+": "+count).join(" · ");
   await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interacciones de "+target.username)
-   .addFields({name:"Enviadas",value:String(given),inline:true},{name:"Recibidas",value:String(received),inline:true},{name:"GIF enviados",value:String(p.gifs?.sent||0),inline:true})
+   .addFields({name:"📤 Enviadas",value:String(given),inline:true},{name:"📥 Recibidas",value:String(received),inline:true},{name:"🎞️ GIF enviados",value:String(p.gifs?.sent||0),inline:true},{name:"🎞️ GIF recibidos",value:String(p.gifs?.received||0),inline:true})
    .setDescription(summary||"Aún no hay interacciones registradas.")],ephemeral:true});
   return true;
  }
@@ -292,12 +329,17 @@ export async function handleInteractionFeatureButton(i){
   if(i.user.id!==targetId){await i.reply({content:"Este botón es para la persona que recibió la interacción.",ephemeral:true});return true;}
   const urls=(catalog.actions?.[action]?.links||[]).filter(validUrl);
   if(!urls.length){await i.reply({content:"No hay GIF disponibles para esta acción.",ephemeral:true});return true;}
+  const media=await prepareInteractionMedia(pick(urls)).catch(error=>{console.error("[MOLLY][GIF] No se pudo preparar la respuesta:",error.message);return null;});
+  if(!media){await i.reply({content:"No pude preparar esta animación para mostrarla dentro del embed.",ephemeral:true});return true;}
   registerInteraction(i.user.id,action,originalId,{countGif:true});
-  const mediaUrl=pick(urls),isVideoMedia=/\.(?:mp4|webm)(?:$|[?#/])/i.test(mediaUrl);
-  const replyEmbed=new EmbedBuilder().setColor(0xE8A8D8).setDescription("**"+i.user.username+"** también "+(ACTION_VERBS[action]||"interactúa con")+" <@"+originalId+">.");
-  if(!isVideoMedia)replyEmbed.setImage(mediaUrl);
-  await i.reply({content:isVideoMedia?mediaUrl:undefined,embeds:[replyEmbed],allowedMentions:{parse:[]}});
-  return true;
+  const sender=profile(i.user.id),target=profile(originalId);
+  const replyEmbed=new EmbedBuilder().setColor(0xE8A8D8).setTitle("💗 Interacción correspondida")
+   .setDescription("**"+i.user.username+"** también "+(ACTION_VERBS[action]||"interactúa con")+" <@"+originalId+">.")
+   .setFooter({text:"Molly · Interacciones de la comunidad"});
+  replyEmbed.setImage(media.image);
+  interactionCountersEmbed(replyEmbed,i.user.username,"<@"+originalId+">",action,sender,target);
+  await i.reply({embeds:[replyEmbed],files:media.files,allowedMentions:{parse:[]}});
+  return true;;
  }
  if(i.customId.startsWith("molly_wedding:")){
   const [,action,id]=i.customId.split(":"),proposal=data.marriages[id];
