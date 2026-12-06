@@ -266,15 +266,16 @@ function dashboardEmbed(section = "general", guildId = null) {
     appearance: ["Apariencia", "Tema: rosa pastel y lavanda. Los cambios de apariencia no alteran los mensajes ni los perfiles."]
   };
   const [title, description] = pages[section] || pages.general;
-  const embed = new EmbedBuilder().setAuthor({ name: "MOLLY CONTROL CENTER", iconURL: "https://mitty-stoz.onrender.com/favicon.ico" })
-    .setTitle(`🌷 ${title}`).setDescription(description).setColor(common.color)
-    .setFooter({ text: "Molly • Panel privado · Usa los selectores para navegar" }).setTimestamp();
+  const cleanDashboardText = value => String(value ?? "").replace(/[\\p{Extended_Pictographic}\\uFE0F\\u200D]/gu, "").replace(/[ \\t]{2,}/g, " ").trim();
+  const embed = new EmbedBuilder().setAuthor({ name: "MOLLY CONTROL CENTER" })
+    .setTitle(cleanDashboardText(title)).setDescription(cleanDashboardText(description)).setColor(common.color)
+    .setFooter({ text: "Molly · Panel privado · Usa los selectores para navegar" }).setTimestamp();
   if (section === "general") {
     embed.addFields(
-      { name: "🏡 Comunidad", value: "Bienvenida · despedida · boosts · alianzas · invitaciones", inline: true },
-      { name: "🛡️ Seguridad", value: "Moderación · AutoMod · CAPTCHA · Honeypot · registros", inline: true },
-      { name: "🏆 Progreso", value: "XP · rangos · recompensas · actividad", inline: true },
-      { name: "🧰 Administración", value: "Tickets · embeds · contadores · economía · herramientas", inline: true }
+      { name: "Comunidad", value: "Bienvenida · despedida · boosts · alianzas · invitaciones", inline: true },
+      { name: "Seguridad", value: "Moderación · AutoMod · CAPTCHA · Honeypot · registros", inline: true },
+      { name: "Progreso", value: "XP · rangos · recompensas · actividad", inline: true },
+      { name: "Administración", value: "Tickets · embeds · contadores · economía · herramientas", inline: true }
     );
   }
   return embed;
@@ -304,7 +305,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
   };
   const categorySelect = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder().setCustomId("molly_dash_category").setPlaceholder("1 · Elige una categoría")
-      .addOptions([{label:"Inicio y ajustes",value:"general",description:"Panel principal y accesos básicos",emoji:"🏠"},{label:"Comunidad",value:"community",description:"Bienvenidas, alianzas, formularios e invitaciones",emoji:"🌷"},{label:"Seguridad",value:"security",description:"AutoMod, CAPTCHA y protección del servidor",emoji:"🛡️"},{label:"Experiencia y niveles",value:"xp",description:"XP, rangos, recompensas y actividad",emoji:"🏆"},{label:"Servidor y visibilidad",value:"server",description:"Registro, ficha pública y bumps",emoji:"🌐"},{label:"Herramientas",value:"tools",description:"Autorreacciones y utilidades",emoji:"🧩"},{label:"Tickets y soporte",value:"tickets",description:"Atención y solicitudes de miembros",emoji:"🎟️"},{label:"Economía",value:"economy",description:"Monedas, tienda y actividades",emoji:"🪙"},{label:"Social avanzado",value:"community_plus",description:"Mensajes anónimos, museo y autoroles",emoji:"🪄"}])
+      .addOptions([{label:"Inicio y ajustes",value:"general",description:"Panel principal y accesos básicos"},{label:"Comunidad",value:"community",description:"Bienvenidas, alianzas, formularios e invitaciones"},{label:"Seguridad",value:"security",description:"AutoMod, CAPTCHA y protección del servidor"},{label:"Experiencia y niveles",value:"xp",description:"XP, rangos, recompensas y actividad"},{label:"Servidor y visibilidad",value:"server",description:"Registro, ficha pública y bumps"},{label:"Herramientas",value:"tools",description:"Autorreacciones y utilidades"},{label:"Tickets y soporte",value:"tickets",description:"Atención y solicitudes de miembros"},{label:"Economía",value:"economy",description:"Monedas, tienda y actividades"},{label:"Social avanzado",value:"community_plus",description:"Mensajes anónimos, museo y autoroles"}])
   );
   const commandSelect = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder().setCustomId("molly_dash_commands:"+category).setPlaceholder("2 · Funciones de esta categoría")
@@ -332,15 +333,15 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     if(target==="revival"){
       const channelRow=new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_revival_channel").setPlaceholder("3 · Canal fijo para revivir el chat").setChannelTypes(ChannelType.GuildText));
       const roleRow=new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_general_role:revival").setPlaceholder("4 · Rol que recibirá el aviso"));
-      const editRow=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_general_edit:revival").setLabel("✏️ Editar intervalo y mensaje").setStyle(ButtonStyle.Primary));
+      const editRow=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_general_edit:revival").setLabel("Editar intervalo y mensaje").setStyle(ButtonStyle.Primary));
       return [categorySelect,targetRow,channelRow,roleRow,editRow];
     }
     if(target==="bump"){
-      const editRow=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_general_edit:bump").setLabel("✏️ Editar recordatorio").setStyle(ButtonStyle.Primary));
+      const editRow=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_general_edit:bump").setLabel("Editar recordatorio").setStyle(ButtonStyle.Primary));
       return [categorySelect,targetRow,editRow,toggles];
     }
     if(target==="prefix"){
-      const editRow=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_prefix_edit").setLabel("✏️ Cambiar prefijo").setStyle(ButtonStyle.Primary));
+      const editRow=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_prefix_edit").setLabel("Cambiar prefijo").setStyle(ButtonStyle.Primary));
       return [categorySelect,targetRow,editRow];
     }
     return [categorySelect,targetRow,toggles];
@@ -348,7 +349,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
   if (category === "community_plus") {
     return [categorySelect, new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("molly_dash_open_community_tools")
-        .setLabel("Abrir configuración de comunidad").setEmoji("🪄").setStyle(ButtonStyle.Primary)
+        .setLabel("Abrir configuración de comunidad").setStyle(ButtonStyle.Primary)
     )];
   }
   if (category === "economy") {
@@ -362,9 +363,9 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
   }
   if (category === "tools") {
     const actions = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("molly_dashboard_open_embed").setLabel("Creador de embeds").setEmoji("🧩").setStyle(ButtonStyle.Primary),
-      new ButtonBuilder().setCustomId("molly_dashboard_open_counters").setLabel("Contadores").setEmoji("🔢").setStyle(ButtonStyle.Secondary),
-      new ButtonBuilder().setCustomId("molly_dashboard_open_counting").setLabel("Juego de conteo").setEmoji("🔠").setStyle(ButtonStyle.Secondary)
+      new ButtonBuilder().setCustomId("molly_dashboard_open_embed").setLabel("Creador de embeds").setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId("molly_dashboard_open_counters").setLabel("Contadores").setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId("molly_dashboard_open_counting").setLabel("Juego de conteo").setStyle(ButtonStyle.Secondary)
     );
     return [categorySelect, commandSelect, actions];
   }
@@ -390,7 +391,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     }
     if(target==="welcome_mode"){
       const current=guildSettings("guildEvents",guildId).welcomeMode||"public";
-      const row=new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_welcome_mode").setPlaceholder("Elegí cómo se enviará la bienvenida").addOptions([{label:"Pública",value:"public",description:"Solo en el canal del servidor",emoji:"📢",default:current==="public"},{label:"Privada",value:"private",description:"Solo por mensaje directo",emoji:"✉️",default:current==="private"},{label:"Ambas",value:"both",description:"En el canal y por mensaje directo",emoji:"🌷",default:current==="both"}]));
+      const row=new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_welcome_mode").setPlaceholder("Elegí cómo se enviará la bienvenida").addOptions([{label:"Pública",value:"public",description:"Solo en el canal del servidor",default:current==="public"},{label:"Privada",value:"private",description:"Solo por mensaje directo",default:current==="private"},{label:"Ambas",value:"both",description:"En el canal y por mensaje directo",default:current==="both"}]));
       return [categorySelect,commandSelect,targetRow,row];
     }
     if(target==="welcome_dm"){
