@@ -373,6 +373,7 @@ export function updateWebApplicationForm(guildId, patch = {}) {
   app.questions=patch.questions.map(q=>safe(q,1000));
  }
  if(patch.channelId!==undefined)app.channelId=patch.channelId?String(patch.channelId):null;
+ if(patch.responseChannelId!==undefined)app.responseChannelId=patch.responseChannelId?String(patch.responseChannelId):null;
  if(patch.mode!==undefined){if(!["discord","web","both"].includes(patch.mode))throw new Error("Seleccioná un método de respuesta válido.");app.mode=patch.mode;}
  if(patch.enabled!==undefined)app.enabled=Boolean(patch.enabled);
  else if(app.questions.length)app.enabled=true;
