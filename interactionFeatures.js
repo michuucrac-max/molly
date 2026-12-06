@@ -221,9 +221,7 @@ const actionSlashCommands = Object.entries(ACTION_DEFINITIONS).map(([name,[label
  new SlashCommandBuilder().setName(name).setDescription(label+" a otra persona.")
   .addUserOption(option=>option.setName("usuario").setDescription("Persona destinataria").setRequired(true)).toJSON()
 );
-const interactionStatsSlash = new SlashCommandBuilder().setName("interactions").setDescription("Consulta las estadísticas de interacciones de una persona.")
- .addUserOption(option=>option.setName("usuario").setDescription("Persona cuyas estadísticas quieres consultar").setRequired(false));
-export const interactionSlashCommands=[...actionSlashCommands,interactionStatsSlash.toJSON(),marriage.toJSON()];
+export const interactionSlashCommands=[...actionSlashCommands,marriage.toJSON()];
 function pick(list){return list[Math.floor(Math.random()*list.length)];}
 function validUrl(value){try{const u=new URL(value);return u.protocol==="https:";}catch{return false;}}
 async function prepareInteractionMedia(url){
