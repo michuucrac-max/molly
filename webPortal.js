@@ -1764,6 +1764,13 @@ export async function recordServerRegistration(guildId, userId) {
 
 export async function recordServerMetric(guildId, type, amount = 1) { await addMetric(guildId, type, amount); }
 
+export async function isServerRegistered(guildId) {
+  if (!isDatabaseReady() || !snowflake(String(guildId))) return false;
+  const directory = await loadDirectory();
+  const item = directory.servers[String(guildId)];
+  return Boolean(item && item.verifiedAt);
+}
+
 export async function recordServerBump(guildId, userId, source = "discord") {
   if (!isDatabaseReady()) return { ok: false, error: "database_unavailable" };
   if (!snowflake(String(guildId))) return { ok: false, error: "invalid_guild" };
