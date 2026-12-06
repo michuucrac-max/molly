@@ -793,7 +793,13 @@ client.on(
                 return;
             }
             if (interaction.isChatInputCommand() && interaction.guild) { try { recordEngagement(interaction.guild.id, interaction.user.id, "command"); } catch {} }
-            const interactionFeatureHandled = await handleInteractionFeatures(interaction);\n            if (interactionFeatureHandled) return;\n            const interactionButtonHandled = await handleInteractionFeatureButton(interaction);\n            if (interactionButtonHandled) return;\n            const autoModerationHandled = await handleAutoModerationCommand(interaction);\n            if (autoModerationHandled) return;\n            const multiServerHandled = await handleMultiServerInteraction(interaction);
+            const interactionFeatureHandled = await handleInteractionFeatures(interaction);
+            if (interactionFeatureHandled) return;
+            const interactionButtonHandled = await handleInteractionFeatureButton(interaction);
+            if (interactionButtonHandled) return;
+            const autoModerationHandled = await handleAutoModerationCommand(interaction);
+            if (autoModerationHandled) return;
+            const multiServerHandled = await handleMultiServerInteraction(interaction);
             if (multiServerHandled) return;
             const engagementHandled = await handleEngagementInteraction(interaction);
             if (engagementHandled) return;
