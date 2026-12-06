@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const VERSION="0.40.9";
+const VERSION="0.40.10";
 const KEY="molly_release_seen_"+VERSION;
 let latestData={version:VERSION,title:"Molly Servers: páginas públicas y edición integrada",description:"Cada servidor publicado tiene una página personalizable. /servers register publica la ficha y /servers edit abre su editor. Los recordatorios permiten elegir el ID del bot que confirma el bump."};
 function show(data,force=false){
