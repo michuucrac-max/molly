@@ -1,7 +1,7 @@
 {
   "0.40.20": {
     "title": "Moderación ampliada y subida universal de archivos",
-    "description": "• Se incorpora el centro /mod con advertencias, consulta y limpieza de advertencias, timeout, expulsión, baneo, limpieza de mensajes, modo lento, bloqueo de canales, apodos, gestión de roles, registros y consulta de expedientes.\\n• Las acciones del centro de moderación comprueban los permisos específicos y la jerarquía de roles. Los casos y advertencias se guardan por servidor.\\n• /upload-file reemplaza /upload-image y permite subir imágenes, GIF, vídeos, documentos y otros archivos adjuntos de hasta 20 MB.\\n• Los enlaces de archivos son públicos: no subas información privada.\\n• Las futuras interacciones comunitarias por prefijo y la IA siguen en planificación y no están disponibles todavía."
+    "description": "• Se incorpora el centro /mod con advertencias, consulta y limpieza de advertencias, timeout, expulsión, baneo, limpieza de mensajes, modo lento, bloqueo de canales, apodos, gestión de roles, registros y consulta de expedientes.\\n• Las acciones del centro de moderación comprueban los permisos específicos y la jerarquía de roles. Los casos y advertencias se guardan por servidor.\\n• /upload-file reemplaza /upload-image y permite subir imágenes, GIF, vídeos, documentos y otros archivos adjuntos de hasta 20 MB.\\n• Los enlaces de archivos son públicos: no subas información privada.\\n• Las futuras interacciones comunitarias por prefijo y la IA siguen en planificación y no están disponibles todavía.\\\\n• Se agrupan las acciones avanzadas en /mod y se retiran los comandos independientes duplicados de ban, unban, purge y purgeall."
   },
   "0.40.19": {
     "title": "Molly Servers más simple: fichas en ventanas emergentes",
