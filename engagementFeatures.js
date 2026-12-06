@@ -300,8 +300,9 @@ export async function handleEngagementDashboardInteraction(i){
  const d=guildData(i.guild.id);
  if(i.isChannelSelectMenu()){
   const target=i.customId.includes("apply")?"apply":"invites";
-  if(target==="apply")d.application.channelId=i.values[0];else d.invites.channelId=i.values[0];
-  save();await i.reply({content:"✅ Canal guardado.",ephemeral:true});return true;
+  if(target==="apply"&&i.customId.includes("response"))d.application.responseChannelId=i.values[0];
+  else if(target==="apply")d.application.channelId=i.values[0];else d.invites.channelId=i.values[0];
+  save();await flushEngagementStorage();await i.reply({content:"Canal guardado.",ephemeral:true});return true;
  }
  if(i.isButton()&&i.customId==="molly_engage_dash_apply_edit"){
   await i.reply({...editorPayload(d.application,i.guild.id),ephemeral:true});return true;
