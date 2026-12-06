@@ -262,7 +262,7 @@ Prefijo predeterminado: `m;`. Se cambia con `/prefix`.
 - Consejo: `m;tip`, `m;thought`, `m;consejo`.
 - Placeholders: `m;placeholders`, `m;variables`.
 - Perfil: `m;profile`, `m;perfil`.
-- Imagen: `m;fileurl`, `m;upload`, `m;uploadfile`, `m;imageurl`, `m;imagen`, `m;img`.
+- Imagen: `m;fileurl`, `m;upload`, `m;uploadfile`, `m;fileurl`, `m;upload`, `m;uploadfile`, `m;imageurl`, `m;imagen`, `m;img`.
 
 Economía con prefijo: `balance/bal`, `inventory/inv/inventory`, `wordgame/word`, `work`, `mine/minar`, `fish/pescar`, `gather/recolectar`, `shop/tienda`, `buy/comprar`, `sell/vender`, `adventure/aventura`, `coin-daily`, `economy/economia`, `coin-leaderboard`.
 
@@ -482,7 +482,7 @@ Consulta el estado de Honeypot y anti-spam. Comprueba que el canal trampa y los 
 ### `/mod ban` y `/mod unban`
 `/mod ban usuario motivo` aplica un baneo a un miembro. `/mod unban usuario_id motivo` retira un baneo usando el ID del usuario.
 **Pasos para ban:** 1) confirma la identidad del miembro; 2) revisa el contexto y las reglas del servidor; 3) ejecuta `/mod ban`; 4) selecciona usuario; 5) escribe un motivo claro; 6) confirma.
-**Ejemplo:** `/ban usuario: @Usuario motivo: Incumplimiento reiterado de las normas`.
+**Ejemplo:** `/mod ban usuario: @Usuario motivo: Incumplimiento reiterado de las normas`.
 **Pasos para unban:** ejecuta `/mod unban`, introduce el ID correcto y un motivo administrativo.
 **Permisos:** se requiere permiso de banear miembros y respetar la jerarquía de roles.
 
