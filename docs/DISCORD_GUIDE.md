@@ -111,7 +111,7 @@ Chat Revival permite activar el aviso, elegir canal, rol, mensaje y minutos de i
 
 ## 4. Seguridad y moderación
 
-- `/verification setup`: configura un canal CAPTCHA, rol de verificación y roles temporales/finales opcionales. La duración del rol temporal puede ir de 1 a 43200 minutos.
+- `/verification setup`: configura el canal CAPTCHA, el rol de verificación, un rol temporal que Molly asigna inmediatamente al entrar, un rol final que se entrega al vencer el temporal, un rol opcional que se retira al completar el CAPTCHA y una duración de 1 a 43200 minutos contados desde la entrada. Si el tiempo vence antes del CAPTCHA, Molly espera a que la persona se verifique antes de retirar el temporal y entregar el rol final.
 - `/verification disable`: desactiva la verificación.
 - `/verification status`: consulta su configuración.
 - `/security-config set`: configura canal trampa, acción de honeypot (banear o eliminar), días de historial (0–7), anti-spam, máximo de mensajes (3–20 por ventana de 6 segundos) y timeout (1–1440 minutos).
