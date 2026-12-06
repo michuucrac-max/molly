@@ -266,7 +266,7 @@ function dashboardEmbed(section = "general", guildId = null) {
     appearance: ["Apariencia", "Tema: rosa pastel y lavanda. Los cambios de apariencia no alteran los mensajes ni los perfiles."]
   };
   const [title, description] = pages[section] || pages.general;
-  const cleanDashboardText = value => String(value ?? "").replace(/[\\p{Extended_Pictographic}\\uFE0F\\u200D]/gu, "").replace(/[ \\t]{2,}/g, " ").trim();
+  const cleanDashboardText = value => String(value ?? "").replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/[ \t]{2,}/g, " ").trim();
   const embed = new EmbedBuilder().setAuthor({ name: "MOLLY CONTROL CENTER" })
     .setTitle(cleanDashboardText(title)).setDescription(cleanDashboardText(description)).setColor(common.color)
     .setFooter({ text: "Molly · Panel privado · Usa los selectores para navegar" }).setTimestamp();
