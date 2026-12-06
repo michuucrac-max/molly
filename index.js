@@ -263,6 +263,7 @@ const client = new Client({
         GatewayIntentBits.GuildModeration,
         // Discord-native AutoMod execution events.
         GatewayIntentBits.AutoModerationExecution,
+        GatewayIntentBits.AutoModerationConfiguration,
 
         GatewayIntentBits.MessageContent,
 
