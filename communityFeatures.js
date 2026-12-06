@@ -1141,60 +1141,116 @@ function splitDiscordGuideParts(content, limit = 3500) {
 
 export async function publishDiscordGuideOnVersionUpdate(client) {
   if (!client || !isDatabaseReady()) {
-    console.warn("[MOLLY][DOCS] No se publicó la guía: la base de datos no está lista.");
+    console.warn("[MOLLY][DOCS] No se sincronizó la guía: la base de datos no está lista.");
     return false;
   }
+
+  // This is the official documentation channel; the environment variable can override it.
   const channelId = String(process.env.MOLLY_DOCS_CHANNEL_ID || "1578938347261534218");
   const stateKey = "discord-docs-publication.json";
   let state = await getStoredJson(stateKey, null) || {};
   let version = "0.0.0";
+
   try {
     version = String(JSON.parse(fs.readFileSync(path.resolve("./package.json"), "utf8")).version || version);
-    if (state.version === version && state.status === "complete" && state.channelId === channelId) {
-      console.log("[MOLLY][DOCS] La guía " + version + " ya está publicada.");
-      return true;
-    }
     const channel = await client.channels.fetch(channelId).catch(() => null);
-    if (!channel || !channel.isTextBased?.() || typeof channel.send !== "function") {
-      console.warn("[MOLLY][DOCS] No se encontró el canal oficial. Configura MOLLY_DOCS_CHANNEL_ID.");
+    if (!channel || !channel.isTextBased?.() || !channel.messages?.fetch || typeof channel.send !== "function") {
+      console.warn("[MOLLY][DOCS] No se encontró el canal oficial. Revisa MOLLY_DOCS_CHANNEL_ID.");
       return false;
     }
+
     const permissions = channel.permissionsFor(client.user);
-    if (!permissions?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks])) {
-      console.warn("[MOLLY][DOCS] Faltan permisos para publicar embeds en el canal oficial.");
+    if (!permissions?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks])) {
+      console.warn("[MOLLY][DOCS] Faltan permisos para leer el historial, publicar y editar los embeds.");
       return false;
     }
+
     const guide = fs.readFileSync(path.resolve("./docs/DISCORD_GUIDE.md"), "utf8").trim();
     const parts = splitDiscordGuideParts(guide, 3500);
     if (!parts.length) throw new Error("La guía está vacía.");
-    if (state.version !== version || state.channelId !== channelId || !["sending", "paused"].includes(state.status)) {
-      state = { version, channelId, status: "sending", sentParts: 0, totalParts: parts.length, startedAt: new Date().toISOString() };
-    } else {
-      state.status = "sending";
-      state.totalParts = parts.length;
+
+    const isGuideMessage = message => message.author?.id === client.user.id &&
+      message.embeds?.some(embed => String(embed.title || "").startsWith("Molly · Documentación oficial"));
+
+    // One-time migration: remove only Molly's old documentation embeds, not other channel messages.
+    let messageIds = Array.isArray(state.messageIds) ? state.messageIds.filter(Boolean) : [];
+    if (!messageIds.length) {
+      let before;
+      let scanned = 0;
+      const oldGuideMessages = [];
+      while (scanned < 1000) {
+        const batch = await channel.messages.fetch({ limit: 100, ...(before ? { before } : {}) });
+        if (!batch.size) break;
+        scanned += batch.size;
+        for (const message of batch.values()) if (isGuideMessage(message)) oldGuideMessages.push(message);
+        before = batch.last().id;
+        if (batch.size < 100) break;
+      }
+      for (const message of oldGuideMessages) {
+        await message.delete().catch(error => console.warn("[MOLLY][DOCS] No se pudo retirar un embed anterior:", error.message));
+      }
+      if (oldGuideMessages.length) {
+        console.log("[MOLLY][DOCS] Se retiraron " + oldGuideMessages.length + " embeds de documentación anteriores.");
+      }
+      state = { version, channelId, status: "sending", messageIds: [], totalParts: parts.length, startedAt: new Date().toISOString(), migrated: true };
+      messageIds = [];
+      await setStoredJson(stateKey, state);
     }
+
+    state.version = version;
+    state.channelId = channelId;
+    state.status = "sending";
+    state.totalParts = parts.length;
+    state.updatedAt = new Date().toISOString();
     await setStoredJson(stateKey, state);
-    for (let index = Number(state.sentParts) || 0; index < parts.length; index++) {
+
+    const nextIds = [];
+    for (let index = 0; index < parts.length; index++) {
       const embed = new EmbedBuilder()
         .setTitle("Molly · Documentación oficial " + version + " · " + (index + 1) + "/" + parts.length)
         .setDescription(parts[index])
         .setColor(0xE8A8D8)
-        .setFooter({ text: "Guía oficial de Molly · Versión " + version });
-      await channel.send({ embeds: [embed] });
+        .setFooter({ text: "Guía oficial de Molly · Versión " + version + " · Se actualiza automáticamente" });
+
+      const existing = messageIds[index]
+        ? await channel.messages.fetch(messageIds[index]).catch(() => null)
+        : null;
+
+      if (existing && existing.author?.id === client.user.id) {
+        await existing.edit({ embeds: [embed] });
+        nextIds.push(existing.id);
+      } else {
+        const sent = await channel.send({ embeds: [embed] });
+        nextIds.push(sent.id);
+      }
+
+      state.messageIds = [...nextIds, ...messageIds.slice(index + 1)];
       state.sentParts = index + 1;
       await setStoredJson(stateKey, state);
       if (index < parts.length - 1) await new Promise(resolve => setTimeout(resolve, 1100));
     }
+
+    // If the guide became shorter, remove only the surplus messages previously tracked by Molly.
+    for (const surplusId of messageIds.slice(parts.length)) {
+      const surplus = await channel.messages.fetch(surplusId).catch(() => null);
+      if (surplus && surplus.author?.id === client.user.id && isGuideMessage(surplus)) {
+        await surplus.delete().catch(error => console.warn("[MOLLY][DOCS] No se pudo retirar un embed sobrante:", error.message));
+      }
+    }
+
+    state.messageIds = nextIds;
+    state.sentParts = parts.length;
     state.status = "complete";
     state.publishedAt = new Date().toISOString();
+    delete state.lastError;
     await setStoredJson(stateKey, state);
-    console.log("[MOLLY][DOCS] Guía " + version + " publicada en " + parts.length + " embeds.");
+    console.log("[MOLLY][DOCS] Guía " + version + " sincronizada: " + parts.length + " embeds editados/publicados en " + channelId + ".");
     return true;
   } catch (error) {
     state.status = "paused";
     state.lastError = String(error?.message || "Error desconocido").slice(0, 300);
     await setStoredJson(stateKey, state).catch(() => {});
-    console.error("[MOLLY][DOCS] La publicación se pausó:", error.message);
+    console.error("[MOLLY][DOCS] La sincronización de la guía se pausó:", error.message);
     return false;
   }
 }
