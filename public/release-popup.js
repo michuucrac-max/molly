@@ -2,7 +2,7 @@
 "use strict";
 const VERSION="0.40.4";
 const KEY="molly_release_seen_"+VERSION;
-let latestData={version:VERSION,title:"Novedades de Molly",description:"Se corrigió el aviso de actualizaciones y se mejoraron las funciones de comunidad y verificación."};
+let latestData={version:VERSION,title:"Novedades de Molly",description:"/counter crea canales nuevos de texto, voz o foro con permisos de solo visualización. Novedades ahora tiene un acceso permanente en la navegación."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
