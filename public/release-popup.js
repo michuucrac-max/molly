@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.40.15";
+const VERSION="0.40.16";
 const KEY="molly_release_seen_"+VERSION;
-let latestData={version:VERSION,title:"Vista previa multimedia y sincronización completa",description:"Las portadas de servidores ahora muestran vista previa de imágenes, GIF y vídeos. Se corrige la actualización de los mensajes oficiales y se aplican los cambios visuales de las fichas públicas sin caché antigua."};
+let latestData={version:VERSION,title:"Sincronización persistente de documentación y novedades",description:"Molly reintenta la sincronización de Discord si falla al iniciar, recupera publicaciones existentes aunque falte el estado guardado y actualiza el anuncio oficial más reciente."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
