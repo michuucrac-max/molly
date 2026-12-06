@@ -70,6 +70,12 @@ function moderationPanelEmbed(guild,d){
 function moderationPanelRows(guildId,userId){
  return [new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_modlog_select:"+guildId+":"+userId).setPlaceholder("Seleccionar canal de registros").setChannelTypes(ChannelType.GuildText).setMinValues(1).setMaxValues(1)),new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_modlog_refresh:"+guildId+":"+userId).setLabel("Actualizar panel").setStyle(ButtonStyle.Secondary))];
 }
+export async function openModerationPanel(interaction){
+ if(!interaction.guild){await interaction.reply({content:"Este panel solo funciona dentro de un servidor.",ephemeral:true});return true;}
+ if(!has(interaction,PermissionFlagsBits.ManageGuild)){await interaction.reply({content:"Necesitas Gestionar servidor para abrir el panel de moderación.",ephemeral:true});return true;}
+ await ensureModerationStore();const d=dataFor(interaction.guild.id);
+ await interaction.reply({embeds:[moderationPanelEmbed(interaction.guild,d)],components:moderationPanelRows(interaction.guild.id,interaction.user.id),ephemeral:true});return true;
+}
 export async function handleModerationPrefix(message){
  if(!message.guild)return false;
  if(!message.member?.permissions?.has(PermissionFlagsBits.ManageGuild)&&!message.member?.permissions?.has(PermissionFlagsBits.Administrator)){await message.reply("Necesitas Gestionar servidor para abrir el panel de moderación.");return true;}
