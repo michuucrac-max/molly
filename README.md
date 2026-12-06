@@ -1,18 +1,18 @@
 # Molly
 
-**Versión actual: 0.40.21**
+**Versión actual: 0.40.23**
 
-Molly es un bot de Discord acompañado por un sitio web y un dashboard de administración. Integra comandos Slash y de prefijo, herramientas de comunidad, un centro de moderación ampliado y acceso comunitario mediante Discord OAuth2, automatizaciones, economía, perfiles, formularios, tickets y un directorio de servidores con fichas emergentes.
+Molly es un bot de Discord acompañado por un sitio web y un dashboard de administración. Incluye herramientas comunitarias, moderación manual y automática, protección anti-raid, interacciones sociales con GIF locales, bodas, economía, perfiles, formularios, tickets y un directorio de servidores.
 
-## Documentación oficial
+## Sitio oficial
 
-- **Manual web completo:** https://mitty-stoz.onrender.com/help
+- **Manual web y documentación completa:** https://mitty-stoz.onrender.com/help
 - **Dashboard:** https://mitty-stoz.onrender.com/dashboard
-- **Sitio web:** https://mitty-stoz.onrender.com/
-- **Guía para Discord (Markdown):** [docs/DISCORD_GUIDE.md](docs/DISCORD_GUIDE.md)
+- **Directorio de servidores:** https://mitty-stoz.onrender.com/servers
+- **Sitio principal:** https://mitty-stoz.onrender.com/
 - **Repositorio:** https://github.com/michuucrac-max/molly
 
-El manual web explica el catálogo vigente, el recorrido del dashboard, eventos, permisos, placeholders, ejemplos y pruebas locales. La guía de Discord contiene el resumen de comandos, los cambios de nombres de la versión 0.40.0 y ejemplos listos para los canales de documentación.
+La documentación, las novedades y el historial de versiones se publican exclusivamente en la web. Molly ya no crea ni actualiza publicaciones de documentación o novedades en canales de Discord.
 
 ## Primeros pasos
 
@@ -20,30 +20,45 @@ El manual web explica el catálogo vigente, el recorrido del dashboard, eventos,
 2. Inicia sesión en el dashboard con Discord.
 3. Selecciona un servidor que puedas administrar y donde Molly esté instalada.
 4. Configura cada módulo por separado.
-5. Guarda los cambios y utiliza las pruebas disponibles.
-6. Consulta el manual cuando necesites detalles de comandos, variables o solución de problemas.
+5. Revisa los permisos y prueba las funciones antes de activarlas para toda la comunidad.
+6. Consulta el manual web para ver los comandos y sus opciones actualizadas.
 
-## Comandos
+## Comandos principales
 
-- Los comandos Slash se ejecutan desde el menú de Discord al escribir `/`.
-- El prefijo predeterminado de los comandos de texto es `m;`.
-- `/prefix` consulta o cambia el prefijo; `reset` restaura `m;`.
-- La configuración general se centraliza en `/dashboard`; las pruebas de eventos están agrupadas en `/community test`.
-- Comandos descriptivos actuales: `/upload-image`, `/bump-reminder`, `/tag-role`, `/server-info`, `/inventory`, `/adventure`, `/coin-daily` y `/coin-leaderboard`.
-- Las opciones vigentes de cada comando aparecen en el cliente de Discord.
+- `/dashboard`: configuración central del servidor.
+- `/mod`: advertencias, sanciones, expedientes y canal de registros.
+- `/automod`: filtros, límites, excepciones y protección anti-raid.
+- `/interact`: interacciones sociales con GIF de la biblioteca local.
+- `/interactions`: estadísticas de interacciones enviadas y recibidas.
+- `/wedding`: propuestas, aceptación, rechazo y estado de boda.
+- `/upload-file`: subir imágenes, GIF, vídeos, documentos y otros archivos adjuntos.
+- `/prefix`: consultar o cambiar el prefijo de texto.
 
-## Desarrollo y documentación
+El prefijo predeterminado de los comandos de texto es `m;`. Las opciones vigentes aparecen en el cliente de Discord y en el manual web.
 
-La documentación debe mantenerse sincronizada con los comandos registrados y los módulos del proyecto. Antes de documentar una opción nueva, verifica su implementación y sus permisos en el código.
+## Moderación y protección
 
-No compartas tokens, credenciales, cookies ni claves de entorno en reportes o canales públicos.
+AutoMod se configura por servidor y comienza desactivado. Puede detectar invitaciones, enlaces no permitidos, menciones masivas, exceso de mayúsculas, palabras bloqueadas y spam/flood. Sus umbrales y excepciones se pueden ajustar.
 
+La protección anti-raid detecta ráfagas de entradas. Puede registrar alertas o aplicar timeout a cuentas recientes durante una ráfaga, según la configuración del servidor. Las acciones automáticas se guardan como expedientes y se envían al canal configurado con `/mod modlog`.
 
-## Versión 0.40.22
+## Interacciones y biblioteca de GIF
 
-- AutoMod configurable por servidor: invitaciones, enlaces, menciones, mayúsculas y spam/flood, con umbrales y excepciones.
-- Interacciones sociales con estadísticas, botón para corresponder y catálogo local `interaction-links.json`.
-- Sistema de bodas con propuestas y respuestas.
-- Guía oficial actualizada en `docs/DISCORD_GUIDE.md` y manual web en `/help`.
+Las acciones sociales usan el archivo local `interaction-links.json`. Cada acción contiene un arreglo `links` con enlaces HTTPS directos a GIF; Molly selecciona uno aleatoriamente. No se consulta una API externa. Añade varias direcciones por acción para ampliar la variedad.
 
-La biblioteca `interaction-links.json` contiene listas por acción. Añade enlaces HTTPS directos a GIF en cada arreglo `links`; no se usa un proveedor de GIF externo.
+Las estadísticas registran interacciones enviadas y recibidas. El botón **Corresponder** permite responder voluntariamente. El sistema de bodas usa propuestas que solo puede responder la persona destinataria.
+
+## Desarrollo y seguridad
+
+- Mantén el manual web y `release-notes.json` sincronizados con los cambios del código.
+- Antes de activar filtros estrictos, configura excepciones y prueba los umbrales.
+- No compartas tokens, credenciales, cookies ni claves de entorno en reportes o canales públicos.
+- No publiques enlaces a archivos privados en la biblioteca de GIF o en canales públicos.
+
+## Versión 0.40.23
+
+- Protección anti-raid configurable por servidor.
+- Registro de acciones automáticas de AutoMod y anti-raid en los expedientes de moderación.
+- Documentación y novedades únicamente en el sitio web.
+- Retirada de la publicación de documentación/novedades en Discord y de los comandos de suscripción antiguos.
+- README y manual web actualizados.
