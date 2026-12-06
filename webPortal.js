@@ -500,7 +500,7 @@ export function mountWebPortal(app, client) {
     const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
     if (!guild) return res.status(403).json({ error: "No podés administrar este servidor." });
     if (!requireCsrf(req, res, req.mollySession)) return;
-    try { await deleteApplicationForm(client,guild.id); return res.json({ok:true}); }
+    try { const current=getWebApplicationSettings(guild.id); await deleteApplicationForm(client,guild.id,current?.id); return res.json({ok:true}); }
     catch (error) { return res.status(400).json({error:error.message||"No se pudo eliminar el formulario."}); }
   });
   app.post("/api/dashboard/:guildId/forms/publish", requireSession, async (req, res) => {
