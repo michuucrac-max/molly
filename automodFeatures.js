@@ -109,6 +109,11 @@ export async function handleAutoModerationMemberAdd(member){
  return true;
 }
 
+export async function openAutoModerationPanel(interaction){
+ if(!interaction.guild){await interaction.reply({content:"Este panel solo funciona dentro de un servidor.",ephemeral:true});return true;}
+ if(!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)&&!interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)){await interaction.reply({content:"Necesitas Gestionar servidor para abrir AutoMod.",ephemeral:true});return true;}
+ await sendAutomodPanel(interaction,interaction.guild,interaction.user.id,true);return true;
+}
 export async function handleAutoModerationPrefix(message){
  if(!message.guild)return false;
  if(!message.member?.permissions?.has(PermissionFlagsBits.ManageGuild)&&!message.member?.permissions?.has(PermissionFlagsBits.Administrator)){await message.reply("Necesitas Gestionar servidor para abrir el panel de AutoMod.");return true;}
