@@ -47,14 +47,14 @@ export async function handleModerationSlash(i){
  if(!i.isChatInputCommand()||i.commandName!=="mod")return false;
  if(!i.guild){await i.reply({content:"Este comando solo funciona dentro de un servidor.",ephemeral:true});return true;}
  const sub=i.options.getSubcommand(),permission=requiredPerm[sub];
- if(!permission||!has(i.member,permission)){await i.reply({content:"No tienes el permiso de Discord necesario para esta acción.",ephemeral:true});return true;}
+ if(!permission||!has(i,permission)){await i.reply({content:"No tienes el permiso de Discord necesario para esta acción.",ephemeral:true});return true;}
  const d=dataFor(i.guild.id),user=i.options.getUser("usuario"),reason=i.options.getString("motivo")||"Sin motivo indicado";
  const reply=async content=>{if(i.deferred||i.replied)await i.editReply({content});else await i.reply({content,ephemeral:true});};
  const target=user?await i.guild.members.fetch(user.id).catch(()=>null):null;
- const bot=await i.guild.members.fetchMe().catch(()=>null),actor=i.member;
+ const bot=await i.guild.members.fetchMe().catch(()=>null),actor=await i.guild.members.fetch(i.user.id).catch(()=>null);
  try{
   if(["warn","timeout","untimeout","kick","ban","nick","reset-nick","role-add","role-remove"].includes(sub)){
-   if(!target){await reply("No encontré al miembro en este servidor.");return true;}
+   if(!target){await reply("No encontré al miembro en este servidor.");return true;}\n   if(!actor){await reply("No pude comprobar tu rol dentro del servidor.");return true;}
    if(target.id===actor.id||target.id===i.guild.ownerId){await reply("No puedes aplicar esta acción a ese miembro.");return true;}
    if(actor.id!==i.guild.ownerId&&actor.roles.highest.comparePositionTo(target.roles.highest)<=0){await reply("Tu rol debe estar por encima del rol del miembro.");return true;}
    if(!bot||bot.roles.highest.comparePositionTo(target.roles.highest)<=0){await reply("El rol de Molly debe estar por encima del rol del miembro.");return true;}
