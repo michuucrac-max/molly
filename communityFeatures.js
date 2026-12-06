@@ -79,6 +79,11 @@ function atomicJsonWrite(file, data, key) {
   }
 }
 function saveConfig() { setCommunityXpConfig(config); atomicJsonWrite(CONFIG_PATH, config, "community-config.json"); }
+if (config.bump?.message === "¡Ya puedes volver a hacer bump en DISBOARD! Gracias por apoyar a Ellie's Wonderland.") {
+  config.bump.message = "¡Ya puedes volver a hacer bump! Gracias por apoyar a nuestra comunidad.";
+  config.bump.botIds ||= {};
+  atomicJsonWrite(CONFIG_PATH, config, "community-config.json");
+}
 
 export function getWebCommunitySettings(guildId) {
   return {
