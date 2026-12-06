@@ -272,12 +272,12 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     general: [["help","/help"],["profile","/profile"],["ping","/ping"],["invite","/invite"]],
     xp: [["rankup","/rankup"],["rankupdisable","Desactivar rankup"],["rewards","Añadir recompensa"],["rewardremove","Eliminar recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador"],["recover","Recuperar niveles"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["afk","m;afk"],["tip","m;tip"]],
     community: [["community","/community"],["allianceadd","Añadir alianza"],["allianceremove","Eliminar alianza"],["allianceannounce","Publicar alianza"],["alliancelist","Ver alianzas"],["interactionadd","Añadir interaction role"],["interactionremove","Eliminar interaction role"],["interactionlist","Ver interaction roles"],["apply","/apply setup"],["invites","/invites configurar"]],
-    security: [["verification","/verification"],["security-config","/security-config"],["automod","/automod"],["counter","/counter"],["counting","/counting"],["serverstatus","/serverstatus"],["tagrole","/tagrole"],["purgeall","/purgeall"]],
+    security: [["verification","/verification"],["security-config","/security-config"],["automod","/automod"],["counter","/counter"],["counting","/counting"],["serverstatus","/serverstatus"],["tagrole","/tagrole"],["mod","/mod"]],
     tools: [["embed","/embed"],["autoreact","/autoreact"],["placeholders","/placeholders"],["dashboard","/dashboard"]],
     commands: [
-      ["profile","/profile"],["voice","/voice"],["leaderboard","/leaderboard"],["imageurl","/imageurl"],["community","/community"],
+      ["profile","/profile"],["voice","/voice"],["leaderboard","/leaderboard"],["upload-file","/upload-file"],["community","/community"],
       ["security","/security"],["bump","/bump"],["verification","/verification"],["security-config","/security-config"],["tagrole","/tagrole"],
-      ["rankup","/rankup"],["alliance","/alliance"],["interactionrole","/interactionrole"],
+      ["rankup","/rankup"],["alliance","/alliance"],["interactionrole","/interactionrole"],["mod","/mod"],["upload-file","/upload-file"],
       ["giveaway","/giveaway"],["embed","/embed"],["autoreact","/autoreact"],
       ["placeholders","/placeholders"],["automod","/automod"],["counter","/counter"],["counting","/counting"]
     ],
