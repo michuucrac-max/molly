@@ -483,6 +483,8 @@ export function mountWebPortal(app, client) {
     const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
     if (!guild) return res.status(403).json({ error: "No podés administrar este servidor." });
     if (!requireCsrf(req, res, req.mollySession)) return;
+    const member=await guild.members.fetch(req.mollySession.user.id).catch(()=>null);
+    if(!member||!canManageApplications(member))return res.status(403).json({error:"Solo administradores y staff pueden gestionar formularios."});
     const channelId = safeText(req.body?.channelId, 20);
     const responseChannelId = safeText(req.body?.responseChannelId, 20);
     for (const id of [channelId,responseChannelId].filter(Boolean)) {
@@ -508,6 +510,8 @@ export function mountWebPortal(app, client) {
     const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
     if (!guild) return res.status(403).json({ error: "No podés administrar este servidor." });
     if (!requireCsrf(req, res, req.mollySession)) return;
+    const member=await guild.members.fetch(req.mollySession.user.id).catch(()=>null);
+    if(!member||!canManageApplications(member))return res.status(403).json({error:"Solo administradores y staff pueden gestionar formularios."});
     try { const current=getWebApplicationSettings(guild.id); await deleteApplicationForm(client,guild.id,current?.id); return res.json({ok:true}); }
     catch (error) { return res.status(400).json({error:error.message||"No se pudo eliminar el formulario."}); }
   });
@@ -515,6 +519,8 @@ export function mountWebPortal(app, client) {
     const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
     if (!guild) return res.status(403).json({ error: "No podés administrar este servidor." });
     if (!requireCsrf(req, res, req.mollySession)) return;
+    const member=await guild.members.fetch(req.mollySession.user.id).catch(()=>null);
+    if(!member||!canManageApplications(member))return res.status(403).json({error:"Solo administradores y staff pueden gestionar formularios."});
     try {
       const published = await publishWebApplicationPanel(client, guild.id);
       return res.json({ ok: true, ...published });
