@@ -75,7 +75,7 @@ import { handleTicketsInteraction, flushTicketStorage } from "./ticketFeatures.j
 import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
 import { handleModerationSlash, handleModerationComponent, handleModerationPrefix } from "./moderationFeatures.js";
-import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionPrefix } from "./interactionFeatures.js";
+import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionPrefix, handleInteractionLibraryMessage, initializeInteractionLibrary } from "./interactionFeatures.js";
 import { handleAutoModerationCommand, handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationPrefix, handleAutoModerationComponent } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
@@ -437,6 +437,7 @@ client.once(
 
         // Initialize persistent PostgreSQL storage before starting feature services.
         await initializeDatabase();
+        await initializeInteractionLibrary().catch(error => console.warn("[MOLLY][GIF] No se pudo cargar la biblioteca desde la base de datos:", error.message));
         // Retire any old encrypted Spotify credentials left by the removed integration.
         await setStoredJson("molly-spotify-connection", null).catch(error => console.warn("[MOLLY] No se pudo limpiar la antigua conexión Spotify:", error.message));
         // =====================================================
@@ -513,6 +514,11 @@ client.on(
     Events.MessageCreate,
     async message => {
 
+        if (!message.author.bot && message.channelId === "1579210470450143403") {
+            try { if (await handleInteractionLibraryMessage(message)) return; }
+            catch (error) { console.error("[MOLLY][GIF] Error registrando GIF de la biblioteca:", error); await message.reply("No pude guardar esos GIF. Inténtalo de nuevo.").catch(() => {}); return; }
+        }
+
         if (!message.author.bot && message.guild) {
             try { if (await handleAutoModerationMessage(message)) return; }
             catch (error) { console.error("[MOLLY][AUTOMOD] Error procesando mensaje:", error); }
@@ -554,10 +560,8 @@ client.on(
             const prefixParts = message.content.startsWith(activePrefix) ? message.content.slice(activePrefix.length).trim().split(/\s+/) : [];
             const prefixCommand = prefixParts[0]?.toLowerCase() || "";
 
-            if (["interact","interaction","interactions","interaction-stats"].includes(prefixCommand)) {
-                try { if (await handleInteractionPrefix(message,prefixCommand,prefixParts.slice(1))) return; }
-                catch(error){ console.error("[MOLLY][INTERACTIONS] Error en comando de prefijo:",error); await message.reply("No pude completar esa interacción.").catch(()=>{}); return; }
-            }
+            try { if (await handleInteractionPrefix(message,prefixCommand,prefixParts.slice(1))) return; }
+            catch(error){ console.error("[MOLLY][INTERACTIONS] Error en comando de prefijo:",error); await message.reply("No pude completar esa interacción.").catch(()=>{}); return; }
             if (prefixCommand === "mod") {
                 try { if (await handleModerationPrefix(message)) return; }
                 catch(error){ console.error("[MOLLY][MOD] Error abriendo panel:",error); await message.reply("No pude abrir el panel de moderación.").catch(()=>{}); return; }
