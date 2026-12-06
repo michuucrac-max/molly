@@ -523,7 +523,8 @@ export function mountWebPortal(app, client) {
       return res.status(503).send("El inicio de sesión todavía no está configurado. Revisá las variables OAuth de Discord en Render.");
     }
     const state = randomToken();
-    const next = String(req.query.next || "") === "servers" ? "/servers" : "/dashboard";
+    const requestedServer = String(req.query.server || "");
+    const next = String(req.query.next || "") === "servers" ? "/servers" : snowflake(requestedServer) ? "/dashboard?server=" + requestedServer : "/dashboard";
     res.setHeader("Set-Cookie", [
       "molly_oauth_state=" + encodeURIComponent(state) + "; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=600" + (secureRequest(req) ? "; Secure" : ""),
       "molly_oauth_next=" + encodeURIComponent(next) + "; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=600" + (secureRequest(req) ? "; Secure" : "")
@@ -536,7 +537,8 @@ export function mountWebPortal(app, client) {
     if (!oauthConfigured) return res.status(503).send("OAuth de Discord no configurado.");
     const { code, state, error } = req.query;
     const expectedState = cookieValue(req, "molly_oauth_state");
-    const oauthNext = cookieValue(req, "molly_oauth_next") === "/servers" ? "/servers" : "/dashboard";
+    const savedNext = cookieValue(req, "molly_oauth_next");
+    const oauthNext = savedNext === "/servers" ? "/servers" : /^\/dashboard\?server=\d{17,20}$/.test(savedNext) ? savedNext : "/dashboard";
     res.append("Set-Cookie", "molly_oauth_state=; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=0" + (secureRequest(req) ? "; Secure" : ""));
     res.append("Set-Cookie", "molly_oauth_next=; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=0" + (secureRequest(req) ? "; Secure" : ""));
     console.info("[MOLLY][OAUTH] Callback recibido", { hasCode: Boolean(code), hasState: Boolean(state), hasStateCookie: Boolean(expectedState), discordError: Boolean(error), secure: secureRequest(req) });
