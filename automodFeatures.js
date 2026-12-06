@@ -110,7 +110,7 @@ export async function handleAutoModerationMemberAdd(member){
 }
 
 export async function handleAutoModerationPrefix(message){
- if(!message.guild||(!message.memberPermissions?.has(PermissionFlagsBits.ManageGuild)&&!message.memberPermissions?.has(PermissionFlagsBits.Administrator)))return false;
+ if(!message.guild||(!message.member?.permissions?.has(PermissionFlagsBits.ManageGuild)&&!message.member?.permissions?.has(PermissionFlagsBits.Administrator)))return false;
  const s=settings(message.guild.id);
  await message.reply({embeds:[automodPanelEmbed(message.guild,s)],components:automodPanelRows(message.guild.id,message.author.id,s)});
  return true;
