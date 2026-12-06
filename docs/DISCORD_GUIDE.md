@@ -75,6 +75,17 @@ La configuración de bienvenida se centraliza en el dashboard; el comando antigu
 /tag-role set rol:@Miembros
 /security-config configure anti_spam:true max_mensajes:6 timeout_minutos:10
 ```
+
+### Publicar la guía en el canal oficial
+
+Un administrador con permiso **Gestionar servidor** puede ejecutar `/docs publish`. Molly lee `docs/DISCORD_GUIDE.md` y publica el contenido como una secuencia de embeds en el canal oficial configurado. El progreso se guarda para reanudar una publicación interrumpida y la versión ya publicada no se duplica. Esta acción es manual: Molly no publica la guía automáticamente al iniciar.
+
+Ejemplo:
+
+```text
+/docs publish
+```
+
 ## 3. Configuración de comunidad
 
 - `/dashboard → Comunidad → Bienvenida`: abre el panel de bienvenida.
