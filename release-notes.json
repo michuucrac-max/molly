@@ -244,5 +244,9 @@
   "0.40.5": {
     "title": "Sincronización informativa y comandos actualizados",
     "description": "• /counter crear permite elegir la categoría donde se creará el canal contador y sincroniza sus opciones de forma inmediata por servidor.\n• La documentación y la información oficial se actualizan editando publicaciones existentes en Discord, sin crear mensajes duplicados.\n• Se quitó /updates y el envío de avisos de versiones por mensaje privado.\n• La sincronización informativa se ejecuta automáticamente al iniciar Molly."
+  },
+  "0.40.6": {
+    "title": "Sincronización automática de información en Discord",
+    "description": "• Se corrigió la sincronización automática para que también funcione cuando Molly utiliza almacenamiento local y no PostgreSQL.\n• Los canales de documentación e información se procesan de forma independiente: un fallo en uno no bloquea al otro.\n• Molly busca publicaciones propias existentes y las edita; no crea mensajes duplicados.\n• Se mejoró la detección de publicaciones anteriores y se añadieron registros claros para diagnosticar permisos, canales y mensajes no encontrados.\n• La sincronización se ejecuta una sola vez después de iniciar los servicios del bot."
   }
 }
