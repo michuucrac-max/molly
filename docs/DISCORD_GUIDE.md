@@ -775,3 +775,8 @@ No concedas Administrador por comodidad. Otorga únicamente permisos que cada m�
 ## Sincronización automática de información en Discord
 
 Al iniciar una nueva versión, Molly intenta actualizar las publicaciones existentes en los canales oficiales de documentación e información. Edita únicamente mensajes enviados por Molly; no crea publicaciones nuevas ni modifica mensajes de otros usuarios. La sincronización funciona con PostgreSQL o con almacenamiento local. Si no encuentra un mensaje que pueda editar, o faltan permisos, lo registra en los logs para que pueda corregirse sin duplicar publicaciones.
+
+
+### Registro de comunidades en Molly Servers
+
+Los administradores pueden registrar su servidor de tres formas: desde el botón «Añadir mi servidor» de `/servers`, desde el dashboard o con el comando `/servers register` dentro de Discord. Para registrarlo desde la web, deben iniciar sesión con Discord y tener permisos para administrar el servidor; Molly también debe estar instalada en él. El comando de Discord requiere el permiso «Administrar servidor». Una vez registrado, la ficha se completa o modifica desde el dashboard.
