@@ -11,8 +11,53 @@ let data=isDatabaseReady()?(await getStoredJson("interaction-data.json",null)??r
 data.guilds||={};data.users||={};data.marriages||={};
 async function save(){const tmp=FILE+".tmp";fs.writeFileSync(tmp,JSON.stringify(data,null,2));fs.renameSync(tmp,FILE);if(isDatabaseReady())await setStoredJson("interaction-data.json",data);}
 function profile(id){data.users[id]||={given:0,received:0,actions:{}};return data.users[id];}
-const catalog=read(CATALOG,{});
+let catalog=read(CATALOG,{});
 const actionNames=Object.keys(catalog.actions||{});
+export async function initializeInteractionLibrary(){
+ if(!isDatabaseReady())return false;
+ const stored=await getStoredJson("interaction-links.json",null).catch(()=>null);
+ if(stored&&stored.actions&&typeof stored.actions==="object"){catalog=stored;return true;}
+ return false;
+}
+async function saveCatalog(){
+ const tmp=CATALOG+".tmp";
+ fs.writeFileSync(tmp,JSON.stringify(catalog,null,2));
+ fs.renameSync(tmp,CATALOG);
+ if(isDatabaseReady())await setStoredJson("interaction-links.json",catalog);
+}
+export async function handleInteractionLibraryMessage(message){
+ if(!message||message.author?.bot||message.channelId!=="1579210470450143403")return false;
+ const attachments=[...message.attachments.values()];
+ if(!attachments.length)return false;
+ const action=findAction(message.content.trim());
+ if(!action){
+  await message.reply("No reconozco esa acción. Escribe el nombre exacto de una acción, por ejemplo `hug`, `pat` o `cuddle`, y adjunta sus GIF.").catch(()=>{});
+  return true;
+ }
+ const gifFiles=attachments.filter(file=>{
+  const type=String(file.contentType||"").toLowerCase();
+  const name=String(file.name||"").toLowerCase();
+  return type==="image/gif"||name.endsWith(".gif");
+ });
+ if(!gifFiles.length){
+  await message.reply("Solo puedo registrar archivos GIF en esta biblioteca. Adjunta uno o varios archivos .gif.").catch(()=>{});
+  return true;
+ }
+ const entry=catalog.actions[action]||{label:action,links:[]};
+ entry.links=Array.isArray(entry.links)?entry.links:[];
+ const known=new Set(entry.links.map(value=>String(value).split("?")[0]));
+ let added=0;
+ for(const file of gifFiles){
+  if(!/^https:\/\//i.test(file.url)||known.has(file.url.split("?")[0]))continue;
+  entry.links.push(file.url);known.add(file.url.split("?")[0]);added++;
+ }
+ catalog.actions[action]=entry;
+ if(added)await saveCatalog();
+ await message.reply(added
+  ? "✅ Añadí **"+added+"** GIF a **"+(entry.label||action)+"**. La biblioteca ahora tiene **"+entry.links.length+"** GIF para esta acción."
+  : "Esos GIF ya estaban registrados o no pude validar sus enlaces.").catch(()=>{});
+ return true;
+}
 const interact=new SlashCommandBuilder().setName("interact").setDescription("Enviar una interacción social con GIF.")
  .addStringOption(o=>o.setName("accion").setDescription("Tipo de interacción").setRequired(true).addChoices(...actionNames.slice(0,25).map(x=>({name:String(catalog.actions[x]?.label||x).slice(0,100),value:x}))))
  .addUserOption(o=>o.setName("usuario").setDescription("Persona con quien interactuar").setRequired(true));
@@ -95,10 +140,11 @@ export async function handleInteractionPrefix(message,command,args=[]){
   const mentioned=message.mentions.users.first(),p=profile(mentioned?.id||message.author.id);
   await message.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interacciones de "+(mentioned?.username||message.author.username)).addFields({name:"Enviadas",value:String(p.given),inline:true},{name:"Recibidas",value:String(p.received),inline:true}).setDescription(Object.entries(p.actions||{}).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>"• "+(catalog.actions[k]?.label||k)+": "+v).join("\n")||"Aún no hay interacciones registradas.")]});return true;
  }
- if(command!=="interact"&&command!=="interaction")return false;
- const action=findAction(args[0]);
- if(!action){await message.reply("Indica una interacción válida. Ejemplo: m;interact hug @usuario. Acciones: "+actionNames.map(k=>catalog.actions[k]?.label||k).join(", "));return true;}
- const target=message.mentions.users.first()||message.guild.members.cache.get(String(args[1]||"").replace(/[<@!>]/g,""))?.user;
+ const directAction=command!=="interact"&&command!=="interaction"?findAction(command):null;
+ if(!directAction&&command!=="interact"&&command!=="interaction")return false;
+ const action=directAction||findAction(args[0]);
+ if(!action){await message.reply("Indica una interacción válida. Ejemplo: m;hug @usuario. Acciones: "+actionNames.map(k=>catalog.actions[k]?.label||k).join(", "));return true;}
+ const target=message.mentions.users.first()||message.guild.members.cache.get(String((directAction?args[0]:args[1])||"").replace(/[<@!>]/g,""))?.user;
  if(!target||target.bot||target.id===message.author.id){await message.reply("Menciona a una persona válida para la interacción.");return true;}
  const config=catalog.actions?.[action],urls=(config?.links||[]).filter(validUrl);
  if(!urls.length){await message.reply("La interacción está disponible, pero todavía no tiene GIF configurados en la biblioteca local.");return true;}
