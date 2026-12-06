@@ -1,5 +1,9 @@
 {
-  "0.40.27": {
+  "0.40.53": {
+    "title": "Comandos Slash para las automatizaciones del dashboard",
+    "description": "• Se añade /automation revival para activar o pausar Chat Revival, elegir canal y rol, y definir intervalo y mensaje.\\n• Se añade /automation bump para configurar el recordatorio, su intervalo, mensaje e ID del bot que confirma el bump.\\n• Se añade /automation prefijo para cambiar el prefijo clásico y /automation estado para consultar la configuración.\\n• Los comandos de bienvenida, despedida, boosts, seguridad, XP, tickets, economía y herramientas mantienen sus comandos o paneles existentes.\\n• Se conserva /dashboard como alternativa visual y se actualiza la documentación."
+  },
+"0.40.27": {
     "title": "Dashboard centralizado y biblioteca de GIF desde Discord",
     "description": ""
   },
