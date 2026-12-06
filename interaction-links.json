@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Biblioteca local de GIF para las interacciones de Molly. Añade enlaces HTTPS directos a GIF en cada lista; no se consulta ninguna API externa.",
+  "description": "Biblioteca local de GIF sin límite de cantidad por acción. Añade GIF desde el canal dedicado; no se consulta ninguna API externa.",
   "actions": {
     "hug": {
       "label": "Abrazo",
@@ -84,6 +84,58 @@
     },
     "wedding": {
       "label": "Boda",
+      "links": []
+    },
+    "boop": {
+      "label": "Hacer boop",
+      "links": []
+    },
+    "comfort": {
+      "label": "Consolar",
+      "links": []
+    },
+    "celebrate": {
+      "label": "Celebrar",
+      "links": []
+    },
+    "salute": {
+      "label": "Saludar formalmente",
+      "links": []
+    },
+    "welcome": {
+      "label": "Dar la bienvenida",
+      "links": []
+    },
+    "thank": {
+      "label": "Dar las gracias",
+      "links": []
+    },
+    "spin": {
+      "label": "Dar una vuelta",
+      "links": []
+    },
+    "carry": {
+      "label": "Llevar en brazos",
+      "links": []
+    },
+    "feed": {
+      "label": "Dar comida",
+      "links": []
+    },
+    "shrug": {
+      "label": "Encogerse de hombros",
+      "links": []
+    },
+    "facepalm": {
+      "label": "Facepalm",
+      "links": []
+    },
+    "stare": {
+      "label": "Mirar fijamente",
+      "links": []
+    },
+    "wavehand": {
+      "label": "Saludar con la mano",
       "links": []
     }
   }
