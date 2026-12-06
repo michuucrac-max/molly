@@ -824,3 +824,11 @@ Los administradores pueden registrar su servidor de tres formas: desde el botón
 - Se agregó la función de carga de documentos de comunidad que faltaba y la definición del estado predeterminado.
 - La configuración se recupera desde JSON local antes de inicializar PostgreSQL.
 - Si el archivo falta o está dañado, Molly utiliza valores predeterminados y registra una advertencia en lugar de detener el inicio.
+ 
+## 23. Novedades y fichas emergentes (0.40.18)
+
+- La versión publicada se toma de `package.json`; el anuncio de información de Discord, el popup web y las notas de versión utilizan la misma clave de `release-notes.json`.
+- Molly Servers abre el detalle de cada comunidad en una ventana emergente dentro del directorio. Ya no se navega a una página individual para consultar una ficha.
+- La ventana muestra icono, portada, descripción, miembros, categoría, idioma, etiquetas y enlaces disponibles.
+- El botón de invitación permite unirse sin abandonar el directorio; los enlaces externos se abren aparte.
+- El anuncio informativo oficial edita la publicación existente y guarda la versión sincronizada.
