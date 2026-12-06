@@ -37,7 +37,7 @@ function guildData(id){
  if(d.applications.length){d.activeApplicationId||=d.application.id;d.application=d.applications.find(x=>x.id===d.activeApplicationId)||d.applications[0];d.activeApplicationId=d.application.id;}else{d.application=blankApplication(null,null);d.activeApplicationId=null;}
  d.invites||={enabled:false,joins:{},leaves:{},inviterStats:{}};d.invites.joins||={};d.invites.leaves||={};d.invites.inviterStats||={};return d;
 }
-function getApplication(guildId,formId){const d=guildData(String(guildId));const f=d.applications.find(x=>x.id===String(formId))||null;if(f){d.application=f;d.activeApplicationId=f.id;}return f;}
+function getApplication(guildId,formId){const d=guildData(String(guildId));return d.applications.find(x=>x.id===String(formId))||null;}
 function touchApplication(app){const now=Date.now();app.updatedAt=now;app.lastActivityAt=now;}
 function canManageApplications(member){const p=member?.permissions;return Boolean(p?.has(PermissionFlagsBits.Administrator)||p?.has(PermissionFlagsBits.ManageGuild)||p?.has(PermissionFlagsBits.ManageMessages)||p?.has(PermissionFlagsBits.ManageRoles)||p?.has(PermissionFlagsBits.ModerateMembers));}
 const admin=i=>Boolean(i.memberPermissions?.has(PermissionFlagsBits.Administrator)||i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)||i.memberPermissions?.has(PermissionFlagsBits.ManageMessages)||i.memberPermissions?.has(PermissionFlagsBits.ManageRoles)||i.memberPermissions?.has(PermissionFlagsBits.ModerateMembers));
