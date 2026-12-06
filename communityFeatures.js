@@ -1350,7 +1350,7 @@ export async function publishDiscordGuideOnVersionUpdate(client) {
           return /MOLLY_INFO_PUBLICATION|molly.*(información|informacion|novedades|actualización|actualizacion|versión|version)|información oficial|informacion oficial|novedades oficiales/i.test(searchable);
         }, 3000);
         for (const candidate of matches) infoCandidates.set(candidate.id, candidate);
-        const message = [...infoCandidates.values()].sort((a, b) => a.createdTimestamp - b.createdTimestamp).at(-1) || null;
+        let message = [...infoCandidates.values()].sort((a, b) => a.createdTimestamp - b.createdTimestamp).at(-1) || null;
 
         let notes = {};
         try {
