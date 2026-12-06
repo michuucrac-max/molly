@@ -7,9 +7,6 @@ import {
 } from "discord.js";
 
 const SOCIAL_PATH = path.resolve("./social-profiles.json");
-const UPDATES_PATH = path.resolve("./updates-state.json");
-const PACKAGE_PATH = path.resolve("./package.json");
-const RELEASE_NOTES_PATH = path.resolve("./release-notes.json");
 
 function readJson(file, fallback) {
   try { return JSON.parse(fs.readFileSync(file, "utf8")); }
@@ -21,10 +18,7 @@ async function loadStoredJson(key, file, fallback) {
   if (value === null) value = readJson(file, fallback);
   return value && typeof value === "object" ? value : structuredClone(fallback);
 }
-const storageKeys = new Map([
-  [SOCIAL_PATH, "social-profiles.json"],
-  [UPDATES_PATH, "updates-state.json"]
-]);
+const storageKeys = new Map([[SOCIAL_PATH, "social-profiles.json"]]);
 const pendingWrites = new Map();
 function writeJson(file, data) {
   const temp = file + ".tmp";
@@ -55,10 +49,8 @@ export async function refreshSocialStorage() {
   return true;
 }
 let social = await loadStoredJson("social-profiles.json", SOCIAL_PATH, { users: {} });
-let updates = await loadStoredJson("updates-state.json", UPDATES_PATH, { lastNotifiedVersion: null, subscribers: [] });
 social.users ||= {};
 social.followActivity = Array.isArray(social.followActivity) ? social.followActivity.slice(-100) : [];
-updates.subscribers ||= [];
 
 function ensureSocial(userId) {
   social.users[userId] ||= { bio: "", status: "Disponible", color: "E8A8D8", backgroundColor: "120D1B", avatarUrl: "", bannerUrl: "", backgroundUrl: "", followers: [], following: [] };
@@ -178,10 +170,7 @@ export function getSocialFollowActivity(userId, limit = 30) {
 
 export const socialSlashCommands = [
   new SlashCommandBuilder().setName("profile-customize").setDescription("Editar la biografía, el estado, el color, el avatar y el banner de tu perfil público"),
-  new SlashCommandBuilder().setName("molly-customize").setDescription("Abrir los controles para cambiar el nombre, avatar o banner de Molly en este servidor"),
-  new SlashCommandBuilder().setName("updates").setDescription("Administrar los avisos privados de nuevas versiones de Molly")
-    .addSubcommand(s => s.setName("subscribe").setDescription("Recibir por mensaje privado el resumen oficial cuando se publique una versión nueva"))
-    .addSubcommand(s => s.setName("unsubscribe").setDescription("Cancelar los avisos privados de nuevas versiones"))
+  new SlashCommandBuilder().setName("molly-customize").setDescription("Abrir los controles para cambiar el nombre, avatar o banner de Molly en este servidor")
 ];
 
 function socialEditModal(userId) {
