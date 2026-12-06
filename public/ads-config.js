@@ -1,6 +1,6 @@
 window.MOLLY_ADS_CONFIG = Object.freeze({
-  enabled: false,
-  publisherId: "",
+  enabled: true,
+  publisherId: "ca-pub-2889942545058820",
   slots: {
     home: "",
     help: "",
