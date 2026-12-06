@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.40.2";
+const VERSION="0.40.3";
 const KEY="molly_release_seen_"+VERSION;
-let latestData={version:VERSION,title:"Novedades de Molly",description:"Hay mejoras nuevas disponibles."};
+let latestData={version:VERSION,title:"Novedades de Molly",description:"Se corrigió el aviso de actualizaciones y se mejoraron las funciones de comunidad y verificación."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
@@ -29,10 +29,11 @@ function show(data,force=false){
 }
 window.MollyReleaseNews={open:()=>show(latestData,true)};
 async function init(){
- let data={version:VERSION,title:"Molly 0.40.2 · sorteos simplificados",description:`• Se eliminó el creador de sorteos duplicado del dashboard antiguo.
-• Ahora hay un único sistema de sorteos: /giveaway start y /giveaway end.
-• La documentación oficial de Discord se publica automáticamente en embeds cuando Molly inicia una versión nueva.
-• La publicación se registra para no duplicarse en cada reinicio.`};
+ let data={version:VERSION,title:"Novedades recuperadas y mejoras de comunidad",description:`• Se corrigió la ventana de novedades y su acceso desde la web.
+• Los roles temporales de verificación se asignan al entrar y el plazo comienza desde ese momento.
+• Al completar el CAPTCHA se puede retirar un rol adicional configurado por el servidor.
+• La navegación superior incorpora accesos a Privacidad y Términos.
+• Los sorteos utilizan un único comando y la guía oficial se publica automáticamente en embeds.`};
  try{
   const response=await fetch("/api/public-release",{cache:"no-store"});
   if(response.ok){
@@ -42,7 +43,8 @@ async function init(){
  }catch{}
  latestData=data;
  show(data);
- document.addEventListener("click",event=>{const trigger=event.target instanceof Element?event.target.closest("#molly-open-news"):null;if(trigger){event.preventDefault();window.MollyReleaseNews.open();}});
+}
+document.addEventListener("click",event=>{const trigger=event.target instanceof Element?event.target.closest("#molly-open-news"):null;if(trigger){event.preventDefault();window.MollyReleaseNews.open();}});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(init,350),{once:true});else setTimeout(init,350);
 })();
