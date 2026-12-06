@@ -12,6 +12,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Validate release metadata
+        run: |
+          node -e 'const fs=require("node:fs");const pkg=JSON.parse(fs.readFileSync("package.json","utf8"));const releases=JSON.parse(fs.readFileSync("release-notes.json","utf8"));if(!releases[pkg.version]){console.error("Missing release-notes.json entry for package version "+pkg.version);process.exit(1)}console.log("Release metadata OK: "+pkg.version)'
       - name: Check JavaScript files
         run: |
           for file in *.js; do
