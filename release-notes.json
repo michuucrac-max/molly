@@ -399,5 +399,9 @@
   "0.40.43": {
     "title": "Contadores compactos por tipo de interacción",
     "description": "• Los contadores del embed ahora indican la acción concreta: «Nachi dio 12 abrazos» y «Lamb recibió 33 abrazos».\n• Se usan los totales de esa interacción específica para cada persona.\n• Los contadores permanecen como dos líneas pequeñas en la descripción, sin campos grandes."
+  },
+  "0.40.44": {
+    "title": "Contadores compactos para interacciones",
+    "description": "• Los contadores muestran el nombre de cada interacción en plural (por ejemplo, «7 caricias»).\\n• Se usa el formato pequeño -# de Discord para los contadores, sin ocupar el texto principal.\\n• Se eliminan los títulos de las publicaciones de interacción y de las respuestas."
   }
 }
