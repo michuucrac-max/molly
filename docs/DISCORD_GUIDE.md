@@ -1,6 +1,6 @@
 # Molly — Manual oficial para Discord
 
-**Versión de la guía: 0.40.19**  
+**Versión de la guía: 0.40.20**  
 **Manual web interactivo:** https://mitty-stoz.onrender.com/help  
 **Dashboard:** https://mitty-stoz.onrender.com/dashboard  
 **Sitio:** https://mitty-stoz.onrender.com/  
@@ -37,7 +37,7 @@ Para empezar:
 | `/profile [usuario]` | Consulta tu perfil o el de otro usuario. |
 | `/leaderboard` | Muestra la clasificación de experiencia del servidor. |
 | `/placeholders` | Consulta variables disponibles para mensajes compatibles. |
-| `/upload-image archivo` | Sube un adjunto de imagen y devuelve un enlace CDN público. Límite de 7 MB. |
+| `/upload-file archivo` | Sube imágenes, GIF, vídeos, documentos y otros archivos adjuntos. Límite de 20 MB. Devuelve un enlace público. |
 | `/bump-reminder` | Consulta cuándo corresponde el siguiente recordatorio de bump. |
 | `/servers register` | Publica el servidor en Molly Servers. Requiere Administrar servidor. |
 | `/servers edit` | Abre el editor de la ficha pública del servidor en el dashboard. |
@@ -49,7 +49,7 @@ Para empezar:
 | Nombre anterior | Nombre actual | Uso |
 |---|---|---|
 | `/recordatorio` | `/bump-reminder` | Consultar el próximo recordatorio de bump. |
-| `/imageurl` | `/upload-image` | Guardar una imagen adjunta y recibir su enlace. |
+| `/imageurl` | `/upload-file` | Guardar cualquier archivo adjunto y recibir su enlace público. |
 | `/tagrole` | `/tag-role` | Configurar el rol automático por etiqueta. |
 | `/community set` | `/community setup` | Configurar canales y mensajes de comunidad. |
 | `/community-test` | `/community test` | Probar eventos desde el grupo Comunidad. |
@@ -70,7 +70,7 @@ La configuración de bienvenida se centraliza en el dashboard; el comando antigu
 /community setup bienvenida:#bienvenida despedida:#salidas
 /community test evento:welcome
 /bump-reminder
-/upload-image archivo:[adjunta una imagen]
+/upload-file archivo:[adjunta un archivo]
 /social-config
 /inventory
 /adventure actividad:prank
@@ -132,6 +132,23 @@ Chat Revival permite activar el aviso, elegir canal, rol, mensaje y minutos de i
 - `/autoreact list`: muestra las reglas.
 - `/tag-role set rol`: configura el rol automático por etiqueta.
 - `/tag-role disable`: desactiva esa asignación.
+
+### Centro de moderación `/mod`
+
+- `/mod warn usuario motivo`: registra una advertencia y crea un caso.
+- `/mod warnings usuario`: consulta las últimas advertencias registradas.
+- `/mod clear-warnings usuario [motivo]`: limpia las advertencias del miembro.
+- `/mod timeout usuario minutos [motivo]` y `/mod untimeout usuario [motivo]`: aplica o retira un timeout (1–40320 minutos).
+- `/mod kick usuario motivo`, `/mod ban usuario motivo [dias]` y `/mod unban usuario_id [motivo]`: administra expulsiones y baneos; el borrado de mensajes del baneo es opcional (0–7 días).
+- `/mod purge cantidad [usuario]`: elimina hasta 100 mensajes recientes, opcionalmente filtrados por autor.
+- `/mod slowmode segundos [canal]`: establece de 0 a 21600 segundos de modo lento.
+- `/mod lock [canal] [motivo]` y `/mod unlock [canal]`: bloquea o restaura el permiso de escribir de @everyone.
+- `/mod nick usuario apodo` y `/mod reset-nick usuario`: cambia o quita el apodo.
+- `/mod role-add usuario rol` y `/mod role-remove usuario rol`: asigna o retira roles respetando la jerarquía.
+- `/mod modlog canal`: define el canal de registros para las acciones realizadas mediante `/mod`.
+- `/mod case numero`: consulta el expediente de una acción registrada.
+ 
+Las advertencias y los expedientes de `/mod` se guardan por servidor. Cada subcomando comprueba el permiso correspondiente y las acciones sobre miembros verifican la jerarquía del moderador y de Molly. Los registros del canal modlog incluyen motivo, actor, objetivo y número de caso. Las acciones no sustituyen la revisión humana: comprueba siempre el usuario, el canal y el motivo antes de confirmar.
 
 AutoMod no reemplaza al equipo de moderación. Ajusta una regla a la vez, revisa falsos positivos y limita el acceso a la configuración de seguridad.
 
@@ -316,7 +333,7 @@ Utiliza el principio de privilegio mínimo: no concedas Administrador si los per
 - No uses mensajes anónimos para acosar o divulgar datos personales.
 - Ajusta AutoMod gradualmente y revisa falsos positivos.
 - Solicita en formularios únicamente los datos necesarios.
-- Los enlaces de `/upload-image` son públicos: no subas archivos privados.
+- Los enlaces de `/upload-file` son públicos: no subas archivos privados.
 
 Para explicaciones detalladas, tablas, ejemplos de configuración y laboratorios interactivos consulta el [manual web completo](https://mitty-stoz.onrender.com/help).
 
@@ -379,9 +396,9 @@ Esta sección amplía el resumen anterior. Cada ejemplo indica qué seleccionar 
 **Ejemplo:** `¡Hola {member}! Te damos la bienvenida a {server}.`
 **Importante:** una variable válida para bienvenida no necesariamente existe en un mensaje de sorteo o ticket.
 
-### `/upload-image archivo` — Enlace de imagen
-**Para qué sirve:** recibe una imagen adjunta y devuelve un enlace público de CDN.
-**Pasos:** 1) ejecuta `/upload-image`; 2) adjunta el archivo en `archivo`; 3) confirma que sea una imagen apropiada y que no contenga información privada; 4) envía; 5) copia el enlace que devuelve Molly.
+### `/upload-file archivo` — Enlace de imagen
+**Para qué sirve:** recibe cualquier archivo adjunto y devuelve un enlace público.
+**Pasos:** 1) ejecuta `/upload-file`; 2) adjunta el archivo en `archivo`; 3) comprueba que sea un archivo que puedes compartir y que no contenga información privada; 4) envía; 5) copia el enlace que devuelve Molly.
 **Límite documentado:** 7 MB.
 **Privacidad:** el enlace es público. No subas documentos privados, capturas con datos personales ni imágenes que no puedas publicar.
 
@@ -840,3 +857,12 @@ Los administradores pueden registrar su servidor de tres formas: desde el botón
 - Las fichas del directorio se consultan en una ventana emergente.
 - Se elimina la personalización visual de páginas individuales de servidor.
 - El editor se limita a la información básica de cada comunidad y a sus enlaces.
+
+
+### Actualización 0.40.20 — Moderación ampliada y subida de archivos
+
+- Se incorpora el centro `/mod` con advertencias, historial, limpieza de advertencias, timeout, expulsión, baneo, limpieza de mensajes, modo lento, bloqueo de canales, apodos, roles, registros y consulta de casos.
+- Las acciones del centro de moderación comprueban permisos específicos y jerarquía de roles; las advertencias y expedientes se guardan por servidor.
+- `/upload-file archivo` reemplaza a `/upload-image` y admite imágenes, GIF, vídeos, documentos y otros adjuntos de hasta 20 MB.
+- Los enlaces generados son públicos; no subas archivos privados o con datos personales.
+- Las futuras interacciones de comunidad por prefijo y la IA están en planificación y todavía no forman parte de esta versión.
