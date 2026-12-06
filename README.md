@@ -86,3 +86,8 @@ Consulta las notas de versión en el manual web.
 
 
 Los formularios permiten configurar un canal independiente para publicar el panel y otro canal privado para recibir un archivo con todas las respuestas y un enlace directo al mensaje. Se pueden eliminar desde el dashboard o con `/apply eliminar`.
+
+
+### Formularios múltiples y retención
+
+Cada servidor puede mantener hasta 20 formularios independientes. Cada formulario guarda su creador, preguntas, enlace web, canales y respuestas. Administradores y staff con permisos de gestión pueden administrarlos desde el dashboard. La limpieza automática elimina formularios sin actividad durante 90 días, respuestas de más de 90 días, sesiones incompletas de más de 24 horas y registros individuales de invitaciones de más de 90 días; conserva configuraciones y estadísticas agregadas.
