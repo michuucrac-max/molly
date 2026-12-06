@@ -277,7 +277,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     commands: [
       ["profile","/profile"],["voice","/voice"],["leaderboard","/leaderboard"],["upload-file","/upload-file"],["community","/community"],
       ["security","/security"],["bump","/bump"],["verification","/verification"],["security-config","/security-config"],["tagrole","/tagrole"],
-      ["rankup","/rankup"],["alliance","/alliance"],["interactionrole","/interactionrole"],["mod","/mod"],["upload-file","/upload-file"],
+      ["rankup","/rankup"],["alliance","/alliance"],["interactionrole","/interactionrole"],["mod","/mod"],
       ["giveaway","/giveaway"],["embed","/embed"],["autoreact","/autoreact"],
       ["placeholders","/placeholders"],["automod","/automod"],["counter","/counter"],["counting","/counting"]
     ],
