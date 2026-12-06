@@ -17,7 +17,7 @@ import {
 } from "discord.js";
 
 import express from "express";
-import { mountWebPortal, recordServerBump, recordServerMetric } from "./webPortal.js";
+import { mountWebPortal, recordServerBump, recordServerMetric, recordServerRegistration } from "./webPortal.js";
 import { flushProfileToGitHub } from "./githubStorage.js";
 import { closeDatabase } from "./database.js";
 import { flushSocialStorage } from "./socialFeatures.js";
@@ -304,7 +304,8 @@ const PUBLIC_COMMANDS = [
     { name: "/verification setup", description: "Configura el sistema de verificación para nuevos miembros." },
     { name: "/security", description: "Consulta el estado de seguridad y los permisos del servidor." },
     { name: "/server-info", description: "Consulta información y estadísticas generales del servidor." },
-    { name: "/bump", description: "Destaca el servidor en Molly Servers cuando esté disponible." },
+    { name: "/servers register", description: "Añade este servidor al directorio público de Molly Servers." },
+    { name: "/bump", description: "Destaca el servidor en Molly Servers cuando esté disponible." }
     { name: "/bump-reminder", description: "Consulta cuándo llegará el próximo recordatorio de bump." },
     { name: "/upload-image", description: "Guarda una imagen adjunta y devuelve un enlace público de Discord." }
 ];
@@ -692,6 +693,25 @@ client.on(
     async interaction => {
 
         try {
+            if (interaction.isChatInputCommand() && interaction.commandName === "servers" && interaction.options.getSubcommand() === "register") {
+                if (!interaction.guild) {
+                    await interaction.reply({ content: "Este comando funciona dentro de un servidor.", ephemeral: true });
+                    return;
+                }
+                const canManage = interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) || interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) || interaction.guild.ownerId === interaction.user.id;
+                if (!canManage) {
+                    await interaction.reply({ content: "Necesitás el permiso **Administrar servidor** para añadirlo a Molly Servers.", ephemeral: true });
+                    return;
+                }
+                const result = await recordServerRegistration(interaction.guild.id, interaction.user.id);
+                if (result.ok) {
+                    await interaction.reply({ content: result.alreadyRegistered ? "Este servidor ya estaba registrado en **Molly Servers**. Podés editar su ficha desde el dashboard." : "🌷 ¡Servidor añadido a **Molly Servers**! Ahora podés completar su descripción, invitación y categorías desde el dashboard.", ephemeral: true });
+                } else {
+                    const message = result.error === "bot_not_in_server" ? "Molly no está disponible en este servidor." : result.error === "database_unavailable" ? "El directorio no está disponible temporalmente. Intentá más tarde." : "No se pudo registrar el servidor. Intentá de nuevo.";
+                    await interaction.reply({ content: message, ephemeral: true });
+                }
+                return;
+            }
             if (interaction.isChatInputCommand() && ["bump", "recordatorio", "bump-reminder"].includes(interaction.commandName)) {
                 if (!interaction.guild) {
                     await interaction.reply({ content: "Este comando funciona dentro de un servidor.", ephemeral: true });
