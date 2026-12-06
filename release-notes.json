@@ -280,5 +280,9 @@
   "0.40.10": {
     "title": "Molly Servers: fondos animados y soporte multimedia",
     "description": "• Las fichas públicas de servidores ahora admiten imágenes, GIF animados y vídeos en el banner y en el fondo de toda la página.\\n• El dashboard permite configurar ambos recursos multimedia por servidor y conservarlos al editar la ficha.\\n• Los vídeos compatibles se reproducen en bucle, sin sonido y adaptados a móviles.\\n• Se mantiene la validación de enlaces HTTPS."
+  },
+  "0.40.15": {
+    "title": "Vista previa multimedia y sincronización completa",
+    "description": "• Se agrega vista previa de portadas de servidor con imágenes, GIF animados y vídeos.\n• Se mantiene la vista previa de fondos con opacidad, posición, ajuste y desenfoque.\n• Se corrige la actualización del mensaje informativo más reciente y la detección de documentación anterior en texto y embeds.\n• Se aplican los diseños de página y se evita la caché antigua de las fichas públicas."
   }
 }
