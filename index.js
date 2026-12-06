@@ -27,7 +27,7 @@ import { flushEngagementStorage } from "./engagementFeatures.js";
 import { flushCommunityStorage } from "./communityFeatures.js";
 import { initializeDatabase, isDatabaseReady, getStoredJson, setStoredJson } from "./database.js";
 import { loadPrefixConfig, getGuildPrefix, handlePrefixSlash } from "./prefixConfig.js";
-import { handleSocialInteraction, notifySubscribersOnNewRelease } from "./socialFeatures.js";
+import { handleSocialInteraction } from "./socialFeatures.js";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -461,8 +461,8 @@ client.once(
 
         startStatusRotation(readyClient);
 
-        await notifySubscribersOnNewRelease(readyClient);
         await registerDashboard(readyClient);
+        await publishDiscordGuideOnVersionUpdate(readyClient);
         setRankupCallback(sendRankupMessage);
         startCommunityFeatures(readyClient);
         startEconomyEvents(readyClient);
