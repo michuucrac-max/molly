@@ -75,7 +75,7 @@ function pick(list){return list[Math.floor(Math.random()*list.length)];}
 function validUrl(value){try{const u=new URL(value);return u.protocol==="https:";}catch{return false;}}
 const actionAliases={pat:["pat pat","headpat","head pat"],hug:["hug","hugs"],kiss:["kiss","kisses"],cuddle:["cuddle","cuddles"],highfive:["high five","high-five"],handhold:["hand hold","hold hands"],slap:["slap","slaps"],bite:["bite","bites"],poke:["poke","pokes"],wave:["wave","waves"],dance:["dance","dances"],blush:["blush"],cry:["cry"],smile:["smile"],bonk:["bonk"],cheer:["cheer"],laugh:["laugh"],wink:["wink"],nom:["nom"],love:["love"]};
 function findAction(raw){
- const value=String(raw||"").trim().toLowerCase().replace(/\\s+/g," ");
+ const value=String(raw||"").trim().toLowerCase().replace(/\s+/g," ");
  return actionNames.find(key=>key===value||String(catalog.actions[key]?.label||"").toLowerCase()===value||(actionAliases[key]||[]).includes(value))||null;
 }
 
