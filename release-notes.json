@@ -308,5 +308,9 @@
   "0.40.18": {
     "title": "Novedades unificadas y fichas emergentes de servidores",
     "description": "• Se unifica la versión de novedades de la web, el anuncio oficial de Discord y la documentación para que todos indiquen 0.40.18.\n• Se corrige la edición del anuncio informativo existente en Discord.\n• Molly Servers muestra la información de cada comunidad en una ventana emergente, sin navegar a una página independiente.\n• La ventana muestra portada, icono, descripción, categoría, etiquetas, miembros, invitación y sitio web cuando están disponibles.\n• Se actualizan el manual web, la guía de Discord y los recursos de novedades."
+  },
+  "0.40.22": {
+    "title": "AutoMod avanzado e interacciones sociales",
+    "description": "• Nuevo AutoMod configurable por servidor: invitaciones, enlaces, menciones masivas, mayúsculas excesivas y spam/flood.\\n• Umbrales ajustables, excepciones por canal y rol, eliminación del mensaje y sanción progresiva tras infracciones repetidas.\\n• Nuevo sistema de interacciones sociales con biblioteca local de GIF, estadísticas enviadas/recibidas y botón para corresponder.\\n• Sistema de bodas con propuestas, aceptación, rechazo y consulta de estado.\\n• Se actualizan el manual web, la guía de Discord y los anuncios de versión."
   }
 }
