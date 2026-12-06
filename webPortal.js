@@ -203,6 +203,13 @@ async function authorizeGuild(client, session, guildId) {
   if (!snowflake(guildId) || !(session.managedGuildIds || []).includes(String(guildId))) return null;
   return client.guilds.cache.get(String(guildId)) || null;
 }
+async function authorizeFormGuild(client, session, guildId) {
+  if (!snowflake(guildId) || !session?.user?.id) return null;
+  const guild=client.guilds.cache.get(String(guildId));
+  if(!guild)return null;
+  const member=await guild.members.fetch(String(session.user.id)).catch(()=>null);
+  return member&&canManageApplications(member)?guild:null;
+}
 function validInvite(value) {
   try {
     const url = new URL(value);
@@ -431,12 +438,12 @@ export function mountWebPortal(app, client) {
     return res.status(201).json({ ok: true, update: { id: update.id, text: update.text, createdAt: update.createdAt }, notifications: { sent, failed } });
   });
   app.get("/api/dashboard/:guildId/forms", requireSession, async (req, res) => {
-    const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
+    const guild = await authorizeFormGuild(client, req.mollySession, req.params.guildId);
     if (!guild) return res.status(403).json({ error: "No podés administrar este servidor." });
     return res.json({ forms: listWebApplicationForms(guild.id) });
   });
   app.post("/api/dashboard/:guildId/forms", requireSession, async (req,res)=>{
-    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    const guild=await authorizeFormGuild(client,req.mollySession,req.params.guildId);
     if(!guild)return res.status(403).json({error:"No podés administrar este servidor."});
     if(!requireCsrf(req,res,req.mollySession))return;
     const member=await guild.members.fetch(req.mollySession.user.id).catch(()=>null);
@@ -445,7 +452,7 @@ export function mountWebPortal(app, client) {
     catch(error){return res.status(400).json({error:error.message||"No se pudo crear el formulario."});}
   });
   app.put("/api/dashboard/:guildId/forms/:formId", requireSession, async (req,res)=>{
-    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    const guild=await authorizeFormGuild(client,req.mollySession,req.params.guildId);
     if(!guild)return res.status(403).json({error:"No podés administrar este servidor."});
     if(!requireCsrf(req,res,req.mollySession))return;
     const member=await guild.members.fetch(req.mollySession.user.id).catch(()=>null);
@@ -462,7 +469,7 @@ export function mountWebPortal(app, client) {
     }catch(error){return res.status(400).json({error:error.message||"No se pudo guardar el formulario."});}
   });
   app.delete("/api/dashboard/:guildId/forms/:formId",requireSession,async(req,res)=>{
-    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    const guild=await authorizeFormGuild(client,req.mollySession,req.params.guildId);
     if(!guild)return res.status(403).json({error:"No podés administrar este servidor."});
     if(!requireCsrf(req,res,req.mollySession))return;
     const member=await guild.members.fetch(req.mollySession.user.id).catch(()=>null);
@@ -471,7 +478,7 @@ export function mountWebPortal(app, client) {
     catch(error){return res.status(400).json({error:error.message||"No se pudo eliminar el formulario."});}
   });
   app.post("/api/dashboard/:guildId/forms/:formId/publish",requireSession,async(req,res)=>{
-    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    const guild=await authorizeFormGuild(client,req.mollySession,req.params.guildId);
     if(!guild)return res.status(403).json({error:"No podés administrar este servidor."});
     if(!requireCsrf(req,res,req.mollySession))return;
     const member=await guild.members.fetch(req.mollySession.user.id).catch(()=>null);
@@ -480,7 +487,7 @@ export function mountWebPortal(app, client) {
     catch(error){return res.status(400).json({error:error.message||"No se pudo publicar el formulario."});}
   });
   app.put("/api/dashboard/:guildId/forms", requireSession, async (req, res) => {
-    const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
+    const guild = await authorizeFormGuild(client, req.mollySession, req.params.guildId);
     if (!guild) return res.status(403).json({ error: "No podés administrar este servidor." });
     if (!requireCsrf(req, res, req.mollySession)) return;
     const member=await guild.members.fetch(req.mollySession.user.id).catch(()=>null);
@@ -507,7 +514,7 @@ export function mountWebPortal(app, client) {
     } catch (error) { return res.status(400).json({ error: error.message || "No se pudo guardar el formulario." }); }
   });
   app.delete("/api/dashboard/:guildId/forms", requireSession, async (req, res) => {
-    const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
+    const guild = await authorizeFormGuild(client, req.mollySession, req.params.guildId);
     if (!guild) return res.status(403).json({ error: "No podés administrar este servidor." });
     if (!requireCsrf(req, res, req.mollySession)) return;
     const member=await guild.members.fetch(req.mollySession.user.id).catch(()=>null);
@@ -516,7 +523,7 @@ export function mountWebPortal(app, client) {
     catch (error) { return res.status(400).json({error:error.message||"No se pudo eliminar el formulario."}); }
   });
   app.post("/api/dashboard/:guildId/forms/publish", requireSession, async (req, res) => {
-    const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
+    const guild = await authorizeFormGuild(client, req.mollySession, req.params.guildId);
     if (!guild) return res.status(403).json({ error: "No podés administrar este servidor." });
     if (!requireCsrf(req, res, req.mollySession)) return;
     const member=await guild.members.fetch(req.mollySession.user.id).catch(()=>null);
