@@ -974,9 +974,7 @@ function profilePageEmbed(user, data, guildId, page = 0) {
             { name: "📤 Interacciones dadas", value: String(getInteractionTotal(data.interactions.given)), inline: true },
             { name: "📥 Interacciones recibidas", value: String(getInteractionTotal(data.interactions.received)), inline: true },
             { name: "📤 Detalle", value: Object.entries(data.interactions.given || {}).filter(([,n]) => n > 0).map(([name,n]) => "• **"+name+"**: "+n).join("\n").slice(0,1000) || "Todavía no hay interacciones.", inline: false },
-            { name: "📥 Detalle", value: Object.entries(data.interactions.received || {}).filter(([,n]) => n > 0).map(([name,n]) => "• **"+name+"**: "+n).join("\n").slice(0,1000) || "Todavía no hay interacciones.", inline: false }
-        ]},
-        { title: "Multimedia", fields: [
+            { name: "📥 Detalle", value: Object.entries(data.interactions.received || {}).filter(([,n]) => n > 0).map(([name,n]) => "• **"+name+"**: "+n).join("\n").slice(0,900) || "Todavía no hay interacciones.", inline: false },
             { name: "🎞️ GIF enviados", value: String(data.gifs.sent), inline: true },
             { name: "🎞️ GIF recibidos", value: String(data.gifs.received), inline: true }
         ]},
@@ -1012,13 +1010,13 @@ function profilePageEmbed(user, data, guildId, page = 0) {
     return embed;
 }
 function profileRows(ownerId, targetId, page = 0) {
-    const categories = ["Resumen","Interacciones","Multimedia","Actividad","Economía","Logros y mascotas"];
+    const categories = ["Resumen","Interacciones","Actividad","Economía","Logros y mascotas"];
     const options = categories.map((label,index) => ({ label, value: String(index), default: index === page }));
     const select = new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
         .setCustomId("molly_profile_select:"+ownerId+":"+targetId).setPlaceholder("Elegí una categoría del perfil").addOptions(options));
     const nav = new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId("molly_profile_page:"+ownerId+":"+targetId+":"+(page-1)).setLabel("Anterior").setStyle(ButtonStyle.Secondary).setDisabled(page <= 0),
-        new ButtonBuilder().setCustomId("molly_profile_page:"+ownerId+":"+targetId+":"+(page+1)).setLabel("Siguiente").setStyle(ButtonStyle.Primary).setDisabled(page >= 5)
+        new ButtonBuilder().setCustomId("molly_profile_page:"+ownerId+":"+targetId+":"+(page+1)).setLabel("Siguiente").setStyle(ButtonStyle.Primary).setDisabled(page >= 4)
     );
     const actions = new ActionRowBuilder();
     if (ownerId !== targetId) actions.addComponents(
