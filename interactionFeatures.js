@@ -31,8 +31,8 @@ export async function handleInteractionLibraryMessage(message){
  const actionFromText=String(message.content||"").trim()?findAction(message.content.trim()):null;
  const attachments=[...message.attachments.values()];
  const attachmentGifs=attachments.filter(file=>String(file.contentType||"").toLowerCase()==="image/gif"||String(file.name||"").toLowerCase().endsWith(".gif")).map(file=>file.url);
- const embedGifs=(message.embeds||[]).flatMap(embed=>[embed.image?.url,embed.thumbnail?.url]).filter(url=>typeof url==="string"&&/\\.gif(?:[?#]|$)/i.test(url));
- const linkedGifs=(String(message.content||"").match(/https:\/\/[^\\s<>]+/gi)||[]).filter(url=>/\\.gif(?:[?#]|$)/i.test(url));
+ const embedGifs=(message.embeds||[]).flatMap(embed=>[embed.image?.url,embed.thumbnail?.url]).filter(url=>typeof url==="string"&&/\.gif(?:[?#]|$)/i.test(url));
+ const linkedGifs=(String(message.content||"").match(/https:\/\/[^\s<>]+/gi)||[]).filter(url=>/\.gif(?:[?#]|$)/i.test(url));
  const candidates=[...new Set([...attachmentGifs,...embedGifs,...linkedGifs])];
  catalog.activeActionByChannel||={};
  if(actionFromText){
