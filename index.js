@@ -704,7 +704,7 @@ client.on(
                     return;
                 }
                 if (interaction.options.getSubcommand() === "edit") {
-                    await interaction.reply({ content: "🌷 Abrí el editor de la ficha pública de **" + interaction.guild.name + "**:", components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setLabel("Editar ficha en Molly").setStyle(ButtonStyle.Link).setURL("https://mitty-stoz.onrender.com/dashboard?server=" + interaction.guild.id))], ephemeral: true });
+                    await interaction.reply({ content: "🌷 Abrí el editor de la ficha pública de **" + interaction.guild.name + "**:", components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setLabel("Editar ficha en Molly").setStyle(ButtonStyle.Link).setURL("https://mitty-stoz.onrender.com/auth/discord?server=" + interaction.guild.id))], ephemeral: true });
                     return;
                 }
                 const result = await recordServerRegistration(interaction.guild.id, interaction.user.id);
