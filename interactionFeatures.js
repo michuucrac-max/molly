@@ -224,14 +224,18 @@ const actionSlashCommands = Object.entries(ACTION_DEFINITIONS).map(([name,[label
 export const interactionSlashCommands=[...actionSlashCommands,marriage.toJSON()];
 function pick(list){return list[Math.floor(Math.random()*list.length)];}
 function validUrl(value){try{const u=new URL(value);return u.protocol==="https:";}catch{return false;}}
+function mediaExtension(rawUrl){
+ try{return new URL(rawUrl).pathname.split(".").pop().toLowerCase();}catch{return "";}
+}
 async function prepareInteractionMedia(url){
- if(/\\.gif(?:$|[?#])/i.test(url))return {image:url,files:[]};
- if(!/\\.(?:mp4|webm)(?:$|[?#/])/i.test(url))return {image:url,files:[]};
+ const extension=mediaExtension(url);
+ if(extension==="gif")return {image:url,files:[]};
+ if(!["mp4","webm"].includes(extension))throw new Error("El enlace no termina en GIF, MP4 o WebM.");
  if(!ffmpegPath)throw new Error("FFmpeg no está disponible.");
- const response=await fetch(url);
- if(!response.ok)throw new Error("No se pudo descargar la animación.");
+ const response=await fetch(url,{redirect:"follow"});
+ if(!response.ok)throw new Error("No se pudo descargar la animación (HTTP "+response.status+").");
  const input=Buffer.from(await response.arrayBuffer());
- if(input.length>20*1024*1024)throw new Error("La animación supera 20 MB.");
+ if(!input.length||input.length>20*1024*1024)throw new Error("La animación está vacía o supera 20 MB.");
  const dir=await fs.promises.mkdtemp(path.join(os.tmpdir(),"molly-media-"));
  const inputPath=path.join(dir,"source.media"),outputPath=path.join(dir,"interaction.gif");
  try{
