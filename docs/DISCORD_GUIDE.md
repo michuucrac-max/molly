@@ -894,7 +894,7 @@ El módulo AutoMod guarda una configuración independiente por servidor. Necesit
 | `/automod rule regla:<regla> activo:true/false` | Configura invitaciones, enlaces, menciones, mayúsculas o spam. |
 | `/automod limits` | Ajusta máximo de menciones, cantidad de mensajes, ventana de tiempo y timeout. |
 | `/automod exempt-channel canal_id:<ID>` | Añade un canal a las excepciones. |
-| `/automod exempt-role rol_id:<ID>` | Añade un rol a las excepciones. |
+| `/automod exempt-role rol_id:<ID>` | Añade un rol a las excepciones. |\n| `/automod domain dominio:<dominio> permitir:true/false` | Añade o retira dominios permitidos. |\n| `/automod word palabra:<texto> bloquear:true/false` | Añade o retira palabras o frases bloqueadas. |
 
 **Reglas disponibles:** detección de invitaciones de Discord, enlaces no permitidos, exceso de menciones, uso excesivo de mayúsculas y spam/flood. Los mensajes detectados se eliminan; las infracciones repetidas pueden activar un timeout. Las personas con permisos de administración o gestión de mensajes quedan exentas.
 
