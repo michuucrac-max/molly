@@ -455,7 +455,7 @@ export function mountWebPortal(app, client) {
         enabled: Array.isArray(req.body?.questions) ? req.body.questions.length > 0 : undefined
       });
       await flushEngagementStorage();
-      return res.json({ ok: true, form });
+      return res.json({ ok: true, form: getWebApplicationSettings(guild.id) });
     } catch (error) { return res.status(400).json({ error: error.message || "No se pudo guardar el formulario." }); }
   });
   app.post("/api/dashboard/:guildId/forms/publish", requireSession, async (req, res) => {
