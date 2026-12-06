@@ -332,5 +332,10 @@
   "0.40.26": {
     "title": "Panel de moderación con selección interactiva",
     "description": "• /mod panel y m;mod abren el panel interactivo de registros, con selector de canal y actualización del estado.\n• /automod panel y m;automod permiten administrar filtros y anti-raid con botones y un formulario de límites.\n• Los paneles validan permisos y restringen sus controles a quien los abrió en el servidor correspondiente."
+  },
+  "0.40.28": {
+    "title": "Moderación desde el dashboard y biblioteca social ampliada",
+    "summary": "Nuevas acciones interactivas de moderación y GIF sin límite por acción.",
+    "description": "• El panel privado de moderación, accesible desde /dashboard, incorpora botones y formularios para advertir, aplicar o retirar timeout, expulsar, banear, consultar y limpiar advertencias, y limpiar mensajes.\\n• Las acciones del panel vuelven a comprobar permisos y jerarquía de roles y registran expedientes cuando corresponde.\\n• La biblioteca de interacciones permite guardar tantos GIF como quieras por acción, sin límite de tres, desde el canal dedicado 1579210470450143403.\\n• Se amplía el catálogo con boop, comfort, celebrate, salute, welcome, thank, spin, carry, feed, shrug, facepalm y stare.\\n• El alias m;wabe se reconoce como wave."
   }
 }
