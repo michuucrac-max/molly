@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.40.4";
+const VERSION="0.40.5";
 const KEY="molly_release_seen_"+VERSION;
-let latestData={version:VERSION,title:"Novedades de Molly",description:"/counter crea canales nuevos de texto, voz o foro con permisos de solo visualización. Novedades ahora tiene un acceso permanente en la navegación."};
+let latestData={version:VERSION,title:"Sincronización informativa y comandos actualizados",description:"/counter permite elegir la categoría del canal contador. La documentación y las novedades se actualizan editando mensajes existentes en Discord, sin duplicarlos. Se retiraron los avisos de versiones por mensaje privado."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
