@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
+import { registerInteraction } from "./logic.js";
 
 const FILE=path.resolve("./interaction-data.json");
 const CATALOG=path.resolve("./interaction-links.json");
@@ -145,7 +146,13 @@ const marriage=new SlashCommandBuilder().setName("wedding").setDescription("Sist
  .addSubcommand(s=>s.setName("accept").setDescription("Aceptar una propuesta pendiente."))
  .addSubcommand(s=>s.setName("decline").setDescription("Rechazar una propuesta pendiente."))
  .addSubcommand(s=>s.setName("status").setDescription("Consultar tu estado de boda."));
-export const interactionSlashCommands=[marriage.toJSON()];
+const actionSlashCommands = Object.entries(ACTION_DEFINITIONS).map(([name,[label]]) =>
+ new SlashCommandBuilder().setName(name).setDescription(label+" a otra persona.")
+  .addUserOption(option=>option.setName("usuario").setDescription("Persona destinataria").setRequired(true)).toJSON()
+);
+const interactionStatsSlash = new SlashCommandBuilder().setName("interactions").setDescription("Consulta las estadísticas de interacciones de una persona.")
+ .addUserOption(option=>option.setName("usuario").setDescription("Persona cuyas estadísticas quieres consultar").setRequired(false));
+export const interactionSlashCommands=[...actionSlashCommands,interactionStatsSlash.toJSON(),marriage.toJSON()];
 function pick(list){return list[Math.floor(Math.random()*list.length)];}
 function validUrl(value){try{const u=new URL(value);return u.protocol==="https:";}catch{return false;}}
 const actionAliases=Object.fromEntries(Object.entries(ACTION_DEFINITIONS).map(([key,[,aliases]])=>[key,aliases]));
@@ -157,6 +164,31 @@ function findAction(raw){
 function buttons(action,targetId){return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_interact:"+action+":"+targetId).setLabel("Corresponder").setStyle(ButtonStyle.Primary));}
 export async function handleInteractionFeatures(i){
  if(!i.isChatInputCommand())return false;
+ const slashAction = ACTION_DEFINITIONS[i.commandName];
+ if(slashAction){
+  if(!i.guild){await i.reply({content:"Este comando solo funciona dentro de un servidor.",ephemeral:true});return true;}
+  const target=i.options.getUser("usuario",true);
+  if(target.bot||target.id===i.user.id){await i.reply({content:"Menciona a otra persona; no puedes enviarte una interacción a ti mismo ni a un bot.",ephemeral:true});return true;}
+  const action=i.commandName,config=catalog.actions?.[action],urls=(config?.links||[]).filter(validUrl);
+  if(!urls.length){await i.reply({content:"Esta interacción todavía no tiene GIF configurados.",ephemeral:true});return true;}
+  const sender=profile(i.user.id),receiver=profile(target.id);
+  sender.given++;receiver.received++;sender.actions[action]=(sender.actions[action]||0)+1;
+  registerInteraction(i.user.id,action,target.id,{countGif:true});
+  await save();
+  await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 "+(config.label||slashAction[0])+" · Molly")
+   .setDescription("**"+i.user.username+"** "+(config.label||slashAction[0]).toLowerCase()+" a **"+target.username+"**.")
+   .setImage(pick(urls)).setFooter({text:"Interacciones conectadas a tu perfil"})],
+   components:[buttons(action,i.user.id)],allowedMentions:{parse:[]}});
+  return true;
+ }
+ if(i.commandName==="interactions"){
+  const target=i.options.getUser("usuario")||i.user,p=profile(target.id);
+  const summary=Object.entries(p.actions||{}).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>"• "+(catalog.actions[k]?.label||k)+": "+v).join(" · ");
+  await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interacciones de "+target.username)
+   .addFields({name:"Enviadas",value:String(p.given),inline:true},{name:"Recibidas",value:String(p.received),inline:true})
+   .setDescription(summary||"Aún no hay interacciones registradas.")],ephemeral:true});
+  return true;
+ }
  if(i.commandName==="wedding"){
   const sub=i.options.getSubcommand(),me=i.user.id;
   if(sub==="propose"){
@@ -214,7 +246,7 @@ export async function handleInteractionPrefix(message,command,args=[]){
  if(!target||target.bot||target.id===message.author.id){await message.reply("Menciona a una persona válida para la interacción.");return true;}
  const config=catalog.actions?.[action],urls=(config?.links||[]).filter(validUrl);
  if(!urls.length){await message.reply("La interacción está disponible, pero todavía no tiene GIF configurados en la biblioteca local.");return true;}
- const sender=profile(message.author.id),receiver=profile(target.id);sender.given++;receiver.received++;sender.actions[action]=(sender.actions[action]||0)+1;await save();
+ const sender=profile(message.author.id),receiver=profile(target.id);sender.given++;receiver.received++;sender.actions[action]=(sender.actions[action]||0)+1;registerInteraction(message.author.id,action,target.id,{countGif:true});await save();
  await message.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setDescription("**"+message.author.username+"** ha enviado **"+(config.label||action)+"** a **"+target.username+"**.").setImage(pick(urls)).setFooter({text:sender.given+" enviadas · "+receiver.received+" recibidas"})],components:[buttons(action,message.author.id)],allowedMentions:{parse:[]}});
  return true;
 }
