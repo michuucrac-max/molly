@@ -810,3 +810,11 @@ Los administradores pueden registrar su servidor de tres formas: desde el botón
 - El fondo de página conserva su vista previa y controles de ajuste, opacidad, posición, oscurecimiento y desenfoque.
 - El sincronizador de Discord actualiza la publicación informativa oficial más reciente y detecta documentación previa tanto en texto como en embeds.
 - Las fichas públicas solicitan datos sin caché y aplican los diseños guardados.
+ 
+## 21. Sincronización persistente (0.40.16)
+
+- Molly intenta sincronizar la guía y el anuncio informativo al iniciar.
+- Si falla por permisos, conexión o disponibilidad del canal, reintenta cada 60 segundos hasta completar.
+- La documentación combina los IDs guardados con una búsqueda del historial para recuperar publicaciones anteriores.
+- El anuncio informativo combina el ID guardado con los mensajes oficiales encontrados y actualiza el más reciente.
+- Requisitos: View Channel, Read Message History, Send Messages y Embed Links en ambos canales. Render debe ejecutar la versión nueva y el bot debe estar en línea.
