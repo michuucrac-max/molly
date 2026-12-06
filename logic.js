@@ -1461,7 +1461,7 @@ export async function handleSlashCommand(interaction) {
             return true;
         }
         const cooldown = checkImageUrlCooldown(user.id);
-        if (cooldown) { await interaction.reply({ content: "⏳ Esperá " + cooldown + " segundos antes de guardar otra imagen.", ephemeral: false }); return true; }
+        if (cooldown) { await interaction.reply({ content: "⏳ Esperá " + cooldown + " segundos antes de guardar otro archivo.", ephemeral: false }); return true; }
         await interaction.deferReply({ ephemeral: false });
         try {
             const source = new URL(attachment.url);
