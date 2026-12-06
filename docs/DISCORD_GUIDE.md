@@ -123,10 +123,6 @@ Chat Revival permite activar el aviso, elegir canal, rol, mensaje y minutos de i
 - `/security`: consulta seguridad.
 - `/automod configurar`: activa/desactiva AutoMod y ajusta spam, enlaces, invitaciones, mayúsculas, menciones, palabras bloqueadas separadas por comas y timeout (1–1440 minutos).
 - `/automod estado`: consulta AutoMod.
-- `/ban usuario [motivo]`: banea a un miembro.
-- `/unban usuario_id [motivo]`: retira un baneo.
-- `/purge cantidad`: elimina de 1 a 100 mensajes recientes.
-- `/purgeall`: limpia hasta 1000 mensajes del canal actual.
 - `/autoreact add palabra emoji`: añade una autorreacción.
 - `/autoreact remove palabra`: elimina una regla.
 - `/autoreact list`: muestra las reglas.
@@ -140,7 +136,7 @@ Chat Revival permite activar el aviso, elegir canal, rol, mensaje y minutos de i
 - `/mod clear-warnings usuario [motivo]`: limpia las advertencias del miembro.
 - `/mod timeout usuario minutos [motivo]` y `/mod untimeout usuario [motivo]`: aplica o retira un timeout (1–40320 minutos).
 - `/mod kick usuario motivo`, `/mod ban usuario motivo [dias]` y `/mod unban usuario_id [motivo]`: administra expulsiones y baneos; el borrado de mensajes del baneo es opcional (0–7 días).
-- `/mod purge cantidad [usuario]`: elimina hasta 100 mensajes recientes, opcionalmente filtrados por autor.
+- `/mod purge cantidad [usuario]`: elimina hasta 1000 mensajes recientes, opcionalmente filtrados por autor (recorre hasta 1000 mensajes para aplicar el filtro).
 - `/mod slowmode segundos [canal]`: establece de 0 a 21600 segundos de modo lento.
 - `/mod lock [canal] [motivo]` y `/mod unlock [canal]`: bloquea o restaura el permiso de escribir de @everyone.
 - `/mod nick usuario apodo` y `/mod reset-nick usuario`: cambia o quita el apodo.
@@ -483,16 +479,16 @@ Consulta el estado de Honeypot y anti-spam. Comprueba que el canal trampa y los 
 **Ejemplo ilustrativo:** `/automod configurar activar: true spam: true invitaciones: true menciones: true timeout: 10`.
 **Buenas prácticas:** documenta qué regla está activa y permite que el equipo revise los casos dudosos.
 
-### `/ban` y `/unban`
-`/ban usuario motivo` aplica un baneo a un miembro. `/unban usuario_id motivo` retira un baneo usando el ID del usuario.
-**Pasos para ban:** 1) confirma la identidad del miembro; 2) revisa el contexto y las reglas del servidor; 3) ejecuta `/ban`; 4) selecciona usuario; 5) escribe un motivo claro; 6) confirma.
+### `/mod ban` y `/mod unban`
+`/mod ban usuario motivo` aplica un baneo a un miembro. `/mod unban usuario_id motivo` retira un baneo usando el ID del usuario.
+**Pasos para ban:** 1) confirma la identidad del miembro; 2) revisa el contexto y las reglas del servidor; 3) ejecuta `/mod ban`; 4) selecciona usuario; 5) escribe un motivo claro; 6) confirma.
 **Ejemplo:** `/ban usuario: @Usuario motivo: Incumplimiento reiterado de las normas`.
-**Pasos para unban:** ejecuta `/unban`, introduce el ID correcto y un motivo administrativo.
+**Pasos para unban:** ejecuta `/mod unban`, introduce el ID correcto y un motivo administrativo.
 **Permisos:** se requiere permiso de banear miembros y respetar la jerarquía de roles.
 
-### `/purge cantidad` y `/purgeall`
+### `/mod purge cantidad [usuario]`
 **Para qué sirve:** elimina mensajes del canal actual.
-**Pasos:** confirma que estás en el canal correcto; revisa el alcance; ejecuta `/purge cantidad: 20` para un lote de 1 a 100 mensajes o `/purgeall` para limpiar hasta 1000 mensajes.
+**Pasos:** confirma que estás en el canal correcto; revisa el alcance; ejecuta `/mod purge cantidad: 200` para limpiar hasta 1000 mensajes, opcionalmente filtrados por autor.
 **Precaución:** estas acciones pueden ser difíciles de revertir. Avisa al equipo y revisa dos veces el canal antes de confirmar.
 
 ### `/autoreact add`, `remove` y `list`
