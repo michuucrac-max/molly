@@ -1,4 +1,8 @@
 {
+  "0.40.14": {
+    "title": "Sincronización real de Molly y páginas de servidor corregidas",
+    "description": "• Se corrige la selección del mensaje informativo: Molly actualiza la publicación oficial más reciente en vez de editar una antigua.\\n• La búsqueda de documentación reconoce publicaciones anteriores tanto en texto como en embeds.\\n• Las páginas públicas dejan de guardar en caché la ficha del servidor, por lo que los cambios guardados se reflejan sin esperar al vencimiento de la caché.\\n• El diseño amplio y minimalista ahora se aplica realmente en la página pública.\\n• Se actualizan la guía de Discord, la ayuda web y las novedades."
+  },
   "0.39.37": {
     "title": "Bienvenida privada y verificación más claras",
     "description": "• Se reforzó el envío de la bienvenida privada: ahora registra los errores y, si falla un embed o sus botones, intenta enviar el texto de bienvenida.\n• El mensaje de confirmación de verificación se elimina automáticamente después de 8 segundos.\n• Se retiró el comando antiguo /automessage y su referencia en el panel de comandos; se conserva la bienvenida configurada desde Comunidad.\n• Se actualizaron las novedades de Molly."
