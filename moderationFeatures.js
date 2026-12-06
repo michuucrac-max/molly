@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ChannelType } from "discord.js";
+import { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ChannelType, ActionRowBuilder, ChannelSelectMenuBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 
 const FILE = path.resolve("./moderation-data.json");
@@ -29,7 +29,8 @@ const cmd=new SlashCommandBuilder().setName("mod").setDescription("Centro de mod
 .addSubcommand(s=>s.setName("role-add").setDescription("Asignar un rol a un miembro.").addUserOption(o=>o.setName("usuario").setDescription("Miembro").setRequired(true)).addRoleOption(o=>o.setName("rol").setDescription("Rol").setRequired(true)))
 .addSubcommand(s=>s.setName("role-remove").setDescription("Retirar un rol a un miembro.").addUserOption(o=>o.setName("usuario").setDescription("Miembro").setRequired(true)).addRoleOption(o=>o.setName("rol").setDescription("Rol").setRequired(true)))
 .addSubcommand(s=>s.setName("modlog").setDescription("Elegir el canal de registros.").addChannelOption(o=>o.setName("canal").setDescription("Canal de texto").addChannelTypes(ChannelType.GuildText).setRequired(true)))
-.addSubcommand(s=>s.setName("case").setDescription("Consultar un expediente de moderación.").addIntegerOption(o=>o.setName("numero").setDescription("Número del caso").setMinValue(1).setRequired(true)));
+.addSubcommand(s=>s.setName("case").setDescription("Consultar un expediente de moderación.").addIntegerOption(o=>o.setName("numero").setDescription("Número del caso").setMinValue(1).setRequired(true)))
+.addSubcommand(s=>s.setName("panel").setDescription("Abrir el panel interactivo de registros de moderación."));
 export const moderationSlashCommands=[cmd.toJSON()];
 
 const requiredPerm={
@@ -39,7 +40,7 @@ const requiredPerm={
  slowmode:PermissionFlagsBits.ManageChannels,lock:PermissionFlagsBits.ManageChannels,unlock:PermissionFlagsBits.ManageChannels,
  nick:PermissionFlagsBits.ManageNicknames,"reset-nick":PermissionFlagsBits.ManageNicknames,
  "role-add":PermissionFlagsBits.ManageRoles,"role-remove":PermissionFlagsBits.ManageRoles,
- modlog:PermissionFlagsBits.ManageGuild,case:PermissionFlagsBits.ModerateMembers
+ modlog:PermissionFlagsBits.ManageGuild,panel:PermissionFlagsBits.ManageGuild,case:PermissionFlagsBits.ModerateMembers
 };
 const has=(interaction,p)=>Boolean(interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)||interaction.memberPermissions?.has(p));
 function createCase(d,action,targetId,moderatorId,reason,extra={}){const entry={id:d.nextCase++,action,targetId:String(targetId),moderatorId:String(moderatorId),reason:String(reason||"Sin motivo indicado").slice(0,500),createdAt:new Date().toISOString(),...extra};d.cases.push(entry);if(d.cases.length>1000)d.cases.splice(0,d.cases.length-1000);return entry;}
@@ -59,13 +60,39 @@ export async function recordAutomaticModeration(guild, targetId, action, reason,
  return record(guild,d,action,targetId,actorId||guild.client.user.id,reason||"Acción automática de Molly");
 }
 
+
+function moderationPanelEmbed(guild,d){
+ return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Panel de moderación")
+ .setDescription("Configura el canal de registros y consulta el estado de los expedientes de "+guild.name+".")
+ .addFields({name:"Canal de registros",value:d.logChannelId?"<#"+d.logChannelId+">":"No configurado",inline:true},{name:"Expedientes guardados",value:String(d.cases.length),inline:true},{name:"Siguiente número",value:"#"+d.nextCase,inline:true})
+ .setFooter({text:"Solo administradores pueden cambiar este ajuste."});
+}
+function moderationPanelRows(guildId,userId){
+ return [new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_modlog_select:"+guildId+":"+userId).setPlaceholder("Seleccionar canal de registros").setChannelTypes(ChannelType.GuildText).setMinValues(1).setMaxValues(1)),new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_modlog_refresh:"+guildId+":"+userId).setLabel("Actualizar panel").setStyle(ButtonStyle.Secondary))];
+}
+export async function handleModerationComponent(i){
+ if(!(i.isChannelSelectMenu()&&i.customId.startsWith("molly_modlog_select:"))&&!(i.isButton()&&i.customId.startsWith("molly_modlog_refresh:")))return false;
+ const [,guildId,ownerId]=i.customId.split(":");
+ if(i.guildId!==guildId||i.user.id!==ownerId){await i.reply({content:"Este panel pertenece a otra persona o servidor.",ephemeral:true});return true;}
+ if(!has(i,PermissionFlagsBits.ManageGuild)){await i.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});return true;}
+ await ensureModerationStore();const d=dataFor(guildId);
+ if(i.isChannelSelectMenu()){
+  const channel=await i.guild.channels.fetch(i.values[0]).catch(()=>null);
+  if(!channel||channel.type!==ChannelType.GuildText){await i.reply({content:"Selecciona un canal de texto de este servidor.",ephemeral:true});return true;}
+  d.logChannelId=channel.id;await save();
+ }
+ await i.update({embeds:[moderationPanelEmbed(i.guild,d)],components:moderationPanelRows(guildId,ownerId)});return true;
+}
+
 export async function handleModerationSlash(i){
  if(!i.isChatInputCommand()||i.commandName!=="mod")return false;
  if(!i.guild){await i.reply({content:"Este comando solo funciona dentro de un servidor.",ephemeral:true});return true;}
  await ensureModerationStore();
  const sub=i.options.getSubcommand(),permission=requiredPerm[sub];
  if(!permission||!has(i,permission)){await i.reply({content:"No tienes el permiso de Discord necesario para esta acción.",ephemeral:true});return true;}
- const d=dataFor(i.guild.id),user=i.options.getUser("usuario"),reason=i.options.getString("motivo")||"Sin motivo indicado";
+ const d=dataFor(i.guild.id);
+ if(sub==="panel"){await i.reply({embeds:[moderationPanelEmbed(i.guild,d)],components:moderationPanelRows(i.guild.id,i.user.id),ephemeral:true});return true;}
+ const user=i.options.getUser("usuario"),reason=i.options.getString("motivo")||"Sin motivo indicado";
  const reply=async content=>{if(i.deferred||i.replied)await i.editReply({content});else await i.reply({content,ephemeral:true});};
  const target=user?await i.guild.members.fetch(user.id).catch(()=>null):null;
  const bot=await i.guild.members.fetchMe().catch(()=>null),actor=await i.guild.members.fetch(i.user.id).catch(()=>null);
