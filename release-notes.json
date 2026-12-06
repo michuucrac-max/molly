@@ -387,5 +387,9 @@
   "0.40.40": {
     "title": "Corrección de animaciones en interacciones",
     "description": "• Corregida la detección de extensiones GIF, MP4 y WebM para los enlaces de la biblioteca.\n• Los MP4 y WebM se convierten a GIF adjunto para mostrarse como imagen animada dentro del embed, sin publicar el enlace en el mensaje.\n• Si el formato o la descarga no se pueden procesar, Molly registra el motivo en los logs y avisa de forma privada."
+  },
+  "0.40.41": {
+    "title": "Corrección del tiempo de respuesta de interacciones",
+    "description": "• Molly confirma inmediatamente los comandos de interacción y los botones antes de convertir animaciones MP4/WebM.\n• El embed con el GIF se publica al terminar el procesamiento, evitando que Discord invalide la interacción por tardar más de unos segundos.\n• Se corrige el error DiscordAPIError 10062 (Unknown interaction) durante el procesamiento de animaciones."
   }
 }
