@@ -177,11 +177,11 @@ export function getSocialFollowActivity(userId, limit = 30) {
 }
 
 export const socialSlashCommands = [
-  new SlashCommandBuilder().setName("profile-customize").setDescription("Personalizar tu perfil público de Molly"),
-  new SlashCommandBuilder().setName("molly-customize").setDescription("Personalizar el perfil de Molly en este servidor"),
-  new SlashCommandBuilder().setName("updates").setDescription("Suscribirte a las novedades de Molly")
-    .addSubcommand(s => s.setName("subscribe").setDescription("Recibir novedades de Molly por mensaje privado"))
-    .addSubcommand(s => s.setName("unsubscribe").setDescription("Dejar de recibir novedades"))
+  new SlashCommandBuilder().setName("profile-customize").setDescription("Editar la biografía, el estado, el color, el avatar y el banner de tu perfil público"),
+  new SlashCommandBuilder().setName("molly-customize").setDescription("Abrir los controles para cambiar el nombre, avatar o banner de Molly en este servidor"),
+  new SlashCommandBuilder().setName("updates").setDescription("Administrar los avisos privados de nuevas versiones de Molly")
+    .addSubcommand(s => s.setName("subscribe").setDescription("Recibir por mensaje privado el resumen oficial cuando se publique una versión nueva"))
+    .addSubcommand(s => s.setName("unsubscribe").setDescription("Cancelar los avisos privados de nuevas versiones"))
 ];
 
 function socialEditModal(userId) {
