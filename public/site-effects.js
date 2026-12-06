@@ -16,7 +16,11 @@
       root.style.colorScheme=light?"light":"dark";
       root.style.setProperty("--bg",light?"#f5f1fa":"#140d20");
       root.style.setProperty("--panel",light?"#fff":"#21152f");
+      root.style.setProperty("--panel2",light?"#f0e8f6":"#2b1b3b");
       root.style.setProperty("--ink",light?"#24182d":"#fff5ff");
+      root.style.setProperty("--text",light?"#24182d":"#fff5ff");
+      root.style.setProperty("--code",light?"#f1ebf6":"#160e22");
+      root.style.setProperty("--accent2",light?"#7652a4":"#b99aff");
       root.style.setProperty("--muted",light?"#695b73":"#c7b4d2");
       root.style.setProperty("--line",light?"#35204425":"#ffffff20");
     }
