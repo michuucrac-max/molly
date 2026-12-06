@@ -36,7 +36,10 @@ const DEFAULT_CONFIG = {
   chatRevival: { enabled: true, roleId: "1570462906192232591", inactiveMinutes: 90, channelIds: {},
     message: "Mmmm, parece que este servidor está un poco tranquilo... ¡Necesitamos revivir el chat! {role}" },
   bump: { enabled: true, botId: "302050872383242240", reminderMinutes: 120,
-    message: "¡Ya puedes volver a hacer bump! Gracias por apoyar a nuestra comunidad." CONFIG_PATH, DEFAULT_CONFIG);
+    message: "¡Ya puedes volver a hacer bump! Gracias por apoyar a nuestra comunidad." },
+  dashboard: { enabled: true }
+};
+let config = await loadCommunityDocument("community-config.json", CONFIG_PATH, DEFAULT_CONFIG);
 config.chatRevival ||= {}; config.chatRevival.channelIds ||= {};
 config.autoReactions ||= {};
 config.verification ||= {};
