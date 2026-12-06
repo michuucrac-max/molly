@@ -441,7 +441,7 @@ export function mountWebPortal(app, client) {
     if(!requireCsrf(req,res,req.mollySession))return;
     const member=await guild.members.fetch(req.mollySession.user.id).catch(()=>null);
     if(!member||!canManageApplications(member))return res.status(403).json({error:"Solo el personal autorizado del servidor puede crear formularios."});
-    try{return res.status(201).json({ok:true,form:createWebApplicationForm(guild.id,req.mollySession.user.id)});}
+    try{const form=createWebApplicationForm(guild.id,req.mollySession.user.id);await flushEngagementStorage();return res.status(201).json({ok:true,form});}
     catch(error){return res.status(400).json({error:error.message||"No se pudo crear el formulario."});}
   });
   app.put("/api/dashboard/:guildId/forms/:formId", requireSession, async (req,res)=>{
