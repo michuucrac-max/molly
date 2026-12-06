@@ -722,6 +722,8 @@ client.on(
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_automod") { await openAutoModerationPanel(interaction); return; }
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_mod") { await openModerationPanel(interaction); return; }
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_embed") { await openEmbedBuilderFromDashboard(interaction); return; }
+            if (interaction.isButton() && interaction.customId === "molly_dashboard_open_counters") { await openServerToolsDashboardPanel(interaction, "counters"); return; }
+            if (interaction.isButton() && interaction.customId === "molly_dashboard_open_counting") { await openServerToolsDashboardPanel(interaction, "counting"); return; }
             if (interaction.isChatInputCommand() && interaction.commandName === "servers" && ["register","edit"].includes(interaction.options.getSubcommand())) {
                 if (!interaction.guild) {
                     await interaction.reply({ content: "Este comando funciona dentro de un servidor.", ephemeral: true });
