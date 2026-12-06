@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.40.18";
+const VERSION="0.40.19";
 const KEY="molly_release_seen_"+VERSION;
-let latestData={version:VERSION,title:"Novedades unificadas y fichas emergentes de servidores",description:"La web, Discord y la documentación comparten la misma versión. Molly Servers ahora abre la información de cada comunidad en una ventana emergente, sin salir del directorio."};
+let latestData={version:VERSION,title:"Novedades unificadas y fichas emergentes de servidores",description:"La web, Discord y la documentación comparten la misma versión. Molly Servers muestra la información de cada servidor en una ventana emergente sencilla."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
