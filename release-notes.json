@@ -358,6 +358,6 @@
   },
   "0.40.33": {
     "title": "Interacciones Slash y bump verificado",
-    "description": "• Las acciones sociales ahora se ejecutan con comandos Slash directos como /hug, /kiss, /cuddle y /wave.\\n• Las estadísticas de interacciones se guardan en el perfil compartido de Molly y aparecen en Discord y en la web.\\n• Las confirmaciones externas de bump se ignoran si el servidor no está registrado y verificado en Molly Servers.\\n• El dashboard de Discord presenta una vista general renovada y mantiene las herramientas de administración agrupadas por categorías.\\n• La sincronización global elimina nombres duplicados y limpia registros antiguos por servidor."
+    "description": "• Las acciones sociales ahora se ejecutan con comandos Slash directos como /hug, /kiss, /cuddle y /wave.\\n• Las estadísticas de interacciones se guardan en el perfil compartido de Molly y aparecen en Discord y en la web.\\n• Los bumps confirmados por DISBOARD siguen actualizando el recordatorio del servidor, pero nunca incrementan el contador de Molly Servers.\\n• El comando /bump de Molly Servers solo registra servidores que estén publicados y verificados en el directorio.\\n• El dashboard de Discord presenta una vista general renovada y mantiene las herramientas de administración agrupadas por categorías.\\n• La sincronización global elimina nombres duplicados y limpia registros antiguos por servidor."
   }
 }
