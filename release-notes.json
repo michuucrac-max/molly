@@ -419,5 +419,9 @@
   "0.40.48": {
     "title": "Formularios reparados en Discord y web",
     "description": "• El editor de Discord vuelve a mostrar las preguntas y los cambios del formulario después de cada modal.\\n• Se valida la publicación y se comprueban los permisos del canal antes de enviar el panel.\\n• El creador web confirma y vuelve a mostrar las preguntas guardadas; la publicación muestra errores claros y bloquea dobles envíos.\\n• Se conserva la respuesta de formularios desde Discord y desde la página web pública."
+  },
+  "0.40.49": {
+    "title": "Gestión y notificación de formularios",
+    "description": "• Se puede eliminar el formulario de un servidor desde el dashboard o con /apply eliminar, incluyendo sus respuestas guardadas.\n• Cada servidor configura por separado el canal donde publica el formulario y el canal privado que recibe las respuestas.\n• Al finalizar una respuesta, Molly adjunta un archivo de texto con todas las preguntas y respuestas y publica un enlace directo al mensaje, tanto para Discord como para la web."
   }
 }
