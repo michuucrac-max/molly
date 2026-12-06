@@ -240,5 +240,9 @@
   "0.40.4": {
     "title": "Contadores nuevos y novedades siempre accesibles",
     "description": "• /counter ahora crea un canal nuevo de tipo texto, voz o foro cuando el servidor tiene activada la función Comunidad.\n• Los canales contadores se muestran a los miembros, pero no permiten leer el historial, enviar mensajes, conectarse ni crear publicaciones.\n• Los contadores siguen actualizando automáticamente la cifra y permiten cambiar la etiqueta sin renombrar un canal existente.\n• Se añadió un acceso permanente a Novedades en la navegación de la web, que permite abrir el aviso aunque ya se haya visto."
+  },
+  "0.40.5": {
+    "title": "Sincronización informativa y comandos actualizados",
+    "description": "• /counter crear permite elegir la categoría donde se creará el canal contador y sincroniza sus opciones de forma inmediata por servidor.\n• La documentación y la información oficial se actualizan editando publicaciones existentes en Discord, sin crear mensajes duplicados.\n• Se quitó /updates y el envío de avisos de versiones por mensaje privado.\n• La sincronización informativa se ejecuta automáticamente al iniciar Molly."
   }
 }
