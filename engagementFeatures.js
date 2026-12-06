@@ -60,7 +60,8 @@ export const engagementSlashCommands=[
 export async function cleanupEngagementData(client){
  const now=Date.now(),formTtl=90*24*60*60*1000,responseTtl=90*24*60*60*1000,sessionTtl=24*60*60*1000;
  let changed=false;
- for(const [guildId,d] of Object.entries(store.guilds||{})){
+ for(const guildId of Object.keys(store.guilds||{})){
+  const d=guildData(guildId);
   const forms=Array.isArray(d.applications)?d.applications:(d.application?[d.application]:[]);
   for(const form of forms){
    const before=form.submissions?.length||0;
@@ -267,8 +268,8 @@ export async function handleEngagementInteraction(i){
    modal.addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("title").setLabel("Título del formulario").setStyle(TextInputStyle.Short).setMaxLength(180).setRequired(true).setValue(safe(app.title,180))),new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("description").setLabel("Descripción").setStyle(TextInputStyle.Paragraph).setMaxLength(900).setRequired(false).setValue(safe(app.description,900))));
    await i.showModal(modal);return true;
   }
-  if(i.customId==="molly_apply_editor_remove"){app.questions.pop();save();await i.update(editorPayload(app,i.guild.id));return true;}
-  if(i.customId==="molly_apply_editor_clear"){app.questions=[];app.enabled=false;save();await i.update(editorPayload(app,i.guild.id));return true;}
+  if(i.customId==="molly_apply_editor_remove"){app.questions.pop();touchApplication(app);save();await i.update(editorPayload(app,i.guild.id));return true;}
+  if(i.customId==="molly_apply_editor_clear"){app.questions=[];app.enabled=false;touchApplication(app);save();await i.update(editorPayload(app,i.guild.id));return true;}
   if(i.customId==="molly_apply_editor_publish"){await publishApplication(i,guildData(i.guild.id));return true;}
  }
  if(i.isModalSubmit()&&i.customId==="molly_apply_editor_add_modal"){
