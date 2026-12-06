@@ -355,5 +355,9 @@
   "0.40.32": {
     "title": "Interacciones Slash, perfiles sincronizados y bump verificado",
     "description": "• Las interacciones sociales ahora se ejecutan con comandos Slash directos como /hug, /kiss, /cuddle, /wave y /highfive.\\n• Las estadísticas usan el perfil central de Molly y se reflejan en Discord y en la web, sin contadores paralelos.\\n• Las confirmaciones de bump externas solo se contabilizan para servidores verificados en Molly Servers.\\n• Se mejora la presentación del dashboard de Discord y se refuerza la detección de nombres Slash duplicados.\\n• Se habilita el intent de configuración de AutoMod nativo de Discord; la insignia Uses AutoMod depende de los criterios automáticos de Discord."
+  },
+  "0.40.33": {
+    "title": "Interacciones Slash y bump verificado",
+    "description": "• Las acciones sociales ahora se ejecutan con comandos Slash directos como /hug, /kiss, /cuddle y /wave.\\n• Las estadísticas de interacciones se guardan en el perfil compartido de Molly y aparecen en Discord y en la web.\\n• Las confirmaciones externas de bump se ignoran si el servidor no está registrado y verificado en Molly Servers.\\n• El dashboard de Discord presenta una vista general renovada y mantiene las herramientas de administración agrupadas por categorías.\\n• La sincronización global elimina nombres duplicados y limpia registros antiguos por servidor."
   }
 }
