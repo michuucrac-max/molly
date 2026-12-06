@@ -304,7 +304,8 @@ const PUBLIC_COMMANDS = [
     { name: "/security", description: "Consulta el estado de seguridad y los permisos del servidor." },
     { name: "/server-info", description: "Consulta información y estadísticas generales del servidor." },
     { name: "/bump", description: "Destaca el servidor en Molly Servers cuando esté disponible." },
-    { name: "/imageurl", description: "Guarda una imagen adjunta en el canal privado y devuelve su enlace." }
+    { name: "/bump-reminder", description: "Consulta cuándo llegará el próximo recordatorio de bump." },
+    { name: "/upload-image", description: "Guarda una imagen adjunta y devuelve un enlace público de Discord." }
 ];
 
 app.get("/api/public-status", (_req, res) => {
