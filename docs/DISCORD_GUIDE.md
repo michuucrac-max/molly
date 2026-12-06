@@ -202,7 +202,6 @@ Guardar una plantilla no la publica. Después de guardar, selecciona un canal y 
 | `/balance` | Consulta monedas. |
 | `/inventory` | Abre inventario. |
 | `/wordgame` | Desafío de palabras. |
-| `/openbox` | Abre una caja disponible. |
 | `/work [puesto]` | Trabajo interactivo: Maid, Herrero, Panadero, Jardinero o Mensajero. |
 | `/mine` | Minería; requiere pico. |
 | `/fish` | Pesca; requiere caña. |
@@ -213,14 +212,11 @@ Guardar una plantilla no la publica. Después de guardar, selecciona un canal y 
 | `/adventure actividad` | Aventura ficticia: Travesura, Paquete misterioso, Acertijo de la bóveda o Misterio del museo. |
 | `/coin-daily` | Recompensa diaria de monedas. |
 | `/coin-leaderboard` | Clasificación de monedas. |
-| `/market view` | Consulta el mercado nocturno. |
-| `/market channel canal` | Configura el canal de anuncios. |
 
 Herramientas iniciales: pico gastado (180 monedas), caña de sauce (220) y bolsa de explorador (140).
 
 Cooldowns predeterminados: trabajo 15 minutos; minería, pesca y recolección 10 minutos; aventura 30 minutos; recompensa diaria 24 horas. Los valores son los predeterminados del código y pueden cambiar en versiones futuras.
 
-El mercado nocturno puede aparecer entre las 20:00 y las 05:00, hora de Colombia. Si está cerrado, vuelve a consultar más tarde.
 
 ## 10. Perfiles y funciones sociales
 
@@ -260,7 +256,7 @@ Prefijo predeterminado: `m;`. Se cambia con `/prefix`.
 - Perfil: `m;profile`, `m;perfil`.
 - Imagen: `m;imageurl`, `m;imagen`, `m;img`.
 
-Economía con prefijo: `balance/bal`, `inventory/inv/inventory`, `wordgame/word`, `openbox`, `work`, `mine/minar`, `fish/pescar`, `gather/recolectar`, `shop/tienda`, `buy/comprar`, `sell/vender`, `crime/adventuren`, `econ-daily`, `economy/economia`, `market/mercado`, `economy-top/topmoney`.
+Economía con prefijo: `balance/bal`, `inventory/inv/inventory`, `wordgame/word`, `work`, `mine/minar`, `fish/pescar`, `gather/recolectar`, `shop/tienda`, `buy/comprar`, `sell/vender`, `adventure/aventura`, `coin-daily`, `economy/economia`, `coin-leaderboard`.
 
 Ejemplos:
 ```
