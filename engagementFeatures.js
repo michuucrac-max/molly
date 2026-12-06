@@ -57,7 +57,7 @@ export const engagementSlashCommands=[
   .addSubcommand(s=>s.setName("estado").setDescription("Consultar entradas, salidas y estadísticas atribuidas a cada invitación"))
 ].map(x=>x.toJSON());
 
-export async function cleanupEngagementData(){
+export async function cleanupEngagementData(client){
  const now=Date.now(),formTtl=90*24*60*60*1000,responseTtl=90*24*60*60*1000,sessionTtl=24*60*60*1000;
  let changed=false;
  for(const [guildId,d] of Object.entries(store.guilds||{})){
@@ -69,7 +69,10 @@ export async function cleanupEngagementData(){
    for(const [userId,session] of Object.entries(form.sessions||{})){if(now-Number(session.startedAt||0)>sessionTtl){delete form.sessions[userId];changed=true;}}
   }
   const active=forms.filter(f=>now-Number(f.lastActivityAt||f.updatedAt||f.createdAt||0)<formTtl);
-  if(active.length!==forms.length){d.applications=active;changed=true;}
+  if(active.length!==forms.length){
+   for(const expired of forms.filter(f=>!active.includes(f))){if(client&&expired.channelId&&expired.panelMessageId){const channel=await client.channels.fetch(expired.channelId).catch(()=>null);if(channel?.isTextBased()){const message=await channel.messages.fetch(expired.panelMessageId).catch(()=>null);if(message)await message.delete().catch(()=>{});}}}
+   d.applications=active;changed=true;
+  }
   if(!d.applications.length){d.applications=[blankApplication(null,null)];d.application=d.applications[0];d.activeApplicationId=d.application.id;}
   else if(!d.applications.some(f=>f.id===d.activeApplicationId)){d.application=d.applications[0];d.activeApplicationId=d.application.id;}
   const invites=d.invites||{};
@@ -79,8 +82,8 @@ export async function cleanupEngagementData(){
  return {changed};
 }
 export async function startEngagementTracking(client){
- await cleanupEngagementData().catch(error=>console.error("[MOLLY] Error limpiando datos inactivos:",error));
- const cleanupTimer=setInterval(()=>cleanupEngagementData().catch(error=>console.error("[MOLLY] Error limpiando datos inactivos:",error)),24*60*60*1000);
+ await cleanupEngagementData(client).catch(error=>console.error("[MOLLY] Error limpiando datos inactivos:",error));
+ const cleanupTimer=setInterval(()=>cleanupEngagementData(client).catch(error=>console.error("[MOLLY] Error limpiando datos inactivos:",error)),24*60*60*1000);
  cleanupTimer.unref?.();
  for(const guild of client.guilds.cache.values()){
   try{inviteCache.set(guild.id,await guild.invites.fetch());}catch(e){console.warn("[MOLLY] No pude leer invitaciones de "+guild.id+"; revisa Gestionar servidor:",e.message);}
@@ -247,7 +250,7 @@ export async function handleEngagementInteraction(i){
  }
  if(i.isButton()&&i.customId.startsWith("molly_apply_cancel:")){
   const [,guildId,formId]=i.customId.split(":"),app=getApplication(guildId,formId);
-  if(!app.sessions[i.user.id]){await i.reply({content:"No tenés un formulario activo."});return true;}
+  if(!app?.sessions?.[i.user.id]){await i.reply({content:"No tenés un formulario activo."});return true;}
   delete app.sessions[i.user.id];save();await i.update({content:at(guildId,"cancelled"),embeds:[],components:[]});return true;
  }
  if(i.isButton()&&i.customId.startsWith("molly_apply_editor_")){
