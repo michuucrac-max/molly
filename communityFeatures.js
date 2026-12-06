@@ -105,7 +105,8 @@ export function getWebCommunitySettings(guildId) {
     bump: {
       enabled: config.bump?.enabled !== false,
       reminderMinutes: Number(config.bump?.reminderMinutes) || 120,
-      message: config.bump?.message || ""
+      message: config.bump?.message || "",
+      botId: config.bump?.botId || ""
     }
   };
 }
@@ -162,6 +163,7 @@ export async function updateWebCommunitySettings(guildId, patch = {}) {
   if (bump.enabled !== undefined) config.bump.enabled = Boolean(bump.enabled);
   if (bump.reminderMinutes !== undefined) config.bump.reminderMinutes = Number(bump.reminderMinutes);
   if (bump.message !== undefined) config.bump.message = String(bump.message);
+  if (bump.botId !== undefined && /^\d{17,20}$/.test(String(bump.botId))) config.bump.botId = String(bump.botId);
   saveConfig();
   await flushCommunityStorage();
   return getWebCommunitySettings(id);
