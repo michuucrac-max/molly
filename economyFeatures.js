@@ -165,7 +165,7 @@ export async function handleEconomyPrefix(message,command,args=[]){
  if(!aliases.includes(command))return false;
  if(!message.guild){await message.reply("La economía solo funciona en servidores.");return true;}
  const g=message.guild.id,uid=message.author.id,u=user(g,uid);
- if(["economy","economia"].includes(command))await message.reply("📖 Economía: m;balance · m;bag · m;work [maid/blacksmith/baker/gardener/courier] · m;mine · m;fish · m;gather · m;shop · m;buy ID · m;sell ID · m;openbox · m;wordgame · m;crime [prank/courier/vault/museum] · m;econ-daily · m;market · m;topmoney.");
+ if(["economy","economia"].includes(command))await message.reply("📖 Economía: m;balance · m;inventory · m;work [maid/blacksmith/baker/gardener/courier] · m;mine · m;fish · m;gather · m;shop · m;buy ID · m;sell ID · m;adventure [prank/courier/vault/museum] · m;coin-daily · m;market · m;coin-leaderboard.");
  else if(["balance","bal"].includes(command))await message.reply({embeds:[embed("🪙 Tu saldo","Tienes **"+fmt(u.coins)+" monedas**.")]});
  else if(["inventory","inv","bag"].includes(command))await message.reply({embeds:[embed("🎒 Tu bolsa",inventoryText(u))],components:[row(uid,"bagexit",[["x","Salir"]])]});
  else if(command==="openbox"){const box=["mystery_crate","supply_crate"].find(id=>count(u,id)>0);if(!box)await message.reply("No tenés cajas para abrir. Conseguí alguna haciendo actividades.");else{take(u,box,"normal");const pool=["lucky_charm","moonstone","silver_ore","golden_koi","forest_herb","iron_ingot","sealed_letter","starlight_relic","cracked_crown"];const found=pool[Math.random()<0.02?8:Math.floor(Math.random()*pool.length)];await message.reply({embeds:[embed("🎁 ¡Caja abierta!","Abriste "+items[box].name+" y encontraste "+reward(u,found)+".")]});}}
