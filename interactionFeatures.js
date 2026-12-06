@@ -27,34 +27,48 @@ async function saveCatalog(){
 }
 export async function handleInteractionLibraryMessage(message){
  if(!message||message.author?.bot||message.channelId!=="1579210470450143403")return false;
+ const channelId=message.channelId;
+ const actionFromText=String(message.content||"").trim()?findAction(message.content.trim()):null;
  const attachments=[...message.attachments.values()];
- if(!attachments.length)return false;
- const action=findAction(message.content.trim());
- if(!action){
-  await message.reply("No reconozco esa acción. Escribe el nombre exacto de una acción, por ejemplo `hug`, `pat` o `cuddle`, y adjunta sus GIF.").catch(()=>{});
-  return true;
+ const attachmentGifs=attachments.filter(file=>String(file.contentType||"").toLowerCase()==="image/gif"||String(file.name||"").toLowerCase().endsWith(".gif")).map(file=>file.url);
+ const embedGifs=(message.embeds||[]).flatMap(embed=>[embed.image?.url,embed.thumbnail?.url]).filter(url=>typeof url==="string"&&/\\.gif(?:[?#]|$)/i.test(url));
+ const linkedGifs=(String(message.content||"").match(/https:\/\/[^\\s<>]+/gi)||[]).filter(url=>/\\.gif(?:[?#]|$)/i.test(url));
+ const candidates=[...new Set([...attachmentGifs,...embedGifs,...linkedGifs])];
+ catalog.activeActionByChannel||={};
+ if(actionFromText){
+  catalog.activeActionByChannel[channelId]=actionFromText;
+  if(!candidates.length){
+   await saveCatalog();
+   await message.reply("🎞️ Acción seleccionada: **"+(catalog.actions[actionFromText]?.label||actionFromText)+"**. Ahora publica los GIF en mensajes siguientes; se añadirán a esta acción hasta que escribas otra.").catch(()=>{});
+   return true;
+  }
  }
- const gifFiles=attachments.filter(file=>{
-  const type=String(file.contentType||"").toLowerCase();
-  const name=String(file.name||"").toLowerCase();
-  return type==="image/gif"||name.endsWith(".gif");
- });
- if(!gifFiles.length){
-  await message.reply("Solo puedo registrar archivos GIF en esta biblioteca. Adjunta uno o varios archivos .gif.").catch(()=>{});
+ if(!candidates.length){
+  if(attachments.length){
+   await message.reply("Solo puedo registrar archivos GIF en esta biblioteca. Adjunta GIF o comparte un enlace directo terminado en .gif.").catch(()=>{});
+   return true;
+  }
+  return Boolean(actionFromText);
+ }
+ const action=actionFromText||catalog.activeActionByChannel[channelId];
+ if(!action){
+  await message.reply("Primero escribe el nombre de una acción, por ejemplo **pat pat**, **hug** o **cuddle**. Después publica sus GIF.").catch(()=>{});
   return true;
  }
  const entry=catalog.actions[action]||{label:action,links:[]};
  entry.links=Array.isArray(entry.links)?entry.links:[];
  const known=new Set(entry.links.map(value=>String(value).split("?")[0]));
  let added=0;
- for(const file of gifFiles){
-  let stableUrl="";
-  try { const parsed=new URL(file.url); if(!["cdn.discordapp.com","media.discordapp.net"].includes(parsed.hostname))continue; parsed.search="";parsed.hash="";stableUrl=parsed.toString(); } catch { continue; }
-  if(!stableUrl||known.has(stableUrl))continue;
-  entry.links.push(stableUrl);known.add(stableUrl);added++;
+ for(const rawUrl of candidates){
+  let parsed;
+  try{parsed=new URL(rawUrl);}catch{continue;}
+  if(parsed.protocol!=="https:")continue;
+  const key=parsed.origin+parsed.pathname;
+  if(known.has(key))continue;
+  entry.links.push(parsed.toString());known.add(key);added++;
  }
  catalog.actions[action]=entry;
- if(added)await saveCatalog();
+ await saveCatalog();
  await message.reply(added
   ? "✅ Añadí **"+added+"** GIF a **"+(entry.label||action)+"**. La biblioteca ahora tiene **"+entry.links.length+"** GIF para esta acción."
   : "Esos GIF ya estaban registrados o no pude validar sus enlaces.").catch(()=>{});
