@@ -28,7 +28,10 @@ function show(data,force=false){
  card.append(eyebrow,title,version,description,docsLink,close);backdrop.append(card);document.body.append(backdrop);
 }
 async function init(){
- let data={version:VERSION,title:"Molly 0.40.2 · sorteos simplificados",description:"• Se eliminó el creador de sorteos duplicado del dashboard antiguo.\n• Ahora hay un único sistema de sorteos: /giveaway start y /giveaway end.\n• La documentación oficial de Discord se publica automáticamente en embeds cuando Molly inicia una versión nueva.\n• La publicación se registra para no duplicarse en cada reinicio."};
+ let data={version:VERSION,title:"Molly 0.40.2 · sorteos simplificados",description:`• Se eliminó el creador de sorteos duplicado del dashboard antiguo.
+• Ahora hay un único sistema de sorteos: /giveaway start y /giveaway end.
+• La documentación oficial de Discord se publica automáticamente en embeds cuando Molly inicia una versión nueva.
+• La publicación se registra para no duplicarse en cada reinicio.`};
 document.addEventListener("click",event=>{const trigger=event.target instanceof Element?event.target.closest("#molly-open-news"):null;if(trigger){event.preventDefault();window.MollyReleaseNews.open();}});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(init,350),{once:true});else setTimeout(init,350);
 })();
