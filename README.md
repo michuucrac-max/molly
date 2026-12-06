@@ -68,7 +68,6 @@ AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estricta
 - Se centralizan más opciones administrativas en el panel privado `/dashboard`.
 - Se agregan accesos directos desde Seguridad a los paneles privados de AutoMod y moderación.
 - Se agrega el acceso al creador de embeds desde Herramientas.
-- Se registran GIF desde el canal 1579210470450143403 mediante el nombre de acción y adjuntos.
 - Se añaden comandos sociales directos como `m;hug`, `m;pat` y `m;kiss`.
 - Se actualiza `m;help` con la guía de comandos de prefijo.
 
