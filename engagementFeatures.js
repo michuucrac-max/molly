@@ -175,8 +175,8 @@ async function showReview(i,app,guildId=i.guild?.id){
  await i.reply({embeds:[em("📨 Postulación de "+(target.username||target.respondentName||"Participante web"),desc+"\n\nOrigen: "+(target.source==="web"?"Página web":"Discord")+"\nEstado: pendiente · Enviada <t:"+Math.floor(target.createdAt/1000)+":R>")],components:[row],ephemeral:true});
 }
 async function openApplicationEditor(i,formId){
- const app=formId?getApplication(i.guild.id,formId):guildData(i.guild.id).application;
- if(!app)throw new Error("No se encontró ese formulario.");touchApplication(app);save();
+ const d=guildData(i.guild.id),app=formId?getApplication(i.guild.id,formId):d.application;
+ if(!app)throw new Error("No se encontró ese formulario.");d.activeApplicationId=app.id;d.application=app;touchApplication(app);save();
  await i.reply({...editorPayload(app,i.guild.id),ephemeral:true});
 }
 export async function handleEngagementInteraction(i){
@@ -187,7 +187,7 @@ export async function handleEngagementInteraction(i){
    if(!admin(i)){await i.reply({content:at(i.guild.id,"needAdmin"),ephemeral:true});return true;}
    if(sub==="crear"){const form=createWebApplicationForm(i.guild.id,i.user.id);d.activeApplicationId=form.id;d.application=getApplication(i.guild.id,form.id);await i.reply({content:"Formulario creado. ID: "+form.id+" · Editalo desde /dashboard → Comunidad → Formularios.",ephemeral:true});return true;}
    if(sub==="editar"){const formId=i.options.getString("formulario");await openApplicationEditor(i,formId);return true;}
-   if(sub==="publicar"){const formId=i.options.getString("formulario");if(formId){const app=getApplication(i.guild.id,formId);if(!app)throw new Error("No se encontró ese formulario.");d.application=app;}await publishApplication(i,d);return true;}
+   if(sub==="publicar"){const formId=i.options.getString("formulario");if(formId){const app=getApplication(i.guild.id,formId);if(!app)throw new Error("No se encontró ese formulario.");d.activeApplicationId=app.id;d.application=app;}await publishApplication(i,d);return true;}
    if(sub==="eliminar"){const formId=i.options.getString("formulario",true);const member=await i.guild.members.fetch(i.user.id).catch(()=>null);if(!canManageApplicationForm(i.guild.id,formId,i.user.id,member)){await i.reply({content:"Solo quien creó el formulario o el personal autorizado del servidor puede eliminarlo.",ephemeral:true});return true;}await deleteApplicationForm(i.client,i.guild.id,formId);await i.reply({content:"Formulario eliminado y retirado de la web.",ephemeral:true});return true;}
    const reviewId=i.options.getString("formulario"),reviewForm=reviewId?getApplication(i.guild.id,reviewId):d.application;if(!reviewForm){await i.reply({content:"No se encontró ese formulario.",ephemeral:true});return true;}await showReview(i,reviewForm,i.guild.id);return true;
   }
