@@ -252,5 +252,5 @@ document.getElementById("update-embed").addEventListener("click",updateEmbed);do
 <script>
 (()=>{const q=document.getElementById("catalog-search"),cat=document.getElementById("catalog-category"),cards=[...document.querySelectorAll(".catalog-card")],count=document.getElementById("catalog-count");if(!q||!cat)return;function run(){const term=q.value.trim().toLocaleLowerCase("es"),group=cat.value;let shown=0;for(const card of cards){const match=(group==="all"||card.dataset.category===group)&&(!term||(card.dataset.search+" "+card.innerText).toLocaleLowerCase("es").includes(term));card.classList.toggle("hidden",!match);if(match)shown++;}count.textContent="Mostrando "+shown+" de "+cards.length+" fichas."; }q.addEventListener("input",run);cat.addEventListener("change",run);run();})();
 </script>
-<script defer src="/site-effects.js?v=0.40.28"></script><script defer src="/seasonal.js?v=0.40.28"></script></body></html>
+<script defer src="/site-effects.js?v=0.40.29"></script><script defer src="/seasonal.js?v=0.40.29"></script></body></html>
 
