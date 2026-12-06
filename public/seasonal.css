@@ -97,3 +97,15 @@ footer{border-top:1px solid #ffffff18}
  .molly-home-ticker{width:calc(100% - 24px)!important}
 }
 @media(prefers-reduced-motion:reduce){.tile,.server-card,.stat-card,button,.btn{transition:none!important}}
+
+
+/* Molly universal visual themes: shared by the manual and legal pages. */
+:root{--molly-theme-accent:#ff9ed2}
+html[data-style="minimal"],html[data-visual-style="minimal"]{--molly-radius:8px}
+html[data-style="minimal"] .panel,html[data-visual-style="minimal"] .panel,html[data-style="minimal"] .card,html[data-visual-style="minimal"] .card,html[data-style="minimal"] article,html[data-visual-style="minimal"] article{box-shadow:none!important;border-radius:8px!important}
+html[data-style="programmer"] body,html[data-visual-style="programmer"] body{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+html[data-style="symbolic"] .panel,html[data-visual-style="symbolic"] .panel,html[data-style="symbolic"] article,html[data-visual-style="symbolic"] article{border-radius:24px 10px 24px 10px}
+html[data-style="rgb"] .panel,html[data-visual-style="rgb"] .panel,html[data-style="rgb"] article,html[data-visual-style="rgb"] article{border:1px solid transparent;background:linear-gradient(var(--panel,#21152f),var(--panel,#21152f)) padding-box,linear-gradient(120deg,#ff4bd8,#48e8ff,#8bff69,#ff4bd8) border-box;background-size:auto,250% 250%;animation:molly-rgb-frame 8s linear infinite}
+@keyframes molly-rgb-frame{0%{background-position:0 0,0% 50%}100%{background-position:0 0,100% 50%}}
+html[data-style="rgb"] .brand,html[data-visual-style="rgb"] .brand{background:linear-gradient(90deg,#ff4bd8,#48e8ff,#8bff69,#ff4bd8);background-size:250% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important}
+html[data-optimization="true"] .panel,html[data-optimization="true"] article{animation:none!important}
