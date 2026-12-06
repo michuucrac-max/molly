@@ -1643,7 +1643,8 @@ export function mountWebPortal(app, client) {
     const themeColor = safeText(pageStyle.themeColor || "#211333", 7);
     const accentColor = safeText(pageStyle.accentColor || "#ff9ed2", 7);
     const pageLayout = ["classic","wide","minimal"].includes(pageStyle.layout) ? pageStyle.layout : "classic";
-    const pageTitle = safeText(pageStyle.title || "", 80);\n    const backgroundUrl = safeText(pageStyle.backgroundUrl || "", 500);
+    const pageTitle = safeText(pageStyle.title || "", 80);
+    const backgroundUrl = safeText(pageStyle.backgroundUrl || "", 500);
     const allowedCategories = ["community","gaming","anime","art","music","education","technology","roleplay","social","support","other"];
     if (!allowedCategories.includes(category)) return res.status(400).json({ error: "Elegí una categoría válida." });
     if (!/^[a-z]{2,3}(-[a-z]{2})?$/.test(language)) return res.status(400).json({ error: "El idioma debe ser un código corto, por ejemplo es o en." });
