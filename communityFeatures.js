@@ -1331,16 +1331,6 @@ export async function handleDashboardInteraction(interaction) {
     );
     await interaction.showModal(modal);return true;
   }
-  if (interaction.isChannelSelectMenu() && interaction.customId === "molly_dash_giveaway_channel") {
-    const channelId=interaction.values[0];
-    const modal=new ModalBuilder().setCustomId("molly_dash_giveaway_form:"+channelId).setTitle("Configurar sorteo");
-    modal.addComponents(
-      new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("prize").setLabel("Premio").setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(200)),
-      new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("minutes").setLabel("Duración en minutos").setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(5)),
-      new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("winners").setLabel("Cantidad de ganadores").setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(2))
-    );
-    await interaction.showModal(modal);return true;
-  }
   if (interaction.isModalSubmit() && interaction.customId.startsWith("molly_dash_interaction_details:")) {
     if (!interaction.guild || !isAdmin(interaction.member)) { await interaction.reply({content:"Necesitás Gestionar servidor.",ephemeral:true}); return true; }
     const [,channelId,roleId]=interaction.customId.split(":");
@@ -1356,19 +1346,6 @@ export async function handleDashboardInteraction(interaction) {
     }catch{await interaction.reply({content:"No pude encontrar el mensaje o agregar la reacción. Revisá el ID, el emoji y los permisos.",ephemeral:true});}
     return true;
   }
-  if (interaction.isModalSubmit() && interaction.customId.startsWith("molly_dash_giveaway_form:")) {
-    if (!interaction.guild || !isAdmin(interaction.member)) { await interaction.reply({content:"Necesitás Gestionar servidor.",ephemeral:true}); return true; }
-    const channelId=interaction.customId.split(":")[1],channel=await interaction.guild.channels.fetch(channelId).catch(()=>null);
-    const prize=interaction.fields.getTextInputValue("prize").trim(),minutes=Number(interaction.fields.getTextInputValue("minutes")),winners=Number(interaction.fields.getTextInputValue("winners"));
-    if(!channel?.send||!prize||!Number.isInteger(minutes)||minutes<1||minutes>10080||!Number.isInteger(winners)||winners<1||winners>20){await interaction.reply({content:"Revisá el premio, la duración (1–10080 minutos) y los ganadores (1–20).",ephemeral:true});return true;}
-    const endsAt=Date.now()+minutes*60000;
-    const embed=new EmbedBuilder().setColor(0xE8A8D8).setTitle("🎉 Sorteo: "+prize.slice(0,200)).setDescription("Pulsa el botón para participar.\nGanadores: **"+winners+"**\nFinaliza: <t:"+Math.floor(endsAt/1000)+":R>\nParticipantes: **0**");
-    const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_giveaway_join:pending").setLabel("Participar (0)").setEmoji("🎟️").setStyle(ButtonStyle.Success));
-    const sent=await channel.send({embeds:[embed],components:[row]});row.components[0].setCustomId("molly_giveaway_join:"+sent.id);await sent.edit({components:[row]});
-    config.giveaways ||= {};const list=config.giveaways[interaction.guild.id] ||= [];list.push({messageId:sent.id,channelId:channel.id,prize,endsAt,winners,entrants:[],ended:false});saveConfig();
-    await interaction.reply({content:"🎉 Sorteo publicado en "+channel+".",ephemeral:true});return true;
-  }
-
   if (interaction.isModalSubmit() && interaction.customId.startsWith("molly_dash_action:")) {
     if (!interaction.guild || !isAdmin(interaction.member)) { await interaction.reply({content:"Necesitás Gestionar servidor.",ephemeral:true}); return true; }
     const action=interaction.customId.split(":")[1], guildId=interaction.guild.id;
@@ -2001,10 +1978,6 @@ export async function handleDashboardInteraction(interaction) {
       rules.splice(index,1);saveConfig();
       await interaction.update({content:"🗑️ Interaction role eliminado.",embeds:[],components:[]});return true;
     }
-    if(action==="giveawayend"){
-      const result=await finishGiveaway(interaction.guild,value);
-      await interaction.update({content:result||"Ese sorteo ya no está activo.",embeds:[],components:[]});return true;
-    }
   }
   if (interaction.isChannelSelectMenu() && interaction.customId.startsWith("molly_dash_announce_channel:")) {
     const name=decodeURIComponent(interaction.customId.split(":").slice(1).join(":"));
@@ -2174,25 +2147,21 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🧩 Molly • Autorreacciones").setDescription("Administra las reacciones automáticas desde el dashboard.")],components:[new ActionRowBuilder().addComponents(menu)]});
       return true;
     }
-    if (command === "interactionadd" || command === "giveawaystart") {
-      const id=command==="interactionadd"?"molly_dash_interaction_channel":"molly_dash_giveaway_channel";
-      const prompt=command==="interactionadd"?"Primero elegí el canal del mensaje.":"Elegí el canal donde se publicará el sorteo.";
-      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 Molly • "+(command==="interactionadd"?"Crear interaction role":"Crear sorteo")).setDescription(prompt)],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId(id).setPlaceholder("Seleccioná un canal de texto").setChannelTypes(ChannelType.GuildText))]});
+    if (command === "interactionadd") {
+      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 Molly • Crear interaction role").setDescription("Primero elegí el canal del mensaje.")],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_interaction_channel").setPlaceholder("Seleccioná un canal de texto").setChannelTypes(ChannelType.GuildText))]});
       return true;
     }
-    if (["allianceremove","allianceannounce","interactionremove","giveawayend"].includes(command)) {
+    if (["allianceremove","allianceannounce","interactionremove"].includes(command)) {
       const guildId=interaction.guild.id;
       let options=[];
       if(command==="allianceremove"||command==="allianceannounce"){
         options=(config.alliances?.[guildId]||[]).slice(0,25).map(item=>({label:item.name.slice(0,100),value:item.name,description:(item.invite||"Alianza guardada").slice(0,100)}));
       } else if(command==="interactionremove"){
         options=(config.interactionRoles?.[guildId]||[]).slice(0,25).map((item,index)=>({label:(item.emoji+" · "+item.roleId).slice(0,100),value:String(index),description:"Canal "+item.channelId+" · mensaje "+item.messageId}));
-      } else {
-        options=(config.giveaways?.[guildId]||[]).filter(item=>!item.ended).slice(0,25).map(item=>({label:(item.prize||"Sorteo").slice(0,100),value:item.messageId,description:"Finaliza "+new Date(item.endsAt).toLocaleString("es-CO")}));
       }
       if(!options.length){await interaction.reply({content:"Todavía no hay elementos guardados para seleccionar.",ephemeral:true});return true;}
       const menu=new StringSelectMenuBuilder().setCustomId("molly_dash_pick:"+command).setPlaceholder("Elegí un elemento de la lista").addOptions(options);
-      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 Molly • "+({allianceremove:"Eliminar alianza",allianceannounce:"Publicar alianza",interactionremove:"Eliminar interaction role",giveawayend:"Finalizar sorteo"}[command])).setDescription("Seleccioná un elemento de la lista para continuar.")],components:[new ActionRowBuilder().addComponents(menu)]});
+      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 Molly • "+({allianceremove:"Eliminar alianza",allianceannounce:"Publicar alianza",interactionremove:"Eliminar interaction role"}[command])).setDescription("Seleccioná un elemento de la lista para continuar.")],components:[new ActionRowBuilder().addComponents(menu)]});
       return true;
     }
     const actionForms={
