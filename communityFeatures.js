@@ -36,23 +36,7 @@ const DEFAULT_CONFIG = {
   chatRevival: { enabled: true, roleId: "1570462906192232591", inactiveMinutes: 90, channelIds: {},
     message: "Mmmm, parece que este servidor está un poco tranquilo... ¡Necesitamos revivir el chat! {role}" },
   bump: { enabled: true, botId: "302050872383242240", reminderMinutes: 120,
-    message: "¡Ya puedes volver a hacer bump en DISBOARD! Gracias por apoyar a Ellie's Wonderland." },
-  dashboard: { enabled: true }
-};
-const DEFAULT_STATE = {
-  guilds: {},
-  lastActivityAt: null, lastActivityChannelId: null, revivalSentForActivityAt: null,
-  lastBumpAt: null, lastBumpChannelId: null, bumpReminderSentFor: null
-};
-function readJson(file, fallback) {
-  try { return { ...fallback, ...JSON.parse(fs.readFileSync(file, "utf8")) }; }
-  catch { return structuredClone(fallback); }
-}
-async function loadCommunityDocument(key, file, fallback) {
-  const stored = isDatabaseReady() ? await getStoredJson(key, null) : null;
-  return stored && typeof stored === "object" ? { ...structuredClone(fallback), ...stored } : readJson(file, fallback);
-}
-let config = await loadCommunityDocument("community-config.json", CONFIG_PATH, DEFAULT_CONFIG);
+    message: "¡Ya puedes volver a hacer bump! Gracias por apoyar a nuestra comunidad." CONFIG_PATH, DEFAULT_CONFIG);
 config.chatRevival ||= {}; config.chatRevival.channelIds ||= {};
 config.autoReactions ||= {};
 config.verification ||= {};
