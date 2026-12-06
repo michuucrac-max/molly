@@ -19,11 +19,10 @@ const ACTION_DEFINITIONS = {
  pat:["Caricia",["pat pat","headpat","head pat","pat"]],
  cuddle:["Acurrucarse",["cuddle","cuddles"]],
  slap:["Bofetada de broma",["slap","slaps"]],
- highfive:["Chocar los cinco",["high five","high-five","highfive"]],
  handhold:["Tomarse de la mano",["hand hold","hold hands","handhold"]],
  bite:["Mordisquito de broma",["bite","bites"]],
  poke:["Tocar",["poke","pokes"]],
- wave:["Saludar",["wave","waves","wabe"]],
+ wave:["Saludar",["wave","waves","wabe","wave hand"]],
  dance:["Bailar",["dance","dances"]],
  blush:["Sonrojarse",["blush"]],
  cry:["Llorar",["cry","cries"]],
@@ -47,7 +46,6 @@ const ACTION_DEFINITIONS = {
  shrug:["Encogerse de hombros",["shrug"]],
  facepalm:["Facepalm",["facepalm"]],
  stare:["Mirar fijamente",["stare"]],
- wavehand:["Saludar con la mano",["wave hand"]],
  handshake:["Dar la mano",["handshake","shake hands"]],
  fistbump:["Chocar puños",["fist bump","fist-bump","fistbump"]],
  nuzzle:["Frotar la nariz",["nuzzle","nuzzles"]],
@@ -64,7 +62,12 @@ for (const [key,[label]] of Object.entries(ACTION_DEFINITIONS)) {
  entry.label ||= label;
  entry.links=Array.isArray(entry.links)?entry.links:[];
 }
-const actionNames=Object.keys(catalog.actions).filter(key=>!["wedding","marriage"].includes(key));
+if(catalog.actions.wavehand){
+ const wave=catalog.actions.wave ||= {label:"Saludar",links:[]};
+ wave.links=[...new Set([...(wave.links||[]),...(catalog.actions.wavehand.links||[])])];
+ delete catalog.actions.wavehand;
+}
+const actionNames=Object.keys(catalog.actions).filter(key=>!["wedding","marriage","wavehand"].includes(key));
 export async function initializeInteractionLibrary(){
  if(!isDatabaseReady())return false;
  const stored=await getStoredJson("interaction-links.json",null).catch(()=>null);
@@ -136,17 +139,12 @@ export async function handleInteractionLibraryMessage(message){
   : "Esos GIF ya estaban registrados o no pude validar sus enlaces.").catch(()=>{});
  return true;
 }
-const interact=new SlashCommandBuilder().setName("interact").setDescription("Enviar una interacción social con GIF.")
- .addStringOption(o=>o.setName("accion").setDescription("Tipo de interacción").setRequired(true).addChoices(...actionNames.slice(0,25).map(x=>({name:String(catalog.actions[x]?.label||x).slice(0,100),value:x}))))
- .addUserOption(o=>o.setName("usuario").setDescription("Persona con quien interactuar").setRequired(true));
-const stats=new SlashCommandBuilder().setName("interactions").setDescription("Consultar tus estadísticas de interacciones.")
- .addUserOption(o=>o.setName("usuario").setDescription("Consultar a otra persona"));
 const marriage=new SlashCommandBuilder().setName("wedding").setDescription("Sistema de bodas de Molly.")
  .addSubcommand(s=>s.setName("propose").setDescription("Enviar una propuesta de boda.").addUserOption(o=>o.setName("usuario").setDescription("Persona a quien proponer").setRequired(true)))
  .addSubcommand(s=>s.setName("accept").setDescription("Aceptar una propuesta pendiente."))
  .addSubcommand(s=>s.setName("decline").setDescription("Rechazar una propuesta pendiente."))
  .addSubcommand(s=>s.setName("status").setDescription("Consultar tu estado de boda."));
-export const interactionSlashCommands=[interact.toJSON(),stats.toJSON(),marriage.toJSON()];
+export const interactionSlashCommands=[marriage.toJSON()];
 function pick(list){return list[Math.floor(Math.random()*list.length)];}
 function validUrl(value){try{const u=new URL(value);return u.protocol==="https:";}catch{return false;}}
 const actionAliases=Object.fromEntries(Object.entries(ACTION_DEFINITIONS).map(([key,[,aliases]])=>[key,aliases]));
@@ -158,10 +156,6 @@ function findAction(raw){
 function buttons(action,targetId){return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_interact:"+action+":"+targetId).setLabel("Corresponder").setStyle(ButtonStyle.Primary));}
 export async function handleInteractionFeatures(i){
  if(!i.isChatInputCommand())return false;
- if(i.commandName==="interactions"){
-  const id=i.options.getUser("usuario")?.id||i.user.id,p=profile(id);
-  await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interacciones de "+(i.options.getUser("usuario")?.username||i.user.username)).addFields({name:"Interacciones enviadas",value:String(p.given),inline:true},{name:"Interacciones recibidas",value:String(p.received),inline:true}).setDescription(Object.entries(p.actions||{}).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>"• "+k+": "+v).join("\n")||"Aún no hay interacciones registradas.")],ephemeral:true});return true;
- }
  if(i.commandName==="wedding"){
   const sub=i.options.getSubcommand(),me=i.user.id;
   if(sub==="propose"){
@@ -184,17 +178,7 @@ export async function handleInteractionFeatures(i){
   const married=Object.values(data.marriages).find(x=>x.status==="married"&&(x.a===me||x.b===me));
   await i.reply({content:married?"💍 Tu boda registrada es con <@"+(married.a===me?married.b:married.a)+">.":"No tienes una boda registrada.",ephemeral:true});return true;
  }
- if(i.commandName==="interact"){
-  const action=i.options.getString("accion",true),target=i.options.getUser("usuario",true);
-  if(!i.guild){await i.reply({content:"Usa esta interacción dentro de un servidor.",ephemeral:true});return true;}
-  if(target.bot||target.id===i.user.id){await i.reply({content:"Elige a otra persona que participe en la interacción.",ephemeral:true});return true;}
-  const config=catalog.actions?.[action],urls=(config?.links||[]).filter(validUrl);
-  if(!urls.length){await i.reply({content:"Esta interacción todavía no tiene GIF configurados.",ephemeral:true});return true;}
-  const sender=profile(i.user.id),receiver=profile(target.id);sender.given++;receiver.received++;sender.actions[action]=(sender.actions[action]||0)+1;
-  await save();
-  const embed=new EmbedBuilder().setColor(0xE8A8D8).setDescription("**"+i.user.username+"** ha enviado **"+action+"** a **"+target.username+"**.").setImage(pick(urls)).setFooter({text:""+sender.given+" enviadas · "+receiver.received+" recibidas"});
-  await i.reply({embeds:[embed],components:[buttons(action,i.user.id)],allowedMentions:{parse:[]}});return true;
- }
+
  return false;
 }
 export async function handleInteractionFeatureButton(i){
@@ -218,15 +202,14 @@ export async function handleInteractionFeatureButton(i){
 
 export async function handleInteractionPrefix(message,command,args=[]){
  if(!message.guild||message.author.bot)return false;
- if(command==="interactions"||command==="interaction-stats"){
+ if(command==="interactions"){
   const mentioned=message.mentions.users.first(),p=profile(mentioned?.id||message.author.id);
   await message.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interacciones de "+(mentioned?.username||message.author.username)).addFields({name:"Enviadas",value:String(p.given),inline:true},{name:"Recibidas",value:String(p.received),inline:true}).setDescription(Object.entries(p.actions||{}).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>"• "+(catalog.actions[k]?.label||k)+": "+v).join("\n")||"Aún no hay interacciones registradas.")]});return true;
  }
- const directAction=command!=="interact"&&command!=="interaction"?findAction(command):null;
- if(!directAction&&command!=="interact"&&command!=="interaction")return false;
- const action=directAction||findAction(args[0]);
- if(!action){await message.reply("Indica una interacción válida. Ejemplo: m;hug @usuario. Acciones: "+actionNames.map(k=>catalog.actions[k]?.label||k).join(", "));return true;}
- const target=message.mentions.users.first()||message.guild.members.cache.get(String((directAction?args[0]:args[1])||"").replace(/[<@!>]/g,""))?.user;
+ const directAction=findAction(command);
+ if(!directAction)return false;
+ const action=directAction;
+ const target=message.mentions.users.first()||message.guild.members.cache.get(String(args[0]||"").replace(/[<@!>]/g,""))?.user;
  if(!target||target.bot||target.id===message.author.id){await message.reply("Menciona a una persona válida para la interacción.");return true;}
  const config=catalog.actions?.[action],urls=(config?.links||[]).filter(validUrl);
  if(!urls.length){await message.reply("La interacción está disponible, pero todavía no tiene GIF configurados en la biblioteca local.");return true;}
