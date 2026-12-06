@@ -428,7 +428,7 @@ export function updateWebApplicationForm(guildId, patch = {},formId) {
 }
 export function getWebApplicationForm(guildId,formId) {
  const app=formId?getApplication(String(guildId),formId):guildData(String(guildId)).application;
- if(!app.enabled||app.mode==="discord"||!Array.isArray(app.questions)||!app.questions.length) return null;
+ if(!app||!app.enabled||app.mode==="discord"||!Array.isArray(app.questions)||!app.questions.length) return null;
  return {guildId:String(guildId),id:app.id,title:safe(app.title,180),description:safe(app.description,900),questions:app.questions.map(q=>safe(q,1000)),questionCount:app.questions.length};
 }
 export async function submitWebApplication(guildId, respondentId, respondentName, answers,formId) {
