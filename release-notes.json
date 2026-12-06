@@ -375,5 +375,9 @@
   "0.40.37": {
     "title": "Biblioteca de interacciones compatible con GIF, MP4 y WebM",
     "description": "• La biblioteca reconoce GIF tradicionales y animaciones MP4/WebM, incluidos enlaces multimedia de Klipy servidos mediante el proxy de Discord.\n• Al seleccionar una categoría y enviar una animación, Molly confirma el registro después de guardarlo en PostgreSQL.\n• La importación del historial del canal también procesa estos formatos, por lo que puede recuperar animaciones publicadas antes de esta actualización."
+  },
+  "0.40.38": {
+    "title": "Interacciones con animaciones integradas y contadores",
+    "description": "• Las animaciones MP4/WebM se convierten temporalmente a GIF optimizados para mostrarse dentro del embed, sin publicar el enlace multimedia fuera de la tarjeta.\n• Los embeds de interacción muestran cuántas veces la persona remitente ha enviado esa acción y cuántas veces la persona destinataria la ha recibido.\n• El comando /interactions ahora incluye interacciones enviadas y recibidas, además de GIF enviados y recibidos.\n• Las respuestas con el botón Corresponder también muestran sus contadores actualizados."
   }
 }
