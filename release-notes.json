@@ -1,4 +1,8 @@
 {
+  "0.40.20": {
+    "title": "Moderación ampliada y subida universal de archivos",
+    "description": "• Se incorpora el centro /mod con advertencias, consulta y limpieza de advertencias, timeout, expulsión, baneo, limpieza de mensajes, modo lento, bloqueo de canales, apodos, gestión de roles, registros y consulta de expedientes.\\n• Las acciones del centro de moderación comprueban los permisos específicos y la jerarquía de roles. Los casos y advertencias se guardan por servidor.\\n• /upload-file reemplaza /upload-image y permite subir imágenes, GIF, vídeos, documentos y otros archivos adjuntos de hasta 20 MB.\\n• Los enlaces de archivos son públicos: no subas información privada.\\n• Las futuras interacciones comunitarias por prefijo y la IA siguen en planificación y no están disponibles todavía."
+  },
   "0.40.19": {
     "title": "Molly Servers más simple: fichas en ventanas emergentes",
     "description": "• Se elimina la personalización de páginas individuales de servidor: el directorio ahora muestra la información en una ventana emergente.\\n• Se simplifica el editor del dashboard y se conservan únicamente los datos útiles de la ficha: descripción, invitación, sitio web, banner, etiquetas, categoría e idioma.\\n• Se retiran los controles, validaciones y datos de apariencia que solo servían para las antiguas páginas independientes.\\n• Se elimina la página individual obsoleta; al abrir una ficha, cada visitante ve la información del servidor seleccionado en la ventana emergente."
