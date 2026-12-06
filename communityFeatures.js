@@ -345,8 +345,14 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
       .addOptions([{label:"Canal de anuncios del mercado",value:"market_channel"},{label:"Activar o desactivar mercado",value:"market_toggle"}]))];
   }
   if (category === "tickets") {
-    // El dashboard y /tickets usan el mismo editor y los mismos controles.
+    // El dashboard usa el mismo editor y los mismos controles del sistema de tickets.
     return [categorySelect, ...ticketDashboardRows(guildId, target === "welcome" ? "panel" : target, "dashboard")];
+  }
+  if (category === "tools") {
+    const actions = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("molly_dashboard_open_embed").setLabel("Abrir creador de embeds").setEmoji("🧩").setStyle(ButtonStyle.Primary)
+    );
+    return [categorySelect, commandSelect, actions];
   }
   if (category === "community" || category === "xp" || category === "security") {
     const targets = category === "community"
