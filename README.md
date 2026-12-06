@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.28**
+**Versión actual: 0.40.29**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -16,9 +16,9 @@ Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, 
 
 El punto de entrada para configurar el servidor es **`/dashboard`**. Abre un panel privado con categorías, selectores, botones y formularios. Los controles disponibles incluyen comunidad, XP y rangos, seguridad, AutoMod, verificación, tickets, economía, herramientas, autorreacciones, embeds, alianzas, postulaciones e invitaciones.
 
-En Seguridad hay accesos directos a los paneles privados de AutoMod y registros de moderación. En Herramientas hay un botón para abrir el creador privado de embeds. Los mensajes de bienvenida, bump y demás eventos que deban ver los miembros se publican en sus canales configurados; las confirmaciones de administración son privadas.
+En Seguridad y moderación hay accesos privados a AutoMod y al panel completo de moderación. En Herramientas puedes abrir el creador de embeds, Contadores y Juego de conteo. Las acciones de administración se responden de forma privada; los anuncios que deben ver los miembros se publican en sus canales configurados.
 
-La retirada de comandos Slash de configuración se está haciendo por módulos. **`/mod`** se conserva para acciones de moderación con permisos específicos y jerarquía de roles. **`/counter`** y **`/counting`** siguen disponibles como comandos mientras se completa su conversión a paneles.
+Los antiguos comandos administrativos **`/mod`**, **`/counter`** y **`/counting`** fueron retirados del registro: sus funciones se administran desde los botones del `/dashboard`.
 
 ## Comandos de usuario
 
@@ -83,6 +83,10 @@ AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estricta
 - Se registran GIF desde el canal 1579210470450143403 mediante el nombre de acción y adjuntos.
 - Se añaden comandos sociales directos como `m;hug`, `m;pat` y `m;kiss`.
 - Se actualiza `m;help` con la guía de comandos de prefijo.
+
+## Versión 0.40.28 y anteriores
+
+La versión 0.40.28 introdujo la biblioteca social sin límite fijo de GIF por acción y los comandos sociales directos. Consulta el manual web para el detalle de cambios anteriores.
 
 ## Versiones anteriores
 
