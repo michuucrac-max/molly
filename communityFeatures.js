@@ -415,7 +415,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     const editRow = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("molly_dash_edit_message:"+target).setLabel(["multiplier","thoughts","antiSpam","trap_days","captcha_settings"].includes(target)?"Editar ajustes":"Editar mensaje y embed").setStyle(ButtonStyle.Primary).setDisabled(!canEditMessage)
     );
-    if (category === "security" && !target) {
+    if (category === "security" && target === "welcome") {
       const panelRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId("molly_dashboard_open_automod").setLabel("Panel AutoMod").setEmoji("🛡️").setStyle(ButtonStyle.Primary),
         new ButtonBuilder().setCustomId("molly_dashboard_open_mod").setLabel("Panel de moderación").setEmoji("🔨").setStyle(ButtonStyle.Secondary)
