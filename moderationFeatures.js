@@ -70,6 +70,12 @@ function moderationPanelEmbed(guild,d){
 function moderationPanelRows(guildId,userId){
  return [new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_modlog_select:"+guildId+":"+userId).setPlaceholder("Seleccionar canal de registros").setChannelTypes(ChannelType.GuildText).setMinValues(1).setMaxValues(1)),new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_modlog_refresh:"+guildId+":"+userId).setLabel("Actualizar panel").setStyle(ButtonStyle.Secondary))];
 }
+export async function handleModerationPrefix(message){
+ if(!message.guild||(!message.member?.permissions?.has(PermissionFlagsBits.ManageGuild)&&!message.member?.permissions?.has(PermissionFlagsBits.Administrator)))return false;
+ await ensureModerationStore();const d=dataFor(message.guild.id);
+ await message.reply({embeds:[moderationPanelEmbed(message.guild,d)],components:moderationPanelRows(message.guild.id,message.author.id)});
+ return true;
+}
 export async function handleModerationComponent(i){
  if(!(i.isChannelSelectMenu()&&i.customId.startsWith("molly_modlog_select:"))&&!(i.isButton()&&i.customId.startsWith("molly_modlog_refresh:")))return false;
  const [,guildId,ownerId]=i.customId.split(":");
