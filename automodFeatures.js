@@ -8,7 +8,7 @@ function read(){try{return JSON.parse(fs.readFileSync(FILE,"utf8"));}catch{retur
 let store=isDatabaseReady()?(await getStoredJson("automod-data.json",null)??read()):read();store.guilds||={};
 async function save(){const tmp=FILE+".tmp";fs.writeFileSync(tmp,JSON.stringify(store,null,2));fs.renameSync(tmp,FILE);if(isDatabaseReady())await setStoredJson("automod-data.json",store);}
 const defaults={enabled:false,invites:true,links:false,mentions:true,caps:true,spam:true,maxMentions:5,capsPercent:80,spamMessages:6,windowSeconds:8,timeoutMinutes:5,exemptRoles:[],exemptChannels:[],blockedWords:[],allowedDomains:[]};
-function settings(id){store.guilds[id]||={...defaults};const s=store.guilds[id];for(const [k,v] of Object.entries(defaults))if(s[k]===undefined)s[k]=structuredClone(v);return s;}
+function settings(id){store.guilds[id]||=structuredClone(defaults);const s=store.guilds[id];for(const [k,v] of Object.entries(defaults))if(s[k]===undefined)s[k]=structuredClone(v);return s;}
 const cmd=new SlashCommandBuilder().setName("automod").setDescription("Configurar la protección automática del servidor.")
 .addSubcommand(s=>s.setName("status").setDescription("Consultar la configuración actual."))
 .addSubcommand(s=>s.setName("toggle").setDescription("Activar o pausar toda la protección.").addBooleanOption(o=>o.setName("activo").setDescription("Activar protección").setRequired(true)))
