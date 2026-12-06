@@ -36,7 +36,7 @@ Los antiguos comandos administrativos **`/mod`**, **`/automod`**, **`/counter`**
 
 La guía `m;help` enumera los comandos de prefijo, alias y ejemplos.
 
-## Interacciones sociales
+## Bumps y directorio\n\nLos mensajes de confirmación de DISBOARD solo actualizan el recordatorio de bump del servidor. No incrementan las estadísticas de Molly Servers. El comando `/bump` de Molly registra un bump del directorio únicamente si el servidor está publicado y verificado.\n\n## Interacciones sociales
 
 Las acciones sociales usan comandos Slash directos: `/hug`, `/kiss`, `/pat`, `/cuddle`, `/highfive`, `/handhold`, `/wave`, `/dance`, `/smile`, `/wink`, `/cheer`, `/love`, `/poke`, `/slap`, `/bite`, `/bonk`, `/blush`, `/cry`, `/laugh`, `/nom`, `/boop`, `/comfort`, `/celebrate`, `/salute`, `/welcome`, `/thank`, `/spin`, `/carry`, `/feed`, `/shrug`, `/facepalm`, `/stare`, `/handshake`, `/fistbump`, `/nuzzle`, `/pout`, `/nod`, `/clap`, `/happy`, `/confused`, `/scared` y `/sleep`. Cada comando solicita la persona destinataria. `/interactions` muestra estadísticas.
 
