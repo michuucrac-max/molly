@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.40.26";
+const VERSION="0.40.27";
 const KEY="molly_release_seen_"+VERSION;
-let latestData={version:VERSION,title:"Panel de moderación interactivo",description:"Administra AutoMod, anti-raid y el canal de registros con botones, selectores y formularios desde Discord."};
+let latestData={version:VERSION,title:"Dashboard centralizado y biblioteca de GIF",description:"Administra Molly desde /dashboard y registra GIF sociales publicándolos en el canal de biblioteca con el nombre de cada acción."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
