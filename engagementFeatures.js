@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, ChannelSelectMenuBuilder, EmbedBuilder, AttachmentBuilder,
@@ -27,14 +28,25 @@ function save(){
  }catch(e){try{fs.unlinkSync(tmp);}catch{}console.error("[MOLLY] No se pudo guardar community-engagement.json:",e);return false;}
 }
 export async function flushEngagementStorage(){await pendingWrite;}
-function guildData(id){store.guilds||={};store.guilds[id]||={application:{questions:[],submissions:[],channelId:null,responseChannelId:null,title:"Formulario de Molly",description:"Responde con sinceridad.",mode:"both",enabled:false},invites:{enabled:false,channelId:null,joinMessage:"🌷 {member} llegó gracias a {inviter}.",leaveMessage:"🍃 {member} salió del servidor. Invitó: {inviter}.",joins:{},leaves:{},inviterStats:{}}};const d=store.guilds[id];d.application||={questions:[],submissions:[],channelId:null,responseChannelId:null,title:"Formulario de Molly",description:"Responde con sinceridad.",mode:"both",enabled:false};d.application.questions||=[];d.application.submissions||=[];d.application.sessions||={};d.application.responseChannelId??=null;d.application.mode||="both";d.invites||={enabled:false,joins:{},leaves:{},inviterStats:{}};d.invites.joins||={};d.invites.leaves||={};d.invites.inviterStats||={};return d;}
-const admin=i=>Boolean(i.memberPermissions?.has(PermissionFlagsBits.Administrator)||i.memberPermissions?.has(PermissionFlagsBits.ManageGuild));
+function blankApplication(id,creatorId=null){const now=Date.now();return {id:id||crypto.randomBytes(6).toString("hex"),title:"Nuevo formulario",description:"Responde con sinceridad.",questions:[],submissions:[],sessions:{},channelId:null,responseChannelId:null,mode:"both",enabled:false,createdBy:creatorId,createdAt:now,updatedAt:now,lastActivityAt:now,panelMessageId:null};}
+function guildData(id){
+ store.guilds||={};store.guilds[id]||={application:blankApplication("legacy"),invites:{enabled:false,joins:{},leaves:{},inviterStats:{}}};
+ const d=store.guilds[id];d.application||=blankApplication("legacy");d.application.questions||=[];d.application.submissions||=[];d.application.sessions||={};d.application.responseChannelId??=null;d.application.mode||="both";
+ d.applications=Array.isArray(d.applications)?d.applications:[];if(!d.applications.length)d.applications=[d.application];if(!d.applications.some(x=>x.id===d.application.id))d.applications.unshift(d.application);
+ for(const f of d.applications){f.id||=crypto.randomBytes(6).toString("hex");f.questions||=[];f.submissions||=[];f.sessions||={};f.responseChannelId??=null;f.mode||="both";f.createdAt||=Date.now();f.updatedAt||=f.createdAt;f.lastActivityAt||=f.updatedAt;f.createdBy??=null;}
+ d.activeApplicationId||=d.application.id;d.application=d.applications.find(x=>x.id===d.activeApplicationId)||d.applications[0];d.activeApplicationId=d.application.id;
+ d.invites||={enabled:false,joins:{},leaves:{},inviterStats:{}};d.invites.joins||={};d.invites.leaves||={};d.invites.inviterStats||={};return d;
+}
+function getApplication(guildId,formId){const d=guildData(String(guildId));const f=d.applications.find(x=>x.id===String(formId))||null;if(f){d.application=f;d.activeApplicationId=f.id;}return f;}
+function touchApplication(app){const now=Date.now();app.updatedAt=now;app.lastActivityAt=now;}
+function canManageApplications(member){const p=member?.permissions;return Boolean(p?.has(PermissionFlagsBits.Administrator)||p?.has(PermissionFlagsBits.ManageGuild)||p?.has(PermissionFlagsBits.ManageMessages)||p?.has(PermissionFlagsBits.ManageRoles)||p?.has(PermissionFlagsBits.ModerateMembers));}
+const admin=i=>canManageApplications(i.member);
 const em=(title,description)=>new EmbedBuilder().setColor(0xE8A8D8).setTitle(title).setDescription(description).setFooter({text:"Molly • Comunidad"});
 const safe=(s,n=1000)=>String(s||"").slice(0,n);
 function fill(template,member,inviter,invite,stats){return String(template||"").replace(/\{(member|username|userId|server|inviter|inviterId|inviteCode|inviteUses|inviterInvites|joins|leaves)\}/gi,(m,k)=>({member:"<@"+member.id+">",username:member.user.username,userId:member.id,server:member.guild.name,inviter:inviter?"<@"+inviter.id+">":"Desconocido",inviterId:inviter?.id||"desconocido",inviteCode:invite?.code||"desconocido",inviteUses:String(invite?.uses??"—"),inviterInvites:String(stats?.uses||0),joins:String(stats?.joins||0),leaves:String(stats?.leaves||0)})[k]??m);}
 const inviteCache=new Map();
 export const engagementSlashCommands=[
- new SlashCommandBuilder().setName("apply").setDescription("Administrar el formulario de postulaciones: editar preguntas, publicar el panel y revisar respuestas").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+ new SlashCommandBuilder().setName("apply").setDescription("Administrar el formulario de postulaciones: editar preguntas, publicar el panel y revisar respuestas")
   .addSubcommand(s=>s.setName("editar").setDescription("Abrir el editor para crear preguntas, ordenar campos y ajustar el formulario"))
   .addSubcommand(s=>s.setName("publicar").setDescription("Publicar el panel para que los miembros puedan enviar una postulación"))
   .addSubcommand(s=>s.setName("revisar").setDescription("Abrir la bandeja privada para revisar y resolver postulaciones pendientes"))
@@ -76,7 +88,7 @@ export async function handleEngagementMemberRemove(member){
  save();
  if(cfg.enabled&&cfg.channelId){const ch=await member.guild.channels.fetch(cfg.channelId).catch(()=>null);if(ch?.isTextBased()){const inviter=record.inviterId?await member.client.users.fetch(record.inviterId).catch(()=>null):null;const text=fill(cfg.leaveMessage,member,inviter,{code:record.code},cfg.inviterStats[key]);await ch.send({content:text,allowedMentions:{users:inviter?[inviter.id]:[]}}).catch(()=>{});}}
 }
-function applicationPanel(d,guildId){const base=String(process.env.PUBLIC_BASE_URL||process.env.APP_URL||"https://mitty-stoz.onrender.com").replace(/\/$/,"");const webUrl=base+"/apply/"+guildId;const mode=d.mode||"both";const buttons=[];if(mode!=="web")buttons.push(new ButtonBuilder().setCustomId("molly_apply_start:"+guildId).setLabel("📝 Formulario en Discord").setStyle(ButtonStyle.Primary));if(mode!=="discord")buttons.push(new ButtonBuilder().setLabel("🌐 Formulario web").setStyle(ButtonStyle.Link).setURL(webUrl));const description=d.description+"\n\n**"+d.questions.length+" preguntas** · "+(mode==="discord"?"Respondé por mensaje privado de Discord.":mode==="web"?"Respondé desde el formulario web.":"Elegí cómo querés responder: por Discord o desde la web.");return {embeds:[em("📝 "+d.title,description)],components:buttons.length?[new ActionRowBuilder().addComponents(buttons)]:[]};}
+function applicationPanel(d,guildId){const base=String(process.env.PUBLIC_BASE_URL||process.env.APP_URL||"https://mitty-stoz.onrender.com").replace(/\/$/,"");const formId=String(d.id||"legacy");const webUrl=base+"/apply/"+guildId+"/"+formId;const mode=d.mode||"both";const buttons=[];if(mode!=="web")buttons.push(new ButtonBuilder().setCustomId("molly_apply_start:"+guildId+":"+formId).setLabel("Formulario en Discord").setStyle(ButtonStyle.Primary));if(mode!=="discord")buttons.push(new ButtonBuilder().setLabel("Formulario web").setStyle(ButtonStyle.Link).setURL(webUrl));const description=d.description+"\n\n**"+d.questions.length+" preguntas** · "+(mode==="discord"?"Responde por mensaje privado de Discord.":mode==="web"?"Responde desde la web.":"Elige cómo responder: por Discord o desde la web.");return {embeds:[em(d.title,description)],components:buttons.length?[new ActionRowBuilder().addComponents(buttons)]:[]};}
 async function publishApplication(i,d){
  const app=d.application;
  if(!Array.isArray(app.questions)||!app.questions.length||app.questions.some(q=>!String(q||"").trim())){
@@ -90,7 +102,7 @@ async function publishApplication(i,d){
  }
  app.enabled=true;
  const sent=await channel.send(applicationPanel(app,i.guild.id));
- app.panelMessageId=sent.id;save();await flushEngagementStorage();
+ app.panelMessageId=sent.id;touchApplication(app);save();await flushEngagementStorage();
  await i.reply({content:"Panel de postulaciones publicado en "+channel+". El botón web abre el formulario en la página de Molly.",ephemeral:true});
 }
 const APPLY_TEXT={"es-AR":{start:"📝 Iniciar formulario",answer:"✍️ Responder pregunta",cancel:"✖️ Cancelar formulario",saved:"¡Respuesta guardada! Seguimos con la próxima pregunta.",done:"¡Listo! Tu formulario se envió correctamente. Gracias por participar.",cancelled:"Cancelaste el formulario. Podés volver a iniciarlo desde el botón del servidor.",notReady:"El formulario no está disponible en este momento.",already:"Ya tenés una postulación pendiente o un formulario en curso.",needAdmin:"Necesitás el permiso Gestionar servidor para administrar formularios.",add:"➕ Agregar pregunta",details:"✏️ Editar título y descripción",remove:"➖ Quitar última pregunta",clear:"🗑️ Borrar preguntas",publish:"📢 Publicar formulario",editor:"Editor de formularios",empty:"Todavía no agregaste preguntas.",question:"Pregunta",of:"de",answerPrompt:"Respondé esta pregunta para continuar. Tus respuestas son privadas.",questionAdded:"Pregunta agregada.",removed:"Se quitó la última pregunta.",cleared:"Se borraron las preguntas."}};
@@ -107,8 +119,8 @@ function editorPayload(app,guildId){
 function questionPayload(app,guildId,session,index){
  const questions=session.questions||app.questions;
  return {embeds:[em("📝 "+safe(app.title,180),"**"+at(guildId,"question")+" "+(index+1)+" "+at(guildId,"of")+" "+questions.length+"**\n\n"+questions[index]+"\n\n"+at(guildId,"answerPrompt"))],components:[new ActionRowBuilder().addComponents(
-  new ButtonBuilder().setCustomId("molly_apply_answer:"+guildId+":"+index+":"+session.id).setLabel(at(guildId,"answer")).setStyle(ButtonStyle.Primary),
-  new ButtonBuilder().setCustomId("molly_apply_cancel:"+guildId).setLabel(at(guildId,"cancel")).setStyle(ButtonStyle.Danger)
+  new ButtonBuilder().setCustomId("molly_apply_answer:"+guildId+":"+app.id+":"+index+":"+session.id).setLabel(at(guildId,"answer")).setStyle(ButtonStyle.Primary),
+  new ButtonBuilder().setCustomId("molly_apply_cancel:"+guildId+":"+app.id).setLabel(at(guildId,"cancel")).setStyle(ButtonStyle.Danger)
  )]};
 }
 async function sendNextApplicationQuestion(user,app,guildId,session){
@@ -123,9 +135,9 @@ async function showReview(i,app,guildId=i.guild?.id){
  if(!pending.length){await i.reply({content:"No hay postulaciones pendientes.",ephemeral:true});return;}
  const target=pending[0],questions=target.questions||app.questions,desc=target.answers.map((a,n)=>"**"+(n+1)+". "+(questions[n]||"Pregunta "+(n+1))+"**\n"+a).join("\n\n").slice(0,3800);
  const row=new ActionRowBuilder().addComponents(
-  new ButtonBuilder().setCustomId("molly_apply_decide:"+target.id+":accepted").setLabel("✅ Aceptar").setStyle(ButtonStyle.Success),
-  new ButtonBuilder().setCustomId("molly_apply_decide:"+target.id+":rejected").setLabel("❌ Rechazar").setStyle(ButtonStyle.Danger),
-  new ButtonBuilder().setCustomId("molly_apply_next").setLabel("➡️ Siguiente").setStyle(ButtonStyle.Secondary)
+  new ButtonBuilder().setCustomId("molly_apply_decide:"+app.id+":"+target.id+":accepted").setLabel("✅ Aceptar").setStyle(ButtonStyle.Success),
+  new ButtonBuilder().setCustomId("molly_apply_decide:"+app.id+":"+target.id+":rejected").setLabel("❌ Rechazar").setStyle(ButtonStyle.Danger),
+  new ButtonBuilder().setCustomId("molly_apply_next:"+app.id).setLabel("➡️ Siguiente").setStyle(ButtonStyle.Secondary)
  );
  await i.reply({embeds:[em("📨 Postulación de "+(target.username||target.respondentName||"Participante web"),desc+"\n\nOrigen: "+(target.source==="web"?"Página web":"Discord")+"\nEstado: pendiente · Enviada <t:"+Math.floor(target.createdAt/1000)+":R>")],components:[row],ephemeral:true});
 }
@@ -157,14 +169,15 @@ export async function handleEngagementInteraction(i){
   await i.reply({embeds:[em("🔗 Invitaciones","Estado: "+(d.invites.enabled?"Activado":"Desactivado")+"\n"+(stats.map(([id,s],n)=>(n+1)+". "+(id==="unknown"?"Invitación desconocida":"<@"+id+">")+" · Entradas: "+s.joins+" · Salidas: "+s.leaves+" · Invitaciones atribuidas: "+s.uses).join("\n")||"Todavía no hay registros.") )],ephemeral:true});return true;
  }
  if(i.isButton()&&i.customId.startsWith("molly_apply_start")){
-  const guildId=i.customId.split(":")[1]||i.guild?.id;
-  if(!guildId){await i.reply({content:"No pude identificar el servidor del formulario."});return true;}
-  const d=guildData(guildId),app=d.application;
+  const [,guildId,formId]=i.customId.split(":");
+  if(!guildId||!formId){await i.reply({content:"No pude identificar este formulario."});return true;}
+  const app=getApplication(guildId,formId);
+  if(!app){await i.reply({content:at(guildId,"notReady"),ephemeral:true});return true;}
   if(!app.enabled||app.mode==="web"||!app.questions.length){await i.reply({content:at(guildId,"notReady"),ephemeral:true});return true;}
   if(app.submissions.some(x=>x.userId===i.user.id&&x.status==="pending")||app.sessions[i.user.id]){
    await i.reply({content:at(guildId,"already"),ephemeral:true});return true;
   }
-  const session={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),answers:[],questions:[...app.questions],startedAt:Date.now()};
+  const session={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),formId:app.id,answers:[],questions:[...app.questions],startedAt:Date.now()};
   try{
    await i.deferReply({ephemeral:true});
    await i.user.send({embeds:[em("📝 "+safe(app.title,180),safe(app.description,900)+"\n\nEl formulario tiene **"+app.questions.length+" preguntas**. Te las voy a enviar una por una.")]});
@@ -179,36 +192,36 @@ export async function handleEngagementInteraction(i){
   return true;
  }
  if(i.isButton()&&i.customId.startsWith("molly_apply_answer:")){
-  const [,guildId,rawIndex,sessionId]=i.customId.split(":"),d=guildData(guildId),app=d.application,session=app.sessions[i.user.id],index=Number(rawIndex);
+  const [,guildId,formId,rawIndex,sessionId]=i.customId.split(":"),app=getApplication(guildId,formId),session=app?.sessions[i.user.id],index=Number(rawIndex);
   if(!session||session.id!==sessionId||session.answers.length!==index||!(session.questions||app.questions)[index]){
    await i.reply({content:"Esta pregunta ya no está activa. Volvé a iniciar el formulario desde el servidor."});return true;
   }
-  const modal=new ModalBuilder().setCustomId("molly_apply_answer_modal:"+guildId+":"+index+":"+sessionId).setTitle("Pregunta "+(index+1));
+  const modal=new ModalBuilder().setCustomId("molly_apply_answer_modal:"+guildId+":"+session.formId+":"+index+":"+sessionId).setTitle("Pregunta "+(index+1));
   modal.addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("answer").setLabel(safe((session.questions||app.questions)[index],45)).setStyle(TextInputStyle.Paragraph).setMaxLength(4000).setRequired(true)));
   await i.showModal(modal);return true;
  }
  if(i.isModalSubmit()&&i.customId.startsWith("molly_apply_answer_modal:")){
-  const [,guildId,rawIndex,sessionId]=i.customId.split(":"),d=guildData(guildId),app=d.application,session=app.sessions[i.user.id],index=Number(rawIndex);
-  if(!session||session.id!==sessionId||session.answers.length!==index||!app.questions[index]){
+  const [,guildId,formId,rawIndex,sessionId]=i.customId.split(":"),app=getApplication(guildId,formId),session=app?.sessions[i.user.id],index=Number(rawIndex);
+  if(!app||!session||session.id!==sessionId||session.answers.length!==index||!(session.questions||app.questions)[index]){
    await i.reply({content:"Esta sesión ya no está activa."});return true;
   }
   const answer=i.fields.getTextInputValue("answer").trim();
   if(!answer){await i.reply({content:"La respuesta no puede estar vacía."});return true;}
-  session.answers.push(answer);save();
+  session.answers.push(answer);touchApplication(app);save();
   if(session.answers.length<(session.questions||app.questions).length){
    await i.reply({content:at(guildId,"saved")});
    try{await sendNextApplicationQuestion(i.user,app,guildId,session);}catch(error){console.error("[MOLLY] No pude enviar la siguiente pregunta:",error);}
   }else{
    const submission={id:Date.now().toString(36)+i.user.id.slice(-5),userId:i.user.id,username:i.user.username,answers:[...session.answers],questions:[...(session.questions||app.questions)],source:"discord",status:"pending",createdAt:Date.now()};
    app.submissions.push(submission);
-   delete app.sessions[i.user.id];save();
+   delete app.sessions[i.user.id];touchApplication(app);save();
    await i.reply({content:at(guildId,"done")});
-   await notifyApplicationResponse(i.client,guildId,submission).catch(error=>console.error("[MOLLY] No se pudo notificar la respuesta:",error));
+   await notifyApplicationResponse(i.client,guildId,submission,formId).catch(error=>console.error("[MOLLY] No se pudo notificar la respuesta:",error));
   }
   return true;
  }
  if(i.isButton()&&i.customId.startsWith("molly_apply_cancel:")){
-  const guildId=i.customId.split(":")[1],app=guildData(guildId).application;
+  const [,guildId,formId]=i.customId.split(":"),app=getApplication(guildId,formId);
   if(!app.sessions[i.user.id]){await i.reply({content:"No tenés un formulario activo."});return true;}
   delete app.sessions[i.user.id];save();await i.update({content:at(guildId,"cancelled"),embeds:[],components:[]});return true;
  }
@@ -234,26 +247,26 @@ export async function handleEngagementInteraction(i){
   const app=guildData(i.guild.id).application,q=i.fields.getTextInputValue("question").trim();
   if(!q){await i.reply({content:"Escribí una pregunta válida.",ephemeral:true});return true;}
   if(app.questions.length>=40){await i.reply({content:"El formulario admite hasta 40 preguntas.",ephemeral:true});return true;}
-  app.questions.push(q);app.enabled=true;save();await flushEngagementStorage();
+  app.questions.push(q);app.enabled=true;touchApplication(app);save();await flushEngagementStorage();
   await i.reply({...editorPayload(app,i.guild.id),ephemeral:true});
   return true;
  }
  if(i.isModalSubmit()&&i.customId==="molly_apply_editor_details_modal"){
   if(!i.guild||!admin(i)){await i.reply({content:"No tenés permiso para editar el formulario.",ephemeral:true});return true;}
-  const app=guildData(i.guild.id).application;app.title=i.fields.getTextInputValue("title").trim()||"Formulario de Molly";app.description=i.fields.getTextInputValue("description").trim()||"Responde con sinceridad.";save();await flushEngagementStorage();
+  const app=guildData(i.guild.id).application;app.title=i.fields.getTextInputValue("title").trim()||"Formulario de Molly";app.description=i.fields.getTextInputValue("description").trim()||"Responde con sinceridad.";touchApplication(app);save();await flushEngagementStorage();
   await i.reply({...editorPayload(app,i.guild.id),ephemeral:true});
   return true;
  }
  if(i.isButton()&&i.customId.startsWith("molly_apply_decide:")){
   if(!i.guild||!admin(i)){await i.reply({content:"Solo el equipo de administración puede revisar postulaciones.",ephemeral:true});return true;}
-  const [,id,status]=i.customId.split(":"),app=guildData(i.guild.id).application,target=app.submissions.find(x=>x.id===id);
+  const [,formId,id,status]=i.customId.split(":"),app=getApplication(i.guild.id,formId),target=app?.submissions.find(x=>x.id===id);
   if(!target){await i.reply({content:"No encontré esa postulación.",ephemeral:true});return true;}
   target.status=status;target.reviewedBy=i.user.id;target.reviewedAt=Date.now();save();
   await i.update({content:"✅ Postulación de "+(target.userId?"<@"+target.userId+">":(target.respondentName||"participante web"))+" marcada como "+(status==="accepted"?"aceptada":"rechazada")+".",embeds:[],components:[]});return true;
  }
  if(i.isButton()&&i.customId==="molly_apply_next"){
   if(!i.guild||!admin(i)){await i.reply({content:"No tenés permiso para revisar.",ephemeral:true});return true;}
-  const app=guildData(i.guild.id).application,pending=app.submissions.filter(x=>x.status==="pending");
+  const [,formId]=i.customId.split(":"),app=getApplication(i.guild.id,formId),pending=app?.submissions.filter(x=>x.status==="pending")||[];
   if(!pending.length){await i.update({content:"No hay más postulaciones pendientes.",embeds:[],components:[]});return true;}
   const currentId=i.message?.components?.[0]?.components?.[0]?.customId?.split(":")[1];
   const next=pending.find(x=>x.id!==currentId)||pending[0],questions=next.questions||app.questions,desc=next.answers.map((a,n)=>"**"+(n+1)+". "+(questions[n]||"Pregunta "+(n+1))+"**\n"+a).join("\n\n").slice(0,3800);
@@ -340,8 +353,8 @@ export async function publishWebApplicationPanel(client, guildId) {
  return {channelId:channel.id,messageId:message.id};
 }
 
-export async function notifyApplicationResponse(client,guildId,submission){
- const app=guildData(String(guildId)).application,channelId=app.responseChannelId||"";
+export async function notifyApplicationResponse(client,guildId,submission,formId){
+ const app=formId?getApplication(String(guildId),formId):guildData(String(guildId)).application,channelId=app?.responseChannelId||"";
  if(!channelId||!submission)return null;
  const channel=await client.channels.fetch(channelId).catch(()=>null);
  if(!channel?.isTextBased())return null;
@@ -355,22 +368,20 @@ export async function notifyApplicationResponse(client,guildId,submission){
  await channel.send({content:"Ver respuestas de "+safe(submission.username||submission.respondentName||"participante",80)+": "+posted.url,allowedMentions:{parse:[]}});
  return posted.url;
 }
-export async function deleteApplicationForm(client,guildId){
- const app=guildData(String(guildId)).application;
- if(app.channelId&&app.panelMessageId){
-  const channel=await client.channels.fetch(app.channelId).catch(()=>null);
-  if(channel?.isTextBased()){const message=await channel.messages.fetch(app.panelMessageId).catch(()=>null);if(message)await message.delete().catch(()=>{});}
- }
- app.questions=[];app.submissions=[];app.sessions={};app.enabled=false;app.panelMessageId=null;app.title="Formulario de Molly";app.description="Responde con sinceridad.";app.mode="both";
- save();await flushEngagementStorage();return true;
+export async function deleteApplicationForm(client,guildId,formId){
+ const d=guildData(String(guildId)),app=getApplication(String(guildId),formId);if(!app)throw new Error("No se encontró ese formulario.");
+ if(app.channelId&&app.panelMessageId){const channel=await client.channels.fetch(app.channelId).catch(()=>null);if(channel?.isTextBased()){const message=await channel.messages.fetch(app.panelMessageId).catch(()=>null);if(message)await message.delete().catch(()=>{});}}
+ d.applications=d.applications.filter(x=>x.id!==app.id);if(!d.applications.length)d.applications=[blankApplication(null,null)];d.activeApplicationId=d.applications[0].id;d.application=d.applications[0];save();await flushEngagementStorage();return true;
 }
 
-export function getWebApplicationSettings(guildId) {
- const app=guildData(String(guildId)).application;
- return {title:safe(app.title,180),description:safe(app.description,900),questions:app.questions.map(q=>safe(q,1000)),channelId:app.channelId||"",responseChannelId:app.responseChannelId||"",mode:["discord","web","both"].includes(app.mode)?app.mode:"both",enabled:Boolean(app.enabled)};
+export function getWebApplicationSettings(guildId,formId) {
+ const d=guildData(String(guildId)),app=formId?getApplication(String(guildId),formId):d.application;if(!app)return null;
+ return {id:app.id,title:safe(app.title,180),description:safe(app.description,900),questions:app.questions.map(q=>safe(q,1000)),channelId:app.channelId||"",responseChannelId:app.responseChannelId||"",mode:["discord","web","both"].includes(app.mode)?app.mode:"both",enabled:Boolean(app.enabled),createdBy:app.createdBy||null,createdAt:app.createdAt,lastActivityAt:app.lastActivityAt};
 }
-export function updateWebApplicationForm(guildId, patch = {}) {
- const app=guildData(String(guildId)).application;
+export function listWebApplicationForms(guildId){return guildData(String(guildId)).applications.map(app=>getWebApplicationSettings(guildId,app.id));}
+export function createWebApplicationForm(guildId,creatorId){const d=guildData(String(guildId));if(d.applications.length>=20)throw new Error("Cada servidor puede tener hasta 20 formularios activos.");const app=blankApplication(null,String(creatorId));d.applications.push(app);d.application=app;d.activeApplicationId=app.id;save();return getWebApplicationSettings(guildId,app.id);}
+export function updateWebApplicationForm(guildId, patch = {},formId) {
+ const app=formId?getApplication(String(guildId),formId):guildData(String(guildId)).application;if(!app)throw new Error("No se encontró ese formulario.");
  if(patch.title!==undefined)app.title=safe(patch.title,180)||"Formulario de Molly";
  if(patch.description!==undefined)app.description=safe(patch.description,900)||"Responde con sinceridad.";
  if(patch.questions!==undefined){
@@ -382,22 +393,22 @@ export function updateWebApplicationForm(guildId, patch = {}) {
  if(patch.mode!==undefined){if(!["discord","web","both"].includes(patch.mode))throw new Error("Seleccioná un método de respuesta válido.");app.mode=patch.mode;}
  if(patch.enabled!==undefined)app.enabled=Boolean(patch.enabled);
  else if(app.questions.length)app.enabled=true;
- save();
- return getWebApplicationSettings(guildId);
+ touchApplication(app);save();
+ return getWebApplicationSettings(guildId,app.id);
 }
-export function getWebApplicationForm(guildId) {
- const app=guildData(String(guildId)).application;
+export function getWebApplicationForm(guildId,formId) {
+ const app=formId?getApplication(String(guildId),formId):guildData(String(guildId)).application;
  if(!app.enabled||app.mode==="discord"||!Array.isArray(app.questions)||!app.questions.length) return null;
- return {guildId:String(guildId),title:safe(app.title,180),description:safe(app.description,900),questions:app.questions.map(q=>safe(q,1000)),questionCount:app.questions.length};
+ return {guildId:String(guildId),id:app.id,title:safe(app.title,180),description:safe(app.description,900),questions:app.questions.map(q=>safe(q,1000)),questionCount:app.questions.length};
 }
-export async function submitWebApplication(guildId, respondentId, respondentName, answers) {
- const app=guildData(String(guildId)).application;
+export async function submitWebApplication(guildId, respondentId, respondentName, answers,formId) {
+ const app=formId?getApplication(String(guildId),formId):guildData(String(guildId)).application;if(!app)return {ok:false,status:404,error:"Este formulario ya no está disponible."};
  if(!app.enabled||app.mode==="discord"||!Array.isArray(app.questions)||!app.questions.length) return {ok:false,status:404,error:"Este cuestionario web no está disponible."};
  if(typeof respondentId!=="string"||! /^[a-zA-Z0-9_-]{12,80}$/.test(respondentId)) return {ok:false,status:400,error:"No se pudo validar esta respuesta. Recargá el formulario."};
  if(app.submissions.some(item=>item.webRespondentId===respondentId)) return {ok:false,status:409,error:"Ya enviaste una respuesta desde este navegador."};
  if(!Array.isArray(answers)||answers.length!==app.questions.length||answers.some(value=>typeof value!=="string"||!value.trim()||value.length>4000)) return {ok:false,status:400,error:"Completá todas las preguntas. Cada respuesta admite hasta 4.000 caracteres."};
  const name=safe(respondentName,64)||"Participante web";
  const submission={id:Date.now().toString(36)+crypto.randomBytes(4).toString("hex"),userId:null,username:name,respondentName:name,webRespondentId:respondentId,source:"web",answers:answers.map(value=>safe(value,4000)),questions:[...app.questions],status:"pending",createdAt:Date.now()};
- app.submissions.push(submission);
- save(); await pendingWrite; return {ok:true,id:submission.id};
+ app.submissions.push(submission);touchApplication(app);
+ save(); await pendingWrite; return {ok:true,id:submission.id,formId:app.id};
 }
