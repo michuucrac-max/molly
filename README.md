@@ -37,3 +37,13 @@ El manual web explica el catálogo vigente, el recorrido del dashboard, eventos,
 La documentación debe mantenerse sincronizada con los comandos registrados y los módulos del proyecto. Antes de documentar una opción nueva, verifica su implementación y sus permisos en el código.
 
 No compartas tokens, credenciales, cookies ni claves de entorno en reportes o canales públicos.
+
+
+## Versión 0.40.22
+
+- AutoMod configurable por servidor: invitaciones, enlaces, menciones, mayúsculas y spam/flood, con umbrales y excepciones.
+- Interacciones sociales con estadísticas, botón para corresponder y catálogo local `interaction-links.json`.
+- Sistema de bodas con propuestas y respuestas.
+- Guía oficial actualizada en `docs/DISCORD_GUIDE.md` y manual web en `/help`.
+
+La biblioteca `interaction-links.json` contiene listas por acción. Añade enlaces HTTPS directos a GIF en cada arreglo `links`; no se usa un proveedor de GIF externo.
