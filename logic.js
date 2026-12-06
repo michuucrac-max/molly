@@ -47,7 +47,7 @@ async function uploadFileToDiscord(client, buffer, originalName = "archivo.bin",
         throw new Error("El archivo está vacío o no se pudo descargar.");
     }
     const normalizedType = String(contentType || "application/octet-stream").split(";")[0].trim().toLowerCase();
-    const safeName = String(originalName || "archivo.bin").replace(/[\\/\\0-\\x1f]/g, "_").replace(/[^\\w.()\\- ]/g, "_").slice(0, 120) || "archivo.bin";
+    const safeName = String(originalName || "archivo.bin").replaceAll("/", "_").replaceAll(String.fromCharCode(92), "_").replace(/[^a-zA-Z0-9._() -]/g, "_").slice(0, 120) || "archivo.bin";
     if (buffer.length > IMAGE_URL_MAX_BYTES) throw new Error("El archivo supera el límite de 20 MB.");
     const channel = await client.channels.fetch(IMAGE_STORAGE_CHANNEL_ID);
     if (!channel?.isTextBased?.() || typeof channel.send !== "function") {
@@ -1472,7 +1472,7 @@ export async function handleSlashCommand(interaction) {
             if (!downloaded.ok) throw new Error("Discord ya no permite descargar ese adjunto. Adjuntá el archivo nuevamente.");
             const contentLength = Number(downloaded.headers.get("content-length") || 0);
             if (contentLength > IMAGE_URL_MAX_BYTES) throw new Error("El archivo supera el límite de 20 MB.");
-            const contentType = downloaded.headers.get("content-type") || attachment.contentType;
+            const contentType = downloaded.headers.get("content-type") || attachment.contentType || "application/octet-stream";
             const buffer = Buffer.from(await downloaded.arrayBuffer());
             if (buffer.length > IMAGE_URL_MAX_BYTES) throw new Error("El archivo supera el límite de 20 MB.");
             const permanentUrl = await uploadFileToDiscord(interaction.client, buffer, attachment.name || "archivo.bin", contentType);
