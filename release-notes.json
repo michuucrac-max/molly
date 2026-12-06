@@ -252,5 +252,9 @@
   "0.40.7": {
     "title": "Registro de servidores desde Molly Servers y Discord",
     "description": "• Molly Servers ahora incluye el botón «Añadir mi servidor», con inicio de sesión de Discord y selección de comunidades administradas.\n• Se conserva el registro desde el dashboard y se añade /servers register para registrar el servidor directamente desde Discord.\n• Los tres accesos utilizan el mismo directorio y evitan duplicar fichas existentes."
+  },
+  "0.40.8": {
+    "title": "Molly Servers: selección visual de servidores",
+    "description": "• El selector de «Añadir mi servidor» muestra únicamente servidores que administrás y donde Molly ya está instalada.\n• Cada opción muestra el icono y la portada del servidor de Discord cuando están disponibles.\n• La publicación desde Molly Servers conserva la ficha existente para evitar duplicados."
   }
 }
