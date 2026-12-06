@@ -45,6 +45,14 @@ const has=(interaction,p)=>Boolean(interaction.memberPermissions?.has(Permission
 function createCase(d,action,targetId,moderatorId,reason,extra={}){const entry={id:d.nextCase++,action,targetId:String(targetId),moderatorId:String(moderatorId),reason:String(reason||"Sin motivo indicado").slice(0,500),createdAt:new Date().toISOString(),...extra};d.cases.push(entry);if(d.cases.length>1000)d.cases.splice(0,d.cases.length-1000);return entry;}
 async function log(guild,d,entry){if(!d.logChannelId)return;const ch=await guild.channels.fetch(d.logChannelId).catch(()=>null);if(!ch?.isTextBased?.()||!ch.send)return;const e=new EmbedBuilder().setColor(0xE8A8D8).setTitle("Registro de moderación · Caso #"+entry.id).addFields({name:"Acción",value:entry.action,inline:true},{name:"Usuario / recurso",value:String(entry.targetId),inline:true},{name:"Moderador",value:"<@"+entry.moderatorId+">",inline:true},{name:"Motivo",value:entry.reason}).setTimestamp(new Date(entry.createdAt));await ch.send({embeds:[e],allowedMentions:{parse:[]}}).catch(()=>{});}
 async function record(guild,d,action,targetId,moderatorId,reason,extra={}){const entry=createCase(d,action,targetId,moderatorId,reason,extra);await save();await log(guild,d,entry);return entry;}
+export async function getModerationDashboardSettings(guildId){
+ await ensureModerationStore();const d=dataFor(String(guildId));
+ return {logChannelId:d.logChannelId||"",nextCase:d.nextCase||1,cases:d.cases.slice(-30).reverse()};
+}
+export async function updateModerationLogChannel(guildId,channelId){
+ await ensureModerationStore();const d=dataFor(String(guildId));d.logChannelId=channelId||null;await save();
+ return {logChannelId:d.logChannelId||""};
+}
 export async function recordAutomaticModeration(guild, targetId, action, reason, actorId) {
  await ensureModerationStore();
  const d=dataFor(guild.id);
