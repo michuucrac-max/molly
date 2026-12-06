@@ -343,6 +343,8 @@ export async function notifyApplicationResponse(client,guildId,submission){
  if(!channelId||!submission)return null;
  const channel=await client.channels.fetch(channelId).catch(()=>null);
  if(!channel?.isTextBased())return null;
+ const bot=channel.guild?await channel.guild.members.fetchMe().catch(()=>null):null;
+ if(!bot||!channel.permissionsFor(bot)?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.SendMessages,PermissionFlagsBits.AttachFiles]))throw new Error("Molly necesita Ver canal, Enviar mensajes y Adjuntar archivos en el canal de respuestas.");
  const questions=submission.questions||app.questions||[];
  const lines=["Formulario: "+safe(app.title,180),"Participante: "+safe(submission.username||submission.respondentName||"Participante",100),"Origen: "+(submission.source==="web"?"Web":"Discord"),"Fecha: "+new Date(submission.createdAt||Date.now()).toLocaleString("es-CO"),""];
  for(let n=0;n<submission.answers.length;n++)lines.push((n+1)+". "+safe(questions[n]||"Pregunta "+(n+1),1000)+"\n"+safe(submission.answers[n],4000)+"\n");
