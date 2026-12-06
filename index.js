@@ -305,7 +305,7 @@ const PUBLIC_COMMANDS = [
     { name: "/security", description: "Consulta el estado de seguridad y los permisos del servidor." },
     { name: "/server-info", description: "Consulta información y estadísticas generales del servidor." },
     { name: "/servers register", description: "Añade este servidor al directorio público de Molly Servers." },
-    { name: "/bump", description: "Destaca el servidor en Molly Servers cuando esté disponible." }
+    { name: "/bump", description: "Destaca el servidor en Molly Servers cuando esté disponible." },
     { name: "/bump-reminder", description: "Consulta cuándo llegará el próximo recordatorio de bump." },
     { name: "/upload-image", description: "Guarda una imagen adjunta y devuelve un enlace público de Discord." }
 ];
