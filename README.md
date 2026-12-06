@@ -1,48 +1,35 @@
 # Molly
 
-Molly es un bot de Discord con dashboard web para administración de comunidades, moderación, automatizaciones, perfiles, tickets, formularios, economía y herramientas sociales.
+Molly es un bot de Discord acompañado por un sitio web y un dashboard de administración. Integra comandos Slash y de prefijo, herramientas de comunidad, moderación, automatizaciones, economía, perfiles, formularios, tickets y herramientas para servidores.
 
 ## Documentación oficial
 
-La guía principal está publicada en **[Molly · Documentación oficial](https://mitty-stoz.onrender.com/help)**.
+- **Manual web completo:** https://mitty-stoz.onrender.com/help
+- **Dashboard:** https://mitty-stoz.onrender.com/dashboard
+- **Sitio web:** https://mitty-stoz.onrender.com/
+- **Guía para Discord (Markdown):** [docs/DISCORD_GUIDE.md](docs/DISCORD_GUIDE.md)
+- **Repositorio:** https://github.com/michuucrac-max/molly
 
-Incluye:
-- Guía de comandos Slash y comandos con prefijo.
-- Uso del dashboard y configuración de módulos.
-- Placeholders disponibles, explicación y ejemplos.
-- Vista previa interactiva local de plantillas.
-- Bienvenidas, despedidas, boosts, logs, bump y Chat Revival.
-- Economía, XP, moderación, seguridad, tickets y formularios.
-- Permisos, intents y solución de problemas.
+El manual web explica el catálogo de comandos, el uso del dashboard, eventos, permisos, placeholders, ejemplos y laboratorios interactivos locales. La guía de Discord está preparada para copiarse y publicarse por secciones en los canales de documentación.
 
 ## Primeros pasos
 
-1. Invita Molly al servidor con los permisos estrictamente necesarios.
-2. Abre `/dashboard` o visita [el panel web](https://mitty-stoz.onrender.com/dashboard).
-3. Configura canales, roles y módulos.
-4. Utiliza las funciones de prueba antes de activar automatizaciones.
-5. Consulta el [manual oficial](https://mitty-stoz.onrender.com/help) para ver ejemplos y variables.
+1. Invita Molly al servidor con los permisos necesarios.
+2. Inicia sesión en el dashboard con Discord.
+3. Selecciona un servidor que puedas administrar y donde Molly esté instalada.
+4. Configura cada módulo por separado.
+5. Guarda los cambios y utiliza las pruebas disponibles.
+6. Consulta el manual cuando necesites detalles de comandos, variables o solución de problemas.
 
 ## Comandos
 
-- Los comandos Slash se ejecutan desde el menú de Discord escribiendo `/`.
-- Los comandos de texto usan el prefijo del servidor, que por defecto es `m;`.
-- `/prefix` consulta o cambia el prefijo. `/prefix nuevo` establece uno y `/prefix reset` restaura `m;`.
-- Las opciones exactas de cada comando se muestran en Discord al seleccionarlo.
+- Los comandos Slash se ejecutan desde el menú de Discord al escribir `/`.
+- El prefijo predeterminado de los comandos de texto es `m;`.
+- `/prefix` consulta o cambia el prefijo; `reset` restaura `m;`.
+- Las opciones vigentes de cada comando aparecen en el cliente de Discord.
 
-## Placeholders
+## Desarrollo y documentación
 
-Los mensajes compatibles admiten variables entre llaves, por ejemplo `{server}`, `{member}`, `{username}`, `{memberCount}`, `{channel}`, `{date}` y `{time}`. También existen variables específicas para rangos, tickets y alianzas. La disponibilidad depende del evento y del módulo. La documentación web contiene la tabla completa y una vista previa de ejemplo.
+La documentación debe mantenerse sincronizada con los comandos registrados y los módulos del proyecto. Antes de documentar una opción nueva, verifica su implementación y sus permisos en el código.
 
-## Pruebas y soporte
-
-Utiliza las pruebas del dashboard para validar mensajes de bienvenida, DM, despedida, boost y registros. Si algo falla, revisa permisos, configuración del evento, intents del portal de Discord y registros del alojamiento. Nunca compartas tokens, claves ni credenciales en reportes.
-
-## Enlaces
-
-- [Sitio web](https://mitty-stoz.onrender.com/)
-- [Documentación](https://mitty-stoz.onrender.com/help)
-- [Dashboard](https://mitty-stoz.onrender.com/dashboard)
-- [Repositorio](https://github.com/michuucrac-max/molly)
-
-La documentación se mantiene junto al código del proyecto y debe revisarse cuando se incorporen o modifiquen comandos.
+No compartas tokens, credenciales, cookies ni claves de entorno en reportes o canales públicos.
