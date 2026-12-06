@@ -720,6 +720,7 @@ export function mountWebPortal(app, client) {
         return res.status(503).json({ error: "Molly todavía está conectándose a Discord. Esperá unos segundos y recargá el dashboard." });
       }
       const guilds = [];
+      const directory = await loadDirectory();
       for (const item of allowed) {
         const guildId = String(item.id);
         let guild = client.guilds.cache.get(guildId) || null;
@@ -729,51 +730,34 @@ export function mountWebPortal(app, client) {
             console.info("[MOLLY][DASHBOARD][GUILDS][NOT_INSTALLED]", { guildId, code: fetchError.code || null });
           }
         }
-        const icon = guild?.icon
+        // La lista de selección solo incluye servidores donde el bot está presente.
+        if (!guild) continue;
+        const icon = guild.icon
           ? guild.iconURL({ size: 128 })
           : item.icon ? "https://cdn.discordapp.com/icons/" + guildId + "/" + item.icon + ".png?size=128" : null;
-        const clientId = process.env.DISCORD_CLIENT_ID || client.user?.id;
-        const invitePermissions =
-          PermissionFlagsBits.ViewChannel |
-          PermissionFlagsBits.SendMessages |
-          PermissionFlagsBits.EmbedLinks |
-          PermissionFlagsBits.ReadMessageHistory |
-          PermissionFlagsBits.AttachFiles |
-          PermissionFlagsBits.ManageChannels |
-          PermissionFlagsBits.ManageMessages |
-          PermissionFlagsBits.ManageRoles |
-          PermissionFlagsBits.KickMembers |
-          PermissionFlagsBits.BanMembers |
-          PermissionFlagsBits.ModerateMembers;
-        const inviteUrl = clientId
-          ? "https://discord.com/oauth2/authorize?" + new URLSearchParams({
-              client_id: clientId,
-              scope: "bot applications.commands",
-              permissions: String(invitePermissions),
-            }).toString()
-          : null;
+        const banner = guild.bannerURL?.({ size: 1024, extension: "png" }) || null;
         guilds.push({
           id: guildId,
-          name: String(guild?.name || (item.nameUnavailable ? item.name : item.name) || ("Servidor · " + guildId.slice(-4))),
-          nameUnavailable: Boolean(!guild?.name && item.nameUnavailable),
+          name: String(guild.name || item.name || ("Servidor · " + guildId.slice(-4))),
           icon: icon || "https://cdn.discordapp.com/embed/avatars/" + (Number(guildId.slice(-1)) % 6) + ".png",
-          memberCount: Number.isFinite(guild?.memberCount) ? guild.memberCount : 0,
-          installed: Boolean(guild),
-          inviteUrl
+          banner,
+          memberCount: Number.isFinite(guild.memberCount) ? guild.memberCount : 0,
+          installed: true,
+          registered: Boolean(directory.servers?.[guildId]?.verifiedAt)
         });
       }
       console.info("[MOLLY][DASHBOARD][GUILDS] Resultado", {
         userId, returnedCount: guilds.length,
-        installedCount: guilds.filter(g => g.installed).length,
-        inviteCount: guilds.filter(g => !g.installed).length
+        installedCount: guilds.length,
+        inviteCount: 0
       });
       res.setHeader("Cache-Control", "no-store, private");
       return res.json({
         guilds,
         diagnostics: {
           discordAuthorizedCount: allowed.length,
-          botAvailableCount: guilds.filter(g => g.installed).length,
-          unavailableCount: guilds.filter(g => !g.installed).length
+          botAvailableCount: guilds.length,
+          unavailableCount: 0
         }
       });
     } catch (error) {
