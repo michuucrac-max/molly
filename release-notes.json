@@ -415,5 +415,9 @@
   "0.40.47": {
     "title": "Dashboard: respuesta y textos limpios",
     "description": "• Los selectores, botones y formularios del dashboard se procesan antes que otros módulos para evitar interacciones sin respuesta.\\n• Se eliminaron los emojis decorativos de los títulos, categorías y textos del panel."
+  },
+  "0.40.48": {
+    "title": "Formularios reparados en Discord y web",
+    "description": "• El editor de Discord vuelve a mostrar las preguntas y los cambios del formulario después de cada modal.\\n• Se valida la publicación y se comprueban los permisos del canal antes de enviar el panel.\\n• El creador web confirma y vuelve a mostrar las preguntas guardadas; la publicación muestra errores claros y bloquea dobles envíos.\\n• Se conserva la respuesta de formularios desde Discord y desde la página web pública."
   }
 }
