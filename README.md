@@ -1,5 +1,7 @@
 # Molly
 
+**Versión actual: 0.40.0**
+
 Molly es un bot de Discord acompañado por un sitio web y un dashboard de administración. Integra comandos Slash y de prefijo, herramientas de comunidad, moderación, automatizaciones, economía, perfiles, formularios, tickets y herramientas para servidores.
 
 ## Documentación oficial
@@ -10,7 +12,7 @@ Molly es un bot de Discord acompañado por un sitio web y un dashboard de admini
 - **Guía para Discord (Markdown):** [docs/DISCORD_GUIDE.md](docs/DISCORD_GUIDE.md)
 - **Repositorio:** https://github.com/michuucrac-max/molly
 
-El manual web explica el catálogo de comandos, el uso del dashboard, eventos, permisos, placeholders, ejemplos y laboratorios interactivos locales. La guía de Discord está preparada para copiarse y publicarse por secciones en los canales de documentación.
+El manual web explica el catálogo vigente, el recorrido del dashboard, eventos, permisos, placeholders, ejemplos y pruebas locales. La guía de Discord contiene el resumen de comandos, los cambios de nombres de la versión 0.40.0 y ejemplos listos para los canales de documentación.
 
 ## Primeros pasos
 
@@ -26,6 +28,8 @@ El manual web explica el catálogo de comandos, el uso del dashboard, eventos, p
 - Los comandos Slash se ejecutan desde el menú de Discord al escribir `/`.
 - El prefijo predeterminado de los comandos de texto es `m;`.
 - `/prefix` consulta o cambia el prefijo; `reset` restaura `m;`.
+- La configuración general se centraliza en `/dashboard`; las pruebas de eventos están agrupadas en `/community test`.
+- Comandos descriptivos actuales: `/upload-image`, `/bump-reminder`, `/tag-role`, `/server-info`, `/inventory`, `/adventure`, `/coin-daily` y `/coin-leaderboard`.
 - Las opciones vigentes de cada comando aparecen en el cliente de Discord.
 
 ## Desarrollo y documentación
