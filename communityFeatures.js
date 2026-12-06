@@ -2176,11 +2176,9 @@ export async function handleDashboardInteraction(interaction) {
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_category") {
     const category=interaction.values[0];
     const labels={general:"General",xp:"Experiencia y rangos",community:"Funciones de comunidad",security:"Seguridad y moderación",tools:"Herramientas",tickets:"Sistema de tickets",economy:"Economía",community_plus:"Comunidad avanzada"};
-    const description = category === "commands" || category === "commands2"
-      ? "Elegí un comando para activar o desactivar su uso en este servidor. Los cambios no afectan a los demás servidores."
-      : category === "economy" ? "Configura el canal de anuncios y la disponibilidad del mercado nocturno."
+    const description = category === "economy" ? "Configura el canal de anuncios y la disponibilidad del mercado nocturno."
       : category === "tickets" ? "Configura canales, roles, nombres, embeds y tipos de solicitud desde este panel."
-      : "Selecciona una función para configurarla desde este panel. Los comandos Slash siguen disponibles como alternativa.";
+      : "Selecciona una función para configurarla desde este panel. Los ajustes se guardan por servidor y las respuestas de administración son privadas.";
     await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🐾 Molly • "+labels[category]).setDescription(description)],components:dashboardRows(interaction.guild.id,category)});
     return true;
   }
