@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.29**
+**Versión actual: 0.40.30**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -16,9 +16,9 @@ Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, 
 
 El punto de entrada para configurar el servidor es **`/dashboard`**. Abre un panel privado con categorías, selectores, botones y formularios. Los controles disponibles incluyen comunidad, XP y rangos, seguridad, AutoMod, verificación, tickets, economía, herramientas, autorreacciones, embeds, alianzas, postulaciones e invitaciones.
 
-En Seguridad y moderación hay accesos privados a AutoMod y al panel completo de moderación. En Herramientas puedes abrir el creador de embeds, Contadores y Juego de conteo. Las acciones de administración se responden de forma privada; los anuncios que deben ver los miembros se publican en sus canales configurados.
+En Seguridad y moderación hay un único centro privado con tres vistas: acciones manuales, protección automática (AutoMod) y registros/expedientes. AutoMod y las acciones manuales comparten el mismo sistema de casos. En Herramientas puedes abrir el creador de embeds, Contadores y Juego de conteo. Las acciones de administración se responden de forma privada; los anuncios que deben ver los miembros se publican en sus canales configurados.
 
-Los antiguos comandos administrativos **`/mod`**, **`/counter`** y **`/counting`** fueron retirados del registro: sus funciones se administran desde los botones del `/dashboard`.
+Los antiguos comandos administrativos **`/mod`**, **`/automod`**, **`/counter`** y **`/counting`** fueron retirados del registro: sus funciones se administran desde los botones del `/dashboard`.
 
 ## Comandos de usuario
 
@@ -34,9 +34,9 @@ Los antiguos comandos administrativos **`/mod`**, **`/counter`** y **`/counting`
 
 La guía `m;help` enumera los comandos de prefijo, alias y ejemplos.
 
-## Interacciones sociales y biblioteca de GIF
+## Interacciones sociales
 
-Las acciones sociales se ejecutan con comandos directos de prefijo. La biblioteca no limita la cantidad de GIF por acción: puedes seguir acumulándolos en mensajes separados. Molly selecciona uno al azar al enviar la interacción. Se añadieron acciones como boop, comfort, celebrate, salute, welcome, thank, spin, carry, feed, shrug, facepalm y stare. También se reconoce el alias `m;wabe` como `wave`. Ejemplos:
+Las acciones sociales se ejecutan con comandos directos de prefijo. Molly selecciona un GIF de la acción correspondiente. Se añadieron acciones como boop, comfort, celebrate, salute, welcome, thank, spin, carry, feed, shrug, facepalm y stare. También se reconoce el alias `m;wabe` como `wave`. Ejemplos:
 
 - `m;hug @usuario`
 - `m;pat @usuario`
@@ -47,21 +47,9 @@ Las acciones sociales se ejecutan con comandos directos de prefijo. La bibliotec
 - `m;dance @usuario`
 - `m;love @usuario`
 
-También están disponibles `m;interact acción @usuario` y `m;interactions [@usuario]` para estadísticas.
+`m;interactions [@usuario]` consulta las estadísticas. No existe un comando genérico `m;interact`: cada acción tiene su propio comando directo.
 
-### Añadir GIF desde Discord
-
-La biblioteca se alimenta desde el canal dedicado **1579210470450143403**:
-
-1. Publica solo el nombre de la acción, por ejemplo `pat pat`, `hug` o `cuddle`.
-2. Molly selecciona esa acción para el canal y te confirma que está lista.
-3. Publica los GIF en mensajes siguientes, como archivos adjuntos, enlaces directos o GIF insertados.
-4. Todos se añaden a la acción seleccionada hasta que publiques otro nombre de acción.
-5. Puedes repetir el proceso para acumular más GIF; Molly evita registrar enlaces duplicados.
-
-Se aceptan adjuntos GIF de Discord y enlaces directos HTTPS terminados en `.gif`. No hay un límite de tres GIF: se pueden añadir tantos como quieras en mensajes sucesivos. Los enlaces se guardan en `interaction-links.json` y en el almacenamiento persistente cuando la base de datos está disponible. No se utiliza una API externa para seleccionar GIF.
-
-## Seguridad
+La administración de la biblioteca social es una función interna y no forma parte de la documentación pública de uso.\n\n## Seguridad
 
 AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estrictas, revisa los umbrales y las excepciones. Las acciones automáticas se registran en expedientes de moderación. Comprueba que Molly tenga permisos suficientes y que su rol esté por encima de los roles que deba gestionar.
 
@@ -72,7 +60,7 @@ AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estricta
 - No añadas archivos privados a la biblioteca de GIF.
 - Verifica los permisos y la jerarquía de roles antes de habilitar sanciones automáticas.
 
-## Versión 0.40.28
+## Versión 0.40.30\n\n- AutoMod, moderación manual y registros se reúnen en un único centro privado del dashboard con tres vistas.\n- Se retiran los paneles y comandos administrativos separados de AutoMod y moderación.\n- Se eliminan los comandos sociales genéricos duplicados; las acciones se ejecutan mediante comandos directos.\n- Se unifica el alias wavehand con wave y se corrige la definición duplicada de highfive.\n- Se actualizan el manual web, las novedades y la ayuda de prefijo.\n\n## Versión 0.40.28
 
 - El panel privado de moderación, accesible desde `/dashboard`, incorpora botones y formularios para advertir, aplicar o retirar timeout, expulsar, banear, consultar/limpiar advertencias y limpiar mensajes.
 - Se conservan las comprobaciones de permisos, jerarquía de roles y registro de expedientes.
