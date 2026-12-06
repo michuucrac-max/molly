@@ -248,5 +248,9 @@
   "0.40.6": {
     "title": "Sincronización automática de información en Discord",
     "description": "• Se corrigió la sincronización automática para que también funcione cuando Molly utiliza almacenamiento local y no PostgreSQL.\n• Los canales de documentación e información se procesan de forma independiente: un fallo en uno no bloquea al otro.\n• Molly busca publicaciones propias existentes y las edita; no crea mensajes duplicados.\n• Se mejoró la detección de publicaciones anteriores y se añadieron registros claros para diagnosticar permisos, canales y mensajes no encontrados.\n• La sincronización se ejecuta una sola vez después de iniciar los servicios del bot."
+  },
+  "0.40.7": {
+    "title": "Registro de servidores desde Molly Servers y Discord",
+    "description": "• Molly Servers ahora incluye el botón «Añadir mi servidor», con inicio de sesión de Discord y selección de comunidades administradas.\n• Se conserva el registro desde el dashboard y se añade /servers register para registrar el servidor directamente desde Discord.\n• Los tres accesos utilizan el mismo directorio y evitan duplicar fichas existentes."
   }
 }
