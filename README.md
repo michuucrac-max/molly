@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.31**
+**Versión actual: 0.40.32**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -14,9 +14,9 @@ Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, 
 
 ## Administración en Discord
 
-El punto de entrada para configurar el servidor es **`/dashboard`**. Abre un panel privado con categorías, selectores, botones y formularios. Los controles disponibles incluyen comunidad, XP y rangos, seguridad, AutoMod, verificación, tickets, economía, herramientas, autorreacciones, embeds, alianzas, postulaciones e invitaciones.
+El punto de entrada para configurar el servidor es **`/dashboard`**. Abre un panel privado con categorías, selectores, botones y formularios. Los controles disponibles incluyen comunidad, XP y rangos, seguridad, AutoMod nativo de Discord y filtros de Molly, verificación, tickets, economía, herramientas, autorreacciones, embeds, alianzas, postulaciones e invitaciones.
 
-En Seguridad y moderación hay un único centro privado con tres vistas: acciones manuales, protección automática (AutoMod) y registros/expedientes. AutoMod y las acciones manuales comparten el mismo sistema de casos. En Herramientas puedes abrir el creador de embeds, Contadores y Juego de conteo. Las acciones de administración se responden de forma privada; los anuncios que deben ver los miembros se publican en sus canales configurados.
+En Seguridad y moderación hay un único centro privado con tres vistas: acciones manuales, protección automática (AutoMod) y registros/expedientes. AutoMod y las acciones manuales comparten el mismo sistema de casos. En Herramientas puedes abrir el creador de embeds, Contadores y Juego de conteo. Las acciones de administración se responden de forma privada; los anuncios que deben ver los miembros se publican en sus canales configurados. La vista general del dashboard resume los módulos y su estado.
 
 Los antiguos comandos administrativos **`/mod`**, **`/automod`**, **`/counter`** y **`/counting`** fueron retirados del registro: sus funciones se administran desde los botones del `/dashboard`.
 
@@ -28,6 +28,8 @@ Los antiguos comandos administrativos **`/mod`**, **`/automod`**, **`/counter`**
 - `/ping`: latencia.
 - `/invite`: enlace de invitación.
 - `/upload-file` o `m;fileurl`: subir archivos adjuntos y obtener su enlace.
+- `/hug`, `/kiss`, `/pat`, `/cuddle`, `/highfive`, `/wave` y demás acciones sociales: comandos Slash directos con opción `usuario`.
+- `/interactions [usuario]`: estadísticas compartidas con los perfiles web y de Discord.
 - `/bump` o `m;bump`: destacar el servidor en Molly Servers.
 - `m;afk`, `m;back`, `m;rank`, `m;daily`, `m;tip`: funciones personales.
 - Economía por prefijo: `m;balance`, `m;inventory`, `m;work`, `m;mine`, `m;fish`, `m;gather`, `m;shop`, `m;buy`, `m;sell`, `m;openbox`, `m;wordgame`, `m;adventure`, `m;coin-daily`, `m;market` y `m;coin-leaderboard`.
