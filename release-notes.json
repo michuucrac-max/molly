@@ -292,5 +292,9 @@
   "0.40.17": {
     "title": "Corrección crítica del inicio del bot",
     "description": "• Se corrige el error que impedía iniciar Molly: faltaba la función loadCommunityDocument y la definición DEFAULT_STATE en communityFeatures.js.\n• La configuración y el estado se cargan desde los respaldos JSON locales antes de inicializar PostgreSQL.\n• Si un archivo de configuración está dañado o falta, Molly usa valores predeterminados sin detener el proceso.\n• Se actualizan las notas, el manual, la ayuda web y la versión del proyecto."
+  },
+  "0.40.18": {
+    "title": "Novedades unificadas y fichas emergentes de servidores",
+    "description": "• Se unifica la versión de novedades de la web, el anuncio oficial de Discord y la documentación para que todos indiquen 0.40.18.\n• Se corrige la edición del anuncio informativo existente en Discord.\n• Molly Servers muestra la información de cada comunidad en una ventana emergente, sin navegar a una página independiente.\n• La ventana muestra portada, icono, descripción, categoría, etiquetas, miembros, invitación y sitio web cuando están disponibles.\n• Se actualizan el manual web, la guía de Discord y los recursos de novedades."
   }
 }
