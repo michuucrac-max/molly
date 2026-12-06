@@ -776,9 +776,9 @@ No concedas Administrador por comodidad. Otorga únicamente permisos que cada m�
 **Fin del catálogo extendido.** La lista de comandos puede evolucionar con nuevas versiones. La interfaz Slash de Discord es la referencia final de opciones y campos disponibles.
 
 
-## Personalización de páginas públicas de Molly Servers (0.40.11)
+## Personalización de páginas públicas de Molly Servers (0.40.12)
 
-En Dashboard → Servidor → Perfil público, cada administrador puede ajustar la apariencia de su propia ficha: colores, título, diseño, banner y fondo de página. Para el fondo, pega un enlace HTTPS directo a una imagen, GIF o vídeo; la vista previa muestra el recurso antes de guardar. También puedes seleccionar el ajuste (cubrir o mostrar completo), la opacidad del medio y el nivel de oscurecimiento superpuesto. Si no aparece la vista previa, comprueba que el enlace sea público, directo y que el proveedor permita cargarlo desde otros sitios. Los vídeos se reproducen en bucle, sin sonido y con reproducción adaptable.
+En Dashboard → Servidor → Perfil público, cada administrador puede ajustar la apariencia de su propia ficha: colores, título, diseño, banner y fondo de página. Para el fondo, pega un enlace HTTPS directo a una imagen, GIF o vídeo; la vista previa muestra el recurso antes de guardar. También puedes seleccionar el ajuste (cubrir o mostrar completo), la opacidad del medio, el nivel de oscurecimiento, la posición y el desenfoque del fondo. Si no aparece la vista previa, comprueba que el enlace sea público, directo y que el proveedor permita cargarlo desde otros sitios. Los vídeos se reproducen en bucle, sin sonido y con reproducción adaptable.
 
 ## Sincronización automática de información en Discord
 
