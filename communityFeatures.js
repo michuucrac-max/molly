@@ -90,7 +90,7 @@ export function getWebCommunitySettings(guildId) {
       enabled: config.bump?.enabled !== false,
       reminderMinutes: Number(config.bump?.reminderMinutes) || 120,
       message: config.bump?.message || "",
-      botId: config.bump?.botId || ""
+      botId: config.bump?.botIds?.[String(guildId)] || config.bump?.botId || ""
     }
   };
 }
@@ -147,7 +147,8 @@ export async function updateWebCommunitySettings(guildId, patch = {}) {
   if (bump.enabled !== undefined) config.bump.enabled = Boolean(bump.enabled);
   if (bump.reminderMinutes !== undefined) config.bump.reminderMinutes = Number(bump.reminderMinutes);
   if (bump.message !== undefined) config.bump.message = String(bump.message);
-  if (bump.botId !== undefined && /^\d{17,20}$/.test(String(bump.botId))) config.bump.botId = String(bump.botId);
+  config.bump.botIds ||= {};
+  if (bump.botId !== undefined) { const botId = String(bump.botId).trim(); if (/^\d{17,20}$/.test(botId)) config.bump.botIds[id] = botId; else if (!botId) delete config.bump.botIds[id]; }
   saveConfig();
   await flushCommunityStorage();
   return getWebCommunitySettings(id);
@@ -893,7 +894,7 @@ export async function handleCommunityMessage(message) {
 }
 
 export async function handleBumpMessage(message) {
-  if (!message.guild || message.author.id !== config.bump.botId) return false;
+  if (!message.guild || message.author.id !== (config.bump.botIds?.[message.guild.id] || config.bump.botId)) return false;
   const text = [message.content, ...message.embeds.map(embed => [embed.title, embed.description, ...(embed.fields || []).map(field => field.value)].filter(Boolean).join(" "))].join(" ").toLowerCase();
   const confirmed = /bump done|bump successful|successfully bumped|has been bumped|bump realizado|bump completado/.test(text);
   if (!confirmed) return false;
