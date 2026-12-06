@@ -508,6 +508,7 @@ export function mountWebPortal(app, client) {
   app.get("/privacy", (_req, res) => res.sendFile("privacy.html", { root: "public" }));
   app.get("/donate", (_req, res) => res.sendFile("donate.html", { root: "public" }));
   app.get("/servers", (_req, res) => res.sendFile("servers.html", { root: "public" }));
+  app.get("/servers/:guildId", (req, res) => { if (!snowflake(String(req.params.guildId))) return res.status(404).send("Servidor no encontrado."); res.sendFile("server.html", { root: "public" }); });
   app.get("/fanarts", (_req, res) => res.sendFile("fanarts.html", { root: "public" }));
   const clientId = process.env.DISCORD_CLIENT_ID;
   const clientSecret = process.env.DISCORD_CLIENT_SECRET;
@@ -813,7 +814,8 @@ export function mountWebPortal(app, client) {
       bump: {
         enabled: config.bump?.enabled !== false,
         reminderMinutes: Number(config.bump?.reminderMinutes) || 120,
-        message: config.bump?.message || ""
+        message: config.bump?.message || "",
+        botId: config.bump?.botId || ""
       }
     });
   });
@@ -840,6 +842,8 @@ export function mountWebPortal(app, client) {
     const bump = body.bump || {};
     const minutes = Number(revival.inactiveMinutes);
     const bumpMinutes = Number(bump.reminderMinutes);
+    const bumpBotId = String(bump.botId || "").trim();
+    if (bump.botId !== undefined && bumpBotId && !snowflake(bumpBotId)) return res.status(400).json({ error: "El ID del bot debe ser un ID de Discord válido de 17 a 20 dígitos." });
     if (revival.inactiveMinutes !== undefined && (!Number.isInteger(minutes) || minutes < 10 || minutes > 10080)) return res.status(400).json({ error: "La inactividad debe estar entre 10 y 10080 minutos." });
     if (bump.reminderMinutes !== undefined && (!Number.isInteger(bumpMinutes) || bumpMinutes < 15 || bumpMinutes > 10080)) return res.status(400).json({ error: "El recordatorio debe estar entre 15 y 10080 minutos." });
     if (revival.message !== undefined) config.chatRevival.message = safeMultilineText(revival.message, 500);
@@ -850,6 +854,7 @@ export function mountWebPortal(app, client) {
     if (bump.enabled !== undefined) config.bump.enabled = Boolean(bump.enabled);
     if (bump.reminderMinutes !== undefined) config.bump.reminderMinutes = bumpMinutes;
     if (bump.message !== undefined) config.bump.message = safeMultilineText(bump.message, 500);
+    if (bump.botId !== undefined) config.bump.botId = bumpBotId;
     await updateWebCommunitySettings(guild.id, { chatRevival: revival, bump });
     res.json({ ok: true, message: "Configuración guardada." });
   });
@@ -1562,6 +1567,17 @@ export function mountWebPortal(app, client) {
     return res.json({ registered: Boolean(item?.verifiedAt), bumpCount: Number(item?.bumpCount) || 0, lastBumpAt: lastBumpAt || null, remainingMs, nextBumpAt: lastBumpAt ? lastBumpAt + BUMP_COOLDOWN : null });
   });
 
+  app.get("/api/servers/:guildId", async (req, res) => {
+    const guildId = String(req.params.guildId);
+    if (!snowflake(guildId)) return res.status(404).json({ error: "Servidor no encontrado." });
+    const directory = await loadDirectory();
+    const item = directory.servers[guildId];
+    const guild = client.guilds.cache.get(guildId);
+    if (!item?.verifiedAt || !guild) return res.status(404).json({ error: "Este servidor no tiene una ficha pública disponible." });
+    res.setHeader("Cache-Control", "public, max-age=60");
+    return res.json({ id: guild.id, name: guild.name, icon: guild.iconURL({ size: 256 }) || "https://cdn.discordapp.com/embed/avatars/" + (Number(guild.id.slice(-1)) % 6) + ".png", discordBanner: guild.bannerURL?.({ size: 1024, extension: "png" }) || null, memberCount: guild.memberCount, description: item.description || "", invite: item.invite || "", website: item.website || "", banner: item.banner || "", tags: item.tags || [], category: item.category || "community", language: item.language || "es", bumpCount: Number(item.bumpCount) || 0, verifiedAt: item.verifiedAt || null, pageStyle: item.pageStyle || {} });
+  });
+
   app.get("/api/servers", async (_req, res) => {
     const directory = await loadDirectory();
     const servers = Object.values(directory.servers).filter(item => item.verifiedAt && client.guilds.cache.has(item.guildId)).map(item => {
@@ -1602,7 +1618,7 @@ export function mountWebPortal(app, client) {
     const directory = await loadDirectory();
     const item = directory.servers[guild.id];
     if (!item) return res.status(404).json({ error: "El servidor todavía no está registrado." });
-    res.json({ description: item.description, invite: item.invite, website: item.website, banner: item.banner, tags: item.tags || [], category: item.category || "community", language: item.language || "es" });
+    res.json({ description: item.description, invite: item.invite, website: item.website, banner: item.banner, tags: item.tags || [], category: item.category || "community", language: item.language || "es", pageStyle: item.pageStyle || {} });
   });
 
   app.put("/api/servers/:guildId", requireSession, async (req, res) => {
@@ -1620,6 +1636,11 @@ export function mountWebPortal(app, client) {
     const tags = Array.isArray(body.tags) ? body.tags.slice(0, 5).map(x => safeText(x, 24)).filter(Boolean) : [];
     const category = safeText(body.category || "community", 32).toLowerCase();
     const language = safeText(body.language || "es", 12).toLowerCase();
+    const pageStyle = body.pageStyle && typeof body.pageStyle === "object" ? body.pageStyle : {};
+    const themeColor = safeText(pageStyle.themeColor || "#211333", 7);
+    const accentColor = safeText(pageStyle.accentColor || "#ff9ed2", 7);
+    const pageLayout = ["classic","wide","minimal"].includes(pageStyle.layout) ? pageStyle.layout : "classic";
+    const pageTitle = safeText(pageStyle.title || "", 80);
     const allowedCategories = ["community","gaming","anime","art","music","education","technology","roleplay","social","support","other"];
     if (!allowedCategories.includes(category)) return res.status(400).json({ error: "Elegí una categoría válida." });
     if (!/^[a-z]{2,3}(-[a-z]{2})?$/.test(language)) return res.status(400).json({ error: "El idioma debe ser un código corto, por ejemplo es o en." });
@@ -1633,6 +1654,8 @@ export function mountWebPortal(app, client) {
     item.tags = [...new Set(tags)];
     item.category = category;
     item.language = language;
+    if (!/^#[0-9a-fA-F]{6}$/.test(themeColor) || !/^#[0-9a-fA-F]{6}$/.test(accentColor)) return res.status(400).json({ error: "Los colores deben estar en formato hexadecimal." });
+    item.pageStyle = { themeColor, accentColor, layout: pageLayout, title: pageTitle };
     await saveDirectory();
     res.json({ ok: true });
   });
