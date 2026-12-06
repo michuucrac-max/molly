@@ -77,7 +77,7 @@ import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
 import { handleModerationSlash, handleModerationComponent, openModerationPanel } from "./moderationFeatures.js";
 import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionPrefix, handleInteractionLibraryMessage, initializeInteractionLibrary } from "./interactionFeatures.js";
-import { handleAutoModerationCommand, handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationComponent, openAutoModerationPanel } from "./automodFeatures.js";
+import { handleAutoModerationMessage, handleAutoModerationMemberAdd } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
 import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove } from "./multiServerFeatures.js";
@@ -560,7 +560,7 @@ client.on(
             try { if (await handleInteractionPrefix(message,prefixCommand,prefixParts.slice(1))) return; }
             catch(error){ console.error("[MOLLY][INTERACTIONS] Error en comando de prefijo:",error); await message.reply("No pude completar esa interacción.").catch(()=>{}); return; }
             if (["mod","automod"].includes(prefixCommand)) {
-                await message.reply("La configuración de Molly se administra desde el panel privado **/dashboard**. Abre la categoría Seguridad y moderación.").catch(()=>{});
+                await message.reply("La configuración de Molly se administra desde **/dashboard → Seguridad y moderación → Centro de seguridad y moderación**.").catch(()=>{});
                 return;
             }
             if (prefixCommand === "recordatorio") {
@@ -719,7 +719,6 @@ client.on(
     async interaction => {
 
         try {
-            if (interaction.isButton() && interaction.customId === "molly_dashboard_open_automod") { await openAutoModerationPanel(interaction); return; }
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_mod") { await openModerationPanel(interaction); return; }
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_embed") { await openEmbedBuilderFromDashboard(interaction); return; }
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_counters") { await openServerToolsDashboardPanel(interaction, "counters"); return; }
@@ -797,14 +796,10 @@ client.on(
             if (interactionFeatureHandled) return;
             const interactionButtonHandled = await handleInteractionFeatureButton(interaction);
             if (interactionButtonHandled) return;
-            const automodComponentHandled = await handleAutoModerationComponent(interaction);
-            if (automodComponentHandled) return;
             const moderationComponentHandled = await handleModerationComponent(interaction);
             if (moderationComponentHandled) return;
             const serverToolsDashboardHandled = await handleServerToolsDashboardInteraction(interaction);
             if (serverToolsDashboardHandled) return;
-            const autoModerationHandled = await handleAutoModerationCommand(interaction);
-            if (autoModerationHandled) return;
             const multiServerHandled = await handleMultiServerInteraction(interaction);
             if (multiServerHandled) return;
             const engagementHandled = await handleEngagementInteraction(interaction);
