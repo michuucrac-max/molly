@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.40.30";
+const VERSION="0.40.31";
 const KEY="molly_release_seen_"+VERSION;
-let latestData={version:VERSION,title:"Centro de seguridad unificado y comandos sociales limpios",description:"AutoMod, moderación manual y expedientes ahora se administran desde un solo centro privado. Se eliminan los comandos sociales duplicados y se actualiza la documentación pública."};
+let latestData={version:VERSION,title:"Interacciones Slash y bump verificado",description:"Usa /hug, /kiss, /cuddle y más acciones directas. Las estadísticas se conectan con los perfiles web y de Discord. Los bumps externos ya no cuentan para servidores que no estén registrados en Molly Servers."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
