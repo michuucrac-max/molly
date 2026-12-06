@@ -1,5 +1,9 @@
 {
-  "0.40.53": {
+  "0.40.54": {
+    "title": "Catálogo Slash canónico y detección estricta de duplicados",
+    "description": "• Se establece un único nombre Slash canónico por función; se eliminan rutas Slash antiguas que repetían acciones de economía.\\n• /prefix vuelve a ser la única entrada para consultar, cambiar o restablecer el prefijo; se elimina /automation prefijo.\\n• /automation revival y /automation bump guardan los ajustes mediante el sistema de configuración de comunidad y respetan el ID del bot de bump por servidor.\\n• La sincronización ya no oculta colisiones activas escogiendo el primer comando: detiene la publicación y registra el error si detecta nombres Slash duplicados.\\n• Se actualizan el manual web, el README, la ayuda integrada y la versión del proyecto."
+  },
+"0.40.53": {
     "title": "Comandos Slash para las automatizaciones del dashboard",
     "description": "• Se añade /automation revival para activar o pausar Chat Revival, elegir canal y rol, y definir intervalo y mensaje.\\n• Se añade /automation bump para configurar el recordatorio, su intervalo, mensaje e ID del bot que confirma el bump.\\n• Se añade /automation prefijo para cambiar el prefijo clásico y /automation estado para consultar la configuración.\\n• Los comandos de bienvenida, despedida, boosts, seguridad, XP, tickets, economía y herramientas mantienen sus comandos o paneles existentes.\\n• Se conserva /dashboard como alternativa visual y se actualiza la documentación."
   },
