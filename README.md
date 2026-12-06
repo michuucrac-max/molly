@@ -28,7 +28,6 @@ El manual web explica el catálogo vigente, el recorrido del dashboard, eventos,
 - Los comandos Slash se ejecutan desde el menú de Discord al escribir `/`.
 - El prefijo predeterminado de los comandos de texto es `m;`.
 - `/prefix` consulta o cambia el prefijo; `reset` restaura `m;`.
-- `/docs publish` publica manualmente la guía actual como embeds en el canal oficial; requiere Gestionar servidor.
 - La configuración general se centraliza en `/dashboard`; las pruebas de eventos están agrupadas en `/community test`.
 - Comandos descriptivos actuales: `/upload-image`, `/bump-reminder`, `/tag-role`, `/server-info`, `/inventory`, `/adventure`, `/coin-daily` y `/coin-leaderboard`.
 - Las opciones vigentes de cada comando aparecen en el cliente de Discord.
