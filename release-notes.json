@@ -347,5 +347,9 @@
     "title": "Centro de seguridad unificado y comandos sociales sin duplicados",
     "summary": "AutoMod, moderación manual y registros reunidos en un único centro privado; limpieza del catálogo de interacciones y documentación.",
     "description": "• Se unifican AutoMod y moderación manual en /dashboard → Seguridad y moderación → Centro de seguridad y moderación, con vistas para Acciones manuales, Protección automática y Registros y expedientes.\n• AutoMod conserva filtros de invitaciones, enlaces, menciones, mayúsculas, spam y anti-raid; sus ajustes se administran desde el mismo centro.\n• Se retiran las entradas y paneles separados de /automod y /mod; los controles se agrupan en un solo flujo administrativo.\n• Las acciones automáticas y manuales comparten el mismo sistema de expedientes y canal de registros.\n• Se eliminan los comandos genéricos duplicados m;interact y m;interaction. Las interacciones se ejecutan con comandos directos como m;hug, m;kiss, m;cuddle, m;highfive, m;wave, m;dance y m;love.\n• Se elimina la duplicación interna de highfive y se unifica wavehand con wave, conservando los GIF existentes de esa acción.\n• La documentación web deja de mostrar procedimientos internos de administración de la biblioteca social."
+  },
+  "0.40.31": {
+    "title": "Interacciones Slash y bump verificado",
+    "description": "• Las interacciones sociales ahora se ejecutan con comandos Slash directos como /hug, /kiss, /cuddle, /wave y /highfive.\n• Las estadísticas de interacciones se guardan también en el perfil de Molly, tanto en Discord como en la web.\n• Las confirmaciones de bump externas ya no actualizan el contador si el servidor no está registrado y verificado en Molly Servers.\n• El dashboard de Discord presenta un resumen visual más claro de sus áreas administrativas.\n• El sitio identifica las funciones Slash Commands y AutoMod compatible."
   }
 }
