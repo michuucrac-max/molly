@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
-import { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ChannelType, ActionRowBuilder, ChannelSelectMenuBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
+import { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ChannelType, ActionRowBuilder, ChannelSelectMenuBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
+import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "./automodFeatures.js";
 
 const FILE = path.resolve("./moderation-data.json");
 function loadLocal(){try{return JSON.parse(fs.readFileSync(FILE,"utf8"));}catch{return {guilds:{}};}}
@@ -61,20 +62,63 @@ export async function recordAutomaticModeration(guild, targetId, action, reason,
 }
 
 
-function moderationPanelEmbed(guild,d){
- return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Panel de moderación")
- .setDescription("Administra acciones de moderación con botones y formularios privados. Configura el canal de registros, revisa expedientes y aplica las acciones disponibles en "+guild.name+".")
- .addFields({name:"Canal de registros",value:d.logChannelId?"<#"+d.logChannelId+">":"No configurado",inline:true},{name:"Expedientes guardados",value:String(d.cases.length),inline:true},{name:"Siguiente número",value:"#"+d.nextCase,inline:true})
- .setFooter({text:"Solo administradores pueden cambiar este ajuste."});
+
+function securityPanelEmbed(guild,d,view="actions",auto=null){
+ if(view==="automod"){
+  const s=auto||getAutoModerationDashboardSettings(guild.id);
+  return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Centro de seguridad y moderación")
+   .setDescription("Protección automática: configura filtros y anti-raid desde el mismo centro que las acciones manuales. Los filtros solo actúan cuando AutoMod está activado.")
+   .addFields(
+    {name:"Estado general",value:s.enabled?"Activo":"Pausado",inline:true},
+    {name:"Anti-raid",value:s.raidEnabled?"Activo":"Pausado",inline:true},
+    {name:"Filtros",value:["Invitaciones: "+(s.invites?"ON":"OFF"),"Enlaces: "+(s.links?"ON":"OFF"),"Menciones: "+(s.mentions?"ON":"OFF"),"Mayúsculas: "+(s.caps?"ON":"OFF"),"Spam: "+(s.spam?"ON":"OFF")].join("\n")},
+    {name:"Límites",value:"Menciones: "+s.maxMentions+" · Spam: "+s.spamMessages+" en "+s.windowSeconds+" s · Timeout: "+s.timeoutMinutes+" min"},
+    {name:"Protección anti-raid",value:s.raidThreshold+" entradas / "+s.raidWindowSeconds+" s · cuentas < "+s.raidAccountAgeHours+" h · "+(s.raidAction==="timeout"?"Timeout "+s.raidTimeoutMinutes+" min":"Solo alerta")},
+    {name:"Excepciones y listas",value:(s.exemptRoles.length+" roles · "+s.exemptChannels.length+" canales excluidos · "+s.blockedWords.length+" palabras bloqueadas · "+s.allowedDomains.length+" dominios permitidos")}
+   ).setFooter({text:"Los cambios se guardan por servidor. Ajusta los límites desde el formulario."});
+ }
+ if(view==="logs"){
+  return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Centro de seguridad y moderación")
+   .setDescription("Registros y expedientes del servidor **"+guild.name+"**.")
+   .addFields({name:"Canal de registros",value:d.logChannelId?"<#"+d.logChannelId+">":"No configurado",inline:true},{name:"Expedientes guardados",value:String(d.cases.length),inline:true},{name:"Siguiente número",value:"#"+d.nextCase,inline:true})
+   .setFooter({text:"Selecciona un canal de texto para guardar los próximos registros."});
+ }
+ const auto=auto||getAutoModerationDashboardSettings(guild.id);
+ return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Centro de seguridad y moderación")
+  .setDescription("Administra sanciones manuales, advertencias, roles y canales. La protección automática y los registros están disponibles en las otras vistas de este mismo centro.")
+  .addFields({name:"Canal de registros",value:d.logChannelId?"<#"+d.logChannelId+">":"No configurado",inline:true},{name:"Expedientes guardados",value:String(d.cases.length),inline:true},{name:"AutoMod",value:auto.enabled?"Activo":"Pausado",inline:true},{name:"Protección anti-raid",value:auto.raidEnabled?"Activa":"Pausada",inline:true})
+  .setFooter({text:"Solo miembros con permisos de administración pueden abrir este centro."});
 }
-function moderationPanelRows(guildId,userId){
+function securityViewRow(guildId,userId,view){
+ return new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_security_view:"+guildId+":"+userId).setPlaceholder("Centro de seguridad y moderación")
+  .addOptions([
+   {label:"Acciones manuales",value:"actions",description:"Advertencias, sanciones, canales y roles",default:view==="actions"},
+   {label:"Protección automática",value:"automod",description:"Filtros, spam, enlaces y anti-raid",default:view==="automod"},
+   {label:"Registros y expedientes",value:"logs",description:"Canal de logs y casos",default:view==="logs"}
+  ]));
+}
+function securityPanelRows(guildId,userId,view="actions",auto=null){
  const actionButton=(action,label,style=ButtonStyle.Secondary)=>new ButtonBuilder().setCustomId("molly_mod_action:"+action+":"+userId).setLabel(label).setStyle(style);
- return [
-  new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_modlog_select:"+guildId+":"+userId).setPlaceholder("Canal de registros").setChannelTypes(ChannelType.GuildText).setMinValues(1).setMaxValues(1)),
+ const navigation=securityViewRow(guildId,userId,view);
+ if(view==="automod"){
+  const s=auto||getAutoModerationDashboardSettings(guildId);
+  const make=(key,label,active)=>new ButtonBuilder().setCustomId("molly_security_automod:"+guildId+":"+userId+":"+key).setLabel(label+": "+(active?"ON":"OFF")).setStyle(active?ButtonStyle.Success:ButtonStyle.Secondary);
+  return [navigation,
+   new ActionRowBuilder().addComponents(make("enabled","AutoMod",s.enabled),make("invites","Invitaciones",s.invites),make("links","Enlaces",s.links),make("mentions","Menciones",s.mentions),make("caps","Mayúsculas",s.caps)),
+   new ActionRowBuilder().addComponents(make("spam","Spam",s.spam),make("raidEnabled","Anti-raid",s.raidEnabled),new ButtonBuilder().setCustomId("molly_security_automod:"+guildId+":"+userId+":limits").setLabel("Ajustar límites").setStyle(ButtonStyle.Primary))
+  ];
+ }
+ if(view==="logs"){
+  return [navigation,
+   new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_modlog_select:"+guildId+":"+userId).setPlaceholder("Selecciona el canal de registros").setChannelTypes(ChannelType.GuildText).setMinValues(1).setMaxValues(1)),
+   new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_modlog_refresh:"+guildId+":"+userId).setLabel("Actualizar expedientes").setStyle(ButtonStyle.Primary))
+  ];
+ }
+ return [navigation,
   new ActionRowBuilder().addComponents(actionButton("warn","Advertir"),actionButton("timeout","Timeout"),actionButton("untimeout","Quitar timeout"),actionButton("kick","Expulsar",ButtonStyle.Danger),actionButton("ban","Banear",ButtonStyle.Danger)),
   new ActionRowBuilder().addComponents(actionButton("unban","Desbanear"),actionButton("warnings","Ver advertencias"),actionButton("clear-warnings","Limpiar advertencias"),actionButton("purge","Limpiar mensajes",ButtonStyle.Danger),actionButton("slowmode","Modo lento")),
   new ActionRowBuilder().addComponents(actionButton("lock","Bloquear canal"),actionButton("unlock","Desbloquear canal"),actionButton("nick","Cambiar apodo"),actionButton("reset-nick","Quitar apodo"),actionButton("role-add","Asignar rol")),
-  new ActionRowBuilder().addComponents(actionButton("role-remove","Retirar rol"),actionButton("case","Consultar caso"),new ButtonBuilder().setCustomId("molly_modlog_refresh:"+guildId+":"+userId).setLabel("Actualizar").setStyle(ButtonStyle.Primary))
+  new ActionRowBuilder().addComponents(actionButton("role-remove","Retirar rol"),actionButton("case","Consultar caso"))
  ];
 }
 function moderationActionModal(action,userId){
@@ -96,16 +140,50 @@ export async function openModerationPanel(interaction){
  if(!interaction.guild){await interaction.reply({content:"Este panel solo funciona dentro de un servidor.",ephemeral:true});return true;}
  if(!has(interaction,PermissionFlagsBits.ManageGuild)){await interaction.reply({content:"Necesitas Gestionar servidor para abrir el panel de moderación.",ephemeral:true});return true;}
  await ensureModerationStore();const d=dataFor(interaction.guild.id);
- await interaction.reply({embeds:[moderationPanelEmbed(interaction.guild,d)],components:moderationPanelRows(interaction.guild.id,interaction.user.id),ephemeral:true});return true;
+ const auto=getAutoModerationDashboardSettings(interaction.guild.id);await interaction.reply({embeds:[securityPanelEmbed(interaction.guild,d,"actions",auto)],components:securityPanelRows(interaction.guild.id,interaction.user.id,"actions",auto),ephemeral:true});return true;
 }
 export async function handleModerationPrefix(message){
  if(!message.guild)return false;
  if(!message.member?.permissions?.has(PermissionFlagsBits.ManageGuild)&&!message.member?.permissions?.has(PermissionFlagsBits.Administrator)){await message.reply("Necesitas Gestionar servidor para abrir el panel de moderación.");return true;}
  await ensureModerationStore();const d=dataFor(message.guild.id);
- await message.reply({embeds:[moderationPanelEmbed(message.guild,d)],components:moderationPanelRows(message.guild.id,message.author.id)});
+ const auto=getAutoModerationDashboardSettings(message.guild.id);await message.reply({embeds:[securityPanelEmbed(message.guild,d,"actions",auto)],components:securityPanelRows(message.guild.id,message.author.id,"actions",auto)});
  return true;
 }
 export async function handleModerationComponent(i){
+ if(i.isStringSelectMenu()&&i.customId.startsWith("molly_security_view:")){
+  const [,guildId,ownerId]=i.customId.split(":");
+  if(i.guildId!==guildId||i.user.id!==ownerId){await i.reply({content:"Este centro pertenece a otra persona o servidor.",ephemeral:true});return true;}
+  if(!has(i,PermissionFlagsBits.ManageGuild)){await i.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});return true;}
+  const view=["actions","automod","logs"].includes(i.values[0])?i.values[0]:"actions";
+  await ensureModerationStore();const d=dataFor(guildId),auto=getAutoModerationDashboardSettings(guildId);
+  await i.update({embeds:[securityPanelEmbed(i.guild,d,view,auto)],components:securityPanelRows(guildId,ownerId,view,auto)});return true;
+ }
+ if(i.isButton()&&i.customId.startsWith("molly_security_automod:")){
+  const [,guildId,ownerId,key]=i.customId.split(":");
+  if(i.guildId!==guildId||i.user.id!==ownerId){await i.reply({content:"Este centro pertenece a otra persona o servidor.",ephemeral:true});return true;}
+  if(!has(i,PermissionFlagsBits.ManageGuild)){await i.reply({content:"Necesitas Gestionar servidor para cambiar estos ajustes.",ephemeral:true});return true;}
+  const auto=getAutoModerationDashboardSettings(guildId);
+  if(key==="limits"){
+   const modal=new ModalBuilder().setCustomId("molly_security_automod_modal:"+guildId+":"+ownerId).setTitle("Límites de protección automática");
+   const fields=[["mentions","Máximo de menciones (1–20)",auto.maxMentions],["spam","Mensajes para detectar spam (3–15)",auto.spamMessages],["window","Ventana de spam (3–30 s)",auto.windowSeconds],["timeout","Timeout en minutos (1–60)",auto.timeoutMinutes],["raid","Entradas para detectar raid (3–30)",auto.raidThreshold]];
+   modal.addComponents(...fields.map(([id,label,value])=>new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId(id).setLabel(label).setStyle(TextInputStyle.Short).setValue(String(value)).setRequired(true).setMaxLength(3))));
+   await i.showModal(modal);return true;
+  }
+  if(!["enabled","invites","links","mentions","caps","spam","raidEnabled"].includes(key)){await i.reply({content:"Control no reconocido.",ephemeral:true});return true;}
+  await updateAutoModerationDashboardSettings(guildId,{[key]:!auto[key]});
+  await ensureModerationStore();const d=dataFor(guildId),updated=getAutoModerationDashboardSettings(guildId);
+  await i.update({embeds:[securityPanelEmbed(i.guild,d,"automod",updated)],components:securityPanelRows(guildId,ownerId,"automod",updated)});return true;
+ }
+ if(i.isModalSubmit()&&i.customId.startsWith("molly_security_automod_modal:")){
+  const [,guildId,ownerId]=i.customId.split(":");
+  if(i.guildId!==guildId||i.user.id!==ownerId){await i.reply({content:"Este formulario pertenece a otra persona o servidor.",ephemeral:true});return true;}
+  if(!has(i,PermissionFlagsBits.ManageGuild)){await i.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});return true;}
+  const ranges={mentions:[1,20,"maxMentions"],spam:[3,15,"spamMessages"],window:[3,30,"windowSeconds"],timeout:[1,60,"timeoutMinutes"],raid:[3,30,"raidThreshold"]},patch={};
+  for(const [field,[min,max,key]] of Object.entries(ranges)){const value=Number(i.fields.getTextInputValue(field));if(!Number.isInteger(value)||value<min||value>max){await i.reply({content:"El valor de "+field+" debe estar entre "+min+" y "+max+".",ephemeral:true});return true;}patch[key]=value;}
+  await updateAutoModerationDashboardSettings(guildId,patch);
+  await i.reply({content:"Límites de protección automática guardados en el centro de seguridad y moderación.",ephemeral:true});return true;
+ }
+
  if(i.isButton()&&i.customId.startsWith("molly_mod_action:")){
   const [,action,ownerId]=i.customId.split(":");
   if(i.user.id!==ownerId){await i.reply({content:"Este panel pertenece a otra persona.",ephemeral:true});return true;}
@@ -189,7 +267,7 @@ export async function handleModerationComponent(i){
   if(!channel||channel.type!==ChannelType.GuildText){await i.reply({content:"Selecciona un canal de texto de este servidor.",ephemeral:true});return true;}
   d.logChannelId=channel.id;await save();
  }
- await i.update({embeds:[moderationPanelEmbed(i.guild,d)],components:moderationPanelRows(guildId,ownerId)});return true;
+ const auto=getAutoModerationDashboardSettings(guildId);await i.update({embeds:[securityPanelEmbed(i.guild,d,"logs",auto)],components:securityPanelRows(guildId,ownerId,"logs",auto)});return true;
 }
 
 export async function handleModerationSlash(i){
@@ -199,7 +277,7 @@ export async function handleModerationSlash(i){
  const sub=i.options.getSubcommand(),permission=requiredPerm[sub];
  if(!permission||!has(i,permission)){await i.reply({content:"No tienes el permiso de Discord necesario para esta acción.",ephemeral:true});return true;}
  const d=dataFor(i.guild.id);
- if(sub==="panel"){await i.reply({embeds:[moderationPanelEmbed(i.guild,d)],components:moderationPanelRows(i.guild.id,i.user.id),ephemeral:true});return true;}
+ if(sub==="panel"){const auto=getAutoModerationDashboardSettings(i.guild.id);await i.reply({embeds:[securityPanelEmbed(i.guild,d,"actions",auto)],components:securityPanelRows(i.guild.id,i.user.id,"actions",auto),ephemeral:true});return true;}
  const user=i.options.getUser("usuario"),reason=i.options.getString("motivo")||"Sin motivo indicado";
  const reply=async content=>{if(i.deferred||i.replied)await i.editReply({content});else await i.reply({content,ephemeral:true});};
  const target=user?await i.guild.members.fetch(user.id).catch(()=>null):null;
