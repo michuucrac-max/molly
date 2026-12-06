@@ -431,5 +431,9 @@
   "0.40.51": {
     "title": "Formularios múltiples y limpieza automática",
     "description": "• Cada servidor puede crear y administrar varios formularios independientes, cada uno con su enlace web, preguntas, publicación y canal de respuestas.\n• Los formularios se pueden editar, publicar, revisar y eliminar individualmente desde el dashboard o con /apply indicando su ID.\n• Crear formularios requiere permisos de administrador o staff. El creador autorizado y los administradores pueden administrar o eliminar el formulario.\n• Al eliminar un formulario, se retiran sus publicaciones y se borran sus respuestas y sesiones de la base de datos; su enlace web deja de estar disponible.\n• Limpieza automática: los formularios sin actividad durante 90 días se eliminan, las respuestas antiguas se purgan a los 90 días y las sesiones incompletas a las 24 horas. También se depuran registros antiguos de invitaciones."
+  },
+  "0.40.52": {
+    "title": "Comandos independientes de comunidad y permisos de formularios",
+    "description": "• Crear, editar, publicar y eliminar formularios queda limitado a administradores y staff con permisos de servidor: Administrador, Gestionar servidor, Gestionar mensajes, Gestionar roles o Moderar miembros.\n• Se añaden /welcome configurar y /welcome privada para ajustar la bienvenida pública y privada.\n• Se añade /goodbye configurar para ajustar el canal, mensaje y rol de despedida.\n• Se añade /boost-config configurar para ajustar los anuncios de boosts.\n• Los comandos independientes complementan el dashboard; las opciones visuales completas siguen disponibles en el panel.\n• Se actualizan la ayuda, el catálogo de comandos y el README."
   }
 }
