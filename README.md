@@ -20,16 +20,21 @@ En Seguridad y moderación hay un único centro privado con tres vistas: accione
 
 Los antiguos comandos administrativos **`/mod`**, **`/automod`**, **`/counter`** y **`/counting`** fueron retirados del registro: sus funciones se administran desde los botones del `/dashboard`.
 
-## Comandos Slash para controles del dashboard
+## Comandos Slash canónicos
 
-- `/automation revival`: activar o pausar Chat Revival, configurar canal, rol, intervalo y mensaje.
-- `/automation bump`: activar o pausar recordatorios, configurar intervalo y mensaje, y establecer el ID del bot que confirma el bump.
-- `/prefix`: consultar, cambiar o restablecer el prefijo clásico del servidor.
-- `/automation estado`: consultar el estado de Chat Revival y de los recordatorios de bump.
-- `/welcome`, `/goodbye` y `/boost-config`: configurar eventos de bienvenida, despedida y boosts.
-- Los controles de formularios, XP, seguridad, moderación, economía, tickets y herramientas conservan sus comandos o paneles propios cuando están disponibles.
+- `/automation revival`, `/automation bump` y `/automation estado`: Chat Revival y recordatorios de bump.
+- `/prefix`: consultar, cambiar o restablecer el prefijo clásico.
+- `/welcome configurar` y `/welcome privada`, `/goodbye configurar` y `/boost-config configurar`: eventos de comunidad.
+- `/verification`, `/security-config` y `/security`: verificación CAPTCHA y ajustes/estado de seguridad.
+- `/mod`: moderación manual; `/rankup`: XP, anuncios y recompensas.
+- `/tag-role`, `/alliance`, `/interactionrole` y `/giveaway`: roles, alianzas, reacciones con roles y sorteos.
+- `/embed` y `/autoreact`: creador de embeds y autorreacciones.
+- `/counter` y `/counting`: contadores y juego de conteo.
+- `/tickets`, `/apply` e `/invites`: tickets, formularios e invitaciones.
+- `/automod` no se publica por separado porque sus controles se concentran en el centro de seguridad del dashboard.
+- `/welcome-member` es la acción social de bienvenida a otra persona; `/welcome` se reserva para configurar mensajes de bienvenida del servidor.
 
-El panel `/dashboard` se mantiene como alternativa visual; estos comandos no eliminan sus botones.
+El panel `/dashboard` conserva sus botones, selectores y formularios como alternativa visual. No se publican aliases Slash para repetir estas acciones.
 
 ## Comandos de usuario
 
@@ -39,7 +44,7 @@ El panel `/dashboard` se mantiene como alternativa visual; estos comandos no eli
 - `/ping`: latencia.
 - `/invite`: enlace de invitación.
 - `/upload-file` o `m;fileurl`: subir archivos adjuntos y obtener su enlace.
-- `/hug`, `/kiss`, `/pat`, `/cuddle`, `/highfive`, `/wave` y demás acciones sociales: comandos Slash directos con opción `usuario`.
+- `/hug`, `/kiss`, `/pat`, `/cuddle`, `/highfive`, `/wave`, `/welcome-member` y demás acciones sociales: comandos Slash directos con opción `usuario`.
 - Las estadísticas de interacciones están integradas en `/profile` y en los perfiles web.
 - `/bump` o `m;bump`: destacar el servidor en Molly Servers.
 - `m;afk`, `m;back`, `m;rank`, `m;daily`, `m;tip`: funciones personales.
