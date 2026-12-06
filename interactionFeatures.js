@@ -74,6 +74,7 @@ export async function initializeInteractionLibrary(){
  if(stored&&stored.actions&&typeof stored.actions==="object"){
   catalog=stored;
   catalog.actions ||= {};
+  if(catalog.actions.wavehand){const wave=catalog.actions.wave||{label:"Saludar",links:[]};wave.links=[...new Set([...(wave.links||[]),...(catalog.actions.wavehand.links||[])])];catalog.actions.wave=wave;delete catalog.actions.wavehand;}
   for(const [key,[label]] of Object.entries(ACTION_DEFINITIONS)){
    const entry=catalog.actions[key] ||= {label,links:[]};
    entry.label ||= label;
