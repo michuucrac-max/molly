@@ -34,13 +34,13 @@ const safe=(s,n=1000)=>String(s||"").slice(0,n);
 function fill(template,member,inviter,invite,stats){return String(template||"").replace(/\{(member|username|userId|server|inviter|inviterId|inviteCode|inviteUses|inviterInvites|joins|leaves)\}/gi,(m,k)=>({member:"<@"+member.id+">",username:member.user.username,userId:member.id,server:member.guild.name,inviter:inviter?"<@"+inviter.id+">":"Desconocido",inviterId:inviter?.id||"desconocido",inviteCode:invite?.code||"desconocido",inviteUses:String(invite?.uses??"—"),inviterInvites:String(stats?.uses||0),joins:String(stats?.joins||0),leaves:String(stats?.leaves||0)})[k]??m);}
 const inviteCache=new Map();
 export const engagementSlashCommands=[
- new SlashCommandBuilder().setName("apply").setDescription("Formularios y postulaciones de la comunidad").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-  .addSubcommand(s=>s.setName("editar").setDescription("Abrir el editor interactivo del formulario"))
-  .addSubcommand(s=>s.setName("publicar").setDescription("Publicar o actualizar el panel de postulaciones"))
-  .addSubcommand(s=>s.setName("revisar").setDescription("Ver postulaciones pendientes")),
- new SlashCommandBuilder().setName("invites").setDescription("Seguimiento de invitaciones del servidor")
-  .addSubcommand(s=>s.setName("configurar").setDescription("Configurar los mensajes de entradas y salidas").addChannelOption(o=>o.setName("canal").setDescription("Canal de registro").addChannelTypes(ChannelType.GuildText).setRequired(true)).addStringOption(o=>o.setName("entrada").setDescription("Mensaje al entrar; admite placeholders").setMaxLength(1500).setRequired(false)).addStringOption(o=>o.setName("salida").setDescription("Mensaje al salir; admite placeholders").setMaxLength(1500).setRequired(false)).addBooleanOption(o=>o.setName("activar").setDescription("Activar seguimiento").setRequired(false)))
-  .addSubcommand(s=>s.setName("estado").setDescription("Ver estadísticas de invitaciones"))
+ new SlashCommandBuilder().setName("apply").setDescription("Administrar el formulario de postulaciones: editar preguntas, publicar el panel y revisar respuestas").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+  .addSubcommand(s=>s.setName("editar").setDescription("Abrir el editor para crear preguntas, ordenar campos y ajustar el formulario"))
+  .addSubcommand(s=>s.setName("publicar").setDescription("Publicar el panel para que los miembros puedan enviar una postulación"))
+  .addSubcommand(s=>s.setName("revisar").setDescription("Abrir la bandeja privada para revisar y resolver postulaciones pendientes")),
+ new SlashCommandBuilder().setName("invites").setDescription("Configurar el seguimiento de invitaciones y consultar estadísticas de entradas y salidas")
+  .addSubcommand(s=>s.setName("configurar").setDescription("Elegir el canal de registro, personalizar los mensajes y activar o pausar el seguimiento").addChannelOption(o=>o.setName("canal").setDescription("Canal de registro").addChannelTypes(ChannelType.GuildText).setRequired(true)).addStringOption(o=>o.setName("entrada").setDescription("Mensaje al entrar; admite placeholders").setMaxLength(1500).setRequired(false)).addStringOption(o=>o.setName("salida").setDescription("Mensaje al salir; admite placeholders").setMaxLength(1500).setRequired(false)).addBooleanOption(o=>o.setName("activar").setDescription("Activar seguimiento").setRequired(false)))
+  .addSubcommand(s=>s.setName("estado").setDescription("Consultar entradas, salidas y estadísticas atribuidas a cada invitación"))
 ].map(x=>x.toJSON());
 
 export async function startEngagementTracking(client){
