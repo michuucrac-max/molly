@@ -383,5 +383,9 @@
   "0.40.39": {
     "title": "Estadísticas de interacciones integradas en los perfiles",
     "description": "• Se retira el comando independiente /interactions: las estadísticas se consultan desde /profile en Discord.\n• La categoría Interacciones del perfil de Discord ahora reúne interacciones dadas, recibidas y GIF enviados/recibidos.\n• El perfil web mantiene las mismas estadísticas, con totales y desglose de acciones enviadas y recibidas.\n• Se simplifica la navegación del perfil de Discord al eliminar la categoría Multimedia separada."
+  },
+  "0.40.40": {
+    "title": "Corrección de animaciones en interacciones",
+    "description": "• Corregida la detección de extensiones GIF, MP4 y WebM para los enlaces de la biblioteca.\n• Los MP4 y WebM se convierten a GIF adjunto para mostrarse como imagen animada dentro del embed, sin publicar el enlace en el mensaje.\n• Si el formato o la descarga no se pueden procesar, Molly registra el motivo en los logs y avisa de forma privada."
   }
 }
