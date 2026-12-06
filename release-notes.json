@@ -316,5 +316,9 @@
   "0.40.23": {
     "title": "Anti-raid, registros automáticos y documentación web exclusiva",
     "description": "• Se añade detección anti-raid configurable por servidor: identifica ráfagas de entradas y permite registrar alertas o aplicar timeout a cuentas recientes durante una ráfaga.\\n• Las acciones de AutoMod y anti-raid generan expedientes y se envían al canal configurado con /mod modlog.\\n• Se retira la publicación automática de documentación y novedades en Discord; la guía, el manual y el historial de versiones permanecen en la web.\\n• Se retiran los comandos de suscripción a novedades de Discord y el antiguo m;updates.\\n• Se actualizan el README y el manual web."
+  },
+  "0.40.24": {
+    "title": "Centro de moderación conectado al dashboard",
+    "description": "• Se añade una sección de seguridad en el dashboard para configurar AutoMod, filtros, límites, palabras bloqueadas y dominios permitidos.\n• La web permite ajustar la protección anti-raid, elegir entre alerta y timeout, y configurar excepciones por canal y rol.\n• El canal de registros de moderación se puede seleccionar desde el dashboard y se mantiene sincronizado con /mod modlog.\n• El panel muestra los expedientes recientes y utiliza la misma configuración que los comandos de Discord.\n• Se actualizan el README y el manual web."
   }
 }
