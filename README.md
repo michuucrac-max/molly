@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.30**
+**Versión actual: 0.40.31**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -36,21 +36,9 @@ La guía `m;help` enumera los comandos de prefijo, alias y ejemplos.
 
 ## Interacciones sociales
 
-Las acciones sociales se ejecutan con comandos directos de prefijo. Molly selecciona un GIF de la acción correspondiente. Se añadieron acciones como boop, comfort, celebrate, salute, welcome, thank, spin, carry, feed, shrug, facepalm y stare. También se reconoce el alias `m;wabe` como `wave`. Ejemplos:
+Las acciones sociales usan comandos Slash directos: `/hug`, `/kiss`, `/pat`, `/cuddle`, `/highfive`, `/handhold`, `/wave`, `/dance`, `/smile`, `/wink`, `/cheer`, `/love`, `/poke`, `/slap`, `/bite`, `/bonk`, `/blush`, `/cry`, `/laugh`, `/nom`, `/boop`, `/comfort`, `/celebrate`, `/salute`, `/welcome`, `/thank`, `/spin`, `/carry`, `/feed`, `/shrug`, `/facepalm`, `/stare`, `/handshake`, `/fistbump`, `/nuzzle`, `/pout`, `/nod`, `/clap`, `/happy`, `/confused`, `/scared` y `/sleep`. Cada comando solicita la persona destinataria. `/interactions` muestra estadísticas.
 
-- `m;hug @usuario`
-- `m;pat @usuario`
-- `m;kiss @usuario`
-- `m;cuddle @usuario`
-- `m;highfive @usuario`
-- `m;wave @usuario`
-- `m;dance @usuario`
-- `m;love @usuario`
-
-`m;interactions [@usuario]` consulta las estadísticas. No existe un comando genérico `m;interact`: cada acción tiene su propio comando directo.
-
-La administración de la biblioteca social es una función interna y no forma parte de la documentación pública de uso.
-
+Las acciones actualizan el registro central del perfil de Molly, de modo que sus estadísticas quedan disponibles en Discord y en la web.
 ## Seguridad
 
 AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estrictas, revisa los umbrales y las excepciones. Las acciones automáticas se registran en expedientes de moderación. Comprueba que Molly tenga permisos suficientes y que su rol esté por encima de los roles que deba gestionar.
