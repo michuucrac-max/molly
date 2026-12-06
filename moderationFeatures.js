@@ -9,7 +9,7 @@ let store = isDatabaseReady() ? (await getStoredJson("moderation-data.json",null
 store.guilds ||= {};
 async function save(){if(isDatabaseReady())await setStoredJson("moderation-data.json",store);const tmp=FILE+".tmp";fs.writeFileSync(tmp,JSON.stringify(store,null,2));fs.renameSync(tmp,FILE);}
 function dataFor(id){store.guilds[id] ||= {cases:[],warnings:[],logChannelId:null,nextCase:1};const d=store.guilds[id];d.cases ||= [];d.warnings ||= [];d.nextCase ||= 1;return d;}
-const cmd=new SlashCommandBuilder().setName("mod").setDescription("Centro de moderación: sanciones, advertencias, canales y registros.").setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
+const cmd=new SlashCommandBuilder().setName("mod").setDescription("Centro de moderación: sanciones, advertencias, canales y registros.")
 .addSubcommand(s=>s.setName("warn").setDescription("Registrar una advertencia.").addUserOption(o=>o.setName("usuario").setDescription("Miembro").setRequired(true)).addStringOption(o=>o.setName("motivo").setDescription("Motivo").setMaxLength(500).setRequired(true)))
 .addSubcommand(s=>s.setName("warnings").setDescription("Consultar advertencias de un miembro.").addUserOption(o=>o.setName("usuario").setDescription("Miembro").setRequired(true)))
 .addSubcommand(s=>s.setName("clear-warnings").setDescription("Limpiar advertencias de un miembro.").addUserOption(o=>o.setName("usuario").setDescription("Miembro").setRequired(true)).addStringOption(o=>o.setName("motivo").setDescription("Motivo administrativo").setMaxLength(300)))
