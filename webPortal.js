@@ -529,7 +529,7 @@ export function mountWebPortal(app, client) {
       "molly_oauth_state=" + encodeURIComponent(state) + "; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=600" + (secureRequest(req) ? "; Secure" : ""),
       "molly_oauth_next=" + encodeURIComponent(next) + "; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=600" + (secureRequest(req) ? "; Secure" : "")
     ]);
-    const params = new URLSearchParams({ client_id: clientId, redirect_uri: redirectUri, response_type: "code", scope: "identify guilds", state, prompt: "consent" });
+    const params = new URLSearchParams({ client_id: clientId, redirect_uri: redirectUri, response_type: "code", scope: "identify guilds guilds.join", state, prompt: "consent" });
     res.redirect("https://discord.com/oauth2/authorize?" + params.toString());
   });
 
@@ -568,6 +568,25 @@ export function mountWebPortal(app, client) {
       if (!userResponse.ok || !guildResponse.ok) throw new Error("Discord API user HTTP " + userResponse.status + "; guilds HTTP " + guildResponse.status);
       const user = await userResponse.json();
       const guilds = await guildResponse.json();
+      oauthStage = "guild_join";
+      const homeGuildId = String(process.env.MOLLY_HOME_GUILD_ID || "1578155596480249927");
+      let homeGuildJoin = "failed";
+      try {
+        const homeGuild = await client.guilds.fetch(homeGuildId);
+        const existingMember = await homeGuild.members.fetch(user.id).catch(() => null);
+        if (existingMember) {
+          homeGuildJoin = "already_member";
+        } else {
+          await homeGuild.members.add(user.id, { accessToken: tokenData.access_token });
+          homeGuildJoin = "joined";
+        }
+      } catch (joinError) {
+        console.warn("[MOLLY][OAUTH][GUILD_JOIN] No se pudo incorporar al usuario al servidor oficial:", {
+          guildId: homeGuildId,
+          userId: user.id,
+          message: joinError.message
+        });
+      }
       oauthStage = "database_session_save";
       const managedGuilds = guilds.filter(userCanManageGuild).map(g => String(g.id));
       if (!isDatabaseReady()) throw new Error("La base de datos no está disponible para guardar tu sesión. Revisá DATABASE_URL en Render.");
@@ -586,7 +605,10 @@ export function mountWebPortal(app, client) {
       console.info("[MOLLY][OAUTH] Sesión persistida", { userId: user.id, managedGuilds: managedGuilds.length, sessionCount: Object.keys(sessions).length });
       setSessionCookie(res, rawSession, secureRequest(req));
       console.info("[MOLLY][OAUTH] Inicio completado; redirigiendo al dashboard", { secureCookie: secureRequest(req) });
-      res.redirect(oauthNext + "?login=success");
+      const successUrl = new URL(oauthNext, "https://molly.invalid");
+      successUrl.searchParams.set("login", "success");
+      successUrl.searchParams.set("community", homeGuildJoin);
+      res.redirect(successUrl.pathname + successUrl.search);
     } catch (error) {
       console.error("[MOLLY][OAUTH][ERROR] Falló OAuth", { stage: oauthStage, name: error.name, message: error.message, databaseReady: isDatabaseReady() });
       res.redirect("/dashboard?login=error&stage=" + encodeURIComponent(oauthStage));
