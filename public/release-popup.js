@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.40.10";
+const VERSION="0.40.11";
 const KEY="molly_release_seen_"+VERSION;
-let latestData={version:VERSION,title:"Molly Servers: páginas públicas y edición integrada",description:"Cada servidor publicado tiene una página personalizable. /servers register publica la ficha y /servers edit abre su editor. Los recordatorios permiten elegir el ID del bot que confirma el bump."};
+let latestData={version:VERSION,title:"Molly Servers: editor de fondos completo",description:"El perfil público ahora incluye controles para ajustar el fondo, elegir el modo de adaptación, cambiar la opacidad y el oscurecimiento, y revisar una vista previa antes de guardar."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
