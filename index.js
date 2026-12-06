@@ -308,7 +308,7 @@ const PUBLIC_COMMANDS = [
     { name: "/profile-customize", description: "Personaliza tu perfil con imágenes GIF y vídeos MP4, WebM o MOV mediante enlaces HTTPS." },
     { name: "/leaderboard", description: "Muestra la clasificación de experiencia del servidor." },
     { name: "/server-info", description: "Consulta información y estadísticas generales del servidor." },
-    { name: "/servers register", description: "Añade este servidor al directorio público de Molly Servers." },
+    { name: "/register", description: "Añade este servidor al directorio público de Molly Servers." },
     { name: "/bump", description: "Destaca el servidor en Molly Servers cuando esté disponible." },
     { name: "/bump-reminder", description: "Consulta cuándo llegará el próximo recordatorio de bump." },
     { name: "/upload-file", description: "Guarda imágenes, GIF, vídeos y documentos adjuntos y devuelve un enlace público de Discord." }
@@ -722,7 +722,7 @@ client.on(
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_embed") { await openEmbedBuilderFromDashboard(interaction); return; }
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_counters") { await openServerToolsDashboardPanel(interaction, "counters"); return; }
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_counting") { await openServerToolsDashboardPanel(interaction, "counting"); return; }
-            if (interaction.isChatInputCommand() && interaction.commandName === "servers" && ["register","edit"].includes(interaction.options.getSubcommand())) {
+            if (interaction.isChatInputCommand() && interaction.commandName === "register") {
                 if (!interaction.guild) {
                     await interaction.reply({ content: "Este comando funciona dentro de un servidor.", ephemeral: true });
                     return;
@@ -732,13 +732,9 @@ client.on(
                     await interaction.reply({ content: "Necesitás el permiso **Administrar servidor** para añadirlo a Molly Servers.", ephemeral: true });
                     return;
                 }
-                if (interaction.options.getSubcommand() === "edit") {
-                    await interaction.reply({ content: "🌷 Abrí el editor de la ficha pública de **" + interaction.guild.name + "**:", components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setLabel("Editar ficha en Molly").setStyle(ButtonStyle.Link).setURL("https://mitty-stoz.onrender.com/auth/discord?server=" + interaction.guild.id))], ephemeral: true });
-                    return;
-                }
                 const result = await recordServerRegistration(interaction.guild.id, interaction.user.id);
                 if (result.ok) {
-                    await interaction.reply({ content: result.alreadyRegistered ? "Este servidor ya estaba registrado en **Molly Servers**. Usá `/servers edit` para personalizar su ficha." : "🌷 ¡Servidor añadido a **Molly Servers**! Usá `/servers edit` para completar su información y personalizar la página.", ephemeral: true });
+                    await interaction.reply({ content: result.alreadyRegistered ? "Este servidor ya estaba registrado en **Molly Servers**. Abrí el dashboard web de Molly para personalizar su ficha." : "🌷 ¡Servidor añadido a **Molly Servers**! Abrí el dashboard web de Molly para completar su información y personalizar la página.", ephemeral: true });
                 } else {
                     const message = result.error === "bot_not_in_server" ? "Molly no está disponible en este servidor." : result.error === "database_unavailable" ? "El directorio no está disponible temporalmente. Intentá más tarde." : "No se pudo registrar el servidor. Intentá de nuevo.";
                     await interaction.reply({ content: message, ephemeral: true });
