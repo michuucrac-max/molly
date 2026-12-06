@@ -284,5 +284,9 @@
   "0.40.15": {
     "title": "Vista previa multimedia y sincronización completa",
     "description": "• Se agrega vista previa de portadas de servidor con imágenes, GIF animados y vídeos.\n• Se mantiene la vista previa de fondos con opacidad, posición, ajuste y desenfoque.\n• Se corrige la actualización del mensaje informativo más reciente y la detección de documentación anterior en texto y embeds.\n• Se aplican los diseños de página y se evita la caché antigua de las fichas públicas."
+  },
+  "0.40.16": {
+    "title": "Sincronización persistente de documentación y novedades",
+    "description": "• Molly reintenta la sincronización de Discord cada 60 segundos si falla al iniciar por permisos, conexión o disponibilidad del canal.\n• La documentación combina los IDs guardados con una búsqueda del historial para actualizar publicaciones existentes aunque el estado guardado esté incompleto.\n• El anuncio informativo combina el ID guardado con las publicaciones oficiales encontradas y edita la más reciente.\n• README, ayuda web y guía de Discord actualizados."
   }
 }
