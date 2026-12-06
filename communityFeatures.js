@@ -1219,182 +1219,34 @@ async function fetchExistingBotMessages(channel, client, predicate, limit = 1000
   return matches.sort((a, b) => a.createdTimestamp - b.createdTimestamp);
 }
 
-export async function publishDiscordGuideOnVersionUpdate(client) {
-  if (!client?.user) {
-    console.error("[MOLLY][INFO] No se puede sincronizar: el cliente de Discord aún no está listo.");
-    return false;
-  }
-
-  let version = "0.0.0";
-  try {
-    version = String(JSON.parse(fs.readFileSync(path.resolve("./package.json"), "utf8")).version || version);
-  } catch (error) {
-    console.error("[MOLLY][INFO] No se pudo leer package.json:", error.message);
-    return false;
-  }
-
+export async function cleanupDiscordPublications(client) {
+  if (!client?.user) return false;
   const targets = [
-    {
-      id: String(process.env.MOLLY_DOCS_CHANNEL_ID || "1578938347261534218"),
-      key: "discord-docs-publication.json",
-      kind: "docs"
-    },
-    {
-      id: "1579129518596296774",
-      key: "discord-info-publication.json",
-      kind: "info"
-    }
+    { id: String(process.env.MOLLY_DOCS_CHANNEL_ID || "1578938347261534218"), kind: "docs" },
+    { id: "1579129518596296774", kind: "news" }
   ];
-
-  let allUpdated = true;
-  let guideParts = [];
-  try {
-    const guide = fs.readFileSync(path.resolve("./docs/DISCORD_GUIDE.md"), "utf8").trim();
-    guideParts = splitDiscordGuideParts(guide, 3500);
-    if (!guideParts.length) throw new Error("docs/DISCORD_GUIDE.md está vacío.");
-  } catch (error) {
-    console.error("[MOLLY][DOCS] No se pudo preparar la documentación:", error.message);
-    allUpdated = false;
-  }
-
+  let complete = true;
   for (const target of targets) {
-    try {
-      console.log("[MOLLY][INFO] Iniciando sincronización de " + target.kind + " en el canal " + target.id + ".");
-      const channel = await client.channels.fetch(target.id).catch(error => {
-        console.error("[MOLLY][INFO] Error obteniendo el canal " + target.id + ":", error.message);
-        return null;
-      });
-      if (!channel?.isTextBased?.() || !channel.messages?.fetch) {
-        console.error("[MOLLY][INFO] El canal " + target.id + " no existe, no es de texto o no permite consultar mensajes.");
-        allUpdated = false;
-        continue;
-      }
-
-      const permissions = channel.permissionsFor(client.user);
-      const required = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks];
-      if (!permissions?.has(required)) {
-        console.error("[MOLLY][INFO] Faltan permisos en " + target.id + ". Se requieren Ver canal, Ver historial, Enviar mensajes y Publicar enlaces.");
-        allUpdated = false;
-        continue;
-      }
-
-      const saved = await loadDiscordPublicationState(target.key);
-      if (target.kind === "docs") {
-        if (!guideParts.length) { allUpdated = false; continue; }
-
-        // Combinar IDs guardados con una búsqueda real del historial: el estado puede estar incompleto.
-        const messagesById = new Map();
-        const savedIds = Array.isArray(saved.messageIds) ? saved.messageIds : [];
-        for (const id of savedIds) {
-          const message = await channel.messages.fetch(id).catch(() => null);
-          if (message?.author?.id === client.user.id) messagesById.set(message.id, message);
-        }
-        const discovered = await fetchExistingBotMessages(channel, client, message => {
-          const embedText = (message.embeds || []).map(embed =>
-            String(embed.title || "") + " " + String(embed.description || "") + " " + String(embed.footer?.text || "")
-          ).join(" ");
-          const searchable = String(message.content || "") + " " + embedText;
-          return /molly/i.test(searchable) && /documentación|documentacion|guía|guia|manual|comandos/i.test(searchable);
-        }, 3000);
-        for (const message of discovered) messagesById.set(message.id, message);
-        const messages = [...messagesById.values()].sort((a, b) => a.createdTimestamp - b.createdTimestamp);
-        // Crear las partes faltantes y reutilizar las publicaciones existentes.
-        while (messages.length < guideParts.length) {
-          const nextIndex = messages.length;
-          const embed = new EmbedBuilder()
-            .setTitle("Molly · Documentación oficial " + version + " · " + (nextIndex + 1) + "/" + guideParts.length)
-            .setDescription(guideParts[nextIndex])
-            .setColor(0xE8A8D8)
-            .setFooter({ text: "Guía oficial de Molly · Versión " + version + " · Publicación automática" });
-          const created = await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
-          messages.push(created);
-          console.log("[MOLLY][DOCS] Creado mensaje " + created.id + " (" + (nextIndex + 1) + "/" + guideParts.length + ").");
-        }
-        const usable = guideParts.length;
-        for (let index = 0; index < usable; index++) {
-          const embed = new EmbedBuilder()
-            .setTitle("Molly · Documentación oficial " + version + " · " + (index + 1) + "/" + guideParts.length)
-            .setDescription(guideParts[index])
-            .setColor(0xE8A8D8)
-            .setFooter({ text: "Guía oficial de Molly · Versión " + version + " · Mensaje editado automáticamente" });
-          await messages[index].edit({ content: null, embeds: [embed] });
-          console.log("[MOLLY][DOCS] Editado mensaje " + messages[index].id + " (" + (index + 1) + "/" + usable + ").");
-          if (index < usable - 1) await new Promise(resolve => setTimeout(resolve, 1100));
-        }
-
-        // Retirar únicamente mensajes sobrantes identificados como documentación de Molly.
-        for (const obsolete of messages.slice(usable)) {
-          await obsolete.delete().catch(error => console.warn("[MOLLY][DOCS] No se pudo borrar mensaje antiguo " + obsolete.id + ":", error.message));
-        }
-        const complete = true;
-        await saveDiscordPublicationState(target.key, {
-          channelId: target.id,
-          version,
-          messageIds: messages.slice(0, usable).map(message => message.id),
-          sentParts: usable,
-          totalParts: guideParts.length,
-          status: complete ? "complete" : "incomplete-existing-messages",
-          lastError: null,
-          updatedAt: new Date().toISOString()
-        });
-        if (!complete) allUpdated = false;
-      } else {
-        // Unir el ID persistido con el historial: el ID guardado podría apuntar a un mensaje antiguo.
-        const infoCandidates = new Map();
-        if (saved.messageId) {
-          const storedMessage = await channel.messages.fetch(saved.messageId).catch(() => null);
-          if (storedMessage?.author?.id === client.user.id) infoCandidates.set(storedMessage.id, storedMessage);
-        }
-        const matches = await fetchExistingBotMessages(channel, client, candidate => {
-          const embedText = (candidate.embeds || []).map(embed =>
-            String(embed.title || "") + " " + String(embed.description || "") + " " + String(embed.footer?.text || "")
-          ).join(" ");
-          const searchable = String(candidate.content || "") + " " + embedText;
-          return /MOLLY_INFO_PUBLICATION|molly.*(información|informacion|novedades|actualización|actualizacion|versión|version)|información oficial|informacion oficial|novedades oficiales/i.test(searchable);
-        }, 3000);
-        for (const candidate of matches) infoCandidates.set(candidate.id, candidate);
-        let message = [...infoCandidates.values()].sort((a, b) => a.createdTimestamp - b.createdTimestamp).at(-1) || null;
-
-        let notes = {};
-        try {
-          notes = JSON.parse(fs.readFileSync(path.resolve("./release-notes.json"), "utf8"));
-        } catch (error) {
-          console.warn("[MOLLY][INFO] No se pudieron leer las notas de versión:", error.message);
-        }
-        const release = notes[version] || {};
-        const embed = new EmbedBuilder()
-          .setColor(0xE8A8D8)
-          .setTitle("🐾 Molly · " + String(release.title || "Información y novedades oficiales").slice(0, 240))
-          .setDescription(String(release.description || "La información oficial de Molly fue actualizada.").slice(0, 4000))
-          .addFields({ name: "📦 Versión", value: version, inline: true })
-          .setFooter({ text: "MOLLY_INFO_PUBLICATION · Molly • Información oficial · Mensaje actualizado automáticamente" });
-
-        if (!message) {
-          console.log("[MOLLY][INFO] No existe una publicación informativa previa en " + target.id + "; se creará el mensaje inicial.");
-          message = await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
-          await saveDiscordPublicationState(target.key, {
-            channelId: target.id,
-            messageId: message.id,
-            version,
-            status: "complete",
-            createdAsInitialPublication: true,
-            updatedAt: new Date().toISOString()
-          });
-          console.log("[MOLLY][INFO] Publicación informativa inicial creada: " + message.id + " en " + target.id + ".");
-        } else {
-          await message.edit({ content: null, embeds: [embed] });
-          await saveDiscordPublicationState(target.key, { channelId: target.id, messageId: message.id, version, status: "complete", updatedAt: new Date().toISOString() });
-          console.log("[MOLLY][INFO] Editada la publicación informativa existente " + message.id + " en " + target.id + ".");
-        }
-      }
-    } catch (error) {
-      allUpdated = false;
-      console.error("[MOLLY][INFO] Falló la actualización del canal " + target.id + ":", error.stack || error.message);
+    const channel = await client.channels.fetch(target.id).catch(error => {
+      console.warn("[MOLLY][PUBLICATIONS] No se pudo consultar el canal " + target.id + ":", error.message);
+      return null;
+    });
+    if (!channel?.isTextBased?.() || !channel.messages?.fetch) continue;
+    const matches = await fetchExistingBotMessages(channel, client, message => {
+      const embedText = (message.embeds || []).map(embed =>
+        String(embed.title || "") + " " + String(embed.description || "") + " " + String(embed.footer?.text || "")
+      ).join(" ");
+      const content = String(message.content || "") + " " + embedText;
+      if (target.kind === "docs") return /documentación oficial|documentacion oficial|guía oficial|guia oficial|manual de molly/i.test(content);
+      return /MOLLY_INFO_PUBLICATION|molly.*(información|informacion|novedades|actualización|actualizacion|versión|version)|información oficial|informacion oficial|novedades oficiales/i.test(content);
+    }, 3000);
+    for (const message of matches) {
+      try { await message.delete(); }
+      catch (error) { complete = false; console.warn("[MOLLY][PUBLICATIONS] No se pudo retirar el mensaje " + message.id + ":", error.message); }
     }
+    console.log("[MOLLY][PUBLICATIONS] Retirados " + matches.length + " mensajes antiguos (" + target.kind + ") en " + target.id + ".");
   }
-
-  console.log("[MOLLY][INFO] Sincronización terminada para la versión " + version + ". Resultado: " + (allUpdated ? "completa" : "requiere revisión") + ".");
-  return allUpdated;
+  return complete;
 }
 
 export async function handleDashboardInteraction(interaction) {
