@@ -83,3 +83,6 @@ La versión 0.40.28 introdujo la biblioteca social sin límite fijo de GIF por a
 ## Versiones anteriores
 
 Consulta las notas de versión en el manual web.
+
+
+Los formularios permiten configurar un canal independiente para publicar el panel y otro canal privado para recibir un archivo con todas las respuestas y un enlace directo al mensaje. Se pueden eliminar desde el dashboard o con `/apply eliminar`.
