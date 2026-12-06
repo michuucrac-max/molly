@@ -79,6 +79,7 @@ export async function cleanupEngagementData(client){
   else if(!d.applications.some(f=>f.id===d.activeApplicationId)){d.application=d.applications[0];d.activeApplicationId=d.application.id;}
   const invites=d.invites||{};
   for(const key of ["joins","leaves"]){for(const [id,entry] of Object.entries(invites[key]||{})){if(now-Number(entry.at||0)>formTtl){delete invites[key][id];changed=true;}}}
+  for(const [id,stats] of Object.entries(invites.inviterStats||{})){if(now-Number(stats.lastActivityAt||0)>formTtl){delete invites.inviterStats[id];changed=true;}}
  }
  if(changed){save();await flushEngagementStorage();}
  return {changed};
@@ -106,7 +107,7 @@ export async function handleEngagementMemberAdd(member){
  const key=inviter?.id||"unknown";
  cfg.joins[member.id]={at:Date.now(),inviterId:inviter?.id||null,code:used?.code||null};
  cfg.inviterStats[key]||={uses:0,joins:0,leaves:0};
- cfg.inviterStats[key].joins++;
+ cfg.inviterStats[key].joins++;cfg.inviterStats[key].lastActivityAt=Date.now();
  if(inviter)cfg.inviterStats[key].uses++;
  save();
  if(cfg.enabled&&cfg.channelId){const ch=await member.guild.channels.fetch(cfg.channelId).catch(()=>null);if(ch?.isTextBased()){const text=fill(cfg.joinMessage,member,inviter,used,cfg.inviterStats[key]);await ch.send({content:text,allowedMentions:{users:[member.id,...(inviter?[inviter.id]:[])]}}).catch(()=>{});}}
@@ -114,7 +115,7 @@ export async function handleEngagementMemberAdd(member){
 export async function handleEngagementMemberRemove(member){
  const d=guildData(member.guild.id),cfg=d.invites,record=cfg.joins[member.id]||{};
  const key=record.inviterId||"unknown";cfg.leaves[member.id]={at:Date.now(),inviterId:record.inviterId||null};
- cfg.inviterStats[key]||={uses:0,joins:0,leaves:0};cfg.inviterStats[key].leaves++;
+ cfg.inviterStats[key]||={uses:0,joins:0,leaves:0};cfg.inviterStats[key].leaves++;cfg.inviterStats[key].lastActivityAt=Date.now();
  save();
  if(cfg.enabled&&cfg.channelId){const ch=await member.guild.channels.fetch(cfg.channelId).catch(()=>null);if(ch?.isTextBased()){const inviter=record.inviterId?await member.client.users.fetch(record.inviterId).catch(()=>null):null;const text=fill(cfg.leaveMessage,member,inviter,{code:record.code},cfg.inviterStats[key]);await ch.send({content:text,allowedMentions:{users:inviter?[inviter.id]:[]}}).catch(()=>{});}}
 }
