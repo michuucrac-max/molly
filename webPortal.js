@@ -1578,7 +1578,7 @@ export function mountWebPortal(app, client) {
     const guild = client.guilds.cache.get(guildId);
     if (!item?.verifiedAt || !guild) return res.status(404).json({ error: "Este servidor no tiene una ficha pública disponible." });
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
-    return res.json({ id: guild.id, name: guild.name, icon: guild.iconURL({ size: 256 }) || "https://cdn.discordapp.com/embed/avatars/" + (Number(guild.id.slice(-1)) % 6) + ".png", discordBanner: guild.bannerURL?.({ size: 1024, extension: "png" }) || null, memberCount: guild.memberCount, description: item.description || "", invite: item.invite || "", website: item.website || "", banner: item.banner || "", tags: item.tags || [], category: item.category || "community", language: item.language || "es", bumpCount: Number(item.bumpCount) || 0, verifiedAt: item.verifiedAt || null, pageStyle: item.pageStyle || {} });
+    return res.json({ id: guild.id, name: guild.name, icon: guild.iconURL({ size: 256 }) || "https://cdn.discordapp.com/embed/avatars/" + (Number(guild.id.slice(-1)) % 6) + ".png", discordBanner: guild.bannerURL?.({ size: 1024, extension: "png" }) || null, memberCount: guild.memberCount, description: item.description || "", invite: item.invite || "", website: item.website || "", banner: item.banner || "", tags: item.tags || [], category: item.category || "community", language: item.language || "es", bumpCount: Number(item.bumpCount) || 0, verifiedAt: item.verifiedAt || null });
   });
 
   app.get("/api/servers", async (_req, res) => {
@@ -1621,7 +1621,7 @@ export function mountWebPortal(app, client) {
     const directory = await loadDirectory();
     const item = directory.servers[guild.id];
     if (!item) return res.status(404).json({ error: "El servidor todavía no está registrado." });
-    res.json({ description: item.description, invite: item.invite, website: item.website, banner: item.banner, tags: item.tags || [], category: item.category || "community", language: item.language || "es", pageStyle: item.pageStyle || {} });
+    res.json({ description: item.description, invite: item.invite, website: item.website, banner: item.banner, tags: item.tags || [], category: item.category || "community", language: item.language || "es" });
   });
 
   app.put("/api/servers/:guildId", requireSession, async (req, res) => {
@@ -1639,23 +1639,11 @@ export function mountWebPortal(app, client) {
     const tags = Array.isArray(body.tags) ? body.tags.slice(0, 5).map(x => safeText(x, 24)).filter(Boolean) : [];
     const category = safeText(body.category || "community", 32).toLowerCase();
     const language = safeText(body.language || "es", 12).toLowerCase();
-    const pageStyle = body.pageStyle && typeof body.pageStyle === "object" ? body.pageStyle : {};
-    const themeColor = safeText(pageStyle.themeColor || "#211333", 7);
-    const accentColor = safeText(pageStyle.accentColor || "#ff9ed2", 7);
-    const pageLayout = ["classic","wide","minimal"].includes(pageStyle.layout) ? pageStyle.layout : "classic";
-    const pageTitle = safeText(pageStyle.title || "", 80);
-    const backgroundUrl = safeText(pageStyle.backgroundUrl || "", 500);
-    const backgroundFit = ["cover","contain"].includes(pageStyle.backgroundFit) ? pageStyle.backgroundFit : "cover";
-    const backgroundOpacity = Number(pageStyle.backgroundOpacity ?? 0.55);
-    const backgroundOverlay = Number(pageStyle.backgroundOverlay ?? 0.7);
-    const backgroundPosition = ["center","top","bottom","left","right"].includes(pageStyle.backgroundPosition) ? pageStyle.backgroundPosition : "center";
-    const backgroundBlur = Number(pageStyle.backgroundBlur ?? 0);
-    if (!Number.isFinite(backgroundOpacity) || backgroundOpacity < 0.1 || backgroundOpacity > 1 || !Number.isFinite(backgroundOverlay) || backgroundOverlay < 0 || backgroundOverlay > 0.9 || !Number.isFinite(backgroundBlur) || backgroundBlur < 0 || backgroundBlur > 12) return res.status(400).json({ error: "La opacidad y el oscurecimiento del fondo no son válidos." });
     const allowedCategories = ["community","gaming","anime","art","music","education","technology","roleplay","social","support","other"];
     if (!allowedCategories.includes(category)) return res.status(400).json({ error: "Elegí una categoría válida." });
     if (!/^[a-z]{2,3}(-[a-z]{2})?$/.test(language)) return res.status(400).json({ error: "El idioma debe ser un código corto, por ejemplo es o en." });
     if (invite && !validInvite(invite)) return res.status(400).json({ error: "La invitación debe ser un enlace oficial de Discord." });
-    if (!validHttps(website) || !validHttps(banner) || !validHttps(backgroundUrl)) return res.status(400).json({ error: "Los enlaces deben utilizar HTTPS." });
+    if (!validHttps(website) || !validHttps(banner)) return res.status(400).json({ error: "Los enlaces deben utilizar HTTPS." });
     if (banner && !/^https:\/\//i.test(banner)) return res.status(400).json({ error: "El banner debe usar HTTPS." });
     item.description = description;
     item.invite = invite;
@@ -1664,8 +1652,6 @@ export function mountWebPortal(app, client) {
     item.tags = [...new Set(tags)];
     item.category = category;
     item.language = language;
-    if (!/^#[0-9a-fA-F]{6}$/.test(themeColor) || !/^#[0-9a-fA-F]{6}$/.test(accentColor)) return res.status(400).json({ error: "Los colores deben estar en formato hexadecimal." });
-    item.pageStyle = { themeColor, accentColor, layout: pageLayout, title: pageTitle, backgroundUrl, backgroundFit, backgroundOpacity, backgroundOverlay, backgroundPosition, backgroundBlur };
     await saveDirectory();
     res.json({ ok: true });
   });
