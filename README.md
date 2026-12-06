@@ -1,89 +1,86 @@
 # Molly
 
-**Versión actual: 0.40.26**
+**Versión actual: 0.40.27**
 
-Molly es un bot de Discord acompañado por un sitio web y un dashboard de administración. Incluye herramientas comunitarias, moderación manual y automática, protección anti-raid, interacciones sociales con GIF locales, bodas, economía, perfiles, formularios, tickets y un directorio de servidores.
+Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
-## Sitio oficial
+## Enlaces
 
-- **Manual web y documentación completa:** https://mitty-stoz.onrender.com/help
-- **Dashboard:** https://mitty-stoz.onrender.com/dashboard
-- **Directorio de servidores:** https://mitty-stoz.onrender.com/servers
-- **Sitio principal:** https://mitty-stoz.onrender.com/
-- **Repositorio:** https://github.com/michuucrac-max/molly
+- Manual: https://mitty-stoz.onrender.com/help
+- Dashboard web: https://mitty-stoz.onrender.com/dashboard
+- Directorio: https://mitty-stoz.onrender.com/servers
+- Sitio: https://mitty-stoz.onrender.com/
+- Repositorio: https://github.com/michuucrac-max/molly
 
-La documentación, las novedades y el historial de versiones se publican exclusivamente en la web. Molly ya no crea ni actualiza publicaciones de documentación o novedades en canales de Discord.
+## Administración en Discord
 
-## Primeros pasos
+El punto de entrada para configurar el servidor es **`/dashboard`**. Abre un panel privado con categorías, selectores, botones y formularios. Los controles disponibles incluyen comunidad, XP y rangos, seguridad, AutoMod, verificación, tickets, economía, herramientas, autorreacciones, embeds, alianzas, postulaciones e invitaciones.
 
-1. Invita Molly al servidor con los permisos necesarios.
-2. Inicia sesión en el dashboard con Discord.
-3. Selecciona un servidor que puedas administrar y donde Molly esté instalada.
-4. Configura cada módulo por separado.
-5. Revisa los permisos y prueba las funciones antes de activarlas para toda la comunidad.
-6. Consulta el manual web para ver los comandos y sus opciones actualizadas.
+En Seguridad hay accesos directos a los paneles privados de AutoMod y registros de moderación. En Herramientas hay un botón para abrir el creador privado de embeds. Los mensajes de bienvenida, bump y demás eventos que deban ver los miembros se publican en sus canales configurados; las confirmaciones de administración son privadas.
 
-## Comandos principales
+La retirada de comandos Slash de configuración se está haciendo por módulos. **`/mod`** se conserva para acciones de moderación con permisos específicos y jerarquía de roles. **`/counter`** y **`/counting`** siguen disponibles como comandos mientras se completa su conversión a paneles.
 
-- `/dashboard`: configuración central del servidor.
-- `/mod`: advertencias, sanciones, expedientes y canal de registros.
-- `/automod`: filtros, límites, excepciones y protección anti-raid.
-- `/interact`: interacciones sociales con GIF de la biblioteca local.
-- `/interactions`: estadísticas de interacciones enviadas y recibidas.
-- `/wedding`: propuestas, aceptación, rechazo y estado de boda.
-- `/upload-file`: subir imágenes, GIF, vídeos, documentos y otros archivos adjuntos.
-- `/prefix`: consultar o cambiar el prefijo de texto.
+## Comandos de usuario
 
-El prefijo predeterminado de los comandos de texto es `m;`. Las opciones vigentes aparecen en el cliente de Discord y en el manual web.
+- `/help` o `m;help`: guía interactiva.
+- `/profile` o `m;profile`: consultar perfiles.
+- `/leaderboard` o `m;top`: clasificación de XP.
+- `/ping`: latencia.
+- `/invite`: enlace de invitación.
+- `/upload-file` o `m;fileurl`: subir archivos adjuntos y obtener su enlace.
+- `/bump` o `m;bump`: destacar el servidor en Molly Servers.
+- `m;afk`, `m;back`, `m;rank`, `m;daily`, `m;tip`: funciones personales.
+- Economía por prefijo: `m;balance`, `m;inventory`, `m;work`, `m;mine`, `m;fish`, `m;gather`, `m;shop`, `m;buy`, `m;sell`, `m;openbox`, `m;wordgame`, `m;adventure`, `m;coin-daily`, `m;market` y `m;coin-leaderboard`.
 
-## Moderación y protección
+La guía `m;help` enumera los comandos de prefijo, alias y ejemplos.
 
-AutoMod se configura por servidor y comienza desactivado. Puede detectar invitaciones, enlaces no permitidos, menciones masivas, exceso de mayúsculas, palabras bloqueadas y spam/flood. Sus umbrales y excepciones se pueden ajustar.
+## Interacciones sociales y biblioteca de GIF
 
-La protección anti-raid detecta ráfagas de entradas. Puede registrar alertas o aplicar timeout a cuentas recientes durante una ráfaga, según la configuración del servidor. Las acciones automáticas se guardan como expedientes y se envían al canal configurado con `/mod modlog`. AutoMod, anti-raid y el canal de registros también se administran desde **Dashboard → Seguridad → AutoMod y anti-raid**. La configuración se comparte con los comandos de Discord.
+Las acciones sociales se ejecutan con comandos directos de prefijo, por ejemplo:
 
-- Dashboard de moderación: https://mitty-stoz.onrender.com/dashboard
-- Manual de seguridad: https://mitty-stoz.onrender.com/help#seguridad
+- `m;hug @usuario`
+- `m;pat @usuario`
+- `m;kiss @usuario`
+- `m;cuddle @usuario`
+- `m;highfive @usuario`
+- `m;wave @usuario`
+- `m;dance @usuario`
+- `m;love @usuario`
 
-## Interacciones y biblioteca de GIF
+También están disponibles `m;interact acción @usuario` y `m;interactions [@usuario]` para estadísticas.
 
-Las acciones sociales usan el archivo local `interaction-links.json`. Cada acción contiene un arreglo `links` con enlaces HTTPS directos a GIF; Molly selecciona uno aleatoriamente. No se consulta una API externa. Añade varias direcciones por acción para ampliar la variedad.
+### Añadir GIF desde Discord
 
-Las estadísticas registran interacciones enviadas y recibidas. El botón **Corresponder** permite responder voluntariamente. El sistema de bodas usa propuestas que solo puede responder la persona destinataria.
+La biblioteca se alimenta desde el canal dedicado **1579210470450143403**:
 
-## Desarrollo y seguridad
+1. Publica el nombre de la acción como texto del mensaje, por ejemplo `pat pat`, `hug` o `cuddle`.
+2. Adjunta uno o varios archivos GIF en ese mismo mensaje.
+3. Molly identifica la acción y añade los GIF a su biblioteca local.
+4. Puedes publicar más mensajes con el mismo nombre; los GIF se acumulan y no reemplazan los anteriores.
+5. Molly evita registrar dos veces el mismo enlace.
 
-- Mantén el manual web y `release-notes.json` sincronizados con los cambios del código.
-- Antes de activar filtros estrictos, configura excepciones y prueba los umbrales.
-- No compartas tokens, credenciales, cookies ni claves de entorno en reportes o canales públicos.
-- No publiques enlaces a archivos privados en la biblioteca de GIF o en canales públicos.
+Se aceptan adjuntos GIF de Discord. Los enlaces se guardan en `interaction-links.json` y en el almacenamiento persistente cuando la base de datos está disponible. No se utiliza una API externa para seleccionar GIF.
 
-## Versión 0.40.26
+## Seguridad
 
-- Centro de moderación web con AutoMod, anti-raid, excepciones y canal de registros.
-- Configuración compartida entre el dashboard y los comandos de Discord.
-- Vista de expedientes recientes y validación de canales/roles.
+AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estrictas, revisa los umbrales y las excepciones. Las acciones automáticas se registran en expedientes de moderación. Comprueba que Molly tenga permisos suficientes y que su rol esté por encima de los roles que deba gestionar.
 
-## Versión 0.40.23
+## Desarrollo
 
-- Protección anti-raid configurable por servidor.
-- Registro de acciones automáticas de AutoMod y anti-raid en los expedientes de moderación.
-- Documentación y novedades únicamente en el sitio web.
-- Retirada de la publicación de documentación/novedades en Discord y de los comandos de suscripción antiguos.
-- README y manual web actualizados.
+- Mantén `public/help.html`, `release-notes.json` y este README sincronizados.
+- No publiques tokens, credenciales, cookies ni claves de entorno.
+- No añadas archivos privados a la biblioteca de GIF.
+- Verifica los permisos y la jerarquía de roles antes de habilitar sanciones automáticas.
 
+## Versión 0.40.27
 
-## Paneles interactivos y bump público · 0.40.26
+- Se centralizan más opciones administrativas en el panel privado `/dashboard`.
+- Se agregan accesos directos desde Seguridad a los paneles privados de AutoMod y moderación.
+- Se agrega el acceso al creador de embeds desde Herramientas.
+- Se registran GIF desde el canal 1579210470450143403 mediante el nombre de acción y adjuntos.
+- Se añaden comandos sociales directos como `m;hug`, `m;pat` y `m;kiss`.
+- Se actualiza `m;help` con la guía de comandos de prefijo.
 
-- /automod panel abre un panel con botones para activar o pausar AutoMod, invitaciones, enlaces, menciones, mayúsculas, spam y anti-raid; el botón de límites abre un formulario.
-- m;automod abre el mismo panel desde el prefijo.
-- Cuando el bot de bump confirma un bump real, Molly publica un anuncio público en ese canal. Las respuestas de /bump ya no son efímeras.
-- Interacciones: /interact y m;interact <acción> @usuario. Estadísticas: /interactions y m;interactions.
-- Los GIF se leen de interaction-links.json; los enlaces siguen pendientes de incorporar y verificar.
+## Versiones anteriores
 
-
-## Panel interactivo de moderación · 0.40.26
-
-- /mod panel y m;mod abren el panel de registros; selecciona el canal con el menú de Discord y actualiza el panel con el botón.
-- /automod panel y m;automod permiten activar y pausar filtros con botones y ajustar límites mediante formulario.
-- Ambos paneles verifican permisos de administración y vinculan sus controles al servidor y a quien abrió el panel.
+Consulta las notas de versión en el manual web.
