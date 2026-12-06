@@ -427,5 +427,9 @@
   "0.40.50": {
     "title": "Formularios múltiples y limpieza automática",
     "description": "• Cada servidor puede crear hasta 20 formularios independientes, con preguntas, enlaces web, canales y respuestas propios.\n• El dashboard permite crear, seleccionar, editar, publicar y eliminar cada formulario por separado.\n• Cada formulario registra a la persona que lo creó. La administración está limitada a administradores y staff con permisos de gestión del servidor.\n• Al eliminar un formulario, se retira su panel de Discord y sus datos dejan de estar disponibles en la web y en la base de datos.\n• Limpieza automática: los formularios sin actividad durante 90 días se eliminan; las respuestas se purgan a los 90 días; los borradores de respuesta se eliminan tras 24 horas; los registros individuales de invitaciones se depuran a los 90 días."
+  },
+  "0.40.51": {
+    "title": "Formularios múltiples y limpieza automática",
+    "description": "• Cada servidor puede crear y administrar varios formularios independientes, cada uno con su enlace web, preguntas, publicación y canal de respuestas.\n• Los formularios se pueden editar, publicar, revisar y eliminar individualmente desde el dashboard o con /apply indicando su ID.\n• Crear formularios requiere permisos de administrador o staff. El creador autorizado y los administradores pueden administrar o eliminar el formulario.\n• Al eliminar un formulario, se retiran sus publicaciones y se borran sus respuestas y sesiones de la base de datos; su enlace web deja de estar disponible.\n• Limpieza automática: los formularios sin actividad durante 90 días se eliminan, las respuestas antiguas se purgan a los 90 días y las sesiones incompletas a las 24 horas. También se depuran registros antiguos de invitaciones."
   }
 }
