@@ -391,5 +391,9 @@
   "0.40.41": {
     "title": "Corrección del tiempo de respuesta de interacciones",
     "description": "• Molly confirma inmediatamente los comandos de interacción y los botones antes de convertir animaciones MP4/WebM.\n• El embed con el GIF se publica al terminar el procesamiento, evitando que Discord invalide la interacción por tardar más de unos segundos.\n• Se corrige el error DiscordAPIError 10062 (Unknown interaction) durante el procesamiento de animaciones."
+  },
+  "0.40.42": {
+    "title": "Contadores compactos en interacciones",
+    "description": "• Se sustituyen los campos grandes de contadores por dos líneas compactas dentro de la descripción del embed.\n• El mensaje indica el total de interacciones que ha dado quien ejecuta la acción y el total que ha recibido la persona destinataria.\n• Se elimina el desglose repetitivo por tipo de acción del embed para dar más espacio a la animación."
   }
 }
