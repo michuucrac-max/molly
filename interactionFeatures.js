@@ -222,7 +222,8 @@ const marriage=new SlashCommandBuilder().setName("wedding").setDescription("Sist
  // permanecen como categorías internas de la biblioteca, pero no saturan Discord.
 const SELF_ACTIONS = new Set(["cry","sleep","happy","confused"]);
 const actionSlashCommands = Object.entries(ACTION_DEFINITIONS).map(([name,[label]]) => {
-  const command=new SlashCommandBuilder().setName(name).setDescription(
+  const commandName=name==="welcome"?"welcome-member":name;
+  const command=new SlashCommandBuilder().setName(commandName).setDescription(
    SELF_ACTIONS.has(name)?label+".":label+" a otra persona."
   );
   if(!SELF_ACTIONS.has(name))command.addUserOption(option=>option.setName("usuario").setDescription("Persona destinataria").setRequired(true));
@@ -290,10 +291,11 @@ function findAction(raw){
 function buttons(action,senderId,targetId){return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_interact:"+action+":"+senderId+":"+targetId).setLabel("Corresponder").setStyle(ButtonStyle.Primary));}
 export async function handleInteractionFeatures(i){
  if(!i.isChatInputCommand())return false;
- const slashAction = ACTION_DEFINITIONS[i.commandName];
+ const actionName=i.commandName==="welcome-member"?"welcome":i.commandName;
+ const slashAction = ACTION_DEFINITIONS[actionName];
  if(slashAction){
   if(!i.guild){await i.reply({content:"Este comando solo funciona dentro de un servidor.",ephemeral:true});return true;}
-  const action=i.commandName;
+  const action=actionName;
   const selfAction=SELF_ACTIONS.has(action);
   const target=selfAction?i.user:i.options.getUser("usuario",true);
   if(!selfAction&&(target.bot||target.id===i.user.id)){await i.reply({content:"Menciona a otra persona; no puedes enviarte una interacción a ti mismo ni a un bot.",ephemeral:true});return true;}
