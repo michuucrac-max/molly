@@ -54,7 +54,7 @@ import {
     isSlashCommandEnabled,
     getBumpReminderStatus,
     startCommunityFeatures,
-    publishDiscordGuideOnVersionUpdate,
+    cleanupDiscordPublications,
     handleCommunityMessage,
     handleBumpMessage,
     handleDashboardInteraction,
@@ -73,7 +73,7 @@ import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
 import { handleModerationSlash } from "./moderationFeatures.js";
 import { handleInteractionFeatures, handleInteractionFeatureButton } from "./interactionFeatures.js";
-import { handleAutoModerationCommand, handleAutoModerationMessage } from "./automodFeatures.js";
+import { handleAutoModerationCommand, handleAutoModerationMessage, handleAutoModerationMemberAdd } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
 import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove } from "./multiServerFeatures.js";
@@ -471,31 +471,11 @@ client.once(
         startServerTools(readyClient);
         await startEngagementTracking(readyClient);
 
-        // Sincronizar al iniciar y reintentar si Discord, la red o los permisos impiden completar.
-        let publicationSyncRunning = false;
-        const syncPublications = async () => {
-            if (publicationSyncRunning) return false;
-            publicationSyncRunning = true;
-            try {
-                return await publishDiscordGuideOnVersionUpdate(readyClient);
-            } catch (error) {
-                console.error("[MOLLY][PUBLICATIONS] Error inesperado:", error.stack || error.message);
-                return false;
-            } finally {
-                publicationSyncRunning = false;
-            }
-        };
-        const initialPublicationSync = await syncPublications();
-        if (!initialPublicationSync) {
-            const publicationRetry = setInterval(async () => {
-                if (await syncPublications()) {
-                    clearInterval(publicationRetry);
-                    console.log("[MOLLY][PUBLICATIONS] Sincronización recuperada; se detienen los reintentos.");
-                }
-            }, 60_000);
-            publicationRetry.unref?.();
-            console.warn("[MOLLY][PUBLICATIONS] Se reintentará cada 60 segundos hasta completar.");
-        }
+        // Retirar las publicaciones antiguas de documentación y novedades de Discord.
+        // La documentación y el historial de versiones permanecen exclusivamente en la web.
+        await cleanupDiscordPublications(readyClient).catch(error =>
+            console.warn("[MOLLY][PUBLICATIONS] No se pudo completar la limpieza inicial:", error.message)
+        );
 
         if (profileSyncInterval) clearInterval(profileSyncInterval);
         if (process.env.GITHUB_TOKEN) {
@@ -678,6 +658,8 @@ client.on(Events.MessageReactionRemove, async (reaction, user) => {
 
 client.on(Events.GuildMemberAdd, async member => {
     recordServerMetric(member.guild.id, "joins").catch(error => console.error("[MOLLY] Error registrando entrada:", error));
+    try { await handleAutoModerationMemberAdd(member); }
+    catch (error) { console.error("[MOLLY][ANTIRAID] Error al revisar entrada:", error); }
     // Cada módulo se ejecuta de forma independiente: un fallo en seguridad,
     // engagement o funciones multiservidor no debe impedir la bienvenida.
     const handlers = [
