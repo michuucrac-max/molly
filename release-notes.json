@@ -1,4 +1,8 @@
 {
+  "0.40.19": {
+    "title": "Molly Servers más simple: fichas en ventanas emergentes",
+    "description": "• Se elimina la personalización de páginas individuales de servidor: el directorio ahora muestra la información en una ventana emergente.\\n• Se simplifica el editor del dashboard y se conservan únicamente los datos útiles de la ficha: descripción, invitación, sitio web, banner, etiquetas, categoría e idioma.\\n• Se retiran los controles, validaciones y datos de apariencia que solo servían para las antiguas páginas independientes.\\n• Se elimina la página individual obsoleta; al abrir una ficha, cada visitante ve la información del servidor seleccionado en la ventana emergente."
+  },
   "0.40.14": {
     "title": "Sincronización real de Molly y páginas de servidor corregidas",
     "description": "• Se corrige la selección del mensaje informativo: Molly actualiza la publicación oficial más reciente en vez de editar una antigua.\\n• La búsqueda de documentación reconoce publicaciones anteriores tanto en texto como en embeds.\\n• Las páginas públicas dejan de guardar en caché la ficha del servidor, por lo que los cambios guardados se reflejan sin esperar al vencimiento de la caché.\\n• El diseño amplio y minimalista ahora se aplica realmente en la página pública.\\n• Se actualizan la guía de Discord, la ayuda web y las novedades."
