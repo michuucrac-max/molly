@@ -20,7 +20,7 @@ import {
 } from "discord.js";
 
 import express from "express";
-import { mountWebPortal, recordServerBump, recordServerMetric, recordServerRegistration, isServerRegistered } from "./webPortal.js";
+import { mountWebPortal, recordServerBump, recordServerMetric, recordServerRegistration } from "./webPortal.js";
 import { flushProfileToGitHub } from "./githubStorage.js";
 import { closeDatabase } from "./database.js";
 import { flushSocialStorage } from "./socialFeatures.js";
@@ -537,7 +537,7 @@ client.on(
             if (serverToolsHandled) return;
             const communityMessageHandled = await handleCommunityMessage(message);
             if (communityMessageHandled) return;
-            await handleBumpMessage(message, isServerRegistered);
+            await handleBumpMessage(message);
         } catch (error) {
             console.error("[MOLLY] Error en funciones de comunidad:", error);
         }
