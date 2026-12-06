@@ -54,6 +54,7 @@ import {
     isSlashCommandEnabled,
     getBumpReminderStatus,
     startCommunityFeatures,
+    publishDiscordGuideOnVersionUpdate,
     handleCommunityMessage,
     handleBumpMessage,
     handleDashboardInteraction,
@@ -292,7 +293,6 @@ mountWebPortal(app, client);
 // Public status exposes only service availability, never secrets or internal diagnostics.
 const PUBLIC_COMMANDS = [
     { name: "/help", description: "Abre la guía interactiva y explica las funciones de Molly." },
-    { name: "/docs publish", description: "Publica la guía oficial en el canal de documentación (solo administradores)." },
     { name: "/dashboard", description: "Abre el panel privado para administrar y personalizar el servidor." },
     { name: "/ping", description: "Muestra la latencia de Molly y su conexión con Discord." },
     { name: "/invite", description: "Genera un enlace para invitar a Molly a un servidor." },
@@ -430,6 +430,7 @@ client.once(
 
         // Initialize persistent PostgreSQL storage before starting feature services.
         await initializeDatabase();
+        await publishDiscordGuideOnVersionUpdate(readyClient);
         // Retire any old encrypted Spotify credentials left by the removed integration.
         await setStoredJson("molly-spotify-connection", null).catch(error => console.warn("[MOLLY] No se pudo limpiar la antigua conexión Spotify:", error.message));
         // =====================================================
