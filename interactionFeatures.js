@@ -241,9 +241,12 @@ export async function handleInteractionFeatures(i){
   if(!urls.length){await i.reply({content:"Esta interacción todavía no tiene GIF configurados.",ephemeral:true});return true;}
   registerInteraction(i.user.id,action,target.id,{countGif:true});
   const sender=profile(i.user.id),receiver=profile(target.id);
-  await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 "+(config.label||slashAction[0])+" · Molly")
+  const mediaUrl=pick(urls),isVideoMedia=/\.(?:mp4|webm)(?:$|[?#/])/i.test(mediaUrl);
+  const interactionEmbed=new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 "+(config.label||slashAction[0])+" · Molly")
    .setDescription("**"+i.user.username+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+target.username+"**.")
-   .setImage(pick(urls)).setFooter({text:"Interacciones conectadas a tu perfil"})],
+   .setFooter({text:"Interacciones conectadas a tu perfil"});
+  if(!isVideoMedia)interactionEmbed.setImage(mediaUrl);
+  await i.reply({content:isVideoMedia?mediaUrl:undefined,embeds:[interactionEmbed],
    components:[buttons(action,i.user.id,target.id)],allowedMentions:{parse:[]}});
   return true;
  }
@@ -290,7 +293,10 @@ export async function handleInteractionFeatureButton(i){
   const urls=(catalog.actions?.[action]?.links||[]).filter(validUrl);
   if(!urls.length){await i.reply({content:"No hay GIF disponibles para esta acción.",ephemeral:true});return true;}
   registerInteraction(i.user.id,action,originalId,{countGif:true});
-  await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setDescription("**"+i.user.username+"** también "+(ACTION_VERBS[action]||"interactúa con")+" <@"+originalId+">.").setImage(pick(urls))],allowedMentions:{parse:[]}});
+  const mediaUrl=pick(urls),isVideoMedia=/\.(?:mp4|webm)(?:$|[?#/])/i.test(mediaUrl);
+  const replyEmbed=new EmbedBuilder().setColor(0xE8A8D8).setDescription("**"+i.user.username+"** también "+(ACTION_VERBS[action]||"interactúa con")+" <@"+originalId+">.");
+  if(!isVideoMedia)replyEmbed.setImage(mediaUrl);
+  await i.reply({content:isVideoMedia?mediaUrl:undefined,embeds:[replyEmbed],allowedMentions:{parse:[]}});
   return true;
  }
  if(i.customId.startsWith("molly_wedding:")){
