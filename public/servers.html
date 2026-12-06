@@ -55,7 +55,9 @@ async function openAddServer(){
    const meta=document.createElement("div");meta.className="guild-choice-meta";meta.textContent=(guild.memberCount||0)+" miembros · Molly instalada";
    details.append(name,meta);info.append(icon,details);row.append(info);
    if(guild.banner)row.insertBefore(preview,info);
-   const action=document.createElement("button");action.className="btn";action.type="button";action.textContent="Publicar servidor";action.addEventListener("click",()=>registerDirectoryServer(guild.id,action));
+   const action=document.createElement(guild.registered?"a":"button");action.className="btn";action.type="button";
+   if(guild.registered){action.href="/dashboard";action.textContent="Editar ficha";action.title="Abrir el dashboard para editar la publicación";}
+   else {action.textContent="Publicar servidor";action.addEventListener("click",()=>registerDirectoryServer(guild.id,action));}
    row.append(action);list.append(row);
   }
  }catch(error){list.textContent=error.message||"No se pudo cargar tu lista de servidores.";}
