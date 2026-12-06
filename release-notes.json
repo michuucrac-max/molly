@@ -423,5 +423,9 @@
   "0.40.49": {
     "title": "Gestión y notificación de formularios",
     "description": "• Se puede eliminar el formulario de un servidor desde el dashboard o con /apply eliminar, incluyendo sus respuestas guardadas.\n• Cada servidor configura por separado el canal donde publica el formulario y el canal privado que recibe las respuestas.\n• Al finalizar una respuesta, Molly adjunta un archivo de texto con todas las preguntas y respuestas y publica un enlace directo al mensaje, tanto para Discord como para la web."
+  },
+  "0.40.50": {
+    "title": "Formularios múltiples y limpieza automática",
+    "description": "• Cada servidor puede crear hasta 20 formularios independientes, con preguntas, enlaces web, canales y respuestas propios.\n• El dashboard permite crear, seleccionar, editar, publicar y eliminar cada formulario por separado.\n• Cada formulario registra a la persona que lo creó. La administración está limitada a administradores y staff con permisos de gestión del servidor.\n• Al eliminar un formulario, se retira su panel de Discord y sus datos dejan de estar disponibles en la web y en la base de datos.\n• Limpieza automática: los formularios sin actividad durante 90 días se eliminan; las respuestas se purgan a los 90 días; los borradores de respuesta se eliminan tras 24 horas; los registros individuales de invitaciones se depuran a los 90 días."
   }
 }
