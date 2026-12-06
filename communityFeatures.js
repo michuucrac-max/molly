@@ -1244,10 +1244,10 @@ export async function publishDiscordGuideOnVersionUpdate(client) {
       }
 
       const permissions = channel.permissionsFor(client.user);
-      const required = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.EmbedLinks];
+      const required = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks];
       if (target.kind === "info") required.push(PermissionFlagsBits.SendMessages);
       if (!permissions?.has(required)) {
-        console.error("[MOLLY][INFO] Faltan permisos en " + target.id + ". Se requieren Ver canal, Ver historial y Enviar enlaces.");
+        console.error("[MOLLY][INFO] Faltan permisos en " + target.id + ". Se requieren Ver canal, Ver historial, Enviar mensajes y Publicar enlaces.");
         allUpdated = false;
         continue;
       }
