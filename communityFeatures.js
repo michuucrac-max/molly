@@ -1250,6 +1250,7 @@ export async function publishDiscordGuideOnVersionUpdate(client) {
 
       const permissions = channel.permissionsFor(client.user);
       const required = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.EmbedLinks];
+      if (target.kind === "info") required.push(PermissionFlagsBits.SendMessages);
       if (!permissions?.has(required)) {
         console.error("[MOLLY][INFO] Faltan permisos en " + target.id + ". Se requieren Ver canal, Ver historial y Enviar enlaces.");
         allUpdated = false;
@@ -1323,13 +1324,6 @@ export async function publishDiscordGuideOnVersionUpdate(client) {
           message = matches[0] || null;
         }
 
-        if (!message) {
-          console.error("[MOLLY][INFO] No encontré una publicación informativa existente de Molly en " + target.id + ". No se enviará una nueva.");
-          await saveDiscordPublicationState(target.key, { ...saved, channelId: target.id, version, status: "no-existing-message", lastError: "No se encontró una publicación previa de información oficial para editar.", checkedAt: new Date().toISOString() });
-          allUpdated = false;
-          continue;
-        }
-
         let notes = {};
         try {
           notes = JSON.parse(fs.readFileSync(path.resolve("./release-notes.json"), "utf8"));
@@ -1342,10 +1336,25 @@ export async function publishDiscordGuideOnVersionUpdate(client) {
           .setTitle("🐾 Molly · " + String(release.title || "Información y novedades oficiales").slice(0, 240))
           .setDescription(String(release.description || "La información oficial de Molly fue actualizada.").slice(0, 4000))
           .addFields({ name: "📦 Versión", value: version, inline: true })
-          .setFooter({ text: "Molly • Información oficial · Mensaje editado automáticamente" });
-        await message.edit({ content: null, embeds: [embed] });
-        await saveDiscordPublicationState(target.key, { channelId: target.id, messageId: message.id, version, status: "complete", updatedAt: new Date().toISOString() });
-        console.log("[MOLLY][INFO] Editada la publicación informativa existente " + message.id + " en " + target.id + ".");
+          .setFooter({ text: "Molly • Información oficial · Mensaje actualizado automáticamente" });
+
+        if (!message) {
+          console.log("[MOLLY][INFO] No existe una publicación informativa previa en " + target.id + "; se creará el mensaje inicial.");
+          message = await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
+          await saveDiscordPublicationState(target.key, {
+            channelId: target.id,
+            messageId: message.id,
+            version,
+            status: "complete",
+            createdAsInitialPublication: true,
+            updatedAt: new Date().toISOString()
+          });
+          console.log("[MOLLY][INFO] Publicación informativa inicial creada: " + message.id + " en " + target.id + ".");
+        } else {
+          await message.edit({ content: null, embeds: [embed] });
+          await saveDiscordPublicationState(target.key, { channelId: target.id, messageId: message.id, version, status: "complete", updatedAt: new Date().toISOString() });
+          console.log("[MOLLY][INFO] Editada la publicación informativa existente " + message.id + " en " + target.id + ".");
+        }
       }
     } catch (error) {
       allUpdated = false;
