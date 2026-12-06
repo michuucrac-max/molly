@@ -367,5 +367,9 @@
   "0.40.35": {
     "title": "Corrección de la biblioteca de GIF",
     "description": "Se corrigió la detección de acciones al guardar GIF: ahora los nombres se reconocen aunque el catálogo se cargue desde PostgreSQL después del inicio. También se conservan las acciones definidas independientemente del contenido inicial del archivo local."
+  },
+  "0.40.36": {
+    "title": "Biblioteca de GIF automática y recuperación del historial",
+    "description": "• Al enviar GIF después de seleccionar una categoría en el canal de biblioteca, Molly confirma su recepción y los guarda automáticamente en PostgreSQL.\\n• Al iniciar, Molly revisa el historial anterior del canal e importa los GIF que aún no estaban registrados, evitando duplicados.\\n• Los GIF nuevos quedan disponibles para los comandos sociales sin reiniciar el bot."
   }
 }
