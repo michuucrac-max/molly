@@ -38,8 +38,9 @@ function guildData(id){
  d.invites||={enabled:false,joins:{},leaves:{},inviterStats:{}};d.invites.joins||={};d.invites.leaves||={};d.invites.inviterStats||={};return d;
 }
 function getApplication(guildId,formId){const d=guildData(String(guildId));return d.applications.find(x=>x.id===String(formId))||null;}
+export function canManageApplicationForm(guildId,formId,userId,member){const app=getApplication(String(guildId),formId),p=member?.permissions;return Boolean(app&&canManageApplications(member)&&(app.createdBy===String(userId)||p?.has(PermissionFlagsBits.Administrator)||p?.has(PermissionFlagsBits.ManageGuild)));}
 function touchApplication(app){const now=Date.now();app.updatedAt=now;app.lastActivityAt=now;}
-function canManageApplications(member){const p=member?.permissions;return Boolean(p?.has(PermissionFlagsBits.Administrator)||p?.has(PermissionFlagsBits.ManageGuild)||p?.has(PermissionFlagsBits.ManageMessages)||p?.has(PermissionFlagsBits.ManageRoles)||p?.has(PermissionFlagsBits.ModerateMembers));}
+export function canManageApplications(member){const p=member?.permissions;return Boolean(p?.has(PermissionFlagsBits.Administrator)||p?.has(PermissionFlagsBits.ManageGuild)||p?.has(PermissionFlagsBits.ManageMessages)||p?.has(PermissionFlagsBits.ManageRoles)||p?.has(PermissionFlagsBits.ModerateMembers));}
 const admin=i=>Boolean(i.memberPermissions?.has(PermissionFlagsBits.Administrator)||i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)||i.memberPermissions?.has(PermissionFlagsBits.ManageMessages)||i.memberPermissions?.has(PermissionFlagsBits.ManageRoles)||i.memberPermissions?.has(PermissionFlagsBits.ModerateMembers));
 const em=(title,description)=>new EmbedBuilder().setColor(0xE8A8D8).setTitle(title).setDescription(description).setFooter({text:"Molly • Comunidad"});
 const safe=(s,n=1000)=>String(s||"").slice(0,n);
@@ -79,7 +80,7 @@ export async function cleanupEngagementData(client){
   else if(!d.applications.some(f=>f.id===d.activeApplicationId)){d.application=d.applications[0];d.activeApplicationId=d.application.id;}
   const invites=d.invites||{};
   for(const key of ["joins","leaves"]){for(const [id,entry] of Object.entries(invites[key]||{})){if(now-Number(entry.at||0)>formTtl){delete invites[key][id];changed=true;}}}
-  for(const [id,stats] of Object.entries(invites.inviterStats||{})){if(now-Number(stats.lastActivityAt||0)>formTtl){delete invites.inviterStats[id];changed=true;}}
+  for(const [id,stats] of Object.entries(invites.inviterStats||{})){if(stats.lastActivityAt&&now-Number(stats.lastActivityAt)>formTtl){delete invites.inviterStats[id];changed=true;}}
  }
  if(changed){save();await flushEngagementStorage();}
  return {changed};
