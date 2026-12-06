@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.53**
+**Versión actual: 0.40.54**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -24,8 +24,8 @@ Los antiguos comandos administrativos **`/mod`**, **`/automod`**, **`/counter`**
 
 - `/automation revival`: activar o pausar Chat Revival, configurar canal, rol, intervalo y mensaje.
 - `/automation bump`: activar o pausar recordatorios, configurar intervalo y mensaje, y establecer el ID del bot que confirma el bump.
-- `/automation prefijo`: cambiar el prefijo clásico del servidor.
-- `/automation estado`: consultar el estado de Chat Revival, bump y el prefijo.
+- `/prefix`: consultar, cambiar o restablecer el prefijo clásico del servidor.
+- `/automation estado`: consultar el estado de Chat Revival y de los recordatorios de bump.
 - `/welcome`, `/goodbye` y `/boost-config`: configurar eventos de bienvenida, despedida y boosts.
 - Los controles de formularios, XP, seguridad, moderación, economía, tickets y herramientas conservan sus comandos o paneles propios cuando están disponibles.
 
@@ -45,7 +45,7 @@ El panel `/dashboard` se mantiene como alternativa visual; estos comandos no eli
 - `m;afk`, `m;back`, `m;rank`, `m;daily`, `m;tip`: funciones personales.
 - Economía por prefijo: `m;balance`, `m;inventory`, `m;work`, `m;mine`, `m;fish`, `m;gather`, `m;shop`, `m;buy`, `m;sell`, `m;openbox`, `m;wordgame`, `m;adventure`, `m;coin-daily`, `m;market` y `m;coin-leaderboard`.
 
-La guía `m;help` enumera los comandos de prefijo, alias y ejemplos.
+La guía `m;help` enumera los comandos de prefijo y ejemplos. El catálogo Slash utiliza un solo nombre canónico por función; los nombres antiguos retirados no se publican como comandos alternativos.
 
 ## Bumps y directorio\n\nLos mensajes de confirmación de DISBOARD solo actualizan el recordatorio de bump del servidor. No incrementan las estadísticas de Molly Servers. El comando `/bump` de Molly registra un bump del directorio únicamente si el servidor está publicado y verificado.\n\n## Interacciones sociales
 
