@@ -37,7 +37,7 @@ Para empezar:
 | `/profile [usuario]` | Consulta tu perfil o el de otro usuario. |
 | `/leaderboard` | Muestra la clasificación de experiencia del servidor. |
 | `/placeholders` | Consulta variables disponibles para mensajes compatibles. |
-| `/upload-file archivo` | Sube imágenes, GIF, vídeos, documentos y otros archivos adjuntos. Límite de 20 MB. Devuelve un enlace público. |
+| `/upload-file archivo` | Sube imágenes, GIF, vídeos, documentos y otros archivos adjuntos. Límite de 20 MB, sujeto al límite de Discord. Devuelve un enlace público. |
 | `/bump-reminder` | Consulta cuándo corresponde el siguiente recordatorio de bump. |
 | `/servers register` | Publica el servidor en Molly Servers. Requiere Administrar servidor. |
 | `/servers edit` | Abre el editor de la ficha pública del servidor en el dashboard. |
@@ -262,7 +262,7 @@ Prefijo predeterminado: `m;`. Se cambia con `/prefix`.
 - Consejo: `m;tip`, `m;thought`, `m;consejo`.
 - Placeholders: `m;placeholders`, `m;variables`.
 - Perfil: `m;profile`, `m;perfil`.
-- Imagen: `m;fileurl`, `m;upload`, `m;uploadfile`, `m;fileurl`, `m;upload`, `m;uploadfile`, `m;imageurl`, `m;imagen`, `m;img`.
+- Archivos: `m;fileurl`, `m;upload`, `m;uploadfile`; se mantienen los alias `m;imageurl`, `m;imagen` y `m;img`.
 
 Economía con prefijo: `balance/bal`, `inventory/inv/inventory`, `wordgame/word`, `work`, `mine/minar`, `fish/pescar`, `gather/recolectar`, `shop/tienda`, `buy/comprar`, `sell/vender`, `adventure/aventura`, `coin-daily`, `economy/economia`, `coin-leaderboard`.
 
