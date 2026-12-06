@@ -104,12 +104,12 @@
 <style id="molly-cookie-style">
 #molly-cookie-backdrop{position:fixed;inset:0;z-index:9998;background:#08040bb8;display:grid;place-items:center;padding:18px;backdrop-filter:blur(4px)}
 #molly-cookie-backdrop[hidden]{display:none!important}
-#molly-cookie-card{width:min(520px,100%);padding:20px;border:1px solid #ffffff30;border-radius:18px;background:#21152f;color:#fff5ff;box-shadow:0 22px 70px #0009;font:inherit;animation:molly-cookie-in .25s ease both}
+#molly-cookie-card{width:min(560px,100%);padding:clamp(20px,4vw,28px);border:1px solid var(--line,#ffffff30);border-radius:var(--molly-radius,18px);background:var(--panel,#21152f);color:var(--text,#fff5ff);box-shadow:0 22px 70px #0009;font:inherit;animation:molly-cookie-in .25s ease both}
 #molly-cookie-card h2{font-size:1.15rem;margin:0 0 8px}
-#molly-cookie-card p{margin:0;color:#d3c3dd;font-size:.9rem;line-height:1.6}
+#molly-cookie-card p{margin:0;color:var(--muted,#d3c3dd);font-size:.92rem;line-height:1.7}
 #molly-cookie-actions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:16px}
-#molly-cookie-actions button{border:1px solid #ffffff30;border-radius:11px;padding:10px 14px;background:#ffffff12;color:#fff5ff;font:inherit;font-weight:750;cursor:pointer}
-#molly-cookie-actions button.primary{background:linear-gradient(110deg,#ff9ed2,#9473ec);border:0}
+#molly-cookie-actions button{border:1px solid var(--line,#ffffff30);border-radius:11px;padding:10px 14px;background:var(--panel2,#ffffff12);color:var(--text,#fff5ff);font:inherit;font-weight:750;cursor:pointer}
+#molly-cookie-actions button.primary{background:linear-gradient(110deg,var(--accent,#ff9ed2),var(--accent2,#9473ec));border:0;color:#fff}
 @keyframes molly-cookie-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#molly-cookie-card{animation:none}}
 </style><style id="molly-global-nav-style">
@@ -222,7 +222,7 @@
   <section id="molly-secret-customization" class="closing" hidden><div class="wrap"><div class="closing-card"><div class="kicker">Un detalle especial</div><h2>Tu estilo, a tu manera <span class="gradient-text">♡</span></h2><p>Desbloqueaste nuevas opciones para personalizar tu página.</p><a class="btn primary" href="/preferences">Abrir personalización especial ↗</a></div></div></section>
 
 <section class="molly-ad-slot" data-molly-ad="home" aria-label="Espacio publicitario" hidden><div class="molly-ad-label">Publicidad</div><p>Espacio reservado para anuncios aprobados.</p></section></main>
-<footer><div class="wrap foot"><span>♡ <strong>Molly</strong> · Un mundo mejor para tu comunidad.</span><span><a href="/help">Ayuda</a> · <a href="/donate">Donaciones</a> · <a href="/terms">Términos</a> · <a href="/privacy">Privacidad y cookies</a> · <a href="#novedades" id="molly-open-news">📌 Novedades</a></span><span>© <span id="year"></span> Molly. Hecha con dedicación.</span></div></footer>
+<footer><div class="wrap foot"><span>♡ <strong>Molly</strong> · Un mundo mejor para tu comunidad.</span><span><a href="/help">Ayuda</a> · <a href="/donate">Donaciones</a> · <a href="/terms">Términos</a> · <a href="/privacy">Privacidad y cookies</a> · <a href="/privacy#cookies">Cookies</a> · <a href="#novedades" id="molly-open-news">📌 Novedades</a></span><span>© <span id="year"></span> Molly. Hecha con dedicación.</span></div></footer>
 <script>
   document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -308,8 +308,8 @@
 
   setInterval(refreshStatus,30000);
 </script>
-<div id="molly-cookie-backdrop" role="dialog" aria-modal="true" aria-labelledby="molly-cookie-title" hidden><section id="molly-cookie-card"><h2 id="molly-cookie-title">♡ Tu privacidad importa</h2><p>Molly utiliza cookies técnicas para iniciar sesión con Discord y proteger tu sesión. También guarda preferencias de interfaz en el almacenamiento local del navegador. Si se activan anuncios de terceros, sus proveedores pueden utilizar tecnologías propias; consultá sus políticas.</p><p style="margin-top:10px"><a href="/terms">Términos de servicio</a> · <a href="/privacy#cookies">Política de cookies</a> · <a href="/privacy">Política de privacidad</a></p><div id="molly-cookie-actions"><button type="button" class="primary" id="molly-cookie-accept">Entendido</button></div></section></div>
-<script>(function(){const key="molly_cookie_notice_v1";const box=document.getElementById("molly-cookie-backdrop");if(!box)return;let seen=false;try{seen=localStorage.getItem(key)==="accepted";}catch(_){}if(!seen){box.hidden=false;box.style.removeProperty("display");}function closeNotice(event){if(event){event.preventDefault();event.stopPropagation();}try{localStorage.setItem(key,"accepted");}catch(_){}box.hidden=true;box.style.setProperty("display","none","important");box.setAttribute("aria-hidden","true");box.removeAttribute("aria-modal");}document.getElementById("molly-cookie-accept")?.addEventListener("click",closeNotice,true);document.getElementById("molly-cookie-essential")?.addEventListener("click",closeNotice,true);})();</script><script id="molly-global-nav-script">
+<div id="molly-cookie-backdrop" role="dialog" aria-modal="true" aria-labelledby="molly-cookie-title" hidden><section id="molly-cookie-card"><h2 id="molly-cookie-title">Aviso de cookies y almacenamiento</h2><p>Molly utiliza cookies técnicas para mantener tu sesión e iniciar sesión con Discord. También guarda preferencias de apariencia y avisos en el almacenamiento local del navegador. La página principal integra Google AdSense; ese proveedor puede cargar recursos y tecnologías propias conforme a sus políticas.</p><p style="margin-top:12px">Este aviso es informativo: «Entendido» solo lo cierra. Para conocer qué datos se utilizan, consulta los documentos oficiales.</p><p style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap"><a href="/terms">Términos de servicio</a><a href="/privacy#cookies">Política de cookies</a><a href="/privacy">Política de privacidad</a></p><div id="molly-cookie-actions"><button type="button" class="primary" id="molly-cookie-accept">Entendido</button></div></section></div>
+<script>(function(){const key="molly_cookie_notice_v2";const box=document.getElementById("molly-cookie-backdrop");if(!box)return;let seen=false;try{seen=localStorage.getItem(key)==="accepted";}catch(_){}if(!seen){box.hidden=false;box.style.removeProperty("display");}function closeNotice(event){if(event){event.preventDefault();event.stopPropagation();}try{localStorage.setItem(key,"accepted");}catch(_){}box.hidden=true;box.style.setProperty("display","none","important");box.setAttribute("aria-hidden","true");box.removeAttribute("aria-modal");}document.getElementById("molly-cookie-accept")?.addEventListener("click",closeNotice,true);document.getElementById("molly-cookie-essential")?.addEventListener("click",closeNotice,true);})();</script><script id="molly-global-nav-script">
 (function(){
  const nav=document.querySelector("header nav");if(!nav||nav.dataset.mollyGlobal==="1")return;
  nav.dataset.mollyGlobal="1";nav.classList.add("molly-global-nav");
