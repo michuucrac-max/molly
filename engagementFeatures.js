@@ -57,7 +57,31 @@ export const engagementSlashCommands=[
   .addSubcommand(s=>s.setName("estado").setDescription("Consultar entradas, salidas y estadísticas atribuidas a cada invitación"))
 ].map(x=>x.toJSON());
 
+export async function cleanupEngagementData(){
+ const now=Date.now(),formTtl=90*24*60*60*1000,responseTtl=90*24*60*60*1000,sessionTtl=24*60*60*1000;
+ let changed=false;
+ for(const [guildId,d] of Object.entries(store.guilds||{})){
+  const forms=Array.isArray(d.applications)?d.applications:(d.application?[d.application]:[]);
+  for(const form of forms){
+   const before=form.submissions?.length||0;
+   form.submissions=(form.submissions||[]).filter(x=>now-Number(x.createdAt||0)<responseTtl);
+   if(form.submissions.length!==before)changed=true;
+   for(const [userId,session] of Object.entries(form.sessions||{})){if(now-Number(session.startedAt||0)>sessionTtl){delete form.sessions[userId];changed=true;}}
+  }
+  const active=forms.filter(f=>now-Number(f.lastActivityAt||f.updatedAt||f.createdAt||0)<formTtl);
+  if(active.length!==forms.length){d.applications=active;changed=true;}
+  if(!d.applications.length){d.applications=[blankApplication(null,null)];d.application=d.applications[0];d.activeApplicationId=d.application.id;}
+  else if(!d.applications.some(f=>f.id===d.activeApplicationId)){d.application=d.applications[0];d.activeApplicationId=d.application.id;}
+  const invites=d.invites||{};
+  for(const key of ["joins","leaves"]){for(const [id,entry] of Object.entries(invites[key]||{})){if(now-Number(entry.at||0)>formTtl){delete invites[key][id];changed=true;}}}
+ }
+ if(changed){save();await flushEngagementStorage();}
+ return {changed};
+}
 export async function startEngagementTracking(client){
+ await cleanupEngagementData().catch(error=>console.error("[MOLLY] Error limpiando datos inactivos:",error));
+ const cleanupTimer=setInterval(()=>cleanupEngagementData().catch(error=>console.error("[MOLLY] Error limpiando datos inactivos:",error)),24*60*60*1000);
+ cleanupTimer.unref?.();
  for(const guild of client.guilds.cache.values()){
   try{inviteCache.set(guild.id,await guild.invites.fetch());}catch(e){console.warn("[MOLLY] No pude leer invitaciones de "+guild.id+"; revisa Gestionar servidor:",e.message);}
  }
@@ -411,5 +435,5 @@ export async function submitWebApplication(guildId, respondentId, respondentName
  const name=safe(respondentName,64)||"Participante web";
  const submission={id:Date.now().toString(36)+crypto.randomBytes(4).toString("hex"),userId:null,username:name,respondentName:name,webRespondentId:respondentId,source:"web",answers:answers.map(value=>safe(value,4000)),questions:[...app.questions],status:"pending",createdAt:Date.now()};
  app.submissions.push(submission);touchApplication(app);
- save(); await pendingWrite; return {ok:true,id:submission.id,formId:app.id};
+ save(); await pendingWrite; return {ok:true,id:submission.id,formId:app.id,submission};
 }
