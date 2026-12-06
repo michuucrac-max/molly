@@ -59,7 +59,6 @@ AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estricta
 
 - Mantén `public/help.html`, `release-notes.json` y este README sincronizados.
 - No publiques tokens, credenciales, cookies ni claves de entorno.
-- No añadas archivos privados a la biblioteca de GIF.
 - Verifica los permisos y la jerarquía de roles antes de habilitar sanciones automáticas.
 
 ## Versión 0.40.30
