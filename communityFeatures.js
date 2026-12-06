@@ -357,6 +357,13 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     const targetRow = new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder().setCustomId("molly_dash_channel_target").setPlaceholder("3 · Qué querés configurar").addOptions(targets)
     );
+    if (category === "security" && target === "welcome") {
+      const panelRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("molly_dashboard_open_automod").setLabel("Abrir panel AutoMod").setEmoji("🛡️").setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId("molly_dashboard_open_mod").setLabel("Abrir panel de moderación").setEmoji("🔨").setStyle(ButtonStyle.Secondary)
+      );
+      return [categorySelect, commandSelect, targetRow, panelRow];
+    }
     if(target==="apply"||target==="invites")return [categorySelect,commandSelect,targetRow,...engagementDashboardRows(guildId,target)];
     if(target==="trap_action"){
       const current=config.security?.[guildId]?.trapAction||"ban";
