@@ -74,7 +74,7 @@ import {
 import { handleTicketsInteraction, flushTicketStorage } from "./ticketFeatures.js";
 import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
-import { handleModerationSlash } from "./moderationFeatures.js";
+import { handleModerationSlash, handleModerationComponent } from "./moderationFeatures.js";
 import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionPrefix } from "./interactionFeatures.js";
 import { handleAutoModerationCommand, handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationPrefix, handleAutoModerationComponent } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools } from "./serverToolsFeatures.js";
@@ -793,6 +793,8 @@ client.on(
             if (interactionButtonHandled) return;
             const automodComponentHandled = await handleAutoModerationComponent(interaction);
             if (automodComponentHandled) return;
+            const moderationComponentHandled = await handleModerationComponent(interaction);
+            if (moderationComponentHandled) return;
             const autoModerationHandled = await handleAutoModerationCommand(interaction);
             if (autoModerationHandled) return;
             const multiServerHandled = await handleMultiServerInteraction(interaction);
