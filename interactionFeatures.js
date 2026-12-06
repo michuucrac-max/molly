@@ -217,10 +217,16 @@ const marriage=new SlashCommandBuilder().setName("wedding").setDescription("Sist
  .addSubcommand(s=>s.setName("accept").setDescription("Aceptar una propuesta pendiente."))
  .addSubcommand(s=>s.setName("decline").setDescription("Rechazar una propuesta pendiente."))
  .addSubcommand(s=>s.setName("status").setDescription("Consultar tu estado de boda."));
-const actionSlashCommands = Object.entries(ACTION_DEFINITIONS).map(([name,[label]]) =>
- new SlashCommandBuilder().setName(name).setDescription(label+" a otra persona.")
-  .addUserOption(option=>option.setName("usuario").setDescription("Persona destinataria").setRequired(true)).toJSON()
-);
+// Solo se publican como comandos las acciones dirigidas a otra persona.
+ // Las expresiones que se hacen por cuenta propia (llorar, sonreír, dormir, etc.)
+ // permanecen como categorías internas de la biblioteca, pero no saturan Discord.
+const SELF_ACTIONS = new Set(["blush","cry","smile","laugh","shrug","facepalm","stare","happy","confused","scared","sleep"]);
+const actionSlashCommands = Object.entries(ACTION_DEFINITIONS)
+ .filter(([name])=>!SELF_ACTIONS.has(name))
+ .map(([name,[label]]) =>
+  new SlashCommandBuilder().setName(name).setDescription(label+" a otra persona.")
+   .addUserOption(option=>option.setName("usuario").setDescription("Persona destinataria").setRequired(true)).toJSON()
+ );
 export const interactionSlashCommands=[...actionSlashCommands,marriage.toJSON()];
 function pick(list){return list[Math.floor(Math.random()*list.length)];}
 function validUrl(value){try{const u=new URL(value);return u.protocol==="https:";}catch{return false;}}
@@ -269,7 +275,7 @@ function interactionCountersEmbed(embed,senderName,targetName,action,sender,targ
  const label=pluralLabels[action]||rawLabel+"s";
  const given=Number(sender.actions?.[action]||0);
  const received=Number(target.receivedActions?.[action]||0);
- const compact="-# 📤 "+senderName+" dio "+given+" "+label+"\n-# 📥 "+targetName+" recibió "+received+" "+label;
+ const compact="-# "+senderName+" dio "+given+" "+label+"\n-# "+targetName+" recibió "+received+" "+label;
  const current=embed.data.description||"";
  return embed.setDescription(current+"\n"+compact);
 }
