@@ -42,7 +42,7 @@ function automodPanelRows(guildId,userId,s){
 }
 async function sendAutomodPanel(target,guild,userId,ephemeral){
  const s=settings(guild.id),payload={embeds:[automodPanelEmbed(guild,s)],components:automodPanelRows(guild.id,userId,s),ephemeral};
- if(target.isChatInputCommand?.())await target.reply(payload);else await target.reply({embeds:payload.embeds,components:payload.components});
+ if(target.isChatInputCommand?.())await target.reply(payload);else await target.reply({embeds:payload.embeds,components:payload.components,ephemeral:true});
 }
 
 const recent=new Map(),strikes=new Map(),cooldowns=new Map(),raidJoins=new Map(),activeRaids=new Map();
