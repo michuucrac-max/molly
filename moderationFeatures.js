@@ -7,6 +7,8 @@ const FILE = path.resolve("./moderation-data.json");
 function loadLocal(){try{return JSON.parse(fs.readFileSync(FILE,"utf8"));}catch{return {guilds:{}};}}
 let store = isDatabaseReady() ? (await getStoredJson("moderation-data.json",null) ?? loadLocal()) : loadLocal();
 store.guilds ||= {};
+let moderationDbLoaded = isDatabaseReady();
+async function ensureModerationStore(){if(moderationDbLoaded||!isDatabaseReady())return;const stored=await getStoredJson("moderation-data.json",null);if(stored&&typeof stored==="object"&&!Array.isArray(stored))store=stored;store.guilds ||= {};moderationDbLoaded=true;}
 async function save(){if(isDatabaseReady())await setStoredJson("moderation-data.json",store);const tmp=FILE+".tmp";fs.writeFileSync(tmp,JSON.stringify(store,null,2));fs.renameSync(tmp,FILE);}
 function dataFor(id){store.guilds[id] ||= {cases:[],warnings:[],logChannelId:null,nextCase:1};const d=store.guilds[id];d.cases ||= [];d.warnings ||= [];d.nextCase ||= 1;return d;}
 const cmd=new SlashCommandBuilder().setName("mod").setDescription("Centro de moderación: sanciones, advertencias, canales y registros.")
@@ -46,6 +48,7 @@ async function record(guild,d,action,targetId,moderatorId,reason,extra={}){const
 export async function handleModerationSlash(i){
  if(!i.isChatInputCommand()||i.commandName!=="mod")return false;
  if(!i.guild){await i.reply({content:"Este comando solo funciona dentro de un servidor.",ephemeral:true});return true;}
+ await ensureModerationStore();
  const sub=i.options.getSubcommand(),permission=requiredPerm[sub];
  if(!permission||!has(i,permission)){await i.reply({content:"No tienes el permiso de Discord necesario para esta acción.",ephemeral:true});return true;}
  const d=dataFor(i.guild.id),user=i.options.getUser("usuario"),reason=i.options.getString("motivo")||"Sin motivo indicado";
