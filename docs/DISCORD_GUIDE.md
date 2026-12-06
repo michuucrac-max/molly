@@ -396,10 +396,10 @@ Esta sección amplía el resumen anterior. Cada ejemplo indica qué seleccionar 
 **Ejemplo:** `¡Hola {member}! Te damos la bienvenida a {server}.`
 **Importante:** una variable válida para bienvenida no necesariamente existe en un mensaje de sorteo o ticket.
 
-### `/upload-file archivo` — Enlace de imagen
+### `/upload-file archivo` — Subir cualquier archivo
 **Para qué sirve:** recibe cualquier archivo adjunto y devuelve un enlace público.
 **Pasos:** 1) ejecuta `/upload-file`; 2) adjunta el archivo en `archivo`; 3) comprueba que sea un archivo que puedes compartir y que no contenga información privada; 4) envía; 5) copia el enlace que devuelve Molly.
-**Límite documentado:** 7 MB.
+**Límite documentado:** 20 MB.
 **Privacidad:** el enlace es público. No subas documentos privados, capturas con datos personales ni imágenes que no puedas publicar.
 
 ### `/security` — Estado de seguridad
@@ -866,3 +866,8 @@ Los administradores pueden registrar su servidor de tres formas: desde el botón
 - `/upload-file archivo` reemplaza a `/upload-image` y admite imágenes, GIF, vídeos, documentos y otros adjuntos de hasta 20 MB.
 - Los enlaces generados son públicos; no subas archivos privados o con datos personales.
 - Las futuras interacciones de comunidad por prefijo y la IA están en planificación y todavía no forman parte de esta versión.
+
+
+### Próximas funciones (planificación)
+
+Se está considerando añadir comandos de prefijo para interacciones comunitarias (por ejemplo, abrazos y besos) y una función de IA. Estas funciones todavía no están implementadas ni disponibles en la versión 0.40.20; se documentarán cuando estén listas.
