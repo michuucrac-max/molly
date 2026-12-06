@@ -201,14 +201,14 @@ function editTextModal(customId, title, fields) {
 // =============================================================
 
 export const multiServerSlashCommands = [
-  new SlashCommandBuilder().setName("community-setup")
-    .setDescription("Configurar mensajes anónimos, respuestas, museo y roles")
+  new SlashCommandBuilder().setName("social-config")
+    .setDescription("Abrir el panel de mensajes anónimos, respuestas automáticas, museo y roles persistentes")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   new SlashCommandBuilder().setName("anonimo")
-    .setDescription("Enviar un mensaje anónimo al canal configurado")
+    .setDescription("Publicar un mensaje sin mostrar tu nombre en el canal anónimo configurado")
     .addStringOption(option => option.setName("mensaje").setDescription("Texto que querés publicar anónimamente").setMaxLength(1800).setRequired(true)),
   new SlashCommandBuilder().setName("sugerencia")
-    .setDescription("Enviar una sugerencia al equipo de Molly")
+    .setDescription("Enviar una idea o propuesta directamente al equipo de Molly")
     .addStringOption(option => option.setName("idea").setDescription("Tu sugerencia para Molly").setMaxLength(1800).setRequired(true))
 ].map(command => command.toJSON());
 
@@ -428,7 +428,7 @@ export async function handleMultiServerMemberRemove(member) {
 
 export async function handleMultiServerInteraction(interaction) {
   if (interaction.isChatInputCommand()) {
-    if (interaction.commandName === "community-setup") {
+    if (["social-config","community-setup"].includes(interaction.commandName)) {
       if (!interaction.guild || !isAdmin(interaction)) {
         await interaction.reply({ content: "Necesitás el permiso Gestionar servidor para configurar estos módulos.", ephemeral: true });
         return true;
