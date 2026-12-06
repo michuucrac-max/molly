@@ -411,5 +411,9 @@
   "0.40.46": {
     "title": "Restauración de acciones individuales seleccionadas",
     "description": "• Se restauran /cry, /sleep, /happy y /confused como comandos individuales sin destinatario.\\n• Las demás acciones individuales continúan fuera del menú Slash.\\n• Las interacciones dirigidas a otra persona conservan la opción usuario y el botón Corresponder."
+  },
+  "0.40.47": {
+    "title": "Dashboard: respuesta y textos limpios",
+    "description": "• Los selectores, botones y formularios del dashboard se procesan antes que otros módulos para evitar interacciones sin respuesta.\\n• Se eliminaron los emojis decorativos de los títulos, categorías y textos del panel."
   }
 }
