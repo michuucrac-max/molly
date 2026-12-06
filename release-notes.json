@@ -1,4 +1,8 @@
 {
+  "0.40.27": {
+    "title": "Dashboard centralizado e biblioteca de GIF desde Discord",
+    "description": "• La administración de Molly se concentra en el panel privado /dashboard, con categorías y controles interactivos.\\n• La categoría Seguridad incluye accesos directos a los paneles privados de AutoMod y moderación; Herramientas incluye el creador de embeds.\\n• Los antiguos comandos administrativos duplicados se retiran gradualmente del registro Slash para reducir el menú de comandos.\\n• Los GIF sociales se pueden registrar publicando el nombre de la acción y adjuntando archivos GIF en el canal 1579210470450143403. Los archivos se acumulan por acción y se eliminan duplicados.\\n• Se añaden alias directos de prefijo como m;hug, m;pat, m;kiss y m;cuddle. m;help explica los comandos de prefijo y la biblioteca."
+  },
   "0.40.21": {
     "title": "Inicio de sesión con incorporación voluntaria a la comunidad",
     "description": "• El inicio de sesión con Discord solicita también autorización para incorporar al usuario al servidor oficial de Molly.\\n• Tras autorizar, Molly intenta añadirlo al servidor oficial 1578155596480249927; si ya pertenece, lo reconoce y si falla, el inicio de sesión continúa con una alternativa para unirse manualmente.\\n• La incorporación requiere que el bot esté presente en el servidor y tenga los permisos necesarios.\\n• Se conserva el consentimiento explícito de Discord y no se almacenan tokens OAuth del usuario."
