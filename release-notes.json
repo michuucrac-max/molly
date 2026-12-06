@@ -403,5 +403,9 @@
   "0.40.44": {
     "title": "Contadores compactos para interacciones",
     "description": "• Los contadores muestran el nombre de cada interacción en plural (por ejemplo, «7 caricias»).\\n• Se usa el formato pequeño -# de Discord para los contadores, sin ocupar el texto principal.\\n• Se eliminan los títulos de las publicaciones de interacción y de las respuestas."
+  },
+  "0.40.45": {
+    "title": "Interacciones sociales depuradas y documentación final",
+    "description": "• Se retiran del registro Slash las acciones individuales que no necesitan una persona destinataria, como llorar, sonreír, dormir y otras expresiones similares.\n• Se conservan las interacciones dirigidas a otra persona.\n• Los contadores usan el formato pequeño -# de Discord y se eliminan los emojis de enviado y recibido.\n• Las estadísticas sociales se consultan desde el perfil; se actualizan la ayuda, el manual y el README."
   }
 }
