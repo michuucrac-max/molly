@@ -1577,7 +1577,7 @@ export function mountWebPortal(app, client) {
     const item = directory.servers[guildId];
     const guild = client.guilds.cache.get(guildId);
     if (!item?.verifiedAt || !guild) return res.status(404).json({ error: "Este servidor no tiene una ficha pública disponible." });
-    res.setHeader("Cache-Control", "public, max-age=60");
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
     return res.json({ id: guild.id, name: guild.name, icon: guild.iconURL({ size: 256 }) || "https://cdn.discordapp.com/embed/avatars/" + (Number(guild.id.slice(-1)) % 6) + ".png", discordBanner: guild.bannerURL?.({ size: 1024, extension: "png" }) || null, memberCount: guild.memberCount, description: item.description || "", invite: item.invite || "", website: item.website || "", banner: item.banner || "", tags: item.tags || [], category: item.category || "community", language: item.language || "es", bumpCount: Number(item.bumpCount) || 0, verifiedAt: item.verifiedAt || null, pageStyle: item.pageStyle || {} });
   });
 
