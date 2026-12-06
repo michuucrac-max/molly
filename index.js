@@ -71,6 +71,7 @@ import {
 import { handleTicketsInteraction, flushTicketStorage } from "./ticketFeatures.js";
 import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
+import { handleModerationSlash } from "./moderationFeatures.js";
 import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
 import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove } from "./multiServerFeatures.js";
@@ -307,7 +308,7 @@ const PUBLIC_COMMANDS = [
     { name: "/servers register", description: "Añade este servidor al directorio público de Molly Servers." },
     { name: "/bump", description: "Destaca el servidor en Molly Servers cuando esté disponible." },
     { name: "/bump-reminder", description: "Consulta cuándo llegará el próximo recordatorio de bump." },
-    { name: "/upload-image", description: "Guarda una imagen adjunta y devuelve un enlace público de Discord." }
+    { name: "/upload-file", description: "Guarda imágenes, GIF, vídeos y documentos adjuntos y devuelve un enlace público de Discord." }
 ];
 
 app.get("/api/public-status", (_req, res) => {
@@ -791,6 +792,8 @@ client.on(
             if (engagementHandled) return;
             const engagementDashboardHandled = await handleEngagementDashboardInteraction(interaction);
             if (engagementDashboardHandled) return;
+            const moderationHandled = await handleModerationSlash(interaction);
+            if (moderationHandled) return;
             const serverToolsHandled = await handleServerToolsSlash(interaction);
             if (serverToolsHandled) return;
             const ticketsHandled = await handleTicketsInteraction(interaction);
