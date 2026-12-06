@@ -1245,7 +1245,6 @@ export async function publishDiscordGuideOnVersionUpdate(client) {
 
       const permissions = channel.permissionsFor(client.user);
       const required = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks];
-      if (target.kind === "info") required.push(PermissionFlagsBits.SendMessages);
       if (!permissions?.has(required)) {
         console.error("[MOLLY][INFO] Faltan permisos en " + target.id + ". Se requieren Ver canal, Ver historial, Enviar mensajes y Publicar enlaces.");
         allUpdated = false;
@@ -1256,23 +1255,22 @@ export async function publishDiscordGuideOnVersionUpdate(client) {
       if (target.kind === "docs") {
         if (!guideParts.length) { allUpdated = false; continue; }
 
-        let messages = [];
+        // Combinar IDs guardados con una búsqueda real del historial: el estado puede estar incompleto.
+        const messagesById = new Map();
         const savedIds = Array.isArray(saved.messageIds) ? saved.messageIds : [];
         for (const id of savedIds) {
           const message = await channel.messages.fetch(id).catch(() => null);
-          if (message?.author?.id === client.user.id) messages.push(message);
+          if (message?.author?.id === client.user.id) messagesById.set(message.id, message);
         }
-        if (!messages.length) {
-          messages = await fetchExistingBotMessages(channel, client, message => {
-            const embedText = (message.embeds || []).map(embed =>
-              String(embed.title || "") + " " + String(embed.description || "") + " " + String(embed.footer?.text || "")
-            ).join(" ");
-            const searchable = String(message.content || "") + " " + embedText;
-            return /documentación oficial|documentacion oficial|guía oficial|guia oficial|manual oficial|molly.*documentación|molly.*documentacion/i.test(searchable);
-          });
-        }
-
-        messages.sort((a, b) => a.createdTimestamp - b.createdTimestamp);
+        const discovered = await fetchExistingBotMessages(channel, client, message => {
+          const embedText = (message.embeds || []).map(embed =>
+            String(embed.title || "") + " " + String(embed.description || "") + " " + String(embed.footer?.text || "")
+          ).join(" ");
+          const searchable = String(message.content || "") + " " + embedText;
+          return /molly/i.test(searchable) && /documentación|documentacion|guía|guia|manual|comandos/i.test(searchable);
+        }, 3000);
+        for (const message of discovered) messagesById.set(message.id, message);
+        const messages = [...messagesById.values()].sort((a, b) => a.createdTimestamp - b.createdTimestamp);
         // Crear las partes faltantes y reutilizar las publicaciones existentes.
         while (messages.length < guideParts.length) {
           const nextIndex = messages.length;
@@ -1314,22 +1312,21 @@ export async function publishDiscordGuideOnVersionUpdate(client) {
         });
         if (!complete) allUpdated = false;
       } else {
-        let message = null;
+        // Unir el ID persistido con el historial: el ID guardado podría apuntar a un mensaje antiguo.
+        const infoCandidates = new Map();
         if (saved.messageId) {
-          message = await channel.messages.fetch(saved.messageId).catch(() => null);
-          if (message?.author?.id !== client.user.id) message = null;
+          const storedMessage = await channel.messages.fetch(saved.messageId).catch(() => null);
+          if (storedMessage?.author?.id === client.user.id) infoCandidates.set(storedMessage.id, storedMessage);
         }
-        if (!message) {
-          const matches = await fetchExistingBotMessages(channel, client, candidate => {
-            const embedText = (candidate.embeds || []).map(embed =>
-              String(embed.title || "") + " " + String(embed.description || "") + " " + String(embed.footer?.text || "")
-            ).join(" ");
-            const searchable = String(candidate.content || "") + " " + embedText;
-            return /molly.*(información|informacion|novedades|actualización|actualizacion|versión|version)|información oficial|informacion oficial|novedades oficiales/i.test(searchable);
-          });
-          // Usar la publicación oficial más reciente; la primera era la más antigua.
-          message = matches.at(-1) || null;
-        }
+        const matches = await fetchExistingBotMessages(channel, client, candidate => {
+          const embedText = (candidate.embeds || []).map(embed =>
+            String(embed.title || "") + " " + String(embed.description || "") + " " + String(embed.footer?.text || "")
+          ).join(" ");
+          const searchable = String(candidate.content || "") + " " + embedText;
+          return /MOLLY_INFO_PUBLICATION|molly.*(información|informacion|novedades|actualización|actualizacion|versión|version)|información oficial|informacion oficial|novedades oficiales/i.test(searchable);
+        }, 3000);
+        for (const candidate of matches) infoCandidates.set(candidate.id, candidate);
+        const message = [...infoCandidates.values()].sort((a, b) => a.createdTimestamp - b.createdTimestamp).at(-1) || null;
 
         let notes = {};
         try {
