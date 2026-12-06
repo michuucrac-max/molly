@@ -253,12 +253,23 @@ async function prepareInteractionMedia(url){
  }finally{await fs.promises.rm(dir,{recursive:true,force:true}).catch(()=>{});}
 }
 function interactionCountersEmbed(embed,senderName,targetName,action,sender,target){
- const rawLabel=String(catalog.actions?.[action]?.label||ACTION_DEFINITIONS[action]?.[0]||action).trim().toLowerCase();
- const label=rawLabel.replace(/^./,letter=>letter.toLocaleLowerCase());
+ const rawLabel=String(catalog.actions?.[action]?.label||ACTION_DEFINITIONS[action]?.[0]||action).trim().toLocaleLowerCase();
+ const pluralLabels={
+  hug:"abrazos",kiss:"besos",pat:"caricias",cuddle:"acurrucadas",slap:"bofetadas de broma",
+  handhold:"veces tomados de la mano",bite:"mordisquitos de broma",poke:"toques",wave:"saludos",
+  dance:"bailes",blush:"sonrojos",cry:"llantos",smile:"sonrisas",bonk:"golpecitos de broma",
+  cheer:"ánimos",laugh:"risas",wink:"guiños",nom:"comidas compartidas",love:"muestras de cariño",
+  boop:"boops",comfort:"consuelos",celebrate:"celebraciones",salute:"saludos formales",
+  welcome:"bienvenidas",thank:"agradecimientos",highfive:"choques de cinco",spin:"vueltas",
+  carry:"veces llevando en brazos",feed:"veces dando comida",shrug:"encogimientos de hombros",
+  facepalm:"facepalms",stare:"miradas",handshake:"apretones de manos",fistbump:"choques de puños",
+  nuzzle:"roces de nariz",pout:"pucheros",nod:"asentimientos",clap:"aplausos",happy:"momentos de alegría",
+  confused:"confusiones",scared:"sustos",sleep:"siestas"
+ };
+ const label=pluralLabels[action]||rawLabel+"s";
  const given=Number(sender.actions?.[action]||0);
  const received=Number(target.receivedActions?.[action]||0);
- const compact="📤 **"+senderName+"** dio **"+given+" "+label+"**\n"+
-  "📥 **"+targetName+"** recibió **"+received+" "+label+"**";
+ const compact="-# 📤 "+senderName+" dio "+given+" "+label+"\n-# 📥 "+targetName+" recibió "+received+" "+label;
  const current=embed.data.description||"";
  return embed.setDescription(current+"\n"+compact);
 }
@@ -286,7 +297,7 @@ export async function handleInteractionFeatures(i){
   if(!media){await i.editReply({content:"No pude preparar esta animación para mostrarla dentro del embed. Inténtalo con otro GIF."});return true;}
   registerInteraction(i.user.id,action,target.id,{countGif:true});
   const sender=profile(i.user.id),receiver=profile(target.id);
-  const interactionEmbed=new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 "+(config.label||slashAction[0])+" · Molly")
+  const interactionEmbed=new EmbedBuilder().setColor(0xE8A8D8)
    .setDescription("**"+i.user.username+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+target.username+"**.")
    .setFooter({text:"Molly · Interacciones de la comunidad"});
   interactionEmbed.setImage(media.image);
@@ -343,7 +354,7 @@ export async function handleInteractionFeatureButton(i){
   if(!media){await i.editReply({content:"No pude preparar esta animación para mostrarla dentro del embed."});return true;}
   registerInteraction(i.user.id,action,originalId,{countGif:true});
   const sender=profile(i.user.id),target=profile(originalId);
-  const replyEmbed=new EmbedBuilder().setColor(0xE8A8D8).setTitle("💗 Interacción correspondida")
+  const replyEmbed=new EmbedBuilder().setColor(0xE8A8D8)
    .setDescription("**"+i.user.username+"** también "+(ACTION_VERBS[action]||"interactúa con")+" <@"+originalId+">.")
    .setFooter({text:"Molly · Interacciones de la comunidad"});
   replyEmbed.setImage(media.image);
