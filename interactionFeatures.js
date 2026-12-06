@@ -174,7 +174,7 @@ function findAction(raw){
  return actionNames.find(key=>key===value||String(catalog.actions[key]?.label||"").toLowerCase()===value||(actionAliases[key]||[]).includes(value))||null;
 }
 
-function buttons(action,targetId){return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_interact:"+action+":"+targetId).setLabel("Corresponder").setStyle(ButtonStyle.Primary));}
+function buttons(action,senderId,targetId){return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_interact:"+action+":"+senderId+":"+targetId).setLabel("Corresponder").setStyle(ButtonStyle.Primary));}
 export async function handleInteractionFeatures(i){
  if(!i.isChatInputCommand())return false;
  const slashAction = ACTION_DEFINITIONS[i.commandName];
@@ -189,7 +189,7 @@ export async function handleInteractionFeatures(i){
   await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 "+(config.label||slashAction[0])+" · Molly")
    .setDescription("**"+i.user.username+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+target.username+"**.")
    .setImage(pick(urls)).setFooter({text:"Interacciones conectadas a tu perfil"})],
-   components:[buttons(action,i.user.id)],allowedMentions:{parse:[]}});
+   components:[buttons(action,i.user.id,target.id)],allowedMentions:{parse:[]}});
   return true;
  }
  if(i.commandName==="interactions"){
@@ -230,8 +230,11 @@ export async function handleInteractionFeatures(i){
 export async function handleInteractionFeatureButton(i){
  if(!i.isButton())return false;
  if(i.customId.startsWith("molly_interact:")){
-  const [,action,originalId]=i.customId.split(":");
-  if(i.user.id===originalId){await i.reply({content:"No puedes corresponderte a ti mismo.",ephemeral:true});return true;}
+  const [,action,originalId,targetId]=i.customId.split(":");
+  if(i.user.id!==targetId){await i.reply({content:"Este botón es para la persona que recibió la interacción.",ephemeral:true});return true;}
+  const urls=(catalog.actions?.[action]?.links||[]).filter(validUrl);if(!urls.length){await i.reply({content:"No hay GIF disponibles para esta acción.",ephemeral:true});return true;}
+  registerInteraction(i.user.id,action,originalId,{countGif:true});
+  await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setDescription("**"+i.user.username+"** también "+(ACTION_VERBS[action]||"interactúa con")+" <@"+originalId+">.").setImage(pick(urls))],allowedMentions:{parse:[]}});return true;
   const urls=(catalog.actions?.[action]?.links||[]).filter(validUrl);if(!urls.length){await i.reply({content:"No hay GIF disponibles para esta acción.",ephemeral:true});return true;}
   registerInteraction(i.user.id,action,originalId,{countGif:true});
   await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setDescription("**"+i.user.username+"** ha correspondido **"+action+"** a <@"+originalId+">.").setImage(pick(urls))],allowedMentions:{parse:[]}});return true;
