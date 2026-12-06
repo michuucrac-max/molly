@@ -283,3 +283,469 @@ Utiliza el principio de privilegio mínimo: no concedas Administrador si los per
 - Los enlaces de `/imageurl` son públicos: no subas archivos privados.
 
 Para explicaciones detalladas, tablas, ejemplos de configuración y laboratorios interactivos consulta el [manual web completo](https://mitty-stoz.onrender.com/help).
+
+
+# CATÁLOGO EXTENDIDO DE COMANDOS — REFERENCIA OPERATIVA
+
+Esta sección amplía el resumen anterior. Cada ejemplo indica qué seleccionar en Discord, qué revisar antes de ejecutar y cómo comprobar el resultado. Los nombres entre corchetes describen el tipo de dato esperado; no escribas los corchetes literalmente. Discord muestra los campos reales y sus opciones al abrir el comando.
+
+## A. Comandos generales y navegación
+
+### `/help` — Ayuda inicial
+**Para qué sirve:** presenta los recursos de ayuda y orienta sobre el uso de Molly.
+**Cómo usarlo:** 1) abre un canal donde Molly pueda responder; 2) escribe `/help`; 3) selecciona el comando de Molly; 4) envía sin argumentos si Discord no muestra campos adicionales.
+**Ejemplo:** `/help`.
+**Cuándo usarlo:** cuando no sabes qué módulo buscar. Para explicaciones extensas, usa el manual web.
+**Comprobación:** debe aparecer una respuesta de ayuda; si no aparece, revisa que Molly esté conectada y que el comando esté sincronizado.
+
+### `/dashboard` — Panel de administración
+**Para qué sirve:** abre el panel web de configuración del servidor.
+**Requisitos:** permiso Administrar servidor en Discord y autorización de inicio de sesión en la web.
+**Pasos:** 1) ejecuta `/dashboard`; 2) abre el enlace; 3) inicia sesión con Discord; 4) elige el servidor correcto; 5) entra en el módulo; 6) modifica la configuración; 7) guarda; 8) vuelve a Discord y ejecuta una prueba si existe.
+**Ejemplo:** `/dashboard`.
+**Problemas habituales:** si no aparece el servidor, confirma que tu cuenta puede administrarlo y que Molly está instalada. Si el enlace abre una sesión incorrecta, cierra sesión y vuelve a autenticarte.
+
+### `/ping` — Latencia
+**Para qué sirve:** comprueba la respuesta de Molly y la latencia de conexión.
+**Pasos:** escribe `/ping`, selecciónalo y envíalo. Interpreta el valor como una medición puntual, no como una garantía de disponibilidad futura.
+**Ejemplo:** `/ping`.
+
+### `/invite` — Invitación
+**Para qué sirve:** genera un enlace para añadir Molly a un servidor.
+**Opciones:** `permisos` puede ofrecer `Recomendados` o `Administrador`.
+**Pasos:** 1) ejecuta `/invite`; 2) selecciona los permisos recomendados siempre que sean suficientes; 3) abre el enlace; 4) selecciona el servidor donde tienes permiso para añadir aplicaciones; 5) revisa la pantalla de autorización de Discord.
+**Ejemplos:** `/invite` o `/invite permisos: Recomendados`.
+**Seguridad:** evita conceder Administrador si los permisos específicos bastan.
+
+### `/profile [usuario]` — Perfil de miembro
+**Para qué sirve:** consulta el perfil de Molly de la persona indicada o el tuyo si no seleccionas usuario.
+**Pasos:** 1) ejecuta `/profile`; 2) opcionalmente selecciona `usuario`; 3) envía; 4) revisa los datos públicos y estadísticas que se muestren.
+**Ejemplos:** `/profile` y `/profile usuario: @Alex`.
+**Nota:** la información visible depende de los datos disponibles y de la configuración de privacidad del perfil.
+
+### `/profile-customize` — Personalizar perfil
+**Para qué sirve:** abre el editor del perfil público personal de Molly.
+**Pasos:** 1) ejecuta el comando; 2) completa los campos que muestre el formulario; 3) utiliza enlaces HTTPS para medios admitidos; 4) guarda; 5) vuelve a consultar `/profile`.
+**Nota:** el código admite medios GIF y vídeos MP4, WebM o MOV mediante enlaces HTTPS. Usa únicamente archivos que tengas derecho a compartir.
+
+### `/molly-customize` — Perfil de Molly en el servidor
+**Para qué sirve:** permite personalizar la presentación local de Molly en ese servidor.
+**Pasos:** ejecuta el comando, completa el editor interactivo, previsualiza los cambios y confirma el guardado. La personalización local no debe confundirse con el perfil global de un miembro.
+
+### `/leaderboard` — Clasificación de XP
+**Para qué sirve:** muestra la tabla de experiencia del servidor.
+**Pasos:** ejecuta `/leaderboard`, consulta posiciones y compara los niveles mostrados. Para ver tu progreso individual utiliza `m;rank` o el comando de perfil.
+**Ejemplo:** `/leaderboard`.
+
+### `/placeholders` — Variables de mensajes
+**Para qué sirve:** muestra variables que pueden insertarse en mensajes compatibles.
+**Pasos:** ejecuta `/placeholders`; elige una variable de la lista; cópiala respetando llaves y mayúsculas/minúsculas; pégala en un mensaje del módulo compatible; ejecuta la prueba.
+**Ejemplo:** `¡Hola {member}! Te damos la bienvenida a {server}.`
+**Importante:** una variable válida para bienvenida no necesariamente existe en un mensaje de sorteo o ticket.
+
+### `/imageurl archivo` — Enlace de imagen
+**Para qué sirve:** recibe una imagen adjunta y devuelve un enlace público de CDN.
+**Pasos:** 1) ejecuta `/imageurl`; 2) adjunta el archivo en `archivo`; 3) confirma que sea una imagen apropiada y que no contenga información privada; 4) envía; 5) copia el enlace que devuelve Molly.
+**Límite documentado:** 7 MB.
+**Privacidad:** el enlace es público. No subas documentos privados, capturas con datos personales ni imágenes que no puedas publicar.
+
+### `/security` — Estado de seguridad
+**Para qué sirve:** consulta un resumen del estado de seguridad configurado.
+**Pasos:** ejecuta `/security`, revisa el resumen y, si falta un módulo, abre el dashboard o los comandos de configuración correspondientes.
+
+### `/serverstatus` — Estado del servidor
+**Para qué sirve:** muestra estadísticas generales del servidor disponibles para Molly.
+**Pasos:** ejecuta `/serverstatus` y revisa la información. Las cifras pueden depender de la caché de Discord y de los permisos de lectura.
+
+## B. Comunidad, bienvenida y automatizaciones
+
+### `/configurar bienvenida`
+**Para qué sirve:** abre el panel de configuración de bienvenida.
+**Pasos:** 1) ejecuta `/configurar`; 2) selecciona el subcomando `bienvenida`; 3) sigue los controles interactivos; 4) elige canal y modalidad; 5) define el texto o embed; 6) guarda; 7) prueba desde el dashboard.
+**Recomendación:** crea primero una bienvenida simple y luego añade imagen, rol y plantilla.
+
+### `/community set`
+**Para qué sirve:** configura canales y mensajes de bienvenida, despedida, boosts y logs.
+**Campos principales:** canales `bienvenida`, `despedida`, `boost`, `logs`; textos `mensaje_bienvenida`, `mensaje_despedida`, `mensaje_boost`; títulos y descripciones de embeds; plantillas guardadas.
+**Pasos:** 1) ejecuta `/community set`; 2) selecciona solo los campos que quieres cambiar; 3) elige canales de texto; 4) escribe mensajes cortos y claros; 5) elige una plantilla por nombre exacto cuando corresponda; 6) envía; 7) revisa el estado y ejecuta pruebas.
+**Ejemplo:** `/community set bienvenida: #bienvenidas mensaje_bienvenida: ¡Hola {member}! Bienvenido a {server}.`
+**Nota:** deja sin seleccionar los campos que no deseas modificar.
+
+### `/community thoughts`
+**Para qué sirve:** programa consejos aleatorios de Molly en un canal.
+**Campos:** canal, intervalo en minutos (30–10080) y activar.
+**Pasos:** 1) selecciona un canal de texto; 2) elige un intervalo prudente; 3) activa; 4) envía; 5) comprueba que el canal sea adecuado para mensajes automáticos.
+**Ejemplo:** `/community thoughts canal: #consejos intervalo_minutos: 240 activar: true`.
+**No confundir:** los consejos no cambian el estado o actividad visible del bot.
+
+### `/community status`
+Muestra el estado de la configuración de comunidad. Ejecútalo después de cambiar ajustes para comprobar qué canales y mensajes están configurados.
+
+### `/community-test evento`
+**Para qué sirve:** envía una vista previa de un evento compatible.
+**Eventos:** `welcome`, `welcomeDm`, `goodbye`, `boost`, `logs`.
+**Pasos:** 1) configura el evento; 2) ejecuta `/community-test`; 3) selecciona el evento exacto; 4) envía; 5) revisa el canal o la respuesta de prueba.
+**Ejemplo:** `/community-test evento: welcome`.
+**Límite:** una prueba de DM no puede obligar a Discord a aceptar mensajes privados si el destinatario los tiene bloqueados.
+
+### `/recordatorio` y `/bump`
+`/recordatorio` consulta cuándo corresponde el siguiente recordatorio. `/bump` destaca el servidor en Molly Servers cuando la función esté disponible.
+**Pasos:** ejecuta `/bump` cuando corresponda; espera la confirmación; consulta `/recordatorio` para revisar el siguiente momento. El recordatorio automático se configura en el dashboard.
+**Configuración web:** activa el módulo, comprueba el intervalo (15–10080 minutos), personaliza el texto y guarda.
+
+### Chat Revival
+No es un comando independiente: se configura desde el dashboard. Selecciona el canal de avisos, el rol opcional, el mensaje y el intervalo de inactividad (10–10080 minutos). El sistema registra actividad y evita repetir el aviso continuamente sobre el mismo periodo de inactividad. Menciona únicamente un rol destinado a ese propósito y evita intervalos excesivamente cortos.
+
+### `/invites configurar` y `/invites estado`
+**Configurar:** selecciona un canal de registro, opcionalmente escribe mensajes de entrada y salida con variables como `{member}`, `{inviter}`, `{inviteCode}` y activa el seguimiento.
+**Ejemplo:** `/invites configurar canal: #registros entrada: {member} entró con invitación de {inviter} salida: {member} salió activar: true`.
+**Estado:** `/invites estado` muestra estadísticas disponibles.
+**Permisos:** Molly necesita Gestionar servidor para consultar invitaciones; si no puede leerlas, el invitador puede aparecer como desconocido.
+
+## C. Seguridad, moderación y automatización
+
+### `/verification setup`
+**Para qué sirve:** configura un flujo CAPTCHA para nuevos miembros.
+**Campos:** canal público, rol de verificación, rol temporal opcional, rol final opcional y duración del rol temporal (1–43200 minutos).
+**Pasos:** 1) crea un canal visible para recién llegados; 2) crea roles de acceso restringido y verificado; 3) ejecuta `/verification setup`; 4) selecciona canal y rol; 5) define roles temporales solo si realmente los necesitas; 6) confirma; 7) revisa la jerarquía de roles; 8) prueba con una cuenta de prueba autorizada.
+**Ejemplo:** `/verification setup canal: #verificacion rol: @Verificado`.
+**Precaución:** no retires permisos esenciales del equipo de moderación.
+
+### `/verification status` y `/verification disable`
+`status` permite comprobar los ajustes guardados. `disable` desactiva el sistema. Antes de desactivarlo, asegúrate de tener otro procedimiento para nuevos miembros.
+
+### `/security-config set`
+**Para qué sirve:** configura Honeypot y anti-spam.
+**Campos:** canal trampa, acción (ban o delete), días de historial (0–7), anti-spam, máximo de mensajes (3–20 por ventana de 6 segundos) y timeout (1–1440 minutos).
+**Pasos:** 1) crea un canal trampa que no se use para conversación; 2) ejecuta `/security-config set`; 3) elige acción; 4) ajusta el anti-spam gradualmente; 5) guarda; 6) revisa el estado y los permisos.
+**Ejemplo:** `/security-config set anti_spam: true max_mensajes: 6 timeout_minutos: 10`.
+**Advertencia:** una acción de baneo automática es estricta. Revisa cuidadosamente el canal trampa y considera comenzar con eliminación de mensajes.
+
+### `/security-config status`
+Consulta el estado de Honeypot y anti-spam. Comprueba que el canal trampa y los permisos están correctos antes de confiar en la automatización.
+
+### `/automod configurar` y `/automod estado`
+**Para qué sirve:** controla reglas de spam, enlaces, invitaciones, mayúsculas, menciones y palabras bloqueadas.
+**Pasos:** 1) ejecuta `/automod configurar`; 2) activa solo una regla cada vez; 3) define el timeout; 4) añade palabras bloqueadas separadas por comas si corresponde; 5) guarda; 6) observa resultados y falsos positivos; 7) usa `/automod estado` para revisar.
+**Ejemplo ilustrativo:** `/automod configurar activar: true spam: true invitaciones: true menciones: true timeout: 10`.
+**Buenas prácticas:** documenta qué regla está activa y permite que el equipo revise los casos dudosos.
+
+### `/ban` y `/unban`
+`/ban usuario motivo` aplica un baneo a un miembro. `/unban usuario_id motivo` retira un baneo usando el ID del usuario.
+**Pasos para ban:** 1) confirma la identidad del miembro; 2) revisa el contexto y las reglas del servidor; 3) ejecuta `/ban`; 4) selecciona usuario; 5) escribe un motivo claro; 6) confirma.
+**Ejemplo:** `/ban usuario: @Usuario motivo: Incumplimiento reiterado de las normas`.
+**Pasos para unban:** ejecuta `/unban`, introduce el ID correcto y un motivo administrativo.
+**Permisos:** se requiere permiso de banear miembros y respetar la jerarquía de roles.
+
+### `/purge cantidad` y `/purgeall`
+**Para qué sirve:** elimina mensajes del canal actual.
+**Pasos:** confirma que estás en el canal correcto; revisa el alcance; ejecuta `/purge cantidad: 20` para un lote de 1 a 100 mensajes o `/purgeall` para limpiar hasta 1000 mensajes.
+**Precaución:** estas acciones pueden ser difíciles de revertir. Avisa al equipo y revisa dos veces el canal antes de confirmar.
+
+### `/autoreact add`, `remove` y `list`
+**Para qué sirve:** crea reglas de reacción automática basadas en texto.
+**Añadir:** `/autoreact add palabra: hola emoji: 👋`. Molly reaccionará cuando el texto coincida con la regla implementada.
+**Eliminar:** `/autoreact remove palabra: hola`.
+**Listar:** `/autoreact list`.
+**Consejo:** usa palabras específicas para evitar reacciones no deseadas en conversaciones normales.
+
+### `/tagrole set` y `/tagrole disable`
+Configura el rol que Molly asignará por la etiqueta de servidor cuando la función esté disponible. Ejecuta `/tagrole set rol: @Comunidad`, comprueba la jerarquía y desactívalo con `/tagrole disable` si ya no debe asignarse.
+
+## D. Experiencia, niveles y recompensas
+
+### Comandos de prefijo `m;rank`, `m;top` y `m;daily`
+- `m;rank`: muestra tu nivel y XP; puede aceptar una mención para consultar a otra persona.
+- `m;top` o `m;leaderboard`: muestra la clasificación.
+- `m;daily`: reclama la recompensa diaria de XP, si está disponible.
+**Pasos:** escribe el prefijo vigente seguido del comando; por ejemplo `m;rank`. Si el prefijo fue cambiado, usa el nuevo.
+
+### `/rankup set`
+Configura el canal y el texto que se publica al subir de nivel. El mensaje es obligatorio; título y descripción de embed son opcionales.
+**Pasos:** 1) selecciona el canal de anuncios; 2) escribe el mensaje; 3) agrega un título o descripción si quieres un embed; 4) confirma; 5) sube de nivel o prueba el flujo según las herramientas disponibles.
+**Ejemplo:** `/rankup set canal: #niveles mensaje: ¡Felicidades {member}, alcanzaste el nivel {level}!`.
+
+### `/rankup reward-add` y `/rankup reward-remove`
+Añade o elimina una recompensa de rol por nivel (1–10000).
+**Añadir:** `/rankup reward-add nivel: 10 rol: @Nivel 10`.
+**Eliminar:** `/rankup reward-remove nivel: 10`.
+Comprueba que Molly tenga Administrar roles y que su rol esté por encima del rol de recompensa.
+
+### `/rankup multiplier` y `/rankup multiplier-off`
+Activa un multiplicador de XP de x1 a x10 durante 1–10080 minutos. Ejemplo: `/rankup multiplier valor: 2 duracion_minutos: 120`. Para volver a la ganancia normal, ejecuta `/rankup multiplier-off`. Informa a la comunidad cuándo comienza y termina el evento.
+
+### `/rankup recover canal`
+Importa anuncios de nivel publicados por un bot anterior desde un canal seleccionado. Úsalo solo si el historial contiene mensajes reconocibles y revisa el resultado después de la importación.
+
+## E. Herramientas del servidor
+
+### `/counter crear`, `renombrar`, `listar` y `eliminar`
+**Crear:** elige un canal de voz, tipo de contador, etiqueta y opcionalmente un rol. Tipos documentados: miembros, personas, bots, baneados o miembros que tienen un rol.
+**Ejemplo:** `/counter crear canal: #miembros tipo: members etiqueta: Miembros` (elige el valor exacto que Discord ofrezca).
+**Renombrar:** proporciona el ID del canal y la nueva etiqueta.
+**Listar:** muestra los contadores configurados.
+**Eliminar:** proporciona el ID del canal.
+**Permisos:** Molly necesita Administrar canales para crear o renombrar canales de voz.
+
+### `/counting configurar` y `/counting estado`
+Configura el canal de texto donde la comunidad contará. El inicio opcional admite 1–1.000.000.
+**Pasos:** crea un canal dedicado; ejecuta `/counting configurar`; selecciona canal y número inicial; envía; consulta `/counting estado` para ver el progreso.
+El juego puede validar operaciones matemáticas y secuencias según las reglas implementadas.
+
+### `/voice join` y `/voice leave`
+`join` conecta a Molly al canal de voz donde estás conectado; `leave` la desconecta.
+**Pasos:** entra primero a un canal de voz; ejecuta `/voice join`; comprueba que Molly entró; para desconectarla ejecuta `/voice leave`.
+Molly necesita permisos de Ver canal y Conectar. No ejecutes join si no estás en un canal de voz.
+
+## F. Tickets, postulaciones y formularios
+
+### `/tickets`
+Abre un editor interactivo de tickets.
+**Configuración inicial:** selecciona canal del panel, categoría de creación, canal de logs, hasta cinco roles de soporte, formato del nombre, embed del panel, embed interior y descripciones de tipos.
+**Pasos:** 1) crea una categoría privada; 2) configura roles de soporte; 3) ejecuta `/tickets`; 4) selecciona los canales y roles; 5) ajusta los tipos; 6) publica el panel; 7) prueba la apertura con una cuenta normal; 8) verifica que solo el autor y el equipo vean el canal.
+**Tipos iniciales:** alianzas, afiliaciones, reportes, otro, pedir rol y reclamar recompensa.
+**Cierre:** el equipo puede cerrar el ticket desde sus controles. Mantén el canal de registros privado.
+
+### `/apply editar`, `/apply publicar` y `/apply revisar`
+- `editar`: abre el editor de postulaciones.
+- `publicar`: publica o actualiza el panel.
+- `revisar`: muestra solicitudes pendientes.
+**Pasos:** diseña las preguntas y criterios; guarda el formulario; publica el panel; realiza una prueba; revisa las respuestas desde el comando de revisión.
+**Permisos:** el módulo está destinado a administradores. Restringe los canales donde se almacenan respuestas.
+
+### Formularios del dashboard
+El creador web permite definir título, descripción, modalidad de respuesta, canal de notificaciones y preguntas. Completa los campos, guarda el borrador, publica el formulario y pruébalo con una cuenta normal. Explica a los participantes qué información se solicita y quién puede verla.
+
+## G. Embeds, botones y plantillas
+
+### `/embed create`
+Abre el editor visual para construir un embed. Completa título, descripción, color y los elementos que muestre el editor; revisa la vista previa y publica en el canal elegido.
+**Flujo recomendado:** redacta primero el contenido; separa instrucciones por párrafos; usa enlaces HTTPS; revisa el contraste; previsualiza; publica; guarda el identificador del mensaje si después vas a editarlo.
+
+### `/embed edit mensaje titulo descripcion`
+Edita un embed publicado por Molly. El campo `mensaje` es el ID del mensaje. Añade solo los campos que quieres cambiar.
+**Ejemplo:** `/embed edit mensaje: 123456789012345678 titulo: Normas actualizadas`.
+Comprueba que el mensaje pertenece a Molly y que tienes permiso para administrar embeds.
+
+### `/embed delete mensaje`
+Elimina un embed publicado por Molly usando el ID del mensaje.
+**Precaución:** confirma el mensaje correcto antes de eliminarlo.
+
+### Plantillas y botones del dashboard
+El sistema admite hasta 50 plantillas guardadas. Los límites documentados incluyen título de hasta 256 caracteres y descripción de hasta 4096; pueden añadirse color hexadecimal, imagen HTTPS, miniatura HTTPS y pie de página.
+Los botones pueden dirigir a un canal, abrir una URL HTTPS, mostrar una plantilla privada, mostrar varias plantillas, responder con un mensaje o intentar enviar un DM.
+**Proceso:** crea y guarda la plantilla; configura botones; selecciona el canal; usa Enviar. Guardar no equivale a publicar. Para DMs, la privacidad del usuario sigue aplicando.
+
+## H. Economía y actividades
+
+La economía usa monedas y objetos virtuales. Las recompensas son datos del juego y no representan dinero real ni tienen valor monetario fuera de Molly.
+
+### `/economy`
+Abre la guía del sistema económico. Úsala antes de comenzar para conocer actividades, herramientas y reglas.
+
+### `/balance`
+Muestra tu saldo actual. Ejemplo: `/balance`. También puede utilizarse el alias de prefijo `m;balance`.
+
+### `/bag`
+Abre tu inventario y muestra objetos disponibles. Revisa aquí si tienes herramientas necesarias para minería, pesca o recolección.
+
+### `/shop` y `/buy objeto`
+`/shop` muestra los objetos disponibles. `/buy` requiere seleccionar un objeto válido del menú.
+**Ejemplo:** abre `/shop`, comprueba el precio y luego ejecuta `/buy objeto: Pico gastado` seleccionando la opción exacta.
+No escribas un nombre inventado: utiliza las opciones que Discord ofrece.
+
+### `/work puesto`
+Inicia un trabajo interactivo. Puestos documentados: Maid, Herrero, Panadero, Jardinero y Mensajero.
+**Pasos:** ejecuta `/work`; elige un puesto si aparece la opción; completa la interacción; revisa el resultado y el tiempo de espera.
+**Cooldown predeterminado:** 15 minutos.
+
+### `/mine`, `/fish` y `/gather`
+- `/mine`: minería; requiere pico.
+- `/fish`: pesca; requiere caña.
+- `/gather`: recolección; requiere bolsa.
+**Pasos:** consulta `/bag`; compra la herramienta si falta; ejecuta la actividad; sigue el juego interactivo; revisa los objetos recibidos.
+**Cooldowns predeterminados:** 10 minutos por actividad.
+
+### `/wordgame`
+Inicia un desafío de palabras. Lee la consigna y responde mediante los controles que presente Molly. Si la sesión expira, inicia otra.
+
+### `/openbox`
+Abre una caja disponible y revela su contenido. Comprueba que tienes una caja en el inventario antes de ejecutarlo.
+
+### `/sell`
+Abre el flujo para seleccionar objetos que deseas vender. Revisa cantidades y objetos seleccionados antes de confirmar; algunos objetos pueden ser herramientas útiles.
+
+### `/crime actividad`
+Inicia una aventura ficticia interactiva. Las actividades documentadas incluyen Travesura, Paquete misterioso, Acertijo de la bóveda y Misterio del museo. Elige una opción del selector, sigue el flujo y revisa el resultado.
+**Cooldown predeterminado:** 30 minutos. Se trata de una mecánica de juego ficticia, no de instrucciones sobre actividades reales.
+
+### `/daily` y `/economy-top`
+`/daily` reclama la recompensa diaria de monedas; `/economy-top` muestra la clasificación económica.
+**Consejo:** revisa el saldo antes de comprar y vuelve a consultar el inventario después de una transacción.
+
+### `/market view` y `/market channel`
+`view` muestra el mercado nocturno cuando está abierto. `channel` configura el canal de anuncios.
+El mercado predeterminado puede aparecer entre las 20:00 y las 05:00, hora de Colombia. La disponibilidad depende de la lógica y configuración del evento.
+
+## I. Funciones sociales y comunidad
+
+### `/community-setup`
+Abre el panel de configuración de mensajes anónimos, respuestas automáticas, museo de comunidad y roles persistentes. Revisa cada sección, configura un canal de destino, guarda y prueba las funciones con mensajes apropiados.
+
+### `/anonimo mensaje`
+Publica un mensaje anónimo en el canal que haya configurado la administración. Máximo documentado: 1800 caracteres.
+**Ejemplo:** `/anonimo mensaje: ¡Gracias a todos por participar en el evento!`.
+**Normas:** anónimo no significa libre de reglas. No publiques datos privados, amenazas, acoso ni contenido que infrinja las normas del servidor.
+
+### `/sugerencia idea`
+Envía una propuesta al equipo de Molly. Máximo documentado: 1800 caracteres.
+**Ejemplo:** `/sugerencia idea: Sería útil añadir una sección de preguntas frecuentes al dashboard.`.
+Describe el problema y la mejora deseada con claridad.
+
+### `/updates subscribe` y `/updates unsubscribe`
+`subscribe` activa avisos de novedades por mensaje privado; `unsubscribe` cancela la suscripción.
+**Ejemplos:** `/updates subscribe` y `/updates unsubscribe`.
+Para recibir avisos, permite los mensajes directos de Molly.
+
+### Interacciones sociales de prefijo
+Las interacciones disponibles en `interactions.json` incluyen `hug` (alias `abrazo`), `pat` (alias `palmaditas`), `boop`, `cuddle` (alias `acurrucon`), `poke`, `meow` (alias `miau`), `wave` (alias `saludar`), `highfive` (alias `high`), `dance` (alias `bailar`), `happy` (alias `feliz`), `bonk`, `snuggle`, `blep`, `spin` (alias `girar`), `sleep` (alias `dormir`) y `nom`.
+**Uso:** escribe el prefijo vigente y el nombre de la interacción seguido de la mención del destinatario cuando el comando lo solicite. Ejemplo: `m;hug @Alex`. Algunas acciones incluyen un botón para devolver la interacción. No se puede asumir que todos los alias están habilitados en cada versión.
+
+## J. Prefijo y comandos de texto
+
+### `/prefix`
+Consulta el prefijo actual. Para cambiarlo, utiliza `/prefix nuevo: !`. Para volver al valor predeterminado, usa `/prefix nuevo: reset`.
+**Reglas:** de 1 a 5 caracteres; sin espacios ni menciones.
+**Ejemplo completo:** 1) ejecuta `/prefix`; 2) revisa el prefijo actual; 3) ejecuta `/prefix nuevo: !`; 4) prueba `!help`.
+
+### Ayuda y estado AFK
+- `m;help` o `m;ayuda`: ayuda de comandos con prefijo.
+- `m;afk [motivo]`: registra que estás ausente y un motivo opcional.
+- `m;back` o `m;volver`: elimina tu estado AFK al regresar.
+**Ejemplo:** `m;afk Estaré fuera unos minutos`; al volver, `m;back`.
+
+### XP, perfil y variables con prefijo
+- `m;rank`, `m;nivel`, `m;xp`: consulta el progreso.
+- `m;top`, `m;leaderboard`: clasificación.
+- `m;daily`, `m;diario`: recompensa diaria de XP.
+- `m;tip`, `m;thought`, `m;consejo`: consejo aleatorio.
+- `m;placeholders`, `m;variables`: lista de variables.
+- `m;profile`, `m;perfil`: perfil.
+- `m;imageurl`, `m;imagen`, `m;img`: flujo de enlace de imagen, si está habilitado para el tipo de mensaje.
+**Ejemplo:** `m;rank`.
+
+### Economía con prefijo
+Los alias de texto incluyen `balance/bal`, `inventory/inv/bag`, `wordgame/word`, `openbox`, `work`, `mine/minar`, `fish/pescar`, `gather/recolectar`, `shop/tienda`, `buy/comprar`, `sell/vender`, `crime/crimen`, `econ-daily`, `economy/economia`, `market/mercado` y `economy-top/topmoney`.
+**Secuencia de ejemplo:** `m;balance` → `m;shop` → `m;buy rusty_pickaxe` → `m;mine`. Usa los nombres de objetos y opciones que aparezcan en la tienda; el ejemplo puede variar según el catálogo vigente.
+
+## K. Placeholders: referencia ampliada
+
+| Variable | Significado | Contexto habitual |
+|---|---|---|
+| `{server}`, `{serverName}` | Nombre del servidor | Comunidad |
+| `{serverId}` | ID del servidor | Comunidad |
+| `{serverIcon}` | URL del icono | Comunidad |
+| `{memberCount}` | Miembros actuales | Bienvenida |
+| `{channel}`, `{channelId}` | Canal y su ID | Eventos |
+| `{date}`, `{time}`, `{year}`, `{month}`, `{timestamp}` | Fecha, hora y marca temporal | Eventos |
+| `{member}`, `{user}` | Mención del miembro | Bienvenida |
+| `{username}`, `{globalName}`, `{displayName}` | Nombres de cuenta y presentación | Bienvenida |
+| `{userId}`, `{avatar}` | ID y avatar | Miembro |
+| `{accountCreated}`, `{accountAgeDays}` | Antigüedad de cuenta | Miembro |
+| `{joinedAt}`, `{serverJoinAgeDays}` | Fecha y antigüedad de ingreso | Miembro |
+| `{serverCreatedAt}`, `{serverAgeDays}` | Antigüedad del servidor | Comunidad |
+| `{role}`, `@(rol)` | Mención del rol configurado | Eventos compatibles |
+| `{author}`, `{target}`, `{targetName}` | Autor y objetivo | Interacciones compatibles |
+| `{alliance}`, `{allianceLink}` | Alianza e invitación | Alianzas |
+| `{level}`, `{xp}`, `{nextLevel}` | Progreso de experiencia | Rangos |
+| `{ticketNumber}`, `{ticketType}`, `{ticketDescription}` | Datos del ticket | Tickets |
+| `{inviter}`, `{inviterId}`, `{inviteCode}` | Invitador e invitación | Registro de invitaciones |
+| `{inviteUses}`, `{inviterInvites}`, `{joins}`, `{leaves}` | Estadísticas de invitaciones | Registro de invitaciones |
+
+**Ejemplo de bienvenida completo:**
+```
+¡Hola {member}! Te damos la bienvenida a {server}.
+Ahora somos {memberCount} miembros.
+Tu cuenta fue creada hace {accountAgeDays} días.
+```
+Si una variable permanece escrita con llaves, comprueba que la hayas escrito correctamente y que el evento tenga acceso a ese dato. Los placeholders se expanden solo en los módulos que implementan su sustitución.
+
+## L. Dashboard web: recorrido de configuración
+
+### Acceso y selección del servidor
+Abre el dashboard, inicia sesión con Discord y elige el servidor que quieres administrar. No compartas la sesión ni dejes abierta una cuenta de administración en equipos públicos. Si el servidor no aparece, revisa los permisos de tu cuenta y que Molly esté instalada.
+
+### Eventos de comunidad
+Entra en la sección de eventos y configura por separado bienvenida pública, bienvenida privada, despedida, boost y logs. Para cada evento, comprueba canal, mensaje, rol opcional, título, descripción, color, imagen y plantilla. Guarda los cambios y prueba. La modalidad de bienvenida puede ser pública, privada o ambas; los mensajes privados dependen de la privacidad de cada destinatario.
+
+### Bump y Chat Revival
+En la sección de automatizaciones, activa o desactiva cada función. Define intervalo, canal y mensaje. Para Chat Revival, selecciona el canal de destino y rol que se mencionará, y ajusta el periodo de inactividad. Evita canales de anuncios sensibles o menciones masivas.
+
+### Seguridad y AutoMod
+Configura Honeypot, anti-spam y filtros automáticos de forma gradual. Antes de activar una acción estricta, comprueba el canal trampa, los permisos y el mensaje de advertencia. Revisa periódicamente los resultados para detectar falsos positivos.
+
+### Embeds y formularios
+Crea plantillas con nombres fáciles de reconocer; revisa títulos, descripciones, colores, imágenes y botones. Guarda primero y publica después. En formularios, limita las preguntas a los datos necesarios, explica su finalidad y restringe el canal de respuestas.
+
+### Tickets y postulaciones
+Configura categoría, canal del panel, roles de soporte, canal de logs, tipos de solicitud y embeds. Abre un ticket de prueba desde una cuenta ordinaria. Comprueba que el autor y el equipo de soporte tengan acceso y que otros miembros no puedan leerlo. En postulaciones, publica el panel después de guardar preguntas y revisa las respuestas desde el comando correspondiente.
+
+### XP, invitaciones y herramientas
+Configura el canal de subida de nivel, recompensas, seguimiento de invitaciones, contadores y juego de conteo. Verifica que Molly pueda administrar los canales y roles necesarios. Cambiar la etiqueta o categoría de un canal puede afectar a otras automatizaciones.
+
+## M. Permisos: lista de comprobación por función
+
+| Función | Permisos habituales que Molly necesita |
+|---|---|
+| Respuestas y mensajes automáticos | Ver canal, Leer historial, Enviar mensajes |
+| Embeds | Insertar enlaces |
+| Imágenes y adjuntos | Adjuntar archivos |
+| Moderación | Banear miembros y/o Moderar miembros según la acción |
+| Tickets | Ver canal, Administrar canales, Gestionar permisos de canal |
+| Contadores | Administrar canales |
+| Roles automáticos y recompensas | Administrar roles; rol de Molly por encima del rol asignado |
+| Invitaciones | Gestionar servidor para leer invitaciones |
+| Voz | Ver canal y Conectar |
+| Verificación | Enviar mensajes, insertar enlaces y gestionar roles si aplica |
+| Eventos de miembros | Server Members Intent habilitado en el portal de desarrolladores |
+| Comandos de prefijo | Message Content Intent habilitado cuando la lectura de contenido sea necesaria |
+
+No concedas Administrador por comodidad. Otorga únicamente permisos que cada módulo necesita y revisa la jerarquía de roles.
+
+## N. Solución de problemas detallada
+
+**El comando no aparece:** escribe `/`, busca el nombre exacto, espera la sincronización global de Discord y reinicia el cliente. Comprueba que Molly esté conectada. No confundas comandos de prefijo con Slash.
+
+**Molly responde que no tienes permisos:** comprueba tu permiso de Discord y los permisos configurados en el comando. Ser administrador del servidor no corrige una jerarquía de roles mal configurada.
+
+**No se publica el embed:** revisa Ver canal, Enviar mensajes e Insertar enlaces. Comprueba que el canal no sea de solo lectura para Molly y que el contenido no supere los límites de Discord.
+
+**El DM de bienvenida no llega:** el miembro puede tener los mensajes directos desactivados o bloquear mensajes de miembros del servidor. Prueba con una cuenta que permita DMs y revisa el estado de privacidad.
+
+**La bienvenida pública no llega:** confirma el canal, modalidad, activación, permisos, plantilla seleccionada y formato del mensaje. Usa la prueba de evento y consulta registros del despliegue si la prueba también falla.
+
+**Un rol no se asigna:** comprueba Administrar roles, jerarquía y que el rol no sea administrado por una integración que impida su asignación.
+
+**AutoMod bloquea mensajes normales:** desactiva temporalmente la regla concreta, revisa las palabras o umbrales y vuelve a activarla con un criterio menos estricto.
+
+**El contador no cambia:** comprueba que el canal exista, que sea del tipo admitido y que Molly pueda administrar canales. Algunas cifras requieren cargar miembros o consultar baneos.
+
+**Los tickets son visibles para todos:** revisa los permisos de la categoría, los sobrescritos del canal, el rol de soporte y el acceso heredado. No publiques información sensible hasta completar la prueba.
+
+**El dashboard no guarda:** comprueba la sesión, el servidor seleccionado, los permisos de administración, la conexión web y el estado del servicio. No compartas cookies, tokens ni capturas con credenciales.
+
+## O. Reglas para administradores y responsables del servidor
+
+1. Configura primero un canal privado de registros.
+2. Prueba cada automatización antes de anunciarla.
+3. Mantén un registro de qué roles reciben permisos y por qué.
+4. Evita mensajes automáticos repetitivos y menciones innecesarias.
+5. Publica una explicación de las reglas de moderación para los miembros.
+6. Restringe el acceso a tickets, postulaciones y logs.
+7. No recolectes información personal que no sea necesaria.
+8. Actualiza los embeds y la documentación cuando cambien las funciones.
+9. Revisa los resultados de AutoMod y los falsos positivos.
+10. Si detectas un error, aporta el nombre del comando, la hora aproximada y el mensaje de error; nunca envíes tokens o contraseñas.
+
+---
+**Fin del catálogo extendido.** La lista de comandos puede evolucionar con nuevas versiones. La interfaz Slash de Discord es la referencia final de opciones y campos disponibles.
