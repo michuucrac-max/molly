@@ -72,6 +72,8 @@ import { handleTicketsInteraction, flushTicketStorage } from "./ticketFeatures.j
 import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
 import { handleModerationSlash } from "./moderationFeatures.js";
+import { handleInteractionFeatures, handleInteractionFeatureButton } from "./interactionFeatures.js";
+import { handleAutoModerationCommand, handleAutoModerationMessage } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
 import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove } from "./multiServerFeatures.js";
@@ -528,7 +530,7 @@ client.on(
     Events.MessageCreate,
     async message => {
 
-        // Registrar interacciones publicadas por otros bots antes de ignorar sus mensajes.
+        if (!message.author.bot && message.guild) {\n            try { if (await handleAutoModerationMessage(message)) return; }\n            catch (error) { console.error("[MOLLY][AUTOMOD] Error procesando mensaje:", error); }\n        }\n\n        // Registrar interacciones publicadas por otros bots antes de ignorar sus mensajes.
         if (message.author.bot) {
             try { recordExternalInteraction(message); }
             catch (error) { console.error("[MOLLY] Error registrando interacción externa:", error); }
@@ -786,7 +788,7 @@ client.on(
                 return;
             }
             if (interaction.isChatInputCommand() && interaction.guild) { try { recordEngagement(interaction.guild.id, interaction.user.id, "command"); } catch {} }
-            const multiServerHandled = await handleMultiServerInteraction(interaction);
+            const interactionFeatureHandled = await handleInteractionFeatures(interaction);\n            if (interactionFeatureHandled) return;\n            const interactionButtonHandled = await handleInteractionFeatureButton(interaction);\n            if (interactionButtonHandled) return;\n            const autoModerationHandled = await handleAutoModerationCommand(interaction);\n            if (autoModerationHandled) return;\n            const multiServerHandled = await handleMultiServerInteraction(interaction);
             if (multiServerHandled) return;
             const engagementHandled = await handleEngagementInteraction(interaction);
             if (engagementHandled) return;
