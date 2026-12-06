@@ -36,21 +36,21 @@ const PROFILE_PATH = "./profile.json";
 const UTILITY_PATH = "./utility.json";
 const embedDrafts = new Map();
 const imageUrlCooldowns = new Map();
-const IMAGE_URL_MAX_BYTES = 7 * 1024 * 1024;
+const IMAGE_URL_MAX_BYTES = 20 * 1024 * 1024;
 const IMAGE_STORAGE_CHANNEL_ID = process.env.MOLLY_IMAGE_CHANNEL_ID || "";
 
-async function uploadImageToDiscord(client, buffer, contentType = "image/png") {
+async function uploadFileToDiscord(client, buffer, originalName = "archivo.bin", contentType = "application/octet-stream") {
     if (!IMAGE_STORAGE_CHANNEL_ID) {
         throw new Error("Falta configurar MOLLY_IMAGE_CHANNEL_ID con el ID del canal privado de almacenamiento.");
     }
     if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
-        throw new Error("La imagen está vacía o no se pudo descargar.");
+        throw new Error("El archivo está vacío o no se pudo descargar.");
     }
     const normalizedType = String(contentType || "").split(";")[0].trim().toLowerCase();
     const extensions = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif", "image/avif": "avif" };
     const extension = extensions[normalizedType];
     if (!extension) throw new Error("Formato no compatible. Usa PNG, JPG, WEBP, GIF o AVIF.");
-    if (buffer.length > IMAGE_URL_MAX_BYTES) throw new Error("La imagen supera el límite de 7 MB.");
+    if (buffer.length > IMAGE_URL_MAX_BYTES) throw new Error("El archivo supera el límite de 20 MB.");
     const channel = await client.channels.fetch(IMAGE_STORAGE_CHANNEL_ID);
     if (!channel?.isTextBased?.() || typeof channel.send !== "function") {
         throw new Error("El canal configurado para almacenar imágenes no existe o no permite enviar archivos.");
@@ -1330,16 +1330,16 @@ export async function handleCommand(
         return;
     }
 
-    if (["imageurl", "imagen", "img"].includes(normalized)) {
-        let attachment = message.attachments.find(item => item.contentType?.startsWith("image/")) || null;
+    if (["fileurl", "upload", "uploadfile", "imageurl", "imagen", "img"].includes(normalized)) {
+        let attachment = message.attachments.first() || null;
         if (!attachment && message.reference) {
             try {
                 const replied = await message.fetchReference();
-                attachment = replied.attachments.find(item => item.contentType?.startsWith("image/")) || null;
+                attachment = replied.attachments.first() || null;
             } catch {}
         }
         if (!attachment) {
-            await message.reply("📷 Adjuntá una imagen o respondé a un mensaje que tenga una imagen adjunta y volvé a usar `m;imageurl`.");
+            await message.reply("📎 Adjuntá cualquier archivo (imagen, GIF, vídeo o documento), o responde a un mensaje con un archivo, y usa `m;fileurl`.");
             return;
         }
         const cooldown = checkImageUrlCooldown(message.author.id);
@@ -1347,19 +1347,19 @@ export async function handleCommand(
         try {
             const source = new URL(attachment.url);
             if (!["cdn.discordapp.com", "media.discordapp.net"].includes(source.hostname)) {
-                throw new Error("La imagen debe ser un archivo adjunto de Discord.");
+                throw new Error("El archivo debe ser un adjunto de Discord.");
             }
             const downloaded = await fetch(source, { signal: AbortSignal.timeout(20000) });
             if (!downloaded.ok) throw new Error("Discord ya no permite descargar ese adjunto. Volvé a adjuntar la imagen.");
             const contentLength = Number(downloaded.headers.get("content-length") || 0);
-            if (contentLength > IMAGE_URL_MAX_BYTES) throw new Error("La imagen supera el límite de 7 MB.");
-            const contentType = downloaded.headers.get("content-type") || attachment.contentType;
+            if (contentLength > IMAGE_URL_MAX_BYTES) throw new Error("El archivo supera el límite de 20 MB.");
+            const contentType = downloaded.headers.get("content-type") || attachment.contentType || "application/octet-stream";
             const buffer = Buffer.from(await downloaded.arrayBuffer());
-            if (buffer.length > IMAGE_URL_MAX_BYTES) throw new Error("La imagen supera el límite de 7 MB.");
-            const permanentUrl = await uploadImageToDiscord(message.client, buffer, contentType);
-            await message.reply({ content: "🔗 **Enlace CDN de Discord:**\n" + permanentUrl + "\n_El archivo queda visible públicamente._" });
+            if (buffer.length > IMAGE_URL_MAX_BYTES) throw new Error("El archivo supera el límite de 20 MB.");
+            const permanentUrl = await uploadFileToDiscord(message.client, buffer, attachment.name || "archivo.bin", contentType);
+            await message.reply({ content: "🔗 **Enlace público del archivo:**\n" + permanentUrl + "\n_El archivo queda visible públicamente._" });
         } catch (error) {
-            await message.reply("⚠️ No pude guardar la imagen: " + String(error.message || "error desconocido").slice(0, 350));
+            await message.reply("⚠️ No pude guardar el archivo: " + String(error.message || "error desconocido").slice(0, 350));
         }
         return;
     }
@@ -1456,7 +1456,7 @@ export async function handleSlashCommand(interaction) {
         await interaction.reply({ embeds: [embed], ephemeral: true });
         return true;
     }
-    if (command === "upload-image" || command === "imageurl") {
+    if (command === "upload-file" || command === "upload-image" || command === "imageurl") {
         const attachment = interaction.options.getAttachment("archivo");
         if (!attachment?.contentType?.startsWith("image/")) {
             await interaction.reply({ content: "Adjuntá una imagen para obtener su enlace CDN de Discord.", ephemeral: false });
@@ -1473,11 +1473,11 @@ export async function handleSlashCommand(interaction) {
             const downloaded = await fetch(source, { signal: AbortSignal.timeout(20000) });
             if (!downloaded.ok) throw new Error("Discord ya no permite descargar ese adjunto. Adjuntá la imagen nuevamente.");
             const contentLength = Number(downloaded.headers.get("content-length") || 0);
-            if (contentLength > IMAGE_URL_MAX_BYTES) throw new Error("La imagen supera el límite de 7 MB.");
+            if (contentLength > IMAGE_URL_MAX_BYTES) throw new Error("El archivo supera el límite de 20 MB.");
             const contentType = downloaded.headers.get("content-type") || attachment.contentType;
             const buffer = Buffer.from(await downloaded.arrayBuffer());
             if (buffer.length > IMAGE_URL_MAX_BYTES) throw new Error("La imagen supera el límite de 7 MB.");
-            const permanentUrl = await uploadImageToDiscord(interaction.client, buffer, contentType);
+            const permanentUrl = await uploadFileToDiscord(interaction.client, buffer, attachment.name || "archivo.bin", contentType);
             await interaction.editReply("🔗 **Enlace CDN de Discord:**\n" + permanentUrl + "\n_El archivo queda visible públicamente._");
         } catch (error) {
             await interaction.editReply("⚠️ No pude guardar la imagen: " + String(error.message || "error desconocido").slice(0, 350));
