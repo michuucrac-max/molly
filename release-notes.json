@@ -359,5 +359,9 @@
   "0.40.33": {
     "title": "Interacciones Slash y bump verificado",
     "description": "• Las acciones sociales ahora se ejecutan con comandos Slash directos como /hug, /kiss, /cuddle y /wave.\\n• Las estadísticas de interacciones se guardan en el perfil compartido de Molly y aparecen en Discord y en la web.\\n• Los bumps confirmados por DISBOARD siguen actualizando el recordatorio del servidor, pero nunca incrementan el contador de Molly Servers.\\n• El comando /bump de Molly Servers solo registra servidores que estén publicados y verificados en el directorio.\\n• El dashboard de Discord presenta una vista general renovada y mantiene las herramientas de administración agrupadas por categorías.\\n• La sincronización global elimina nombres duplicados y limpia registros antiguos por servidor."
+  },
+  "0.40.34": {
+    "title": "Dashboard más claro y registro simplificado",
+    "description": "Se reorganizaron las categorías del dashboard de Discord y de la web, el registro de Molly Servers ahora usa /register y los mensajes de interacciones tienen frases más naturales."
   }
 }
