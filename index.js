@@ -794,6 +794,10 @@ client.on(
                 return;
             }
             if (interaction.isChatInputCommand() && interaction.guild) { try { recordEngagement(interaction.guild.id, interaction.user.id, "command"); } catch {} }
+            if ((interaction.isButton() || interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() || interaction.isModalSubmit()) && String(interaction.customId || "").startsWith("molly_dash_")) {
+                const dashboardHandled = await handleDashboardInteraction(interaction);
+                if (dashboardHandled) return;
+            }
             const interactionFeatureHandled = await handleInteractionFeatures(interaction);
             if (interactionFeatureHandled) return;
             const interactionButtonHandled = await handleInteractionFeatureButton(interaction);
