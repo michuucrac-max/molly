@@ -610,8 +610,6 @@ Inicia un trabajo interactivo. Puestos documentados: Maid, Herrero, Panadero, Ja
 ### `/wordgame`
 Inicia un desafío de palabras. Lee la consigna y responde mediante los controles que presente Molly. Si la sesión expira, inicia otra.
 
-### `/openbox`
-Abre una caja disponible y revela su contenido. Comprueba que tienes una caja en el inventario antes de ejecutarlo.
 
 ### `/sell`
 Abre el flujo para seleccionar objetos que deseas vender. Revisa cantidades y objetos seleccionados antes de confirmar; algunos objetos pueden ser herramientas útiles.
@@ -624,9 +622,6 @@ Inicia una aventura ficticia interactiva. Las actividades documentadas incluyen 
 `/coin-daily` reclama la recompensa diaria de monedas; `/coin-leaderboard` muestra la clasificación económica.
 **Consejo:** revisa el saldo antes de comprar y vuelve a consultar el inventario después de una transacción.
 
-### `/market view` y `/market channel`
-`view` muestra el mercado nocturno cuando está abierto. `channel` configura el canal de anuncios.
-El mercado predeterminado puede aparecer entre las 20:00 y las 05:00, hora de Colombia. La disponibilidad depende de la lógica y configuración del evento.
 
 ## I. Funciones sociales y comunidad
 
