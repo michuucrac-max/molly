@@ -468,8 +468,31 @@ client.once(
         startServerTools(readyClient);
         await startEngagementTracking(readyClient);
 
-        // Sincronizar las publicaciones existentes una sola vez, después de iniciar los servicios.
-        await publishDiscordGuideOnVersionUpdate(readyClient);
+        // Sincronizar al iniciar y reintentar si Discord, la red o los permisos impiden completar.
+        let publicationSyncRunning = false;
+        const syncPublications = async () => {
+            if (publicationSyncRunning) return false;
+            publicationSyncRunning = true;
+            try {
+                return await publishDiscordGuideOnVersionUpdate(readyClient);
+            } catch (error) {
+                console.error("[MOLLY][PUBLICATIONS] Error inesperado:", error.stack || error.message);
+                return false;
+            } finally {
+                publicationSyncRunning = false;
+            }
+        };
+        const initialPublicationSync = await syncPublications();
+        if (!initialPublicationSync) {
+            const publicationRetry = setInterval(async () => {
+                if (await syncPublications()) {
+                    clearInterval(publicationRetry);
+                    console.log("[MOLLY][PUBLICATIONS] Sincronización recuperada; se detienen los reintentos.");
+                }
+            }, 60_000);
+            publicationRetry.unref?.();
+            console.warn("[MOLLY][PUBLICATIONS] Se reintentará cada 60 segundos hasta completar.");
+        }
 
         if (profileSyncInterval) clearInterval(profileSyncInterval);
         if (process.env.GITHUB_TOKEN) {
