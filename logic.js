@@ -46,18 +46,16 @@ async function uploadFileToDiscord(client, buffer, originalName = "archivo.bin",
     if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
         throw new Error("El archivo está vacío o no se pudo descargar.");
     }
-    const normalizedType = String(contentType || "").split(";")[0].trim().toLowerCase();
-    const extensions = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif", "image/avif": "avif" };
-    const extension = extensions[normalizedType];
-    if (!extension) throw new Error("Formato no compatible. Usa PNG, JPG, WEBP, GIF o AVIF.");
+    const normalizedType = String(contentType || "application/octet-stream").split(";")[0].trim().toLowerCase();
+    const safeName = String(originalName || "archivo.bin").replace(/[\\/\\0-\\x1f]/g, "_").replace(/[^\\w.()\\- ]/g, "_").slice(0, 120) || "archivo.bin";
     if (buffer.length > IMAGE_URL_MAX_BYTES) throw new Error("El archivo supera el límite de 20 MB.");
     const channel = await client.channels.fetch(IMAGE_STORAGE_CHANNEL_ID);
     if (!channel?.isTextBased?.() || typeof channel.send !== "function") {
-        throw new Error("El canal configurado para almacenar imágenes no existe o no permite enviar archivos.");
+        throw new Error("El canal configurado para almacenar archivos no existe o no permite adjuntos.");
     }
     const stored = await channel.send({
-        content: "🗂️ Imagen almacenada por /upload-image.",
-        files: [{ attachment: buffer, name: "molly-image-" + Date.now() + "." + extension }]
+        content: "🗂️ Archivo almacenado por /upload-file.",
+        files: [{ attachment: buffer, name: "molly-" + Date.now() + "-" + safeName }]
     });
     const uploaded = stored.attachments.first();
     if (!uploaded?.url) throw new Error("Discord no devolvió el enlace del archivo almacenado.");
@@ -1343,7 +1341,7 @@ export async function handleCommand(
             return;
         }
         const cooldown = checkImageUrlCooldown(message.author.id);
-        if (cooldown) { await message.reply("⏳ Esperá " + cooldown + " segundos antes de guardar otra imagen."); return; }
+        if (cooldown) { await message.reply("⏳ Esperá " + cooldown + " segundos antes de guardar otro archivo."); return; }
         try {
             const source = new URL(attachment.url);
             if (!["cdn.discordapp.com", "media.discordapp.net"].includes(source.hostname)) {
@@ -1471,16 +1469,16 @@ export async function handleSlashCommand(interaction) {
                 throw new Error("El archivo debe ser un adjunto de Discord.");
             }
             const downloaded = await fetch(source, { signal: AbortSignal.timeout(20000) });
-            if (!downloaded.ok) throw new Error("Discord ya no permite descargar ese adjunto. Adjuntá la imagen nuevamente.");
+            if (!downloaded.ok) throw new Error("Discord ya no permite descargar ese adjunto. Adjuntá el archivo nuevamente.");
             const contentLength = Number(downloaded.headers.get("content-length") || 0);
             if (contentLength > IMAGE_URL_MAX_BYTES) throw new Error("El archivo supera el límite de 20 MB.");
             const contentType = downloaded.headers.get("content-type") || attachment.contentType;
             const buffer = Buffer.from(await downloaded.arrayBuffer());
-            if (buffer.length > IMAGE_URL_MAX_BYTES) throw new Error("La imagen supera el límite de 7 MB.");
+            if (buffer.length > IMAGE_URL_MAX_BYTES) throw new Error("El archivo supera el límite de 20 MB.");
             const permanentUrl = await uploadFileToDiscord(interaction.client, buffer, attachment.name || "archivo.bin", contentType);
-            await interaction.editReply("🔗 **Enlace CDN de Discord:**\n" + permanentUrl + "\n_El archivo queda visible públicamente._");
+            await interaction.editReply("🔗 **Enlace público del archivo:**\n" + permanentUrl + "\n_El archivo queda visible públicamente._");
         } catch (error) {
-            await interaction.editReply("⚠️ No pude guardar la imagen: " + String(error.message || "error desconocido").slice(0, 350));
+            await interaction.editReply("⚠️ No pude guardar el archivo: " + String(error.message || "error desconocido").slice(0, 350));
         }
         return true;
     }
