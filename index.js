@@ -430,6 +430,57 @@ client.once(
         await initializeDatabase();
         // Retire any old encrypted Spotify credentials left by the removed integration.
         await setStoredJson("molly-spotify-connection", null).catch(error => console.warn("[MOLLY] No se pudo limpiar la antigua conexión Spotify:", error.message));
+        // Publicación única de la guía completa en el canal oficial de documentación.
+        // El progreso se conserva en PostgreSQL para evitar duplicados entre reinicios.
+        try {
+            const publicationKey = "molly-discord-guide-publication-v2";
+            const publication = await getStoredJson(publicationKey, { completed: false, nextIndex: 0, messageIds: [] });
+
+            if (!publication.completed) {
+                const docsPath = path.join(__dirname, "docs", "DISCORD_GUIDE.md");
+                const guide = fs.readFileSync(docsPath, "utf8").trim();
+                const rawChunks = [];
+                let currentChunk = "";
+
+                for (const line of guide.split("\n")) {
+                    const pieces = line.length > 1700 ? (line.match(/.{1,1700}/g) || [line]) : [line];
+                    for (const piece of pieces) {
+                        const candidate = currentChunk ? currentChunk + "\n" + piece : piece;
+                        if (candidate.length > 1750 && currentChunk) {
+                            rawChunks.push(currentChunk);
+                            currentChunk = piece;
+                        } else {
+                            currentChunk = candidate;
+                        }
+                    }
+                }
+                if (currentChunk) rawChunks.push(currentChunk);
+
+                const channel = await readyClient.channels.fetch("1578938347261534218");
+                if (!channel?.isTextBased() || !channel.permissionsFor(readyClient.user)?.has(PermissionFlagsBits.SendMessages)) {
+                    throw new Error("El canal de documentación no está disponible o Molly no tiene permiso para enviar mensajes.");
+                }
+
+                for (let i = Number(publication.nextIndex) || 0; i < rawChunks.length; i++) {
+                    const header = "**Molly | Manual oficial — Parte " + (i + 1) + "/" + rawChunks.length + "**\n";
+                    const message = await channel.send({
+                        content: header + rawChunks[i],
+                        allowedMentions: { parse: [] }
+                    });
+                    publication.messageIds = [...(publication.messageIds || []), message.id];
+                    publication.nextIndex = i + 1;
+                    await setStoredJson(publicationKey, publication);
+                }
+
+                publication.completed = true;
+                publication.completedAt = new Date().toISOString();
+                await setStoredJson(publicationKey, publication);
+                console.log("[MOLLY] Guía oficial publicada en " + rawChunks.length + " mensajes.");
+            }
+        } catch (error) {
+            console.error("[MOLLY] No se pudo publicar la guía oficial en Discord:", error);
+        }
+
 
         // =====================================================
         // 💾 CARGAR PERFILES
