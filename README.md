@@ -38,7 +38,7 @@ La guía `m;help` enumera los comandos de prefijo, alias y ejemplos.
 
 ## Bumps y directorio\n\nLos mensajes de confirmación de DISBOARD solo actualizan el recordatorio de bump del servidor. No incrementan las estadísticas de Molly Servers. El comando `/bump` de Molly registra un bump del directorio únicamente si el servidor está publicado y verificado.\n\n## Interacciones sociales
 
-Las acciones sociales usan comandos Slash directos: `/hug`, `/kiss`, `/pat`, `/cuddle`, `/highfive`, `/handhold`, `/wave`, `/dance`, `/wink`, `/cheer`, `/love`, `/poke`, `/slap`, `/bite`, `/bonk`, `/nom`, `/boop`, `/comfort`, `/celebrate`, `/salute`, `/welcome`, `/thank`, `/spin`, `/carry`, `/feed`, `/handshake`, `/fistbump`, `/nuzzle`, `/pout`, `/nod` y `/clap`. Cada comando solicita la persona destinataria. Las acciones individuales como llorar, sonreír o dormir no se publican como comandos. Las estadísticas se consultan desde `/profile`.
+Las acciones sociales usan comandos Slash directos: `/hug`, `/kiss`, `/pat`, `/cuddle`, `/highfive`, `/handhold`, `/wave`, `/dance`, `/wink`, `/cheer`, `/love`, `/poke`, `/slap`, `/bite`, `/bonk`, `/nom`, `/boop`, `/comfort`, `/celebrate`, `/salute`, `/welcome`, `/thank`, `/spin`, `/carry`, `/feed`, `/handshake`, `/fistbump`, `/nuzzle`, `/pout`, `/nod` y `/clap`. Cada comando solicita la persona destinataria. Se conservan <code>/cry</code>, <code>/sleep</code>, <code>/happy</code> y <code>/confused</code> como acciones individuales sin destinatario; las demás acciones individuales no se publican. Las estadísticas se consultan desde `/profile`.
 
 Las acciones actualizan el registro central del perfil de Molly, de modo que sus estadísticas quedan disponibles en Discord y en la web.
 ## Seguridad
