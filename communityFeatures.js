@@ -437,6 +437,11 @@ export async function registerDashboard(client) {
     // Put /dashboard first so members can discover the main administration panel.
     activeCommands.sort((a, b) => (a.name === "dashboard" ? -1 : b.name === "dashboard" ? 1 : 0));
 
+    const counterCommand = activeCommands.find(command => command.name === "counter");
+    const counterCreate = counterCommand?.options?.find(option => option.type === 1 && option.name === "crear");
+    if (!counterCreate?.options?.some(option => option.name === "categoria" && option.type === 7)) {
+      throw new Error("La definición activa de /counter crear no contiene la opción de categoría.");
+    }
     // Publicar la lista completa en el endpoint GLOBAL de Discord.
     // PUT reemplaza la lista global anterior y evita mantener versiones duplicadas.
     const globalRoute = Routes.applicationCommands(client.user.id);
@@ -449,16 +454,21 @@ export async function registerDashboard(client) {
     console.log("[MOLLY] Comandos GLOBAL sincronizados y verificados: " +
       publishedGlobal.map(command => `/${command.name}`).join(", "));
 
-    // Retirar las copias por servidor que se publicaban antes.
-    // Se limpian servidores actuales y los IDs heredados de configuración.
+    // Sincronizar también por servidor para que los cambios de opciones, como
+    // /counter crear categoria, aparezcan inmediatamente sin esperar la caché global.
     for (const guildId of guildIds) {
       try {
         const guildRoute = Routes.applicationGuildCommands(client.user.id, guildId);
-        await rest.put(guildRoute, { body: [] });
-        console.log(`[MOLLY] Comandos locales retirados de ${guildId}; se usarán los globales.`);
+        await rest.put(guildRoute, { body: activeCommands });
+        const publishedGuild = await rest.get(guildRoute);
+        const guildCounter = publishedGuild.find(command => command.name === "counter");
+        const guildCreate = guildCounter?.options?.find(option => option.type === 1 && option.name === "crear");
+        if (!guildCreate?.options?.some(option => option.name === "categoria" && option.type === 7)) {
+          throw new Error("Discord no confirmó la opción categoria en /counter crear.");
+        }
+        console.log(`[MOLLY] Comandos sincronizados y verificados para ${guildId} (incluye /counter categoria).`);
       } catch (error) {
-        // Si el bot ya no está en un servidor, Discord puede rechazar la limpieza.
-        console.warn(`[MOLLY] No se pudieron retirar comandos locales de ${guildId}:`, error.message);
+        console.warn(`[MOLLY] No se pudieron sincronizar los comandos de ${guildId}:`, error.message);
       }
     }
   } catch (error) {
