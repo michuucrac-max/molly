@@ -49,7 +49,9 @@ Las acciones sociales se ejecutan con comandos directos de prefijo. Molly selecc
 
 `m;interactions [@usuario]` consulta las estadísticas. No existe un comando genérico `m;interact`: cada acción tiene su propio comando directo.
 
-La administración de la biblioteca social es una función interna y no forma parte de la documentación pública de uso.\n\n## Seguridad
+La administración de la biblioteca social es una función interna y no forma parte de la documentación pública de uso.
+
+## Seguridad
 
 AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estrictas, revisa los umbrales y las excepciones. Las acciones automáticas se registran en expedientes de moderación. Comprueba que Molly tenga permisos suficientes y que su rol esté por encima de los roles que deba gestionar.
 
@@ -60,13 +62,20 @@ AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estricta
 - No añadas archivos privados a la biblioteca de GIF.
 - Verifica los permisos y la jerarquía de roles antes de habilitar sanciones automáticas.
 
-## Versión 0.40.30\n\n- AutoMod, moderación manual y registros se reúnen en un único centro privado del dashboard con tres vistas.\n- Se retiran los paneles y comandos administrativos separados de AutoMod y moderación.\n- Se eliminan los comandos sociales genéricos duplicados; las acciones se ejecutan mediante comandos directos.\n- Se unifica el alias wavehand con wave y se corrige la definición duplicada de highfive.\n- Se actualizan el manual web, las novedades y la ayuda de prefijo.\n\n## Versión 0.40.28
+## Versión 0.40.30
+
+- AutoMod, moderación manual y registros se reúnen en un único centro privado del dashboard con tres vistas.
+- Se retiran los paneles y comandos administrativos separados de AutoMod y moderación.
+- Se eliminan los comandos sociales genéricos duplicados; las acciones se ejecutan mediante comandos directos.
+- Se unifica el alias wavehand con wave y se corrige la definición duplicada de highfive.
+- Se actualizan el manual web, las novedades y la ayuda de prefijo.
+
+## Versión 0.40.28
 
 - El panel privado de moderación, accesible desde `/dashboard`, incorpora botones y formularios para advertir, aplicar o retirar timeout, expulsar, banear, consultar/limpiar advertencias y limpiar mensajes.
 - Se conservan las comprobaciones de permisos, jerarquía de roles y registro de expedientes.
 - La biblioteca social admite una cantidad ilimitada de GIF por acción y amplía el catálogo de interacciones.
 - Se centralizan más opciones administrativas en el panel privado `/dashboard`.
-- Se agregan accesos directos desde Seguridad a los paneles privados de AutoMod y moderación.
 - Se agrega el acceso al creador de embeds desde Herramientas.
 - Se añaden comandos sociales directos como `m;hug`, `m;pat` y `m;kiss`.
 - Se actualiza `m;help` con la guía de comandos de prefijo.
