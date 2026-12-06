@@ -180,10 +180,12 @@ export async function handleInteractionFeatures(i){
   return true;
  }
  if(i.commandName==="interactions"){
-  const target=i.options.getUser("usuario")||i.user,p=profile(target.id);
-  const summary=Object.entries(p.actions||{}).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>"• "+(catalog.actions[k]?.label||k)+": "+v).join(" · ");
+  const target=i.options.getUser("usuario")||i.user,p=getProfile(target.id);
+  const given=Object.values(p.interactions?.given||{}).reduce((sum,count)=>sum+(Number(count)||0),0);
+  const received=Object.values(p.interactions?.received||{}).reduce((sum,count)=>sum+(Number(count)||0),0);
+  const summary=Object.entries(p.interactions?.given||{}).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,10).map(([key,count])=>"• "+(catalog.actions[key]?.label||key)+": "+count).join(" · ");
   await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interacciones de "+target.username)
-   .addFields({name:"Enviadas",value:String(p.given),inline:true},{name:"Recibidas",value:String(p.received),inline:true})
+   .addFields({name:"Enviadas",value:String(given),inline:true},{name:"Recibidas",value:String(received),inline:true},{name:"GIF enviados",value:String(p.gifs?.sent||0),inline:true})
    .setDescription(summary||"Aún no hay interacciones registradas.")],ephemeral:true});
   return true;
  }
@@ -218,7 +220,7 @@ export async function handleInteractionFeatureButton(i){
   const [,action,originalId]=i.customId.split(":");
   if(i.user.id===originalId){await i.reply({content:"No puedes corresponderte a ti mismo.",ephemeral:true});return true;}
   const urls=(catalog.actions?.[action]?.links||[]).filter(validUrl);if(!urls.length){await i.reply({content:"No hay GIF disponibles para esta acción.",ephemeral:true});return true;}
-  const sender=profile(i.user.id),receiver=profile(originalId);sender.given++;receiver.received++;sender.actions[action]=(sender.actions[action]||0)+1;await save();
+  registerInteraction(i.user.id,action,originalId,{countGif:true});
   await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setDescription("**"+i.user.username+"** ha correspondido **"+action+"** a <@"+originalId+">.").setImage(pick(urls))],allowedMentions:{parse:[]}});return true;
  }
  if(i.customId.startsWith("molly_wedding:")){
