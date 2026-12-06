@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.25**
+**Versión actual: 0.40.26**
 
 Molly es un bot de Discord acompañado por un sitio web y un dashboard de administración. Incluye herramientas comunitarias, moderación manual y automática, protección anti-raid, interacciones sociales con GIF locales, bodas, economía, perfiles, formularios, tickets y un directorio de servidores.
 
@@ -58,7 +58,7 @@ Las estadísticas registran interacciones enviadas y recibidas. El botón **Corr
 - No compartas tokens, credenciales, cookies ni claves de entorno en reportes o canales públicos.
 - No publiques enlaces a archivos privados en la biblioteca de GIF o en canales públicos.
 
-## Versión 0.40.25
+## Versión 0.40.26
 
 - Centro de moderación web con AutoMod, anti-raid, excepciones y canal de registros.
 - Configuración compartida entre el dashboard y los comandos de Discord.
@@ -73,10 +73,17 @@ Las estadísticas registran interacciones enviadas y recibidas. El botón **Corr
 - README y manual web actualizados.
 
 
-## Paneles interactivos y bump público · 0.40.25
+## Paneles interactivos y bump público · 0.40.26
 
 - /automod panel abre un panel con botones para activar o pausar AutoMod, invitaciones, enlaces, menciones, mayúsculas, spam y anti-raid; el botón de límites abre un formulario.
 - m;automod abre el mismo panel desde el prefijo.
 - Cuando el bot de bump confirma un bump real, Molly publica un anuncio público en ese canal. Las respuestas de /bump ya no son efímeras.
 - Interacciones: /interact y m;interact <acción> @usuario. Estadísticas: /interactions y m;interactions.
 - Los GIF se leen de interaction-links.json; los enlaces siguen pendientes de incorporar y verificar.
+
+
+## Panel interactivo de moderación · 0.40.26
+
+- /mod panel y m;mod abren el panel de registros; selecciona el canal con el menú de Discord y actualiza el panel con el botón.
+- /automod panel y m;automod permiten activar y pausar filtros con botones y ajustar límites mediante formulario.
+- Ambos paneles verifican permisos de administración y vinculan sus controles al servidor y a quien abrió el panel.
