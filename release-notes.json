@@ -1,4 +1,8 @@
 {
+  "0.40.21": {
+    "title": "Inicio de sesión con incorporación voluntaria a la comunidad",
+    "description": "• El inicio de sesión con Discord solicita también autorización para incorporar al usuario al servidor oficial de Molly.\\n• Tras autorizar, Molly intenta añadirlo al servidor oficial 1578155596480249927; si ya pertenece, lo reconoce y si falla, el inicio de sesión continúa con una alternativa para unirse manualmente.\\n• La incorporación requiere que el bot esté presente en el servidor y tenga los permisos necesarios.\\n• Se conserva el consentimiento explícito de Discord y no se almacenan tokens OAuth del usuario."
+  },
   "0.40.20": {
     "title": "Moderación ampliada y subida universal de archivos",
     "description": "• Se incorpora el centro /mod con advertencias, consulta y limpieza de advertencias, timeout, expulsión, baneo, limpieza de mensajes, modo lento, bloqueo de canales, apodos, gestión de roles, registros y consulta de expedientes.\\n• Las acciones del centro de moderación comprueban los permisos específicos y la jerarquía de roles. Los casos y advertencias se guardan por servidor.\\n• /upload-file reemplaza /upload-image y permite subir imágenes, GIF, vídeos, documentos y otros archivos adjuntos de hasta 20 MB.\\n• Los enlaces de archivos son públicos: no subas información privada.\\n• Las futuras interacciones comunitarias por prefijo y la IA siguen en planificación y no están disponibles todavía.\\\\n• Se agrupan las acciones avanzadas en /mod y se retiran los comandos independientes duplicados de ban, unban, purge y purgeall."
