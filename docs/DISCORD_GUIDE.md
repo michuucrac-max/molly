@@ -777,7 +777,7 @@ No concedas Administrador por comodidad. Otorga únicamente permisos que cada m�
 **Fin del catálogo extendido.** La lista de comandos puede evolucionar con nuevas versiones. La interfaz Slash de Discord es la referencia final de opciones y campos disponibles.
 
 
-## Personalización de páginas públicas de Molly Servers (0.40.12)
+## Historial: páginas individuales de Molly Servers (función retirada en 0.40.19)
 
 En Dashboard → Servidor → Ficha de Molly Servers se editan únicamente los datos que se muestran en la ventana emergente: descripción, invitación, sitio web, banner, etiquetas, categoría e idioma. Ya no existen controles para personalizar colores, fondos, título o distribución de una página individual. El banner admite enlaces HTTPS directos a imágenes, GIF y vídeos compatibles; si no aparece la vista previa, comprueba que el enlace sea público y directo.
 
@@ -808,7 +808,7 @@ Los administradores pueden registrar su servidor de tres formas: desde el botón
 ## 20. Vista previa multimedia y sincronización (0.40.15)
 
 - El editor de Molly Servers muestra una vista previa de la portada con imágenes, GIF animados y vídeos compatibles mediante enlaces HTTPS directos.
-- El fondo de página conserva su vista previa y controles de ajuste, opacidad, posición, oscurecimiento y desenfoque.
+- Estas opciones pertenecían al sistema antiguo de páginas individuales y dejaron de estar disponibles en 0.40.19; ahora se utiliza una ventana emergente con información básica.
 - El sincronizador de Discord actualiza la publicación informativa oficial más reciente y detecta documentación previa tanto en texto como en embeds.
 - Las fichas públicas solicitan datos sin caché y aplican los diseños guardados.
  
