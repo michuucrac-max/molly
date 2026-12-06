@@ -78,7 +78,7 @@ import { startEngagementTracking, handleEngagementInteraction, handleEngagementM
 import { handleModerationSlash, handleModerationComponent, openModerationPanel } from "./moderationFeatures.js";
 import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionPrefix, handleInteractionLibraryMessage, initializeInteractionLibrary } from "./interactionFeatures.js";
 import { handleAutoModerationCommand, handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationComponent, openAutoModerationPanel } from "./automodFeatures.js";
-import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools } from "./serverToolsFeatures.js";
+import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
 import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove } from "./multiServerFeatures.js";
 
@@ -306,9 +306,6 @@ const PUBLIC_COMMANDS = [
     { name: "/profile", description: "Consulta el perfil, actividad e información pública de una persona." },
     { name: "/profile-customize", description: "Personaliza tu perfil con imágenes GIF y vídeos MP4, WebM o MOV mediante enlaces HTTPS." },
     { name: "/leaderboard", description: "Muestra la clasificación de experiencia del servidor." },
-    { name: "/mod", description: "Ejecuta acciones de moderación con permisos y jerarquía comprobados." },
-    { name: "/counter", description: "Administra contadores de canales del servidor." },
-    { name: "/counting", description: "Configura el juego de conteo matemático." },
     { name: "/server-info", description: "Consulta información y estadísticas generales del servidor." },
     { name: "/servers register", description: "Añade este servidor al directorio público de Molly Servers." },
     { name: "/bump", description: "Destaca el servidor en Molly Servers cuando esté disponible." },
@@ -802,6 +799,8 @@ client.on(
             if (automodComponentHandled) return;
             const moderationComponentHandled = await handleModerationComponent(interaction);
             if (moderationComponentHandled) return;
+            const serverToolsDashboardHandled = await handleServerToolsDashboardInteraction(interaction);
+            if (serverToolsDashboardHandled) return;
             const autoModerationHandled = await handleAutoModerationCommand(interaction);
             if (autoModerationHandled) return;
             const multiServerHandled = await handleMultiServerInteraction(interaction);
