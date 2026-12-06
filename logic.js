@@ -1456,8 +1456,8 @@ export async function handleSlashCommand(interaction) {
     }
     if (command === "upload-file" || command === "upload-image" || command === "imageurl") {
         const attachment = interaction.options.getAttachment("archivo");
-        if (!attachment?.contentType?.startsWith("image/")) {
-            await interaction.reply({ content: "Adjuntá una imagen para obtener su enlace CDN de Discord.", ephemeral: false });
+        if (!attachment) {
+            await interaction.reply({ content: "Adjuntá cualquier archivo para obtener su enlace público de Discord.", ephemeral: false });
             return true;
         }
         const cooldown = checkImageUrlCooldown(user.id);
