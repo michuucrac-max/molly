@@ -661,8 +661,21 @@ client.on(Events.MessageReactionRemove, async (reaction, user) => {
 
 client.on(Events.GuildMemberAdd, async member => {
     recordServerMetric(member.guild.id, "joins").catch(error => console.error("[MOLLY] Error registrando entrada:", error));
-    try { await handleServerToolsMemberAdd(member); await handleGuildMemberAdd(member); await handleEngagementMemberAdd(member); await handleMultiServerMemberAdd(member); }
-    catch (error) { console.error("[MOLLY] Error en bienvenida:", error); }
+    // Cada módulo se ejecuta de forma independiente: un fallo en seguridad,
+    // engagement o funciones multiservidor no debe impedir la bienvenida.
+    const handlers = [
+        ["bienvenida", handleGuildMemberAdd],
+        ["herramientas del servidor", handleServerToolsMemberAdd],
+        ["engagement", handleEngagementMemberAdd],
+        ["funciones comunitarias", handleMultiServerMemberAdd]
+    ];
+    for (const [name, handler] of handlers) {
+        try {
+            await handler(member);
+        } catch (error) {
+            console.error(`[MOLLY] Error en ${name} al entrar ${member.user?.tag || member.id} en ${member.guild.name} (${member.guild.id}):`, error);
+        }
+    }
 });
 client.on(Events.GuildMemberRemove, async member => {
     recordServerMetric(member.guild.id, "leaves").catch(error => console.error("[MOLLY] Error registrando salida:", error));
