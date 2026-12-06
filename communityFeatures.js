@@ -1180,7 +1180,7 @@ async function saveDiscordPublicationState(key, value) {
   }
 }
 
-async function fetchExistingBotMessages(channel, predicate, limit = 1000) {
+async function fetchExistingBotMessages(channel, client, predicate, limit = 1000) {
   let before;
   let scanned = 0;
   const matches = [];
@@ -1189,7 +1189,7 @@ async function fetchExistingBotMessages(channel, predicate, limit = 1000) {
     if (!batch.size) break;
     scanned += batch.size;
     for (const message of batch.values()) {
-      if (message.author?.id === channel.client?.user?.id && predicate(message)) matches.push(message);
+      if (message.author?.id === client.user.id && predicate(message)) matches.push(message);
     }
     before = batch.last().id;
     if (batch.size < 100) break;
@@ -1267,12 +1267,11 @@ export async function publishDiscordGuideOnVersionUpdate(client) {
           if (message?.author?.id === client.user.id) messages.push(message);
         }
         if (!messages.length) {
-          messages = await fetchExistingBotMessages(channel, message =>
-            message.embeds?.some(embed =>
-              /documentación oficial|documentacion oficial|guía oficial|guia oficial/i.test(
-                String(embed.title || "") + " " + String(embed.footer?.text || "")
-              )
-            )
+          messages = await fetchExistingBotMessages(channel, client, message =>
+            message.embeds?.some(embed => {
+              const searchable = String(embed.title || "") + " " + String(embed.description || "") + " " + String(embed.footer?.text || "");
+              return /documentación|documentacion|guía|guia|manual|comandos/i.test(searchable);
+            })
           );
         }
 
@@ -1315,12 +1314,10 @@ export async function publishDiscordGuideOnVersionUpdate(client) {
           if (message?.author?.id !== client.user.id) message = null;
         }
         if (!message) {
-          const matches = await fetchExistingBotMessages(channel, candidate =>
+          const matches = await fetchExistingBotMessages(channel, client, candidate =>
             candidate.embeds?.some(embed => {
-              const title = String(embed.title || "");
-              const footer = String(embed.footer?.text || "");
-              return /molly/i.test(title + " " + footer) &&
-                /(información oficial|informacion oficial|novedades oficiales|información y novedades|informacion y novedades)/i.test(title + " " + footer);
+              const searchable = String(embed.title || "") + " " + String(embed.description || "") + " " + String(embed.footer?.text || "");
+              return /molly|información|informacion|novedades|actualización|actualizacion|versión|version/i.test(searchable);
             })
           );
           message = matches[0] || null;
