@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.40.14";
+const VERSION="0.40.15";
 const KEY="molly_release_seen_"+VERSION;
-let latestData={version:VERSION,title:"Sincronización real de Molly y páginas de servidor corregidas",description:"Molly ahora identifica mejor las publicaciones anteriores, edita el mensaje informativo más reciente y actualiza la ficha pública sin caché antigua. También se aplica el diseño amplio y minimalista de las páginas de servidores."};
+let latestData={version:VERSION,title:"Vista previa multimedia y sincronización completa",description:"Las portadas de servidores ahora muestran vista previa de imágenes, GIF y vídeos. Se corrige la actualización de los mensajes oficiales y se aplican los cambios visuales de las fichas públicas sin caché antigua."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
