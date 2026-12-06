@@ -530,7 +530,12 @@ client.on(
     Events.MessageCreate,
     async message => {
 
-        if (!message.author.bot && message.guild) {\n            try { if (await handleAutoModerationMessage(message)) return; }\n            catch (error) { console.error("[MOLLY][AUTOMOD] Error procesando mensaje:", error); }\n        }\n\n        // Registrar interacciones publicadas por otros bots antes de ignorar sus mensajes.
+        if (!message.author.bot && message.guild) {
+            try { if (await handleAutoModerationMessage(message)) return; }
+            catch (error) { console.error("[MOLLY][AUTOMOD] Error procesando mensaje:", error); }
+        }
+
+        // Registrar interacciones publicadas por otros bots antes de ignorar sus mensajes.
         if (message.author.bot) {
             try { recordExternalInteraction(message); }
             catch (error) { console.error("[MOLLY] Error registrando interacción externa:", error); }
