@@ -256,5 +256,9 @@
   "0.40.8": {
     "title": "Molly Servers: selección visual de servidores",
     "description": "• El selector de «Añadir mi servidor» muestra únicamente servidores que administrás y donde Molly ya está instalada.\n• Cada opción muestra el icono y la portada del servidor de Discord cuando están disponibles.\n• La publicación desde Molly Servers conserva la ficha existente para evitar duplicados."
+  },
+  "0.40.9": {
+    "title": "Molly Servers: páginas públicas y edición integrada",
+    "description": "• Cada servidor publicado dispone de una página pública propia con su información y una apariencia personalizable desde el dashboard.\n• El directorio permite abrir la página de cada comunidad y editar su ficha directamente desde el panel específico del servidor.\n• /servers register añade la ficha y /servers edit abre su editor web; ambas acciones se integran con el dashboard.\n• Los recordatorios de bump permiten configurar el ID del bot que confirma el bump, sin depender exclusivamente de Disboard.\n• La configuración web y la detección de confirmaciones comparten el mismo ID de bot."
   }
 }
