@@ -10,7 +10,7 @@ import { serverToolSlashCommands } from "./serverToolsFeatures.js";
 import { moderationSlashCommands } from "./moderationFeatures.js";
 import { interactionSlashCommands } from "./interactionFeatures.js";
 import { ticketsSlashCommand, ticketDashboardRows } from "./ticketFeatures.js";
-import { prefixSlashCommands, getGuildPrefix, saveGuildPrefix } from "./prefixConfig.js";
+import { prefixSlashCommands, getGuildPrefix } from "./prefixConfig.js";
 import { engagementSlashCommands, engagementDashboardRows, canManageApplications } from "./engagementFeatures.js";
 // Commands for the independent multi-server community modules.
 import { multiServerSlashCommands } from "./multiServerFeatures.js";
