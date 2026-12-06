@@ -72,8 +72,8 @@ import { handleTicketsInteraction, flushTicketStorage } from "./ticketFeatures.j
 import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
 import { handleModerationSlash } from "./moderationFeatures.js";
-import { handleInteractionFeatures, handleInteractionFeatureButton } from "./interactionFeatures.js";
-import { handleAutoModerationCommand, handleAutoModerationMessage, handleAutoModerationMemberAdd } from "./automodFeatures.js";
+import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionPrefix } from "./interactionFeatures.js";
+import { handleAutoModerationCommand, handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationPrefix, handleAutoModerationComponent } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
 import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove } from "./multiServerFeatures.js";
@@ -548,8 +548,17 @@ client.on(
         }
         if (!message.author.bot && message.guild) {
             const activePrefix = getGuildPrefix(message.guild.id);
-            const prefixCommand = message.content.startsWith(activePrefix) ? message.content.slice(activePrefix.length).trim().split(/\s+/)[0]?.toLowerCase() : "";
+            const prefixParts = message.content.startsWith(activePrefix) ? message.content.slice(activePrefix.length).trim().split(/\s+/) : [];
+            const prefixCommand = prefixParts[0]?.toLowerCase() || "";
 
+            if (["interact","interaction","interactions","interaction-stats"].includes(prefixCommand)) {
+                try { if (await handleInteractionPrefix(message,prefixCommand,prefixParts.slice(1))) return; }
+                catch(error){ console.error("[MOLLY][INTERACTIONS] Error en comando de prefijo:",error); await message.reply("No pude completar esa interacción.").catch(()=>{}); return; }
+            }
+            if (prefixCommand === "automod") {
+                try { if (await handleAutoModerationPrefix(message)) return; }
+                catch(error){ console.error("[MOLLY][AUTOMOD] Error abriendo panel:",error); await message.reply("No pude abrir el panel de AutoMod.").catch(()=>{}); return; }
+            }
             if (prefixCommand === "recordatorio") {
                 const status = getBumpReminderStatus(message.guild.id);
                 const reply = !status.enabled
@@ -752,11 +761,11 @@ client.on(
                 }
                 const result = await recordServerBump(interaction.guild.id, interaction.user.id, "discord");
                 if (result.ok) {
-                    await interaction.reply({ content: "🚀 ¡Bump realizado! Tu servidor quedó destacado en **Molly Servers**. Podés volver a hacerlo en 2 horas.", ephemeral: true });
+                    await interaction.reply({ content: "🚀 ¡Bump registrado! Tu servidor quedó destacado en **Molly Servers**. Podés volver a hacerlo en 2 horas.", ephemeral: false });
                 } else if (result.remainingMs) {
-                    await interaction.reply({ content: "⏳ Este servidor ya hizo bump. Podés volver a hacerlo en " + Math.ceil(result.remainingMs / 60000) + " minutos.", ephemeral: true });
+                    await interaction.reply({ content: "⏳ Este servidor ya hizo bump. Podés volver a hacerlo en " + Math.ceil(result.remainingMs / 60000) + " minutos.", ephemeral: false });
                 } else if (result.error === "not_registered") {
-                    await interaction.reply({ content: "🌷 Primero registrá este servidor en https://mitty-stoz.onrender.com/dashboard y después usá el bump.", ephemeral: true });
+                    await interaction.reply({ content: "🌷 Primero registrá este servidor en https://mitty-stoz.onrender.com/dashboard y después usá el bump.", ephemeral: false });
                 } else {
                     await interaction.reply({ content: "Oops, no pudimos registrar el bump. Intentá de nuevo en un momento.", ephemeral: true });
                 }
@@ -779,6 +788,8 @@ client.on(
             if (interactionFeatureHandled) return;
             const interactionButtonHandled = await handleInteractionFeatureButton(interaction);
             if (interactionButtonHandled) return;
+            const automodComponentHandled = await handleAutoModerationComponent(interaction);
+            if (automodComponentHandled) return;
             const autoModerationHandled = await handleAutoModerationCommand(interaction);
             if (autoModerationHandled) return;
             const multiServerHandled = await handleMultiServerInteraction(interaction);
