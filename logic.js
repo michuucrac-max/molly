@@ -46,7 +46,6 @@ async function uploadFileToDiscord(client, buffer, originalName = "archivo.bin",
     if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
         throw new Error("El archivo está vacío o no se pudo descargar.");
     }
-    const normalizedType = String(contentType || "application/octet-stream").split(";")[0].trim().toLowerCase();
     const safeName = String(originalName || "archivo.bin").replaceAll("/", "_").replaceAll(String.fromCharCode(92), "_").replace(/[^a-zA-Z0-9._() -]/g, "_").slice(0, 120) || "archivo.bin";
     if (buffer.length > IMAGE_URL_MAX_BYTES) throw new Error("El archivo supera el límite de 20 MB.");
     const channel = await client.channels.fetch(IMAGE_STORAGE_CHANNEL_ID);
