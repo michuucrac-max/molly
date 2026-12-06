@@ -76,7 +76,7 @@ import { handleTicketsInteraction, flushTicketStorage } from "./ticketFeatures.j
 import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
 import { handleModerationSlash, handleModerationComponent, openModerationPanel } from "./moderationFeatures.js";
-import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionLibraryMessage, initializeInteractionLibrary } from "./interactionFeatures.js";
+import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionLibraryMessage, initializeInteractionLibrary, backfillInteractionLibrary } from "./interactionFeatures.js";
 import { handleAutoModerationMessage, handleAutoModerationMemberAdd } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
@@ -436,6 +436,13 @@ client.once(
         // Initialize persistent PostgreSQL storage before starting feature services.
         await initializeDatabase();
         await initializeInteractionLibrary().catch(error => console.warn("[MOLLY][GIF] No se pudo cargar la biblioteca desde la base de datos:", error.message));
+        try {
+            const gifLibraryChannel = await readyClient.channels.fetch("1579210470450143403");
+            const result = await backfillInteractionLibrary(gifLibraryChannel);
+            console.log("[MOLLY][GIF] Historial revisado: " + result.scanned + " mensajes, " + result.added + " GIF nuevos importados.");
+        } catch (error) {
+            console.warn("[MOLLY][GIF] No se pudo importar el historial anterior. Comprueba que Molly pueda ver el canal y leer su historial:", error.message);
+        }
         // Retire any old encrypted Spotify credentials left by the removed integration.
         await setStoredJson("molly-spotify-connection", null).catch(error => console.warn("[MOLLY] No se pudo limpiar la antigua conexión Spotify:", error.message));
         // =====================================================
