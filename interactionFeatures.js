@@ -58,6 +58,19 @@ const ACTION_DEFINITIONS = {
  scared:["Asustarse",["scared"]],
  sleep:["Dormir",["sleep","sleeps"]]
 };
+const ACTION_VERBS = {
+ hug:"abraza", kiss:"besa", pat:"acaricia", cuddle:"se acurruca junto a",
+ slap:"da una bofetada de broma a", handhold:"toma de la mano a", bite:"da un mordisquito de broma a",
+ poke:"toca a", wave:"saluda a", dance:"baila con", blush:"se sonroja por", cry:"llora junto a",
+ smile:"sonríe a", bonk:"da un golpecito de broma a", cheer:"anima a", laugh:"ríe con", wink:"le guiña un ojo a",
+ nom:"comparte comida con", love:"envía cariño a", boop:"hace boop a", comfort:"consuela a",
+ celebrate:"celebra con", salute:"saluda formalmente a", welcome:"da la bienvenida a", thank:"le da las gracias a",
+ highfive:"choca los cinco con", spin:"da una vuelta con", carry:"lleva en brazos a", feed:"da de comer a",
+ shrug:"se encoge de hombros junto a", facepalm:"hace facepalm junto a", stare:"mira fijamente a",
+ handshake:"le da la mano a", fistbump:"choca los puños con", nuzzle:"frota su nariz con", pout:"hace pucheros junto a",
+ nod:"asiente a", clap:"aplaude a", happy:"se alegra con", confused:"se confunde junto a", scared:"se asusta junto a",
+ sleep:"se queda dormido junto a"
+};
 for (const [key,[label]] of Object.entries(ACTION_DEFINITIONS)) {
  const entry=catalog.actions[key] ||= {label,links:[]};
  entry.label ||= label;
@@ -174,7 +187,7 @@ export async function handleInteractionFeatures(i){
   registerInteraction(i.user.id,action,target.id,{countGif:true});
   const sender=profile(i.user.id),receiver=profile(target.id);
   await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 "+(config.label||slashAction[0])+" · Molly")
-   .setDescription("**"+i.user.username+"** "+(config.label||slashAction[0]).toLowerCase()+" a **"+target.username+"**.")
+   .setDescription("**"+i.user.username+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+target.username+"**.")
    .setImage(pick(urls)).setFooter({text:"Interacciones conectadas a tu perfil"})],
    components:[buttons(action,i.user.id)],allowedMentions:{parse:[]}});
   return true;
