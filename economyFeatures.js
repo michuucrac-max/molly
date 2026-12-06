@@ -161,7 +161,7 @@ export async function handleEconomySlash(i){
 }
 
 export async function handleEconomyPrefix(message,command,args=[]){
- const aliases=["balance","bal","inventory","inv","bag","wordgame","word","openbox","work","mine","minar","fish","pescar","gather","recolectar","shop","tienda","buy","comprar","sell","vender","crime","crimen","adventure","aventura","econ-daily","coin-daily","economy","economia","market","mercado","economy-top","topmoney"];
+ const aliases=["balance","bal","inventory","inv","bag","wordgame","word","openbox","work","mine","minar","fish","pescar","gather","recolectar","shop","tienda","buy","comprar","sell","vender","crime","crimen","adventure","aventura","econ-daily","coin-daily","economy","economia","market","mercado","economy-top","topmoney","coin-leaderboard"];
  if(!aliases.includes(command))return false;
  if(!message.guild){await message.reply("La economía solo funciona en servidores.");return true;}
  const g=message.guild.id,uid=message.author.id,u=user(g,uid);
