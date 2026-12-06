@@ -37,7 +37,7 @@ Para empezar:
 | `/leaderboard` | Muestra la clasificación de experiencia del servidor. |
 | `/placeholders` | Consulta variables disponibles para mensajes compatibles. |
 | `/upload-image archivo` | Sube un adjunto de imagen y devuelve un enlace CDN público. Límite de 7 MB. |
-| `/bump-reminder` | Consulta cuándo corresponde el siguiente recordatorio de bump. |
+| `/bump-reminder` | Consulta cuándo corresponde el siguiente recordatorio de bump. |\n| `/servers register` | Publica el servidor en Molly Servers. Requiere Administrar servidor. |\n| `/servers edit` | Abre el editor de la ficha pública del servidor en el dashboard. |
 | `/bump` | Destaca el servidor en Molly Servers. |
 | `/security` | Consulta el estado de seguridad del servidor. |
 
@@ -57,7 +57,7 @@ Para empezar:
 | `/daily` | `/coin-daily` | Reclamar monedas diarias. |
 | `/economy-top` | `/coin-leaderboard` | Ver la clasificación de monedas. |
 
-La configuración de bienvenida se centraliza en el dashboard; el comando antiguo `/configurar bienvenida` deja de aparecer. Para el estado de seguridad usa `/security`; `/security-config configure` modifica Honeypot y anti-spam.
+La ficha pública de Molly Servers se administra con `/servers register` para publicarla y `/servers edit` para abrir su editor. La página pública de cada servidor permite consultar su información y apariencia. El recordatorio de bump admite configurar el ID del bot que confirma el bump desde Dashboard → Servidor → Recordatorio; no depende de un bot específico.\n\nLa configuración de bienvenida se centraliza en el dashboard; el comando antiguo `/configurar bienvenida` deja de aparecer. Para el estado de seguridad usa `/security`; `/security-config configure` modifica Honeypot y anti-spam.
 
 **Ejemplos de uso:**
 
