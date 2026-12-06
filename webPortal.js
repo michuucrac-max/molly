@@ -1647,7 +1647,9 @@ export function mountWebPortal(app, client) {
     const backgroundUrl = safeText(pageStyle.backgroundUrl || "", 500);
     const backgroundFit = ["cover","contain"].includes(pageStyle.backgroundFit) ? pageStyle.backgroundFit : "cover";
     const backgroundOpacity = Number(pageStyle.backgroundOpacity ?? 0.55);
-    const backgroundOverlay = Number(pageStyle.backgroundOverlay ?? 0.7);\n    const backgroundPosition = ["center","top","bottom","left","right"].includes(pageStyle.backgroundPosition) ? pageStyle.backgroundPosition : "center";\n    const backgroundBlur = Number(pageStyle.backgroundBlur ?? 0);
+    const backgroundOverlay = Number(pageStyle.backgroundOverlay ?? 0.7);
+    const backgroundPosition = ["center","top","bottom","left","right"].includes(pageStyle.backgroundPosition) ? pageStyle.backgroundPosition : "center";
+    const backgroundBlur = Number(pageStyle.backgroundBlur ?? 0);
     if (!Number.isFinite(backgroundOpacity) || backgroundOpacity < 0.1 || backgroundOpacity > 1 || !Number.isFinite(backgroundOverlay) || backgroundOverlay < 0 || backgroundOverlay > 0.9 || !Number.isFinite(backgroundBlur) || backgroundBlur < 0 || backgroundBlur > 12) return res.status(400).json({ error: "La opacidad y el oscurecimiento del fondo no son válidos." });
     const allowedCategories = ["community","gaming","anime","art","music","education","technology","roleplay","social","support","other"];
     if (!allowedCategories.includes(category)) return res.status(400).json({ error: "Elegí una categoría válida." });
