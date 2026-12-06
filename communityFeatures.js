@@ -638,7 +638,7 @@ export async function sendCommunityEventTest(client, guildId, event, userId) {
 export async function handleGuildMemberAdd(member) {
 
   const verification = config.verification?.[member.guild.id];
-  if (verification?.enabled && verification.temporaryRoleId && !member.roles.cache.has(verification.roleId)) {
+  if (verification?.enabled && verification.roleId && verification.temporaryRoleId && !member.roles.cache.has(verification.roleId)) {
     try {
       const temporaryRole = await member.guild.roles.fetch(verification.temporaryRoleId).catch(() => null);
       const botMember = member.guild.members.me;
@@ -834,7 +834,7 @@ export function stopCommunityFeatures() { if (revivalInterval) clearInterval(rev
 export function startCommunityFeatures(client) {
   if (revivalInterval) clearInterval(revivalInterval);
   revivalInterval = setInterval(async () => {
-    for (const guildId of configuredGuildIds()) {
+    for (const guildId of [...new Set([...configuredGuildIds(), ...client.guilds.cache.keys()].map(String))]) {
       const guildState = getGuildState(guildId);
       if (config.chatRevival.enabled && guildState.lastActivityAt && config.chatRevival.channelIds?.[guildId]) {
         const activityAt = Number(guildState.lastActivityAt);
