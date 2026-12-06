@@ -1,13 +1,13 @@
 {
   "0.40.54": {
     "title": "Catálogo Slash canónico y detección estricta de duplicados",
-    "description": "• Se establece un único nombre Slash canónico por función; se eliminan rutas Slash antiguas que repetían acciones de economía.\\n• /prefix vuelve a ser la única entrada para consultar, cambiar o restablecer el prefijo; se elimina /automation prefijo.\\n• /automation revival y /automation bump guardan los ajustes mediante el sistema de configuración de comunidad y respetan el ID del bot de bump por servidor.\\n• La sincronización ya no oculta colisiones activas escogiendo el primer comando: detiene la publicación y registra el error si detecta nombres Slash duplicados.\\n• Se actualizan el manual web, el README, la ayuda integrada y la versión del proyecto."
+    "description": "• Se establece un único nombre Slash canónico por función y se retiran las rutas Slash antiguas que repetían acciones de economía.\n• /prefix es la única entrada para consultar, cambiar o restablecer el prefijo; se elimina /automation prefijo.\n• /automation revival y /automation bump guardan los ajustes mediante el sistema de configuración de comunidad y respetan el ID del bot de bump por servidor.\n• Se habilitan comandos únicos para controles del dashboard: /embed, /autoreact, /verification, /security, /security-config, /tag-role, /rankup, /alliance, /interactionrole, /giveaway, /mod, /counter, /counting, /tickets, /apply e /invites.\n• Se resuelve la colisión entre /welcome (configuración de eventos) y la acción social, que pasa a llamarse /welcome-member.\n• La sincronización detiene la publicación si detecta nombres Slash duplicados; no oculta colisiones escogiendo el primer comando.\n• El catálogo queda en 98 comandos Slash globales, por debajo del límite oficial de 100. Se actualizan el manual web, el README, la ayuda integrada y la versión del proyecto."
   },
-"0.40.53": {
+  "0.40.53": {
     "title": "Comandos Slash para las automatizaciones del dashboard",
     "description": "• Se añade /automation revival para activar o pausar Chat Revival, elegir canal y rol, y definir intervalo y mensaje.\\n• Se añade /automation bump para configurar el recordatorio, su intervalo, mensaje e ID del bot que confirma el bump.\\n• Se añade /automation prefijo para cambiar el prefijo clásico y /automation estado para consultar la configuración.\\n• Los comandos de bienvenida, despedida, boosts, seguridad, XP, tickets, economía y herramientas mantienen sus comandos o paneles existentes.\\n• Se conserva /dashboard como alternativa visual y se actualiza la documentación."
   },
-"0.40.27": {
+  "0.40.27": {
     "title": "Dashboard centralizado y biblioteca de GIF desde Discord",
     "description": ""
   },
