@@ -521,7 +521,7 @@ export function mountWebPortal(app, client) {
     } catch (error) { return res.status(400).json({ error: error.message || "No se pudo publicar el formulario." }); }
   });
   app.get("/apply/:guildId/:formId",(req,res)=>{
-    if(!snowflake(String(req.params.guildId)))return res.status(404).send("Cuestionario no encontrado.");
+    if(!snowflake(String(req.params.guildId))||!getWebApplicationForm(String(req.params.guildId),String(req.params.formId)))return res.status(404).send("Este formulario ya no está disponible.");
     res.setHeader("Cache-Control","no-store, no-cache, must-revalidate, private");res.sendFile("apply.html",{root:"public"});
   });
   app.get("/apply/:guildId",(req,res)=>{
