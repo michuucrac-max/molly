@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.40.6";
+const VERSION="0.40.7";
 const KEY="molly_release_seen_"+VERSION;
-let latestData={version:VERSION,title:"Sincronización automática de información en Discord",description:"La sincronización de información ya funciona con PostgreSQL o almacenamiento local. Molly actualiza las publicaciones existentes de documentación y novedades sin duplicarlas, y registra los errores para poder corregirlos."};
+let latestData={version:VERSION,title:"Registro de servidores desde Molly Servers y Discord",description:"Molly Servers permite registrar comunidades desde su propia página, desde el dashboard o con /servers register en Discord. Las opciones comparten el mismo directorio y evitan duplicar fichas."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
