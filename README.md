@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.33**
+**Versión actual: 0.40.45**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -29,7 +29,7 @@ Los antiguos comandos administrativos **`/mod`**, **`/automod`**, **`/counter`**
 - `/invite`: enlace de invitación.
 - `/upload-file` o `m;fileurl`: subir archivos adjuntos y obtener su enlace.
 - `/hug`, `/kiss`, `/pat`, `/cuddle`, `/highfive`, `/wave` y demás acciones sociales: comandos Slash directos con opción `usuario`.
-- `/interactions [usuario]`: estadísticas compartidas con los perfiles web y de Discord.
+- Las estadísticas de interacciones están integradas en `/profile` y en los perfiles web.
 - `/bump` o `m;bump`: destacar el servidor en Molly Servers.
 - `m;afk`, `m;back`, `m;rank`, `m;daily`, `m;tip`: funciones personales.
 - Economía por prefijo: `m;balance`, `m;inventory`, `m;work`, `m;mine`, `m;fish`, `m;gather`, `m;shop`, `m;buy`, `m;sell`, `m;openbox`, `m;wordgame`, `m;adventure`, `m;coin-daily`, `m;market` y `m;coin-leaderboard`.
@@ -38,7 +38,7 @@ La guía `m;help` enumera los comandos de prefijo, alias y ejemplos.
 
 ## Bumps y directorio\n\nLos mensajes de confirmación de DISBOARD solo actualizan el recordatorio de bump del servidor. No incrementan las estadísticas de Molly Servers. El comando `/bump` de Molly registra un bump del directorio únicamente si el servidor está publicado y verificado.\n\n## Interacciones sociales
 
-Las acciones sociales usan comandos Slash directos: `/hug`, `/kiss`, `/pat`, `/cuddle`, `/highfive`, `/handhold`, `/wave`, `/dance`, `/smile`, `/wink`, `/cheer`, `/love`, `/poke`, `/slap`, `/bite`, `/bonk`, `/blush`, `/cry`, `/laugh`, `/nom`, `/boop`, `/comfort`, `/celebrate`, `/salute`, `/welcome`, `/thank`, `/spin`, `/carry`, `/feed`, `/shrug`, `/facepalm`, `/stare`, `/handshake`, `/fistbump`, `/nuzzle`, `/pout`, `/nod`, `/clap`, `/happy`, `/confused`, `/scared` y `/sleep`. Cada comando solicita la persona destinataria. `/interactions` muestra estadísticas.
+Las acciones sociales usan comandos Slash directos: `/hug`, `/kiss`, `/pat`, `/cuddle`, `/highfive`, `/handhold`, `/wave`, `/dance`, `/wink`, `/cheer`, `/love`, `/poke`, `/slap`, `/bite`, `/bonk`, `/nom`, `/boop`, `/comfort`, `/celebrate`, `/salute`, `/welcome`, `/thank`, `/spin`, `/carry`, `/feed`, `/handshake`, `/fistbump`, `/nuzzle`, `/pout`, `/nod` y `/clap`. Cada comando solicita la persona destinataria. Las acciones individuales como llorar, sonreír o dormir no se publican como comandos. Las estadísticas se consultan desde `/profile`.
 
 Las acciones actualizan el registro central del perfil de Molly, de modo que sus estadísticas quedan disponibles en Discord y en la web.
 ## Seguridad
@@ -51,7 +51,7 @@ AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estricta
 - No publiques tokens, credenciales, cookies ni claves de entorno.
 - Verifica los permisos y la jerarquía de roles antes de habilitar sanciones automáticas.
 
-## Versión 0.40.33
+## Versión 0.40.45\n\n- Se retiran del registro Slash las acciones individuales que no necesitan una persona destinataria.\n- Los contadores usan el formato pequeño `-#`, sin emojis de enviado y recibido.\n- Las estadísticas sociales se consultan desde `/profile`; se actualizan la ayuda y la documentación.\n\n## Versión 0.40.33
 
 - Las interacciones sociales usan comandos Slash directos y actualizan el perfil compartido de Molly.
 - Las confirmaciones de bump externas se ignoran en servidores que no están registrados y verificados en Molly Servers.
