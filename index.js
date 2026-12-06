@@ -562,13 +562,9 @@ client.on(
 
             try { if (await handleInteractionPrefix(message,prefixCommand,prefixParts.slice(1))) return; }
             catch(error){ console.error("[MOLLY][INTERACTIONS] Error en comando de prefijo:",error); await message.reply("No pude completar esa interacción.").catch(()=>{}); return; }
-            if (prefixCommand === "mod") {
-                try { if (await handleModerationPrefix(message)) return; }
-                catch(error){ console.error("[MOLLY][MOD] Error abriendo panel:",error); await message.reply("No pude abrir el panel de moderación.").catch(()=>{}); return; }
-            }
-            if (prefixCommand === "automod") {
-                try { if (await handleAutoModerationPrefix(message)) return; }
-                catch(error){ console.error("[MOLLY][AUTOMOD] Error abriendo panel:",error); await message.reply("No pude abrir el panel de AutoMod.").catch(()=>{}); return; }
+            if (["mod","automod"].includes(prefixCommand)) {
+                await message.reply("La configuración de Molly se administra desde el panel privado **/dashboard**. Abre la categoría Seguridad y moderación.").catch(()=>{});
+                return;
             }
             if (prefixCommand === "recordatorio") {
                 const status = getBumpReminderStatus(message.guild.id);
@@ -639,8 +635,8 @@ client.on(
         const args = parts;
 
         if (!commandName) return;
-        if (["tickets", "ticket"].includes(commandName)) { await message.reply("🎟️ Para administrar tickets usa **/tickets**."); return; }
-        if (["prefix", "prefijo"].includes(commandName)) { await message.reply("⚙️ Para administrar el prefijo usa **/prefix**."); return; }
+        if (["tickets", "ticket"].includes(commandName)) { await message.reply("🎟️ Para administrar tickets abre **/dashboard → Tickets**."); return; }
+        if (["prefix", "prefijo"].includes(commandName)) { await message.reply("⚙️ Para administrar el prefijo abre **/dashboard → General → Prefijo del servidor**."); return; }
 
         // =====================================================
         // ⚙️ EJECUTAR COMANDO
