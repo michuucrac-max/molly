@@ -109,3 +109,16 @@ html[data-style="rgb"] .panel,html[data-visual-style="rgb"] .panel,html[data-sty
 @keyframes molly-rgb-frame{0%{background-position:0 0,0% 50%}100%{background-position:0 0,100% 50%}}
 html[data-style="rgb"] .brand,html[data-visual-style="rgb"] .brand{background:linear-gradient(90deg,#ff4bd8,#48e8ff,#8bff69,#ff4bd8);background-size:250% auto;background-clip:text;-webkit-background-clip:text;color:transparent!important}
 html[data-optimization="true"] .panel,html[data-optimization="true"] article{animation:none!important}
+
+
+/* Global appearance parity for every Molly page. */
+html[data-visual-style="minimal"] :is(.panel,.card,.feature,.feature-card,.status-panel,.status-card,.server-card,.profile-card,.post-card,.command,article,section){box-shadow:none!important;border-radius:9px!important}
+html[data-visual-style="programmer"] body{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace!important}
+html[data-visual-style="programmer"] :is(code,pre,.command,.code,.terminal){font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace!important}
+html[data-visual-style="symbolic"] :is(.panel,.card,.feature,.feature-card,.status-panel,.status-card,.server-card,.profile-card,.post-card,article,section){border-radius:24px 9px 24px 9px!important}
+html[data-visual-style="rgb"] :is(.panel,.card,.feature,.feature-card,.status-panel,.status-card,.server-card,.profile-card,.post-card,.command,article){border:1px solid transparent!important;background-image:linear-gradient(var(--panel,#21152f),var(--panel,#21152f)),linear-gradient(120deg,#ff4bd8,#48e8ff,#8bff69,#ff4bd8)!important;background-origin:border-box!important;background-clip:padding-box,border-box!important;background-size:auto,250% 250%!important;animation:molly-rgb-frame 8s linear infinite}
+html[data-visual-style="rgb"] :is(.brand,.gradient-text,.eyebrow){background:linear-gradient(90deg,#ff4bd8,#48e8ff,#8bff69,#ff4bd8)!important;background-size:250% auto!important;background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important}
+html[data-optimization="true"] :is(.panel,.card,.feature,.feature-card,.status-panel,.status-card,.server-card,.profile-card,.post-card,.command,article,section){animation:none!important;box-shadow:none!important}
+html[data-theme="light"]{color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}
+@media(prefers-reduced-motion:reduce){html[data-visual-style="rgb"] :is(.panel,.card,.feature,.feature-card,.status-panel,.status-card,.server-card,.profile-card,.post-card,.command,article){animation:none!important}}
