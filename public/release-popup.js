@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.40.16";
+const VERSION="0.40.17";
 const KEY="molly_release_seen_"+VERSION;
-let latestData={version:VERSION,title:"Sincronización persistente de documentación y novedades",description:"Molly reintenta la sincronización de Discord si falla al iniciar, recupera publicaciones existentes aunque falte el estado guardado y actualiza el anuncio oficial más reciente."};
+let latestData={version:VERSION,title:"Corrección crítica del inicio del bot",description:"Se corrigió una función de carga de configuración que faltaba y provocaba que Molly se cerrara al iniciar en Render. Ahora usa los respaldos JSON y valores predeterminados de forma segura."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
