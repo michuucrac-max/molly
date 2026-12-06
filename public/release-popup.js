@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.40.29";
+const VERSION="0.40.30";
 const KEY="molly_release_seen_"+VERSION;
-let latestData={version:VERSION,title:"Moderación y contadores desde el dashboard",description:"Administra moderación, contadores y juego de conteo desde paneles privados. La biblioteca social ahora admite más acciones y GIF sin límite fijo por acción."};
+let latestData={version:VERSION,title:"Centro de seguridad unificado y comandos sociales limpios",description:"AutoMod, moderación manual y expedientes ahora se administran desde un solo centro privado. Se eliminan los comandos sociales duplicados y se actualiza la documentación pública."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
