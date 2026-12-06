@@ -937,7 +937,20 @@ export async function handleBumpMessage(message) {
   guildState.lastBumpAt = Date.now();
   guildState.lastBumpChannelId = message.channel.id;
   guildState.bumpReminderSentFor = null;
+  const duplicate = guildState.lastBumpConfirmationMessageId === message.id;
+  guildState.lastBumpConfirmationMessageId = message.id;
   saveState();
+  if (!duplicate) {
+    await message.channel.send({
+      embeds: [new EmbedBuilder()
+        .setColor(0xE8A8D8)
+        .setTitle("🚀 ¡Bump confirmado!")
+        .setDescription("**" + message.guild.name + "** acaba de recibir un nuevo bump. ¡Gracias por ayudar a que más personas descubran nuestra comunidad!")
+        .addFields({ name: "Próximo bump", value: "Podrás volver a hacerlo dentro de aproximadamente 2 horas." })
+        .setTimestamp(new Date())],
+      allowedMentions: { parse: [] }
+    }).catch(error => console.warn("[MOLLY][BUMP] No se pudo publicar el anuncio:", error.message));
+  }
   return true;
 }
 
