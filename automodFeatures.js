@@ -110,7 +110,8 @@ export async function handleAutoModerationMemberAdd(member){
 }
 
 export async function handleAutoModerationPrefix(message){
- if(!message.guild||(!message.member?.permissions?.has(PermissionFlagsBits.ManageGuild)&&!message.member?.permissions?.has(PermissionFlagsBits.Administrator)))return false;
+ if(!message.guild)return false;
+ if(!message.member?.permissions?.has(PermissionFlagsBits.ManageGuild)&&!message.member?.permissions?.has(PermissionFlagsBits.Administrator)){await message.reply("Necesitas Gestionar servidor para abrir el panel de AutoMod.");return true;}
  const s=settings(message.guild.id);
  await message.reply({embeds:[automodPanelEmbed(message.guild,s)],components:automodPanelRows(message.guild.id,message.author.id,s)});
  return true;
