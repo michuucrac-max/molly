@@ -226,7 +226,7 @@ Cooldowns predeterminados: trabajo 15 minutos; minería, pesca y recolección 10
 
 **Roles por interacción:** `/interactionrole add canal mensaje emoji rol` vincula una reacción con un rol; `remove mensaje emoji` elimina la regla; `list` muestra reglas.
 
-**Sorteos:** existe un solo comando `/giveaway` con dos acciones: `start` publica el sorteo y `end` finaliza uno activo. Ejemplos: `/giveaway start canal:#sorteos premio:Premio duracion_minutos:1440 ganadores:1` y `/giveaway end mensaje_id:123456789012345678`.
+**Sorteos:** existe un solo sistema de sorteos: el comando `/giveaway` con dos acciones. `start` publica el sorteo y `end` finaliza uno activo; el creador antiguo del dashboard fue retirado. Ejemplos: `/giveaway start canal:#sorteos premio:Premio duracion_minutos:1440 ganadores:1` y `/giveaway end mensaje_id:123456789012345678`.
 
 ## 12. Voz
 
