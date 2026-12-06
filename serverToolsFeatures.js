@@ -112,7 +112,7 @@ export async function handleServerToolsDashboardInteraction(i){
    const roleId=i.fields.getTextInputValue("roleId").trim();
    const categoryId=i.fields.getTextInputValue("categoryId").trim();
    if(!label||!["members","humans","bots","bans","role"].includes(type)||!["text","voice","forum"].includes(kind)){await i.reply({content:"Revisa la etiqueta, el tipo de dato y el tipo de canal. Usa members, humans, bots, bans o role; y text, voice o forum.",ephemeral:true});return true;}
-   if(type==="role"&&!/^\\d{17,20}$/.test(roleId)){await i.reply({content:"Para contar un rol, introduce un ID de rol válido.",ephemeral:true});return true;}
+   if(type==="role"&&!/^\d{17,20}$/.test(roleId)){await i.reply({content:"Para contar un rol, introduce un ID de rol válido.",ephemeral:true});return true;}
    const role=roleId?await i.guild.roles.fetch(roleId).catch(()=>null):null;
    if(type==="role"&&!role){await i.reply({content:"No encontré ese rol en este servidor.",ephemeral:true});return true;}
    const category=categoryId?await i.guild.channels.fetch(categoryId).catch(()=>null):null;
