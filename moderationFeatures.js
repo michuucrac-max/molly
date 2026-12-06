@@ -79,7 +79,7 @@ function moderationPanelRows(guildId,userId){
 function moderationActionModal(action,userId){
  const labels={warn:"Advertir",timeout:"Aplicar timeout",untimeout:"Quitar timeout",kick:"Expulsar",ban:"Banear",warnings:"Ver advertencias","clear-warnings":"Limpiar advertencias",purge:"Limpiar mensajes"};
  const modal=new ModalBuilder().setCustomId("molly_mod_submit:"+action+":"+userId).setTitle("Moderación · "+labels[action]);
- const target=new TextInputBuilder().setCustomId("target").setLabel(action==="purge"?"Cantidad de mensajes (1–1000)":"ID o mención del miembro").setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(24);
+ const target=new TextInputBuilder().setCustomId("target").setLabel(action==="purge"?"Cantidad de mensajes (1–100)":"ID o mención del miembro").setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(24);
  const reason=new TextInputBuilder().setCustomId("reason").setLabel("Motivo (opcional)").setStyle(TextInputStyle.Paragraph).setRequired(false).setMaxLength(500);
  const rows=[new ActionRowBuilder().addComponents(target),new ActionRowBuilder().addComponents(reason)];
  if(action==="timeout") rows.push(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("minutes").setLabel("Duración en minutos (1–40320)").setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(5)));
@@ -114,7 +114,7 @@ export async function handleModerationComponent(i){
   await ensureModerationStore();const d=dataFor(i.guild.id),raw=i.fields.getTextInputValue("target").trim(),reason=i.fields.getTextInputValue("reason")||"Acción desde el dashboard";
   try{
    if(action==="purge"){
-    const amount=Number(raw);if(!Number.isInteger(amount)||amount<1||amount>1000){await i.reply({content:"Indica una cantidad entre 1 y 1000.",ephemeral:true});return true;}
+    const amount=Number(raw);if(!Number.isInteger(amount)||amount<1||amount>100){await i.reply({content:"Indica una cantidad entre 1 y 100.",ephemeral:true});return true;}
     await i.deferReply({ephemeral:true});const fetched=await i.channel.messages.fetch({limit:Math.min(amount,100)});const deleted=await i.channel.bulkDelete(fetched,true);const entry=await record(i.guild,d,"Limpieza de mensajes",i.channel.id,i.user.id,"Mensajes eliminados: "+deleted.size,{count:deleted.size});await i.editReply({content:"Se eliminaron "+deleted.size+" mensajes recientes · Caso #"+entry.id+"."});return true;
    }
    const id=raw.replace(/[<@!>]/g,"");if(!/^\\d{17,20}$/.test(id)){await i.reply({content:"Escribe un ID de Discord válido o menciona al miembro.",ephemeral:true});return true;}
