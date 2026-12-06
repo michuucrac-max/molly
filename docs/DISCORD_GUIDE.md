@@ -779,7 +779,7 @@ No concedas Administrador por comodidad. Otorga únicamente permisos que cada m�
 
 ## Personalización de páginas públicas de Molly Servers (0.40.12)
 
-En Dashboard → Servidor → Perfil público, cada administrador puede ajustar la apariencia de su propia ficha: colores, título, diseño, banner y fondo de página. Para el fondo, pega un enlace HTTPS directo a una imagen, GIF o vídeo; la vista previa muestra el recurso antes de guardar. También puedes seleccionar el ajuste (cubrir o mostrar completo), la opacidad del medio, el nivel de oscurecimiento, la posición y el desenfoque del fondo. Si no aparece la vista previa, comprueba que el enlace sea público, directo y que el proveedor permita cargarlo desde otros sitios. Los vídeos se reproducen en bucle, sin sonido y con reproducción adaptable.
+En Dashboard → Servidor → Ficha de Molly Servers se editan únicamente los datos que se muestran en la ventana emergente: descripción, invitación, sitio web, banner, etiquetas, categoría e idioma. Ya no existen controles para personalizar colores, fondos, título o distribución de una página individual. El banner admite enlaces HTTPS directos a imágenes, GIF y vídeos compatibles; si no aparece la vista previa, comprueba que el enlace sea público y directo.
 
 ## Sincronización automática de información en Discord
 
