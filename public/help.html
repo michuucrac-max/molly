@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Manual técnico y práctico de Molly: catálogo de comandos, dashboard, automatizaciones, seguridad, economía, tickets, formularios, placeholders y ejemplos interactivos.">
-<meta name="theme-color" content="#211333"><link rel="stylesheet" href="/seasonal.css?v=0.39.38">
+<meta name="theme-color" content="#211333"><link rel="stylesheet" href="/seasonal.css?v=0.40.0">
 <title>Manual completo de Molly</title>
 <style>
 :root{color-scheme:dark;--bg:#140d20;--panel:#21152f;--panel2:#2b1b3b;--line:#ffffff1b;--text:#fff5ff;--muted:#c4b0ce;--accent:#ff9ed2;--accent2:#b99aff;--good:#9ed9bd;--warn:#f2d49b;--code:#160e22;--pink:#ff9ed2;--purple:#b99aff;--violet:#8b69e8;--glass:#ffffff0b;--shadow:0 24px 80px #09051080}
@@ -294,4 +294,4 @@ document.getElementById("update-embed").addEventListener("click",updateEmbed);do
 <script>
 (()=>{const q=document.getElementById("catalog-search"),cat=document.getElementById("catalog-category"),cards=[...document.querySelectorAll(".catalog-card")],count=document.getElementById("catalog-count");if(!q||!cat)return;function run(){const term=q.value.trim().toLocaleLowerCase("es"),group=cat.value;let shown=0;for(const card of cards){const match=(group==="all"||card.dataset.category===group)&&(!term||(card.dataset.search+" "+card.innerText).toLocaleLowerCase("es").includes(term));card.classList.toggle("hidden",!match);if(match)shown++;}count.textContent="Mostrando "+shown+" de "+cards.length+" fichas."; }q.addEventListener("input",run);cat.addEventListener("change",run);run();})();
 </script>
-<script defer src="/site-effects.js?v=0.39.38"></script><script defer src="/seasonal.js?v=0.39.38"></script></body></html>
+<script defer src="/site-effects.js?v=0.40.0"></script><script defer src="/seasonal.js?v=0.40.0"></script></body></html>
