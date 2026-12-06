@@ -11,7 +11,7 @@ import { getSavedEmbeds, saveEmbedTemplate } from "./embedStorage.js";
 import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "./ticketFeatures.js";
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "./automodFeatures.js";
 import { getModerationDashboardSettings, updateModerationLogChannel } from "./moderationFeatures.js";
-import { getWebApplicationForm, getWebApplicationSettings, updateWebApplicationForm, publishWebApplicationPanel, flushEngagementStorage, submitWebApplication } from "./engagementFeatures.js";
+import { getWebApplicationForm, getWebApplicationSettings, updateWebApplicationForm, publishWebApplicationPanel, flushEngagementStorage, submitWebApplication, notifyApplicationResponse, deleteApplicationForm } from "./engagementFeatures.js";
 
 const SESSION_KEY = "molly-web-sessions.json";
 const DIRECTORY_KEY = "molly-server-directory.json";
@@ -440,10 +440,11 @@ export function mountWebPortal(app, client) {
     if (!guild) return res.status(403).json({ error: "No podés administrar este servidor." });
     if (!requireCsrf(req, res, req.mollySession)) return;
     const channelId = safeText(req.body?.channelId, 20);
-    if (channelId) {
-      if (!snowflake(channelId)) return res.status(400).json({ error: "El ID del canal no es válido." });
-      const channel = await guild.channels.fetch(channelId).catch(() => null);
-      if (!channel?.isTextBased() || channel.guildId !== guild.id) return res.status(400).json({ error: "Elegí un canal de texto de este servidor." });
+    const responseChannelId = safeText(req.body?.responseChannelId, 20);
+    for (const id of [channelId,responseChannelId].filter(Boolean)) {
+      if (!snowflake(id)) return res.status(400).json({ error: "El ID del canal no es válido." });
+      const channel = await guild.channels.fetch(id).catch(() => null);
+      if (!channel?.isTextBased() || channel.guildId !== guild.id) return res.status(400).json({ error: "Elegí canales de texto de este servidor." });
     }
     try {
       const form = updateWebApplicationForm(guild.id, {
@@ -451,12 +452,20 @@ export function mountWebPortal(app, client) {
         description: req.body?.description,
         questions: req.body?.questions,
         channelId,
+        responseChannelId,
         mode: req.body?.mode,
         enabled: Array.isArray(req.body?.questions) ? req.body.questions.length > 0 : undefined
       });
       await flushEngagementStorage();
       return res.json({ ok: true, form: getWebApplicationSettings(guild.id) });
     } catch (error) { return res.status(400).json({ error: error.message || "No se pudo guardar el formulario." }); }
+  });
+  app.delete("/api/dashboard/:guildId/forms", requireSession, async (req, res) => {
+    const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
+    if (!guild) return res.status(403).json({ error: "No podés administrar este servidor." });
+    if (!requireCsrf(req, res, req.mollySession)) return;
+    try { await deleteApplicationForm(client,guild.id); return res.json({ok:true}); }
+    catch (error) { return res.status(400).json({error:error.message||"No se pudo eliminar el formulario."}); }
   });
   app.post("/api/dashboard/:guildId/forms/publish", requireSession, async (req, res) => {
     const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
@@ -490,8 +499,8 @@ export function mountWebPortal(app, client) {
     if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
     const stored = await getStoredJson("community-engagement.json", {});
     const appData = stored?.guilds?.[String(req.params.guildId)]?.application;
-    const channel = appData?.channelId ? await client.channels.fetch(appData.channelId).catch(() => null) : null;
-    if (channel?.isTextBased()) await channel.send({ content: "📝 Se recibió una nueva respuesta web para **" + safeText(appData.title || "Cuestionario", 120) + "**. El equipo puede revisarla con /apply revisar." }).catch(() => {});
+    const submission = appData?.submissions?.find(item => item.id === result.id);
+    if (submission) await notifyApplicationResponse(client,String(req.params.guildId),submission).catch(error=>console.error("[MOLLY] No se pudo notificar la respuesta web:",error));
     return res.status(201).json({ ok: true, message: "¡Respuesta enviada correctamente!" });
   });
   app.get("/dashboard", (_req, res) => {
