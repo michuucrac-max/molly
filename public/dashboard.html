@@ -271,7 +271,7 @@ async function loadForms(){
  const d=await api("/api/dashboard/"+selected+"/forms");formsCache=Array.isArray(d.forms)?d.forms:[];
  const picker=$("form-list");picker.replaceChildren();
  for(const form of formsCache){const option=document.createElement("option");option.value=form.id;option.textContent=(form.title||"Formulario sin título")+(form.enabled?" · Activo":" · Borrador");picker.append(option);}
- if(!formsCache.length){activeFormId=null;formQuestions=[];renderFormQuestions();return;}
+ if(!formsCache.length){activeFormId=null;formQuestions=[];renderFormQuestions();$("form-preview-link").hidden=true;msg("form-message","Todavía no hay formularios. Usa «Crear otro formulario» para comenzar.");return;}
  if(!formsCache.some(x=>x.id===activeFormId))activeFormId=formsCache[0].id;
  picker.value=activeFormId;await loadSelectedForm();
 }
@@ -284,6 +284,7 @@ async function loadSelectedForm(){
  msg("form-message",form.enabled?"Formulario activo. ID: "+form.id:"Borrador listo para editar. ID: "+form.id);
 }
 async function saveForms(publish=false){
+ if(!activeFormId){msg("form-message","Primero crea un formulario nuevo.",true);return;}
  const questions=[...document.querySelectorAll("#form-questions textarea")].map(x=>x.value.trim());
  if(!questions.length||questions.some(x=>!x)){msg("form-message","Agregá al menos una pregunta y completalas todas.",true);return;}
  const body={title:$("form-title").value.trim(),description:$("form-description").value.trim(),mode:$("form-mode").value,channelId:$("form-channel").value.trim(),responseChannelId:$("form-response-channel").value.trim(),questions};
