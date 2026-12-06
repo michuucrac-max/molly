@@ -1152,56 +1152,6 @@ async function finishGiveaway(guild,messageId){
 
 
 
-const MOLLY_DOCS_CHANNEL_ID = process.env.MOLLY_DOCS_CHANNEL_ID || "1578938347261534218";
-function splitDiscordGuideParts(content, limit = 3500) {
-  const parts = [];
-  let current = "";
-  for (const line of String(content || "").split("\n")) {
-    if (line.length > limit) {
-      if (current) { parts.push(current); current = ""; }
-      for (let offset = 0; offset < line.length; offset += limit) parts.push(line.slice(offset, offset + limit));
-      continue;
-    }
-    const candidate = current ? current + "\n" + line : line;
-    if (candidate.length > limit && current) { parts.push(current); current = line; }
-    else current = candidate;
-  }
-  if (current.trim()) parts.push(current);
-  return parts;
-}
-
-
-const DISCORD_PUBLICATION_STATE_PATH = path.resolve("./discord-publication-state.json");
-
-function readDiscordPublicationState() {
-  try { return JSON.parse(fs.readFileSync(DISCORD_PUBLICATION_STATE_PATH, "utf8")); }
-  catch { return {}; }
-}
-
-async function loadDiscordPublicationState(key) {
-  if (isDatabaseReady()) {
-    try {
-      const stored = await getStoredJson(key, null);
-      if (stored && typeof stored === "object") return stored;
-    } catch (error) {
-      console.warn("[MOLLY][INFO] No se pudo leer el estado desde PostgreSQL; se usará el archivo local:", error.message);
-    }
-  }
-  return readDiscordPublicationState()[key] || {};
-}
-
-async function saveDiscordPublicationState(key, value) {
-  const all = readDiscordPublicationState();
-  all[key] = value;
-  const temporary = DISCORD_PUBLICATION_STATE_PATH + ".tmp";
-  fs.writeFileSync(temporary, JSON.stringify(all, null, 2), "utf8");
-  fs.renameSync(temporary, DISCORD_PUBLICATION_STATE_PATH);
-  if (isDatabaseReady()) {
-    try { await setStoredJson(key, value); }
-    catch (error) { console.warn("[MOLLY][INFO] Se guardó el estado localmente; PostgreSQL no respondió:", error.message); }
-  }
-}
-
 async function fetchExistingBotMessages(channel, client, predicate, limit = 1000) {
   let before;
   let scanned = 0;
