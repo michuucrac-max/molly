@@ -108,39 +108,40 @@ async function saveCatalog(){
  fs.renameSync(tmp,CATALOG);
  if(isDatabaseReady())await setStoredJson("interaction-links.json",catalog);
 }
-export async function handleInteractionLibraryMessage(message){
- if(!message||message.author?.bot||message.channelId!=="1579210470450143403")return false;
+function getMessageGifUrls(message){
+ const attachments=[...(message.attachments?.values?.()||[])];
+ const attachmentGifs=attachments.filter(file=>String(file.contentType||"").toLowerCase()==="image/gif"||String(file.name||"").toLowerCase().endsWith(".gif")).map(file=>file.url);
+ const embedGifs=(message.embeds||[]).flatMap(embed=>[embed.image?.url,embed.thumbnail?.url,embed.video?.url]).filter(url=>typeof url==="string"&&/\\.gif(?:[?#]|$)/i.test(url));
+ const linkedGifs=(String(message.content||"").match(/https:\/\/[^\\s<>]+/gi)||[]).filter(url=>/\\.gif(?:[?#]|$)/i.test(url));
+ return [...new Set([...attachmentGifs,...embedGifs,...linkedGifs])];
+}
+async function ingestInteractionLibraryMessage(message,{confirm=false}={}){
+ if(!message||message.author?.bot||message.channelId!=="1579210470450143403")return {handled:false,added:0};
  const channelId=message.channelId;
  const actionFromText=String(message.content||"").trim()?findAction(message.content.trim()):null;
- const attachments=[...message.attachments.values()];
- const attachmentGifs=attachments.filter(file=>String(file.contentType||"").toLowerCase()==="image/gif"||String(file.name||"").toLowerCase().endsWith(".gif")).map(file=>file.url);
- const embedGifs=(message.embeds||[]).flatMap(embed=>[embed.image?.url,embed.thumbnail?.url]).filter(url=>typeof url==="string"&&/\.gif(?:[?#]|$)/i.test(url));
- const linkedGifs=(String(message.content||"").match(/https:\/\/[^\s<>]+/gi)||[]).filter(url=>/\.gif(?:[?#]|$)/i.test(url));
- const candidates=[...new Set([...attachmentGifs,...embedGifs,...linkedGifs])];
+ const candidates=getMessageGifUrls(message);
  catalog.activeActionByChannel||={};
- if(actionFromText){
-  catalog.activeActionByChannel[channelId]=actionFromText;
-  if(!candidates.length){
-   await saveCatalog();
-   await message.reply("🎞️ Acción seleccionada: **"+(catalog.actions[actionFromText]?.label||actionFromText)+"**. Ahora publica los GIF en mensajes siguientes; se añadirán a esta acción hasta que escribas otra.").catch(()=>{});
-   return true;
-  }
- }
+ if(actionFromText)catalog.activeActionByChannel[channelId]=actionFromText;
  if(!candidates.length){
-  if(attachments.length){
-   await message.reply("Solo puedo registrar archivos GIF en esta biblioteca. Adjunta GIF o comparte un enlace directo terminado en .gif.").catch(()=>{});
-   return true;
+  if(actionFromText){
+   await saveCatalog();
+   if(confirm)await message.reply("🎞️ Categoría seleccionada: **"+(catalog.actions[actionFromText]?.label||actionFromText)+"**. Envíame los GIF en los siguientes mensajes y los guardaré automáticamente.").catch(()=>{});
+   return {handled:true,added:0};
   }
-  return Boolean(actionFromText);
+  if(confirm&&[...(message.attachments?.values?.()||[])].length){
+   await message.reply("Solo puedo registrar archivos GIF o enlaces directos a GIF en esta biblioteca.").catch(()=>{});
+   return {handled:true,added:0};
+  }
+  return {handled:false,added:0};
  }
  const action=actionFromText||catalog.activeActionByChannel[channelId];
  if(!action){
-  await message.reply("Primero escribe el nombre de una acción, por ejemplo **pat pat**, **hug** o **cuddle**. Después publica sus GIF.").catch(()=>{});
-  return true;
+  if(confirm)await message.reply("Primero escribe el nombre de una categoría, por ejemplo **hug**, **kiss** o **pat**. Después envía sus GIF.").catch(()=>{});
+  return {handled:true,added:0};
  }
- const entry=catalog.actions[action]||{label:action,links:[]};
+ const entry=catalog.actions[action]||{label:ACTION_DEFINITIONS[action]?.[0]||action,links:[]};
  entry.links=Array.isArray(entry.links)?entry.links:[];
- const known=new Set(entry.links.map(value=>String(value).split("?")[0]));
+ const known=new Set(entry.links.map(value=>{try{const u=new URL(String(value));return u.origin+u.pathname;}catch{return String(value).split("?")[0];}}));
  let added=0;
  for(const rawUrl of candidates){
   let parsed;
@@ -151,11 +152,44 @@ export async function handleInteractionLibraryMessage(message){
   entry.links.push(parsed.toString());known.add(key);added++;
  }
  catalog.actions[action]=entry;
+ if(added)await saveCatalog();
+ if(confirm)await message.reply(added
+  ? "✅ ¡GIF recibido y guardado en PostgreSQL! Añadí **"+added+"** a **"+(entry.label||action)+"**. Esta categoría tiene ahora **"+entry.links.length+"** GIF."
+  : "ℹ️ Ese GIF ya estaba guardado en **"+(entry.label||action)+"**; no creé un duplicado.").catch(()=>{});
+ return {handled:true,added};
+}
+export async function handleInteractionLibraryMessage(message){
+ const result=await ingestInteractionLibraryMessage(message,{confirm:true});
+ return result.handled;
+}
+export async function backfillInteractionLibrary(channel){
+ if(!channel||channel.id!=="1579210470450143403"||!channel.messages?.fetch)throw new Error("Canal de biblioteca no disponible o sin permiso para leer historial.");
+ const pages=[];
+ let before;
+ while(true){
+  const batch=await channel.messages.fetch({limit:100,...(before?{before}:{})});
+  if(!batch.size)break;
+  const messages=[...batch.values()];
+  pages.push(messages);
+  const oldest=messages.reduce((a,b)=>BigInt(a.id)<BigInt(b.id)?a:b);
+  before=oldest.id;
+  if(batch.size<100)break;
+ }
+ let scanned=0,added=0;
+ for(const page of pages.reverse()){
+  page.sort((a,b)=>BigInt(a.id)<BigInt(b.id)?-1:BigInt(a.id)>BigInt(b.id)?1:0);
+  for(const message of page){
+   if(message.author?.bot)continue;
+   const result=await ingestInteractionLibraryMessage(message,{confirm:false});
+   if(result.handled)scanned++;
+   added+=result.added;
+  }
+  await saveCatalog();
+ }
+ catalog.historyBackfill||={};
+ catalog.historyBackfill["1579210470450143403"]={completedAt:Date.now(),scannedMessages:scanned,addedGifs:added};
  await saveCatalog();
- await message.reply(added
-  ? "✅ Añadí **"+added+"** GIF a **"+(entry.label||action)+"**. Esta acción ya tiene **"+entry.links.length+"** GIF guardados; puedes seguir añadiendo todos los que quieras."
-  : "Esos GIF ya estaban registrados o no pude validar sus enlaces.").catch(()=>{});
- return true;
+ return {scanned,added};
 }
 const marriage=new SlashCommandBuilder().setName("wedding").setDescription("Sistema de bodas de Molly.")
  .addSubcommand(s=>s.setName("propose").setDescription("Enviar una propuesta de boda.").addUserOption(o=>o.setName("usuario").setDescription("Persona a quien proponer").setRequired(true)))
