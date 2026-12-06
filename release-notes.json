@@ -236,5 +236,9 @@
     "title": "Novedades recuperadas y mejoras de comunidad",
     "summary": "Se restablece el aviso de actualizaciones de la web y se documentan los cambios recientes de Molly.",
     "description": "• Se corrigió la carga y apertura de la ventana de novedades en la página principal.\n• El acceso «Novedades» del pie de página vuelve a abrir el aviso aunque la información remota tarde en responder.\n• Se actualizó el identificador de versión para que el aviso pueda mostrarse en esta actualización sin quedar oculto por una visita anterior.\n• Los roles temporales de verificación se asignan al entrar al servidor y el plazo comienza desde ese momento; si vence antes de completar el CAPTCHA, la transición espera a que la persona se verifique.\n• La configuración de verificación permite retirar un rol adicional al completar el CAPTCHA.\n• Se añadieron accesos directos a Privacidad y Términos en la navegación superior de la web.\n• Se mantiene un único sistema de sorteos y la publicación automática de la guía oficial en embeds al actualizar Molly."
+  },
+  "0.40.4": {
+    "title": "Contadores nuevos y novedades siempre accesibles",
+    "description": "• /counter ahora crea un canal nuevo de tipo texto, voz o foro cuando el servidor tiene activada la función Comunidad.\n• Los canales contadores se muestran a los miembros, pero no permiten leer el historial, enviar mensajes, conectarse ni crear publicaciones.\n• Los contadores siguen actualizando automáticamente la cifra y permiten cambiar la etiqueta sin renombrar un canal existente.\n• Se añadió un acceso permanente a Novedades en la navegación de la web, que permite abrir el aviso aunque ya se haya visto."
   }
 }
