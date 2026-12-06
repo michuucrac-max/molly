@@ -499,16 +499,16 @@ export async function registerDashboard(client) {
     console.log("[MOLLY] Comandos GLOBAL sincronizados y verificados: " +
       publishedGlobal.map(command => `/${command.name}`).join(", "));
 
-    // Sincronizar también por servidor para que los cambios de opciones, como
-    // /counter crear categoria, aparezcan inmediatamente sin esperar la caché global.
+    // Mantener únicamente el registro GLOBAL. Publicar el mismo catálogo
+    // también como comandos de servidor provoca entradas duplicadas en Discord.
+    // Se limpian los registros guild antiguos para que cada comando aparezca una sola vez.
     for (const guildId of guildIds) {
       try {
         const guildRoute = Routes.applicationGuildCommands(client.user.id, guildId);
-        await rest.put(guildRoute, { body: activeCommands });
-        await rest.get(guildRoute);
-        console.log(`[MOLLY] Comandos sincronizados y verificados para ${guildId}.`);
+        await rest.put(guildRoute, { body: [] });
+        console.log(`[MOLLY] Registro local antiguo limpiado para ${guildId}; se usa el catálogo global.`);
       } catch (error) {
-        console.warn(`[MOLLY] No se pudieron sincronizar los comandos de ${guildId}:`, error.message);
+        console.warn(`[MOLLY] No se pudo limpiar el registro local de ${guildId}:`, error.message);
       }
     }
   } catch (error) {
