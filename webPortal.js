@@ -439,6 +439,8 @@ export function mountWebPortal(app, client) {
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
     if(!guild)return res.status(403).json({error:"No podés administrar este servidor."});
     if(!requireCsrf(req,res,req.mollySession))return;
+    const member=await guild.members.fetch(req.mollySession.user.id).catch(()=>null);
+    if(!member||!canManageApplications(member))return res.status(403).json({error:"Solo el personal autorizado del servidor puede crear formularios."});
     try{return res.status(201).json({ok:true,form:createWebApplicationForm(guild.id,req.mollySession.user.id)});}
     catch(error){return res.status(400).json({error:error.message||"No se pudo crear el formulario."});}
   });
@@ -446,6 +448,8 @@ export function mountWebPortal(app, client) {
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
     if(!guild)return res.status(403).json({error:"No podés administrar este servidor."});
     if(!requireCsrf(req,res,req.mollySession))return;
+    const member=await guild.members.fetch(req.mollySession.user.id).catch(()=>null);
+    if(!member||!canManageApplicationForm(guild.id,req.params.formId,req.mollySession.user.id,member))return res.status(403).json({error:"Solo quien creó el formulario o el personal autorizado puede modificarlo."});
     const channelId=safeText(req.body?.channelId,20),responseChannelId=safeText(req.body?.responseChannelId,20);
     for(const id of [channelId,responseChannelId].filter(Boolean)){
       if(!snowflake(id))return res.status(400).json({error:"El ID del canal no es válido."});
@@ -461,6 +465,8 @@ export function mountWebPortal(app, client) {
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
     if(!guild)return res.status(403).json({error:"No podés administrar este servidor."});
     if(!requireCsrf(req,res,req.mollySession))return;
+    const member=await guild.members.fetch(req.mollySession.user.id).catch(()=>null);
+    if(!member||!canManageApplicationForm(guild.id,req.params.formId,req.mollySession.user.id,member))return res.status(403).json({error:"Solo quien creó el formulario o el personal autorizado puede eliminarlo."});
     try{await deleteApplicationForm(client,guild.id,req.params.formId);return res.json({ok:true});}
     catch(error){return res.status(400).json({error:error.message||"No se pudo eliminar el formulario."});}
   });
@@ -468,6 +474,8 @@ export function mountWebPortal(app, client) {
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
     if(!guild)return res.status(403).json({error:"No podés administrar este servidor."});
     if(!requireCsrf(req,res,req.mollySession))return;
+    const member=await guild.members.fetch(req.mollySession.user.id).catch(()=>null);
+    if(!member||!canManageApplicationForm(guild.id,req.params.formId,req.mollySession.user.id,member))return res.status(403).json({error:"Solo quien creó el formulario o el personal autorizado puede publicarlo."});
     try{return res.json({ok:true,...await publishWebApplicationPanel(client,guild.id,req.params.formId)});}
     catch(error){return res.status(400).json({error:error.message||"No se pudo publicar el formulario."});}
   });
