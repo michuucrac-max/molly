@@ -395,5 +395,9 @@
   "0.40.42": {
     "title": "Contadores compactos en interacciones",
     "description": "• Se sustituyen los campos grandes de contadores por dos líneas compactas dentro de la descripción del embed.\n• El mensaje indica el total de interacciones que ha dado quien ejecuta la acción y el total que ha recibido la persona destinataria.\n• Se elimina el desglose repetitivo por tipo de acción del embed para dar más espacio a la animación."
+  },
+  "0.40.43": {
+    "title": "Contadores compactos por tipo de interacción",
+    "description": "• Los contadores del embed ahora indican la acción concreta: «Nachi dio 12 abrazos» y «Lamb recibió 33 abrazos».\n• Se usan los totales de esa interacción específica para cada persona.\n• Los contadores permanecen como dos líneas pequeñas en la descripción, sin campos grandes."
   }
 }
