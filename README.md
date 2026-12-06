@@ -53,11 +53,11 @@ También están disponibles `m;interact acción @usuario` y `m;interactions [@us
 
 La biblioteca se alimenta desde el canal dedicado **1579210470450143403**:
 
-1. Publica el nombre de la acción como texto del mensaje, por ejemplo `pat pat`, `hug` o `cuddle`.
-2. Adjunta uno o varios archivos GIF en ese mismo mensaje.
-3. Molly identifica la acción y añade los GIF a su biblioteca local.
-4. Puedes publicar más mensajes con el mismo nombre; los GIF se acumulan y no reemplazan los anteriores.
-5. Molly evita registrar dos veces el mismo enlace.
+1. Publica solo el nombre de la acción, por ejemplo `pat pat`, `hug` o `cuddle`.
+2. Molly selecciona esa acción para el canal y te confirma que está lista.
+3. Publica los GIF en mensajes siguientes, como archivos adjuntos, enlaces directos o GIF insertados.
+4. Todos se añaden a la acción seleccionada hasta que publiques otro nombre de acción.
+5. Puedes repetir el proceso para acumular más GIF; Molly evita registrar enlaces duplicados.
 
 Se aceptan adjuntos GIF de Discord. Los enlaces se guardan en `interaction-links.json` y en el almacenamiento persistente cuando la base de datos está disponible. No se utiliza una API externa para seleccionar GIF.
 
