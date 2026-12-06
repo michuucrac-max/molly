@@ -508,7 +508,7 @@ export function mountWebPortal(app, client) {
   app.get("/privacy", (_req, res) => res.sendFile("privacy.html", { root: "public" }));
   app.get("/donate", (_req, res) => res.sendFile("donate.html", { root: "public" }));
   app.get("/servers", (_req, res) => res.sendFile("servers.html", { root: "public" }));
-  app.get("/servers/:guildId", (req, res) => { if (!snowflake(String(req.params.guildId))) return res.status(404).send("Servidor no encontrado."); res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private"); res.setHeader("Pragma", "no-cache"); res.sendFile("server.html", { root: "public" }); });
+  app.get("/servers/:guildId", (req, res) => { if (!snowflake(String(req.params.guildId))) return res.redirect("/servers"); res.redirect(302, "/servers"); });
   app.get("/fanarts", (_req, res) => res.sendFile("fanarts.html", { root: "public" }));
   const clientId = process.env.DISCORD_CLIENT_ID;
   const clientSecret = process.env.DISCORD_CLIENT_SECRET;
