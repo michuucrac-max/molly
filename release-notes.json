@@ -227,5 +227,9 @@
   "0.40.1": {
     "title": "Sorteos unificados y documentación automática",
     "description": "• Se aclaró la estructura de sorteos: un único comando /giveaway agrupa las acciones start y end.\n• Se retiraron referencias duplicadas y entradas antiguas de sorteos en la guía.\n• La documentación oficial de Discord ahora se publica automáticamente en embeds al iniciar una versión nueva.\n• Se eliminó el comando manual /docs publish y se evita volver a publicar la misma versión en cada reinicio."
+  },
+  "0.40.2": {
+    "title": "Sorteos simplificados y guía automática",
+    "description": "• Se eliminó el creador de sorteos duplicado que existía en el menú antiguo del dashboard.\n• Los sorteos se administran desde un solo comando Slash: /giveaway start y /giveaway end.\n• La documentación de Discord se envía automáticamente como embeds al detectar una versión nueva.\n• La publicación queda registrada para evitar duplicados en reinicios."
   }
 }
