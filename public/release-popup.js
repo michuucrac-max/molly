@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const VERSION="0.40.20";
+const VERSION="0.40.21";
 const KEY="molly_release_seen_"+VERSION;
 let latestData={version:VERSION,title:"Moderación ampliada y subida universal de archivos",description:"Molly incorpora un centro de moderación ampliado y permite subir imágenes, GIF, vídeos, documentos y otros archivos adjuntos mediante /upload-file."};
 function show(data,force=false){
