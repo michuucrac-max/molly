@@ -232,12 +232,11 @@ export async function handleInteractionFeatureButton(i){
  if(i.customId.startsWith("molly_interact:")){
   const [,action,originalId,targetId]=i.customId.split(":");
   if(i.user.id!==targetId){await i.reply({content:"Este botón es para la persona que recibió la interacción.",ephemeral:true});return true;}
-  const urls=(catalog.actions?.[action]?.links||[]).filter(validUrl);if(!urls.length){await i.reply({content:"No hay GIF disponibles para esta acción.",ephemeral:true});return true;}
+  const urls=(catalog.actions?.[action]?.links||[]).filter(validUrl);
+  if(!urls.length){await i.reply({content:"No hay GIF disponibles para esta acción.",ephemeral:true});return true;}
   registerInteraction(i.user.id,action,originalId,{countGif:true});
-  await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setDescription("**"+i.user.username+"** también "+(ACTION_VERBS[action]||"interactúa con")+" <@"+originalId+">.").setImage(pick(urls))],allowedMentions:{parse:[]}});return true;
-  const urls=(catalog.actions?.[action]?.links||[]).filter(validUrl);if(!urls.length){await i.reply({content:"No hay GIF disponibles para esta acción.",ephemeral:true});return true;}
-  registerInteraction(i.user.id,action,originalId,{countGif:true});
-  await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setDescription("**"+i.user.username+"** ha correspondido **"+action+"** a <@"+originalId+">.").setImage(pick(urls))],allowedMentions:{parse:[]}});return true;
+  await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setDescription("**"+i.user.username+"** también "+(ACTION_VERBS[action]||"interactúa con")+" <@"+originalId+">.").setImage(pick(urls))],allowedMentions:{parse:[]}});
+  return true;
  }
  if(i.customId.startsWith("molly_wedding:")){
   const [,action,id]=i.customId.split(":"),proposal=data.marriages[id];
