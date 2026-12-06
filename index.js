@@ -76,7 +76,7 @@ import { handleTicketsInteraction, flushTicketStorage } from "./ticketFeatures.j
 import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
 import { handleModerationSlash, handleModerationComponent, openModerationPanel } from "./moderationFeatures.js";
-import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionPrefix, handleInteractionLibraryMessage, initializeInteractionLibrary } from "./interactionFeatures.js";
+import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionLibraryMessage, initializeInteractionLibrary } from "./interactionFeatures.js";
 import { handleAutoModerationMessage, handleAutoModerationMemberAdd } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
@@ -557,8 +557,6 @@ client.on(
             const prefixParts = message.content.startsWith(activePrefix) ? message.content.slice(activePrefix.length).trim().split(/\s+/) : [];
             const prefixCommand = prefixParts[0]?.toLowerCase() || "";
 
-            try { if (await handleInteractionPrefix(message,prefixCommand,prefixParts.slice(1))) return; }
-            catch(error){ console.error("[MOLLY][INTERACTIONS] Error en comando de prefijo:",error); await message.reply("No pude completar esa interacción.").catch(()=>{}); return; }
             if (["mod","automod"].includes(prefixCommand)) {
                 await message.reply("La configuración de Molly se administra desde **/dashboard → Seguridad y moderación → Centro de seguridad y moderación**.").catch(()=>{});
                 return;
