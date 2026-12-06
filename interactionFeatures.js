@@ -220,13 +220,14 @@ const marriage=new SlashCommandBuilder().setName("wedding").setDescription("Sist
 // Solo se publican como comandos las acciones dirigidas a otra persona.
  // Las expresiones que se hacen por cuenta propia (llorar, sonreír, dormir, etc.)
  // permanecen como categorías internas de la biblioteca, pero no saturan Discord.
-const SELF_ACTIONS = new Set(["blush","cry","smile","laugh","shrug","facepalm","stare","happy","confused","scared","sleep"]);
-const actionSlashCommands = Object.entries(ACTION_DEFINITIONS)
- .filter(([name])=>!SELF_ACTIONS.has(name))
- .map(([name,[label]]) =>
-  new SlashCommandBuilder().setName(name).setDescription(label+" a otra persona.")
-   .addUserOption(option=>option.setName("usuario").setDescription("Persona destinataria").setRequired(true)).toJSON()
- );
+const SELF_ACTIONS = new Set(["cry","sleep","happy","confused"]);
+const actionSlashCommands = Object.entries(ACTION_DEFINITIONS).map(([name,[label]]) => {
+  const command=new SlashCommandBuilder().setName(name).setDescription(
+   SELF_ACTIONS.has(name)?label+".":label+" a otra persona."
+  );
+  if(!SELF_ACTIONS.has(name))command.addUserOption(option=>option.setName("usuario").setDescription("Persona destinataria").setRequired(true));
+  return command.toJSON();
+ });
 export const interactionSlashCommands=[...actionSlashCommands,marriage.toJSON()];
 function pick(list){return list[Math.floor(Math.random()*list.length)];}
 function validUrl(value){try{const u=new URL(value);return u.protocol==="https:";}catch{return false;}}
@@ -292,9 +293,11 @@ export async function handleInteractionFeatures(i){
  const slashAction = ACTION_DEFINITIONS[i.commandName];
  if(slashAction){
   if(!i.guild){await i.reply({content:"Este comando solo funciona dentro de un servidor.",ephemeral:true});return true;}
-  const target=i.options.getUser("usuario",true);
-  if(target.bot||target.id===i.user.id){await i.reply({content:"Menciona a otra persona; no puedes enviarte una interacción a ti mismo ni a un bot.",ephemeral:true});return true;}
-  const action=i.commandName,config=catalog.actions?.[action],urls=(config?.links||[]).filter(validUrl);
+  const action=i.commandName;
+  const selfAction=SELF_ACTIONS.has(action);
+  const target=selfAction?i.user:i.options.getUser("usuario",true);
+  if(!selfAction&&(target.bot||target.id===i.user.id)){await i.reply({content:"Menciona a otra persona; no puedes enviarte una interacción a ti mismo ni a un bot.",ephemeral:true});return true;}
+  const config=catalog.actions?.[action],urls=(config?.links||[]).filter(validUrl);
   if(!urls.length){await i.reply({content:"Esta interacción todavía no tiene GIF configurados.",ephemeral:true});return true;}
   // MP4/WebM conversion can take longer than Discord's initial response window.
   // Acknowledge immediately, then edit the deferred response with the finished embed.
@@ -304,12 +307,14 @@ export async function handleInteractionFeatures(i){
   registerInteraction(i.user.id,action,target.id,{countGif:true});
   const sender=profile(i.user.id),receiver=profile(target.id);
   const interactionEmbed=new EmbedBuilder().setColor(0xE8A8D8)
-   .setDescription("**"+i.user.username+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+target.username+"**.")
+   .setDescription(selfAction
+    ?"**"+i.user.username+"** "+(ACTION_VERBS[action]||"realiza esta acción.")+"."
+    :"**"+i.user.username+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+target.username+"**.")
    .setFooter({text:"Molly · Interacciones de la comunidad"});
   interactionEmbed.setImage(media.image);
   interactionCountersEmbed(interactionEmbed,i.user.username,target.username,action,sender,receiver);
   await i.editReply({embeds:[interactionEmbed],files:media.files,
-   components:[buttons(action,i.user.id,target.id)],allowedMentions:{parse:[]}});
+   components:selfAction?[]:[buttons(action,i.user.id,target.id)],allowedMentions:{parse:[]}});
   return true;;
  }
  if(i.commandName==="interactions"){
