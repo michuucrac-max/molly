@@ -28,18 +28,7 @@ function show(data,force=false){
  card.append(eyebrow,title,version,description,docsLink,close);backdrop.append(card);document.body.append(backdrop);
 }
 async function init(){
- let data={version:VERSION,title:"Paneles transparentes y fondos personalizados",description:"• Ahora puedes hacer transparentes los paneles donde aparece la información de tu perfil para dejar visible el fondo de página.\n• La opción se guarda en tu perfil y puedes desactivarla cuando quieras para recuperar el fondo habitual.\n• Se conserva la personalización de fondo con imagen, GIF o vídeo y el fondo de temporada cuando no hay uno personalizado."}
- try{const r=await fetch("/api/public-release?v="+VERSION,{cache:"no-store",headers:{"Cache-Control":"no-cache"}});if(r.ok){const d=await r.json();if(d&&d.version===VERSION)data=d;}}catch{}
- latestData=data;show(data);installNewsLauncher();
-}
-function installNewsLauncher(){
- if(document.getElementById("molly-news-launcher"))return;
- const style=document.createElement("style");
- style.textContent="#molly-news-launcher{position:fixed;right:18px;bottom:86px;z-index:2147482000;display:flex;align-items:center;gap:8px;padding:11px 15px;border:1px solid var(--line,#ff9ed288);border-radius:999px;background:var(--panel,#21152f);color:var(--text,#fff5ff);box-shadow:0 8px 28px #0008;font:800 13px system-ui;cursor:pointer;backdrop-filter:blur(12px)}#molly-news-launcher:hover{transform:translateY(-2px);box-shadow:0 12px 32px #c66cba55}#molly-news-launcher .dot{width:8px;height:8px;border-radius:50%;background:var(--accent,#ff9ed2);box-shadow:0 0 12px var(--accent,#ff9ed2)}@media(max-width:600px){#molly-news-launcher{right:12px;bottom:76px;padding:10px 12px}}";
- document.head.append(style);
- const button=document.createElement("button");button.id="molly-news-launcher";button.type="button";button.innerHTML='<span class="dot"></span><span>📌 Novedades</span>';button.setAttribute("aria-label","Abrir novedades de Molly");button.addEventListener("click",()=>show(latestData,true));document.body.append(button);
-}
-window.MollyReleaseNews={open(){show(latestData,true);}};
+ let data={version:VERSION,title:"Molly 0.40 · comandos y apariencia unificados",description:"• Se retiraron entradas duplicadas y se agruparon las pruebas de comunidad.\n• Se renombraron comandos para que su función se entienda desde el selector de Discord.\n• La documentación web y la guía de Discord incorporan los nombres y ejemplos nuevos.\n• La apariencia global sincroniza tema, estilo visual y preferencias entre páginas.\n• Se mejoraron las novedades y el aviso de cookies con enlaces legales más visibles.\n• Los administradores pueden publicar o reanudar la guía en el canal oficial con /docs publish."};
 document.addEventListener("click",event=>{const trigger=event.target instanceof Element?event.target.closest("#molly-open-news"):null;if(trigger){event.preventDefault();window.MollyReleaseNews.open();}});
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(init,350),{once:true});else setTimeout(init,350);
 })();
