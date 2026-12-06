@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.40.11";
+const VERSION="0.40.12";
 const KEY="molly_release_seen_"+VERSION;
-let latestData={version:VERSION,title:"Molly Servers: editor de fondos completo",description:"El perfil público ahora incluye controles para ajustar el fondo, elegir el modo de adaptación, cambiar la opacidad y el oscurecimiento, y revisar una vista previa antes de guardar."};
+let latestData={version:VERSION,title:"Molly Servers: personalización visual ampliada",description:"Personalizá el fondo con posición, ajuste, opacidad, oscurecimiento y desenfoque. La vista previa permite revisar los cambios antes de guardar y se aplican a la página pública del servidor."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
