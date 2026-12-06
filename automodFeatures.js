@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { SlashCommandBuilder, PermissionFlagsBits } from "discord.js";
+import { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
 import { getStoredJson,setStoredJson,isDatabaseReady } from "./database.js";
 import { recordAutomaticModeration } from "./moderationFeatures.js";
 const FILE=path.resolve("./automod-data.json");
@@ -26,8 +26,25 @@ const cmd=new SlashCommandBuilder().setName("automod").setDescription("Configura
 .addSubcommand(s=>s.setName("exempt-role").setDescription("Añadir un rol a las excepciones.").addStringOption(o=>o.setName("rol_id").setDescription("ID del rol").setRequired(true)))
 .addSubcommand(s=>s.setName("domain").setDescription("Gestionar dominios permitidos para enlaces.").addStringOption(o=>o.setName("dominio").setDescription("Dominio, por ejemplo example.com").setRequired(true)).addBooleanOption(o=>o.setName("permitir").setDescription("true para permitir; false para quitar").setRequired(true)))
 .addSubcommand(s=>s.setName("word").setDescription("Gestionar palabras bloqueadas.").addStringOption(o=>o.setName("palabra").setDescription("Palabra o frase").setRequired(true)).addBooleanOption(o=>o.setName("bloquear").setDescription("true para bloquear; false para quitar").setRequired(true)))
-.addSubcommand(s=>s.setName("raid").setDescription("Configurar protección contra entradas en ráfaga.").addBooleanOption(o=>o.setName("activo").setDescription("Activar detección anti-raid").setRequired(true)).addIntegerOption(o=>o.setName("umbral").setDescription("Entradas para detectar una ráfaga (3–30)").setMinValue(3).setMaxValue(30)).addIntegerOption(o=>o.setName("ventana").setDescription("Ventana en segundos (5–60)").setMinValue(5).setMaxValue(60)).addIntegerOption(o=>o.setName("antiguedad").setDescription("Edad mínima de cuenta en horas (1–168)").setMinValue(1).setMaxValue(168)).addStringOption(o=>o.setName("accion").setDescription("Qué hacer con cuentas nuevas durante una ráfaga").addChoices({name:"Solo registrar alerta",value:"alert"},{name:"Aplicar timeout",value:"timeout"})).addIntegerOption(o=>o.setName("timeout").setDescription("Duración del timeout en minutos (1–60)").setMinValue(1).setMaxValue(60)));
+.addSubcommand(s=>s.setName("raid").setDescription("Configurar protección contra entradas en ráfaga.").addBooleanOption(o=>o.setName("activo").setDescription("Activar detección anti-raid").setRequired(true)).addIntegerOption(o=>o.setName("umbral").setDescription("Entradas para detectar una ráfaga (3–30)").setMinValue(3).setMaxValue(30)).addIntegerOption(o=>o.setName("ventana").setDescription("Ventana en segundos (5–60)").setMinValue(5).setMaxValue(60)).addIntegerOption(o=>o.setName("antiguedad").setDescription("Edad mínima de cuenta en horas (1–168)").setMinValue(1).setMaxValue(168)).addStringOption(o=>o.setName("accion").setDescription("Qué hacer con cuentas nuevas durante una ráfaga").addChoices({name:"Solo registrar alerta",value:"alert"},{name:"Aplicar timeout",value:"timeout"})).addIntegerOption(o=>o.setName("timeout").setDescription("Duración del timeout en minutos (1–60)").setMinValue(1).setMaxValue(60)))
+.addSubcommand(s=>s.setName("panel").setDescription("Abrir el panel interactivo de AutoMod."));
 export const automodSlashCommands=[cmd.toJSON()];
+
+function automodPanelEmbed(guild,s){
+ return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Centro de moderación")
+ .setDescription("Configura la protección de "+guild.name+". Pulsa los botones para activar o pausar cada regla; los cambios se guardan al instante.")
+ .addFields({name:"AutoMod",value:s.enabled?"Activo":"Pausado",inline:true},{name:"Anti-raid",value:s.raidEnabled?"Activo":"Pausado",inline:true},{name:"Filtros",value:["invites","links","mentions","caps","spam"].map((k,i)=>["Invitaciones","Enlaces","Menciones","Mayúsculas","Spam"][i]+": "+(s[k]?"ON":"OFF")).join("\n")},{name:"Límites",value:"Menciones: "+s.maxMentions+" · Spam: "+s.spamMessages+" en "+s.windowSeconds+" s · Timeout: "+s.timeoutMinutes+" min"},{name:"Anti-raid",value:s.raidThreshold+" entradas / "+s.raidWindowSeconds+" s · cuentas < "+s.raidAccountAgeHours+" h · "+(s.raidAction==="timeout"?"Timeout "+s.raidTimeoutMinutes+" min":"Solo alerta")})
+ .setFooter({text:"Controles exclusivos para administradores."});
+}
+function automodPanelRows(guildId,userId,s){
+ const make=(key,label,active)=>new ButtonBuilder().setCustomId("molly_automod:"+guildId+":"+userId+":"+key).setLabel(label+": "+(active?"ON":"OFF")).setStyle(active?ButtonStyle.Success:ButtonStyle.Secondary);
+ return [new ActionRowBuilder().addComponents(make("enabled","AutoMod",s.enabled),make("invites","Invitaciones",s.invites),make("links","Enlaces",s.links),make("mentions","Menciones",s.mentions),make("caps","Mayúsculas",s.caps)),new ActionRowBuilder().addComponents(make("spam","Spam",s.spam),make("raidEnabled","Anti-raid",s.raidEnabled),new ButtonBuilder().setCustomId("molly_automod:"+guildId+":"+userId+":limits").setLabel("Ajustar límites").setStyle(ButtonStyle.Primary))];
+}
+async function sendAutomodPanel(target,guild,userId,ephemeral){
+ const s=settings(guild.id),payload={embeds:[automodPanelEmbed(guild,s)],components:automodPanelRows(guild.id,userId,s),ephemeral};
+ if(target.isChatInputCommand?.())await target.reply(payload);else await target.reply({embeds:payload.embeds,components:payload.components});
+}
+
 const recent=new Map(),strikes=new Map(),cooldowns=new Map(),raidJoins=new Map(),activeRaids=new Map();
 const invitePattern=/(?:discord\.gg\/|discord(?:app)?\.com\/invite\/)/i;
 function domainAllowed(url,allow){try{const host=new URL(url).hostname.toLowerCase();return allow.some(x=>host===x||host.endsWith("."+x));}catch{return false;}}
@@ -63,6 +80,7 @@ export async function handleAutoModerationCommand(i){
  if(!i.guild){await i.reply({content:"Este comando solo funciona en servidores.",ephemeral:true});return true;}
  if(!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)&&!i.memberPermissions?.has(PermissionFlagsBits.Administrator)){await i.reply({content:"Necesitas Gestionar servidor para configurar AutoMod.",ephemeral:true});return true;}
  const s=settings(i.guild.id),sub=i.options.getSubcommand();
+ if(sub==="panel"){await sendAutomodPanel(i,i.guild,i.user.id,true);return true;}
  if(sub==="status"){await i.reply({content:"**AutoMod:** "+(s.enabled?"activado":"pausado")+"\n• Invitaciones: "+(s.invites?"sí":"no")+"\n• Enlaces: "+(s.links?"sí":"no")+"\n• Menciones: "+(s.mentions?"sí":"no")+" (máx. "+s.maxMentions+")\n• Mayúsculas: "+(s.caps?"sí":"no")+"\n• Spam: "+(s.spam?"sí":"no")+" ("+s.spamMessages+" mensajes / "+s.windowSeconds+" s)\n• Timeout tras 3 infracciones: "+s.timeoutMinutes+" min\n• Anti-raid: "+(s.raidEnabled?"activado":"pausado")+" ("+s.raidThreshold+" entradas / "+s.raidWindowSeconds+" s)\n• Acción durante raid: "+s.raidAction,ephemeral:true});return true;}
  if(sub==="toggle")s.enabled=i.options.getBoolean("activo",true);
  if(sub==="rule")s[i.options.getString("regla",true)]=i.options.getBoolean("activo",true);
@@ -89,4 +107,36 @@ export async function handleAutoModerationMemberAdd(member){
   await recordAutomaticModeration(member.guild,member.id,timedOut?"Anti-raid · Timeout":"Anti-raid · Cuenta reciente", "Cuenta creada hace menos de "+s.raidAccountAgeHours+" horas durante una ráfaga de entradas"+(timedOut?" · Timeout de "+s.raidTimeoutMinutes+" minutos":" · Solo alerta"),member.client.user.id).catch(error=>console.error("[MOLLY][ANTIRAID] Error registrando miembro:",error));
  }
  return true;
+}
+
+export async function handleAutoModerationPrefix(message){
+ if(!message.guild||(!message.memberPermissions?.has(PermissionFlagsBits.ManageGuild)&&!message.memberPermissions?.has(PermissionFlagsBits.Administrator)))return false;
+ const s=settings(message.guild.id);
+ await message.reply({embeds:[automodPanelEmbed(message.guild,s)],components:automodPanelRows(message.guild.id,message.author.id,s)});
+ return true;
+}
+export async function handleAutoModerationComponent(i){
+ if(i.isButton()&&i.customId.startsWith("molly_automod:")){
+  const [,guildId,ownerId,key]=i.customId.split(":");
+  if(i.guildId!==guildId||i.user.id!==ownerId){await i.reply({content:"Este panel pertenece a otra persona o servidor.",ephemeral:true});return true;}
+  if(!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)&&!i.memberPermissions?.has(PermissionFlagsBits.Administrator)){await i.reply({content:"Necesitas Gestionar servidor para cambiar estos ajustes.",ephemeral:true});return true;}
+  const s=settings(guildId);
+  if(key==="limits"){
+   const modal=new ModalBuilder().setCustomId("molly_automod_modal:"+guildId+":"+ownerId).setTitle("Límites de AutoMod");
+   const fields=[["mentions","Máximo de menciones (1–20)",s.maxMentions],["spam","Mensajes para detectar spam (3–15)",s.spamMessages],["window","Ventana de spam (3–30 s)",s.windowSeconds],["timeout","Timeout en minutos (1–60)",s.timeoutMinutes],["raid","Entradas para detectar raid (3–30)",s.raidThreshold]];
+   modal.addComponents(...fields.map(([id,label,value])=>new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId(id).setLabel(label).setStyle(TextInputStyle.Short).setValue(String(value)).setRequired(true).setMaxLength(3))));
+   await i.showModal(modal);return true;
+  }
+  if(!["enabled","invites","links","mentions","caps","spam","raidEnabled"].includes(key)){await i.reply({content:"Control no reconocido.",ephemeral:true});return true;}
+  s[key]=!s[key];await save();await i.update({embeds:[automodPanelEmbed(i.guild,s)],components:automodPanelRows(guildId,ownerId,s)});return true;
+ }
+ if(i.isModalSubmit()&&i.customId.startsWith("molly_automod_modal:")){
+  const [,guildId,ownerId]=i.customId.split(":");
+  if(i.guildId!==guildId||i.user.id!==ownerId){await i.reply({content:"Este formulario pertenece a otra persona o servidor.",ephemeral:true});return true;}
+  if(!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)&&!i.memberPermissions?.has(PermissionFlagsBits.Administrator)){await i.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});return true;}
+  const ranges={mentions:[1,20,"maxMentions"],spam:[3,15,"spamMessages"],window:[3,30,"windowSeconds"],timeout:[1,60,"timeoutMinutes"],raid:[3,30,"raidThreshold"]},patch={};
+  for(const [field,[min,max,key]] of Object.entries(ranges)){const value=Number(i.fields.getTextInputValue(field));if(!Number.isInteger(value)||value<min||value>max){await i.reply({content:"El valor de "+field+" debe estar entre "+min+" y "+max+".",ephemeral:true});return true;}patch[key]=value;}
+  Object.assign(settings(guildId),patch);await save();await i.reply({content:"Límites guardados correctamente. Ejecuta /automod panel para volver a abrir el panel.",ephemeral:true});return true;
+ }
+ return false;
 }
