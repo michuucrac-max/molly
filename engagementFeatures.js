@@ -77,10 +77,20 @@ export async function handleEngagementMemberRemove(member){
 }
 function applicationPanel(d,guildId){const base=String(process.env.PUBLIC_BASE_URL||process.env.APP_URL||"https://mitty-stoz.onrender.com").replace(/\/$/,"");const webUrl=base+"/apply/"+guildId;const mode=d.mode||"both";const buttons=[];if(mode!=="web")buttons.push(new ButtonBuilder().setCustomId("molly_apply_start:"+guildId).setLabel("📝 Formulario en Discord").setStyle(ButtonStyle.Primary));if(mode!=="discord")buttons.push(new ButtonBuilder().setLabel("🌐 Formulario web").setStyle(ButtonStyle.Link).setURL(webUrl));const description=d.description+"\n\n**"+d.questions.length+" preguntas** · "+(mode==="discord"?"Respondé por mensaje privado de Discord.":mode==="web"?"Respondé desde el formulario web.":"Elegí cómo querés responder: por Discord o desde la web.");return {embeds:[em("📝 "+d.title,description)],components:buttons.length?[new ActionRowBuilder().addComponents(buttons)]:[]};}
 async function publishApplication(i,d){
- const channel=d.application.channelId?await i.guild.channels.fetch(d.application.channelId).catch(()=>null):null;
- if(!channel?.isTextBased()){await i.reply({content:"Elegí primero un canal válido en /dashboard → Comunidad → Formularios.",ephemeral:true});return;}
- const sent=await channel.send(applicationPanel(d.application,i.guild.id));d.application.panelMessageId=sent.id;save();
- await i.reply({content:"✅ Panel de postulaciones publicado en "+channel+".",ephemeral:true});
+ const app=d.application;
+ if(!Array.isArray(app.questions)||!app.questions.length||app.questions.some(q=>!String(q||"").trim())){
+  await i.reply({content:"Agregá y guardá al menos una pregunta completa antes de publicar.",ephemeral:true});return;
+ }
+ const channel=app.channelId?await i.guild.channels.fetch(app.channelId).catch(()=>null):null;
+ if(!channel?.isTextBased()){await i.reply({content:"Elegí primero un canal de texto válido en Comunidad → Formularios.",ephemeral:true});return;}
+ const bot=await i.guild.members.fetchMe().catch(()=>null);
+ if(!bot||!channel.permissionsFor(bot)?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.SendMessages,PermissionFlagsBits.EmbedLinks])){
+  await i.reply({content:"Molly necesita Ver canal, Enviar mensajes e Insertar enlaces en el canal seleccionado.",ephemeral:true});return;
+ }
+ app.enabled=true;
+ const sent=await channel.send(applicationPanel(app,i.guild.id));
+ app.panelMessageId=sent.id;save();await flushEngagementStorage();
+ await i.reply({content:"Panel de postulaciones publicado en "+channel+". El botón web abre el formulario en la página de Molly.",ephemeral:true});
 }
 const APPLY_TEXT={"es-AR":{start:"📝 Iniciar formulario",answer:"✍️ Responder pregunta",cancel:"✖️ Cancelar formulario",saved:"¡Respuesta guardada! Seguimos con la próxima pregunta.",done:"¡Listo! Tu formulario se envió correctamente. Gracias por participar.",cancelled:"Cancelaste el formulario. Podés volver a iniciarlo desde el botón del servidor.",notReady:"El formulario no está disponible en este momento.",already:"Ya tenés una postulación pendiente o un formulario en curso.",needAdmin:"Necesitás el permiso Gestionar servidor para administrar formularios.",add:"➕ Agregar pregunta",details:"✏️ Editar título y descripción",remove:"➖ Quitar última pregunta",clear:"🗑️ Borrar preguntas",publish:"📢 Publicar formulario",editor:"Editor de formularios",empty:"Todavía no agregaste preguntas.",question:"Pregunta",of:"de",answerPrompt:"Respondé esta pregunta para continuar. Tus respuestas son privadas.",questionAdded:"Pregunta agregada.",removed:"Se quitó la última pregunta.",cleared:"Se borraron las preguntas."}};
 function at(guildId,key){return APPLY_TEXT["es-AR"][key]||key;}
@@ -220,16 +230,15 @@ export async function handleEngagementInteraction(i){
   if(!i.guild||!admin(i)){await i.reply({content:"No tenés permiso para editar el formulario.",ephemeral:true});return true;}
   const app=guildData(i.guild.id).application,q=i.fields.getTextInputValue("question").trim();
   if(!q){await i.reply({content:"Escribí una pregunta válida.",ephemeral:true});return true;}
-  app.questions.push(q);app.enabled=true;save();
-  await i.reply({content:at(i.guild.id,"questionAdded")+" Total: "+app.questions.length+".",ephemeral:true});
-  if(i.message)await i.message.edit(editorPayload(app,i.guild.id)).catch(()=>{});
+  if(app.questions.length>=40){await i.reply({content:"El formulario admite hasta 40 preguntas.",ephemeral:true});return true;}
+  app.questions.push(q);app.enabled=true;save();await flushEngagementStorage();
+  await i.reply({...editorPayload(app,i.guild.id),ephemeral:true});
   return true;
  }
  if(i.isModalSubmit()&&i.customId==="molly_apply_editor_details_modal"){
   if(!i.guild||!admin(i)){await i.reply({content:"No tenés permiso para editar el formulario.",ephemeral:true});return true;}
-  const app=guildData(i.guild.id).application;app.title=i.fields.getTextInputValue("title").trim();app.description=i.fields.getTextInputValue("description").trim()||"Responde con sinceridad.";save();
-  await i.reply({content:"✅ Título y descripción actualizados.",ephemeral:true});
-  if(i.message)await i.message.edit(editorPayload(app,i.guild.id)).catch(()=>{});
+  const app=guildData(i.guild.id).application;app.title=i.fields.getTextInputValue("title").trim()||"Formulario de Molly";app.description=i.fields.getTextInputValue("description").trim()||"Responde con sinceridad.";save();await flushEngagementStorage();
+  await i.reply({...editorPayload(app,i.guild.id),ephemeral:true});
   return true;
  }
  if(i.isButton()&&i.customId.startsWith("molly_apply_decide:")){
@@ -318,7 +327,9 @@ export async function publishWebApplicationPanel(client, guildId) {
  const app=guildData(String(guildId)).application;
  if(!app.enabled||!app.questions.length)throw new Error("Guardá al menos una pregunta antes de publicar.");
  const channel=app.channelId?await guild.channels.fetch(app.channelId).catch(()=>null):null;
- if(!channel?.isTextBased())throw new Error("Seleccioná un canal de texto válido en el creador de formularios.");
+ if(!channel?.isTextBased())throw new Error("Seleccioná un canal de texto válido para publicar el panel de Discord.");
+ const bot=await guild.members.fetchMe().catch(()=>null);
+ if(!bot||!channel.permissionsFor(bot)?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.SendMessages,PermissionFlagsBits.EmbedLinks]))throw new Error("Molly necesita Ver canal, Enviar mensajes e Insertar enlaces en el canal seleccionado.");
  const message=await channel.send(applicationPanel(app,String(guildId)));
  app.panelMessageId=message.id;save();await flushEngagementStorage();
  return {channelId:channel.id,messageId:message.id};
