@@ -391,6 +391,7 @@ export async function submitWebApplication(guildId, respondentId, respondentName
  if(app.submissions.some(item=>item.webRespondentId===respondentId)) return {ok:false,status:409,error:"Ya enviaste una respuesta desde este navegador."};
  if(!Array.isArray(answers)||answers.length!==app.questions.length||answers.some(value=>typeof value!=="string"||!value.trim()||value.length>4000)) return {ok:false,status:400,error:"Completá todas las preguntas. Cada respuesta admite hasta 4.000 caracteres."};
  const name=safe(respondentName,64)||"Participante web";
- app.submissions.push({id:Date.now().toString(36)+crypto.randomBytes(4).toString("hex"),userId:null,username:name,respondentName:name,webRespondentId:respondentId,source:"web",answers:answers.map(value=>safe(value,4000)),questions:[...app.questions],status:"pending",createdAt:Date.now()});
- save(); await pendingWrite; return {ok:true};
+ const submission={id:Date.now().toString(36)+crypto.randomBytes(4).toString("hex"),userId:null,username:name,respondentName:name,webRespondentId:respondentId,source:"web",answers:answers.map(value=>safe(value,4000)),questions:[...app.questions],status:"pending",createdAt:Date.now()};
+ app.submissions.push(submission);
+ save(); await pendingWrite; return {ok:true,id:submission.id};
 }
