@@ -63,7 +63,7 @@ export async function recordAutomaticModeration(guild, targetId, action, reason,
 
 function moderationPanelEmbed(guild,d){
  return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Panel de moderación")
- .setDescription("Configura el canal de registros y consulta el estado de los expedientes de "+guild.name+".")
+ .setDescription("Administra acciones de moderación con botones y formularios privados. Configura el canal de registros, revisa expedientes y aplica las acciones disponibles en "+guild.name+".")
  .addFields({name:"Canal de registros",value:d.logChannelId?"<#"+d.logChannelId+">":"No configurado",inline:true},{name:"Expedientes guardados",value:String(d.cases.length),inline:true},{name:"Siguiente número",value:"#"+d.nextCase,inline:true})
  .setFooter({text:"Solo administradores pueden cambiar este ajuste."});
 }
@@ -120,7 +120,7 @@ export async function handleModerationComponent(i){
   if(!permission||!has(i,permission)){await i.reply({content:"No tienes el permiso necesario para esta acción.",ephemeral:true});return true;}
   await ensureModerationStore();const d=dataFor(i.guild.id);
   const raw=i.fields.getTextInputValue("target").trim();
-  const reason=i.fields.fields.has("reason")?(i.fields.getTextInputValue("reason")||"Acción desde el dashboard"):"Acción desde el dashboard";
+  let reason="Acción desde el dashboard";try{reason=i.fields.getTextInputValue("reason")||reason;}catch{}
   const reply=async content=>{if(i.deferred||i.replied)await i.editReply({content});else await i.reply({content,ephemeral:true});};
   try{
    if(action==="case"){
@@ -135,12 +135,12 @@ export async function handleModerationComponent(i){
     await i.editReply({content:"Se eliminaron "+deleted.size+" mensajes recientes · Caso #"+entry.id+"."});return true;
    }
    if(action==="warnings"||action==="clear-warnings"){
-    const id=raw.replace(/[<@!>]/g,"");if(!/^\\d{17,20}$/.test(id)){await reply("Escribe un ID de Discord válido o menciona al miembro.");return true;}
+    const id=raw.replace(/[<@!>]/g,"");if(!/^\d{17,20}$/.test(id)){await reply("Escribe un ID de Discord válido o menciona al miembro.");return true;}
     if(action==="warnings"){const list=d.warnings.filter(x=>x.userId===id).slice(-15);await reply(list.length?"Advertencias de <@"+id+">:\n"+list.map(x=>"• Caso #"+x.caseId+" · "+x.reason).join("\n"):"Este miembro no tiene advertencias registradas.");return true;}
     const before=d.warnings.length;d.warnings=d.warnings.filter(x=>x.userId!==id);const entry=createCase(d,"Limpiar advertencias",id,i.user.id,reason,{removed:before-d.warnings.length});await save();await log(i.guild,d,entry);await reply("Se limpiaron "+entry.removed+" advertencias · Caso #"+entry.id+".");return true;
    }
    if(action==="unban"){
-    const id=raw.replace(/[<@!>]/g,"");if(!/^\\d{17,20}$/.test(id)){await reply("Escribe un ID de Discord válido.");return true;}
+    const id=raw.replace(/[<@!>]/g,"");if(!/^\d{17,20}$/.test(id)){await reply("Escribe un ID de Discord válido.");return true;}
     await i.guild.members.unban(id,reason);const entry=await record(i.guild,d,"Retirar baneo",id,i.user.id,reason);await reply("Baneo retirado · Caso #"+entry.id+".");return true;
    }
    if(["lock","unlock","slowmode"].includes(action)){
@@ -153,7 +153,7 @@ export async function handleModerationComponent(i){
     const entry=await record(i.guild,d,action==="slowmode"?"Modo lento · "+i.fields.getTextInputValue("seconds")+" s":action==="lock"?"Bloquear canal":"Desbloquear canal",channel.id,i.user.id,reason);
     await reply((action==="slowmode"?"Modo lento actualizado":action==="lock"?"Canal bloqueado":"Canal desbloqueado")+" en <#"+channel.id+"> · Caso #"+entry.id+".");return true;
    }
-   const id=raw.replace(/[<@!>]/g,"");if(!/^\\d{17,20}$/.test(id)){await reply("Escribe un ID de Discord válido o menciona al miembro.");return true;}
+   const id=raw.replace(/[<@!>]/g,"");if(!/^\d{17,20}$/.test(id)){await reply("Escribe un ID de Discord válido o menciona al miembro.");return true;}
    if(action==="role-add"||action==="role-remove"){
     const target=await i.guild.members.fetch(id).catch(()=>null),roleId=i.fields.getTextInputValue("role").trim(),role=await i.guild.roles.fetch(roleId).catch(()=>null);
     const actor=await i.guild.members.fetch(i.user.id).catch(()=>null),bot=await i.guild.members.fetchMe().catch(()=>null);
