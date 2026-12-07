@@ -1,4 +1,8 @@
 {
+  "0.40.76": {
+    "title": "Ruleta de razas privada, apariencias desbloqueadas y animaciones",
+    "description": "• El perfil ahora incluye una ruleta visual de razas: de 1 a 5 giros, selección de resultados, reemplazo de espacios, esencia y catálogo con probabilidades.\\n• La colección y las herramientas de razas solo se muestran al dueño del perfil; los cambios requieren sesión y protección CSRF.\\n• Se desbloquean para todos el fondo ilustrado especial y las partículas Neón RGB. Se añaden corazones flotantes, burbujas mágicas y lluvia de estrellas.\\n• Se amplían las animaciones globales de ventanas, diálogos, menús, tarjetas y controles, con soporte para movimiento reducido."
+  },
   "0.40.75": {
     "title": "Corrección de perfiles y documentación actualizada",
     "description": "• Se elimina una llamada obsoleta a loadFollowActivity que provocaba el error «loadFollowActivity is not defined» y bloqueaba la carga del perfil.\n• Se conserva el panel de estadísticas, logros y mascotas sin volver a cargar la actividad de seguimiento retirada.\n• Se actualizan el manual web, su copia en docs, el README y el historial de novedades para reflejar la versión y las funciones actuales.\n• Se documentan los cuatro hitos de mascotas: Pollito al enviar 1 mensaje, Gatito al llegar a 50 mensajes, Conejito al llegar a 250 mensajes y Zorrito al usar 25 comandos.\n• El perfil muestra las mascotas como emojis interactivos; al pulsarlos se consulta el nombre, el método de obtención y la condición/probabilidad correspondiente."
