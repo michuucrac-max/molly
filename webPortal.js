@@ -240,10 +240,22 @@ export function mountWebPortal(app, client) {
     try {
       const entries = getGlobalEconomyLeaderboard(20);
       const leaderboard = await Promise.all(entries.map(async entry => {
+        const savedIdentity = getSocialIdentity(entry.userId);
+        const socialProfile = getSocialProfile(entry.userId);
         try {
           const user = await client.users.fetch(entry.userId);
-          return { userId: entry.userId, name: user.globalName || user.username, avatarUrl: user.displayAvatarURL({ size: 96, extension: "png" }), coins: entry.coins };
-        } catch { return { userId: entry.userId, name: "Usuario de Discord", avatarUrl: null, coins: entry.coins }; }
+          const name = user.globalName || user.username || savedIdentity.globalName || savedIdentity.username || "Perfil de Discord";
+          const resolvedAvatar = socialProfile.avatarUrl || user.displayAvatarURL({ size: 96, extension: "png" }) || savedIdentity.avatarUrl || null;
+          updateSocialIdentity(entry.userId, { username: user.username, globalName: user.globalName || user.username, avatarUrl: resolvedAvatar || "" });
+          return { userId: entry.userId, name, avatarUrl: resolvedAvatar, coins: entry.coins };
+        } catch {
+          return {
+            userId: entry.userId,
+            name: socialProfile.nameplate?.text || savedIdentity.globalName || savedIdentity.username || "Perfil de Discord",
+            avatarUrl: socialProfile.avatarUrl || savedIdentity.avatarUrl || null,
+            coins: entry.coins
+          };
+        }
       }));
       return res.json({ leaderboard, global: true });
     } catch (error) {
