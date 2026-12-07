@@ -82,7 +82,7 @@
     if (oldHeader && oldHeader !== header) oldHeader.remove();
   }
 
-  const currentPath = location.pathname.replace(/\\/$/, "") || "/";
+  const currentPath = location.pathname.replace(/\/$/, "") || "/";
   const activeSection = currentPath === "/" ? "home"
     : currentPath.startsWith("/social") ? "social"
     : currentPath.startsWith("/servers") ? "servers"
