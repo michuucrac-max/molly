@@ -32,7 +32,7 @@ Los antiguos comandos administrativos **`/mod`**, **`/automod`**, **`/counter`**
 - `/counter` y `/counting`: contadores y juego de conteo.
 - `/tickets`, `/apply` e `/invites`: tickets, formularios e invitaciones.
 - `/automod` no se publica por separado porque sus controles se concentran en el centro de seguridad del dashboard.
-- Las interacciones sociales se ejecutan mediante `/interact gestos` o `/interact expresiones`; los eventos del servidor se configuran con `/events`.
+- Las interacciones sociales se ejecutan con comandos individuales como `/hug`, `/kiss`, `/wave` y `/highfive`; los eventos del servidor se configuran con `/events`.
 
 El panel `/dashboard` conserva sus botones, selectores y formularios como alternativa visual. No se publican aliases Slash para repetir estas acciones.
 
@@ -44,7 +44,7 @@ El panel `/dashboard` conserva sus botones, selectores y formularios como altern
 - `/ping`: latencia.
 - `/invite`: enlace de invitación.
 - `/upload-file` o `m;fileurl`: subir archivos adjuntos y obtener su enlace.
-- `/interact gestos` y `/interact expresiones`: acciones sociales agrupadas con opción `usuario` cuando corresponde.
+- Comandos sociales individuales (`/hug`, `/kiss`, `/pat`, `/cuddle`, `/wave`, `/dance`, `/highfive`, etc.); las acciones personales no solicitan destinatario.
 - Las estadísticas de interacciones están integradas en `/profile` y en los perfiles web.
 - `/bump` o `m;bump`: destacar el servidor en Molly Servers.
 - `m;afk`, `m;back`, `m;rank`, `m;daily`, `m;tip`: funciones personales.
@@ -54,7 +54,7 @@ La guía `m;help` enumera los comandos de prefijo y ejemplos. El catálogo Slash
 
 ## Bumps y directorio\n\nLos mensajes de confirmación de DISBOARD solo actualizan el recordatorio de bump del servidor. No incrementan las estadísticas de Molly Servers. El comando `/bump` de Molly registra un bump del directorio únicamente si el servidor está publicado y verificado.\n\n## Interacciones sociales
 
-Las acciones sociales se agrupan bajo `/interact gestos` y `/interact expresiones`, con un subcomando por acción. Cada subcomando solicita la persona destinataria, salvo las acciones individuales que no requieren destinatario. Se conservan <code>/cry</code>, <code>/sleep</code>, <code>/happy</code> y <code>/confused</code> como acciones individuales sin destinatario; las demás acciones individuales no se publican. Las estadísticas se consultan desde `/profile`.
+Cada acción social tiene su propio comando Slash (`/hug`, `/kiss`, `/pat`, `/cuddle`, `/wave`, etc.). Las acciones dirigidas a otra persona solicitan `usuario`; `/cry`, `/sleep`, `/happy` y `/confused` son individuales y no piden destinatario. Las estadísticas se consultan desde `/profile`.
 
 Las acciones actualizan el registro central del perfil de Molly, de modo que sus estadísticas quedan disponibles en Discord y en la web.
 ## Seguridad
@@ -70,7 +70,7 @@ AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estricta
 ## Versión 0.40.57
 
 - Molly mantiene el catálogo global y habilita comandos compatibles en mensajes directos.
-- En DMs funcionan `/help`, `/ping`, `/profile`, `/invite`, `/placeholders`, `/upload-file` y `/interact`.
+- En DMs funcionan `/help`, `/ping`, `/profile`, `/invite`, `/placeholders`, `/upload-file` y los comandos sociales individuales (`/hug`, `/kiss`, `/cry`, etc.).
 - Las funciones que necesitan servidor (moderación, eventos, tickets, economía y ajustes) siguen limitadas al servidor.
 - Las interacciones sociales ya no exigen pertenecer al mismo servidor para usarse en un DM con Molly.
 
@@ -82,7 +82,7 @@ AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estricta
 ## Versión 0.40.55
 
 - La economía se organiza bajo `/economy` con subcomandos para sus operaciones.
-- Las acciones sociales se organizan bajo `/interact gestos` y `/interact expresiones`.
+- Las acciones sociales se publican como comandos Slash individuales.
 - Se actualizan los ejemplos y rutas de documentación.
 
 ## Versión 0.40.45\n\n- Se retiran del registro Slash las acciones individuales que no necesitan una persona destinataria.\n- Los contadores usan el formato pequeño `-#`, sin emojis de enviado y recibido.\n- Las estadísticas sociales se consultan desde `/profile`; se actualizan la ayuda y la documentación.\n\n## Versión 0.40.33
@@ -142,4 +142,4 @@ Estos comandos complementan `/dashboard`; el panel conserva la edición visual c
 
 ### Uso de Molly fuera de servidores
 
-Los comandos personales se pueden invocar en un mensaje directo con Molly: `/help`, `/ping`, `/profile`, `/invite`, `/placeholders`, `/upload-file` y `/interact gestos` o `/interact expresiones`. Los comandos de configuración y administración permanecen disponibles dentro de servidores porque requieren canales, roles o permisos de ese servidor.
+Los comandos personales se pueden invocar en un mensaje directo con Molly: `/help`, `/ping`, `/profile`, `/invite`, `/placeholders`, `/upload-file` y los comandos sociales individuales, como `/hug`, `/kiss`, `/cry` y `/sleep`. Los comandos de configuración y administración permanecen disponibles dentro de servidores porque requieren canales, roles o permisos de ese servidor.
