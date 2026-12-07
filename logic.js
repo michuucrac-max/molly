@@ -992,7 +992,7 @@ function profilePageEmbed(user, data, guildId, page = 0) {
             { name: "🧬 Espacios de raza", value: String(races.slots.length) + "/3", inline: true },
             { name: "🎒 Objetos", value: String(economy.items), inline: true },
             { name: "🧰 Trabajos completados", value: String(economy.jobs), inline: true },
-            { name: "💼 Empleo actual", value: economy.job ? (economy.job.emoji + " " + economy.job.name + " · " + economy.job.shifts + " turnos") : "Sin empleo activo", inline: false },
+            { name: "💼 Empleo actual", value: economy.job ? (economy.job.emoji + " " + economy.job.name + " · " + economy.job.shifts + " turnos · combo " + Number(economy.job.combo || 0)) : "Sin empleo activo", inline: false },
             { name: "⛏️ Minería", value: String(economy.mined), inline: true },
             { name: "🎣 Pesca", value: String(economy.fished), inline: true },
             { name: "🏹 Tiro con arco", value: String(economy.archery || 0), inline: true },
