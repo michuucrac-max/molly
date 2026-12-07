@@ -463,5 +463,9 @@
   "0.40.59": {
     "title": "Comandos globales e instalación personal",
     "description": "• Los comandos personales admiten instalación en servidores y en cuentas de usuario.\\n• Se habilitan los contextos de servidor, mensajes directos y conversaciones privadas para los comandos compatibles.\\n• Los comandos que requieren canales, roles o permisos de un servidor permanecen limitados a la instalación en servidores.\\n• Se actualizan el README y el manual web con los pasos de configuración en Discord Developer Portal.\\n• Se corrige el orden de las opciones obligatorias de /counter crear, que impedía que Discord aceptara el catálogo completo."
+  },
+  "0.40.60": {
+    "title": "Acciones interactivas globales",
+    "description": "• Solo los comandos de acciones sociales individuales se publican globalmente y admiten instalación personal o en servidor.\\n• Moderación, administración, comunidad, economía y configuración vuelven a registrarse exclusivamente por servidor.\\n• Se verifica que el catálogo global contenga únicamente acciones interactivas y que los comandos de servidor no se mezclen."
   }
 }
