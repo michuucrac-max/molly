@@ -592,14 +592,14 @@ export function mountWebPortal(app, client) {
   app.get("/fanarts", (_req, res) => res.sendFile("fanarts.html", { root: "public" }));
   const clientId = process.env.DISCORD_CLIENT_ID;
   const clientSecret = process.env.DISCORD_CLIENT_SECRET;
-  const redirectUri = process.env.DISCORD_REDIRECT_URI;
+  const redirectUri = process.env.DISCORD_REDIRECT_URL;
   const sessionSecret = process.env.WEB_SESSION_SECRET;
   const oauthConfigured = Boolean(clientId && clientSecret && redirectUri && sessionSecret && sessionSecret.length >= 32);
 
   app.get("/auth/discord", (req, res) => {
     console.info("[MOLLY][OAUTH] Inicio solicitado", { configured: oauthConfigured, redirectConfigured: Boolean(redirectUri), secure: secureRequest(req), host: req.get("host") });
     if (!oauthConfigured) {
-      console.error("[MOLLY][OAUTH][CONFIG] Faltan variables: " + ["DISCORD_CLIENT_ID","DISCORD_CLIENT_SECRET","DISCORD_REDIRECT_URI","WEB_SESSION_SECRET"].filter((key) => !process.env[key] || (key === "WEB_SESSION_SECRET" && process.env[key].length < 32)).join(", "));
+      console.error("[MOLLY][OAUTH][CONFIG] Faltan variables: " + ["DISCORD_CLIENT_ID","DISCORD_CLIENT_SECRET","DISCORD_REDIRECT_URL","WEB_SESSION_SECRET"].filter((key) => !process.env[key] || (key === "WEB_SESSION_SECRET" && process.env[key].length < 32)).join(", "));
       return res.status(503).send("El inicio de sesión todavía no está configurado. Revisá las variables OAuth de Discord en Render.");
     }
     const state = randomToken();
