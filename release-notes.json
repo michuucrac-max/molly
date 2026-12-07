@@ -511,5 +511,9 @@
   "0.40.71": {
     "title": "Razas conectadas a economía, eventos y alianzas por invitación",
     "description": "• Las alianzas se publican con solo compartir una invitación: Molly consulta los datos públicos del servidor y muestra nombre, descripción, icono, banner y miembros disponibles.\\n• Se añade Sharkman y /race catalog muestra descripción, probabilidad individual y habilidad de cada raza.\\n• Las habilidades raciales influyen en trabajo, pesca, minería, recolección, tiro con arco, misiones y eventos.\\n• Pesca, minería y tiro con arco tienen 5 minutos de enfriamiento base; Sharkman reduce 2 minutos el enfriamiento de pesca.\\n• Se actualizan el manual, su copia, el README y las novedades."
+  },
+  "0.40.72": {
+    "title": "Perfiles renovados y Social más práctico",
+    "description": "• Se retira la actividad de seguimiento del perfil y se evita repetir los totales de interacciones.\\n• El perfil conserva el diseño personalizado, pero se elimina el selector de estilo visual y distribución. Se corrige el banner vacío cuando la transparencia está activada.\\n• Las novedades admiten imágenes, edición y eliminación; desaparecen automáticamente después de 24 horas.\\n• Social incorpora menús de tres puntos para copiar, responder y denunciar; las denuncias permiten indicar el motivo.\\n• Cada autor puede editar o eliminar sus publicaciones. Las herramientas administrativas y de desarrolladores se agrupan en una ventana emergente."
   }
 }
