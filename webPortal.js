@@ -1380,7 +1380,7 @@ export function mountWebPortal(app, client) {
     const comments = Array.isArray(post.comments) ? post.comments : [];
     const reactions = post.reactions && typeof post.reactions === "object" ? post.reactions : {};
     return {
-      id: post.id, text: post.text, category: post.category, pinned: post.pinned === true,
+      id: post.id, text: post.text, category: post.category, pinned: post.pinned === true, editedAt: post.editedAt || null,
       attachments: Array.isArray(post.attachments) ? post.attachments : [], expiresAt: Number(post.expiresAt) || (Number(post.createdAt) + 86400000),
       author: post.author ? { ...post.author, id: post.authorId, avatarUrl: getSocialProfile(post.authorId).avatarUrl || post.author.avatarUrl } : null, authorId: post.authorId, createdAt: post.createdAt,
       reactionCount: Object.keys(reactions).length, reacted: Boolean(viewerId && reactions[viewerId]),
@@ -1614,12 +1614,12 @@ export function mountWebPortal(app, client) {
       const action = req.body?.action === "remove_post" ? "remove_post" : "dismiss";
       if (action === "remove_post") {
         const post = data.posts[report.postId];
-        if (post && !post.deletedAt) { post.deletedAt = Date.now(); post.deletedBy = moderatorId; }
+        if (post && !post.deletedAt) { if(report.commentId){const comment=post.comments?.find(item=>item.id===report.commentId);if(comment){comment.deletedAt=Date.now();comment.deletedBy=moderatorId;}}else{post.deletedAt = Date.now(); post.deletedBy = moderatorId;} }
       }
       report.resolvedAt = Date.now();
       report.resolvedBy = moderatorId;
       report.resolution = action;
-      recordCommunityModeration(data, moderatorId, action, report.postId, { reportId: report.id });
+      recordCommunityModeration(data, moderatorId, action, report.commentId || report.postId, { reportId: report.id, commentId: report.commentId || null });
       await saveCommunity();
       return res.json({ ok: true, resolution: action });
     } catch (error) {
