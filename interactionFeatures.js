@@ -221,15 +221,54 @@ const marriage=new SlashCommandBuilder().setName("wedding").setDescription("Sist
  // Las expresiones que se hacen por cuenta propia (llorar, sonreír, dormir, etc.)
  // permanecen como categorías internas de la biblioteca, pero no saturan Discord.
 const SELF_ACTIONS = new Set(["cry","sleep","happy","confused"]);
-const actionSlashCommands = Object.entries(ACTION_DEFINITIONS).map(([name,[label]]) => {
-  const commandName=name==="welcome"?"welcome-member":name;
-  const command=new SlashCommandBuilder().setName(commandName).setDescription(
-   SELF_ACTIONS.has(name)?label+".":label+" a otra persona."
-  );
-  if(!SELF_ACTIONS.has(name))command.addUserOption(option=>option.setName("usuario").setDescription("Persona destinataria").setRequired(true));
-  return command.toJSON();
- });
-export const interactionSlashCommands=[...actionSlashCommands,marriage.toJSON()];
+const actionSlashCommand = new SlashCommandBuilder().setName("interact").setDescription("Enviar una interacción social")
+.addSubcommandGroup(g=>g.setName("gestos").setDescription("Gestos y acciones")
+  .addSubcommand(s=>{s.setName("hug").setDescription(SELF_ACTIONS.has("hug")?"hug (acción individual)":"hug a otra persona.");if(!SELF_ACTIONS.has("hug"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("kiss").setDescription(SELF_ACTIONS.has("kiss")?"kiss (acción individual)":"kiss a otra persona.");if(!SELF_ACTIONS.has("kiss"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("pat").setDescription(SELF_ACTIONS.has("pat")?"pat (acción individual)":"pat a otra persona.");if(!SELF_ACTIONS.has("pat"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("cuddle").setDescription(SELF_ACTIONS.has("cuddle")?"cuddle (acción individual)":"cuddle a otra persona.");if(!SELF_ACTIONS.has("cuddle"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("slap").setDescription(SELF_ACTIONS.has("slap")?"slap (acción individual)":"slap a otra persona.");if(!SELF_ACTIONS.has("slap"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("handhold").setDescription(SELF_ACTIONS.has("handhold")?"handhold (acción individual)":"handhold a otra persona.");if(!SELF_ACTIONS.has("handhold"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("bite").setDescription(SELF_ACTIONS.has("bite")?"bite (acción individual)":"bite a otra persona.");if(!SELF_ACTIONS.has("bite"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("poke").setDescription(SELF_ACTIONS.has("poke")?"poke (acción individual)":"poke a otra persona.");if(!SELF_ACTIONS.has("poke"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("wave").setDescription(SELF_ACTIONS.has("wave")?"wave (acción individual)":"wave a otra persona.");if(!SELF_ACTIONS.has("wave"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("dance").setDescription(SELF_ACTIONS.has("dance")?"dance (acción individual)":"dance a otra persona.");if(!SELF_ACTIONS.has("dance"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("blush").setDescription(SELF_ACTIONS.has("blush")?"blush (acción individual)":"blush a otra persona.");if(!SELF_ACTIONS.has("blush"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("cry").setDescription(SELF_ACTIONS.has("cry")?"cry (acción individual)":"cry a otra persona.");if(!SELF_ACTIONS.has("cry"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("smile").setDescription(SELF_ACTIONS.has("smile")?"smile (acción individual)":"smile a otra persona.");if(!SELF_ACTIONS.has("smile"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("bonk").setDescription(SELF_ACTIONS.has("bonk")?"bonk (acción individual)":"bonk a otra persona.");if(!SELF_ACTIONS.has("bonk"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("cheer").setDescription(SELF_ACTIONS.has("cheer")?"cheer (acción individual)":"cheer a otra persona.");if(!SELF_ACTIONS.has("cheer"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("laugh").setDescription(SELF_ACTIONS.has("laugh")?"laugh (acción individual)":"laugh a otra persona.");if(!SELF_ACTIONS.has("laugh"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("wink").setDescription(SELF_ACTIONS.has("wink")?"wink (acción individual)":"wink a otra persona.");if(!SELF_ACTIONS.has("wink"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("nom").setDescription(SELF_ACTIONS.has("nom")?"nom (acción individual)":"nom a otra persona.");if(!SELF_ACTIONS.has("nom"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("love").setDescription(SELF_ACTIONS.has("love")?"love (acción individual)":"love a otra persona.");if(!SELF_ACTIONS.has("love"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("boop").setDescription(SELF_ACTIONS.has("boop")?"boop (acción individual)":"boop a otra persona.");if(!SELF_ACTIONS.has("boop"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("comfort").setDescription(SELF_ACTIONS.has("comfort")?"comfort (acción individual)":"comfort a otra persona.");if(!SELF_ACTIONS.has("comfort"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+ )
+.addSubcommandGroup(g=>g.setName("expresiones").setDescription("Expresiones y reacciones")
+  .addSubcommand(s=>{s.setName("celebrate").setDescription(SELF_ACTIONS.has("celebrate")?"celebrate (acción individual)":"celebrate a otra persona.");if(!SELF_ACTIONS.has("celebrate"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("salute").setDescription(SELF_ACTIONS.has("salute")?"salute (acción individual)":"salute a otra persona.");if(!SELF_ACTIONS.has("salute"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("welcome").setDescription(SELF_ACTIONS.has("welcome")?"welcome (acción individual)":"welcome a otra persona.");if(!SELF_ACTIONS.has("welcome"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("thank").setDescription(SELF_ACTIONS.has("thank")?"thank (acción individual)":"thank a otra persona.");if(!SELF_ACTIONS.has("thank"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("highfive").setDescription(SELF_ACTIONS.has("highfive")?"highfive (acción individual)":"highfive a otra persona.");if(!SELF_ACTIONS.has("highfive"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("spin").setDescription(SELF_ACTIONS.has("spin")?"spin (acción individual)":"spin a otra persona.");if(!SELF_ACTIONS.has("spin"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("carry").setDescription(SELF_ACTIONS.has("carry")?"carry (acción individual)":"carry a otra persona.");if(!SELF_ACTIONS.has("carry"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("feed").setDescription(SELF_ACTIONS.has("feed")?"feed (acción individual)":"feed a otra persona.");if(!SELF_ACTIONS.has("feed"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("shrug").setDescription(SELF_ACTIONS.has("shrug")?"shrug (acción individual)":"shrug a otra persona.");if(!SELF_ACTIONS.has("shrug"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("facepalm").setDescription(SELF_ACTIONS.has("facepalm")?"facepalm (acción individual)":"facepalm a otra persona.");if(!SELF_ACTIONS.has("facepalm"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("stare").setDescription(SELF_ACTIONS.has("stare")?"stare (acción individual)":"stare a otra persona.");if(!SELF_ACTIONS.has("stare"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("handshake").setDescription(SELF_ACTIONS.has("handshake")?"handshake (acción individual)":"handshake a otra persona.");if(!SELF_ACTIONS.has("handshake"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("fistbump").setDescription(SELF_ACTIONS.has("fistbump")?"fistbump (acción individual)":"fistbump a otra persona.");if(!SELF_ACTIONS.has("fistbump"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("nuzzle").setDescription(SELF_ACTIONS.has("nuzzle")?"nuzzle (acción individual)":"nuzzle a otra persona.");if(!SELF_ACTIONS.has("nuzzle"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("pout").setDescription(SELF_ACTIONS.has("pout")?"pout (acción individual)":"pout a otra persona.");if(!SELF_ACTIONS.has("pout"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("nod").setDescription(SELF_ACTIONS.has("nod")?"nod (acción individual)":"nod a otra persona.");if(!SELF_ACTIONS.has("nod"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("clap").setDescription(SELF_ACTIONS.has("clap")?"clap (acción individual)":"clap a otra persona.");if(!SELF_ACTIONS.has("clap"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("happy").setDescription(SELF_ACTIONS.has("happy")?"happy (acción individual)":"happy a otra persona.");if(!SELF_ACTIONS.has("happy"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("confused").setDescription(SELF_ACTIONS.has("confused")?"confused (acción individual)":"confused a otra persona.");if(!SELF_ACTIONS.has("confused"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("scared").setDescription(SELF_ACTIONS.has("scared")?"scared (acción individual)":"scared a otra persona.");if(!SELF_ACTIONS.has("scared"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+  .addSubcommand(s=>{s.setName("sleep").setDescription(SELF_ACTIONS.has("sleep")?"sleep (acción individual)":"sleep a otra persona.");if(!SELF_ACTIONS.has("sleep"))s.addUserOption(o=>o.setName("usuario").setDescription("Persona destinataria").setRequired(true));return s;})
+ );
+export const interactionSlashCommands=[actionSlashCommand.toJSON(),marriage.toJSON()];
 function pick(list){return list[Math.floor(Math.random()*list.length)];}
 function validUrl(value){try{const u=new URL(value);return u.protocol==="https:";}catch{return false;}}
 function mediaExtension(rawUrl){
@@ -291,7 +330,7 @@ function findAction(raw){
 function buttons(action,senderId,targetId){return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_interact:"+action+":"+senderId+":"+targetId).setLabel("Corresponder").setStyle(ButtonStyle.Primary));}
 export async function handleInteractionFeatures(i){
  if(!i.isChatInputCommand())return false;
- const actionName=i.commandName==="welcome-member"?"welcome":i.commandName;
+ const actionName=i.commandName==="interact"?i.options.getSubcommand():i.commandName==="welcome-member"?"welcome":i.commandName;
  const slashAction = ACTION_DEFINITIONS[actionName];
  if(slashAction){
   if(!i.guild){await i.reply({content:"Este comando solo funciona dentro de un servidor.",ephemeral:true});return true;}
