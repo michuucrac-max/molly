@@ -1,4 +1,8 @@
 {
+  "0.40.57": {
+    "title": "Molly disponible en mensajes directos",
+    "description": "• Los comandos personales compatibles se habilitan en contextos globales de Discord, incluidos los mensajes directos con Molly.\\n• En DMs se admiten ayuda, ping, perfil, invitación, placeholders, subida de archivos e interacciones sociales.\\n• Las funciones que necesitan servidores, canales, roles o permisos administrativos permanecen limitadas a servidores.\\n• Se habilita el uso de /interact fuera de servidores y se actualiza la documentación."
+  },
   "0.40.56": {
     "title": "Eventos de comunidad agrupados",
     "description": "• Bienvenida pública y privada, despedida y anuncios de boosts ahora se configuran desde /events con subgrupos propios.\\n• Se conserva la configuración por servidor, los permisos de administración y los mismos campos opcionales.\\n• Se sincronizan la ayuda integrada, el README, el manual web y la versión del proyecto."
