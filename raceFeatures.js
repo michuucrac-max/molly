@@ -5,7 +5,7 @@ let state=(isDatabaseReady()?await getStoredJson(KEY,null):null)||fallback;state
 const races=[
 {id:"human",name:"Humano",emoji:"🧑",rarity:"Común",weight:22,description:"Una raza versátil y equilibrada, capaz de adaptarse a cualquier actividad.",bonus:"Sin bonificación especial"},
 {id:"elf",name:"Elfo",emoji:"🧝",rarity:"Común",weight:18,description:"Disciplinado y preciso; destaca en los oficios.",bonus:"+5% de monedas en turnos laborales"},
-{id:"fairy",name:"Hada",emoji:"🧚",rarity:"Común",weight:16,description:"Ligada a la esencia; aprovecha las razas repetidas que conserva.",bonus:"+1 esencia al repetir una raza guardada"},
+{id:"fairy",name:"Hada",emoji:"🧚",rarity:"Común",weight:16,description:"Ligada a la esencia; aprovecha las razas repetidas que conserva.",bonus:"+1 esencia adicional al repetir una raza guardada"},
 {id:"dwarf",name:"Enano",emoji:"⛏️",rarity:"Común",weight:14,description:"Experto en minerales y vetas subterráneas.",bonus:"+8% de recompensa en minería"},
 {id:"goblin",name:"Goblin",emoji:"👺",rarity:"Común",weight:13,description:"Astuto y oportunista; atrae sucesos inesperados.",bonus:"+2 puntos porcentuales de probabilidad de evento"},
 {id:"wolf",name:"Lobuno",emoji:"🐺",rarity:"Poco común",weight:11,description:"Incansable y constante; recupera antes su energía laboral.",bonus:"3 minutos menos de enfriamiento laboral"},
@@ -78,7 +78,7 @@ export function getRaceModifiers(userId){
   case "griffin":set("archery",1.12);break;
   case "phoenix":result.eventChanceBonus=.05;break;
   case "reaper":set("crime",1,480000);break;
-  case "celestial":for(const key of ["work","mine","fish","gather","archery","crime"])set(key,1.10);break;
+  case "celestial":result.payMultiplier=1.10;for(const key of ["mine","fish","gather","archery","crime"])set(key,1.10);break;
   case "kitsune":result.payMultiplier=1.22;result.cooldownReductionMs=480000;break;
   case "dragon":result.payMultiplier=1.28;set("mine",1.18);break;
   case "voidborn":result.payMultiplier=1.10;result.eventRewardMultiplier=1.30;break;
