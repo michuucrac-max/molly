@@ -142,6 +142,7 @@ export async function recordWebsiteVisit(pathname = "/") {
   const data = await loadDeveloperMetrics();
   const today = utcDay();
   const day = data.days[today] ||= { views: 0, pages: {} };
+  data.totalViews = Math.max(0, Number(data.totalViews) || 0) + 1;
   day.views = (Number(day.views) || 0) + 1;
   const page = safeText(pathname, 120) || "/";
   day.pages[page] = (Number(day.pages[page]) || 0) + 1;
@@ -153,11 +154,10 @@ export async function recordWebsiteVisit(pathname = "/") {
 async function getDeveloperMetrics(client) {
   const website = await loadDeveloperMetrics();
   const today = utcDay();
-  let websiteViews = 0, websiteViewsToday = 0;
+  let websiteViews = Math.max(0, Number(website.totalViews) || 0), websiteViewsToday = 0;
   const pageTotals = {};
   for (const [date, day] of Object.entries(website.days || {})) {
     const views = Math.max(0, Number(day.views) || 0);
-    websiteViews += views;
     if (date === today) websiteViewsToday = views;
     for (const [page, count] of Object.entries(day.pages || {})) pageTotals[page] = (pageTotals[page] || 0) + Math.max(0, Number(count) || 0);
   }
