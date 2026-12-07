@@ -769,8 +769,8 @@ export function mountWebPortal(app, client) {
   app.get("/terms", (_req, res) => res.sendFile("terms.html", { root: "public" }));
   app.get("/privacy", (_req, res) => res.sendFile("privacy.html", { root: "public" }));
   app.get("/donate", (_req, res) => res.sendFile("donate.html", { root: "public" }));
-  app.get("/servers", (_req, res) => res.sendFile("servers.html", { root: "public" }));
-   app.get("/bots", (_req, res) => res.sendFile("bots.html", { root: "public" }));
+  app.get("/servers", (_req, res) => { res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private"); res.sendFile("servers.html", { root: "public" }); });
+  app.get("/bots", (_req, res) => { res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private"); res.sendFile("bots.html", { root: "public" }); });
   app.get("/servers/:guildId", (req, res) => { if (!snowflake(String(req.params.guildId))) return res.redirect("/servers"); res.redirect(302, "/servers"); });
   app.get("/fanarts", (_req, res) => res.sendFile("fanarts.html", { root: "public" }));
   const clientId = process.env.DISCORD_CLIENT_ID;
@@ -1955,6 +1955,7 @@ export function mountWebPortal(app, client) {
   });
 
   app.get("/api/servers", async (_req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
     const directory = await loadDirectory();
     const servers = Object.values(directory.servers).filter(item => item.verifiedAt && client.guilds.cache.has(item.guildId)).map(item => {
       const guild = client.guilds.cache.get(item.guildId);
@@ -1970,6 +1971,7 @@ export function mountWebPortal(app, client) {
   });
 
   app.get("/api/bots", async (_req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
     const directory = await loadBotDirectory();
     const bots = Object.values(directory.bots).filter(item => item?.verifiedAt).map(item => ({
       id: item.applicationId, name: item.name, description: item.description || "",
