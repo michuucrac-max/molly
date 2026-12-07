@@ -503,5 +503,9 @@
   "0.40.69": {
     "title": "Alianzas y automensajes configurables",
     "description": "• Nuevo sistema de alianzas: canal de recepción, canal de anuncios y plantilla final editable con placeholders.\n• Molly detecta plantillas publicadas por administradores y anuncia automáticamente la alianza con los datos del servidor asociado.\n• Automensajes configurables por canal, frase, respuesta y rol mencionado; incluye protección contra repeticiones.\n• Se conserva el almacenamiento en PostgreSQL y la configuración independiente por servidor."
+  },
+  "0.40.70": {
+    "title": "Alianzas con plantillas decoradas y nuevas razas",
+    "description": "• El detector de alianzas ahora entiende plantillas Markdown con banners ASCII, títulos, listas, nombres en negrita y enlaces de invitación incrustados.\\n• Se amplía el catálogo a 20 razas y siete categorías: Común, Poco común, Raro, Épico, Legendario, Mítico y Etéreo.\\n• Dragón y Nacido del Vacío son Etéreos; Kitsune es Mítico y Ángel es Raro.\\n• Se añaden diez mutaciones y se mejora la presentación visual de las razas en los perfiles.\\n• Se actualizan la guía web y la documentación."
   }
 }
