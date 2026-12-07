@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { readFileSync } from "node:fs";
 import { getProfile } from "./logic.js";
 import { getGlobalEconomyProfile, getGlobalEconomyLeaderboard } from "./economyFeatures.js";
-import { getRaceProfile, setActiveRace } from "./raceFeatures.js";
+import { getRaceProfile, setActiveRace, getRaceCatalog, createWebRaceRoll, chooseWebRaceResults, replaceWebRaceSlots, rejectWebRaceRoll } from "./raceFeatures.js";
 import { getSocialProfile, getSocialUpdates, getSocialFeed, getSocialSuggestions, getSocialConnections, getSocialFollowActivity, updateSocialProfile, updateSocialIdentity, getSocialIdentity, isFollowing, toggleFollow, publishSocialUpdate, editSocialUpdate, deleteSocialUpdate, flushSocialStorage, refreshSocialStorage } from "./socialFeatures.js";
 import { getEngagementProfile } from "./engagementFeatures.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
@@ -295,6 +295,36 @@ export function mountWebPortal(app, client) {
       return res.json({ ok: true, profile });
     } catch (error) { return res.status(400).json({ error: error.message || "No se pudo guardar el perfil." }); }
   });
+
+  app.get("/api/races/catalog", (req,res) => res.json({races:getRaceCatalog()}));
+  app.post("/api/profiles/:userId/race/roll", requireSession, async (req,res) => {
+    if (!requireCsrf(req,res,req.mollySession)) return;
+    const userId=String(req.params.userId);
+    if (!snowflake(userId)||userId!==String(req.mollySession.user.id)) return res.status(403).json({error:"Solo puedes girar por razas en tu propio perfil."});
+    try { return res.json(await createWebRaceRoll(userId,req.body?.amount)); }
+    catch(error) { return res.status(400).json({error:error.message||"No se pudo iniciar el giro."}); }
+  });
+  app.post("/api/profiles/:userId/race/choose", requireSession, async (req,res) => {
+    if (!requireCsrf(req,res,req.mollySession)) return;
+    const userId=String(req.params.userId);
+    if (!snowflake(userId)||userId!==String(req.mollySession.user.id)) return res.status(403).json({error:"Solo puedes guardar razas en tu propio perfil."});
+    try { return res.json(await chooseWebRaceResults(userId,req.body?.token,req.body?.indexes)); }
+    catch(error) { return res.status(400).json({error:error.message||"No se pudo guardar la selección."}); }
+  });
+  app.post("/api/profiles/:userId/race/replace", requireSession, async (req,res) => {
+    if (!requireCsrf(req,res,req.mollySession)) return;
+    const userId=String(req.params.userId);
+    if (!snowflake(userId)||userId!==String(req.mollySession.user.id)) return res.status(403).json({error:"Solo puedes reemplazar razas en tu propio perfil."});
+    try { return res.json(await replaceWebRaceSlots(userId,req.body?.token,req.body?.slots)); }
+    catch(error) { return res.status(400).json({error:error.message||"No se pudieron reemplazar las razas."}); }
+  });
+  app.post("/api/profiles/:userId/race/reject", requireSession, async (req,res) => {
+    if (!requireCsrf(req,res,req.mollySession)) return;
+    const userId=String(req.params.userId);
+    if (!snowflake(userId)||userId!==String(req.mollySession.user.id)) return res.status(403).json({error:"Solo puedes rechazar giros de tu propio perfil."});
+    try { return res.json(await rejectWebRaceRoll(userId,req.body?.token)); }
+    catch(error) { return res.status(400).json({error:error.message||"No se pudo rechazar el giro."}); }
+  });
   app.post("/api/profiles/:userId/race/active", requireSession, async (req, res) => {
     if (!requireCsrf(req, res, req.mollySession)) return;
     const userId=String(req.params.userId);
@@ -351,7 +381,7 @@ export function mountWebPortal(app, client) {
       if (community.moderatorIds.includes(String(user.id))) publicBadges.push("moderator");
       return res.json({
         user: { id: user.id, username: user.username, globalName: user.globalName || user.username, avatarUrl: user.displayAvatarURL({ size: 256, extension: "png" }), badges: [...new Set(publicBadges)] },
-        profile, profileStats, engagement, economy: getGlobalEconomyProfile(userId), races: getRaceProfile(userId),
+        profile, profileStats, engagement, economy: getGlobalEconomyProfile(userId), races: viewerId === userId ? getRaceProfile(userId) : null,
         updates: getSocialUpdates(userId), authenticated: Boolean(viewerId), isOwner: viewerId === userId,
         following: Boolean(viewerId && viewerId !== userId && isFollowing(viewerId, userId))
       });
