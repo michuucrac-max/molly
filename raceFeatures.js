@@ -58,6 +58,75 @@ if(action==="choose"&&i.isStringSelectMenu()){const chosen=i.values.map(v=>entry
 if(action==="replace"&&i.isStringSelectMenu()&&entry.stage==="replace"){const indexes=i.values.map(Number).sort((a,b)=>a-b),selected=entry.selected||[],replaceCount=entry.overflow;indexes.forEach((slot,n)=>{p.slots[slot]=selected[n];});const remaining=selected.slice(replaceCount);p.slots.push(...remaining.slice(0,3-p.slots.length));p.slots=p.slots.slice(0,3);pending.delete(token);await save();await i.update({embeds:[em("🧬 Colección actualizada","Reemplazaste "+indexes.map(n=>"el espacio "+(n+1)).join(", ")+" y guardaste tus nuevas razas.\n✨ Esencia: **"+p.essence+"** · Espacios: **"+p.slots.length+"/3**")],components:[]});return true;}return false;}
 export async function setActiveRace(userId,slot){const p=profile(String(userId));const index=Number(slot);if(!Number.isInteger(index)||index<0||index>2||!p.slots[index])return false;p.activeSlot=index;await save();return true;}
 export function getRaceProfile(userId){const p=profile(String(userId));const slots=(p.slots||[]).slice(0,3).map(r=>({...r}));return {essence:Number(p.essence)||0,slots,activeSlot:Number(p.activeSlot)||0,activeRace:slots[Number(p.activeSlot)||0]||null};}
+
+export function getRaceCatalog(){
+ const total=races.reduce((sum,r)=>sum+r.weight,0);
+ return races.map(({weight,...race})=>({...race,probability:Number((weight/total*100).toFixed(3))}));
+}
+function getWebPending(userId,token){
+ const entry=pending.get(String(token));
+ if(!entry||entry.userId!==String(userId)||Date.now()-entry.createdAt>600000){pending.delete(String(token));throw new Error("Este giro expiró. Inicia uno nuevo.");}
+ return entry;
+}
+export async function createWebRaceRoll(userId,amount=1){
+ const uid=String(userId),count=Number(amount);
+ if(!Number.isInteger(count)||count<1||count>5)throw new Error("Puedes hacer entre 1 y 5 giros.");
+ const p=profile(uid),cost=count*2;
+ if(p.essence<cost)throw new Error("Necesitas "+cost+" de esencia. Tienes "+p.essence+".");
+ p.essence-=cost;
+ const results=Array.from({length:count},roll);
+ const token=Date.now().toString(36)+Math.random().toString(36).slice(2,12);
+ pending.set(token,{userId:uid,results,createdAt:Date.now(),source:"web"});
+ await save();
+ return {token,results,essence:p.essence,cost};
+}
+export async function chooseWebRaceResults(userId,token,indexes=[]){
+ const uid=String(userId),entry=getWebPending(uid,token),p=profile(uid);
+ if(entry.source!=="web"||entry.stage)throw new Error("Este giro ya está siendo procesado.");
+ if(!Array.isArray(indexes)||!indexes.length||indexes.length>entry.results.length)throw new Error("Selecciona al menos una raza.");
+ const chosen=[...new Set(indexes.map(Number))];
+ if(chosen.length!==indexes.length||chosen.some(n=>!Number.isInteger(n)||n<0||n>=entry.results.length))throw new Error("La selección no es válida.");
+ const fresh=[];
+ for(const race of chosen.map(n=>entry.results[n])){
+  if(p.slots.some(old=>old.id===race.id)||fresh.some(old=>old.id===race.id)){
+   p.essence+=1+(p.slots[p.activeSlot]?.id==="fairy"?1:0);
+   continue;
+  }
+  fresh.push(race);
+ }
+ const free=3-p.slots.length,overflow=Math.max(0,fresh.length-free);
+ if(overflow){
+  entry.selected=fresh;entry.overflow=overflow;entry.stage="replace";
+  await save();
+  return {needsReplacement:true,overflow,slots:p.slots,essence:p.essence};
+ }
+ p.slots.push(...fresh);
+ pending.delete(String(token));
+ await save();
+ return {needsReplacement:false,races:getRaceProfile(uid),saved:fresh.length,essence:p.essence};
+}
+export async function replaceWebRaceSlots(userId,token,slots=[]){
+ const uid=String(userId),entry=getWebPending(uid,token),p=profile(uid);
+ if(entry.source!=="web"||entry.stage!=="replace")throw new Error("No hay razas pendientes de reemplazo.");
+ if(!Array.isArray(slots)||slots.length!==entry.overflow)throw new Error("Selecciona exactamente "+entry.overflow+" espacio(s).");
+ const indexes=[...new Set(slots.map(Number))];
+ if(indexes.length!==slots.length||indexes.some(n=>!Number.isInteger(n)||n<0||n>=p.slots.length))throw new Error("Los espacios seleccionados no son válidos.");
+ indexes.sort((a,b)=>a-b);
+ indexes.forEach((slot,n)=>{p.slots[slot]=entry.selected[n];});
+ const remaining=entry.selected.slice(indexes.length);
+ p.slots.push(...remaining.slice(0,3-p.slots.length));
+ p.slots=p.slots.slice(0,3);
+ pending.delete(String(token));
+ await save();
+ return {races:getRaceProfile(uid),saved:entry.selected.length,essence:p.essence};
+}
+export async function rejectWebRaceRoll(userId,token){
+ const uid=String(userId),entry=getWebPending(uid,token);
+ if(entry.source!=="web")throw new Error("Este giro no pertenece al perfil web.");
+ pending.delete(String(token));
+ return {races:getRaceProfile(uid),essence:profile(uid).essence};
+}
+
 export function getRaceModifiers(userId){
  const a=getRaceProfile(userId).activeRace;
  const result={payMultiplier:1,cooldownReductionMs:0,cooldownReductionByActivity:{},activityMultipliers:{},eventChanceBonus:0,eventRewardMultiplier:1};
