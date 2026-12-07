@@ -208,6 +208,7 @@ export const economySlashCommands=[
 
 export async function handleEconomySlash(i){
  if(!i.isChatInputCommand())return false;
+ if(i.guild){user(i.guild.id,i.user.id);await recordGlobalEconomyIdentity(i.user);}
  if(i.commandName==="upgrade"||i.commandName==="boost"){
   if(!i.guild){await i.reply({content:"La economía solo funciona en servidores.",ephemeral:true});return true;}
   const u=user(i.guild.id,i.user.id);
@@ -271,7 +272,7 @@ export async function handleEconomyPrefix(message,command,args=[]){
  const aliases=["balance","bal","inventory","inv","bag","wordgame","word","openbox","work","upgrade","boost","mine","minar","fish","pescar","archery","tiroarco","gather","recolectar","shop","tienda","buy","comprar","sell","vender","crime","crimen","prank","courier","vault","museum","econ-daily","coin-daily","economy","economia","market","mercado","economy-top","topmoney","coin-leaderboard"];
  if(!aliases.includes(command))return false;
  if(!message.guild){await message.reply("La economía solo funciona en servidores.");return true;}
- const g=message.guild.id,uid=message.author.id,u=user(g,uid);
+ const g=message.guild.id,uid=message.author.id,u=user(g,uid);u.discordIdentity={username:String(message.author.username||""),globalName:String(message.author.globalName||message.author.username||""),avatarUrl:message.author.displayAvatarURL({size:128,extension:"png"})};
  if(["economy","economia"].includes(command))await message.reply("📖 Economía: m;balance · m;inventory · m;work list · m;work apply ID · m;work shift · m;mine [surface/cavern/core] · m;fish [river/lake/deep] · m;archery · m;gather · m;upgrade rod/pickaxe/bag/bow · m;boost luck/fishing/archery · m;shop · m;buy ID · m;sell ID · m;crime · m;prank · m;courier · m;vault · m;museum · m;coin-daily · m;market · m;coin-leaderboard.");
  else if(["balance","bal"].includes(command))await message.reply({embeds:[embed("🪙 Tu saldo","Tienes **"+fmt(u.coins)+" monedas**.")]});
  else if(["inventory","inv","bag"].includes(command))await message.reply({embeds:[embed("🎒 Tu bolsa",inventoryText(u))],components:[row(uid,"bagexit",[["x","Salir"]])]});
@@ -374,7 +375,16 @@ export function getGlobalEconomyProfile(userId) {
  return {coins:Number(u.coins)||0,items:stacks(u).reduce((sum,item)=>sum+item.amount,0),jobs:Number(u.stats?.jobs)||0,mined:Number(u.stats?.mined)||0,fished:Number(u.stats?.fished)||0,gathered:Number(u.stats?.gathered)||0,adventures:Number(u.stats?.crimes)||0,archery:Number(u.stats?.archery)||0,job:u.job?{id:u.job.id,name:({maid:"Maid",blacksmith:"Herrero",baker:"Panadero",gardener:"Jardinero",courier:"Mensajero",barista:"Barista",librarian:"Bibliotecario",tailor:"Sastre",florist:"Florista"})[u.job.id]||u.job.id,emoji:({maid:"🧹",blacksmith:"🔨",baker:"🥐",gardener:"🌱",courier:"📦",barista:"☕",librarian:"📚",tailor:"🧵",florist:"💐"})[u.job.id]||"💼",shifts:Number(u.job.shifts)||0,lastShiftAt:Number(u.job.lastShiftAt)||0}:null,dailyClaims:Number(u.stats?.dailyClaims)||0,sold:Number(u.stats?.sold)||0};
 }
 export function getGlobalEconomyLeaderboard(limit=10) {
- return Object.entries(state.globalUsers||{}).map(([userId,wallet])=>({userId,coins:Number(wallet.coins)||0})).sort((a,b)=>b.coins-a.coins).slice(0,Math.max(1,Math.min(50,Number(limit)||10)));
+ return Object.entries(state.globalUsers||{}).map(([userId,wallet])=>({userId,coins:Number(wallet.coins)||0,name:wallet.discordIdentity?.globalName||wallet.discordIdentity?.username||"",username:wallet.discordIdentity?.username||"",avatarUrl:wallet.discordIdentity?.avatarUrl||""})).sort((a,b)=>b.coins-a.coins).slice(0,Math.max(1,Math.min(50,Number(limit)||10)));
+}
+export async function recordGlobalEconomyIdentity(discordUser) {
+ if(!discordUser?.id)return false;
+ const wallet=state.globalUsers?.[String(discordUser.id)];
+ if(!wallet)return false;
+ let avatarUrl="";try{avatarUrl=discordUser.displayAvatarURL({size:128,extension:"png"});}catch{}
+ const identity={username:String(discordUser.username||""),globalName:String(discordUser.globalName||discordUser.username||""),avatarUrl};
+ if(JSON.stringify(wallet.discordIdentity||{})===JSON.stringify(identity))return false;
+ wallet.discordIdentity=identity;await save();return true;
 }
 export function getEconomyProfileSummary(guildId, userId) {
  const u=user(guildId,userId);
