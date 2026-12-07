@@ -19,7 +19,7 @@ function admin(i){return Boolean(i.memberPermissions?.has(PermissionFlagsBits.Ma
 function clean(value,max=1800){return String(value||"").trim().slice(0,max);}
 function normalize(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").trim();}
 function parseAllianceMessage(message){
- const parts=[message.content||"",...(message.embeds||[]).flatMap(e=>[e.title||"",e.description||"",...(e.fields||[]).flatMap(f=>[f.name||"",f.value||""])])].join("\n");
+ const parts=[message.content||"",...(message.embeds||[]).flatMap(e=>[e.title||"",e.description||"",...(e.fields||[]).flatMap(f=>[f.name||"",f.value||""])])].join("\n").replace(/\\/g,"");
  const fields={};
  for(const line of parts.split(/\r?\n/)){const m=line.match(/^\s*([^:：]{2,32})\s*[:：]\s*(.+?)\s*$/);if(!m)continue;const key=normalize(m[1]),value=m[2].trim();if(["servidor","server","nombre","nombre del servidor","comunidad"].includes(key))fields.server=value;else if(["invitacion","invite","enlace","link","discord"].includes(key))fields.invite=value;else if(["descripcion","description","info","sobre nosotros"].includes(key))fields.description=value;else if(["dueno","owner","responsable","contacto"].includes(key))fields.owner=value;else if(["id","server id","id del servidor"].includes(key))fields.serverId=value;}
  if(!fields.invite){const markdown=parts.match(/\]\s*\(\s*(https?:\/\/(?:discord\.gg|discord\.com\/invite|www\.discord\.com\/invite)\/[\w-]+)\s*\)/i);const direct=parts.match(/https?:\/\/(?:discord\.gg|discord\.com\/invite|www\.discord\.com\/invite)\/[\w-]+/i);fields.invite=markdown?.[1]||direct?.[0]||null;}
