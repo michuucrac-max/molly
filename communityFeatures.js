@@ -520,6 +520,19 @@ export async function registerDashboard(client) {
     // Put /dashboard first so members can discover the main administration panel.
     activeCommands.sort((a, b) => (a.name === "dashboard" ? -1 : b.name === "dashboard" ? 1 : 0));
 
+    // Los comandos aptos para uso personal también se habilitan en DMs.
+    // Las funciones que dependen de canales, roles o ajustes del servidor permanecen solo en GUILD.
+    const dmCapableCommands = new Set(["help", "ping", "profile", "invite", "placeholders", "upload-file", "interact"]);
+    for (const command of activeCommands) {
+      if (dmCapableCommands.has(command.name)) {
+        command.integration_types = [0, 1]; // GUILD_INSTALL + USER_INSTALL
+        command.contexts = [0, 1, 2]; // GUILD + BOT_DM + PRIVATE_CHANNEL
+      } else {
+        command.integration_types = [0];
+        command.contexts = [0];
+      }
+    }
+
     // Publicar la lista completa en el endpoint GLOBAL de Discord.
     // PUT reemplaza la lista global anterior y evita mantener versiones duplicadas.
     const globalRoute = Routes.applicationCommands(client.user.id);
