@@ -1480,13 +1480,26 @@ export function mountWebPortal(app, client) {
       return res.status(503).json({ error: "No se pudo enviar el reporte." });
     }
   });
+  app.post("/api/community/posts/:id/comments/:commentId/report", requireSession, async (req,res) => {
+    if(!requireCsrf(req,res,req.mollySession))return;
+    const reporterId=String(req.mollySession.user.id),reason=safeText(req.body?.reason,240);
+    if(reason.length<3)return res.status(400).json({error:"Contanos brevemente qué debería revisar el equipo."});
+    if(!communityLimit(reporterId,"report",5,60*60*1000))return res.status(429).json({error:"Alcanzaste el límite temporal de reportes."});
+    const data=await loadCommunity(),post=data.posts[String(req.params.id)],comment=post?.comments?.find(item=>item.id===String(req.params.commentId));
+    if(!post||!comment||comment.deletedAt)return res.status(404).json({error:"El comentario ya no está disponible."});
+    if(String(comment.authorId)===reporterId)return res.status(400).json({error:"No podés denunciar tu propio comentario."});
+    data.reports||=[];
+    if(data.reports.some(item=>item.commentId===comment.id&&item.reporterId===reporterId&&!item.resolvedAt))return res.status(409).json({error:"Ya enviaste un reporte sobre este comentario."});
+    data.reports.push({id:crypto.randomUUID(),postId:post.id,commentId:comment.id,reporterId,reason,status:"open",createdAt:Date.now()});
+    await saveCommunity();return res.status(201).json({ok:true,message:"Denuncia enviada al equipo de moderación."});
+  });
   app.get("/api/community/moderation/reports", requireSession, async (req, res) => {
     if (!await isCommunityModerator(req.mollySession.user.id)) return res.status(403).json({ error: "No tenés permisos de moderación." });
     try {
       const data = await loadCommunity();
       const reports = (data.reports || []).filter(item => !item.resolvedAt).sort((a,b) => Number(b.createdAt)-Number(a.createdAt)).slice(0,100).map(item => {
         const post = data.posts[item.postId];
-        return { ...item, postText: post?.text || "Publicación eliminada", postAuthorId: post?.authorId || "", postDeleted: Boolean(post?.deletedAt) };
+        return { ...item, postText: post?.text || "Publicación eliminada", postAuthorId: post?.authorId || "", postDeleted: Boolean(post?.deletedAt), commentText: post?.comments?.find(comment=>comment.id===item.commentId)?.text || "", reportType: item.commentId ? "comment" : "post" };
       });
       return res.json({ reports, moderationLog: (data.moderationLog || []).slice(-50).reverse() });
     } catch (error) {
@@ -1649,6 +1662,17 @@ export function mountWebPortal(app, client) {
       console.error("[MOLLY][COMMUNITY][REACTION]", error.message);
       return res.status(503).json({ error: "No se pudo guardar la reacción." });
     }
+  });
+  app.put("/api/community/posts/:id", requireSession, async (req,res) => {
+    if (!requireCsrf(req,res,req.mollySession)) return;
+    const data=await loadCommunity(), post=data.posts[String(req.params.id)];
+    if(!post||post.deletedAt||Date.now()>=(Number(post.expiresAt)||Number(post.createdAt)+86400000))return res.status(404).json({error:"La publicación ya no está disponible."});
+    if(String(post.authorId)!==String(req.mollySession.user.id))return res.status(403).json({error:"Solo quien publicó puede editar este mensaje."});
+    const text=safeText(req.body?.text,1200);
+    let attachments;try{attachments=socialAttachments(req.body?.attachments); }catch(error){return res.status(400).json({error:error.message});}
+    if(text.length<2&&!attachments.length)return res.status(400).json({error:"Escribí un mensaje o adjuntá un archivo."});
+    post.text=text;post.attachments=attachments;post.editedAt=Date.now();await saveCommunity();
+    return res.json({ok:true,post:publicCommunityPost(post,req.mollySession.user.id)});
   });
   app.delete("/api/community/posts/:id", requireSession, async (req, res) => {
     if (!requireCsrf(req, res, req.mollySession)) return;
