@@ -520,16 +520,19 @@ export async function registerDashboard(client) {
     // Put /dashboard first so members can discover the main administration panel.
     activeCommands.sort((a, b) => (a.name === "dashboard" ? -1 : b.name === "dashboard" ? 1 : 0));
 
-    // Los comandos aptos para uso personal también se habilitan en DMs.
-    // Las funciones que dependen de canales, roles o ajustes del servidor permanecen solo en GUILD.
-    const dmCapableCommands = new Set(["help", "ping", "profile", "invite", "placeholders", "upload-file", "hug", "kiss", "pat", "cuddle", "slap", "handhold", "bite", "poke", "wave", "dance", "blush", "cry", "smile", "bonk", "cheer", "laugh", "wink", "nom", "love", "boop", "comfort", "celebrate", "salute", "welcome", "thank", "highfive", "spin", "carry", "feed", "shrug", "facepalm", "stare", "handshake", "fistbump", "nuzzle", "pout", "nod", "clap", "happy", "confused", "scared", "sleep"]);
+    // Los comandos personales admiten instalación en servidor y en cuenta de usuario.
+    // En instalación de usuario se exponen en DMs y conversaciones privadas; en servidor
+    // también funcionan cuando Molly está instalada en ese servidor.
+    // Las funciones que requieren canales, roles, miembros o permisos del servidor siguen
+    // limitadas a GUILD_INSTALL para evitar opciones imposibles de resolver en privado.
+    const personalCommands = new Set(["help", "ping", "profile", "invite", "placeholders", "upload-file", "hug", "kiss", "pat", "cuddle", "slap", "handhold", "bite", "poke", "wave", "dance", "blush", "cry", "smile", "bonk", "cheer", "laugh", "wink", "nom", "love", "boop", "comfort", "celebrate", "salute", "welcome", "thank", "highfive", "spin", "carry", "feed", "shrug", "facepalm", "stare", "handshake", "fistbump", "nuzzle", "pout", "nod", "clap", "happy", "confused", "scared", "sleep"]);
     for (const command of activeCommands) {
-      if (dmCapableCommands.has(command.name)) {
-        command.integration_types = [0]; // GUILD_INSTALL (Molly como bot instalado)
-        command.contexts = [0, 1]; // GUILD + BOT_DM
+      if (personalCommands.has(command.name)) {
+        command.integration_types = [0, 1]; // GUILD_INSTALL + USER_INSTALL
+        command.contexts = [0, 1, 2]; // GUILD + BOT_DM + PRIVATE_CHANNEL
       } else {
-        command.integration_types = [0];
-        command.contexts = [0];
+        command.integration_types = [0]; // Solo instalación en servidor
+        command.contexts = [0]; // Solo canales de servidor
       }
     }
 
