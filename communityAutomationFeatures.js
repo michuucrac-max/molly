@@ -14,10 +14,22 @@ function normalize(value){return String(value||"").normalize("NFD").replace(/[\u
 function parseAllianceMessage(message){
  const parts=[message.content||"",...(message.embeds||[]).flatMap(e=>[e.title||"",e.description||"",...(e.fields||[]).flatMap(f=>[f.name||"",f.value||""])])].join("\n");
  const fields={};
- for(const line of parts.split(/\r?\n/)){const m=line.match(/^\s*([^:：]{2,32})\s*[:：]\s*(.+?)\s*$/);if(!m)continue;const key=normalize(m[1]),value=m[2].trim();if(["servidor","server","nombre","nombre del servidor"].includes(key))fields.server=value;else if(["invitacion","invite","enlace","link","discord"].includes(key))fields.invite=value;else if(["descripcion","description","info"].includes(key))fields.description=value;else if(["dueno","owner","responsable","contacto"].includes(key))fields.owner=value;else if(["id","server id","id del servidor"].includes(key))fields.serverId=value;}
- if(!fields.invite){const match=parts.match(/https?:\/\/(?:discord\.gg|discord\.com\/invite)\/[\w-]+/i);if(match)fields.invite=match[0];}
- try{const u=new URL(fields.invite||"");if(u.protocol!=="https:"||!(u.hostname==="discord.gg"||u.hostname==="discord.com"||u.hostname==="www.discord.com")||!(u.hostname==="discord.gg"||u.pathname.startsWith("/invite/")))return null;}catch{return null;}
- if(!fields.server)return null;fields.description=clean(fields.description||"Una comunidad aliada de Molly.",500);fields.owner=clean(fields.owner||message.author.username,80);return fields;
+ for(const line of parts.split(/\r?\n/)){const m=line.match(/^\s*([^:：]{2,32})\s*[:：]\s*(.+?)\s*$/);if(!m)continue;const key=normalize(m[1]),value=m[2].trim();if(["servidor","server","nombre","nombre del servidor","comunidad"].includes(key))fields.server=value;else if(["invitacion","invite","enlace","link","discord"].includes(key))fields.invite=value;else if(["descripcion","description","info","sobre nosotros"].includes(key))fields.description=value;else if(["dueno","owner","responsable","contacto"].includes(key))fields.owner=value;else if(["id","server id","id del servidor"].includes(key))fields.serverId=value;}
+ if(!fields.invite){const markdown=parts.match(/\]\s*\(\s*(https?:\/\/(?:discord\.gg|discord\.com\/invite|www\.discord\.com\/invite)\/[\w-]+)\s*\)/i);const direct=parts.match(/https?:\/\/(?:discord\.gg|discord\.com\/invite|www\.discord\.com\/invite)\/[\w-]+/i);fields.invite=markdown?.[1]||direct?.[0]||null;}
+ if(!fields.server){
+  const branded=[...parts.matchAll(/\*\*([^*\n]{2,90})\*\*/g)].map(m=>m[1].replace(/\\([*_~])/g,"$1").trim()).filter(x=>/[a-záéíóúñ]/i.test(x)&&!/^ent(rar|rar al servidor)$/i.test(x));
+  fields.server=branded.find(x=>/(productions?|productora|community|comunidad|studio|studios|network|gaming|official|servidor)/i.test(x)&&x.length<=80);
+  if(!fields.server){const welcome=parts.match(/bienvenid[oa]s?\s+a\s+([^\n.!]{2,80})/i);if(welcome)fields.server=welcome[1].replace(/[>*_#\[\]]/g,"").trim();}
+  if(!fields.server){const spaced=parts.split(/\r?\n/).map(x=>x.trim()).find(x=>/^[A-ZÁÉÍÓÚÑ](?:\s+[A-ZÁÉÍÓÚÑ]){3,}$/.test(x));if(spaced)fields.server=spaced.replace(/\s+/g,"");}
+ }
+ try{const u=new URL(fields.invite||"");if(u.protocol!=="https:"||!(u.hostname==="discord.gg"||u.hostname==="discord.com"||u.hostname==="www.discord.com")||!(u.hostname==="discord.gg"||u.pathname.startsWith("/invite/")))return null;fields.invite=u.toString();}catch{return null;}
+ if(!fields.server)return null;
+ if(!fields.description){
+  const lines=parts.split(/\r?\n/).map(line=>line.replace(/\]\((https?:\/\/[^)]+)\)/g,"").replace(/https?:\/\/\S+/g,"").replace(/^\s*>\s?/,"").replace(/^\s*#{1,6}\s?/,"").replace(/\\([*_~])/g,"$1").replace(/[*_~]/g,"").replace(/\s+/g," ").trim()).filter(line=>line&&/[\p{L}\p{N}]/u.test(line)&&!/^ent(rar|rar al servidor)$/i.test(line)&&!/^bienvenid[oa]s? a/i.test(line)&&!/^somos$/i.test(line)&&line.length>3);
+  fields.description=clean(lines.join(" · ").slice(0,500)||"Una comunidad aliada de Molly.",500);
+ }
+ fields.owner=clean(fields.owner||message.author.username,80);
+ return fields;
 }
 function applyAllianceTemplate(template,fields,guild){const values={server:fields.server,servername:fields.server,invite:fields.invite,description:fields.description,owner:fields.owner,serverid:fields.serverId||guild.id,membercount:String(guild.memberCount||0),guild:guild.name};return String(template||"").replace(/\{([a-z0-9_]+)\}/gi,(whole,key)=>values[key.toLowerCase()]??whole);}
 export const communityAutomationSlashCommands=[
