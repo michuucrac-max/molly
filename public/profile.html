@@ -30,6 +30,39 @@ body[data-profile-transparent="true"] main .section::after { background: transpa
  .race-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.race-slot{position:relative;overflow:hidden;padding:16px;border:1px solid #ffffff24;border-radius:16px;background:linear-gradient(145deg,#ffffff12,#ffffff05);box-shadow:0 8px 24px #08051022;transition:transform .18s,border-color .18s}.race-slot:hover{transform:translateY(-2px);border-color:#e8a8d899}.race-slot strong{display:block;font-size:1.02rem}.race-slot p{margin:8px 0;line-height:1.5}.race-slot .btn{margin-top:8px}.race-slot[data-rarity="Común"]{border-color:#ffffff30}.race-slot[data-rarity="Poco común"]{border-color:#78cba877;background:linear-gradient(145deg,#78cba81a,#ffffff05)}.race-slot[data-rarity="Raro"]{border-color:#78a9ff99;background:linear-gradient(145deg,#78a9ff20,#ffffff05)}.race-slot[data-rarity="Épico"]{border-color:#bd85f4aa;background:linear-gradient(145deg,#bd85f422,#ffffff05)}.race-slot[data-rarity="Legendario"]{border-color:#f5c76aaa;background:linear-gradient(145deg,#f5c76a22,#ffffff05)}.race-slot[data-rarity="Mítico"]{border-color:#f08acaaa;background:linear-gradient(145deg,#f08aca22,#ffffff05)}.race-slot[data-rarity="Etéreo"]{border-color:#7ee7e4cc;background:linear-gradient(145deg,#7ee7e433,#9276ed12)}
  .pet-chip{display:inline-grid;place-items:center;width:46px;height:46px;border:1px solid #ffffff30;border-radius:14px;padding:0;margin:4px;background:#ffffff0b;color:inherit;cursor:pointer;font-size:1.55rem;line-height:1;text-align:center;vertical-align:middle;transition:transform .16s,border-color .16s,background .16s}.pet-chip:hover,.pet-chip:focus-visible{transform:translateY(-2px);border-color:#ff9ed2;background:#ff9ed21a;outline:none}.pet-modal{max-width:360px;width:calc(100% - 32px);border:1px solid #ffffff30;border-radius:18px;background:#21172d;color:#fff5ff;padding:0}.pet-modal::backdrop{background:#08050dcc}.pet-modal-inner{padding:20px}.pet-close{float:right}
 </style>
+
+<style>
+.race-panel{position:relative;overflow:hidden;background:radial-gradient(ellipse at 8% 0%,#bd74ed20,transparent 44%),linear-gradient(145deg,#241630f5,#171020f5)!important}
+.race-heading,.race-collection-head,.race-catalog-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.race-kicker{font-size:.68rem;letter-spacing:.18em;font-weight:900;color:#e7a9ed}
+.race-heading h2{margin:5px 0}.race-stage{display:flex;align-items:center;gap:22px;padding:20px;margin:18px 0;border:1px solid #ffffff20;border-radius:20px;background:linear-gradient(120deg,#ffffff0c,#ffffff03)}
+.race-wheel{position:relative;display:grid;place-items:center;flex:0 0 118px;width:118px;height:118px;border:7px solid #ffffff26;border-radius:50%;background:conic-gradient(#f8b9df,#9c81ee,#78d8e9,#f5d28e,#f8b9df);box-shadow:0 0 0 5px #ffffff08,0 0 32px #d18ce755;transform:rotate(0)}
+.race-wheel:before{content:"";position:absolute;inset:9px;border:2px dashed #fff9;border-radius:50%}.race-wheel span{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:#24152f;color:white;font-size:2rem;box-shadow:0 5px 18px #120a1d88;z-index:1}
+.race-wheel.spinning{animation:race-wheel-spin 2.2s cubic-bezier(.12,.75,.16,1) both}
+@keyframes race-wheel-spin{0%{transform:rotate(0)}70%{transform:rotate(1260deg)}100%{transform:rotate(1440deg)}}
+.race-stage-copy{min-width:0}.race-stage-copy strong{font-size:1.08rem}.race-stage-copy p{margin:6px 0 12px}.race-essence-pill{display:inline-flex;padding:6px 11px;border:1px solid #f6bce555;border-radius:999px;background:#e8a8d81a;color:#ffd5ef;font-weight:850;font-size:.88rem}
+.race-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.race-controls label{display:grid;gap:6px;font-size:.85rem;color:var(--muted)}.race-controls select{min-width:190px;padding:11px;border-radius:12px;background:#160f20;color:inherit;border:1px solid #ffffff28}.race-roll-btn{margin:0;min-height:45px}
+.race-roll-results,.race-replace-panel{margin-top:20px;padding:18px;border:1px solid #dca8ed55;border-radius:18px;background:linear-gradient(140deg,#a45fd21b,#ffffff05)}
+.race-results-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:14px}
+.race-result-option{display:flex;align-items:flex-start;gap:10px;padding:13px;border:1px solid #ffffff24;border-radius:14px;background:#ffffff08;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.race-result-option:has(input:checked){border-color:#f5b9e8;background:#e8a8d822;transform:translateY(-2px)}
+.race-result-option input{accent-color:#e8a8d8;margin-top:5px}.race-result-option strong{display:block}.race-result-option small{display:block;color:#cbb9d8;margin-top:3px}
+.race-result-option[data-rarity="Mítico"],.race-slot[data-rarity="Mítico"]{border-color:#a68bff88;box-shadow:inset 0 0 22px #9e76ff12}
+.race-result-option[data-rarity="Etéreo"],.race-slot[data-rarity="Etéreo"]{border-color:#73dce788;box-shadow:inset 0 0 24px #62e8ff18}
+.race-result-option[data-rarity="Legendario"],.race-slot[data-rarity="Legendario"]{border-color:#ffd27c88}
+.race-result-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.race-result-actions .btn{margin:0}
+.race-replace-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:9px;margin:12px 0}
+.race-replace-option{display:flex;gap:9px;align-items:center;padding:12px;border:1px solid #ffffff22;border-radius:12px;background:#ffffff08}.race-replace-option input{accent-color:#e8a8d8}
+.race-collection-head{margin-top:24px}.race-collection-head h3{margin:0}.race-slots-count{padding:5px 10px;border-radius:999px;background:#ffffff12;color:#eac4ed;font-weight:850}
+.race-slot{animation:race-card-in .42s both}.race-feedback{min-height:24px;color:#f5c4e7;margin:12px 0 0}
+@keyframes race-card-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.race-catalog-modal{width:min(760px,calc(100% - 24px));max-height:min(82vh,780px);padding:0;border:1px solid #ffffff2b;border-radius:22px;background:#1d1429;color:#fff5ff;box-shadow:0 30px 100px #000b}
+.race-catalog-modal::backdrop{background:#090510c9;backdrop-filter:blur(8px)}
+.race-catalog-inner{padding:22px;max-height:82vh;overflow:auto}.race-catalog-head h2{margin:4px 0}.race-catalog-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin-top:16px}
+.race-catalog-item{padding:12px;border:1px solid #ffffff1e;border-radius:13px;background:#ffffff08}.race-catalog-item strong{display:block}.race-catalog-item small{color:#d5c2e1}.race-catalog-item p{font-size:.84rem;margin:6px 0}
+@media(max-width:560px){.race-stage{align-items:flex-start;gap:14px;padding:14px}.race-wheel{flex-basis:88px;width:88px;height:88px}.race-wheel span{width:48px;height:48px;font-size:1.5rem}.race-heading{align-items:flex-start}.race-controls label{flex:1}.race-controls select{width:100%;min-width:0}}
+@media(prefers-reduced-motion:reduce){.race-wheel.spinning,.race-slot{animation:none!important}.race-result-option{transition:none!important}}
+</style>
 </head>
 <body data-molly-profile-page="true"><div id="profile-background" aria-hidden="true"></div><main>
 <div id="loading" class="section">Cargando perfil…</div>
@@ -70,7 +103,15 @@ body[data-profile-transparent="true"] main .section::after { background: transpa
 <p class="muted" id="wallet-job">💼 Sin empleo activo</p>
 <a class="btn secondary" href="/economy">Ver clasificación global ↗</a>
 </section>
-<section class="section" id="race-card" hidden><h2>🧬 Razas y esencia</h2><p class="muted" id="race-essence">0 de esencia</p><div id="race-active" class="muted"></div><div id="race-slots" class="race-slots"></div></section>
+<section class="section race-panel" id="race-card" hidden>
+ <div class="race-heading"><div><span class="race-kicker">MOLLY · COLECCIÓN PERSONAL</span><h2>🧬 Tu universo de razas</h2><p class="muted">Gira por nuevas razas, descubre rarezas y conserva hasta tres favoritas.</p></div><button class="btn secondary" id="race-catalog-open" type="button">📖 Catálogo</button></div>
+ <div class="race-stage"><div class="race-wheel" id="race-wheel"><span>🧬</span></div><div class="race-stage-copy"><strong id="race-wheel-title">Tu próxima aventura comienza aquí</strong><p id="race-wheel-status">Cada giro cuesta 2 de esencia. Puedes hacer de 1 a 5 giros.</p><div class="race-essence-pill" id="race-essence">✨ 0 de esencia</div></div></div>
+ <div class="race-controls"><label for="race-roll-count">Cantidad de giros<select id="race-roll-count"><option value="1">1 giro · 2 esencia</option><option value="2">2 giros · 4 esencia</option><option value="3">3 giros · 6 esencia</option><option value="4">4 giros · 8 esencia</option><option value="5">5 giros · 10 esencia</option></select></label><button class="btn race-roll-btn" id="race-roll-button" type="button">✨ Girar razas</button></div>
+ <div id="race-roll-results" class="race-roll-results" hidden><h3>¡Estos son tus resultados!</h3><p class="muted">Marca las razas que quieras guardar. Las repetidas se convierten en esencia.</p><div id="race-roll-options" class="race-results-grid"></div><div class="race-result-actions"><button class="btn" id="race-save-selection" type="button">Guardar selección</button><button class="btn secondary" id="race-reject-selection" type="button">Rechazar todos</button></div></div>
+ <div id="race-replace-panel" class="race-replace-panel" hidden><h3>Tu colección está llena</h3><p class="muted" id="race-replace-hint">Elige qué espacios deseas reemplazar.</p><div id="race-replace-options" class="race-replace-options"></div><button class="btn" id="race-confirm-replace" type="button">Reemplazar y guardar</button></div>
+ <div class="race-collection-head"><div><h3>Tu colección</h3><p id="race-active" class="muted">Todavía no tienes una raza activa.</p></div><span class="race-slots-count" id="race-slots-count">0/3</span></div><div id="race-slots" class="race-slots"></div>
+ <p class="race-feedback" id="race-feedback" role="status" aria-live="polite"></p>
+</section>
 <section class="section" id="profile-details" hidden>
 <h2>📊 Información de Discord y Molly</h2>
 <p class="muted">Datos compartidos con el comando /profile de Molly.</p>
@@ -87,6 +128,7 @@ body[data-profile-transparent="true"] main .section::after { background: transpa
 </main>
 <div class="connections-modal" id="connections-modal" role="dialog" aria-modal="true" aria-labelledby="connections-title"><section class="connections-card"><div class="connections-head"><h2 id="connections-title">Seguidores</h2><button class="btn secondary" id="connections-close" type="button">Cerrar</button></div><div class="muted" id="connections-count"></div><div class="connections-list" id="connections-list"><p class="muted">Cargando…</p></div></section></div>
 <dialog id="pet-modal" class="pet-modal"><div class="pet-modal-inner"><button id="pet-modal-close" class="btn secondary pet-close" type="button">Cerrar</button><h2 id="pet-modal-title">🐾 Mascota</h2><p id="pet-modal-probability"></p><p id="pet-modal-method" class="muted"></p></div></dialog>
+<dialog id="race-catalog-modal" class="race-catalog-modal"><div class="race-catalog-inner"><div class="race-catalog-head"><div><span class="race-kicker">ENCICLOPEDIA</span><h2>📖 Catálogo de razas</h2></div><button id="race-catalog-close" class="btn secondary" type="button">Cerrar</button></div><p class="muted">Probabilidades aproximadas de cada raza por giro. Las mutaciones son independientes.</p><div id="race-catalog-list" class="race-catalog-list"></div></div></dialog>
 <script>
 const userId=location.pathname.split("/").filter(Boolean).pop();
 const $=id=>document.getElementById(id);let csrf="",lastLiveSignature="",lastDetailsSignature="";
@@ -96,11 +138,100 @@ function isVideoMediaUrl(url){try{const parsed=new URL(String(url),location.href
 function createProfileMedia(url){if(isVideoMediaUrl(url)){const video=document.createElement("video");video.src=url;video.autoplay=true;video.muted=true;video.loop=true;video.playsInline=true;video.preload="metadata";video.setAttribute("aria-hidden","true");return video;}const image=document.createElement("img");image.src=url;image.alt="";image.decoding="async";return image;}
 function renderProfileBanner(url){const root=$("banner");root.replaceChildren();root.style.background=url||document.body.dataset.profileTransparent==="true"?"transparent":"";if(url)root.append(createProfileMedia(url));}
 function applyProfileAppearance(profile){document.body.dataset.profileTheme=profile.theme||"rose";document.body.dataset.profileLayout=profile.layout||"classic";document.body.dataset.profileTransparent=profile.backgroundTransparent?"true":"false";const accent="#"+(profile.color||"E8A8D8"),background="#"+(profile.backgroundColor||"120D1B");document.documentElement.style.setProperty("--profile-accent",accent);document.body.style.background=profile.backgroundUrl?"transparent":background;$("profile").style.borderColor=accent;const layer=$("profile-background");layer.style.backgroundColor=background;layer.replaceChildren();if(profile.backgroundUrl)layer.append(createProfileMedia(profile.backgroundUrl));}
+
+let raceRollToken="",raceRollResults=[];
+function raceFeedback(message){const node=$("race-feedback");if(node)node.textContent=message||"";}
+function renderRaceSlots(races,csrfToken){
+ const root=$("race-slots");root.replaceChildren();const slots=Array.isArray(races.slots)?races.slots:[];
+ $("race-slots-count").textContent=slots.length+"/3";
+ for(let n=0;n<3;n++){
+  const race=slots[n],card=document.createElement("div");card.className="race-slot";card.dataset.rarity=race?.rarity||"Vacío";
+  const label=document.createElement("strong");label.textContent=(n===Number(races.activeSlot)?"⭐ ":"")+(n+1)+". "+(race?race.emoji+" "+race.name:"Espacio vacío");
+  const detail=document.createElement("p");detail.className="muted";detail.textContent=race?(race.rarity+(race.mutation?" · "+race.mutation.emoji+" "+race.mutation.name:"")+" · "+(race.bonus||"Sin bonificación")):"Puedes guardar una raza aquí.";
+  card.append(label,detail);
+  if(race){const button=document.createElement("button");button.className="btn secondary";button.type="button";button.textContent=n===Number(races.activeSlot)?"Raza activa":"Usar esta raza";button.disabled=n===Number(races.activeSlot);button.addEventListener("click",async()=>{button.disabled=true;try{const response=await fetch("/api/profiles/"+encodeURIComponent(userId)+"/race/active",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","x-csrf-token":csrfToken},body:JSON.stringify({slot:n})});const result=await response.json();if(!response.ok)throw Error(result.error||"No se pudo cambiar la raza.");renderRaceProfile(result.races,true,csrfToken);raceFeedback("Tu raza activa se actualizó.");}catch(error){raceFeedback(error.message);button.disabled=false;}});card.append(button);}
+  root.append(card);
+ }
+}
 function renderRaceProfile(races={},isOwner=false,csrfToken=""){
- const root=$("race-slots");if(!root)return;root.replaceChildren();const slots=Array.isArray(races.slots)?races.slots:[];
- $("race-card").hidden=false;$("race-essence").textContent="✨ Esencia: "+Number(races.essence||0)+" · Espacios ocupados: "+slots.length+"/3";
+ const section=$("race-card");if(!section)return;
+ if(!isOwner||!races||!Array.isArray(races.slots)){section.hidden=true;return;}
+ section.hidden=false;$("race-essence").textContent="✨ "+Number(races.essence||0)+" de esencia";
  $("race-active").textContent=races.activeRace?"✦ Raza activa: "+races.activeRace.emoji+" "+races.activeRace.name+" · "+races.activeRace.rarity+(races.activeRace.mutation?" · "+races.activeRace.mutation.emoji+" "+races.activeRace.mutation.name:""):"Todavía no tienes una raza activa.";
- for(let n=0;n<3;n++){const race=slots[n],card=document.createElement("div");card.className="race-slot";card.dataset.rarity=race?.rarity||"Vacío";const label=document.createElement("strong");label.textContent=(n===Number(races.activeSlot)?"⭐ ":"")+(n+1)+". "+(race?race.emoji+" "+race.name:"Espacio vacío");const detail=document.createElement("p");detail.className="muted";detail.textContent=race?(race.rarity+(race.mutation?" · "+race.mutation.emoji+" "+race.mutation.name+(race.mutation.detail?" — "+race.mutation.detail:""):"")+" · "+(race.bonus||"Sin bonificación")):"Puedes guardar una raza aquí.";card.append(label,detail);if(race&&isOwner){const button=document.createElement("button");button.className="btn secondary";button.type="button";button.textContent=n===Number(races.activeSlot)?"Raza activa":"Usar esta raza";button.disabled=n===Number(races.activeSlot);button.addEventListener("click",async()=>{button.disabled=true;try{const response=await fetch("/api/profiles/"+encodeURIComponent(userId)+"/race/active",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","x-csrf-token":csrfToken},body:JSON.stringify({slot:n})});const result=await response.json();if(!response.ok)throw Error(result.error||"No se pudo cambiar la raza.");renderRaceProfile(result.races,true,csrfToken);}catch(error){$("notice").textContent=error.message;button.disabled=false;}});card.append(button);}root.append(card);}
+ renderRaceSlots(races,csrfToken);
+}
+async function racePost(action,payload){
+ const response=await fetch("/api/profiles/"+encodeURIComponent(userId)+"/race/"+action,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify(payload||{})});
+ const result=await response.json();if(!response.ok)throw Error(result.error||"No se pudo completar la acción.");return result;
+}
+function showRaceResults(results){
+ const root=$("race-roll-options");root.replaceChildren();
+ results.forEach((race,index)=>{
+  const label=document.createElement("label");label.className="race-result-option";label.dataset.rarity=race.rarity||"";
+  const check=document.createElement("input");check.type="checkbox";check.value=String(index);check.checked=true;
+  const copy=document.createElement("span"),title=document.createElement("strong"),detail=document.createElement("small"),bonus=document.createElement("small");
+  title.textContent=race.emoji+" "+race.name+(race.mutation?" "+race.mutation.emoji+" "+race.mutation.name:"");
+  detail.textContent=race.rarity;bonus.textContent=race.bonus||"Sin bonificación";
+  copy.append(title,detail,bonus);label.append(check,copy);root.append(label);
+ });
+ $("race-roll-results").hidden=false;
+}
+async function openRaceCatalog(){
+ const modal=$("race-catalog-modal"),root=$("race-catalog-list");root.replaceChildren(Object.assign(document.createElement("p"),{className:"muted",textContent:"Cargando catálogo…"}));
+ try{const response=await fetch("/api/races/catalog",{cache:"no-store"}),data=await response.json();if(!response.ok)throw Error(data.error||"No se pudo cargar el catálogo.");
+  root.replaceChildren();
+  for(const race of data.races||[]){const card=document.createElement("article");card.className="race-catalog-item";const title=document.createElement("strong"),chance=document.createElement("small"),description=document.createElement("p"),bonus=document.createElement("small");title.textContent=race.emoji+" "+race.name+" · "+race.rarity;chance.textContent="Probabilidad: "+Number(race.probability).toLocaleString("es-CO")+"%";description.textContent=race.description;bonus.textContent=race.bonus;card.append(title,chance,description,bonus);root.append(card);}
+  if(!modal.open)modal.showModal();
+ }catch(error){raceFeedback(error.message);}
+}
+function setupRaceUI(){
+ $("race-catalog-open").addEventListener("click",openRaceCatalog);
+ $("race-catalog-close").addEventListener("click",()=>$("race-catalog-modal").close());
+ $("race-catalog-modal").addEventListener("click",event=>{if(event.target===$("race-catalog-modal"))$("race-catalog-modal").close();});
+ $("race-roll-count").addEventListener("change",()=>{$("race-roll-count").setAttribute("aria-label",$("race-roll-count").selectedOptions[0].textContent);});
+ $("race-roll-button").addEventListener("click",async()=>{
+  const button=$("race-roll-button");button.disabled=true;raceFeedback("");
+  try{
+   const result=await racePost("roll",{amount:Number($("race-roll-count").value)});raceRollToken=result.token;raceRollResults=result.results||[];
+   $("race-essence").textContent="✨ "+Number(result.essence||0)+" de esencia";
+   $("race-roll-results").hidden=true;$("race-replace-panel").hidden=true;
+   $("race-wheel-title").textContent="¡La ruleta está girando!";
+   $("race-wheel-status").textContent="Molly está buscando tus nuevas razas…";
+   const wheel=$("race-wheel");wheel.classList.remove("spinning");void wheel.offsetWidth;wheel.classList.add("spinning");
+   window.setTimeout(()=>{wheel.classList.remove("spinning");$("race-wheel-title").textContent="¡Estos son tus resultados!";$("race-wheel-status").textContent="Selecciona las razas que quieras conservar.";showRaceResults(raceRollResults);},2300);
+  }catch(error){raceFeedback(error.message);}
+  finally{button.disabled=false;}
+ });
+ $("race-save-selection").addEventListener("click",async()=>{
+  const indexes=[...$("race-roll-options").querySelectorAll("input:checked")].map(input=>Number(input.value));
+  if(!indexes.length){raceFeedback("Marca al menos una raza para continuar.");return;}
+  const button=$("race-save-selection");button.disabled=true;
+  try{const result=await racePost("choose",{token:raceRollToken,indexes});
+   $("race-roll-results").hidden=true;$("race-essence").textContent="✨ "+Number(result.essence||result.races?.essence||0)+" de esencia";
+   if(result.needsReplacement){
+    $("race-replace-panel").hidden=false;$("race-replace-hint").textContent="Selecciona exactamente "+result.overflow+" espacio(s) que quieres reemplazar.";
+    const root=$("race-replace-options");root.replaceChildren();
+    result.slots.forEach((race,index)=>{const label=document.createElement("label");label.className="race-replace-option";const check=document.createElement("input");check.type="checkbox";check.value=String(index);const text=document.createElement("span");text.textContent=(index+1)+". "+race.emoji+" "+race.name+" · "+race.rarity;label.append(check,text);root.append(label);});
+    $("race-replace-panel").dataset.required=String(result.overflow);
+    raceFeedback("Tu colección está llena. Elige qué espacios reemplazar.");
+   }else{
+    renderRaceProfile(result.races,true,csrf);raceFeedback("¡Tu colección se actualizó!"+(result.saved===0?" Las razas repetidas se convirtieron en esencia.":""));
+   }
+  }catch(error){raceFeedback(error.message);}
+  finally{button.disabled=false;}
+ });
+ $("race-reject-selection").addEventListener("click",async()=>{
+  const button=$("race-reject-selection");button.disabled=true;
+  try{const result=await racePost("reject",{token:raceRollToken});$("race-roll-results").hidden=true;renderRaceProfile(result.races,true,csrf);raceFeedback("Giro rechazado. La esencia utilizada no se devuelve.");}
+  catch(error){raceFeedback(error.message);}finally{button.disabled=false;}
+ });
+ $("race-confirm-replace").addEventListener("click",async()=>{
+  const selected=[...$("race-replace-options").querySelectorAll("input:checked")].map(input=>Number(input.value)),required=Number($("race-replace-panel").dataset.required||0);
+  if(selected.length!==required){raceFeedback("Selecciona exactamente "+required+" espacio(s).");return;}
+  const button=$("race-confirm-replace");button.disabled=true;
+  try{const result=await racePost("replace",{token:raceRollToken,slots:selected});$("race-replace-panel").hidden=true;renderRaceProfile(result.races,true,csrf);raceFeedback("¡Razas guardadas! Tu colección quedó actualizada.");}
+  catch(error){raceFeedback(error.message);}finally{button.disabled=false;}
+ });
 }
 function showError(message){$("loading").hidden=true;$("error").hidden=false;$("error").textContent=message;}
 function renderOfficialBadges(badges){const root=$("profile-badges");root.replaceChildren();const definitions={verified:["☑","Verificado","verified"],developer:["🛠","Desarrollador","developer"],security:["🛡","Seguridad","security"],"molly-worker":["🌸","Trabajador de Molly","worker"],moderator:["⚖","Moderador","moderator"]};for(const key of ["verified","developer","security","molly-worker","moderator"]){if(!badges.includes(key))continue;const item=definitions[key];const badge=document.createElement("span");badge.className="profile-badge "+item[2];badge.textContent=item[0];badge.title=item[1];badge.dataset.tooltip=item[1];badge.setAttribute("role","img");badge.setAttribute("aria-label",item[1]);badge.tabIndex=0;root.append(badge);}root.hidden=!root.childElementCount;}
@@ -142,7 +273,7 @@ function renderUpdates(items,isOwner=true){
 }
 async function load(){try{
 const [data,me]=await Promise.all([fetch("/api/profiles/"+encodeURIComponent(userId),{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||"No se pudo cargar el perfil.");return d;}),fetch("/api/auth/me",{cache:"no-store"}).then(r=>r.json()).catch(()=>({}))]);
-csrf=me.csrfToken||"";$("loading").hidden=true;$("profile").hidden=false;$("updates-section").hidden=false;
+csrf=me.csrfToken||"";setupRaceUI();$("loading").hidden=true;$("profile").hidden=false;$("updates-section").hidden=false;
 document.title=(data.user.globalName||data.user.username)+" · Molly";applyProfileAppearance(data.profile);
 $("avatar").src=data.profile.avatarUrl||data.user.avatarUrl;$("name").textContent=data.user.globalName||data.user.username;renderOfficialBadges(data.user.badges||[]);$("handle").textContent="@"+data.user.username;$("status").textContent=data.profile.status||"Disponible";$("bio").textContent=data.profile.bio||"Este perfil todavía no tiene biografía.";$("followers").textContent=data.profile.followers;$("following").textContent=data.profile.following;
 window.__mollyEconomy=data.economy||{};renderRaceProfile(data.races||{},data.isOwner,csrf);renderProfileDetails(data.profileStats||{},data.engagement||{});if(data.economy){$("economy-card").hidden=false;$("wallet-coins").textContent=Number(data.economy.coins||0).toLocaleString("es-CO")+" monedas";$("wallet-items").textContent=Number(data.economy.items||0).toLocaleString("es-CO")+" objetos · "+Number(data.economy.jobs||0).toLocaleString("es-CO")+" trabajos completados";$("wallet-job").textContent=data.economy.job?"💼 Empleo actual: "+data.economy.job.emoji+" "+data.economy.job.name+" · "+data.economy.job.shifts+" turnos · combo "+Number(data.economy.job.combo||0):"💼 Sin empleo activo";}
