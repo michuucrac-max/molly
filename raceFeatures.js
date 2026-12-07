@@ -63,6 +63,7 @@ export function getRaceCatalog(){
  const total=races.reduce((sum,r)=>sum+r.weight,0);
  return races.map(({weight,...race})=>({...race,probability:Number((weight/total*100).toFixed(3))}));
 }
+export function getRaceMutations(){return mutations.map(({chance,...mutation})=>({...mutation,probability:Number((chance*100).toFixed(3))}));}
 function getWebPending(userId,token){
  const entry=pending.get(String(token));
  if(!entry||entry.userId!==String(userId)||Date.now()-entry.createdAt>600000){pending.delete(String(token));throw new Error("Este giro expiró. Inicia uno nuevo.");}
@@ -83,7 +84,7 @@ export async function createWebRaceRoll(userId,amount=1){
 export async function chooseWebRaceResults(userId,token,indexes=[]){
  const uid=String(userId),entry=getWebPending(uid,token),p=profile(uid);
  if(entry.source!=="web"||entry.stage)throw new Error("Este giro ya está siendo procesado.");
- if(!Array.isArray(indexes)||!indexes.length||indexes.length>entry.results.length)throw new Error("Selecciona al menos una raza.");
+ if(!Array.isArray(indexes)||!indexes.length||indexes.length>3)throw new Error("Puedes guardar hasta tres resultados por giro.");
  const chosen=[...new Set(indexes.map(Number))];
  if(chosen.length!==indexes.length||chosen.some(n=>!Number.isInteger(n)||n<0||n>=entry.results.length))throw new Error("La selección no es válida.");
  const fresh=[];
