@@ -58,7 +58,10 @@ export async function updateModerationLogChannel(guildId,channelId){
 export async function recordAutomaticModeration(guild, targetId, action, reason, actorId) {
  await ensureModerationStore();
  const d=dataFor(guild.id);
- return record(guild,d,action,targetId,actorId||guild.client.user.id,reason||"Acción automática de Molly");
+ const entry=await record(guild,d,action,targetId,actorId||guild.client.user.id,reason||"Acción automática de Molly");
+ d.automodActionsTotal=Math.max(0,Number(d.automodActionsTotal)||0)+1;
+ await save();
+ return entry;
 }
 
 
