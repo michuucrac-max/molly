@@ -57,7 +57,7 @@ El panel `/dashboard` conserva sus botones, selectores y formularios como altern
 - Las estadísticas de interacciones están integradas en `/profile` y en los perfiles web.
 - `/bump` o `m;bump`: destacar el servidor en Molly Servers.
 - `m;afk`, `m;back`, `m;rank`, `m;daily`, `m;tip`: funciones personales.
-- Economía Slash: `/economy balance`, `/economy inventory`, `/economy work`, `/economy mine`, `/economy fish`, `/economy gather`, `/economy shop`, `/economy buy`, `/economy sell`, `/economy openbox`, `/economy wordgame`, `/economy adventure`, `/economy daily`, `/economy leaderboard` y `/economy market view` o `/economy market channel`. Los comandos de prefijo se mantienen por separado.
+- Economía: `/economy balance`, `/economy inventory`, `/economy fish zona`, `/economy mine`, `/economy gather`, `/economy shop`, `/economy buy`, `/economy sell`, `/economy daily`, `/economy leaderboard` y `/economy market`. Los empleos usan `/work list`, `/work apply` y `/work shift`; las mejoras usan `/upgrade rod|pickaxe|bag`; los potenciadores usan `/boost luck|fishing`; las misiones tienen comandos independientes `/crime`, `/prank`, `/courier`, `/vault` y `/museum`.
 
 La guía `m;help` enumera los comandos de prefijo y ejemplos. El catálogo Slash utiliza un solo nombre canónico por función; los nombres antiguos retirados no se publican como comandos alternativos.
 
@@ -90,11 +90,11 @@ AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estricta
 ## Versión 0.40.56
 
 - Bienvenida, despedida y anuncios de boosts se agrupan bajo `/events`.
-- La economía permanece agrupada bajo `/economy`; las acciones sociales usan comandos Slash individuales.
+- Las operaciones generales de economía siguen bajo `/economy`; empleos, mejoras, potenciadores y misiones usan comandos Slash independientes registrados por servidor.
 
 ## Versión 0.40.55
 
-- La economía se organiza bajo `/economy` con subcomandos para sus operaciones.
+- La economía combina operaciones generales bajo `/economy` con comandos independientes para empleos, herramientas, potenciadores y misiones.
 - Las acciones sociales se publican como comandos Slash individuales.
 - Se actualizan los ejemplos y rutas de documentación.
 
