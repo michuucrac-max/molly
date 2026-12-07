@@ -32,7 +32,7 @@ Los antiguos comandos administrativos **`/mod`**, **`/automod`**, **`/counter`**
 - `/counter` y `/counting`: contadores y juego de conteo.
 - `/tickets`, `/apply` e `/invites`: tickets, formularios e invitaciones.
 - `/automod` no se publica por separado porque sus controles se concentran en el centro de seguridad del dashboard.
-- `/welcome-member` es la acción social de bienvenida a otra persona; `/welcome` se reserva para configurar mensajes de bienvenida del servidor.
+- Las interacciones sociales se ejecutan mediante `/interact gestos` o `/interact expresiones`; `/welcome` se reserva para configurar mensajes de bienvenida del servidor.
 
 El panel `/dashboard` conserva sus botones, selectores y formularios como alternativa visual. No se publican aliases Slash para repetir estas acciones.
 
@@ -44,7 +44,7 @@ El panel `/dashboard` conserva sus botones, selectores y formularios como altern
 - `/ping`: latencia.
 - `/invite`: enlace de invitación.
 - `/upload-file` o `m;fileurl`: subir archivos adjuntos y obtener su enlace.
-- `/hug`, `/kiss`, `/pat`, `/cuddle`, `/highfive`, `/wave`, `/welcome-member` y demás acciones sociales: comandos Slash directos con opción `usuario`.
+- `/interact gestos` y `/interact expresiones`: acciones sociales agrupadas con opción `usuario` cuando corresponde.
 - Las estadísticas de interacciones están integradas en `/profile` y en los perfiles web.
 - `/bump` o `m;bump`: destacar el servidor en Molly Servers.
 - `m;afk`, `m;back`, `m;rank`, `m;daily`, `m;tip`: funciones personales.
@@ -54,7 +54,7 @@ La guía `m;help` enumera los comandos de prefijo y ejemplos. El catálogo Slash
 
 ## Bumps y directorio\n\nLos mensajes de confirmación de DISBOARD solo actualizan el recordatorio de bump del servidor. No incrementan las estadísticas de Molly Servers. El comando `/bump` de Molly registra un bump del directorio únicamente si el servidor está publicado y verificado.\n\n## Interacciones sociales
 
-Las acciones sociales se agrupan bajo `/interact gestos` y `/interact expresiones`: `/hug`, `/kiss`, `/pat`, `/cuddle`, `/highfive`, `/handhold`, `/wave`, `/dance`, `/wink`, `/cheer`, `/love`, `/poke`, `/slap`, `/bite`, `/bonk`, `/nom`, `/boop`, `/comfort`, `/celebrate`, `/salute`, `/welcome`, `/thank`, `/spin`, `/carry`, `/feed`, `/handshake`, `/fistbump`, `/nuzzle`, `/pout`, `/nod` y `/clap`. Cada subcomando solicita la persona destinataria, salvo las acciones individuales que no requieren destinatario. Se conservan <code>/cry</code>, <code>/sleep</code>, <code>/happy</code> y <code>/confused</code> como acciones individuales sin destinatario; las demás acciones individuales no se publican. Las estadísticas se consultan desde `/profile`.
+Las acciones sociales se agrupan bajo `/interact gestos` y `/interact expresiones`, con un subcomando por acción. Cada subcomando solicita la persona destinataria, salvo las acciones individuales que no requieren destinatario. Se conservan <code>/cry</code>, <code>/sleep</code>, <code>/happy</code> y <code>/confused</code> como acciones individuales sin destinatario; las demás acciones individuales no se publican. Las estadísticas se consultan desde `/profile`.
 
 Las acciones actualizan el registro central del perfil de Molly, de modo que sus estadísticas quedan disponibles en Discord y en la web.
 ## Seguridad
