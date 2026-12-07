@@ -1,4 +1,8 @@
 {
+  "0.40.55": {
+    "title": "Comandos organizados por subcomandos",
+    "description": "• La economía se concentra en /economy con subcomandos para saldo, bolsa, actividades, tienda, compras, ventas, recompensas y clasificación.\\n• Las acciones sociales se concentran en /interact con subgrupos de gestos y expresiones; las acciones individuales conservan su comportamiento sin pedir destinatario.\\n• Se conservan los grupos ya existentes de moderación, automatizaciones, formularios e invitaciones.\\n• Se actualizan las guías para mostrar las rutas nuevas."
+  },
   "0.40.54": {
     "title": "Catálogo Slash canónico y detección estricta de duplicados",
     "description": "• Se establece un único nombre Slash canónico por función y se retiran las rutas Slash antiguas que repetían acciones de economía.\n• /prefix es la única entrada para consultar, cambiar o restablecer el prefijo; se elimina /automation prefijo.\n• /automation revival y /automation bump guardan los ajustes mediante el sistema de configuración de comunidad y respetan el ID del bot de bump por servidor.\n• Se habilitan comandos únicos para controles del dashboard: /embed, /autoreact, /verification, /security, /security-config, /tag-role, /rankup, /alliance, /interactionrole, /giveaway, /mod, /counter, /counting, /tickets, /apply e /invites.\n• Se resuelve la colisión entre /welcome (configuración de eventos) y la acción social, que pasa a llamarse /welcome-member.\n• La sincronización detiene la publicación si detecta nombres Slash duplicados; no oculta colisiones escogiendo el primer comando.\n• El catálogo queda en 98 comandos Slash globales, por debajo del límite oficial de 100. Se actualizan el manual web, el README, la ayuda integrada y la versión del proyecto."
