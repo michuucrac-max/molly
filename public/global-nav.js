@@ -120,35 +120,55 @@
     document.addEventListener("keydown", event => { if (event.key === "Escape") closeMenu(); });
   }
 
-  if (!dashboardAccount) {
-    fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" })
-      .then(response => response.json())
-      .then(data => {
-        if (!data.authenticated || !data.user) return;
-        document.getElementById("molly-profile-name").textContent =
-          data.user.globalName || data.user.username || "Mi cuenta";
-        document.getElementById("molly-profile-avatar").src = data.user.avatar
-          ? "https://cdn.discordapp.com/avatars/" + data.user.id + "/" + data.user.avatar + ".png?size=64"
-          : "https://cdn.discordapp.com/embed/avatars/0.png";
-        document.getElementById("molly-profile-login").hidden = true;
+  const refreshAccountProfile = async () => {
+    try {
+      const response = await fetch("/api/auth/me", { credentials: "same-origin", cache: "no-store" });
+      const data = await response.json();
+      if (!data.authenticated || !data.user) return;
+      const avatarUrl = data.user.avatarUrl || "https://cdn.discordapp.com/embed/avatars/0.png";
+      const displayName = data.user.globalName || data.user.username || "Mi cuenta";
+      if (dashboardAccount) {
+        const dashboardAvatar = document.getElementById("avatar");
+        const dashboardName = document.getElementById("username");
+        if (dashboardAvatar) dashboardAvatar.src = avatarUrl;
+        if (dashboardName) dashboardName.textContent = displayName;
+      } else {
+        const navAvatar = document.getElementById("molly-profile-avatar");
+        const navName = document.getElementById("molly-profile-name");
+        if (navAvatar) navAvatar.src = avatarUrl;
+        if (navName) navName.textContent = displayName;
+        const login = document.getElementById("molly-profile-login");
         const logout = document.getElementById("molly-profile-logout");
-        logout.hidden = false;
-        logout.addEventListener("click", async () => {
-          logout.disabled = true;
-          try {
-            const response = await fetch("/api/auth/logout", {
-              method: "POST", credentials: "same-origin",
-              headers: { "Content-Type": "application/json", "x-csrf-token": data.csrfToken || "" },
-              body: "{}"
+        if (login) login.hidden = true;
+        if (logout) {
+          logout.hidden = false;
+          if (!logout.dataset.bound) {
+            logout.dataset.bound = "true";
+            logout.addEventListener("click", async () => {
+              logout.disabled = true;
+              try {
+                const result = await fetch("/api/auth/logout", {
+                  method: "POST", credentials: "same-origin",
+                  headers: { "Content-Type": "application/json", "x-csrf-token": data.csrfToken || "" },
+                  body: "{}"
+                });
+                if (!result.ok) throw new Error("No se pudo cerrar la sesión.");
+                location.reload();
+              } catch (error) {
+                logout.disabled = false;
+                logout.textContent = error.message || "Error al cerrar sesión";
+              }
             });
-            if (!response.ok) throw new Error("No se pudo cerrar la sesión.");
-            location.reload();
-          } catch (error) {
-            logout.disabled = false;
-            logout.textContent = error.message || "Error al cerrar sesión";
           }
-        });
-      })
-      .catch(() => {});
-  }
+        }
+      }
+    } catch {}
+  };
+  refreshAccountProfile();
+  setInterval(() => {
+    if (document.visibilityState === "visible") refreshAccountProfile();
+  }, 60_000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshAccountProfile();
+  });
 })();
