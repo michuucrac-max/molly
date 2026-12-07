@@ -92,8 +92,8 @@ async function saveBotDirectory() {
 function mediaKind(url) {
   try {
     const path = new URL(String(url || "")).pathname.toLowerCase();
-    if (/\\.(mp4|webm|mov|m4v)$/.test(path)) return "video";
-    if (/\\.(gif)$/.test(path)) return "gif";
+    if (/\.(mp4|webm|mov|m4v)$/.test(path)) return "video";
+    if (/\.(gif)$/.test(path)) return "gif";
     return url ? "image" : "none";
   } catch { return "none"; }
 }
