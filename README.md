@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.57**
+**Versión actual: 0.40.61**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -11,6 +11,13 @@ Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, 
 - Directorio: https://mitty-stoz.onrender.com/servers
 - Sitio: https://mitty-stoz.onrender.com/
 - Repositorio: https://github.com/michuucrac-max/molly
+
+## Presencia en Google y SEO
+
+- La página pública incluye título, descripción, URL canónica y datos estructurados para que los buscadores identifiquen Molly.
+- `https://mitty-stoz.onrender.com/robots.txt` indica qué rutas pueden rastrearse y enlaza el sitemap.
+- `https://mitty-stoz.onrender.com/sitemap.xml` enumera las páginas públicas principales.
+- Para solicitar indexación, el propietario debe añadir el sitio en Google Search Console y completar la verificación de propiedad. La indexación depende de Google y puede tardar.
 
 ## Administración en Discord
 
