@@ -122,3 +122,35 @@ html[data-optimization="true"] :is(.panel,.card,.feature,.feature-card,.status-p
 html[data-theme="light"]{color-scheme:light}
 html[data-theme="dark"]{color-scheme:dark}
 @media(prefers-reduced-motion:reduce){html[data-visual-style="rgb"] :is(.panel,.card,.feature,.feature-card,.status-panel,.status-card,.server-card,.profile-card,.post-card,.command,article){animation:none!important}}
+
+
+/* Molly motion system: coordinated entrances, exits and micro-interactions. */
+:where(dialog,.modal,.connections-modal,[role="dialog"],[data-popup],.dropdown-menu,.popover,.menu-panel){
+ transform-origin:center;
+}
+:where(dialog[open],.modal.open,.connections-modal.open,[role="dialog"].open,[data-popup].open,.dropdown-menu.open,.popover.open,.menu-panel.open){
+ animation:molly-popup-in .24s cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes molly-popup-in{from{opacity:0;transform:translateY(12px) scale(.975);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+dialog{
+ opacity:0;transform:translateY(10px) scale(.98);
+ transition:opacity .2s ease,transform .2s ease,display .2s allow-discrete,overlay .2s allow-discrete;
+}
+dialog[open]{opacity:1;transform:translateY(0) scale(1)}
+@starting-style{dialog[open]{opacity:0;transform:translateY(10px) scale(.98)}}
+dialog::backdrop{background:rgba(9,5,16,0);backdrop-filter:blur(0);transition:background .2s ease,backdrop-filter .2s ease,display .2s allow-discrete,overlay .2s allow-discrete}
+dialog[open]::backdrop{background:rgba(9,5,16,.78);backdrop-filter:blur(7px)}
+@starting-style{dialog[open]::backdrop{background:rgba(9,5,16,0);backdrop-filter:blur(0)}}
+:where(.dropdown-menu,.popover,.menu-panel,[data-popup]){transition:opacity .18s ease,transform .18s ease}
+details[open]>:not(summary){animation:molly-popup-in .2s ease both}
+:where(button,.btn,.tile,.server-card,.stat-card,.race-slot){transition:transform .2s ease,border-color .2s ease,background-color .2s ease,box-shadow .2s ease}
+:where(button,.btn):active{transform:translateY(1px) scale(.985)}
+html[data-particles="hearts"] .molly-season-particle{color:#ffb7d9;text-shadow:0 0 10px #ff7fba88}
+html[data-particles="bubbles"] .molly-season-particle{color:#a9eaff;text-shadow:0 0 10px #78dfff99}
+html[data-particles="stars"] .molly-season-particle{color:#ffe7a4;text-shadow:0 0 12px #ffd76b99}
+html[data-particles="rgb"] .molly-season-particle{font-weight:900}
+@media(prefers-reduced-motion:reduce){
+ :where(dialog,.modal,.connections-modal,[role="dialog"],[data-popup],.dropdown-menu,.popover,.menu-panel){animation:none!important;transition:none!important;filter:none!important}
+ dialog,dialog[open]{opacity:1;transform:none;transition:none!important}
+ :where(button,.btn,.tile,.server-card,.stat-card,.race-slot){transition:none!important}
+}
