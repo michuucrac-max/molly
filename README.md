@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.72**
+**Versión actual: 0.40.75**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -198,3 +198,10 @@ Solo las acciones sociales individuales (`/hug`, `/kiss`, `/pat`, `/cuddle`, `/w
 - Las novedades del perfil admiten imágenes, edición y eliminación, con expiración automática a las 24 horas.
 - Social incorpora menús contextuales, denuncias con motivo, edición y eliminación de publicaciones.
 - Las herramientas de administración y desarrollo se abren desde una ventana emergente para mantener el feed más ligero.
+
+
+## Versión 0.40.75 · Perfiles y documentación
+- Se elimina la llamada obsoleta a `loadFollowActivity()` del cargador del perfil, ya que la actividad de seguimiento fue retirada. Esto corrige el error `loadFollowActivity is not defined`.
+- Se mantienen las estadísticas, los logros y las mascotas del perfil.
+- Las mascotas se desbloquean por hitos: Pollito al enviar 1 mensaje, Gatito al llegar a 50 mensajes, Conejito al llegar a 250 mensajes y Zorrito al usar 25 comandos. El perfil muestra el emoji y permite consultar el nombre, el método y el requisito de desbloqueo.
+- Se sincronizan el manual web, `docs/index.html`, el README y las notas de versión.
