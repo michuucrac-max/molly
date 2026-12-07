@@ -787,7 +787,8 @@ export function mountWebPortal(app, client) {
     }
     const state = randomToken();
     const requestedServer = String(req.query.server || "");
-    const next = String(req.query.next || "") === "servers" ? "/servers" : snowflake(requestedServer) ? "/dashboard?server=" + requestedServer : "/dashboard";
+    const requestedNext = String(req.query.next || "");
+    const next = ["servers","bots"].includes(requestedNext) ? "/" + requestedNext : snowflake(requestedServer) ? "/dashboard?server=" + requestedServer : "/dashboard";
     res.setHeader("Set-Cookie", [
       "molly_oauth_state=" + encodeURIComponent(state) + "; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=600" + (secureRequest(req) ? "; Secure" : ""),
       "molly_oauth_next=" + encodeURIComponent(next) + "; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=600" + (secureRequest(req) ? "; Secure" : "")
@@ -801,7 +802,7 @@ export function mountWebPortal(app, client) {
     const { code, state, error } = req.query;
     const expectedState = cookieValue(req, "molly_oauth_state");
     const savedNext = cookieValue(req, "molly_oauth_next");
-    const oauthNext = savedNext === "/servers" ? "/servers" : /^\/dashboard\?server=\d{17,20}$/.test(savedNext) ? savedNext : "/dashboard";
+    const oauthNext = ["/servers","/bots"].includes(savedNext) ? savedNext : /^\/dashboard\?server=\d{17,20}$/.test(savedNext) ? savedNext : "/dashboard";
     res.append("Set-Cookie", "molly_oauth_state=; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=0" + (secureRequest(req) ? "; Secure" : ""));
     res.append("Set-Cookie", "molly_oauth_next=; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=0" + (secureRequest(req) ? "; Secure" : ""));
     console.info("[MOLLY][OAUTH] Callback recibido", { hasCode: Boolean(code), hasState: Boolean(state), hasStateCookie: Boolean(expectedState), discordError: Boolean(error), secure: secureRequest(req) });
@@ -1955,7 +1956,7 @@ export function mountWebPortal(app, client) {
   app.get("/api/bots", async (_req, res) => {
     const directory = await loadBotDirectory();
     const bots = Object.values(directory.bots).filter(item => item?.verifiedAt).map(item => ({
-      id: item.applicationId, name: item.name, description: item.description || "", publicKey: item.publicKey,
+      id: item.applicationId, name: item.name, description: item.description || "",
       invite: item.invite || "", website: item.website || "", avatar: item.avatar || "", banner: item.banner || "",
       registeredAt: item.verifiedAt
     }));
