@@ -2027,7 +2027,8 @@ export function mountWebPortal(app, client) {
     const directory = await loadDirectory();
     const item = directory.servers[guild.id];
     if (!item) return res.status(404).json({ error: "El servidor todavía no está registrado." });
-    res.json({ description: item.description, invite: item.invite, website: item.website, banner: item.banner, tags: item.tags || [], category: item.category || "community", language: item.language || "es" });
+    if (String(item.registeredBy || item.ownerId || "") !== String(req.mollySession.user.id)) return res.status(403).json({ error: "La ficha pública está administrada por otra cuenta." });
+    res.json({ description: item.description, invite: item.invite, website: item.website, banner: item.banner || item.bannerUrl || item.bannerURL || "", tags: item.tags || [], category: item.category || "community", language: item.language || "es" });
   });
 
   app.put("/api/servers/:guildId", requireSession, async (req, res) => {
@@ -2037,6 +2038,7 @@ export function mountWebPortal(app, client) {
     const directory = await loadDirectory();
     const item = directory.servers[guild.id];
     if (!item) return res.status(404).json({ error: "Primero registrá este servidor en el directorio." });
+    if (String(item.registeredBy || item.ownerId || "") !== String(req.mollySession.user.id)) return res.status(403).json({ error: "La ficha pública está administrada por otra cuenta." });
     const body = req.body || {};
     const description = safeText(body.description, 500);
     const invite = safeText(body.invite, 250);
