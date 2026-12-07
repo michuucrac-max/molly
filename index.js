@@ -53,7 +53,7 @@ import {
 
 import { economySlashCommands, handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handleEconomyDashboardInteraction, startEconomyEvents, stopEconomyEvents } from "./economyFeatures.js";
 import { raceSlashCommands, handleRaceSlash, handleRacePrefix, handleRaceInteraction, initializeRaceStorage } from "./raceFeatures.js";
-import { communityAutomationSlashCommands, handleCommunityAutomationSlash, handleCommunityAutomationMessage } from "./communityAutomationFeatures.js";
+import { communityAutomationSlashCommands, handleCommunityAutomationSlash, handleCommunityAutomationMessage, initializeCommunityAutomationStorage } from "./communityAutomationFeatures.js";
 
 import {
     registerDashboard,
@@ -438,6 +438,7 @@ client.once(
         // Initialize persistent PostgreSQL storage before starting feature services.
         await initializeDatabase();
         await initializeRaceStorage().catch(error => console.error("[MOLLY][RACES] No se pudo inicializar el almacenamiento:", error.message));
+        await initializeCommunityAutomationStorage().catch(error => console.error("[MOLLY][COMMUNITY] No se pudo inicializar la automatización:", error.message));
         try {
             const economyNames = new Set(["economy", "work", "upgrade", "boost", "crime", "prank", "courier", "vault", "museum"]);
             const commands = [...economySlashCommands.filter(command => economyNames.has(command.name)), ...raceSlashCommands, ...communityAutomationSlashCommands];
