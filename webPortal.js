@@ -1986,7 +1986,7 @@ export function mountWebPortal(app, client) {
     const duplicate = Object.values(directory.bots).find(item => item?.verifiedAt && (String(item.applicationId) === applicationId || String(item.publicKey).toLowerCase() === publicKey) && String(item.applicationId) !== applicationId);
     if (duplicate) return res.status(409).json({ error: "Este bot o su clave pública ya están registrados." });
     const userBot = Object.values(directory.bots).find(item => item?.verifiedAt && String(item.registeredBy) === userId && String(item.applicationId) !== applicationId);
-    if (!current && userBot) return res.status(409).json({ error: "Cada cuenta puede publicar un solo bot en Molly Bots." });
+    if (userBot) return res.status(409).json({ error: "Cada cuenta puede publicar un solo bot en Molly Bots." });
     directory.bots[applicationId] = {
       ...(current || {}), applicationId, publicKey, name, description, invite, website, avatar, banner,
       registeredBy: current?.registeredBy || userId, verifiedAt: current?.verifiedAt || Date.now()
@@ -2007,7 +2007,7 @@ export function mountWebPortal(app, client) {
       return res.status(409).json({ error: "Este servidor ya está publicado por otra cuenta." });
     }
     const otherListing = Object.values(directory.servers).find(item => item?.verifiedAt && String(item.registeredBy || item.ownerId || "") === userId && String(item.guildId || "") !== guild.id);
-    if (!alreadyRegistered && otherListing) return res.status(409).json({ error: "Cada cuenta puede publicar un solo servidor en Molly Servers." });
+    if (otherListing) return res.status(409).json({ error: "Cada cuenta puede publicar un solo servidor en Molly Servers." });
     directory.servers[guild.id] = {
       ...current,
       guildId: guild.id, ownerId: guild.ownerId, registeredBy: current.registeredBy || userId,
@@ -2087,7 +2087,7 @@ export async function recordServerRegistration(guildId, userId) {
   const registeringUser = String(userId || "");
   if (alreadyRegistered && String(current.registeredBy || current.ownerId || "") !== registeringUser) return { ok: false, error: "already_registered_by_other" };
   const otherListing = Object.values(directory.servers).find(item => item?.verifiedAt && String(item.registeredBy || item.ownerId || "") === registeringUser && String(item.guildId || "") !== guild.id);
-  if (!alreadyRegistered && otherListing) return { ok: false, error: "user_server_limit" };
+  if (otherListing) return { ok: false, error: "user_server_limit" };
   directory.servers[guild.id] = {
     ...current,
     guildId: guild.id, ownerId: guild.ownerId,
