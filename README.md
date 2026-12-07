@@ -77,7 +77,7 @@ AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estricta
 ## Versión 0.40.56
 
 - Bienvenida, despedida y anuncios de boosts se agrupan bajo `/events`.
-- Economía y acciones sociales permanecen agrupadas bajo `/economy` y `/interact`.
+- La economía permanece agrupada bajo `/economy`; las acciones sociales usan comandos Slash individuales.
 
 ## Versión 0.40.55
 
