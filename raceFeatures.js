@@ -5,7 +5,7 @@ let state=(isDatabaseReady()?await getStoredJson(KEY,null):null)||fallback;state
 const races=[
 {id:"human",name:"Humano",emoji:"🧑",rarity:"Común",weight:22,bonus:"Sin bonificación especial"},
 {id:"elf",name:"Elfo",emoji:"🧝",rarity:"Común",weight:18,bonus:"+5% de monedas en turnos"},
-{id:"fairy",name:"Hada",emoji:"🧚",rarity:"Común",weight:16,bonus:"+5% de esencia al repetir una raza guardada"},
+{id:"fairy",name:"Hada",emoji:"🧚",rarity:"Común",weight:16,bonus:"+1 esencia adicional al repetir una raza guardada"},
 {id:"dwarf",name:"Enano",emoji:"⛏️",rarity:"Común",weight:14,bonus:"+5% de monedas en turnos"},
 {id:"goblin",name:"Goblin",emoji:"👺",rarity:"Común",weight:13,bonus:"+5% de monedas en turnos"},
 {id:"wolf",name:"Lobuno",emoji:"🐺",rarity:"Poco común",weight:11,bonus:"3 minutos menos de enfriamiento laboral"},
