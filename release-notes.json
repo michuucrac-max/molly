@@ -499,5 +499,9 @@
   "0.40.68": {
     "title": "Razas, esencia, mascotas y empleos mejorados",
     "description": "• Sistema de razas aleatorias con rarezas desde Común hasta Etéreo, mutaciones, 1 a 5 giros y tres espacios máximos.\n• Cada giro cuesta 2 de esencia; los duplicados de razas guardadas entregan esencia y las razas nuevas pueden reemplazar espacios elegidos.\n• El perfil web muestra la colección y permite cambiar la raza activa.\n• Mascotas con detalles de obtención; empleos con paga fija, combo, renuncia y enfriamiento de 40 minutos.\n• El Top global guarda nombres y avatares de Discord como respaldo."
+  },
+  "0.40.69": {
+    "title": "Alianzas y automensajes configurables",
+    "description": "• Nuevo sistema de alianzas: canal de recepción, canal de anuncios y plantilla final editable con placeholders.\n• Molly detecta plantillas publicadas por administradores y anuncia automáticamente la alianza con los datos del servidor asociado.\n• Automensajes configurables por canal, frase, respuesta y rol mencionado; incluye protección contra repeticiones.\n• Se conserva el almacenamiento en PostgreSQL y la configuración independiente por servidor."
   }
 }
