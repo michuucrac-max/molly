@@ -21,11 +21,13 @@ Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, 
 
 ## Administración en Discord
 
-Las postulaciones admiten preguntas configurables, publicación en Discord y respuestas tanto por mensaje privado como desde la página web pública.\n\nEl punto de entrada para configurar el servidor es **`/dashboard`**. Abre un panel privado con categorías, selectores, botones y formularios. Los controles disponibles incluyen comunidad, XP y rangos, seguridad, AutoMod nativo de Discord y filtros de Molly, verificación, tickets, economía, herramientas, autorreacciones, embeds, alianzas, postulaciones e invitaciones.
+Las postulaciones admiten preguntas configurables, publicación en Discord y respuestas tanto por mensaje privado como desde la página web pública.
+
+El punto de entrada para configurar el servidor es **`/dashboard`**. Abre un panel privado con categorías, selectores, botones y formularios. Los controles disponibles incluyen comunidad, XP y rangos, seguridad, AutoMod nativo de Discord y filtros de Molly, verificación, tickets, economía, herramientas, autorreacciones, embeds, alianzas, postulaciones e invitaciones.
 
 En Seguridad y moderación hay un único centro privado con tres vistas: acciones manuales, protección automática (AutoMod) y registros/expedientes. AutoMod y las acciones manuales comparten el mismo sistema de casos. En Herramientas puedes abrir el creador de embeds, Contadores y Juego de conteo. Las acciones de administración se responden de forma privada; los anuncios que deben ver los miembros se publican en sus canales configurados. La vista general del dashboard resume los módulos y su estado.
 
-Los antiguos comandos administrativos **`/mod`**, **`/automod`**, **`/counter`** y **`/counting`** fueron retirados del registro: sus funciones se administran desde los botones del `/dashboard`.
+**`/mod`**, **`/counter`** y **`/counting`** siguen activos en el registro actual. **`/automod`** fue retirado; la protección automática se administra desde el centro de seguridad del dashboard.
 
 ## Comandos Slash canónicos
 
@@ -59,7 +61,11 @@ El panel `/dashboard` conserva sus botones, selectores y formularios como altern
 
 La guía `m;help` enumera los comandos de prefijo y ejemplos. El catálogo Slash utiliza un solo nombre canónico por función; los nombres antiguos retirados no se publican como comandos alternativos.
 
-## Bumps y directorio\n\nLos mensajes de confirmación de DISBOARD solo actualizan el recordatorio de bump del servidor. No incrementan las estadísticas de Molly Servers. El comando `/bump` de Molly registra un bump del directorio únicamente si el servidor está publicado y verificado.\n\n## Interacciones sociales
+## Bumps y directorio
+
+Los mensajes de confirmación de DISBOARD solo actualizan el recordatorio de bump del servidor. No incrementan las estadísticas de Molly Servers. El comando `/bump` de Molly registra un bump del directorio únicamente si el servidor está publicado y verificado.
+
+## Interacciones sociales
 
 Cada acción social tiene su propio comando Slash (`/hug`, `/kiss`, `/pat`, `/cuddle`, `/wave`, etc.). Las acciones dirigidas a otra persona solicitan `usuario`; `/cry`, `/sleep`, `/happy` y `/confused` son individuales y no piden destinatario. Las estadísticas se consultan desde `/profile`.
 
@@ -92,7 +98,13 @@ AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estricta
 - Las acciones sociales se publican como comandos Slash individuales.
 - Se actualizan los ejemplos y rutas de documentación.
 
-## Versión 0.40.45\n\n- Se retiran del registro Slash las acciones individuales que no necesitan una persona destinataria.\n- Los contadores usan el formato pequeño `-#`, sin emojis de enviado y recibido.\n- Las estadísticas sociales se consultan desde `/profile`; se actualizan la ayuda y la documentación.\n\n## Versión 0.40.33
+## Versión 0.40.45
+
+- Se retiran del registro Slash las acciones individuales que no necesitan una persona destinataria.
+- Los contadores usan el formato pequeño `-#`, sin emojis de enviado y recibido.
+- Las estadísticas sociales se consultan desde `/profile`; se actualizan la ayuda y la documentación.
+
+## Versión 0.40.33
 
 - Las interacciones sociales usan comandos Slash directos y actualizan el perfil compartido de Molly.
 - Las confirmaciones de bump externas se ignoran en servidores que no están registrados y verificados en Molly Servers.
