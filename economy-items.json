@@ -206,5 +206,21 @@
     "sell": 90,
     "rarity": "Raro",
     "description": "Un cebo que ilumina las aguas profundas."
+  },
+  "pickaxe_upgrade_kit": {
+    "name": "Kit de mejora de pico",
+    "emoji": "🔧",
+    "price": 780,
+    "sell": 150,
+    "rarity": "Raro",
+    "description": "Materiales para reforzar tu pico."
+  },
+  "bag_upgrade_kit": {
+    "name": "Kit de mejora de bolsa",
+    "emoji": "🎒",
+    "price": 650,
+    "sell": 130,
+    "rarity": "Raro",
+    "description": "Materiales para ampliar tu bolsa de explorador."
   }
 }
