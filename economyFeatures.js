@@ -239,12 +239,12 @@ export async function handleEconomyPrefix(message,command,args=[]){
   else if(cooldown(u,type))await message.reply("⏳ Esta actividad todavía está en descanso.");
   else{
    const crime=command==="crimen"?"crime":command,names={crime:"🗝️ Encargo secreto",prank:"🎭 La gran travesura",courier:"📦 El paquete perdido",vault:"🧩 Acertijo de la bóveda",museum:"🏛️ Misterio del museo"};
-   const title=type==="work"?"🧰 Turno de trabajo":type==="mine"?"⛏️ Mina de cristal":type==="fish"?"🎣 Río de los sauces":type==="gather"?"🌿 Bosque de los susurros":names[crime]||names.crime;
+    const zone=args[0]||"river";const title=type==="mine"?"⛏️ Mina de cristal":type==="fish"?"🎣 "+(fishingZones[zone]||fishingZones.river).label:type==="gather"?"🌿 Bosque de los susurros":names[crime]||names.crime;
    const job=args[0]||"maid",jobNames={maid:"Maid",blacksmith:"Herrero",baker:"Panadero",gardener:"Jardinero",courier:"Mensajero"},jobPools={maid:["sealed_letter","blue_flower","honey_bread"],blacksmith:["iron_ingot","silver_ore"],baker:["honey_bread","sealed_letter"],gardener:["blue_flower","forest_herb"],courier:["sealed_letter","parcel"]};
-const pool=type==="work"?(jobPools[job]||jobPools.maid):type==="mine"?["copper_ore","silver_ore","moonstone"]:type==="fish"?["river_fish","golden_koi","moonstone"]:type==="gather"?["forest_herb","sealed_letter","moonstone"]:["sealed_letter","moonstone","starlight_relic"];
+ const pool=type==="mine"?["copper_ore","silver_ore","moonstone"]:type==="fish"?(fishingZones[zone]||fishingZones.river).pool:type==="gather"?["forest_herb","sealed_letter","moonstone"]:["sealed_letter","moonstone","starlight_relic"];
 const event=actionEvents[type]&&Math.random()<(Number(config.guilds?.[g]?.eventChance??config.eventChance)||0.18);
-const ss=start(g,uid,type,event?actionEvents[type][0]:(type==="work"?"🧹 "+(jobNames[job]||"Maid"):title),event?actionEvents[type][1]:(type==="work"?"Cumplí tu turno como "+(jobNames[job]||"Maid")+". Cada empleo tiene tareas propias.":"Completá la actividad y conseguí recompensas."),pool,type==="work"?(jobChallenges[job]||jobChallenges.maid):null);
-if(event)ss.event=true;
+ const boss=(type==="crime"&&Math.random()<0.12)||(type==="fish"&&event);const ss=start(g,uid,type,boss?(type==="fish"?"🐋 Guardián de las profundidades":"🐉 El guardián del umbral"):event?actionEvents[type][0]:title,boss?"Un guardián aparece y bloquea el camino. Supera sus pruebas para reclamar la recompensa.":event?actionEvents[type][1]:"Completá la actividad y conseguí recompensas.",pool,boss?bossChallenges:null);
+ if(event)ss.event=true;if(boss)ss.boss=true;
 await message.reply({embeds:[sessionEmbed(ss)],components:challengeRows(uid,ss)});
   }
  }
