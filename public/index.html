@@ -125,6 +125,14 @@
     @media(max-width:800px){.hero-grid{grid-template-columns:1fr;gap:15px}.hero{padding-top:55px}.showcase{min-height:310px}.bot-art{width:200px;height:205px;object-fit:cover}.features{grid-template-columns:repeat(2,1fr)}.about{grid-template-columns:1fr;gap:26px}.about-art{height:230px;min-height:0}.links{gap:15px}}
     @media(max-width:540px){.wrap{width:calc(100% - 30px)}nav{height:66px}.links a:nth-child(2){display:none}.nav-cta{padding:10px 12px;font-size:.8rem}.hero{padding:48px 0 60px}h1{font-size:3.45rem}.lead{font-size:1rem}.showcase{min-height:230px}.bot-art{width:160px;height:155px;object-fit:contain;border-radius:22px}.banner{height:260px}.orb{width:220px;height:220px}.tag-one{left:0;top:22px}.tag-two{right:0;bottom:20px}.float-tag{font-size:.76rem;padding:10px 12px}section{padding:68px 0}.features,.team{grid-template-columns:1fr}.feature{min-height:unset}.status-panel{align-items:flex-start;flex-direction:column}.status-panel .btn{width:100%}.closing-card{padding:43px 18px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+    /* Keep the homepage feature tiles evenly aligned regardless of saved visual layout. */
+    .features{width:100%;max-width:100%;margin-inline:auto;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;justify-items:stretch}
+    .features>.feature{width:100%;min-width:0;min-height:205px;justify-self:stretch;align-self:stretch}
+    .feature-icon{flex:0 0 49px;place-items:center}
+    html[data-layout="centered"] .features{width:100%;max-width:100%;margin-inline:auto;grid-template-columns:repeat(3,minmax(0,1fr))}
+    @media(max-width:800px){.features,html[data-layout="centered"] .features{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:540px){.features,html[data-layout="centered"] .features{grid-template-columns:minmax(0,1fr)}.features>.feature{min-height:unset}}
   </style>
 <style id="molly-cookie-style">
 #molly-cookie-backdrop{position:fixed;inset:0;z-index:9998;background:#08040bb8;display:grid;place-items:center;padding:18px;backdrop-filter:blur(4px)}
