@@ -19,8 +19,8 @@ function admin(i){return Boolean(i.memberPermissions?.has(PermissionFlagsBits.Ma
 function clean(value,max=1800){return String(value||"").trim().slice(0,max);}
 function normalize(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").trim();}
 async function parseAllianceMessage(message){
- const parts=[message.content||"",...(message.embeds||[]).flatMap(e=>[e.title||"",e.description||"",...(e.fields||[]).flatMap(f=>[f.name||"",f.value||""])])].join("\\n").replace(/\\\\/g,"");
- const match=parts.match(/https?:\\/\\/(?:discord\\.gg|discord\\.com\\/invite|www\\.discord\\.com\\/invite)\\/([\\w-]+)/i);
+ const parts=[message.content||"",...(message.embeds||[]).flatMap(e=>[e.title||"",e.description||"",...(e.fields||[]).flatMap(f=>[f.name||"",f.value||""])])].join("\n").replace(/\\/g,"");
+ const match=parts.match(/https?:\/\/(?:discord\.gg|discord\.com\/invite|www\.discord\.com\/invite)\/([\w-]+)/i);
  if(!match)return null;
  const code=match[1];let invite;
  try{const response=await fetch("https://discord.com/api/v10/invites/"+encodeURIComponent(code)+"?with_counts=true&with_expiration=true",{headers:{"Accept":"application/json"}});if(!response.ok)return null;invite=await response.json();}catch(error){console.error("[MOLLY][ALLIANCE][INVITE]",error.message);return null;}
