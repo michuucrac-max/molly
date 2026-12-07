@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { getProfile } from "./logic.js";
 import { getGlobalEconomyProfile, getGlobalEconomyLeaderboard } from "./economyFeatures.js";
 import { getRaceProfile, setActiveRace } from "./raceFeatures.js";
-import { getSocialProfile, getSocialUpdates, getSocialFeed, getSocialSuggestions, getSocialConnections, getSocialFollowActivity, updateSocialProfile, updateSocialIdentity, getSocialIdentity, isFollowing, toggleFollow, publishSocialUpdate, flushSocialStorage, refreshSocialStorage } from "./socialFeatures.js";
+import { getSocialProfile, getSocialUpdates, getSocialFeed, getSocialSuggestions, getSocialConnections, getSocialFollowActivity, updateSocialProfile, updateSocialIdentity, getSocialIdentity, isFollowing, toggleFollow, publishSocialUpdate, editSocialUpdate, deleteSocialUpdate, flushSocialStorage, refreshSocialStorage } from "./socialFeatures.js";
 import { getEngagementProfile } from "./engagementFeatures.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
@@ -438,11 +438,16 @@ export function mountWebPortal(app, client) {
     if (!requireCsrf(req, res, req.mollySession)) return;
     const userId = String(req.params.userId);
     if (!snowflake(userId) || userId !== String(req.mollySession.user.id)) return res.status(403).json({ error: "Solo podés publicar novedades en tu propio perfil." });
-    const now = Date.now(), previous = socialUpdateRate.get(userId) || [];
-    const recent = previous.filter(time => now - time < 60 * 60 * 1000);
+    const now = Date.now(), previous = socialUpdateRate.get(userId) || [], recent = previous.filter(time => now - time < 60 * 60 * 1000);
     if (recent.length >= 3) return res.status(429).json({ error: "Podés publicar hasta 3 novedades por hora." });
+    let attachments = [];
+    try {
+      attachments = socialAttachments(req.body?.attachments);
+      if (attachments.some(file => !file.type.startsWith("image/"))) throw new Error("Las novedades solo admiten imágenes.");
+      if (attachments.reduce((sum,file)=>sum+file.size,0) > 3*1024*1024) throw new Error("Las imágenes no pueden superar 3 MB en total.");
+    } catch (error) { return res.status(400).json({ error: error.message }); }
     let update;
-    try { update = publishSocialUpdate(userId, safeText(req.body?.text, 280)); await flushSocialStorage(); }
+    try { update = publishSocialUpdate(userId, safeText(req.body?.text, 280), attachments); await flushSocialStorage(); }
     catch (error) { return res.status(400).json({ error: error.message }); }
     recent.push(now); socialUpdateRate.set(userId, recent);
     let sent = 0, failed = 0;
@@ -453,14 +458,32 @@ export function mountWebPortal(app, client) {
       const results = await Promise.all(batch.map(async id => {
         try {
           const follower = await client.users.fetch(id);
-          const message = "💌 **Nueva actualización de " + safeText(req.mollySession.user.globalName || req.mollySession.user.username, 80) + "**\n\n" + update.text + (publicBaseUrl ? "\n\nVer perfil: " + publicBaseUrl + "/profile/" + userId : "");
-          await follower.send({ content: message, allowedMentions: { parse: [] } });
+          await follower.send({ content: "💌 **Nueva actualización de " + safeText(req.mollySession.user.globalName || req.mollySession.user.username, 80) + "**\n\n" + (update.text || "Compartió una imagen.") + (publicBaseUrl ? "\n\nVer perfil: " + publicBaseUrl + "/profile/" + userId : ""), allowedMentions: { parse: [] } });
           return true;
         } catch { return false; }
       }));
       sent += results.filter(Boolean).length; failed += results.length - results.filter(Boolean).length;
     }
-    return res.status(201).json({ ok: true, update: { id: update.id, text: update.text, createdAt: update.createdAt }, notifications: { sent, failed } });
+    return res.status(201).json({ ok: true, update: { id:update.id, text:update.text, attachments:update.attachments, createdAt:update.createdAt, expiresAt:update.expiresAt }, notifications: { sent, failed } });
+  });
+  app.put("/api/profiles/:userId/updates/:updateId", requireSession, async (req,res) => {
+    if (!requireCsrf(req,res,req.mollySession)) return;
+    const userId=String(req.params.userId);
+    if (!snowflake(userId) || userId!==String(req.mollySession.user.id)) return res.status(403).json({error:"Solo podés editar tus propias novedades."});
+    let attachments;
+    if (req.body?.attachments !== undefined) {
+      try { attachments=socialAttachments(req.body.attachments); if(attachments.some(file=>!file.type.startsWith("image/"))||attachments.reduce((sum,file)=>sum+file.size,0)>3*1024*1024) throw new Error("Adjuntá solo imágenes de hasta 3 MB en total."); }
+      catch(error){return res.status(400).json({error:error.message});}
+    }
+    try { const update=editSocialUpdate(userId,req.params.updateId,safeText(req.body?.text,280),attachments); await flushSocialStorage(); return res.json({ok:true,update}); }
+    catch(error){return res.status(404).json({error:error.message});}
+  });
+  app.delete("/api/profiles/:userId/updates/:updateId", requireSession, async (req,res) => {
+    if (!requireCsrf(req,res,req.mollySession)) return;
+    const userId=String(req.params.userId);
+    if (!snowflake(userId) || userId!==String(req.mollySession.user.id)) return res.status(403).json({error:"Solo podés eliminar tus propias novedades."});
+    try { deleteSocialUpdate(userId,req.params.updateId); await flushSocialStorage(); return res.json({ok:true}); }
+    catch(error){return res.status(404).json({error:error.message});}
   });
   app.get("/api/dashboard/:guildId/forms", requireSession, async (req, res) => {
     const guild = await authorizeFormGuild(client, req.mollySession, req.params.guildId);
