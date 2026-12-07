@@ -5,7 +5,14 @@ import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 const KEY="molly-community-automation.json",FILE=path.resolve("./molly-community-automation.json"),fallback={guilds:{}};
 function loadLocal(){try{const v=JSON.parse(fs.readFileSync(FILE,"utf8"));return v&&typeof v==="object"?v:{guilds:{}};}catch{return {guilds:{}};}}
 let store=(isDatabaseReady()?await getStoredJson(KEY,null):null)||loadLocal();store.guilds||={};
-function guildData(id){store.guilds[id]||={alliances:{intakeChannelId:null,outputChannelId:null,template:"🤝 **¡Nueva alianza!**\n\n**{server}**\n{description}\nInvitación: {invite}\nContacto: {owner}"},autoMessages:[]};const d=store.guilds[id];d.alliances||={intakeChannelId:null,outputChannelId:null,template:"🤝 **¡Nueva alianza!**\n\n**{server}**\n{description}\nInvitación: {invite}\nContacto: {owner}"};d.autoMessages||=[];return d;}
+const DEFAULT_ALLIANCE_TEMPLATE="╭────────────── ✦ ──────────────╮\n│       🤝 NUEVA ALIANZA       │\n╰────────────── ✦ ──────────────╯\n\n**{server}**\n{description}\n\n↗ [**Visitar servidor**]({invite})\n\n✦ Comunidad aliada de Molly";
+const LEGACY_ALLIANCE_TEMPLATE="🤝 **¡Nueva alianza!**\n\n**{server}**\n{description}\nInvitación: {invite}\nContacto: {owner}";
+function guildData(id){
+ store.guilds[id]||={alliances:{intakeChannelId:null,outputChannelId:null,template:DEFAULT_ALLIANCE_TEMPLATE},autoMessages:[]};
+ const d=store.guilds[id];d.alliances||={intakeChannelId:null,outputChannelId:null,template:DEFAULT_ALLIANCE_TEMPLATE};
+ if(!d.alliances.template||d.alliances.template===LEGACY_ALLIANCE_TEMPLATE)d.alliances.template=DEFAULT_ALLIANCE_TEMPLATE;
+ d.autoMessages||=[];return d;
+}
 async function save(){if(isDatabaseReady())await setStoredJson(KEY,store);try{fs.writeFileSync(FILE,JSON.stringify(store,null,2));}catch{}}
 export async function initializeCommunityAutomationStorage(){if(!isDatabaseReady())return;const saved=await getStoredJson(KEY,null);if(saved&&typeof saved==="object"&&saved.guilds){store=saved;store.guilds||={};}else await setStoredJson(KEY,store);}
 function admin(i){return Boolean(i.memberPermissions?.has(PermissionFlagsBits.ManageGuild));}
