@@ -34,6 +34,7 @@ let sessionWrite = Promise.resolve();
 let directoryWrite = Promise.resolve();
 let portalClient = null;
 const publicFormRate = new Map();
+const moderatorAvatarRefreshAt = new Map();
 const socialUpdateRate = new Map();
 
 function isVerifiedDeveloperProfile(userId) {
@@ -268,14 +269,13 @@ async function requireSession(req, res, next) {
   }
 }
 function publicUser(user) {
+  const extension = user.avatar?.startsWith("a_") ? "gif" : "png";
   return {
     id: user.id,
     username: user.username,
     globalName: user.globalName || user.username,
     avatar: user.avatar,
-    avatarUrl: user.avatar
-      ? "https://cdn.discordapp.com/avatars/" + user.id + "/" + user.avatar + ".png?size=128"
-      : "https://cdn.discordapp.com/embed/avatars/0.png"
+    avatarUrl: user.displayAvatarURL({ size: 128, extension })
   };
 }
 function avatarUrl(user) {
@@ -966,6 +966,16 @@ export function mountWebPortal(app, client) {
         databaseReady: isDatabaseReady()
       });
       if (!session) return res.json({ authenticated: false });
+      try {
+        const freshUser = await client.users.fetch(String(session.user.id), { force: true });
+        session.user = publicUser(freshUser);
+        if (sessionCache && session.key && sessionCache[session.key]) {
+          sessionCache[session.key].user = session.user;
+          await saveSessions();
+        }
+      } catch (refreshError) {
+        console.warn("[MOLLY][AUTH][AVATAR_REFRESH]", { userId: session.user.id, message: refreshError.message });
+      }
       return res.json({ authenticated: true, user: session.user, csrfToken: session.csrfToken });
     } catch (error) {
       console.error("[MOLLY][AUTH][ME][ERROR]", { name: error.name, message: error.message, databaseReady: isDatabaseReady() });
@@ -1650,8 +1660,12 @@ export function mountWebPortal(app, client) {
       const data = await loadCommunity();
       const moderators = await Promise.all(data.moderatorIds.map(async id => {
         try {
-          const user = await client.users.fetch(id);
-          return { id, username: user.username, globalName: user.globalName || user.username, avatarUrl: user.displayAvatarURL({ size: 64, extension: "png" }) };
+          const lastRefresh = moderatorAvatarRefreshAt.get(id) || 0;
+          const force = !lastRefresh || Date.now() - lastRefresh >= 60_000;
+          const user = await client.users.fetch(id, { force });
+          if (force) moderatorAvatarRefreshAt.set(id, Date.now());
+          const extension = user.avatar?.startsWith("a_") ? "gif" : "png";
+          return { id, username: user.username, globalName: user.globalName || user.username, avatarUrl: user.displayAvatarURL({ size: 64, extension }) };
         } catch { return { id, username: "Usuario de Discord", globalName: "Usuario de Discord", avatarUrl: null }; }
       }));
       return res.json({ moderators });
