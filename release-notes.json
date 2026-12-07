@@ -539,5 +539,9 @@
   "0.40.78": {
     "title": "Molly: versión estable",
     "description": "Creemos que esta ya es la versión estable de Molly. A partir de ahora, nuestro objetivo será mantener su buen funcionamiento, ofrecer una experiencia confiable y corregir cualquier problema que pueda aparecer."
+  },
+  "0.40.79": {
+    "title": "Comandos globales de Molly",
+    "description": "• Los comandos de interacciones sociales, /invite, /work y /race ahora se registran globalmente para que estén disponibles en todos los servidores donde esté Molly.\\n• /work y /race siguen limitados al contexto de servidor; /invite y las interacciones compatibles también pueden utilizarse en contextos privados.\\n• Se limpian los registros anteriores por servidor para evitar comandos duplicados."
   }
 }
