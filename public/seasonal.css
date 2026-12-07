@@ -154,3 +154,22 @@ html[data-particles="rgb"] .molly-season-particle{font-weight:900}
  dialog,dialog[open]{opacity:1;transform:none;transition:none!important}
  :where(button,.btn,.tile,.server-card,.stat-card,.race-slot){transition:none!important}
 }
+
+/* Fade both ways for custom overlay windows that toggle the .open class. */
+.connections-modal{
+ opacity:0;transform:translateY(6px);
+ transition:opacity .2s ease,transform .2s ease,display .2s allow-discrete;
+}
+.connections-modal.open{opacity:1;transform:translateY(0)}
+.connections-modal .connections-card{
+ opacity:0;transform:translateY(10px) scale(.985);
+ transition:opacity .22s ease,transform .22s ease;
+}
+.connections-modal.open .connections-card{opacity:1;transform:translateY(0) scale(1)}
+@starting-style{
+ .connections-modal.open{opacity:0;transform:translateY(6px)}
+ .connections-modal.open .connections-card{opacity:0;transform:translateY(10px) scale(.985)}
+}
+@media(prefers-reduced-motion:reduce){
+ .connections-modal,.connections-modal .connections-card{opacity:1;transform:none;transition:none!important}
+}
