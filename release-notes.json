@@ -1,4 +1,8 @@
 {
+  "0.40.75": {
+    "title": "Corrección de perfiles y documentación actualizada",
+    "description": "• Se elimina una llamada obsoleta a loadFollowActivity que provocaba el error «loadFollowActivity is not defined» y bloqueaba la carga del perfil.\n• Se conserva el panel de estadísticas, logros y mascotas sin volver a cargar la actividad de seguimiento retirada.\n• Se actualizan el manual web, su copia en docs, el README y el historial de novedades para reflejar la versión y las funciones actuales.\n• Se documentan los cuatro hitos de mascotas: Pollito al enviar 1 mensaje, Gatito al llegar a 50 mensajes, Conejito al llegar a 250 mensajes y Zorrito al usar 25 comandos.\n• El perfil muestra las mascotas como emojis interactivos; al pulsarlos se consulta el nombre, el método de obtención y la condición/probabilidad correspondiente."
+  },
   "0.40.57": {
     "title": "Molly disponible en mensajes directos",
     "description": "• Los comandos personales compatibles se habilitan en contextos globales de Discord, incluidos los mensajes directos con Molly.\\n• En DMs se admiten ayuda, ping, perfil, invitación, placeholders, subida de archivos e interacciones sociales.\\n• Las funciones que necesitan servidores, canales, roles o permisos administrativos permanecen limitadas a servidores.\\n• Se habilita el uso de /interact fuera de servidores y se actualiza la documentación."
@@ -523,9 +527,5 @@
   "0.40.74": {
     "title": "Navegación refinada y perfiles de mascotas",
     "description": "• Se amplía la ilustración principal de Molly en la portada, sin modificar el banner decorativo.\\n• La barra superior oculta el acceso de la sección en la que ya te encuentras y centra los emojis.\\n• El menú de Perfil ahora incluye un submenú Legal con términos, privacidad y documentación, además de desplazamiento cuando hay muchas opciones.\\n• Se unifica la navegación en el dashboard y se conserva su control de sesión.\\n• Se corrige el posicionamiento superior de la barra en el top económico.\\n• Las mascotas del perfil muestran solo su emoji; al pulsarlo se abre la ficha con nombre, método y probabilidad de obtención."
-  },
-  "0.40.75": {
-    "title": "Corrección de perfiles y documentación actualizada",
-    "description": "• Se elimina una llamada obsoleta a loadFollowActivity que provocaba el error «loadFollowActivity is not defined» y bloqueaba la carga del perfil.\n• Se conserva el panel de estadísticas, logros y mascotas sin volver a cargar la actividad de seguimiento retirada.\n• Se actualizan el manual web, su copia en docs, el README y el historial de novedades para reflejar la versión y las funciones actuales.\n• Se documentan los cuatro hitos de mascotas: Pollito al enviar 1 mensaje, Gatito al llegar a 50 mensajes, Conejito al llegar a 250 mensajes y Zorrito al usar 25 comandos.\n• El perfil muestra las mascotas como emojis interactivos; al pulsarlos se consulta el nombre, el método de obtención y la condición/probabilidad correspondiente."
   }
 }
