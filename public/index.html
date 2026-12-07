@@ -61,9 +61,9 @@
     .nav-cta:hover,.btn:hover{transform:translateY(-3px);filter:brightness(1.08);box-shadow:0 14px 34px #b66be34a}
     .status-metrics{gap:10px}.status-metrics strong{font-size:.85rem}
     .hero{position:relative;padding:62px 0 88px;isolation:isolate}
-    .banner{position:absolute;inset:0 0 auto;height:min(390px,78%);z-index:0;overflow:hidden;opacity:.25;pointer-events:none}
-    .banner img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 32%;filter:saturate(.82)}
-    .banner:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#140d20 0%,#140d20e8 52%,#140d20c9 100%),linear-gradient(0deg,#140d20 0%,#140d2080 48%,transparent 100%)}
+    .banner{position:absolute;inset:0 0 auto;height:clamp(160px,26vw,250px);z-index:0;overflow:hidden;opacity:.14;pointer-events:none}
+    .banner img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 38%;filter:saturate(.72)}
+    .banner:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#140d20 0%,#140d20f2 52%,#140d20e8 100%),linear-gradient(0deg,#140d20 0%,#140d20b8 48%,#140d2070 100%)}
     .hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:52px;min-height:430px}
     .eyebrow{display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border:1px solid #e5b5ff38;border-radius:99px;background:#ffffff0b;color:#f4c8ff;font-size:.82rem;font-weight:800;letter-spacing:.02em}
     .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--pink);box-shadow:0 0 12px var(--pink)}
@@ -336,50 +336,12 @@
   setInterval(refreshStatus,30000);
 </script>
 <div id="molly-cookie-backdrop" role="dialog" aria-modal="true" aria-labelledby="molly-cookie-title" hidden><section id="molly-cookie-card"><h2 id="molly-cookie-title">Aviso de cookies y almacenamiento</h2><p>Molly utiliza cookies técnicas para mantener tu sesión e iniciar sesión con Discord. También guarda preferencias de apariencia y avisos en el almacenamiento local del navegador. La página principal integra Google AdSense; ese proveedor puede cargar recursos y tecnologías propias conforme a sus políticas.</p><p style="margin-top:12px">Este aviso es informativo: «Entendido» solo lo cierra. Para conocer qué datos se utilizan, consulta los documentos oficiales.</p><p style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap"><a href="/terms">Términos de servicio</a><a href="/privacy#cookies">Política de cookies</a><a href="/privacy">Política de privacidad</a></p><div id="molly-cookie-actions"><button type="button" class="primary" id="molly-cookie-accept">Entendido</button></div></section></div>
-<script>(function(){const key="molly_cookie_notice_v2";const box=document.getElementById("molly-cookie-backdrop");if(!box)return;let seen=false;try{seen=localStorage.getItem(key)==="accepted";}catch(_){}if(!seen){box.hidden=false;box.style.removeProperty("display");}function closeNotice(event){if(event){event.preventDefault();event.stopPropagation();}try{localStorage.setItem(key,"accepted");}catch(_){}box.hidden=true;box.style.setProperty("display","none","important");box.setAttribute("aria-hidden","true");box.removeAttribute("aria-modal");}document.getElementById("molly-cookie-accept")?.addEventListener("click",closeNotice,true);document.getElementById("molly-cookie-essential")?.addEventListener("click",closeNotice,true);})();</script><script id="molly-global-nav-script">
-(function(){
- const nav=document.querySelector("header nav");if(!nav||nav.dataset.mollyGlobal==="1")return;
- nav.dataset.mollyGlobal="1";nav.classList.add("molly-global-nav");
- nav.innerHTML='<a class="molly-global-brand" href="/">♡ Molly</a><div class="molly-global-links" aria-label="Navegación principal"><a href="/servers" aria-label="Servidores" title="Servidores">🌐</a><a href="/social" aria-label="Social" title="Social">👥</a><a href="/economy" aria-label="Economía global" title="Economía global">🏆</a></div><div class="molly-profile"><button class="molly-profile-trigger" id="molly-profile-trigger" type="button" aria-expanded="false" aria-controls="molly-profile-menu"><img id="molly-profile-avatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt=""><span class="name" id="molly-profile-name">Perfil</span><span aria-hidden="true">⌄</span></button><div class="molly-profile-menu" id="molly-profile-menu" role="menu" aria-label="Opciones de tu cuenta" hidden><div class="menu-caption">Tu cuenta</div><a href="#" id="molly-my-public-profile" hidden>♡ Mi perfil público</a><a href="/dashboard">⚙️ Mi dashboard</a><a href="/preferences">🎨 Personalizar página</a><a href="/help">❔ Centro de ayuda</a><div class="menu-divider" aria-hidden="true"></div><div class="menu-caption">Molly</div><a href="/donate">💗 Donaciones</a><a href="/#equipo">👥 Equipo</a><a href="/auth/discord" id="molly-profile-login">Iniciar sesión con Discord</a><button type="button" id="molly-profile-logout" hidden>Cerrar sesión</button><p id="molly-profile-feedback" role="status" hidden></p></div></div>';
- const trigger=document.getElementById("molly-profile-trigger"),menu=document.getElementById("molly-profile-menu");
- const login=document.getElementById("molly-profile-login"),logout=document.getElementById("molly-profile-logout"),feedback=document.getElementById("molly-profile-feedback");
- const avatar=document.getElementById("molly-profile-avatar"),name=document.getElementById("molly-profile-name"),publicProfile=document.getElementById("molly-my-public-profile");
- const defaultAvatar="https://cdn.discordapp.com/embed/avatars/0.png";
- function closeMenu(){menu.hidden=true;trigger.setAttribute("aria-expanded","false");}
- function showSignedOut(){name.textContent="Perfil";avatar.src=defaultAvatar;publicProfile.hidden=true;login.hidden=false;logout.hidden=true;}
- trigger.addEventListener("click",()=>{const open=menu.hidden;menu.hidden=!open;trigger.setAttribute("aria-expanded",String(open));});
- document.addEventListener("click",event=>{if(!event.target.closest(".molly-profile"))closeMenu();});
- menu.addEventListener("click",event=>{const item=event.target.closest("a,button");if(!item||item===logout)return;closeMenu();if(item.tagName==="A"&&item.getAttribute("href")&&item.getAttribute("href")!=="#"){event.preventDefault();window.location.assign(item.href);}});
- document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!menu.hidden){closeMenu();trigger.focus();}});
- login.addEventListener("click",closeMenu);
- logout.addEventListener("click",async()=>{
-  if(logout.disabled)return;logout.disabled=true;feedback.hidden=true;
-  try{
-   const response=await fetch("/api/auth/logout",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json","x-csrf-token":window.__mollyCsrfToken||""},body:"{}"});
-   const result=await response.json().catch(()=>({}));
-   if(!response.ok||result.ok!==true)throw new Error(result.error||"No se pudo cerrar la sesión. Intentá nuevamente.");
-   window.__mollyCsrfToken="";showSignedOut();closeMenu();
-  }catch(error){feedback.textContent=error.message||"No se pudo cerrar la sesión.";feedback.hidden=false;}
-  finally{logout.disabled=false;}
- });
- fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store",headers:{"Accept":"application/json"}}).then(async response=>{
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||"No se pudo verificar tu sesión.");
-  if(!data.authenticated||!data.user){showSignedOut();return;}
-  window.__mollyCsrfToken=data.csrfToken||"";
-  name.textContent=data.user.globalName||data.user.username||"Mi cuenta";
-  publicProfile.href="/profile/"+encodeURIComponent(data.user.id);publicProfile.hidden=false;
-  avatar.src=data.user.avatar?"https://cdn.discordapp.com/avatars/"+encodeURIComponent(data.user.id)+"/"+encodeURIComponent(data.user.avatar)+".png?size=64":defaultAvatar;
-  login.hidden=true;logout.hidden=false;
- }).catch(error=>{
-  showSignedOut();feedback.textContent=error.message||"No se pudo cargar tu cuenta.";feedback.hidden=false;
- });
-})();
-</script>
+<script>(function(){const key="molly_cookie_notice_v2";const box=document.getElementById("molly-cookie-backdrop");if(!box)return;let seen=false;try{seen=localStorage.getItem(key)==="accepted";}catch(_){}if(!seen){box.hidden=false;box.style.removeProperty("display");}function closeNotice(event){if(event){event.preventDefault();event.stopPropagation();}try{localStorage.setItem(key,"accepted");}catch(_){}box.hidden=true;box.style.setProperty("display","none","important");box.setAttribute("aria-hidden","true");box.removeAttribute("aria-modal");}document.getElementById("molly-cookie-accept")?.addEventListener("click",closeNotice,true);document.getElementById("molly-cookie-essential")?.addEventListener("click",closeNotice,true);})();</script>
 <script defer src="/site-effects.js?v=0.40.72"></script>
  <script defer src="/release-popup.js?v=0.40.72"></script>
 <script src="/seasonal.js?v=0.40.72" defer></script>
 <script defer src="/ads-config.js"></script>
 <script defer src="/ads.js"></script>
+<script defer src="/global-nav.js?v=0.40.73"></script>
 </body>
 </html>
