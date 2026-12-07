@@ -455,5 +455,9 @@
   "0.40.52": {
     "title": "Comandos independientes de comunidad y permisos de formularios",
     "description": "• Crear, editar, publicar y eliminar formularios queda limitado a administradores y staff con permisos de servidor: Administrador, Gestionar servidor, Gestionar mensajes, Gestionar roles o Moderar miembros.\n• Se añaden /welcome configurar y /welcome privada para ajustar la bienvenida pública y privada.\n• Se añade /goodbye configurar para ajustar el canal, mensaje y rol de despedida.\n• Se añade /boost-config configurar para ajustar los anuncios de boosts.\n• Los comandos independientes complementan el dashboard; las opciones visuales completas siguen disponibles en el panel.\n• Se actualizan la ayuda, el catálogo de comandos y el README."
+  },
+  "0.40.58": {
+    "title": "Interacciones sociales con comandos individuales",
+    "description": "• Se retira /interact y cada acción social vuelve a tener su propio comando Slash, como /hug, /kiss, /wave y /highfive.\\n• Las acciones personales /cry, /sleep, /happy y /confused no solicitan destinatario.\\n• Las acciones dirigidas a otra persona muestran la opción usuario.\\n• Los comandos sociales individuales también están disponibles en mensajes directos con Molly.\\n• Se actualizan la ayuda integrada, el README y el manual web."
   }
 }
