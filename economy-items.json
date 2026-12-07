@@ -142,5 +142,69 @@
     "sell": 190,
     "rarity": "Raro",
     "description": "Un paquete entregado intacto."
+  },
+  "river_trout": {
+    "name": "Trucha arcoíris",
+    "emoji": "🐟",
+    "price": 0,
+    "sell": 125,
+    "rarity": "Poco común",
+    "description": "Una trucha ágil de aguas claras."
+  },
+  "silver_salmon": {
+    "name": "Salmón plateado",
+    "emoji": "🐠",
+    "price": 0,
+    "sell": 210,
+    "rarity": "Raro",
+    "description": "Un pez brillante de corriente fría."
+  },
+  "crystal_carp": {
+    "name": "Carpa cristalina",
+    "emoji": "🐡",
+    "price": 0,
+    "sell": 275,
+    "rarity": "Épico",
+    "description": "Sus escamas parecen hechas de cristal."
+  },
+  "moon_jelly": {
+    "name": "Medusa lunar",
+    "emoji": "🪼",
+    "price": 0,
+    "sell": 390,
+    "rarity": "Épico",
+    "description": "Flota bajo el resplandor de la luna."
+  },
+  "star_whale": {
+    "name": "Ballena estelar",
+    "emoji": "🐋",
+    "price": 0,
+    "sell": 780,
+    "rarity": "Legendario",
+    "description": "Una presencia majestuosa de las aguas profundas."
+  },
+  "rod_upgrade_kit": {
+    "name": "Kit de mejora de caña",
+    "emoji": "🧰",
+    "price": 850,
+    "sell": 170,
+    "rarity": "Raro",
+    "description": "Materiales para reforzar tu caña de pescar."
+  },
+  "lucky_bait": {
+    "name": "Cebo brillante",
+    "emoji": "✨",
+    "price": 260,
+    "sell": 55,
+    "rarity": "Poco común",
+    "description": "Atrae peces poco comunes durante un rato."
+  },
+  "glow_bait": {
+    "name": "Cebo lunar",
+    "emoji": "🌙",
+    "price": 420,
+    "sell": 90,
+    "rarity": "Raro",
+    "description": "Un cebo que ilumina las aguas profundas."
   }
 }
