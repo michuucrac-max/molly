@@ -143,3 +143,7 @@ Estos comandos complementan `/dashboard`; el panel conserva la edición visual c
 ### Uso de Molly fuera de servidores
 
 Los comandos personales se pueden invocar en un mensaje directo con Molly: `/help`, `/ping`, `/profile`, `/invite`, `/placeholders`, `/upload-file` y los comandos sociales individuales, como `/hug`, `/kiss`, `/cry` y `/sleep`. Los comandos de configuración y administración permanecen disponibles dentro de servidores porque requieren canales, roles o permisos de ese servidor.
+
+### Instalación en servidores y cuentas de usuario
+
+Molly publica sus comandos mediante el endpoint global de Discord. Los comandos personales (ayuda, perfil, invitación, archivos y acciones sociales) admiten los tipos de instalación `GUILD_INSTALL` y `USER_INSTALL`, con contextos de servidor, DM y conversación privada. Los comandos que necesitan canales, roles, miembros o permisos del servidor siguen limitados a la instalación en servidores. Para ofrecer ambas opciones, activa **Guild Install** y **User Install** en Discord Developer Portal → Installation; el enlace de instalación debe incluir `applications.commands` y, para añadir el bot al servidor, también el scope `bot`.
