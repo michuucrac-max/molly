@@ -11,8 +11,7 @@ import fs from "fs";
 
 const PROFILE_PATH = "./profile.json";
 
-// Normaliza el valor por si el proveedor añadió espacios o comillas al guardarlo.
-const GITHUB_TOKEN = String(process.env.GITHUB_TOKEN || "").trim().replace(/^["']|["']$/g, "").trim();
+const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 
 const GITHUB_OWNER =
     process.env.GITHUB_OWNER || "michuucrac-max";
@@ -46,9 +45,6 @@ function getHeaders() {
 
         "Authorization":
             `Bearer ${GITHUB_TOKEN}`,
-
-        "User-Agent":
-            "Molly-Discord-Bot",
 
         "X-GitHub-Api-Version":
             "2022-11-28",
@@ -151,9 +147,7 @@ export async function loadProfileFromGitHub() {
             error
         );
 
-        // No convertir errores de autenticación/red en "archivo inexistente".
-        // Así evitamos intentar un PUT que también fallará y podría ocultar la causa.
-        throw error;
+        return null;
     }
 }
 
