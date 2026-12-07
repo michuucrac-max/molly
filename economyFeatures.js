@@ -103,7 +103,7 @@ function merchantComment(id,condition){if(condition==="blessed")return "«¡Qué
 function add(u,id,c="normal"){u.inventory[id]||=[];const s=u.inventory[id].find(x=>x.condition===c);if(s)s.amount++;else u.inventory[id].push({amount:1,condition:c});}
 function take(u,id,c){const a=u.inventory[id]||[],s=a.find(x=>x.condition===c&&x.amount>0);if(!s)return false;s.amount--;u.inventory[id]=a.filter(x=>x.amount>0);if(!u.inventory[id].length)delete u.inventory[id];return true;}
 function stacks(u){return Object.entries(u.inventory).flatMap(([id,a])=>a.map(s=>({id,...s})).filter(s=>s.amount>0));}
-function rollCondition(u){const lucky=Number(u?.boosts?.luckUntil||0)>Date.now();const r=Math.random();return r<(lucky?.22:.08)?"blessed":r<.16?"cursed":"normal";}
+function rollCondition(u){const lucky=Number(u?.boosts?.luckUntil||0)>Date.now();const r=Math.random();return r<(lucky ? 0.22 : 0.08)?"blessed":r<0.16?"cursed":"normal";}
 function embed(title,description){return new EmbedBuilder().setColor(0xE8A8D8).setTitle(title).setDescription(description).setFooter({text:"Molly • Economía"}).setTimestamp();}
 function row(uid,action,opts){return new ActionRowBuilder().addComponents(opts.map(([v,label])=>new ButtonBuilder().setCustomId("econ:"+uid+":"+action+":"+v).setLabel(label).setStyle(ButtonStyle.Primary)));}
 function inventoryText(u){const a=stacks(u);return a.length?a.map(s=>items[s.id].emoji+" **"+items[s.id].name+"** ×"+s.amount+conditionName(s.condition)+" · "+fmt(price(items[s.id].sell,s.condition))+" monedas").join("\n").slice(0,3900):"Tu inventario está vacío.";}
@@ -150,7 +150,7 @@ function chooseReward(session,u){
  if(session.type==="fish"){
   const boosted=Number(u?.boosts?.fishUntil||0)>Date.now();
   const rod=Math.max(0,Math.min(3,Number(u?.upgrades?.rodLevel)||0));
-  const rareChance=.04+rod*.035+(boosted?.16:0)+(session.boss?.12:0);
+  const rareChance=.04+rod*.035+(boosted ? 0.16 : 0)+(session.boss ? 0.12 : 0);
   if(r<.006+rod*.003)return "star_whale";
   if(r<rareChance)return ["moon_jelly","crystal_carp","silver_salmon","golden_koi"][Math.floor(Math.random()*4)];
  }
