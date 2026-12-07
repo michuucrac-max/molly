@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { readFileSync } from "node:fs";
 import { getProfile } from "./logic.js";
 import { getGlobalEconomyProfile, getGlobalEconomyLeaderboard } from "./economyFeatures.js";
-import { getRaceProfile } from "./raceFeatures.js";
+import { getRaceProfile, setActiveRace } from "./raceFeatures.js";
 import { getSocialProfile, getSocialUpdates, getSocialFeed, getSocialSuggestions, getSocialConnections, getSocialFollowActivity, updateSocialProfile, updateSocialIdentity, getSocialIdentity, isFollowing, toggleFollow, publishSocialUpdate, flushSocialStorage, refreshSocialStorage } from "./socialFeatures.js";
 import { getEngagementProfile } from "./engagementFeatures.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
@@ -294,6 +294,14 @@ export function mountWebPortal(app, client) {
       await flushSocialStorage();
       return res.json({ ok: true, profile });
     } catch (error) { return res.status(400).json({ error: error.message || "No se pudo guardar el perfil." }); }
+  });
+  app.post("/api/profiles/:userId/race/active", requireSession, async (req, res) => {
+    if (!requireCsrf(req, res, req.mollySession)) return;
+    const userId=String(req.params.userId);
+    if (!snowflake(userId) || userId!==String(req.mollySession.user.id)) return res.status(403).json({error:"Solo puedes cambiar tu propia raza."});
+    const slot=Number(req.body?.slot);
+    if (!Number.isInteger(slot) || slot<0 || slot>2 || !await setActiveRace(userId,slot)) return res.status(400).json({error:"Ese espacio de raza no está disponible."});
+    return res.json({ok:true,races:getRaceProfile(userId)});
   });
   app.get("/profile/:userId", (req, res) => {
     if (!snowflake(String(req.params.userId))) return res.status(404).send("Perfil no encontrado.");
