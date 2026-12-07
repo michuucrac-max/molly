@@ -1657,11 +1657,12 @@ export function mountWebPortal(app, client) {
   app.get("/api/community/moderation/moderators", requireSession, async (req, res) => {
     if (!isMollyDeveloper(req.mollySession.user.id)) return res.status(403).json({ error: "Solo los desarrolladores de Molly pueden administrar los moderadores." });
     try {
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
       const data = await loadCommunity();
       const moderators = await Promise.all(data.moderatorIds.map(async id => {
         try {
           const lastRefresh = moderatorAvatarRefreshAt.get(id) || 0;
-          const force = !lastRefresh || Date.now() - lastRefresh >= 60_000;
+          const force = !lastRefresh || Date.now() - lastRefresh >= 15_000;
           const user = await client.users.fetch(id, { force });
           if (force) moderatorAvatarRefreshAt.set(id, Date.now());
           const extension = user.avatar?.startsWith("a_") ? "gif" : "png";
