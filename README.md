@@ -170,3 +170,10 @@ Molly publica sus comandos mediante el endpoint global de Discord. Los comandos 
 ### Alcance de los comandos de Molly
 
 Solo las acciones sociales individuales (`/hug`, `/kiss`, `/pat`, `/cuddle`, `/wave`, `/dance`, `/cry`, `/happy`, etc.) se registran como comandos globales de Discord y admiten instalación en servidor o en cuenta de usuario. Los comandos de administración, moderación, comunidad, economía, perfiles y configuración se registran por servidor; no se publican globalmente ni se muestran al instalar Molly solo en una cuenta.
+
+
+## Alianzas y automensajes
+
+- `/alliances intake`, `/alliances output` y `/alliances template` configuran la recepción, publicación y plantilla de anuncios de alianza.
+- `/automessage add` permite configurar respuestas por canal, frase y rol; `/automessage list` y `/automessage remove` administran las reglas.
+- Las plantillas de alianza aceptan `Servidor:`, `Invitación:`, `Descripción:` y `Responsable:`.
