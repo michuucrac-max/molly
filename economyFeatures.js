@@ -313,6 +313,9 @@ export function startEconomyEvents(client){
  if(globalThis.__mollyEconomyTimer)clearInterval(globalThis.__mollyEconomyTimer);
  globalThis.__mollyEconomyTimer=setInterval(async()=>{
   const hour=Number(new Intl.DateTimeFormat("en-US",{timeZone:"America/Bogota",hour:"2-digit",hourCycle:"h23"}).format(new Date()));
+  let expired=false;
+  for(const wallet of Object.values(state.globalUsers||{})){if(wallet.job&&Date.now()-Number(wallet.job.lastShiftAt||wallet.job.hiredAt||Date.now())>=72*60*60*1000){wallet.job=null;wallet.jobExpired=true;expired=true;}}
+  if(expired)await save();
   if(hour<20&&hour>=5)return;
   for(const g of client.guilds.cache.values()){
    const d=guild(g.id);if(d.market&&d.market.endsAt<=Date.now()){d.market=null;await save();}
