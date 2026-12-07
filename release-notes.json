@@ -507,5 +507,9 @@
   "0.40.70": {
     "title": "Alianzas con plantillas decoradas y nuevas razas",
     "description": "• El detector de alianzas ahora entiende plantillas Markdown con banners ASCII, títulos, listas, nombres en negrita y enlaces de invitación incrustados.\\n• Se amplía el catálogo a 20 razas y siete categorías: Común, Poco común, Raro, Épico, Legendario, Mítico y Etéreo.\\n• Dragón y Nacido del Vacío son Etéreos; Kitsune es Mítico y Ángel es Raro.\\n• Se añaden diez mutaciones y se mejora la presentación visual de las razas en los perfiles.\\n• Se actualizan la guía web y la documentación."
+  },
+  "0.40.71": {
+    "title": "Razas conectadas a economía, eventos y alianzas por invitación",
+    "description": "• Las alianzas se publican con solo compartir una invitación: Molly consulta los datos públicos del servidor y muestra nombre, descripción, icono, banner y miembros disponibles.\\n• Se añade Sharkman y /race catalog muestra descripción, probabilidad individual y habilidad de cada raza.\\n• Las habilidades raciales influyen en trabajo, pesca, minería, recolección, tiro con arco, misiones y eventos.\\n• Pesca, minería y tiro con arco tienen 5 minutos de enfriamiento base; Sharkman reduce 2 minutos el enfriamiento de pesca.\\n• Se actualizan el manual, su copia, el README y las novedades."
   }
 }
