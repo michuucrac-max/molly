@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.61**
+**Versión actual: 0.40.71**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -184,3 +184,10 @@ Solo las acciones sociales individuales (`/hug`, `/kiss`, `/pat`, `/cuddle`, `/w
 - El catálogo contiene 20 razas y siete rarezas. Dragón y Nacido del Vacío son Etéreos; Kitsune es Mítico; Ángel es Raro.
 - Las mutaciones disponibles son Radiante, Umbría, Cristalina, Lunar, Astral, Solar, Infernal, Divina, Ancestral y Prismática.
 - Las alianzas aceptan mensajes Markdown decorados, banners ASCII, nombres destacados en negrita y enlaces de invitación incrustados. Para reconocer el servidor con mayor precisión, incluye su nombre oficial en negrita y el enlace de invitación.
+
+
+## Versión 0.40.71 · Razas, economía y alianzas
+- Las alianzas se reciben con un enlace de invitación: Molly consulta metadatos públicos de Discord y publica nombre, descripción, icono, banner y conteos disponibles.
+- El catálogo incluye Sharkman; `/race catalog` muestra descripción, probabilidad individual y habilidad de cada raza.
+- Las habilidades raciales afectan trabajo, pesca, minería, recolección, tiro con arco, misiones y eventos.
+- Pesca, minería y tiro con arco tienen un enfriamiento base de 5 minutos; Sharkman reduce 2 minutos el enfriamiento de pesca.
