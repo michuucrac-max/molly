@@ -61,9 +61,9 @@
     .nav-cta:hover,.btn:hover{transform:translateY(-3px);filter:brightness(1.08);box-shadow:0 14px 34px #b66be34a}
     .status-metrics{gap:10px}.status-metrics strong{font-size:.85rem}
     .hero{position:relative;padding:62px 0 88px;isolation:isolate}
-    .banner{position:absolute;inset:0;z-index:0;overflow:hidden;opacity:.42;pointer-events:none}
-    .banner img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%;filter:saturate(.9)}
-    .banner:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#140d20 0%,#140d20c9 48%,#140d2099 100%),linear-gradient(0deg,#140d20,transparent 65%)}
+    .banner{position:absolute;inset:0 0 auto;height:min(390px,78%);z-index:0;overflow:hidden;opacity:.25;pointer-events:none}
+    .banner img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 32%;filter:saturate(.82)}
+    .banner:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#140d20 0%,#140d20e8 52%,#140d20c9 100%),linear-gradient(0deg,#140d20 0%,#140d2080 48%,transparent 100%)}
     .hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:52px;min-height:430px}
     .eyebrow{display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border:1px solid #e5b5ff38;border-radius:99px;background:#ffffff0b;color:#f4c8ff;font-size:.82rem;font-weight:800;letter-spacing:.02em}
     .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--pink);box-shadow:0 0 12px var(--pink)}
@@ -72,9 +72,9 @@
     .lead{font-size:1.08rem;line-height:1.85;color:#d1c1dc;max-width:610px}
     .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:29px}
     .hero-note{margin-top:22px;color:#b7a5c3;font-size:.83rem}
-    .showcase{position:relative;display:grid;place-items:center;min-height:350px}
+    .showcase{position:relative;display:grid;place-items:center;min-height:300px}
     .orb{position:absolute;width:290px;height:290px;border-radius:50%;background:linear-gradient(135deg,#d66fc14a,#9473ec36);filter:blur(3px);animation:breathe 5s ease-in-out infinite}
-    .bot-art{position:relative;width:min(270px,76vw);height:235px;object-fit:cover;object-position:center 24%;border:1px solid #ffffff22;border-radius:26px;filter:drop-shadow(0 18px 28px #05030c66);animation:float 5s ease-in-out infinite}.showcase .orb{width:340px;height:340px;background:radial-gradient(circle,#ffacd54d,#b99aff22 68%,transparent 72%)}@media(max-width:700px){.hero-grid{grid-template-columns:1fr;gap:12px}.showcase{min-height:330px}.bot-art{height:220px;width:min(250px,78vw);object-fit:cover}}
+    .bot-art{position:relative;width:min(220px,62vw);height:190px;object-fit:contain;object-position:center;border:1px solid #ffffff22;border-radius:26px;filter:drop-shadow(0 18px 28px #05030c66);animation:float 5s ease-in-out infinite}.showcase .orb{width:340px;height:340px;background:radial-gradient(circle,#ffacd54d,#b99aff22 68%,transparent 72%)}@media(max-width:700px){.hero-grid{grid-template-columns:1fr;gap:12px}.showcase{min-height:270px}.bot-art{height:175px;width:min(190px,58vw);object-fit:contain}.banner{height:300px}}
     .float-tag{position:absolute;padding:12px 15px;border-radius:16px;background:#281b38e8;border:1px solid #ffffff24;box-shadow:var(--shadow);font-size:.86rem;font-weight:800;animation:float 4s ease-in-out infinite}
     
 
@@ -94,8 +94,8 @@
     .feature-icon{width:49px;height:49px;border-radius:16px;display:grid;place-items:center;font-size:1.45rem;background:linear-gradient(135deg,#ed91c52c,#a58aff2c);border:1px solid #ffffff18}
     .feature h3{font-size:1.08rem;margin:17px 0 8px}.feature p{font-size:.91rem;line-height:1.7;color:var(--muted);margin:0}
     .about{display:grid;grid-template-columns:.9fr 1.1fr;gap:44px;align-items:center}
-    .about-art{height:320px;min-height:0;aspect-ratio:4/3;border-radius:28px;border:1px solid var(--line);background:linear-gradient(145deg,#a66ce52b,#e982bd1c);display:grid;place-items:center;overflow:hidden}
-    .about-art img{display:block;width:100%;height:100%;max-height:none;object-fit:cover;object-position:center 35%}
+    .about-art{height:260px;min-height:0;max-width:520px;aspect-ratio:4/3;border-radius:28px;border:1px solid var(--line);background:linear-gradient(145deg,#a66ce52b,#e982bd1c);display:grid;place-items:center;overflow:hidden}
+    .about-art img{display:block;width:100%;height:100%;max-height:260px;object-fit:contain;object-position:center}
     .about-copy h2{margin:10px 0 16px}.about-copy p{color:var(--muted);line-height:1.85}
     .check-list{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:13px;color:#eadcf1}
     .check-list li{display:flex;gap:10px;align-items:flex-start}.check-list b{color:var(--pink)}
@@ -123,7 +123,7 @@
     @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
     @keyframes breathe{0%,100%{transform:scale(.96);opacity:.7}50%{transform:scale(1.06);opacity:1}}
     @media(max-width:800px){.hero-grid{grid-template-columns:1fr;gap:15px}.hero{padding-top:55px}.showcase{min-height:310px}.bot-art{width:200px;height:205px;object-fit:cover}.features{grid-template-columns:repeat(2,1fr)}.about{grid-template-columns:1fr;gap:26px}.about-art{height:230px;min-height:0}.links{gap:15px}}
-    @media(max-width:540px){.wrap{width:calc(100% - 30px)}nav{height:66px}.links a:nth-child(2){display:none}.nav-cta{padding:10px 12px;font-size:.8rem}.hero{padding:48px 0 60px}h1{font-size:3.45rem}.lead{font-size:1rem}.showcase{min-height:270px}.bot-art{width:180px;height:190px;object-fit:cover;border-radius:22px}.orb{width:220px;height:220px}.tag-one{left:0;top:22px}.tag-two{right:0;bottom:20px}.float-tag{font-size:.76rem;padding:10px 12px}section{padding:68px 0}.features,.team{grid-template-columns:1fr}.feature{min-height:unset}.status-panel{align-items:flex-start;flex-direction:column}.status-panel .btn{width:100%}.closing-card{padding:43px 18px}}
+    @media(max-width:540px){.wrap{width:calc(100% - 30px)}nav{height:66px}.links a:nth-child(2){display:none}.nav-cta{padding:10px 12px;font-size:.8rem}.hero{padding:48px 0 60px}h1{font-size:3.45rem}.lead{font-size:1rem}.showcase{min-height:230px}.bot-art{width:160px;height:155px;object-fit:contain;border-radius:22px}.banner{height:260px}.orb{width:220px;height:220px}.tag-one{left:0;top:22px}.tag-two{right:0;bottom:20px}.float-tag{font-size:.76rem;padding:10px 12px}section{padding:68px 0}.features,.team{grid-template-columns:1fr}.feature{min-height:unset}.status-panel{align-items:flex-start;flex-direction:column}.status-panel .btn{width:100%}.closing-card{padding:43px 18px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
   </style>
 <style id="molly-cookie-style">
@@ -146,11 +146,13 @@
 .molly-profile{position:relative}
 .molly-profile-trigger{display:flex;align-items:center;gap:8px;height:42px;padding:5px 10px;border:1px solid #ffffff25;border-radius:14px;background:#ffffff0b;color:inherit;font:inherit;cursor:pointer}
 .molly-profile-trigger img{width:29px;height:29px;border-radius:50%;object-fit:cover}
-.molly-profile-menu{position:absolute;right:0;top:calc(100% + 9px);z-index:1001;min-width:190px;padding:7px;border:1px solid #ffffff25;border-radius:14px;background:#21152f;box-shadow:0 16px 38px #0008}
+.molly-profile-menu{position:absolute;right:0;top:calc(100% + 9px);z-index:1001;min-width:220px;max-width:min(280px,calc(100vw - 24px));padding:7px;border:1px solid #ffffff25;border-radius:14px;background:#21152f;box-shadow:0 16px 38px #0008}
 .molly-profile-menu[hidden]{display:none!important}.molly-profile-menu [hidden]{display:none!important}
 .molly-profile-menu a,.molly-profile-menu button{display:block;width:100%;padding:10px 11px;border:0;border-radius:9px;background:transparent;color:#fff5ff;text-align:left;text-decoration:none;font:inherit;cursor:pointer}
 .molly-profile-menu a:hover,.molly-profile-menu button:hover{background:#ffffff12}
-@media(max-width:560px){.molly-global-nav{gap:6px;padding:0 10px}.molly-global-brand{font-size:.95rem}.molly-global-links{gap:4px}.molly-global-links>a{min-width:34px;width:36px;padding:0;font-size:.76rem}.molly-profile-trigger{padding:4px 7px}.molly-profile-trigger span.name{display:none}}
+.molly-profile-menu .menu-divider{height:1px;margin:5px 7px;background:#ffffff1c}
+.molly-profile-menu .menu-caption{padding:7px 11px 3px;color:#bdaacb;font-size:.72rem;font-weight:850;letter-spacing:.09em;text-transform:uppercase}
+@media(max-width:560px){.molly-global-nav{gap:6px;padding:0 10px}.molly-global-brand{font-size:.95rem}.molly-global-links{gap:4px}.molly-global-links>a{min-width:36px;width:38px;padding:0;font-size:.78rem}.molly-profile-trigger{padding:4px 7px}.molly-profile-trigger span.name{display:none}}
 </style>
 <link rel="stylesheet" href="/seasonal.css?v=0.40.62">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2889942545058820"
@@ -338,7 +340,7 @@
 (function(){
  const nav=document.querySelector("header nav");if(!nav||nav.dataset.mollyGlobal==="1")return;
  nav.dataset.mollyGlobal="1";nav.classList.add("molly-global-nav");
- nav.innerHTML='<a class="molly-global-brand" href="/">♡ Molly</a><div class="molly-global-links" aria-label="Navegación principal"><a href="/" aria-label="Inicio" title="Inicio">🏠</a><a href="/servers" aria-label="Servidores" title="Servidores">🌐</a><a href="/social" aria-label="Social" title="Social">👥</a><a href="/dashboard" aria-label="Dashboard" title="Dashboard">⚙️</a><a href="/preferences" aria-label="Personalizar y fanarts" title="Personalizar y fanarts">🎨</a><a href="/info" aria-label="Información, comandos y términos" title="Información y comandos">❔</a></div><div class="molly-profile"><button class="molly-profile-trigger" id="molly-profile-trigger" type="button" aria-expanded="false" aria-controls="molly-profile-menu"><img id="molly-profile-avatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt=""><span class="name" id="molly-profile-name">Perfil</span><span aria-hidden="true">⌄</span></button><div class="molly-profile-menu" id="molly-profile-menu" role="menu" aria-label="Opciones de tu cuenta" hidden><a href="#" id="molly-my-public-profile" hidden>♡ Mi perfil público</a><a href="/donate">💗 Donaciones</a><a href="/#equipo">👥 Equipo</a><a href="/dashboard">⚙️ Mi dashboard</a><a href="/auth/discord" id="molly-profile-login">Iniciar sesión con Discord</a><button type="button" id="molly-profile-logout" hidden>Cerrar sesión</button><p id="molly-profile-feedback" role="status" hidden></p></div></div>';
+ nav.innerHTML='<a class="molly-global-brand" href="/">♡ Molly</a><div class="molly-global-links" aria-label="Navegación principal"><a href="/servers" aria-label="Servidores" title="Servidores">🌐</a><a href="/social" aria-label="Social" title="Social">👥</a><a href="/economy" aria-label="Economía global" title="Economía global">🏆</a></div><div class="molly-profile"><button class="molly-profile-trigger" id="molly-profile-trigger" type="button" aria-expanded="false" aria-controls="molly-profile-menu"><img id="molly-profile-avatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt=""><span class="name" id="molly-profile-name">Perfil</span><span aria-hidden="true">⌄</span></button><div class="molly-profile-menu" id="molly-profile-menu" role="menu" aria-label="Opciones de tu cuenta" hidden><div class="menu-caption">Tu cuenta</div><a href="#" id="molly-my-public-profile" hidden>♡ Mi perfil público</a><a href="/dashboard">⚙️ Mi dashboard</a><a href="/preferences">🎨 Personalizar página</a><a href="/help">❔ Centro de ayuda</a><div class="menu-divider" aria-hidden="true"></div><div class="menu-caption">Molly</div><a href="/donate">💗 Donaciones</a><a href="/#equipo">👥 Equipo</a><a href="/auth/discord" id="molly-profile-login">Iniciar sesión con Discord</a><button type="button" id="molly-profile-logout" hidden>Cerrar sesión</button><p id="molly-profile-feedback" role="status" hidden></p></div></div>';
  const trigger=document.getElementById("molly-profile-trigger"),menu=document.getElementById("molly-profile-menu");
  const login=document.getElementById("molly-profile-login"),logout=document.getElementById("molly-profile-logout"),feedback=document.getElementById("molly-profile-feedback");
  const avatar=document.getElementById("molly-profile-avatar"),name=document.getElementById("molly-profile-name"),publicProfile=document.getElementById("molly-my-public-profile");
@@ -347,7 +349,7 @@
  function showSignedOut(){name.textContent="Perfil";avatar.src=defaultAvatar;publicProfile.hidden=true;login.hidden=false;logout.hidden=true;}
  trigger.addEventListener("click",()=>{const open=menu.hidden;menu.hidden=!open;trigger.setAttribute("aria-expanded",String(open));});
  document.addEventListener("click",event=>{if(!event.target.closest(".molly-profile"))closeMenu();});
- menu.addEventListener("click",event=>{const item=event.target.closest("a,button");if(item&&item!==logout)closeMenu();});
+ menu.addEventListener("click",event=>{const item=event.target.closest("a,button");if(!item||item===logout)return;closeMenu();if(item.tagName==="A"&&item.getAttribute("href")&&item.getAttribute("href")!=="#"){event.preventDefault();window.location.assign(item.href);}});
  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!menu.hidden){closeMenu();trigger.focus();}});
  login.addEventListener("click",closeMenu);
  logout.addEventListener("click",async()=>{
