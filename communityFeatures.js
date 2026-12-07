@@ -274,7 +274,7 @@ function dashboardEmbed(section = "general", guildId = null) {
     .setFooter({ text: "Molly · Panel privado · Usa los selectores para navegar" }).setTimestamp();
   if (section === "general") {
     embed.addFields(
-      { name: "Comunidad", value: "Bienvenida · despedida · boosts · alianzas · invitaciones", inline: true },
+      { name: "Comunidad", value: "Bienvenida · despedida · boosts · invitaciones", inline: true },
       { name: "Seguridad", value: "Moderación · AutoMod · CAPTCHA · Honeypot · registros", inline: true },
       { name: "Progreso", value: "XP · rangos · recompensas · actividad", inline: true },
       { name: "Administración", value: "Tickets · embeds · contadores · economía · herramientas", inline: true }
@@ -288,13 +288,13 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     general: [["help","/help"],["dashboard","/dashboard"],["profile","/profile"],["ping","/ping"],["invite","/invite"]],
     server: [["register","/register"],["bump","/bump"],["bump-reminder","/bump-reminder"],["serverstatus","/serverstatus"]],
     xp: [["rankup","/rankup"],["rankupdisable","Desactivar rankup"],["rewards","Añadir recompensa"],["rewardremove","Eliminar recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador"],["recover","Recuperar niveles"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["afk","m;afk"],["tip","m;tip"]],
-    community: [["community","/community"],["allianceadd","Añadir alianza"],["allianceremove","Eliminar alianza"],["allianceannounce","Publicar alianza"],["alliancelist","Ver alianzas"],["interactionadd","Añadir interaction role"],["interactionremove","Eliminar interaction role"],["interactionlist","Ver interaction roles"],["apply","/apply setup"],["invites","/invites configurar"]],
+    community: [["community","/community"],["interactionadd","Añadir interaction role"],["interactionremove","Eliminar interaction role"],["interactionlist","Ver interaction roles"],["apply","/apply setup"],["invites","/invites configurar"]],
     security: [["security_center","Centro de seguridad y moderación"]],
     tools: [["autoreact","Autorreacciones"],["placeholders","Placeholders"]],
     commands: [
       ["profile","/profile"],["voice","/voice"],["leaderboard","/leaderboard"],["upload-file","/upload-file"],["community","/community"],
       ["security","/security"],["bump","/bump"],["verification","/verification"],["security-config","/security-config"],["tagrole","/tagrole"],
-      ["rankup","/rankup"],["alliance","/alliance"],["interactionrole","/interactionrole"],
+      ["rankup","/rankup"],["interactionrole","/interactionrole"],
       ["giveaway","/giveaway"],["embed","/embed"],["autoreact","/autoreact"],
       ["placeholders","/placeholders"]
     ],
@@ -307,7 +307,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
   };
   const categorySelect = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder().setCustomId("molly_dash_category").setPlaceholder("1 · Elige una categoría")
-      .addOptions([{label:"Inicio y ajustes",value:"general",description:"Panel principal y accesos básicos"},{label:"Comunidad",value:"community",description:"Bienvenidas, alianzas, formularios e invitaciones"},{label:"Seguridad",value:"security",description:"AutoMod, CAPTCHA y protección del servidor"},{label:"Experiencia y niveles",value:"xp",description:"XP, rangos, recompensas y actividad"},{label:"Servidor y visibilidad",value:"server",description:"Registro, ficha pública y bumps"},{label:"Herramientas",value:"tools",description:"Autorreacciones y utilidades"},{label:"Tickets y soporte",value:"tickets",description:"Atención y solicitudes de miembros"},{label:"Economía",value:"economy",description:"Monedas, tienda y actividades"},{label:"Social avanzado",value:"community_plus",description:"Mensajes anónimos, museo y autoroles"}])
+      .addOptions([{label:"Inicio y ajustes",value:"general",description:"Panel principal y accesos básicos"},{label:"Comunidad",value:"community",description:"Bienvenidas, formularios e invitaciones"},{label:"Seguridad",value:"security",description:"AutoMod, CAPTCHA y protección del servidor"},{label:"Experiencia y niveles",value:"xp",description:"XP, rangos, recompensas y actividad"},{label:"Servidor y visibilidad",value:"server",description:"Registro, ficha pública y bumps"},{label:"Herramientas",value:"tools",description:"Autorreacciones y utilidades"},{label:"Tickets y soporte",value:"tickets",description:"Atención y solicitudes de miembros"},{label:"Economía",value:"economy",description:"Monedas, tienda y actividades"},{label:"Social avanzado",value:"community_plus",description:"Mensajes anónimos, museo y autoroles"}])
   );
   const commandSelect = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder().setCustomId("molly_dash_commands:"+category).setPlaceholder("2 · Funciones de esta categoría")
@@ -505,7 +505,7 @@ export async function registerDashboard(client) {
     // Solo los comandos de acciones sociales se publican globalmente.
     // Todos los comandos administrativos, de comunidad y configuración quedan por servidor.
     const allCommands = [...commands, ticketsSlashCommand, ...prefixSlashCommands, ...economySlashCommands, ...raceSlashCommands, ...socialSlashCommands, ...serverToolSlashCommands, ...moderationSlashCommands, ...interactionSlashCommands, ...engagementSlashCommands, ...communityManagementSlashCommands, ...automationSlashCommands, ...multiServerSlashCommands];
-    const retiredCommands = new Set(["ban","unban","purge","purgeall","configurar","community-test","recordatorio","imageurl","tagrole","community-setup","serverstatus","bag","crime","daily","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","automod","community"]);
+    const retiredCommands = new Set(["ban","unban","purge","purgeall","configurar","community-test","recordatorio","imageurl","tagrole","community-setup","serverstatus","bag","crime","daily","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","automod","community","alliance"]);
     const activeCommands = allCommands.filter(command => {
       const name = String(command?.name || "").toLowerCase();
       return Boolean(name) && !retiredCommands.has(name);
@@ -1544,25 +1544,9 @@ export async function handleDashboardInteraction(interaction) {
     }
     if(action==="rankupDisable"){config.rankup ||= {};delete config.rankup[guildId];saveConfig();await interaction.reply({content:"Anuncios de rankup desactivados; las recompensas de nivel se mantienen.",ephemeral:true});return true;}
     if(action==="multiplierOff"){config.xpSettings ||= {};config.xpSettings[guildId]={multiplier:1,multiplierExpiresAt:0};saveConfig();await interaction.reply({content:"Multiplicador desactivado. XP vuelve a x1.",ephemeral:true});return true;}
-    if(action==="allianceAnnounce"){
-      const name=val("name").toLowerCase(),channel=await interaction.guild.channels.fetch(val("channel")).catch(()=>null),alliance=(config.alliances?.[guildId]||[]).find(x=>x.name.toLowerCase()===name);
-      if(!alliance||!channel?.send){await interaction.reply({content:"No encontré la alianza o el canal indicado.",ephemeral:true});return true;}
-      const desc=applyPlaceholders(alliance.description||"¡Conocé a nuestra comunidad aliada!",interaction.guild,channel,{alliance:alliance.name,allianceLink:alliance.invite,role:alliance.roleId?"<@&"+alliance.roleId+">":""});
-      const embed=new EmbedBuilder().setColor(0xE8A8D8).setTitle("🤝 "+alliance.name).setDescription(desc).addFields({name:"Invitación",value:alliance.invite});
-      await channel.send({embeds:[embed],allowedMentions:{roles:alliance.roleId?[alliance.roleId]:[]}});await interaction.reply({content:"Alianza publicada en "+channel+".",ephemeral:true});return true;
-    }
-    if(action==="allianceAdd"||action==="allianceRemove"){
-      config.alliances ||= {};const list=config.alliances[guildId] ||= [],name=val("name").slice(0,80);
-      if(action==="allianceRemove"){const before=list.length;config.alliances[guildId]=list.filter(x=>x.name.toLowerCase()!==name.toLowerCase());saveConfig();await interaction.reply({content:before===config.alliances[guildId].length?"No encontré esa alianza.":"Alianza eliminada.",ephemeral:true});return true;}
-      const invite=val("invite"), roleInput=val("role").trim();try{const url=new URL(invite);if(url.protocol!=="https:"||list.some(x=>x.name.toLowerCase()===name.toLowerCase()))throw new Error();let roleId=null;if(roleInput){const role=await interaction.guild.roles.fetch(roleInput).catch(()=>null),bot=interaction.guild.members.me;if(!role||role.managed||role.id===guildId||!bot||role.position>=bot.roles.highest.position)throw new Error();roleId=role.id;}list.push({name,invite:url.toString(),description:val("description").slice(0,500),roleId});saveConfig();await interaction.reply({content:"Alianza añadida: "+name,ephemeral:true});}catch{await interaction.reply({content:"Usá un nombre único, un enlace HTTPS válido y, si agregaste un rol, comprobá su ID y jerarquía.",ephemeral:true});}return true;
-    }
     if(action==="interactionList"){
       const rules=config.interactionRoles?.[guildId]||[];
       await interaction.reply({content:rules.length?rules.map(x=>"<#"+x.channelId+"> · "+x.messageId+" · "+x.emoji+" → <@&"+x.roleId+">").join("\n"):"No hay interaction roles configurados.",ephemeral:true});return true;
-    }
-    if(action==="allianceList"){
-      const list=config.alliances?.[guildId]||[];
-      await interaction.reply({content:list.length?list.map(x=>"• "+x.name+" — "+x.invite).join("\n"):"Todavía no hay alianzas.",ephemeral:true});return true;
     }
     if(action==="interactionAdd"||action==="interactionRemove"){
       config.interactionRoles ||= {};const rules=config.interactionRoles[guildId] ||= [],messageId=val("message"),emoji=val("emoji");
@@ -1963,24 +1947,6 @@ export async function handleDashboardInteraction(interaction) {
     }
     return true;
   }
-  if (interaction.isChatInputCommand() && interaction.commandName === "alliance") {
-    if (!interaction.guild || !isAdmin(interaction.member)) { await interaction.reply({content:"Necesitás Gestionar servidor.",ephemeral:true}); return true; }
-    config.alliances ||= {}; const list=config.alliances[interaction.guild.id] ||= []; const action=interaction.options.getSubcommand();
-    if(action==="add") {
-      const name=interaction.options.getString("nombre",true).trim().slice(0,80); const invite=interaction.options.getString("invitacion",true).trim(); const role=interaction.options.getRole("rol");
-      try { const url=new URL(invite); const bot=interaction.guild.members.me; if(url.protocol!=="https:" || list.some(x=>x.name.toLowerCase()===name.toLowerCase()) || (role && (role.managed || role.id===interaction.guild.id || !bot || role.position>=bot.roles.highest.position))) throw new Error(); list.push({name,invite:url.toString(),description:interaction.options.getString("descripcion")||"",roleId:role?.id||null}); saveConfig(); await interaction.reply({content:"Alianza añadida: "+name,ephemeral:true}); }
-      catch { await interaction.reply({content:"El enlace debe ser HTTPS y el nombre no debe repetirse.",ephemeral:true}); }
-    } else if(action==="remove") {
-      const name=interaction.options.getString("nombre",true).toLowerCase(); const before=list.length; config.alliances[interaction.guild.id]=list.filter(x=>x.name.toLowerCase()!==name); saveConfig(); await interaction.reply({content:before===config.alliances[interaction.guild.id].length?"No encontré esa alianza.":"Alianza eliminada.",ephemeral:true});
-    } else if(action==="announce") {
-      const name=interaction.options.getString("nombre",true).toLowerCase(); const alliance=list.find(x=>x.name.toLowerCase()===name); const channel=interaction.options.getChannel("canal",true);
-      if(!alliance){await interaction.reply({content:"No encontré esa alianza.",ephemeral:true});return true;}
-      const allianceDescription=applyPlaceholders(alliance.description||"¡Conocé a nuestra comunidad aliada!",interaction.guild,channel,{alliance:alliance.name,allianceLink:alliance.invite,role:alliance.roleId?"<@&"+alliance.roleId+">":""});
-      const embed=new EmbedBuilder().setColor(0xE8A8D8).setTitle("🤝 "+alliance.name).setDescription(allianceDescription).addFields({name:"Invitación",value:alliance.invite});
-      await channel.send({embeds:[embed]}); await interaction.reply({content:"Alianza publicada en "+channel+".",ephemeral:true});
-    } else { await interaction.reply({content:list.length?list.map(x=>"• "+x.name+" — "+x.invite).join("\n"):"Todavía no hay alianzas.",ephemeral:true}); }
-    return true;
-  }
   if (interaction.isChatInputCommand() && interaction.commandName === "giveaway") {
     if(!interaction.guild||!isAdmin(interaction.member)){await interaction.reply({content:"Necesitás Gestionar servidor.",ephemeral:true});return true;}
     config.giveaways ||= {}; const list=config.giveaways[interaction.guild.id] ||= [];
@@ -2155,13 +2121,6 @@ export async function handleDashboardInteraction(interaction) {
   }
   if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_pick:")) {
     const action=interaction.customId.split(":")[1], value=interaction.values[0], guildId=interaction.guild.id;
-    if(action==="allianceremove"){
-      config.alliances ||= {};config.alliances[guildId]=(config.alliances[guildId]||[]).filter(item=>item.name!==value);saveConfig();
-      await interaction.update({content:"🗑️ Alianza eliminada: **"+value+"**.",embeds:[],components:[]});return true;
-    }
-    if(action==="allianceannounce"){
-      await interaction.update({content:"Elegí el canal donde querés publicar **"+value+"**.",embeds:[],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_announce_channel:"+encodeURIComponent(value)).setPlaceholder("Seleccioná el canal de publicación").setChannelTypes(ChannelType.GuildText))]});return true;
-    }
     if(action==="interactionremove"){
       const rules=config.interactionRoles?.[guildId]||[],index=Number(value);
       if(!Number.isInteger(index)||!rules[index]){await interaction.reply({content:"Esa regla ya no está disponible.",ephemeral:true});return true;}
@@ -2169,17 +2128,6 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.update({content:"🗑️ Interaction role eliminado.",embeds:[],components:[]});return true;
     }
   }
-  if (interaction.isChannelSelectMenu() && interaction.customId.startsWith("molly_dash_announce_channel:")) {
-    const name=decodeURIComponent(interaction.customId.split(":").slice(1).join(":"));
-    const channel=await interaction.guild.channels.fetch(interaction.values[0]).catch(()=>null);
-    const alliance=(config.alliances?.[interaction.guild.id]||[]).find(item=>item.name===name);
-    if(!channel?.isTextBased()||!alliance){await interaction.reply({content:"No encontré el canal o la alianza seleccionada.",ephemeral:true});return true;}
-    const desc=applyPlaceholders(alliance.description||"¡Conocé a nuestra comunidad aliada!",interaction.guild,channel,{alliance:alliance.name,allianceLink:alliance.invite,role:alliance.roleId?"<@&"+alliance.roleId+">":""});
-    const embed=new EmbedBuilder().setColor(0xE8A8D8).setTitle("🤝 "+alliance.name).setDescription(desc).addFields({name:"Invitación",value:alliance.invite});
-    await channel.send({embeds:[embed],allowedMentions:{roles:alliance.roleId?[alliance.roleId]:[]}});
-    await interaction.update({content:"✅ Alianza **"+alliance.name+"** publicada en "+channel+".",embeds:[],components:[]});return true;
-  }
-
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_trap_action") {
     if (!interaction.guild || !isAdmin(interaction.member)) { await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true}); return true; }
     const settings=guildSettings("security",interaction.guild.id);
@@ -2345,37 +2293,26 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 Molly • Crear interaction role").setDescription("Primero elegí el canal del mensaje.")],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_interaction_channel").setPlaceholder("Seleccioná un canal de texto").setChannelTypes(ChannelType.GuildText))]});
       return true;
     }
-    if (["allianceremove","allianceannounce","interactionremove"].includes(command)) {
-      const guildId=interaction.guild.id;
-      let options=[];
-      if(command==="allianceremove"||command==="allianceannounce"){
-        options=(config.alliances?.[guildId]||[]).slice(0,25).map(item=>({label:item.name.slice(0,100),value:item.name,description:(item.invite||"Alianza guardada").slice(0,100)}));
-      } else if(command==="interactionremove"){
-        options=(config.interactionRoles?.[guildId]||[]).slice(0,25).map((item,index)=>({label:(item.emoji+" · "+item.roleId).slice(0,100),value:String(index),description:"Canal "+item.channelId+" · mensaje "+item.messageId}));
-      }
+    if (command === "interactionremove") {
+      const guildId=interaction.guild.id, options=(config.interactionRoles?.[guildId]||[]).slice(0,25).map((item,index)=>({label:(item.emoji+" · "+item.roleId).slice(0,100),value:String(index),description:"Canal "+item.channelId+" · mensaje "+item.messageId}));
       if(!options.length){await interaction.reply({content:"Todavía no hay elementos guardados para seleccionar.",ephemeral:true});return true;}
-      const menu=new StringSelectMenuBuilder().setCustomId("molly_dash_pick:"+command).setPlaceholder("Elegí un elemento de la lista").addOptions(options);
-      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 Molly • "+({allianceremove:"Eliminar alianza",allianceannounce:"Publicar alianza",interactionremove:"Eliminar interaction role"}[command])).setDescription("Seleccioná un elemento de la lista para continuar.")],components:[new ActionRowBuilder().addComponents(menu)]});
-      return true;
+      const menu=new StringSelectMenuBuilder().setCustomId("molly_dash_pick:interactionremove").setPlaceholder("Elegí una regla").addOptions(options);
+      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 Molly • Eliminar interaction role").setDescription("Seleccioná una regla.")],components:[new ActionRowBuilder().addComponents(menu)]});return true;
     }
     const actionForms={
       rewards:["rewardAdd","Añadir recompensa",[{id:"level",label:"Nivel requerido",max:5},{id:"role",label:"ID del rol",max:20}]],
       rewardremove:["rewardRemove","Eliminar recompensa",[{id:"level",label:"Nivel a eliminar",max:5}]],
       recover:["recover","Recuperar niveles",[{id:"channel",label:"ID del canal antiguo",max:20}]],
-      allianceadd:["allianceAdd","Añadir alianza",[{id:"name",label:"Nombre",max:80},{id:"invite",label:"Enlace HTTPS",max:300},{id:"description",label:"Descripción",max:500,paragraph:true},{id:"role",label:"ID del rol a mencionar (opcional)",max:20,required:false}]],
-      allianceannounce:["allianceAnnounce","Publicar alianza",[{id:"name",label:"Nombre exacto de alianza",max:80},{id:"channel",label:"ID del canal",max:20}]],
-      allianceremove:["allianceRemove","Eliminar alianza",[{id:"name",label:"Nombre exacto",max:80}]],
       interactionadd:["interactionAdd","Añadir interaction role",[{id:"channel",label:"ID del canal",max:20},{id:"message",label:"ID del mensaje",max:20},{id:"emoji",label:"Emoji",max:50},{id:"role",label:"ID del rol",max:20}]],
       interactionremove:["interactionRemove","Eliminar interaction role",[{id:"message",label:"ID del mensaje",max:20},{id:"emoji",label:"Emoji",max:50}]],
       giveawaystart:["giveawayStart","Crear sorteo",[{id:"channel",label:"ID del canal",max:20},{id:"prize",label:"Premio",max:200},{id:"minutes",label:"Duración en minutos",max:6},{id:"winners",label:"Número de ganadores",max:2}]],
       giveawayend:["giveawayEnd","Finalizar sorteo",[{id:"message",label:"ID del mensaje del sorteo",max:20}]]
     };
-    const instantActions={rankupdisable:"rankupDisable",multiplierOff:"multiplierOff",alliancelist:"allianceList",interactionlist:"interactionList"};
+    const instantActions={rankupdisable:"rankupDisable",multiplierOff:"multiplierOff",interactionlist:"interactionList"};
     if(instantActions[command]){
       const action=instantActions[command],guildId=interaction.guild.id;
       if(action==="rankupDisable"){config.rankup ||= {};delete config.rankup[guildId];saveConfig();await interaction.reply({content:"Anuncios de rankup desactivados. Las recompensas siguen activas.",ephemeral:true});return true;}
       if(action==="multiplierOff"){config.xpSettings ||= {};config.xpSettings[guildId]={multiplier:1,multiplierExpiresAt:0};saveConfig();await interaction.reply({content:"Multiplicador desactivado; XP vuelve a x1.",ephemeral:true});return true;}
-      if(action==="allianceList"){const list=config.alliances?.[guildId]||[];await interaction.reply({content:list.length?list.map(x=>"• "+x.name+" — "+x.invite).join("\n"):"Todavía no hay alianzas.",ephemeral:true});return true;}
       const rules=config.interactionRoles?.[guildId]||[];await interaction.reply({content:rules.length?rules.map(x=>"<#"+x.channelId+"> · "+x.messageId+" · "+x.emoji+" → <@&"+x.roleId+">").join("\n"):"No hay interaction roles configurados.",ephemeral:true});return true;
     }
     const form=actionForms[command];
@@ -2390,7 +2327,7 @@ export async function handleDashboardInteraction(interaction) {
     const descriptions={
       help:"Muestra la ayuda de Molly.",profile:"Consulta tu perfil o el de otro usuario.",ping:"Comprueba la latencia.",invite:"Obtiene el enlace de invitación.",
       rankup:"Configura anuncios, recompensas de rol, multiplicadores temporales y recuperación de niveles.",rewards:"Abre el formulario para añadir una recompensa de nivel.",rewardremove:"Abre el formulario para eliminar una recompensa.",multiplier:"Activa XP x1 a x10 durante un tiempo.",recover:"Importa niveles desde mensajes del bot anterior.",leaderboard:"Muestra el top de XP.",daily:"m;daily — reclama XP diaria.",rank:"m;rank — consulta el nivel.",afk:"m;afk [motivo] — activa AFK; m;back lo desactiva.",tip:"m;tip — muestra un consejo con comandos útiles.",
-      community:"Configura bienvenida, despedida, boosts y logs.",alliance:"Administra alianzas desde los formularios Añadir y Eliminar.",allianceadd:"Añade una alianza con nombre, invitación HTTPS y descripción.",allianceremove:"Elimina una alianza por su nombre exacto.",interactionrole:"Asigna roles mediante reacciones a un mensaje indicado por ID.",interactionadd:"Vincula un emoji y un rol a un mensaje.",interactionremove:"Elimina una regla por ID de mensaje y emoji.",giveaway:"Crea y finaliza sorteos con botones.",giveawaystart:"Crea un sorteo con canal, premio, duración y ganadores.",giveawayend:"Finaliza un sorteo usando el ID del mensaje.",
+      community:"Configura bienvenida, despedida, boosts y logs.",interactionrole:"Asigna roles mediante reacciones a un mensaje indicado por ID.",interactionadd:"Vincula un emoji y un rol a un mensaje.",interactionremove:"Elimina una regla por ID de mensaje y emoji.",giveaway:"Crea y finaliza sorteos con botones.",giveawaystart:"Crea un sorteo con canal, premio, duración y ganadores.",giveawayend:"Finaliza un sorteo usando el ID del mensaje.",
       security_center:"Abre el centro unificado con vistas de acciones manuales, protección automática y registros.",verification:"Configura CAPTCHA.", "security-config":"Configura anti-spam y canal trampa.",tagrole:"Configura rol por etiqueta.",ban:"Banea un miembro.",unban:"Retira un baneo.",
       embed:"Crea y edita embeds.",autoreact:"Configura autorreacciones.",placeholders:"Lista los placeholders.",dashboard:"Abre este panel."
     };
