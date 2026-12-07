@@ -333,10 +333,10 @@ export function mountWebPortal(app, client) {
       };
       const engagementRows = [...client.guilds.cache.keys()].map(guildId => getEngagementProfile(guildId, userId));
       const achievements = new Map();
-      const pets = new Set();
+      const pets = new Set();\n      const petDetails = new Map();
       for (const item of engagementRows) {
         for (const achievement of item.achievements || []) achievements.set(String(achievement.id || achievement.label), { id: achievement.id || achievement.label, label: achievement.label, emoji: achievement.emoji || "🏅" });
-        for (const pet of item.pets || []) pets.add(String(pet));
+        for (const pet of item.pets || []) pets.add(String(pet));\n        for (const pet of item.petDetails || []) petDetails.set(String(pet.id), pet);
       }
       const engagement = {
         messages: engagementRows.reduce((sum, item) => sum + (Number(item.messages) || 0), 0),
