@@ -80,15 +80,21 @@ function mergeLegacyWallet(target, source) {
  target.stats ||= {};
  for(const [key,value] of Object.entries(source.stats||{}))target.stats[key]=Math.max(Number(target.stats[key])||0,Number(value)||0);
 }
-if(Number(state.globalMigrationVersion||0)<1){
- for(const data of Object.values(state.guilds||{})){
-  for(const [uid,wallet] of Object.entries(data.users||{})){
-   state.globalUsers[uid] ||= {coins:350,inventory:{},cooldowns:{},dailyAt:0,stats:{}};
-   mergeLegacyWallet(state.globalUsers[uid],wallet);
+// Reconcile legacy per-guild wallets on every startup. The merge uses max values,
+ // never sums balances or inventory, so old snapshots cannot duplicate rewards.
+let legacyWalletsChanged=false;
+for(const data of Object.values(state.guilds||{})){
+ for(const [uid,wallet] of Object.entries(data.users||{})){
+  if(!state.globalUsers[uid]){
+   state.globalUsers[uid]={coins:350,inventory:{},cooldowns:{},dailyAt:0,stats:{}};
+   legacyWalletsChanged=true;
   }
+  const before=JSON.stringify(state.globalUsers[uid]);
+  mergeLegacyWallet(state.globalUsers[uid],wallet);
+  if(JSON.stringify(state.globalUsers[uid])!==before)legacyWalletsChanged=true;
  }
- state.globalMigrationVersion=1;
 }
+state.globalMigrationVersion=1;
 config.market={...defaultConfig.market,...(config.market||{})};
 config.cooldowns={...defaultConfig.cooldowns,...(config.cooldowns||{})};
 async function persistDocument(key,file,value){
@@ -99,7 +105,7 @@ async function persistDocument(key,file,value){
  writeLocal(file,value);
 }
 async function save(){await persistDocument("economy-state.json",STATE_PATH,state);}
-if(!state.globalMigrationSavedAt){state.globalMigrationSavedAt=Date.now();await save();}
+if(legacyWalletsChanged||!state.globalMigrationSavedAt){state.globalMigrationSavedAt=Date.now();await save();}
 async function saveConfig(){await persistDocument("economy-config.json",CONFIG_PATH,config);}
 function guild(g){state.guilds[g]||={users:{},marketChannelId:null,market:null,lastMarketCheck:0};return state.guilds[g];}
 function user(g,u){state.globalUsers ||= {};state.globalUsers[u]||={coins:350,inventory:{},cooldowns:{},dailyAt:0,stats:{jobs:0,mined:0,fished:0,gathered:0,crimes:0,sold:0,dailyClaims:0}};const x=state.globalUsers[u];x.coins=Number.isFinite(Number(x.coins))?Number(x.coins):350;x.inventory||={};x.cooldowns||={};x.dailyAt=Number(x.dailyAt)||0;x.stats||={};x.stats.jobs??=0;x.stats.mined??=0;x.stats.fished??=0;x.stats.gathered??=0;x.stats.archery??=0;x.stats.crimes??=0;x.stats.sold??=0;x.stats.dailyClaims??=0;x.job??=null;x.jobExpired??=false;x.upgrades||={};x.upgrades.rodLevel??=0;x.upgrades.bowLevel??=0;x.boosts||={};return x;}
