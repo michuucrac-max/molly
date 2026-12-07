@@ -525,8 +525,8 @@ export async function registerDashboard(client) {
     const dmCapableCommands = new Set(["help", "ping", "profile", "invite", "placeholders", "upload-file", "interact"]);
     for (const command of activeCommands) {
       if (dmCapableCommands.has(command.name)) {
-        command.integration_types = [0, 1]; // GUILD_INSTALL + USER_INSTALL
-        command.contexts = [0, 1, 2]; // GUILD + BOT_DM + PRIVATE_CHANNEL
+        command.integration_types = [0]; // GUILD_INSTALL (Molly como bot instalado)
+        command.contexts = [0, 1]; // GUILD + BOT_DM
       } else {
         command.integration_types = [0];
         command.contexts = [0];
