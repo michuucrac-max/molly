@@ -224,7 +224,7 @@ const SELF_ACTIONS = new Set(["cry","sleep","happy","confused"]);
 // Cada acción social se publica como un comando Slash independiente.
 // Las acciones individuales no solicitan destinatario; las demás requieren usuario.
 const actionSlashCommands = Object.entries(ACTION_DEFINITIONS).map(([action,[label]]) => {
- const commandName = action === "welcome" ? "welcome-member" : action;
+ const commandName = action;
  const builder = new SlashCommandBuilder()
   .setName(commandName)
   .setDescription((SELF_ACTIONS.has(action) ? "Acción individual: " : "Enviar a otra persona: ") + label.toLowerCase());
@@ -295,7 +295,7 @@ function findAction(raw){
 function buttons(action,senderId,targetId){return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_interact:"+action+":"+senderId+":"+targetId).setLabel("Corresponder").setStyle(ButtonStyle.Primary));}
 export async function handleInteractionFeatures(i){
  if(!i.isChatInputCommand())return false;
- const actionName=i.commandName==="welcome-member"?"welcome":i.commandName;
+ const actionName=i.commandName;
  const slashAction = ACTION_DEFINITIONS[actionName];
  if(slashAction){
   const action=actionName;
