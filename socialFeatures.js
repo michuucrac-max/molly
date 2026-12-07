@@ -130,17 +130,35 @@ export function isFollowing(followerId, targetId) {
   return ensureSocial(targetId).followers.includes(followerId);
 }
 export function getSocialUpdates(userId) {
-  return ensureSocial(userId).updates.slice(-20).reverse().map(item => ({ id: item.id, text: item.text, createdAt: item.createdAt }));
+  const p = ensureSocial(userId), now = Date.now();
+  const active = p.updates.filter(item => !item.deletedAt && now < (Number(item.expiresAt) || Number(item.createdAt) + 86400000));
+  if (active.length !== p.updates.length) { p.updates = active; writeJson(SOCIAL_PATH, social); }
+  return active.slice(-20).reverse().map(item => ({ id: item.id, text: item.text, attachments: Array.isArray(item.attachments) ? item.attachments : [], createdAt: item.createdAt, expiresAt: Number(item.expiresAt) || Number(item.createdAt) + 86400000 }));
 }
-export function publishSocialUpdate(userId, text) {
+export function publishSocialUpdate(userId, text, attachments = []) {
   const value = String(text || "").replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 280);
-  if (value.length < 2) throw new Error("La actualización debe tener al menos 2 caracteres.");
-  const p = ensureSocial(userId);
-  const update = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), text: value, createdAt: Date.now() };
-  p.updates.push(update);
-  p.updates = p.updates.slice(-20);
+  if (value.length < 2 && !attachments.length) throw new Error("Escribí una novedad o adjuntá una imagen.");
+  const p = ensureSocial(userId), now = Date.now();
+  const update = { id: now.toString(36) + Math.random().toString(36).slice(2, 8), text: value, attachments, createdAt: now, expiresAt: now + 86400000 };
+  p.updates.push(update); p.updates = p.updates.filter(item => !item.deletedAt && now < (Number(item.expiresAt) || Number(item.createdAt) + 86400000)).slice(-20);
   writeJson(SOCIAL_PATH, social);
   return { ...update, followers: p.followers.slice() };
+}
+export function editSocialUpdate(userId, updateId, text, attachments) {
+  const p = ensureSocial(userId), item = p.updates.find(entry => entry.id === String(updateId));
+  if (!item || item.deletedAt || Date.now() >= (Number(item.expiresAt) || Number(item.createdAt) + 86400000)) throw new Error("La novedad ya no está disponible.");
+  const value = String(text ?? item.text).replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, 280);
+  const nextAttachments = attachments === undefined ? (item.attachments || []) : attachments;
+  if (value.length < 2 && !nextAttachments.length) throw new Error("Escribí una novedad o adjuntá una imagen.");
+  item.text = value; item.attachments = nextAttachments; item.editedAt = Date.now();
+  writeJson(SOCIAL_PATH, social);
+  return { id:item.id, text:item.text, attachments:item.attachments||[], createdAt:item.createdAt, expiresAt:item.expiresAt };
+}
+export function deleteSocialUpdate(userId, updateId) {
+  const p = ensureSocial(userId), before = p.updates.length;
+  p.updates = p.updates.filter(item => item.id !== String(updateId));
+  if (p.updates.length === before) throw new Error("La novedad ya no está disponible.");
+  writeJson(SOCIAL_PATH, social); return true;
 }
 export function getSocialConnections(userId, kind) {
   const p = ensureSocial(userId);
