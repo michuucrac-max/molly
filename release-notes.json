@@ -537,7 +537,7 @@
     "description": "• Se amplía la ilustración principal de Molly en la portada, sin modificar el banner decorativo.\\n• La barra superior oculta el acceso de la sección en la que ya te encuentras y centra los emojis.\\n• El menú de Perfil ahora incluye un submenú Legal con términos, privacidad y documentación, además de desplazamiento cuando hay muchas opciones.\\n• Se unifica la navegación en el dashboard y se conserva su control de sesión.\\n• Se corrige el posicionamiento superior de la barra en el top económico.\\n• Las mascotas del perfil muestran solo su emoji; al pulsarlo se abre la ficha con nombre, método y probabilidad de obtención."
   },
   "0.40.78": {
-    "title": "Centro privado de desarrolladores y alineación de inicio",
-    "description": "• Se añade una ventana privada en el perfil de los desarrolladores verificados con visitas de la web, actividad del bot, servidores, miembros, latencia, uso de memoria y actividad de AutoMod.\\n• Se contabilizan las visitas HTML sin almacenar direcciones IP y las acciones AutoMod acumuladas.\\n• Se corrige la distribución de las tarjetas de la página principal para mantenerlas alineadas en diseños y pantallas diferentes.\\n• La meta de la insignia AutoMod queda pendiente de configurar para mostrar el progreso restante con precisión."
+    "title": "Molly: versión estable",
+    "description": "Creemos que esta ya es la versión estable de Molly. A partir de ahora, nuestro objetivo será mantener su buen funcionamiento, ofrecer una experiencia confiable y corregir cualquier problema que pueda aparecer."
   }
 }
