@@ -97,7 +97,7 @@ for(const data of Object.values(state.guilds||{})){
 }
 state.globalMigrationVersion=1;
 config.market={...defaultConfig.market,...(config.market||{})};
-config.cooldowns={...defaultConfig.cooldowns,...(config.cooldowns||{})};for(const key of ["mine","fish","archery"])if(config.cooldowns[key]===600000)config.cooldowns[key]=300000;
+config.cooldowns={...defaultConfig.cooldowns,...(config.cooldowns||{})};for(const key of ["mine","fish","archery"])if(config.cooldowns[key]===600000)config.cooldowns[key]=300000;for(const key of ["mine","fish","archery"])if(config.cooldowns[key]===600000)config.cooldowns[key]=300000;
 async function persistDocument(key,file,value){
  if(isDatabaseReady()){
   try { await setStoredJson(key,value); }
