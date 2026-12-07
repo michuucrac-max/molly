@@ -344,7 +344,7 @@ export function mountWebPortal(app, client) {
         messages: engagementRows.reduce((sum, item) => sum + (Number(item.messages) || 0), 0),
         commands: engagementRows.reduce((sum, item) => sum + (Number(item.commands) || 0), 0),
         achievements: [...achievements.values()],
-        pets: [...pets]
+        pets: [...pets], petDetails: [...petDetails.values()]
       };
       const community = await loadCommunity();
       const publicBadges = [...(isVerifiedDeveloperProfile(user.id)?.badges || [])];
