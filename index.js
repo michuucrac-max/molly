@@ -52,6 +52,7 @@ import {
 } from "./logic.js";
 
 import { economySlashCommands, handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handleEconomyDashboardInteraction, startEconomyEvents, stopEconomyEvents } from "./economyFeatures.js";
+import { raceSlashCommands, handleRaceSlash, handleRacePrefix, handleRaceInteraction } from "./raceFeatures.js";
 
 import {
     registerDashboard,
@@ -437,7 +438,7 @@ client.once(
         await initializeDatabase();
         try {
             const economyNames = new Set(["economy", "work", "upgrade", "boost", "crime", "prank", "courier", "vault", "museum"]);
-            const commands = economySlashCommands.filter(command => economyNames.has(command.name));
+            const commands = [...economySlashCommands.filter(command => economyNames.has(command.name)), ...raceSlashCommands];
             for (const guild of readyClient.guilds.cache.values()) {
                 const registered = await guild.commands.fetch();
                 for (const command of commands) {
@@ -626,7 +627,7 @@ client.on(
             const economyContent = message.content.slice(getGuildPrefix(message.guild.id).length).trim().split(/\s+/);
             const economyCommand = (economyContent.shift() || "").toLowerCase();
             if (["prefix","prefijo"].includes(economyCommand)) { await message.reply("⚙️ Para cambiar el prefijo usa **/prefix**."); return; }
-            try { if (await handleEconomyPrefix(message, economyCommand, economyContent)) return; }
+            try { if (await handleRacePrefix(message, economyCommand, economyContent)) return; if (await handleEconomyPrefix(message, economyCommand, economyContent)) return; }
             catch (error) { console.error("[MOLLY] Error en economía con prefijo:", error); await message.reply("❌ No pude completar esa acción económica.").catch(() => {}); return; }
         }
 
@@ -857,6 +858,8 @@ client.on(
 
         if (interaction.isChatInputCommand()) {
             try {
+                const raceHandled = await handleRaceSlash(interaction);
+                if (raceHandled) return;
                 const economyHandled = await handleEconomySlash(interaction);
                 if (economyHandled) return;
                 const handledSlash = await handleSlashCommand(interaction);
@@ -874,6 +877,7 @@ client.on(
 
         // Menús y botones interactivos de la economía.
         try {
+            if (await handleRaceInteraction(interaction)) return;
             if (await handleEconomyComponent(interaction)) return;
         } catch (error) {
             console.error("[MOLLY] Error en componente de economía:", error);
