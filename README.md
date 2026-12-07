@@ -177,3 +177,10 @@ Solo las acciones sociales individuales (`/hug`, `/kiss`, `/pat`, `/cuddle`, `/w
 - `/alliances intake`, `/alliances output` y `/alliances template` configuran la recepción, publicación y plantilla de anuncios de alianza.
 - `/automessage add` permite configurar respuestas por canal, frase y rol; `/automessage list` y `/automessage remove` administran las reglas.
 - Las plantillas de alianza aceptan `Servidor:`, `Invitación:`, `Descripción:` y `Responsable:`.
+
+
+## Razas y plantillas de alianza (0.40.70)
+
+- El catálogo contiene 20 razas y siete rarezas. Dragón y Nacido del Vacío son Etéreos; Kitsune es Mítico; Ángel es Raro.
+- Las mutaciones disponibles son Radiante, Umbría, Cristalina, Lunar, Astral, Solar, Infernal, Divina, Ancestral y Prismática.
+- Las alianzas aceptan mensajes Markdown decorados, banners ASCII, nombres destacados en negrita y enlaces de invitación incrustados. Para reconocer el servidor con mayor precisión, incluye su nombre oficial en negrita y el enlace de invitación.
