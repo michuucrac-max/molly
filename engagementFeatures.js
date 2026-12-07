@@ -328,7 +328,8 @@ export function recordEngagement(guildId,userId,kind){
 }
 export function getEngagementProfile(guildId,userId){
  const u=guildData(guildId).engagement?.[userId]||{messages:0,commands:0,achievements:[],pets:[]};
- return {messages:u.messages||0,commands:u.commands||0,achievements:(u.achievements||[]).map(id=>ACHIEVEMENTS.find(a=>a.id===id)).filter(Boolean),pets:u.pets||[]};
+ const catalog={"🐥":{id:"chick",name:"Pollito",emoji:"🐥",probability:"100% al enviar tu primer mensaje",method:"Se obtiene al desbloquear el logro «Primera charla»."},"🐱":{id:"cat",name:"Gatito",emoji:"🐱",probability:"100% al llegar a 50 mensajes",method:"Se obtiene al desbloquear «Parte de la comunidad»."},"🐰":{id:"bunny",name:"Conejito",emoji:"🐰",probability:"100% al llegar a 250 mensajes",method:"Se obtiene al desbloquear «Corazón del servidor»."},"🦊":{id:"fox",name:"Zorrito",emoji:"🦊",probability:"100% al usar 25 comandos",method:"Se obtiene al desbloquear «Explorador de Molly»."}};
+ return {messages:u.messages||0,commands:u.commands||0,achievements:(u.achievements||[]).map(id=>ACHIEVEMENTS.find(a=>a.id===id)).filter(Boolean),pets:u.pets||[],petDetails:(u.pets||[]).map(p=>catalog[p]||{id:p,name:p,emoji:p,probability:"No disponible",method:"Mascota registrada en tu historial."})};
 }
 
 export function engagementDashboardRows(guildId,target){
