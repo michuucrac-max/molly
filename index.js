@@ -88,7 +88,7 @@ import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServ
 // =========================================================
 
 const TOKEN = process.env.TOKEN;
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
 const GIF_TOKEN = process.env.GIF_TOKEN;
 let voiceXpInterval = null;
@@ -409,7 +409,7 @@ app.get("/ready", (_req, res) => {
     });
 });
 
-const httpServer = app.listen(PORT, () => {
+const httpServer = app.listen(PORT, '0.0.0.0', () => {
 
     console.log(
         `[MOLLY] 🌐 Servidor activo en puerto ${PORT}`
