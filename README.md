@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.56**
+**Versión actual: 0.40.57**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -67,6 +67,13 @@ AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estricta
 - No publiques tokens, credenciales, cookies ni claves de entorno.
 - Verifica los permisos y la jerarquía de roles antes de habilitar sanciones automáticas.
 
+## Versión 0.40.57
+
+- Molly mantiene el catálogo global y habilita comandos compatibles en mensajes directos.
+- En DMs funcionan `/help`, `/ping`, `/profile`, `/invite`, `/placeholders`, `/upload-file` y `/interact`.
+- Las funciones que necesitan servidor (moderación, eventos, tickets, economía y ajustes) siguen limitadas al servidor.
+- Las interacciones sociales ya no exigen pertenecer al mismo servidor para usarse en un DM con Molly.
+
 ## Versión 0.40.56
 
 - Bienvenida, despedida y anuncios de boosts se agrupan bajo `/events`.
@@ -132,3 +139,7 @@ Cada servidor puede crear hasta 20 formularios independientes desde Comunidad �
 - `/events boost configure`: canal y mensaje de anuncios de boosts.
 
 Estos comandos complementan `/dashboard`; el panel conserva la edición visual completa de mensajes y embeds. Solo pueden usarlos administradores y staff con permisos de Administrador, Gestionar servidor, Gestionar mensajes, Gestionar roles o Moderar miembros. La misma autorización se aplica a crear, editar, publicar y eliminar formularios desde Discord y la web.
+
+### Uso de Molly fuera de servidores
+
+Los comandos personales se pueden invocar en un mensaje directo con Molly: `/help`, `/ping`, `/profile`, `/invite`, `/placeholders`, `/upload-file` y `/interact gestos` o `/interact expresiones`. Los comandos de configuración y administración permanecen disponibles dentro de servidores porque requieren canales, roles o permisos de ese servidor.
