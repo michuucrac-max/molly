@@ -20,7 +20,7 @@ import {
 } from "discord.js";
 
 import express from "express";
-import { mountWebPortal, recordServerBump, recordServerMetric, recordServerRegistration } from "./webPortal.js";
+import { mountWebPortal, recordServerBump, recordServerMetric, recordServerRegistration, recordWebsiteVisit } from "./webPortal.js";
 import { flushProfileToGitHub } from "./githubStorage.js";
 import { closeDatabase } from "./database.js";
 import { flushSocialStorage } from "./socialFeatures.js";
@@ -284,6 +284,14 @@ const client = new Client({
 const app = express();
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "10mb" }));
+
+// Count public HTML page views for the private developer dashboard (no IPs or personal identifiers stored).
+app.use((req, _res, next) => {
+    const acceptsHtml = Boolean(req.accepts("html"));
+    const isPage = req.method === "GET" && acceptsHtml && !req.path.startsWith("/api/") && !/\\.[a-z0-9]{2,8}$/i.test(req.path);
+    if (isPage) recordWebsiteVisit(req.path).catch(error => console.error("[MOLLY][WEB-METRICS]", error.message));
+    next();
+});
 
 // Public website assets. Express serves public/index.html at /.
 app.use(express.static(path.join(__dirname, "public"), {
