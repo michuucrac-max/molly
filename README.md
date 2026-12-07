@@ -32,7 +32,7 @@ Los antiguos comandos administrativos **`/mod`**, **`/automod`**, **`/counter`**
 - `/counter` y `/counting`: contadores y juego de conteo.
 - `/tickets`, `/apply` e `/invites`: tickets, formularios e invitaciones.
 - `/automod` no se publica por separado porque sus controles se concentran en el centro de seguridad del dashboard.
-- Las interacciones sociales se ejecutan mediante `/interact gestos` o `/interact expresiones`; `/welcome` se reserva para configurar mensajes de bienvenida del servidor.
+- Las interacciones sociales se ejecutan mediante `/interact gestos` o `/interact expresiones`; los eventos del servidor se configuran con `/events`.
 
 El panel `/dashboard` conserva sus botones, selectores y formularios como alternativa visual. No se publican aliases Slash para repetir estas acciones.
 
@@ -125,11 +125,10 @@ Cada servidor puede mantener hasta 20 formularios independientes. Cada formulari
 Cada servidor puede crear hasta 20 formularios independientes desde Comunidad → Formularios. Cada uno mantiene sus propias preguntas, enlace web, canal de publicación y canal privado de respuestas. Crear y administrar formularios requiere permisos de administrador o staff; el creador autorizado y los administradores pueden modificarlos o eliminarlos. Al eliminar un formulario, Molly retira su panel publicado y borra sus respuestas y sesiones. La limpieza automática elimina formularios inactivos durante 90 días, respuestas con más de 90 días y sesiones sin terminar después de 24 horas; también depura registros antiguos de invitaciones.
 
 
-### Comandos independientes de comunidad
+### Eventos de comunidad agrupados
 
-- `/welcome configurar`: canal, mensaje, modalidad pública/privada y rol automático.
-- `/welcome privada`: personaliza el mensaje privado de bienvenida.
-- `/goodbye configurar`: canal, mensaje y rol de despedida.
-- `/boost-config configurar`: canal, mensaje y rol para anuncios de boosts.
+- `/events welcome configure` y `/events welcome private`: mensajes de bienvenida.
+- `/events goodbye configure`: canal y mensaje de despedida.
+- `/events boost configure`: canal y mensaje de anuncios de boosts.
 
 Estos comandos complementan `/dashboard`; el panel conserva la edición visual completa de mensajes y embeds. Solo pueden usarlos administradores y staff con permisos de Administrador, Gestionar servidor, Gestionar mensajes, Gestionar roles o Moderar miembros. La misma autorización se aplica a crear, editar, publicar y eliminar formularios desde Discord y la web.
