@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const VERSION="0.40.62";
+const VERSION="0.40.63";
 function releaseKey(data){return "molly_release_seen_"+String(data?.version||VERSION);}
 let latestData={version:VERSION,title:"Interacciones Slash y bump separado",description:"Usa /hug, /kiss, /cuddle y más acciones directas. Las estadísticas se sincronizan con los perfiles web y de Discord. Los bumps de DISBOARD actualizan el recordatorio del servidor, pero no el contador de Molly Servers. /bump solo registra servidores verificados en el directorio. El dashboard de Discord tiene una vista general renovada y Molly escucha la configuración de AutoMod nativo."};
 function show(data,force=false){
