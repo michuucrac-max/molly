@@ -1032,7 +1032,8 @@ export function mountWebPortal(app, client) {
           banner,
           memberCount: Number.isFinite(guild.memberCount) ? guild.memberCount : 0,
           installed: true,
-          registered: Boolean(directory.servers?.[guildId]?.verifiedAt)
+          registered: Boolean(directory.servers?.[guildId]?.verifiedAt),
+          registeredByYou: Boolean(directory.servers?.[guildId]?.verifiedAt && String(directory.servers[guildId].registeredBy || directory.servers[guildId].ownerId || "") === userId)
         });
       }
       console.info("[MOLLY][DASHBOARD][GUILDS] Resultado", {
