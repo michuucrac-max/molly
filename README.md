@@ -147,3 +147,7 @@ Los comandos personales se pueden invocar en un mensaje directo con Molly: `/hel
 ### Instalación en servidores y cuentas de usuario
 
 Molly publica sus comandos mediante el endpoint global de Discord. Los comandos personales (ayuda, perfil, invitación, archivos y acciones sociales) admiten los tipos de instalación `GUILD_INSTALL` y `USER_INSTALL`, con contextos de servidor, DM y conversación privada. Los comandos que necesitan canales, roles, miembros o permisos del servidor siguen limitados a la instalación en servidores. Para ofrecer ambas opciones, activa **Guild Install** y **User Install** en Discord Developer Portal → Installation; el enlace de instalación debe incluir `applications.commands` y, para añadir el bot al servidor, también el scope `bot`.
+
+### Alcance de los comandos de Molly
+
+Solo las acciones sociales individuales (`/hug`, `/kiss`, `/pat`, `/cuddle`, `/wave`, `/dance`, `/cry`, `/happy`, etc.) se registran como comandos globales de Discord y admiten instalación en servidor o en cuenta de usuario. Los comandos de administración, moderación, comunidad, economía, perfiles y configuración se registran por servidor; no se publican globalmente ni se muestran al instalar Molly solo en una cuenta.
