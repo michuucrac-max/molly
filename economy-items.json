@@ -222,5 +222,69 @@
     "sell": 130,
     "rarity": "Raro",
     "description": "Materiales para ampliar tu bolsa de explorador."
+  },
+  "astral_bow": {
+    "name": "Arco de luz rúnica",
+    "emoji": "🏹",
+    "price": 380,
+    "sell": 95,
+    "rarity": "Poco común",
+    "description": "Un arco mágico para desafíos de dianas rúnicas."
+  },
+  "gold_ore": {
+    "name": "Mineral de oro",
+    "emoji": "🟡",
+    "price": 0,
+    "sell": 240,
+    "rarity": "Raro",
+    "description": "Una veta dorada de las cavernas."
+  },
+  "crystal_shard": {
+    "name": "Fragmento de cristal",
+    "emoji": "💎",
+    "price": 0,
+    "sell": 195,
+    "rarity": "Poco común",
+    "description": "Un cristal de vetas luminosas."
+  },
+  "ancient_gem": {
+    "name": "Gema ancestral",
+    "emoji": "🔮",
+    "price": 0,
+    "sell": 680,
+    "rarity": "Épico",
+    "description": "Una gema antigua de las profundidades."
+  },
+  "target_medal": {
+    "name": "Medalla de diana",
+    "emoji": "🎯",
+    "price": 0,
+    "sell": 130,
+    "rarity": "Poco común",
+    "description": "Una medalla de los desafíos rúnicos."
+  },
+  "rune_fragment": {
+    "name": "Fragmento rúnico",
+    "emoji": "🔹",
+    "price": 0,
+    "sell": 290,
+    "rarity": "Raro",
+    "description": "Un fragmento de las dianas encantadas."
+  },
+  "bow_upgrade_kit": {
+    "name": "Kit de mejora de arco",
+    "emoji": "🧰",
+    "price": 820,
+    "sell": 160,
+    "rarity": "Raro",
+    "description": "Materiales para mejorar el arco rúnico."
+  },
+  "focus_charm": {
+    "name": "Amuleto de concentración",
+    "emoji": "✨",
+    "price": 300,
+    "sell": 65,
+    "rarity": "Poco común",
+    "description": "Potencia los desafíos de dianas durante un rato."
   }
 }
