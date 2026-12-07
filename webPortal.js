@@ -18,12 +18,15 @@ const SESSION_KEY = "molly-web-sessions.json";
 const DIRECTORY_KEY = "molly-server-directory.json";
 const METRICS_KEY = "molly-server-metrics.json";
 const FANARTS_KEY = "molly-fanarts.json";
+const DEVELOPER_METRICS_KEY = "molly-developer-metrics.json";
 const SESSION_TTL = 7 * 24 * 60 * 60 * 1000;
 const BUMP_COOLDOWN = 2 * 60 * 60 * 1000;
 let sessionCache = null;
 let directoryCache = null;
 let metricsCache = null;
 let fanartsCache = null;
+let developerMetricsCache = null;
+let developerMetricsWrite = Promise.resolve();
 let sessionWrite = Promise.resolve();
 let directoryWrite = Promise.resolve();
 let portalClient = null;
@@ -120,6 +123,71 @@ async function saveFanarts() {
   if (!isDatabaseReady()) throw new Error("La base de datos no está disponible.");
   await setStoredJson(FANARTS_KEY, fanartsCache || { items: {} });
 }
+
+async function loadDeveloperMetrics() {
+  if (developerMetricsCache) return developerMetricsCache;
+  const stored = await getStoredJson(DEVELOPER_METRICS_KEY, { days: {} });
+  developerMetricsCache = stored && typeof stored === "object" && !Array.isArray(stored) && stored.days
+    ? stored : { days: {} };
+  return developerMetricsCache;
+}
+async function saveDeveloperMetrics() {
+  if (!isDatabaseReady()) return;
+  const snapshot = structuredClone(developerMetricsCache || { days: {} });
+  developerMetricsWrite = developerMetricsWrite.catch(() => {}).then(() => setStoredJson(DEVELOPER_METRICS_KEY, snapshot));
+  await developerMetricsWrite;
+}
+export async function recordWebsiteVisit(pathname = "/") {
+  if (!isDatabaseReady()) return false;
+  const data = await loadDeveloperMetrics();
+  const today = utcDay();
+  const day = data.days[today] ||= { views: 0, pages: {} };
+  day.views = (Number(day.views) || 0) + 1;
+  const page = safeText(pathname, 120) || "/";
+  day.pages[page] = (Number(day.pages[page]) || 0) + 1;
+  const oldDays = Object.keys(data.days).sort();
+  while (oldDays.length > 90) delete data.days[oldDays.shift()];
+  await saveDeveloperMetrics();
+  return true;
+}
+async function getDeveloperMetrics(client) {
+  const website = await loadDeveloperMetrics();
+  const today = utcDay();
+  let websiteViews = 0, websiteViewsToday = 0;
+  const pageTotals = {};
+  for (const [date, day] of Object.entries(website.days || {})) {
+    const views = Math.max(0, Number(day.views) || 0);
+    websiteViews += views;
+    if (date === today) websiteViewsToday = views;
+    for (const [page, count] of Object.entries(day.pages || {})) pageTotals[page] = (pageTotals[page] || 0) + Math.max(0, Number(count) || 0);
+  }
+  const serverMetrics = await loadMetrics();
+  const botTotals = { messages: 0, joins: 0, leaves: 0, bumps: 0 };
+  for (const guild of Object.values(serverMetrics.guilds || {})) {
+    for (const day of Object.values(guild.days || {})) {
+      for (const key of Object.keys(botTotals)) botTotals[key] += Math.max(0, Number(day[key]) || 0);
+    }
+  }
+  const moderation = await getStoredJson("moderation-data.json", { guilds: {} }).catch(() => ({ guilds: {} }));
+  let automodActions = 0;
+  for (const guild of Object.values(moderation?.guilds || {})) {
+    automodActions += (Array.isArray(guild.cases) ? guild.cases : []).filter(entry => /automod|anti-raid|automática/i.test(String(entry.action || ""))).length;
+  }
+  const config = JSON.parse(readFileSync(new URL("./developers.json", import.meta.url), "utf8"));
+  const guildCount = client.isReady() ? client.guilds.cache.size : 0;
+  const memberCount = client.isReady() ? client.guilds.cache.reduce((sum, guild) => sum + (Number(guild.memberCount) || 0), 0) : 0;
+  const enabledAutoModGuilds = client.isReady() ? [...client.guilds.cache.values()].filter(guild => {
+    try { return getAutoModerationDashboardSettings(guild.id).enabled || getAutoModerationDashboardSettings(guild.id).raidEnabled; } catch { return false; }
+  }).length : 0;
+  return {
+    website: { views: websiteViews, viewsToday: websiteViewsToday, topPages: Object.entries(pageTotals).sort((a,b) => b[1]-a[1]).slice(0,8).map(([path,views]) => ({ path, views })) },
+    bot: { guilds: guildCount, members: memberCount, uptimeSeconds: Math.floor(process.uptime()), latencyMs: client.isReady() && Number.isFinite(client.ws.ping) ? Math.max(0, Math.round(client.ws.ping)) : null, memoryMb: Math.round(process.memoryUsage().rss / 1024 / 1024), ...botTotals },
+    automod: { actions: automodActions, enabledGuilds: enabledAutoModGuilds },
+    automodBadgeTarget: Number(config.developers?.find(item => item.verified && String(item.id) === String(client.__mollyDeveloperViewerId))?.automodBadgeTarget) || null,
+    collectedAt: new Date().toISOString()
+  };
+}
+
 function isMollyDeveloper(userId) {
   try {
     const data = JSON.parse(readFileSync(new URL("./developers.json", import.meta.url), "utf8"));
@@ -224,6 +292,21 @@ function validHttps(value) {
 
 export function mountWebPortal(app, client) {
   portalClient = client;
+  app.get("/api/developer/metrics", requireSession, async (req, res) => {
+    const developerId = String(req.mollySession.user.id);
+    if (!isMollyDeveloper(developerId)) return res.status(403).json({ error: "Acceso reservado al equipo de desarrollo." });
+    try {
+      const metrics = await getDeveloperMetrics(client);
+      const config = JSON.parse(readFileSync(new URL("./developers.json", import.meta.url), "utf8"));
+      const developer = (config.developers || []).find(item => String(item.id) === developerId && item.verified === true);
+      metrics.automodBadgeTarget = Number(developer?.automodBadgeTarget) > 0 ? Number(developer.automodBadgeTarget) : null;
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+      return res.json({ ok: true, metrics });
+    } catch (error) {
+      console.error("[MOLLY][DEVELOPER][METRICS]", error.message);
+      return res.status(503).json({ error: "No se pudieron cargar las métricas de desarrollo." });
+    }
+  });
   // /api/public-release se sirve desde index.js y lee package.json + release-notes.json.
   app.get("/my-profile", async (req, res) => {
     try {
