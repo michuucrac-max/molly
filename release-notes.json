@@ -479,5 +479,9 @@
   "0.40.63": {
     "title": "Contenido del manual visible otra vez",
     "description": "• Se corrige la capa visual del fondo estacional que estaba cubriendo los bloques y secciones del manual.\n• Se conserva el fondo de temporada, pero el contenido vuelve a mostrarse por encima.\n• Se sincroniza la versión pública de la documentación y su copia del repositorio."
+  },
+  "0.40.64": {
+    "title": "Perfiles accesibles desde la clasificación y Social",
+    "description": "• La clasificación global ahora muestra los nombres y avatares disponibles de Discord, con respaldo de las identidades guardadas en Molly.\\n• Cada fila del top es pulsable y abre directamente el perfil de la persona.\\n• Social incorpora el botón «Ver a quienes sigo» con una lista de perfiles y accesos directos.\\n• Se conserva el sistema de seguimiento y las conexiones existentes."
   }
 }
