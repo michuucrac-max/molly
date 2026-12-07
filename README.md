@@ -6,17 +6,17 @@ Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, 
 
 ## Enlaces
 
-- Manual: https://mitty-stoz.onrender.com/help
-- Dashboard web: https://mitty-stoz.onrender.com/dashboard
-- Directorio: https://mitty-stoz.onrender.com/servers
-- Sitio: https://mitty-stoz.onrender.com/
+- Manual: https://molly.go.altare.global/help
+- Dashboard web: https://molly.go.altare.global/dashboard
+- Directorio: https://molly.go.altare.global/servers
+- Sitio: https://molly.go.altare.global/
 - Repositorio: https://github.com/michuucrac-max/molly
 
 ## Presencia en Google y SEO
 
 - La página pública incluye título, descripción, URL canónica y datos estructurados para que los buscadores identifiquen Molly.
-- `https://mitty-stoz.onrender.com/robots.txt` indica qué rutas pueden rastrearse y enlaza el sitemap.
-- `https://mitty-stoz.onrender.com/sitemap.xml` enumera las páginas públicas principales.
+- `https://molly.go.altare.global/robots.txt` indica qué rutas pueden rastrearse y enlaza el sitemap.
+- `https://molly.go.altare.global/sitemap.xml` enumera las páginas públicas principales.
 - Para solicitar indexación, el propietario debe añadir el sitio en Google Search Console y completar la verificación de propiedad. La indexación depende de Google y puede tardar.
 
 ## Administración en Discord
@@ -38,7 +38,7 @@ Los antiguos comandos administrativos **`/mod`**, **`/automod`**, **`/counter`**
 - `/embed` y `/autoreact`: creador de embeds y autorreacciones.
 - `/counter` y `/counting`: contadores y juego de conteo.
 - `/tickets`, `/apply` e `/invites`: tickets, formularios e invitaciones.
-- `/automod` no se publica por separado porque sus controles se concentran en el centro de seguridad del dashboard.
+- `/automod` está retirado del registro. La protección automática se administra desde `/dashboard → Seguridad y moderación`; `/security-config` conserva los ajustes personalizados disponibles.
 - Las interacciones sociales se ejecutan con comandos individuales como `/hug`, `/kiss`, `/wave` y `/highfive`; los eventos del servidor se configuran con `/events`.
 
 El panel `/dashboard` conserva sus botones, selectores y formularios como alternativa visual. No se publican aliases Slash para repetir estas acciones.
