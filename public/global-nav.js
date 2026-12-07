@@ -16,7 +16,7 @@
       .molly-global-links>a:hover,.molly-profile-trigger:hover{background:#ed9dcc25;border-color:#ff9ed277;transform:translateY(-1px)}
       .molly-profile{position:relative;z-index:1002}
       .molly-profile-trigger{display:flex;align-items:center;gap:8px;min-height:42px;padding:5px 10px;border:1px solid #ffffff25;border-radius:14px;background:#ffffff0b;color:#fff5ff;font:inherit;cursor:pointer}
-      .molly-profile-trigger img{width:29px;height:29px;border-radius:50%;object-fit:cover}
+      .molly-profile-trigger img{width:29px;height:29px;border-radius:50%;object-fit:cover}\n      .molly-profile>.account{position:relative;display:flex;align-items:center}\n      .molly-profile>.account summary{display:flex;align-items:center;gap:8px;min-height:42px;padding:5px 10px;border:1px solid #ffffff25;border-radius:14px;background:#ffffff0b;color:#fff5ff;cursor:pointer}\n      .molly-profile>.account summary img{width:29px;height:29px;border-radius:50%;object-fit:cover}\n      .molly-profile>.account .profile-menu{position:absolute;right:0;top:calc(100% + 9px);z-index:1003;max-height:min(70vh,560px);overflow-y:auto;background:#21152f;border:1px solid #ffffff30;border-radius:15px;padding:8px;box-shadow:0 18px 50px #000b}
       .molly-profile-menu{position:absolute;right:0;top:calc(100% + 9px);z-index:1003;width:min(270px,calc(100vw - 24px));max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bd91cf #21152f;padding:8px;border:1px solid #ffffff30;border-radius:15px;background:#21152f;box-shadow:0 18px 50px #000b;backdrop-filter:blur(20px)}
       .molly-profile-menu[hidden],.molly-profile-menu [hidden]{display:none!important}
       .molly-profile-menu a,.molly-profile-menu button{display:block;width:100%;padding:10px 11px;border:0;border-radius:9px;background:transparent;color:#fff5ff;text-align:left;text-decoration:none;font:inherit;cursor:pointer}
@@ -78,7 +78,6 @@
     const menu = header.querySelector("#molly-profile-menu");
     trigger.remove();
     menu.remove();
-    dashboardAccount.classList.remove("hidden");
     profile.append(dashboardAccount);
     if (oldHeader && oldHeader !== header) oldHeader.remove();
   }
