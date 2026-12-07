@@ -522,7 +522,7 @@ export async function registerDashboard(client) {
 
     // Los comandos aptos para uso personal también se habilitan en DMs.
     // Las funciones que dependen de canales, roles o ajustes del servidor permanecen solo en GUILD.
-    const dmCapableCommands = new Set(["help", "ping", "profile", "invite", "placeholders", "upload-file", "interact"]);
+    const dmCapableCommands = new Set(["help", "ping", "profile", "invite", "placeholders", "upload-file", "hug", "kiss", "pat", "cuddle", "slap", "handhold", "bite", "poke", "wave", "dance", "blush", "cry", "smile", "bonk", "cheer", "laugh", "wink", "nom", "love", "boop", "comfort", "celebrate", "salute", "welcome-member", "thank", "highfive", "spin", "carry", "feed", "shrug", "facepalm", "stare", "handshake", "fistbump", "nuzzle", "pout", "nod", "clap", "happy", "confused", "scared", "sleep"]);
     for (const command of activeCommands) {
       if (dmCapableCommands.has(command.name)) {
         command.integration_types = [0]; // GUILD_INSTALL (Molly como bot instalado)
