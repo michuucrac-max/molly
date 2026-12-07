@@ -144,7 +144,7 @@ const missionChallenges={
  vault:[{question:"La bóveda muestra tres runas: sol, luna y estrella.",options:["Sigues el orden grabado en la pared","Pulsas todas a la vez","Eliges una al azar"],correct:0},{question:"El segundo acertijo habla de la luz que aparece de noche.",options:["La luna","El sol","La antorcha"],correct:0},{question:"La cerradura final pide la runa que guía a los viajeros.",options:["La estrella","La piedra","La nube"],correct:0}],
  museum:[{question:"La vitrina vacía conserva polvo con forma de espiral.",options:["Revisas las pistas de la exposición","Cierras el museo","Acusas al primer visitante"],correct:0},{question:"Una etiqueta menciona una fecha y una constelación.",options:["Buscas la sala de astronomía","Vas a la cafetería","Ignoras la etiqueta"],correct:0},{question:"Encuentras la pieza en una sala de restauración.",options:["Avisas al equipo del museo","Te la guardas","La cambias de sitio"],correct:0}]
 };
-const actionEvents={archery:["🏹 ¡Diana encantada!","El tablero de runas ha cambiado. Resuelve el patrón para ganar una medalla."],work:["🧹 ¡Turno inesperado!","Surgió una tarea urgente. Elegí la mejor respuesta en cada situación para completar el turno."],mine:["💎 ¡Veta inestable!","Encontraste una veta brillante. Reaccioná siguiendo la secuencia."],fish:["🐋 ¡Un pez gigante!","Algo enorme roza tu bote. ¡Respondé rápido siguiendo la secuencia!"],gather:["🌱 ¡Hallazgo en el bosque!","Una criatura curiosa protege las plantas. Seguí la secuencia para acercarte."],crime:["🕵️ ¡Giro inesperado!","La aventura cambió de rumbo. Resolvé la secuencia para salir bien parado."]};
+const actionEvents={archery:["🏹 ¡Diana encantada!","El tablero de runas ha cambiado. Resuelve el patrón para ganar una medalla."],work:["🧹 ¡Turno inesperado!","Surgió una tarea urgente. Elegí la mejor respuesta en cada situación para completar el turno."],mine:["💎 ¡Veta brillante!","Una galería nueva revela minerales poco comunes. Resuelve las pistas para reclamarlos."],fish:["🐋 ¡Una sombra en el agua!","Una especie extraordinaria aparece. Resuelve las pistas de pesca para descubrirla."],gather:["🌱 ¡Hallazgo en el bosque!","Una planta poco común aparece entre la maleza. Sigue las pistas para encontrarla."],crime:["🕵️ ¡Giro inesperado!","La aventura cambió de rumbo. Resolvé la secuencia para salir bien parado."]};
 function reward(u,id){const c=rollCondition(u);add(u,id,c);return items[id].emoji+" **"+items[id].name+conditionName(c)+"**";}
 function normalCount(u,id){return (u.inventory[id]||[]).filter(s=>s.condition==="normal").reduce((n,s)=>n+(Number(s.amount)||0),0);}
 function upgradeTool(u,target){
@@ -379,6 +379,8 @@ export function getEconomyProfileSummary(guildId, userId) {
   mined:Number(u.stats.mined)||0,
   fished:Number(u.stats.fished)||0,
   gathered:Number(u.stats.gathered)||0,
+   archery:Number(u.stats.archery)||0,
+   job:u.job?{id:u.job.id,shifts:Number(u.job.shifts)||0,lastShiftAt:Number(u.job.lastShiftAt)||0}:null,
   adventures:Number(u.stats.crimes)||0,
   dailyClaims:Number(u.stats.dailyClaims)||0,
   sold:Number(u.stats.sold)||0
