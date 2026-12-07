@@ -31,6 +31,8 @@ const defaultItems={
  moon_jelly:{name:"Medusa lunar",emoji:"🪼",price:0,sell:390,rarity:"Épico",description:"Flota bajo el resplandor de la luna."},
  star_whale:{name:"Ballena estelar",emoji:"🐋",price:0,sell:780,rarity:"Legendario",description:"Una presencia majestuosa de las aguas profundas."},
  rod_upgrade_kit:{name:"Kit de mejora de caña",emoji:"🧰",price:850,sell:170,rarity:"Raro",description:"Materiales para reforzar tu caña de pescar."},
+ pickaxe_upgrade_kit:{name:"Kit de mejora de pico",emoji:"🔧",price:780,sell:150,rarity:"Raro",description:"Materiales para reforzar tu pico."},
+ bag_upgrade_kit:{name:"Kit de mejora de bolsa",emoji:"🎒",price:650,sell:130,rarity:"Raro",description:"Materiales para ampliar tu bolsa de explorador."},
  lucky_bait:{name:"Cebo brillante",emoji:"✨",price:260,sell:55,rarity:"Poco común",description:"Atrae peces poco comunes durante un rato."},
  glow_bait:{name:"Cebo lunar",emoji:"🌙",price:420,sell:90,rarity:"Raro",description:"Un cebo que ilumina las aguas profundas."},
  supply_crate:{name:"Caja de suministros",emoji:"🎁",price:0,sell:90,rarity:"Especial",description:"Una caja que puede aparecer durante tus actividades."}
