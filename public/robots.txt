@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /preferences
+Disallow: /auth/
+Disallow: /my-profile
+Disallow: /apply/
+
+Sitemap: https://mitty-stoz.onrender.com/sitemap.xml
