@@ -183,7 +183,6 @@ async function getDeveloperMetrics(client) {
     website: { views: websiteViews, viewsToday: websiteViewsToday, topPages: Object.entries(pageTotals).sort((a,b) => b[1]-a[1]).slice(0,8).map(([path,views]) => ({ path, views })) },
     bot: { guilds: guildCount, members: memberCount, uptimeSeconds: Math.floor(process.uptime()), latencyMs: client.isReady() && Number.isFinite(client.ws.ping) ? Math.max(0, Math.round(client.ws.ping)) : null, memoryMb: Math.round(process.memoryUsage().rss / 1024 / 1024), ...botTotals },
     automod: { actions: automodActions, enabledGuilds: enabledAutoModGuilds },
-    automodBadgeTarget: Number(config.developers?.find(item => item.verified && String(item.id) === String(client.__mollyDeveloperViewerId))?.automodBadgeTarget) || null,
     collectedAt: new Date().toISOString()
   };
 }
@@ -465,7 +464,7 @@ export function mountWebPortal(app, client) {
       return res.json({
         user: { id: user.id, username: user.username, globalName: user.globalName || user.username, avatarUrl: user.displayAvatarURL({ size: 256, extension: "png" }), badges: [...new Set(publicBadges)] },
         profile, profileStats, engagement, economy: getGlobalEconomyProfile(userId), races: viewerId === userId ? getRaceProfile(userId) : null,
-        updates: getSocialUpdates(userId), authenticated: Boolean(viewerId), isOwner: viewerId === userId,
+        updates: getSocialUpdates(userId), authenticated: Boolean(viewerId), isOwner: viewerId === userId, isDeveloper: viewerId === userId && isMollyDeveloper(viewerId),
         following: Boolean(viewerId && viewerId !== userId && isFollowing(viewerId, userId))
       });
     } catch { return res.status(404).json({ error: "No se pudo encontrar este perfil de Discord." }); }
