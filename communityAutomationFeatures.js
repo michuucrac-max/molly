@@ -5,7 +5,7 @@ import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 const KEY="molly-community-automation.json",FILE=path.resolve("./molly-community-automation.json"),fallback={guilds:{}};
 function loadLocal(){try{const v=JSON.parse(fs.readFileSync(FILE,"utf8"));return v&&typeof v==="object"?v:{guilds:{}};}catch{return {guilds:{}};}}
 let store=(isDatabaseReady()?await getStoredJson(KEY,null):null)||loadLocal();store.guilds||={};
-const DEFAULT_ALLIANCE_TEMPLATE="╭────────────── ✦ ──────────────╮\n│       🤝 NUEVA ALIANZA       │\n╰────────────── ✦ ──────────────╯\n\n**{server}**\n{description}\n\n↗ [**Visitar servidor**]({invite})\n\n✦ Comunidad aliada de Molly";
+const DEFAULT_ALLIANCE_TEMPLATE="╭────────────── ✦ ──────────────╮\n│       🤝 NUEVA ALIANZA       │\n╰────────────── ✦ ──────────────╯\n\n**{server}**\n{description}\n\n👥 {memberCount} miembros · 🟢 {onlineCount} en línea\n↗ [**Visitar servidor**]({invite})\n\n✦ Comunidad aliada de Molly";
 const LEGACY_ALLIANCE_TEMPLATE="🤝 **¡Nueva alianza!**\n\n**{server}**\n{description}\nInvitación: {invite}\nContacto: {owner}";
 function guildData(id){
  store.guilds[id]||={alliances:{intakeChannelId:null,outputChannelId:null,template:DEFAULT_ALLIANCE_TEMPLATE},autoMessages:[]};
@@ -18,27 +18,16 @@ export async function initializeCommunityAutomationStorage(){if(!isDatabaseReady
 function admin(i){return Boolean(i.memberPermissions?.has(PermissionFlagsBits.ManageGuild));}
 function clean(value,max=1800){return String(value||"").trim().slice(0,max);}
 function normalize(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").trim();}
-function parseAllianceMessage(message){
- const parts=[message.content||"",...(message.embeds||[]).flatMap(e=>[e.title||"",e.description||"",...(e.fields||[]).flatMap(f=>[f.name||"",f.value||""])])].join("\n").replace(/\\/g,"");
- const fields={};
- for(const line of parts.split(/\r?\n/)){const m=line.match(/^\s*([^:：]{2,32})\s*[:：]\s*(.+?)\s*$/);if(!m)continue;const key=normalize(m[1]),value=m[2].trim();if(["servidor","server","nombre","nombre del servidor","comunidad"].includes(key))fields.server=value;else if(["invitacion","invite","enlace","link","discord"].includes(key))fields.invite=value;else if(["descripcion","description","info","sobre nosotros"].includes(key))fields.description=value;else if(["dueno","owner","responsable","contacto"].includes(key))fields.owner=value;else if(["id","server id","id del servidor"].includes(key))fields.serverId=value;}
- if(!fields.invite){const markdown=parts.match(/\]\s*\(\s*(https?:\/\/(?:discord\.gg|discord\.com\/invite|www\.discord\.com\/invite)\/[\w-]+)\s*\)/i);const direct=parts.match(/https?:\/\/(?:discord\.gg|discord\.com\/invite|www\.discord\.com\/invite)\/[\w-]+/i);fields.invite=markdown?.[1]||direct?.[0]||null;}
- if(!fields.server){
-  const branded=[...parts.matchAll(/\*\*([^*\n]{2,90})\*\*/g)].map(m=>m[1].replace(/\\([*_~])/g,"$1").trim()).filter(x=>/[a-záéíóúñ]/i.test(x)&&!/^ent(rar|rar al servidor)$/i.test(x));
-  fields.server=branded.find(x=>/(productions?|productora|community|comunidad|studio|studios|network|gaming|official|servidor)/i.test(x)&&x.length<=80);
-  if(!fields.server){const welcome=parts.match(/bienvenid[oa]s?\s+a\s+([^\n.!]{2,80})/i);if(welcome)fields.server=welcome[1].replace(/[>*_#\[\]]/g,"").trim();}
-  if(!fields.server){const spaced=parts.split(/\r?\n/).map(x=>x.trim()).find(x=>/^[A-ZÁÉÍÓÚÑ](?:\s+[A-ZÁÉÍÓÚÑ]){3,}$/.test(x));if(spaced)fields.server=spaced.replace(/\s+/g,"");}
- }
- try{const u=new URL(fields.invite||"");if(u.protocol!=="https:"||!(u.hostname==="discord.gg"||u.hostname==="discord.com"||u.hostname==="www.discord.com")||!(u.hostname==="discord.gg"||u.pathname.startsWith("/invite/")))return null;fields.invite=u.toString();}catch{return null;}
- if(!fields.server)return null;
- if(!fields.description){
-  const lines=parts.split(/\r?\n/).map(line=>line.replace(/\]\((https?:\/\/[^)]+)\)/g,"").replace(/https?:\/\/\S+/g,"").replace(/^\s*>\s?/,"").replace(/^\s*#{1,6}\s?/,"").replace(/\\([*_~])/g,"$1").replace(/[*_~]/g,"").replace(/\s+/g," ").trim()).filter(line=>line&&/[\p{L}\p{N}]/u.test(line)&&!/^ent(rar|rar al servidor)$/i.test(line)&&!/^bienvenid[oa]s? a/i.test(line)&&!/^somos$/i.test(line)&&line.length>3);
-  fields.description=clean(lines.join(" · ").slice(0,500)||"Una comunidad aliada de Molly.",500);
- }
- fields.owner=clean(fields.owner||message.author.username,80);
- return fields;
+async function parseAllianceMessage(message){
+ const parts=[message.content||"",...(message.embeds||[]).flatMap(e=>[e.title||"",e.description||"",...(e.fields||[]).flatMap(f=>[f.name||"",f.value||""])])].join("\\n").replace(/\\\\/g,"");
+ const match=parts.match(/https?:\\/\\/(?:discord\\.gg|discord\\.com\\/invite|www\\.discord\\.com\\/invite)\\/([\\w-]+)/i);
+ if(!match)return null;
+ const code=match[1];let invite;
+ try{const response=await fetch("https://discord.com/api/v10/invites/"+encodeURIComponent(code)+"?with_counts=true&with_expiration=true",{headers:{"Accept":"application/json"}});if(!response.ok)return null;invite=await response.json();}catch(error){console.error("[MOLLY][ALLIANCE][INVITE]",error.message);return null;}
+ const guild=invite.guild;if(!guild?.id||!guild?.name)return null;
+ return {server:clean(guild.name,90),invite:"https://discord.gg/"+code,description:clean(guild.description||"Servidor de Discord invitado a nuestra comunidad.",500),owner:message.author.username,serverId:guild.id,memberCount:Number(invite.approximate_member_count)||0,onlineCount:Number(invite.approximate_presence_count)||0,icon:guild.icon?"https://cdn.discordapp.com/icons/"+guild.id+"/"+guild.icon+".png?size=256":null,banner:guild.banner?"https://cdn.discordapp.com/banners/"+guild.id+"/"+guild.banner+".png?size=1024":null,features:Array.isArray(guild.features)?guild.features:[]};
 }
-function applyAllianceTemplate(template,fields,guild){const values={server:fields.server,servername:fields.server,invite:fields.invite,description:fields.description,owner:fields.owner,serverid:fields.serverId||guild.id,membercount:String(guild.memberCount||0),guild:guild.name};return String(template||"").replace(/\{([a-z0-9_]+)\}/gi,(whole,key)=>values[key.toLowerCase()]??whole);}
+function applyAllianceTemplate(template,fields,guild){const values={server:fields.server,servername:fields.server,invite:fields.invite,description:fields.description,owner:fields.owner,serverid:fields.serverId||guild.id,membercount:String(fields.memberCount||guild.memberCount||0),onlinecount:String(fields.onlineCount||0),icon:fields.icon||"",banner:fields.banner||"",features:(fields.features||[]).join(", "),guild:guild.name};return String(template||"").replace(/\{([a-z0-9_]+)\}/gi,(whole,key)=>values[key.toLowerCase()]??whole);}
 export const communityAutomationSlashCommands=[
  new SlashCommandBuilder().setName("alliances").setDescription("Configura el sistema automático de alianzas").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
   .addSubcommand(s=>s.setName("intake").setDescription("Elegir dónde publican las plantillas de alianza").addChannelOption(o=>o.setName("canal").setDescription("Canal de recepción").addChannelTypes(ChannelType.GuildText).setRequired(true)))
@@ -57,7 +46,7 @@ export async function handleCommunityAutomationSlash(i){
  if(i.commandName==="alliances"){
   if(sub==="intake"){const ch=i.options.getChannel("canal",true);d.alliances.intakeChannelId=ch.id;await save();await i.reply({content:"✅ Canal de recepción de plantillas: "+ch,ephemeral:true});}
   else if(sub==="output"){const ch=i.options.getChannel("canal",true);d.alliances.outputChannelId=ch.id;await save();await i.reply({content:"✅ Canal de anuncios de alianzas: "+ch,ephemeral:true});}
-  else if(sub==="template"){d.alliances.template=i.options.getString("mensaje",true);await save();await i.reply({content:"✅ Plantilla actualizada. Placeholders disponibles: {server}, {invite}, {description}, {owner}, {serverId}, {memberCount}.",ephemeral:true});}
+  else if(sub==="template"){d.alliances.template=i.options.getString("mensaje",true);await save();await i.reply({content:"✅ Plantilla actualizada. Placeholders disponibles: {server}, {invite}, {description}, {owner}, {serverId}, {memberCount}, {onlineCount}, {icon}, {banner}, {features}.",ephemeral:true});}
   else{await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🤝 Configuración de alianzas").setDescription("Recepción: "+(d.alliances.intakeChannelId?"<#"+d.alliances.intakeChannelId+">":"Sin configurar")+"\nAnuncios: "+(d.alliances.outputChannelId?"<#"+d.alliances.outputChannelId+">":"Sin configurar"))],ephemeral:true});}
   return true;
  }
@@ -70,7 +59,7 @@ const cooldowns=new Map();
 export async function handleCommunityAutomationMessage(message){
  if(!message.guild||message.author.bot)return false;const d=guildData(message.guild.id);
  if(d.alliances.intakeChannelId===message.channelId&&message.member?.permissions?.has(PermissionFlagsBits.ManageGuild)&&d.alliances.outputChannelId){
-  const fields=parseAllianceMessage(message);if(fields){const out=await message.guild.channels.fetch(d.alliances.outputChannelId).catch(()=>null);if(out?.isTextBased()){await out.send({content:clean(applyAllianceTemplate(d.alliances.template,fields,message.guild),1900),allowedMentions:{parse:[]}});await message.react("🤝").catch(()=>{});}}
+  const fields=await parseAllianceMessage(message);if(fields){const out=await message.guild.channels.fetch(d.alliances.outputChannelId).catch(()=>null);if(out?.isTextBased()){const embed=new EmbedBuilder().setColor(0xE8A8D8).setTitle(fields.server).setDescription(fields.description).addFields({name:"Miembros",value:String(fields.memberCount||"No disponible"),inline:true},{name:"En línea",value:String(fields.onlineCount||"No disponible"),inline:true}).setURL(fields.invite);if(fields.icon)embed.setThumbnail(fields.icon);if(fields.banner)embed.setImage(fields.banner);await out.send({content:clean(applyAllianceTemplate(d.alliances.template,fields,message.guild),1900),embeds:[embed],allowedMentions:{parse:[]}});await message.react("🤝").catch(()=>{});}}
  }
  const text=normalize(message.content);if(!text)return false;const rule=d.autoMessages.find(x=>x.channelId===message.channelId&&text.includes(normalize(x.trigger)));if(!rule)return false;
  const key=message.guild.id+":"+message.author.id+":"+rule.id,last=cooldowns.get(key)||0;if(Date.now()-last<30000)return false;cooldowns.set(key,Date.now());
