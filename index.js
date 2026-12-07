@@ -51,7 +51,7 @@ import {
     stopLogicBackgroundTasks
 } from "./logic.js";
 
-import { handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handleEconomyDashboardInteraction, startEconomyEvents, stopEconomyEvents } from "./economyFeatures.js";
+import { economySlashCommands, handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handleEconomyDashboardInteraction, startEconomyEvents, stopEconomyEvents } from "./economyFeatures.js";
 
 import {
     registerDashboard,
@@ -435,6 +435,19 @@ client.once(
 
         // Initialize persistent PostgreSQL storage before starting feature services.
         await initializeDatabase();
+        try {
+            const economyNames = new Set(["economy", "work", "upgrade", "boost", "crime", "prank", "courier", "vault", "museum"]);
+            const commands = economySlashCommands.filter(command => economyNames.has(command.name));
+            const registered = await readyClient.application.commands.fetch();
+            for (const command of commands) {
+                const current = registered.find(existing => existing.name === command.name);
+                if (current) await readyClient.application.commands.edit(current.id, command);
+                else await readyClient.application.commands.create(command);
+            }
+            console.log("[MOLLY][ECONOMY] Comandos de economía sincronizados: " + commands.map(command => "/" + command.name).join(", "));
+        } catch (error) {
+            console.error("[MOLLY][ECONOMY] No se pudieron sincronizar los comandos Slash:", error.message);
+        }
         await initializeInteractionLibrary().catch(error => console.warn("[MOLLY][GIF] No se pudo cargar la biblioteca desde la base de datos:", error.message));
         try {
             const gifLibraryChannel = await readyClient.channels.fetch("1579210470450143403");
