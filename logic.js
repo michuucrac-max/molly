@@ -24,6 +24,7 @@ import {
 import { saveEmbedTemplate } from "./embedStorage.js";
 import { getSocialProfile, isFollowing } from "./socialFeatures.js";
 import { getGlobalEconomyProfile } from "./economyFeatures.js";
+import { getRaceProfile } from "./raceFeatures.js";
 import { getEngagementProfile } from "./engagementFeatures.js";
 
 // =========================================================
@@ -958,6 +959,7 @@ function isVideoMediaUrl(value) {
 function profilePageEmbed(user, data, guildId, page = 0) {
     const social = getSocialProfile(user.id);
     const economy = getGlobalEconomyProfile(user.id) || { coins: 0, items: 0, jobs: 0, mined: 0, fished: 0, gathered: 0, adventures: 0, archery: 0, job: null, dailyClaims: 0, sold: 0 };
+    const races = getRaceProfile(user.id);
     const engagement = guildId ? getEngagementProfile(guildId, user.id) : { messages: 0, commands: 0, achievements: [], pets: [] };
     const guildStats = data.guildStats?.[guildId] || { level: 0, xp: 0 };
     const pages = [
@@ -985,6 +987,9 @@ function profilePageEmbed(user, data, guildId, page = 0) {
         ]},
         { title: "Economía", fields: [
             { name: "🪙 Saldo", value: Number(economy.coins).toLocaleString("es-CO") + " monedas", inline: true },
+            { name: "🧬 Raza activa", value: races.activeRace ? (races.activeRace.emoji + " " + races.activeRace.name + " · " + races.activeRace.rarity) : "Sin raza activa", inline: true },
+            { name: "✨ Esencia", value: String(races.essence), inline: true },
+            { name: "🧬 Espacios de raza", value: String(races.slots.length) + "/3", inline: true },
             { name: "🎒 Objetos", value: String(economy.items), inline: true },
             { name: "🧰 Trabajos completados", value: String(economy.jobs), inline: true },
             { name: "💼 Empleo actual", value: economy.job ? (economy.job.emoji + " " + economy.job.name + " · " + economy.job.shifts + " turnos") : "Sin empleo activo", inline: false },
