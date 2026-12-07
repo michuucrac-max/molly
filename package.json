@@ -1,6 +1,6 @@
 {
   "name": "molly",
-  "version": "0.40.64",
+  "version": "0.40.65",
   "description": "Molly — comunidad social y directorio de servidores con fichas emergentes",
   "main": "index.js",
   "type": "module",
