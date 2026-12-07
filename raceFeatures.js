@@ -6,18 +6,18 @@ const races=[
 {id:"human",name:"Humano",emoji:"🧑",rarity:"Común",weight:22,bonus:"Sin bonificación especial"},
 {id:"elf",name:"Elfo",emoji:"🧝",rarity:"Común",weight:18,bonus:"+5% de monedas en turnos"},
 {id:"fairy",name:"Hada",emoji:"🧚",rarity:"Común",weight:16,bonus:"+5% de esencia al repetir una raza guardada"},
-{id:"dwarf",name:"Enano",emoji:"⛏️",rarity:"Común",weight:14,bonus:"+5% de paga en trabajos artesanales"},
-{id:"goblin",name:"Goblin",emoji:"👺",rarity:"Común",weight:13,bonus:"+5% de recompensa en actividades"},
+{id:"dwarf",name:"Enano",emoji:"⛏️",rarity:"Común",weight:14,bonus:"+5% de monedas en turnos"},
+{id:"goblin",name:"Goblin",emoji:"👺",rarity:"Común",weight:13,bonus:"+5% de monedas en turnos"},
 {id:"wolf",name:"Lobuno",emoji:"🐺",rarity:"Poco común",weight:11,bonus:"3 minutos menos de enfriamiento laboral"},
 {id:"merfolk",name:"Sirénido",emoji:"🧜",rarity:"Poco común",weight:10,bonus:"+8% de monedas en turnos"},
-{id:"neko",name:"Neko",emoji:"🐱",rarity:"Poco común",weight:9,bonus:"+8% de recompensa en actividades"},
-{id:"orc",name:"Orco",emoji:"👹",rarity:"Poco común",weight:8,bonus:"+8% de paga en trabajos de riesgo"},
-{id:"vampire",name:"Vampiro",emoji:"🧛",rarity:"Raro",weight:6.5,bonus:"+10% de monedas en turnos nocturnos"},
+{id:"neko",name:"Neko",emoji:"🐱",rarity:"Poco común",weight:9,bonus:"+8% de monedas en turnos"},
+{id:"orc",name:"Orco",emoji:"👹",rarity:"Poco común",weight:8,bonus:"+8% de monedas en turnos"},
+{id:"vampire",name:"Vampiro",emoji:"🧛",rarity:"Raro",weight:6.5,bonus:"+10% de monedas en turnos"},
 {id:"angel",name:"Ángel",emoji:"👼",rarity:"Raro",weight:6,bonus:"5 minutos menos de enfriamiento laboral"},
-{id:"dryad",name:"Dríade",emoji:"🌳",rarity:"Raro",weight:5.5,bonus:"+10% de recompensas de recolección"},
+{id:"dryad",name:"Dríade",emoji:"🌳",rarity:"Raro",weight:5.5,bonus:"+10% de monedas en turnos"},
 {id:"demon",name:"Demonio",emoji:"😈",rarity:"Épico",weight:4,bonus:"+15% de monedas en turnos"},
-{id:"griffin",name:"Grifo",emoji:"🦅",rarity:"Épico",weight:3.5,bonus:"+12% de paga y mejor recompensa de exploración"},
-{id:"phoenix",name:"Fénix",emoji:"🔥",rarity:"Legendario",weight:2.4,bonus:"+18% de monedas y recuperación de combo una vez al día"},
+{id:"griffin",name:"Grifo",emoji:"🦅",rarity:"Épico",weight:3.5,bonus:"+12% de monedas en turnos"},
+{id:"phoenix",name:"Fénix",emoji:"🔥",rarity:"Legendario",weight:2.4,bonus:"+18% de monedas en turnos"},
 {id:"reaper",name:"Segador",emoji:"🌑",rarity:"Legendario",weight:2,bonus:"8 minutos menos de enfriamiento laboral"},
 {id:"celestial",name:"Celestial",emoji:"🌟",rarity:"Mítico",weight:1.5,bonus:"+20% de monedas en turnos"},
 {id:"kitsune",name:"Kitsune",emoji:"🦊",rarity:"Mítico",weight:1.1,bonus:"+22% de monedas y 8 minutos menos de enfriamiento"},
@@ -57,4 +57,4 @@ if(action==="choose"&&i.isStringSelectMenu()){const chosen=i.values.map(v=>entry
 if(action==="replace"&&i.isStringSelectMenu()&&entry.stage==="replace"){const indexes=i.values.map(Number).sort((a,b)=>a-b),selected=entry.selected||[],replaceCount=entry.overflow;indexes.forEach((slot,n)=>{p.slots[slot]=selected[n];});const remaining=selected.slice(replaceCount);p.slots.push(...remaining.slice(0,3-p.slots.length));p.slots=p.slots.slice(0,3);pending.delete(token);await save();await i.update({embeds:[em("🧬 Colección actualizada","Reemplazaste "+indexes.map(n=>"el espacio "+(n+1)).join(", ")+" y guardaste tus nuevas razas.\n✨ Esencia: **"+p.essence+"** · Espacios: **"+p.slots.length+"/3**")],components:[]});return true;}return false;}
 export async function setActiveRace(userId,slot){const p=profile(String(userId));const index=Number(slot);if(!Number.isInteger(index)||index<0||index>2||!p.slots[index])return false;p.activeSlot=index;await save();return true;}
 export function getRaceProfile(userId){const p=profile(String(userId));const slots=(p.slots||[]).slice(0,3).map(r=>({...r}));return {essence:Number(p.essence)||0,slots,activeSlot:Number(p.activeSlot)||0,activeRace:slots[Number(p.activeSlot)||0]||null};}
-export function getRaceModifiers(userId){const a=getRaceProfile(userId).activeRace;if(!a)return {payMultiplier:1,cooldownReductionMs:0};const map={human:[1,0],elf:[1.05,0],fairy:[1,0],dwarf:[1.05,0],goblin:[1.05,0],wolf:[1,180000],merfolk:[1.08,0],neko:[1.08,0],orc:[1.08,0],vampire:[1.10,0],angel:[1,300000],dryad:[1.10,0],demon:[1.15,0],griffin:[1.12,0],phoenix:[1.18,0],reaper:[1,480000],celestial:[1.20,0],kitsune:[1.22,480000],dragon:[1.28,720000],voidborn:[1.30,600000]};const v=map[a.id]||[1,0];return {payMultiplier:v[0],cooldownReductionMs:v[1]};}
+export function getRaceModifiers(userId){const a=getRaceProfile(userId).activeRace;if(!a)return {payMultiplier:1,cooldownReductionMs:0};const map={human:[1,0],elf:[1.05,0],fairy:[1,0],dwarf:[1.05,0],goblin:[1.05,0],wolf:[1,180000],merfolk:[1.08,0],neko:[1.08,0],orc:[1.08,0],vampire:[1.10,0],angel:[1,300000],dryad:[1.10,0],demon:[1.15,0],griffin:[1.12,0],phoenix:[1.18,0],reaper:[1,480000],celestial:[1.20,0],kitsune:[1.22,480000],dragon:[1.28,720000],voidborn:[1.30,600000],ethereal:[1.25,600000]};const v=map[a.id]||[1,0];return {payMultiplier:v[0],cooldownReductionMs:v[1]};}
