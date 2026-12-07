@@ -27,7 +27,8 @@ body[data-profile-transparent="true"] main .card::before,
 body[data-profile-transparent="true"] main .card::after,
 body[data-profile-transparent="true"] main .section::before,
 body[data-profile-transparent="true"] main .section::after { background: transparent !important; box-shadow: none !important; }
- .race-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.race-slot{padding:14px;border:1px solid #ffffff24;border-radius:14px;background:#ffffff08}.race-slot p{margin:7px 0}.race-slot .btn{margin-top:6px}\n</style>
+ .race-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.race-slot{padding:14px;border:1px solid #ffffff24;border-radius:14px;background:#ffffff08}.race-slot p{margin:7px 0}.race-slot .btn{margin-top:6px}
+</style>
 </head>
 <body data-molly-profile-page="true"><div id="profile-background" aria-hidden="true"></div><main>
 <nav class="top"><a class="brand" href="/">♡ Molly</a><a class="home" href="/social">Social</a> · <a class="home" href="/my-profile">Mi perfil</a> · <a class="home" href="/economy">Economía global ↗</a></nav>
@@ -54,9 +55,9 @@ body[data-profile-transparent="true"] main .section::after { background: transpa
 <label>Color de acento<div class="color-row"><input id="edit-color" type="color" value="#E8A8D8"><span class="muted">Botones, enlaces y detalles</span></div></label>
 <label>Color de fondo de la página<div class="color-row"><input id="edit-background-color" type="color" value="#120D1B"><span class="muted">Se aplica detrás de todo el perfil</span></div></label>
 <label class="wide transparency-option"><span><input id="edit-background-transparent" type="checkbox"> Hacer transparente el fondo de los paneles de información</span><small class="muted">Permite ver la imagen, GIF o vídeo que hayas elegido para toda la página.</small></label>
-<label>Texto de la placa de nombre<input id="edit-nameplate-text" maxlength="32" placeholder="Mi placa personalizada"></label>
-<label>Color de la placa<div class="color-row"><input id="edit-nameplate-color" type="color" value="#E8A8D8"></div></label>
-<label>Partículas de la placa<select id="edit-nameplate-particle"><option value="sparkles">Destellos</option><option value="hearts">Corazones</option><option value="stars">Estrellas</option><option value="bubbles">Burbujas</option><option value="none">Sin partículas</option></select></label>
+
+
+
 <label class="wide">Avatar (URL HTTPS)<input id="edit-avatar" type="url" maxlength="500" placeholder="https://…"></label>
 <label class="wide">Banner (URL HTTPS; admite GIF y vídeo)<input id="edit-banner" type="url" maxlength="500" placeholder="https://…"></label>
 <label class="wide">Fondo de toda la página (imagen, GIF o vídeo)<input id="edit-background-url" type="url" maxlength="500" placeholder="Enlace directo HTTPS a JPG, PNG, GIF, WebP, MP4 o WebM"></label>
@@ -70,7 +71,8 @@ body[data-profile-transparent="true"] main .section::after { background: transpa
 <p class="muted" id="wallet-job">💼 Sin empleo activo</p>
 <a class="btn secondary" href="/economy">Ver clasificación global ↗</a>
 </section>
-<section class="section" id="race-card" hidden><h2>🧬 Razas y esencia</h2><p class="muted" id="race-essence">0 de esencia</p><div id="race-active" class="muted"></div><div id="race-slots" class="race-slots"></div></section>\n<section class="section" id="profile-details" hidden>
+<section class="section" id="race-card" hidden><h2>🧬 Razas y esencia</h2><p class="muted" id="race-essence">0 de esencia</p><div id="race-active" class="muted"></div><div id="race-slots" class="race-slots"></div></section>
+<section class="section" id="profile-details" hidden>
 <h2>📊 Información de Discord y Molly</h2>
 <p class="muted">Datos compartidos con el comando /profile de Molly.</p>
 <div class="profile-data-grid" id="profile-data-grid"></div>
