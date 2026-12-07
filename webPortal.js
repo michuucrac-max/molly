@@ -171,7 +171,7 @@ async function getDeveloperMetrics(client) {
   const moderation = await getStoredJson("moderation-data.json", { guilds: {} }).catch(() => ({ guilds: {} }));
   let automodActions = 0;
   for (const guild of Object.values(moderation?.guilds || {})) {
-    automodActions += (Array.isArray(guild.cases) ? guild.cases : []).filter(entry => /automod|anti-raid|automática/i.test(String(entry.action || ""))).length;
+    automodActions += Math.max(0, Number(guild.automodActionsTotal) || (Array.isArray(guild.cases) ? guild.cases : []).filter(entry => /automod|anti-raid|automática/i.test(String(entry.action || ""))).length);
   }
   const config = JSON.parse(readFileSync(new URL("./developers.json", import.meta.url), "utf8"));
   const guildCount = client.isReady() ? client.guilds.cache.size : 0;
