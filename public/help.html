@@ -58,6 +58,7 @@ html[data-visual-style="symbolic"] section,html[data-visual-style="symbolic"] .c
 html[data-visual-style="minimal"] section,html[data-visual-style="minimal"] .card,html[data-visual-style="minimal"] .mini,html[data-visual-style="minimal"] .side,html[data-visual-style="minimal"] .command{box-shadow:none!important;border-radius:8px!important}
 html[data-visual-style="programmer"] section,html[data-visual-style="programmer"] .card,html[data-visual-style="programmer"] .mini,html[data-visual-style="programmer"] .side,html[data-visual-style="programmer"] .command{border-radius:7px!important}
 html[data-optimization="true"] section,html[data-optimization="true"] .card,html[data-optimization="true"] .mini,html[data-optimization="true"] .side,html[data-optimization="true"] .command{animation:none!important}
+.race-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:18px 0}.race-guide-tier{padding:14px 16px;border:1px solid #ffffff26;border-radius:15px;background:#ffffff08;display:grid;gap:7px}.race-guide-tier span{line-height:1.5;color:var(--muted,#cbbfd2)}.race-guide-tier.common{border-color:#ffffff35}.race-guide-tier.uncommon{border-color:#78cba877;background:#78cba811}.race-guide-tier.rare{border-color:#78a9ff99;background:#78a9ff12}.race-guide-tier.epic{border-color:#bd85f4aa;background:#bd85f414}.race-guide-tier.legendary{border-color:#f5c76aaa;background:#f5c76a12}.race-guide-tier.mythic{border-color:#f08acaaa;background:#f08aca12}.race-guide-tier.ethereal{border-color:#7ee7e4cc;background:linear-gradient(135deg,#7ee7e422,#9276ed18)}.alliance-example{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;border:1px solid #e8a8d855;border-radius:14px;background:linear-gradient(145deg,#e8a8d814,#ffffff06);line-height:1.55}
 </style>
 </head>
 <body>
@@ -223,13 +224,49 @@ Descripción: {ticketDescription}</pre></div><div class="warning"><strong>Regla 
 <p>Los botones del dashboard siguen disponibles. La economía combina subcomandos para operaciones generales con comandos independientes para empleos, mejoras, potenciadores y misiones.</p></section>
 <section id="dm-global-04057"><h2>0.40.57 · Molly en mensajes directos</h2><p>Molly conserva sus comandos globales y ahora habilita en DMs los comandos que no necesitan datos del servidor: <code>/help</code>, <code>/ping</code>, <code>/profile</code>, <code>/invite</code>, <code>/placeholders</code>, <code>/upload-file</code> y las acciones sociales individuales, como <code>/hug</code>, <code>/kiss</code>, <code>/cry</code> y <code>/sleep</code>.</p><p>Las funciones que dependen de servidores —moderación, economía, tickets, eventos, roles, canales y configuración— siguen disponibles únicamente dentro del servidor correspondiente. Los comandos globales pueden tardar un tiempo en reflejar cambios en Discord.</p></section>
 <section class="panel" id="economy-races">
-<h2>🧬 Razas, esencia y mascotas</h2>
-<p>Usa <code>/race roll</code> para hacer de 1 a 5 giros; cada giro cuesta 2 de esencia. Al entrar por primera vez recibes 6 de esencia. Puedes guardar hasta tres razas, elegir cuáles conservar y reemplazar espacios cuando estén llenos. Si obtienes una raza que ya está guardada, recibes esencia en lugar de duplicarla. Las razas que retiraste anteriormente pueden volver a guardarse.</p>
-<p><code>/race collection</code> muestra tus espacios y <code>/race equip</code> cambia tu raza activa. También puedes usar <code>m;race roll 3</code>, <code>m;race collection</code> y <code>m;race equip 1</code>. Las razas tienen habilidades propias y pueden aparecer con mutaciones.</p>
+<h2>🧬 Razas, esencia y mutaciones</h2>
+<p>Haz entre 1 y 5 giros con <code>/race roll</code>; cada giro cuesta 2 de esencia y las cuentas nuevas reciben 6 de esencia. Puedes conservar los resultados que quieras, hasta un máximo permanente de tres espacios. Si no tienes espacio, Molly te permitirá elegir qué raza reemplazar. Las repeticiones de una raza que aún está guardada dan esencia; las que hayas retirado no cuentan como duplicado.</p>
+<p><code>/race collection</code> muestra tu colección y <code>/race equip</code> elige la raza activa. También puedes usar <code>m;race roll 3</code>, <code>m;race collection</code> y <code>m;race equip 1</code>. La raza activa aporta sus bonificaciones a la economía y al trabajo.</p>
+<div class="race-guide-grid">
+ <div class="race-guide-tier common"><strong>🌱 Común</strong><span>Humano · Elfo · Hada · Enano · Goblin</span></div>
+ <div class="race-guide-tier uncommon"><strong>🍃 Poco común</strong><span>Lobuno · Sirénido · Neko · Orco</span></div>
+ <div class="race-guide-tier rare"><strong>💠 Raro</strong><span>Vampiro · Ángel · Dríade</span></div>
+ <div class="race-guide-tier epic"><strong>🔮 Épico</strong><span>Demonio · Grifo</span></div>
+ <div class="race-guide-tier legendary"><strong>👑 Legendario</strong><span>Fénix · Segador</span></div>
+ <div class="race-guide-tier mythic"><strong>🌟 Mítico</strong><span>Celestial · Kitsune</span></div>
+ <div class="race-guide-tier ethereal"><strong>🐉 Etéreo</strong><span>Dragón · Nacido del Vacío</span></div>
+</div>
+<p class="muted">Probabilidad aproximada por categoría: Común 53,8%; Poco común 24,6%; Raro 11,7%; Épico 4,9%; Legendario 2,9%; Mítico 1,7%; Etéreo 0,6%. El Dragón y el Nacido del Vacío son las razas más difíciles de obtener; Kitsune también pertenece a las categorías superiores. Ángel es Raro.</p>
+<h3>✨ Mutaciones</h3>
+<p>Las mutaciones cambian el aspecto y el nombre visual de una raza: Radiante, Umbría, Cristalina, Lunar, Astral, Solar, Infernal, Divina, Ancestral y Prismática. Son rasgos especiales aleatorios y no ocupan espacios adicionales.</p>
 <h2>💼 Empleos</h2>
-<p><code>/work list</code> muestra la información, paga fija y riesgo de cada puesto. Usa <code>/work apply</code> para solicitarlo, <code>/work shift</code> para completar un turno y <code>/work resign</code> para renunciar. Los turnos tienen 40 minutos de enfriamiento; después de renunciar hay que esperar 12 horas para elegir otro empleo. Un turno perfecto mantiene el combo; cualquier error lo reinicia.</p>
+<p><code>/work list</code> muestra información, paga fija y riesgo de cada puesto. Usa <code>/work apply</code> para solicitarlo, <code>/work shift</code> para completar un turno y <code>/work resign</code> para renunciar. Los turnos tienen 40 minutos de enfriamiento; después de renunciar hay que esperar 12 horas para elegir otro empleo. Un turno perfecto mantiene el combo; cualquier error lo reinicia.</p>
 <h2>🐾 Mascotas</h2>
 <p>Las mascotas se desbloquean al alcanzar hitos de participación con Molly. En tu perfil web puedes pulsar cada mascota para consultar su nombre, probabilidad de obtención y logro desbloqueado.</p>
+</section>
+<section class="panel" id="alliances-automessages">
+<h2>🤝 Alianzas automáticas con plantillas decoradas</h2>
+<p>Configura <code>/alliances intake</code> para elegir el canal donde los administradores publicarán la plantilla, <code>/alliances output</code> para elegir el canal del anuncio y <code>/alliances template</code> para personalizar el mensaje final. Molly puede leer mensajes Markdown con títulos, banners ASCII, listas, texto en negrita y enlaces de invitación incrustados; no necesitas escribir los datos en un formato de formulario.</p>
+<p>Por ejemplo, puedes publicar una plantilla con el estilo de tu comunidad:</p>
+<pre class="alliance-example"><code># Bienvenido a nuestra comunidad
+
+[╭─────────────── ✦ ───────────────╮
+│          C A N D Y C A T         │
+╰─────────────── ✦ ───────────────╯](https://discord.gg/tu-invitacion)
+
+## El lugar donde las voces cobran vida.
+
+&gt; ► Comunidad dedicada al doblaje.
+&gt; ► Fandoblajes y proyectos audiovisuales.
+&gt; ► Castings y proyectos creativos.
+
+Somos **CandyCat Productions**, una comunidad y productora independiente.
+
+**CandyCat Productions**</code></pre>
+<p>Molly obtiene el enlace de invitación del vínculo Markdown o de una URL directa. El nombre se identifica a partir del nombre destacado en negrita, del título de bienvenida o del banner. La descripción se forma con el contenido del mensaje. Para un resultado más fiable, incluye el nombre oficial en negrita (como <code>**CandyCat Productions**</code>) y el enlace de invitación.</p>
+<p>En tu mensaje de salida puedes usar: <code>{server}</code>, <code>{invite}</code>, <code>{description}</code>, <code>{owner}</code>, <code>{serverId}</code>, <code>{memberCount}</code> y <code>{guild}</code>.</p>
+<h2>💬 Automensajes por frase</h2>
+<p>Usa <code>/automessage add</code> para configurar el canal, la frase que Molly detectará, la respuesta personalizada y, opcionalmente, el rol que debe mencionar. Usa <code>/automessage list</code> para consultar reglas y <code>/automessage remove</code> para eliminarlas. Placeholders: <code>{user}</code>, <code>{server}</code> y <code>{role}</code>.</p>
 </section>
 <section class="panel" id="alliances-automessages">
 <h2>🤝 Alianzas automáticas</h2>
