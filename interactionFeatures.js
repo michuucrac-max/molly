@@ -316,10 +316,10 @@ export async function handleInteractionFeatures(i){
   const interactionEmbed=new EmbedBuilder().setColor(0xE8A8D8)
    .setDescription(selfAction
     ?"**"+userDisplayName(i.user)+"** "+(ACTION_VERBS[action]||"realiza esta acción.")+"."
-    :"**"+i.user.username+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+userDisplayName(target)+"**.")
+    :"**"+userDisplayName(i.user)+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+userDisplayName(target)+"**.")
    .setFooter({text:"Molly · Interacciones de la comunidad"});
   interactionEmbed.setImage(media.image);
-  interactionCountersEmbed(interactionEmbed,i.user.username,target.username,action,sender,receiver);
+  interactionCountersEmbed(interactionEmbed,userDisplayName(i.user),userDisplayName(target),action,sender,receiver);
   await i.editReply({embeds:[interactionEmbed],files:media.files,
    components:selfAction?[]:[buttons(action,i.user.id,target.id)],allowedMentions:{parse:[]}});
   return true;;
@@ -329,7 +329,7 @@ export async function handleInteractionFeatures(i){
   const given=Object.values(p.interactions?.given||{}).reduce((sum,count)=>sum+(Number(count)||0),0);
   const received=Object.values(p.interactions?.received||{}).reduce((sum,count)=>sum+(Number(count)||0),0);
   const summary=Object.entries(p.interactions?.given||{}).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,10).map(([key,count])=>"• "+(catalog.actions[key]?.label||key)+": "+count).join(" · ");
-  await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interacciones de "+target.username)
+  await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interacciones de "+userDisplayName(target))
    .addFields({name:"📤 Enviadas",value:String(given),inline:true},{name:"📥 Recibidas",value:String(received),inline:true},{name:"🎞️ GIF enviados",value:String(p.gifs?.sent||0),inline:true},{name:"🎞️ GIF recibidos",value:String(p.gifs?.received||0),inline:true})
    .setDescription(summary||"Aún no hay interacciones registradas.")],ephemeral:true});
   return true;
@@ -373,10 +373,10 @@ export async function handleInteractionFeatureButton(i){
   registerInteraction(i.user.id,action,originalId,{countGif:true});
   const sender=profile(i.user.id),target=profile(originalId);
   const replyEmbed=new EmbedBuilder().setColor(0xE8A8D8)
-   .setDescription("**"+i.user.username+"** también "+(ACTION_VERBS[action]||"interactúa con")+" **"+await fetchDisplayName(i.client,originalId)+"**.")
+   .setDescription("**"+userDisplayName(i.user)+"** también "+(ACTION_VERBS[action]||"interactúa con")+" **"+await fetchDisplayName(i.client,originalId)+"**.")
    .setFooter({text:"Molly · Interacciones de la comunidad"});
   replyEmbed.setImage(media.image);
-  interactionCountersEmbed(replyEmbed,i.user.username,await fetchDisplayName(i.client,originalId),action,sender,target);
+  interactionCountersEmbed(replyEmbed,userDisplayName(i.user),await fetchDisplayName(i.client,originalId),action,sender,target);
   await i.editReply({embeds:[replyEmbed],files:media.files,allowedMentions:{parse:[]}});
   return true;;
  }
