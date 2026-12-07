@@ -7,6 +7,7 @@ function loadLocal(){try{const v=JSON.parse(fs.readFileSync(FILE,"utf8"));return
 let store=(isDatabaseReady()?await getStoredJson(KEY,null):null)||loadLocal();store.guilds||={};
 function guildData(id){store.guilds[id]||={alliances:{intakeChannelId:null,outputChannelId:null,template:"🤝 **¡Nueva alianza!**\n\n**{server}**\n{description}\nInvitación: {invite}\nContacto: {owner}"},autoMessages:[]};const d=store.guilds[id];d.alliances||={intakeChannelId:null,outputChannelId:null,template:"🤝 **¡Nueva alianza!**\n\n**{server}**\n{description}\nInvitación: {invite}\nContacto: {owner}"};d.autoMessages||=[];return d;}
 async function save(){if(isDatabaseReady())await setStoredJson(KEY,store);try{fs.writeFileSync(FILE,JSON.stringify(store,null,2));}catch{}}
+export async function initializeCommunityAutomationStorage(){if(!isDatabaseReady())return;const saved=await getStoredJson(KEY,null);if(saved&&typeof saved==="object"&&saved.guilds){store=saved;store.guilds||={};}else await setStoredJson(KEY,store);}
 function admin(i){return Boolean(i.memberPermissions?.has(PermissionFlagsBits.ManageGuild));}
 function clean(value,max=1800){return String(value||"").trim().slice(0,max);}
 function normalize(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").trim();}
