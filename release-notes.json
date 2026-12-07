@@ -519,5 +519,9 @@
   "0.40.73": {
     "title": "Navegación unificada y capas visuales corregidas",
     "description": "• Se unifican las barras superiores de las páginas y se añade un acceso a Inicio en todas ellas.\n• Se eliminan accesos redundantes y se agrupan las páginas secundarias en el menú de Perfil.\n• El menú de Perfil queda por encima del fondo estacional y sus partículas, con un fondo opaco para mantener la legibilidad.\n• Se reduce la altura y opacidad del banner decorativo de la portada sin cambiar la ilustración principal de Molly."
+  },
+  "0.40.74": {
+    "title": "Navegación refinada y perfiles de mascotas",
+    "description": "• Se amplía la ilustración principal de Molly en la portada, sin modificar el banner decorativo.\\n• La barra superior oculta el acceso de la sección en la que ya te encuentras y centra los emojis.\\n• El menú de Perfil ahora incluye un submenú Legal con términos, privacidad y documentación, además de desplazamiento cuando hay muchas opciones.\\n• Se unifica la navegación en el dashboard y se conserva su control de sesión.\\n• Se corrige el posicionamiento superior de la barra en el top económico.\\n• Las mascotas del perfil muestran solo su emoji; al pulsarlo se abre la ficha con nombre, método y probabilidad de obtención."
   }
 }
