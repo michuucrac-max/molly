@@ -52,7 +52,7 @@ import {
 } from "./logic.js";
 
 import { economySlashCommands, handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handleEconomyDashboardInteraction, startEconomyEvents, stopEconomyEvents } from "./economyFeatures.js";
-import { raceSlashCommands, handleRaceSlash, handleRacePrefix, handleRaceInteraction } from "./raceFeatures.js";
+import { raceSlashCommands, handleRaceSlash, handleRacePrefix, handleRaceInteraction, initializeRaceStorage } from "./raceFeatures.js";
 
 import {
     registerDashboard,
@@ -436,6 +436,7 @@ client.once(
 
         // Initialize persistent PostgreSQL storage before starting feature services.
         await initializeDatabase();
+        await initializeRaceStorage().catch(error => console.error("[MOLLY][RACES] No se pudo inicializar el almacenamiento:", error.message));
         try {
             const economyNames = new Set(["economy", "work", "upgrade", "boost", "crime", "prank", "courier", "vault", "museum"]);
             const commands = [...economySlashCommands.filter(command => economyNames.has(command.name)), ...raceSlashCommands];
