@@ -173,3 +173,23 @@ html[data-particles="rgb"] .molly-season-particle{font-weight:900}
 @media(prefers-reduced-motion:reduce){
  .connections-modal,.connections-modal .connections-card{opacity:1;transform:none;transition:none!important}
 }
+
+
+/* Consistent emoji and icon alignment across pages and button variants. */
+:where(button,.btn,[role="button"]):not(.molly-profile-menu button){
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  vertical-align:middle;
+  line-height:1.25;
+  gap:.5em;
+}
+:where(button,.btn,[role="button"]):not(.molly-profile-menu button)>:is(img,svg,i,.icon,.emoji,[aria-hidden="true"]){
+  flex:0 0 auto;
+  align-self:center;
+  vertical-align:middle;
+  line-height:1;
+}
+:where(button,.btn,[role="button"]):not(.molly-profile-menu button)>span{
+  align-self:center;
+}
