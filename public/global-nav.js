@@ -42,7 +42,8 @@
       <div class="molly-global-links">
         <a href="/" data-section="home" aria-label="Inicio" title="Inicio">🏠</a>
         <a href="/social" data-section="social" aria-label="Social" title="Social">👥</a>
-        <a href="/servers" data-section="servers" aria-label="Servidores" title="Servidores">🌐</a>
+        <a href="/servers" data-section="servers" aria-label="Molly Servers" title="Molly Servers">🌐</a>
+        <a href="/bots" data-section="bots" aria-label="Molly Bots" title="Molly Bots">🤖</a>
         <a href="/economy" data-section="economy" aria-label="Economía" title="Economía">🏆</a>
         <a href="/help" data-section="help" aria-label="Documentación" title="Documentación">❔</a>
       </div>
@@ -86,6 +87,7 @@
   const activeSection = currentPath === "/" ? "home"
     : currentPath.startsWith("/social") ? "social"
     : currentPath.startsWith("/servers") ? "servers"
+    : currentPath.startsWith("/bots") ? "bots"
     : currentPath.startsWith("/economy") ? "economy"
     : currentPath.startsWith("/help") ? "help" : "";
   header.querySelectorAll(".molly-global-links a").forEach(link => {
