@@ -289,7 +289,7 @@ app.use(express.static(path.join(__dirname, "public"), {
     maxAge: "1h",
     setHeaders(res, filePath) {
         const file = path.basename(filePath);
-        if (["music-player.html", "music-player.js", "site-effects.js"].includes(file)) {
+        if (["index.html", "help.html", "seasonal.css", "seasonal.js", "music-player.html", "music-player.js", "site-effects.js"].includes(file)) {
             res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
             res.setHeader("Pragma", "no-cache");
             res.setHeader("Expires", "0");
