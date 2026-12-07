@@ -474,6 +474,6 @@
   },
   "0.40.62": {
     "title": "Documentación y catálogo corregidos",
-    "description": "• Se corrige el filtro del catálogo de documentación para que las fichas vuelvan a mostrarse correctamente al abrir la página.\\n• Se añade «Mostrar todo» para restablecer la búsqueda y las categorías, y se valida cualquier filtro guardado inválido.\\n• Se evita que el navegador conserve versiones antiguas de la documentación y de los estilos principales.\\n• Se sincronizan el manual público y su copia del repositorio."
+    "description": "• Se corrige el filtro del catálogo de documentación para que las fichas vuelvan a mostrarse correctamente al abrir la página.\n• Se añade «Mostrar todo» para restablecer la búsqueda y las categorías, y se valida cualquier filtro guardado inválido.\n• Se evita que el navegador conserve versiones antiguas de la documentación y de los estilos principales.\n• Se sincronizan el manual público y su copia del repositorio."
   }
 }
