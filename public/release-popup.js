@@ -1,11 +1,11 @@
 (()=>{
 "use strict";
-const VERSION="0.40.33";
-const KEY="molly_release_seen_"+VERSION;
+const VERSION="0.40.62";
+function releaseKey(data){return "molly_release_seen_"+String(data?.version||VERSION);}
 let latestData={version:VERSION,title:"Interacciones Slash y bump separado",description:"Usa /hug, /kiss, /cuddle y más acciones directas. Las estadísticas se sincronizan con los perfiles web y de Discord. Los bumps de DISBOARD actualizan el recordatorio del servidor, pero no el contador de Molly Servers. /bump solo registra servidores verificados en el directorio. El dashboard de Discord tiene una vista general renovada y Molly escucha la configuración de AutoMod nativo."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
- let seen=false;try{seen=localStorage.getItem(KEY)==="1";}catch{}
+ const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
  if(seen&&!force)return;
  const backdrop=document.createElement("div");backdrop.id="molly-release-backdrop";
  backdrop.setAttribute("role","dialog");backdrop.setAttribute("aria-modal","true");
@@ -23,7 +23,7 @@ function show(data,force=false){
  description.append(pinned,releaseMessage);
  const docsLink=document.createElement("a");docsLink.href="/help#cambios-040";docsLink.textContent="Ver cambios y ejemplos en la documentación";docsLink.style.cssText="display:inline-block;margin:4px 0 16px;color:var(--accent,#ff9ed2);font-weight:800;text-decoration:none";
  const close=document.createElement("button");close.type="button";close.textContent="¡Entendido!";close.style.cssText="flex:0 0 auto;width:100%;min-height:46px;border:0;border-radius:13px;background:linear-gradient(110deg,var(--accent,#d96db4),var(--accent2,#9473ec));color:white;font:inherit;font-weight:850;cursor:pointer";
- close.addEventListener("click",()=>{try{localStorage.setItem(KEY,"1");}catch{}backdrop.remove();});
+ close.addEventListener("click",()=>{try{localStorage.setItem(key,"1");}catch{}backdrop.remove();});
  backdrop.addEventListener("click",e=>{if(e.target===backdrop)close.click();});
  card.append(eyebrow,title,version,description,docsLink,close);backdrop.append(card);document.body.append(backdrop);
 }
