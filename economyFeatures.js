@@ -133,8 +133,20 @@ const missionChallenges={
 };
 const actionEvents={work:["🧹 ¡Turno inesperado!","Surgió una tarea urgente. Elegí la mejor respuesta en cada situación para completar el turno."],mine:["💎 ¡Veta inestable!","Encontraste una veta brillante. Reaccioná siguiendo la secuencia."],fish:["🐋 ¡Un pez gigante!","Algo enorme roza tu bote. ¡Respondé rápido siguiendo la secuencia!"],gather:["🌱 ¡Hallazgo en el bosque!","Una criatura curiosa protege las plantas. Seguí la secuencia para acercarte."],crime:["🕵️ ¡Giro inesperado!","La aventura cambió de rumbo. Resolvé la secuencia para salir bien parado."]};
 function reward(u,id){const c=rollCondition(u);add(u,id,c);return items[id].emoji+" **"+items[id].name+conditionName(c)+"**";}
+function normalCount(u,id){return (u.inventory[id]||[]).filter(s=>s.condition==="normal").reduce((n,s)=>n+(Number(s.amount)||0),0);}
+function upgradeTool(u,target){
+ const defs={rod:{key:"rodLevel",kit:"rod_upgrade_kit",material:"iron_ingot",amount:2,cost:500,name:"Caña"},pickaxe:{key:"pickaxeLevel",kit:"pickaxe_upgrade_kit",material:"copper_ore",amount:2,cost:500,name:"Pico"},bag:{key:"bagLevel",kit:"bag_upgrade_kit",material:"forest_herb",amount:2,cost:450,name:"Bolsa"}};
+ const d=defs[target];if(!d)return "Herramienta no válida. Usa rod, pickaxe o bag.";
+ u.upgrades||={};u.upgrades[d.key]??=0;
+ if(u.upgrades[d.key]>=3)return "✨ "+d.name+" ya alcanzó el nivel máximo.";
+ if(normalCount(u,d.kit)<1||normalCount(u,d.material)<d.amount||u.coins<d.cost)return "Necesitas 1 "+items[d.kit].name+", "+d.amount+" "+items[d.material].name+" y "+fmt(d.cost)+" monedas.";
+ take(u,d.kit,"normal");for(let i=0;i<d.amount;i++)take(u,d.material,"normal");u.coins-=d.cost;u.upgrades[d.key]++;
+ return "✨ ¡"+d.name+" mejorado! Nivel **"+u.upgrades[d.key]+"/3**. Sus recompensas y hallazgos han mejorado.";
+}
 function chooseReward(session,u){
  const r=Math.random();
+ if(session.type==="mine"&&r<.05+(Number(u?.upgrades?.pickaxeLevel)||0)*.05)return Math.random()<.5?"silver_ore":"moonstone";
+ if(session.type==="gather"&&r<.05+(Number(u?.upgrades?.bagLevel)||0)*.05)return Math.random()<.5?"forest_herb":"moonstone";
  if(session.type==="fish"){
   const boosted=Number(u?.boosts?.fishUntil||0)>Date.now();
   const rod=Math.max(0,Math.min(3,Number(u?.upgrades?.rodLevel)||0));
@@ -164,7 +176,7 @@ export const economySlashCommands=[
   .addSubcommand(s=>s.setName("leaderboard").setDescription("Ver la clasificación económica"))
   .addSubcommandGroup(g=>g.setName("market").setDescription("Mercado nocturno").addSubcommand(s=>s.setName("view").setDescription("Ver el mercado abierto")).addSubcommand(s=>s.setName("channel").setDescription("Configurar canal de aparición").addChannelOption(o=>o.setName("canal").setDescription("Canal de anuncios").setRequired(true))))
  ,
- new SlashCommandBuilder().setName("upgrade").setDescription("Mejora tus herramientas").addSubcommand(s=>s.setName("rod").setDescription("Mejorar tu caña de pescar")),
+ new SlashCommandBuilder().setName("upgrade").setDescription("Mejora tus herramientas").addSubcommand(s=>s.setName("rod").setDescription("Mejorar tu caña de pescar")).addSubcommand(s=>s.setName("pickaxe").setDescription("Mejorar tu pico de minería")).addSubcommand(s=>s.setName("bag").setDescription("Mejorar tu bolsa de explorador")),
  new SlashCommandBuilder().setName("boost").setDescription("Activar un potenciador").addSubcommand(s=>s.setName("luck").setDescription("Aumentar la posibilidad de objetos benditos")).addSubcommand(s=>s.setName("fishing").setDescription("Atraer peces raros durante 30 minutos")),
  new SlashCommandBuilder().setName("work").setDescription("Gestiona tu empleo")
   .addSubcommand(s=>s.setName("list").setDescription("Ver los empleos disponibles"))
@@ -179,10 +191,7 @@ export async function handleEconomySlash(i){
   if(!i.guild){await i.reply({content:"La economía solo funciona en servidores.",ephemeral:true});return true;}
   const u=user(i.guild.id,i.user.id);
   if(i.commandName==="upgrade"){
-   u.upgrades||={rodLevel:0};
-   if(u.upgrades.rodLevel>=3)await i.reply({content:"🎣 Tu caña ya alcanzó el nivel máximo.",ephemeral:true});
-   else if(count(u,"rod_upgrade_kit")<1||count(u,"iron_ingot")<2||u.coins<500)await i.reply({content:"Necesitas 1 Kit de mejora de caña, 2 Lingotes de hierro y 500 monedas.",ephemeral:true});
-   else{take(u,"rod_upgrade_kit","normal");take(u,"iron_ingot","normal");take(u,"iron_ingot","normal");u.coins-=500;u.upgrades.rodLevel++;await save();await i.reply({embeds:[embed("🎣 Caña mejorada","Tu caña alcanzó el nivel **"+u.upgrades.rodLevel+"/3**. Aumentó la posibilidad de encontrar especies raras.")]});}
+   const result=upgradeTool(u,i.options.getSubcommand());await save();await i.reply({embeds:[embed("🧰 Mejora de herramienta",result)]});
   }else{
    u.boosts||={};const sub=i.options.getSubcommand(),id=sub==="luck"?"lucky_bait":"glow_bait";
    if(!take(u,id,"normal"))await i.reply({content:"Te falta **"+items[id].name+"**. Puedes conseguirlo en /economy shop.",ephemeral:true});
@@ -244,7 +253,7 @@ export async function handleEconomyPrefix(message,command,args=[]){
  if(["economy","economia"].includes(command))await message.reply("📖 Economía: m;balance · m;inventory · m;work list · m;work apply ID · m;work shift · m;mine · m;fish [river/lake/deep] · m;gather · m;upgrade rod · m;boost luck · m;boost fishing · m;shop · m;buy ID · m;sell ID · m;crime · m;prank · m;courier · m;vault · m;museum · m;coin-daily · m;market · m;coin-leaderboard.");
  else if(["balance","bal"].includes(command))await message.reply({embeds:[embed("🪙 Tu saldo","Tienes **"+fmt(u.coins)+" monedas**.")]});
  else if(["inventory","inv","bag"].includes(command))await message.reply({embeds:[embed("🎒 Tu bolsa",inventoryText(u))],components:[row(uid,"bagexit",[["x","Salir"]])]});
- else if(command==="upgrade"){const target=(args[0]||"").toLowerCase();u.upgrades||={rodLevel:0};if(target!=="rod")await message.reply("Usa m;upgrade rod.");else if(u.upgrades.rodLevel>=3)await message.reply("🎣 Tu caña ya alcanzó el nivel máximo.");else if(count(u,"rod_upgrade_kit")<1||count(u,"iron_ingot")<2||u.coins<500)await message.reply("Necesitas 1 Kit de mejora de caña, 2 Lingotes de hierro y 500 monedas.");else{take(u,"rod_upgrade_kit","normal");take(u,"iron_ingot","normal");take(u,"iron_ingot","normal");u.coins-=500;u.upgrades.rodLevel++;await message.reply("✨ ¡Caña mejorada! Nivel **"+u.upgrades.rodLevel+"/3**. Aumentó tu posibilidad de encontrar especies raras.");}}
+ else if(command==="upgrade"){await message.reply(upgradeTool(u,(args[0]||"").toLowerCase()));}
   else if(command==="boost"){const target=(args[0]||"").toLowerCase();u.boosts||={};const id=target==="luck"?"lucky_bait":target==="fishing"?"glow_bait":null;if(!id)await message.reply("Usa m;boost luck o m;boost fishing.");else if(!take(u,id,"normal"))await message.reply("Te falta "+items[id].name+". Puedes conseguirlo en m;shop.");else{if(target==="luck")u.boosts.luckUntil=Date.now()+30*60*1000;else u.boosts.fishUntil=Date.now()+30*60*1000;await message.reply("✨ **"+items[id].name+"** activado durante 30 minutos.");}}
   else if(command==="work"){
   const sub=(args[0]||"").toLowerCase(),id=(args[1]||"").toLowerCase(),jobs={maid:"Maid",blacksmith:"Herrero",baker:"Panadero",gardener:"Jardinero",courier:"Mensajero"},now=Date.now();
