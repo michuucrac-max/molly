@@ -438,13 +438,15 @@ client.once(
         try {
             const economyNames = new Set(["economy", "work", "upgrade", "boost", "crime", "prank", "courier", "vault", "museum"]);
             const commands = economySlashCommands.filter(command => economyNames.has(command.name));
-            const registered = await readyClient.application.commands.fetch();
-            for (const command of commands) {
-                const current = registered.find(existing => existing.name === command.name);
-                if (current) await readyClient.application.commands.edit(current.id, command);
-                else await readyClient.application.commands.create(command);
+            for (const guild of readyClient.guilds.cache.values()) {
+                const registered = await guild.commands.fetch();
+                for (const command of commands) {
+                    const current = registered.find(existing => existing.name === command.name);
+                    if (current) await guild.commands.edit(current.id, command);
+                    else await guild.commands.create(command);
+                }
             }
-            console.log("[MOLLY][ECONOMY] Comandos de economía sincronizados: " + commands.map(command => "/" + command.name).join(", "));
+            console.log("[MOLLY][ECONOMY] Comandos de economía sincronizados por servidor: " + commands.map(command => "/" + command.name).join(", "));
         } catch (error) {
             console.error("[MOLLY][ECONOMY] No se pudieron sincronizar los comandos Slash:", error.message);
         }
