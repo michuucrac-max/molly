@@ -63,6 +63,9 @@ body[data-profile-transparent="true"] main .section::after { background: transpa
 @media(max-width:560px){.race-stage{align-items:flex-start;gap:14px;padding:14px}.race-wheel{flex-basis:88px;width:88px;height:88px}.race-wheel span{width:48px;height:48px;font-size:1.5rem}.race-heading{align-items:flex-start}.race-controls label{flex:1}.race-controls select{width:100%;min-width:0}}
 @media(prefers-reduced-motion:reduce){.race-wheel.spinning,.race-slot{animation:none!important}.race-result-option{transition:none!important}}
 </style>
+<style>
+.developer-open{margin-top:10px}.developer-metrics-modal{width:min(820px,calc(100% - 24px));max-height:min(86vh,820px);padding:0;border:1px solid #dca8ed66;border-radius:22px;background:#1d1429;color:#fff5ff;box-shadow:0 30px 100px #000b}.developer-metrics-modal::backdrop{background:#08040bcf;backdrop-filter:blur(8px)}.developer-metrics-inner{padding:22px;overflow:auto;max-height:86vh}.developer-metrics-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.developer-metrics-head h2{margin:4px 0}.developer-metrics-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin:18px 0}.developer-metric{padding:14px;border:1px solid #ffffff20;border-radius:15px;background:linear-gradient(145deg,#ffffff10,#ffffff05);min-width:0}.developer-metric span{display:block;color:#cbb9d8;font-size:.78rem}.developer-metric strong{display:block;margin-top:5px;font-size:1.35rem;overflow-wrap:anywhere}.developer-metric small{display:block;margin-top:4px;color:#b9a9c8}.developer-progress{height:10px;overflow:hidden;border-radius:99px;background:#ffffff16;margin:10px 0}.developer-progress>span{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#e8a8d8,#9e8bff);transition:width .4s}.developer-pages{display:grid;gap:7px}.developer-page-row{display:flex;justify-content:space-between;gap:12px;padding:9px 11px;border:1px solid #ffffff14;border-radius:10px;background:#ffffff08;font-size:.84rem}.developer-page-row span:first-child{overflow-wrap:anywhere}.developer-muted{color:#b9a9c8;font-size:.84rem}
+</style>
 </head>
 <body data-molly-profile-page="true"><div id="profile-background" aria-hidden="true"></div><main>
 <div id="loading" class="section">Cargando perfil…</div>
@@ -75,6 +78,7 @@ body[data-profile-transparent="true"] main .section::after { background: transpa
 <div class="status" id="status"></div><p class="bio" id="bio"></p>
 <div class="stats"><button type="button" data-connections="followers"><strong id="followers">0</strong> seguidores</button><button type="button" data-connections="following"><strong id="following">0</strong> siguiendo</button></div>
 <div id="follow-area"><button class="btn" id="follow" hidden>♡ Seguir</button><a class="btn secondary" id="login" href="/auth/discord" hidden>Conectar Discord para seguir</a></div>
+<button class="btn secondary developer-open" id="developer-panel-open" type="button" hidden>🛠️ Centro de desarrolladores</button>
 <div class="notice" id="notice" role="status"></div>
 
 </div></article>
@@ -129,10 +133,47 @@ body[data-profile-transparent="true"] main .section::after { background: transpa
 <div class="connections-modal" id="connections-modal" role="dialog" aria-modal="true" aria-labelledby="connections-title"><section class="connections-card"><div class="connections-head"><h2 id="connections-title">Seguidores</h2><button class="btn secondary" id="connections-close" type="button">Cerrar</button></div><div class="muted" id="connections-count"></div><div class="connections-list" id="connections-list"><p class="muted">Cargando…</p></div></section></div>
 <dialog id="pet-modal" class="pet-modal"><div class="pet-modal-inner"><button id="pet-modal-close" class="btn secondary pet-close" type="button">Cerrar</button><h2 id="pet-modal-title">🐾 Mascota</h2><p id="pet-modal-probability"></p><p id="pet-modal-method" class="muted"></p></div></dialog>
 <dialog id="race-catalog-modal" class="race-catalog-modal"><div class="race-catalog-inner"><div class="race-catalog-head"><div><span class="race-kicker">ENCICLOPEDIA</span><h2>📖 Catálogo de razas</h2></div><button id="race-catalog-close" class="btn secondary" type="button">Cerrar</button></div><p class="muted">Probabilidades aproximadas de cada raza por giro. Las mutaciones son independientes.</p><div id="race-catalog-list" class="race-catalog-list"></div></div></dialog>
+<dialog id="developer-metrics-modal" class="developer-metrics-modal" aria-labelledby="developer-metrics-title">
+ <div class="developer-metrics-inner">
+  <div class="developer-metrics-head"><div><span class="race-kicker">ACCESO PRIVADO · EQUIPO MOLLY</span><h2 id="developer-metrics-title">🛠️ Centro de desarrolladores</h2></div><button id="developer-metrics-close" class="btn secondary" type="button">Cerrar</button></div>
+  <p class="developer-muted" id="developer-metrics-status" role="status">Cargando estadísticas…</p>
+  <div class="developer-metrics-grid" id="developer-metrics-grid"></div>
+  <section class="developer-metric"><strong>🛡️ Progreso de insignia AutoMod</strong><div id="developer-automod-progress-copy" class="developer-muted">Calculando…</div><div class="developer-progress"><span id="developer-automod-progress-bar"></span></div></section>
+  <section class="developer-metric" style="margin-top:12px"><strong>🌐 Páginas más visitadas</strong><div class="developer-pages" id="developer-top-pages"></div></section>
+  <p class="developer-muted">Las visitas web se empiezan a contabilizar desde que se instala esta actualización. No se guardan direcciones IP.</p>
+ </div>
+</dialog>
 <script>
 const userId=location.pathname.split("/").filter(Boolean).pop();
 const $=id=>document.getElementById(id);let csrf="",lastLiveSignature="",lastDetailsSignature="";
 $("pet-modal-close").addEventListener("click",()=>$("pet-modal").close());
+$("developer-metrics-close").addEventListener("click",()=>$("developer-metrics-modal").close());
+$("developer-metrics-modal").addEventListener("click",event=>{if(event.target===$("developer-metrics-modal"))$("developer-metrics-modal").close();});
+function formatDuration(seconds){const s=Math.max(0,Number(seconds)||0),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+" d "+h+" h":h?h+" h "+m+" min":m+" min";}
+function renderDeveloperMetrics(data){
+ const root=$("developer-metrics-grid");root.replaceChildren();
+ const cards=[
+  ["Visitas web",Number(data.website?.views||0).toLocaleString("es-CO"),"Total registrado desde esta actualización"],
+  ["Visitas hoy",Number(data.website?.viewsToday||0).toLocaleString("es-CO"),"Páginas HTML vistas hoy"],
+  ["Servidores",Number(data.bot?.guilds||0).toLocaleString("es-CO"),"Servidores conectados"],
+  ["Miembros",Number(data.bot?.members||0).toLocaleString("es-CO"),"Suma aproximada de miembros"],
+  ["Mensajes",Number(data.bot?.messages||0).toLocaleString("es-CO"),"Actividad registrada en servidores"],
+  ["Comunidad",Number(data.bot?.joins||0).toLocaleString("es-CO")+" / "+Number(data.bot?.leaves||0).toLocaleString("es-CO"),"Entradas / salidas registradas"],
+  ["Bumps",Number(data.bot?.bumps||0).toLocaleString("es-CO"),"Bumps registrados"],
+  ["Latencia",data.bot?.latencyMs==null?"—":data.bot.latencyMs+" ms","Conexión con Discord"],
+  ["Tiempo activo",formatDuration(data.bot?.uptimeSeconds),"Proceso actual"],
+  ["Memoria",Number(data.bot?.memoryMb||0)+" MB","Memoria RSS del proceso"],
+  ["Acciones AutoMod",Number(data.automod?.actions||0).toLocaleString("es-CO"),"Casos automáticos guardados"],
+  ["Servidores protegidos",Number(data.automod?.enabledGuilds||0).toLocaleString("es-CO"),"Con AutoMod o anti-raid activo"]
+ ];
+ for(const [label,value,detail] of cards){const card=document.createElement("div");card.className="developer-metric";const name=document.createElement("span");name.textContent=label;const strong=document.createElement("strong");strong.textContent=value;const small=document.createElement("small");small.textContent=detail;card.append(name,strong,small);root.append(card);}
+ const target=Number(data.automodBadgeTarget)||0,actions=Number(data.automod?.actions)||0;
+ if(target>0){const percent=Math.min(100,Math.round(actions/target*100));$("developer-automod-progress-copy").textContent=actions.toLocaleString("es-CO")+" / "+target.toLocaleString("es-CO")+" acciones · faltan "+Math.max(0,target-actions).toLocaleString("es-CO")+" ("+percent+"%)";$("developer-automod-progress-bar").style.width=percent+"%";}
+ else{$("developer-automod-progress-copy").textContent=actions.toLocaleString("es-CO")+" acciones AutoMod registradas. Falta definir la meta oficial para calcular cuánto falta para la insignia.";$("developer-automod-progress-bar").style.width="0%";}
+ const pages=$("developer-top-pages");pages.replaceChildren();for(const item of data.website?.topPages||[]){const row=document.createElement("div");row.className="developer-page-row";const path=document.createElement("span");path.textContent=item.path;const count=document.createElement("strong");count.textContent=Number(item.views||0).toLocaleString("es-CO");row.append(path,count);pages.append(row);}if(!pages.children.length){const empty=document.createElement("p");empty.className="developer-muted";empty.textContent="Todavía no hay visitas contabilizadas.";pages.append(empty);}
+}
+$("developer-panel-open").addEventListener("click",async()=>{const modal=$("developer-metrics-modal");modal.showModal();$("developer-metrics-status").textContent="Cargando estadísticas…";$("developer-metrics-grid").replaceChildren();try{const response=await fetch("/api/developer/metrics",{credentials:"same-origin",cache:"no-store"});const result=await response.json();if(!response.ok)throw Error(result.error||"No se pudieron cargar las métricas.");renderDeveloperMetrics(result.metrics||{});$("developer-metrics-status").textContent="Actualizado: "+new Date(result.metrics.collectedAt).toLocaleString("es-CO");}catch(error){$("developer-metrics-status").textContent=error.message;}});
+
 const escDate=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?"":d.toLocaleString();};
 function isVideoMediaUrl(url){try{const parsed=new URL(String(url),location.href);return /\.(mp4|webm|mov|m4v)$/i.test(parsed.pathname)||/^(video\/|application\/octet-stream)/i.test(parsed.searchParams.get("content-type")||parsed.searchParams.get("mime")||"");}catch{return false;}}
 function createProfileMedia(url){if(isVideoMediaUrl(url)){const video=document.createElement("video");video.src=url;video.autoplay=true;video.muted=true;video.loop=true;video.playsInline=true;video.preload="metadata";video.setAttribute("aria-hidden","true");return video;}const image=document.createElement("img");image.src=url;image.alt="";image.decoding="async";return image;}
@@ -279,7 +320,7 @@ document.title=(data.user.globalName||data.user.username)+" · Molly";applyProfi
 $("avatar").src=data.profile.avatarUrl||data.user.avatarUrl;$("name").textContent=data.user.globalName||data.user.username;renderOfficialBadges(data.user.badges||[]);$("handle").textContent="@"+data.user.username;$("status").textContent=data.profile.status||"Disponible";$("bio").textContent=data.profile.bio||"Este perfil todavía no tiene biografía.";$("followers").textContent=data.profile.followers;$("following").textContent=data.profile.following;
 window.__mollyEconomy=data.economy||{};renderRaceProfile(data.races||{},data.isOwner,csrf);renderProfileDetails(data.profileStats||{},data.engagement||{});if(data.economy){$("economy-card").hidden=false;$("wallet-coins").textContent=Number(data.economy.coins||0).toLocaleString("es-CO")+" monedas";$("wallet-items").textContent=Number(data.economy.items||0).toLocaleString("es-CO")+" objetos · "+Number(data.economy.jobs||0).toLocaleString("es-CO")+" trabajos completados";$("wallet-job").textContent=data.economy.job?"💼 Empleo actual: "+data.economy.job.emoji+" "+data.economy.job.name+" · "+data.economy.job.shifts+" turnos · combo "+Number(data.economy.job.combo||0):"💼 Sin empleo activo";}
 renderProfileBanner(data.profile.bannerUrl||"");
-if(data.isOwner){$("composer-section").hidden=false;$("profile-editor").hidden=false;$("edit-bio").value=data.profile.bio||"";$("edit-status").value=data.profile.status||"Disponible";$("edit-color").value="#"+(data.profile.color||"E8A8D8");$("edit-background-color").value="#"+(data.profile.backgroundColor||"120D1B");$("edit-background-transparent").checked=Boolean(data.profile.backgroundTransparent);$("edit-avatar").value=data.profile.avatarUrl||"";$("edit-banner").value=data.profile.bannerUrl||"";$("edit-background-url").value=data.profile.backgroundUrl||"";}else if(data.authenticated){$("follow").hidden=false;$("follow").textContent=data.following?"Dejar de seguir":"♡ Seguir";}else{$("login").hidden=false;}
+if(data.isDeveloper){$("developer-panel-open").hidden=false;}if(data.isOwner){$("composer-section").hidden=false;$("profile-editor").hidden=false;$("edit-bio").value=data.profile.bio||"";$("edit-status").value=data.profile.status||"Disponible";$("edit-color").value="#"+(data.profile.color||"E8A8D8");$("edit-background-color").value="#"+(data.profile.backgroundColor||"120D1B");$("edit-background-transparent").checked=Boolean(data.profile.backgroundTransparent);$("edit-avatar").value=data.profile.avatarUrl||"";$("edit-banner").value=data.profile.bannerUrl||"";$("edit-background-url").value=data.profile.backgroundUrl||"";}else if(data.authenticated){$("follow").hidden=false;$("follow").textContent=data.following?"Dejar de seguir":"♡ Seguir";}else{$("login").hidden=false;}
 $("follow").addEventListener("click",async()=>{const button=$("follow");button.disabled=true;try{const r=await fetch("/api/profiles/"+userId+"/follow",{method:"POST",headers:{"x-csrf-token":csrf},credentials:"same-origin"});const d=await r.json();if(!r.ok)throw Error(d.error||"No se pudo actualizar el seguimiento.");button.textContent=d.following?"Dejar de seguir":"♡ Seguir";$("followers").textContent=d.profile.followers;$("notice").textContent=d.following?"Ahora seguís este perfil.":"Dejaste de seguir este perfil.";}catch(e){$("notice").textContent=e.message;}finally{button.disabled=false;}});
 let updateFiles=[];
 $("update-images").addEventListener("change",async()=>{
