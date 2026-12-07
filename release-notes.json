@@ -515,5 +515,9 @@
   "0.40.72": {
     "title": "Perfiles renovados y Social más práctico",
     "description": "• Se retira la actividad de seguimiento del perfil y se evita repetir los totales de interacciones.\\n• El perfil conserva el diseño personalizado, pero se elimina el selector de estilo visual y distribución. Se corrige el banner vacío cuando la transparencia está activada.\\n• Las novedades admiten imágenes, edición y eliminación; desaparecen automáticamente después de 24 horas.\\n• Social incorpora menús de tres puntos para copiar, responder y denunciar; las denuncias permiten indicar el motivo.\\n• Cada autor puede editar o eliminar sus publicaciones. Las herramientas administrativas y de desarrolladores se agrupan en una ventana emergente."
+  },
+  "0.40.73": {
+    "title": "Navegación unificada y capas visuales corregidas",
+    "description": "• Se unifican las barras superiores de las páginas y se añade un acceso a Inicio en todas ellas.\n• Se eliminan accesos redundantes y se agrupan las páginas secundarias en el menú de Perfil.\n• El menú de Perfil queda por encima del fondo estacional y sus partículas, con un fondo opaco para mantener la legibilidad.\n• Se reduce la altura y opacidad del banner decorativo de la portada sin cambiar la ilustración principal de Molly."
   }
 }
