@@ -467,5 +467,9 @@
   "0.40.60": {
     "title": "Acciones interactivas globales",
     "description": "• Solo los comandos de acciones sociales individuales se publican globalmente y admiten instalación personal o en servidor.\\n• Moderación, administración, comunidad, economía y configuración vuelven a registrarse exclusivamente por servidor.\\n• Se verifica que el catálogo global contenga únicamente acciones interactivas y que los comandos de servidor no se mezclen."
+  },
+  "0.40.61": {
+    "title": "Preparación para aparecer en buscadores",
+    "description": "• Se añaden robots.txt y sitemap.xml para facilitar el rastreo de las páginas públicas de Molly.\\n• Se refuerzan el título, la descripción, la URL canónica, las tarjetas sociales y los datos estructurados de la página principal.\\n• Se documenta el proceso de verificación e indexación con Google Search Console."
   }
 }
