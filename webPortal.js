@@ -447,7 +447,7 @@ export function mountWebPortal(app, client) {
     if (!snowflake(userId)) return res.status(404).json({ error: "Perfil no encontrado." });
     try {
       await refreshSocialStorage();
-      const user = await client.users.fetch(userId);
+      const user = await client.users.fetch(userId, { force: true });
       let viewerId = "";
       try { viewerId = (await getSession(req))?.user?.id || ""; } catch {}
       const profile = getSocialProfile(userId);
