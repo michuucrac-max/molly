@@ -91,8 +91,8 @@ body[data-profile-transparent="true"] main .section::after { background: transpa
 <dialog id="pet-modal" class="pet-modal"><div class="pet-modal-inner"><button id="pet-modal-close" class="btn secondary pet-close" type="button">Cerrar</button><h2 id="pet-modal-title">🐾 Mascota</h2><p id="pet-modal-probability"></p><p id="pet-modal-method" class="muted"></p></div></dialog>
 <script>
 const userId=location.pathname.split("/").filter(Boolean).pop();
-$("pet-modal-close").addEventListener("click",()=>$("pet-modal").close());
 const $=id=>document.getElementById(id);let csrf="",lastLiveSignature="",lastDetailsSignature="";
+$("pet-modal-close").addEventListener("click",()=>$("pet-modal").close());
 const escDate=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?"":d.toLocaleString();};
 function isVideoMediaUrl(url){try{const parsed=new URL(String(url),location.href);return /\.(mp4|webm|mov|m4v)$/i.test(parsed.pathname)||/^(video\/|application\/octet-stream)/i.test(parsed.searchParams.get("content-type")||parsed.searchParams.get("mime")||"");}catch{return false;}}
 function createProfileMedia(url){if(isVideoMediaUrl(url)){const video=document.createElement("video");video.src=url;video.autoplay=true;video.muted=true;video.loop=true;video.playsInline=true;video.preload="metadata";video.setAttribute("aria-hidden","true");return video;}const image=document.createElement("img");image.src=url;image.alt="";image.decoding="async";return image;}
