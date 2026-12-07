@@ -149,9 +149,9 @@ async function loadModeration(){
    const item=document.createElement("article");item.className="report-item";
    const title=document.createElement("strong");title.textContent="Reporte · "+new Date(report.createdAt).toLocaleString("es-CO");
    const reason=document.createElement("p");reason.textContent="Motivo: "+report.reason;
-   const post=document.createElement("p");post.textContent="Publicación: "+report.postText;
+   const post=document.createElement("p");post.textContent=(report.reportType==="comment"?"Comentario denunciado: ":"Publicación: ")+(report.reportType==="comment"?report.commentText:report.postText);
    const actions=document.createElement("div");actions.className="moderation-actions";
-   for(const [label,action] of [["Descartar","dismiss"],["Eliminar publicación","remove_post"]]){
+   for(const [label,action] of [["Descartar","dismiss"],[report.reportType==="comment"?"Eliminar comentario":"Eliminar publicación","remove_post"]]){
     const button=document.createElement("button");button.type="button";button.textContent=label;
     button.addEventListener("click",async()=>{if(action==="remove_post"&&!confirm("¿Eliminar la publicación reportada?"))return;button.disabled=true;try{await api("/api/community/moderation/reports/"+encodeURIComponent(report.id)+"/resolve",{method:"POST",body:JSON.stringify({action})});lastReportsSignature="";lastPostsSignature="";await load();await loadModeration();}catch(error){alert(error.message);button.disabled=false;}});
     actions.append(button);
