@@ -785,7 +785,7 @@ export function mountWebPortal(app, client) {
         optimization: preferences.optimization === true,
         layout: ["default","compact","wide","centered","classic","secret"].includes(preferences.layout) ? preferences.layout : "default",
         background: ["seasonal","special","solid"].includes(preferences.background) ? preferences.background : "seasonal",
-        particles: ["seasonal","soft","rgb","none"].includes(preferences.particles) ? preferences.particles : "seasonal",
+        particles: ["seasonal","soft","rgb","hearts","bubbles","stars","none"].includes(preferences.particles) ? preferences.particles : "seasonal",
         ticker: preferences.ticker !== false,
         visualStyle: ["default","minimal","rgb","programmer","symbolic"].includes(preferences.visualStyle) ? preferences.visualStyle : "default",
         programLanguage: ["javascript","python","cpp"].includes(preferences.programLanguage) ? preferences.programLanguage : "javascript",
