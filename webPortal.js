@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { readFileSync } from "node:fs";
 import { getProfile } from "./logic.js";
 import { getGlobalEconomyProfile, getGlobalEconomyLeaderboard } from "./economyFeatures.js";
-import { getRaceProfile, setActiveRace, getRaceCatalog, createWebRaceRoll, chooseWebRaceResults, replaceWebRaceSlots, rejectWebRaceRoll } from "./raceFeatures.js";
+import { getRaceProfile, setActiveRace, getRaceCatalog, getRaceMutations, createWebRaceRoll, chooseWebRaceResults, replaceWebRaceSlots, rejectWebRaceRoll } from "./raceFeatures.js";
 import { getSocialProfile, getSocialUpdates, getSocialFeed, getSocialSuggestions, getSocialConnections, getSocialFollowActivity, updateSocialProfile, updateSocialIdentity, getSocialIdentity, isFollowing, toggleFollow, publishSocialUpdate, editSocialUpdate, deleteSocialUpdate, flushSocialStorage, refreshSocialStorage } from "./socialFeatures.js";
 import { getEngagementProfile } from "./engagementFeatures.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
@@ -296,7 +296,7 @@ export function mountWebPortal(app, client) {
     } catch (error) { return res.status(400).json({ error: error.message || "No se pudo guardar el perfil." }); }
   });
 
-  app.get("/api/races/catalog", (req,res) => res.json({races:getRaceCatalog()}));
+  app.get("/api/races/catalog", (req,res) => res.json({races:getRaceCatalog(),mutations:getRaceMutations()}));
   app.post("/api/profiles/:userId/race/roll", requireSession, async (req,res) => {
     if (!requireCsrf(req,res,req.mollySession)) return;
     const userId=String(req.params.userId);
