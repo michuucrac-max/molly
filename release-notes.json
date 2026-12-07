@@ -475,5 +475,9 @@
   "0.40.62": {
     "title": "Documentación y catálogo corregidos",
     "description": "• Se corrige el filtro del catálogo de documentación para que las fichas vuelvan a mostrarse correctamente al abrir la página.\n• Se añade «Mostrar todo» para restablecer la búsqueda y las categorías, y se valida cualquier filtro guardado inválido.\n• Se evita que el navegador conserve versiones antiguas de la documentación y de los estilos principales.\n• Se sincronizan el manual público y su copia del repositorio."
+  },
+  "0.40.63": {
+    "title": "Contenido del manual visible otra vez",
+    "description": "• Se corrige la capa visual del fondo estacional que estaba cubriendo los bloques y secciones del manual.\n• Se conserva el fondo de temporada, pero el contenido vuelve a mostrarse por encima.\n• Se sincroniza la versión pública de la documentación y su copia del repositorio."
   }
 }
