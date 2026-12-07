@@ -1,8 +1,14 @@
 # Molly
 
-**Versión actual: 0.40.75**
+**Versión actual: 0.40.76**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
+
+## Perfil, razas y personalización visual
+
+El perfil web incluye una ruleta de razas privada para su propietario: permite hacer de 1 a 5 giros por 2 de esencia cada uno, seleccionar resultados, reemplazar espacios de una colección de hasta tres razas y consultar el catálogo con probabilidades. Las razas activas aplican sus modificadores a los sistemas de economía correspondientes.
+
+El fondo ilustrado especial y las partículas Neón RGB están disponibles sin desbloqueos. También se pueden elegir corazones flotantes, burbujas mágicas y lluvia de estrellas. Las ventanas, menús y controles utilizan animaciones globales compatibles con la preferencia de movimiento reducido.
 
 ## Enlaces
 
