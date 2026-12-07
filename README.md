@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.54**
+**Versión actual: 0.40.55**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -48,13 +48,13 @@ El panel `/dashboard` conserva sus botones, selectores y formularios como altern
 - Las estadísticas de interacciones están integradas en `/profile` y en los perfiles web.
 - `/bump` o `m;bump`: destacar el servidor en Molly Servers.
 - `m;afk`, `m;back`, `m;rank`, `m;daily`, `m;tip`: funciones personales.
-- Economía por prefijo: `m;balance`, `m;inventory`, `m;work`, `m;mine`, `m;fish`, `m;gather`, `m;shop`, `m;buy`, `m;sell`, `m;openbox`, `m;wordgame`, `m;adventure`, `m;coin-daily`, `m;market` y `m;coin-leaderboard`.
+- Economía Slash: `/economy balance`, `/economy inventory`, `/economy work`, `/economy mine`, `/economy fish`, `/economy gather`, `/economy shop`, `/economy buy`, `/economy sell`, `/economy openbox`, `/economy wordgame`, `/economy adventure`, `/economy daily`, `/economy leaderboard` y `/economy market view` o `/economy market channel`. Los comandos de prefijo se mantienen por separado.
 
 La guía `m;help` enumera los comandos de prefijo y ejemplos. El catálogo Slash utiliza un solo nombre canónico por función; los nombres antiguos retirados no se publican como comandos alternativos.
 
 ## Bumps y directorio\n\nLos mensajes de confirmación de DISBOARD solo actualizan el recordatorio de bump del servidor. No incrementan las estadísticas de Molly Servers. El comando `/bump` de Molly registra un bump del directorio únicamente si el servidor está publicado y verificado.\n\n## Interacciones sociales
 
-Las acciones sociales usan comandos Slash directos: `/hug`, `/kiss`, `/pat`, `/cuddle`, `/highfive`, `/handhold`, `/wave`, `/dance`, `/wink`, `/cheer`, `/love`, `/poke`, `/slap`, `/bite`, `/bonk`, `/nom`, `/boop`, `/comfort`, `/celebrate`, `/salute`, `/welcome`, `/thank`, `/spin`, `/carry`, `/feed`, `/handshake`, `/fistbump`, `/nuzzle`, `/pout`, `/nod` y `/clap`. Cada comando solicita la persona destinataria. Se conservan <code>/cry</code>, <code>/sleep</code>, <code>/happy</code> y <code>/confused</code> como acciones individuales sin destinatario; las demás acciones individuales no se publican. Las estadísticas se consultan desde `/profile`.
+Las acciones sociales se agrupan bajo `/interact gestos` y `/interact expresiones`: `/hug`, `/kiss`, `/pat`, `/cuddle`, `/highfive`, `/handhold`, `/wave`, `/dance`, `/wink`, `/cheer`, `/love`, `/poke`, `/slap`, `/bite`, `/bonk`, `/nom`, `/boop`, `/comfort`, `/celebrate`, `/salute`, `/welcome`, `/thank`, `/spin`, `/carry`, `/feed`, `/handshake`, `/fistbump`, `/nuzzle`, `/pout`, `/nod` y `/clap`. Cada subcomando solicita la persona destinataria, salvo las acciones individuales que no requieren destinatario. Se conservan <code>/cry</code>, <code>/sleep</code>, <code>/happy</code> y <code>/confused</code> como acciones individuales sin destinatario; las demás acciones individuales no se publican. Las estadísticas se consultan desde `/profile`.
 
 Las acciones actualizan el registro central del perfil de Molly, de modo que sus estadísticas quedan disponibles en Discord y en la web.
 ## Seguridad
@@ -66,6 +66,12 @@ AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estricta
 - Mantén `public/help.html`, `release-notes.json` y este README sincronizados.
 - No publiques tokens, credenciales, cookies ni claves de entorno.
 - Verifica los permisos y la jerarquía de roles antes de habilitar sanciones automáticas.
+
+## Versión 0.40.55
+
+- La economía se organiza bajo `/economy` con subcomandos para sus operaciones.
+- Las acciones sociales se organizan bajo `/interact gestos` y `/interact expresiones`.
+- Se actualizan los ejemplos y rutas de documentación.
 
 ## Versión 0.40.45\n\n- Se retiran del registro Slash las acciones individuales que no necesitan una persona destinataria.\n- Los contadores usan el formato pequeño `-#`, sin emojis de enviado y recibido.\n- Las estadísticas sociales se consultan desde `/profile`; se actualizan la ayuda y la documentación.\n\n## Versión 0.40.33
 
