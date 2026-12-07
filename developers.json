@@ -8,7 +8,8 @@
         "developer",
         "security",
         "molly-worker"
-      ]
+      ],
+      "automodBadgeTarget": 100
     },
     {
       "id": "1508212371439751261",
@@ -18,7 +19,8 @@
         "developer",
         "security",
         "molly-worker"
-      ]
+      ],
+      "automodBadgeTarget": 100
     }
   ]
 }
