@@ -1,11 +1,56 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#211333">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#211333"><link rel="stylesheet" href="/seasonal.css?v=0.40.80">
 <title>Molly Bots — Directorio de bots</title>
 <style>
-:root{color-scheme:dark;--bg:#140d20;--panel:#21152f;--line:#ffffff20;--ink:#fff5ff;--muted:#c4b0ce;--pink:#ff9ed2}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0,#8d55b72b,transparent 40%),var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}a{color:inherit;text-decoration:none}.wrap{width:min(1100px,calc(100% - 32px));margin:auto}header{border-bottom:1px solid var(--line);background:#170f22cc}.nav{height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:950;color:var(--pink);font-size:1.1rem}.links{display:flex;gap:9px}.btn{border:0;border-radius:12px;padding:11px 15px;background:linear-gradient(110deg,#d96db4,#9473ec);color:white;font-weight:800;cursor:pointer}.btn.secondary{background:#ffffff12;border:1px solid var(--line)}main{padding:48px 0 80px}.head{text-align:center;max-width:700px;margin:0 auto 28px}.head h1{font-size:clamp(2.3rem,6vw,4rem);letter-spacing:-.06em;margin:10px}.head p,.muted{color:var(--muted);line-height:1.7}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.75fr);gap:20px;align-items:start}.panel,.card{border:1px solid var(--line);border-radius:18px;background:#ffffff09;padding:18px}.panel h2{margin:0 0 12px}.field{display:grid;gap:7px;margin:13px 0}.field label{font-weight:750;font-size:.9rem}.field input,.field textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#ffffff0b;color:var(--ink);font:inherit}.field textarea{min-height:100px;resize:vertical}.hint{font-size:.8rem;color:var(--muted);line-height:1.55}.status{min-height:26px;color:var(--pink);margin-top:12px}.list{display:grid;gap:12px}.bot{display:flex;gap:13px;align-items:flex-start}.bot-banner{height:150px;margin:0 0 16px;border-radius:12px;overflow:hidden;background:linear-gradient(110deg,#9a69dc,#e887bf)}.bot-banner img,.bot-banner video{display:block;width:100%;height:100%;object-fit:contain;object-position:center center}.avatar{width:58px;height:58px;object-fit:contain;object-position:center center;border-radius:17px;background:#30213e;flex:0 0 58px}.bot h3{margin:0 0 5px}.bot p{margin:0;color:var(--muted);line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.meta{font-size:.78rem;color:var(--muted);margin-top:8px}.empty{padding:25px;text-align:center;color:var(--muted)}@media(max-width:760px){.layout{grid-template-columns:1fr}.nav{height:auto;min-height:70px;flex-wrap:wrap;padding:12px 0}.links{flex-wrap:wrap}}
+:root{color-scheme:dark;--bg:#140d20;--panel:#21152f;--line:#ffffff20;--ink:#fff5ff;--muted:#c4b0ce;--pink:#ff9ed2;--purple:#b99aff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0,#7d45a52b,transparent 38%),radial-gradient(ellipse at 90% 35%,#ec68b31c,transparent 34%),var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font:inherit}
+.wrap{width:min(1080px,calc(100% - 36px));margin:auto}
+main.wrap{padding:0 0 76px}
+.head{position:relative;padding:52px 0 30px;text-align:center;max-width:760px;margin:0 auto 12px}
+.head>p:first-child{color:var(--pink);font-size:.76rem;font-weight:900;letter-spacing:.15em;text-transform:uppercase;margin:0}
+.head h1{font-size:clamp(2.35rem,7vw,3.8rem);letter-spacing:-.065em;line-height:1.05;margin:12px 0}
+.head p:last-child{max-width:650px;margin:0 auto;color:var(--muted);line-height:1.75}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,.9fr);gap:18px;align-items:start}
+.panel,.card{min-width:0;border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,#ffffff0d,#ffffff05);box-shadow:0 15px 40px #0002}
+.panel{padding:20px}
+.panel h2,.directory-title{font-size:1.08rem;letter-spacing:-.02em;margin:0 0 9px}
+.muted{color:var(--muted);line-height:1.65}
+.panel>p.muted{margin:0 0 17px;font-size:.9rem}
+.field{display:grid;gap:7px;margin:14px 0}
+.field label{font-weight:800;font-size:.86rem}
+.field input,.field textarea{width:100%;min-width:0;padding:12px 13px;border:1px solid #ffffff22;border-radius:12px;background:#130d1f;color:var(--ink);font:inherit;outline:none;transition:border-color .18s,box-shadow .18s}
+.field input:focus,.field textarea:focus{border-color:#ff9ed2a8;box-shadow:0 0 0 3px #ff9ed21c}
+.field input::placeholder,.field textarea::placeholder{color:#a995b8}
+.field textarea{min-height:112px;resize:vertical;line-height:1.55}
+.hint{font-size:.78rem;color:var(--muted);line-height:1.6}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:11px 16px;background:linear-gradient(110deg,#d96db4,#9473ec);color:white;font-weight:850;cursor:pointer;transition:transform .18s,filter .18s,opacity .18s}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.btn.secondary{background:#ffffff0b;border:1px solid var(--line);color:var(--ink)}
+#publish{width:100%;margin-top:4px}
+.status{min-height:24px;color:#ffc3e3;font-size:.84rem;line-height:1.5;margin-top:11px}
+.directory{min-width:0}
+.directory-title{margin:3px 0 13px}
+.list{display:grid;gap:13px}
+.card{padding:16px;overflow:hidden}
+.bot-banner{height:150px;margin:-1px -1px 15px;border-radius:13px;overflow:hidden;background:linear-gradient(110deg,#9a69dc,#e887bf);position:relative}
+.bot-banner img,.bot-banner video{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.bot{display:flex;gap:13px;align-items:flex-start;min-width:0}
+.avatar{width:54px;height:54px;object-fit:cover;object-position:center;border-radius:17px;background:#30213e;flex:0 0 54px;border:1px solid #ffffff20}
+.bot-body{min-width:0;flex:1}
+.bot h3{font-size:1rem;letter-spacing:-.02em;margin:1px 0 6px;overflow-wrap:anywhere}
+.bot p{margin:0;color:var(--muted);font-size:.88rem;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.meta{font-size:.75rem;color:#a995b8;margin-top:9px}
+.bot-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{padding:25px 16px;text-align:center;color:var(--muted);border:1px dashed #ffffff24;border-radius:15px;background:#ffffff06;line-height:1.6}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.head{padding:38px 0 24px}.panel{padding:17px}.directory{margin-top:5px}}
+@media(max-width:420px){.wrap{width:min(100% - 24px,1080px)}.bot-banner{height:120px}.card{padding:13px}.bot{gap:10px}.avatar{width:46px;height:46px;flex-basis:46px}}
 </style>
 </head>
 <body>
@@ -24,15 +69,16 @@
 <div class="field"><label for="banner">URL del banner (opcional)</label><input id="banner" type="url" placeholder="https://..."></div>
 <button class="btn" id="publish" type="button">Publicar bot</button><div class="status" id="status" role="status"></div>
 </section>
-<section><h2 style="margin-top:0">Bots publicados</h2><div class="list" id="bots"><div class="empty">Cargando bots…</div></div></section>
+<section class="directory"><h2 class="directory-title">Bots publicados</h2><div class="list" id="bots"><div class="empty">Cargando bots…</div></div></section>
 </div></main>
 <script>
 let csrf="";
 const $=id=>document.getElementById(id);
 async function boot(){try{const me=await fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json());if(me.authenticated)csrf=me.csrfToken||"";}catch{}load();}
-async function load(){try{const data=await fetch("/api/bots",{cache:"no-store"}).then(r=>r.json());const root=$("bots");root.replaceChildren();if(!(data.bots||[]).length){root.innerHTML='<div class="empty">Todavía no hay bots publicados. ¡Podés ser el primero!</div>';return;}for(const bot of data.bots){const card=document.createElement("article");card.className="card";if(bot.banner){const banner=document.createElement("div");banner.className="bot-banner";const path=(()=>{try{return new URL(bot.banner).pathname.toLowerCase()}catch{return ""}})();const isVideo=/\.(mp4|webm|mov|m4v)$/.test(path);const media=document.createElement(isVideo?"video":"img");media.src=bot.banner;media.alt=isVideo?"Vídeo de "+bot.name:"Banner de "+bot.name;if(isVideo){media.muted=true;media.autoplay=true;media.loop=true;media.playsInline=true;media.preload="metadata";}media.loading="lazy";banner.append(media);card.append(banner);}const row=document.createElement("div");row.className="bot";if(bot.avatar){const img=document.createElement("img");img.className="avatar";img.src=bot.avatar;img.alt="Avatar de "+bot.name;row.append(img);}const body=document.createElement("div");body.style.minWidth="0";const title=document.createElement("h3");title.textContent=bot.name;const desc=document.createElement("p");desc.textContent=bot.description||"Bot de Discord";body.append(title,desc);const meta=document.createElement("div");meta.className="meta";meta.textContent="ID: "+bot.id;body.append(meta);const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px";if(bot.invite){const a=document.createElement("a");a.className="btn";a.href=bot.invite;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Añadir bot ↗";actions.append(a);}if(bot.website){const a=document.createElement("a");a.className="btn secondary";a.href=bot.website;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Sitio web ↗";actions.append(a);}body.append(actions);row.append(body);card.append(row);root.append(card);}}catch{$("bots").textContent="No se pudo cargar el directorio.";}}
+async function load(){try{const data=await fetch("/api/bots",{cache:"no-store"}).then(r=>r.json());const root=$("bots");root.replaceChildren();if(!(data.bots||[]).length){root.innerHTML='<div class="empty">Todavía no hay bots publicados. ¡Podés ser el primero!</div>';return;}for(const bot of data.bots){const card=document.createElement("article");card.className="card";if(bot.banner){const banner=document.createElement("div");banner.className="bot-banner";const path=(()=>{try{return new URL(bot.banner).pathname.toLowerCase()}catch{return ""}})();const isVideo=/\.(mp4|webm|mov|m4v)$/.test(path);const media=document.createElement(isVideo?"video":"img");media.src=bot.banner;media.alt=isVideo?"Vídeo de "+bot.name:"Banner de "+bot.name;if(isVideo){media.muted=true;media.autoplay=true;media.loop=true;media.playsInline=true;media.preload="metadata";}media.loading="lazy";banner.append(media);card.append(banner);}const row=document.createElement("div");row.className="bot";if(bot.avatar){const img=document.createElement("img");img.className="avatar";img.src=bot.avatar;img.alt="Avatar de "+bot.name;row.append(img);}const body=document.createElement("div");body.style.minWidth="0";const title=document.createElement("h3");title.textContent=bot.name;const desc=document.createElement("p");desc.textContent=bot.description||"Bot de Discord";body.append(title,desc);const meta=document.createElement("div");meta.className="meta";meta.textContent="ID: "+bot.id;body.append(meta);const actions=document.createElement("div");actions.className="bot-actions";if(bot.invite){const a=document.createElement("a");a.className="btn";a.href=bot.invite;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Añadir bot ↗";actions.append(a);}if(bot.website){const a=document.createElement("a");a.className="btn secondary";a.href=bot.website;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Sitio web ↗";actions.append(a);}body.append(actions);row.append(body);card.append(row);root.append(card);}}catch{$("bots").textContent="No se pudo cargar el directorio.";}}
 $("publish").addEventListener("click",async()=>{const button=$("publish");button.disabled=true;button.textContent="Publicando…";$("status").textContent="";try{if(!csrf){const me=await fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json());if(!me.authenticated){location.href="/auth/discord?next=bots";return;}csrf=me.csrfToken||"";}const body={applicationId:$("app-id").value.trim(),publicKey:$("public-key").value.trim(),name:$("name").value.trim(),description:$("description").value,invite:$("invite").value.trim(),website:$("website").value.trim(),avatar:$("avatar").value.trim(),banner:$("banner").value.trim()};const response=await fetch("/api/bots/register",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify(body)});const result=await response.json();if(!response.ok)throw new Error(result.error||"No se pudo publicar el bot.");$("status").textContent="✓ Bot publicado en Molly Bots.";await load();}catch(error){$("status").textContent=error.message||"No se pudo publicar el bot.";}finally{button.disabled=false;button.textContent="Publicar bot";}});
 boot();
 </script>
-<script defer src="/global-nav.js?v=0.40.78"></script>
+<script defer src="/global-nav.js?v=0.40.80"></script>
+<script src="/site-effects.js?v=0.40.80" defer></script><script src="/seasonal.js?v=0.40.80" defer></script>
 </body></html>
