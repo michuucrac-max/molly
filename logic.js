@@ -1396,8 +1396,6 @@ export async function handleCommand(
                 { name: "{user}", value: "Alias de {member}", inline: true },
                 { name: "{username}", value: "Nombre de usuario", inline: true },
                 { name: "{userId}", value: "ID del usuario", inline: true },
-                { name: "{alliance}", value: "Nombre de la alianza", inline: true },
-                { name: "{allianceLink}", value: "Invitación de la alianza", inline: true },
                 { name: "{author}", value: "Autor de una interacción compatible", inline: true },
                 { name: "{target}", value: "Mención del usuario objetivo", inline: true },
                 { name: "{targetName}", value: "Nombre del usuario objetivo", inline: true }
@@ -1466,7 +1464,6 @@ export async function handleSlashCommand(interaction) {
             .addFields(
                 { name: "Generales", value: "`{server}` · Nombre del servidor\n`{memberCount}` · Cantidad de miembros\n`{channel}` · Canal de publicación\n`{date}` · Fecha actual\n`{time}` · Hora actual", inline: false },
                 { name: "Miembros · bienvenida y despedida", value: "`{member}` o `{user}` · Mención del miembro\n`{username}` · Nombre de usuario\n`{userId}` · ID del miembro\n`{role}` o `@(rol)` · Mención del rol configurado", inline: false },
-                { name: "Alianzas", value: "`{alliance}` · Nombre de la alianza\n`{allianceLink}` · Invitación de la alianza", inline: false },
                 { name: "XP y rangos", value: "`{level}` · Nivel alcanzado\n`{xp}` · XP actual\n`{nextLevel}` · XP restante o referencia al siguiente nivel", inline: false },
                 { name: "Tickets · embeds del ticket", value: "`{ticketNumber}` · Número del ticket\n`{ticketType}` · Tipo de solicitud\n`{ticketDescription}` · Descripción enviada por el usuario", inline: false }
             ).setColor(0xE8A8D8).setFooter({ text: "Molly • Usa las variables solo en los sistemas compatibles" });
