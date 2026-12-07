@@ -242,17 +242,19 @@ export function mountWebPortal(app, client) {
       const leaderboard = await Promise.all(entries.map(async entry => {
         const savedIdentity = getSocialIdentity(entry.userId);
         const socialProfile = getSocialProfile(entry.userId);
+        const storedName = entry.name || entry.username || savedIdentity.globalName || savedIdentity.username || "";
+        const storedAvatar = entry.avatarUrl || savedIdentity.avatarUrl || "";
         try {
-          const user = await client.users.fetch(entry.userId);
-          const name = user.globalName || user.username || savedIdentity.globalName || savedIdentity.username || "Perfil de Discord";
-          const resolvedAvatar = socialProfile.avatarUrl || user.displayAvatarURL({ size: 96, extension: "png" }) || savedIdentity.avatarUrl || null;
+          const user = await client.users.fetch(entry.userId, { force: true });
+          const name = user.globalName || user.username || storedName || "Usuario de Discord";
+          const resolvedAvatar = socialProfile.avatarUrl || user.displayAvatarURL({ size: 96, extension: "png" }) || storedAvatar || null;
           updateSocialIdentity(entry.userId, { username: user.username, globalName: user.globalName || user.username, avatarUrl: resolvedAvatar || "" });
           return { userId: entry.userId, name, avatarUrl: resolvedAvatar, coins: entry.coins };
         } catch {
           return {
             userId: entry.userId,
-            name: socialProfile.nameplate?.text || savedIdentity.globalName || savedIdentity.username || "Perfil de Discord",
-            avatarUrl: socialProfile.avatarUrl || savedIdentity.avatarUrl || null,
+            name: storedName || "Usuario de Discord",
+            avatarUrl: socialProfile.avatarUrl || storedAvatar || null,
             coins: entry.coins
           };
         }
