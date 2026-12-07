@@ -487,5 +487,9 @@
   "0.40.65": {
     "title": "Economía renovada: empleos, pesca y misiones",
     "description": "• Los empleos ahora se consultan con /work list, se solicitan con /work apply y se completan con /work shift; solo se permite un puesto activo y el despido ocurre tras 72 horas sin un turno exitoso.\n• Los turnos presentan desafíos interactivos propios de cada empleo y recompensas variables.\n• La pesca incorpora tres zonas, nuevas especies, desafíos y el Guardián de las profundidades.\n• Se añaden mejoras de caña, pico y bolsa hasta nivel 3, además de potenciadores temporales.\n• Las misiones /crime, /prank, /courier, /vault y /museum quedan como comandos independientes con desafíos, recompensas y encuentros con minijefes.\n• Se conserva el saldo y el inventario existente; se actualizan la ayuda, el manual y el README."
+  },
+  "0.40.66": {
+    "title": "Más empleos, minería renovada y tiro con arco",
+    "description": "• Se amplía la bolsa laboral a nueve puestos: Maid, Herrero, Panadero, Jardinero, Mensajero, Barista, Bibliotecario, Sastre y Florista. Cada puesto tiene situaciones y tareas propias de su oficio.\n• El empleo activo se muestra en el perfil de Discord y en el perfil web, junto con el número de turnos completados.\n• La minería se divide en Galería superficial, Cavernas plateadas y Núcleo antiguo, con nuevos minerales, gemas, desafíos y el Gólem de cristal.\n• Se añade tiro con arco rúnico mediante /economy archery y m;archery, con dianas encantadas, medallas, fragmentos, mejoras de arco y potenciador propio.\n• Se actualizan objetos, tienda, mejoras, ayuda de Discord, manual web y README. El saldo y el inventario existentes se conservan."
   }
 }
