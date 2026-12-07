@@ -1,4 +1,8 @@
 {
+  "0.40.56": {
+    "title": "Eventos de comunidad agrupados",
+    "description": "• Bienvenida pública y privada, despedida y anuncios de boosts ahora se configuran desde /events con subgrupos propios.\\n• Se conserva la configuración por servidor, los permisos de administración y los mismos campos opcionales.\\n• Se sincronizan la ayuda integrada, el README, el manual web y la versión del proyecto."
+  },
   "0.40.55": {
     "title": "Comandos organizados por subcomandos",
     "description": "• La economía se concentra en /economy con subcomandos para saldo, bolsa, actividades, tienda, compras, ventas, recompensas y clasificación.\\n• Las acciones sociales se concentran en /interact con subgrupos de gestos y expresiones; las acciones individuales conservan su comportamiento sin pedir destinatario.\\n• Se conservan los grupos ya existentes de moderación, automatizaciones, formularios e invitaciones.\\n• Se actualizan las guías para mostrar las rutas nuevas."
