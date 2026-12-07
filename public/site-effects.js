@@ -3,7 +3,7 @@
   const season=month===11||month<=1?"winter":month>=2&&month<=4?"spring":month>=5&&month<=7?"summer":"autumn";
   const root=document.documentElement;
   root.dataset.season=season;
-  const symbols={winter:["❄","✧","❅"],spring:["✿","❀","❁"],summer:["✦","✧","☼"],autumn:["🍂","🍁","✧"]};
+  const symbols={winter:["❄","✧","❅"],spring:["✿","❀","❁"],summer:["✦","✧","☼"],autumn:["🍂","🍁","✧"],hearts:["♡","♥","ღ","❣"],bubbles:["○","◦","◎","◌"],stars:["✦","✧","★","⋆"]};
   const preferenceCacheKey=userId=>"molly_visual_preferences_v1:"+String(userId||"");
   function applyPrefs(p,userId=""){
     if(!p||typeof p!=="object")return;
@@ -46,10 +46,10 @@
   function makeParticles(){
     let mode=root.dataset.animation||"seasonal";
     if(mode==="none"||root.dataset.optimization==="true"||root.dataset.particles==="none")return;
-    const kind=root.dataset.particles==="rgb"?"sparkles":root.dataset.particles==="soft"?"sparkles":mode==="seasonal"?season:mode;
+    const kind=["hearts","bubbles","stars"].includes(root.dataset.particles)?root.dataset.particles:root.dataset.particles==="rgb"?"sparkles":root.dataset.particles==="soft"?"sparkles":mode==="seasonal"?season:mode;
     const glyphs=kind==="snow"?symbols.winter:kind==="petals"?symbols.spring:kind==="sparkles"?symbols.summer:(symbols[kind]||symbols[season]);
     const optimized=root.dataset.optimization==="true";
-    const count=root.dataset.particles==="rgb"?32:optimized?8:24;
+    const count=root.dataset.particles==="rgb"?36:optimized?8:root.dataset.particles==="hearts"||root.dataset.particles==="bubbles"||root.dataset.particles==="stars"?30:24;
     const host=document.createElement("div");host.id="molly-season-particles";host.setAttribute("aria-hidden","true");
     for(let i=0;i<count;i++){
       const item=document.createElement("span");item.className="molly-season-particle";
