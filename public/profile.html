@@ -28,6 +28,7 @@ body[data-profile-transparent="true"] main .card::after,
 body[data-profile-transparent="true"] main .section::before,
 body[data-profile-transparent="true"] main .section::after { background: transparent !important; box-shadow: none !important; }
  .race-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.race-slot{padding:14px;border:1px solid #ffffff24;border-radius:14px;background:#ffffff08}.race-slot p{margin:7px 0}.race-slot .btn{margin-top:6px}
+ .pet-chip{border:1px solid #ffffff30;border-radius:999px;padding:8px 12px;margin:4px;background:#ffffff0b;color:inherit;cursor:pointer}.pet-modal{max-width:360px;width:calc(100% - 32px);border:1px solid #ffffff30;border-radius:18px;background:#21172d;color:#fff5ff;padding:0}.pet-modal::backdrop{background:#08050dcc}.pet-modal-inner{padding:20px}.pet-close{float:right}
 </style>
 </head>
 <body data-molly-profile-page="true"><div id="profile-background" aria-hidden="true"></div><main>
@@ -87,8 +88,10 @@ body[data-profile-transparent="true"] main .section::after { background: transpa
 <section class="section" id="updates-section" hidden><h2>♡ Novedades</h2><div id="updates"></div></section>
 </main>
 <div class="connections-modal" id="connections-modal" role="dialog" aria-modal="true" aria-labelledby="connections-title"><section class="connections-card"><div class="connections-head"><h2 id="connections-title">Seguidores</h2><button class="btn secondary" id="connections-close" type="button">Cerrar</button></div><div class="muted" id="connections-count"></div><div class="connections-list" id="connections-list"><p class="muted">Cargando…</p></div></section></div>
+<dialog id="pet-modal" class="pet-modal"><div class="pet-modal-inner"><button id="pet-modal-close" class="btn secondary pet-close" type="button">Cerrar</button><h2 id="pet-modal-title">🐾 Mascota</h2><p id="pet-modal-probability"></p><p id="pet-modal-method" class="muted"></p></div></dialog>
 <script>
 const userId=location.pathname.split("/").filter(Boolean).pop();
+$("pet-modal-close").addEventListener("click",()=>$("pet-modal").close());
 const $=id=>document.getElementById(id);let csrf="",lastLiveSignature="",lastDetailsSignature="";
 const escDate=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?"":d.toLocaleString();};
 function isVideoMediaUrl(url){try{const parsed=new URL(String(url),location.href);return /\.(mp4|webm|mov|m4v)$/i.test(parsed.pathname)||/^(video\/|application\/octet-stream)/i.test(parsed.searchParams.get("content-type")||parsed.searchParams.get("mime")||"");}catch{return false;}}
@@ -119,7 +122,7 @@ const fill=(id,items,empty)=>{const root=$(id);root.replaceChildren();if(!items.
 fill("profile-given",given,"Todavía no hay interacciones.");
 fill("profile-received",received,"Todavía no hay interacciones.");
 fill("profile-achievements",engagement.achievements||[],"Aún no hay logros desbloqueados.");
-fill("profile-pets",(engagement.pets||[]).map(name=>({name})),"Todavía no tienes mascotas.");
+const petRoot=$("profile-pets");petRoot.replaceChildren();const petList=engagement.petDetails||[];if(!petList.length){const empty=document.createElement("div");empty.textContent="Todavía no tienes mascotas.";petRoot.append(empty);}for(const pet of petList){const button=document.createElement("button");button.type="button";button.className="pet-chip";button.textContent=(pet.emoji||"🐾")+" "+(pet.name||"Mascota");button.addEventListener("click",()=>{$("pet-modal-title").textContent=(pet.emoji||"🐾")+" "+(pet.name||"Mascota");$("pet-modal-probability").textContent="Probabilidad: "+(pet.probability||"No disponible");$("pet-modal-method").textContent=pet.method||"Método de obtención no disponible.";if(typeof $("pet-modal").showModal==="function")$("pet-modal").showModal();});petRoot.append(button);}
 $("profile-details").hidden=false;
 }
 async function openConnections(kind){
