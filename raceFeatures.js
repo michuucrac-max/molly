@@ -18,7 +18,8 @@ const races=[
 ];
 const mutations=[{id:"shiny",name:"Radiante",emoji:"✨",chance:.04},{id:"shadow",name:"Umbría",emoji:"🌘",chance:.025},{id:"astral",name:"Astral",emoji:"🌌",chance:.015}];
 function profile(id){state.users[id]||={essence:6,slots:[],activeSlot:0};const p=state.users[id];p.essence=Number.isFinite(Number(p.essence))?Number(p.essence):6;p.slots=Array.isArray(p.slots)?p.slots.slice(0,3):[];p.activeSlot=Math.max(0,Math.min(2,Number(p.activeSlot)||0));return p;}
-async function save(){if(isDatabaseReady())await setStoredJson(KEY,state);try{const fs=await import("node:fs/promises");await fs.writeFile(FILE,JSON.stringify(state,null,2));}catch{}}\nexport async function initializeRaceStorage(){if(!isDatabaseReady())return;const stored=await getStoredJson(KEY,null);if(stored&&typeof stored==="object"&&stored.users){state=stored;state.users||={};}else await setStoredJson(KEY,state);}
+async function save(){if(isDatabaseReady())await setStoredJson(KEY,state);try{const fs=await import("node:fs/promises");await fs.writeFile(FILE,JSON.stringify(state,null,2));}catch{}}
+export async function initializeRaceStorage(){if(!isDatabaseReady())return;const stored=await getStoredJson(KEY,null);if(stored&&typeof stored==="object"&&stored.users){state=stored;state.users||={};}else await setStoredJson(KEY,state);}
 function roll(){const total=races.reduce((a,r)=>a+r.weight,0);let n=Math.random()*total;const race=races.find(r=>(n-=r.weight)<=0)||races[0];const mutation=mutations.find(m=>Math.random()<m.chance)||null;return {...race,mutation:mutation?{id:mutation.id,name:mutation.name,emoji:mutation.emoji}:null};}
 function show(r){return (r.mutation?.emoji||"")+r.emoji+" **"+r.name+"** · "+r.rarity+(r.mutation?" · "+r.mutation.name:"");}
 function em(title,description){return new EmbedBuilder().setColor(0xE8A8D8).setTitle(title).setDescription(description).setFooter({text:"Molly • Razas y esencia"});}
