@@ -53,6 +53,7 @@ import {
 
 import { economySlashCommands, handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handleEconomyDashboardInteraction, startEconomyEvents, stopEconomyEvents } from "./economyFeatures.js";
 import { raceSlashCommands, handleRaceSlash, handleRacePrefix, handleRaceInteraction, initializeRaceStorage } from "./raceFeatures.js";
+import { communityAutomationSlashCommands, handleCommunityAutomationSlash, handleCommunityAutomationMessage } from "./communityAutomationFeatures.js";
 
 import {
     registerDashboard,
@@ -439,7 +440,7 @@ client.once(
         await initializeRaceStorage().catch(error => console.error("[MOLLY][RACES] No se pudo inicializar el almacenamiento:", error.message));
         try {
             const economyNames = new Set(["economy", "work", "upgrade", "boost", "crime", "prank", "courier", "vault", "museum"]);
-            const commands = [...economySlashCommands.filter(command => economyNames.has(command.name)), ...raceSlashCommands];
+            const commands = [...economySlashCommands.filter(command => economyNames.has(command.name)), ...raceSlashCommands, ...communityAutomationSlashCommands];
             for (const guild of readyClient.guilds.cache.values()) {
                 const registered = await guild.commands.fetch();
                 for (const command of commands) {
@@ -555,6 +556,7 @@ client.on(
         // Funciones de comunidad: actividad y confirmaciones de bump.
         try {
             // Exact-match automatic replies are processed independently for each server.
+            await handleCommunityAutomationMessage(message);
             const multiServerHandled = await handleMultiServerMessage(message);
             if (multiServerHandled) return;
             const serverToolsHandled = await handleServerToolsMessage(message);
@@ -859,6 +861,8 @@ client.on(
 
         if (interaction.isChatInputCommand()) {
             try {
+                const automationHandled = await handleCommunityAutomationSlash(interaction);
+                if (automationHandled) return;
                 const raceHandled = await handleRaceSlash(interaction);
                 if (raceHandled) return;
                 const economyHandled = await handleEconomySlash(interaction);
