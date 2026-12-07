@@ -7,6 +7,7 @@
   <meta name="description" content="Molly es un bot de Discord para comunidades: moderación, seguridad, tickets, economía, perfiles, interacciones y herramientas para tu servidor.">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
   <meta name="google-site-verification" content="qhZ1sceTYTT7eCMcHpt78y-f0lME4zKAPbGrt5ZlHZU">
+  <meta name="google-site-verification" content="l0v-BoUsaD6BYRasE3K1iB_E1RC1TGM4_TS2P-jAuZ0">
   <link rel="canonical" href="https://molly.go.altare.global/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Molly">
@@ -77,7 +78,6 @@
     .bot-art{position:relative;width:min(340px,78vw);height:290px;object-fit:contain;object-position:center;border:1px solid #ffffff22;border-radius:26px;filter:drop-shadow(0 18px 28px #05030c66);animation:float 5s ease-in-out infinite}.showcase .orb{width:340px;height:340px;background:radial-gradient(circle,#ffacd54d,#b99aff22 68%,transparent 72%)}@media(max-width:700px){.hero-grid{grid-template-columns:1fr;gap:12px}.showcase{min-height:330px}.bot-art{height:250px;width:min(290px,76vw);object-fit:contain}.banner{height:300px}}
     .float-tag{position:absolute;padding:12px 15px;border-radius:16px;background:#281b38e8;border:1px solid #ffffff24;box-shadow:var(--shadow);font-size:.86rem;font-weight:800;animation:float 4s ease-in-out infinite}
     
-
     html[data-layout="compact"] section{padding-top:54px;padding-bottom:54px}html[data-layout="wide"] .wrap{width:min(1320px,calc(100% - 40px))}html[data-layout="centered"] .features{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px;margin:auto}html[data-layout="classic"] .feature{border-radius:14px;background:#21152f}
     html[data-rgb="true"] #molly-season-particles .molly-season-particle{filter:drop-shadow(0 0 5px #ff4bd8);animation-name:molly-season-fall,molly-rgb-hue;animation-duration:var(--duration),5s;animation-timing-function:linear,ease-in-out;animation-iteration-count:infinite,infinite}@keyframes molly-rgb-hue{0%,100%{color:#ff4bd8;text-shadow:0 0 9px #ff4bd8}33%{color:#48e8ff;text-shadow:0 0 9px #48e8ff}66%{color:#8bff69;text-shadow:0 0 9px #8bff69}}
 
@@ -247,9 +247,6 @@
     </div>
   </section>
 
-  
-
-
   <section class="closing">
     <div class="wrap"><div class="closing-card reveal"><div class="kicker">Gracias por estar acá</div><h2>Hagamos crecer tu comunidad <span class="gradient-text">juntos.</span></h2><p>Molly sigue evolucionando. Gracias a todas las personas que forman parte de este proyecto y ayudan a hacerlo posible.</p><a class="btn primary" href="#inicio">Volver al inicio ↑</a></div></div>
   </section>
@@ -260,9 +257,6 @@
 <footer><div class="wrap foot"><span>♡ <strong>Molly</strong> · Un mundo mejor para tu comunidad.</span><span><a href="/help">Ayuda</a> · <a href="/donate">Donaciones</a> · <a href="/terms">Términos</a> · <a href="/privacy">Privacidad y cookies</a> · <a href="/privacy#cookies">Cookies</a> · <a href="#novedades" id="molly-open-news">📌 Novedades</a></span><span>© <span id="year"></span> Molly. Hecha con dedicación.</span></div></footer>
 <script>
   document.getElementById("year").textContent = new Date().getFullYear();
-
-
-
 
   fetch("/api/fanarts",{cache:"no-store"}).then(r=>r.json()).then(data=>{const f=data.featured;if(!f)return;const image=document.getElementById("community-fanart-image");if(image){image.src=f.image;image.alt=f.title;}document.getElementById("community-fanart-title").textContent=f.title;document.getElementById("community-fanart-author").textContent="Por "+f.authorName+" · "+f.likes+" likes";}).catch(()=>{});
 
@@ -338,8 +332,6 @@
   document.getElementById("refresh").addEventListener("click",refreshStatus);
   document.getElementById("random-command")?.addEventListener("click",async()=>{try{const r=await fetch("/api/public-status",{cache:"no-store"});const data=await r.json();renderFeaturedCommand(data.featuredCommand);}catch{}});
   refreshStatus();loadDevelopers();observeReveals();
-  
-
 
   setInterval(refreshStatus,30000);
 </script>
