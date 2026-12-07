@@ -471,5 +471,9 @@
   "0.40.61": {
     "title": "Preparación para aparecer en buscadores",
     "description": "• Se añaden robots.txt y sitemap.xml para facilitar el rastreo de las páginas públicas de Molly.\\n• Se refuerzan el título, la descripción, la URL canónica, las tarjetas sociales y los datos estructurados de la página principal.\\n• Se documenta el proceso de verificación e indexación con Google Search Console."
+  },
+  "0.40.62": {
+    "title": "Documentación y catálogo corregidos",
+    "description": "• Se corrige el filtro del catálogo de documentación para que las fichas vuelvan a mostrarse correctamente al abrir la página.\\n• Se añade «Mostrar todo» para restablecer la búsqueda y las categorías, y se valida cualquier filtro guardado inválido.\\n• Se evita que el navegador conserve versiones antiguas de la documentación y de los estilos principales.\\n• Se sincronizan el manual público y su copia del repositorio."
   }
 }
