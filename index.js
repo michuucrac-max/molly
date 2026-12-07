@@ -448,8 +448,9 @@ client.once(
         await initializeRaceStorage().catch(error => console.error("[MOLLY][RACES] No se pudo inicializar el almacenamiento:", error.message));
         await initializeCommunityAutomationStorage().catch(error => console.error("[MOLLY][COMMUNITY] No se pudo inicializar la automatización:", error.message));
         try {
-            const economyNames = new Set(["economy", "work", "upgrade", "boost", "crime", "prank", "courier", "vault", "museum"]);
-            const commands = [...economySlashCommands.filter(command => economyNames.has(command.name)), ...raceSlashCommands, ...communityAutomationSlashCommands];
+            const economyNames = new Set(["economy", "upgrade", "boost", "crime", "prank", "courier", "vault", "museum"]);
+            // /work y /race se registran globalmente desde registerDashboard.
+            const commands = [...economySlashCommands.filter(command => economyNames.has(command.name)), ...communityAutomationSlashCommands];
             for (const guild of readyClient.guilds.cache.values()) {
                 const registered = await guild.commands.fetch();
                 for (const command of commands) {
@@ -458,7 +459,7 @@ client.once(
                     else await guild.commands.create(command);
                 }
             }
-            console.log("[MOLLY][ECONOMY] Comandos de economía sincronizados por servidor: " + commands.map(command => "/" + command.name).join(", "));
+            console.log("[MOLLY][ECONOMY] Comandos restantes sincronizados por servidor: " + commands.map(command => "/" + command.name).join(", "));
         } catch (error) {
             console.error("[MOLLY][ECONOMY] No se pudieron sincronizar los comandos Slash:", error.message);
         }
