@@ -177,6 +177,7 @@ html[data-particles="rgb"] .molly-season-particle{font-weight:900}
 
 /* Consistent emoji and icon alignment across pages and button variants. */
 :where(button,.btn,[role="button"]):not(.molly-profile-menu button){
+  display:inline-flex;
   align-items:center;
   justify-content:center;
   text-align:center;
