@@ -459,5 +459,9 @@
   "0.40.58": {
     "title": "Interacciones sociales con comandos individuales",
     "description": "• Se retira /interact y cada acción social vuelve a tener su propio comando Slash, como /hug, /kiss, /wave y /highfive.\\n• Las acciones personales /cry, /sleep, /happy y /confused no solicitan destinatario.\\n• Las acciones dirigidas a otra persona muestran la opción usuario.\\n• Los comandos sociales individuales también están disponibles en mensajes directos con Molly.\\n• Se actualizan la ayuda integrada, el README y el manual web."
+  },
+  "0.40.59": {
+    "title": "Comandos globales e instalación personal",
+    "description": "• Los comandos personales admiten instalación en servidores y en cuentas de usuario.\\n• Se habilitan los contextos de servidor, mensajes directos y conversaciones privadas para los comandos compatibles.\\n• Los comandos que requieren canales, roles o permisos de un servidor permanecen limitados a la instalación en servidores.\\n• Se actualizan el README y el manual web con los pasos de configuración en Discord Developer Portal."
   }
 }
