@@ -25,6 +25,14 @@ const defaultItems={
  starlight_relic:{name:"Reliquia estelar",emoji:"✨",price:0,sell:900,rarity:"Legendario",description:"Recompensa única de Molly."},
  cracked_crown:{name:"Corona agrietada",emoji:"👑",price:0,sell:1250,rarity:"Legendario",description:"Un hallazgo extraordinario."},
  mystery_crate:{name:"Caja del bazar",emoji:"📦",price:480,sell:120,rarity:"Especial",description:"Una caja de contenido inesperado."},
+ river_trout:{name:"Trucha arcoíris",emoji:"🐟",price:0,sell:125,rarity:"Poco común",description:"Una trucha ágil de aguas claras."},
+ silver_salmon:{name:"Salmón plateado",emoji:"🐠",price:0,sell:210,rarity:"Raro",description:"Un pez brillante de corriente fría."},
+ crystal_carp:{name:"Carpa cristalina",emoji:"🐡",price:0,sell:275,rarity:"Épico",description:"Sus escamas parecen hechas de cristal."},
+ moon_jelly:{name:"Medusa lunar",emoji:"🪼",price:0,sell:390,rarity:"Épico",description:"Flota bajo el resplandor de la luna."},
+ star_whale:{name:"Ballena estelar",emoji:"🐋",price:0,sell:780,rarity:"Legendario",description:"Una presencia majestuosa de las aguas profundas."},
+ rod_upgrade_kit:{name:"Kit de mejora de caña",emoji:"🧰",price:850,sell:170,rarity:"Raro",description:"Materiales para reforzar tu caña de pescar."},
+ lucky_bait:{name:"Cebo brillante",emoji:"✨",price:260,sell:55,rarity:"Poco común",description:"Atrae peces poco comunes durante un rato."},
+ glow_bait:{name:"Cebo lunar",emoji:"🌙",price:420,sell:90,rarity:"Raro",description:"Un cebo que ilumina las aguas profundas."},
  supply_crate:{name:"Caja de suministros",emoji:"🎁",price:0,sell:90,rarity:"Especial",description:"Una caja que puede aparecer durante tus actividades."}
 };
 function readLocal(file,fallback){try{return {...fallback,...JSON.parse(fs.readFileSync(file,"utf8"))};}catch{return structuredClone(fallback);}}
