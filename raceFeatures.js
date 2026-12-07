@@ -3,25 +3,44 @@ import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 const KEY="molly-races.json", FILE="./molly-races.json", fallback={users:{}};
 let state=(isDatabaseReady()?await getStoredJson(KEY,null):null)||fallback;state.users||={};const pending=new Map();
 const races=[
-{id:"human",name:"Humano",emoji:"🧑",rarity:"Común",weight:24,bonus:"Sin bonificación especial"},
-{id:"elf",name:"Elfo",emoji:"🧝",rarity:"Común",weight:20,bonus:"+5% de monedas en turnos"},
-{id:"fairy",name:"Hada",emoji:"🧚",rarity:"Común",weight:18,bonus:"+5% de esencia en duplicados"},
-{id:"wolf",name:"Lobuno",emoji:"🐺",rarity:"Poco común",weight:12,bonus:"3 minutos menos de enfriamiento laboral"},
+{id:"human",name:"Humano",emoji:"🧑",rarity:"Común",weight:22,bonus:"Sin bonificación especial"},
+{id:"elf",name:"Elfo",emoji:"🧝",rarity:"Común",weight:18,bonus:"+5% de monedas en turnos"},
+{id:"fairy",name:"Hada",emoji:"🧚",rarity:"Común",weight:16,bonus:"+5% de esencia al repetir una raza guardada"},
+{id:"dwarf",name:"Enano",emoji:"⛏️",rarity:"Común",weight:14,bonus:"+5% de paga en trabajos artesanales"},
+{id:"goblin",name:"Goblin",emoji:"👺",rarity:"Común",weight:13,bonus:"+5% de recompensa en actividades"},
+{id:"wolf",name:"Lobuno",emoji:"🐺",rarity:"Poco común",weight:11,bonus:"3 minutos menos de enfriamiento laboral"},
 {id:"merfolk",name:"Sirénido",emoji:"🧜",rarity:"Poco común",weight:10,bonus:"+8% de monedas en turnos"},
-{id:"kitsune",name:"Kitsune",emoji:"🦊",rarity:"Raro",weight:7,bonus:"+10% de monedas en turnos"},
+{id:"neko",name:"Neko",emoji:"🐱",rarity:"Poco común",weight:9,bonus:"+8% de recompensa en actividades"},
+{id:"orc",name:"Orco",emoji:"👹",rarity:"Poco común",weight:8,bonus:"+8% de paga en trabajos de riesgo"},
+{id:"vampire",name:"Vampiro",emoji:"🧛",rarity:"Raro",weight:6.5,bonus:"+10% de monedas en turnos nocturnos"},
 {id:"angel",name:"Ángel",emoji:"👼",rarity:"Raro",weight:6,bonus:"5 minutos menos de enfriamiento laboral"},
+{id:"dryad",name:"Dríade",emoji:"🌳",rarity:"Raro",weight:5.5,bonus:"+10% de recompensas de recolección"},
 {id:"demon",name:"Demonio",emoji:"😈",rarity:"Épico",weight:4,bonus:"+15% de monedas en turnos"},
-{id:"dragon",name:"Dragón",emoji:"🐉",rarity:"Épico",weight:3,bonus:"+18% de monedas en turnos"},
+{id:"griffin",name:"Grifo",emoji:"🦅",rarity:"Épico",weight:3.5,bonus:"+12% de paga y mejor recompensa de exploración"},
+{id:"phoenix",name:"Fénix",emoji:"🔥",rarity:"Legendario",weight:2.4,bonus:"+18% de monedas y recuperación de combo una vez al día"},
 {id:"reaper",name:"Segador",emoji:"🌑",rarity:"Legendario",weight:2,bonus:"8 minutos menos de enfriamiento laboral"},
-{id:"celestial",name:"Celestial",emoji:"🌟",rarity:"Legendario",weight:1.2,bonus:"+20% de monedas en turnos"},
-{id:"ethereal",name:"Etéreo",emoji:"🔮",rarity:"Etéreo",weight:.8,bonus:"+25% de monedas y 10 minutos menos de enfriamiento"}
+{id:"celestial",name:"Celestial",emoji:"🌟",rarity:"Mítico",weight:1.5,bonus:"+20% de monedas en turnos"},
+{id:"kitsune",name:"Kitsune",emoji:"🦊",rarity:"Mítico",weight:1.1,bonus:"+22% de monedas y 8 minutos menos de enfriamiento"},
+{id:"dragon",name:"Dragón",emoji:"🐉",rarity:"Etéreo",weight:.55,bonus:"+28% de monedas y 12 minutos menos de enfriamiento"},
+{id:"voidborn",name:"Nacido del Vacío",emoji:"🌌",rarity:"Etéreo",weight:.3,bonus:"+30% de monedas y 10 minutos menos de enfriamiento"}
 ];
-const mutations=[{id:"shiny",name:"Radiante",emoji:"✨",chance:.04},{id:"shadow",name:"Umbría",emoji:"🌘",chance:.025},{id:"astral",name:"Astral",emoji:"🌌",chance:.015}];
+const mutations=[
+{id:"shiny",name:"Radiante",emoji:"✨",chance:.035,detail:"Un brillo luminoso envuelve tu raza"},
+{id:"shadow",name:"Umbría",emoji:"🌘",chance:.025,detail:"Una sombra antigua acompaña tu aura"},
+{id:"crystal",name:"Cristalina",emoji:"💎",chance:.02,detail:"Tu esencia toma una forma cristalina"},
+{id:"lunar",name:"Lunar",emoji:"🌙",chance:.018,detail:"La energía de la luna altera tu apariencia"},
+{id:"astral",name:"Astral",emoji:"🌌",chance:.015,detail:"Polvo estelar recorre tu aura"},
+{id:"solar",name:"Solar",emoji:"☀️",chance:.012,detail:"Una luz solar rodea tu forma"},
+{id:"infernal",name:"Infernal",emoji:"🔥",chance:.009,detail:"Tu aura adquiere un fulgor infernal"},
+{id:"divine",name:"Divina",emoji:"🪽",chance:.007,detail:"Una energía sagrada transforma tu aura"},
+{id:"ancient",name:"Ancestral",emoji:"🗝️",chance:.004,detail:"Despierta una energía de tiempos remotos"},
+{id:"prismatic",name:"Prismática",emoji:"🌈",chance:.002,detail:"Tu aura refleja todos los colores"}
+];
 function profile(id){state.users[id]||={essence:6,slots:[],activeSlot:0};const p=state.users[id];p.essence=Number.isFinite(Number(p.essence))?Number(p.essence):6;p.slots=Array.isArray(p.slots)?p.slots.slice(0,3):[];p.activeSlot=Math.max(0,Math.min(2,Number(p.activeSlot)||0));return p;}
 async function save(){if(isDatabaseReady())await setStoredJson(KEY,state);try{const fs=await import("node:fs/promises");await fs.writeFile(FILE,JSON.stringify(state,null,2));}catch{}}
 export async function initializeRaceStorage(){if(!isDatabaseReady())return;const stored=await getStoredJson(KEY,null);if(stored&&typeof stored==="object"&&stored.users){state=stored;state.users||={};}else await setStoredJson(KEY,state);const economy=await getStoredJson("economy-state.json",null);let changed=false;for(const uid of Object.keys(economy?.globalUsers||{})){if(!state.users[uid]){profile(uid);changed=true;}}if(changed)await save();}
 function roll(){const total=races.reduce((a,r)=>a+r.weight,0);let n=Math.random()*total;const race=races.find(r=>(n-=r.weight)<=0)||races[0];const mutation=mutations.find(m=>Math.random()<m.chance)||null;return {...race,mutation:mutation?{id:mutation.id,name:mutation.name,emoji:mutation.emoji}:null};}
-function show(r){return (r.mutation?.emoji||"")+r.emoji+" **"+r.name+"** · "+r.rarity+(r.mutation?" · "+r.mutation.name:"");}
+function show(r){return (r.mutation?.emoji||"")+r.emoji+" **"+r.name+"** · **"+r.rarity+"**"+(r.mutation?" · "+r.mutation.emoji+" "+r.mutation.name:"");}
 function em(title,description){return new EmbedBuilder().setColor(0xE8A8D8).setTitle(title).setDescription(description).setFooter({text:"Molly • Razas y esencia"});}
 function chooseRows(uid,token,list){const menu=new StringSelectMenuBuilder().setCustomId("race:"+uid+":choose:"+token).setPlaceholder("Selecciona las razas que quieres conservar").setMinValues(1).setMaxValues(Math.min(list.length,3)).addOptions(list.map((r,n)=>({label:r.name+(r.mutation?" · "+r.mutation.name:""),value:String(n),description:r.rarity,emoji:r.emoji})));return [new ActionRowBuilder().addComponents(menu),new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("race:"+uid+":reject:"+token).setLabel("Rechazar todos").setStyle(ButtonStyle.Secondary))];}
 export const raceSlashCommands=[new SlashCommandBuilder().setName("race").setDescription("Gestiona tus razas y esencia").addSubcommand(s=>s.setName("roll").setDescription("Girar por nuevas razas").addIntegerOption(o=>o.setName("cantidad").setDescription("Cantidad de giros (1 a 5)").setMinValue(1).setMaxValue(5).setRequired(true))).addSubcommand(s=>s.setName("collection").setDescription("Ver tus tres espacios de raza")).addSubcommand(s=>s.setName("equip").setDescription("Elegir tu raza activa").addIntegerOption(o=>o.setName("espacio").setDescription("Espacio de raza (1, 2 o 3)").setMinValue(1).setMaxValue(3).setRequired(true)))].map(x=>x.toJSON());
@@ -38,4 +57,4 @@ if(action==="choose"&&i.isStringSelectMenu()){const chosen=i.values.map(v=>entry
 if(action==="replace"&&i.isStringSelectMenu()&&entry.stage==="replace"){const indexes=i.values.map(Number).sort((a,b)=>a-b),selected=entry.selected||[],replaceCount=entry.overflow;indexes.forEach((slot,n)=>{p.slots[slot]=selected[n];});const remaining=selected.slice(replaceCount);p.slots.push(...remaining.slice(0,3-p.slots.length));p.slots=p.slots.slice(0,3);pending.delete(token);await save();await i.update({embeds:[em("🧬 Colección actualizada","Reemplazaste "+indexes.map(n=>"el espacio "+(n+1)).join(", ")+" y guardaste tus nuevas razas.\n✨ Esencia: **"+p.essence+"** · Espacios: **"+p.slots.length+"/3**")],components:[]});return true;}return false;}
 export async function setActiveRace(userId,slot){const p=profile(String(userId));const index=Number(slot);if(!Number.isInteger(index)||index<0||index>2||!p.slots[index])return false;p.activeSlot=index;await save();return true;}
 export function getRaceProfile(userId){const p=profile(String(userId));const slots=(p.slots||[]).slice(0,3).map(r=>({...r}));return {essence:Number(p.essence)||0,slots,activeSlot:Number(p.activeSlot)||0,activeRace:slots[Number(p.activeSlot)||0]||null};}
-export function getRaceModifiers(userId){const a=getRaceProfile(userId).activeRace;if(!a)return {payMultiplier:1,cooldownReductionMs:0};const map={human:[1,0],elf:[1.05,0],fairy:[1,0],wolf:[1,180000],merfolk:[1.08,0],kitsune:[1.10,0],angel:[1,300000],demon:[1.15,0],dragon:[1.18,0],reaper:[1,480000],celestial:[1.20,0],ethereal:[1.25,600000]};const v=map[a.id]||[1,0];return {payMultiplier:v[0],cooldownReductionMs:v[1]};}
+export function getRaceModifiers(userId){const a=getRaceProfile(userId).activeRace;if(!a)return {payMultiplier:1,cooldownReductionMs:0};const map={human:[1,0],elf:[1.05,0],fairy:[1,0],dwarf:[1.05,0],goblin:[1.05,0],wolf:[1,180000],merfolk:[1.08,0],neko:[1.08,0],orc:[1.08,0],vampire:[1.10,0],angel:[1,300000],dryad:[1.10,0],demon:[1.15,0],griffin:[1.12,0],phoenix:[1.18,0],reaper:[1,480000],celestial:[1.20,0],kitsune:[1.22,480000],dragon:[1.28,720000],voidborn:[1.30,600000]};const v=map[a.id]||[1,0];return {payMultiplier:v[0],cooldownReductionMs:v[1]};}
