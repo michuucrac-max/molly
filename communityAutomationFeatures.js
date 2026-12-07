@@ -16,7 +16,6 @@ function parseAllianceMessage(message){
  const fields={};
  for(const line of parts.split(/\r?\n/)){const m=line.match(/^\s*([^:：]{2,32})\s*[:：]\s*(.+?)\s*$/);if(!m)continue;const key=normalize(m[1]),value=m[2].trim();if(["servidor","server","nombre","nombre del servidor"].includes(key))fields.server=value;else if(["invitacion","invite","enlace","link","discord"].includes(key))fields.invite=value;else if(["descripcion","description","info"].includes(key))fields.description=value;else if(["dueno","owner","responsable","contacto"].includes(key))fields.owner=value;else if(["id","server id","id del servidor"].includes(key))fields.serverId=value;}
  if(!fields.invite){const match=parts.match(/https?:\/\/(?:discord\.gg|discord\.com\/invite)\/[\w-]+/i);if(match)fields.invite=match[0];}
- if(!fields.server){const first=parts.split(/\r?\n/).map(x=>x.trim()).find(Boolean);if(first&&!/^https?:\/\//i.test(first))fields.server=first.replace(/^#+\s*/,"").slice(0,100);}
  try{const u=new URL(fields.invite||"");if(u.protocol!=="https:"||!(u.hostname==="discord.gg"||u.hostname==="discord.com"||u.hostname==="www.discord.com")||!(u.hostname==="discord.gg"||u.pathname.startsWith("/invite/")))return null;}catch{return null;}
  if(!fields.server)return null;fields.description=clean(fields.description||"Una comunidad aliada de Molly.",500);fields.owner=clean(fields.owner||message.author.username,80);return fields;
 }
