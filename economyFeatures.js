@@ -151,6 +151,8 @@ export const economySlashCommands=[
   .addSubcommand(s=>s.setName("leaderboard").setDescription("Ver la clasificación económica"))
   .addSubcommandGroup(g=>g.setName("market").setDescription("Mercado nocturno").addSubcommand(s=>s.setName("view").setDescription("Ver el mercado abierto")).addSubcommand(s=>s.setName("channel").setDescription("Configurar canal de aparición").addChannelOption(o=>o.setName("canal").setDescription("Canal de anuncios").setRequired(true))))
  ,
+ new SlashCommandBuilder().setName("upgrade").setDescription("Mejora tus herramientas").addSubcommand(s=>s.setName("rod").setDescription("Mejorar tu caña de pescar")),
+ new SlashCommandBuilder().setName("boost").setDescription("Activar un potenciador").addSubcommand(s=>s.setName("luck").setDescription("Aumentar la posibilidad de objetos benditos")).addSubcommand(s=>s.setName("fishing").setDescription("Atraer peces raros durante 30 minutos")),
  new SlashCommandBuilder().setName("work").setDescription("Gestiona tu empleo")
   .addSubcommand(s=>s.setName("list").setDescription("Ver los empleos disponibles"))
   .addSubcommand(s=>s.setName("apply").setDescription("Solicitar un empleo").addStringOption(o=>o.setName("puesto").setDescription("Puesto al que quieres aplicar").setRequired(true).addChoices({name:"Maid",value:"maid"},{name:"Herrero",value:"blacksmith"},{name:"Panadero",value:"baker"},{name:"Jardinero",value:"gardener"},{name:"Mensajero",value:"courier"})))
@@ -160,6 +162,21 @@ export const economySlashCommands=[
 
 export async function handleEconomySlash(i){
  if(!i.isChatInputCommand())return false;
+ if(i.commandName==="upgrade"||i.commandName==="boost"){
+  if(!i.guild){await i.reply({content:"La economía solo funciona en servidores.",ephemeral:true});return true;}
+  const u=user(i.guild.id,i.user.id);
+  if(i.commandName==="upgrade"){
+   u.upgrades||={rodLevel:0};
+   if(u.upgrades.rodLevel>=3)await i.reply({content:"🎣 Tu caña ya alcanzó el nivel máximo.",ephemeral:true});
+   else if(count(u,"rod_upgrade_kit")<1||count(u,"iron_ingot")<2||u.coins<500)await i.reply({content:"Necesitas 1 Kit de mejora de caña, 2 Lingotes de hierro y 500 monedas.",ephemeral:true});
+   else{take(u,"rod_upgrade_kit","normal");take(u,"iron_ingot","normal");take(u,"iron_ingot","normal");u.coins-=500;u.upgrades.rodLevel++;await save();await i.reply({embeds:[embed("🎣 Caña mejorada","Tu caña alcanzó el nivel **"+u.upgrades.rodLevel+"/3**. Aumentó la posibilidad de encontrar especies raras.")]});}
+  }else{
+   u.boosts||={};const sub=i.options.getSubcommand(),id=sub==="luck"?"lucky_bait":"glow_bait";
+   if(!take(u,id,"normal"))await i.reply({content:"Te falta **"+items[id].name+"**. Puedes conseguirlo en /economy shop.",ephemeral:true});
+   else{if(sub==="luck")u.boosts.luckUntil=Date.now()+30*60*1000;else u.boosts.fishUntil=Date.now()+30*60*1000;await save();await i.reply({embeds:[embed("✨ Potenciador activado","**"+items[id].name+"** estará activo durante 30 minutos.")]});}
+  }
+  return true;
+ }
  if(i.commandName==="work"){
   if(!i.guild){await i.reply({content:"La economía solo funciona en servidores.",ephemeral:true});return true;}
   const u=user(i.guild.id,i.user.id),sub=i.options.getSubcommand(),jobs={maid:"Maid",blacksmith:"Herrero",baker:"Panadero",gardener:"Jardinero",courier:"Mensajero"},now=Date.now();
