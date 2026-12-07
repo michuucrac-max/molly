@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.71**
+**Versión actual: 0.40.72**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -191,3 +191,10 @@ Solo las acciones sociales individuales (`/hug`, `/kiss`, `/pat`, `/cuddle`, `/w
 - El catálogo incluye Sharkman; `/race catalog` muestra descripción, probabilidad individual y habilidad de cada raza.
 - Las habilidades raciales afectan trabajo, pesca, minería, recolección, tiro con arco, misiones y eventos.
 - Pesca, minería y tiro con arco tienen un enfriamiento base de 5 minutos; Sharkman reduce 2 minutos el enfriamiento de pesca.
+
+
+## Versión 0.40.72 · Perfiles y Social
+- Se simplifica el perfil público, se retira la actividad de seguimiento y se corrige la transparencia del banner vacío.
+- Las novedades del perfil admiten imágenes, edición y eliminación, con expiración automática a las 24 horas.
+- Social incorpora menús contextuales, denuncias con motivo, edición y eliminación de publicaciones.
+- Las herramientas de administración y desarrollo se abren desde una ventana emergente para mantener el feed más ligero.
