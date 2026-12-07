@@ -9,7 +9,6 @@ import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 
 const FILE = path.resolve("./tickets-state.json");
 const DEFAULT_TYPES = {
-  alianzas: { label: "Alianzas", description: "Solicitar o conversar sobre una alianza", emoji: "🤝" },
   afiliaciones: { label: "Afiliaciones", description: "Consultas sobre afiliaciones", emoji: "🔗" },
   reportes: { label: "Reportes", description: "Reportar un usuario o una situación", emoji: "🛡️" },
   otro: { label: "Otro", description: "Cualquier otra solicitud", emoji: "📨" },
@@ -57,7 +56,7 @@ export async function flushTicketStorage() { await save(); }
 function cfgFor(id) {
   data.guilds[id] ||= { open: {}, records: {}, types: structuredClone(DEFAULT_TYPES), ticketCounter: 0, supportRoleIds: [] };
   const cfg = data.guilds[id];
-  cfg.open ||= {}; cfg.records ||= {};
+  cfg.open ||= {}; cfg.records ||= {}; cfg.types ||= structuredClone(DEFAULT_TYPES); delete cfg.types.alianzas;
   cfg.types = { ...structuredClone(DEFAULT_TYPES), ...(cfg.types || {}) };
   cfg.supportRoleIds = Array.isArray(cfg.supportRoleIds) ? cfg.supportRoleIds.map(String) : (cfg.supportRoleId ? [String(cfg.supportRoleId)] : []);
   cfg.ticketCounter = Number(cfg.ticketCounter) || 0;
