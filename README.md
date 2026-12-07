@@ -42,7 +42,7 @@ En Seguridad y moderación hay un único centro privado con tres vistas: accione
 - `/events welcome configure`, `/events welcome private`, `/events goodbye configure` y `/events boost configure`: eventos de comunidad.
 - `/verification`, `/security-config` y `/security`: verificación CAPTCHA y ajustes/estado de seguridad.
 - `/mod`: moderación manual; `/rankup`: XP, anuncios y recompensas.
-- `/tag-role`, `/alliance`, `/interactionrole` y `/giveaway`: roles, alianzas, reacciones con roles y sorteos.
+- `/tag-role`, `/interactionrole` y `/giveaway`: roles, reacciones con roles y sorteos.
 - `/embed` y `/autoreact`: creador de embeds y autorreacciones.
 - `/counter` y `/counting`: contadores y juego de conteo.
 - `/tickets`, `/apply` e `/invites`: tickets, formularios e invitaciones.
@@ -178,25 +178,14 @@ Molly publica sus comandos mediante el endpoint global de Discord. Los comandos 
 Solo las acciones sociales individuales (`/hug`, `/kiss`, `/pat`, `/cuddle`, `/wave`, `/dance`, `/cry`, `/happy`, etc.) se registran como comandos globales de Discord y admiten instalación en servidor o en cuenta de usuario. Los comandos de administración, moderación, comunidad, economía, perfiles y configuración se registran por servidor; no se publican globalmente ni se muestran al instalar Molly solo en una cuenta.
 
 
-## Alianzas y automensajes
+## Automensajes
 
-- `/alliances intake`, `/alliances output` y `/alliances template` configuran la recepción, publicación y plantilla de anuncios de alianza.
 - `/automessage add` permite configurar respuestas por canal, frase y rol; `/automessage list` y `/automessage remove` administran las reglas.
-- Las plantillas de alianza aceptan `Servidor:`, `Invitación:`, `Descripción:` y `Responsable:`.
 
-
-## Razas y plantillas de alianza (0.40.70)
+## Razas (0.40.70)
 
 - El catálogo contiene 20 razas y siete rarezas. Dragón y Nacido del Vacío son Etéreos; Kitsune es Mítico; Ángel es Raro.
 - Las mutaciones disponibles son Radiante, Umbría, Cristalina, Lunar, Astral, Solar, Infernal, Divina, Ancestral y Prismática.
-- Las alianzas aceptan mensajes Markdown decorados, banners ASCII, nombres destacados en negrita y enlaces de invitación incrustados. Para reconocer el servidor con mayor precisión, incluye su nombre oficial en negrita y el enlace de invitación.
-
-
-## Versión 0.40.71 · Razas, economía y alianzas
-- Las alianzas se reciben con un enlace de invitación: Molly consulta metadatos públicos de Discord y publica nombre, descripción, icono, banner y conteos disponibles.
-- El catálogo incluye Sharkman; `/race catalog` muestra descripción, probabilidad individual y habilidad de cada raza.
-- Las habilidades raciales afectan trabajo, pesca, minería, recolección, tiro con arco, misiones y eventos.
-- Pesca, minería y tiro con arco tienen un enfriamiento base de 5 minutos; Sharkman reduce 2 minutos el enfriamiento de pesca.
 
 
 ## Versión 0.40.72 · Perfiles y Social
