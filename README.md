@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.55**
+**Versión actual: 0.40.56**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -24,7 +24,7 @@ Los antiguos comandos administrativos **`/mod`**, **`/automod`**, **`/counter`**
 
 - `/automation revival`, `/automation bump` y `/automation estado`: Chat Revival y recordatorios de bump.
 - `/prefix`: consultar, cambiar o restablecer el prefijo clásico.
-- `/welcome configurar` y `/welcome privada`, `/goodbye configurar` y `/boost-config configurar`: eventos de comunidad.
+- `/events welcome configure`, `/events welcome private`, `/events goodbye configure` y `/events boost configure`: eventos de comunidad.
 - `/verification`, `/security-config` y `/security`: verificación CAPTCHA y ajustes/estado de seguridad.
 - `/mod`: moderación manual; `/rankup`: XP, anuncios y recompensas.
 - `/tag-role`, `/alliance`, `/interactionrole` y `/giveaway`: roles, alianzas, reacciones con roles y sorteos.
@@ -66,6 +66,11 @@ AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estricta
 - Mantén `public/help.html`, `release-notes.json` y este README sincronizados.
 - No publiques tokens, credenciales, cookies ni claves de entorno.
 - Verifica los permisos y la jerarquía de roles antes de habilitar sanciones automáticas.
+
+## Versión 0.40.56
+
+- Bienvenida, despedida y anuncios de boosts se agrupan bajo `/events`.
+- Economía y acciones sociales permanecen agrupadas bajo `/economy` y `/interact`.
 
 ## Versión 0.40.55
 
