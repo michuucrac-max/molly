@@ -70,8 +70,9 @@ async function openAddServer(){
    const meta=document.createElement("div");meta.className="guild-choice-meta";meta.textContent=(guild.memberCount||0)+" miembros · Molly instalada";
    details.append(name,meta);info.append(icon,details);row.append(info);
    if(guild.banner)row.insertBefore(preview,info);
-   const action=document.createElement(guild.registered?"a":"button");action.className="btn";action.type="button";
-   if(guild.registered){action.href="/dashboard?server="+encodeURIComponent(guild.id);action.textContent="Editar ficha";action.title="Abrir el editor de la ficha pública";}
+   const action=document.createElement(guild.registered?(guild.registeredByYou?"a":"span"):"button");action.className="btn";action.type="button";
+   if(guild.registeredByYou){action.href="/dashboard?server="+encodeURIComponent(guild.id);action.textContent="Editar ficha";action.title="Abrir el editor de la ficha pública";}
+   else if(guild.registered){action.textContent="Ya publicado";action.title="La ficha está administrada por otra cuenta";action.style.opacity=".65";}
    else {action.textContent="Publicar servidor";action.addEventListener("click",()=>registerDirectoryServer(guild.id,action));}
    row.append(action);list.append(row);
   }
