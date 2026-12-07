@@ -8,7 +8,7 @@
       body{isolation:isolate}
       body::before{z-index:0!important;pointer-events:none!important}
       #molly-season-particles{z-index:1!important;pointer-events:none!important}
-      body>header.molly-site-header{position:sticky!important;top:0!important;z-index:1000!important;isolation:isolate;background:rgba(23,15,34,.94)!important;backdrop-filter:blur(18px);border-bottom:1px solid #ffffff20;box-shadow:0 8px 28px #08040b35}
+      body>header.molly-site-header{position:sticky!important;top:0!important;z-index:1000!important;width:100vw;margin-left:calc(50% - 50vw);isolation:isolate;background:rgba(23,15,34,.94)!important;backdrop-filter:blur(18px);border-bottom:1px solid #ffffff20;box-shadow:0 8px 28px #08040b35}
       .molly-global-nav{width:min(1180px,100%);min-height:68px;margin:auto;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:1001}
       .molly-global-brand{font-weight:950;font-size:1.12rem;letter-spacing:-.03em;color:#ff9ed2;text-decoration:none;white-space:nowrap}
       .molly-global-links{display:flex;align-items:center;gap:7px}
