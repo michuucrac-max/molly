@@ -333,7 +333,6 @@ export async function handleInteractionFeatures(i){
  const actionName=i.commandName==="interact"?i.options.getSubcommand():i.commandName==="welcome-member"?"welcome":i.commandName;
  const slashAction = ACTION_DEFINITIONS[actionName];
  if(slashAction){
-  if(!i.guild){await i.reply({content:"Este comando solo funciona dentro de un servidor.",ephemeral:true});return true;}
   const action=actionName;
   const selfAction=SELF_ACTIONS.has(action);
   const target=selfAction?i.user:i.options.getUser("usuario",true);
