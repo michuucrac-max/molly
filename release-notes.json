@@ -495,5 +495,9 @@
   "0.40.67": {
     "title": "Clasificación global recupera usuarios de Discord",
     "description": "• El ranking global reconcilia en cada arranque las carteras antiguas guardadas por servidor con la cartera global.\\n• La fusión conserva el saldo y los objetos existentes sin sumar copias ni duplicar recompensas.\\n• Los usuarios que solo interactuaron con Molly desde Discord pueden volver a aparecer en el Top de la web sin iniciar sesión."
+  },
+  "0.40.68": {
+    "title": "Razas, esencia, mascotas y empleos mejorados",
+    "description": "• Sistema de razas aleatorias con rarezas desde Común hasta Etéreo, mutaciones, 1 a 5 giros y tres espacios máximos.\n• Cada giro cuesta 2 de esencia; los duplicados de razas guardadas entregan esencia y las razas nuevas pueden reemplazar espacios elegidos.\n• El perfil web muestra la colección y permite cambiar la raza activa.\n• Mascotas con detalles de obtención; empleos con paga fija, combo, renuncia y enfriamiento de 40 minutos.\n• El Top global guarda nombres y avatares de Discord como respaldo."
   }
 }
