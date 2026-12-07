@@ -57,7 +57,7 @@ El panel `/dashboard` conserva sus botones, selectores y formularios como altern
 - Las estadísticas de interacciones están integradas en `/profile` y en los perfiles web.
 - `/bump` o `m;bump`: destacar el servidor en Molly Servers.
 - `m;afk`, `m;back`, `m;rank`, `m;daily`, `m;tip`: funciones personales.
-- Economía: `/economy balance`, `/economy inventory`, `/economy fish zona`, `/economy mine`, `/economy gather`, `/economy shop`, `/economy buy`, `/economy sell`, `/economy daily`, `/economy leaderboard` y `/economy market`. Los empleos usan `/work list`, `/work apply` y `/work shift`; las mejoras usan `/upgrade rod|pickaxe|bag`; los potenciadores usan `/boost luck|fishing`; las misiones tienen comandos independientes `/crime`, `/prank`, `/courier`, `/vault` y `/museum`.
+- Economía: `/economy balance`, `/economy inventory`, `/economy mine zona`, `/economy fish zona`, `/economy archery`, `/economy gather`, `/economy shop`, `/economy buy`, `/economy sell`, `/economy daily`, `/economy leaderboard` y `/economy market`. Los nueve empleos usan `/work list`, `/work apply` y `/work shift`; las mejoras usan `/upgrade rod|pickaxe|bag|bow`; los potenciadores usan `/boost luck|fishing|archery`; las misiones tienen comandos independientes `/crime`, `/prank`, `/courier`, `/vault` y `/museum`. El empleo activo aparece en los perfiles de Discord y web.
 
 La guía `m;help` enumera los comandos de prefijo y ejemplos. El catálogo Slash utiliza un solo nombre canónico por función; los nombres antiguos retirados no se publican como comandos alternativos.
 
