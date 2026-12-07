@@ -14,6 +14,8 @@ function read(file,fallback){try{return JSON.parse(fs.readFileSync(file,"utf8"))
 let data=isDatabaseReady()?(await getStoredJson("interaction-data.json",null)??read(FILE,DEFAULT)):read(FILE,DEFAULT);
 data.guilds||={};data.users||={};data.marriages||={};
 async function save(){const tmp=FILE+".tmp";fs.writeFileSync(tmp,JSON.stringify(data,null,2));fs.renameSync(tmp,FILE);if(isDatabaseReady())await setStoredJson("interaction-data.json",data);}
+function userDisplayName(user){return String(user?.globalName||user?.username||"Usuario");}
+async function fetchDisplayName(client,id){try{return userDisplayName(await client.users.fetch(String(id)));}catch{return "Usuario";}}
 function profile(id){const p=getProfile(id);return {given:Object.values(p.interactions?.given||{}).reduce((a,b)=>a+Number(b||0),0),received:Object.values(p.interactions?.received||{}).reduce((a,b)=>a+Number(b||0),0),actions:p.interactions?.given||{},receivedActions:p.interactions?.received||{},gifs:p.gifs||{}};}
 let catalog=read(CATALOG,{});
 catalog.actions ||= {};
@@ -313,8 +315,8 @@ export async function handleInteractionFeatures(i){
   const sender=profile(i.user.id),receiver=profile(target.id);
   const interactionEmbed=new EmbedBuilder().setColor(0xE8A8D8)
    .setDescription(selfAction
-    ?"**"+i.user.username+"** "+(ACTION_VERBS[action]||"realiza esta acción.")+"."
-    :"**"+i.user.username+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+target.username+"**.")
+    ?"**"+userDisplayName(i.user)+"** "+(ACTION_VERBS[action]||"realiza esta acción.")+"."
+    :"**"+i.user.username+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+userDisplayName(target)+"**.")
    .setFooter({text:"Molly · Interacciones de la comunidad"});
   interactionEmbed.setImage(media.image);
   interactionCountersEmbed(interactionEmbed,i.user.username,target.username,action,sender,receiver);
@@ -343,16 +345,16 @@ export async function handleInteractionFeatures(i){
    if(pending){await i.reply({content:"Ya existe una propuesta pendiente que involucra a una de las dos personas.",ephemeral:true});return true;}
    const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);data.marriages[id]={id,a:me,b:target.id,status:"pending",createdAt:Date.now(),guildId:i.guildId};await save();
    const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_wedding:accept:"+id).setLabel("Aceptar").setStyle(ButtonStyle.Success),new ButtonBuilder().setCustomId("molly_wedding:decline:"+id).setLabel("Rechazar").setStyle(ButtonStyle.Secondary));
-   await i.reply({content:"💍 <@"+me+"> ha enviado una propuesta de boda a <@"+target.id+">. Solo esa persona puede responder.",components:[row],allowedMentions:{users:[target.id]}});return true;
+   await i.reply({content:"💍 **"+userDisplayName(i.user)+"** ha enviado una propuesta de boda a **"+userDisplayName(target)+"**. Solo esa persona puede responder.",components:[row],allowedMentions:{parse:[]}});return true;
   }
   if(sub==="accept"||sub==="decline"){
    const pending=Object.values(data.marriages).find(x=>x.status==="pending"&&x.b===me);
    if(!pending){await i.reply({content:"No tienes propuestas pendientes.",ephemeral:true});return true;}
    pending.status=sub==="accept"?"married":"declined";pending.respondedAt=Date.now();await save();
-   await i.reply({content:sub==="accept"?"💍 ¡La boda ha sido confirmada! <@"+pending.a+"> y <@"+pending.b+"> ahora figuran como pareja.":"La propuesta ha sido rechazada.",allowedMentions:{parse:[]}});return true;
+   await i.reply({content:sub==="accept"?"💍 ¡La boda ha sido confirmada! **"+await fetchDisplayName(i.client,pending.a)+"** y **"+userDisplayName(i.user)+"** ahora figuran como pareja.":"La propuesta ha sido rechazada.",allowedMentions:{parse:[]}});return true;
   }
   const married=Object.values(data.marriages).find(x=>x.status==="married"&&(x.a===me||x.b===me));
-  await i.reply({content:married?"💍 Tu boda registrada es con <@"+(married.a===me?married.b:married.a)+">.":"No tienes una boda registrada.",ephemeral:true});return true;
+  await i.reply({content:married?"💍 Tu boda registrada es con **"+await fetchDisplayName(i.client,married.a===me?married.b:married.a)+"**.":"No tienes una boda registrada.",ephemeral:true});return true;
  }
 
  return false;
@@ -371,10 +373,10 @@ export async function handleInteractionFeatureButton(i){
   registerInteraction(i.user.id,action,originalId,{countGif:true});
   const sender=profile(i.user.id),target=profile(originalId);
   const replyEmbed=new EmbedBuilder().setColor(0xE8A8D8)
-   .setDescription("**"+i.user.username+"** también "+(ACTION_VERBS[action]||"interactúa con")+" <@"+originalId+">.")
+   .setDescription("**"+i.user.username+"** también "+(ACTION_VERBS[action]||"interactúa con")+" **"+await fetchDisplayName(i.client,originalId)+"**.")
    .setFooter({text:"Molly · Interacciones de la comunidad"});
   replyEmbed.setImage(media.image);
-  interactionCountersEmbed(replyEmbed,i.user.username,"<@"+originalId+">",action,sender,target);
+  interactionCountersEmbed(replyEmbed,i.user.username,await fetchDisplayName(i.client,originalId),action,sender,target);
   await i.editReply({embeds:[replyEmbed],files:media.files,allowedMentions:{parse:[]}});
   return true;;
  }
@@ -383,7 +385,7 @@ export async function handleInteractionFeatureButton(i){
   if(!proposal||proposal.status!=="pending"){await i.reply({content:"Esta propuesta ya no está disponible.",ephemeral:true});return true;}
   if(i.user.id!==proposal.b){await i.reply({content:"Solo la persona destinataria puede responder.",ephemeral:true});return true;}
   proposal.status=action==="accept"?"married":"declined";proposal.respondedAt=Date.now();await save();
-  await i.update({content:action==="accept"?"💍 ¡Boda confirmada! <@"+proposal.a+"> y <@"+proposal.b+"> ahora figuran como pareja.":"La propuesta de boda fue rechazada.",components:[],allowedMentions:{parse:[]}});return true;
+  await i.update({content:action==="accept"?"💍 ¡Boda confirmada! **"+await fetchDisplayName(i.client,proposal.a)+"** y **"+userDisplayName(i.user)+"** ahora figuran como pareja.":"La propuesta de boda fue rechazada.",components:[],allowedMentions:{parse:[]}});return true;
  }
  return false;
 }
