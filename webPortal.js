@@ -1443,6 +1443,12 @@ export function mountWebPortal(app, client) {
 
 
 
+  app.get("/api/dashboard/:guildId/channels", requireSession, async (req,res)=>{
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Molly debe estar instalada y necesitás permisos de administración."});
+    try{const channels=await guild.channels.fetch();return res.json({channels:[...channels.values()].filter(channel=>channel?.isTextBased()&&channel.type!==ChannelType.GuildVoice).map(channel=>({id:channel.id,name:channel.name,category:channel.parent?.name||""})).sort((a,b)=>a.name.localeCompare(b.name,"es"))});}
+    catch{return res.status(500).json({error:"No se pudieron cargar los canales del servidor."});}
+  });
   app.get("/api/dashboard/:guildId/autoreactions", requireSession, async (req,res)=>{
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
     if(!guild)return res.status(403).json({error:"Molly debe estar instalada y necesitás permisos de administración."});
