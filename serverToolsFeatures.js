@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, ChannelType, ActionRowBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle, ChannelSelectMenuBuilder } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
+import { collectDashboardFields } from "./dashboardInput.js";
 const FILE=path.resolve("./server-tools-config.json");
 function loadLocal(){try{return JSON.parse(fs.readFileSync(FILE,"utf8"));}catch{return {guilds:{}};}}
 let data = isDatabaseReady() ? (await getStoredJson("server-tools-config.json", null) ?? loadLocal()) : loadLocal();
@@ -58,22 +59,8 @@ export async function openServerToolsDashboardPanel(interaction,mode="counters")
  await interaction.reply({embeds:[counting?countingDashboardEmbed(interaction.guild,c):countersDashboardEmbed(interaction.guild,c)],components:counting?countingDashboardRows(interaction.guild.id,interaction.user.id):countersDashboardRows(interaction.guild.id,interaction.user.id,c),ephemeral:true});
  return true;
 }
-function counterCreateModal(guildId,userId){
- const modal=new ModalBuilder().setCustomId("molly_st_counter_create:"+guildId+":"+userId).setTitle("Crear canal contador");
- const fields=[
-  ["label","Etiqueta del canal (ej. Miembros)","Short",true,70],
-  ["type","Dato: members, humans, bots, bans o role","Short",true,10],
-  ["channelKind","Canal: text, voice o forum","Short",true,10],
-  ["roleId","ID del rol (solo tipo role)","Short",false,24],
-  ["categoryId","ID de categoría (opcional)","Short",false,24]
- ];
- return modal.addComponents(...fields.map(([id,label,style,required,max])=>new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId(id).setLabel(label).setStyle(style==="Paragraph"?TextInputStyle.Paragraph:TextInputStyle.Short).setRequired(required).setMaxLength(max))));
-}
-function countingStartModal(guildId,userId){
- return new ModalBuilder().setCustomId("molly_st_counting_start:"+guildId+":"+userId).setTitle("Número inicial del conteo").addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("start").setLabel("Primer número (1–1000000)").setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(7)));
-}
 export async function handleServerToolsDashboardInteraction(i){
- const ids=["molly_st_counter:","molly_st_counting:","molly_st_counter_create:","molly_st_counting_start:"];
+ const ids=["molly_st_counter:","molly_st_counting:"];
  if(!ids.some(prefix=>i.customId?.startsWith(prefix)))return false;
  if(!i.guild||!toolsAdmin(i)){await i.reply({content:"Necesitas Gestionar servidor en el servidor correspondiente.",ephemeral:true});return true;}
  const parts=i.customId.split(":");
@@ -83,7 +70,31 @@ export async function handleServerToolsDashboardInteraction(i){
  try{
   if(i.isButton()&&i.customId.startsWith("molly_st_counter:")){
    const action=parts[1];
-   if(action==="create"){await i.showModal(counterCreateModal(i.guild.id,i.user.id));return true;}
+   if(action==="create"){
+    const values=await collectDashboardFields(i,[
+     {key:"label",label:"etiqueta",maxLength:70,prompt:"Escribe la etiqueta del canal contador (por ejemplo Miembros)."},
+     {key:"type",label:"tipo de dato",maxLength:10,prompt:"Escribe el dato que contará: members, humans, bots, bans o role."},
+     {key:"channelKind",label:"tipo de canal",maxLength:10,prompt:"Escribe el tipo de canal: text, voice o forum."},
+     {key:"roleId",label:"ID del rol",maxLength:24,prompt:"Si elegiste role, escribe el ID del rol. Si no, escribe «limpiar»."},
+     {key:"categoryId",label:"ID de categoría",maxLength:24,prompt:"Escribe el ID de la categoría (o «limpiar» para no usar una)."}
+    ]);
+    if(!values)return true;
+    const label=values.label.replace(/:/g,"").trim(),type=values.type.trim().toLowerCase(),kind=values.channelKind.trim().toLowerCase(),roleId=values.roleId.trim(),categoryId=values.categoryId.trim();
+    if(!label||!["members","humans","bots","bans","role"].includes(type)||!["text","voice","forum"].includes(kind)){await i.followUp({content:"Revisa la etiqueta, el tipo de dato y el tipo de canal.",ephemeral:true}).catch(()=>{});return true;}
+    if(type==="role"&&!/^\\d{17,20}$/.test(roleId)){await i.followUp({content:"Para contar un rol, introduce un ID de rol válido.",ephemeral:true}).catch(()=>{});return true;}
+    const role=roleId?await i.guild.roles.fetch(roleId).catch(()=>null):null;
+    if(type==="role"&&!role){await i.followUp({content:"No encontré ese rol en este servidor.",ephemeral:true}).catch(()=>{});return true;}
+    const category=categoryId?await i.guild.channels.fetch(categoryId).catch(()=>null):null;
+    if(categoryId&&category?.type!==ChannelType.GuildCategory){await i.followUp({content:"La categoría indicada no existe o no es válida.",ephemeral:true}).catch(()=>{});return true;}
+    if(kind==="forum"&&!i.guild.features.includes("COMMUNITY")){await i.followUp({content:"Los canales de foro requieren que el servidor tenga activada la función Comunidad.",ephemeral:true}).catch(()=>{});return true;}
+    const channelType=kind==="text"?ChannelType.GuildText:kind==="voice"?ChannelType.GuildVoice:ChannelType.GuildForum;
+    const everyone=i.guild.roles.everyone;
+    const permissionOverwrites=[{id:everyone.id,allow:[PermissionFlagsBits.ViewChannel],deny:[PermissionFlagsBits.ReadMessageHistory,PermissionFlagsBits.SendMessages,PermissionFlagsBits.SendMessagesInThreads,PermissionFlagsBits.CreatePublicThreads,PermissionFlagsBits.CreatePrivateThreads,PermissionFlagsBits.Connect]}];
+    const channel=await i.guild.channels.create({name:(label+":0").slice(0,100),type:channelType,parent:category?.id??null,reason:"Crear contador desde dashboard",permissionOverwrites});
+    c.counters.push({channelId:channel.id,type,label,roleId:role?.id||null,channelKind:kind});await refresh(i.guild);
+    await i.editReply({embeds:[countersDashboardEmbed(i.guild,c)],components:countersDashboardRows(i.guild.id,i.user.id,c)}).catch(()=>{});
+    await i.followUp({content:"Contador creado en <#"+channel.id+">. Puedes desvincularlo desde el panel sin borrar el canal.",ephemeral:true}).catch(()=>{});return true;
+   }
    if(action==="refresh")await refresh(i.guild);
    await i.update({embeds:[countersDashboardEmbed(i.guild,c)],components:countersDashboardRows(i.guild.id,i.user.id,c)});return true;
   }
@@ -102,36 +113,19 @@ export async function handleServerToolsDashboardInteraction(i){
   }
   if(i.isButton()&&i.customId.startsWith("molly_st_counting:")){
    const action=parts[1];
-   if(action==="start"){await i.showModal(countingStartModal(i.guild.id,i.user.id));return true;}
+   if(action==="start"){
+    const values=await collectDashboardFields(i,[{key:"start",label:"número inicial",maxLength:7,prompt:"Escribe el número inicial del juego de conteo (1 a 1.000.000)."}]);
+    if(!values)return true;
+    const start=Number(values.start);
+    if(!Number.isInteger(start)||start<1||start>1000000){await i.followUp({content:"El número inicial debe estar entre 1 y 1.000.000.",ephemeral:true}).catch(()=>{});return true;}
+    if(!c.counting?.channelId){await i.followUp({content:"Primero selecciona el canal del juego de conteo en el panel.",ephemeral:true}).catch(()=>{});return true;}
+    c.counting.next=start;c.counting.lastUserId=null;await save();
+    await i.editReply({embeds:[countingDashboardEmbed(i.guild,c)],components:countingDashboardRows(i.guild.id,i.user.id)}).catch(()=>{});
+    await i.followUp({content:"El juego de conteo quedó configurado. El siguiente número válido es "+start+".",ephemeral:true}).catch(()=>{});return true;
+   }
    c.counting=null;await save();await i.update({embeds:[countingDashboardEmbed(i.guild,c)],components:countingDashboardRows(i.guild.id,i.user.id)});return true;
   }
-  if(i.isModalSubmit()&&i.customId.startsWith("molly_st_counter_create:")){
-   const label=i.fields.getTextInputValue("label").replace(/:/g,"").trim();
-   const type=i.fields.getTextInputValue("type").trim().toLowerCase();
-   const kind=i.fields.getTextInputValue("channelKind").trim().toLowerCase();
-   const roleId=i.fields.getTextInputValue("roleId").trim();
-   const categoryId=i.fields.getTextInputValue("categoryId").trim();
-   if(!label||!["members","humans","bots","bans","role"].includes(type)||!["text","voice","forum"].includes(kind)){await i.reply({content:"Revisa la etiqueta, el tipo de dato y el tipo de canal. Usa members, humans, bots, bans o role; y text, voice o forum.",ephemeral:true});return true;}
-   if(type==="role"&&!/^\d{17,20}$/.test(roleId)){await i.reply({content:"Para contar un rol, introduce un ID de rol válido.",ephemeral:true});return true;}
-   const role=roleId?await i.guild.roles.fetch(roleId).catch(()=>null):null;
-   if(type==="role"&&!role){await i.reply({content:"No encontré ese rol en este servidor.",ephemeral:true});return true;}
-   const category=categoryId?await i.guild.channels.fetch(categoryId).catch(()=>null):null;
-   if(categoryId&&category?.type!==ChannelType.GuildCategory){await i.reply({content:"La categoría indicada no existe o no es válida.",ephemeral:true});return true;}
-   if(kind==="forum"&&!i.guild.features.includes("COMMUNITY")){await i.reply({content:"Los canales de foro requieren que el servidor tenga activada la función Comunidad.",ephemeral:true});return true;}
-   const channelType=kind==="text"?ChannelType.GuildText:kind==="voice"?ChannelType.GuildVoice:ChannelType.GuildForum;
-   const everyone=i.guild.roles.everyone;
-   const permissionOverwrites=[{id:everyone.id,allow:[PermissionFlagsBits.ViewChannel],deny:[PermissionFlagsBits.ReadMessageHistory,PermissionFlagsBits.SendMessages,PermissionFlagsBits.SendMessagesInThreads,PermissionFlagsBits.CreatePublicThreads,PermissionFlagsBits.CreatePrivateThreads,PermissionFlagsBits.Connect]}];
-   const channel=await i.guild.channels.create({name:(label+":0").slice(0,100),type:channelType,parent:category?.id??null,reason:"Crear contador desde dashboard",permissionOverwrites});
-   c.counters.push({channelId:channel.id,type,label,roleId:role?.id||null,channelKind:kind});await refresh(i.guild);
-   await i.reply({content:"Contador creado en <#"+channel.id+">. El canal es visible, pero los miembros no pueden leer su historial, escribir ni conectarse. Puedes desvincularlo desde el panel sin borrar el canal.",ephemeral:true});return true;
-  }
-  if(i.isModalSubmit()&&i.customId.startsWith("molly_st_counting_start:")){
-   const start=Number(i.fields.getTextInputValue("start"));
-   if(!Number.isInteger(start)||start<1||start>1000000){await i.reply({content:"El número inicial debe estar entre 1 y 1.000.000.",ephemeral:true});return true;}
-   if(!c.counting?.channelId){await i.reply({content:"Primero selecciona el canal del juego de conteo en el panel.",ephemeral:true});return true;}
-   c.counting.next=start;c.counting.lastUserId=null;await save();
-   await i.reply({content:"El juego de conteo quedó configurado. El siguiente número válido es "+start+".",ephemeral:true});return true;
-  }
+
  }catch(error){console.error("[MOLLY][DASHBOARD TOOLS]",error);if(!i.replied&&!i.deferred)await i.reply({content:"No se pudo guardar el cambio. Comprueba los permisos y vuelve a intentarlo.",ephemeral:true}).catch(()=>{});return true;}
  return true;
 }
