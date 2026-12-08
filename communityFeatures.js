@@ -479,16 +479,6 @@ export const automationSlashCommands = [
     .addSubcommand(s=>s.setName("estado").setDescription("Consultar el estado de las automatizaciones"))
 ].map(command=>command.toJSON());
 
-export const communityManagementSlashCommands = [
-  new SlashCommandBuilder().setName("events").setDescription("Configurar bienvenida, despedida y anuncios de boosts")
-    .addSubcommandGroup(g=>g.setName("welcome").setDescription("Mensajes de bienvenida")
-      .addSubcommand(x=>x.setName("configure").setDescription("Editar canal, mensaje, modalidad y rol").addChannelOption(o=>o.setName("canal").setDescription("Canal de bienvenida").addChannelTypes(ChannelType.GuildText)).addStringOption(o=>o.setName("mensaje").setDescription("Mensaje con placeholders").setMaxLength(1800)).addStringOption(o=>o.setName("modalidad").setDescription("Dónde se envía").addChoices({name:"Pública",value:"public"},{name:"Privada",value:"private"},{name:"Pública y privada",value:"both"})).addRoleOption(o=>o.setName("rol").setDescription("Rol automático")))
-      .addSubcommand(x=>x.setName("private").setDescription("Personalizar el mensaje privado").addStringOption(o=>o.setName("mensaje").setDescription("Mensaje privado").setMaxLength(1800).setRequired(true))))
-    .addSubcommandGroup(g=>g.setName("goodbye").setDescription("Mensajes de despedida")
-      .addSubcommand(x=>x.setName("configure").setDescription("Editar canal, mensaje y rol").addChannelOption(o=>o.setName("canal").setDescription("Canal de despedida").addChannelTypes(ChannelType.GuildText)).addStringOption(o=>o.setName("mensaje").setDescription("Mensaje con placeholders").setMaxLength(1800)).addRoleOption(o=>o.setName("rol").setDescription("Rol que se retira al salir"))))
-    .addSubcommandGroup(g=>g.setName("boost").setDescription("Anuncios de boosts")
-      .addSubcommand(x=>x.setName("configure").setDescription("Editar canal, mensaje y rol").addChannelOption(o=>o.setName("canal").setDescription("Canal para anuncios").addChannelTypes(ChannelType.GuildText)).addStringOption(o=>o.setName("mensaje").setDescription("Mensaje con placeholders").setMaxLength(1800)).addRoleOption(o=>o.setName("rol").setDescription("Rol de agradecimiento"))))
-].map(command=>command.toJSON());
 
 export async function registerDashboard(client) {
   // Publicar todos los comandos como GLOBALS para que aparezcan en todos
@@ -1659,41 +1649,6 @@ export async function handleDashboardInteraction(interaction) {
     return true;
   }
 
-
-  if (interaction.isChatInputCommand() && interaction.commandName === "events") {
-    if (!interaction.guild || !canManageApplications(interaction.member)) {
-      await interaction.reply({content:"Solo administradores y staff con permisos de moderación pueden configurar estos eventos.",ephemeral:true});
-      return true;
-    }
-    const settings=guildSettings("guildEvents",interaction.guild.id);
-    const eventGroup=interaction.options.getSubcommandGroup();
-    const sub=interaction.options.getSubcommand();
-    if(eventGroup==="welcome"){
-      if(sub==="private"){
-        settings.welcomeDmMessage=interaction.options.getString("mensaje",true).slice(0,1800);
-      }else{
-        const channel=interaction.options.getChannel("canal"),message=interaction.options.getString("mensaje"),mode=interaction.options.getString("modalidad"),role=interaction.options.getRole("rol");
-        if(channel)settings.welcomeChannelId=channel.id;
-        if(message!==null)settings.welcomeMessage=message.slice(0,1800);
-        if(mode)settings.welcomeMode=mode;
-        if(role)settings.welcomeRoleId=role.id;
-      }
-    }else if(eventGroup==="goodbye"){
-      const channel=interaction.options.getChannel("canal"),message=interaction.options.getString("mensaje"),role=interaction.options.getRole("rol");
-      if(channel)settings.goodbyeChannelId=channel.id;
-      if(message!==null)settings.goodbyeMessage=message.slice(0,1800);
-      if(role)settings.goodbyeRoleId=role.id;
-    }else{
-      const channel=interaction.options.getChannel("canal"),message=interaction.options.getString("mensaje"),role=interaction.options.getRole("rol");
-      if(channel)settings.boostChannelId=channel.id;
-      if(message!==null)settings.boostMessage=message.slice(0,1800);
-      if(role)settings.boostRoleId=role.id;
-    }
-    saveConfig();
-    const label=eventGroup==="welcome"?"Bienvenida":eventGroup==="goodbye"?"Despedida":"Boost";
-    await interaction.reply({content:label+" actualizada correctamente. Los cambios se aplican a los próximos eventos. Placeholders: {server}, {member}, {username}, {userId}, {memberCount}, {date}, {time}.",ephemeral:true});
-    return true;
-  }
 
   if (interaction.isChatInputCommand() && interaction.commandName === "configurar") {
     if (!interaction.guild || !isAdmin(interaction.member)) {
