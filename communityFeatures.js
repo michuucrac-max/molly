@@ -165,6 +165,54 @@ export async function updateWebGuildEventSettings(guildId, patch = {}) {
   await flushCommunityStorage();
   return getWebGuildEventSettings(id);
 }
+export function getWebAutoReactionSettings(guildId) {
+  const id=String(guildId);
+  const rules=config.autoReactionSettings?.[id]||[];
+  return { rules: structuredClone(Array.isArray(rules)?rules:[]) };
+}
+export async function updateWebAutoReactionSettings(guildId, rules = []) {
+  const id=String(guildId);
+  if(!Array.isArray(rules)||rules.length>25)throw new Error("Puedes configurar hasta 25 reglas de autorreacción.");
+  const normalized=rules.map(rule=>{
+    const mode=String(rule.mode||"");
+    const emoji=String(rule.emoji||"").trim();
+    const channelIds=[...new Set((Array.isArray(rule.channelIds)?rule.channelIds:[]).map(String).filter(x=>/^\d{17,20}$/.test(x)))];
+    if(!["all","images","files"].includes(mode)||!emoji||emoji.length>100||!channelIds.length)throw new Error("Cada regla necesita canales, un tipo de mensaje y un emoji válido.");
+    return {id:String(rule.id||randomInt(1,1e9)),mode,emoji,channelIds,enabled:rule.enabled!==false};
+  });
+  config.autoReactionSettings ||= {};
+  config.autoReactionSettings[id]=normalized;
+  config.guildIds ||= [];if(!config.guildIds.includes(id))config.guildIds.push(id);
+  saveConfig();await flushCommunityStorage();
+  return getWebAutoReactionSettings(id);
+}
+
+export function getWebAllianceSettings(guildId) {
+  const id=String(guildId),all=config.alliances?.[id]||{};
+  return {
+    enabled:all.enabled===true,
+    intakeChannelId:all.intakeChannelId||"",
+    publishChannelId:all.publishChannelId||"",
+    messageTemplate:all.messageTemplate||"🤝 ¡Tenemos una nueva alianza!\n**{alliance}**\n{allianceDescription}\nInvitación: {allianceLink}\nRepresentante: {allianceOwner}",
+    embedTitle:all.embedTitle||"Nueva alianza: {alliance}",
+    embedDescription:all.embedDescription||"{allianceDescription}\n\n**Invitación:** {allianceLink}\n**Representante:** {allianceOwner}\n**Miembros:** {allianceMembers}",
+    embedFooter:all.embedFooter||"Alianzas · {server}",
+    embedColor:all.embedColor||"E8A8D8",
+    records:Array.isArray(all.records)?all.records.slice(-50):[]
+  };
+}
+export async function updateWebAllianceSettings(guildId, patch={}) {
+  const id=String(guildId);config.alliances ||= {};const current=getWebAllianceSettings(id);
+  const next={...current,...patch};
+  if(!["",""].includes(String(next.intakeChannelId||""))&&!/^\d{17,20}$/.test(String(next.intakeChannelId)))throw new Error("El canal de recepción no es válido.");
+  if(next.publishChannelId&&!/^\d{17,20}$/.test(String(next.publishChannelId)))throw new Error("El canal de publicación no es válido.");
+  for(const key of ["messageTemplate","embedTitle","embedDescription","embedFooter"])if(String(next[key]||"").length>(key==="embedDescription"?4096:1800))throw new Error("Uno de los textos supera el límite permitido.");
+  const color=String(next.embedColor||"E8A8D8").replace(/^#/,"");if(!/^[0-9a-f]{6}$/i.test(color))throw new Error("El color debe ser hexadecimal.");
+  config.alliances[id]={...next,embedColor:color.toUpperCase(),records:current.records};
+  config.guildIds ||= [];if(!config.guildIds.includes(id))config.guildIds.push(id);
+  saveConfig();await flushCommunityStorage();return getWebAllianceSettings(id);
+}
+
 export async function updateWebCommunitySettings(guildId, patch = {}) {
   const id = String(guildId);
   config.chatRevival ||= {};
@@ -1078,12 +1126,15 @@ export async function handleCommunityMessage(message) {
     }
   }
   const mediaRules = config.autoReactionSettings?.[message.guild.id] || [];
-  const hasImage = (message.attachments?.some(file => String(file.contentType || "").startsWith("image/") || /\.(png|jpe?g|gif|webp|avif)(\?|$)/i.test(file.url || "")) || message.embeds?.some(embed => Boolean(embed.image?.url || embed.thumbnail?.url)));
-  const hasFile = Boolean(message.attachments?.size);
+  const attachments=[...(message.attachments?.values?.()||[])];
+  const hasImage = attachments.some(file => String(file.contentType || "").startsWith("image/") || /\.(png|jpe?g|gif|webp|avif)(\?|$)/i.test(file.url || "")) || message.embeds?.some(embed => Boolean(embed.image?.url || embed.thumbnail?.url));
+  const hasFile = attachments.length>0;
+  const applied=new Set();
   for (const rule of mediaRules) {
     if (rule.enabled === false || !Array.isArray(rule.channelIds) || !rule.channelIds.includes(message.channel.id)) continue;
     const matches = rule.mode === "all" || (rule.mode === "images" && hasImage) || (rule.mode === "files" && hasFile);
-    if (!matches || !rule.emoji) continue;
+    if (!matches || !rule.emoji || applied.has(rule.emoji)) continue;
+    applied.add(rule.emoji);
     try { await message.react(rule.emoji); }
     catch (error) { console.error("[MOLLY] No pude aplicar autorreacción por tipo de mensaje:", error.message); }
   }
