@@ -162,7 +162,7 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}b
 </main>
 <footer>♡ Molly · <a href="/servers">Molly Servers</a> · <a href="/fanarts">Fanarts</a> · <a href="/terms">Términos y condiciones</a> · <a href="/help">Ayuda</a></footer>
 <script>
-let csrf="",selected="",selectedName="",eventType="welcome",embeds=[],embedButtons=[];
+let csrf="",selected="",selectedName="",eventType="welcome",embeds=[],embedButtons=[],autoReactionRules=[];
 const $=id=>document.getElementById(id);
 const friendly="Oops, parece que hubo algunos fallos. Intentá de nuevo en un momento.";
 async function api(url,options={}){const headers={"Content-Type":"application/json",...(options.headers||{})};if(csrf)headers["x-csrf-token"]=csrf;const r=await fetch(url,{...options,headers,credentials:"same-origin",cache:"no-store"});const d=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(r.status>=500?friendly:(d.error||friendly));e.status=r.status;throw e;}return d;}
@@ -232,6 +232,36 @@ async function openEvent(type){eventType=type;show("event-editor");renderPlaceho
 
 async function testEvent(){try{const d=await api("/api/dashboard/"+selected+"/community/test",{method:"POST",body:JSON.stringify({event:eventType})});msg("event-feedback","🧪 "+(d.message||"Vista previa enviada."));}catch(e){msg("event-feedback",e.message||"No se pudo enviar la prueba.",true);}}
 async function saveEvent(){const k=currentEventKeys(),p={};if(eventType==="welcome")p.welcomeMode=$("welcome-mode").value;if(eventType==="logs"){p.logChannelId=$("event-channel").value.trim();}else if(eventType==="welcomeDm"){p.welcomeDmMessage=$("event-dm-message").value;p.welcomeDmEmbedTitle=$("event-embed-title").value;p.welcomeDmEmbedDescription=$("event-embed-description").value;p.welcomeDmEmbedColor=$("event-embed-color").value;p.welcomeDmEmbedImage=$("event-embed-image").value.trim();p.welcomeDmEmbedThumbnail=$("event-embed-thumbnail").value.trim();p.welcomeDmEmbedFooter=$("event-embed-footer").value;p.welcomeDmEmbedAuthor=$("event-embed-author").value;p.welcomeDmEmbedAuthorIcon=$("event-embed-author-icon").value.trim();p.welcomeDmEmbedTemplateId=$("event-dm-template").value;}else{p[k.channel]=$("event-channel").value.trim();p[k.role]=$("event-role").value.trim();p[k.message]=$("event-message").value;p[k.title]=$("event-embed-title").value;p[k.description]=$("event-embed-description").value;p[k.color]=$("event-embed-color").value;p[k.image]=$("event-embed-image").value.trim();p[k.thumbnail]=$("event-embed-thumbnail").value.trim();p[k.footer]=$("event-embed-footer").value;p[k.author]=$("event-embed-author").value;p[k.authorIcon]=$("event-embed-author-icon").value.trim();p[k.template]=$("event-template").value;}try{await api("/api/dashboard/"+selected+"/community",{method:"PUT",body:JSON.stringify(p)});msg("event-feedback","✓ Cambios guardados. Molly ya los puede utilizar.");}catch(e){msg("event-feedback",friendly,true);}}
+async function loadDashboardChannels(){
+ const data=await api("/api/dashboard/"+selected+"/channels");
+ const channels=data.channels||[];
+ for(const id of ["autoreact-channels","alliance-intake","alliance-publish"]){const select=$(id);if(!select)continue;const prior=id==="autoreact-channels"?[...select.selectedOptions].map(x=>x.value):select.value;select.replaceChildren();if(id!=="autoreact-channels"){const empty=document.createElement("option");empty.value="";empty.textContent=id==="alliance-publish"?"Usar el canal de recepción":"Selecciona un canal";select.append(empty);}for(const channel of channels){const option=document.createElement("option");option.value=channel.id;option.textContent=(channel.category?channel.category+" / ":"")+"#"+channel.name;select.append(option);}if(id==="autoreact-channels")for(const option of select.options)option.selected=prior.includes(option.value);}
+}
+function renderAutoReactionRules(){
+ const host=$("autoreact-rules");host.replaceChildren();
+ if(!autoReactionRules.length){host.textContent="Todavía no hay reglas por tipo de mensaje.";return;}
+ autoReactionRules.forEach((rule,index)=>{const card=document.createElement("div");card.className="placeholder-item";const info=document.createElement("div"),title=document.createElement("strong"),detail=document.createElement("small"),remove=document.createElement("button");title.textContent=({all:"Todos los mensajes",images:"Mensajes con imágenes",files:"Mensajes con archivos"}[rule.mode]||rule.mode)+" · "+rule.emoji;detail.textContent=(rule.channelIds||[]).map(id=>{const channel=$("autoreact-channels").querySelector('option[value="'+id+'"]');return channel?channel.textContent:"#"+id;}).join(", ");remove.type="button";remove.textContent="Eliminar";remove.addEventListener("click",()=>{autoReactionRules.splice(index,1);renderAutoReactionRules();});info.append(title,detail);card.append(info,remove);host.append(card);});
+}
+async function loadAutoReactions(){
+ try{await loadDashboardChannels();const data=await api("/api/dashboard/"+selected+"/autoreactions");autoReactionRules=data.rules||[];renderAutoReactionRules();msg("autoreact-message","");}
+ catch(e){msg("autoreact-message",e.message||friendly,true);}
+}
+async function saveAutoReactions(){
+ try{const data=await api("/api/dashboard/"+selected+"/autoreactions",{method:"PUT",body:JSON.stringify({rules:autoReactionRules})});autoReactionRules=data.rules||[];renderAutoReactionRules();msg("autoreact-message","✓ Reglas de autorreacción guardadas.");}
+ catch(e){msg("autoreact-message",e.message||friendly,true);}
+}
+function renderAllianceRecords(records=[]){
+ const host=$("alliance-records");host.replaceChildren();if(!records.length){host.textContent="Todavía no se recibieron plantillas de alianza.";return;}
+ records.slice().reverse().forEach(record=>{const item=document.createElement("div");item.className="placeholder-item";const info=document.createElement("div"),name=document.createElement("strong"),detail=document.createElement("small"),link=document.createElement("a");name.textContent=record.name||"Alianza";detail.textContent=(record.ownerName||"Representante sin nombre")+" · "+(record.memberCount?record.memberCount+" miembros":"miembros no especificados");link.href=record.invite||"#";link.target="_blank";link.rel="noopener";link.textContent="Invitación";info.append(name,detail);item.append(info,link);host.append(item);});
+}
+async function loadAlliances(){
+ try{await loadDashboardChannels();const data=await api("/api/dashboard/"+selected+"/alliances");$("alliance-enabled").checked=Boolean(data.enabled);$("alliance-intake").value=data.intakeChannelId||"";$("alliance-publish").value=data.publishChannelId||"";$("alliance-message-template").value=data.messageTemplate||"";$("alliance-embed-title").value=data.embedTitle||"";$("alliance-embed-description").value=data.embedDescription||"";$("alliance-embed-footer").value=data.embedFooter||"";$("alliance-embed-color").value="#"+String(data.embedColor||"E8A8D8").replace(/^#/,"");renderPlaceholders("alliance-placeholders");renderAllianceRecords(data.records||[]);msg("alliance-message","");}
+ catch(e){msg("alliance-message",e.message||friendly,true);}
+}
+async function saveAlliances(){
+ try{const body={enabled:$("alliance-enabled").checked,intakeChannelId:$("alliance-intake").value,publishChannelId:$("alliance-publish").value,messageTemplate:$("alliance-message-template").value,embedTitle:$("alliance-embed-title").value,embedDescription:$("alliance-embed-description").value,embedFooter:$("alliance-embed-footer").value,embedColor:$("alliance-embed-color").value};const data=await api("/api/dashboard/"+selected+"/alliances",{method:"PUT",body:JSON.stringify(body)});renderAllianceRecords(data.settings?.records||[]);msg("alliance-message","✓ Sistema de alianzas guardado. Ya puedes recibir plantillas en Discord.");}
+ catch(e){msg("alliance-message",e.message||friendly,true);}
+}
 let moderationData=null;
 function parseIdList(value){return value.split(/[,\r\n]/).map(x=>x.trim()).filter(Boolean);}
 function renderModerationCases(cases=[]){
