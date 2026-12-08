@@ -1475,12 +1475,12 @@ export async function handleSlashCommand(interaction) {
         return true;
     }
     if (command === "ping") {
-        await interaction.reply({ content: `🏓 Pong: ${Math.round(interaction.client.ws.ping)} ms`, ephemeral: true });
+        await interaction.reply({ content: `🏓 Pong: ${Math.round(interaction.client.ws.ping)} ms`, ephemeral: interaction.context !== 1 });
         return true;
     }
 
     if (command === "help") {
-        await interaction.reply({ embeds: [buildHelpEmbed("general")], components: helpRows(user.id, 0), ephemeral: true });
+        await interaction.reply({ embeds: [buildHelpEmbed("general")], components: helpRows(user.id, 0), ephemeral: interaction.context !== 1 });
         return true;
     }
 
