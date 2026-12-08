@@ -73,6 +73,7 @@ config.chatRevival ||= {}; config.chatRevival.channelIds ||= {};
 config.autoReactions ||= {};
 config.autoReactionSettings ||= {};
 config.verification ||= {};
+config.activityRoleRules ||= {};
 config.serverTagRoles ||= {};
 config.guildEvents ||= {};
 config.security ||= {};
@@ -165,6 +166,32 @@ export async function updateWebGuildEventSettings(guildId, patch = {}) {
   await flushCommunityStorage();
   return getWebGuildEventSettings(id);
 }
+export function getWebActivityRoleRules(guildId) {
+  const rules = config.activityRoleRules?.[String(guildId)] || [];
+  return { rules: structuredClone(Array.isArray(rules) ? rules : []) };
+}
+export async function updateWebActivityRoleRules(guildId, rules = []) {
+  const id = String(guildId);
+  if (!Array.isArray(rules) || rules.length > 20) throw new Error("Puedes configurar hasta 20 reglas de roles por actividad.");
+  const normalized = rules.map((rule, index) => {
+    const requiredRoleId = String(rule.requiredRoleId || "").trim();
+    const addRoleId = String(rule.addRoleId || "").trim();
+    const removeRoleId = String(rule.removeRoleId || "").trim();
+    const messageThreshold = Number(rule.messageThreshold);
+    if (!/^\\d{17,20}$/.test(addRoleId) || (requiredRoleId && !/^\\d{17,20}$/.test(requiredRoleId)) || (removeRoleId && !/^\\d{17,20}$/.test(removeRoleId)) || !Number.isInteger(messageThreshold) || messageThreshold < 1 || messageThreshold > 50000 || (removeRoleId && removeRoleId === addRoleId)) {
+      throw new Error("Cada regla necesita un umbral válido, un rol de destino y roles de origen/retiro válidos.");
+    }
+    return { id: String(rule.id || (Date.now() + "-" + index)), enabled: rule.enabled !== false, requiredRoleId, messageThreshold, addRoleId, removeRoleId };
+  });
+  config.activityRoleRules ||= {};
+  config.activityRoleRules[id] = normalized;
+  config.guildIds ||= [];
+  if (!config.guildIds.includes(id)) config.guildIds.push(id);
+  saveConfig();
+  await flushCommunityStorage();
+  return getWebActivityRoleRules(id);
+}
+
 export function getWebAutoReactionSettings(guildId) {
   const id=String(guildId);
   const rules=config.autoReactionSettings?.[id]||[];
@@ -1202,10 +1229,54 @@ async function handleAllianceSubmission(message) {
   return true;
 }
 
+async function processActivityRoleRules(message) {
+  const rules = config.activityRoleRules?.[message.guild.id] || [];
+  if (!rules.length) return;
+  const member = message.member || await message.guild.members.fetch(message.author.id).catch(() => null);
+  if (!member) return;
+  const guildState = getGuildState(message.guild.id);
+  guildState.activityRoleProgress ||= {};
+  const botMember = message.guild.members.me;
+  let changed = false;
+  for (const rule of rules) {
+    if (rule.enabled === false || !rule.addRoleId || !member.roles.cache.has(rule.requiredRoleId) && rule.requiredRoleId) continue;
+    const progressKey = String(rule.id) + ":" + member.id;
+    const progress = guildState.activityRoleProgress[progressKey] || { count: 0, completed: false };
+    if (progress.completed) continue;
+    progress.count = Math.min(50000, (Number(progress.count) || 0) + 1);
+    changed = true;
+    if (progress.count < Math.max(1, Number(rule.messageThreshold) || 1)) {
+      guildState.activityRoleProgress[progressKey] = progress;
+      continue;
+    }
+    try {
+      const addRole = await message.guild.roles.fetch(rule.addRoleId).catch(() => null);
+      const removeRole = rule.removeRoleId ? await message.guild.roles.fetch(rule.removeRoleId).catch(() => null) : null;
+      if (!botMember || !addRole || addRole.managed || addRole.id === message.guild.id || addRole.position >= botMember.roles.highest.position || (rule.removeRoleId && (!removeRole || removeRole.managed || removeRole.id === message.guild.id || removeRole.position >= botMember.roles.highest.position))) {
+        console.warn("[MOLLY][ACTIVITY-ROLES] Regla omitida por rol inexistente o jerarquía inválida en " + message.guild.id);
+        guildState.activityRoleProgress[progressKey] = progress;
+        continue;
+      }
+      if (!member.roles.cache.has(addRole.id)) await member.roles.add(addRole, "Recompensa por actividad: " + progress.count + " mensajes");
+      if (removeRole && member.roles.cache.has(removeRole.id)) await member.roles.remove(removeRole, "Transición de rol por actividad");
+      progress.completed = true;
+      progress.completedAt = Date.now();
+      guildState.activityRoleProgress[progressKey] = progress;
+      const notice = await message.channel.send({ content: "🎉 <@" + member.id + ">, alcanzaste el objetivo de actividad y recibiste " + addRole + ".", allowedMentions: { users: [member.id], roles: [addRole.id] } }).catch(() => null);
+      if (notice) setTimeout(() => notice.delete().catch(() => {}), 10000).unref?.();
+    } catch (error) {
+      console.error("[MOLLY][ACTIVITY-ROLES] No se pudo completar una transición:", error.message);
+      guildState.activityRoleProgress[progressKey] = progress;
+    }
+  }
+  if (changed) saveState();
+}
+
 export async function handleCommunityMessage(message) {
   if (!message.guild || message.author.bot) return;
   if (await handleSecurityMessage(message)) return true;
   await handleVerificationMessage(message);
+  await processActivityRoleRules(message);
   if (await handleAllianceSubmission(message)) return true;
   const rules = config.autoReactions?.[message.guild.id] || [];
   for (const rule of rules) {
@@ -1380,6 +1451,49 @@ export async function handleVerificationInteraction(interaction) {
     return true;
   }
 
+  if (interaction.isButton() && interaction.customId.startsWith("molly_verify_choice:")) {
+    const [, nonce, choiceRaw] = interaction.customId.split(":");
+    const guild = interaction.guild;
+    const settings = guild && config.verification?.[guild.id];
+    const challengeKey = guild?.id + ":" + interaction.user.id;
+    const challenge = verificationChallenges.get(challengeKey);
+    const choice = Number(choiceRaw);
+    if (!guild || !settings?.enabled || !challenge || challenge.nonce !== nonce || challenge.challengeStyle !== "buttons" || !Number.isInteger(choice) || choice < 0 || choice > 3) {
+      await interaction.reply({ content: "Este desafío ya no está disponible. Pulsa Verificarme para generar otro.", ephemeral: true });
+      return true;
+    }
+    if (Date.now() > challenge.expiresAt) {
+      verificationChallenges.delete(challengeKey);
+      await interaction.reply({ content: "El desafío caducó. Pulsa Verificarme para comenzar de nuevo.", ephemeral: true });
+      return true;
+    }
+    if (choice !== challenge.correctChoice) {
+      challenge.attemptsLeft -= 1;
+      if (challenge.attemptsLeft <= 0) {
+        verificationChallenges.delete(challengeKey);
+        await interaction.update({ content: "Se agotaron los intentos. Pulsa Verificarme para generar un nuevo desafío.", embeds: [], components: [] });
+      } else {
+        await interaction.reply({ content: "Esa no era la opción correcta. Te quedan " + challenge.attemptsLeft + " intentos.", ephemeral: true });
+      }
+      return true;
+    }
+    verificationChallenges.delete(challengeKey);
+    try {
+      const member = await guild.members.fetch(interaction.user.id);
+      const role = await guild.roles.fetch(settings.roleId);
+      const botMember = guild.members.me;
+      if (!role || !botMember || role.managed || role.id === guild.id || role.position >= botMember.roles.highest.position) throw new Error("El rol configurado no se puede administrar.");
+      await member.roles.add(role, "Verificación CAPTCHA completada mediante botones");
+      if (settings.removeOnVerifyRoleId && member.roles.cache.has(settings.removeOnVerifyRoleId)) await member.roles.remove(settings.removeOnVerifyRoleId, "Rol retirado al completar el CAPTCHA");
+      if (!settings.temporaryRoleId && settings.finalRoleId) await member.roles.add(settings.finalRoleId, "Rol posterior a la verificación");
+      await interaction.update({ content: "Verificación completada. Ya tienes el rol " + role + ".", embeds: [], components: [] });
+    } catch (error) {
+      console.error("[MOLLY] Error completando CAPTCHA con botones:", error);
+      await interaction.update({ content: "La respuesta era correcta, pero Molly no pudo asignar el rol. Avísale a un moderador.", embeds: [], components: [] }).catch(() => {});
+    }
+    return true;
+  }
+
   if (!interaction.isButton() || interaction.customId !== "molly_verify_start") return false;
   const guild = interaction.guild;
   const settings = guild && config.verification?.[guild.id];
@@ -1398,7 +1512,32 @@ export async function handleVerificationInteraction(interaction) {
     await interaction.reply({ content: "Ya tenés una verificación pendiente. Revisá tus mensajes privados y escribí el código en este canal.", ephemeral: true });
     return true;
   }
-  const challengeStyle = settings.challengeStyle === "math" ? "math" : "code";
+  const challengeStyle = ["math", "buttons"].includes(settings.challengeStyle) ? settings.challengeStyle : "code";
+  if (challengeStyle === "buttons") {
+    const symbols = ["🌙", "⭐", "🌸", "🍀", "💎", "🦋"];
+    const target = symbols[randomInt(symbols.length)];
+    const choices = [target];
+    while (choices.length < 4) {
+      const candidate = symbols[randomInt(symbols.length)];
+      if (!choices.includes(candidate)) choices.push(candidate);
+    }
+    for (let i = choices.length - 1; i > 0; i--) {
+      const j = randomInt(i + 1);
+      [choices[i], choices[j]] = [choices[j], choices[i]];
+    }
+    const correctChoice = choices.indexOf(target);
+    const nonce = String(randomInt(100000, 1000000000));
+    const expiresSeconds = Math.max(60, Math.min(1800, Number(settings.expiresSeconds) || 300));
+    const maxAttempts = Math.max(1, Math.min(10, Number(settings.maxAttempts) || 5));
+    verificationChallenges.set(challengeKey, { guildId: guild.id, channelId: interaction.channelId, expiresAt: Date.now() + expiresSeconds * 1000, attemptsLeft: maxAttempts, challengeStyle: "buttons", correctChoice, nonce });
+    const row = new ActionRowBuilder().addComponents(choices.map((symbol, index) => new ButtonBuilder().setCustomId("molly_verify_choice:" + nonce + ":" + index).setLabel(symbol).setStyle(ButtonStyle.Secondary)));
+    await interaction.reply({ content: "Selecciona el símbolo **" + target + "** entre las opciones. Tienes " + maxAttempts + " intentos y " + Math.ceil(expiresSeconds / 60) + " minuto(s).", components: [row], ephemeral: true });
+    setTimeout(() => {
+      const current = verificationChallenges.get(challengeKey);
+      if (current?.nonce === nonce && Date.now() >= current.expiresAt) verificationChallenges.delete(challengeKey);
+    }, expiresSeconds * 1000 + 1000).unref?.();
+    return true;
+  }
   const left = randomInt(2, 10), right = randomInt(2, 10);
   const code = challengeStyle === "math" ? String(left + right) : makeVerificationCode();
   const expiresSeconds = Math.max(60, Math.min(1800, Number(settings.expiresSeconds) || 300));
