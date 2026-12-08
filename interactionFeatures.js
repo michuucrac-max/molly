@@ -303,9 +303,9 @@ export async function handleInteractionFeatures(i){
   const action=actionName;
   const selfAction=SELF_ACTIONS.has(action);
   const target=selfAction?i.user:i.options.getUser("usuario",true);
-  if(!selfAction&&(target.bot||target.id===i.user.id)){await i.reply({content:"Menciona a otra persona; no puedes enviarte una interacción a ti mismo ni a un bot.",ephemeral:true});return true;}
+  if(!selfAction&&(target.bot||target.id===i.user.id)){await i.reply({content:"Menciona a otra persona; no puedes enviarte una interacción a ti mismo ni a un bot.",ephemeral: i.context !== 1});return true;}
   const config=catalog.actions?.[action],urls=(config?.links||[]).filter(validUrl);
-  if(!urls.length){await i.reply({content:"Esta interacción todavía no tiene GIF configurados.",ephemeral:true});return true;}
+  if(!urls.length){await i.reply({content:"Esta interacción todavía no tiene GIF configurados.",ephemeral: i.context !== 1});return true;}
   // MP4/WebM conversion can take longer than Discord's initial response window.
   // Acknowledge immediately, then edit the deferred response with the finished embed.
   await i.deferReply();
@@ -331,30 +331,30 @@ export async function handleInteractionFeatures(i){
   const summary=Object.entries(p.interactions?.given||{}).sort((a,b)=>Number(b[1])-Number(a[1])).slice(0,10).map(([key,count])=>"• "+(catalog.actions[key]?.label||key)+": "+count).join(" · ");
   await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interacciones de "+userDisplayName(target))
    .addFields({name:"📤 Enviadas",value:String(given),inline:true},{name:"📥 Recibidas",value:String(received),inline:true},{name:"🎞️ GIF enviados",value:String(p.gifs?.sent||0),inline:true},{name:"🎞️ GIF recibidos",value:String(p.gifs?.received||0),inline:true})
-   .setDescription(summary||"Aún no hay interacciones registradas.")],ephemeral:true});
+   .setDescription(summary||"Aún no hay interacciones registradas.")],ephemeral: i.context !== 1});
   return true;
  }
  if(i.commandName==="wedding"){
   const sub=i.options.getSubcommand(),me=i.user.id;
   if(sub==="propose"){
    const target=i.options.getUser("usuario",true);
-   if(target.bot||target.id===me){await i.reply({content:"Elige a otra persona; no puedes proponerte matrimonio a ti mismo ni a un bot.",ephemeral:true});return true;}
+   if(target.bot||target.id===me){await i.reply({content:"Elige a otra persona; no puedes proponerte matrimonio a ti mismo ni a un bot.",ephemeral: i.context !== 1});return true;}
    const existing=Object.values(data.marriages).find(x=>x.status==="married"&&(x.a===me||x.b===me||x.a===target.id||x.b===target.id));
-   if(existing){await i.reply({content:"Una de las dos personas ya tiene una boda registrada.",ephemeral:true});return true;}
+   if(existing){await i.reply({content:"Una de las dos personas ya tiene una boda registrada.",ephemeral: i.context !== 1});return true;}
    const pending=Object.values(data.marriages).find(x=>x.status==="pending"&&(x.a===me||x.b===me||x.a===target.id||x.b===target.id));
-   if(pending){await i.reply({content:"Ya existe una propuesta pendiente que involucra a una de las dos personas.",ephemeral:true});return true;}
+   if(pending){await i.reply({content:"Ya existe una propuesta pendiente que involucra a una de las dos personas.",ephemeral: i.context !== 1});return true;}
    const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);data.marriages[id]={id,a:me,b:target.id,status:"pending",createdAt:Date.now(),guildId:i.guildId};await save();
    const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_wedding:accept:"+id).setLabel("Aceptar").setStyle(ButtonStyle.Success),new ButtonBuilder().setCustomId("molly_wedding:decline:"+id).setLabel("Rechazar").setStyle(ButtonStyle.Secondary));
    await i.reply({content:"💍 **"+userDisplayName(i.user)+"** ha enviado una propuesta de boda a **"+userDisplayName(target)+"**. Solo esa persona puede responder.",components:[row],allowedMentions:{parse:[]}});return true;
   }
   if(sub==="accept"||sub==="decline"){
    const pending=Object.values(data.marriages).find(x=>x.status==="pending"&&x.b===me);
-   if(!pending){await i.reply({content:"No tienes propuestas pendientes.",ephemeral:true});return true;}
+   if(!pending){await i.reply({content:"No tienes propuestas pendientes.",ephemeral: i.context !== 1});return true;}
    pending.status=sub==="accept"?"married":"declined";pending.respondedAt=Date.now();await save();
    await i.reply({content:sub==="accept"?"💍 ¡La boda ha sido confirmada! **"+await fetchDisplayName(i.client,pending.a)+"** y **"+userDisplayName(i.user)+"** ahora figuran como pareja.":"La propuesta ha sido rechazada.",allowedMentions:{parse:[]}});return true;
   }
   const married=Object.values(data.marriages).find(x=>x.status==="married"&&(x.a===me||x.b===me));
-  await i.reply({content:married?"💍 Tu boda registrada es con **"+await fetchDisplayName(i.client,married.a===me?married.b:married.a)+"**.":"No tienes una boda registrada.",ephemeral:true});return true;
+  await i.reply({content:married?"💍 Tu boda registrada es con **"+await fetchDisplayName(i.client,married.a===me?married.b:married.a)+"**.":"No tienes una boda registrada.",ephemeral: i.context !== 1});return true;
  }
 
  return false;
@@ -363,9 +363,9 @@ export async function handleInteractionFeatureButton(i){
  if(!i.isButton())return false;
  if(i.customId.startsWith("molly_interact:")){
   const [,action,originalId,targetId]=i.customId.split(":");
-  if(i.user.id!==targetId){await i.reply({content:"Este botón es para la persona que recibió la interacción.",ephemeral:true});return true;}
+  if(i.user.id!==targetId){await i.reply({content:"Este botón es para la persona que recibió la interacción.",ephemeral: i.context !== 1});return true;}
   const urls=(catalog.actions?.[action]?.links||[]).filter(validUrl);
-  if(!urls.length){await i.reply({content:"No hay GIF disponibles para esta acción.",ephemeral:true});return true;}
+  if(!urls.length){await i.reply({content:"No hay GIF disponibles para esta acción.",ephemeral: i.context !== 1});return true;}
   // Acknowledge before converting the media so Discord does not expire the button interaction.
   await i.deferReply();
   const media=await prepareInteractionMedia(pick(urls)).catch(error=>{console.error("[MOLLY][GIF] No se pudo preparar la respuesta:",error.message);return null;});
@@ -382,8 +382,8 @@ export async function handleInteractionFeatureButton(i){
  }
  if(i.customId.startsWith("molly_wedding:")){
   const [,action,id]=i.customId.split(":"),proposal=data.marriages[id];
-  if(!proposal||proposal.status!=="pending"){await i.reply({content:"Esta propuesta ya no está disponible.",ephemeral:true});return true;}
-  if(i.user.id!==proposal.b){await i.reply({content:"Solo la persona destinataria puede responder.",ephemeral:true});return true;}
+  if(!proposal||proposal.status!=="pending"){await i.reply({content:"Esta propuesta ya no está disponible.",ephemeral: i.context !== 1});return true;}
+  if(i.user.id!==proposal.b){await i.reply({content:"Solo la persona destinataria puede responder.",ephemeral: i.context !== 1});return true;}
   proposal.status=action==="accept"?"married":"declined";proposal.respondedAt=Date.now();await save();
   await i.update({content:action==="accept"?"💍 ¡Boda confirmada! **"+await fetchDisplayName(i.client,proposal.a)+"** y **"+userDisplayName(i.user)+"** ahora figuran como pareja.":"La propuesta de boda fue rechazada.",components:[],allowedMentions:{parse:[]}});return true;
  }
