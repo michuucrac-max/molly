@@ -13,7 +13,7 @@ import { interactionSlashCommands } from "./interactionFeatures.js";
 import { ticketsSlashCommand, ticketDashboardRows } from "./ticketFeatures.js";
 import { prefixSlashCommands, getGuildPrefix } from "./prefixConfig.js";
 import { engagementSlashCommands, engagementDashboardRows, canManageApplications } from "./engagementFeatures.js";
-import { collectDashboardText } from "./dashboardInput.js";
+import { collectDashboardText, collectDashboardFields } from "./dashboardInput.js";
 // Commands for the independent multi-server community modules.
 import { multiServerSlashCommands } from "./multiServerFeatures.js";
 import {
@@ -2067,17 +2067,16 @@ export async function handleDashboardInteraction(interaction) {
   }
 
   if (interaction.isButton() && interaction.customId === "molly_dash_prefix_edit") {
-    if (!interaction.guild || !isAdmin(interaction.member)) { await interaction.reply({ content: "Necesitas Gestionar servidor.", ephemeral: true }); return true; }
-    const modal = new ModalBuilder().setCustomId("molly_dash_prefix_save").setTitle("Cambiar prefijo del servidor");
-    modal.addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("prefix").setLabel("Nuevo prefijo (1 a 5 caracteres)").setStyle(TextInputStyle.Short).setMaxLength(5).setRequired(true).setValue(getGuildPrefix(interaction.guild.id))));
-    await interaction.showModal(modal); return true;
-  }
-  if (interaction.isModalSubmit() && interaction.customId === "molly_dash_prefix_save") {
-    if (!interaction.guild || !isAdmin(interaction.member)) { await interaction.reply({ content: "Necesitas Gestionar servidor.", ephemeral: true }); return true; }
+    const current = getGuildPrefix(interaction.guild.id);
+    const value = await collectDashboardText(interaction, "Escribe el nuevo prefijo del servidor (1 a 5 caracteres). Actual: " + current, 5);
+    if (value === null) return true;
     try {
-      const result = await saveGuildPrefix(interaction.guild.id, interaction.fields.getTextInputValue("prefix"));
-      await interaction.reply({ content: "✅ Prefijo actualizado a **" + result.prefix + "**." + (result.cloud ? " Guardado en GitHub." : " Guardado localmente."), ephemeral: true });
-    } catch (error) { await interaction.reply({ content: "❌ " + error.message, ephemeral: true }); }
+      const result = await saveGuildPrefix(interaction.guild.id, value);
+      await interaction.followUp({ content: "Prefijo actualizado a **" + result.prefix + "**." + (result.cloud ? " Guardado en GitHub." : " Guardado localmente."), ephemeral: true }).catch(() => {});
+      await interaction.editReply({ embeds: [dashboardEmbed("general", interaction.guild.id)], components: dashboardRows(interaction.guild.id, "general", "prefix") }).catch(() => {});
+    } catch (error) {
+      await interaction.followUp({ content: "No pude guardar el prefijo: " + error.message, ephemeral: true }).catch(() => {});
+    }
     return true;
   }
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_general_target") {
@@ -2097,23 +2096,36 @@ export async function handleDashboardInteraction(interaction) {
     await interaction.update({embeds:[dashboardEmbed("general",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"general","revival")});return true;
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_general_edit:")) {
-    const target=interaction.customId.split(":")[1],modal=new ModalBuilder().setCustomId("molly_dash_general_save:"+target).setTitle(target==="revival"?"Editar Chat Revival":"Editar recordatorio de Bump");
-    const add=(id,label,value,max,style=TextInputStyle.Short)=>{const input=new TextInputBuilder().setCustomId(id).setLabel(label).setStyle(style).setRequired(true).setMaxLength(max);if(value!==undefined&&value!==null&&String(value)!=="")input.setValue(String(value).slice(0,max));return new ActionRowBuilder().addComponents(input);};
-    if(target==="revival")modal.addComponents(add("minutes","Minutos de inactividad (15 a 1440)",config.chatRevival.inactiveMinutes||90,4),add("message","Mensaje con placeholders",config.chatRevival.message||"",1800,TextInputStyle.Paragraph));
-    else if(target==="bump")modal.addComponents(add("minutes","Minutos tras el bump (30 a 1440)",config.bump.reminderMinutes||120,4),add("message","Mensaje del recordatorio",config.bump.message||"",1800,TextInputStyle.Paragraph),add("bot","ID del bot de bump",config.bump.botId||"",20));
-    else {await interaction.reply({content:"Ajuste desconocido.",ephemeral:true});return true;}
-    await interaction.showModal(modal);return true;
-  }
-  if (interaction.isModalSubmit() && interaction.customId.startsWith("molly_dash_general_save:")) {
-    const target=interaction.customId.split(":")[1],minutes=Number(interaction.fields.getTextInputValue("minutes")),message=interaction.fields.getTextInputValue("message").trim();
-    if(!Number.isInteger(minutes)||(target==="revival"?(minutes<15||minutes>1440):(minutes<30||minutes>1440))||!message){await interaction.reply({content:"Revisa el intervalo y el mensaje.",ephemeral:true});return true;}
+    const target=interaction.customId.split(":")[1];
+    const fields=target==="revival"
+      ? [
+          {key:"minutes",label:"minutos de inactividad",maxLength:4,prompt:"Escribe los minutos de inactividad (15 a 1440). Actual: "+config.chatRevival.inactiveMinutes},
+          {key:"message",label:"mensaje",maxLength:1800,prompt:"Escribe el aviso de Chat Revival. Puedes usar placeholders y menciones."}
+        ]
+      : target==="bump"
+        ? [
+            {key:"minutes",label:"minutos",maxLength:4,prompt:"Escribe los minutos tras el bump (30 a 1440). Actual: "+config.bump.reminderMinutes},
+            {key:"message",label:"mensaje",maxLength:1800,prompt:"Escribe el mensaje del recordatorio de bump."},
+            {key:"bot",label:"ID del bot de bump",maxLength:20,prompt:"Escribe el ID del bot que publica el bump."}
+          ]
+        : null;
+    if(!fields){await interaction.reply({content:"Ajuste desconocido.",ephemeral:true});return true;}
+    const values=await collectDashboardFields(interaction,fields);
+    if(!values)return true;
+    const minutes=Number(values.minutes),message=values.message.trim();
+    if(!Number.isInteger(minutes)||(target==="revival"?(minutes<15||minutes>1440):(minutes<30||minutes>1440))||!message){
+      await interaction.followUp({content:"Revisa el intervalo y el mensaje. No se guardaron cambios.",ephemeral:true}).catch(()=>{});return true;
+    }
     if(target==="revival"){config.chatRevival.inactiveMinutes=minutes;config.chatRevival.message=message.slice(0,1800);}
-    else if(target==="bump"){
-      const bot=interaction.fields.getTextInputValue("bot").trim();
-      if(!/^\\d{17,20}$/.test(bot)){await interaction.reply({content:"El ID del bot de bump debe tener entre 17 y 20 dígitos.",ephemeral:true});return true;}
+    else{
+      const bot=values.bot.trim();
+      if(!/^\\d{17,20}$/.test(bot)){await interaction.followUp({content:"El ID del bot de bump debe tener entre 17 y 20 dígitos.",ephemeral:true}).catch(()=>{});return true;}
       config.bump.reminderMinutes=minutes;config.bump.message=message.slice(0,1800);config.bump.botId=bot;
-    }else{await interaction.reply({content:"Ajuste desconocido.",ephemeral:true});return true;}
-    saveConfig();await interaction.reply({content:"✅ Configuración guardada.",ephemeral:true});return true;
+    }
+    saveConfig();
+    await interaction.editReply({embeds:[dashboardEmbed("general",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"general",target)}).catch(()=>{});
+    await interaction.followUp({content:"Configuración guardada.",ephemeral:true}).catch(()=>{});
+    return true;
   }
 
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_edit_message:")) {
