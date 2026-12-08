@@ -61,7 +61,13 @@ export async function recordAutomaticModeration(guild, targetId, action, reason,
  const d=dataFor(guild.id);
  const entry=await record(guild,d,action,targetId,actorId||guild.client.user.id,reason||"Acción automática de Molly");
  d.automodActionsTotal=Math.max(0,Number(d.automodActionsTotal)||0)+1;
- await save();
+ if(String(action).includes("AutoMod")&&String(action).includes("Mensaje retirado")){
+  const now=Date.now();
+  d.warnings=d.warnings.filter(item=>!item.expiresAt||Number(item.expiresAt)>now);
+  d.warnings.push({caseId:entry.id,userId:String(targetId),reason:String(reason||"Infracción de AutoMod").slice(0,500),source:"automod",createdAt:entry.createdAt,expiresAt:now+30*24*60*60*1000});
+  if(d.warnings.length>2000)d.warnings.splice(0,d.warnings.length-2000);
+  await save();
+ }
  return entry;
 }
 
