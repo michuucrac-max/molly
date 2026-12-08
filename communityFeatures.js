@@ -335,7 +335,7 @@ function eventEditorRows(guildId, prefix, selectedField = "message") {
     rows.push(new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder()
       .setCustomId("molly_dash_event_channel:" + prefix).setPlaceholder("Canal donde se publicará el evento").setChannelTypes(ChannelType.GuildText)));
     rows.push(new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder()
-      .setCustomId("molly_dash_event_role:" + prefix).setPlaceholder("Rol que se mencionará (opcional)")));
+      .setCustomId("molly_dash_event_editor_role:" + prefix).setPlaceholder("Rol que se mencionará (opcional)")));
   }
   const settings = guildSettings("guildEvents", String(guildId));
   const saved = getSavedEmbeds(guildId);
@@ -1664,7 +1664,7 @@ export async function handleDashboardInteraction(interaction) {
     guildSettings("guildEvents",interaction.guild.id)[prefix+"ChannelId"]=channel.id;saveConfig();
     await interaction.update({embeds:eventEditorEmbed(interaction.guild.id,prefix),components:eventEditorRows(interaction.guild.id,prefix)});return true;
   }
-  if (interaction.isRoleSelectMenu() && interaction.customId.startsWith("molly_dash_event_role:")) {
+  if (interaction.isRoleSelectMenu() && interaction.customId.startsWith("molly_dash_event_editor_role:")) {
     const prefix=interaction.customId.split(":")[1],role=await interaction.guild.roles.fetch(interaction.values[0]).catch(()=>null),bot=interaction.guild.members.me;
     if(!["welcome","goodbye","boost"].includes(prefix)||!role||role.managed||role.id===interaction.guild.id||!bot||role.position>=bot.roles.highest.position){await interaction.reply({content:"Selecciona un rol válido que Molly pueda mencionar.",ephemeral:true});return true;}
     guildSettings("guildEvents",interaction.guild.id)[prefix+"RoleId"]=role.id;saveConfig();
@@ -1797,7 +1797,7 @@ export async function handleDashboardInteraction(interaction) {
     await interaction.update({embeds:[dashboardEmbed(category,interaction.guild.id)],components:dashboardRows(interaction.guild.id,category,target)});
     return true;
   }
-  if (interaction.isRoleSelectMenu() && interaction.customId.startsWith("molly_dash_event_role:")) {
+  if (interaction.isRoleSelectMenu() && interaction.customId.startsWith("molly_dash_event_editor_role:")) {
     const target=interaction.customId.split(":")[1], roleId=interaction.values[0];
     const role=await interaction.guild.roles.fetch(roleId).catch(()=>null), bot=interaction.guild.members.me;
     if(!role || role.managed || role.id===interaction.guild.id || !bot || role.position>=bot.roles.highest.position){
