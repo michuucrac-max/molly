@@ -1624,9 +1624,8 @@ export async function handleDashboardInteraction(interaction) {
     else{const botId=values.bot.trim();if(!/^\d{17,20}$/.test(botId)){await interaction.followUp({content:"El ID del bot de bump debe tener entre 17 y 20 dígitos.",ephemeral:true}).catch(()=>{});return true;}config.bump.reminderMinutes=minutes;config.bump.message=message.slice(0,1800);config.bump.botId=botId;}
     saveConfig();await interaction.editReply({embeds:[dashboardEmbed("general",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"general",target)}).catch(()=>{});await interaction.followUp({content:"Configuración guardada.",ephemeral:true}).catch(()=>{});return true;
   }
-  if (interaction.isButton() && interaction.customId.startsWith("molly_dash_edit_message:")) {
+  if (interaction.isButton() && interaction.customId.startsWith("molly_dash_edit_message:") && !["welcome","goodbye","boost","welcome_dm"].includes(interaction.customId.split(":")[1])) {
     const target=interaction.customId.split(":")[1];
-    if(["welcome","goodbye","boost","welcome_dm"].includes(target))return true;
     let fields=[],category="security";
     if(target==="multiplier"){
       category="xp";const current=config.xpSettings?.[interaction.guild.id]||{};
