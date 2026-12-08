@@ -81,7 +81,6 @@ setCommunityXpConfig(config);
 config.rankRewards ||= {};
 config.giveaways ||= {};
 const verificationChallenges = new Map();
-const spamWindows = new Map();
 const pendingAutoReactionSetup = new Map();
 
 let state = await loadCommunityDocument("community-state.json", STATE_PATH, DEFAULT_STATE);
@@ -591,7 +590,6 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     }
     if (category === "security") {
       if (target === "automod_logs") return [categorySelect, targetRow, channelRow];
-      if (target === "antiSpam") return [categorySelect, targetRow, channelRow, editRow];
       if (target === "verification_channel" || target === "verification_role") {
         const actionRow = new ActionRowBuilder().addComponents(
           new ButtonBuilder().setCustomId("molly_dash_toggle:verification").setLabel(`CAPTCHA: ${config.verification?.[guildId]?.enabled ? "ON" : "OFF"}`).setStyle(config.verification?.[guildId]?.enabled ? ButtonStyle.Success : ButtonStyle.Danger),
@@ -1761,9 +1759,7 @@ export async function handleDashboardInteraction(interaction) {
         "\n**Usuarios baneados por Honeypot:** " + (Number(getGuildState(interaction.guild.id).honeypotBans) || 0) +
         "\n**Acción:** " + (settings.trapAction || "ban") +
         "\n**Historial eliminado:** " + (Number(settings.banDeleteDays) || 0) + " días" +
-        "\n**Anti-spam:** " + (settings.antiSpamEnabled === false ? "Desactivado" : "Activado") +
-        "\n**Límite:** " + (Number(settings.maxMessages) || 6) + " mensajes en 6 segundos" +
-        "\n**Timeout anti-spam:** " + (Number(settings.timeoutMinutes) || 2) + " minutos")
+        "\n**Protección anti-spam:** administrada desde el Centro de seguridad y moderación")
       .addFields({ name: "Permisos para el canal trampa", value: trap ? checks.map(([name, ok]) => (ok ? "✅ " : "❌ ") + name).join("\n") : "Configura primero el canal trampa con /security-config set." });
     await interaction.reply({ embeds: [embed], ephemeral: true });
     return true;
@@ -1847,8 +1843,6 @@ export async function handleDashboardInteraction(interaction) {
       fields=[{key:"minutes",label:"duración",maxLength:5,prompt:"Escribe la duración del rol temporal en minutos (1 a 43200)."}];
     }else if(target==="captcha_settings"){
       fields=[{key:"seconds",label:"vigencia",maxLength:4,prompt:"Escribe la vigencia del CAPTCHA en segundos (60 a 1800)."},{key:"attempts",label:"intentos",maxLength:2,prompt:"Escribe los intentos permitidos (1 a 10)."}];
-    }else if(target==="antiSpam"){
-      fields=[{key:"max",label:"límite",maxLength:2,prompt:"Escribe el máximo de mensajes en seis segundos (3 a 20)."},{key:"timeout",label:"timeout",maxLength:4,prompt:"Escribe el timeout en minutos (1 a 1440)."},{key:"enabled",label:"estado",maxLength:5,prompt:"Escribe true para activar o false para pausar el anti-spam."}];
     }else if(target==="rankup"){
       category="xp";const current=config.rankup?.[interaction.guild.id]||{};
       fields=[{key:"message",label:"mensaje",maxLength:1800,prompt:"Escribe el mensaje de rankup con placeholders."},{key:"title",label:"título",maxLength:256,prompt:"Escribe el título del embed (o «limpiar»)."},{key:"description",label:"descripción",maxLength:1900,prompt:"Escribe la descripción del embed (o «limpiar»)."}];
@@ -1859,7 +1853,6 @@ export async function handleDashboardInteraction(interaction) {
     else if(target==="trap_days"){const days=Number(values.days);if(!Number.isInteger(days)||days<0||days>7){await interaction.followUp({content:"Los días deben estar entre 0 y 7.",ephemeral:true}).catch(()=>{});return true;}guildSettings("security",guildId).banDeleteDays=days;}
     else if(target==="verification_duration"){const minutes=Number(values.minutes);if(!Number.isInteger(minutes)||minutes<1||minutes>43200){await interaction.followUp({content:"La duración debe estar entre 1 y 43200 minutos.",ephemeral:true}).catch(()=>{});return true;}config.verification||={};config.verification[guildId]||={enabled:false};config.verification[guildId].temporaryMinutes=minutes;}
     else if(target==="captcha_settings"){const seconds=Number(values.seconds),attempts=Number(values.attempts);if(!Number.isInteger(seconds)||seconds<60||seconds>1800||!Number.isInteger(attempts)||attempts<1||attempts>10){await interaction.followUp({content:"La vigencia debe ser 60–1800 segundos y los intentos 1–10.",ephemeral:true}).catch(()=>{});return true;}config.verification||={};config.verification[guildId]||={enabled:false};Object.assign(config.verification[guildId],{expiresSeconds:seconds,maxAttempts:attempts});}
-    else if(target==="antiSpam"){const max=Number(values.max),timeout=Number(values.timeout),enabled=values.enabled.trim().toLowerCase();if(!Number.isInteger(max)||max<3||max>20||!Number.isInteger(timeout)||timeout<1||timeout>1440||!["true","false"].includes(enabled)){await interaction.followUp({content:"Límite: 3–20 mensajes; timeout: 1–1440 minutos; estado true o false.",ephemeral:true}).catch(()=>{});return true;}Object.assign(guildSettings("security",guildId),{maxMessages:max,timeoutMinutes:timeout,antiSpamEnabled:enabled==="true"});}
     else if(target==="rankup"){config.rankup||={};config.rankup[guildId]||={};Object.assign(config.rankup[guildId],{message:values.message.trim().slice(0,1800),embedTitle:values.title.trim().slice(0,256),embedDescription:values.description.trim().slice(0,3500)});}
     saveConfig();await interaction.editReply({embeds:[dashboardEmbed(category,guildId)],components:dashboardRows(guildId,category,target)}).catch(()=>{});await interaction.followUp({content:"Configuración guardada correctamente.",ephemeral:true}).catch(()=>{});return true;
   }
