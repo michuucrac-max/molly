@@ -1173,12 +1173,12 @@ async function handleAllianceSubmission(message) {
   const extra={alliance:record.name,allianceLink:record.invite,allianceDescription:record.description||"Sin descripción.",allianceOwner:"<@"+record.ownerId+">",allianceOwnerName:record.ownerName,allianceMembers:record.memberCount?String(record.memberCount):"No especificado",allianceRole:record.roleId?"<@&"+record.roleId+">":"Sin rol",allianceSubmittedBy:"<@"+record.ownerId+">",allianceServerId:message.guild.id,allianceStatus:record.status,allianceCreatedAt:"<t:"+Math.floor(Date.now()/1000)+":F>",role:record.roleId?"<@&"+record.roleId+">":""};
   const content=applyCommunityPlaceholders(settings.messageTemplate||"🤝 Nueva alianza: **{alliance}**\n{allianceDescription}\n{allianceLink}\nRepresentante: {allianceOwner}",message.guild,channel,extra);
   const title=applyCommunityPlaceholders(settings.embedTitle||"",message.guild,channel,extra).slice(0,256);
-  const description=applyCommunityPlaceholders(settings.embedDescription||"",message.guild,channel,extra).slice(0,4096);
+  const allianceEmbedDescription=applyCommunityPlaceholders(settings.embedDescription||"",message.guild,channel,extra).slice(0,4096);
   const embed=new EmbedBuilder().setColor(parseInt(String(settings.embedColor||"E8A8D8").replace(/^#/,""),16)||0xE8A8D8);
-  if(title)embed.setTitle(title);if(description)embed.setDescription(description);
+  if(title)embed.setTitle(title);if(allianceEmbedDescription)embed.setDescription(allianceEmbedDescription);
   const footer=applyCommunityPlaceholders(settings.embedFooter||"",message.guild,channel,extra).slice(0,2048);if(footer)embed.setFooter({text:footer});
   const payload={allowedMentions:{users:[record.ownerId],roles:record.roleId?[record.roleId]:[]}};
-  if(content)payload.content=content;if(title||description)payload.embeds=[embed];
+  if(content)payload.content=content;if(title||allianceEmbedDescription)payload.embeds=[embed];
   try{await channel.send(payload);await message.reply("La plantilla se recibió y la alianza **"+name+"** quedó registrada.").catch(()=>{});}
   catch(error){console.error("[MOLLY][ALLIANCE][PUBLISH]",error);await message.reply("La alianza se guardó, pero Molly no pudo publicarla. Revisa los permisos del canal de destino.").catch(()=>{});}
   return true;
