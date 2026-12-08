@@ -1563,6 +1563,53 @@ export async function handleDashboardInteraction(interaction) {
     }catch{await interaction.followUp({content:"No pude encontrar el mensaje o agregar la reacción. Revisá el ID, el emoji y los permisos.",ephemeral:true}).catch(()=>{});}
     return true;
   }
+  if (interaction.isButton() && interaction.customId.startsWith("molly_dash_edit_message:")) {
+    const target=interaction.customId.split(":")[1];
+    if(["welcome","goodbye","boost","welcome_dm"].includes(target)){
+      const prefix=target==="welcome_dm"?"welcomeDm":target;
+      await interaction.update({embeds:eventEditorEmbed(interaction.guild.id,prefix),components:eventEditorRows(interaction.guild.id,prefix)});
+      return true;
+    }
+  }
+  if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_event_field:")) {
+    const prefix=interaction.customId.split(":")[1],selectedField=interaction.values[0];
+    if(!["welcome","welcomeDm","goodbye","boost"].includes(prefix)||!eventFieldDefinitions(prefix).some(field=>field.value===selectedField)){
+      await interaction.reply({content:"Ese campo no está disponible.",ephemeral:true});return true;
+    }
+    await interaction.update({embeds:eventEditorEmbed(interaction.guild.id,prefix),components:eventEditorRows(interaction.guild.id,prefix,selectedField)});
+    return true;
+  }
+  if (interaction.isButton() && interaction.customId.startsWith("molly_dash_event_back:")) {
+    const prefix=interaction.customId.split(":")[1],target=prefix==="welcomeDm"?"welcome_dm":prefix;
+    await interaction.update({embeds:[dashboardEmbed("community",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"community",target)});
+    return true;
+  }
+  if (interaction.isButton() && interaction.customId.startsWith("molly_dash_event_edit:")) {
+    const [,prefix,fieldName]=interaction.customId.split(":");
+    const field=eventFieldDefinitions(prefix).find(item=>item.value===fieldName);
+    if(!field){await interaction.reply({content:"Ese campo no está disponible.",ephemeral:true});return true;}
+    await interaction.deferUpdate();
+    const value=await collectDashboardText(interaction,"Escribe el valor de **"+field.label+"** ("+field.hint+").",field.max);
+    if(value===null){
+      await interaction.editReply({embeds:eventEditorEmbed(interaction.guild.id,prefix),components:eventEditorRows(interaction.guild.id,prefix,fieldName)}).catch(()=>{});
+      return true;
+    }
+    if(field.value==="color"&&value&&!/^#?[0-9a-f]{6}$/i.test(value)){
+      await interaction.followUp({content:"El color debe ser hexadecimal de seis caracteres, por ejemplo #E8A8D8.",ephemeral:true}).catch(()=>{});
+      await interaction.editReply({embeds:eventEditorEmbed(interaction.guild.id,prefix),components:eventEditorRows(interaction.guild.id,prefix,fieldName)}).catch(()=>{});
+      return true;
+    }
+    if(["image","thumbnail","authorIcon"].includes(field.value)&&value){
+      try{if(new URL(value).protocol!=="https:")throw new Error();}
+      catch{await interaction.followUp({content:"La imagen debe ser una URL HTTPS válida.",ephemeral:true}).catch(()=>{});await interaction.editReply({embeds:eventEditorEmbed(interaction.guild.id,prefix),components:eventEditorRows(interaction.guild.id,prefix,fieldName)}).catch(()=>{});return true;}
+    }
+    const settings=guildSettings("guildEvents",interaction.guild.id);
+    settings[field.key]=field.value==="color"&&value?value.replace(/^#/,"").toUpperCase():value;
+    saveConfig();
+    await interaction.editReply({embeds:eventEditorEmbed(interaction.guild.id,prefix),components:eventEditorRows(interaction.guild.id,prefix,fieldName)}).catch(()=>{});
+    await interaction.followUp({content:"Campo **"+field.label+"** actualizado. La vista previa ya refleja el cambio.",ephemeral:true}).catch(()=>{});
+    return true;
+  }
   if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_pick:")) {
     const action=interaction.customId.split(":")[1], value=interaction.values[0], guildId=interaction.guild.id;
     if(action==="interactionremove"){
