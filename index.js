@@ -21,7 +21,6 @@ import {
 
 import express from "express";
 import { mountWebPortal, recordServerBump, recordServerMetric, recordServerRegistration, recordWebsiteVisit } from "./webPortal.js";
-import { flushProfileToGitHub } from "./githubStorage.js";
 import { closeDatabase } from "./database.js";
 import { flushSocialStorage } from "./socialFeatures.js";
 import { flushLogicStorage } from "./logic.js";
@@ -94,7 +93,6 @@ const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
 const GIF_TOKEN = process.env.GIF_TOKEN;
 let voiceXpInterval = null;
-let profileSyncInterval = null;
 
 
 // =========================================================
@@ -177,6 +175,7 @@ const statusConfig = await loadStatus();
 
 function startStatusRotation(client) {
 
+    if (statusRotationInterval) clearInterval(statusRotationInterval);
     const statuses = statusConfig.statuses;
 
     if (!statuses.length) {
@@ -191,6 +190,7 @@ function startStatusRotation(client) {
 
     function updateStatus() {
 
+        if (!client?.isReady?.() || !client.user) return;
         const rawStatus = statuses[currentIndex];
         const status = typeof rawStatus === "string" ? { text: rawStatus, type: "Watching" } : rawStatus;
         const guildCount = client.guilds.cache.size;
@@ -215,12 +215,12 @@ function startStatusRotation(client) {
             ActivityType[status.type] ??
             ActivityType.Watching;
 
-        client.user.setActivity(
-            text,
-            {
-                type: activityType
-            }
-        );
+        try {
+            client.user.setActivity(text, { type: activityType });
+        } catch (error) {
+            console.warn("[MOLLY][STATUS] No se pudo actualizar la presencia:", error.message);
+            return;
+        }
 
         console.log(
             `[MOLLY] 🔄 Estado: ${status.type} ${text}`
@@ -239,10 +239,7 @@ function startStatusRotation(client) {
     const interval =
         Number(statusConfig.interval) || 30000;
 
-    setInterval(
-        updateStatus,
-        interval
-    );
+    statusRotationInterval = setInterval(updateStatus, interval);
 }
 
 
@@ -514,13 +511,6 @@ client.once(
         await cleanupDiscordPublications(readyClient).catch(error =>
             console.warn("[MOLLY][PUBLICATIONS] No se pudo completar la limpieza inicial:", error.message)
         );
-
-        if (profileSyncInterval) clearInterval(profileSyncInterval);
-        if (process.env.GITHUB_TOKEN) {
-            profileSyncInterval = setInterval(() => {
-                flushProfileToGitHub().catch(error => console.error("[MOLLY] Error sincronizando perfiles:", error));
-            }, 60_000);
-        }
 
         if (voiceXpInterval) clearInterval(voiceXpInterval);
         voiceXpInterval = setInterval(async () => {
@@ -975,7 +965,7 @@ async function gracefulShutdown(signal) {
     shutdownStarted = true;
     console.log(`[MOLLY] 🧹 Apagado ${signal}: guardando datos pendientes...`);
 
-    if (profileSyncInterval) clearInterval(profileSyncInterval);
+    if (statusRotationInterval) { clearInterval(statusRotationInterval); statusRotationInterval = null; }
     if (voiceXpInterval) clearInterval(voiceXpInterval);
 
     // Detener los servicios periódicos únicamente durante el apagado.
@@ -994,8 +984,7 @@ async function gracefulShutdown(signal) {
         ["embeds guardados", flushEmbedStorage],
         ["actividad de comunidad", flushEngagementStorage],
         ["configuración y estado de comunidad", flushCommunityStorage],
-        ["tickets", flushTicketStorage],
-        ["sincronización de perfil en GitHub", flushProfileToGitHub]
+        ["tickets", flushTicketStorage]
     ];
 
     const results = await Promise.allSettled(
