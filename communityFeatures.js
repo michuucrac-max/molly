@@ -431,11 +431,11 @@ function allianceDashboardRows(guildId){
     new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("molly_dash_alliance_toggle").setLabel(a.enabled?"Desactivar recepción":"Activar recepción").setStyle(a.enabled?ButtonStyle.Danger:ButtonStyle.Success),
       new ButtonBuilder().setCustomId("molly_dash_alliance_edit").setLabel("Editar mensaje y embed").setStyle(ButtonStyle.Primary),
-      new ButtonBuilder().setCustomId("molly_dash_alliance_list").setLabel("Ver alianzas").setStyle(ButtonStyle.Secondary)
+      new ButtonBuilder().setCustomId("molly_dash_alliance_list").setLabel("Ver alianzas").setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId("molly_dash_alliance_back").setLabel("Volver").setStyle(ButtonStyle.Secondary)
     ),
     new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_alliance_intake").setPlaceholder("Seleccionar canal para recibir plantillas").setChannelTypes(ChannelType.GuildText)),
-    new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_alliance_publish").setPlaceholder("Seleccionar canal donde se publicarán").setChannelTypes(ChannelType.GuildText)),
-    new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_alliance_back").setLabel("Volver a Comunidad").setStyle(ButtonStyle.Secondary))
+    new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_alliance_publish").setPlaceholder("Seleccionar canal donde se publicarán").setChannelTypes(ChannelType.GuildText))
   ];
 }
 
