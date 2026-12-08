@@ -1,8 +1,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, StringSelectMenuBuilder, SlashCommandBuilder, PermissionFlagsBits, ChannelSelectMenuBuilder, ChannelType, ModalBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, StringSelectMenuBuilder, SlashCommandBuilder, PermissionFlagsBits, ChannelSelectMenuBuilder, ChannelType } from "discord.js";
 import { getRaceModifiers } from "./raceFeatures.js";
+import { collectDashboardFields } from "./dashboardInput.js";
 
 const STATE_PATH=path.resolve("./economy-state.json");
 const ITEMS_PATH=path.resolve("./economy-items.json");
@@ -340,8 +341,18 @@ export async function handleEconomyDashboardInteraction(i){
   d.marketChannelId=ch.id;await save();
   await i.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🪙 Molly • Economía").setDescription("Canal del mercado nocturno: "+ch+"\nMercado: "+(config.market?.enabled?"Activado":"Desactivado"))],components:[economyDashboardCategoryRow(),new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ_dash_toggle_market").setLabel(config.market?.enabled?"Desactivar mercado":"Activar mercado").setStyle(config.market?.enabled?ButtonStyle.Danger:ButtonStyle.Success))]});return true;
  }
- if(i.isButton()&&i.customId==="econ_dash_game_settings"){const current=config.guilds?.[i.guild.id]||{attempts:3,eventChance:0.18};const modal=new ModalBuilder().setCustomId("econ_dash_game_settings_modal").setTitle("Ajustes de actividades");modal.addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("attempts").setLabel("Intentos por actividad (1 a 5)").setStyle(TextInputStyle.Short).setValue(String(current.attempts||3)).setRequired(true)),new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("eventChance").setLabel("Eventos aleatorios (5 a 50 %)").setStyle(TextInputStyle.Short).setValue(String(Math.round((current.eventChance??0.18)*100))).setRequired(true)));await i.showModal(modal);return true;}
- if(i.isModalSubmit()&&i.customId==="econ_dash_game_settings_modal"){const attempts=Number(i.fields.getTextInputValue("attempts")),chance=Number(i.fields.getTextInputValue("eventChance"));if(!Number.isInteger(attempts)||attempts<1||attempts>5||!Number.isFinite(chance)||chance<5||chance>50){await i.reply({content:"Usá entre 1 y 5 intentos y una probabilidad de eventos entre 5 y 50.",ephemeral:true});return true;}config.guilds||={};config.guilds[i.guild.id]={attempts,eventChance:chance/100};await saveConfig();await i.reply({content:"✅ Guardado: "+attempts+" intentos y "+chance+"% de eventos aleatorios.",ephemeral:true});return true;}
+ if(i.isButton()&&i.customId==="econ_dash_game_settings"){
+  const current=config.guilds?.[i.guild.id]||{attempts:3,eventChance:0.18};
+  const values=await collectDashboardFields(i,[
+   {key:"attempts",label:"intentos",maxLength:1,prompt:"Escribe los intentos por actividad (1 a 5). Actual: "+(current.attempts||3)},
+   {key:"eventChance",label:"probabilidad",maxLength:2,prompt:"Escribe la probabilidad de eventos aleatorios en porcentaje (5 a 50). Actual: "+Math.round((current.eventChance??0.18)*100)}
+  ]);
+  if(!values)return true;
+  const attempts=Number(values.attempts),chance=Number(values.eventChance);
+  if(!Number.isInteger(attempts)||attempts<1||attempts>5||!Number.isFinite(chance)||chance<5||chance>50){await i.followUp({content:"Usa entre 1 y 5 intentos y una probabilidad de eventos entre 5 y 50.",ephemeral:true}).catch(()=>{});return true;}
+  config.guilds||={};config.guilds[i.guild.id]={attempts,eventChance:chance/100};await saveConfig();
+  await i.followUp({content:"Guardado: "+attempts+" intentos y "+chance+"% de eventos aleatorios.",ephemeral:true}).catch(()=>{});return true;
+ }
  if(i.isButton()&&i.customId==="econ_dash_toggle_market"){
   config.market ||= {...defaultConfig.market};config.market.enabled=!config.market.enabled;await saveConfig();
   await i.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🪙 Molly • Economía").setDescription("Mercado nocturno: **"+(config.market.enabled?"Activado":"Desactivado")+"**\nCanal: "+(d.marketChannelId?"<#"+d.marketChannelId+">":"Sin configurar"))],components:[new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ_dash_toggle_market").setLabel(config.market.enabled?"Desactivar mercado":"Activar mercado").setStyle(config.market.enabled?ButtonStyle.Danger:ButtonStyle.Success))]});return true;
