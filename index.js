@@ -609,7 +609,7 @@ client.on(
                 } else if (result.remainingMs) {
                     await message.reply("⏳ Este servidor ya hizo bump. Podés volver a hacerlo en " + Math.ceil(result.remainingMs / 60000) + " minutos.");
                 } else if (result.error === "not_registered") {
-                    await message.reply("🌷 Primero registrá este servidor en https://mitty-stoz.onrender.com/dashboard y después usá el bump.");
+                    await message.reply("🌷 Primero registrá este servidor en https://molly.go.altare.global/servers y después usá el bump.");
                 } else {
                     await message.reply("Oops, no pude registrar el bump. Intentá de nuevo en un momento.");
                 }
@@ -798,7 +798,7 @@ client.on(
                 } else if (result.remainingMs) {
                     await interaction.reply({ content: "⏳ Este servidor ya hizo bump. Podés volver a hacerlo en " + Math.ceil(result.remainingMs / 60000) + " minutos.", ephemeral: false });
                 } else if (result.error === "not_registered") {
-                    await interaction.reply({ content: "🌷 Primero registrá este servidor en https://mitty-stoz.onrender.com/dashboard y después usá el bump.", ephemeral: false });
+                    await interaction.reply({ content: "🌷 Primero registrá este servidor en https://molly.go.altare.global/servers y después usá el bump.", ephemeral: false });
                 } else {
                     await interaction.reply({ content: "Oops, no pudimos registrar el bump. Intentá de nuevo en un momento.", ephemeral: true });
                 }
