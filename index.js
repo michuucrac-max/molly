@@ -822,7 +822,7 @@ client.on(
                 (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() || interaction.isModalSubmit()) &&
                 (customId.startsWith("molly_dash_") || (interaction.isButton() && customId.startsWith("molly:embed:")));
             const isDashboardCommand =
-                (interaction.isChatInputCommand() && ["automation", "community", "community-test"].includes(interaction.commandName)) ||
+                (interaction.isChatInputCommand() && ["dashboard", "automation", "community", "community-test"].includes(interaction.commandName)) ||
                 (interaction.isAutocomplete() && interaction.commandName === "community");
             if (isDashboardComponent || isDashboardCommand) {
                 const dashboardHandled = await handleDashboardInteraction(interaction);
