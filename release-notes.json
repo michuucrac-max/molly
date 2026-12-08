@@ -1036,5 +1036,9 @@
   "0.40.92": {
     "title": "Corrección de los editores de eventos",
     "description": "• Se corrige la respuesta de /setwelcome, /setgoodbye y /setboost: los dos embeds del editor ahora se envían como elementos separados, evitando el error Invalid Form Body de Discord."
+  },
+  "0.40.93": {
+    "title": "Nuevo acceso por categorías y retrato de Molly",
+    "description": "• Se reemplazan los accesos /setwelcome, /setgoodbye y /setboost por comandos de categoría: /comunidad, /seguridad, /experiencia, /servidor, /herramientas, /tickets, /economia y /social.\n• Cada comando abre los controles interactivos de su categoría; /dashboard conserva el panel general.\n• Se actualiza la imagen de perfil de Molly en la web con el enlace indicado y se elimina el banner de la página principal."
   }
 }
