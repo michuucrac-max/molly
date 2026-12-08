@@ -9,11 +9,12 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelSelectMenuBuilder,
-  RoleSelectMenuBuilder, StringSelectMenuBuilder, ModalBuilder,
-  TextInputBuilder, TextInputStyle, EmbedBuilder, SlashCommandBuilder,
+  RoleSelectMenuBuilder, StringSelectMenuBuilder,
+  EmbedBuilder, SlashCommandBuilder,
   ChannelType, PermissionFlagsBits
 } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
+import { collectDashboardText, collectDashboardFields } from "./dashboardInput.js";
 
 // =============================================================
 // 🔧 GLOBAL SETTINGS
@@ -182,17 +183,6 @@ function panelPayload(guildId, page = "anonymous") {
   return { embeds: [makeEmbed("🐾 Molly • Configuración de comunidad", description)], components: rows };
 }
 
-function editTextModal(customId, title, fields) {
-  const modal = new ModalBuilder().setCustomId(customId).setTitle(title);
-  for (const field of fields) {
-    const input = new TextInputBuilder().setCustomId(field.id).setLabel(field.label)
-      .setStyle(field.paragraph ? TextInputStyle.Paragraph : TextInputStyle.Short)
-      .setRequired(field.required !== false).setMaxLength(field.max || 1800);
-    if (field.value) input.setValue(clip(field.value, field.max || 1800));
-    modal.addComponents(new ActionRowBuilder().addComponents(input));
-  }
-  return modal;
-}
 
 // =============================================================
 // 🧾 SLASH COMMANDS
@@ -465,8 +455,7 @@ export async function handleMultiServerInteraction(interaction) {
   }
 
   if (!interaction.isButton() && !interaction.isStringSelectMenu() &&
-      !interaction.isChannelSelectMenu() && !interaction.isRoleSelectMenu() &&
-      !interaction.isModalSubmit()) return false;
+      !interaction.isChannelSelectMenu() && !interaction.isRoleSelectMenu()) return false;
   if (!interaction.customId.startsWith("molly_tools_")) return false;
 
   if (!interaction.guild || !isAdmin(interaction)) {
@@ -518,24 +507,18 @@ export async function handleMultiServerInteraction(interaction) {
   }
 
   if (interaction.isButton() && interaction.customId === "molly_tools_autoreply_add") {
-    await interaction.showModal(editTextModal("molly_tools_autoreply_modal", "Nueva respuesta automática", [
-      { id: "trigger", label: "Mensaje exacto que activa la regla", max: 100 },
-      { id: "response", label: "Respuesta de Molly", paragraph: true, max: 1800 }
-    ]));
-    return true;
-  }
-
-  if (interaction.isModalSubmit() && interaction.customId === "molly_tools_autoreply_modal") {
-    const trigger = clip(interaction.fields.getTextInputValue("trigger").trim(), 100);
-    const response = clip(interaction.fields.getTextInputValue("response").trim(), 1800);
-    const normalized = normalizeTrigger(trigger);
-    if (!normalized || !response || data.autoReplies.some(rule => normalizeTrigger(rule.trigger) === normalized)) {
-      await interaction.reply({ content: "El disparador está vacío, la respuesta está vacía o esa regla ya existe.", ephemeral: true });
-      return true;
+    const values=await collectDashboardFields(interaction,[
+      {key:"trigger",label:"disparador",maxLength:100,prompt:"Escribe el mensaje exacto que activará la respuesta automática."},
+      {key:"response",label:"respuesta",maxLength:1800,prompt:"Escribe la respuesta que Molly publicará. Puedes incluir menciones."}
+    ]);
+    if(!values)return true;
+    const trigger=clip(values.trigger.trim(),100),response=clip(values.response.trim(),1800),normalized=normalizeTrigger(trigger);
+    if(!normalized||!response||data.autoReplies.some(rule=>normalizeTrigger(rule.trigger)===normalized)){
+      await interaction.followUp({content:"El disparador está vacío, la respuesta está vacía o esa regla ya existe.",ephemeral:true}).catch(()=>{});return true;
     }
-    data.autoReplies.push({ trigger, response, createdAt: Date.now() });
-    await saveStore();
-    await interaction.reply({ content: "✅ Regla añadida. Molly solo responderá cuando el mensaje completo sea **" + trigger + "**.", ephemeral: true });
+    data.autoReplies.push({trigger,response,createdAt:Date.now()});await saveStore();
+    await interaction.editReply(panelPayload(interaction.guild.id,"autoreply")).catch(()=>{});
+    await interaction.followUp({content:"Regla añadida. Molly solo responderá cuando el mensaje completo sea **"+trigger+"**.",ephemeral:true}).catch(()=>{});
     return true;
   }
 
@@ -558,21 +541,12 @@ export async function handleMultiServerInteraction(interaction) {
   }
 
   if (interaction.isButton() && interaction.customId === "molly_tools_museum_emoji") {
-    await interaction.showModal(editTextModal("molly_tools_museum_emoji_modal", "Emoji de reconocimiento", [
-      { id: "emoji", label: "Emoji (por ejemplo ⭐ o <:estrella:123>)", max: 100, value: data.museum.emoji }
-    ]));
-    return true;
-  }
-
-  if (interaction.isModalSubmit() && interaction.customId === "molly_tools_museum_emoji_modal") {
-    const emoji = interaction.fields.getTextInputValue("emoji").trim();
-    if (!emoji || emoji.length > 100) {
-      await interaction.reply({ content: "Ingresá un emoji válido.", ephemeral: true });
-      return true;
-    }
-    data.museum.emoji = emoji;
-    await saveStore();
-    await interaction.reply({ content: "⭐ Emoji del museo actualizado a " + emoji + ".", ephemeral: true });
+    const emoji=await collectDashboardText(interaction,"Escribe el emoji que se usará para reconocer las publicaciones del museo.",100);
+    if(emoji===null)return true;
+    if(!emoji||emoji.length>100){await interaction.followUp({content:"Ingresa un emoji válido.",ephemeral:true}).catch(()=>{});return true;}
+    data.museum.emoji=emoji;await saveStore();
+    await interaction.editReply(panelPayload(interaction.guild.id,"museum")).catch(()=>{});
+    await interaction.followUp({content:"Emoji del museo actualizado a "+emoji+".",ephemeral:true}).catch(()=>{});
     return true;
   }
 
