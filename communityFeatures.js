@@ -365,11 +365,11 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     ]
   };
   const categorySelect = new ActionRowBuilder().addComponents(
-    new StringSelectMenuBuilder().setCustomId("molly_dash_category").setPlaceholder("1 · Elige una categoría")
+    new StringSelectMenuBuilder().setCustomId("molly_dash_category").setPlaceholder("Selecciona una categoría")
       .addOptions([{label:"Inicio y ajustes",value:"general",description:"Panel principal y accesos básicos"},{label:"Comunidad",value:"community",description:"Bienvenidas, formularios e invitaciones"},{label:"Seguridad",value:"security",description:"AutoMod, CAPTCHA y protección del servidor"},{label:"Experiencia y niveles",value:"xp",description:"XP, rangos, recompensas y actividad"},{label:"Servidor y visibilidad",value:"server",description:"Registro, ficha pública y bumps"},{label:"Herramientas",value:"tools",description:"Autorreacciones y utilidades"},{label:"Tickets y soporte",value:"tickets",description:"Atención y solicitudes de miembros"},{label:"Economía",value:"economy",description:"Monedas, tienda y actividades"},{label:"Social avanzado",value:"community_plus",description:"Mensajes anónimos, museo y autoroles"}])
   );
   const commandSelect = new ActionRowBuilder().addComponents(
-    new StringSelectMenuBuilder().setCustomId("molly_dash_commands:"+category).setPlaceholder("2 · Funciones de esta categoría")
+    new StringSelectMenuBuilder().setCustomId("molly_dash_commands:"+category).setPlaceholder("Funciones disponibles")
       .addOptions((groups[category] || groups.general).map(([value,label]) => ({label, value, description:(category==="commands" || category==="commands2") ? "Administrar disponibilidad de este comando" : "Abrir esta función desde el panel"})))
   );
   const toggles = new ActionRowBuilder().addComponents(
@@ -390,7 +390,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
   }
   if (category === "general") {
     const targetRow=new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_general_target")
-      .setPlaceholder("2 · Ajustes generales").addOptions([{label:"Chat Revival",value:"revival",description:"Aviso por inactividad y rol de notificación"},{label:"Recordatorio",value:"bump",description:"Tiempo y mensaje del recordatorio"},{label:"Prefijo del servidor",value:"prefix",description:"Cambiar el prefijo de los comandos de usuario"}]));
+      .setPlaceholder("Qué quieres configurar").addOptions([{label:"Chat Revival",value:"revival",description:"Aviso por inactividad y rol de notificación"},{label:"Recordatorio",value:"bump",description:"Tiempo y mensaje del recordatorio"},{label:"Prefijo del servidor",value:"prefix",description:"Cambiar el prefijo de los comandos de usuario"}]));
     if(target==="revival"){
       const channelRow=new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_revival_channel").setPlaceholder("3 · Canal fijo para revivir el chat").setChannelTypes(ChannelType.GuildText));
       const roleRow=new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_general_role:revival").setPlaceholder("4 · Rol que recibirá el aviso"));
@@ -428,7 +428,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
       new ButtonBuilder().setCustomId("molly_dashboard_open_counters").setLabel("Contadores").setStyle(ButtonStyle.Secondary),
       new ButtonBuilder().setCustomId("molly_dashboard_open_counting").setLabel("Juego de conteo").setStyle(ButtonStyle.Secondary)
     );
-    return [categorySelect, commandSelect, actions];
+    return [categorySelect, actions];
   }
   if (category === "community" || category === "xp" || category === "security") {
     const targets = category === "community"
@@ -437,18 +437,18 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
         ? [{label:"Canal de rankup",value:"rankup"},{label:"Canal de consejos",value:"thoughts"},{label:"Multiplicador XP",value:"multiplier"}]
         : [{label:"Centro de seguridad y moderación",value:"security_center"},{label:"Canal trampa",value:"trap"},{label:"Acción Honeypot",value:"trap_action"},{label:"Días de historial al banear",value:"trap_days"},{label:"Ajustes CAPTCHA",value:"captcha_settings"},{label:"Canal CAPTCHA",value:"verification_channel"},{label:"Rol CAPTCHA",value:"verification_role"},{label:"Rol temporal al entrar",value:"verification_temp_role"},{label:"Rol final al vencer",value:"verification_final_role"},{label:"Rol que se quita al verificar",value:"verification_remove_role"},{label:"Duración del rol temporal",value:"verification_duration"},{label:"Rol por etiqueta",value:"tagrole_role"},{label:"Desactivar rol por etiqueta",value:"tagrole_disable"},{label:"Registro de AutoMod nativo",value:"automod_logs"}];
     const targetRow = new ActionRowBuilder().addComponents(
-      new StringSelectMenuBuilder().setCustomId("molly_dash_channel_target").setPlaceholder("3 · Qué querés configurar").addOptions(targets)
+      new StringSelectMenuBuilder().setCustomId("molly_dash_channel_target").setPlaceholder("Qué quieres configurar").addOptions(targets)
     );
     if (category === "security" && target === "security_center") {
       const panelRow = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dashboard_open_mod").setLabel("Abrir centro de seguridad y moderación").setEmoji("🛡️").setStyle(ButtonStyle.Primary));
-      return [categorySelect, commandSelect, targetRow, panelRow];
+      return [categorySelect, targetRow, panelRow];
     }
-    if(target==="apply"||target==="invites")return [categorySelect,commandSelect,targetRow,...engagementDashboardRows(guildId,target)];
+    if(target==="apply"||target==="invites")return [categorySelect,targetRow,...engagementDashboardRows(guildId,target)];
     if(target==="trap_action"){
       const current=config.security?.[guildId]?.trapAction||"ban";
       const row=new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_trap_action").setPlaceholder("Elegí qué debe hacer el Honeypot")
         .addOptions([{label:"Banear directamente",value:"ban",default:current==="ban"},{label:"Solo eliminar el mensaje",value:"delete",default:current==="delete"}]));
-      return [categorySelect,commandSelect,targetRow,row];
+      return [categorySelect,targetRow,row];
     }
     if(target==="welcome_mode"){
       const current=guildSettings("guildEvents",guildId).welcomeMode||"public";
@@ -474,7 +474,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
       const row = new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
         .setCustomId("molly_dash_saved_embed:"+target).setPlaceholder(selectedId ? "Embed guardado seleccionado" : (saved.length?"Elegí un embed guardado":"No hay embeds guardados todavía"))
         .addOptions(options).setDisabled(!saved.length));
-      return [categorySelect, commandSelect, targetRow, row];
+      return [categorySelect, targetRow, row];
     }
     const channelRow = new ActionRowBuilder().addComponents(
       new ChannelSelectMenuBuilder().setCustomId("molly_dash_channel:"+target).setPlaceholder("4 · Elegí el canal").setChannelTypes(ChannelType.GuildText).setDisabled(roleTarget || !["welcome","goodbye","boost","logs","rankup","thoughts","trap","verification_channel","automod_logs"].includes(target))
@@ -491,8 +491,8 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
       return [categorySelect, commandSelect, targetRow, panelRow];
     }
     if (category === "security") {
-      if (target === "automod_logs") return [categorySelect, commandSelect, targetRow, channelRow];
-      if (target === "antiSpam") return [categorySelect, commandSelect, targetRow, channelRow, editRow];
+      if (target === "automod_logs") return [categorySelect, targetRow, channelRow];
+      if (target === "antiSpam") return [categorySelect, targetRow, channelRow, editRow];
       if (target === "verification_channel" || target === "verification_role") {
         const actionRow = new ActionRowBuilder().addComponents(
           new ButtonBuilder().setCustomId("molly_dash_toggle:verification").setLabel(`CAPTCHA: ${config.verification?.[guildId]?.enabled ? "ON" : "OFF"}`).setStyle(config.verification?.[guildId]?.enabled ? ButtonStyle.Success : ButtonStyle.Danger),
@@ -504,7 +504,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
       if (target === "verification_temp_role" || target === "verification_final_role" || target === "verification_remove_role") {
         const roleTarget = target === "verification_temp_role" ? "verification_temp" : target === "verification_final_role" ? "verification_final" : "verification_remove";
         const roleRow = new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_role:"+roleTarget).setPlaceholder("5 · Elegí el rol"));
-        return [categorySelect, commandSelect, targetRow, roleRow];
+        return [categorySelect, targetRow, roleRow];
       }
       if(target==="verification_duration"){
         const editRow=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_edit_message:verification_duration").setLabel("Editar duración").setStyle(ButtonStyle.Primary));
