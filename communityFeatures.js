@@ -1698,6 +1698,128 @@ export async function cleanupDiscordPublications(client) {
 
 export async function handleDashboardInteraction(interaction) {
 
+  // Los comandos de acceso directo abren los mismos editores interactivos del dashboard.
+  // No mantienen una configuración paralela ni responden con mensajes estáticos.
+  if (interaction.isChatInputCommand() && ["setwelcome","setgoodbye","setboost","security-config","tag-role","rankup","interactionrole","giveaway"].includes(interaction.commandName)) {
+    if (!interaction.guild) {
+      await interaction.reply({content:"Esta configuración está disponible dentro de un servidor.",ephemeral:true});
+      return true;
+    }
+    if (!isAdmin(interaction.member)) {
+      await interaction.reply({content:"Necesitas el permiso Gestionar servidor para abrir esta sección del dashboard.",ephemeral:true});
+      return true;
+    }
+    const command = interaction.commandName;
+    if (["setwelcome","setgoodbye","setboost"].includes(command)) {
+      const prefix = ({setwelcome:"welcome",setgoodbye:"goodbye",setboost:"boost"})[command];
+      await interaction.reply({embeds:[eventEditorEmbed(interaction.guild.id,prefix)],components:eventEditorRows(interaction.guild.id,prefix),ephemeral:true});
+      return true;
+    }
+    if (command === "security-config") {
+      await interaction.reply({embeds:[dashboardEmbed("security",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"security","trap"),ephemeral:true});
+      return true;
+    }
+    if (command === "tag-role") {
+      await interaction.reply({embeds:[dashboardEmbed("security",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"security","tagrole_role"),ephemeral:true});
+      return true;
+    }
+    if (command === "rankup") {
+      await interaction.reply({embeds:[dashboardEmbed("xp",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"xp","rankup"),ephemeral:true});
+      return true;
+    }
+    if (command === "interactionrole") {
+      await interaction.reply({
+        embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Roles por reacción").setDescription("Elegí una acción. Molly abrirá el editor interactivo para crear, revisar o quitar reglas.")],
+        components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_interactionrole_action").setPlaceholder("Seleccioná qué querés hacer").addOptions([
+          {label:"Crear regla",value:"add",description:"Vincular canal, mensaje, emoji y rol"},
+          {label:"Eliminar regla",value:"remove",description:"Quitar una regla existente"},
+          {label:"Ver reglas",value:"list",description:"Consultar las reglas configuradas"}
+        ]))],
+        ephemeral:true
+      });
+      return true;
+    }
+    if (command === "giveaway") {
+      await interaction.reply({
+        embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Sorteos").setDescription("Administrá los sorteos desde este panel. Podés crear uno nuevo o finalizar uno activo.")],
+        components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_giveaway_action").setPlaceholder("Seleccioná una acción").addOptions([
+          {label:"Crear sorteo",value:"start",description:"Configurar premio, canal, duración y ganadores"},
+          {label:"Finalizar sorteo",value:"end",description:"Cerrar un sorteo activo por ID de mensaje"}
+        ]))],
+        ephemeral:true
+      });
+      return true;
+    }
+  }
+
+  if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_interactionrole_action") {
+    if (!interaction.guild || !isAdmin(interaction.member)) {
+      await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});
+      return true;
+    }
+    const action=interaction.values[0], guildId=interaction.guild.id;
+    if (action === "add") {
+      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Crear role reaction").setDescription("Primero seleccioná el canal donde está el mensaje.")],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_interaction_channel").setPlaceholder("Seleccioná un canal de texto").setChannelTypes(ChannelType.GuildText))]});
+      return true;
+    }
+    const rules=config.interactionRoles?.[guildId]||[];
+    if (action === "list") {
+      await interaction.reply({content:rules.length?rules.slice(0,20).map(rule=>"• <#"+rule.channelId+"> · mensaje "+rule.messageId+" · "+rule.emoji+" → <@&"+rule.roleId+">").join("\n"):"Todavía no hay reglas de roles por reacción.",ephemeral:true});
+      return true;
+    }
+    if (action === "remove") {
+      const options=rules.slice(0,25).map((rule,index)=>({label:(String(rule.emoji)+" · "+String(rule.roleId)).slice(0,100),value:String(index),description:("Canal "+rule.channelId+" · mensaje "+rule.messageId).slice(0,100)}));
+      if (!options.length) {
+        await interaction.reply({content:"Todavía no hay reglas para eliminar.",ephemeral:true});
+        return true;
+      }
+      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Eliminar role reaction").setDescription("Seleccioná la regla que querés quitar.")],components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_pick:interactionremove").setPlaceholder("Seleccioná una regla").addOptions(options))]});
+      return true;
+    }
+  }
+
+  if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_giveaway_action") {
+    if (!interaction.guild || !isAdmin(interaction.member)) {
+      await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});
+      return true;
+    }
+    const action=interaction.values[0], guild=interaction.guild, guildId=guild.id;
+    if (action === "start") {
+      const values=await collectDashboardFields(interaction,[
+        {key:"channel",label:"ID del canal",maxLength:20,prompt:"Escribe el ID del canal donde se publicará el sorteo."},
+        {key:"prize",label:"premio",maxLength:200,prompt:"Describe el premio del sorteo."},
+        {key:"minutes",label:"duración en minutos",maxLength:5,prompt:"Escribe la duración (1 a 10080 minutos)."},
+        {key:"winners",label:"cantidad de ganadores",maxLength:2,prompt:"Escribe la cantidad de ganadores (1 a 10)."}
+      ]);
+      if (!values) return true;
+      const channel=await guild.channels.fetch(values.channel.trim()).catch(()=>null);
+      const prize=values.prize.trim(), minutes=Number(values.minutes), winners=Number(values.winners||1);
+      if (!channel?.isTextBased() || !prize || !Number.isInteger(minutes) || minutes<1 || minutes>10080 || !Number.isInteger(winners) || winners<1 || winners>10) {
+        await interaction.followUp({content:"Revisá el canal, el premio, la duración (1–10080) y la cantidad de ganadores (1–10).",ephemeral:true}).catch(()=>{});
+        return true;
+      }
+      const endsAt=Date.now()+minutes*60000;
+      const embed=new EmbedBuilder().setColor(0xE8A8D8).setTitle("Sorteo: "+prize).setDescription("Pulsa el botón para participar.\nGanadores: **"+winners+"**\nFinaliza: <t:"+Math.floor(endsAt/1000)+":R>\nParticipantes: **0**");
+      const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_giveaway_join:pending").setLabel("Participar (0)").setStyle(ButtonStyle.Success));
+      const sent=await channel.send({embeds:[embed],components:[row]});
+      row.components[0].setCustomId("molly_giveaway_join:"+sent.id);
+      await sent.edit({components:[row]});
+      config.giveaways ||= {};
+      const list=config.giveaways[guildId] ||= [];
+      list.push({messageId:sent.id,channelId:channel.id,prize,endsAt,winners,entrants:[],ended:false});
+      saveConfig();
+      await interaction.followUp({content:"Sorteo publicado en "+channel+".",ephemeral:true}).catch(()=>{});
+      return true;
+    }
+    if (action === "end") {
+      const values=await collectDashboardFields(interaction,[{key:"message",label:"ID del mensaje",maxLength:20,prompt:"Escribe el ID del mensaje del sorteo que querés finalizar."}]);
+      if (!values) return true;
+      const result=await finishGiveaway(guild,values.message.trim());
+      await interaction.followUp({content:result||"No encontré un sorteo activo con ese ID.",ephemeral:true}).catch(()=>{});
+      return true;
+    }
+  }
+
   if (interaction.isChatInputCommand() && interaction.commandName === "dashboard") {
     if (!interaction.guild) {
       await interaction.reply({ content: "El dashboard de administración solo está disponible dentro de un servidor.", ephemeral: true });
