@@ -563,5 +563,9 @@
   "0.40.84": {
     "title": "Banners de servidores corregidos",
     "description": "• Se corrige el encuadre de los banners en Molly Servers y en las vistas de selección de servidores. Las imágenes y los vídeos ahora ocupan el espacio disponible sin deformarse.\\n• Las portadas que no existen o no se pueden cargar dejan de mostrar un bloque vacío o el rótulo «Portada de…».\\n• La ventana de detalle oculta la sección de banner cuando no hay una portada válida.\\n• Se refuerza la vista previa del banner en el dashboard y la gestión de enlaces multimedia."
+  },
+  "0.40.85": {
+    "title": "Corrección del procesamiento de comandos y dashboard",
+    "description": "• Se corrige un error en el controlador del dashboard que intentaba leer customId en interacciones que no tienen ese campo.\\n• Los comandos Slash que no pertenecen al dashboard ya pueden continuar hacia sus controladores correspondientes, en lugar de recibir el error genérico del panel.\\n• Se refuerzan las comprobaciones de las acciones de paginación y activación del dashboard."
   }
 }
