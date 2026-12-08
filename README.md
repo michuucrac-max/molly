@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.80**
+**Versión actual: 0.40.81**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -33,23 +33,30 @@ El punto de entrada para configurar el servidor es **`/dashboard`**. Abre un pan
 
 En Seguridad y moderación hay un único centro privado con tres vistas: acciones manuales, protección automática (AutoMod) y registros/expedientes. AutoMod y las acciones manuales comparten el mismo sistema de casos. En Herramientas puedes abrir el creador de embeds, Contadores y Juego de conteo. Las acciones de administración se responden de forma privada; los anuncios que deben ver los miembros se publican en sus canales configurados. La vista general del dashboard resume los módulos y su estado.
 
-**`/mod`**, **`/counter`** y **`/counting`** siguen activos en el registro actual. **`/automod`** fue retirado; la protección automática se administra desde el centro de seguridad del dashboard.
+**`/mod`**, **`/counter`** y **`/counting`** siguen activos. Los ajustes de seguridad y comunidad que ya tienen una sección propia en los dashboards se administran desde `/dashboard`, sin comandos Slash paralelos que repitan la misma configuración.
 
 ## Comandos Slash canónicos
 
-- `/automation revival`, `/automation bump` y `/automation estado`: Chat Revival y recordatorios de bump.
+- `/dashboard`: panel principal de administración por servidor.
 - `/prefix`: consultar, cambiar o restablecer el prefijo clásico.
-- `/events welcome configure`, `/events welcome private`, `/events goodbye configure` y `/events boost configure`: eventos de comunidad.
-- `/verification`, `/security-config` y `/security`: verificación CAPTCHA y ajustes/estado de seguridad.
-- `/mod`: moderación manual; `/rankup`: XP, anuncios y recompensas.
-- `/tag-role`, `/interactionrole` y `/giveaway`: roles, reacciones con roles y sorteos.
+- `/setwelcome`, `/setgoodbye` y `/setboost`: abrir los editores interactivos de eventos de comunidad.
+- `/mod`: moderación manual, advertencias, sanciones, roles y expedientes.
+- `/rankup`: XP, anuncios, recompensas por nivel, multiplicadores e importación.
+- `/tag-role`, `/interactionrole` y `/giveaway`: roles por etiqueta, reacciones con roles y sorteos.
 - `/embed` y `/autoreact`: creador de embeds y autorreacciones.
 - `/counter` y `/counting`: contadores y juego de conteo.
 - `/tickets`, `/apply` e `/invites`: tickets, formularios e invitaciones.
-- `/automod` está retirado del registro. La protección automática se administra desde `/dashboard → Seguridad y moderación`; `/security-config` conserva los ajustes personalizados disponibles.
-- Las interacciones sociales se ejecutan con comandos individuales como `/hug`, `/kiss`, `/wave` y `/highfive`; los eventos del servidor se configuran con `/events`.
+- `/register` y `/bump`: registrar y destacar el servidor en Molly Servers.
+- `/profile`, `/leaderboard`, `/help`, `/ping`, `/invite` y `/upload-file`: consultas y utilidades.
+- Las interacciones sociales se ejecutan con comandos individuales como `/hug`, `/kiss`, `/wave` y `/highfive`.
 
-El panel `/dashboard` conserva sus botones, selectores y formularios como alternativa visual. No se publican aliases Slash para repetir estas acciones.
+Los antiguos comandos `/automation`, `/community`, `/verification`, `/security` y `/security-config` se retiran del catálogo Slash porque sus ajustes ya están cubiertos por el dashboard. El catálogo se depura por nombre y conserva una sola definición canónica cuando dos módulos registran el mismo comando.
+
+## CAPTCHA y roles por actividad
+
+El CAPTCHA se configura por servidor desde Seguridad en los dashboards de Discord y web. Hay tres métodos: código privado, operación matemática y selección interactiva entre cuatro botones. El método de botones no necesita mensajes directos. La publicación del panel puede realizarse desde el dashboard web.
+
+Las reglas de roles por actividad son independientes del sistema de XP. Cada regla puede exigir un rol inicial, contar una cantidad de mensajes, asignar un rol de destino y retirar un rol anterior al completar el umbral. El progreso se conserva por miembro y servidor y cada transición se ejecuta una sola vez.
 
 ## Comandos de usuario
 
