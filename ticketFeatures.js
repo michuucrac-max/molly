@@ -501,13 +501,6 @@ export async function handleTicketsInteraction(interaction) {
       await interaction.followUp({ content: "Tipo de ticket actualizado. Pulsa Publicar / actualizar panel para reflejar los cambios.", ephemeral: true }).catch(() => {});
       return true;
     }
-    if (interaction.isModalSubmit() && interaction.customId.startsWith("molly_ticket_dash_type_edit:")) {
-      const key = interaction.customId.split(":")[1], cfg = cfgFor(interaction.guild.id);
-      if (!cfg.types[key]) { await interaction.reply({ content: "Tipo de ticket desconocido.", ephemeral: true }); return true; }
-      cfg.types[key] = { ...cfg.types[key], label: interaction.fields.getTextInputValue("label").trim(), description: interaction.fields.getTextInputValue("description").trim(), emoji: interaction.fields.getTextInputValue("emoji").trim() || "🎟️" };
-      await save();
-      await interaction.reply({ content: "✅ Tipo de ticket actualizado. Pulsa Publicar / actualizar panel para reflejar los cambios.", ephemeral: true }); return true;
-    }
     if (interaction.isButton() && interaction.customId.startsWith("molly_ticket_dash_builder:")) {
       const target=interaction.customId.split(":")[1], current=target==="panel"?cfgFor(interaction.guild.id).panelCustomEmbed:cfgFor(interaction.guild.id).ticketCustomEmbed;
       const values=await collectDashboardFields(interaction,[
@@ -527,14 +520,6 @@ export async function handleTicketsInteraction(interaction) {
       await interaction.editReply({embeds:[ticketDashboardEmbed(interaction.guild.id)],components:ticketDashboardRows(interaction.guild.id,target+"_embed",mode)}).catch(()=>{});
       await interaction.followUp({content:"Diseño guardado. Publicá o actualizá el panel para aplicar los cambios.",ephemeral:true}).catch(()=>{});
       return true;
-    }
-    if (interaction.isModalSubmit() && interaction.customId.startsWith("molly_ticket_dash_builder_modal:")) {
-      const target=interaction.customId.split(":")[1],title=interaction.fields.getTextInputValue("title").trim(),description=interaction.fields.getTextInputValue("description").trim(),color=interaction.fields.getTextInputValue("color").trim().replace(/^#/,"")||"E8A8D8",image=interaction.fields.getTextInputValue("image").trim();
-      if(!/^([0-9a-fA-F]{6})$/.test(color)){await interaction.reply({content:"El color debe ser hexadecimal de seis caracteres.",ephemeral:true});return true;}
-      if(image){try{const url=new URL(image);if(url.protocol!=="https:")throw new Error();}catch{await interaction.reply({content:"La imagen debe tener una URL HTTPS válida.",ephemeral:true});return true;}}
-      const cfg=cfgFor(interaction.guild.id),value={title,description,color,image};
-      if(target==="panel")cfg.panelCustomEmbed=value;else cfg.ticketCustomEmbed=value;
-      await save();await interaction.reply({content:"✅ Diseño guardado. Publicá o actualizá el panel para aplicar los cambios.",ephemeral:true});return true;
     }
     if (interaction.isButton() && interaction.customId === "molly_ticket_dash_publish") { await publishTicketPanel(interaction); return true; }
     if (interaction.isButton() && interaction.customId === "molly_ticket_dash_refresh") {
