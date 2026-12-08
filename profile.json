@@ -574,7 +574,7 @@
             "stars": 0,
             "stats": {
                 "commands": 2,
-                "messages": 31,
+                "messages": 32,
                 "summaries": 0
             },
             "social": {
@@ -592,9 +592,9 @@
                     "messages": 14
                 },
                 "1570198645440127119": {
-                    "xp": 58,
+                    "xp": 75,
                     "level": 1,
-                    "messages": 10
+                    "messages": 11
                 },
                 "1578155596480249927": {
                     "xp": 6,
