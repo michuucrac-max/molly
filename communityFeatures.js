@@ -1057,39 +1057,7 @@ async function handleSecurityMessage(message) {
     }
     return true;
   }
-  if (settings.antiSpamEnabled === false) return false;
-  const key = message.guild.id + ":" + message.author.id;
-  const now = Date.now();
-  const recent = (spamWindows.get(key) || []).filter(time => now - time < 6000);
-  recent.push(now);
-  spamWindows.set(key, recent);
-  if (spamWindows.size > 5000) {
-    for (const [windowKey, entries] of spamWindows) {
-      const isDuplicateWindow = windowKey.endsWith(":duplicate");
-      const fresh = isDuplicateWindow
-        ? entries.filter(entry => entry && now - Number(entry.time) < 12000)
-        : entries.filter(time => now - Number(time) < 6000);
-      if (fresh.length) spamWindows.set(windowKey, fresh); else spamWindows.delete(windowKey);
-    }
-  }
-  const mentionSpam = message.mentions.users.size + message.mentions.roles.size >= Math.max(2, Number(settings.maxMentions) || 5);
-  const linkCount = (message.content.match(/https?:\/\//gi) || []).length;
-  const excessiveLinks = linkCount >= Math.max(2, Number(settings.maxLinks) || 5);
-  const normalized = message.content.toLowerCase().replace(/\s+/g, " ").trim();
-  const duplicateKey = key + ":duplicate";
-  const previous = spamWindows.get(duplicateKey) || [];
-  const duplicateTimes = previous.filter(entry => now - entry.time < 12000);
-  duplicateTimes.push({ time: now, content: normalized.slice(0, 500) });
-  spamWindows.set(duplicateKey, duplicateTimes);
-  const duplicateSpam = normalized.length >= 8 && duplicateTimes.filter(entry => entry.content === normalized.slice(0, 500)).length >= Math.max(2, Number(settings.maxDuplicates) || 4);
-  if (mentionSpam || excessiveLinks || duplicateSpam || recent.length >= Math.max(3, Number(settings.maxMessages) || 6)) {
-    await message.delete().catch(() => {});
-    const member = await message.guild.members.fetch(message.author.id).catch(() => null);
-    if (member?.moderatable) await member.timeout(Math.max(1, Number(settings.timeoutMinutes) || 2) * 60_000, "AutoMod de Molly: comportamiento repetitivo o spam").catch(() => {});
-    const reason = mentionSpam ? "menciones excesivas" : excessiveLinks ? "envío masivo de enlaces" : duplicateSpam ? "mensajes duplicados" : "frecuencia de mensajes";
-    await sendConfiguredLog(message.guild, "🛡️ AutoMod de Molly: medida aplicada a " + message.author.tag + " por " + reason + ".");
-    return true;
-  }
+  // El filtrado de spam vive únicamente en automodFeatures.js para evitar dos motores duplicados.
   return false;
 }
 
