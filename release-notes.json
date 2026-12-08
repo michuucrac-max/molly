@@ -1032,5 +1032,9 @@
   "0.40.91": {
     "title": "Accesos directos conectados al dashboard interactivo",
     "description": "• /setwelcome, /setgoodbye y /setboost abren sus editores interactivos de eventos.\\n• /security-config y /tag-role abren los controles correspondientes del centro de seguridad.\\n• /rankup abre la configuración de experiencia y niveles.\\n• /interactionrole permite crear, consultar y eliminar reglas de roles por reacción desde el panel.\\n• /giveaway abre el flujo interactivo para crear o finalizar sorteos.\\n• Se corrige el despacho de estos comandos para que lleguen al controlador del dashboard y se vuelve a publicar /security-config."
+  },
+  "0.40.92": {
+    "title": "Corrección de los editores de eventos",
+    "description": "• Se corrige la respuesta de /setwelcome, /setgoodbye y /setboost: los dos embeds del editor ahora se envían como elementos separados, evitando el error Invalid Form Body de Discord."
   }
 }
