@@ -7,7 +7,7 @@ import { getSocialProfile, getSocialUpdates, getSocialFeed, getSocialSuggestions
 import { getEngagementProfile } from "./engagementFeatures.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
-import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings } from "./communityFeatures.js";
+import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, publishWebVerificationPanel, getWebActivityRoleRules, updateWebActivityRoleRules } from "./communityFeatures.js";
 import { getSavedEmbeds, saveEmbedTemplate } from "./embedStorage.js";
 import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "./ticketFeatures.js";
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "./automodFeatures.js";
@@ -1469,6 +1469,65 @@ export function mountWebPortal(app, client) {
       console.error("[MOLLY][DASHBOARD][COMMUNITY][ERROR]", { guildId: guild.id, message: error.message });
       return res.status(500).json({ error: "Oops, no pudimos guardar esos cambios. Intentá de nuevo." });
     }
+  });
+
+
+  app.get("/api/dashboard/:guildId/verification", requireSession, async (req,res)=>{
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Molly debe estar instalada y necesitás permisos de administración."});
+    res.setHeader("Cache-Control","no-store, private");return res.json(getWebVerificationSettings(guild.id));
+  });
+  app.put("/api/dashboard/:guildId/verification", requireSession, async (req,res)=>{
+    if(!requireCsrf(req,res,req.mollySession))return;
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Molly debe estar instalada y necesitás permisos de administración."});
+    if(!isDatabaseReady())return res.status(503).json({error:"La base de datos no está disponible."});
+    const body=req.body||{},patch={};
+    if(body.enabled!==undefined)patch.enabled=Boolean(body.enabled);
+    if(body.challengeStyle!==undefined)patch.challengeStyle=String(body.challengeStyle);
+    for(const key of ["expiresSeconds","maxAttempts","temporaryMinutes"])if(body[key]!==undefined)patch[key]=Number(body[key]);
+    for(const key of ["channelId","roleId","temporaryRoleId","finalRoleId","removeOnVerifyRoleId"]){
+      if(body[key]===undefined)continue;
+      const id=String(body[key]||"");
+      if(id&&!snowflake(id))return res.status(400).json({error:"Uno de los IDs de canal o rol no es válido."});
+      if(key==="channelId"&&id){const channel=await guild.channels.fetch(id).catch(()=>null);if(!channel?.isTextBased()||channel.type===ChannelType.GuildVoice)return res.status(400).json({error:"El canal de verificación debe ser un canal de texto de este servidor."});}
+      if(key!=="channelId"&&id){const role=await guild.roles.fetch(id).catch(()=>null);const bot=guild.members.me;if(!role||role.managed||role.id===guild.id||!bot||role.position>=bot.roles.highest.position)return res.status(400).json({error:"Uno de los roles no existe o está por encima del rol de Molly."});}
+      patch[key]=id;
+    }
+    if(patch.roleId&&[patch.temporaryRoleId,patch.finalRoleId,patch.removeOnVerifyRoleId].filter(Boolean).includes(patch.roleId))return res.status(400).json({error:"El rol verificado no puede ser el mismo que un rol temporal, final o que se retira."});
+    try{return res.json({ok:true,settings:await updateWebVerificationSettings(guild.id,patch)});}
+    catch(error){return res.status(400).json({error:error.message||"No se pudo guardar la verificación."});}
+  });
+  app.post("/api/dashboard/:guildId/verification/publish", requireSession, async (req,res)=>{
+    if(!requireCsrf(req,res,req.mollySession))return;
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Molly debe estar instalada y necesitás permisos de administración."});
+    try{return res.json({ok:true,...await publishWebVerificationPanel(guild)});}
+    catch(error){return res.status(400).json({error:error.message||"No se pudo publicar el panel CAPTCHA."});}
+  });
+  app.get("/api/dashboard/:guildId/activity-roles", requireSession, async (req,res)=>{
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Molly debe estar instalada y necesitás permisos de administración."});
+    res.setHeader("Cache-Control","no-store, private");return res.json(getWebActivityRoleRules(guild.id));
+  });
+  app.put("/api/dashboard/:guildId/activity-roles", requireSession, async (req,res)=>{
+    if(!requireCsrf(req,res,req.mollySession))return;
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Molly debe estar instalada y necesitás permisos de administración."});
+    if(!isDatabaseReady())return res.status(503).json({error:"La base de datos no está disponible."});
+    const rules=Array.isArray(req.body?.rules)?req.body.rules:[];
+    if(rules.length>20)return res.status(400).json({error:"Puedes configurar hasta 20 reglas."});
+    const bot=guild.members.me;
+    for(const rule of rules){
+      const ids=[String(rule.requiredRoleId||""),String(rule.addRoleId||""),String(rule.removeRoleId||"")].filter(Boolean);
+      for(const id of ids){
+        if(!snowflake(id))return res.status(400).json({error:"Uno de los IDs de rol no es válido."});
+        const role=await guild.roles.fetch(id).catch(()=>null);
+        if(!role||role.managed||role.id===guild.id||(id!==String(rule.requiredRoleId||"")&&(!bot||role.position>=bot.roles.highest.position)))return res.status(400).json({error:"Uno de los roles no existe o Molly no puede administrarlo por su jerarquía."});
+      }
+    }
+    try{return res.json({ok:true,...await updateWebActivityRoleRules(guild.id,rules)});}
+    catch(error){return res.status(400).json({error:error.message||"No se pudieron guardar las reglas de actividad."});}
   });
 
 
