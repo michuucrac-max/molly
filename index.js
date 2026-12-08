@@ -817,7 +817,14 @@ client.on(
                 return;
             }
             if (interaction.isChatInputCommand() && interaction.guild) { try { recordEngagement(interaction.guild.id, interaction.user.id, "command"); } catch {} }
-            if ((interaction.isButton() || interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() || interaction.isModalSubmit()) && String(interaction.customId || "").startsWith("molly_dash_")) {
+            const customId = String(interaction.customId || "");
+            const isDashboardComponent =
+                (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() || interaction.isModalSubmit()) &&
+                (customId.startsWith("molly_dash_") || (interaction.isButton() && customId.startsWith("molly:embed:")));
+            const isDashboardCommand =
+                (interaction.isChatInputCommand() && ["automation", "community", "community-test"].includes(interaction.commandName)) ||
+                (interaction.isAutocomplete() && interaction.commandName === "community");
+            if (isDashboardComponent || isDashboardCommand) {
                 const dashboardHandled = await handleDashboardInteraction(interaction);
                 if (dashboardHandled) return;
             }
@@ -853,8 +860,7 @@ client.on(
             if (verificationHandled) return;
             const autoReactHandled = await handleAutoReactInteraction(interaction);
             if (autoReactHandled) return;
-            const handled = await handleDashboardInteraction(interaction);
-            if (handled) return;
+            // Las interacciones ajenas al dashboard continúan hacia sus propios manejadores.
         } catch (error) {
             console.error("[MOLLY] Error en el dashboard:", error);
             if (!interaction.replied && !interaction.deferred) {
