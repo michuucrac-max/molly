@@ -1151,8 +1151,12 @@ async function handleAllianceSubmission(message) {
   const pick=(...keys)=>{for(const key of keys){const value=fields[key];if(value)return value;}return "";};
   const name=pick("nombre","alianza","servidor","comunidad").slice(0,80);
   const invite=pick("invitacion","invitación","invite","enlace","link").slice(0,500);
-  const description=pick("descripcion","descripción","sobre","presentacion").slice(0,1000);
+  const description=pick("descripcion","sobre","presentacion").slice(0,1000);
   const membersRaw=pick("miembros","integrantes","miembrosaproximados");
+  const website=pick("web","sitio","sitiooficial","website").slice(0,500);
+  const category=pick("categoria","tipo","tematica").slice(0,80);
+  const language=pick("idioma","lengua").slice(0,40);
+  const tags=pick("etiquetas","tags").split(/[,;]/).map(x=>x.trim()).filter(Boolean).slice(0,10);
   const memberCount=Number(membersRaw.replace(/[^0-9]/g,""))||0;
   let inviteUrl;try{inviteUrl=new URL(invite);if(inviteUrl.protocol!=="https:")throw new Error();}catch{
     await message.reply("No pude registrar la alianza. Revisa que la plantilla incluya un nombre y una invitación HTTPS válida.").catch(()=>{});return true;
@@ -1165,13 +1169,14 @@ async function handleAllianceSubmission(message) {
   const roleText=pick("rol","rolamencionar","mencion").replace(/[<@&>]/g,"");
   const role=roleText&&/^\d{17,20}$/.test(roleText)?await message.guild.roles.fetch(roleText).catch(()=>null):null;
   const member=await message.guild.members.fetch(message.author.id).catch(()=>null);
-  const record={id:String(Date.now()),name,invite:inviteUrl.toString(),description,ownerId:message.author.id,ownerName:message.author.globalName||message.author.username,memberCount,roleId:role?.id||null,submittedAt:new Date().toISOString(),status:"approved"};
+  const record={id:String(Date.now()),name,invite:inviteUrl.toString(),description,website,category,language,tags,ownerId:message.author.id,ownerName:message.author.globalName||message.author.username,memberCount,roleId:role?.id||null,submittedAt:new Date().toISOString(),status:"approved"};
   settings.records.push(record);settings.records=settings.records.slice(-100);
   config.alliances[message.guild.id]=settings;saveConfig();
   const outputId=settings.publishChannelId||settings.intakeChannelId;
   const channel=await message.guild.channels.fetch(outputId).catch(()=>null);
   if(!channel?.isTextBased()){await message.reply("La alianza quedó registrada, pero el canal de publicación ya no existe.").catch(()=>{});return true;}
-  const extra={alliance:record.name,allianceLink:record.invite,allianceDescription:record.description||"Sin descripción.",allianceOwner:"<@"+record.ownerId+">",allianceOwnerName:record.ownerName,allianceMembers:record.memberCount?String(record.memberCount):"No especificado",allianceRole:record.roleId?"<@&"+record.roleId+">":"Sin rol",allianceSubmittedBy:"<@"+record.ownerId+">",allianceServerId:message.guild.id,allianceStatus:record.status,allianceCreatedAt:"<t:"+Math.floor(Date.now()/1000)+":F>",role:record.roleId?"<@&"+record.roleId+">":""};
+  const allianceTimestamp=Math.floor(Date.now()/1000),allianceRole=record.roleId?"<@&"+record.roleId+">":"Sin rol";
+  const extra={alliance:record.name,allianceName:record.name,allianceLink:record.invite,allianceInvite:record.invite,allianceDescription:record.description||"Sin descripción.",allianceWebsite:record.website||"No especificado",allianceCategory:record.category||"No especificada",allianceLanguage:record.language||"No especificado",allianceTags:record.tags?.join(", ")||"Sin etiquetas",allianceOwner:"<@"+record.ownerId+">",allianceOwnerName:record.ownerName,allianceOwnerId:record.ownerId,allianceMembers:record.memberCount?String(record.memberCount):"No especificado",allianceMemberCount:record.memberCount?String(record.memberCount):"No especificado",allianceRole,allianceSubmittedBy:"<@"+record.ownerId+">",allianceServerId:message.guild.id,allianceServerName:message.guild.name,allianceChannel:"#"+channel.name,allianceStatus:record.status,allianceCreatedAt:"<t:"+allianceTimestamp+":F>",allianceDate:new Date().toLocaleDateString("es-CO"),role:allianceRole};
   const content=applyCommunityPlaceholders(settings.messageTemplate||"🤝 Nueva alianza: **{alliance}**\n{allianceDescription}\n{allianceLink}\nRepresentante: {allianceOwner}",message.guild,channel,extra);
   const title=applyCommunityPlaceholders(settings.embedTitle||"",message.guild,channel,extra).slice(0,256);
   const allianceEmbedDescription=applyCommunityPlaceholders(settings.embedDescription||"",message.guild,channel,extra).slice(0,4096);
