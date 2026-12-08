@@ -1193,9 +1193,9 @@ async function handleAllianceSubmission(message) {
 
 export async function handleCommunityMessage(message) {
   if (!message.guild || message.author.bot) return;
-  if (await handleAllianceSubmission(message)) return true;
   if (await handleSecurityMessage(message)) return true;
   await handleVerificationMessage(message);
+  if (await handleAllianceSubmission(message)) return true;
   const rules = config.autoReactions?.[message.guild.id] || [];
   for (const rule of rules) {
     if (rule.keyword && message.content.toLowerCase().includes(rule.keyword.toLowerCase())) {
