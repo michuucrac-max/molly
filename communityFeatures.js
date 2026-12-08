@@ -204,7 +204,7 @@ export async function updateWebActivityRoleRules(guildId, rules = []) {
     const addRoleId = String(rule.addRoleId || "").trim();
     const removeRoleId = String(rule.removeRoleId || "").trim();
     const messageThreshold = Number(rule.messageThreshold);
-    if (!/^\\d{17,20}$/.test(addRoleId) || (requiredRoleId && !/^\\d{17,20}$/.test(requiredRoleId)) || (removeRoleId && !/^\\d{17,20}$/.test(removeRoleId)) || !Number.isInteger(messageThreshold) || messageThreshold < 1 || messageThreshold > 50000 || (removeRoleId && removeRoleId === addRoleId)) {
+    if (!/^\d{17,20}$/.test(addRoleId) || (requiredRoleId && !/^\d{17,20}$/.test(requiredRoleId)) || (removeRoleId && !/^\d{17,20}$/.test(removeRoleId)) || !Number.isInteger(messageThreshold) || messageThreshold < 1 || messageThreshold > 50000 || (removeRoleId && removeRoleId === addRoleId)) {
       throw new Error("Cada regla necesita un umbral válido, un rol de destino y roles de origen/retiro válidos.");
     }
     return { id: String(rule.id || (Date.now() + "-" + index)), enabled: rule.enabled !== false, requiredRoleId, messageThreshold, addRoleId, removeRoleId };
@@ -1731,7 +1731,7 @@ export async function handleDashboardInteraction(interaction) {
       if(minutes!==null&&(!Number.isInteger(minutes)||minutes<30||minutes>1440)){
         await interaction.reply({content:"El intervalo debe estar entre 30 y 1440 minutos.",ephemeral:true});return true;
       }
-      if(botId!==null&&!/^\\d{17,20}$/.test(botId)){
+      if(botId!==null&&!/^\d{17,20}$/.test(botId)){
         await interaction.reply({content:"El ID del bot debe tener entre 17 y 20 dígitos.",ephemeral:true});return true;
       }
       await updateWebCommunitySettings(interaction.guild.id,{bump:{
@@ -2026,7 +2026,7 @@ export async function handleDashboardInteraction(interaction) {
     const values=await collectDashboardFields(interaction,fields);if(!values)return true;const guildId=interaction.guild.id;
     if(target==="activity_roles"){
       const requiredRoleId=values.requiredRoleId.trim(),messageThreshold=Number(values.messageThreshold),addRoleId=values.addRoleId.trim(),removeRoleId=values.removeRoleId.trim();
-      const validId=value=>!value||/^\\d{17,20}$/.test(value);
+      const validId=value=>!value||/^\d{17,20}$/.test(value);
       if(!validId(requiredRoleId)||!validId(addRoleId)||!validId(removeRoleId)||!addRoleId||!Number.isInteger(messageThreshold)||messageThreshold<1||messageThreshold>50000||removeRoleId===addRoleId){await interaction.followUp({content:"Revisa los IDs de roles y el umbral de mensajes (1 a 50000). El rol de destino es obligatorio.",ephemeral:true}).catch(()=>{});return true;}
       const bot=interaction.guild.members.me;
       for(const id of [requiredRoleId,addRoleId,removeRoleId].filter(Boolean)){const role=await interaction.guild.roles.fetch(id).catch(()=>null);if(!role||role.managed||role.id===interaction.guild.id||(id!==requiredRoleId&&(!bot||role.position>=bot.roles.highest.position))){await interaction.followUp({content:"Uno de los roles no existe o Molly no puede administrarlo por su jerarquía.",ephemeral:true}).catch(()=>{});return true;}}
