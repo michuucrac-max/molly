@@ -1563,6 +1563,77 @@ export async function handleDashboardInteraction(interaction) {
     }catch{await interaction.followUp({content:"No pude encontrar el mensaje o agregar la reacción. Revisá el ID, el emoji y los permisos.",ephemeral:true}).catch(()=>{});}
     return true;
   }
+  if (interaction.isButton() && interaction.customId === "molly_dash_prefix_edit") {
+    const current=getGuildPrefix(interaction.guild.id);
+    const value=await collectDashboardText(interaction,"Escribe el nuevo prefijo del servidor (1 a 5 caracteres). Actual: "+current,5);
+    if(value===null)return true;
+    try{const result=await saveGuildPrefix(interaction.guild.id,value);await interaction.editReply({embeds:[dashboardEmbed("general",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"general","prefix")}).catch(()=>{});await interaction.followUp({content:"Prefijo actualizado a **"+result.prefix+"**.",ephemeral:true}).catch(()=>{});}
+    catch(error){await interaction.followUp({content:"No pude guardar el prefijo: "+error.message,ephemeral:true}).catch(()=>{});}
+    return true;
+  }
+  if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_general_target") {
+    const target=interaction.values[0];
+    await interaction.update({embeds:[dashboardEmbed("general",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"general",target)});return true;
+  }
+  if (interaction.isChannelSelectMenu() && interaction.customId === "molly_dash_revival_channel") {
+    const channel=await interaction.guild.channels.fetch(interaction.values[0]).catch(()=>null);
+    if(!channel||channel.type!==ChannelType.GuildText){await interaction.reply({content:"Elige un canal de texto válido.",ephemeral:true});return true;}
+    config.chatRevival.channelIds ||= {};config.chatRevival.channelIds[interaction.guild.id]=channel.id;saveConfig();
+    await interaction.update({embeds:[dashboardEmbed("general",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"general","revival")});return true;
+  }
+  if (interaction.isRoleSelectMenu() && interaction.customId === "molly_dash_general_role:revival") {
+    const role=await interaction.guild.roles.fetch(interaction.values[0]).catch(()=>null),bot=interaction.guild.members.me;
+    if(!role||role.managed||role.id===interaction.guild.id||!bot||role.position>=bot.roles.highest.position){await interaction.reply({content:"Selecciona un rol válido que Molly pueda mencionar.",ephemeral:true});return true;}
+    config.chatRevival.roleId=role.id;saveConfig();
+    await interaction.update({embeds:[dashboardEmbed("general",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"general","revival")});return true;
+  }
+  if (interaction.isButton() && interaction.customId.startsWith("molly_dash_general_edit:")) {
+    const target=interaction.customId.split(":")[1];
+    const fields=target==="revival"
+      ? [{key:"minutes",label:"minutos de inactividad",maxLength:4,prompt:"Escribe los minutos de inactividad (15 a 1440)."},{key:"message",label:"mensaje",maxLength:1800,prompt:"Escribe el aviso de Chat Revival. Puedes usar placeholders y menciones."}]
+      : target==="bump"
+        ? [{key:"minutes",label:"minutos",maxLength:4,prompt:"Escribe los minutos tras el bump (30 a 1440)."},{key:"message",label:"mensaje",maxLength:1800,prompt:"Escribe el mensaje del recordatorio de bump."},{key:"bot",label:"ID del bot",maxLength:20,prompt:"Escribe el ID del bot que publica el bump."}]
+        : null;
+    if(!fields){await interaction.reply({content:"Ajuste desconocido.",ephemeral:true});return true;}
+    const values=await collectDashboardFields(interaction,fields);if(!values)return true;
+    const minutes=Number(values.minutes),message=values.message.trim();
+    if(!Number.isInteger(minutes)||(target==="revival"?(minutes<15||minutes>1440):(minutes<30||minutes>1440))||!message){await interaction.followUp({content:"Revisa el intervalo y el mensaje.",ephemeral:true}).catch(()=>{});return true;}
+    if(target==="revival"){config.chatRevival.inactiveMinutes=minutes;config.chatRevival.message=message.slice(0,1800);}
+    else{const botId=values.bot.trim();if(!/^\d{17,20}$/.test(botId)){await interaction.followUp({content:"El ID del bot de bump debe tener entre 17 y 20 dígitos.",ephemeral:true}).catch(()=>{});return true;}config.bump.reminderMinutes=minutes;config.bump.message=message.slice(0,1800);config.bump.botId=botId;}
+    saveConfig();await interaction.editReply({embeds:[dashboardEmbed("general",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"general",target)}).catch(()=>{});await interaction.followUp({content:"Configuración guardada.",ephemeral:true}).catch(()=>{});return true;
+  }
+  if (interaction.isButton() && interaction.customId.startsWith("molly_dash_edit_message:")) {
+    const target=interaction.customId.split(":")[1];
+    if(["welcome","goodbye","boost","welcome_dm"].includes(target))return true;
+    let fields=[],category="security";
+    if(target==="multiplier"){
+      category="xp";const current=config.xpSettings?.[interaction.guild.id]||{};
+      fields=[{key:"value",label:"multiplicador",maxLength:2,prompt:"Escribe el multiplicador de XP (1 a 10). Actual: x"+(current.multiplier||1)},{key:"minutes",label:"duración",maxLength:5,prompt:"Escribe la duración en minutos (1 a 10080)."}];
+    }else if(target==="thoughts"){
+      category="xp";const current=config.thoughts?.[interaction.guild.id]||{};
+      fields=[{key:"interval",label:"intervalo",maxLength:5,prompt:"Escribe el intervalo en minutos (30 a 10080). Actual: "+(current.intervalMinutes||180)},{key:"enabled",label:"estado",maxLength:5,prompt:"Escribe true para activar o false para pausar."}];
+    }else if(target==="trap_days"){
+      const current=config.security?.[interaction.guild.id]||{};fields=[{key:"days",label:"días",maxLength:1,prompt:"Escribe los días de historial al banear (0 a 7). Actual: "+(current.banDeleteDays??0)}];
+    }else if(target==="verification_duration"){
+      fields=[{key:"minutes",label:"duración",maxLength:5,prompt:"Escribe la duración del rol temporal en minutos (1 a 43200)."}];
+    }else if(target==="captcha_settings"){
+      fields=[{key:"seconds",label:"vigencia",maxLength:4,prompt:"Escribe la vigencia del CAPTCHA en segundos (60 a 1800)."},{key:"attempts",label:"intentos",maxLength:2,prompt:"Escribe los intentos permitidos (1 a 10)."}];
+    }else if(target==="antiSpam"){
+      fields=[{key:"max",label:"límite",maxLength:2,prompt:"Escribe el máximo de mensajes en seis segundos (3 a 20)."},{key:"timeout",label:"timeout",maxLength:4,prompt:"Escribe el timeout en minutos (1 a 1440)."},{key:"enabled",label:"estado",maxLength:5,prompt:"Escribe true para activar o false para pausar el anti-spam."}];
+    }else if(target==="rankup"){
+      category="xp";const current=config.rankup?.[interaction.guild.id]||{};
+      fields=[{key:"message",label:"mensaje",maxLength:1800,prompt:"Escribe el mensaje de rankup con placeholders."},{key:"title",label:"título",maxLength:256,prompt:"Escribe el título del embed (o «limpiar»)."},{key:"description",label:"descripción",maxLength:1900,prompt:"Escribe la descripción del embed (o «limpiar»)."}];
+    }else{await interaction.reply({content:"Esta opción todavía no está disponible.",ephemeral:true});return true;}
+    const values=await collectDashboardFields(interaction,fields);if(!values)return true;const guildId=interaction.guild.id;
+    if(target==="multiplier"){const value=Number(values.value),minutes=Number(values.minutes);if(!Number.isInteger(value)||value<1||value>10||!Number.isInteger(minutes)||minutes<1||minutes>10080){await interaction.followUp({content:"El multiplicador debe ser 1–10 y la duración 1–10080 minutos.",ephemeral:true}).catch(()=>{});return true;}config.xpSettings||={};config.xpSettings[guildId]={multiplier:value,multiplierExpiresAt:Date.now()+minutes*60000};}
+    else if(target==="thoughts"){const interval=Number(values.interval),enabled=values.enabled.trim().toLowerCase();if(!Number.isInteger(interval)||interval<30||interval>10080||!["true","false"].includes(enabled)){await interaction.followUp({content:"El intervalo debe ser 30–10080 y el estado true o false.",ephemeral:true}).catch(()=>{});return true;}config.thoughts||={};config.thoughts[guildId]||={channelId:null,lastSentAt:0};Object.assign(config.thoughts[guildId],{intervalMinutes:interval,enabled:enabled==="true"});}
+    else if(target==="trap_days"){const days=Number(values.days);if(!Number.isInteger(days)||days<0||days>7){await interaction.followUp({content:"Los días deben estar entre 0 y 7.",ephemeral:true}).catch(()=>{});return true;}guildSettings("security",guildId).banDeleteDays=days;}
+    else if(target==="verification_duration"){const minutes=Number(values.minutes);if(!Number.isInteger(minutes)||minutes<1||minutes>43200){await interaction.followUp({content:"La duración debe estar entre 1 y 43200 minutos.",ephemeral:true}).catch(()=>{});return true;}config.verification||={};config.verification[guildId]||={enabled:false};config.verification[guildId].temporaryMinutes=minutes;}
+    else if(target==="captcha_settings"){const seconds=Number(values.seconds),attempts=Number(values.attempts);if(!Number.isInteger(seconds)||seconds<60||seconds>1800||!Number.isInteger(attempts)||attempts<1||attempts>10){await interaction.followUp({content:"La vigencia debe ser 60–1800 segundos y los intentos 1–10.",ephemeral:true}).catch(()=>{});return true;}config.verification||={};config.verification[guildId]||={enabled:false};Object.assign(config.verification[guildId],{expiresSeconds:seconds,maxAttempts:attempts});}
+    else if(target==="antiSpam"){const max=Number(values.max),timeout=Number(values.timeout),enabled=values.enabled.trim().toLowerCase();if(!Number.isInteger(max)||max<3||max>20||!Number.isInteger(timeout)||timeout<1||timeout>1440||!["true","false"].includes(enabled)){await interaction.followUp({content:"Límite: 3–20 mensajes; timeout: 1–1440 minutos; estado true o false.",ephemeral:true}).catch(()=>{});return true;}Object.assign(guildSettings("security",guildId),{maxMessages:max,timeoutMinutes:timeout,antiSpamEnabled:enabled==="true"});}
+    else if(target==="rankup"){config.rankup||={};config.rankup[guildId]||={};Object.assign(config.rankup[guildId],{message:values.message.trim().slice(0,1800),embedTitle:values.title.trim().slice(0,256),embedDescription:values.description.trim().slice(0,3500)});}
+    saveConfig();await interaction.editReply({embeds:[dashboardEmbed(category,guildId)],components:dashboardRows(guildId,category,target)}).catch(()=>{});await interaction.followUp({content:"Configuración guardada correctamente.",ephemeral:true}).catch(()=>{});return true;
+  }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_edit_message:")) {
     const target=interaction.customId.split(":")[1];
     if(["welcome","goodbye","boost","welcome_dm"].includes(target)){
