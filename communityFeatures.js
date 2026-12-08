@@ -1158,6 +1158,7 @@ async function handleAllianceSubmission(message) {
   const language=pick("idioma","lengua").slice(0,40);
   const tags=pick("etiquetas","tags").split(/[,;]/).map(x=>x.trim()).filter(Boolean).slice(0,10);
   const memberCount=Number(membersRaw.replace(/[^0-9]/g,""))||0;
+  if(website){try{const webUrl=new URL(website);if(webUrl.protocol!=="https:")throw new Error();}catch{await message.reply("El sitio web debe ser una dirección HTTPS válida.").catch(()=>{});return true;}}
   let inviteUrl;try{inviteUrl=new URL(invite);if(inviteUrl.protocol!=="https:")throw new Error();}catch{
     await message.reply("No pude registrar la alianza. Revisa que la plantilla incluya un nombre y una invitación HTTPS válida.").catch(()=>{});return true;
   }
