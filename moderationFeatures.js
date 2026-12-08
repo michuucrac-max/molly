@@ -3,6 +3,7 @@ import path from "node:path";
 import { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ChannelType, ActionRowBuilder, ChannelSelectMenuBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "./automodFeatures.js";
+import { collectDashboardFields } from "./dashboardInput.js";
 
 const FILE = path.resolve("./moderation-data.json");
 function loadLocal(){try{return JSON.parse(fs.readFileSync(FILE,"utf8"));}catch{return {guilds:{}};}}
@@ -167,25 +168,27 @@ export async function handleModerationComponent(i){
   if(!has(i,PermissionFlagsBits.ManageGuild)){await i.reply({content:"Necesitas Gestionar servidor para cambiar estos ajustes.",ephemeral:true});return true;}
   const auto=getAutoModerationDashboardSettings(guildId);
   if(key==="limits"){
-   const modal=new ModalBuilder().setCustomId("molly_security_automod_modal:"+guildId+":"+ownerId).setTitle("Límites de protección automática");
-   const fields=[["mentions","Máximo de menciones (1–20)",auto.maxMentions],["spam","Mensajes para detectar spam (3–15)",auto.spamMessages],["window","Ventana de spam (3–30 s)",auto.windowSeconds],["timeout","Timeout en minutos (1–60)",auto.timeoutMinutes],["raid","Entradas para detectar raid (3–30)",auto.raidThreshold]];
-   modal.addComponents(...fields.map(([id,label,value])=>new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId(id).setLabel(label).setStyle(TextInputStyle.Short).setValue(String(value)).setRequired(true).setMaxLength(3))));
-   await i.showModal(modal);return true;
+   const values=await collectDashboardFields(i,[
+    {key:"mentions",label:"máximo de menciones",maxLength:2,prompt:"Escribe el máximo de menciones permitido (1 a 20). Actual: "+auto.maxMentions},
+    {key:"spam",label:"mensajes para detectar spam",maxLength:2,prompt:"Escribe el umbral de mensajes para detectar spam (3 a 15). Actual: "+auto.spamMessages},
+    {key:"window",label:"ventana de spam",maxLength:2,prompt:"Escribe la ventana de detección de spam en segundos (3 a 30). Actual: "+auto.windowSeconds},
+    {key:"timeout",label:"timeout",maxLength:2,prompt:"Escribe el timeout en minutos (1 a 60). Actual: "+auto.timeoutMinutes},
+    {key:"raid",label:"umbral anti-raid",maxLength:2,prompt:"Escribe cuántas entradas activan la alerta anti-raid (3 a 30). Actual: "+auto.raidThreshold}
+   ]);
+   if(!values)return true;
+   const ranges={mentions:[1,20,"maxMentions"],spam:[3,15,"spamMessages"],window:[3,30,"windowSeconds"],timeout:[1,60,"timeoutMinutes"],raid:[3,30,"raidThreshold"]},patch={};
+   for(const [field,[min,max,keyName]] of Object.entries(ranges)){const value=Number(values[field]);if(!Number.isInteger(value)||value<min||value>max){await i.followUp({content:"El valor de "+field+" debe estar entre "+min+" y "+max+".",ephemeral:true}).catch(()=>{});return true;}patch[keyName]=value;}
+   await updateAutoModerationDashboardSettings(guildId,patch);
+   await ensureModerationStore();const d=dataFor(guildId),updated=getAutoModerationDashboardSettings(guildId);
+   await i.editReply({embeds:[securityPanelEmbed(i.guild,d,"automod",updated)],components:securityPanelRows(guildId,ownerId,"automod",updated)}).catch(()=>{});
+   await i.followUp({content:"Límites de protección automática guardados.",ephemeral:true}).catch(()=>{});return true;
   }
   if(!["enabled","invites","links","mentions","caps","spam","raidEnabled"].includes(key)){await i.reply({content:"Control no reconocido.",ephemeral:true});return true;}
   await updateAutoModerationDashboardSettings(guildId,{[key]:!auto[key]});
   await ensureModerationStore();const d=dataFor(guildId),updated=getAutoModerationDashboardSettings(guildId);
   await i.update({embeds:[securityPanelEmbed(i.guild,d,"automod",updated)],components:securityPanelRows(guildId,ownerId,"automod",updated)});return true;
  }
- if(i.isModalSubmit()&&i.customId.startsWith("molly_security_automod_modal:")){
-  const [,guildId,ownerId]=i.customId.split(":");
-  if(i.guildId!==guildId||i.user.id!==ownerId){await i.reply({content:"Este formulario pertenece a otra persona o servidor.",ephemeral:true});return true;}
-  if(!has(i,PermissionFlagsBits.ManageGuild)){await i.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});return true;}
-  const ranges={mentions:[1,20,"maxMentions"],spam:[3,15,"spamMessages"],window:[3,30,"windowSeconds"],timeout:[1,60,"timeoutMinutes"],raid:[3,30,"raidThreshold"]},patch={};
-  for(const [field,[min,max,key]] of Object.entries(ranges)){const value=Number(i.fields.getTextInputValue(field));if(!Number.isInteger(value)||value<min||value>max){await i.reply({content:"El valor de "+field+" debe estar entre "+min+" y "+max+".",ephemeral:true});return true;}patch[key]=value;}
-  await updateAutoModerationDashboardSettings(guildId,patch);
-  await i.reply({content:"Límites de protección automática guardados en el centro de seguridad y moderación.",ephemeral:true});return true;
- }
+
 
  if(i.isButton()&&i.customId.startsWith("molly_mod_action:")){
   const [,action,ownerId]=i.customId.split(":");
