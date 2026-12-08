@@ -134,10 +134,10 @@ export function getWebCommunitySettings(guildId) {
 export function getWebGuildEventSettings(guildId) {
   const settings = guildSettings("guildEvents", String(guildId));
   const keys = [
-    "welcomeChannelId", "welcomeMessage", "welcomeRoleId", "welcomeEmbedTitle", "welcomeEmbedDescription", "welcomeEmbedColor", "welcomeEmbedImage", "welcomeEmbedTemplateId",
-    "welcomeDmMessage", "welcomeDmEmbedTitle", "welcomeDmEmbedDescription", "welcomeDmEmbedColor", "welcomeDmEmbedImage", "welcomeDmEmbedTemplateId",
-    "goodbyeChannelId", "goodbyeMessage", "goodbyeRoleId", "goodbyeEmbedTitle", "goodbyeEmbedDescription", "goodbyeEmbedColor", "goodbyeEmbedImage", "goodbyeEmbedTemplateId",
-    "boostChannelId", "boostMessage", "boostRoleId", "boostEmbedTitle", "boostEmbedDescription", "boostEmbedColor", "boostEmbedImage", "boostEmbedTemplateId",
+    "welcomeChannelId", "welcomeMessage", "welcomeRoleId", "welcomeEmbedTitle", "welcomeEmbedDescription", "welcomeEmbedColor", "welcomeEmbedImage", "welcomeEmbedThumbnail", "welcomeEmbedFooter", "welcomeEmbedAuthor", "welcomeEmbedAuthorIcon", "welcomeEmbedTemplateId",
+    "welcomeDmMessage", "welcomeDmEmbedTitle", "welcomeDmEmbedDescription", "welcomeDmEmbedColor", "welcomeDmEmbedImage", "welcomeDmEmbedThumbnail", "welcomeDmEmbedFooter", "welcomeDmEmbedAuthor", "welcomeDmEmbedAuthorIcon", "welcomeDmEmbedTemplateId",
+    "goodbyeChannelId", "goodbyeMessage", "goodbyeRoleId", "goodbyeEmbedTitle", "goodbyeEmbedDescription", "goodbyeEmbedColor", "goodbyeEmbedImage", "goodbyeEmbedThumbnail", "goodbyeEmbedFooter", "goodbyeEmbedAuthor", "goodbyeEmbedAuthorIcon", "goodbyeEmbedTemplateId",
+    "boostChannelId", "boostMessage", "boostRoleId", "boostEmbedTitle", "boostEmbedDescription", "boostEmbedColor", "boostEmbedImage", "boostEmbedThumbnail", "boostEmbedFooter", "boostEmbedAuthor", "boostEmbedAuthorIcon", "boostEmbedTemplateId",
     "logChannelId"
   ];
   const result = {};
@@ -152,10 +152,10 @@ export async function updateWebGuildEventSettings(guildId, patch = {}) {
   if (!config.guildIds.includes(id)) config.guildIds.push(id);
   const settings = guildSettings("guildEvents", id);
   const allowed = [
-    "welcomeChannelId", "welcomeMode", "welcomeMessage", "welcomeRoleId", "welcomeEmbedTitle", "welcomeEmbedDescription", "welcomeEmbedColor", "welcomeEmbedImage", "welcomeEmbedTemplateId",
-    "welcomeDmMessage", "welcomeDmEmbedTitle", "welcomeDmEmbedDescription", "welcomeDmEmbedColor", "welcomeDmEmbedImage", "welcomeDmEmbedTemplateId",
-    "goodbyeChannelId", "goodbyeMessage", "goodbyeRoleId", "goodbyeEmbedTitle", "goodbyeEmbedDescription", "goodbyeEmbedColor", "goodbyeEmbedImage", "goodbyeEmbedTemplateId",
-    "boostChannelId", "boostMessage", "boostRoleId", "boostEmbedTitle", "boostEmbedDescription", "boostEmbedColor", "boostEmbedImage", "boostEmbedTemplateId",
+    "welcomeChannelId", "welcomeMode", "welcomeMessage", "welcomeRoleId", "welcomeEmbedTitle", "welcomeEmbedDescription", "welcomeEmbedColor", "welcomeEmbedImage", "welcomeEmbedThumbnail", "welcomeEmbedFooter", "welcomeEmbedAuthor", "welcomeEmbedAuthorIcon", "welcomeEmbedTemplateId",
+    "welcomeDmMessage", "welcomeDmEmbedTitle", "welcomeDmEmbedDescription", "welcomeDmEmbedColor", "welcomeDmEmbedImage", "welcomeDmEmbedThumbnail", "welcomeDmEmbedFooter", "welcomeDmEmbedAuthor", "welcomeDmEmbedAuthorIcon", "welcomeDmEmbedTemplateId",
+    "goodbyeChannelId", "goodbyeMessage", "goodbyeRoleId", "goodbyeEmbedTitle", "goodbyeEmbedDescription", "goodbyeEmbedColor", "goodbyeEmbedImage", "goodbyeEmbedThumbnail", "goodbyeEmbedFooter", "goodbyeEmbedAuthor", "goodbyeEmbedAuthorIcon", "goodbyeEmbedTemplateId",
+    "boostChannelId", "boostMessage", "boostRoleId", "boostEmbedTitle", "boostEmbedDescription", "boostEmbedColor", "boostEmbedImage", "boostEmbedThumbnail", "boostEmbedFooter", "boostEmbedAuthor", "boostEmbedAuthorIcon", "boostEmbedTemplateId",
     "logChannelId"
   ];
   for (const key of allowed) if (patch[key] !== undefined) settings[key] = patch[key];
@@ -282,6 +282,107 @@ function dashboardEmbed(section = "general", guildId = null) {
   }
   return embed;
 }
+
+function eventFieldDefinitions(prefix) {
+  const base = prefix === "welcomeDm" ? "welcomeDm" : prefix;
+  return [
+    { value: "message", label: "Mensaje", key: base + "Message", max: 1900, hint: "Mensaje normal con placeholders y menciones." },
+    { value: "title", label: "Título del embed", key: base + "EmbedTitle", max: 256, hint: "Título que aparecerá arriba del embed." },
+    { value: "description", label: "Descripción", key: base + "EmbedDescription", max: 1900, hint: "Texto principal del embed. Puedes incluir menciones." },
+    { value: "footer", label: "Footer", key: base + "EmbedFooter", max: 1900, hint: "Texto pequeño al pie del embed." },
+    { value: "color", label: "Color", key: base + "EmbedColor", max: 7, hint: "Color hexadecimal, por ejemplo #E8A8D8." },
+    { value: "author", label: "Autor", key: base + "EmbedAuthor", max: 256, hint: "Nombre que aparecerá en la cabecera del embed." },
+    { value: "authorIcon", label: "Icono del autor", key: base + "EmbedAuthorIcon", max: 500, hint: "URL HTTPS de la imagen del autor." },
+    { value: "thumbnail", label: "Miniatura", key: base + "EmbedThumbnail", max: 500, hint: "URL HTTPS de la miniatura." },
+    { value: "image", label: "Imagen principal", key: base + "EmbedImage", max: 500, hint: "URL HTTPS de la imagen grande." }
+  ];
+}
+function eventEditorEmbed(guildId, prefix) {
+  const settings = guildSettings("guildEvents", String(guildId));
+  const names = { welcome: "Bienvenida", welcomeDm: "Bienvenida privada", goodbye: "Despedida", boost: "Boost" };
+  const fields = eventFieldDefinitions(prefix);
+  const summary = fields.map(field => {
+    const value = String(settings[field.key] || "").trim();
+    return "**" + field.label + ":** " + (value ? value.slice(0, 260) : "Sin configurar");
+  }).join("\n");
+  const overview = new EmbedBuilder().setColor(0xE8A8D8)
+    .setTitle("Configuración de " + (names[prefix] || prefix))
+    .setDescription("Selecciona el elemento que quieres editar. Molly te pedirá el texto en este mismo canal; después borrará tu respuesta si tiene permisos.\n\n" + summary)
+    .setFooter({ text: "Usa el menú para elegir el campo y luego pulsa Editar." });
+  const rawColor = String(settings[prefix + "EmbedColor"] || "E8A8D8").replace(/^#/, "");
+  const color = /^[0-9a-f]{6}$/i.test(rawColor) ? parseInt(rawColor, 16) : 0xE8A8D8;
+  const preview = new EmbedBuilder().setColor(color).setTitle("Vista previa · " + (names[prefix] || prefix));
+  const title = settings[prefix + "EmbedTitle"];
+  const description = settings[prefix + "EmbedDescription"];
+  const author = settings[prefix + "EmbedAuthor"];
+  const authorIcon = settings[prefix + "EmbedAuthorIcon"];
+  const footer = settings[prefix + "EmbedFooter"];
+  const thumbnail = settings[prefix + "EmbedThumbnail"];
+  const image = settings[prefix + "EmbedImage"];
+  if (author) preview.setAuthor({ name: String(author).slice(0, 256), ...(authorIcon && /^https:\/\//i.test(authorIcon) ? { iconURL: authorIcon } : {}) });
+  if (title) preview.setTitle(String(title).slice(0, 256));
+  if (description) preview.setDescription(String(description).slice(0, 4096));
+  if (thumbnail && /^https:\/\//i.test(thumbnail)) preview.setThumbnail(thumbnail);
+  if (image && /^https:\/\//i.test(image)) preview.setImage(image);
+  if (footer) preview.setFooter({ text: String(footer).slice(0, 2048) });
+  return [overview, preview];
+}
+function eventEditorRows(guildId, prefix, selectedField = "message") {
+  const fields = eventFieldDefinitions(prefix);
+  const menu = new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
+    .setCustomId("molly_dash_event_field:" + prefix)
+    .setPlaceholder("Selecciona qué parte del mensaje quieres editar")
+    .addOptions(fields.map(field => ({ label: field.label, value: field.value, description: field.hint, default: field.value === selectedField }))));
+  const actions = new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId("molly_dash_event_edit:" + prefix + ":" + selectedField).setLabel("Editar campo seleccionado").setStyle(ButtonStyle.Primary),
+    new ButtonBuilder().setCustomId("molly_dash_event_back:" + prefix).setLabel("Volver al Dashboard").setStyle(ButtonStyle.Secondary)
+  );
+  return [menu, actions];
+}
+async function collectDashboardText(interaction, prompt, maxLength = 1900) {
+  const channel = interaction.channel;
+  if (!interaction.guild || !channel?.isTextBased?.() || !channel.messages?.fetch || !channel.awaitMessages) {
+    await interaction.followUp({ content: "No puedo recibir texto en este canal. Abre el Dashboard desde un canal de texto del servidor.", ephemeral: true }).catch(() => {});
+    return null;
+  }
+  const botMember = interaction.guild.members.me || await interaction.guild.members.fetchMe().catch(() => null);
+  const permissions = botMember ? channel.permissionsFor(botMember) : null;
+  const required = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.ManageMessages];
+  if (!permissions?.has(required)) {
+    await interaction.followUp({ content: "Para usar la edición por chat, Molly necesita Ver canal, Enviar mensajes, Leer historial y Gestionar mensajes en este canal. Así podrá borrar tu respuesta después de guardarla.", ephemeral: true }).catch(() => {});
+    return null;
+  }
+  const promptMessage = await channel.send({ content: "<@" + interaction.user.id + "> " + prompt + "\nEnvía tu respuesta en este canal. Escribe **cancelar** para salir o **limpiar** para dejar el campo vacío.", allowedMentions: { users: [interaction.user.id] } }).catch(() => null);
+  if (!promptMessage) {
+    await interaction.followUp({ content: "No pude publicar la solicitud de texto en este canal.", ephemeral: true }).catch(() => {});
+    return null;
+  }
+  try {
+    const collected = await channel.awaitMessages({
+      filter: message => message.author.id === interaction.user.id && !message.author.bot,
+      max: 1, time: 120000, errors: ["time"]
+    });
+    const answer = collected.first();
+    const value = String(answer?.content || "").trim();
+    await answer?.delete().catch(() => {});
+    await promptMessage.delete().catch(() => {});
+    if (!value || value.toLocaleLowerCase("es") === "cancelar") {
+      await interaction.followUp({ content: "Edición cancelada. No se modificó la configuración.", ephemeral: true }).catch(() => {});
+      return null;
+    }
+    if (value.toLocaleLowerCase("es") === "limpiar") return "";
+    if (value.length > maxLength) {
+      await interaction.followUp({ content: "El texto supera el límite de " + maxLength + " caracteres. No se guardaron cambios.", ephemeral: true }).catch(() => {});
+      return null;
+    }
+    return value;
+  } catch {
+    await promptMessage.delete().catch(() => {});
+    await interaction.followUp({ content: "Se agotó el tiempo para responder. No se modificó la configuración.", ephemeral: true }).catch(() => {});
+    return null;
+  }
+}
+
 function dashboardRows(guildId = null, category = "general", target = "welcome") {
   if ((category === "commands" || category === "commands2") && target === "welcome") target = "profile";
   const groups = {
@@ -491,7 +592,7 @@ export async function registerDashboard(client) {
   }
   try {
     const rest = new REST({ version: "10" }).setToken(process.env.TOKEN);
-    const commands = [{"name":"help","description":"Abrir la ayuda interactiva con comandos, ejemplos y pasos de configuración."},{"name":"dashboard","description":"Abrir el panel privado con botones para administrar Molly en este servidor.","default_member_permissions":"32"},{"name":"embed","description":"Crear, editar y eliminar mensajes con embeds personalizados.","default_member_permissions":"8192","options":[{"type":1,"name":"create","description":"Crear un embed con vista previa y opciones para publicar o guardar una plantilla."},{"type":1,"name":"edit","description":"Editar el título o la descripción de un embed de Molly usando el ID del mensaje.","options":[{"type":3,"name":"mensaje","description":"ID del mensaje que contiene el embed","required":true},{"type":3,"name":"titulo","description":"Nuevo título","required":false},{"type":3,"name":"descripcion","description":"Nueva descripción","required":false}]},{"type":1,"name":"delete","description":"Eliminar un embed de Molly del canal actual usando el ID del mensaje.","options":[{"type":3,"name":"mensaje","description":"ID del mensaje que contiene el embed","required":true}]}]},{"name":"autoreact","description":"Administrar emojis que Molly aplica cuando detecta palabras o frases.","default_member_permissions":"32","options":[{"type":1,"name":"add","description":"Guardar una palabra o frase y el emoji que Molly añadirá al detectarla.","options":[{"type":3,"name":"palabra","description":"Texto que debe aparecer en el mensaje","required":true},{"type":3,"name":"emoji","description":"Emoji que Molly debe reaccionar","required":true}]},{"type":1,"name":"remove","description":"Eliminar la regla de autorreacción asociada a una palabra o frase.","options":[{"type":3,"name":"palabra","description":"Texto que quieres eliminar","required":true}]},{"type":1,"name":"list","description":"Consultar las reglas de autorreacción activas en este servidor."}]},{"name":"verification","description":"Configurar el CAPTCHA y los roles que reciben los miembros al verificar.","default_member_permissions":"32","options":[{"type":1,"name":"setup","description":"Elegir el canal, el rol y las opciones del CAPTCHA de nuevos miembros.","options":[{"type":7,"name":"canal","description":"Canal público donde se verificará a los miembros","required":true,"channel_types":[0]},{"type":8,"name":"rol","description":"Rol que recibirá quien complete la verificación","required":true},{"type":8,"name":"rol_temporal","description":"Rol temporal que se asignará al entrar al servidor","required":false},{"type":8,"name":"rol_final","description":"Rol que recibirá al terminar el tiempo temporal","required":false},{"type":8,"name":"rol_quitar","description":"Rol que se retirará al completar el CAPTCHA","required":false},{"type":4,"name":"tiempo_minutos","description":"Duración del rol temporal desde la entrada, en minutos","required":false,"min_value":1,"max_value":43200}]},{"type":1,"name":"disable","description":"Desactivar el CAPTCHA sin borrar la configuración guardada."},{"type":1,"name":"status","description":"Consultar el canal, los roles y el estado actual de la verificación."}]},{"name":"security","description":"Consultar los niveles y controles de seguridad de Discord en este servidor.","default_member_permissions":"32"},{"name":"bump-reminder","description":"Consultar cuándo está previsto el próximo recordatorio de bump."},{"name":"register","description":"Registrar este servidor en el directorio público de Molly Servers.","default_member_permissions":"32"},{"name":"bump","description":"Destacar el servidor en Molly Servers; no es el recordatorio de DISBOARD."},{"name":"profile","description":"Consultar tu perfil público o el de otra persona y sus estadísticas.","options":[{"type":6,"name":"usuario","description":"Usuario que quieres consultar","required":false}]},{"name":"voice","description":"Conectar Molly a tu canal de voz o desconectarla.","options":[{"type":1,"name":"join","description":"Conectar Molly al canal de voz en el que estás conectado."},{"type":1,"name":"leave","description":"Desconectar Molly del canal de voz del servidor."}]},{"name":"invite","description":"Generar un enlace para invitar Molly con permisos recomendados o administrativos.","options":[{"type":3,"name":"permisos","description":"Elegir los permisos incluidos en el enlace de invitación.","required":false,"choices":[{"name":"Recomendados","value":"basic"},{"name":"Administrador","value":"admin"}]}]},{"name":"leaderboard","description":"Ver la clasificación de miembros por experiencia y nivel."},{"name":"ping","description":"Comprobar la latencia de Molly"},{"name":"placeholders","description":"Consultar variables para personalizar mensajes y embeds compatibles."},{"name":"upload-file","description":"Guardar cualquier archivo adjunto y obtener un enlace público de Discord.","options":[{"type":11,"name":"archivo","description":"Imagen, GIF, vídeo o documento. No adjuntes archivos privados.","required":true}]},{"name":"community","description":"Consultar y probar las automatizaciones de comunidad; la configuración completa está en /dashboard.","default_member_permissions":"32","options":[{"type":1,"name":"setup","description":"Elegir canales y personalizar mensajes de bienvenida, despedida, boosts y registros.","options":[{"type":7,"name":"bienvenida","description":"Canal de bienvenida","required":false,"channel_types":[0]},{"type":7,"name":"despedida","description":"Canal de despedida","required":false,"channel_types":[0]},{"type":7,"name":"boost","description":"Canal de boosts","required":false,"channel_types":[0]},{"type":7,"name":"logs","description":"Canal de registros","required":false,"channel_types":[0]},{"type":3,"name":"mensaje_bienvenida","description":"Mensaje de bienvenida","required":false},{"type":3,"name":"mensaje_despedida","description":"Mensaje de despedida","required":false},{"type":3,"name":"mensaje_boost","description":"Mensaje de boost","required":false},{"type":3,"name":"titulo_bienvenida","description":"Título del embed de bienvenida","required":false},{"type":3,"name":"descripcion_bienvenida","description":"Descripción del embed de bienvenida","required":false},{"type":3,"name":"titulo_despedida","description":"Título del embed de despedida","required":false},{"type":3,"name":"descripcion_despedida","description":"Descripción del embed de despedida","required":false},{"type":3,"name":"titulo_boost","description":"Título del embed de boost","required":false},{"type":3,"name":"descripcion_boost","description":"Descripción del embed de boost","required":false},{"type":3,"name":"plantilla_bienvenida","description":"Nombre exacto del embed guardado para bienvenida","required":false,"autocomplete":true},{"type":3,"name":"plantilla_bienvenida_privada","description":"Nombre exacto del embed guardado para bienvenida privada","required":false,"autocomplete":true},{"type":3,"name":"plantilla_despedida","description":"Nombre exacto del embed guardado para despedida","required":false,"autocomplete":true},{"type":3,"name":"plantilla_boost","description":"Nombre exacto del embed guardado para boosts","required":false,"autocomplete":true}]},{"type":1,"name":"thoughts","description":"Configurar consejos automáticos, su canal de destino y el intervalo de publicación.","options":[{"type":7,"name":"canal","description":"Canal donde publicará los consejos","required":true,"channel_types":[0]},{"type":4,"name":"intervalo_minutos","description":"Tiempo entre consejos","required":true,"min_value":30,"max_value":10080},{"type":5,"name":"activar","description":"Activar o desactivar los consejos","required":true}]},{"type":1,"name":"status","description":"Consultar los canales y mensajes configurados para los eventos de comunidad."},{"type":1,"name":"test","description":"Enviar una vista previa de bienvenida, despedida, boost o registros.","options":[{"type":3,"name":"evento","description":"Evento de comunidad que quieres previsualizar.","required":true,"choices":[{"name":"Bienvenida pública","value":"welcome"},{"name":"Bienvenida privada","value":"welcomeDm"},{"name":"Despedida","value":"goodbye"},{"name":"Boost","value":"boost"},{"name":"Registros","value":"logs"}]}]}]},{"name":"security-config","description":"Configurar Honeypot y anti-spam personalizados; consulta el estado general con /security.","default_member_permissions":"32","options":[{"type":1,"name":"configure","description":"Ajustar el canal señuelo, la acción y los límites del filtro anti-spam.","options":[{"type":7,"name":"canal_trampa","description":"Canal señuelo que debe permanecer fuera del uso normal.","required":false,"channel_types":[0]},{"type":3,"name":"accion_honeypot","description":"Acción que Molly aplicará al detectar actividad en ese canal.","required":false,"choices":[{"name":"Banear directamente","value":"ban"},{"name":"Solo eliminar el mensaje","value":"delete"}]},{"type":4,"name":"dias_historial","description":"Días de mensajes que se eliminarán al banear (0–7).","required":false,"min_value":0,"max_value":7},{"type":5,"name":"anti_spam","description":"Activar o desactivar el control de mensajes repetidos.","required":false},{"type":4,"name":"max_mensajes","description":"Máximo de mensajes permitidos en una ventana de seis segundos.","required":false,"min_value":3,"max_value":20},{"type":4,"name":"timeout_minutos","description":"Duración del timeout aplicado por el filtro anti-spam.","required":false,"min_value":1,"max_value":1440}]}]},{"name":"tag-role","description":"Configurar el rol automático para miembros con etiqueta de servidor.","default_member_permissions":"32","options":[{"type":1,"name":"set","description":"Definir el rol que Molly asignará al detectar una etiqueta de servidor.","options":[{"type":8,"name":"rol","description":"Rol que se asignará","required":true}]},{"type":1,"name":"disable","description":"Desactivar la asignación automática de este rol."}]},{"name":"rankup","description":"Administrar anuncios de nivel, roles de recompensa y multiplicadores de XP.","default_member_permissions":"32","options":[{"type":1,"name":"set","description":"Definir el canal y el texto que se publicará al subir de nivel.","options":[{"type":7,"name":"canal","description":"Canal del anuncio","required":true,"channel_types":[0]},{"type":3,"name":"mensaje","description":"Mensaje con placeholders","required":true},{"type":3,"name":"titulo_embed","description":"Título opcional del embed","required":false},{"type":3,"name":"descripcion_embed","description":"Descripción opcional del embed","required":false}]},{"type":1,"name":"disable","description":"Pausar los anuncios de nivel sin borrar las recompensas configuradas."},{"type":1,"name":"reward-add","description":"Vincular un rol a un nivel para entregarlo al alcanzarlo.","options":[{"type":4,"name":"nivel","description":"Nivel que entrega el rol","required":true,"min_value":1,"max_value":10000},{"type":8,"name":"rol","description":"Rol que se entregará","required":true}]},{"type":1,"name":"reward-remove","description":"Quitar la recompensa de rol asociada a un nivel.","options":[{"type":4,"name":"nivel","description":"Nivel de la recompensa","required":true,"min_value":1,"max_value":10000}]},{"type":1,"name":"multiplier","description":"Aplicar un multiplicador de XP durante un periodo definido.","options":[{"type":4,"name":"valor","description":"Multiplicador de x1 a x10","required":true,"min_value":1,"max_value":10},{"type":4,"name":"duracion_minutos","description":"Duración en minutos","required":true,"min_value":1,"max_value":10080}]},{"type":1,"name":"multiplier-off","description":"Terminar el multiplicador activo y volver a la XP normal."},{"type":1,"name":"recover","description":"Importar niveles leyendo los mensajes del canal del bot anterior.","options":[{"type":7,"name":"canal","description":"Canal donde el bot anterior publicaba los niveles","required":true,"channel_types":[0]}]}]},{"name":"interactionrole","description":"Vincular reacciones de un mensaje con roles que los miembros pueden obtener.","default_member_permissions":"32","options":[{"type":1,"name":"add","description":"Crear una regla que asocia un emoji de un mensaje con un rol.","options":[{"type":7,"name":"canal","description":"Canal donde se encuentra el mensaje que tendrá la reacción.","required":true,"channel_types":[0]},{"type":3,"name":"mensaje","description":"ID del mensaje al que se añadirá la regla.","required":true},{"type":3,"name":"emoji","description":"Emoji exacto que el miembro debe reaccionar.","required":true},{"type":8,"name":"rol","description":"Rol que Molly asignará cuando se use el emoji.","required":true}]},{"type":1,"name":"remove","description":"Eliminar la regla de rol asociada a un mensaje y emoji.","options":[{"type":3,"name":"mensaje","description":"ID del mensaje","required":true},{"type":3,"name":"emoji","description":"Emoji","required":true}]},{"type":1,"name":"list","description":"Consultar las reglas de roles por reacción del servidor."}]},{"name":"giveaway","description":"Crear un sorteo comunitario con botones y administrar su cierre.","default_member_permissions":"32","options":[{"type":1,"name":"start","description":"Iniciar un sorteo","options":[{"type":7,"name":"canal","description":"Canal donde se publicará el sorteo.","required":true,"channel_types":[0]},{"type":3,"name":"premio","description":"Descripción clara del premio del sorteo.","required":true},{"type":4,"name":"duracion_minutos","description":"Duración del sorteo en minutos (1–10080).","required":true,"min_value":1,"max_value":10080},{"type":4,"name":"ganadores","description":"Cantidad de ganadores, si quieres especificarla (1–10).","required":false,"min_value":1,"max_value":10}]},{"type":1,"name":"end","description":"Finalizar un sorteo activo usando el ID del mensaje publicado.","options":[{"type":3,"name":"mensaje_id","description":"ID del mensaje del sorteo","required":true}]}]}];
+    const commands = [{"name":"help","description":"Abrir la ayuda interactiva con comandos, ejemplos y pasos de configuración."},{"name":"dashboard","description":"Abrir el panel privado con botones para administrar Molly en este servidor.","default_member_permissions":"32"},{"name":"embed","description":"Crear, editar y eliminar mensajes con embeds personalizados.","default_member_permissions":"8192","options":[{"type":1,"name":"create","description":"Crear un embed con vista previa y opciones para publicar o guardar una plantilla."},{"type":1,"name":"edit","description":"Editar el título o la descripción de un embed de Molly usando el ID del mensaje.","options":[{"type":3,"name":"mensaje","description":"ID del mensaje que contiene el embed","required":true},{"type":3,"name":"titulo","description":"Nuevo título","required":false},{"type":3,"name":"descripcion","description":"Nueva descripción","required":false}]},{"type":1,"name":"delete","description":"Eliminar un embed de Molly del canal actual usando el ID del mensaje.","options":[{"type":3,"name":"mensaje","description":"ID del mensaje que contiene el embed","required":true}]}]},{"name":"autoreact","description":"Administrar emojis que Molly aplica cuando detecta palabras o frases.","default_member_permissions":"32","options":[{"type":1,"name":"add","description":"Guardar una palabra o frase y el emoji que Molly añadirá al detectarla.","options":[{"type":3,"name":"palabra","description":"Texto que debe aparecer en el mensaje","required":true},{"type":3,"name":"emoji","description":"Emoji que Molly debe reaccionar","required":true}]},{"type":1,"name":"remove","description":"Eliminar la regla de autorreacción asociada a una palabra o frase.","options":[{"type":3,"name":"palabra","description":"Texto que quieres eliminar","required":true}]},{"type":1,"name":"list","description":"Consultar las reglas de autorreacción activas en este servidor."}]},{"name":"verification","description":"Configurar el CAPTCHA y los roles que reciben los miembros al verificar.","default_member_permissions":"32","options":[{"type":1,"name":"setup","description":"Elegir el canal, el rol y las opciones del CAPTCHA de nuevos miembros.","options":[{"type":7,"name":"canal","description":"Canal público donde se verificará a los miembros","required":true,"channel_types":[0]},{"type":8,"name":"rol","description":"Rol que recibirá quien complete la verificación","required":true},{"type":8,"name":"rol_temporal","description":"Rol temporal que se asignará al entrar al servidor","required":false},{"type":8,"name":"rol_final","description":"Rol que recibirá al terminar el tiempo temporal","required":false},{"type":8,"name":"rol_quitar","description":"Rol que se retirará al completar el CAPTCHA","required":false},{"type":4,"name":"tiempo_minutos","description":"Duración del rol temporal desde la entrada, en minutos","required":false,"min_value":1,"max_value":43200}]},{"type":1,"name":"disable","description":"Desactivar el CAPTCHA sin borrar la configuración guardada."},{"type":1,"name":"status","description":"Consultar el canal, los roles y el estado actual de la verificación."}]},{"name":"security","description":"Consultar los niveles y controles de seguridad de Discord en este servidor.","default_member_permissions":"32"},{"name":"bump-reminder","description":"Consultar cuándo está previsto el próximo recordatorio de bump."},{"name":"register","description":"Registrar este servidor en el directorio público de Molly Servers.","default_member_permissions":"32"},{"name":"bump","description":"Destacar el servidor en Molly Servers; no es el recordatorio de DISBOARD."},{"name":"profile","description":"Consultar tu perfil público o el de otra persona y sus estadísticas.","options":[{"type":6,"name":"usuario","description":"Usuario que quieres consultar","required":false}]},{"name":"voice","description":"Conectar Molly a tu canal de voz o desconectarla.","options":[{"type":1,"name":"join","description":"Conectar Molly al canal de voz en el que estás conectado."},{"type":1,"name":"leave","description":"Desconectar Molly del canal de voz del servidor."}]},{"name":"invite","description":"Generar un enlace para invitar Molly con permisos recomendados o administrativos.","options":[{"type":3,"name":"permisos","description":"Elegir los permisos incluidos en el enlace de invitación.","required":false,"choices":[{"name":"Recomendados","value":"basic"},{"name":"Administrador","value":"admin"}]}]},{"name":"leaderboard","description":"Ver la clasificación de miembros por experiencia y nivel."},{"name":"ping","description":"Comprobar la latencia de Molly"},{"name":"placeholders","description":"Consultar variables para personalizar mensajes y embeds compatibles."},{"name":"upload-file","description":"Guardar cualquier archivo adjunto y obtener un enlace público de Discord.","options":[{"type":11,"name":"archivo","description":"Imagen, GIF, vídeo o documento. No adjuntes archivos privados.","required":true}]},{"name":"setwelcome","description":"Abrir el editor interactivo de bienvenida con botones y menús.","default_member_permissions":"32"},{"name":"setgoodbye","description":"Abrir el editor interactivo de despedida con botones y menús.","default_member_permissions":"32"},{"name":"setboost","description":"Abrir el editor interactivo de agradecimiento por boosts.","default_member_permissions":"32"},{"name":"community","description":"Consultar y probar las automatizaciones de comunidad; la configuración completa está en /dashboard.","default_member_permissions":"32","options":[{"type":1,"name":"setup","description":"Elegir canales y personalizar mensajes de bienvenida, despedida, boosts y registros.","options":[{"type":7,"name":"bienvenida","description":"Canal de bienvenida","required":false,"channel_types":[0]},{"type":7,"name":"despedida","description":"Canal de despedida","required":false,"channel_types":[0]},{"type":7,"name":"boost","description":"Canal de boosts","required":false,"channel_types":[0]},{"type":7,"name":"logs","description":"Canal de registros","required":false,"channel_types":[0]},{"type":3,"name":"mensaje_bienvenida","description":"Mensaje de bienvenida","required":false},{"type":3,"name":"mensaje_despedida","description":"Mensaje de despedida","required":false},{"type":3,"name":"mensaje_boost","description":"Mensaje de boost","required":false},{"type":3,"name":"titulo_bienvenida","description":"Título del embed de bienvenida","required":false},{"type":3,"name":"descripcion_bienvenida","description":"Descripción del embed de bienvenida","required":false},{"type":3,"name":"titulo_despedida","description":"Título del embed de despedida","required":false},{"type":3,"name":"descripcion_despedida","description":"Descripción del embed de despedida","required":false},{"type":3,"name":"titulo_boost","description":"Título del embed de boost","required":false},{"type":3,"name":"descripcion_boost","description":"Descripción del embed de boost","required":false},{"type":3,"name":"plantilla_bienvenida","description":"Nombre exacto del embed guardado para bienvenida","required":false,"autocomplete":true},{"type":3,"name":"plantilla_bienvenida_privada","description":"Nombre exacto del embed guardado para bienvenida privada","required":false,"autocomplete":true},{"type":3,"name":"plantilla_despedida","description":"Nombre exacto del embed guardado para despedida","required":false,"autocomplete":true},{"type":3,"name":"plantilla_boost","description":"Nombre exacto del embed guardado para boosts","required":false,"autocomplete":true}]},{"type":1,"name":"thoughts","description":"Configurar consejos automáticos, su canal de destino y el intervalo de publicación.","options":[{"type":7,"name":"canal","description":"Canal donde publicará los consejos","required":true,"channel_types":[0]},{"type":4,"name":"intervalo_minutos","description":"Tiempo entre consejos","required":true,"min_value":30,"max_value":10080},{"type":5,"name":"activar","description":"Activar o desactivar los consejos","required":true}]},{"type":1,"name":"status","description":"Consultar los canales y mensajes configurados para los eventos de comunidad."},{"type":1,"name":"test","description":"Enviar una vista previa de bienvenida, despedida, boost o registros.","options":[{"type":3,"name":"evento","description":"Evento de comunidad que quieres previsualizar.","required":true,"choices":[{"name":"Bienvenida pública","value":"welcome"},{"name":"Bienvenida privada","value":"welcomeDm"},{"name":"Despedida","value":"goodbye"},{"name":"Boost","value":"boost"},{"name":"Registros","value":"logs"}]}]}]},{"name":"security-config","description":"Configurar Honeypot y anti-spam personalizados; consulta el estado general con /security.","default_member_permissions":"32","options":[{"type":1,"name":"configure","description":"Ajustar el canal señuelo, la acción y los límites del filtro anti-spam.","options":[{"type":7,"name":"canal_trampa","description":"Canal señuelo que debe permanecer fuera del uso normal.","required":false,"channel_types":[0]},{"type":3,"name":"accion_honeypot","description":"Acción que Molly aplicará al detectar actividad en ese canal.","required":false,"choices":[{"name":"Banear directamente","value":"ban"},{"name":"Solo eliminar el mensaje","value":"delete"}]},{"type":4,"name":"dias_historial","description":"Días de mensajes que se eliminarán al banear (0–7).","required":false,"min_value":0,"max_value":7},{"type":5,"name":"anti_spam","description":"Activar o desactivar el control de mensajes repetidos.","required":false},{"type":4,"name":"max_mensajes","description":"Máximo de mensajes permitidos en una ventana de seis segundos.","required":false,"min_value":3,"max_value":20},{"type":4,"name":"timeout_minutos","description":"Duración del timeout aplicado por el filtro anti-spam.","required":false,"min_value":1,"max_value":1440}]}]},{"name":"tag-role","description":"Configurar el rol automático para miembros con etiqueta de servidor.","default_member_permissions":"32","options":[{"type":1,"name":"set","description":"Definir el rol que Molly asignará al detectar una etiqueta de servidor.","options":[{"type":8,"name":"rol","description":"Rol que se asignará","required":true}]},{"type":1,"name":"disable","description":"Desactivar la asignación automática de este rol."}]},{"name":"rankup","description":"Administrar anuncios de nivel, roles de recompensa y multiplicadores de XP.","default_member_permissions":"32","options":[{"type":1,"name":"set","description":"Definir el canal y el texto que se publicará al subir de nivel.","options":[{"type":7,"name":"canal","description":"Canal del anuncio","required":true,"channel_types":[0]},{"type":3,"name":"mensaje","description":"Mensaje con placeholders","required":true},{"type":3,"name":"titulo_embed","description":"Título opcional del embed","required":false},{"type":3,"name":"descripcion_embed","description":"Descripción opcional del embed","required":false}]},{"type":1,"name":"disable","description":"Pausar los anuncios de nivel sin borrar las recompensas configuradas."},{"type":1,"name":"reward-add","description":"Vincular un rol a un nivel para entregarlo al alcanzarlo.","options":[{"type":4,"name":"nivel","description":"Nivel que entrega el rol","required":true,"min_value":1,"max_value":10000},{"type":8,"name":"rol","description":"Rol que se entregará","required":true}]},{"type":1,"name":"reward-remove","description":"Quitar la recompensa de rol asociada a un nivel.","options":[{"type":4,"name":"nivel","description":"Nivel de la recompensa","required":true,"min_value":1,"max_value":10000}]},{"type":1,"name":"multiplier","description":"Aplicar un multiplicador de XP durante un periodo definido.","options":[{"type":4,"name":"valor","description":"Multiplicador de x1 a x10","required":true,"min_value":1,"max_value":10},{"type":4,"name":"duracion_minutos","description":"Duración en minutos","required":true,"min_value":1,"max_value":10080}]},{"type":1,"name":"multiplier-off","description":"Terminar el multiplicador activo y volver a la XP normal."},{"type":1,"name":"recover","description":"Importar niveles leyendo los mensajes del canal del bot anterior.","options":[{"type":7,"name":"canal","description":"Canal donde el bot anterior publicaba los niveles","required":true,"channel_types":[0]}]}]},{"name":"interactionrole","description":"Vincular reacciones de un mensaje con roles que los miembros pueden obtener.","default_member_permissions":"32","options":[{"type":1,"name":"add","description":"Crear una regla que asocia un emoji de un mensaje con un rol.","options":[{"type":7,"name":"canal","description":"Canal donde se encuentra el mensaje que tendrá la reacción.","required":true,"channel_types":[0]},{"type":3,"name":"mensaje","description":"ID del mensaje al que se añadirá la regla.","required":true},{"type":3,"name":"emoji","description":"Emoji exacto que el miembro debe reaccionar.","required":true},{"type":8,"name":"rol","description":"Rol que Molly asignará cuando se use el emoji.","required":true}]},{"type":1,"name":"remove","description":"Eliminar la regla de rol asociada a un mensaje y emoji.","options":[{"type":3,"name":"mensaje","description":"ID del mensaje","required":true},{"type":3,"name":"emoji","description":"Emoji","required":true}]},{"type":1,"name":"list","description":"Consultar las reglas de roles por reacción del servidor."}]},{"name":"giveaway","description":"Crear un sorteo comunitario con botones y administrar su cierre.","default_member_permissions":"32","options":[{"type":1,"name":"start","description":"Iniciar un sorteo","options":[{"type":7,"name":"canal","description":"Canal donde se publicará el sorteo.","required":true,"channel_types":[0]},{"type":3,"name":"premio","description":"Descripción clara del premio del sorteo.","required":true},{"type":4,"name":"duracion_minutos","description":"Duración del sorteo en minutos (1–10080).","required":true,"min_value":1,"max_value":10080},{"type":4,"name":"ganadores","description":"Cantidad de ganadores, si quieres especificarla (1–10).","required":false,"min_value":1,"max_value":10}]},{"type":1,"name":"end","description":"Finalizar un sorteo activo usando el ID del mensaje publicado.","options":[{"type":3,"name":"mensaje_id","description":"ID del mensaje del sorteo","required":true}]}]}];
     // Solo los comandos de acciones sociales se publican globalmente.
     // Todos los comandos administrativos, de comunidad y configuración quedan por servidor.
     const allCommands = [...commands, ticketsSlashCommand, ...prefixSlashCommands, ...economySlashCommands, ...raceSlashCommands, ...socialSlashCommands, ...serverToolSlashCommands, ...moderationSlashCommands, ...interactionSlashCommands, ...engagementSlashCommands, ...automationSlashCommands, ...multiServerSlashCommands];
@@ -632,6 +733,27 @@ async function sendConfiguredLog(guild, content) {
   const channel = await guild.channels.fetch(settings.logChannelId).catch(() => null);
   if (channel?.isTextBased()) await channel.send({ content }).catch(() => {});
 }
+function buildManualCommunityEmbed(settings, prefix, guild, channel, member, roleId = null) {
+  const title = settings[prefix + "EmbedTitle"] || "";
+  const description = settings[prefix + "EmbedDescription"] || "";
+  const footer = settings[prefix + "EmbedFooter"] || "";
+  const author = settings[prefix + "EmbedAuthor"] || "";
+  const authorIcon = settings[prefix + "EmbedAuthorIcon"] || "";
+  const image = settings[prefix + "EmbedImage"] || "";
+  const thumbnail = settings[prefix + "EmbedThumbnail"] || "";
+  if (!(title || description || footer || author || image || thumbnail)) return null;
+  const rawColor = String(settings[prefix + "EmbedColor"] || "E8A8D8").replace(/^#/, "");
+  const color = /^[0-9a-f]{6}$/i.test(rawColor) ? parseInt(rawColor, 16) : 0xE8A8D8;
+  const fill = value => fillEventText(value, guild, channel, member, roleId);
+  const embed = new EmbedBuilder().setColor(color);
+  if (author) embed.setAuthor({ name: fill(author).slice(0, 256), ...(authorIcon && /^https:\/\//i.test(authorIcon) ? { iconURL: authorIcon } : {}) });
+  if (title) embed.setTitle(fill(title).slice(0, 256));
+  if (description) embed.setDescription(fill(description).slice(0, 4096));
+  if (thumbnail && /^https:\/\//i.test(thumbnail)) embed.setThumbnail(thumbnail);
+  if (image && /^https:\/\//i.test(image)) embed.setImage(image);
+  if (footer) embed.setFooter({ text: fill(footer).slice(0, 2048) });
+  return embed;
+}
 function buildSavedCommunityEmbed(template, guild, channel, member, roleId = null) {
   const rawColor = String(template?.color || "E8A8D8").replace(/^#/, "");
   const color = /^[0-9a-f]{6}$/i.test(rawColor) ? Number.parseInt(rawColor, 16) : 0xE8A8D8;
@@ -669,13 +791,9 @@ async function sendGuildEvent(channel, settings, prefix, fallback, guild, member
     await channel.send({embeds:[embed],components:buildSavedEmbedButtonRows(savedTemplate,guild.id),allowedMentions:{users:allowedUsers,roles:roleId?[roleId]:[]}}).catch(()=>{});
     return;
   }
-  if(title||description||settings[prefix+"EmbedImage"]){
-    const rawColor=String(settings[prefix+"EmbedColor"]||"E8A8D8").replace(/^#/,"");
-    const embed=new EmbedBuilder().setColor(/^[0-9a-f]{6}$/i.test(rawColor)?parseInt(rawColor,16):0xE8A8D8);
-    if(title)embed.setTitle(fillEventText(title,guild,channel,member,roleId).slice(0,256));
-    if(description)embed.setDescription(fillEventText(description,guild,channel,member,roleId).slice(0,4096));
-    if(settings[prefix+"EmbedImage"])embed.setImage(settings[prefix+"EmbedImage"]);
-    await channel.send({embeds:[embed],allowedMentions:{users:allowedUsers,roles:roleId?[roleId]:[]}}).catch(()=>{});
+  const manualEmbed = buildManualCommunityEmbed(settings, prefix, guild, channel, member, roleId);
+  if(manualEmbed){
+    await channel.send({embeds:[manualEmbed],allowedMentions:{users:allowedUsers,roles:roleId?[roleId]:[]}}).catch(()=>{});
   }else{
     const template=settings[prefix+"Message"]||fallback;
     await channel.send({content:fillEventText(template,guild,channel,member,roleId),allowedMentions:{users:allowedUsers,roles:roleId?[roleId]:[]}}).catch(()=>{});
@@ -706,11 +824,8 @@ export async function sendCommunityEventTest(client, guildId, event, userId) {
     if (saved) payload.embeds = [buildSavedCommunityEmbed(saved, guild, null, member)];
     else if (settings.welcomeDmEmbedTitle || settings.welcomeDmEmbedDescription || settings.welcomeDmEmbedImage) {
       const raw = String(settings.welcomeDmEmbedColor || "E8A8D8").replace(/^#/, "");
-      const embed = new EmbedBuilder().setColor(/^[0-9a-f]{6}$/i.test(raw) ? parseInt(raw,16) : 0xE8A8D8);
-      if (settings.welcomeDmEmbedTitle) embed.setTitle(fillEventText(settings.welcomeDmEmbedTitle,guild,null,member).slice(0,256));
-      if (settings.welcomeDmEmbedDescription) embed.setDescription(fillEventText(settings.welcomeDmEmbedDescription,guild,null,member).slice(0,4096));
-      if (settings.welcomeDmEmbedImage) embed.setImage(settings.welcomeDmEmbedImage);
-      payload.embeds = [embed];
+      const embed = buildManualCommunityEmbed(settings, "welcomeDm", guild, null, member);
+      if (embed) payload.embeds = [embed];
     }
     await member.user.send(payload);
     return "Vista previa privada enviada por DM.";
@@ -787,16 +902,8 @@ export async function handleGuildMemberAdd(member) {
         payload.embeds=[buildSavedCommunityEmbed(savedDmEmbed,member.guild,null,member)];
         payload.components=buildSavedEmbedButtonRows(savedDmEmbed,member.guild.id);
       }else{
-        const title=settings.welcomeDmEmbedTitle||"",description=settings.welcomeDmEmbedDescription||"",image=settings.welcomeDmEmbedImage||"";
-        if(title||description||image){
-          const rawColor=String(settings.welcomeDmEmbedColor||"E8A8D8").replace(/^#/,"");
-          const color=/^[0-9a-f]{6}$/i.test(rawColor)?Number.parseInt(rawColor,16):0xE8A8D8;
-          const embed=new EmbedBuilder().setColor(color);
-          if(title)embed.setTitle(replace(title).slice(0,256));
-          if(description)embed.setDescription(replace(description).slice(0,4096));
-          if(image)embed.setImage(image);
-          payload.embeds=[embed];
-        }
+        const manualEmbed = buildManualCommunityEmbed(settings, "welcomeDm", member.guild, null, member);
+        if(manualEmbed) payload.embeds=[manualEmbed];
       }
       await member.user.send(payload);
     } catch (error) {
@@ -1955,6 +2062,16 @@ export async function handleDashboardInteraction(interaction) {
     return true;
   }
 
+  if (interaction.isChatInputCommand() && ["setwelcome", "setgoodbye", "setboost"].includes(interaction.commandName)) {
+    if (!interaction.guild || !isAdmin(interaction.member)) {
+      await interaction.reply({ content: "Necesitas el permiso Gestionar servidor para configurar eventos.", ephemeral: true });
+      return true;
+    }
+    const prefix = interaction.commandName === "setwelcome" ? "welcome" : interaction.commandName === "setgoodbye" ? "goodbye" : "boost";
+    await interaction.reply({ embeds: eventEditorEmbed(interaction.guild.id, prefix), components: eventEditorRows(interaction.guild.id, prefix), ephemeral: true });
+    return true;
+  }
+
   if (interaction.isChatInputCommand() && interaction.commandName === "dashboard") {
     if (!isAdmin(interaction.member)) {
       await interaction.reply({ content: "No tienes permiso para usar este panel.", ephemeral: true });
@@ -2029,14 +2146,57 @@ export async function handleDashboardInteraction(interaction) {
     saveConfig();await interaction.reply({content:"✅ Configuración guardada.",ephemeral:true});return true;
   }
 
-  if (interaction.isButton() && interaction.customId === "molly_dash_edit_message:welcome_dm") {
-    const e=guildSettings("guildEvents",interaction.guild.id),modal=new ModalBuilder().setCustomId("molly_dash_message:welcome_dm").setTitle("Editar bienvenida privada");
-    const fields=[["message","Mensaje privado",e.welcomeDmMessage||"¡Hola {member}! 🌷 Bienvenido/a a {server}.",1800,TextInputStyle.Paragraph],["title","Título del embed",e.welcomeDmEmbedTitle||"",256,TextInputStyle.Short],["description","Descripción del embed",e.welcomeDmEmbedDescription||"",1800,TextInputStyle.Paragraph],["color","Color hexadecimal",e.welcomeDmEmbedColor||"E8A8D8",6,TextInputStyle.Short],["image","URL HTTPS de imagen",e.welcomeDmEmbedImage||"",500,TextInputStyle.Short]];
-    for(const [id,label,value,max,style] of fields){const input=new TextInputBuilder().setCustomId(id).setLabel(label).setStyle(style).setRequired(false).setMaxLength(max);if(value)input.setValue(String(value).slice(0,max));modal.addComponents(new ActionRowBuilder().addComponents(input));}
-    await interaction.showModal(modal);return true;
+  if (interaction.isButton() && interaction.customId.startsWith("molly_dash_edit_message:")) {
+    const target = interaction.customId.split(":")[1];
+    if (["welcome", "goodbye", "boost", "welcome_dm"].includes(target)) {
+      const prefix = target === "welcome_dm" ? "welcomeDm" : target;
+      await interaction.update({ embeds: eventEditorEmbed(interaction.guild.id, prefix), components: eventEditorRows(interaction.guild.id, prefix) });
+      return true;
+    }
+  }
+  if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_event_field:")) {
+    const prefix = interaction.customId.split(":")[1], selectedField = interaction.values[0];
+    if (!["welcome", "welcomeDm", "goodbye", "boost"].includes(prefix) || !eventFieldDefinitions(prefix).some(field => field.value === selectedField)) {
+      await interaction.reply({ content: "Ese campo no está disponible.", ephemeral: true }); return true;
+    }
+    await interaction.update({ embeds: eventEditorEmbed(interaction.guild.id, prefix), components: eventEditorRows(interaction.guild.id, prefix, selectedField) });
+    return true;
+  }
+  if (interaction.isButton() && interaction.customId.startsWith("molly_dash_event_back:")) {
+    const prefix = interaction.customId.split(":")[1];
+    const target = prefix === "welcomeDm" ? "welcome_dm" : prefix;
+    await interaction.update({ embeds: [dashboardEmbed("community", interaction.guild.id)], components: dashboardRows(interaction.guild.id, "community", target) });
+    return true;
+  }
+  if (interaction.isButton() && interaction.customId.startsWith("molly_dash_event_edit:")) {
+    const [, , prefix, fieldName] = interaction.customId.split(":");
+    const field = eventFieldDefinitions(prefix).find(item => item.value === fieldName);
+    if (!field) { await interaction.reply({ content: "Ese campo no está disponible.", ephemeral: true }); return true; }
+    await interaction.deferUpdate();
+    const value = await collectDashboardText(interaction, "Escribe el valor de **" + field.label + "** (" + field.hint + ").", field.max);
+    if (value === null) {
+      await interaction.editReply({ embeds: eventEditorEmbed(interaction.guild.id, prefix), components: eventEditorRows(interaction.guild.id, prefix, fieldName) }).catch(() => {});
+      return true;
+    }
+    if (field.value === "color" && value && !/^#?[0-9a-f]{6}$/i.test(value)) {
+      await interaction.followUp({ content: "El color debe ser hexadecimal de seis caracteres, por ejemplo #E8A8D8.", ephemeral: true }).catch(() => {});
+      await interaction.editReply({ embeds: eventEditorEmbed(interaction.guild.id, prefix), components: eventEditorRows(interaction.guild.id, prefix, fieldName) }).catch(() => {});
+      return true;
+    }
+    if (["image", "thumbnail", "authorIcon"].includes(field.value) && value) {
+      try { if (new URL(value).protocol !== "https:") throw new Error(); }
+      catch { await interaction.followUp({ content: "La imagen debe ser una URL HTTPS válida.", ephemeral: true }).catch(() => {}); await interaction.editReply({ embeds: eventEditorEmbed(interaction.guild.id, prefix), components: eventEditorRows(interaction.guild.id, prefix, fieldName) }).catch(() => {}); return true; }
+    }
+    const settings = guildSettings("guildEvents", interaction.guild.id);
+    settings[field.key] = field.value === "color" && value ? value.replace(/^#/, "").toUpperCase() : value;
+    saveConfig();
+    await interaction.editReply({ embeds: eventEditorEmbed(interaction.guild.id, prefix), components: eventEditorRows(interaction.guild.id, prefix, fieldName) }).catch(() => {});
+    await interaction.followUp({ content: "Campo **" + field.label + "** actualizado. La vista previa ya refleja el cambio.", ephemeral: true }).catch(() => {});
+    return true;
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_edit_message:")) {
     const target=interaction.customId.split(":")[1];
+    if (["welcome", "goodbye", "boost", "welcome_dm"].includes(target)) return true;
     const modal=new ModalBuilder().setCustomId("molly_dash_message:"+target).setTitle("Editar configuración de Molly");
     const addInput=(id,label,value,max=20)=>{
       const input=new TextInputBuilder().setCustomId(id).setLabel(label).setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(max);
