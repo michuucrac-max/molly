@@ -6,6 +6,7 @@ import {
 } from "discord.js";
 import { getSavedEmbed, getSavedEmbeds } from "./embedStorage.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
+import { collectDashboardFields } from "./dashboardInput.js";
 
 const FILE = path.resolve("./tickets-state.json");
 const DEFAULT_TYPES = {
@@ -487,13 +488,18 @@ export async function handleTicketsInteraction(interaction) {
     }
     if (interaction.isStringSelectMenu() && interaction.customId === "molly_ticket_dash_type") {
       const key = interaction.values[0], cfg = cfgFor(interaction.guild.id), item = cfg.types[key];
-      const modal = new ModalBuilder().setCustomId("molly_ticket_dash_type_edit:" + key).setTitle(("Editar " + item.label).slice(0,45));
-      modal.addComponents(
-        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("label").setLabel("Nombre visible").setStyle(TextInputStyle.Short).setMaxLength(80).setValue(item.label).setRequired(true)),
-        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("description").setLabel("Descripción").setStyle(TextInputStyle.Short).setMaxLength(100).setValue(item.description).setRequired(true)),
-        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("emoji").setLabel("Emoji").setStyle(TextInputStyle.Short).setMaxLength(20).setValue(item.emoji || "🎟️").setRequired(true))
-      );
-      await interaction.showModal(modal); return true;
+      if (!item) { await interaction.reply({ content: "Tipo de ticket desconocido.", ephemeral: true }); return true; }
+      const values = await collectDashboardFields(interaction, [
+        { key: "label", label: "nombre visible", maxLength: 80, prompt: "Escribe el nombre visible del tipo de ticket. Actual: " + item.label },
+        { key: "description", label: "descripción", maxLength: 100, prompt: "Escribe una descripción breve. Actual: " + item.description },
+        { key: "emoji", label: "emoji", maxLength: 20, prompt: "Escribe el emoji del tipo de ticket. Actual: " + (item.emoji || "🎟️") }
+      ]);
+      if (!values) { await interaction.editReply({ embeds: [ticketDashboardEmbed(interaction.guild.id)], components: ticketDashboardRows(interaction.guild.id, "types", mode) }).catch(() => {}); return true; }
+      cfg.types[key] = { ...item, label: values.label.trim(), description: values.description.trim(), emoji: values.emoji.trim() || "🎟️" };
+      await save();
+      await interaction.editReply({ embeds: [ticketDashboardEmbed(interaction.guild.id)], components: ticketDashboardRows(interaction.guild.id, "types", mode) }).catch(() => {});
+      await interaction.followUp({ content: "Tipo de ticket actualizado. Pulsa Publicar / actualizar panel para reflejar los cambios.", ephemeral: true }).catch(() => {});
+      return true;
     }
     if (interaction.isModalSubmit() && interaction.customId.startsWith("molly_ticket_dash_type_edit:")) {
       const key = interaction.customId.split(":")[1], cfg = cfgFor(interaction.guild.id);
@@ -504,14 +510,23 @@ export async function handleTicketsInteraction(interaction) {
     }
     if (interaction.isButton() && interaction.customId.startsWith("molly_ticket_dash_builder:")) {
       const target=interaction.customId.split(":")[1], current=target==="panel"?cfgFor(interaction.guild.id).panelCustomEmbed:cfgFor(interaction.guild.id).ticketCustomEmbed;
-      const modal=new ModalBuilder().setCustomId("molly_ticket_dash_builder_modal:"+target).setTitle(target==="panel"?"Diseñar panel de tickets":"Diseñar embed del ticket");
-      modal.addComponents(
-        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("title").setLabel("Título").setStyle(TextInputStyle.Short).setMaxLength(256).setRequired(false).setValue(current?.title||"")),
-        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("description").setLabel("Descripción").setStyle(TextInputStyle.Paragraph).setMaxLength(3500).setRequired(false).setValue(current?.description||"")),
-        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("color").setLabel("Color hexadecimal").setStyle(TextInputStyle.Short).setMaxLength(7).setRequired(false).setValue(current?.color||"E8A8D8")),
-        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("image").setLabel("Imagen HTTPS (opcional)").setStyle(TextInputStyle.Short).setMaxLength(500).setRequired(false).setValue(current?.image||""))
-      );
-      await interaction.showModal(modal); return true;
+      const values=await collectDashboardFields(interaction,[
+        {key:"title",label:"título",maxLength:256,prompt:"Escribe el título del embed (o «limpiar»). Actual: "+(current?.title||"vacío")},
+        {key:"description",label:"descripción",maxLength:1900,prompt:"Escribe la descripción del embed (o «limpiar»). Actual: "+(current?.description||"vacía")},
+        {key:"color",label:"color",maxLength:7,prompt:"Escribe el color hexadecimal, por ejemplo #E8A8D8. Actual: "+(current?.color||"E8A8D8")},
+        {key:"image",label:"imagen",maxLength:500,prompt:"Escribe la URL HTTPS de la imagen (o «limpiar»). Actual: "+(current?.image||"vacía")}
+      ]);
+      if(!values){await interaction.editReply({embeds:[ticketDashboardEmbed(interaction.guild.id)],components:ticketDashboardRows(interaction.guild.id,target+"_embed",mode)}).catch(()=>{});return true;}
+      const color=String(values.color||"E8A8D8").trim().replace(/^#/,"")||"E8A8D8";
+      if(!/^[0-9a-fA-F]{6}$/.test(color)){await interaction.followUp({content:"El color debe ser hexadecimal de seis caracteres.",ephemeral:true}).catch(()=>{});return true;}
+      const image=String(values.image||"").trim();
+      if(image){try{if(new URL(image).protocol!=="https:")throw new Error();}catch{await interaction.followUp({content:"La imagen debe tener una URL HTTPS válida.",ephemeral:true}).catch(()=>{});return true;}}
+      const cfg=cfgFor(interaction.guild.id),value={title:String(values.title||"").trim(),description:String(values.description||"").trim(),color,image};
+      if(target==="panel")cfg.panelCustomEmbed=value;else cfg.ticketCustomEmbed=value;
+      await save();
+      await interaction.editReply({embeds:[ticketDashboardEmbed(interaction.guild.id)],components:ticketDashboardRows(interaction.guild.id,target+"_embed",mode)}).catch(()=>{});
+      await interaction.followUp({content:"Diseño guardado. Publicá o actualizá el panel para aplicar los cambios.",ephemeral:true}).catch(()=>{});
+      return true;
     }
     if (interaction.isModalSubmit() && interaction.customId.startsWith("molly_ticket_dash_builder_modal:")) {
       const target=interaction.customId.split(":")[1],title=interaction.fields.getTextInputValue("title").trim(),description=interaction.fields.getTextInputValue("description").trim(),color=interaction.fields.getTextInputValue("color").trim().replace(/^#/,"")||"E8A8D8",image=interaction.fields.getTextInputValue("image").trim();
