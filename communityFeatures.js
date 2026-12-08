@@ -503,7 +503,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     commands: [
       ["profile","/profile"],["voice","/voice"],["leaderboard","/leaderboard"],["upload-file","/upload-file"],
       ["bump","/bump"],["tag-role","/tag-role"],["rankup","/rankup"],["interactionrole","/interactionrole"],
-      ["giveaway","/giveaway"],["embed","/embed"]
+      ["giveaway","/giveaway"]
     ],
     commands2: [
       ["economy","/economy"],["balance","/balance"],["inventory","/inventory"],["work","/work"],
@@ -701,7 +701,7 @@ export async function registerDashboard(client) {
     // Solo los comandos de acciones sociales se publican globalmente.
     // Todos los comandos administrativos, de comunidad y configuración quedan por servidor.
     const allCommands = [...commands, ticketsSlashCommand, ...prefixSlashCommands, ...economySlashCommands, ...raceSlashCommands, ...socialSlashCommands, ...serverToolSlashCommands, ...moderationSlashCommands, ...interactionSlashCommands, ...engagementSlashCommands, ...automationSlashCommands, ...multiServerSlashCommands];
-    const retiredCommands = new Set(["ban","unban","purge","purgeall","configurar","community-test","recordatorio","imageurl","tagrole","community-setup","serverstatus","bag","crime","daily","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","automod","community","alliance","security","security-config","verification","automation"]);
+    const retiredCommands = new Set(["ban","unban","purge","purgeall","configurar","community-test","recordatorio","imageurl","tagrole","community-setup","serverstatus","bag","crime","daily","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","automod","community","alliance","security","security-config","verification","automation","embed"]);
     // Los módulos funcionales se agregan después del catálogo histórico y, por tanto,
     // su definición es la canónica cuando un nombre aparece más de una vez.
     const commandByName = new Map();
