@@ -12,7 +12,7 @@ store.guilds ||= {};
 let moderationDbLoaded = isDatabaseReady();
 async function ensureModerationStore(){if(moderationDbLoaded||!isDatabaseReady())return;const stored=await getStoredJson("moderation-data.json",null);if(stored&&typeof stored==="object"&&!Array.isArray(stored))store=stored;store.guilds ||= {};moderationDbLoaded=true;}
 async function save(){if(isDatabaseReady())await setStoredJson("moderation-data.json",store);const tmp=FILE+".tmp";fs.writeFileSync(tmp,JSON.stringify(store,null,2));fs.renameSync(tmp,FILE);}
-function dataFor(id){store.guilds[id] ||= {cases:[],warnings:[],logChannelId:null,nextCase:1};const d=store.guilds[id];d.cases ||= [];d.warnings ||= [];d.nextCase ||= 1;return d;}
+function dataFor(id){store.guilds[id] ||= {cases:[],warnings:[],logChannelId:null,nextCase:1};const d=store.guilds[id];d.cases ||= [];d.warnings ||= [];d.warnings=d.warnings.filter(item=>!item.expiresAt||Number(item.expiresAt)>Date.now());d.nextCase ||= 1;return d;}
 const cmd=new SlashCommandBuilder().setName("mod").setDescription("Centro de moderación: sanciones, advertencias, canales y registros.")
 .addSubcommand(s=>s.setName("warn").setDescription("Registrar una advertencia.").addUserOption(o=>o.setName("usuario").setDescription("Miembro").setRequired(true)).addStringOption(o=>o.setName("motivo").setDescription("Motivo").setMaxLength(500).setRequired(true)))
 .addSubcommand(s=>s.setName("warnings").setDescription("Consultar advertencias de un miembro.").addUserOption(o=>o.setName("usuario").setDescription("Miembro").setRequired(true)))
