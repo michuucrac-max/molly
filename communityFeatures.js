@@ -312,6 +312,12 @@ function eventEditorEmbed(guildId, prefix) {
     .setFooter({ text: "Usa el menú para elegir el campo y luego pulsa Editar." });
   const rawColor = String(settings[prefix + "EmbedColor"] || "E8A8D8").replace(/^#/, "");
   const color = /^[0-9a-f]{6}$/i.test(rawColor) ? parseInt(rawColor, 16) : 0xE8A8D8;
+  if (prefix !== "welcomeDm") {
+    overview.addFields(
+      { name: "Canal de publicación", value: settings[prefix + "ChannelId"] ? "<#" + settings[prefix + "ChannelId"] + ">" : "Sin configurar", inline: true },
+      { name: "Rol mencionado", value: settings[prefix + "RoleId"] ? "<@&" + settings[prefix + "RoleId"] + ">" : "Ninguno", inline: true }
+    );
+  }
   const preview = new EmbedBuilder().setColor(color).setTitle("Vista previa · " + (names[prefix] || prefix));
   const title = settings[prefix + "EmbedTitle"];
   const description = settings[prefix + "EmbedDescription"];
