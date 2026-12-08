@@ -559,5 +559,9 @@
   "0.40.83": {
     "title": "Ventana de novedades: desplazamiento completo",
     "description": "• Se rediseña el desplazamiento de la ventana de novedades: ahora se desplaza la tarjeta completa, incluido el título, la versión y el contenido.\\n• Se elimina la barra de desplazamiento interna que podía dejar el encabezado fijo y ocultar parte del texto.\\n• El botón «¡Entendido!» queda al final del contenido y también es accesible al desplazarse.\\n• La ventana se adapta a pantallas de poca altura y permite recorrer todas las novedades."
+  },
+  "0.40.84": {
+    "title": "Banners de servidores corregidos",
+    "description": "• Se corrige el encuadre de los banners en Molly Servers y en las vistas de selección de servidores. Las imágenes y los vídeos ahora ocupan el espacio disponible sin deformarse.\\n• Las portadas que no existen o no se pueden cargar dejan de mostrar un bloque vacío o el rótulo «Portada de…».\\n• La ventana de detalle oculta la sección de banner cuando no hay una portada válida.\\n• Se refuerza la vista previa del banner en el dashboard y la gestión de enlaces multimedia."
   }
 }
