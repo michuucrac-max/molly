@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
+import { collectDashboardText, collectDashboardFields } from "./dashboardInput.js";
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, ChannelSelectMenuBuilder, EmbedBuilder, AttachmentBuilder,
   ModalBuilder, PermissionFlagsBits, TextInputBuilder, TextInputStyle,
@@ -264,33 +265,29 @@ export async function handleEngagementInteraction(i){
   if(!i.guild||!admin(i)){await i.reply({content:"Necesitás Gestionar servidor para editar el formulario.",ephemeral:true});return true;}
   const app=guildData(i.guild.id).application;
   if(i.customId==="molly_apply_editor_add"){
-   const modal=new ModalBuilder().setCustomId("molly_apply_editor_add_modal").setTitle("Agregar pregunta");
-   modal.addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("question").setLabel("Escribí la pregunta").setStyle(TextInputStyle.Paragraph).setMaxLength(1000).setRequired(true)));
-   await i.showModal(modal);return true;
+   const q=await collectDashboardText(i,"Escribe la nueva pregunta del formulario.",1000);
+   if(q===null)return true;
+   if(!q.trim()){await i.followUp({content:"Escribe una pregunta válida.",ephemeral:true}).catch(()=>{});return true;}
+   if(app.questions.length>=40){await i.followUp({content:"El formulario admite hasta 40 preguntas.",ephemeral:true}).catch(()=>{});return true;}
+   app.questions.push(q.trim());app.enabled=true;touchApplication(app);save();await flushEngagementStorage();
+   await i.editReply(editorPayload(app,i.guild.id)).catch(()=>{});
+   await i.followUp({content:"Pregunta agregada al formulario.",ephemeral:true}).catch(()=>{});
+   return true;
   }
   if(i.customId==="molly_apply_editor_details"){
-   const modal=new ModalBuilder().setCustomId("molly_apply_editor_details_modal").setTitle("Editar formulario");
-   modal.addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("title").setLabel("Título del formulario").setStyle(TextInputStyle.Short).setMaxLength(180).setRequired(true).setValue(safe(app.title,180))),new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("description").setLabel("Descripción").setStyle(TextInputStyle.Paragraph).setMaxLength(900).setRequired(false).setValue(safe(app.description,900))));
-   await i.showModal(modal);return true;
+   const values=await collectDashboardFields(i,[
+    {key:"title",label:"título",maxLength:180,prompt:"Escribe el título del formulario. Actual: "+safe(app.title,180)},
+    {key:"description",label:"descripción",maxLength:900,prompt:"Escribe la descripción del formulario."}
+   ]);
+   if(!values)return true;
+   app.title=values.title.trim()||"Formulario de Molly";app.description=values.description.trim()||"Responde con sinceridad.";touchApplication(app);save();await flushEngagementStorage();
+   await i.editReply(editorPayload(app,i.guild.id)).catch(()=>{});
+   await i.followUp({content:"Título y descripción del formulario actualizados.",ephemeral:true}).catch(()=>{});
+   return true;
   }
   if(i.customId==="molly_apply_editor_remove"){app.questions.pop();touchApplication(app);save();await i.update(editorPayload(app,i.guild.id));return true;}
   if(i.customId==="molly_apply_editor_clear"){app.questions=[];app.enabled=false;touchApplication(app);save();await i.update(editorPayload(app,i.guild.id));return true;}
   if(i.customId==="molly_apply_editor_publish"){await publishApplication(i,guildData(i.guild.id));return true;}
- }
- if(i.isModalSubmit()&&i.customId==="molly_apply_editor_add_modal"){
-  if(!i.guild||!admin(i)){await i.reply({content:"No tenés permiso para editar el formulario.",ephemeral:true});return true;}
-  const app=guildData(i.guild.id).application,q=i.fields.getTextInputValue("question").trim();
-  if(!q){await i.reply({content:"Escribí una pregunta válida.",ephemeral:true});return true;}
-  if(app.questions.length>=40){await i.reply({content:"El formulario admite hasta 40 preguntas.",ephemeral:true});return true;}
-  app.questions.push(q);app.enabled=true;touchApplication(app);save();await flushEngagementStorage();
-  await i.reply({...editorPayload(app,i.guild.id),ephemeral:true});
-  return true;
- }
- if(i.isModalSubmit()&&i.customId==="molly_apply_editor_details_modal"){
-  if(!i.guild||!admin(i)){await i.reply({content:"No tenés permiso para editar el formulario.",ephemeral:true});return true;}
-  const app=guildData(i.guild.id).application;app.title=i.fields.getTextInputValue("title").trim()||"Formulario de Molly";app.description=i.fields.getTextInputValue("description").trim()||"Responde con sinceridad.";touchApplication(app);save();await flushEngagementStorage();
-  await i.reply({...editorPayload(app,i.guild.id),ephemeral:true});
-  return true;
  }
  if(i.isButton()&&i.customId.startsWith("molly_apply_decide:")){
   if(!i.guild||!admin(i)){await i.reply({content:"Solo el equipo de administración puede revisar postulaciones.",ephemeral:true});return true;}
@@ -361,13 +358,13 @@ export async function handleEngagementDashboardInteraction(i){
  if(i.isButton()&&i.customId==="molly_engage_dash_apply_publish"){await publishApplication(i,d);return true;}
  if(i.isButton()&&i.customId==="molly_engage_dash_apply_review"){await showReview(i,d.application);return true;}
  if(i.isButton()&&i.customId==="molly_engage_dash_invites_edit"){
-  const m=new ModalBuilder().setCustomId("molly_engage_dash_invites_modal").setTitle("Mensajes de invitaciones");
-  m.addComponents(new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("join").setLabel("Mensaje de entrada").setStyle(TextInputStyle.Paragraph).setMaxLength(1500).setRequired(true).setValue(safe(d.invites.joinMessage,1500))),new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("leave").setLabel("Mensaje de salida").setStyle(TextInputStyle.Paragraph).setMaxLength(1500).setRequired(true).setValue(safe(d.invites.leaveMessage,1500))));
-  await i.showModal(m);return true;
- }
- if(i.isModalSubmit()&&i.customId==="molly_engage_dash_invites_modal"){
-  d.invites.joinMessage=i.fields.getTextInputValue("join");d.invites.leaveMessage=i.fields.getTextInputValue("leave");save();
-  await i.reply({content:"✅ Mensajes de invitaciones guardados.",ephemeral:true});return true;
+  const values=await collectDashboardFields(i,[
+   {key:"join",label:"mensaje de entrada",maxLength:1500,prompt:"Escribe el mensaje que se publicará cuando alguien entre mediante una invitación."},
+   {key:"leave",label:"mensaje de salida",maxLength:1500,prompt:"Escribe el mensaje que se publicará cuando alguien salga del servidor."}
+  ]);
+  if(!values)return true;
+  d.invites.joinMessage=values.join;d.invites.leaveMessage=values.leave;save();await flushEngagementStorage();
+  await i.followUp({content:"Mensajes de invitaciones guardados.",ephemeral:true}).catch(()=>{});return true;
  }
  if(i.isButton()&&i.customId==="molly_engage_dash_invites_toggle"){
   d.invites.enabled=!d.invites.enabled;save();await i.reply({content:"Seguimiento de invitaciones "+(d.invites.enabled?"activado":"desactivado")+".",ephemeral:true});return true;
