@@ -571,5 +571,9 @@
   "0.40.86": {
     "title": "PostgreSQL como almacenamiento principal y estabilidad de Molly",
     "description": "• Se elimina la sincronización periódica de profile.json con GitHub: los perfiles se guardan en PostgreSQL y el respaldo local solo se utiliza como recuperación si falta el documento en la base.\\n• Se retira la descarga de perfiles desde GitHub durante el inicio cuando PostgreSQL no contiene el documento; el respaldo local se migra a PostgreSQL.\\n• Se corrige el temporizador de estados para que se detenga durante el apagado y no intente actualizar la presencia después de destruir el cliente de Discord.\\n• El cierre conserva el vaciado de escrituras pendientes hacia PostgreSQL."
+  },
+  "0.40.87": {
+    "title": "Corrección del enrutamiento de comandos e interacciones",
+    "description": "Se limita el manejador del dashboard a sus botones, menús y comandos de comunidad correspondientes. Los demás comandos Slash ya no pasan por el procesador del panel ni quedan bloqueados por errores de componentes."
   }
 }
