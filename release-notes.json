@@ -579,5 +579,9 @@
   "0.40.88": {
     "title": "Restauración del comando /dashboard",
     "description": "Se implementa el manejador del comando Slash /dashboard, que estaba registrado en Discord pero no tenía una respuesta asociada. El panel ahora se abre de forma privada para miembros con permiso Gestionar servidor."
+  },
+  "0.40.89": {
+    "title": "Corrección del enrutamiento y respuesta del dashboard",
+    "description": "Los comandos Slash dejan de pasar por el procesador de componentes del dashboard. Se añade la ruta explícita de /dashboard y su respuesta privada para administradores del servidor."
   }
 }
