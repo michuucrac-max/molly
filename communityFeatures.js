@@ -1712,7 +1712,7 @@ export async function handleDashboardInteraction(interaction) {
     const command = interaction.commandName;
     if (["setwelcome","setgoodbye","setboost"].includes(command)) {
       const prefix = ({setwelcome:"welcome",setgoodbye:"goodbye",setboost:"boost"})[command];
-      await interaction.reply({embeds:[eventEditorEmbed(interaction.guild.id,prefix)],components:eventEditorRows(interaction.guild.id,prefix),ephemeral:true});
+      await interaction.reply({embeds:eventEditorEmbed(interaction.guild.id,prefix),components:eventEditorRows(interaction.guild.id,prefix),ephemeral:true});
       return true;
     }
     if (command === "security-config") {
