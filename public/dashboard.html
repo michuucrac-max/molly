@@ -48,6 +48,21 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}b
 <div class="form-grid"><div class="field"><label>Canales exentos (IDs separados por coma)</label><input id="mod-exempt-channels" placeholder="ID de canal"></div><div class="field"><label>Roles exentos (IDs separados por coma)</label><input id="mod-exempt-roles" placeholder="ID de rol"></div></div>
 <div class="divider"></div><h3>Protección anti-raid</h3><div class="field"><label><input type="checkbox" id="raid-enabled"> Activar anti-raid</label></div>
 <div class="form-grid"><div class="field"><label>Entradas para activar alerta (3–30)</label><input type="number" id="raid-threshold" min="3" max="30"></div><div class="field"><label>Ventana de entradas (5–60 segundos)</label><input type="number" id="raid-window" min="5" max="60"></div><div class="field"><label>Antigüedad mínima de cuenta (1–168 horas)</label><input type="number" id="raid-age" min="1" max="168"></div><div class="field"><label>Duración del timeout (1–60 minutos)</label><input type="number" id="raid-timeout" min="1" max="60"></div><div class="field"><label>Acción para cuentas recientes</label><select id="raid-action"><option value="alert">Solo registrar alerta</option><option value="timeout">Aplicar timeout</option></select></div></div>
+<div class="divider"></div><h3>Protección contra acciones masivas</h3>
+<div class="form-grid">
+<div class="field"><label><input type="checkbox" id="ban-wave-enabled"> Detectar olas de baneos</label></div>
+<div class="field"><label><input type="checkbox" id="unban-wave-enabled"> Detectar olas de desbaneos</label></div>
+<div class="field"><label>Umbral de baneos (3–30)</label><input type="number" id="ban-wave-threshold" min="3" max="30"></div>
+<div class="field"><label>Ventana de baneos (5–120 s)</label><input type="number" id="ban-wave-window" min="5" max="120"></div>
+<div class="field"><label>Umbral de desbaneos (3–30)</label><input type="number" id="unban-wave-threshold" min="3" max="30"></div>
+<div class="field"><label>Ventana de desbaneos (5–120 s)</label><input type="number" id="unban-wave-window" min="5" max="120"></div>
+<div class="field"><label>Respuesta ante ola de baneos</label><select id="ban-wave-action"><option value="alert">Solo alertar</option><option value="ban_actor">Banear al responsable detectado</option></select></div>
+<div class="field"><label>Respuesta ante ola de desbaneos</label><select id="unban-wave-action"><option value="alert">Solo alertar</option><option value="ban_actor">Banear al responsable detectado</option></select></div>
+</div>
+<p class="muted">La opción de baneo automático es de alto impacto. Solo se activa si la auditoría de Discord identifica al responsable y Molly tiene permisos y jerarquía suficientes. Por defecto solo se generan alertas.</p>
+<div class="divider"></div><h3>Bots no verificados</h3>
+<div class="field"><label>Acción para bots sin insignia verificada</label><select id="unverified-bot-action"><option value="alert">Avisar y registrar</option><option value="kick">Expulsar si no está permitido</option></select></div>
+<div class="field"><label>IDs de bots permitidos (uno por línea)</label><textarea id="allowed-bot-ids" placeholder="ID de bot autorizado"></textarea></div>
 <div class="divider"></div><h3>Registros de moderación</h3><div class="field"><label>Canal de registros (ID de canal de texto)</label><input id="mod-log-channel" placeholder="ID del canal privado de moderación"></div><p class="muted">Los expedientes automáticos y manuales comparten este canal de registros.</p>
 <div class="actions"><button class="btn" id="save-moderation">Guardar configuración</button><button class="btn secondary" id="refresh-moderation">Actualizar datos</button></div><div id="moderation-message" class="message"></div><h3 style="margin-top:24px">Expedientes recientes</h3><div id="moderation-cases" class="notice">Cargando expedientes…</div>
 </section>
