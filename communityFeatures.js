@@ -71,6 +71,7 @@ const DEFAULT_CONFIG = {
 let config = await loadCommunityDocument("community-config.json", CONFIG_PATH, DEFAULT_CONFIG);
 config.chatRevival ||= {}; config.chatRevival.channelIds ||= {};
 config.autoReactions ||= {};
+config.autoReactionSettings ||= {};
 config.verification ||= {};
 config.serverTagRoles ||= {};
 config.guildEvents ||= {};
@@ -1075,6 +1076,16 @@ export async function handleCommunityMessage(message) {
       try { await message.react(rule.emoji); }
       catch (error) { console.error("[MOLLY] No pude aplicar autorreacción:", error.message); }
     }
+  }
+  const mediaRules = config.autoReactionSettings?.[message.guild.id] || [];
+  const hasImage = (message.attachments?.some(file => String(file.contentType || "").startsWith("image/") || /\.(png|jpe?g|gif|webp|avif)(\?|$)/i.test(file.url || "")) || message.embeds?.some(embed => Boolean(embed.image?.url || embed.thumbnail?.url)));
+  const hasFile = Boolean(message.attachments?.size);
+  for (const rule of mediaRules) {
+    if (rule.enabled === false || !Array.isArray(rule.channelIds) || !rule.channelIds.includes(message.channel.id)) continue;
+    const matches = rule.mode === "all" || (rule.mode === "images" && hasImage) || (rule.mode === "files" && hasFile);
+    if (!matches || !rule.emoji) continue;
+    try { await message.react(rule.emoji); }
+    catch (error) { console.error("[MOLLY] No pude aplicar autorreacción por tipo de mensaje:", error.message); }
   }
   const guildState = getGuildState(message.guild.id);
   guildState.lastActivityAt = Date.now();
