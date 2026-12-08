@@ -742,7 +742,7 @@ export async function registerDashboard(client) {
       .filter(command => !globalCommandNames.has(command.name))
       .map(command => ({...command, integration_types:[0], contexts:[0]}));
 
-    // Registrar globalmente las interacciones sociales, la invitación, el trabajo y las razas.
+    // Registrar globalmente las interacciones sociales, la invitación, la economía y las razas.
     const globalRoute = Routes.applicationCommands(client.user.id);
     await rest.put(globalRoute, { body: globalCommands });
     const publishedGlobal = await rest.get(globalRoute);
