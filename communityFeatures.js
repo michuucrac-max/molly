@@ -1698,6 +1698,23 @@ export async function cleanupDiscordPublications(client) {
 
 export async function handleDashboardInteraction(interaction) {
 
+  if (interaction.isChatInputCommand() && interaction.commandName === "dashboard") {
+    if (!interaction.guild) {
+      await interaction.reply({ content: "El dashboard de administración solo está disponible dentro de un servidor.", ephemeral: true });
+      return true;
+    }
+    if (!isAdmin(interaction.member)) {
+      await interaction.reply({ content: "Necesitas el permiso Gestionar servidor para abrir el dashboard.", ephemeral: true });
+      return true;
+    }
+    await interaction.reply({
+      embeds: [dashboardEmbed("general", interaction.guild.id)],
+      components: dashboardRows(interaction.guild.id, "general"),
+      ephemeral: true
+    });
+    return true;
+  }
+
   if (interaction.isChatInputCommand() && interaction.commandName === "automation") {
     if (!interaction.guild || !isAdmin(interaction.member)) {
       await interaction.reply({content:"Necesitas Gestionar servidor para configurar automatizaciones.",ephemeral:true});
