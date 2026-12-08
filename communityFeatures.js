@@ -523,7 +523,7 @@ export async function registerDashboard(client) {
       .filter(command => globalCommandNames.has(command.name))
       .map(command => {
         // Publicar estas acciones como comandos de instalación del servidor para que las vea toda la comunidad.
-        return {...command, integration_types:[0], contexts:[0]};
+        return {...command, integration_types:[0,1], contexts:[0,1,2]};
       });
     const guildCommands = activeCommands
       .filter(command => !globalCommandNames.has(command.name))
