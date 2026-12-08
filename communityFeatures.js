@@ -2422,13 +2422,11 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 Molly • Eliminar interaction role").setDescription("Seleccioná una regla.")],components:[new ActionRowBuilder().addComponents(menu)]});return true;
     }
     const actionForms={
-      rewards:["rewardAdd","Añadir recompensa",[{id:"level",label:"Nivel requerido",max:5},{id:"role",label:"ID del rol",max:20}]],
-      rewardremove:["rewardRemove","Eliminar recompensa",[{id:"level",label:"Nivel a eliminar",max:5}]],
-      recover:["recover","Recuperar niveles",[{id:"channel",label:"ID del canal antiguo",max:20}]],
-      interactionadd:["interactionAdd","Añadir interaction role",[{id:"channel",label:"ID del canal",max:20},{id:"message",label:"ID del mensaje",max:20},{id:"emoji",label:"Emoji",max:50},{id:"role",label:"ID del rol",max:20}]],
-      interactionremove:["interactionRemove","Eliminar interaction role",[{id:"message",label:"ID del mensaje",max:20},{id:"emoji",label:"Emoji",max:50}]],
-      giveawaystart:["giveawayStart","Crear sorteo",[{id:"channel",label:"ID del canal",max:20},{id:"prize",label:"Premio",max:200},{id:"minutes",label:"Duración en minutos",max:6},{id:"winners",label:"Número de ganadores",max:2}]],
-      giveawayend:["giveawayEnd","Finalizar sorteo",[{id:"message",label:"ID del mensaje del sorteo",max:20}]]
+      rewards:[{key:"level",label:"nivel requerido",maxLength:5,prompt:"Escribe el nivel requerido (1 a 10000)."},{key:"role",label:"ID del rol",maxLength:20,prompt:"Escribe el ID del rol que se entregará."}],
+      rewardremove:[{key:"level",label:"nivel",maxLength:5,prompt:"Escribe el nivel cuya recompensa quieres quitar."}],
+      recover:[{key:"channel",label:"canal antiguo",maxLength:20,prompt:"Escribe el ID del canal donde el bot anterior publicaba los niveles."}],
+      giveawaystart:[{key:"channel",label:"canal",maxLength:20,prompt:"Escribe el ID del canal donde se publicará el sorteo."},{key:"prize",label:"premio",maxLength:200,prompt:"Describe el premio del sorteo."},{key:"minutes",label:"duración",maxLength:6,prompt:"Escribe la duración en minutos (1 a 10080)."},{key:"winners",label:"ganadores",maxLength:2,prompt:"Escribe la cantidad de ganadores (1 a 10)."}],
+      giveawayend:[{key:"message",label:"ID del mensaje",maxLength:20,prompt:"Escribe el ID del mensaje del sorteo que quieres finalizar."}]
     };
     const instantActions={rankupdisable:"rankupDisable",multiplierOff:"multiplierOff",interactionlist:"interactionList"};
     if(instantActions[command]){
@@ -2439,12 +2437,61 @@ export async function handleDashboardInteraction(interaction) {
     }
     const form=actionForms[command];
     if(form){
-      const modal=new ModalBuilder().setCustomId("molly_dash_action:"+form[0]).setTitle(form[1]);
-      for(const field of form[2]){
-        const input=new TextInputBuilder().setCustomId(field.id).setLabel(field.label).setStyle(field.paragraph?TextInputStyle.Paragraph:TextInputStyle.Short).setRequired(field.required !== false).setMaxLength(field.max);
-        modal.addComponents(new ActionRowBuilder().addComponents(input));
+      const values=await collectDashboardFields(interaction,form);
+      if(!values)return true;
+      const guild=interaction.guild,guildId=guild.id,bot=guild.members.me;
+      if(command==="rewards"||command==="rewardremove"){
+        const level=Number(values.level);
+        if(!Number.isInteger(level)||level<1||level>10000){await interaction.followUp({content:"El nivel debe ser un número entero entre 1 y 10000.",ephemeral:true}).catch(()=>{});return true;}
+        config.rankRewards ||= {};const rewards=config.rankRewards[guildId] ||= [];
+        if(command==="rewardremove"){config.rankRewards[guildId]=rewards.filter(x=>Number(x.level)!==level);saveConfig();await interaction.followUp({content:"Recompensa del nivel "+level+" eliminada si existía.",ephemeral:true}).catch(()=>{});return true;}
+        const role=await guild.roles.fetch(values.role.trim()).catch(()=>null);
+        if(!role||role.managed||role.id===guildId||!bot||role.position>=bot.roles.highest.position){await interaction.followUp({content:"No puedo asignar ese rol. Comprueba el ID y la jerarquía de Molly.",ephemeral:true}).catch(()=>{});return true;}
+        const existing=rewards.find(x=>Number(x.level)===level);if(existing)existing.roleId=role.id;else rewards.push({level,roleId:role.id});
+        rewards.sort((a,b)=>a.level-b.level);saveConfig();await interaction.followUp({content:"Recompensa guardada: nivel "+level+" → "+role,ephemeral:true}).catch(()=>{});return true;
       }
-      await interaction.showModal(modal);return true;
+      if(command==="recover"){
+        const channel=await guild.channels.fetch(values.channel.trim()).catch(()=>null);
+        if(!channel?.messages){await interaction.followUp({content:"No encontré un canal válido con ese ID.",ephemeral:true}).catch(()=>{});return true;}
+        const messages=await channel.messages.fetch({limit:100}).catch(()=>null);
+        if(!messages){await interaction.followUp({content:"No pude leer ese canal. Revisa permisos.",ephemeral:true}).catch(()=>{});return true;}
+        const imports=new Map();
+        for(const oldMessage of messages.values()){
+          if(!oldMessage.author.bot)continue;
+          const body=[oldMessage.content,...oldMessage.embeds.map(e=>[e.title,e.description,...(e.fields||[]).map(x=>x.value)].join(" "))].join(" ");
+          const match=body.match(/(?:level|nivel|rank|rango)\s*[:#-]?\s*(\d{1,5})/i);if(!match)continue;
+          let user=oldMessage.mentions.users.first();
+          if(!user&&oldMessage.reference?.messageId){const replied=await oldMessage.channel.messages.fetch(oldMessage.reference.messageId).catch(()=>null);user=replied?.author?.bot?null:replied?.author||null;}
+          if(!user){const id=body.match(/<@!?(\d{17,20})>|\b(\d{17,20})\b/),uid=id?.[1]||id?.[2];if(uid)user=await interaction.client.users.fetch(uid).catch(()=>null);}
+          if(user&&!user.bot)imports.set(user.id,Math.max(imports.get(user.id)||0,Number(match[1])));
+        }
+        let imported=0;
+        for(const [userId,level] of imports){
+          setGuildLevel(guildId,userId,level);imported++;
+          const member=await guild.members.fetch(userId).catch(()=>null);
+          if(member&&bot)for(const reward of (config.rankRewards?.[guildId]||[]).filter(x=>Number(x.level)<=level)){
+            const role=await guild.roles.fetch(reward.roleId).catch(()=>null);
+            if(role&&!role.managed&&role.position<bot.roles.highest.position&&!member.roles.cache.has(role.id))await member.roles.add(role,"Recompensa por nivel importado").catch(()=>{});
+          }
+        }
+        config.rankupRecovery ||= {};config.rankupRecovery[guildId]={channelId:channel.id,lastImportedAt:Date.now()};saveConfig();
+        await interaction.followUp({content:"Importación terminada: "+imported+" usuarios actualizados.",ephemeral:true}).catch(()=>{});return true;
+      }
+      if(command==="giveawaystart"){
+        const channel=await guild.channels.fetch(values.channel.trim()).catch(()=>null),prize=values.prize.trim(),minutes=Number(values.minutes),winners=Number(values.winners||1);
+        if(!channel?.isTextBased()||!prize||!Number.isInteger(minutes)||minutes<1||minutes>10080||!Number.isInteger(winners)||winners<1||winners>10){await interaction.followUp({content:"Revisa el canal, premio, duración (1–10080) y ganadores (1–10).",ephemeral:true}).catch(()=>{});return true;}
+        const endsAt=Date.now()+minutes*60000;
+        const embed=new EmbedBuilder().setColor(0xE8A8D8).setTitle("Sorteo: "+prize).setDescription("Pulsa el botón para participar.\nGanadores: **"+winners+"**\nFinaliza: <t:"+Math.floor(endsAt/1000)+":R>\nParticipantes: **0**");
+        const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_giveaway_join:pending").setLabel("Participar (0)").setStyle(ButtonStyle.Success));
+        const sent=await channel.send({embeds:[embed],components:[row]});
+        row.components[0].setCustomId("molly_giveaway_join:"+sent.id);await sent.edit({components:[row]});
+        config.giveaways ||= {};const list=config.giveaways[guildId] ||= [];list.push({messageId:sent.id,channelId:channel.id,prize,endsAt,winners,entrants:[],ended:false});saveConfig();
+        await interaction.followUp({content:"Sorteo publicado en "+channel+".",ephemeral:true}).catch(()=>{});return true;
+      }
+      if(command==="giveawayend"){
+        const result=await finishGiveaway(guild,values.message.trim());
+        await interaction.followUp({content:result||"No encontré ese sorteo activo.",ephemeral:true}).catch(()=>{});return true;
+      }
     }
     const descriptions={
       help:"Muestra la ayuda de Molly.",profile:"Consulta tu perfil o el de otro usuario.",ping:"Comprueba la latencia.",invite:"Obtiene el enlace de invitación.",
