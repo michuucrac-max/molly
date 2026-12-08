@@ -720,8 +720,11 @@ export async function registerDashboard(client) {
     const globalCommands = activeCommands
       .filter(command => globalCommandNames.has(command.name))
       .map(command => {
-        // Publicar estas acciones como comandos de instalación del servidor para que las vea toda la comunidad.
-        return {...command, integration_types:[0,1], contexts:[0,1,2]};
+        // Estos comandos son globales para TODOS los miembros de los servidores donde Molly está instalada.
+        // No incluir USER_INSTALL: Discord muestra las aplicaciones instaladas por usuario únicamente
+        // a la persona que las autorizó. La instalación compartida debe ser GUILD_INSTALL.
+        // Limitar el contexto a GUILD evita que una instalación personal habilite una variante privada.
+        return {...command, integration_types:[0], contexts:[0]};
       });
     const guildCommands = activeCommands
       .filter(command => !globalCommandNames.has(command.name))
