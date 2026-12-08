@@ -295,6 +295,17 @@ async function authorizeGuild(client, session, guildId) {
   if (!snowflake(guildId) || !(session.managedGuildIds || []).includes(String(guildId))) return null;
   return client.guilds.cache.get(String(guildId)) || null;
 }
+async function authorizeGuildMember(client, session, guildId) {
+  if (!snowflake(String(guildId)) || !snowflake(String(session?.user?.id || ""))) return null;
+  const guild = client.guilds.cache.get(String(guildId));
+  if (!guild) return null;
+  try {
+    const member = await guild.members.fetch({ user: String(session.user.id), force: true });
+    return member?.user?.id === String(session.user.id) ? guild : null;
+  } catch {
+    return null;
+  }
+}
 async function authorizeFormGuild(client, session, guildId) {
   if (!snowflake(guildId) || !session?.user?.id) return null;
   const guild=client.guilds.cache.get(String(guildId));
@@ -1052,9 +1063,7 @@ export function mountWebPortal(app, client) {
         }
         // La lista de selección solo incluye servidores donde el bot está presente.
         if (!guild) continue;
-        const icon = guild.icon
-          ? guild.iconURL({ size: 128 })
-          : item.icon ? "https://cdn.discordapp.com/icons/" + guildId + "/" + item.icon + ".png?size=128" : null;
+        const icon = guild.iconURL({ size: 128, extension: "png" });
         const banner = guild.bannerURL?.({ size: 1024, extension: "png" }) || null;
         guilds.push({
           id: guildId,
@@ -2069,13 +2078,16 @@ export function mountWebPortal(app, client) {
   });
 
   app.get("/api/servers/:guildId/bump-status", requireSession, async (req, res) => {
-    const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
-    if (!guild) return res.status(403).json({ error: "No podés administrar este servidor ahora." });
+    const guild = await authorizeGuildMember(client, req.mollySession, req.params.guildId);
+    if (!guild) return res.status(403).json({ error: "Para consultar el bump tenés que pertenecer a este servidor." });
     const directory = await loadDirectory();
     const item = directory.servers[guild.id];
-    const lastBumpAt = Number(item?.lastBumpAt) || 0;
+    if (!item?.verifiedAt || String(item.guildId || "") !== guild.id) {
+      return res.status(404).json({ registered: false, error: "Este servidor no está publicado en Molly Servers." });
+    }
+    const lastBumpAt = Number(item.lastBumpAt) || 0;
     const remainingMs = lastBumpAt ? Math.max(0, BUMP_COOLDOWN - (Date.now() - lastBumpAt)) : 0;
-    return res.json({ registered: Boolean(item?.verifiedAt), bumpCount: Number(item?.bumpCount) || 0, lastBumpAt: lastBumpAt || null, remainingMs, nextBumpAt: lastBumpAt ? lastBumpAt + BUMP_COOLDOWN : null });
+    return res.json({ registered: true, lastBumpAt: lastBumpAt || null, remainingMs, nextBumpAt: lastBumpAt ? lastBumpAt + BUMP_COOLDOWN : null });
   });
 
   app.get("/api/servers/:guildId", async (req, res) => {
@@ -2086,7 +2098,7 @@ export function mountWebPortal(app, client) {
     const guild = client.guilds.cache.get(guildId);
     if (!item?.verifiedAt || !guild) return res.status(404).json({ error: "Este servidor no tiene una ficha pública disponible." });
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
-    return res.json({ id: guild.id, name: guild.name, icon: guild.iconURL({ size: 256 }) || "https://cdn.discordapp.com/embed/avatars/" + (Number(guild.id.slice(-1)) % 6) + ".png", discordBanner: guild.bannerURL?.({ size: 1024, extension: "png" }) || null, memberCount: guild.memberCount, description: item.description || "", invite: item.invite || "", website: item.website || "", banner: item.banner || item.bannerUrl || item.bannerURL || "", bannerType: mediaKind(item.banner || item.bannerUrl || item.bannerURL || ""), tags: item.tags || [], category: item.category || "community", language: item.language || "es", bumpCount: Number(item.bumpCount) || 0, verifiedAt: item.verifiedAt || null });
+    return res.json({ id: guild.id, name: guild.name, icon: guild.iconURL({ size: 256 }) || "https://cdn.discordapp.com/embed/avatars/" + (Number(guild.id.slice(-1)) % 6) + ".png", discordBanner: guild.bannerURL?.({ size: 1024, extension: "png" }) || null, memberCount: guild.memberCount, description: item.description || "", invite: item.invite || "", website: item.website || "", banner: item.banner || item.bannerUrl || item.bannerURL || "", bannerType: mediaKind(item.banner || item.bannerUrl || item.bannerURL || ""), tags: item.tags || [], category: item.category || "community", language: item.language || "es", verifiedAt: item.verifiedAt || null });
   });
 
   app.get("/api/servers", async (_req, res) => {
@@ -2098,7 +2110,7 @@ export function mountWebPortal(app, client) {
         id: guild.id, name: guild.name, icon: guild.iconURL({ size: 128 }) || "https://cdn.discordapp.com/embed/avatars/" + (Number(guild.id.slice(-1)) % 6) + ".png",
         memberCount: guild.memberCount, description: item.description,
         invite: item.invite, tags: item.tags, category: item.category || "community", language: item.language || "es", website: item.website,
-        banner: item.banner || item.bannerUrl || item.bannerURL || "", bannerType: mediaKind(item.banner || item.bannerUrl || item.bannerURL || ""), bumpCount: item.bumpCount || 0, lastBumpAt: item.lastBumpAt || null, verifiedAt: item.verifiedAt || null
+        banner: item.banner || item.bannerUrl || item.bannerURL || "", bannerType: mediaKind(item.banner || item.bannerUrl || item.bannerURL || ""), lastBumpAt: item.lastBumpAt || null, verifiedAt: item.verifiedAt || null
       };
     });
     servers.sort((a, b) => Number(b.lastBumpAt || 0) - Number(a.lastBumpAt || 0));
@@ -2219,15 +2231,18 @@ export function mountWebPortal(app, client) {
 
   app.post("/api/servers/:guildId/bump", requireSession, async (req, res) => {
     if (!requireCsrf(req, res, req.mollySession)) return;
-    const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
-    if (!guild) return res.status(403).json({ error: "No podés hacer bump de este servidor desde esta cuenta." });
+    const guild = await authorizeGuildMember(client, req.mollySession, req.params.guildId);
+    if (!guild) return res.status(403).json({ error: "Solo los miembros de este servidor pueden hacerle bump desde Molly." });
     const directory = await loadDirectory();
     const item = directory.servers[guild.id];
-    if (!item || !item.verifiedAt) return res.status(404).json({ error: "Primero registrá este servidor en Molly Servers." });
+    if (!item?.verifiedAt || String(item.guildId || "") !== guild.id) {
+      return res.status(404).json({ error: "Este servidor todavía no está publicado en Molly Servers." });
+    }
     const result = await recordServerBump(guild.id, req.mollySession.user.id, "web");
-    if (!result.ok && result.remainingMs) return res.status(429).json({ error: "Este servidor ya hizo bump. Podés volver a hacerlo en " + Math.ceil(result.remainingMs / 60000) + " minutos.", remainingMs: result.remainingMs });
+    if (!result.ok && result.remainingMs) return res.status(429).json({ error: "Este servidor ya recibió un bump. Podés volver a destacarlo en " + Math.ceil(result.remainingMs / 60000) + " minutos.", remainingMs: result.remainingMs });
+    if (!result.ok && result.error === "not_registered") return res.status(404).json({ error: "Este servidor no está publicado en Molly Servers." });
     if (!result.ok) return res.status(503).json({ error: "Oops, no pudimos registrar el bump. Intentá de nuevo." });
-    res.json({ ok: true, nextBumpAt: result.nextBumpAt });
+    return res.json({ ok: true, nextBumpAt: result.nextBumpAt });
   });
 }
 
@@ -2273,7 +2288,7 @@ export async function recordServerBump(guildId, userId, source = "discord") {
   if (!guild) return { ok: false, error: "bot_not_in_server" };
   const directory = await loadDirectory();
   const item = directory.servers[String(guildId)];
-  if (!item || !item.verifiedAt) return { ok: false, error: "not_registered" };
+  if (!item?.verifiedAt || String(item.guildId || "") !== String(guildId)) return { ok: false, error: "not_registered" };
   const now = Date.now();
   const last = Number(item.lastBumpAt) || 0;
   const remainingMs = BUMP_COOLDOWN - (now - last);
