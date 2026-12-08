@@ -526,17 +526,18 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
       new ButtonBuilder().setCustomId("molly_dashboard_open_counters").setLabel("Contadores").setStyle(ButtonStyle.Secondary),
       new ButtonBuilder().setCustomId("molly_dashboard_open_counting").setLabel("Juego de conteo").setStyle(ButtonStyle.Secondary)
     );
-    return [categorySelect, actions];
+    return [categorySelect, commandSelect, actions];
   }
   if (category === "community" || category === "xp" || category === "security") {
     const targets = category === "community"
-      ? [{label:"Canal de bienvenida",value:"welcome"},{label:"Modalidad de bienvenida",value:"welcome_mode"},{label:"Mensaje privado de bienvenida",value:"welcome_dm"},{label:"Canal de despedida",value:"goodbye"},{label:"Canal de boosts",value:"boost"},{label:"Canal de logs",value:"logs"},{label:"Rol para bienvenida",value:"welcome_role"},{label:"Rol para despedida",value:"goodbye_role"},{label:"Rol para boosts",value:"boost_role"},{label:"Usar embed guardado en bienvenida",value:"welcome_embed"},{label:"Usar embed guardado en bienvenida privada",value:"welcome_dm_embed"},{label:"Postulaciones / Apply",value:"apply"},{label:"Invitaciones",value:"invites"},{label:"Usar embed guardado en despedida",value:"goodbye_embed"},{label:"Usar embed guardado en boosts",value:"boost_embed"}]
+      ? [{label:"Canal de bienvenida",value:"welcome"},{label:"Sistema de alianzas",value:"alliances"},{label:"Modalidad de bienvenida",value:"welcome_mode"},{label:"Mensaje privado de bienvenida",value:"welcome_dm"},{label:"Canal de despedida",value:"goodbye"},{label:"Canal de boosts",value:"boost"},{label:"Canal de logs",value:"logs"},{label:"Rol para bienvenida",value:"welcome_role"},{label:"Rol para despedida",value:"goodbye_role"},{label:"Rol para boosts",value:"boost_role"},{label:"Usar embed guardado en bienvenida",value:"welcome_embed"},{label:"Usar embed guardado en bienvenida privada",value:"welcome_dm_embed"},{label:"Postulaciones / Apply",value:"apply"},{label:"Invitaciones",value:"invites"},{label:"Usar embed guardado en despedida",value:"goodbye_embed"},{label:"Usar embed guardado en boosts",value:"boost_embed"}]
       : category === "xp"
         ? [{label:"Canal de rankup",value:"rankup"},{label:"Canal de consejos",value:"thoughts"},{label:"Multiplicador XP",value:"multiplier"}]
         : [{label:"Centro de seguridad y moderación",value:"security_center"},{label:"Canal trampa",value:"trap"},{label:"Acción Honeypot",value:"trap_action"},{label:"Días de historial al banear",value:"trap_days"},{label:"Ajustes CAPTCHA",value:"captcha_settings"},{label:"Canal CAPTCHA",value:"verification_channel"},{label:"Rol CAPTCHA",value:"verification_role"},{label:"Rol temporal al entrar",value:"verification_temp_role"},{label:"Rol final al vencer",value:"verification_final_role"},{label:"Rol que se quita al verificar",value:"verification_remove_role"},{label:"Duración del rol temporal",value:"verification_duration"},{label:"Rol por etiqueta",value:"tagrole_role"},{label:"Desactivar rol por etiqueta",value:"tagrole_disable"},{label:"Registro de AutoMod nativo",value:"automod_logs"}];
     const targetRow = new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder().setCustomId("molly_dash_channel_target").setPlaceholder("Qué quieres configurar").addOptions(targets)
     );
+    if(category==="community"&&target==="alliances")return [categorySelect,targetRow,...allianceDashboardRows(guildId)];
     if (category === "security" && target === "security_center") {
       const panelRow = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dashboard_open_mod").setLabel("Abrir centro de seguridad y moderación").setEmoji("🛡️").setStyle(ButtonStyle.Primary));
       return [categorySelect, targetRow, panelRow];
