@@ -190,7 +190,7 @@
             "stars": 0,
             "stats": {
                 "commands": 3,
-                "messages": 3,
+                "messages": 4,
                 "summaries": 0
             },
             "social": {
@@ -198,9 +198,9 @@
             },
             "guildStats": {
                 "1338123677203562537": {
-                    "xp": 35,
+                    "xp": 55,
                     "level": 0,
-                    "messages": 2
+                    "messages": 3
                 },
                 "1499531266784231495": {
                     "xp": 17,
