@@ -190,7 +190,7 @@
             "stars": 0,
             "stats": {
                 "commands": 3,
-                "messages": 9,
+                "messages": 10,
                 "summaries": 0
             },
             "social": {
@@ -203,9 +203,9 @@
                     "messages": 7
                 },
                 "1499531266784231495": {
-                    "xp": 39,
+                    "xp": 51,
                     "level": 0,
-                    "messages": 2
+                    "messages": 3
                 }
             },
             "interactions": {
