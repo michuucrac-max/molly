@@ -825,7 +825,7 @@ client.on(
             }
         };
 
-        if (interaction.isChatInputCommand() && interaction.commandName !== "dashboard" &&
+        if (interaction.isChatInputCommand() && interaction.guildId && interaction.commandName !== "dashboard" &&
             !isSlashCommandEnabled(interaction.guildId, interaction.commandName)) {
             await interaction.reply({ content: "⚙️ Este comando está desactivado en este servidor. Un administrador puede activarlo desde /dashboard.", ephemeral: true });
             return;
