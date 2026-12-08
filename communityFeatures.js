@@ -1797,7 +1797,7 @@ export async function handleDashboardInteraction(interaction) {
     await interaction.update({embeds:[dashboardEmbed(category,interaction.guild.id)],components:dashboardRows(interaction.guild.id,category,target)});
     return true;
   }
-  if (interaction.isRoleSelectMenu() && interaction.customId.startsWith("molly_dash_event_editor_role:")) {
+  if (interaction.isRoleSelectMenu() && interaction.customId.startsWith("molly_dash_event_role:")) {
     const target=interaction.customId.split(":")[1], roleId=interaction.values[0];
     const role=await interaction.guild.roles.fetch(roleId).catch(()=>null), bot=interaction.guild.members.me;
     if(!role || role.managed || role.id===interaction.guild.id || !bot || role.position>=bot.roles.highest.position){
