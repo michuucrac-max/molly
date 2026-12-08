@@ -1048,5 +1048,9 @@
   "0.40.95": {
     "title": "Comandos globales disponibles en mensajes directos",
     "description": "• Las interacciones sociales, /race y /invite ahora admiten instalación de usuario y contextos de DM, además de servidores.\n• Se ajustan las respuestas privadas: en el DM directo con Molly se muestran como mensajes normales, y en servidores conservan su carácter efímero.\n• Se mantiene /work limitado a servidores porque su economía y progreso son independientes por servidor.\n• El control de comandos desactivados por servidor ahora solo se aplica cuando la interacción procede realmente de un servidor."
+  },
+  "0.40.96": {
+    "title": "Economía global disponible en mensajes directos",
+    "description": "• La economía utiliza una única cartera por usuario: saldo, inventario, empleo, mejoras, potenciadores y enfriamientos se comparten entre todos los servidores y los mensajes directos.\n• Los comandos de economía y empleo admiten instalación personal y contextos privados, además de servidores.\n• Las actividades interactivas pueden iniciarse y completarse desde mensajes directos sin perder el progreso.\n• El mercado y los ajustes que dependen de canales o permisos del servidor continúan requiriendo un servidor.\n• Se eliminan los registros por servidor de los comandos de economía para evitar duplicados."
   }
 }
