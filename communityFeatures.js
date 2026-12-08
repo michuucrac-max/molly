@@ -497,7 +497,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     general: [["help","/help"],["dashboard","/dashboard"],["profile","/profile"],["ping","/ping"],["invite","/invite"]],
     server: [["register","/register"],["bump","/bump"],["bump-reminder","/bump-reminder"],["serverstatus","/serverstatus"]],
     xp: [["rankup","/rankup"],["rankupdisable","Desactivar rankup"],["rewards","Añadir recompensa"],["rewardremove","Eliminar recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador"],["recover","Recuperar niveles"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["afk","m;afk"],["tip","m;tip"]],
-    community: [["community","/community"],["alliances","Sistema de alianzas"],["interactionadd","Añadir interaction role"],["interactionremove","Eliminar interaction role"],["interactionlist","Ver interaction roles"],["apply","/apply setup"],["invites","/invites configurar"]],
+    community: [["comunidad","/comunidad"],["alliances","Sistema de alianzas"],["interactionadd","Añadir interaction role"],["interactionremove","Eliminar interaction role"],["interactionlist","Ver interaction roles"],["apply","/apply setup"],["invites","/invites configurar"]],
     security: [["security_center","Centro de seguridad y moderación"]],
     tools: [["autoreact","Autorreacciones"],["placeholders","Placeholders"]],
     commands: [
@@ -553,6 +553,12 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
       return [categorySelect,targetRow,editRow];
     }
     return [categorySelect,targetRow,toggles];
+  }
+  if (category === "server") {
+    const directoryRow = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setLabel("Abrir Molly Servers").setStyle(ButtonStyle.Link).setURL("https://molly.go.altare.global/servers")
+    );
+    return [categorySelect, directoryRow];
   }
   if (category === "community_plus") {
     return [categorySelect, new ActionRowBuilder().addComponents(
