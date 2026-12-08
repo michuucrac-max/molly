@@ -79,7 +79,7 @@ import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
 import { handleModerationSlash, handleModerationComponent, openModerationPanel } from "./moderationFeatures.js";
 import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionLibraryMessage, initializeInteractionLibrary, backfillInteractionLibrary } from "./interactionFeatures.js";
-import { handleAutoModerationMessage, handleAutoModerationMemberAdd } from "./automodFeatures.js";
+import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationBanChange } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
 import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove } from "./multiServerFeatures.js";
@@ -732,6 +732,7 @@ client.on(Events.GuildMemberRemove, async member => {
 });
 client.on(Events.GuildBanAdd, async ban => {
     try { await handleServerToolsBanChange(ban.guild); } catch (error) { console.error("[MOLLY] Error actualizando contador de baneos:", error); }
+    try { await handleAutoModerationBanChange(ban.guild, ban.user.id, "ban"); } catch (error) { console.error("[MOLLY][ANTIRAID] Error revisando ola de baneos:", error); }
 });
 client.on(Events.AutoModerationActionExecution, async execution => {
     try { await handleAutoModerationAction(execution); }
@@ -740,6 +741,7 @@ client.on(Events.AutoModerationActionExecution, async execution => {
 
 client.on(Events.GuildBanRemove, async ban => {
     try { await handleServerToolsBanChange(ban.guild); } catch (error) { console.error("[MOLLY] Error actualizando contador de baneos:", error); }
+    try { await handleAutoModerationBanChange(ban.guild, ban.user.id, "unban"); } catch (error) { console.error("[MOLLY][ANTIRAID] Error revisando ola de desbaneos:", error); }
 });
 client.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {
     try { await handleServerToolsMemberUpdate(oldMember, newMember); await handleGuildMemberUpdate(oldMember, newMember); }
