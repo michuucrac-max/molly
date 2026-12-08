@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.76**
+**Versión actual: 0.40.80**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -78,7 +78,24 @@ Cada acción social tiene su propio comando Slash (`/hug`, `/kiss`, `/pat`, `/cu
 Las acciones actualizan el registro central del perfil de Molly, de modo que sus estadísticas quedan disponibles en Discord y en la web.
 ## Seguridad
 
-AutoMod y anti-raid se configuran por servidor. Antes de activar reglas estrictas, revisa los umbrales y las excepciones. Las acciones automáticas se registran en expedientes de moderación. Comprueba que Molly tenga permisos suficientes y que su rol esté por encima de los roles que deba gestionar.
+AutoMod y las protecciones anti-raid se configuran por servidor desde el centro unificado de Discord y el dashboard web. El filtrado de mensajes usa un único motor para evitar duplicar el anti-spam: detecta invitaciones, enlaces fuera de lista, palabras bloqueadas, menciones excesivas, mayúsculas, mensajes repetidos y flood de archivos. Las infracciones quedan registradas como advertencias automáticas con vencimiento de 30 días y pueden escalar a timeout según el umbral.
+
+La protección anti-raid detecta entradas en ráfaga y cuentas recientes. También puede vigilar olas de baneos y desbaneos mediante los registros de auditoría de Discord, y detectar bots sin insignia verificada con una lista de bots permitidos. La detección de olas y bots necesita el permiso **Ver registro de auditoría**; las acciones automáticas dependen además de los permisos y de la jerarquía de roles. El modo predeterminado para olas es solo alertar; el baneo del responsable es opcional y debe activarse conscientemente.
+
+El CAPTCHA disponible actualmente utiliza un código privado de un solo uso en Discord, con expiración e intentos limitados. Los estilos web y visuales adicionales todavía no están implementados. La protección DDoS de red no puede ejecutarse desde un bot de Discord: requiere reglas y mitigación del proveedor de hosting/CDN. Molly puede complementar esa capa con controles de aplicación, límites de solicitudes y registros.
+
+El constructor de embeds admite botones de enlace HTTPS, accesos a canales, respuestas privadas con mensajes o embeds, mensajes directos y asignación de roles. Los roles se validan para que Molly solo pueda entregar roles que estén por debajo de su propio rol y no sean administrados por integraciones.
+
+## Versión 0.40.80
+
+- Se unifica el filtrado anti-spam de Molly en un solo motor para evitar acciones duplicadas.
+- AutoMod detecta mensajes repetidos, flood de archivos, enlaces no permitidos, invitaciones, palabras bloqueadas, exceso de menciones y mayúsculas.
+- Las infracciones de AutoMod se integran en los expedientes y en las advertencias con vencimiento de 30 días.
+- Se incorporan detección de olas de baneos y desbaneos mediante auditoría, y detección de bots no verificados con lista de permitidos.
+- El dashboard web y el centro de seguridad de Discord incorporan controles para las nuevas protecciones.
+- Los botones del constructor de embeds pueden asignar roles con validación de jerarquía.
+- El CAPTCHA web y otros estilos de desafío quedan pendientes; la verificación actual continúa mediante código privado en Discord.
+- Se actualizan este README y el manual web. La mitigación DDoS de red sigue dependiendo del proveedor de hosting/CDN.
 
 ## Desarrollo
 
