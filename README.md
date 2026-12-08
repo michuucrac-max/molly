@@ -43,7 +43,7 @@ En Seguridad y moderación hay un único centro privado con tres vistas: accione
 - `/mod`: moderación manual, advertencias, sanciones, roles y expedientes.
 - `/rankup`: XP, anuncios, recompensas por nivel, multiplicadores e importación.
 - `/tag-role`, `/interactionrole` y `/giveaway`: roles por etiqueta, reacciones con roles y sorteos.
-- `/embed` y `/autoreact`: creador de embeds y autorreacciones.
+- `/autoreact`: autorreacciones por palabras y reglas de contenido. El constructor de embeds se abre desde Herramientas en los dashboards.
 - `/counter` y `/counting`: contadores y juego de conteo.
 - `/tickets`, `/apply` e `/invites`: tickets, formularios e invitaciones.
 - `/register` y `/bump`: registrar y destacar el servidor en Molly Servers.
