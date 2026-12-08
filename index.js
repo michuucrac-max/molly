@@ -839,8 +839,8 @@ client.on(
             (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() || interaction.isModalSubmit()) &&
             (customId.startsWith("molly_dash_") || (interaction.isButton() && customId.startsWith("molly:embed:")));
         const isDashboardCommand =
-            (interaction.isChatInputCommand() && ["dashboard", "automation", "community", "community-test", "setwelcome", "setgoodbye", "setboost", "security-config", "tag-role", "rankup", "interactionrole", "giveaway"].includes(interaction.commandName)) ||
-            (interaction.isAutocomplete() && interaction.commandName === "community");
+            (interaction.isChatInputCommand() && ["dashboard", "automation", "comunidad", "seguridad", "experiencia", "servidor", "herramientas", "tickets", "economia", "social", "security-config", "tag-role", "rankup", "interactionrole", "giveaway"].includes(interaction.commandName)) ||
+            false;
 
         if (isDashboardComponent || isDashboardCommand) {
             if (await runInteractionHandler("dashboard", handleDashboardInteraction)) return;
