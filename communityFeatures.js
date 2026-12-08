@@ -1661,7 +1661,7 @@ export async function handleDashboardInteraction(interaction) {
   if(interaction.isButton()&&interaction.customId==="molly_dash_alliance_edit"){
     const a=config.alliances?.[interaction.guild.id]||{};
     const values=await collectDashboardFields(interaction,[
-      {key:"messageTemplate",label:"mensaje",maxLength:1800,prompt:"Escribe el mensaje que se publicará al recibir una plantilla. Placeholders: {alliance}, {allianceLink}, {allianceDescription}, {allianceOwner}, {allianceOwnerName}, {allianceMembers}, {allianceRole}, {allianceSubmittedBy}, {allianceServerId}, {allianceStatus}, {allianceCreatedAt}."},
+      {key:"messageTemplate",label:"mensaje",maxLength:1800,prompt:"Escribe el mensaje que se publicará al recibir una plantilla. Placeholders: {alliance}, {allianceName}, {allianceLink}, {allianceInvite}, {allianceDescription}, {allianceWebsite}, {allianceCategory}, {allianceLanguage}, {allianceTags}, {allianceOwner}, {allianceOwnerName}, {allianceOwnerId}, {allianceMembers}, {allianceMemberCount}, {allianceRole}, {allianceSubmittedBy}, {allianceServerId}, {allianceServerName}, {allianceChannel}, {allianceStatus}, {allianceCreatedAt}, {allianceDate}."},
       {key:"embedTitle",label:"título del embed",maxLength:256,prompt:"Escribe el título del embed. Puedes usar los mismos placeholders."},
       {key:"embedDescription",label:"descripción del embed",maxLength:4096,prompt:"Escribe la descripción del embed. Puedes usar los mismos placeholders."},
       {key:"embedFooter",label:"footer",maxLength:2048,prompt:"Escribe el footer del embed."},
