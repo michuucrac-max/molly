@@ -1040,5 +1040,9 @@
   "0.40.93": {
     "title": "Nuevo acceso por categorías y retrato de Molly",
     "description": "• Se reemplazan los accesos /setwelcome, /setgoodbye y /setboost por comandos de categoría: /comunidad, /seguridad, /experiencia, /servidor, /herramientas, /tickets, /economia y /social.\n• Cada comando abre los controles interactivos de su categoría; /dashboard conserva el panel general.\n• Se actualiza la imagen de perfil de Molly en la web con el enlace indicado y se elimina el banner de la página principal."
+  },
+  "0.40.94": {
+    "title": "Bump web para miembros y fichas sincronizadas",
+    "description": "• Los miembros de un servidor publicado en Molly Servers pueden destacarlo desde el navegador; ya no hace falta ser administrador. La pertenencia se valida contra Discord y se mantiene el cooldown global de dos horas por servidor.\n• Se oculta el contador de bumps en las fichas y en las respuestas públicas del directorio.\n• La web actualiza periódicamente el directorio y toma el icono vigente del servidor en Discord, sin conservar como respaldo un icono antiguo de la sesión.\n• Se refuerza la validación para impedir bumps en servidores que no estén realmente registrados y publicados en Molly Servers.\n• Se corrigen los enlaces antiguos de registro de bump."
   }
 }
