@@ -190,7 +190,7 @@
             "stars": 0,
             "stats": {
                 "commands": 3,
-                "messages": 5,
+                "messages": 6,
                 "summaries": 0
             },
             "social": {
@@ -198,9 +198,9 @@
             },
             "guildStats": {
                 "1338123677203562537": {
-                    "xp": 69,
+                    "xp": 85,
                     "level": 0,
-                    "messages": 4
+                    "messages": 5
                 },
                 "1499531266784231495": {
                     "xp": 17,
@@ -633,22 +633,18 @@
             }
         },
         "1579066168168288387": {
-            "stars": 0,
-            "social": {
-                "status": "Soltero/a"
-            },
-            "interactions": {
-                "given": {},
-                "received": {}
-            },
             "gifs": {
                 "sent": 0,
                 "received": 0
             },
+            "stars": 0,
             "stats": {
-                "messages": 1,
                 "commands": 0,
+                "messages": 1,
                 "summaries": 0
+            },
+            "social": {
+                "status": "Soltero/a"
             },
             "guildStats": {
                 "1570198645440127119": {
@@ -656,6 +652,10 @@
                     "level": 0,
                     "messages": 1
                 }
+            },
+            "interactions": {
+                "given": {},
+                "received": {}
             }
         }
     }
