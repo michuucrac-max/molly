@@ -575,5 +575,9 @@
   "0.40.87": {
     "title": "Corrección del enrutamiento de comandos e interacciones",
     "description": "Se limita el manejador del dashboard a sus botones, menús y comandos de comunidad correspondientes. Los demás comandos Slash ya no pasan por el procesador del panel ni quedan bloqueados por errores de componentes."
+  },
+  "0.40.88": {
+    "title": "Restauración del comando /dashboard",
+    "description": "Se implementa el manejador del comando Slash /dashboard, que estaba registrado en Discord pero no tenía una respuesta asociada. El panel ahora se abre de forma privada para miembros con permiso Gestionar servidor."
   }
 }
