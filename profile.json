@@ -724,11 +724,17 @@
                 "received": 0
             },
             "stats": {
-                "messages": 0,
+                "messages": 1,
                 "commands": 0,
                 "summaries": 0
             },
-            "guildStats": {}
+            "guildStats": {
+                "1570198645440127119": {
+                    "xp": 20,
+                    "level": 0,
+                    "messages": 1
+                }
+            }
         }
     }
 }
