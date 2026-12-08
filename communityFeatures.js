@@ -1114,8 +1114,52 @@ export function startCommunityFeatures(client) {
   }, 30_000);
 }
 
+async function handleAllianceSubmission(message) {
+  const settings=config.alliances?.[message.guild.id];
+  if(!settings?.enabled||!settings.intakeChannelId||message.channel.id!==settings.intakeChannelId)return false;
+  const rows=String(message.content||"").split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+  const fields={};
+  for(const line of rows){const match=line.match(/^([^:：]{2,32})\s*[:：]\s*(.+)$/);if(match)fields[match[1].normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g,"")]=match[2].trim();}
+  const pick=(...keys)=>{for(const key of keys){const value=fields[key];if(value)return value;}return "";};
+  const name=pick("nombre","alianza","servidor","comunidad").slice(0,80);
+  const invite=pick("invitacion","invitación","invite","enlace","link").slice(0,500);
+  const description=pick("descripcion","descripción","sobre","presentacion").slice(0,1000);
+  const membersRaw=pick("miembros","integrantes","miembrosaproximados");
+  const memberCount=Number(membersRaw.replace(/[^0-9]/g,""))||0;
+  let inviteUrl;try{inviteUrl=new URL(invite);if(inviteUrl.protocol!=="https:")throw new Error();}catch{
+    await message.reply("No pude registrar la alianza. Revisa que la plantilla incluya un nombre y una invitación HTTPS válida.").catch(()=>{});return true;
+  }
+  if(!name){await message.reply("Falta el campo **Nombre:**. Usa la plantilla indicada en este canal.").catch(()=>{});return true;}
+  settings.records=Array.isArray(settings.records)?settings.records:[];
+  if(settings.records.some(item=>String(item.invite).toLowerCase()===inviteUrl.toString().toLowerCase()||String(item.name).toLowerCase()===name.toLowerCase())){
+    await message.reply("Esa alianza ya está registrada.").catch(()=>{});return true;
+  }
+  const roleText=pick("rol","rolamencionar","mencion").replace(/[<@&>]/g,"");
+  const role=roleText&&/^\d{17,20}$/.test(roleText)?await message.guild.roles.fetch(roleText).catch(()=>null):null;
+  const member=await message.guild.members.fetch(message.author.id).catch(()=>null);
+  const record={id:String(Date.now()),name,invite:inviteUrl.toString(),description,ownerId:message.author.id,ownerName:message.author.globalName||message.author.username,memberCount,roleId:role?.id||null,submittedAt:new Date().toISOString(),status:"approved"};
+  settings.records.push(record);settings.records=settings.records.slice(-100);
+  config.alliances[message.guild.id]=settings;saveConfig();
+  const outputId=settings.publishChannelId||settings.intakeChannelId;
+  const channel=await message.guild.channels.fetch(outputId).catch(()=>null);
+  if(!channel?.isTextBased()){await message.reply("La alianza quedó registrada, pero el canal de publicación ya no existe.").catch(()=>{});return true;}
+  const extra={alliance:record.name,allianceLink:record.invite,allianceDescription:record.description||"Sin descripción.",allianceOwner:"<@"+record.ownerId+">",allianceOwnerName:record.ownerName,allianceMembers:record.memberCount?String(record.memberCount):"No especificado",allianceRole:record.roleId?"<@&"+record.roleId+">":"Sin rol",allianceSubmittedBy:"<@"+record.ownerId+">",allianceServerId:message.guild.id,allianceStatus:record.status,allianceCreatedAt:"<t:"+Math.floor(Date.now()/1000)+":F>",role:record.roleId?"<@&"+record.roleId+>":""};
+  const content=applyCommunityPlaceholders(settings.messageTemplate||"🤝 Nueva alianza: **{alliance}**\n{allianceDescription}\n{allianceLink}\nRepresentante: {allianceOwner}",message.guild,channel,extra);
+  const title=applyCommunityPlaceholders(settings.embedTitle||"",message.guild,channel,extra).slice(0,256);
+  const description=applyCommunityPlaceholders(settings.embedDescription||"",message.guild,channel,extra).slice(0,4096);
+  const embed=new EmbedBuilder().setColor(parseInt(String(settings.embedColor||"E8A8D8").replace(/^#/,""),16)||0xE8A8D8);
+  if(title)embed.setTitle(title);if(description)embed.setDescription(description);
+  const footer=applyCommunityPlaceholders(settings.embedFooter||"",message.guild,channel,extra).slice(0,2048);if(footer)embed.setFooter({text:footer});
+  const payload={allowedMentions:{users:[record.ownerId],roles:record.roleId?[record.roleId]:[]}};
+  if(content)payload.content=content;if(title||description)payload.embeds=[embed];
+  try{await channel.send(payload);await message.reply("La plantilla se recibió y la alianza **"+name+"** quedó registrada.").catch(()=>{});}
+  catch(error){console.error("[MOLLY][ALLIANCE][PUBLISH]",error);await message.reply("La alianza se guardó, pero Molly no pudo publicarla. Revisa los permisos del canal de destino.").catch(()=>{});}
+  return true;
+}
+
 export async function handleCommunityMessage(message) {
   if (!message.guild || message.author.bot) return;
+  if (await handleAllianceSubmission(message)) return true;
   if (await handleSecurityMessage(message)) return true;
   await handleVerificationMessage(message);
   const rules = config.autoReactions?.[message.guild.id] || [];
