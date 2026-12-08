@@ -2179,60 +2179,66 @@ export async function handleDashboardInteraction(interaction) {
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_edit_message:")) {
     const target=interaction.customId.split(":")[1];
     if (["welcome", "goodbye", "boost", "welcome_dm"].includes(target)) return true;
-    const modal=new ModalBuilder().setCustomId("molly_dash_message:"+target).setTitle("Editar configuración de Molly");
-    const addInput=(id,label,value,max=20)=>{
-      const input=new TextInputBuilder().setCustomId(id).setLabel(label).setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(max);
-      if(value!==undefined&&value!==null&&String(value)!=="")input.setValue(String(value).slice(0,max));
-      return new ActionRowBuilder().addComponents(input);
-    };
+    let fields=[],category="security";
     if(target==="multiplier"){
+      category="xp";
       const current=config.xpSettings?.[interaction.guild.id]||{};
-      modal.addComponents(addInput("value","Multiplicador (1 a 10)",current.multiplier||1),addInput("minutes","Duración en minutos",60));
-      await interaction.showModal(modal); return true;
-    }
-    if(target==="thoughts"){
+      fields=[{key:"value",label:"multiplicador",maxLength:2,prompt:"Escribe el multiplicador de XP (1 a 10). Actual: x"+(current.multiplier||1)},{key:"minutes",label:"duración",maxLength:5,prompt:"Escribe la duración en minutos (1 a 10080)."}];
+    }else if(target==="thoughts"){
+      category="xp";
       const current=config.thoughts?.[interaction.guild.id]||{};
-      modal.addComponents(addInput("interval","Intervalo en minutos",current.intervalMinutes||180),addInput("enabled","Activar (true o false)",current.enabled===false?"false":"true",5));
-      await interaction.showModal(modal); return true;
-    }
-    if(target==="trap_days"){
+      fields=[{key:"interval",label:"intervalo",maxLength:5,prompt:"Escribe el intervalo en minutos (30 a 10080). Actual: "+(current.intervalMinutes||180)},{key:"enabled",label:"estado",maxLength:5,prompt:"Escribe true para activar o false para pausar."}];
+    }else if(target==="trap_days"){
       const current=config.security?.[interaction.guild.id]||{};
-      modal.addComponents(addInput("days","Días de historial (0 a 7)",current.banDeleteDays??0,1));
-      await interaction.showModal(modal); return true;
+      fields=[{key:"days",label:"días de historial",maxLength:1,prompt:"Escribe cuántos días de historial se eliminarán al banear (0 a 7). Actual: "+(current.banDeleteDays??0)}];
+    }else if(target==="verification_duration"){
+      fields=[{key:"minutes",label:"duración del rol temporal",maxLength:5,prompt:"Escribe la duración del rol temporal en minutos (1 a 43200)."}];
+    }else if(target==="captcha_settings"){
+      fields=[{key:"seconds",label:"vigencia del código",maxLength:4,prompt:"Escribe la vigencia del CAPTCHA en segundos (60 a 1800)."},{key:"attempts",label:"intentos",maxLength:2,prompt:"Escribe la cantidad de intentos permitidos (1 a 10)."}];
+    }else if(target==="antiSpam"){
+      fields=[{key:"max",label:"límite de mensajes",maxLength:2,prompt:"Escribe el máximo de mensajes en seis segundos (3 a 20)."},{key:"timeout",label:"timeout",maxLength:4,prompt:"Escribe el timeout en minutos (1 a 1440)."},{key:"enabled",label:"estado",maxLength:5,prompt:"Escribe true para activar o false para pausar el anti-spam."}];
+    }else if(target==="rankup"){
+      category="xp";
+      const current=config.rankup?.[interaction.guild.id]||{};
+      fields=[{key:"message",label:"mensaje",maxLength:1800,prompt:"Escribe el mensaje de rankup con placeholders."},{key:"title",label:"título del embed",maxLength:256,prompt:"Escribe el título del embed (o «limpiar»)."},{key:"description",label:"descripción del embed",maxLength:1900,prompt:"Escribe la descripción del embed (o «limpiar»)."}];
+    }else{
+      await interaction.reply({content:"Esta opción todavía no está disponible.",ephemeral:true});return true;
     }
-    if(target==="verification_duration"){
-      const minutes=Number(interaction.fields.getTextInputValue("minutes"));
-      if(!Number.isInteger(minutes)||minutes<1||minutes>43200){await interaction.reply({content:"La duración debe estar entre 1 y 43200 minutos.",ephemeral:true});return true;}
-      config.verification ||= {};config.verification[interaction.guild.id] ||= {enabled:false};config.verification[interaction.guild.id].temporaryMinutes=minutes;saveConfig();
-      await interaction.reply({content:"✅ Duración del rol temporal actualizada.",ephemeral:true});return true;
+    const values=await collectDashboardFields(interaction,fields);
+    if(!values)return true;
+    const guildId=interaction.guild.id;
+    if(target==="multiplier"){
+      const value=Number(values.value),minutes=Number(values.minutes);
+      if(!Number.isInteger(value)||value<1||value>10||!Number.isInteger(minutes)||minutes<1||minutes>10080){await interaction.followUp({content:"El multiplicador debe ser 1–10 y la duración 1–10080 minutos.",ephemeral:true}).catch(()=>{});return true;}
+      config.xpSettings ||= {};config.xpSettings[guildId]={multiplier:value,multiplierExpiresAt:Date.now()+minutes*60000};
+    }else if(target==="thoughts"){
+      const interval=Number(values.interval),enabled=values.enabled.trim().toLowerCase();
+      if(!Number.isInteger(interval)||interval<30||interval>10080||!["true","false"].includes(enabled)){await interaction.followUp({content:"El intervalo debe ser 30–10080 y el estado true o false.",ephemeral:true}).catch(()=>{});return true;}
+      config.thoughts ||= {};config.thoughts[guildId] ||= {channelId:null,lastSentAt:0};
+      Object.assign(config.thoughts[guildId],{intervalMinutes:interval,enabled:enabled==="true"});
+    }else if(target==="trap_days"){
+      const days=Number(values.days);
+      if(!Number.isInteger(days)||days<0||days>7){await interaction.followUp({content:"Los días deben estar entre 0 y 7.",ephemeral:true}).catch(()=>{});return true;}
+      guildSettings("security",guildId).banDeleteDays=days;
+    }else if(target==="verification_duration"){
+      const minutes=Number(values.minutes);
+      if(!Number.isInteger(minutes)||minutes<1||minutes>43200){await interaction.followUp({content:"La duración debe estar entre 1 y 43200 minutos.",ephemeral:true}).catch(()=>{});return true;}
+      config.verification ||= {};config.verification[guildId] ||= {enabled:false};config.verification[guildId].temporaryMinutes=minutes;
+    }else if(target==="captcha_settings"){
+      const seconds=Number(values.seconds),attempts=Number(values.attempts);
+      if(!Number.isInteger(seconds)||seconds<60||seconds>1800||!Number.isInteger(attempts)||attempts<1||attempts>10){await interaction.followUp({content:"La vigencia debe ser 60–1800 segundos y los intentos 1–10.",ephemeral:true}).catch(()=>{});return true;}
+      config.verification ||= {};config.verification[guildId] ||= {enabled:false};Object.assign(config.verification[guildId],{expiresSeconds:seconds,maxAttempts:attempts});
+    }else if(target==="antiSpam"){
+      const max=Number(values.max),timeout=Number(values.timeout),enabled=values.enabled.trim().toLowerCase();
+      if(!Number.isInteger(max)||max<3||max>20||!Number.isInteger(timeout)||timeout<1||timeout>1440||!["true","false"].includes(enabled)){await interaction.followUp({content:"Límite: 3–20 mensajes; timeout: 1–1440 minutos; estado true o false.",ephemeral:true}).catch(()=>{});return true;}
+      Object.assign(guildSettings("security",guildId),{maxMessages:max,timeoutMinutes:timeout,antiSpamEnabled:enabled==="true"});
+    }else if(target==="rankup"){
+      config.rankup ||= {};config.rankup[guildId] ||= {};
+      Object.assign(config.rankup[guildId],{message:values.message.trim().slice(0,1800),embedTitle:values.title.trim().slice(0,256),embedDescription:values.description.trim().slice(0,3500)});
     }
-    if(target==="captcha_settings"){
-      const current=config.verification?.[interaction.guild.id]||{};
-      modal.addComponents(addInput("seconds","Vigencia del código en segundos (60 a 1800)",current.expiresSeconds||300,4),addInput("attempts","Intentos permitidos (1 a 10)",current.maxAttempts||5,2));
-      await interaction.showModal(modal); return true;
-    }
-    if(target==="antiSpam"){
-      const current=config.security?.[interaction.guild.id]||{};
-      modal.addComponents(addInput("max","Mensajes por 6 segundos",current.maxMessages||6),addInput("timeout","Timeout en minutos",current.timeoutMinutes||2),addInput("enabled","Activar (true o false)",current.antiSpamEnabled===false?"false":"true",5));
-      await interaction.showModal(modal); return true;
-    }
-    const existing=target==="rankup"?(config.rankup?.[interaction.guild.id]||{}):(()=>{
-      const e=guildSettings("guildEvents",interaction.guild.id);
-      const keys={welcome:["welcomeMessage","welcomeEmbedTitle","welcomeEmbedDescription"],goodbye:["goodbyeMessage","goodbyeEmbedTitle","goodbyeEmbedDescription"],boost:["boostMessage","boostEmbedTitle","boostEmbedDescription"]}[target]||[];
-      return {message:e[keys[0]]||"",embedTitle:e[keys[1]]||"",embedDescription:e[keys[2]]||"",color:e.welcomeEmbedColor||"E8A8D8",image:e.welcomeEmbedImage||""};
-    })();
-    const addField=(id,label,value,max,style=TextInputStyle.Short)=>{
-      const input=new TextInputBuilder().setCustomId(id).setLabel(label).setStyle(style).setRequired(false).setMaxLength(max);
-      if(value) input.setValue(String(value).slice(0,max));
-      return new ActionRowBuilder().addComponents(input);
-    };
-    modal.addComponents(
-      addField("message","Mensaje normal (opcional)",existing.message||"",1800,TextInputStyle.Paragraph),
-      addField("title","Título del embed (opcional)",existing.embedTitle||"",256),
-      addField("description","Descripción del embed (opcional)",existing.embedDescription||"",1800,TextInputStyle.Paragraph)
-    );
-    if(target==="welcome")modal.addComponents(addField("color","Color hexadecimal del embed",existing.color||"E8A8D8",6),addField("image","URL HTTPS de imagen (opcional)",existing.image||"",500));
-    await interaction.showModal(modal);
+    saveConfig();
+    await interaction.editReply({embeds:[dashboardEmbed(category,guildId)],components:dashboardRows(guildId,category,target)}).catch(()=>{});
+    await interaction.followUp({content:"Configuración guardada correctamente.",ephemeral:true}).catch(()=>{});
     return true;
   }
   if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_pick:")) {
