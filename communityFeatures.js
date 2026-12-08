@@ -820,10 +820,9 @@ export async function sendCommunityEventTest(client, guildId, event, userId) {
   if (event === "welcomeDm") {
     const content = fillEventText(settings.welcomeDmMessage || "¡Hola {member}! Esta es una vista previa privada.", guild, null, member).slice(0,1900);
     const saved = settings.welcomeDmEmbedTemplateId ? getSavedEmbed(guild.id, settings.welcomeDmEmbedTemplateId) : null;
-    const payload = { content, allowedMentions: { users: [member.id] } };
+    const payload = { content, allowedMentions: { parse: ["users"], users: [member.id] } };
     if (saved) payload.embeds = [buildSavedCommunityEmbed(saved, guild, null, member)];
-    else if (settings.welcomeDmEmbedTitle || settings.welcomeDmEmbedDescription || settings.welcomeDmEmbedImage) {
-      const raw = String(settings.welcomeDmEmbedColor || "E8A8D8").replace(/^#/, "");
+    else {
       const embed = buildManualCommunityEmbed(settings, "welcomeDm", guild, null, member);
       if (embed) payload.embeds = [embed];
     }
