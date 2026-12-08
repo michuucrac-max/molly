@@ -2395,12 +2395,12 @@ export async function handleDashboardInteraction(interaction) {
     });
     return true;
   }
-  if (interaction.customId.startsWith("molly_dash_page:")) {
+  if (typeof interaction.customId === "string" && interaction.customId.startsWith("molly_dash_page:")) {
     const page = interaction.customId.split(":")[1];
     await interaction.update({ embeds: [dashboardEmbed(page, interaction.guild.id)], components: dashboardRows(interaction.guild.id) });
     return true;
   }
-  if (interaction.customId.startsWith("molly_dash_toggle:")) {
+  if (typeof interaction.customId === "string" && interaction.customId.startsWith("molly_dash_toggle:")) {
     const feature = interaction.customId.split(":")[1];
     if (feature === "revival") config.chatRevival.enabled = !config.chatRevival.enabled;
     if (feature === "bump") config.bump.enabled = !config.bump.enabled;
