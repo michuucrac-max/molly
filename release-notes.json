@@ -1044,5 +1044,9 @@
   "0.40.94": {
     "title": "Bump web para miembros y fichas sincronizadas",
     "description": "• Los miembros de un servidor publicado en Molly Servers pueden destacarlo desde el navegador; ya no hace falta ser administrador. La pertenencia se valida contra Discord y se mantiene el cooldown global de dos horas por servidor.\n• Se oculta el contador de bumps en las fichas y en las respuestas públicas del directorio.\n• La web actualiza periódicamente el directorio y toma el icono vigente del servidor en Discord, sin conservar como respaldo un icono antiguo de la sesión.\n• Se refuerza la validación para impedir bumps en servidores que no estén realmente registrados y publicados en Molly Servers.\n• Se corrigen los enlaces antiguos de registro de bump."
+  },
+  "0.40.95": {
+    "title": "Comandos globales disponibles en mensajes directos",
+    "description": "• Las interacciones sociales, /race y /invite ahora admiten instalación de usuario y contextos de DM, además de servidores.\n• Se ajustan las respuestas privadas: en el DM directo con Molly se muestran como mensajes normales, y en servidores conservan su carácter efímero.\n• Se mantiene /work limitado a servidores porque su economía y progreso son independientes por servidor.\n• El control de comandos desactivados por servidor ahora solo se aplica cuando la interacción procede realmente de un servidor."
   }
 }
