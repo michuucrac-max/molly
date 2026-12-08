@@ -441,7 +441,7 @@ client.once(
             `[MOLLY] 🐾 Conectado como ${readyClient.user.tag}`
         );
 
-        console.info("[MOLLY][BUILD] marker=oauth-avatar-serializer-global-visibility-2026-12-07");
+        console.info("[MOLLY][BUILD] marker=command-dispatch-isolation-2026-12-08");
         // Initialize persistent PostgreSQL storage before starting feature services.
         await initializeDatabase();
         await initializeRaceStorage().catch(error => console.error("[MOLLY][RACES] No se pudo inicializar el almacenamiento:", error.message));
@@ -810,151 +810,98 @@ client.on(
             return;
         }
 
-        try {
-            if (interaction.isChatInputCommand() && interaction.commandName !== "dashboard" &&
-                !isSlashCommandEnabled(interaction.guildId, interaction.commandName)) {
-                await interaction.reply({ content: "⚙️ Este comando está desactivado en este servidor. Un administrador puede activarlo desde /dashboard.", ephemeral: true });
-                return;
-            }
-            if (interaction.isChatInputCommand() && interaction.guild) { try { recordEngagement(interaction.guild.id, interaction.user.id, "command"); } catch {} }
-            const customId = String(interaction.customId || "");
-            const isDashboardComponent =
-                (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() || interaction.isModalSubmit()) &&
-                (customId.startsWith("molly_dash_") || (interaction.isButton() && customId.startsWith("molly:embed:")));
-            const isDashboardCommand =
-                (interaction.isChatInputCommand() && ["dashboard", "automation", "community", "community-test"].includes(interaction.commandName)) ||
-                (interaction.isAutocomplete() && interaction.commandName === "community");
-            if (isDashboardComponent || isDashboardCommand) {
-                const dashboardHandled = await handleDashboardInteraction(interaction);
-                if (dashboardHandled) return;
-            }
-            const interactionFeatureHandled = await handleInteractionFeatures(interaction);
-            if (interactionFeatureHandled) return;
-            const interactionButtonHandled = await handleInteractionFeatureButton(interaction);
-            if (interactionButtonHandled) return;
-            const moderationComponentHandled = await handleModerationComponent(interaction);
-            if (moderationComponentHandled) return;
-            const serverToolsDashboardHandled = await handleServerToolsDashboardInteraction(interaction);
-            if (serverToolsDashboardHandled) return;
-            const multiServerHandled = await handleMultiServerInteraction(interaction);
-            if (multiServerHandled) return;
-            const engagementHandled = await handleEngagementInteraction(interaction);
-            if (engagementHandled) return;
-            const engagementDashboardHandled = await handleEngagementDashboardInteraction(interaction);
-            if (engagementDashboardHandled) return;
-            const moderationHandled = await handleModerationSlash(interaction);
-            if (moderationHandled) return;
-            const serverToolsHandled = await handleServerToolsSlash(interaction);
-            if (serverToolsHandled) return;
-            const ticketsHandled = await handleTicketsInteraction(interaction);
-            if (ticketsHandled) return;
-            const prefixHandled = await handlePrefixSlash(interaction);
-            if (prefixHandled) return;
-            const economyDashboardHandled = await handleEconomyDashboardInteraction(interaction);
-            if (economyDashboardHandled) return;
-            const socialHandled = await handleSocialInteraction(interaction);
-            if (socialHandled) return;
-            const embedModalHandled = await handleEmbedModalSubmit(interaction);
-            if (embedModalHandled) return;
-            const verificationHandled = await handleVerificationInteraction(interaction);
-            if (verificationHandled) return;
-            const autoReactHandled = await handleAutoReactInteraction(interaction);
-            if (autoReactHandled) return;
-            // Las interacciones ajenas al dashboard continúan hacia sus propios manejadores.
-        } catch (error) {
-            console.error("[MOLLY] Error en el dashboard:", error);
-            if (!interaction.replied && !interaction.deferred) {
-                await interaction.reply({ content: "No se pudo procesar esta acción del panel.", ephemeral: true }).catch(() => {});
-            }
-            return;
-        }
-
-        if (interaction.isChatInputCommand()) {
+        const handlerErrors = [];
+        const runInteractionHandler = async (label, handler) => {
             try {
-                const automationHandled = await handleCommunityAutomationSlash(interaction);
-                if (automationHandled) return;
-                const raceHandled = await handleRaceSlash(interaction);
-                if (raceHandled) return;
-                const economyHandled = await handleEconomySlash(interaction);
-                if (economyHandled) return;
-                const handledSlash = await handleSlashCommand(interaction);
-                if (handledSlash) return;
+                const handled = await handler(interaction);
+                if (handled || interaction.replied || interaction.deferred) return true;
+                return false;
             } catch (error) {
-                console.error("[MOLLY] Error ejecutando comando slash:", error);
-                if (!interaction.replied && !interaction.deferred) {
-                    await interaction.reply({ content: "❌ Ocurrió un error al ejecutar este comando.", ephemeral: true }).catch(() => {});
-                } else if (interaction.deferred) {
-                    await interaction.editReply("❌ Ocurrió un error al ejecutar este comando.").catch(() => {});
-                }
-                return;
+                handlerErrors.push({ label, error });
+                console.error(`[MOLLY][INTERACTION][${label}] Error procesando ${interaction.isChatInputCommand() ? "/" + interaction.commandName : "componente"}:`, error);
+                // Si el módulo ya respondió o aplazó la interacción, no se debe
+                // permitir que otro módulo intente responderla por segunda vez.
+                return Boolean(interaction.replied || interaction.deferred);
             }
+        };
+
+        if (interaction.isChatInputCommand() && interaction.commandName !== "dashboard" &&
+            !isSlashCommandEnabled(interaction.guildId, interaction.commandName)) {
+            await interaction.reply({ content: "⚙️ Este comando está desactivado en este servidor. Un administrador puede activarlo desde /dashboard.", ephemeral: true });
+            return;
+        }
+        if (interaction.isChatInputCommand() && interaction.guild) {
+            try { recordEngagement(interaction.guild.id, interaction.user.id, "command"); } catch {}
         }
 
-        // Menús y botones interactivos de la economía.
-        try {
-            if (await handleRaceInteraction(interaction)) return;
-            if (await handleEconomyComponent(interaction)) return;
-        } catch (error) {
-            console.error("[MOLLY] Error en componente de economía:", error);
-            if (!interaction.replied && !interaction.deferred) await interaction.reply({ content: "❌ No se pudo completar esta acción económica.", ephemeral: true }).catch(() => {});
+        const customId = String(interaction.customId || "");
+        const isDashboardComponent =
+            (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() || interaction.isModalSubmit()) &&
+            (customId.startsWith("molly_dash_") || (interaction.isButton() && customId.startsWith("molly:embed:")));
+        const isDashboardCommand =
+            (interaction.isChatInputCommand() && ["dashboard", "automation", "community", "community-test"].includes(interaction.commandName)) ||
+            (interaction.isAutocomplete() && interaction.commandName === "community");
+
+        if (isDashboardComponent || isDashboardCommand) {
+            if (await runInteractionHandler("dashboard", handleDashboardInteraction)) return;
+        }
+
+        // Slash commands only pass through slash-capable handlers. A failure in an
+        // unrelated feature module must not prevent the command's own handler.
+        if (interaction.isChatInputCommand()) {
+            const slashHandlers = [
+                ["interactions", handleInteractionFeatures],
+                ["multiserver", handleMultiServerInteraction],
+                ["engagement", handleEngagementInteraction],
+                ["moderation", handleModerationSlash],
+                ["server-tools", handleServerToolsSlash],
+                ["tickets", handleTicketsInteraction],
+                ["prefix", handlePrefixSlash],
+                ["social", handleSocialInteraction],
+                ["verification", handleVerificationInteraction],
+                ["autorreactions", handleAutoReactInteraction],
+                ["community-automation", handleCommunityAutomationSlash],
+                ["races", handleRaceSlash],
+                ["economy", handleEconomySlash],
+                ["core", handleSlashCommand]
+            ];
+            for (const [label, handler] of slashHandlers) {
+                if (await runInteractionHandler(label, handler)) return;
+            }
+            const message = handlerErrors.length
+                ? "No se pudo completar /" + interaction.commandName + " por un error interno. El fallo quedó registrado para diagnóstico."
+                : "Este comando todavía no tiene un controlador de ejecución disponible.";
+            await interaction.reply({ content: message, ephemeral: true }).catch(() => {});
             return;
         }
 
-        // El resto del sistema existente sigue manejando sus botones.
-        if (!(interaction.isButton() || interaction.isStringSelectMenu())) {
-            return;
-        }
-
-        try {
-
-            await handleButton(
-                interaction
-            );
-
-        } catch (error) {
-
-            console.error(
-                "[MOLLY] ❌ Error manejando botón:",
-                error
-            );
-
-            // =================================================
-            // 🛡️ RESPUESTA DE SEGURIDAD
-            // =================================================
-
-            try {
-
-                if (
-                    interaction.replied ||
-                    interaction.deferred
-                ) {
-
-                    await interaction.followUp({
-
-                        content:
-                            "❌ Ocurrió un error al procesar el botón.",
-
-                        ephemeral: true
-
-                    });
-
-                } else {
-
-                    await interaction.reply({
-
-                        content:
-                            "❌ Ocurrió un error al procesar el botón.",
-
-                        ephemeral: true
-
-                    });
-
-                }
-
-            } catch {
-                // Discord ya pudo haber cerrado la interacción.
+        // Component handlers are kept separate from slash command execution.
+        if (interaction.isButton() || interaction.isStringSelectMenu() ||
+            interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() || interaction.isModalSubmit()) {
+            const componentHandlers = [
+                ["interaction-buttons", handleInteractionFeatureButton],
+                ["moderation-components", handleModerationComponent],
+                ["server-tools-dashboard", handleServerToolsDashboardInteraction],
+                ["multiserver-components", handleMultiServerInteraction],
+                ["engagement-components", handleEngagementInteraction],
+                ["engagement-dashboard", handleEngagementDashboardInteraction],
+                ["economy-dashboard", handleEconomyDashboardInteraction],
+                ["social-components", handleSocialInteraction],
+                ["embed-modal", handleEmbedModalSubmit],
+                ["verification-components", handleVerificationInteraction],
+                ["tickets-components", handleTicketsInteraction],
+                ["race-components", handleRaceInteraction],
+                ["economy-components", handleEconomyComponent]
+            ];
+            for (const [label, handler] of componentHandlers) {
+                if (await runInteractionHandler(label, handler)) return;
             }
-
+            if (interaction.isButton() || interaction.isStringSelectMenu()) {
+                if (await runInteractionHandler("core-buttons", handleButton)) return;
+            }
+            if (handlerErrors.length && !interaction.replied && !interaction.deferred) {
+                await interaction.reply({ content: "No se pudo procesar esta interacción. El error quedó registrado para diagnóstico.", ephemeral: true }).catch(() => {});
+            }
         }
 
     }
