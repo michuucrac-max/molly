@@ -50,7 +50,7 @@ En Seguridad y moderación hay un único centro privado con tres vistas: accione
 - `/profile`, `/leaderboard`, `/help`, `/ping`, `/invite` y `/upload-file`: consultas y utilidades.
 - Las interacciones sociales se ejecutan con comandos individuales como `/hug`, `/kiss`, `/wave` y `/highfive`.
 
-Los antiguos comandos `/automation`, `/community`, `/verification`, `/security` y `/security-config` se retiran del catálogo Slash porque sus ajustes ya están cubiertos por el dashboard. El catálogo se depura por nombre y conserva una sola definición canónica cuando dos módulos registran el mismo comando.
+Los antiguos comandos `/automation`, `/community`, `/verification`, `/security`, `/security-config` y `/embed` se retiran del catálogo Slash porque sus funciones ya están cubiertas por los dashboards. El catálogo se depura por nombre y conserva una sola definición canónica cuando dos módulos registran el mismo comando.
 
 ## CAPTCHA y roles por actividad
 
