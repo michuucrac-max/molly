@@ -386,7 +386,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
         .setStyle(enabled ? ButtonStyle.Danger : ButtonStyle.Success)
         .setDisabled(["dashboard","help","ping","invite"].includes(commandName))
     );
-    return [categorySelect, commandSelect, toggle];
+    return [categorySelect, toggle];
   }
   if (category === "general") {
     const targetRow=new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_general_target")
@@ -453,11 +453,11 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     if(target==="welcome_mode"){
       const current=guildSettings("guildEvents",guildId).welcomeMode||"public";
       const row=new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_welcome_mode").setPlaceholder("Elegí cómo se enviará la bienvenida").addOptions([{label:"Pública",value:"public",description:"Solo en el canal del servidor",default:current==="public"},{label:"Privada",value:"private",description:"Solo por mensaje directo",default:current==="private"},{label:"Ambas",value:"both",description:"En el canal y por mensaje directo",default:current==="both"}]));
-      return [categorySelect,commandSelect,targetRow,row];
+      return [categorySelect,targetRow,row];
     }
     if(target==="welcome_dm"){
       const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_edit_message:welcome_dm").setLabel("✏️ Editar mensaje privado y embed").setStyle(ButtonStyle.Primary));
-      return [categorySelect,commandSelect,targetRow,row];
+      return [categorySelect,targetRow,row];
     }
     const roleTarget = ["welcome_role","goodbye_role","boost_role"].includes(target);
     if (["welcome_embed","welcome_dm_embed","goodbye_embed","boost_embed","apply","invites"].includes(target)) {
@@ -477,10 +477,10 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
       return [categorySelect, targetRow, row];
     }
     const channelRow = new ActionRowBuilder().addComponents(
-      new ChannelSelectMenuBuilder().setCustomId("molly_dash_channel:"+target).setPlaceholder("4 · Elegí el canal").setChannelTypes(ChannelType.GuildText).setDisabled(roleTarget || !["welcome","goodbye","boost","logs","rankup","thoughts","trap","verification_channel","automod_logs"].includes(target))
+      new ChannelSelectMenuBuilder().setCustomId("molly_dash_channel:"+target).setPlaceholder("Selecciona el canal").setChannelTypes(ChannelType.GuildText).setDisabled(roleTarget || !["welcome","goodbye","boost","logs","rankup","thoughts","trap","verification_channel","automod_logs"].includes(target))
     );
     const eventRoleRow = new ActionRowBuilder().addComponents(
-      new RoleSelectMenuBuilder().setCustomId("molly_dash_event_role:"+target).setPlaceholder("4 · Elegí el rol que se mencionará").setDisabled(!roleTarget)
+      new RoleSelectMenuBuilder().setCustomId("molly_dash_event_role:"+target).setPlaceholder("Selecciona el rol que se mencionará").setDisabled(!roleTarget)
     );
     const canEditMessage = ["welcome","goodbye","boost","rankup","thoughts","multiplier","trap_days","captcha_settings"].includes(target);
     const editRow = new ActionRowBuilder().addComponents(
@@ -488,7 +488,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     );
     if (category === "security" && target === "welcome") {
       const panelRow = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dashboard_open_mod").setLabel("Abrir centro de seguridad y moderación").setEmoji("🛡️").setStyle(ButtonStyle.Primary));
-      return [categorySelect, commandSelect, targetRow, panelRow];
+      return [categorySelect, targetRow, panelRow];
     }
     if (category === "security") {
       if (target === "automod_logs") return [categorySelect, targetRow, channelRow];
@@ -498,8 +498,8 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
           new ButtonBuilder().setCustomId("molly_dash_toggle:verification").setLabel(`CAPTCHA: ${config.verification?.[guildId]?.enabled ? "ON" : "OFF"}`).setStyle(config.verification?.[guildId]?.enabled ? ButtonStyle.Success : ButtonStyle.Danger),
           new ButtonBuilder().setCustomId("molly_dash_publish_verification").setLabel("Publicar panel").setStyle(ButtonStyle.Primary)
         );
-        const roleRow = new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_role:verification").setPlaceholder("5 · Elegí el rol"));
-        return [categorySelect, commandSelect, targetRow, target==="verification_role"?roleRow:channelRow, actionRow];
+        const roleRow = new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_role:verification").setPlaceholder("Selecciona el rol"));
+        return [categorySelect, targetRow, target==="verification_role"?roleRow:channelRow, actionRow];
       }
       if (target === "verification_temp_role" || target === "verification_final_role" || target === "verification_remove_role") {
         const roleTarget = target === "verification_temp_role" ? "verification_temp" : target === "verification_final_role" ? "verification_final" : "verification_remove";
@@ -508,17 +508,17 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
       }
       if(target==="verification_duration"){
         const editRow=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_edit_message:verification_duration").setLabel("Editar duración").setStyle(ButtonStyle.Primary));
-        return [categorySelect,commandSelect,targetRow,editRow];
+        return [categorySelect,targetRow,editRow];
       }
       if (target === "tagrole_role") {
-        const roleRow = new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_role:tagrole").setPlaceholder("5 · Selecciona el rol"));
-        return [categorySelect, commandSelect, targetRow, channelRow, roleRow];
+        const roleRow = new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_role:tagrole").setPlaceholder("Selecciona el rol"));
+        return [categorySelect, targetRow, channelRow, roleRow];
       }
-    return roleTarget ? [categorySelect, commandSelect, targetRow, eventRoleRow, editRow] : [categorySelect, commandSelect, targetRow, channelRow, editRow];
+    return roleTarget ? [categorySelect, targetRow, eventRoleRow, editRow] : [categorySelect, targetRow, channelRow, editRow];
     }
-    return roleTarget ? [categorySelect, commandSelect, targetRow, eventRoleRow, editRow] : [categorySelect, commandSelect, targetRow, channelRow, editRow];
+    return roleTarget ? [categorySelect, targetRow, eventRoleRow, editRow] : [categorySelect, targetRow, channelRow, editRow];
   }
-  return [categorySelect, commandSelect, toggles];
+  return [categorySelect, toggles];
 }
 
 
