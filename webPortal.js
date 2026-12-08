@@ -7,7 +7,7 @@ import { getSocialProfile, getSocialUpdates, getSocialFeed, getSocialSuggestions
 import { getEngagementProfile } from "./engagementFeatures.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
-import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest } from "./communityFeatures.js";
+import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings } from "./communityFeatures.js";
 import { getSavedEmbeds, saveEmbedTemplate } from "./embedStorage.js";
 import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "./ticketFeatures.js";
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "./automodFeatures.js";
@@ -1442,6 +1442,44 @@ export function mountWebPortal(app, client) {
   });
 
 
+
+  app.get("/api/dashboard/:guildId/autoreactions", requireSession, async (req,res)=>{
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Molly debe estar instalada y necesitás permisos de administración."});
+    res.setHeader("Cache-Control","no-store, private");return res.json(getWebAutoReactionSettings(guild.id));
+  });
+  app.put("/api/dashboard/:guildId/autoreactions", requireSession, async (req,res)=>{
+    if(!requireCsrf(req,res,req.mollySession))return;
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Molly debe estar instalada y necesitás permisos de administración."});
+    if(!isDatabaseReady())return res.status(503).json({error:"La base de datos no está disponible."});
+    const rules=Array.isArray(req.body?.rules)?req.body.rules:[];
+    for(const rule of rules){
+      if(!["all","images","files"].includes(String(rule.mode||"")))return res.status(400).json({error:"Seleccioná un tipo de mensaje válido."});
+      if(!String(rule.emoji||"").trim()||String(rule.emoji).length>100)return res.status(400).json({error:"Escribí un emoji válido."});
+      if(!Array.isArray(rule.channelIds)||!rule.channelIds.length)return res.status(400).json({error:"Seleccioná al menos un canal."});
+      for(const id of rule.channelIds){if(!snowflake(String(id)))return res.status(400).json({error:"Uno de los canales no es válido."});const channel=await guild.channels.fetch(String(id)).catch(()=>null);if(!channel?.isTextBased()||channel.type===ChannelType.GuildVoice)return res.status(400).json({error:"Todos los canales deben ser canales de texto de este servidor."});}
+    }
+    try{return res.json({ok:true,...await updateWebAutoReactionSettings(guild.id,rules)});}
+    catch(error){return res.status(400).json({error:error.message||"No se pudieron guardar las autorreacciones."});}
+  });
+  app.get("/api/dashboard/:guildId/alliances", requireSession, async (req,res)=>{
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Molly debe estar instalada y necesitás permisos de administración."});
+    res.setHeader("Cache-Control","no-store, private");return res.json(getWebAllianceSettings(guild.id));
+  });
+  app.put("/api/dashboard/:guildId/alliances", requireSession, async (req,res)=>{
+    if(!requireCsrf(req,res,req.mollySession))return;
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Molly debe estar instalada y necesitás permisos de administración."});
+    if(!isDatabaseReady())return res.status(503).json({error:"La base de datos no está disponible."});
+    const patch={};
+    for(const key of ["intakeChannelId","publishChannelId"]){if(req.body?.[key]===undefined)continue;const id=String(req.body[key]||"");if(id){if(!snowflake(id))return res.status(400).json({error:"El canal seleccionado no es válido."});const channel=await guild.channels.fetch(id).catch(()=>null);if(!channel?.isTextBased()||channel.type===ChannelType.GuildVoice)return res.status(400).json({error:"Elegí un canal de texto de este servidor."});}patch[key]=id;}
+    if(req.body?.enabled!==undefined)patch.enabled=Boolean(req.body.enabled);
+    for(const key of ["messageTemplate","embedTitle","embedDescription","embedFooter","embedColor"])if(req.body?.[key]!==undefined)patch[key]=String(req.body[key]);
+    try{return res.json({ok:true,settings:await updateWebAllianceSettings(guild.id,patch)});}
+    catch(error){return res.status(400).json({error:error.message||"No se pudo guardar el sistema de alianzas."});}
+  });
 
   app.post("/api/dashboard/:guildId/community/test", requireSession, async (req, res) => {
     if (!requireCsrf(req, res, req.mollySession)) return;
