@@ -704,16 +704,18 @@ export async function registerDashboard(client) {
     // Solo los comandos de acciones sociales se publican globalmente.
     // Todos los comandos administrativos, de comunidad y configuración quedan por servidor.
     const allCommands = [...commands, ticketsSlashCommand, ...prefixSlashCommands, ...economySlashCommands, ...raceSlashCommands, ...socialSlashCommands, ...serverToolSlashCommands, ...moderationSlashCommands, ...interactionSlashCommands, ...engagementSlashCommands, ...automationSlashCommands, ...multiServerSlashCommands];
-    const retiredCommands = new Set(["ban","unban","purge","purgeall","configurar","community-test","recordatorio","imageurl","tagrole","community-setup","serverstatus","bag","crime","daily","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","automod","community","alliance"]);
-    const activeCommands = allCommands.filter(command => {
+    const retiredCommands = new Set(["ban","unban","purge","purgeall","configurar","community-test","recordatorio","imageurl","tagrole","community-setup","serverstatus","bag","crime","daily","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","automod","community","alliance","security","security-config","verification","automation"]);
+    // Los módulos funcionales se agregan después del catálogo histórico y, por tanto,
+    // su definición es la canónica cuando un nombre aparece más de una vez.
+    const commandByName = new Map();
+    for (const command of allCommands) {
       const name = String(command?.name || "").toLowerCase();
-      return Boolean(name) && !retiredCommands.has(name);
-    });
+      if (name && !retiredCommands.has(name)) commandByName.set(name, command);
+    }
+    const activeCommands = [...commandByName.values()];
     const activeNames = activeCommands.map(command => String(command.name).toLowerCase());
     const duplicateCommandNames = [...new Set(activeNames.filter((name,index)=>activeNames.indexOf(name)!==index))];
-    if (duplicateCommandNames.length) {
-      throw new Error("Catálogo Slash duplicado: "+duplicateCommandNames.join(", ")+". No se publicó ningún catálogo parcial.");
-    }
+    if (duplicateCommandNames.length) throw new Error("No se pudo depurar el catálogo Slash: "+duplicateCommandNames.join(", "));
 
     // Esta lista contiene únicamente acciones individuales: /hug, /kiss, /pat, etc.
     // No incluye ayuda, perfiles, herramientas ni comandos administrativos.
@@ -1378,7 +1380,8 @@ async function handleVerificationMessage(message) {
   if (!challenge || challenge.guildId !== message.guild.id || challenge.channelId !== message.channel.id) return;
 
   const submitted = message.content.trim();
-  if (!/^\d{6}$/.test(submitted)) return;
+  if (challenge.challengeStyle === "code" && !/^\d{6}$/.test(submitted)) return;
+  if (challenge.challengeStyle === "math" && !/^\d{1,2}$/.test(submitted)) return;
 
   await message.delete().catch(() => {});
   if (Date.now() > challenge.expiresAt) {
@@ -1453,7 +1456,7 @@ export async function handleVerificationInteraction(interaction) {
       const panel = new EmbedBuilder()
         .setColor(0xE8A8D8)
         .setTitle("🔐 Verificación de Molly")
-        .setDescription(config.verification[interaction.guild.id].challengeStyle==="math"?"Pulsa el botón para recibir un desafío matemático privado. Escribí la respuesta en este canal dentro de 5 minutos; tu mensaje se borrará automáticamente.":"Pulsa el botón para recibir por privado un código de un solo uso. Escribilo en este canal dentro de 5 minutos; tu mensaje se borrará automáticamente.");
+        .setDescription(config.verification[interaction.guild.id].challengeStyle==="math"?"Pulsa el botón para recibir un desafío matemático privado y responde en este canal.":config.verification[interaction.guild.id].challengeStyle==="buttons"?"Pulsa el botón para resolver un desafío visual seleccionando la opción correcta.":"Pulsa el botón para recibir por privado un código de un solo uso y escríbelo en este canal.");
       const row = new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId("molly_verify_start").setLabel("Verificarme").setStyle(ButtonStyle.Success).setEmoji("🔒")
       );
