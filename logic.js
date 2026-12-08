@@ -17,10 +17,6 @@ import {
 import fs from "fs";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 
-import {
-    loadProfileFromGitHub,
-    markProfileDirty
-} from "./githubStorage.js";
 import { saveEmbedTemplate } from "./embedStorage.js";
 import { getSocialProfile, isFollowing } from "./socialFeatures.js";
 import { getGlobalEconomyProfile } from "./economyFeatures.js";
@@ -395,80 +391,26 @@ function saveProfiles() {
         );
 
 
-    if (saved) {
-
-        markProfileDirty();
-    }
-
-
     return saved;
 }
 
 
 // =========================================================
-// ☁️ RECUPERAR PERFILES DESDE GITHUB
-// =========================================================
+// 🐘 INICIALIZAR PERFILES DESDE POSTGRESQL O RESPALDO LOCAL
 
 export async function initializeProfiles() {
-
-    // PostgreSQL is authoritative when it already contains a profile document.
+    profiles.users ||= {};
     if (profileLoadedFromDatabase) {
-        profiles.users ||= {};
         console.log("[MOLLY] 🐘 Perfiles cargados desde PostgreSQL.");
         return;
     }
 
-    const remote =
-        await loadProfileFromGitHub();
-
-
-    if (!remote?.content) {
-
-        console.log(
-            "[MOLLY] 💾 Usando profile.json local."
-        );
-
-        return;
-    }
-
-
-    try {
-
-        const remoteProfiles =
-            JSON.parse(
-                remote.content
-            );
-
-
-        if (
-            remoteProfiles &&
-            typeof remoteProfiles === "object"
-        ) {
-
-            profiles =
-                remoteProfiles;
-
-
-            saveJSON(
-                PROFILE_PATH,
-                profiles
-            );
-
-
-            console.log(
-                "[MOLLY] ☁️ Perfil recuperado desde GitHub."
-            );
-        }
-
-    } catch (error) {
-
-        console.error(
-            "[MOLLY] ❌ profile.json remoto inválido:",
-            error
-        );
+    console.log("[MOLLY] 💾 No había perfiles en PostgreSQL; se conserva el respaldo local.");
+    if (isDatabaseReady()) {
+        await setStoredJson("profile.json", profiles);
+        console.log("[MOLLY][DB] Respaldo local de perfiles migrado a PostgreSQL.");
     }
 }
-
 
 // =========================================================
 // 👤 OBTENER PERFIL
@@ -1777,31 +1719,13 @@ const saveInterval =
     ) || 30000;
 
 
-const autoSaveInterval = setInterval(
-    async () => {
-
-        try {
-
-            const {
-                flushProfileToGitHub
-            } = await import(
-                "./githubStorage.js"
-            );
-
-
-            await flushProfileToGitHub();
-
-        } catch (error) {
-
-            console.error(
-                "[MOLLY] ❌ Error en guardado automático:",
-                error
-            );
-        }
-
-    },
-    saveInterval
-);
+const autoSaveInterval = setInterval(async () => {
+    try {
+        await flushLogicStorage();
+    } catch (error) {
+        console.error("[MOLLY][DB] Error vaciando escrituras pendientes de perfiles:", error.message);
+    }
+}, saveInterval);
 
 
 export function stopLogicBackgroundTasks() { clearInterval(autoSaveInterval); }
