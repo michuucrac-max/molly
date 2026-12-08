@@ -1482,12 +1482,17 @@ export async function handleDashboardInteraction(interaction) {
     if (!interaction.guild || !isAdmin(interaction.member)) { await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true}); return true; }
     const action=interaction.values[0], rules=config.autoReactions?.[interaction.guild.id]||[];
     if(action==="add"){
-      const modal=new ModalBuilder().setCustomId("molly_dash_autoreact_add").setTitle("Añadir autorreacción");
-      modal.addComponents(
-        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("keyword").setLabel("Palabra o frase").setStyle(TextInputStyle.Short).setMaxLength(80).setRequired(true)),
-        new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("emoji").setLabel("Emoji de reacción").setStyle(TextInputStyle.Short).setMaxLength(100).setRequired(true))
-      );
-      await interaction.showModal(modal); return true;
+      const values=await collectDashboardFields(interaction,[
+        {key:"keyword",label:"palabra o frase",maxLength:80,prompt:"Escribe la palabra o frase que Molly debe detectar."},
+        {key:"emoji",label:"emoji",maxLength:100,prompt:"Escribe el emoji que Molly aplicará cuando detecte esa frase."}
+      ]);
+      if(!values)return true;
+      const keyword=values.keyword.trim().toLowerCase(),emoji=values.emoji.trim();
+      const current=config.autoReactions[interaction.guild.id] ||= [];
+      if(!keyword||!emoji||current.some(rule=>rule.keyword===keyword)){await interaction.followUp({content:"La palabra ya existe o los datos no son válidos.",ephemeral:true}).catch(()=>{});return true;}
+      current.push({keyword,emoji});saveConfig();
+      await interaction.followUp({content:"Autorreacción añadida: **"+keyword+"** → "+emoji,ephemeral:true}).catch(()=>{});
+      return true;
     }
     if(action==="remove"){
       const options=rules.slice(0,25).map((rule,index)=>({label:String(rule.keyword).slice(0,100),value:String(index),description:String(rule.emoji||"Emoji configurado").slice(0,100)}));
@@ -1551,12 +1556,20 @@ export async function handleDashboardInteraction(interaction) {
     const channelId=interaction.customId.split(":")[1], roleId=interaction.values[0];
     const role=await interaction.guild.roles.fetch(roleId).catch(()=>null),bot=interaction.guild.members.me;
     if(!role||role.managed||role.id===interaction.guild.id||!bot||role.position>=bot.roles.highest.position){await interaction.reply({content:"Ese rol no se puede asignar. Revisá la jerarquía de Molly.",ephemeral:true});return true;}
-    const modal=new ModalBuilder().setCustomId("molly_dash_interaction_details:"+channelId+":"+roleId).setTitle("Detalles del interaction role");
-    modal.addComponents(
-      new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("message").setLabel("ID del mensaje").setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(20)),
-      new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("emoji").setLabel("Emoji de reacción").setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(50))
-    );
-    await interaction.showModal(modal);return true;
+    const values=await collectDashboardFields(interaction,[
+      {key:"message",label:"ID del mensaje",maxLength:20,prompt:"Escribe el ID del mensaje al que se vinculará el emoji."},
+      {key:"emoji",label:"emoji",maxLength:50,prompt:"Escribe el emoji que los miembros deberán reaccionar."}
+    ]);
+    if(!values)return true;
+    const channel=await interaction.guild.channels.fetch(channelId).catch(()=>null),messageId=values.message.trim(),emoji=values.emoji.trim();
+    if(!channel?.messages||!/^[0-9]{17,20}$/.test(messageId)){await interaction.followUp({content:"Revisá el ID del mensaje y el canal seleccionados.",ephemeral:true}).catch(()=>{});return true;}
+    try{
+      const target=await channel.messages.fetch(messageId);await target.react(emoji);
+      config.interactionRoles ||= {};const rules=config.interactionRoles[interaction.guild.id] ||= [];
+      rules.push({channelId,messageId,emoji,roleId});saveConfig();
+      await interaction.followUp({content:"Interaction role creado en "+channel+" con "+role+".",ephemeral:true}).catch(()=>{});
+    }catch{await interaction.followUp({content:"No pude encontrar el mensaje o agregar la reacción. Revisá el ID, el emoji y los permisos.",ephemeral:true}).catch(()=>{});}
+    return true;
   }
   if (interaction.isModalSubmit() && interaction.customId.startsWith("molly_dash_interaction_details:")) {
     if (!interaction.guild || !isAdmin(interaction.member)) { await interaction.reply({content:"Necesitás Gestionar servidor.",ephemeral:true}); return true; }
