@@ -313,8 +313,27 @@ function validHttps(value) {
   try { return new URL(value).protocol === "https:"; } catch { return false; }
 }
 
+const apiRequestWindows = new Map();
+function webApiRateLimit(req, res, next) {
+  const now = Date.now();
+  const key = String(req.ip || req.socket?.remoteAddress || "unknown").slice(0, 128);
+  let bucket = apiRequestWindows.get(key);
+  if (!bucket || now - bucket.startedAt >= 60_000) bucket = { startedAt: now, count: 0 };
+  bucket.count += 1;
+  apiRequestWindows.set(key, bucket);
+  if (apiRequestWindows.size > 10000) {
+    for (const [ip, entry] of apiRequestWindows) if (now - entry.startedAt > 120_000) apiRequestWindows.delete(ip);
+    while (apiRequestWindows.size > 10000) apiRequestWindows.delete(apiRequestWindows.keys().next().value);
+  }
+  if (bucket.count > 300) {
+    res.setHeader("Retry-After", String(Math.max(1, Math.ceil((60_000 - (now - bucket.startedAt)) / 1000))));
+    return res.status(429).json({ error: "Se alcanzó el límite temporal de solicitudes. Esperá un momento y volvé a intentar." });
+  }
+  return next();
+}
 export function mountWebPortal(app, client) {
   portalClient = client;
+  app.use("/api", webApiRateLimit);
   app.get("/api/developer/metrics", requireSession, async (req, res) => {
     const developerId = String(req.mollySession.user.id);
     if (!isMollyDeveloper(developerId)) return res.status(403).json({ error: "Acceso reservado al equipo de desarrollo." });
