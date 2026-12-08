@@ -583,5 +583,9 @@
   "0.40.89": {
     "title": "Corrección del enrutamiento y respuesta del dashboard",
     "description": "Los comandos Slash dejan de pasar por el procesador de componentes del dashboard. Se añade la ruta explícita de /dashboard y su respuesta privada para administradores del servidor."
+  },
+  "0.40.90": {
+    "title": "Reparación del enrutamiento de comandos",
+    "description": "• Se separa la ejecución de comandos slash del procesamiento de botones, menús y modales para evitar que un tipo de interacción interfiera con otro.\n• Los módulos de comandos ahora se ejecutan de forma aislada: un fallo en un módulo que no reconoce el comando ya no bloquea los controladores siguientes.\n• Se registran los errores con el nombre del módulo y del comando para facilitar el diagnóstico, y se responde con un mensaje controlado cuando ningún controlador puede completar la interacción."
   }
 }
