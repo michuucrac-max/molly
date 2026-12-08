@@ -542,6 +542,25 @@ export async function registerDashboard(client) {
     }
     console.log("[MOLLY] Comandos globales verificados ("+publishedGlobal.length+"): " +
       publishedGlobal.map(command => `/${command.name}`).join(", "));
+    const visibilityAudit = globalCommands.map(expected => {
+      const actual = publishedGlobal.find(command => command.name === expected.name);
+      return {
+        name: expected.name,
+        expectedInstallTypes: expected.integration_types || [],
+        actualInstallTypes: actual?.integration_types || [],
+        expectedContexts: expected.contexts || [],
+        actualContexts: actual?.contexts || [],
+        defaultMemberPermissions: actual?.default_member_permissions ?? null
+      };
+    });
+    const visibilityMismatches = visibilityAudit.filter(item =>
+      JSON.stringify(item.expectedInstallTypes) !== JSON.stringify(item.actualInstallTypes) ||
+      JSON.stringify(item.expectedContexts) !== JSON.stringify(item.actualContexts)
+    );
+    console.info("[MOLLY][COMMANDS][GLOBAL_VISIBILITY]", JSON.stringify({
+      total: visibilityAudit.length,
+      mismatches: visibilityMismatches
+    }));
 
     // Los comandos de administración y configuración permanecen limitados a servidores.
     for (const guildId of guildIds) {
