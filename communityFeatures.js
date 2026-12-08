@@ -724,15 +724,20 @@ export async function registerDashboard(client) {
     // Esta lista contiene únicamente acciones individuales: /hug, /kiss, /pat, etc.
     // No incluye ayuda, perfiles, herramientas ni comandos administrativos.
     const globalCommandNames = new Set(["hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep","invite","work","race"]);
+    // Acciones sociales, razas e invitación también se pueden usar desde mensajes directos.
+    // USER_INSTALL permite invocarlas en DMs y canales privados sin depender de un servidor compartido.
+    // /work permanece global, pero limitado a GUILD porque su economía es independiente por servidor.
+    const dmCommandNames = new Set([
+      "hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile",
+      "bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank",
+      "highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout",
+      "nod","clap","happy","confused","scared","sleep","invite","race"
+    ]);
     const globalCommands = activeCommands
       .filter(command => globalCommandNames.has(command.name))
-      .map(command => {
-        // Estos comandos son globales para TODOS los miembros de los servidores donde Molly está instalada.
-        // No incluir USER_INSTALL: Discord muestra las aplicaciones instaladas por usuario únicamente
-        // a la persona que las autorizó. La instalación compartida debe ser GUILD_INSTALL.
-        // Limitar el contexto a GUILD evita que una instalación personal habilite una variante privada.
-        return {...command, integration_types:[0], contexts:[0]};
-      });
+      .map(command => dmCommandNames.has(command.name)
+        ? {...command, integration_types:[0,1], contexts:[0,1,2]}
+        : {...command, integration_types:[0], contexts:[0]});
     const guildCommands = activeCommands
       .filter(command => !globalCommandNames.has(command.name))
       .map(command => ({...command, integration_types:[0], contexts:[0]}));
