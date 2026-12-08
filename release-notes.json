@@ -1,4 +1,8 @@
 {
+  "0.40.80": {
+    "title": "Seguridad reforzada y botones de roles",
+    "description": "• Se unifica el motor anti-spam para evitar reglas duplicadas y se mejora la detección de mensajes repetidos y flood de archivos.\\n• Las infracciones de AutoMod se incorporan a los expedientes y advertencias automáticas con vencimiento de 30 días.\\n• Se agregan controles para detectar olas de baneos y desbaneos mediante auditoría de Discord, además de bots no verificados y listas de permitidos.\\n• El dashboard web y el centro de seguridad de Discord incorporan controles para estas protecciones.\\n• El constructor de embeds permite asignar roles desde botones con validación de permisos y jerarquía.\\n• Se actualiza el manual. El CAPTCHA web y los estilos adicionales quedan pendientes; la mitigación DDoS de red depende del proveedor de hosting/CDN."
+  },
   "0.40.77": {
     "title": "Alineación de emojis e iconos",
     "description": "• Se normaliza la alineación vertical y horizontal de emojis e iconos dentro de botones en todas las páginas.\\n• Se mantiene la alineación izquierda de los botones del menú desplegable del perfil.\\n• Se actualiza la versión de caché de los estilos compartidos."
