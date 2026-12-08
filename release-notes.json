@@ -551,5 +551,9 @@
   "0.40.79": {
     "title": "Comandos globales de Molly",
     "description": "• Los comandos de interacciones sociales, /invite, /work y /race ahora se registran globalmente para que estén disponibles en todos los servidores donde esté Molly.\\n• /work y /race siguen limitados al contexto de servidor; /invite y las interacciones compatibles también pueden utilizarse en contextos privados.\\n• Se limpian los registros anteriores por servidor para evitar comandos duplicados."
+  },
+  "0.40.82": {
+    "title": "Ventana de novedades: lectura corregida",
+    "description": "• Se corrige el desplazamiento del contenido en la ventana de novedades de la web.\\n• El encabezado permanece fijo y ya no tapa el texto mientras se recorre la publicación.\\n• El contenido dispone de un área de desplazamiento independiente y la ventana adapta su altura al espacio disponible en la pantalla.\\n• Se mejora la lectura de las actualizaciones en pantallas grandes y pequeñas."
   }
 }
