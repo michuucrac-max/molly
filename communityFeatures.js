@@ -82,6 +82,7 @@ config.rankRewards ||= {};
 config.giveaways ||= {};
 const verificationChallenges = new Map();
 const spamWindows = new Map();
+const pendingAutoReactionSetup = new Map();
 
 let state = await loadCommunityDocument("community-state.json", STATE_PATH, DEFAULT_STATE);
 let revivalInterval;
@@ -412,13 +413,39 @@ function eventEditorRows(guildId, prefix, selectedField = "message") {
   return rows;
 }
 
+function allianceDashboardEmbed(guildId){
+  const a=config.alliances?.[guildId]||{};
+  return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Sistema de alianzas")
+    .setDescription("Configura un canal de recepción de plantillas y el mensaje automático que Molly publicará cuando se registre una comunidad aliada.")
+    .addFields(
+      {name:"Estado",value:a.enabled?"Activado":"Desactivado",inline:true},
+      {name:"Canal de recepción",value:a.intakeChannelId?"<#"+a.intakeChannelId+">":"Sin configurar",inline:true},
+      {name:"Canal de publicación",value:a.publishChannelId?"<#"+a.publishChannelId+">":"Usa el canal de recepción",inline:true},
+      {name:"Alianzas registradas",value:String(Array.isArray(a.records)?a.records.length:0),inline:true},
+      {name:"Placeholders",value:"{alliance} · {allianceLink} · {allianceDescription} · {allianceOwner} · {allianceOwnerName} · {allianceMembers} · {allianceRole} · {allianceSubmittedBy} · {allianceServerId} · {allianceStatus} · {allianceCreatedAt}",inline:false}
+    );
+}
+function allianceDashboardRows(guildId){
+  const a=config.alliances?.[guildId]||{};
+  return [
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("molly_dash_alliance_toggle").setLabel(a.enabled?"Desactivar recepción":"Activar recepción").setStyle(a.enabled?ButtonStyle.Danger:ButtonStyle.Success),
+      new ButtonBuilder().setCustomId("molly_dash_alliance_edit").setLabel("Editar mensaje y embed").setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId("molly_dash_alliance_list").setLabel("Ver alianzas").setStyle(ButtonStyle.Secondary)
+    ),
+    new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_alliance_intake").setPlaceholder("Seleccionar canal para recibir plantillas").setChannelTypes(ChannelType.GuildText)),
+    new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_alliance_publish").setPlaceholder("Seleccionar canal donde se publicarán").setChannelTypes(ChannelType.GuildText)),
+    new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_alliance_back").setLabel("Volver a Comunidad").setStyle(ButtonStyle.Secondary))
+  ];
+}
+
 function dashboardRows(guildId = null, category = "general", target = "welcome") {
   if ((category === "commands" || category === "commands2") && target === "welcome") target = "profile";
   const groups = {
     general: [["help","/help"],["dashboard","/dashboard"],["profile","/profile"],["ping","/ping"],["invite","/invite"]],
     server: [["register","/register"],["bump","/bump"],["bump-reminder","/bump-reminder"],["serverstatus","/serverstatus"]],
     xp: [["rankup","/rankup"],["rankupdisable","Desactivar rankup"],["rewards","Añadir recompensa"],["rewardremove","Eliminar recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador"],["recover","Recuperar niveles"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["afk","m;afk"],["tip","m;tip"]],
-    community: [["community","/community"],["interactionadd","Añadir interaction role"],["interactionremove","Eliminar interaction role"],["interactionlist","Ver interaction roles"],["apply","/apply setup"],["invites","/invites configurar"]],
+    community: [["community","/community"],["alliances","Sistema de alianzas"],["interactionadd","Añadir interaction role"],["interactionremove","Eliminar interaction role"],["interactionlist","Ver interaction roles"],["apply","/apply setup"],["invites","/invites configurar"]],
     security: [["security_center","Centro de seguridad y moderación"]],
     tools: [["autoreact","Autorreacciones"],["placeholders","Placeholders"]],
     commands: [
@@ -1606,30 +1633,68 @@ export async function handleDashboardInteraction(interaction) {
     return true;
   }
 
+  if(interaction.isButton()&&interaction.customId==="molly_dash_alliance_toggle"){
+    config.alliances ||= {};config.alliances[interaction.guild.id] ||= {records:[]};const a=config.alliances[interaction.guild.id];a.enabled=!a.enabled;saveConfig();
+    await interaction.update({embeds:[allianceDashboardEmbed(interaction.guild.id)],components:allianceDashboardRows(interaction.guild.id)});return true;
+  }
+  if(interaction.isChannelSelectMenu()&&["molly_dash_alliance_intake","molly_dash_alliance_publish"].includes(interaction.customId)){
+    config.alliances ||= {};config.alliances[interaction.guild.id] ||= {records:[]};const a=config.alliances[interaction.guild.id],id=interaction.values[0];
+    if(interaction.customId==="molly_dash_alliance_intake")a.intakeChannelId=id;else a.publishChannelId=id;saveConfig();
+    await interaction.update({embeds:[allianceDashboardEmbed(interaction.guild.id)],components:allianceDashboardRows(interaction.guild.id)});return true;
+  }
+  if(interaction.isButton()&&interaction.customId==="molly_dash_alliance_back"){
+    await interaction.update({embeds:[dashboardEmbed("community",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"community")});return true;
+  }
+  if(interaction.isButton()&&interaction.customId==="molly_dash_alliance_list"){
+    const list=config.alliances?.[interaction.guild.id]?.records||[];
+    await interaction.reply({content:list.length?list.slice(-20).map(item=>"• **"+item.name+"** — "+item.invite+" · <@"+item.ownerId+">").join("\n"):"Todavía no hay alianzas registradas.",ephemeral:true});return true;
+  }
+  if(interaction.isButton()&&interaction.customId==="molly_dash_alliance_edit"){
+    const a=config.alliances?.[interaction.guild.id]||{};
+    const values=await collectDashboardFields(interaction,[
+      {key:"messageTemplate",label:"mensaje",maxLength:1800,prompt:"Escribe el mensaje que se publicará al recibir una plantilla. Placeholders: {alliance}, {allianceLink}, {allianceDescription}, {allianceOwner}, {allianceOwnerName}, {allianceMembers}, {allianceRole}, {allianceSubmittedBy}, {allianceServerId}, {allianceStatus}, {allianceCreatedAt}."},
+      {key:"embedTitle",label:"título del embed",maxLength:256,prompt:"Escribe el título del embed. Puedes usar los mismos placeholders."},
+      {key:"embedDescription",label:"descripción del embed",maxLength:4096,prompt:"Escribe la descripción del embed. Puedes usar los mismos placeholders."},
+      {key:"embedFooter",label:"footer",maxLength:2048,prompt:"Escribe el footer del embed."},
+      {key:"embedColor",label:"color",maxLength:7,prompt:"Escribe el color hexadecimal, por ejemplo #E8A8D8."}
+    ]);if(!values)return true;
+    const color=values.embedColor.replace(/^#/,"");if(!/^[0-9a-f]{6}$/i.test(color)){await interaction.followUp({content:"El color debe ser hexadecimal de seis caracteres.",ephemeral:true}).catch(()=>{});return true;}
+    config.alliances ||= {};config.alliances[interaction.guild.id]={...a,...values,embedColor:color.toUpperCase(),records:a.records||[]};saveConfig();
+    await interaction.editReply({embeds:[allianceDashboardEmbed(interaction.guild.id)],components:allianceDashboardRows(interaction.guild.id)}).catch(()=>{});await interaction.followUp({content:"Plantilla de alianza actualizada.",ephemeral:true}).catch(()=>{});return true;
+  }
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_autoreact_action") {
     if (!interaction.guild || !isAdmin(interaction.member)) { await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true}); return true; }
-    const action=interaction.values[0], rules=config.autoReactions?.[interaction.guild.id]||[];
+    const action=interaction.values[0], rules=config.autoReactions?.[interaction.guild.id]||[],media=config.autoReactionSettings?.[interaction.guild.id]||[];
     if(action==="add"){
-      const values=await collectDashboardFields(interaction,[
-        {key:"keyword",label:"palabra o frase",maxLength:80,prompt:"Escribe la palabra o frase que Molly debe detectar."},
-        {key:"emoji",label:"emoji",maxLength:100,prompt:"Escribe el emoji que Molly aplicará cuando detecte esa frase."}
-      ]);
-      if(!values)return true;
-      const keyword=values.keyword.trim().toLowerCase(),emoji=values.emoji.trim();
-      const current=config.autoReactions[interaction.guild.id] ||= [];
-      if(!keyword||!emoji||current.some(rule=>rule.keyword===keyword)){await interaction.followUp({content:"La palabra ya existe o los datos no son válidos.",ephemeral:true}).catch(()=>{});return true;}
-      current.push({keyword,emoji});saveConfig();
-      await interaction.followUp({content:"Autorreacción añadida: **"+keyword+"** → "+emoji,ephemeral:true}).catch(()=>{});
-      return true;
+      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Nueva autorreacción").setDescription("Primero selecciona uno o varios canales de texto. Luego elegirás el tipo de mensaje y el emoji.")],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_autoreact_channels").setPlaceholder("Selecciona los canales").setChannelTypes(ChannelType.GuildText).setMinValues(1).setMaxValues(25))]});return true;
     }
     if(action==="remove"){
-      const options=rules.slice(0,25).map((rule,index)=>({label:String(rule.keyword).slice(0,100),value:String(index),description:String(rule.emoji||"Emoji configurado").slice(0,100)}));
-      if(!options.length){await interaction.reply({content:"No hay autorreacciones para eliminar.",ephemeral:true});return true;}
-      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🧩 Molly • Eliminar autorreacción").setDescription("Selecciona la regla que quieres quitar.")],components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_autoreact_remove").setPlaceholder("Selecciona una palabra").addOptions(options))]});
-      return true;
+      const options=media.slice(0,25).map((rule,index)=>({label:(rule.mode==="all"?"Todos los mensajes":rule.mode==="images"?"Mensajes con imágenes":"Mensajes con archivos").slice(0,100),value:String(index),description:(rule.channelIds||[]).map(id=>"#"+id).join(", ").slice(0,100)+" · "+rule.emoji}));
+      if(options.length)await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Eliminar autorreacción").setDescription("Selecciona la regla por canal y tipo de mensaje.")],components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_autoreact_remove_media").setPlaceholder("Selecciona una regla").addOptions(options))]});
+      else await interaction.reply({content:"No hay reglas por tipo de mensaje para eliminar.",ephemeral:true});return true;
     }
-    const description=rules.length?rules.map(rule=>"• **"+rule.keyword+"** → "+rule.emoji).join("\n"):"No hay autorreacciones configuradas.";
-    await interaction.reply({content:description,ephemeral:true}); return true;
+    const mediaText=media.map(rule=>"• "+({all:"Todos los mensajes",images:"Mensajes con imágenes",files:"Mensajes con archivos"}[rule.mode]||rule.mode)+" · "+(rule.channelIds||[]).map(id=>"<#"+id+">").join(", ")+" → "+rule.emoji).join("\n");
+    const keywordText=rules.map(rule=>"• Contiene **"+rule.keyword+"** → "+rule.emoji).join("\n");
+    await interaction.reply({content:[mediaText,keywordText].filter(Boolean).join("\n")||"No hay autorreacciones configuradas.",ephemeral:true});return true;
+  }
+  if(interaction.isChannelSelectMenu()&&interaction.customId==="molly_dash_autoreact_channels"){
+    pendingAutoReactionSetup.set(interaction.guild.id+":"+interaction.user.id,{channelIds:interaction.values});
+    const menu=new StringSelectMenuBuilder().setCustomId("molly_dash_autoreact_mode").setPlaceholder("¿Qué mensajes deben activar la reacción?").addOptions([{label:"Todos los mensajes",value:"all",description:"Texto, imágenes, archivos y mensajes mixtos"},{label:"Mensajes con imágenes",value:"images",description:"Detecta imágenes aunque también tengan texto"},{label:"Mensajes con archivos",value:"files",description:"Cualquier archivo adjunto"}]);
+    await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Tipo de mensaje").setDescription("Elige cuándo debe reaccionar Molly.")],components:[new ActionRowBuilder().addComponents(menu)]});return true;
+  }
+  if(interaction.isStringSelectMenu()&&interaction.customId==="molly_dash_autoreact_mode"){
+    const key=interaction.guild.id+":"+interaction.user.id,pending=pendingAutoReactionSetup.get(key);if(!pending){await interaction.reply({content:"La configuración expiró. Vuelve a iniciar la regla.",ephemeral:true});return true;}
+    const mode=interaction.values[0];if(!["all","images","files"].includes(mode)){await interaction.reply({content:"Tipo de mensaje no válido.",ephemeral:true});return true;}
+    await interaction.deferUpdate();
+    const emoji=await collectDashboardText(interaction,"Escribe el emoji que Molly aplicará a este tipo de mensaje.",100);
+    pendingAutoReactionSetup.delete(key);if(emoji===null)return true;
+    if(!emoji.trim()){await interaction.followUp({content:"Debes escribir un emoji válido.",ephemeral:true}).catch(()=>{});return true;}
+    const list=config.autoReactionSettings[interaction.guild.id]||=[];list.push({id:String(randomInt(1,1e9)),channelIds:pending.channelIds,mode,emoji:emoji.trim(),enabled:true});config.autoReactionSettings[interaction.guild.id]=list;saveConfig();
+    await interaction.editReply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Autorreacciones").setDescription("Regla guardada: **"+({all:"Todos los mensajes",images:"Mensajes con imágenes",files:"Mensajes con archivos"}[mode])+"** → "+emoji.trim()+"\nCanales: "+pending.channelIds.map(id=>"<#"+id+">").join(", "))],components:[]}).catch(()=>{});return true;
+  }
+  if(interaction.isStringSelectMenu()&&interaction.customId==="molly_dash_autoreact_remove_media"){
+    const list=config.autoReactionSettings?.[interaction.guild.id]||[],index=Number(interaction.values[0]);if(!Number.isInteger(index)||!list[index]){await interaction.reply({content:"Esa regla ya no existe.",ephemeral:true});return true;}
+    const [removed]=list.splice(index,1);saveConfig();await interaction.update({content:"Regla eliminada: "+removed.emoji,embeds:[],components:[]});return true;
   }
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_autoreact_remove") {
     if (!interaction.guild || !isAdmin(interaction.member)) { await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true}); return true; }
@@ -1992,10 +2057,13 @@ export async function handleDashboardInteraction(interaction) {
       return true;
     }
     if (command === "autoreact") {
-      const menu=new StringSelectMenuBuilder().setCustomId("molly_dash_autoreact_action").setPlaceholder("Elige una acción de autorreacciones")
-        .addOptions([{label:"Añadir autorreacción",value:"add",description:"Asociar una palabra con un emoji"},{label:"Eliminar autorreacción",value:"remove",description:"Quitar una regla guardada"},{label:"Ver autorreacciones",value:"list",description:"Consultar las reglas del servidor"}]);
-      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🧩 Molly • Autorreacciones").setDescription("Administra las reacciones automáticas desde el dashboard.")],components:[new ActionRowBuilder().addComponents(menu)]});
+      const menu=new StringSelectMenuBuilder().setCustomId("molly_dash_autoreact_action").setPlaceholder("Selecciona qué quieres hacer")
+        .addOptions([{label:"Añadir regla por canal y tipo de mensaje",value:"add",description:"Todo, imágenes o archivos"},{label:"Eliminar regla",value:"remove",description:"Quitar una regla guardada"},{label:"Ver reglas",value:"list",description:"Consultar las reglas activas"}]);
+      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Autorreacciones").setDescription("Elige en qué canales debe reaccionar Molly y qué mensajes debe reconocer. Las reglas antiguas por palabra siguen funcionando.")],components:[new ActionRowBuilder().addComponents(menu)]});
       return true;
+    }
+    if(command==="alliances"){
+      await interaction.update({embeds:[allianceDashboardEmbed(interaction.guild.id)],components:allianceDashboardRows(interaction.guild.id)});return true;
     }
     if (command === "interactionadd") {
       await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 Molly • Crear interaction role").setDescription("Primero elegí el canal del mensaje.")],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_interaction_channel").setPlaceholder("Seleccioná un canal de texto").setChannelTypes(ChannelType.GuildText))]});
