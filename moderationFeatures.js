@@ -84,6 +84,8 @@ function securityPanelEmbed(guild,d,view="actions",auto=null){
     {name:"Filtros",value:["Invitaciones: "+(s.invites?"ON":"OFF"),"Enlaces: "+(s.links?"ON":"OFF"),"Menciones: "+(s.mentions?"ON":"OFF"),"Mayúsculas: "+(s.caps?"ON":"OFF"),"Spam: "+(s.spam?"ON":"OFF")].join("\n")},
     {name:"Límites",value:"Menciones: "+s.maxMentions+" · Spam: "+s.spamMessages+" en "+s.windowSeconds+" s · Timeout: "+s.timeoutMinutes+" min"},
     {name:"Protección anti-raid",value:s.raidThreshold+" entradas / "+s.raidWindowSeconds+" s · cuentas < "+s.raidAccountAgeHours+" h · "+(s.raidAction==="timeout"?"Timeout "+s.raidTimeoutMinutes+" min":"Solo alerta")},
+    {name:"Olas de baneos / desbaneos",value:(s.banWaveEnabled?"Baneos ON":"Baneos OFF")+" · "+(s.unbanWaveEnabled?"Desbaneos ON":"Desbaneos OFF")},
+    {name:"Bots no verificados",value:(s.unverifiedBotAction==="kick"?"Expulsar si no está permitido":"Solo alertar")+" · "+s.allowedBotIds.length+" bots permitidos"},
     {name:"Excepciones y listas",value:(s.exemptRoles.length+" roles · "+s.exemptChannels.length+" canales excluidos · "+s.blockedWords.length+" palabras bloqueadas · "+s.allowedDomains.length+" dominios permitidos")}
    ).setFooter({text:"Los cambios se guardan por servidor. Ajusta los límites desde el formulario."});
  }
