@@ -93,6 +93,7 @@ const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
 const GIF_TOKEN = process.env.GIF_TOKEN;
 let voiceXpInterval = null;
+let statusRotationInterval = null;
 
 
 // =========================================================
