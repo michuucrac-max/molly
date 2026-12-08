@@ -501,17 +501,14 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     security: [["security_center","Centro de seguridad y moderación"]],
     tools: [["autoreact","Autorreacciones"],["placeholders","Placeholders"]],
     commands: [
-      ["profile","/profile"],["voice","/voice"],["leaderboard","/leaderboard"],["upload-file","/upload-file"],["community","/community"],
-      ["security","/security"],["bump","/bump"],["verification","/verification"],["security-config","/security-config"],["tagrole","/tagrole"],
-      ["rankup","/rankup"],["interactionrole","/interactionrole"],
-      ["giveaway","/giveaway"],["embed","/embed"],["autoreact","/autoreact"],
-      ["placeholders","/placeholders"]
+      ["profile","/profile"],["voice","/voice"],["leaderboard","/leaderboard"],["upload-file","/upload-file"],
+      ["bump","/bump"],["tag-role","/tag-role"],["rankup","/rankup"],["interactionrole","/interactionrole"],
+      ["giveaway","/giveaway"],["embed","/embed"]
     ],
     commands2: [
-      ["serverstatus","/serverstatus"],["economy","/economy"],["balance","/balance"],["bag","/bag"],["work","/work"],
+      ["economy","/economy"],["balance","/balance"],["inventory","/inventory"],["work","/work"],
       ["mine","/mine"],["fish","/fish"],["gather","/gather"],["shop","/shop"],["buy","/buy"],
-      ["sell","/sell"],["crime","/crime"],["daily","/daily"],["economy-top","/economy-top"],["market","/market"],
-      ["wordgame","/wordgame"],["openbox","/openbox"]
+      ["sell","/sell"],["market","/market"],["wordgame","/wordgame"],["openbox","/openbox"]
     ]
   };
   const categorySelect = new ActionRowBuilder().addComponents(
