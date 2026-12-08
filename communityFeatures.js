@@ -522,8 +522,8 @@ export async function registerDashboard(client) {
     const globalCommands = activeCommands
       .filter(command => globalCommandNames.has(command.name))
       .map(command => {
-        const guildOnly = ["work","race"].includes(command.name);
-        return {...command, integration_types:guildOnly ? [0] : [0,1], contexts:guildOnly ? [0] : [0,1,2]};
+        // Publicar estas acciones como comandos de instalación del servidor para que las vea toda la comunidad.
+        return {...command, integration_types:[0], contexts:[0]};
       });
     const guildCommands = activeCommands
       .filter(command => !globalCommandNames.has(command.name))
