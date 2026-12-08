@@ -723,15 +723,15 @@ export async function registerDashboard(client) {
 
     // Esta lista contiene únicamente acciones individuales: /hug, /kiss, /pat, etc.
     // No incluye ayuda, perfiles, herramientas ni comandos administrativos.
-    const globalCommandNames = new Set(["hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep","invite","work","race"]);
+    const globalCommandNames = new Set(["hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep","invite","work","race","economy","upgrade","boost","crime","prank","courier","vault","museum"]);
     // Acciones sociales, razas e invitación también se pueden usar desde mensajes directos.
     // USER_INSTALL permite invocarlas en DMs y canales privados sin depender de un servidor compartido.
-    // /work permanece global, pero limitado a GUILD porque su economía es independiente por servidor.
+    // La economía usa carteras globales por usuario y admite mensajes directos.
     const dmCommandNames = new Set([
       "hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile",
       "bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank",
       "highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout",
-      "nod","clap","happy","confused","scared","sleep","invite","race"
+      "nod","clap","happy","confused","scared","sleep","invite","race","work","economy","upgrade","boost","crime","prank","courier","vault","museum"
     ]);
     const globalCommands = activeCommands
       .filter(command => globalCommandNames.has(command.name))
