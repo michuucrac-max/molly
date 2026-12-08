@@ -735,6 +735,32 @@
                 "given": {},
                 "received": {}
             }
+        },
+        "1452847632635527228": {
+            "stars": 0,
+            "social": {
+                "status": "Soltero/a"
+            },
+            "interactions": {
+                "given": {},
+                "received": {}
+            },
+            "gifs": {
+                "sent": 0,
+                "received": 0
+            },
+            "stats": {
+                "messages": 1,
+                "commands": 0,
+                "summaries": 0
+            },
+            "guildStats": {
+                "1499531266784231495": {
+                    "xp": 18,
+                    "level": 0,
+                    "messages": 1
+                }
+            }
         }
     }
 }
