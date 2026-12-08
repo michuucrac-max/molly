@@ -672,15 +672,15 @@
                 "received": 0
             },
             "stats": {
-                "messages": 1,
+                "messages": 2,
                 "commands": 0,
                 "summaries": 0
             },
             "guildStats": {
                 "1499531266784231495": {
-                    "xp": 18,
+                    "xp": 33,
                     "level": 0,
-                    "messages": 1
+                    "messages": 2
                 }
             }
         }
