@@ -443,6 +443,7 @@ client.once(
             `[MOLLY] 🐾 Conectado como ${readyClient.user.tag}`
         );
 
+        console.info("[MOLLY][BUILD] marker=oauth-avatar-serializer-global-visibility-2026-12-07");
         // Initialize persistent PostgreSQL storage before starting feature services.
         await initializeDatabase();
         await initializeRaceStorage().catch(error => console.error("[MOLLY][RACES] No se pudo inicializar el almacenamiento:", error.message));
