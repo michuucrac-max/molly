@@ -1639,6 +1639,9 @@ export async function handleDashboardInteraction(interaction) {
     return true;
   }
 
+  if(typeof interaction.customId==="string"&&(interaction.customId.startsWith("molly_dash_alliance_")||["molly_dash_autoreact_channels","molly_dash_autoreact_mode","molly_dash_autoreact_remove_media"].includes(interaction.customId))){
+    if(!interaction.guild||!isAdmin(interaction.member)){await interaction.reply({content:"Necesitas el permiso Gestionar servidor para administrar esta configuración.",ephemeral:true}).catch(()=>{});return true;}
+  }
   if(interaction.isButton()&&interaction.customId==="molly_dash_alliance_toggle"){
     config.alliances ||= {};config.alliances[interaction.guild.id] ||= {records:[]};const a=config.alliances[interaction.guild.id];a.enabled=!a.enabled;saveConfig();
     await interaction.update({embeds:[allianceDashboardEmbed(interaction.guild.id)],components:allianceDashboardRows(interaction.guild.id)});return true;
