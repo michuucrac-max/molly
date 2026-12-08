@@ -1464,7 +1464,7 @@ export async function handleSlashCommand(interaction) {
     if (command === "invite") {
         const permissions = interaction.options.getString("permisos") === "admin" ? "8" : "274878221376";
         const inviteUrl = interaction.client.generateInvite({ scopes: ["bot", "applications.commands"], permissions });
-        await interaction.reply({ content: "🐾 ¡Invita a Molly a tu servidor!\\n" + inviteUrl, ephemeral: true });
+        await interaction.reply({ content: "🐾 ¡Invita a Molly a tu servidor!\\n" + inviteUrl, ephemeral: interaction.context !== 1 });
         return true;
     }
     if (command === "leaderboard") {
