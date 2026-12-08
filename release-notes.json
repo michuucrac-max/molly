@@ -555,5 +555,9 @@
   "0.40.82": {
     "title": "Ventana de novedades: lectura corregida",
     "description": "• Se corrige el desplazamiento del contenido en la ventana de novedades de la web.\\n• El encabezado permanece fijo y ya no tapa el texto mientras se recorre la publicación.\\n• El contenido dispone de un área de desplazamiento independiente y la ventana adapta su altura al espacio disponible en la pantalla.\\n• Se mejora la lectura de las actualizaciones en pantallas grandes y pequeñas."
+  },
+  "0.40.83": {
+    "title": "Ventana de novedades: desplazamiento completo",
+    "description": "• Se rediseña el desplazamiento de la ventana de novedades: ahora se desplaza la tarjeta completa, incluido el título, la versión y el contenido.\\n• Se elimina la barra de desplazamiento interna que podía dejar el encabezado fijo y ocultar parte del texto.\\n• El botón «¡Entendido!» queda al final del contenido y también es accesible al desplazarse.\\n• La ventana se adapta a pantallas de poca altura y permite recorrer todas las novedades."
   }
 }
