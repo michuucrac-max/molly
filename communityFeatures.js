@@ -1601,6 +1601,20 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.reply({ content: "Esta acción ya no está disponible. El embed pudo haber sido actualizado.", ephemeral: true }).catch(() => {});
       return true;
     }
+    if (button.action === "role") {
+      const role = await interaction.guild?.roles?.fetch(button.roleId).catch(() => null);
+      const member = await interaction.guild?.members?.fetch(interaction.user.id).catch(() => null);
+      const botMember = interaction.guild?.members?.me;
+      if (!role || !member || role.managed || role.id === interaction.guild.id || !botMember || role.position >= botMember.roles.highest.position || !botMember.permissions.has(PermissionFlagsBits.ManageRoles)) {
+        await interaction.reply({ content: "No se pudo asignar el rol. Puede que ya no exista o que Molly no tenga permisos suficientes.", ephemeral: true });
+      } else if (member.roles.cache.has(role.id)) {
+        await interaction.reply({ content: "Ya tienes el rol **" + role.name + "**.", ephemeral: true });
+      } else {
+        await member.roles.add(role, "Rol obtenido mediante un botón de embed de Molly");
+        await interaction.reply({ content: "Listo: se te asignó el rol **" + role.name + "**.", ephemeral: true });
+      }
+      return true;
+    }
     if (button.action === "channel") {
       const target = interaction.guild?.channels?.cache?.get(button.channelId) || await interaction.guild?.channels?.fetch(button.channelId).catch(() => null);
       if (!target) await interaction.reply({ content: "No pude encontrar el canal configurado.", ephemeral: true });
