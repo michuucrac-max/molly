@@ -1116,16 +1116,22 @@ export function mountWebPortal(app, client) {
     if (!member?.permissions.has(PermissionFlagsBits.ManageGuild) && !member?.permissions.has(PermissionFlagsBits.Administrator)) return res.status(403).json({ error: "Necesitás Gestionar servidor para configurar la moderación." });
     try {
       const body = req.body || {}, a = body.automod || {}, m = body.moderation || {}, patch = {};
-      const boolKeys = ["enabled","invites","links","mentions","caps","spam","raidEnabled"];
-      const intRules = {maxMentions:[1,20],capsPercent:[50,100],spamMessages:[3,15],windowSeconds:[3,30],timeoutMinutes:[1,60],raidThreshold:[3,30],raidWindowSeconds:[5,60],raidAccountAgeHours:[1,168],raidTimeoutMinutes:[1,60]};
+      const boolKeys = ["enabled","invites","links","mentions","caps","spam","raidEnabled","banWaveEnabled","unbanWaveEnabled"];
+      const intRules = {maxMentions:[1,20],capsPercent:[50,100],spamMessages:[3,15],windowSeconds:[3,30],timeoutMinutes:[1,60],raidThreshold:[3,30],raidWindowSeconds:[5,60],raidAccountAgeHours:[1,168],raidTimeoutMinutes:[1,60],banWaveThreshold:[3,30],banWaveWindowSeconds:[5,120],unbanWaveThreshold:[3,30],unbanWaveWindowSeconds:[5,120]};
       for (const key of boolKeys) if (a[key] !== undefined) { if(typeof a[key]!=="boolean")return res.status(400).json({error:"Valor booleano no válido: "+key});patch[key]=a[key]; }
       for (const [key,[min,max]] of Object.entries(intRules)) if(a[key]!==undefined){const value=Number(a[key]);if(!Number.isInteger(value)||value<min||value>max)return res.status(400).json({error:key+" debe estar entre "+min+" y "+max+"."});patch[key]=value;}
       if(a.raidAction!==undefined){if(!["alert","timeout"].includes(a.raidAction))return res.status(400).json({error:"Acción anti-raid no válida."});patch.raidAction=a.raidAction;}
+      for(const key of ["banWaveAction","unbanWaveAction"])if(a[key]!==undefined){if(!["alert","ban_actor"].includes(a[key]))return res.status(400).json({error:"Acción de ola no válida."});patch[key]=a[key];}
+      if(a.unverifiedBotAction!==undefined){if(!["alert","kick"].includes(a.unverifiedBotAction))return res.status(400).json({error:"Acción para bots no verificados no válida."});patch.unverifiedBotAction=a.unverifiedBotAction;}
       for(const key of ["exemptChannels","exemptRoles"])if(a[key]!==undefined){
         if(!Array.isArray(a[key])||a[key].length>50||a[key].some(id=>!snowflake(String(id))))return res.status(400).json({error:"La lista "+key+" contiene IDs no válidos."});
         const list=[...new Set(a[key].map(String))];
         for(const id of list){const item=key==="exemptChannels"?await guild.channels.fetch(id).catch(()=>null):await guild.roles.fetch(id).catch(()=>null);if(!item)return res.status(400).json({error:"Un canal o rol de excepción no pertenece a este servidor."});}
         patch[key]=list;
+      }
+      if(a.allowedBotIds!==undefined){
+        if(!Array.isArray(a.allowedBotIds)||a.allowedBotIds.length>100||a.allowedBotIds.some(id=>!snowflake(String(id))))return res.status(400).json({error:"La lista de bots permitidos contiene IDs no válidos."});
+        patch.allowedBotIds=[...new Set(a.allowedBotIds.map(String))];
       }
       for(const [key,max] of [["blockedWords",80],["allowedDomains",253]])if(a[key]!==undefined){
         if(!Array.isArray(a[key])||a[key].length>100)return res.status(400).json({error:"Lista no válida: "+key});
