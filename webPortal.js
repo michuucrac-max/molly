@@ -269,19 +269,19 @@ async function requireSession(req, res, next) {
   }
 }
 function publicUser(user) {
-  const extension = user.avatar?.startsWith("a_") ? "gif" : "png";
   return {
-    id: user.id,
+    id: String(user.id),
     username: user.username,
     globalName: user.globalName || user.username,
-    avatar: user.avatar,
-    avatarUrl: user.displayAvatarURL({ size: 128, extension })
+    avatar: user.avatar || null,
+    avatarUrl: avatarUrl(user)
   };
 }
 function avatarUrl(user) {
-  return user.avatar
-    ? "https://cdn.discordapp.com/avatars/" + user.id + "/" + user.avatar + ".png?size=128"
-    : "https://cdn.discordapp.com/embed/avatars/0.png";
+  if (!user?.id) return "https://cdn.discordapp.com/embed/avatars/0.png";
+  if (!user.avatar) return "https://cdn.discordapp.com/embed/avatars/0.png";
+  const extension = String(user.avatar).startsWith("a_") ? "gif" : "png";
+  return "https://cdn.discordapp.com/avatars/" + encodeURIComponent(String(user.id)) + "/" + encodeURIComponent(String(user.avatar)) + "." + extension + "?size=128";
 }
 function userCanManageGuild(guildInfo) {
   try {
