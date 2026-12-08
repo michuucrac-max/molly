@@ -109,7 +109,8 @@ function securityPanelRows(guildId,userId,view="actions",auto=null){
   const make=(key,label,active)=>new ButtonBuilder().setCustomId("molly_security_automod:"+guildId+":"+userId+":"+key).setLabel(label+": "+(active?"ON":"OFF")).setStyle(active?ButtonStyle.Success:ButtonStyle.Secondary);
   return [navigation,
    new ActionRowBuilder().addComponents(make("enabled","AutoMod",s.enabled),make("invites","Invitaciones",s.invites),make("links","Enlaces",s.links),make("mentions","Menciones",s.mentions),make("caps","Mayúsculas",s.caps)),
-   new ActionRowBuilder().addComponents(make("spam","Spam",s.spam),make("raidEnabled","Anti-raid",s.raidEnabled),new ButtonBuilder().setCustomId("molly_security_automod:"+guildId+":"+userId+":limits").setLabel("Ajustar límites").setStyle(ButtonStyle.Primary))
+   new ActionRowBuilder().addComponents(make("spam","Spam",s.spam),make("raidEnabled","Anti-raid",s.raidEnabled),make("banWaveEnabled","Ola de baneos",s.banWaveEnabled),make("unbanWaveEnabled","Ola de desbaneos",s.unbanWaveEnabled),new ButtonBuilder().setCustomId("molly_security_automod:"+guildId+":"+userId+":limits").setLabel("Ajustar límites").setStyle(ButtonStyle.Primary)),
+   new ActionRowBuilder().addComponents(make("unverifiedBotAction","Bots no verificados",s.unverifiedBotAction==="kick"))
   ];
  }
  if(view==="logs"){
@@ -168,8 +169,9 @@ export async function handleModerationComponent(i){
    await i.editReply({embeds:[securityPanelEmbed(i.guild,d,"automod",updated)],components:securityPanelRows(guildId,ownerId,"automod",updated)}).catch(()=>{});
    await i.followUp({content:"Límites de protección automática guardados.",ephemeral:true}).catch(()=>{});return true;
   }
-  if(!["enabled","invites","links","mentions","caps","spam","raidEnabled"].includes(key)){await i.reply({content:"Control no reconocido.",ephemeral:true});return true;}
-  await updateAutoModerationDashboardSettings(guildId,{[key]:!auto[key]});
+  if(!["enabled","invites","links","mentions","caps","spam","raidEnabled","banWaveEnabled","unbanWaveEnabled","unverifiedBotAction"].includes(key)){await i.reply({content:"Control no reconocido.",ephemeral:true});return true;}
+  const patch=key==="unverifiedBotAction"?{unverifiedBotAction:auto.unverifiedBotAction==="kick"?"alert":"kick"}:{[key]:!auto[key]};
+  await updateAutoModerationDashboardSettings(guildId,patch);
   await ensureModerationStore();const d=dataFor(guildId),updated=getAutoModerationDashboardSettings(guildId);
   await i.update({embeds:[securityPanelEmbed(i.guild,d,"automod",updated)],components:securityPanelRows(guildId,ownerId,"automod",updated)});return true;
  }
