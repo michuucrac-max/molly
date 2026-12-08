@@ -352,7 +352,7 @@ export function mountWebPortal(app, client) {
         try {
           const user = await client.users.fetch(entry.userId, { force: true });
           const name = user.globalName || user.username || storedName || "Usuario de Discord";
-          const resolvedAvatar = socialProfile.avatarUrl || user.displayAvatarURL({ size: 96, extension: "png" }) || storedAvatar || null;
+          const resolvedAvatar = socialProfile.avatarUrl || avatarUrl(user) || storedAvatar || null;
           updateSocialIdentity(entry.userId, { username: user.username, globalName: user.globalName || user.username, avatarUrl: resolvedAvatar || "" });
           return { userId: entry.userId, name, avatarUrl: resolvedAvatar, coins: entry.coins };
         } catch {
@@ -382,7 +382,7 @@ export function mountWebPortal(app, client) {
       const suggestions = getSocialSuggestions(userId, 12);
       const ids = [...new Set([...entries.map(item => item.userId), ...suggestions.map(item => item.userId)])];
       const users = new Map();
-      await Promise.all(ids.map(async id => { try { const user = await client.users.fetch(id); users.set(id, { id, name: user.globalName || user.username, username: user.username, avatarUrl: getSocialProfile(id).avatarUrl || user.displayAvatarURL({ size: 128, extension: "png" }) }); } catch {} }));
+      await Promise.all(ids.map(async id => { try { const user = await client.users.fetch(id); users.set(id, { id, name: user.globalName || user.username, username: user.username, avatarUrl: getSocialProfile(id).avatarUrl || avatarUrl(user) }); } catch {} }));
       const feed = entries.filter(item => users.has(item.userId)).map(item => ({ ...item, author: users.get(item.userId) }));
       const discover = suggestions.filter(item => users.has(item.userId)).map(item => ({ ...item, ...users.get(item.userId) }));
       res.setHeader("Cache-Control", "no-store, private");
@@ -484,7 +484,7 @@ export function mountWebPortal(app, client) {
       const publicBadges = [...(isVerifiedDeveloperProfile(user.id)?.badges || [])];
       if (community.moderatorIds.includes(String(user.id))) publicBadges.push("moderator");
       return res.json({
-        user: { id: user.id, username: user.username, globalName: user.globalName || user.username, avatarUrl: user.displayAvatarURL({ size: 256, extension: "png" }), badges: [...new Set(publicBadges)] },
+        user: { id: user.id, username: user.username, globalName: user.globalName || user.username, avatarUrl: avatarUrl(user), badges: [...new Set(publicBadges)] },
         profile, profileStats, engagement, economy: getGlobalEconomyProfile(userId), races: viewerId === userId ? getRaceProfile(userId) : null,
         updates: getSocialUpdates(userId), authenticated: Boolean(viewerId), isOwner: viewerId === userId, isDeveloper: viewerId === userId && isMollyDeveloper(viewerId),
         following: Boolean(viewerId && viewerId !== userId && isFollowing(viewerId, userId))
@@ -520,7 +520,7 @@ export function mountWebPortal(app, client) {
         try {
           const user = await client.users.fetch(id);
           const saved = getSocialIdentity(id);
-          const resolvedAvatar = getSocialProfile(id).avatarUrl || saved.avatarUrl || user.displayAvatarURL({ size: 128, extension: "png" });
+          const resolvedAvatar = getSocialProfile(id).avatarUrl || saved.avatarUrl || avatarUrl(user);
           updateSocialIdentity(id, { username: user.username, globalName: user.globalName || user.username, avatarUrl: resolvedAvatar });
           users[id] = { id, username: user.username, globalName: user.globalName || user.username, avatarUrl: resolvedAvatar };
         } catch {}
@@ -553,7 +553,7 @@ export function mountWebPortal(app, client) {
         const saved = getSocialIdentity(id);
         try {
           const user = await client.users.fetch(id);
-          const resolvedAvatar = getSocialProfile(id).avatarUrl || saved.avatarUrl || user.displayAvatarURL({ size: 128, extension: "png" });
+          const resolvedAvatar = getSocialProfile(id).avatarUrl || saved.avatarUrl || avatarUrl(user);
           updateSocialIdentity(id, {
             username: user.username,
             globalName: user.globalName || user.username,
@@ -1087,7 +1087,7 @@ export function mountWebPortal(app, client) {
       }
       return res.json({
         guild: { id: guild.id, name: guild.name, icon: guild.iconURL({ size: 256 }), ownerId: guild.ownerId, createdAt: guild.createdTimestamp, memberCount: guild.memberCount, channelCount: guild.channels.cache.size, roleCount: guild.roles.cache.size, boostCount: guild.premiumSubscriptionCount || 0, verificationLevel: guild.verificationLevel },
-        user: { id: member.id, username: member.user.globalName || member.user.username, avatar: member.displayAvatarURL({ size: 128 }), level: Number(rank.level) || 0, xp: Number(rank.xp) || 0, highestRole: member.roles.highest?.name || "@everyone", highestRoleColor: member.roles.highest?.hexColor || "#99aab5", joinedAt: member.joinedTimestamp || null },
+        user: { id: member.id, username: member.user.globalName || member.user.username, avatar: avatarUrl(member.user), level: Number(rank.level) || 0, xp: Number(rank.xp) || 0, highestRole: member.roles.highest?.name || "@everyone", highestRoleColor: member.roles.highest?.hexColor || "#99aab5", joinedAt: member.joinedTimestamp || null },
         metrics: series, firstTrackedAt: guildMetrics.firstTrackedAt || null,
         statsNotice: "Las estadísticas históricas comienzan a recopilarse desde que se activa esta versión. Los días anteriores pueden aparecer en cero."
       });
@@ -1666,7 +1666,7 @@ export function mountWebPortal(app, client) {
           const user = await client.users.fetch(id, { force });
           if (force) moderatorAvatarRefreshAt.set(id, Date.now());
           const extension = user.avatar?.startsWith("a_") ? "gif" : "png";
-          return { id, username: user.username, globalName: user.globalName || user.username, avatarUrl: user.displayAvatarURL({ size: 64, extension }) };
+          return { id, username: user.username, globalName: user.globalName || user.username, avatarUrl: avatarUrl(user) };
         } catch { return { id, username: "Usuario de Discord", globalName: "Usuario de Discord", avatarUrl: null }; }
       }));
       return res.json({ moderators });
@@ -1732,7 +1732,7 @@ export function mountWebPortal(app, client) {
     const data = await loadCommunity();
     const restrictions = (data.socialRestrictions || []).slice().sort((a,b) => Number(b.createdAt)-Number(a.createdAt)).slice(0,200);
     const users = await Promise.all(restrictions.map(async item => {
-      try { const user = await client.users.fetch(item.userId); return { ...item, username: user.username, globalName: user.globalName || user.username, avatarUrl: user.displayAvatarURL({size:64,extension:"png"}) }; }
+      try { const user = await client.users.fetch(item.userId); return { ...item, username: user.username, globalName: user.globalName || user.username, avatarUrl: avatarUrl(user) }; }
       catch { return { ...item, username: "Usuario de Discord", globalName: "Usuario de Discord", avatarUrl: null }; }
     }));
     return res.json({ restrictions: users });
