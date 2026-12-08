@@ -247,7 +247,9 @@ async function getSession(req) {
   return { ...session, token, key };
 }
 function secureRequest(req) {
-  return req.secure || String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim() === "https";
+  const forwardedProto = String(req.headers["x-forwarded-proto"] || "").split(",")[0].trim().toLowerCase();
+  const publicUrl = String(process.env.PUBLIC_BASE_URL || process.env.DISCORD_REDIRECT_URL || "").trim().toLowerCase();
+  return Boolean(req.secure || forwardedProto === "https" || publicUrl.startsWith("https://"));
 }
 function requireCsrf(req, res, session) {
   const supplied = req.get("x-csrf-token") || req.body?.csrfToken;
