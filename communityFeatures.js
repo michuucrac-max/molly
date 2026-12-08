@@ -796,7 +796,7 @@ async function sendGuildEvent(channel, settings, prefix, fallback, guild, member
     await channel.send({embeds:[manualEmbed],allowedMentions:{users:allowedUsers,roles:roleId?[roleId]:[]}}).catch(()=>{});
   }else{
     const template=settings[prefix+"Message"]||fallback;
-    await channel.send({content:fillEventText(template,guild,channel,member,roleId),allowedMentions:{users:allowedUsers,roles:roleId?[roleId]:[]}}).catch(()=>{});
+    await channel.send({content:fillEventText(template,guild,channel,member,roleId),allowedMentions:{parse:["users","roles"],users:allowedUsers,roles:roleId?[roleId]:[]}}).catch(()=>{});
   }
 }
 function fillEventText(template, guild, channel, member, roleId = null) {
