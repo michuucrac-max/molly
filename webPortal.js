@@ -1240,7 +1240,7 @@ export function mountWebPortal(app, client) {
       const action = String(item?.action || "channel");
       const style = String(item?.style || "primary");
       const label = safeText(item?.label || "Abrir", 80);
-      if (!label || !["channel", "url", "ephemeral_embed", "ephemeral_embeds", "message", "dm"].includes(action) || !["primary", "secondary", "success"].includes(style)) return res.status(400).json({ error: "Revisá la configuración de uno de los botones." });
+      if (!label || !["channel", "url", "ephemeral_embed", "ephemeral_embeds", "message", "dm", "role"].includes(action) || !["primary", "secondary", "success"].includes(style)) return res.status(400).json({ error: "Revisá la configuración de uno de los botones." });
       const button = { id: String(index), label, action, style, channelId: "", url: "", embedId: "", embedIds: [], message: "" };
       if (action === "channel") {
         button.channelId = String(item.channelId || "");
@@ -1249,6 +1249,11 @@ export function mountWebPortal(app, client) {
       } else if (action === "url") {
         button.url = safeText(item.url, 1000);
         if (!validHttps(button.url)) return res.status(400).json({ error: "Los botones web necesitan una URL HTTPS válida." });
+      } else if (action === "role") {
+        button.roleId = String(item.roleId || "");
+        const role = snowflake(button.roleId) ? await guild.roles.fetch(button.roleId).catch(() => null) : null;
+        const botMember = guild.members.me;
+        if (!role || role.managed || role.id === guild.id || !botMember || role.position >= botMember.roles.highest.position) return res.status(400).json({ error: "El botón necesita un rol asignable que esté por debajo del rol de Molly." });
       } else if (action === "message" || action === "dm") {
         button.message = safeMultilineText(item.message, 1900);
         if (!button.message) return res.status(400).json({ error: "Escribí el mensaje que enviará este botón." });
