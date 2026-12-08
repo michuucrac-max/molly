@@ -1376,6 +1376,7 @@ async function handleVerificationMessage(message) {
   const challenge = verificationChallenges.get(challengeKey);
   if (!challenge || challenge.guildId !== message.guild.id || challenge.channelId !== message.channel.id) return;
 
+  if (challenge.challengeStyle === "buttons") return;
   const submitted = message.content.trim();
   if (challenge.challengeStyle === "code" && !/^\d{6}$/.test(submitted)) return;
   if (challenge.challengeStyle === "math" && !/^\d{1,2}$/.test(submitted)) return;
