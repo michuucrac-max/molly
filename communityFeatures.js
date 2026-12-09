@@ -1583,13 +1583,13 @@ export async function handleVerificationInteraction(interaction) {
         challengeStyle: interaction.options.getString("estilo") || "code"
       };
       saveConfig();
-      const panel = new EmbedBuilder()
-        .setColor(0xE8A8D8)
-        .setTitle("🔐 Verificación de Molly")
-        .setDescription(config.verification[interaction.guild.id].challengeStyle==="math"?"Pulsa el botón para recibir un desafío matemático privado y responde en este canal.":config.verification[interaction.guild.id].challengeStyle==="buttons"?"Pulsa el botón para resolver un desafío visual seleccionando la opción correcta.":"Pulsa el botón para recibir por privado un código de un solo uso y escríbelo en este canal.");
-      const row = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId("molly_verify_start").setLabel("Verificarme").setStyle(ButtonStyle.Success).setEmoji("🔒")
-      );
+      const style = config.verification[interaction.guild.id].challengeStyle || "code";
+      const webMode = ["web_wait","web_sequence"].includes(style);
+      const descriptions = {code:"Pulsa el botón para recibir por privado un código de un solo uso y escríbelo en este canal.",math:"Pulsa el botón para resolver una operación enviada por mensaje privado.",buttons:"Pulsa el botón para elegir el símbolo correcto en Discord.",web_wait:"Inicia sesión con Discord y completa la espera de seguridad en la página de Molly.",web_sequence:"Inicia sesión con Discord y repetí la secuencia de botones en la página de Molly."};
+      const panel = new EmbedBuilder().setColor(0xE8A8D8).setTitle("🔐 Verificación de Molly").setDescription(descriptions[style] || descriptions.code);
+      const row = new ActionRowBuilder().addComponents(webMode
+        ? new ButtonBuilder().setLabel("Verificarme").setStyle(ButtonStyle.Link).setURL((process.env.PUBLIC_BASE_URL || "https://molly.go.altare.global").replace(/\/$/, "") + "/verify?guild=" + interaction.guild.id)
+        : new ButtonBuilder().setCustomId("molly_verify_start").setLabel("Verificarme").setStyle(ButtonStyle.Success).setEmoji("🔒"));
       await channel.send({ embeds: [panel], components: [row] });
       await interaction.reply({ content: `✅ Verificación activada en ${channel}. El rol asignado será ${role}.`, ephemeral: true });
       return true;
@@ -2613,13 +2613,13 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.reply({ content: "El canal configurado ya no existe o no es un canal de texto.", ephemeral: true });
       return true;
     }
-    const panel = new EmbedBuilder()
-      .setColor(0xE8A8D8)
-      .setTitle("🔐 Verificación de Molly")
-      .setDescription("Pulsa el botón para recibir por privado un código de un solo uso. Escribilo en este canal dentro de 5 minutos; tu mensaje se borrará automáticamente.");
-    const row = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("molly_verify_start").setLabel("Verificarme").setStyle(ButtonStyle.Success).setEmoji("🔒")
-    );
+    const style = settings.challengeStyle || "code";
+    const webMode = ["web_wait","web_sequence"].includes(style);
+    const descriptions = {code:"Pulsa el botón para recibir por privado un código de un solo uso y escríbelo en este canal.",math:"Pulsa el botón para resolver una operación enviada por mensaje privado.",buttons:"Pulsa el botón para elegir el símbolo correcto en Discord.",web_wait:"Inicia sesión con Discord y completa la espera de seguridad en la página de Molly.",web_sequence:"Inicia sesión con Discord y repetí la secuencia de botones en la página de Molly."};
+    const panel = new EmbedBuilder().setColor(0xE8A8D8).setTitle("🔐 Verificación de Molly").setDescription(descriptions[style] || descriptions.code);
+    const row = new ActionRowBuilder().addComponents(webMode
+      ? new ButtonBuilder().setLabel("Verificarme").setStyle(ButtonStyle.Link).setURL((process.env.PUBLIC_BASE_URL || "https://molly.go.altare.global").replace(/\/$/, "") + "/verify?guild=" + interaction.guild.id)
+      : new ButtonBuilder().setCustomId("molly_verify_start").setLabel("Verificarme").setStyle(ButtonStyle.Success).setEmoji("🔒"));
     await channel.send({ embeds: [panel], components: [row] });
     await interaction.reply({ content: `✅ Panel de verificación publicado en <#${channel.id}>.`, ephemeral: true });
     return true;
