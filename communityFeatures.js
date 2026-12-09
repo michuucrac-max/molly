@@ -616,7 +616,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     const securitySubtargets = {
       captcha: [{label:"Método, vigencia e intentos",value:"captcha_settings"},{label:"Canal de verificación",value:"verification_channel"},{label:"Rol de verificado",value:"verification_role"},{label:"Rol temporal al entrar",value:"verification_temp_role"},{label:"Rol final al vencer",value:"verification_final_role"},{label:"Rol que se quita al verificar",value:"verification_remove_role"},{label:"Duración del rol temporal",value:"verification_duration"}],
       honeypot: [{label:"Canal trampa",value:"trap"},{label:"Acción del Honeypot",value:"trap_action"},{label:"Historial eliminado al banear",value:"trap_days"}],
-      roles: [{label:"Rol por etiqueta del servidor",value:"tagrole_role"},{label:"Roles por actividad",value:"activity_roles"},{label:"Roles por reacción",value:"interaction_roles"}],
+      roles: [{label:"Rol por etiqueta del servidor",value:"tagrole_role"},{label:"Desactivar rol por etiqueta",value:"tagrole_disable"},{label:"Roles por actividad",value:"activity_roles"},{label:"Roles por reacción",value:"interaction_roles"}],
       automod: [{label:"Canal de registros de AutoMod",value:"automod_logs"},{label:"Centro de seguridad y moderación",value:"security_center"}]
     };
     const isSecurityLanding = ["captcha_dashboard","honeypot_dashboard","roles_dashboard","automod_dashboard"].includes(target);
@@ -2236,7 +2236,7 @@ export async function handleDashboardInteraction(interaction) {
     const target=interaction.customId.split(":")[1];
     let fields=[],category="security";
     if(target==="activity_roles"){
-      category="xp";const current=config.activityRoleRules?.[interaction.guild.id]?.[0]||{};
+      category="security";const current=config.activityRoleRules?.[interaction.guild.id]?.[0]||{};
       fields=[{key:"requiredRoleId",label:"rol inicial",maxLength:20,prompt:"ID del rol que debe tener el miembro al entrar o al iniciar el conteo. Escribe limpiar para contar a cualquier miembro."},{key:"messageThreshold",label:"mensajes",maxLength:5,prompt:"Cantidad de mensajes válidos necesarios (1 a 50000). Actual: "+(current.messageThreshold||25)},{key:"addRoleId",label:"rol destino",maxLength:20,prompt:"ID del rol que se asignará al alcanzar el objetivo."},{key:"removeRoleId",label:"rol a quitar",maxLength:20,prompt:"ID del rol que se retirará al alcanzar el objetivo. Escribe limpiar si no quieres retirar ninguno."}];
     }else if(target==="multiplier"){
       category="xp";const current=config.xpSettings?.[interaction.guild.id]||{};
