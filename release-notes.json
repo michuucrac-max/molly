@@ -1046,5 +1046,9 @@
   "NaN": {
     "title": "Economía global disponible en mensajes directos",
     "description": "• La economía utiliza una única cartera por usuario: saldo, inventario, empleo, mejoras, potenciadores y enfriamientos se comparten entre todos los servidores y los mensajes directos.\n• Los comandos de economía y empleo admiten instalación personal y contextos privados, además de servidores.\n• Las actividades interactivas pueden iniciarse y completarse desde mensajes directos sin perder el progreso.\n• El mercado y los ajustes que dependen de canales o permisos del servidor continúan requiriendo un servidor.\n• Se eliminan los registros por servidor de los comandos de economía para evitar duplicados."
+  },
+  "0.40.99": {
+    "title": "Dashboards reorganizados por sistema",
+    "description": "• Seguridad ahora agrupa sus herramientas en paneles propios: CAPTCHA, Honeypot, roles automáticos y AutoMod/registros.\\n• CAPTCHA reúne método, canal y todos los roles relacionados; Honeypot agrupa canal, acción e historial.\\n• El dashboard web incorpora configuración de Honeypot conectada al mismo sistema del bot y mueve los roles por actividad a Seguridad.\\n• Autorreacciones pasa a Herramientas en la web; roles por actividad y roles por reacción quedan agrupados con los roles automáticos en Discord.\\n• Se conservan las configuraciones y reglas existentes.\\n• Los sorteos pasan a estar agrupados dentro de Comunidad en el dashboard de Discord.\\n• El acceso rápido de CAPTCHA se retira de los ajustes generales para que su activación y publicación queden dentro de su propio panel."
   }
 }
