@@ -1,9 +1,9 @@
 {
   "0": [
-    "0.40.98",
+    "0.40.99",
     {
-      "title": "Configuración CAPTCHA más clara",
-      "description": "• Se incorpora un selector directo para elegir entre código privado, operación matemática y desafío con botones desde /seguridad.\\n• La vigencia y los intentos se configuran por separado, sin tener que escribir el nombre del método.\\n• El panel de seguridad muestra el método, la vigencia y los intentos actuales.\\n• Se corrige el mensaje de validación que omitía el método de botones."
+      "title": "Dashboards reorganizados por sistema",
+      "description": "• Seguridad ahora agrupa sus herramientas en paneles propios: CAPTCHA, Honeypot, roles automáticos y AutoMod/registros.\\n• El panel CAPTCHA reúne método, canal y roles relacionados; Honeypot agrupa canal, acción e historial.\\n• Roles por actividad pasa a la categoría de Seguridad en la web y queda agrupado con los roles automáticos en Discord.\\n• Se conservan las configuraciones y reglas existentes."
     }
   ],
   "1": [
