@@ -653,13 +653,9 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
           .addOptions(securitySubtargets[securityGroup] || []))
       : null;
     if (category === "security" && target === "welcome") {
-      const row = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId("molly_dash_open_security:captcha").setLabel("CAPTCHA").setStyle(ButtonStyle.Primary),
-        new ButtonBuilder().setCustomId("molly_dash_open_security:honeypot").setLabel("Honeypot").setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder().setCustomId("molly_dash_open_security:roles").setLabel("Roles automáticos").setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder().setCustomId("molly_dash_open_security:automod").setLabel("AutoMod y registros").setStyle(ButtonStyle.Secondary)
-      );
-      return [categorySelect,row];
+      // La categoría Seguridad usa un único selector para entrar a cada módulo,
+      // igual que el resto de las secciones del dashboard.
+      return [categorySelect, targetRow];
     }
     if (category === "security" && ["captcha_dashboard","honeypot_dashboard","roles_dashboard","automod_dashboard"].includes(target)) {
       const group = target.replace("_dashboard","");
