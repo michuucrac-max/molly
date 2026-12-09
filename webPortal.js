@@ -7,7 +7,7 @@ import { getSocialProfile, getSocialUpdates, getSocialFeed, getSocialSuggestions
 import { getEngagementProfile } from "./engagementFeatures.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
-import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, publishWebVerificationPanel, getWebActivityRoleRules, updateWebActivityRoleRules } from "./communityFeatures.js";
+import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, publishWebVerificationPanel, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "./communityFeatures.js";
 import { getSavedEmbeds, saveEmbedTemplate } from "./embedStorage.js";
 import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "./ticketFeatures.js";
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "./automodFeatures.js";
@@ -1513,6 +1513,31 @@ export function mountWebPortal(app, client) {
     if(!guild)return res.status(403).json({error:"Molly debe estar instalada y necesitás permisos de administración."});
     try{return res.json({ok:true,...await publishWebVerificationPanel(guild)});}
     catch(error){return res.status(400).json({error:error.message||"No se pudo publicar el panel CAPTCHA."});}
+  });
+  app.get("/api/dashboard/:guildId/honeypot", requireSession, async (req,res)=>{
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Molly debe estar instalada y necesitás permisos de administración."});
+    res.setHeader("Cache-Control","no-store, private");return res.json(getWebHoneypotSettings(guild.id));
+  });
+  app.put("/api/dashboard/:guildId/honeypot", requireSession, async (req,res)=>{
+    if(!requireCsrf(req,res,req.mollySession))return;
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Molly debe estar instalada y necesitás permisos de administración."});
+    if(!isDatabaseReady())return res.status(503).json({error:"La base de datos no está disponible."});
+    const body=req.body||{},patch={};
+    if(body.action!==undefined)patch.action=String(body.action);
+    if(body.banDeleteDays!==undefined)patch.banDeleteDays=Number(body.banDeleteDays);
+    if(body.channelId!==undefined){
+      const id=String(body.channelId||"");
+      if(id&&!snowflake(id))return res.status(400).json({error:"El ID del canal no es válido."});
+      if(id){const channel=await guild.channels.fetch(id).catch(()=>null);if(!channel?.isTextBased()||channel.type===ChannelType.GuildVoice)return res.status(400).json({error:"Honeypot necesita un canal de texto de este servidor."});}
+      patch.channelId=id;
+    }
+    try{
+      const settings=await updateWebHoneypotSettings(guild.id,patch);
+      await refreshWebHoneypotNotice(guild);
+      return res.json({ok:true,settings});
+    }catch(error){return res.status(400).json({error:error.message||"No se pudo guardar Honeypot."});}
   });
   app.get("/api/dashboard/:guildId/activity-roles", requireSession, async (req,res)=>{
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
