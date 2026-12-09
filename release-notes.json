@@ -1057,5 +1057,9 @@
   "0.41.2": {
     "title": "Dashboard de seguridad con menú desplegable",
     "description": "• La sección Seguridad del dashboard de Discord ahora presenta un menú desplegable para entrar a CAPTCHA, Honeypot, roles automáticos y AutoMod; se elimina la fila de botones independientes.\n• Se conserva el selector interno de cada módulo para cambiar sus ajustes sin salir de Seguridad.\n• Se revisó el registro de comandos globales: los comandos compatibles siguen publicados para Guild Install y User Install, con contextos de servidor, MD del bot y canales privados. Para que cada persona los use en sus propios MD, debe autorizar la instalación personal de Molly; instalar el bot en un servidor no concede ese acceso automáticamente."
+  },
+  "0.41.3": {
+    "title": "Verificación CAPTCHA web",
+    "description": "• Se incorporan dos métodos CAPTCHA web configurables desde Seguridad: espera de seguridad y secuencia de botones.\n• El botón Verificarme abre una página compartida de Molly y solicita iniciar sesión con Discord para comprobar la identidad y la pertenencia al servidor.\n• La espera, la caducidad y la secuencia se validan en el servidor; al completar el desafío se aplican los roles configurados y se envía confirmación por mensaje privado cuando está disponible.\n• Los métodos anteriores de código, operación matemática y botones en Discord se conservan."
   }
 }
