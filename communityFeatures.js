@@ -168,12 +168,14 @@ export async function updateWebGuildEventSettings(guildId, patch = {}) {
 }
 export function getWebVerificationSettings(guildId) {
   const v = config.verification?.[String(guildId)] || {};
-  return { enabled: v.enabled === true, channelId: v.channelId || "", roleId: v.roleId || "", temporaryRoleId: v.temporaryRoleId || "", finalRoleId: v.finalRoleId || "", removeOnVerifyRoleId: v.removeOnVerifyRoleId || "", temporaryMinutes: Number(v.temporaryMinutes) || 60, challengeStyle: ["code", "math", "buttons"].includes(v.challengeStyle) ? v.challengeStyle : "code", expiresSeconds: Math.max(60, Number(v.expiresSeconds) || 300), maxAttempts: Math.max(1, Number(v.maxAttempts) || 5) };
+  const styles = ["code", "math", "buttons", "web_wait", "web_sequence"];
+  return { enabled: v.enabled === true, channelId: v.channelId || "", roleId: v.roleId || "", temporaryRoleId: v.temporaryRoleId || "", finalRoleId: v.finalRoleId || "", removeOnVerifyRoleId: v.removeOnVerifyRoleId || "", temporaryMinutes: Number(v.temporaryMinutes) || 60, challengeStyle: styles.includes(v.challengeStyle) ? v.challengeStyle : "code", expiresSeconds: Math.max(60, Number(v.expiresSeconds) || 300), maxAttempts: Math.max(1, Number(v.maxAttempts) || 5), webWaitSeconds: Math.max(5, Math.min(60, Number(v.webWaitSeconds) || 10)) };
 }
 export async function updateWebVerificationSettings(guildId, patch = {}) {
   const id = String(guildId), current = config.verification?.[id] || {}, next = { ...current };
-  for (const key of ["enabled", "channelId", "roleId", "temporaryRoleId", "finalRoleId", "removeOnVerifyRoleId", "temporaryMinutes", "challengeStyle", "expiresSeconds", "maxAttempts"]) if (patch[key] !== undefined) next[key] = patch[key];
-  if (!["code", "math", "buttons"].includes(next.challengeStyle)) throw new Error("Selecciona un método CAPTCHA válido.");
+  for (const key of ["enabled", "channelId", "roleId", "temporaryRoleId", "finalRoleId", "removeOnVerifyRoleId", "temporaryMinutes", "challengeStyle", "expiresSeconds", "maxAttempts", "webWaitSeconds"]) if (patch[key] !== undefined) next[key] = patch[key];
+  if (!["code", "math", "buttons", "web_wait", "web_sequence"].includes(next.challengeStyle)) throw new Error("Selecciona un método CAPTCHA válido.");
+  if (!Number.isInteger(Number(next.webWaitSeconds ?? 10)) || Number(next.webWaitSeconds ?? 10) < 5 || Number(next.webWaitSeconds ?? 10) > 60) throw new Error("La espera web debe estar entre 5 y 60 segundos.");
   if (!Number.isInteger(Number(next.expiresSeconds)) || Number(next.expiresSeconds) < 60 || Number(next.expiresSeconds) > 1800) throw new Error("La vigencia debe estar entre 60 y 1800 segundos.");
   if (!Number.isInteger(Number(next.maxAttempts)) || Number(next.maxAttempts) < 1 || Number(next.maxAttempts) > 10) throw new Error("Los intentos deben estar entre 1 y 10.");
   if (!Number.isInteger(Number(next.temporaryMinutes)) || Number(next.temporaryMinutes) < 1 || Number(next.temporaryMinutes) > 43200) throw new Error("La duración del rol temporal debe estar entre 1 y 43200 minutos.");
@@ -186,9 +188,12 @@ export async function publishWebVerificationPanel(guild) {
   if (!settings?.enabled || !settings.channelId || !settings.roleId) throw new Error("Guarda y activa el CAPTCHA con un canal y un rol antes de publicar el panel.");
   const channel = await guild.channels.fetch(settings.channelId).catch(() => null);
   if (!channel?.isTextBased() || channel.guildId !== guild.id) throw new Error("El canal de verificación no está disponible.");
-  const descriptions = { code: "Pulsa el botón para recibir un código privado y escríbelo en este canal.", math: "Pulsa el botón para recibir una operación matemática y responde en este canal.", buttons: "Pulsa el botón y resuelve el desafío seleccionando la opción correcta." };
+  const webMode = ["web_wait", "web_sequence"].includes(settings.challengeStyle);
+  const descriptions = { code: "Pulsa el botón para recibir un código privado y escríbelo en este canal.", math: "Pulsa el botón para recibir una operación matemática y responde en este canal.", buttons: "Pulsa el botón y resuelve el desafío seleccionando la opción correcta.", web_wait: "Pulsa Verificarme, inicia sesión con Discord y completa la espera de seguridad en la página de Molly.", web_sequence: "Pulsa Verificarme, inicia sesión con Discord y repite la secuencia de botones en la página de Molly." };
   const embed = new EmbedBuilder().setColor(0xE8A8D8).setTitle("Verificación de Molly").setDescription(descriptions[settings.challengeStyle] || descriptions.code);
-  const row = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_verify_start").setLabel("Verificarme").setStyle(ButtonStyle.Success));
+  const row = new ActionRowBuilder().addComponents(webMode
+    ? new ButtonBuilder().setLabel("Verificarme").setStyle(ButtonStyle.Link).setURL((process.env.PUBLIC_BASE_URL || "https://molly.go.altare.global").replace(/\/$/, "") + "/verify?guild=" + guild.id)
+    : new ButtonBuilder().setCustomId("molly_verify_start").setLabel("Verificarme").setStyle(ButtonStyle.Success));
   await channel.send({ embeds: [embed], components: [row] }); return { channelId: channel.id, channelName: channel.name };
 }
 
@@ -739,13 +744,15 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
       }
       if (target === "captcha_settings") {
         const current = config.verification?.[guildId] || {};
-        const style = ["code","math","buttons"].includes(current.challengeStyle) ? current.challengeStyle : "code";
+        const style = ["code","math","buttons","web_wait","web_sequence"].includes(current.challengeStyle) ? current.challengeStyle : "code";
         const styleRow = new ActionRowBuilder().addComponents(
           new StringSelectMenuBuilder().setCustomId("molly_dash_captcha_style").setPlaceholder("Selecciona el método CAPTCHA")
             .addOptions([
               {label:"Código privado",value:"code",description:"Código de seis dígitos enviado por MD",default:style==="code"},
               {label:"Operación matemática",value:"math",description:"Resolver una suma enviada por MD",default:style==="math"},
-              {label:"Desafío con botones",value:"buttons",description:"Elegir el símbolo correcto con botones",default:style==="buttons"}
+              {label:"Desafío con botones",value:"buttons",description:"Elegir el símbolo correcto con botones en Discord",default:style==="buttons"},
+              {label:"Web · Esperar unos segundos",value:"web_wait",description:"Iniciar sesión y completar una espera de seguridad",default:style==="web_wait"},
+              {label:"Web · Secuencia de botones",value:"web_sequence",description:"Repetir una secuencia en la página de Molly",default:style==="web_sequence"}
             ])
         );
         const editRow = new ActionRowBuilder().addComponents(
@@ -1526,6 +1533,27 @@ async function handleVerificationMessage(message) {
   }
 }
 
+export async function completeWebVerification(client, guildId, userId) {
+  const settings = config.verification?.[String(guildId)];
+  if (!settings?.enabled || !["web_wait", "web_sequence"].includes(settings.challengeStyle)) throw new Error("La verificación web no está activa en este servidor.");
+  const guild = client.guilds.cache.get(String(guildId)) || await client.guilds.fetch(String(guildId)).catch(() => null);
+  if (!guild) throw new Error("Molly ya no está disponible en este servidor.");
+  const member = await guild.members.fetch(String(userId)).catch(() => null);
+  if (!member) throw new Error("No encontramos tu cuenta entre los miembros del servidor.");
+  if (member.roles.cache.has(settings.roleId)) return { alreadyVerified: true, guildName: guild.name };
+  const role = await guild.roles.fetch(settings.roleId).catch(() => null);
+  const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
+  if (!role || !botMember || role.managed || role.id === guild.id || role.position >= botMember.roles.highest.position || !botMember.permissions.has(PermissionFlagsBits.ManageRoles)) throw new Error("Molly no puede administrar el rol de verificado. Revisá sus permisos y la jerarquía de roles.");
+  await member.roles.add(role, "Verificación web de Molly completada");
+  if (settings.removeOnVerifyRoleId && member.roles.cache.has(settings.removeOnVerifyRoleId)) await member.roles.remove(settings.removeOnVerifyRoleId, "Rol retirado al completar la verificación web");
+  if (!settings.temporaryRoleId && settings.finalRoleId) {
+    const finalRole = await guild.roles.fetch(settings.finalRoleId).catch(() => null);
+    if (finalRole && !finalRole.managed && finalRole.position < botMember.roles.highest.position) await member.roles.add(finalRole, "Rol posterior a la verificación web");
+  }
+  await member.send("¡Listo! Completaste la verificación web de **" + guild.name + "** y Molly te asignó el rol **" + role.name + "**.").catch(() => {});
+  return { alreadyVerified: false, guildName: guild.name, roleName: role.name };
+}
+
 export async function handleVerificationInteraction(interaction) {
   if (interaction.isChatInputCommand() && interaction.commandName === "verification") {
     if (!interaction.guild || !isAdmin(interaction.member)) {
@@ -1644,6 +1672,10 @@ export async function handleVerificationInteraction(interaction) {
     return true;
   }
   const challengeStyle = ["math", "buttons"].includes(settings.challengeStyle) ? settings.challengeStyle : "code";
+  if (["web_wait", "web_sequence"].includes(settings.challengeStyle)) {
+    await interaction.reply({ content: "Este servidor utiliza la verificación web. Abre el botón **Verificarme** del panel y completa el proceso en la página de Molly.", ephemeral: true });
+    return true;
+  }
   if (challengeStyle === "buttons") {
     const symbols = ["🌙", "⭐", "🌸", "🍀", "💎", "🦋"];
     const target = symbols[randomInt(symbols.length)];
@@ -2402,7 +2434,7 @@ export async function handleDashboardInteraction(interaction) {
       return true;
     }
     const style=interaction.values[0];
-    if (!["code","math","buttons"].includes(style)) {
+    if (!["code","math","buttons","web_wait","web_sequence"].includes(style)) {
       await interaction.reply({content:"Selecciona un método CAPTCHA válido.",ephemeral:true});
       return true;
     }
@@ -2410,7 +2442,7 @@ export async function handleDashboardInteraction(interaction) {
     config.verification[interaction.guild.id] ||= {enabled:false,expiresSeconds:300,maxAttempts:5};
     config.verification[interaction.guild.id].challengeStyle=style;
     saveConfig();
-    const labels={code:"Código privado",math:"Operación matemática",buttons:"Desafío con botones"};
+    const labels={code:"Código privado",math:"Operación matemática",buttons:"Desafío con botones",web_wait:"Verificación web · espera",web_sequence:"Verificación web · secuencia"};
     await interaction.update({
       embeds:[dashboardEmbed("security",interaction.guild.id)],
       components:dashboardRows(interaction.guild.id,"security","captcha_settings")
