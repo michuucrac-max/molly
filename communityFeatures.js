@@ -527,7 +527,6 @@ function allianceDashboardRows(guildId){
 }
 
 function dashboardRows(guildId = null, category = "general", target = "welcome") {
-  const securitySubtargetRow = null;
   let securityGroup = null;
   if (category === "security") {
     const grouped = String(target).match(/^(captcha|honeypot|roles|automod):(.+)$/);
@@ -550,11 +549,11 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
   if ((category === "commands" || category === "commands2") && target === "welcome") target = "profile";
   const groups = {
     general: [["help","/help"],["dashboard","/dashboard"],["profile","/profile"],["ping","/ping"],["invite","/invite"]],
-    server: [["register","/register"],["bump","/bump"],["bump-reminder","/bump-reminder"],["serverstatus","/serverstatus"]],
-    xp: [["rankup","/rankup"],["rankupdisable","Desactivar rankup"],["rewards","Añadir recompensa"],["rewardremove","Eliminar recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador"],["recover","Recuperar niveles"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["afk","m;afk"],["tip","m;tip"]],
+    server: [["register","/register"],["bump","/bump"],["bump-reminder","/bump-reminder"]],
+    xp: [["rankup","/rankup"],["rankupdisable","Desactivar rankup"],["rewards","Añadir recompensa"],["rewardremove","Eliminar recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador"],["recover","Recuperar niveles"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["tip","m;tip"]],
     community: [["comunidad","/comunidad"],["alliances","Sistema de alianzas"],["apply","/apply setup"],["invites","/invites configurar"]],
     security: [["security_center","Centro de seguridad y moderación"]],
-    tools: [["autoreact","Autorreacciones"],["placeholders","Placeholders"]],
+    tools: [["autoreact","Autorreacciones"],["placeholders","Placeholders"],["upload-file","/upload-file"],["voice","/voice"]],
     commands: [
       ["profile","/profile"],["voice","/voice"],["leaderboard","/leaderboard"],["upload-file","/upload-file"],
       ["bump","/bump"],["tag-role","/tag-role"],["rankup","/rankup"],["interactionrole","/interactionrole"],
@@ -674,7 +673,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
         .setCustomId("molly_dash_security_subtarget:" + group)
         .setPlaceholder("Selecciona qué parte quieres configurar")
         .addOptions(securitySubtargets[group] || []));
-      return [categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), row];
+      return [categorySelect, row];
     }
     if(category==="community"&&target==="alliances")return [categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),...allianceDashboardRows(guildId)];
     if(category==="community"&&target==="giveaway"){
@@ -833,20 +832,11 @@ export async function registerDashboard(client) {
     // Esta lista contiene únicamente acciones individuales: /hug, /kiss, /pat, etc.
     // No incluye ayuda, perfiles, herramientas ni comandos administrativos.
     const globalCommandNames = new Set(["help","ping","profile-customize","hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep","invite","work","race","economy","upgrade","boost","crime","prank","courier","vault","museum"]);
-    // Acciones sociales, razas e invitación también se pueden usar desde mensajes directos.
-    // USER_INSTALL permite invocarlas en DMs y canales privados sin depender de un servidor compartido.
-    // La economía usa carteras globales por usuario y admite mensajes directos.
-    const dmCommandNames = new Set([
-      "hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile",
-      "bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank",
-      "highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout",
-      "nod","clap","happy","confused","scared","sleep","help","ping","profile-customize","invite","race","work","economy","upgrade","boost","crime","prank","courier","vault","museum"
-    ]);
+    // Toda orden publicada globalmente admite instalación de usuario y contextos DM.
+    // Los comandos administrativos no se incluyen en globalCommandNames y siguen siendo GuildInstall.
     const globalCommands = activeCommands
       .filter(command => globalCommandNames.has(command.name))
-      .map(command => dmCommandNames.has(command.name)
-        ? {...command, integration_types:[0,1], contexts:[0,1,2]}
-        : {...command, integration_types:[0], contexts:[0]});
+      .map(command => ({...command, integration_types:[0,1], contexts:[0,1,2]}));
     const guildCommands = activeCommands
       .filter(command => !globalCommandNames.has(command.name))
       .map(command => ({...command, integration_types:[0], contexts:[0]}));
