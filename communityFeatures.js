@@ -593,13 +593,13 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
       const channelRow=new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_revival_channel").setPlaceholder("3 · Canal fijo para revivir el chat").setChannelTypes(ChannelType.GuildText));
       const roleRow=new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_general_role:revival").setPlaceholder("4 · Rol que recibirá el aviso"));
       const editRow=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_general_edit:revival").setLabel("Editar intervalo y mensaje").setStyle(ButtonStyle.Primary));
-      return [categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),channelRow,roleRow,editRow];
+      return [categorySelect,targetRow,channelRow,roleRow,editRow];
     }
     if(target==="prefix"){
       const editRow=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_prefix_edit").setLabel("Cambiar prefijo").setStyle(ButtonStyle.Primary));
-      return [categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),editRow];
+      return [categorySelect,targetRow,editRow];
     }
-    return [categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),toggles];
+    return [categorySelect,targetRow,toggles];
   }
   if (category === "server") {
     const directoryRow = new ActionRowBuilder().addComponents(
