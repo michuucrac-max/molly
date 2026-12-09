@@ -1053,5 +1053,9 @@
   "NaN": {
     "title": "Dashboard general reparado",
     "description": "• Se corrige un error de referencia que impedía abrir /dashboard y las opciones de Chat Revival y prefijo dentro de Inicio y ajustes.\n• Se elimina el acceso a un selector de Seguridad que no pertenece a esa sección.\n• Las categorías de Seguridad conservan sus propios selectores y subpaneles."
+  },
+  "0.41.2": {
+    "title": "Dashboard de seguridad con menú desplegable",
+    "description": "• La sección Seguridad del dashboard de Discord ahora presenta un menú desplegable para entrar a CAPTCHA, Honeypot, roles automáticos y AutoMod; se elimina la fila de botones independientes.\n• Se conserva el selector interno de cada módulo para cambiar sus ajustes sin salir de Seguridad.\n• Se revisó el registro de comandos globales: los comandos compatibles siguen publicados para Guild Install y User Install, con contextos de servidor, MD del bot y canales privados. Para que cada persona los use en sus propios MD, debe autorizar la instalación personal de Molly; instalar el bot en un servidor no concede ese acceso automáticamente."
   }
 }
