@@ -1497,7 +1497,18 @@ ${userInstallUrl}`,
         const socialEmbed = new EmbedBuilder()
             .setColor(0xE8A8D8)
             .setTitle("Molly · Social")
-            .setDescription("Tu espacio social de Molly reúne tu perfil público, tus conexiones y las interacciones con otras personas.\\n\\n**Perfil**\\n• `/profile` — consultar tu perfil o el de otra persona.\\n• `/profile-customize` — editar biografía, estado, color, avatar y banner.\\n\\n**Interacciones**\\nUsá comandos como `/hug`, `/wave`, `/pat` o `/highfive` para interactuar con otras personas.\\n\\nLas funciones sociales también están disponibles en la web de Molly.")
+            .setDescription([
+                "Tu espacio social de Molly reúne tu perfil público, tus conexiones y las interacciones con otras personas.",
+                "",
+                "**Perfil**",
+                "• `/profile` — consultar tu perfil o el de otra persona.",
+                "• `/profile-customize` — editar biografía, estado, color, avatar y banner.",
+                "",
+                "**Interacciones**",
+                "Usá comandos como `/hug`, `/wave`, `/pat` o `/highfive` para interactuar con otras personas.",
+                "",
+                "Las funciones sociales también están disponibles en la web de Molly."
+            ].join("\n"))
             .setFooter({text:"Molly · Social"});
         const row = new ActionRowBuilder().addComponents(
             new ButtonBuilder().setLabel("Abrir Social en la web").setStyle(ButtonStyle.Link).setURL("https://molly.go.altare.global/social")
