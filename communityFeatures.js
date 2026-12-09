@@ -2451,6 +2451,16 @@ export async function handleDashboardInteraction(interaction) {
     }
     const group = interaction.customId.split(":")[1];
     const selected = interaction.values[0];
+    if (group === "roles" && selected === "tagrole_disable") {
+      delete config.serverTagRoles[interaction.guild.id];
+      saveConfig();
+      await interaction.update({
+        embeds:[dashboardEmbed("security",interaction.guild.id)],
+        components:dashboardRows(interaction.guild.id,"security","roles:tagrole_role")
+      });
+      await interaction.followUp({content:"Asignación automática por etiqueta desactivada.",ephemeral:true}).catch(()=>{});
+      return true;
+    }
     const validGroups = {
       captcha: ["captcha_settings","verification_channel","verification_role","verification_temp_role","verification_final_role","verification_remove_role","verification_duration"],
       honeypot: ["trap","trap_action","trap_days"],
