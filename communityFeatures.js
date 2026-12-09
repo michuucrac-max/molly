@@ -493,6 +493,7 @@ function allianceDashboardRows(guildId){
 }
 
 function dashboardRows(guildId = null, category = "general", target = "welcome") {
+  const securitySubtargetRow = null;
   let securityGroup = null;
   if (category === "security") {
     const grouped = String(target).match(/^(captcha|honeypot|roles|automod):(.+)$/);
@@ -501,13 +502,23 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     else if (target === "honeypot_dashboard") securityGroup = "honeypot";
     else if (target === "roles_dashboard") securityGroup = "roles";
     else if (target === "automod_dashboard") securityGroup = "automod";
+    else {
+      const groupsByTarget = {
+        captcha_settings:"captcha",verification_channel:"captcha",verification_role:"captcha",
+        verification_temp_role:"captcha",verification_final_role:"captcha",verification_remove_role:"captcha",verification_duration:"captcha",
+        trap:"honeypot",trap_action:"honeypot",trap_days:"honeypot",
+        tagrole_role:"roles",tagrole_disable:"roles",activity_roles:"roles",interaction_roles:"roles",
+        automod_logs:"automod",security_center:"automod"
+      };
+      securityGroup = groupsByTarget[target] || null;
+    }
   }
   if ((category === "commands" || category === "commands2") && target === "welcome") target = "profile";
   const groups = {
     general: [["help","/help"],["dashboard","/dashboard"],["profile","/profile"],["ping","/ping"],["invite","/invite"]],
     server: [["register","/register"],["bump","/bump"],["bump-reminder","/bump-reminder"],["serverstatus","/serverstatus"]],
     xp: [["rankup","/rankup"],["rankupdisable","Desactivar rankup"],["rewards","Añadir recompensa"],["rewardremove","Eliminar recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador"],["recover","Recuperar niveles"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["afk","m;afk"],["tip","m;tip"]],
-    community: [["comunidad","/comunidad"],["alliances","Sistema de alianzas"],["interactionadd","Añadir interaction role"],["interactionremove","Eliminar interaction role"],["interactionlist","Ver interaction roles"],["apply","/apply setup"],["invites","/invites configurar"]],
+    community: [["comunidad","/comunidad"],["alliances","Sistema de alianzas"],["apply","/apply setup"],["invites","/invites configurar"]],
     security: [["security_center","Centro de seguridad y moderación"]],
     tools: [["autoreact","Autorreacciones"],["placeholders","Placeholders"]],
     commands: [
@@ -597,7 +608,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     const targets = category === "community"
       ? [{label:"Canal de bienvenida",value:"welcome"},{label:"Sistema de alianzas",value:"alliances"},{label:"Modalidad de bienvenida",value:"welcome_mode"},{label:"Mensaje privado de bienvenida",value:"welcome_dm"},{label:"Canal de despedida",value:"goodbye"},{label:"Canal de boosts",value:"boost"},{label:"Canal de logs",value:"logs"},{label:"Rol para bienvenida",value:"welcome_role"},{label:"Rol para despedida",value:"goodbye_role"},{label:"Rol para boosts",value:"boost_role"},{label:"Usar embed guardado en bienvenida",value:"welcome_embed"},{label:"Usar embed guardado en bienvenida privada",value:"welcome_dm_embed"},{label:"Postulaciones / Apply",value:"apply"},{label:"Invitaciones",value:"invites"},{label:"Usar embed guardado en despedida",value:"goodbye_embed"},{label:"Usar embed guardado en boosts",value:"boost_embed"}]
       : category === "xp"
-        ? [{label:"Canal de rankup",value:"rankup"},{label:"Canal de consejos",value:"thoughts"},{label:"Multiplicador XP",value:"multiplier"},{label:"Roles por actividad",value:"activity_roles"}]
+        ? [{label:"Canal de rankup",value:"rankup"},{label:"Canal de consejos",value:"thoughts"},{label:"Multiplicador XP",value:"multiplier"}]
         : [{label:"CAPTCHA y verificación",value:"captcha_dashboard",description:"Método, canal y roles de verificación"},{label:"Honeypot",value:"honeypot_dashboard",description:"Canal trampa y acciones automáticas"},{label:"Roles automáticos",value:"roles_dashboard",description:"Roles por etiqueta y actividad"},{label:"AutoMod y registros",value:"automod_dashboard",description:"Registros de protección automática"},{label:"Centro de seguridad",value:"security_center",description:"Protección avanzada y moderación"}];
     const targetRow = new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder().setCustomId("molly_dash_channel_target").setPlaceholder("Qué quieres configurar").addOptions(targets)
@@ -605,10 +616,11 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     const securitySubtargets = {
       captcha: [{label:"Método, vigencia e intentos",value:"captcha_settings"},{label:"Canal de verificación",value:"verification_channel"},{label:"Rol de verificado",value:"verification_role"},{label:"Rol temporal al entrar",value:"verification_temp_role"},{label:"Rol final al vencer",value:"verification_final_role"},{label:"Rol que se quita al verificar",value:"verification_remove_role"},{label:"Duración del rol temporal",value:"verification_duration"}],
       honeypot: [{label:"Canal trampa",value:"trap"},{label:"Acción del Honeypot",value:"trap_action"},{label:"Historial eliminado al banear",value:"trap_days"}],
-      roles: [{label:"Rol por etiqueta del servidor",value:"tagrole_role"},{label:"Roles por actividad",value:"activity_roles"}],
+      roles: [{label:"Rol por etiqueta del servidor",value:"tagrole_role"},{label:"Roles por actividad",value:"activity_roles"},{label:"Roles por reacción",value:"interaction_roles"}],
       automod: [{label:"Canal de registros de AutoMod",value:"automod_logs"},{label:"Centro de seguridad y moderación",value:"security_center"}]
     };
-    const securitySubtargetRow = category === "security" && securityGroup
+    const isSecurityLanding = ["captcha_dashboard","honeypot_dashboard","roles_dashboard","automod_dashboard"].includes(target);
+    const securitySubtargetRow = category === "security" && securityGroup && !isSecurityLanding
       ? new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
           .setCustomId("molly_dash_security_subtarget:" + securityGroup)
           .setPlaceholder("Selecciona qué parte quieres configurar")
@@ -628,6 +640,11 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
       return [categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), panelRow];
     }
     if(target==="apply"||target==="invites")return [categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),...engagementDashboardRows(guildId,target)];
+    if (category === "security" && target === "interaction_roles") {
+      const menu = new StringSelectMenuBuilder().setCustomId("molly_dash_interactionrole_action").setPlaceholder("Selecciona una acción")
+        .addOptions([{label:"Crear regla",value:"add",description:"Vincular canal, mensaje, emoji y rol"},{label:"Eliminar regla",value:"remove",description:"Quitar una regla existente"},{label:"Ver reglas",value:"list",description:"Consultar las reglas configuradas"}]);
+      return [categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),new ActionRowBuilder().addComponents(menu)];
+    }
     if(target==="trap_action"){
       const current=config.security?.[guildId]?.trapAction||"ban";
       const row=new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_trap_action").setPlaceholder("Elegí qué debe hacer el Honeypot")
@@ -711,7 +728,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
       }
       if (target === "tagrole_role") {
         const roleRow = new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_role:tagrole").setPlaceholder("Selecciona el rol"));
-        return [categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), channelRow, roleRow];
+        return [categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), roleRow];
       }
     return roleTarget ? [categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), eventRoleRow, editRow] : [categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), channelRow, editRow];
     }
@@ -1787,11 +1804,11 @@ export async function handleDashboardInteraction(interaction) {
     }
     const command = interaction.commandName;
     if (command === "security-config") {
-      await interaction.reply({embeds:[dashboardEmbed("security",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"security","trap"),ephemeral:true});
+      await interaction.reply({embeds:[dashboardEmbed("security",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"security","honeypot:trap"),ephemeral:true});
       return true;
     }
     if (command === "tag-role") {
-      await interaction.reply({embeds:[dashboardEmbed("security",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"security","tagrole_role"),ephemeral:true});
+      await interaction.reply({embeds:[dashboardEmbed("security",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"security","roles:tagrole_role"),ephemeral:true});
       return true;
     }
     if (command === "rankup") {
