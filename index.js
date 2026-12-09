@@ -339,7 +339,7 @@ app.get("/api/public-status", (_req, res) => {
         memberCount,
         memberCountIsEstimate: true,
         uptimeSeconds: Math.floor(process.uptime()),
-        avatarUrl: ready ? client.user.displayAvatarURL({ extension: "png", size: 256 }) : null,
+        avatarUrl: ready ? client.user.displayAvatarURL({ extension: client.user.avatar?.startsWith("a_") ? "gif" : "png", size: 256 }) : null,
         commandCount: PUBLIC_COMMANDS.length,
         commands: PUBLIC_COMMANDS,
         featuredCommand
