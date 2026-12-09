@@ -221,7 +221,7 @@
     <div class="wrap">
       <div class="section-head reveal"><div class="kicker">Todo en orden</div><h2>Estado del servicio</h2><p>Conocé el estado en tiempo real, el alcance y algunas de las herramientas de Molly.</p></div>
       <div class="status-panel reveal">
-        <div class="status-identity"><img id="bot-avatar" src="https://cdn.discordapp.com/attachments/1516066966190821422/1579993067988193310/file_00000000e43081f59b6031f4d56907a1.jpg?ex=6b19dab6&amp;is=6b188936&amp;hm=0d6cbe83b27b89792244172eae8a5fb69d601b0964d1258b95265369faf1c732&amp;" alt="Avatar de Molly"><div><div class="status-label"><span class="dot" id="status-dot"></span><span id="status-title">Comprobando estado…</span></div><div class="status-sub" id="status-detail">Conectando con el servicio</div></div></div>
+        <div class="status-identity"><img id="bot-avatar" src="https://cdn.discordapp.com/embed/avatars/0.png" alt="Foto de perfil de Molly"><div><div class="status-label"><span class="dot" id="status-dot"></span><span id="status-title">Comprobando estado…</span></div><div class="status-sub" id="status-detail">Conectando con el servicio</div></div></div>
         <div class="status-metrics"><span><strong id="latency-value">—</strong><small>Latencia</small></span><span><strong id="guild-count-value">—</strong><small>Servidores</small></span><span><strong id="member-count-value">—</strong><small>Usuarios asistidos*</small></span><span><strong id="uptime-value">—</strong><small>Tiempo en línea</small></span></div>
         <button class="btn secondary" id="refresh" type="button">↻ Actualizar estado</button>
       </div>
@@ -269,7 +269,11 @@
       const members=document.getElementById("member-count-value"),uptime=document.getElementById("uptime-value"),avatar=document.getElementById("bot-avatar"),commandCount=document.getElementById("command-count-value");
       if(members)members.textContent=Number(status.memberCount||0).toLocaleString("es");
       if(uptime){const mins=Math.floor(Number(status.uptimeSeconds||0)/60);uptime.textContent=mins>=1440?Math.floor(mins/1440)+" d":mins>=60?Math.floor(mins/60)+" h":mins+" min";}
-      if(avatar)avatar.src="https://cdn.discordapp.com/attachments/1516066966190821422/1579993067988193310/file_00000000e43081f59b6031f4d56907a1.jpg?ex=6b19dab6&amp;is=6b188936&amp;hm=0d6cbe83b27b89792244172eae8a5fb69d601b0964d1258b95265369faf1c732&amp;";
+      if(avatar){
+        avatar.alt="Foto de perfil de Molly";
+        avatar.onerror=()=>{avatar.onerror=null;avatar.src="https://cdn.discordapp.com/embed/avatars/0.png";};
+        avatar.src=status.avatarUrl||"https://cdn.discordapp.com/embed/avatars/0.png";
+      }
       if(commandCount)commandCount.textContent=Number(status.commandCount||0).toLocaleString("es");
       renderCommands(status.commands||[]);
       renderFeaturedCommand(status.featuredCommand);
