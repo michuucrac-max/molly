@@ -1545,7 +1545,7 @@ export function mountWebPortal(app, client) {
       return res.json({ ok: true, style: challenge.style, readyAt: challenge.readyAt, expiresAt: challenge.expiresAt, waitSeconds: settings.webWaitSeconds });
     }
     const symbols = ["●", "◆", "▲", "■", "★", "✦"];
-    const sequence = Array.from({ length: 4 }, () => symbols[randomInt(0, symbols.length)]);
+    const sequence = Array.from({ length: 4 }, () => symbols[crypto.randomInt(0, symbols.length)]);
     webVerificationChallenges.set(key, { guildId: guild.id, userId: req.mollySession.user.id, style: "web_sequence", sequence, expiresAt, attemptsLeft: settings.maxAttempts });
     return res.json({ ok: true, style: "web_sequence", sequence, choices: symbols, expiresAt, displayMs: 3000 });
   });
