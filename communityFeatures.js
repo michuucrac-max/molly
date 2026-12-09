@@ -575,8 +575,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
   );
   const toggles = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("molly_dash_toggle:revival").setLabel(`Chat Revival: ${config.chatRevival.enabled ? "ON" : "OFF"}`).setStyle(config.chatRevival.enabled ? ButtonStyle.Success : ButtonStyle.Danger),
-    new ButtonBuilder().setCustomId("molly_dash_toggle:bump").setLabel(`Bump: ${config.bump.enabled ? "ON" : "OFF"}`).setStyle(config.bump.enabled ? ButtonStyle.Success : ButtonStyle.Danger)
-  );
+      );
   if (category === "commands" || category === "commands2") {
     const commandName = target || "profile";
     const enabled = config.commandSettings?.[guildId]?.[commandName] !== false;
@@ -590,16 +589,12 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
   }
   if (category === "general") {
     const targetRow=new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_general_target")
-      .setPlaceholder("Qué quieres configurar").addOptions([{label:"Chat Revival",value:"revival",description:"Aviso por inactividad y rol de notificación"},{label:"Recordatorio",value:"bump",description:"Tiempo y mensaje del recordatorio"},{label:"Prefijo del servidor",value:"prefix",description:"Cambiar el prefijo de los comandos de usuario"}]));
+      .setPlaceholder("Qué quieres configurar").addOptions([{label:"Chat Revival",value:"revival",description:"Aviso por inactividad y rol de notificación"},{label:"Prefijo del servidor",value:"prefix",description:"Cambiar el prefijo de los comandos de usuario"}]));
     if(target==="revival"){
       const channelRow=new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_revival_channel").setPlaceholder("3 · Canal fijo para revivir el chat").setChannelTypes(ChannelType.GuildText));
       const roleRow=new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_general_role:revival").setPlaceholder("4 · Rol que recibirá el aviso"));
       const editRow=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_general_edit:revival").setLabel("Editar intervalo y mensaje").setStyle(ButtonStyle.Primary));
       return [categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),channelRow,roleRow,editRow];
-    }
-    if(target==="bump"){
-      const editRow=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_general_edit:bump").setLabel("Editar recordatorio").setStyle(ButtonStyle.Primary));
-      return [categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),editRow,toggles];
     }
     if(target==="prefix"){
       const editRow=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_prefix_edit").setLabel("Cambiar prefijo").setStyle(ButtonStyle.Primary));
@@ -611,7 +606,13 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     const directoryRow = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setLabel("Abrir Molly Servers").setStyle(ButtonStyle.Link).setURL("https://molly.go.altare.global/servers")
     );
-    return [categorySelect, directoryRow];
+    if (target === "bump") {
+      const editRow = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_general_edit:bump").setLabel("Editar recordatorio automático").setStyle(ButtonStyle.Primary));
+      const toggleRow = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_toggle:bump").setLabel(`Recordatorio: ${config.bump.enabled ? "ON" : "OFF"}`).setStyle(config.bump.enabled ? ButtonStyle.Success : ButtonStyle.Danger));
+      return [categorySelect, directoryRow, editRow, toggleRow];
+    }
+    const bumpRow = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_server_bump").setLabel("Configurar bump y recordatorios").setStyle(ButtonStyle.Primary));
+    return [categorySelect, directoryRow, bumpRow];
   }
   if (category === "community_plus") {
     return [categorySelect, new ActionRowBuilder().addComponents(
@@ -2238,6 +2239,15 @@ export async function handleDashboardInteraction(interaction) {
     catch(error){await interaction.followUp({content:"No pude guardar el prefijo: "+error.message,ephemeral:true}).catch(()=>{});}
     return true;
   }
+  if (interaction.isButton() && interaction.customId === "molly_dash_server_bump") {
+    if (!interaction.guild || !isAdmin(interaction.member)) {
+      await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});
+      return true;
+    }
+    await interaction.update({embeds:[dashboardEmbed("server",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"server","bump")});
+    return true;
+  }
+
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_general_target") {
     const target=interaction.values[0];
     await interaction.update({embeds:[dashboardEmbed("general",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"general",target)});return true;
@@ -2267,7 +2277,7 @@ export async function handleDashboardInteraction(interaction) {
     if(!Number.isInteger(minutes)||(target==="revival"?(minutes<15||minutes>1440):(minutes<30||minutes>1440))||!message){await interaction.followUp({content:"Revisa el intervalo y el mensaje.",ephemeral:true}).catch(()=>{});return true;}
     if(target==="revival"){config.chatRevival.inactiveMinutes=minutes;config.chatRevival.message=message.slice(0,1800);}
     else{const botId=values.bot.trim();if(!/^\d{17,20}$/.test(botId)){await interaction.followUp({content:"El ID del bot de bump debe tener entre 17 y 20 dígitos.",ephemeral:true}).catch(()=>{});return true;}config.bump.reminderMinutes=minutes;config.bump.message=message.slice(0,1800);config.bump.botId=botId;}
-    saveConfig();await interaction.editReply({embeds:[dashboardEmbed("general",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"general",target)}).catch(()=>{});await interaction.followUp({content:"Configuración guardada.",ephemeral:true}).catch(()=>{});return true;
+    saveConfig();const returnCategory=target==="bump"?"server":"general";await interaction.editReply({embeds:[dashboardEmbed(returnCategory,interaction.guild.id)],components:dashboardRows(interaction.guild.id,returnCategory,target==="bump"?"bump":"revival")}).catch(()=>{});await interaction.followUp({content:"Configuración guardada.",ephemeral:true}).catch(()=>{});return true;
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_edit_message:") && !["welcome","goodbye","boost","welcome_dm"].includes(interaction.customId.split(":")[1])) {
     const target=interaction.customId.split(":")[1];
@@ -2759,8 +2769,9 @@ export async function handleDashboardInteraction(interaction) {
       settings.enabled = !settings.enabled;
     }
     saveConfig();
-    const activeCategory = feature === "verification" ? "security" : "general";
-    await interaction.update({ embeds: [dashboardEmbed(feature, interaction.guild.id)], components: dashboardRows(interaction.guild.id, activeCategory, feature === "verification" ? "verification_channel" : "welcome") });
+    const activeCategory = feature === "verification" ? "security" : feature === "bump" ? "server" : "general";
+    const target = feature === "verification" ? "verification_channel" : feature === "bump" ? "bump" : "welcome";
+    await interaction.update({ embeds: [dashboardEmbed(activeCategory, interaction.guild.id)], components: dashboardRows(interaction.guild.id, activeCategory, target) });
     return true;
   }
   return false;
