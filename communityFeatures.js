@@ -364,7 +364,7 @@ function dashboardEmbed(section = "general", guildId = null) {
     server: ["Servidor y visibilidad", `**Registro del directorio:** /register\n**Ficha pública:** editá la descripción, invitación, etiquetas, categoría y portada desde el dashboard web de Molly.\n**Destacar servidor:** /bump\n**Recordatorio:** /bump-reminder\n\nEl registro y el bump son funciones distintas: registrar crea la ficha pública; hacer bump aumenta su visibilidad.`],
     community: ["Comunidad", (() => { const e=guildSettings("guildEvents",guildId); return "🌷 **Bienvenida:** "+(e.welcomeChannelId?"<#"+e.welcomeChannelId+">":"sin configurar")+" · Modalidad: "+({public:"Pública",private:"Privada",both:"Ambas"}[e.welcomeMode||"public"])+" · Rol: "+(e.welcomeRoleId?"<@&"+e.welcomeRoleId+">":"ninguno")+"\n**Despedida:** "+(e.goodbyeChannelId?"<#"+e.goodbyeChannelId+">":"sin configurar")+" · Rol: "+(e.goodbyeRoleId?"<@&"+e.goodbyeRoleId+">":"ninguno")+"\n**Boost:** "+(e.boostChannelId?"<#"+e.boostChannelId+">":"sin configurar")+" · Rol: "+(e.boostRoleId?"<@&"+e.boostRoleId+">":"ninguno")+"\n**Logs:** "+(e.logChannelId?"<#"+e.logChannelId+">":"sin configurar")+"\n\n**Formularios:** /apply editar · /apply publicar · /apply revisar\n**Invitaciones:** /invites configurar · /invites estado"; })()],
     xp: ["XP y rangos", (() => { const r=config.rankup?.[guildId], x=config.xpSettings?.[guildId], t=config.thoughts?.[guildId]; const active=x?.multiplierExpiresAt>Date.now(); return "**Canal rankup:** "+(r?.channelId?"<#"+r.channelId+">":"sin configurar")+"\n**Multiplicador:** x"+(active?(x.multiplier||1):1)+(active?" (temporal)":"")+"\n**Canal de consejos:** "+(t?.channelId?"<#"+t.channelId+">":"sin configurar"); })()],
-    security: ["Seguridad y moderación", (() => { const v=config.verification?.[guildId], trap=config.security?.[guildId], tag=config.serverTagRoles?.[guildId]; const autoModLog=trap?.autoModLogChannelId; return "Abre el **Centro de seguridad y moderación** desde esta categoría para administrar en un solo lugar las acciones manuales, AutoMod de Molly y los expedientes.\n\n**AutoMod nativo de Discord**\nRegistro de acciones: "+(autoModLog?"<#"+autoModLog+">":"sin configurar")+"\nMolly también puede registrar las reglas nativas configuradas en Ajustes del servidor → AutoMod.\n\n**Verificación CAPTCHA**\nEstado: **"+(v?.enabled?"Activada":"Desactivada")+"**\nCanal: "+(v?.channelId?"<#"+v.channelId+">":"Sin configurar")+"\nRol verificado: "+(v?.roleId?"<@&"+v.roleId+">":"Sin configurar")+"\nRol temporal al entrar: "+(v?.temporaryRoleId?"<@&"+v.temporaryRoleId+">":"Sin configurar")+"\nRol final al vencer: "+(v?.finalRoleId?"<@&"+v.finalRoleId+">":"Sin configurar")+"\nRol que se quita al verificar: "+(v?.removeOnVerifyRoleId?"<@&"+v.removeOnVerifyRoleId+">":"Sin configurar")+"\n\n**Otras protecciones**\nCanal trampa: "+(trap?.trapChannelId?"<#"+trap.trapChannelId+">":"sin configurar")+"\nRol por etiqueta: "+(tag?"<@&"+tag+">":"sin configurar")+"\n\nCAPTCHA, Honeypot y roles por etiqueta se configuran con los selectores de esta categoría. Los contadores y el juego de conteo se administran desde /dashboard → Herramientas."; })()],
+    security: ["Seguridad y moderación", (() => { const v=config.verification?.[guildId], trap=config.security?.[guildId], tag=config.serverTagRoles?.[guildId]; const autoModLog=trap?.autoModLogChannelId; return "Abre el **Centro de seguridad y moderación** desde esta categoría para administrar en un solo lugar las acciones manuales, AutoMod de Molly y los expedientes.\n\n**AutoMod nativo de Discord**\nRegistro de acciones: "+(autoModLog?"<#"+autoModLog+">":"sin configurar")+"\nMolly también puede registrar las reglas nativas configuradas en Ajustes del servidor → AutoMod.\n\n**Verificación CAPTCHA**\nEstado: **"+(v?.enabled?"Activada":"Desactivada")+"**\nCanal: "+(v?.channelId?"<#"+v.channelId+">":"Sin configurar")+"\nRol verificado: "+(v?.roleId?"<@&"+v.roleId+">":"Sin configurar")+"\nRol temporal al entrar: "+(v?.temporaryRoleId?"<@&"+v.temporaryRoleId+">":"Sin configurar")+"\nRol final al vencer: "+(v?.finalRoleId?"<@&"+v.finalRoleId+">":"Sin configurar")+"\nRol que se quita al verificar: "+(v?.removeOnVerifyRoleId?"<@&"+v.removeOnVerifyRoleId+">":"Sin configurar")+"\n\n**Otras protecciones**\nCanal trampa: "+(trap?.trapChannelId?"<#"+trap.trapChannelId+">":"sin configurar")+"\nRol por etiqueta: "+(tag?"<@&"+tag+">":"sin configurar")+"\nMétodo: **"+({code:"Código privado",math:"Operación matemática",buttons:"Desafío con botones"}[v?.challengeStyle]||"Código privado")+"** · Vigencia: **"+(v?.expiresSeconds||300)+" s** · Intentos: **"+(v?.maxAttempts||5)+"**\n\nCAPTCHA, Honeypot y roles por etiqueta se configuran con los selectores de esta categoría. Los contadores y el juego de conteo se administran desde /dashboard → Herramientas."; })()],
     tickets: ["Tickets", "Configura el canal del panel, la categoría donde se crearán los tickets, el canal de registros, los roles de soporte, el formato de los canales, los embeds guardados, el diseño visual de los embeds del panel y del ticket, y los tipos de solicitud."],
     tools: ["Herramientas", "Accedé al creador de embeds, contadores, juego de conteo, autorreacciones y utilidades disponibles para este servidor."],
     economy: ["Economía", "Configura el mercado nocturno, su canal de anuncios y si puede aparecer."],
@@ -654,6 +654,22 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
         );
         const roleRow = new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_role:verification").setPlaceholder("Selecciona el rol"));
         return [categorySelect, targetRow, target==="verification_role"?roleRow:channelRow, actionRow];
+      }
+      if (target === "captcha_settings") {
+        const current = config.verification?.[guildId] || {};
+        const style = ["code","math","buttons"].includes(current.challengeStyle) ? current.challengeStyle : "code";
+        const styleRow = new ActionRowBuilder().addComponents(
+          new StringSelectMenuBuilder().setCustomId("molly_dash_captcha_style").setPlaceholder("Selecciona el método CAPTCHA")
+            .addOptions([
+              {label:"Código privado",value:"code",description:"Código de seis dígitos enviado por MD",default:style==="code"},
+              {label:"Operación matemática",value:"math",description:"Resolver una suma enviada por MD",default:style==="math"},
+              {label:"Desafío con botones",value:"buttons",description:"Elegir el símbolo correcto con botones",default:style==="buttons"}
+            ])
+        );
+        const editRow = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId("molly_dash_edit_message:captcha_settings").setLabel("Editar vigencia e intentos").setStyle(ButtonStyle.Primary)
+        );
+        return [categorySelect,targetRow,styleRow,editRow];
       }
       if (target === "verification_temp_role" || target === "verification_final_role" || target === "verification_remove_role") {
         const roleTarget = target === "verification_temp_role" ? "verification_temp" : target === "verification_final_role" ? "verification_final" : "verification_remove";
@@ -2187,7 +2203,8 @@ export async function handleDashboardInteraction(interaction) {
     }else if(target==="verification_duration"){
       fields=[{key:"minutes",label:"duración",maxLength:5,prompt:"Escribe la duración del rol temporal en minutos (1 a 43200)."}];
     }else if(target==="captcha_settings"){
-      fields=[{key:"seconds",label:"vigencia",maxLength:4,prompt:"Escribe la vigencia del CAPTCHA en segundos (60 a 1800)."},{key:"attempts",label:"intentos",maxLength:2,prompt:"Escribe los intentos permitidos (1 a 10)."},{key:"style",label:"estilo",maxLength:8,prompt:"Escribe code, math o buttons para elegir código, operación o botones."}];
+      const current=config.verification?.[interaction.guild.id]||{};
+      fields=[{key:"seconds",label:"vigencia",maxLength:4,prompt:"Escribe la vigencia del CAPTCHA en segundos (60 a 1800). Actual: "+(current.expiresSeconds||300)},{key:"attempts",label:"intentos",maxLength:2,prompt:"Escribe los intentos permitidos (1 a 10). Actual: "+(current.maxAttempts||5)}];
     }else if(target==="rankup"){
       category="xp";const current=config.rankup?.[interaction.guild.id]||{};
       fields=[{key:"message",label:"mensaje",maxLength:1800,prompt:"Escribe el mensaje de rankup con placeholders."},{key:"title",label:"título",maxLength:256,prompt:"Escribe el título del embed (o «limpiar»)."},{key:"description",label:"descripción",maxLength:1900,prompt:"Escribe la descripción del embed (o «limpiar»)."}];
@@ -2206,7 +2223,7 @@ export async function handleDashboardInteraction(interaction) {
     else if(target==="thoughts"){const interval=Number(values.interval),enabled=values.enabled.trim().toLowerCase();if(!Number.isInteger(interval)||interval<30||interval>10080||!["true","false"].includes(enabled)){await interaction.followUp({content:"El intervalo debe ser 30–10080 y el estado true o false.",ephemeral:true}).catch(()=>{});return true;}config.thoughts||={};config.thoughts[guildId]||={channelId:null,lastSentAt:0};Object.assign(config.thoughts[guildId],{intervalMinutes:interval,enabled:enabled==="true"});}
     else if(target==="trap_days"){const days=Number(values.days);if(!Number.isInteger(days)||days<0||days>7){await interaction.followUp({content:"Los días deben estar entre 0 y 7.",ephemeral:true}).catch(()=>{});return true;}guildSettings("security",guildId).banDeleteDays=days;}
     else if(target==="verification_duration"){const minutes=Number(values.minutes);if(!Number.isInteger(minutes)||minutes<1||minutes>43200){await interaction.followUp({content:"La duración debe estar entre 1 y 43200 minutos.",ephemeral:true}).catch(()=>{});return true;}config.verification||={};config.verification[guildId]||={enabled:false};config.verification[guildId].temporaryMinutes=minutes;}
-    else if(target==="captcha_settings"){const seconds=Number(values.seconds),attempts=Number(values.attempts),style=values.style.trim().toLowerCase();if(!Number.isInteger(seconds)||seconds<60||seconds>1800||!Number.isInteger(attempts)||attempts<1||attempts>10||!["code","math","buttons"].includes(style)){await interaction.followUp({content:"La vigencia debe ser 60–1800 segundos, los intentos 1–10 y el estilo code o math.",ephemeral:true}).catch(()=>{});return true;}config.verification||={};config.verification[guildId]||={enabled:false};Object.assign(config.verification[guildId],{expiresSeconds:seconds,maxAttempts:attempts,challengeStyle:style});}
+    else if(target==="captcha_settings"){const seconds=Number(values.seconds),attempts=Number(values.attempts);if(!Number.isInteger(seconds)||seconds<60||seconds>1800||!Number.isInteger(attempts)||attempts<1||attempts>10){await interaction.followUp({content:"La vigencia debe ser de 60 a 1800 segundos y los intentos de 1 a 10.",ephemeral:true}).catch(()=>{});return true;}config.verification||={};config.verification[guildId]||={enabled:false};Object.assign(config.verification[guildId],{expiresSeconds:seconds,maxAttempts:attempts});}
     else if(target==="rankup"){config.rankup||={};config.rankup[guildId]||={};Object.assign(config.rankup[guildId],{message:values.message.trim().slice(0,1800),embedTitle:values.title.trim().slice(0,256),embedDescription:values.description.trim().slice(0,3500)});}
     saveConfig();await interaction.editReply({embeds:[dashboardEmbed(category,guildId)],components:dashboardRows(guildId,category,target)}).catch(()=>{});await interaction.followUp({content:"Configuración guardada correctamente.",ephemeral:true}).catch(()=>{});return true;
   }
@@ -2297,6 +2314,29 @@ export async function handleDashboardInteraction(interaction) {
     const settings=guildSettings("guildEvents",interaction.guild.id);settings.welcomeMode=mode;saveConfig();
     await interaction.update({embeds:[dashboardEmbed("community",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"community","welcome_mode")});return true;
   }
+  if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_captcha_style") {
+    if (!interaction.guild || !isAdmin(interaction.member)) {
+      await interaction.reply({content:"Necesitas Gestionar servidor para configurar el CAPTCHA.",ephemeral:true});
+      return true;
+    }
+    const style=interaction.values[0];
+    if (!["code","math","buttons"].includes(style)) {
+      await interaction.reply({content:"Selecciona un método CAPTCHA válido.",ephemeral:true});
+      return true;
+    }
+    config.verification ||= {};
+    config.verification[interaction.guild.id] ||= {enabled:false,expiresSeconds:300,maxAttempts:5};
+    config.verification[interaction.guild.id].challengeStyle=style;
+    saveConfig();
+    const labels={code:"Código privado",math:"Operación matemática",buttons:"Desafío con botones"};
+    await interaction.update({
+      embeds:[dashboardEmbed("security",interaction.guild.id)],
+      components:dashboardRows(interaction.guild.id,"security","captcha_settings")
+    });
+    await interaction.followUp({content:"Método CAPTCHA guardado: **"+labels[style]+"**.",ephemeral:true}).catch(()=>{});
+    return true;
+  }
+
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_channel_target") {
     const target = interaction.values[0];
     if (target === "tagrole_disable") {
