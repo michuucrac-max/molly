@@ -237,7 +237,7 @@ export async function handleSocialInteraction(interaction) {
     }
     if (interaction.commandName === "molly-customize") {
       if (!interaction.guild) {
-        await interaction.reply({ content: "Este comando solo funciona dentro de un servidor.", ephemeral: true });
+        await interaction.reply({ content: "Este comando solo funciona dentro de un servidor.", ephemeral: interaction.context !== 1 });
         return true;
       }
       const row = new ActionRowBuilder().addComponents(
@@ -245,7 +245,7 @@ export async function handleSocialInteraction(interaction) {
         new ButtonBuilder().setCustomId("molly_guild_profile:avatar").setLabel("Cambiar avatar").setStyle(ButtonStyle.Secondary),
         new ButtonBuilder().setCustomId("molly_guild_profile:banner").setLabel("Cambiar banner").setStyle(ButtonStyle.Secondary)
       );
-      await interaction.reply({ content: "🐾 **Personalización de Molly en este servidor**\nLos cambios solo afectan a este servidor. Se aplican mediante las opciones de perfil de miembro que ofrece Discord.", components: [row], ephemeral: true });
+      await interaction.reply({ content: "🐾 **Personalización de Molly en este servidor**\nLos cambios solo afectan a este servidor. Se aplican mediante las opciones de perfil de miembro que ofrece Discord.", components: [row], ephemeral: interaction.context !== 1 });
       return true;
     }
   }
@@ -253,7 +253,7 @@ export async function handleSocialInteraction(interaction) {
   if (interaction.isButton() && interaction.customId.startsWith("molly_social_list:")) {
     const [, kind, targetId] = interaction.customId.split(":");
     if (!["followers", "following"].includes(kind)) {
-      await interaction.reply({ content: "Lista de perfiles desconocida.", ephemeral: true });
+      await interaction.reply({ content: "Lista de perfiles desconocida.", ephemeral: interaction.context !== 1 });
       return true;
     }
     const ids = getSocialConnections(targetId, kind);
@@ -262,18 +262,18 @@ export async function handleSocialInteraction(interaction) {
       return user ? "• " + user.username + " (<@" + id + ">)" : null;
     }));
     const list = names.filter(Boolean);
-    await interaction.reply({ content: (kind === "followers" ? "👥 **Seguidores**" : "➡️ **Siguiendo**") + "\n" + (list.join("\n") || "Todavía no hay perfiles en esta lista.") + (ids.length > 30 ? "\n…y " + (ids.length - 30) + " más." : ""), ephemeral: true });
+    await interaction.reply({ content: (kind === "followers" ? "👥 **Seguidores**" : "➡️ **Siguiendo**") + "\n" + (list.join("\n") || "Todavía no hay perfiles en esta lista.") + (ids.length > 30 ? "\n…y " + (ids.length - 30) + " más." : ""), ephemeral: interaction.context !== 1 });
     return true;
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_social_follow:")) {
     const targetId = interaction.customId.split(":")[1];
     if (targetId === interaction.user.id) {
-      await interaction.reply({ content: "Ese es tu propio perfil.", ephemeral: true });
+      await interaction.reply({ content: "Ese es tu propio perfil.", ephemeral: interaction.context !== 1 });
       return true;
     }
     const following = toggleFollow(interaction.user.id, targetId);
     await flushSocialStorage();
-    await interaction.reply({ content: following ? "💗 Ahora seguís este perfil." : "Dejaste de seguir este perfil.", ephemeral: true });
+    await interaction.reply({ content: following ? "💗 Ahora seguís este perfil." : "Dejaste de seguir este perfil.", ephemeral: interaction.context !== 1 });
     return true;
   }
   if (interaction.isButton() && interaction.customId === "molly_social_edit") {
@@ -282,14 +282,14 @@ export async function handleSocialInteraction(interaction) {
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_guild_profile:")) {
     if (!interaction.guild) {
-      await interaction.reply({ content: "Este panel solo funciona en un servidor.", ephemeral: true });
+      await interaction.reply({ content: "Este panel solo funciona en un servidor.", ephemeral: interaction.context !== 1 });
       return true;
     }
     const field = interaction.customId.split(":")[1];
     const canManageGuild = interaction.memberPermissions?.has("ManageGuild");
     const canManageNicknames = interaction.memberPermissions?.has("ManageNicknames");
     if (field === "nick" ? (!canManageGuild && !canManageNicknames) : !canManageGuild) {
-      await interaction.reply({ content: field === "nick" ? "Necesitás Gestionar apodos o Gestionar servidor." : "Necesitás Gestionar servidor para cambiar el avatar o banner.", ephemeral: true });
+      await interaction.reply({ content: field === "nick" ? "Necesitás Gestionar apodos o Gestionar servidor." : "Necesitás Gestionar servidor para cambiar el avatar o banner.", ephemeral: interaction.context !== 1 });
       return true;
     }
     await interaction.showModal(guildEditModal(field));
@@ -298,7 +298,7 @@ export async function handleSocialInteraction(interaction) {
   if (interaction.isModalSubmit() && interaction.customId.startsWith("molly_social_edit:")) {
     const userId = interaction.customId.split(":")[1];
     if (userId !== interaction.user.id) {
-      await interaction.reply({ content: "Este formulario no te pertenece.", ephemeral: true });
+      await interaction.reply({ content: "Este formulario no te pertenece.", ephemeral: interaction.context !== 1 });
       return true;
     }
     const bio = interaction.fields.getTextInputValue("bio").trim();
@@ -307,15 +307,15 @@ export async function handleSocialInteraction(interaction) {
     const avatar = interaction.fields.getTextInputValue("avatar").trim();
     const banner = interaction.fields.getTextInputValue("banner").trim();
     if (color && !/^[0-9a-f]{6}$/i.test(color)) {
-      await interaction.reply({ content: "El color debe tener seis caracteres hexadecimales.", ephemeral: true });
+      await interaction.reply({ content: "El color debe tener seis caracteres hexadecimales.", ephemeral: interaction.context !== 1 });
       return true;
     }
     for (const url of [avatar, banner]) {
-      if (url) { try { if (new URL(url).protocol !== "https:") throw new Error(); } catch { await interaction.reply({ content: "Las imágenes deben usar enlaces HTTPS válidos.", ephemeral: true }); return true; } }
+      if (url) { try { if (new URL(url).protocol !== "https:") throw new Error(); } catch { await interaction.reply({ content: "Las imágenes deben usar enlaces HTTPS válidos.", ephemeral: interaction.context !== 1 }); return true; } }
     }
     try { updateSocialProfile(userId, { bio, status, color: color || "E8A8D8", avatarUrl: avatar, bannerUrl: banner }); await flushSocialStorage(); }
-    catch (error) { await interaction.reply({ content: error.message, ephemeral: true }); return true; }
-    await interaction.reply({ content: "✨ Tu perfil público fue actualizado y sincronizado con la web.", ephemeral: true });
+    catch (error) { await interaction.reply({ content: error.message, ephemeral: interaction.context !== 1 }); return true; }
+    await interaction.reply({ content: "✨ Tu perfil público fue actualizado y sincronizado con la web.", ephemeral: interaction.context !== 1 });
     return true;
   }
   if (interaction.isModalSubmit() && interaction.customId.startsWith("molly_guild_profile_submit:")) {
@@ -323,7 +323,7 @@ export async function handleSocialInteraction(interaction) {
     const canManageGuild = interaction.memberPermissions?.has("ManageGuild");
     const canManageNicknames = interaction.memberPermissions?.has("ManageNicknames");
     if (!interaction.guild || (field === "nick" ? (!canManageGuild && !canManageNicknames) : !canManageGuild)) {
-      await interaction.reply({ content: "No tenés permisos para modificar este elemento del perfil de Molly.", ephemeral: true });
+      await interaction.reply({ content: "No tenés permisos para modificar este elemento del perfil de Molly.", ephemeral: interaction.context !== 1 });
       return true;
     }
     const value = interaction.fields.getTextInputValue("value").trim();
@@ -334,12 +334,12 @@ export async function handleSocialInteraction(interaction) {
         const bytes = value ? await downloadGuildImage(value) : null;
         await interaction.guild.members.editMe({ [field]: bytes, reason: "Personalización del perfil de Molly por servidor" });
       } else {
-        await interaction.reply({ content: "Opción de personalización desconocida.", ephemeral: true });
+        await interaction.reply({ content: "Opción de personalización desconocida.", ephemeral: interaction.context !== 1 });
         return true;
       }
-      await interaction.reply({ content: "✅ Perfil de Molly actualizado solo en **" + interaction.guild.name + "**.", ephemeral: true });
+      await interaction.reply({ content: "✅ Perfil de Molly actualizado solo en **" + interaction.guild.name + "**.", ephemeral: interaction.context !== 1 });
     } catch (error) {
-      await interaction.reply({ content: "No pude aplicar el cambio: " + String(error.message || "Discord rechazó la solicitud").slice(0, 250), ephemeral: true });
+      await interaction.reply({ content: "No pude aplicar el cambio: " + String(error.message || "Discord rechazó la solicitud").slice(0, 250), ephemeral: interaction.context !== 1 });
     }
     return true;
   }
