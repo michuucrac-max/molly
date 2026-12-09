@@ -1054,5 +1054,9 @@
   "0.41.0": {
     "title": "Comandos DM y dashboards agrupados",
     "description": "• Todos los comandos globales se registran con Guild Install y User Install, además de los contextos de servidor, DM del bot y canales privados.\n• /invite ahora entrega dos enlaces: instalación en servidor y autorización personal para usar comandos desde mensajes directos.\n• Las respuestas de Social se adaptan al contexto DM para evitar respuestas privadas incompatibles.\n• Molly Servers y el recordatorio de bump quedan agrupados en un único panel web; se elimina el contador visible y se corrige el enfriamiento mostrado a 2 horas.\n• Se ordenan las categorías de comandos: se retira serverstatus de la lista de funciones activas, se separa AFK de XP y se agrupan utilidades de archivo y voz en Herramientas.\n• /social deja de abrir un apartado administrativo vacío y pasa a ser un acceso personal al perfil, las conexiones y las interacciones; se retira la categoría administrativa Social avanzada.\n• /profile, /placeholders y /upload-file también quedan habilitados para User Install y los tres contextos de DM, con respuestas compatibles con mensajes directos.\n• El recordatorio de bump pasa a Servidor y visibilidad en el dashboard de Discord; Chat Revival queda en General."
+  },
+  "0.41.1": {
+    "title": "Dashboard general reparado",
+    "description": "• Se corrige un error de referencia que impedía abrir /dashboard y las opciones de Chat Revival y prefijo dentro de Inicio y ajustes.\n• Se elimina el acceso a un selector de Seguridad que no pertenece a esa sección.\n• Las categorías de Seguridad conservan sus propios selectores y subpaneles."
   }
 }
