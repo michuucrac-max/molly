@@ -3,7 +3,7 @@
     "0.40.99",
     {
       "title": "Dashboards reorganizados por sistema",
-      "description": "• Seguridad ahora agrupa sus herramientas en paneles propios: CAPTCHA, Honeypot, roles automáticos y AutoMod/registros.\\n• El panel CAPTCHA reúne método, canal y roles relacionados; Honeypot agrupa canal, acción e historial.\\n• Roles por actividad pasa a la categoría de Seguridad en la web y queda agrupado con los roles automáticos en Discord.\\n• Se conservan las configuraciones y reglas existentes."
+      "description": "• Seguridad ahora agrupa sus herramientas en paneles propios: CAPTCHA, Honeypot, roles automáticos y AutoMod/registros.\\n• CAPTCHA reúne método, canal y todos los roles relacionados; Honeypot agrupa canal, acción e historial.\\n• El dashboard web incorpora configuración de Honeypot conectada al mismo sistema del bot y mueve los roles por actividad a Seguridad.\\n• Autorreacciones pasa a Herramientas en la web; roles por actividad y roles por reacción quedan agrupados con los roles automáticos en Discord.\\n• Se conservan las configuraciones y reglas existentes."
     }
   ],
   "1": [
