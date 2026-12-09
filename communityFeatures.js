@@ -192,6 +192,40 @@ export async function publishWebVerificationPanel(guild) {
   await channel.send({ embeds: [embed], components: [row] }); return { channelId: channel.id, channelName: channel.name };
 }
 
+export function getWebHoneypotSettings(guildId) {
+  const settings = config.security?.[String(guildId)] || {};
+  return {
+    channelId: settings.trapChannelId || "",
+    action: ["ban","delete"].includes(settings.trapAction) ? settings.trapAction : "ban",
+    banDeleteDays: Math.max(0, Math.min(7, Number(settings.banDeleteDays) || 0))
+  };
+}
+export async function updateWebHoneypotSettings(guildId, patch = {}) {
+  const id = String(guildId), current = getWebHoneypotSettings(id);
+  const next = { ...current };
+  if (patch.channelId !== undefined) next.channelId = String(patch.channelId || "");
+  if (patch.action !== undefined) next.action = String(patch.action);
+  if (patch.banDeleteDays !== undefined) next.banDeleteDays = Number(patch.banDeleteDays);
+  if (next.channelId && !/^\d{17,20}$/.test(next.channelId)) throw new Error("El canal Honeypot no es válido.");
+  if (!["ban","delete"].includes(next.action)) throw new Error("Selecciona una acción válida para Honeypot.");
+  if (!Number.isInteger(next.banDeleteDays) || next.banDeleteDays < 0 || next.banDeleteDays > 7) throw new Error("Los días de historial deben estar entre 0 y 7.");
+  config.security ||= {};
+  config.security[id] ||= {};
+  config.security[id].trapChannelId = next.channelId;
+  config.security[id].trapAction = next.action;
+  config.security[id].banDeleteDays = next.banDeleteDays;
+  config.guildIds ||= [];
+  if (!config.guildIds.includes(id)) config.guildIds.push(id);
+  saveConfig();
+  await flushCommunityStorage();
+  return getWebHoneypotSettings(id);
+}
+export async function refreshWebHoneypotNotice(guild) {
+  if (!guild) return false;
+  await refreshHoneypotNotice(guild, guildSettings("security", guild.id));
+  return true;
+}
+
 export function getWebActivityRoleRules(guildId) {
   const rules = config.activityRoleRules?.[String(guildId)] || [];
   return { rules: structuredClone(Array.isArray(rules) ? rules : []) };
