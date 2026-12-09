@@ -825,7 +825,7 @@ export async function registerDashboard(client) {
 
     // Esta lista contiene únicamente acciones individuales: /hug, /kiss, /pat, etc.
     // No incluye ayuda, perfiles, herramientas ni comandos administrativos.
-    const globalCommandNames = new Set(["help","ping","profile-customize","hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep","invite","social","work","race","economy","upgrade","boost","crime","prank","courier","vault","museum"]);
+    const globalCommandNames = new Set(["help","ping","profile","profile-customize","placeholders","upload-file","hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep","invite","social","work","race","economy","upgrade","boost","crime","prank","courier","vault","museum"]);
     // Toda orden publicada globalmente admite instalación de usuario y contextos DM.
     // Los comandos administrativos no se incluyen en globalCommandNames y siguen siendo GuildInstall.
     const globalCommands = activeCommands
