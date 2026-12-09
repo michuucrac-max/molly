@@ -1525,6 +1525,7 @@ export function mountWebPortal(app, client) {
     if (!guild) return res.status(403).json({ error: "Necesitás ser miembro de este servidor y Molly debe estar instalada." });
     const settings = getWebVerificationSettings(guild.id);
     if (!settings.enabled || !["web_wait", "web_sequence"].includes(settings.challengeStyle)) return res.status(404).json({ error: "La verificación web no está activa en este servidor." });
+    if (!settings.roleId) return res.status(409).json({ error: "El servidor todavía no configuró el rol de verificado." });
     const member = await guild.members.fetch(req.mollySession.user.id).catch(() => null);
     res.setHeader("Cache-Control", "no-store, private");
     return res.json({ ok: true, user: { id: req.mollySession.user.id, username: req.mollySession.user.globalName || req.mollySession.user.username }, guild: { id: guild.id, name: guild.name, icon: guild.iconURL({ size: 128 }) }, style: settings.challengeStyle, waitSeconds: settings.webWaitSeconds, expiresSeconds: settings.expiresSeconds, alreadyVerified: Boolean(member?.roles.cache.has(settings.roleId)), csrfToken: req.mollySession.csrfToken });
