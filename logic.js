@@ -1466,8 +1466,12 @@ export async function handleSlashCommand(interaction) {
         const inviteUrl = interaction.client.generateInvite({ scopes: ["bot", "applications.commands"], permissions });
         const userInstallUrl = "https://discord.com/oauth2/authorize?client_id=" + interaction.client.user.id + "&integration_type=1&scope=applications.commands";
         await interaction.reply({
-            content: "🐾 **Instalar Molly en un servidor**\\n" + inviteUrl +
-                "\\n\\n**Activar comandos en tus mensajes directos**\\nCada persona debe autorizar Molly una vez con esta instalación personal: " + userInstallUrl,
+            content: `🐾 **Instalar Molly en un servidor**
+${inviteUrl}
+
+**Activar comandos en tus mensajes directos**
+Cada persona debe autorizar Molly una vez con esta instalación personal:
+${userInstallUrl}`,
             ephemeral: interaction.context !== 1
         });
         return true;
