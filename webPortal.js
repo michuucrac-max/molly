@@ -7,7 +7,7 @@ import { getSocialProfile, getSocialUpdates, getSocialFeed, getSocialSuggestions
 import { getEngagementProfile } from "./engagementFeatures.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
-import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, publishWebVerificationPanel, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "./communityFeatures.js";
+import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, publishWebVerificationPanel, completeWebVerification, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "./communityFeatures.js";
 import { getSavedEmbeds, saveEmbedTemplate } from "./embedStorage.js";
 import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "./ticketFeatures.js";
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "./automodFeatures.js";
@@ -34,6 +34,7 @@ let sessionWrite = Promise.resolve();
 let directoryWrite = Promise.resolve();
 let portalClient = null;
 const publicFormRate = new Map();
+const webVerificationChallenges = new Map();
 const moderatorAvatarRefreshAt = new Map();
 const socialUpdateRate = new Map();
 
@@ -786,6 +787,11 @@ export function mountWebPortal(app, client) {
     if(result.submission)await notifyApplicationResponse(client,String(req.params.guildId),result.submission,String(req.params.formId)).catch(error=>console.error("[MOLLY] No se pudo notificar la respuesta web:",error));
     return res.status(201).json({ ok: true, message: "¡Respuesta enviada correctamente!" });
   });
+  app.get("/verify", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+    res.setHeader("Pragma", "no-cache");
+    res.sendFile("verify.html", { root: "public" });
+  });
   app.get("/dashboard", (_req, res) => {
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
     res.setHeader("Pragma", "no-cache");
@@ -820,7 +826,7 @@ export function mountWebPortal(app, client) {
     const state = randomToken();
     const requestedServer = String(req.query.server || "");
     const requestedNext = String(req.query.next || "");
-    const next = ["servers","bots"].includes(requestedNext) ? "/" + requestedNext : snowflake(requestedServer) ? "/dashboard?server=" + requestedServer : "/dashboard";
+    const next = requestedNext === "verify" && snowflake(requestedServer) ? "/verify?guild=" + requestedServer : ["servers","bots"].includes(requestedNext) ? "/" + requestedNext : snowflake(requestedServer) ? "/dashboard?server=" + requestedServer : "/dashboard";
     res.setHeader("Set-Cookie", [
       "molly_oauth_state=" + encodeURIComponent(state) + "; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=600" + (secureRequest(req) ? "; Secure" : ""),
       "molly_oauth_next=" + encodeURIComponent(next) + "; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=600" + (secureRequest(req) ? "; Secure" : "")
@@ -834,7 +840,7 @@ export function mountWebPortal(app, client) {
     const { code, state, error } = req.query;
     const expectedState = cookieValue(req, "molly_oauth_state");
     const savedNext = cookieValue(req, "molly_oauth_next");
-    const oauthNext = ["/servers","/bots"].includes(savedNext) ? savedNext : /^\/dashboard\?server=\d{17,20}$/.test(savedNext) ? savedNext : "/dashboard";
+    const oauthNext = ["/servers","/bots"].includes(savedNext) ? savedNext : /^\/dashboard\?server=\d{17,20}$/.test(savedNext) || /^\/verify\?guild=\d{17,20}$/.test(savedNext) ? savedNext : "/dashboard";
     res.append("Set-Cookie", "molly_oauth_state=; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=0" + (secureRequest(req) ? "; Secure" : ""));
     res.append("Set-Cookie", "molly_oauth_next=; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=0" + (secureRequest(req) ? "; Secure" : ""));
     console.info("[MOLLY][OAUTH] Callback recibido", { hasCode: Boolean(code), hasState: Boolean(state), hasStateCookie: Boolean(expectedState), discordError: Boolean(error), secure: secureRequest(req) });
@@ -1494,7 +1500,7 @@ export function mountWebPortal(app, client) {
     const body=req.body||{},patch={};
     if(body.enabled!==undefined)patch.enabled=Boolean(body.enabled);
     if(body.challengeStyle!==undefined)patch.challengeStyle=String(body.challengeStyle);
-    for(const key of ["expiresSeconds","maxAttempts","temporaryMinutes"])if(body[key]!==undefined)patch[key]=Number(body[key]);
+    for(const key of ["expiresSeconds","maxAttempts","temporaryMinutes","webWaitSeconds"])if(body[key]!==undefined)patch[key]=Number(body[key]);
     for(const key of ["channelId","roleId","temporaryRoleId","finalRoleId","removeOnVerifyRoleId"]){
       if(body[key]===undefined)continue;
       const id=String(body[key]||"");
@@ -1513,6 +1519,55 @@ export function mountWebPortal(app, client) {
     if(!guild)return res.status(403).json({error:"Molly debe estar instalada y necesitás permisos de administración."});
     try{return res.json({ok:true,...await publishWebVerificationPanel(guild)});}
     catch(error){return res.status(400).json({error:error.message||"No se pudo publicar el panel CAPTCHA."});}
+  });
+  app.get("/api/verification/:guildId", requireSession, async (req,res) => {
+    const guild = await authorizeGuildMember(client, req.mollySession, req.params.guildId);
+    if (!guild) return res.status(403).json({ error: "Necesitás ser miembro de este servidor y Molly debe estar instalada." });
+    const settings = getWebVerificationSettings(guild.id);
+    if (!settings.enabled || !["web_wait", "web_sequence"].includes(settings.challengeStyle)) return res.status(404).json({ error: "La verificación web no está activa en este servidor." });
+    const member = await guild.members.fetch(req.mollySession.user.id).catch(() => null);
+    res.setHeader("Cache-Control", "no-store, private");
+    return res.json({ ok: true, user: { id: req.mollySession.user.id, username: req.mollySession.user.globalName || req.mollySession.user.username }, guild: { id: guild.id, name: guild.name, icon: guild.iconURL({ size: 128 }) }, style: settings.challengeStyle, waitSeconds: settings.webWaitSeconds, expiresSeconds: settings.expiresSeconds, alreadyVerified: Boolean(member?.roles.cache.has(settings.roleId)), csrfToken: req.mollySession.csrfToken });
+  });
+  app.post("/api/verification/:guildId/start", requireSession, async (req,res) => {
+    if (!requireCsrf(req,res,req.mollySession)) return;
+    const guild = await authorizeGuildMember(client, req.mollySession, req.params.guildId);
+    if (!guild) return res.status(403).json({ error: "Necesitás ser miembro de este servidor y Molly debe estar instalada." });
+    const settings = getWebVerificationSettings(guild.id);
+    if (!settings.enabled || !["web_wait", "web_sequence"].includes(settings.challengeStyle)) return res.status(404).json({ error: "La verificación web no está activa en este servidor." });
+    const member = await guild.members.fetch(req.mollySession.user.id).catch(() => null);
+    if (!member) return res.status(403).json({ error: "No encontramos tu membresía en este servidor." });
+    if (member.roles.cache.has(settings.roleId)) return res.status(409).json({ error: "already_verified" });
+    const key = guild.id + ":" + req.mollySession.user.id, now = Date.now(), expiresAt = now + settings.expiresSeconds * 1000;
+    if (settings.challengeStyle === "web_wait") {
+      const challenge = { guildId: guild.id, userId: req.mollySession.user.id, style: "web_wait", readyAt: now + settings.webWaitSeconds * 1000, expiresAt };
+      webVerificationChallenges.set(key, challenge);
+      return res.json({ ok: true, style: challenge.style, readyAt: challenge.readyAt, expiresAt: challenge.expiresAt, waitSeconds: settings.webWaitSeconds });
+    }
+    const symbols = ["●", "◆", "▲", "■", "★", "✦"];
+    const sequence = Array.from({ length: 4 }, () => symbols[randomInt(0, symbols.length)]);
+    webVerificationChallenges.set(key, { guildId: guild.id, userId: req.mollySession.user.id, style: "web_sequence", sequence, expiresAt, attemptsLeft: settings.maxAttempts });
+    return res.json({ ok: true, style: "web_sequence", sequence, choices: symbols, expiresAt, displayMs: 3000 });
+  });
+  app.post("/api/verification/:guildId/complete", requireSession, async (req,res) => {
+    if (!requireCsrf(req,res,req.mollySession)) return;
+    const guild = await authorizeGuildMember(client, req.mollySession, req.params.guildId);
+    if (!guild) return res.status(403).json({ error: "Necesitás ser miembro de este servidor y Molly debe estar instalada." });
+    const key = guild.id + ":" + req.mollySession.user.id, challenge = webVerificationChallenges.get(key);
+    if (!challenge || challenge.guildId !== guild.id || challenge.userId !== req.mollySession.user.id) return res.status(409).json({ error: "No hay un desafío activo. Iniciá la verificación nuevamente." });
+    if (Date.now() > challenge.expiresAt) { webVerificationChallenges.delete(key); return res.status(410).json({ error: "El desafío venció. Iniciá uno nuevo." }); }
+    if (challenge.style === "web_wait" && Date.now() < challenge.readyAt) return res.status(425).json({ error: "Todavía falta completar la espera.", remainingMs: challenge.readyAt - Date.now() });
+    if (challenge.style === "web_sequence") {
+      const answer = req.body?.sequence;
+      if (!Array.isArray(answer) || answer.length !== challenge.sequence.length || answer.some((value,index) => value !== challenge.sequence[index])) {
+        challenge.attemptsLeft -= 1;
+        if (challenge.attemptsLeft <= 0) webVerificationChallenges.delete(key);
+        return res.status(400).json({ error: "La secuencia no coincide.", attemptsLeft: Math.max(0, challenge.attemptsLeft) });
+      }
+    }
+    webVerificationChallenges.delete(key);
+    try { return res.json({ ok: true, ...await completeWebVerification(client, guild.id, req.mollySession.user.id) }); }
+    catch (error) { console.error("[MOLLY][WEB_VERIFICATION]", { guildId: guild.id, userId: req.mollySession.user.id, message: error.message }); return res.status(400).json({ error: error.message || "No se pudo completar la verificación." }); }
   });
   app.get("/api/dashboard/:guildId/honeypot", requireSession, async (req,res)=>{
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
