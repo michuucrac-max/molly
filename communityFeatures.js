@@ -2454,7 +2454,7 @@ export async function handleDashboardInteraction(interaction) {
     const validGroups = {
       captcha: ["captcha_settings","verification_channel","verification_role","verification_temp_role","verification_final_role","verification_remove_role","verification_duration"],
       honeypot: ["trap","trap_action","trap_days"],
-      roles: ["tagrole_role","activity_roles"],
+      roles: ["tagrole_role","tagrole_disable","activity_roles","interaction_roles"],
       automod: ["automod_logs","security_center"]
     };
     if (!validGroups[group]?.includes(selected)) {
