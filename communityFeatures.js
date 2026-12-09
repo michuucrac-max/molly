@@ -660,6 +660,15 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
           .setPlaceholder("Selecciona qué parte quieres configurar")
           .addOptions(securitySubtargets[securityGroup] || []))
       : null;
+    if (category === "security" && target === "welcome") {
+      const row = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("molly_dash_open_security:captcha").setLabel("CAPTCHA").setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId("molly_dash_open_security:honeypot").setLabel("Honeypot").setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId("molly_dash_open_security:roles").setLabel("Roles automáticos").setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId("molly_dash_open_security:automod").setLabel("AutoMod y registros").setStyle(ButtonStyle.Secondary)
+      );
+      return [categorySelect,row];
+    }
     if (category === "security" && ["captcha_dashboard","honeypot_dashboard","roles_dashboard","automod_dashboard"].includes(target)) {
       const group = target.replace("_dashboard","");
       const row = new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
@@ -2414,6 +2423,24 @@ export async function handleDashboardInteraction(interaction) {
       components:dashboardRows(interaction.guild.id,"security","captcha_settings")
     });
     await interaction.followUp({content:"Método CAPTCHA guardado: **"+labels[style]+"**.",ephemeral:true}).catch(()=>{});
+    return true;
+  }
+
+  if (interaction.isButton() && interaction.customId.startsWith("molly_dash_open_security:")) {
+    if (!interaction.guild || !isAdmin(interaction.member)) {
+      await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});
+      return true;
+    }
+    const group = interaction.customId.split(":")[1];
+    const pages = {captcha:"captcha_dashboard",honeypot:"honeypot_dashboard",roles:"roles_dashboard",automod:"automod_dashboard"};
+    if (!pages[group]) {
+      await interaction.reply({content:"Este panel de seguridad no está disponible.",ephemeral:true});
+      return true;
+    }
+    await interaction.update({
+      embeds:[dashboardEmbed("security",interaction.guild.id)],
+      components:dashboardRows(interaction.guild.id,"security",pages[group])
+    });
     return true;
   }
 
