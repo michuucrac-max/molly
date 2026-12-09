@@ -392,7 +392,7 @@ function isAdmin(member) {
 function dashboardEmbed(section = "general", guildId = null) {
   const common = { color: 0xE8A8D8, footer: { text: "Molly • Panel de administración" } };
   const pages = {
-    general: ["General", "🌷 **Chat Revival:** "+(config.chatRevival.enabled?"Activado":"Desactivado")+" · "+config.chatRevival.inactiveMinutes+" min · Canal: "+(config.chatRevival.channelIds?.[guildId]?"<#"+config.chatRevival.channelIds[guildId]+">":"sin configurar")+" · Rol: "+(config.chatRevival.roleId?"<@&"+config.chatRevival.roleId+">":"sin configurar")+"\n🔔 **Bump:** "+(config.bump.enabled?"Activado":"Desactivado")+" · Recordatorio: "+config.bump.reminderMinutes+" min\nSelecciona un ajuste para editar intervalos, mensajes y avisos."],
+    general: ["General", "🌷 **Chat Revival:** "+(config.chatRevival.enabled?"Activado":"Desactivado")+" · "+config.chatRevival.inactiveMinutes+" min · Canal: "+(config.chatRevival.channelIds?.[guildId]?"<#"+config.chatRevival.channelIds[guildId]+">":"sin configurar")+" · Rol: "+(config.chatRevival.roleId?"<@&"+config.chatRevival.roleId+">":"sin configurar")+"\nSelecciona un ajuste para editar intervalos y mensajes."],
     revival: ["Chat Revival", `🌷 Estado: **${config.chatRevival.enabled ? "Activado" : "Desactivado"}**\n⏱️ Inactividad: **${config.chatRevival.inactiveMinutes} minutos**\n🔔 Rol: ${config.chatRevival.roleId ? "<@&"+config.chatRevival.roleId+">" : "Sin configurar"}\n📨 Canal: ${config.chatRevival.channelIds?.[guildId] ? "<#"+config.chatRevival.channelIds[guildId]+">" : "Sin configurar"}\n\nElegí un canal fijo para que Molly publique allí los avisos.`],
     bump: ["Bump", `Estado: **${config.bump.enabled ? "Activado" : "Desactivado"}**\nRecordatorio: **${config.bump.reminderMinutes} minutos** después de un bump confirmado.\nBot verificado: <@${config.bump.botId}>`],
     server: ["Servidor y visibilidad", `**Registro del directorio:** /register\n**Ficha pública:** editá la descripción, invitación, etiquetas, categoría y portada desde el dashboard web de Molly.\n**Destacar servidor:** /bump\n**Recordatorio:** /bump-reminder\n\nEl registro y el bump son funciones distintas: registrar crea la ficha pública; hacer bump aumenta su visibilidad.`],
@@ -402,7 +402,6 @@ function dashboardEmbed(section = "general", guildId = null) {
     tickets: ["Tickets", "Configura el canal del panel, la categoría donde se crearán los tickets, el canal de registros, los roles de soporte, el formato de los canales, los embeds guardados, el diseño visual de los embeds del panel y del ticket, y los tipos de solicitud."],
     tools: ["Herramientas", "Accedé al creador de embeds, contadores, juego de conteo, autorreacciones y utilidades disponibles para este servidor."],
     economy: ["Economía", "Configura el mercado nocturno, su canal de anuncios y si puede aparecer."],
-    community_plus: ["Comunidad avanzada", "Mensajes anónimos, respuestas automáticas exactas, museo comunitario, autoroles y permroles. Abrí el panel para configurar cada módulo por separado."],
     appearance: ["Apariencia", "Tema: rosa pastel y lavanda. Los cambios de apariencia no alteran los mensajes ni los perfiles."]
   };
   const [title, description] = pages[section] || pages.general;
@@ -2599,7 +2598,7 @@ export async function handleDashboardInteraction(interaction) {
   }
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_category") {
     const category=interaction.values[0];
-    const labels={general:"General",xp:"Experiencia y rangos",community:"Funciones de comunidad",security:"Seguridad y moderación",tools:"Herramientas",tickets:"Sistema de tickets",economy:"Economía",community_plus:"Comunidad avanzada"};
+    const labels={general:"General",xp:"Experiencia y rangos",community:"Funciones de comunidad",security:"Seguridad y moderación",tools:"Herramientas",tickets:"Sistema de tickets",economy:"Economía"};
     const description = category === "economy" ? "Configura el canal de anuncios y la disponibilidad del mercado nocturno."
       : category === "tickets" ? "Configura canales, roles, nombres, embeds y tipos de solicitud desde este panel."
       : "Selecciona una función para configurarla desde este panel. Los ajustes se guardan por servidor y las respuestas de administración son privadas.";
