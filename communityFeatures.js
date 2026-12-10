@@ -61,8 +61,7 @@ async function loadCommunityDocument(name, file, fallback) {
   return structuredClone(fallback);
 }
 const DEFAULT_CONFIG = {
-  guildId: "1570198645440127119",
-  chatRevival: { enabled: true, roleId: "1570462906192232591", inactiveMinutes: 90, channelIds: {},
+  chatRevival: { enabled: true, inactiveMinutes: 90, channelIds: {},
     message: "Mmmm, parece que este servidor está un poco tranquilo... ¡Necesitamos revivir el chat! {role}" },
   bump: { enabled: true, botId: "302050872383242240", reminderMinutes: 120,
     message: "¡Ya puedes volver a hacer bump! Gracias por apoyar a nuestra comunidad." },
@@ -151,8 +150,7 @@ export function getWebGuildEventSettings(guildId) {
 
 export async function updateWebGuildEventSettings(guildId, patch = {}) {
   const id = String(guildId);
-  config.guildIds ||= [];
-  if (!config.guildIds.includes(id)) config.guildIds.push(id);
+  
   const settings = guildSettings("guildEvents", id);
   const allowed = [
     "welcomeChannelId", "welcomeMode", "welcomeMessage", "welcomeRoleId", "welcomeEmbedTitle", "welcomeEmbedDescription", "welcomeEmbedColor", "welcomeEmbedImage", "welcomeEmbedThumbnail", "welcomeEmbedFooter", "welcomeEmbedAuthor", "welcomeEmbedAuthorIcon", "welcomeEmbedTemplateId",
@@ -180,7 +178,7 @@ export async function updateWebVerificationSettings(guildId, patch = {}) {
   if (!Number.isInteger(Number(next.maxAttempts)) || Number(next.maxAttempts) < 1 || Number(next.maxAttempts) > 10) throw new Error("Los intentos deben estar entre 1 y 10.");
   if (!Number.isInteger(Number(next.temporaryMinutes)) || Number(next.temporaryMinutes) < 1 || Number(next.temporaryMinutes) > 43200) throw new Error("La duración del rol temporal debe estar entre 1 y 43200 minutos.");
   config.verification ||= {}; config.verification[id] = next;
-  config.guildIds ||= []; if (!config.guildIds.includes(id)) config.guildIds.push(id);
+  
   saveConfig(); await flushCommunityStorage(); return getWebVerificationSettings(id);
 }
 export async function publishWebVerificationPanel(guild) {
@@ -219,8 +217,7 @@ export async function updateWebHoneypotSettings(guildId, patch = {}) {
   config.security[id].trapChannelId = next.channelId;
   config.security[id].trapAction = next.action;
   config.security[id].banDeleteDays = next.banDeleteDays;
-  config.guildIds ||= [];
-  if (!config.guildIds.includes(id)) config.guildIds.push(id);
+  
   saveConfig();
   await flushCommunityStorage();
   return getWebHoneypotSettings(id);
@@ -250,8 +247,7 @@ export async function updateWebActivityRoleRules(guildId, rules = []) {
   });
   config.activityRoleRules ||= {};
   config.activityRoleRules[id] = normalized;
-  config.guildIds ||= [];
-  if (!config.guildIds.includes(id)) config.guildIds.push(id);
+  
   saveConfig();
   await flushCommunityStorage();
   return getWebActivityRoleRules(id);
@@ -274,7 +270,7 @@ export async function updateWebAutoReactionSettings(guildId, rules = []) {
   });
   config.autoReactionSettings ||= {};
   config.autoReactionSettings[id]=normalized;
-  config.guildIds ||= [];if(!config.guildIds.includes(id))config.guildIds.push(id);
+  
   saveConfig();await flushCommunityStorage();
   return getWebAutoReactionSettings(id);
 }
@@ -301,7 +297,7 @@ export async function updateWebAllianceSettings(guildId, patch={}) {
   for(const key of ["messageTemplate","embedTitle","embedDescription","embedFooter"])if(String(next[key]||"").length>(key==="embedDescription"?4096:1800))throw new Error("Uno de los textos supera el límite permitido.");
   const color=String(next.embedColor||"E8A8D8").replace(/^#/,"");if(!/^[0-9a-f]{6}$/i.test(color))throw new Error("El color debe ser hexadecimal.");
   config.alliances[id]={...next,embedColor:color.toUpperCase(),records:current.records};
-  config.guildIds ||= [];if(!config.guildIds.includes(id))config.guildIds.push(id);
+  
   saveConfig();await flushCommunityStorage();return getWebAllianceSettings(id);
 }
 
@@ -310,8 +306,7 @@ export async function updateWebCommunitySettings(guildId, patch = {}) {
   config.chatRevival ||= {};
   config.chatRevival.channelIds ||= {};
   config.bump ||= {};
-  config.guildIds ||= [];
-  if (!config.guildIds.includes(id)) config.guildIds.push(id);
+  
   const revival = patch.chatRevival || {};
   const bump = patch.bump || {};
   if (revival.enabled !== undefined) config.chatRevival.enabled = Boolean(revival.enabled);
@@ -334,13 +329,10 @@ export async function updateWebCommunitySettings(guildId, patch = {}) {
 function saveState() { atomicJsonWrite(STATE_PATH, state, "community-state.json"); }
 // Legacy IDs are used only to preserve old configuration migrations. Message
 // handling is no longer restricted to an allowlist: every connected guild works.
-function configuredGuildIds() {
-  return [...new Set([...(Array.isArray(config.guildIds) ? config.guildIds : []), config.guildId].filter(Boolean).map(String))];
-}
 function getGuildState(guildId) {
   if (!state.guilds || typeof state.guilds !== "object") state.guilds = {};
   if (!state.guilds[guildId]) {
-    const legacy = String(guildId) === String(config.guildId) ? state : {};
+    const legacy = {};
     state.guilds[guildId] = {
       lastActivityAt: legacy.lastActivityAt ?? null,
       lastActivityChannelId: legacy.lastActivityChannelId ?? null,
@@ -802,7 +794,7 @@ export async function registerDashboard(client) {
   // Publicar todos los comandos como GLOBALS para que aparezcan en todos
   // los servidores donde esté instalada Molly (la propagación puede tardar).
   // También limpiamos los registros antiguos por servidor para evitar duplicados.
-  const guildIds = [...new Set([...configuredGuildIds(), ...client.guilds.cache.keys()].map(String))];
+  const connectedGuildIds = [...client.guilds.cache.keys()].map(String);
   if (!process.env.TOKEN) {
     console.error("[MOLLY] No se sincronizaron comandos: falta TOKEN.");
     return;
@@ -831,14 +823,17 @@ export async function registerDashboard(client) {
     const globalCommandNames = new Set(["help","ping","profile","profile-customize","placeholders","upload-file","hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep","invite","social","work","race","economy","upgrade","boost","crime","prank","courier","vault","museum"]);
     // Toda orden publicada globalmente admite instalación de usuario y contextos DM.
     // Los comandos administrativos no se incluyen en globalCommandNames y siguen siendo GuildInstall.
-    const globalCommands = activeCommands
-      .filter(command => globalCommandNames.has(command.name))
-      .map(command => ({...command, integration_types:[0,1], contexts:[0,1,2]}));
-    const guildCommands = activeCommands
-      .filter(command => !globalCommandNames.has(command.name))
-      .map(command => ({...command, integration_types:[0], contexts:[0]}));
+    // Todo el catálogo se publica como comandos globales de aplicación.
+    // Solo las funciones personales se ofrecen también mediante User Install y contextos DM.
+    const globalCommands = activeCommands.map(command => {
+      const supportsUserInstall = globalCommandNames.has(command.name);
+      return {
+        ...command,
+        integration_types: supportsUserInstall ? [0,1] : [0],
+        contexts: supportsUserInstall ? [0,1,2] : [0]
+      };
+    });
 
-    // Registrar globalmente las interacciones sociales, la invitación, la economía y las razas.
     const globalRoute = Routes.applicationCommands(client.user.id);
     await rest.put(globalRoute, { body: globalCommands });
     const publishedGlobal = await rest.get(globalRoute);
@@ -871,14 +866,12 @@ export async function registerDashboard(client) {
       mismatches: visibilityMismatches
     }));
 
-    // Los comandos de administración y configuración permanecen limitados a servidores.
-    for (const guildId of guildIds) {
+    // Limpia comandos antiguos registrados por servidor para evitar duplicados.
+    for (const guildId of connectedGuildIds) {
       try {
-        const guildRoute = Routes.applicationGuildCommands(client.user.id, guildId);
-        await rest.put(guildRoute, { body: guildCommands });
-        console.log(`[MOLLY] Comandos de servidor sincronizados para ${guildId} (${guildCommands.length}).`);
+        await rest.put(Routes.applicationGuildCommands(client.user.id, guildId), { body: [] });
       } catch (error) {
-        console.warn(`[MOLLY] No se pudieron sincronizar los comandos del servidor ${guildId}:`, error.message);
+        console.warn(`[MOLLY] No se pudieron limpiar comandos antiguos del servidor ${guildId}:`, error.message);
       }
     }
   } catch (error) {
@@ -1227,7 +1220,7 @@ export function stopCommunityFeatures() { if (revivalInterval) clearInterval(rev
 export function startCommunityFeatures(client) {
   if (revivalInterval) clearInterval(revivalInterval);
   revivalInterval = setInterval(async () => {
-    for (const guildId of [...new Set([...configuredGuildIds(), ...client.guilds.cache.keys()].map(String))]) {
+    for (const guildId of client.guilds.cache.keys()) {
       const guildState = getGuildState(guildId);
       if (config.chatRevival.enabled && guildState.lastActivityAt && config.chatRevival.channelIds?.[guildId]) {
         const activityAt = Number(guildState.lastActivityAt);
