@@ -52,8 +52,8 @@
     if(root.style.getPropertyValue("--bg")||document.querySelector("meta[name='theme-color']")){
       root.style.colorScheme=light?"light":"dark";
       root.style.setProperty("--bg",light?"#e9eee3":"#14241d");
-      root.style.setProperty("--panel",light?"#f7f9f1":"#20352b");
-      root.style.setProperty("--panel2",light?"#eef2e9":"#2b4034");
+      root.style.setProperty("--panel",light?"rgba(247,249,241,.82)":"rgba(32,53,43,.76)");
+      root.style.setProperty("--panel2",light?"rgba(238,242,233,.74)":"rgba(43,64,52,.70)");
       root.style.setProperty("--ink",light?"#25372c":"#f4f3ea");
       root.style.setProperty("--text",light?"#25372c":"#f4f3ea");
       root.style.setProperty("--code",light?"#edf1e8":"#17291f");

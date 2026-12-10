@@ -4,14 +4,14 @@
   --muted:#c3d0c4;--accent:#e8a8d8;--accent2:#b8d0b6;--line:#d5e6d326;
   --molly-font-body:"Nunito Sans",ui-sans-serif,system-ui,sans-serif;
   --molly-font-heading:"DM Sans",ui-sans-serif,system-ui,sans-serif;
-  --molly-radius:20px;--molly-glass:rgba(28,46,37,.86);--molly-border:rgba(222,237,222,.14);
+  --molly-radius:20px;--molly-glass:rgba(28,46,37,.74);--molly-border:rgba(222,237,222,.14);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:88px}
 body{position:relative;isolation:isolate;min-height:100vh;background:#14241d;color:var(--ink);font-family:var(--molly-font-body)!important;overflow-x:hidden}
 body::before{
  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
- background-image:linear-gradient(180deg,rgba(10,24,18,.70),rgba(13,24,23,.77)),radial-gradient(ellipse at 15% 15%,rgba(171,208,168,.11),transparent 42%),url("https://images.unsplash.com/photo-1768802489545-8f7345fbfa3a?auto=format&fit=crop&w=2400&q=85");
+ background-image:linear-gradient(180deg,rgba(10,24,18,.46),rgba(13,24,23,.58)),radial-gradient(ellipse at 15% 15%,rgba(171,208,168,.11),transparent 42%),url("https://images.unsplash.com/photo-1768802489545-8f7345fbfa3a?auto=format&fit=crop&w=2400&q=85");
  background-position:center,center,center 42%;background-size:cover,cover,cover;background-repeat:no-repeat;
 }
 body>header,body>main,body>footer{position:relative;z-index:1}
@@ -28,7 +28,7 @@ h1,h2,h3,h4,h5,h6,.brand,.molly-global-brand{font-family:var(--molly-font-headin
 #molly-release-close{border:0;border-radius:12px;padding:11px 17px;background:linear-gradient(110deg,#789b79,#b7c6a2);color:#15251c;font:inherit;font-weight:850;cursor:pointer}
 @keyframes molly-release-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 html[data-theme="light"] body::before{
- background-image:linear-gradient(180deg,rgba(242,246,236,.74),rgba(244,245,235,.82)),radial-gradient(ellipse at 15% 15%,rgba(133,177,130,.15),transparent 42%),url("https://images.unsplash.com/photo-1768802489545-8f7345fbfa3a?auto=format&fit=crop&w=2400&q=85");
+ background-image:linear-gradient(180deg,rgba(242,246,236,.54),rgba(244,245,235,.64)),radial-gradient(ellipse at 15% 15%,rgba(133,177,130,.15),transparent 42%),url("https://images.unsplash.com/photo-1768802489545-8f7345fbfa3a?auto=format&fit=crop&w=2400&q=85");
 }
 html[data-theme="light"] body{background:#e9eee3;color:#25372c}
 html[data-theme="light"] :is(.panel,.card,.tile,.server-card,.stat-card,.chart-wrap,main article,.content-card,.preference-card){color:#25372c}
@@ -161,13 +161,13 @@ details[open]>:not(summary){animation:molly-popup-in .2s ease both}
 :root{--molly-glass:rgba(28,46,37,.87);--molly-border:rgba(218,235,216,.15)}
 body>header,header{background:rgba(18,36,28,.88)!important;border-color:var(--molly-border)!important;backdrop-filter:blur(16px)}
 .panel,.card,.tile,.server-card,.stat-card,.chart-wrap,main article,.content-card,.preference-card{
- background:linear-gradient(145deg,rgba(38,62,48,.94),rgba(24,42,35,.94))!important;
+ background:linear-gradient(145deg,rgba(38,62,48,.74),rgba(24,42,35,.78))!important;backdrop-filter:blur(11px);
  border-color:var(--molly-border)!important;box-shadow:0 16px 42px rgba(5,15,9,.26)!important;
 }
 input,textarea,select{background:rgba(13,27,21,.65)!important;border-color:rgba(215,234,211,.19)!important}
 input::placeholder,textarea::placeholder{color:#aebfae}
 footer{border-color:var(--molly-border)!important}
-html[data-theme="light"] .panel,html[data-theme="light"] .card,html[data-theme="light"] .tile,html[data-theme="light"] .server-card,html[data-theme="light"] .stat-card,html[data-theme="light"] main article{background:rgba(247,249,241,.93)!important;border-color:#48644a35!important}
+html[data-theme="light"] .panel,html[data-theme="light"] .card,html[data-theme="light"] .tile,html[data-theme="light"] .server-card,html[data-theme="light"] .stat-card,html[data-theme="light"] main article{background:rgba(247,249,241,.82)!important;border-color:#48644a35!important}
 /* Tipografía y muestras de personalización */
 .font-preview{margin-top:17px;padding:18px;border:1px solid var(--molly-border);border-radius:17px;background:linear-gradient(145deg,rgba(50,76,55,.55),rgba(22,43,33,.72));color:var(--ink)}
 .font-preview>span{display:block;margin-bottom:11px;color:var(--accent2);font-size:.64rem;font-weight:900;letter-spacing:.16em}
@@ -186,3 +186,8 @@ html[data-theme="light"] .panel,html[data-theme="light"] .card,html[data-theme="
 .molly-landscape-credit{position:relative;z-index:1;max-width:1120px;margin:12px auto 20px;padding:0 18px;color:var(--muted,#c3d0c4);font:500 .7rem/1.5 var(--molly-font-body,"Nunito Sans",system-ui,sans-serif);text-align:center;opacity:.82}
 .molly-landscape-credit a{color:var(--accent,#e8b4d6);text-decoration:underline;text-underline-offset:2px}
 footer .molly-landscape-credit{max-width:none;margin:12px 0 0;padding:0}
+
+
+/* El paisaje es el lienzo fijo de cada página, detrás del contenido. */
+body>main,body>footer,main{background:transparent!important}
+html[data-optimization="true"] body::before{display:block!important;transition:none!important}
