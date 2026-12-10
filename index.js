@@ -92,6 +92,7 @@ const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
 const GIF_TOKEN = process.env.GIF_TOKEN;
+const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "").trim();
 let voiceXpInterval = null;
 let statusRotationInterval = null;
 
@@ -257,6 +258,7 @@ const client = new Client({
         GatewayIntentBits.GuildMembers,
 
         GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.DirectMessages,
         GatewayIntentBits.GuildInvites,
 
         GatewayIntentBits.GuildVoiceStates,
@@ -446,31 +448,19 @@ client.once(
         await initializeDatabase();
         await initializeRaceStorage().catch(error => console.error("[MOLLY][RACES] No se pudo inicializar el almacenamiento:", error.message));
         await initializeCommunityAutomationStorage().catch(error => console.error("[MOLLY][COMMUNITY] No se pudo inicializar la automatización:", error.message));
-        try {
-            const economyNames = new Set();
-            // /work y /race se registran globalmente desde registerDashboard.
-            const commands = [...economySlashCommands.filter(command => economyNames.has(command.name)), ...communityAutomationSlashCommands];
-            for (const guild of readyClient.guilds.cache.values()) {
-                const registered = await guild.commands.fetch();
-                for (const command of commands) {
-                    const current = registered.find(existing => existing.name === command.name);
-                    if (current) await guild.commands.edit(current.id, command);
-                    else await guild.commands.create(command);
-                }
-            }
-            console.log("[MOLLY][ECONOMY] Comandos de automatización sincronizados por servidor: " + commands.map(command => "/" + command.name).join(", "));
-        } catch (error) {
-            console.error("[MOLLY][ECONOMY] No se pudieron sincronizar los comandos Slash:", error.message);
-        }
+        // Los comandos Slash se sincronizan una sola vez desde registerDashboard como comandos globales.
         await initializeInteractionLibrary().catch(error => console.warn("[MOLLY][GIF] No se pudo cargar la biblioteca desde la base de datos:", error.message));
-        try {
-            const gifLibraryChannel = await readyClient.channels.fetch("1579210470450143403");
-            const result = await backfillInteractionLibrary(gifLibraryChannel);
-            console.log("[MOLLY][GIF] Historial revisado: " + result.scanned + " mensajes, " + result.added + " GIF nuevos importados.");
-        } catch (error) {
-            console.warn("[MOLLY][GIF] No se pudo importar el historial anterior. Comprueba que Molly pueda ver el canal y leer su historial:", error.message);
+        if (MOLLY_IMAGE_CHANNEL_ID) {
+            try {
+                const gifLibraryChannel = await readyClient.channels.fetch(MOLLY_IMAGE_CHANNEL_ID);
+                const result = await backfillInteractionLibrary(gifLibraryChannel);
+                console.log("[MOLLY][GIF] Historial revisado: " + result.scanned + " mensajes, " + result.added + " GIF nuevos importados.");
+            } catch (error) {
+                console.warn("[MOLLY][GIF] No se pudo revisar el historial de la biblioteca:", error.message);
+            }
+        } else {
+            console.info("[MOLLY][GIF] MOLLY_IMAGE_CHANNEL_ID no está configurado; se omite la importación histórica.");
         }
-        // Retire any old encrypted Spotify credentials left by the removed integration.
         await setStoredJson("molly-spotify-connection", null).catch(error => console.warn("[MOLLY] No se pudo limpiar la antigua conexión Spotify:", error.message));
         // =====================================================
         // 💾 CARGAR PERFILES
@@ -539,7 +529,7 @@ client.on(
     Events.MessageCreate,
     async message => {
 
-        if (!message.author.bot && message.channelId === "1579210470450143403") {
+        if (!message.author.bot && MOLLY_IMAGE_CHANNEL_ID && message.channelId === MOLLY_IMAGE_CHANNEL_ID) {
             try { if (await handleInteractionLibraryMessage(message)) return; }
             catch (error) { console.error("[MOLLY][GIF] Error registrando GIF de la biblioteca:", error); await message.reply("No pude guardar esos GIF. Inténtalo de nuevo.").catch(() => {}); return; }
         }
@@ -639,8 +629,8 @@ client.on(
         // Ignorar otros bots para los comandos con prefijo.
         if (message.author.bot) return;
 
-        const PREFIX = getGuildPrefix(message.guild?.id);
-        if (!message.guild || !message.content.startsWith(PREFIX)) return;
+        const PREFIX = message.guild ? getGuildPrefix(message.guild.id) : "m;";
+        if (!message.content.startsWith(PREFIX)) return;
 
         // =====================================================
         // ✂️ SEPARAR COMANDO Y ARGUMENTOS
