@@ -70,9 +70,14 @@
             '<a href="/economy" data-section="economy">🏆 Economía global</a>',
           '</div>',
         '</div>',
-        '<a href="/help" data-section="help">Ayuda</a>',
-        '<a href="/terms" data-section="terms">Términos</a>',
-        '<a href="/privacy" data-section="privacy">Privacidad</a>',
+        '<div class="molly-nav-group" data-nav-group="information">',
+          '<button class="molly-nav-trigger" id="molly-information-toggle" type="button" aria-expanded="false" aria-controls="molly-information-menu">Información <span class="chevron" aria-hidden="true">⌄</span></button>',
+          '<div class="molly-nav-menu" id="molly-information-menu" hidden>',
+            '<a href="/help" data-section="help">❔ Ayuda y documentación</a>',
+            '<a href="/terms" data-section="terms">📄 Términos de servicio</a>',
+            '<a href="/privacy" data-section="privacy">🔒 Privacidad</a>',
+          '</div>',
+        '</div>',
         '<a href="/#novedades" id="molly-open-news">Novedades</a>',
       '</div>',
       '<div class="molly-profile">',
@@ -118,13 +123,16 @@
     : currentPath.startsWith("/terms") ? "terms"
     : currentPath.startsWith("/privacy") ? "privacy" : "";
   const exploreActive = ["servers", "bots", "economy"].includes(activeSection);
+  const informationActive = ["help", "terms", "privacy"].includes(activeSection);
   const activeLink = header.querySelector('.molly-global-links a[data-section="' + activeSection + '"]');
   if (activeLink) activeLink.setAttribute("aria-current", "page");
   if (exploreActive) header.querySelector('[data-nav-group="explore"]')?.classList.add("is-active");
+  if (informationActive) header.querySelector('[data-nav-group="information"]')?.classList.add("is-active");
   if (activeSection === "home") header.querySelector(".molly-global-brand")?.setAttribute("aria-current", "page");
 
   const dropdowns = [
-    { trigger: document.getElementById("molly-explore-toggle"), menu: document.getElementById("molly-explore-menu") }
+    { trigger: document.getElementById("molly-explore-toggle"), menu: document.getElementById("molly-explore-menu") },
+    { trigger: document.getElementById("molly-information-toggle"), menu: document.getElementById("molly-information-menu") }
   ];
   const closeDropdowns = () => dropdowns.forEach(({ trigger, menu }) => {
     if (!trigger || !menu) return;
