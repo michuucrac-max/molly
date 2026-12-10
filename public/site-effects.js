@@ -26,6 +26,18 @@
     fonts.href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Lora:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Nunito+Sans:wght@400;500;600;700;800;900&family=Playfair+Display:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap";
     document.head.append(fonts);
   }
+  function installLandscapeCredits(){
+    const source="https://unsplash.com/photos/a-serene-lake-surrounded-by-misty-mountains-and-evergreen-trees-vjwUdvr8rXw";
+    if(document.querySelector('a[href="'+source+'"]'))return;
+    if(document.getElementById("molly-landscape-credit"))return;
+    const credit=document.createElement("div");
+    credit.id="molly-landscape-credit";credit.className="molly-landscape-credit";
+    credit.append(document.createTextNode("Paisaje de fondo: "));
+    const link=document.createElement("a");link.href=source;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Jeremy Huang · Unsplash";
+    credit.append(link);
+    const footer=document.querySelector("footer");
+    if(footer)footer.append(credit);else document.body.append(credit);
+  }
   function applyPrefs(p,userId=""){
     if(!p||typeof p!=="object")return;
     if(/^#[0-9a-f]{6}$/i.test(p.accent||""))root.style.setProperty("--accent",p.accent);
@@ -63,7 +75,7 @@
         if(response.ok){const p=await response.json();applyPrefs(p,userId);}
       }
     }catch(error){console.warn("[MOLLY] No se pudieron sincronizar las preferencias visuales:",error?.message||error);}
-    installTypographyFonts();organizePageInformation();applySiteLayout();installGlobalUiSystem();installEntranceAnimations();
+    installTypographyFonts();installLandscapeCredits();organizePageInformation();applySiteLayout();installGlobalUiSystem();installEntranceAnimations();
   }
   function applySiteLayout(){
     if(document.getElementById("molly-live-layout"))return;
