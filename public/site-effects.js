@@ -40,9 +40,45 @@
         if(response.ok){const p=await response.json();applyPrefs(p,userId);}
       }
     }catch(error){console.warn("[MOLLY] No se pudieron sincronizar las preferencias visuales:",error?.message||error);}
-    applySiteLayout();installGlobalUiSystem();makeParticles();
+    organizePageInformation();applySiteLayout();installGlobalUiSystem();installEntranceAnimations();makeParticles();
   }
   function applySiteLayout(){const style=document.createElement("style");style.id="molly-live-layout";style.textContent='html[data-layout="compact"] .hero{padding-top:36px;padding-bottom:36px}html[data-layout="compact"] section{padding-top:42px;padding-bottom:42px}html[data-layout="wide"] .wrap{width:min(1320px,calc(100% - 40px))}html[data-layout="centered"] .hero-grid{grid-template-columns:1fr;text-align:center}html[data-layout="centered"] .hero-grid .showcase{margin:28px auto 0}html[data-layout="centered"] .features{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px;margin-inline:auto}html[data-layout="classic"] .feature{border-radius:14px;background:#21152f}html[data-layout="secret"] .hero-grid{grid-template-columns:1fr 1fr;gap:70px}html[data-layout="secret"] .feature{border:1px solid #ff9ed288;box-shadow:0 0 24px #ff4bd833}html[data-layout="secret"] .wrap{width:min(1180px,calc(100% - 34px))}html[data-background="solid"] body::before{background-image:none!important;background:#171020!important}html[data-background="special"] body::before{background-image:linear-gradient(180deg,rgba(12,8,20,.48),rgba(12,8,20,.72)),url(https://cdn.discordapp.com/attachments/1578097808995782769/1578131068559564933/molly-image-1796326166349.jpg?ex=6b131497&is=6b11c317&hm=a564fcfaf6629b2cf2d64ca29d595e95b69c9ec6dcc453dda92b03f32783a3e0&)!important;background-position:center;background-size:cover;background-repeat:no-repeat}html[data-rgb="true"] #molly-season-particles .molly-season-particle{animation-name:molly-season-fall,molly-rgb-hue;animation-duration:var(--duration),5s;animation-timing-function:linear,ease-in-out;animation-iteration-count:infinite,infinite}@keyframes molly-rgb-hue{0%,100%{color:#ff4bd8;text-shadow:0 0 9px #ff4bd8}33%{color:#48e8ff;text-shadow:0 0 9px #48e8ff}66%{color:#8bff69;text-shadow:0 0 9px #8bff69}}';document.head.append(style);}
+  function organizePageInformation(){
+    const blocks=[...document.querySelectorAll("[data-molly-info-position]")];
+    for(const block of blocks){
+      if(block.dataset.mollyInfoReady==="true")continue;
+      const main=block.closest("main")||document;
+      let anchor=null;
+      if(block.dataset.mollyInfoPosition==="after-hero")anchor=block.closest(".hero,.head,.page-head");
+      if(block.dataset.mollyInfoPosition==="after-topbar")anchor=main.querySelector(".top");
+      if(block.dataset.mollyInfoPosition==="after-intro"){
+        const scope=block.parentElement;
+        anchor=scope?.querySelector?.(":scope > .intro")||main.querySelector(".intro");
+      }
+      if(anchor&&anchor!==block&&anchor.parentElement)anchor.insertAdjacentElement("afterend",block);
+      block.classList.add("molly-page-info");
+      block.dataset.mollyInfoReady="true";
+    }
+  }
+  function installEntranceAnimations(){
+    if(root.dataset.mollyEntranceInstalled==="true")return;
+    root.dataset.mollyEntranceInstalled="true";
+    const selector="main>.panel,main>.card,main>.section,main>section,main .settings-group,main .profile-editor,main .post,main .feature,main .tile,main .category-card,main .stat-card,main .server-card,main .info-card,main .molly-page-info,main .callout,main .warning,main .notice";
+    const nodes=[...document.querySelectorAll(selector)].filter(el=>!el.closest("[hidden]")&&!el.matches("[role=status],[aria-live]"));
+    if(root.dataset.animation==="none"||root.dataset.optimization==="true"||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    if(!("IntersectionObserver"in window)){nodes.forEach(el=>el.classList.add("molly-enter-visible"));return;}
+    const observer=new IntersectionObserver(entries=>{
+      for(const entry of entries)if(entry.isIntersecting){
+        entry.target.classList.add("molly-enter-visible");
+        observer.unobserve(entry.target);
+      }
+    },{threshold:.08,rootMargin:"0px 0px -36px 0px"});
+    nodes.forEach((el,index)=>{
+      el.classList.add("molly-enter");
+      el.style.setProperty("--molly-enter-delay",Math.min(index%6,5)*55+"ms");
+      observer.observe(el);
+    });
+  }
   function installGlobalUiSystem(){
     if(document.getElementById("molly-global-ui-system"))return;
     const style=document.createElement("style");
@@ -57,11 +93,16 @@
       }
       .notice strong,.callout strong,.warning strong,.success strong,.info-card strong{color:var(--ink,var(--text,#fff5ff))}
       .notice a,.callout a,.info-card a{color:var(--accent,#ff9ed2)}
+      .molly-page-info{display:block;width:min(100%,1120px);max-width:100%;margin:14px auto 22px!important;padding:15px 18px;border-left-width:4px;box-shadow:0 8px 26px #00000016}
+      .molly-enter{opacity:0;transform:translateY(14px) scale(.995);transition:opacity .5s ease var(--molly-enter-delay,0ms),transform .56s cubic-bezier(.2,.75,.25,1) var(--molly-enter-delay,0ms);will-change:opacity,transform}
+      .molly-enter.molly-enter-visible{opacity:1;transform:translateY(0) scale(1)}
       .settings-group,.profile-editor,.post,.feature,.tile,.category-card,.stat-card,.server-card,.info-card{
         transition:transform var(--molly-motion-fast) ease,border-color var(--molly-motion-fast) ease,background var(--molly-motion-fast) ease,box-shadow var(--molly-motion-fast) ease
       }
       .feature:hover,.tile:hover,.category-card:hover,.server-card:hover,.info-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--accent,#ff9ed2) 55%,transparent)}
       main>.notice,main>.callout,main>.warning,main>.success,main>.info-card{margin-block:14px}
+      .molly-page-info-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:min(100%,1120px);margin:16px auto 24px}
+      .molly-page-info-stack>*{margin:0!important;max-width:100%}
       @keyframes molly-content-arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
       html:not([data-animation="none"]):not([data-optimization="true"]) body main>.panel,
       html:not([data-animation="none"]):not([data-optimization="true"]) body main>.card,
@@ -77,7 +118,7 @@
       html:not([data-optimization="true"])[data-button-animation="bounce"] button:not(:disabled):hover,html:not([data-optimization="true"])[data-button-animation="bounce"] .btn:not(:disabled):hover{animation:molly-button-bounce .42s ease}
       html[data-button-animation="none"] button,html[data-button-animation="none"] .btn{transition:none!important;animation:none!important}
       @media(max-width:760px){.layout>aside.panel,.layout>aside.side{order:2}.layout>.content,.layout>section,.layout>main{order:1}}
-      @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+      @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.molly-enter{opacity:1!important;transform:none!important}}
     `;
     document.head.append(style);
   }
