@@ -70,6 +70,7 @@ function ensureSocial(userId) {
   p.backgroundColor = String(p.backgroundColor || "120D1B").replace(/^#/, "");
   if (!/^[0-9a-f]{6}$/i.test(p.backgroundColor)) p.backgroundColor = "120D1B";
   p.backgroundUrl = String(p.backgroundUrl || "").trim();
+  p.backgroundTransparent = Boolean(p.backgroundTransparent);
   p.followers = Array.isArray(p.followers) ? p.followers : [];
   p.following = Array.isArray(p.following) ? p.following : [];
   p.updates = Array.isArray(p.updates) ? p.updates.slice(-20) : [];
