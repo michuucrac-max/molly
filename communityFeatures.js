@@ -864,28 +864,6 @@ export async function registerDashboard(client) {
     if (missingGlobal.length || unexpectedGlobal.length) {
       throw new Error("Verificación global incorrecta. Faltan: "+missingGlobal.join(", ")+"; sobran: "+unexpectedGlobal.join(", "));
     }
-    console.log("[MOLLY] Comandos globales verificados ("+publishedGlobal.length+"): " +
-      publishedGlobal.map(command => `/${command.name}`).join(", "));
-    const visibilityAudit = globalCommands.map(expected => {
-      const actual = publishedGlobal.find(command => command.name === expected.name);
-      return {
-        name: expected.name,
-        expectedInstallTypes: expected.integration_types || [],
-        actualInstallTypes: actual?.integration_types || [],
-        expectedContexts: expected.contexts || [],
-        actualContexts: actual?.contexts || [],
-        defaultMemberPermissions: actual?.default_member_permissions ?? null
-      };
-    });
-    const visibilityMismatches = visibilityAudit.filter(item =>
-      JSON.stringify(item.expectedInstallTypes) !== JSON.stringify(item.actualInstallTypes) ||
-      JSON.stringify(item.expectedContexts) !== JSON.stringify(item.actualContexts)
-    );
-    console.info("[MOLLY][COMMANDS][GLOBAL_VISIBILITY]", JSON.stringify({
-      total: visibilityAudit.length,
-      mismatches: visibilityMismatches
-    }));
-
     // Limpia comandos antiguos registrados por servidor para evitar duplicados.
     for (const guildId of connectedGuildIds) {
       try {
@@ -1816,7 +1794,7 @@ export async function cleanupDiscordPublications(client) {
   if (!client?.user) return false;
   // La documentación y el historial de novedades viven en la web. No consultar
   // IDs de canales históricos que ya pueden no existir en los servidores.
-  console.info("[MOLLY][PUBLICATIONS] Documentación y novedades gestionadas exclusivamente desde la web; se omite la consulta de canales antiguos de Discord.");
+
   return true;
 }
 
@@ -2817,7 +2795,7 @@ export async function checkBumpReminder(client, guildId, guildState = getGuildSt
     const channel = await guild.channels.fetch(String(guildState.lastBumpChannelId));
     if (!channel?.isTextBased()) {
       markAsHandled();
-      console.warn(`[MOLLY][BUMP] Recordatorio omitido en ${guildId}: el canal configurado ya no es un canal de texto válido.`);
+
       return;
     }
     await channel.send(applyPlaceholders(config.bump.message, guild, channel));
@@ -2831,7 +2809,7 @@ export async function checkBumpReminder(client, guildId, guildState = getGuildSt
       // No repetir el mismo error cada 30 segundos. El siguiente bump genera
       // una marca nueva y permite volver a intentar con el canal actualizado.
       markAsHandled();
-      console.warn(`[MOLLY][BUMP] Recordatorio omitido en ${guildId}; canal inexistente o sin acceso (${error?.code || error?.status || "Discord"}).`);
+
       return;
     }
     console.error(`[MOLLY] Error temporal enviando recordatorio de bump en ${guildId}:`, error);
