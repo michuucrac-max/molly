@@ -875,8 +875,8 @@ export async function registerDashboard(client) {
     for (const guildId of connectedGuildIds) {
       try {
         await rest.put(Routes.applicationGuildCommands(client.user.id, guildId), { body: [] });
-      } catch (error) {
-        console.warn(`[MOLLY] No se pudieron limpiar comandos antiguos del servidor ${guildId}:`, error.message);
+      } catch {
+        // Discord puede negar el acceso a registros antiguos de servidores que ya no están disponibles.
       }
     }
   } catch (error) {
