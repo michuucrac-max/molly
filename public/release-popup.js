@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.41.7";
+const VERSION="0.41.8";
 function releaseKey(data){return "molly_release_seen_"+String(data?.version||VERSION);}
-let latestData={version:VERSION,title:"Perfiles y comandos globales",description:"Los perfiles ahora ofrecen más opciones de apariencia y la personalización de la web está mejor organizada. Molly publica su catálogo Slash globalmente, permite usar comandos personales compatibles en mensajes directos y reúne Ayuda, Términos y Privacidad en Información."};
+let latestData={version:VERSION,title:"Almacenamiento y recordatorios corregidos",description:"Molly evita que la configuración de comunidad bloquee las actualizaciones automáticas, deja de repetir errores de canales de bump eliminados y ya no consulta canales antiguos de documentación y novedades."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
@@ -29,7 +29,7 @@ function show(data,force=false){
 }
 window.MollyReleaseNews={open:()=>show(latestData,true)};
 async function init(){
- let data={version:VERSION,title:"Perfiles y comandos globales",description:`• Los perfiles ahora permiten avatar propio, tema, distribución, placa de nombre y fondos.
+ let data={version:VERSION,title:"Almacenamiento y recordatorios corregidos",description:`• Los perfiles ahora permiten avatar propio, tema, distribución, placa de nombre y fondos.
 • La personalización de la web agrupa ambiente, animaciones, sonido y distribución.
 • Los comandos personales compatibles están disponibles en DM con User Install; la administración sigue limitada al servidor.
 • La navegación reúne Ayuda, Términos y Privacidad en Información.`};
