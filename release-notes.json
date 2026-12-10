@@ -1079,5 +1079,9 @@
   "0.41.5": {
     "title": "Navegación web reorganizada",
     "description": "• La navegación principal ahora muestra nombres claros para Social, Ayuda, Términos, Privacidad y Novedades, sin depender de iconos aislados.\n• Molly Servers, Molly Bots y Economía global quedan agrupados dentro de Explorar.\n• El menú de cuenta separa Mi espacio (perfil, dashboard y personalización) de Comunidad (fanarts, donaciones y equipo).\n• Se conserva el encabezado superior y el acceso a Novedades; no se añade una barra de navegación inferior.\n• Se actualizan las referencias del recurso compartido para que las páginas carguen esta organización."
+  },
+  "0.41.6": {
+    "title": "Social reorganizado: Para todos y Siguiendo",
+    "description": "• Social ahora separa el feed público y las novedades de los perfiles que seguís en dos vistas claras: Para todos y Siguiendo.\n• Los filtros por categoría se mantienen dentro de Para todos.\n• La columna de descubrimiento queda al costado en escritorio y pasa debajo del contenido principal en pantallas pequeñas.\n• Se conserva el compositor, los adjuntos, las reacciones, los comentarios, las denuncias y las herramientas de moderación."
   }
 }
