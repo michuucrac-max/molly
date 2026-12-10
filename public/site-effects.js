@@ -39,15 +39,15 @@
     root.dataset.theme=light?"light":"dark";
     if(root.style.getPropertyValue("--bg")||document.querySelector("meta[name='theme-color']")){
       root.style.colorScheme=light?"light":"dark";
-      root.style.setProperty("--bg",light?"#f5f1fa":"#140d20");
-      root.style.setProperty("--panel",light?"#fff":"#21152f");
-      root.style.setProperty("--panel2",light?"#f0e8f6":"#2b1b3b");
-      root.style.setProperty("--ink",light?"#24182d":"#fff5ff");
-      root.style.setProperty("--text",light?"#24182d":"#fff5ff");
-      root.style.setProperty("--code",light?"#f1ebf6":"#160e22");
-      root.style.setProperty("--accent2",light?"#7652a4":"#b99aff");
-      root.style.setProperty("--muted",light?"#695b73":"#c7b4d2");
-      root.style.setProperty("--line",light?"#35204425":"#ffffff20");
+      root.style.setProperty("--bg",light?"#e9eee3":"#14241d");
+      root.style.setProperty("--panel",light?"#f7f9f1":"#20352b");
+      root.style.setProperty("--panel2",light?"#eef2e9":"#2b4034");
+      root.style.setProperty("--ink",light?"#25372c":"#f4f3ea");
+      root.style.setProperty("--text",light?"#25372c":"#f4f3ea");
+      root.style.setProperty("--code",light?"#edf1e8":"#17291f");
+      root.style.setProperty("--accent2",light?"#708c6d":"#b8d0b6");
+      root.style.setProperty("--muted",light?"#637165":"#c3d0c4");
+      root.style.setProperty("--line",light?"#526c4b25":"#d5e6d326");
     }
     if(userId){try{localStorage.setItem(preferenceCacheKey(userId),JSON.stringify(p));}catch{}}
   }
