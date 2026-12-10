@@ -208,7 +208,7 @@
     const readAudio=()=>{try{return JSON.parse(localStorage.getItem(audioKey)||"{}");}catch{return {};}};
     let prefs={buttons:true,keys:false,music:false,volume:.55,style:"default",language:"javascript",...readAudio()};
     prefs.volume=Math.max(0,Math.min(1,Number(prefs.volume??.55)));
-    let audio=null,musicTimer=null,musicStarted=false,userInteracted=false,musicStep=0,musicNodes=[];
+    let audio=null;
     const AudioContext=window.AudioContext||window.webkitAudioContext;
     function getAudio(){
       if(!AudioContext)return null;
@@ -226,50 +226,6 @@
       oscillator.connect(gain);gain.connect(ac.destination);
       oscillator.start(now);oscillator.stop(now+duration+.02);
     }
-    const melodies={
-      winter:[392,493.88,587.33,493.88,440,392,329.63,392,440,493.88,587.33,659.25],
-      spring:[523.25,587.33,659.25,783.99,659.25,587.33,523.25,440,493.88,587.33,659.25,587.33],
-      summer:[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,659.25,783.99,987.77,783.99],
-      autumn:[392,440,493.88,587.33,493.88,440,392,329.63,349.23,392,440,493.88]
-    };
-    const pads={
-      winter:[[196,246.94,293.66],[174.61,220,261.63],[164.81,207.65,246.94],[146.83,196,220]],
-      spring:[[220,277.18,329.63],[196,246.94,293.66],[174.61,220,261.63],[196,246.94,293.66]],
-      summer:[[261.63,329.63,392],[220,277.18,329.63],[246.94,311.13,369.99],[196,246.94,293.66]],
-      autumn:[[196,246.94,293.66],[164.81,207.65,246.94],[174.61,220,261.63],[146.83,185,220]]
-    };
-    function stopMusic(){
-      if(musicTimer)clearInterval(musicTimer);
-      musicTimer=null;
-      musicNodes.forEach(node=>{try{node.stop();}catch{}});
-      musicNodes=[];
-    }
-    function note(ac,hz,duration,volume,wave="sine"){
-      const osc=ac.createOscillator(),gain=ac.createGain(),now=ac.currentTime;
-      osc.type=wave;osc.frequency.setValueAtTime(hz,now);
-      gain.gain.setValueAtTime(.0001,now);
-      gain.gain.exponentialRampToValueAtTime(volume,now+.045);
-      gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
-      osc.connect(gain);gain.connect(ac.destination);osc.start(now);osc.stop(now+duration+.04);
-      musicNodes.push(osc);osc.onended=()=>{musicNodes=musicNodes.filter(n=>n!==osc);};
-    }
-    function musicTick(){
-      if(!prefs.music||document.hidden){stopMusic();return;}
-      const ac=getAudio();if(!ac)return;
-      const season=root.dataset.season||"winter";
-      const tune=melodies[season]||melodies.winter;
-      const chords=pads[season]||pads.winter;
-      if(musicStep%12===0){
-        const chord=chords[Math.floor(musicStep/12)%chords.length];
-        chord.forEach((hz,index)=>note(ac,hz*(index===2?2:1),5.4,.0045,"sine"));
-      }
-      note(ac,tune[musicStep%tune.length],.52,.012,"triangle");
-      if(musicStep%3===0)note(ac,tune[(musicStep+4)%tune.length]/2,.9,.004,"sine");
-      musicStep++;
-    }
-    // La música vive en una ventana independiente para sobrevivir a la navegación entre páginas.
-    // Este reproductor local queda como único responsable de la música ambiental.
-    function startMusic(){ musicStarted=Boolean(prefs.music); }
     function updateAudioPreferences(next){
       prefs={...prefs,...next};
       try{localStorage.setItem(audioKey,JSON.stringify(prefs));}catch{}
@@ -277,8 +233,7 @@
       root.dataset.programLanguage=prefs.language||"javascript";
       applyProgrammerControls();
       if(prefs.style==="symbolic")applySymbolic();else restoreSymbolic();
-      if(!prefs.music)stopMusic();
-      else if(userInteracted)startMusic();
+      
     }
     window.addEventListener("molly:preferences",event=>updateAudioPreferences(event.detail||{}));
     function playSound(name="click"){
@@ -303,7 +258,7 @@
         else if(target.matches("[data-sound]"))playSound(target.dataset.sound);
         else if(!target.matches("input[type=checkbox],input[type=radio],select"))playSound("click");
       }
-      if(prefs.music)startMusic();
+      
     }
     document.addEventListener("click",soundClick,true);
     document.addEventListener("pointerover",event=>{
@@ -330,14 +285,8 @@
       if(event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.key.length!==1)return;
       if(!(event.target instanceof Element)||event.target.closest("input[type=password],[data-no-key-sound]"))return;
       if(prefs.keys)playTone(790,.035,.008,"triangle");
-      if(prefs.music)startMusic();
+      
     },true);
-    document.addEventListener("visibilitychange",()=>{
-      if(document.hidden)stopMusic();
-      else if(prefs.music&&musicStarted)startMusic();
-    });
-    document.addEventListener("pointerdown",()=>{userInteracted=true;if(prefs.music)startMusic();},{passive:true});
-    document.addEventListener("keydown",()=>{userInteracted=true;if(prefs.music)startMusic();},{passive:true});
     const originals=new WeakMap();
     const glyphs=["⌘","⌬","⟡","⟁","⟢","⟣","⧫","⧬","◈","◇","※","⁂","⦿","⌖","⍟","⧖","⋆","⊹"];
     function visitText(rootNode,replace){
@@ -413,7 +362,6 @@
     root.dataset.programLanguage=prefs.language||"javascript";
     applyProgrammerControls();
     if(prefs.style==="symbolic")applySymbolic();
-    if(prefs.music)document.addEventListener("pointerdown",startMusic,{once:true});
     installMusicLauncher();
   }
 
@@ -422,9 +370,9 @@
     const style=document.createElement("style");
     style.id="molly-music-launcher-style";
     style.textContent=`
-      #molly-music-launcher{position:fixed;right:18px;bottom:18px;z-index:99990;display:flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid #ff9ed277;border-radius:999px;background:linear-gradient(120deg,#2b1a3dF2,#171020F2);color:#fff5ff;box-shadow:0 10px 32px #08051080;font:800 13px system-ui;cursor:pointer;backdrop-filter:blur(12px);transition:transform .2s,box-shadow .2s}
+      #molly-music-launcher{position:fixed;right:18px;bottom:18px;z-index:99990;display:flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid #c7dfc277;border-radius:999px;background:linear-gradient(120deg,#294632f2,#172d20f2);color:#f4f3ea;box-shadow:0 10px 32px #08051080;font:800 13px system-ui;cursor:pointer;backdrop-filter:blur(12px);transition:transform .2s,box-shadow .2s}
       #molly-music-launcher:hover{transform:translateY(-3px);box-shadow:0 14px 38px #c66cba55}
-      #molly-music-launcher .music-dot{width:8px;height:8px;border-radius:50%;background:#ff9ed2;box-shadow:0 0 12px #ff9ed2}
+      #molly-music-launcher .music-dot{width:8px;height:8px;border-radius:50%;background:#b8d0b6;box-shadow:0 0 12px #b8d0b6}
       @media(max-width:600px){#molly-music-launcher{right:12px;bottom:12px;padding:10px 12px}}
     `;
     document.head.append(style);
@@ -433,10 +381,7 @@
     button.innerHTML='<span class="music-dot"></span><span>♫ Radio Molly</span>';
     button.addEventListener("click",()=>{
       try{
-        const key="molly_audio_preferences_v2";
-        let prefs={};try{prefs=JSON.parse(localStorage.getItem(key)||"{}");}catch{}
-        prefs.music=true;localStorage.setItem(key,JSON.stringify(prefs));
-        const player=window.open("/music-player.html?v=0.38.21&autoplay=1","mollyMusicPlayer","popup=yes,width=390,height=650,resizable=yes,scrollbars=no");
+        const player=window.open("/music-player.html?v=0.42.1&autoplay=1","mollyMusicPlayer","popup=yes,width=390,height=650,resizable=yes,scrollbars=no");
         if(!player){button.querySelector("span:last-child").textContent="Permití la ventana emergente";return;}
         player.focus();
         button.querySelector("span:last-child").textContent="Reproductor abierto";
