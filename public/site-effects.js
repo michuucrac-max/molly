@@ -65,6 +65,16 @@
       block.dataset.mollyInfoReady="true";
     }
   }
+    const mains=[...document.querySelectorAll("main")];
+    for(const main of mains){
+      const leading=[...main.children].find(child=>child.matches(".hero,.head,.page-head,.intro"));
+      const movable=[...main.children].filter(child=>child.classList.contains("molly-info-card")&&!child.dataset.mollyInfoPosition&&!child.matches("[role=status],[aria-live]"));
+      if(movable.length>1){
+        let stack=main.querySelector(":scope > .molly-page-info-stack");
+        if(!stack){stack=document.createElement("div");stack.className="molly-page-info-stack";if(leading?.parentElement===main)leading.insertAdjacentElement("afterend",stack);else main.insertBefore(stack,main.firstElementChild);}
+        movable.forEach(block=>stack.append(block));
+      }
+    }
   function installEntranceAnimations(){
     if(root.dataset.mollyEntranceInstalled==="true")return;
     root.dataset.mollyEntranceInstalled="true";
@@ -116,6 +126,17 @@
       html:not([data-optimization="true"])[data-button-animation="bounce"] button:not(:disabled):hover,html:not([data-optimization="true"])[data-button-animation="bounce"] .btn:not(:disabled):hover{animation:molly-button-bounce .42s ease}
       html[data-button-animation="none"] button,html[data-button-animation="none"] .btn{transition:none!important;animation:none!important}
       @media(max-width:760px){.layout>aside.panel,.layout>aside.side{order:2}.layout>.content,.layout>section,.layout>main{order:1}}
+      :root{--molly-page-gap:clamp(16px,2vw,24px);--molly-surface-radius:20px}
+      main{min-width:0}main>*{min-width:0}
+      main :is(.panel,.card,.section,.feature,.tile,.category-card,.stat-card,.server-card,.info-card){min-width:0;overflow-wrap:anywhere}
+      main :is(h1,h2,h3){text-wrap:balance}
+      main :is(.hero,.head,.page-head,.intro){margin-block-end:18px}
+      main :is(img,video,svg){max-width:100%}
+      main :is(.panel,.card,.section,.feature,.tile,.category-card,.stat-card,.server-card){border-radius:var(--molly-surface-radius)}
+      main>section+section,main>.panel+.panel,main>.card+.card,main>.section+.section{margin-block-start:var(--molly-page-gap)}
+      .molly-page-info-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:min(100%,1120px);margin:16px auto 24px}
+      .molly-page-info-stack>*{margin:0!important;max-width:100%}
+      @media(max-width:760px){main :is(.panel,.card,.section){max-width:100%}main :is(.hero,.head,.page-head){margin-block-end:14px}}
       @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.molly-enter{opacity:1!important;transform:none!important}}
     `;
     document.head.append(style);
