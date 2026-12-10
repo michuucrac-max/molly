@@ -1,44 +1,6 @@
 (() => {
   "use strict";
 
-  // Molly follows the U.S. Northern Hemisphere meteorological calendar:
-  // Winter: Dec-Feb | Spring: Mar-May | Summer: Jun-Aug | Fall: Sep-Nov.
-  // Read the month in U.S. Eastern Time so the season does not depend on
-  // the visitor's device timezone or hemisphere.
-  const seasons = {
-    spring: { name: "Primavera", image: "/assets/spring.webp" },
-    summer: { name: "Verano", image: "/assets/summer.webp" },
-    autumn: { name: "Otoño", image: "/assets/autumn.webp" },
-    winter: { name: "Invierno", image: "/assets/winter.webp" }
-  };
-
-  const month = Number(new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/New_York",
-    month: "numeric"
-  }).format(new Date()));
-
-  const key = month === 12 || month <= 2 ? "winter"
-    : month <= 5 ? "spring"
-    : month <= 8 ? "summer"
-    : "autumn";
-
-  const selected = seasons[key];
-  const root = document.documentElement;
-  const applySeason = () => {
-    root.dataset.season = key;
-    root.dataset.seasonName = selected.name;
-    if(root.dataset.background!=="special" && root.dataset.background!=="solid") root.style.setProperty("--molly-season-image", 'url("' + selected.image + '")');
-    if (document.body) {
-      document.body.dataset.season = key;
-      if(root.dataset.background!=="special" && root.dataset.background!=="solid") document.body.style.setProperty("--molly-season-image", 'url("' + selected.image + '")');
-    }
-  };
-
-  applySeason();
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", applySeason, { once: true });
-  }
-
   // Hidden route: unlocks personalization only; there is no embedded game.
   const riddleKey = "molly_web_secret_route_v4";
   const defaults = { stage: 0, serversAt: 0, infoStep: 0, nachi: 0, ellie: 0, unlocked: false };
