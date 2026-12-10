@@ -91,6 +91,7 @@ import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServ
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
+const BUILD_MARKER = "molly-0.41.9-clean-console-profile-media";
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "").trim();
 let voiceXpInterval = null;
@@ -222,13 +223,7 @@ function startStatusRotation(client) {
         } catch (error) {
             console.warn("[MOLLY][STATUS] No se pudo actualizar la presencia:", error.message);
             return;
-        }
-
-        console.log(
-            `[MOLLY] 🔄 Estado: ${status.type} ${text}`
-        );
-
-        currentIndex++;
+        } currentIndex++;
 
         if (currentIndex >= statuses.length) {
             currentIndex = 0;
@@ -399,6 +394,8 @@ app.get("/health", (_req, res) => {
     res.status(200).json({
         name: "Molly",
         status: "alive",
+        version: JSON.parse(fs.readFileSync(path.join(__dirname, "package.json"), "utf8")).version,
+        build: BUILD_MARKER,
         discord: client.isReady() ? "connected" : "starting",
         database: isDatabaseReady() ? "connected" : "starting",
         uptime: Math.floor(process.uptime())
@@ -419,13 +416,7 @@ app.get("/ready", (_req, res) => {
     });
 });
 
-const httpServer = app.listen(PORT, '0.0.0.0', () => {
-
-    console.log(
-        `[MOLLY] 🌐 Servidor activo en puerto ${PORT}`
-    );
-
-});
+const httpServer = app.listen(PORT, '0.0.0.0');
 
 
 // =========================================================
@@ -437,14 +428,7 @@ const httpServer = app.listen(PORT, '0.0.0.0', () => {
 
 client.once(
     Events.ClientReady,
-    async readyClient => {
-
-        console.log(
-            `[MOLLY] 🐾 Conectado como ${readyClient.user.tag}`
-        );
-
-        console.info("[MOLLY][BUILD] marker=community-storage-bump-fix-2026-12-10");
-        // Initialize persistent PostgreSQL storage before starting feature services.
+    async readyClient => { // Initialize persistent PostgreSQL storage before starting feature services.
         await initializeDatabase();
         await initializeRaceStorage().catch(error => console.error("[MOLLY][RACES] No se pudo inicializar el almacenamiento:", error.message));
         await initializeCommunityAutomationStorage().catch(error => console.error("[MOLLY][COMMUNITY] No se pudo inicializar la automatización:", error.message));
@@ -453,14 +437,10 @@ client.once(
         if (MOLLY_IMAGE_CHANNEL_ID) {
             try {
                 const gifLibraryChannel = await readyClient.channels.fetch(MOLLY_IMAGE_CHANNEL_ID);
-                const result = await backfillInteractionLibrary(gifLibraryChannel);
-                console.log("[MOLLY][GIF] Historial revisado: " + result.scanned + " mensajes, " + result.added + " GIF nuevos importados.");
-            } catch (error) {
+                const result = await backfillInteractionLibrary(gifLibraryChannel); } catch (error) {
                 console.warn("[MOLLY][GIF] No se pudo revisar el historial de la biblioteca:", error.message);
             }
-        } else {
-            console.info("[MOLLY][GIF] MOLLY_IMAGE_CHANNEL_ID no está configurado; se omite la importación histórica.");
-        }
+        } else { }
         await setStoredJson("molly-spotify-connection", null).catch(error => console.warn("[MOLLY] No se pudo limpiar la antigua conexión Spotify:", error.message));
         // =====================================================
         // 💾 CARGAR PERFILES
@@ -469,13 +449,7 @@ client.once(
         try {
 
             await initializeProfiles();
-            await loadPrefixConfig();
-
-            console.log(
-                "[MOLLY] 💾 Perfiles inicializados correctamente."
-            );
-
-        } catch (error) {
+            await loadPrefixConfig(); } catch (error) {
 
             console.error(
                 "[MOLLY] ❌ Error inicializando perfiles:",
@@ -929,10 +903,7 @@ let shutdownStarted = false;
 
 async function gracefulShutdown(signal) {
     if (shutdownStarted) return;
-    shutdownStarted = true;
-    console.log(`[MOLLY] 🧹 Apagado ${signal}: guardando datos pendientes...`);
-
-    if (statusRotationInterval) { clearInterval(statusRotationInterval); statusRotationInterval = null; }
+    shutdownStarted = true; if (statusRotationInterval) { clearInterval(statusRotationInterval); statusRotationInterval = null; }
     if (voiceXpInterval) clearInterval(voiceXpInterval);
 
     // Detener los servicios periódicos únicamente durante el apagado.
@@ -956,9 +927,7 @@ async function gracefulShutdown(signal) {
 
     const results = await Promise.allSettled(
         flushTasks.map(async ([name, flush]) => {
-            await flush();
-            console.log(`[MOLLY] 💾 ${name}: guardado finalizado.`);
-        })
+            await flush(); })
     );
 
     for (let i = 0; i < results.length; i++) {
@@ -973,9 +942,7 @@ async function gracefulShutdown(signal) {
     }).catch(() => {});
 
     try {
-        await closeDatabase();
-        console.log("[MOLLY] 🐾 PostgreSQL cerrado correctamente.");
-    } catch (error) {
+        await closeDatabase(); } catch (error) {
         console.error("[MOLLY] Error cerrando PostgreSQL:", error);
     }
 
