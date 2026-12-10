@@ -427,7 +427,7 @@ export function mountWebPortal(app, client) {
     const userId = String(req.params.userId);
     if (!snowflake(userId) || userId !== String(req.mollySession.user.id)) return res.status(403).json({ error: "Solo podés editar tu propio perfil." });
     try {
-      const profile = updateSocialProfile(userId, { bio: safeMultilineText(req.body?.bio, 190), status: safeText(req.body?.status, 60), color: safeText(req.body?.color, 7), bannerUrl: safeText(req.body?.bannerUrl, 500), backgroundColor: safeText(req.body?.backgroundColor, 7), backgroundTransparent: req.body?.backgroundTransparent === true, backgroundUrl: safeText(req.body?.backgroundUrl, 500), theme: safeText(req.body?.theme, 20), layout: safeText(req.body?.layout, 20), nameplateText: safeText(req.body?.nameplateText, 32), nameplateColor: req.body?.nameplateColor === undefined ? undefined : safeText(req.body.nameplateColor, 7), nameplateParticle: safeText(req.body?.nameplateParticle, 20), nameplateEnabled: req.body?.nameplateEnabled !== false });
+      const profile = updateSocialProfile(userId, { bio: safeMultilineText(req.body?.bio, 190), status: safeText(req.body?.status, 60), color: safeText(req.body?.color, 7), avatarUrl: safeText(req.body?.avatarUrl, 500), bannerUrl: safeText(req.body?.bannerUrl, 500), backgroundColor: safeText(req.body?.backgroundColor, 7), backgroundTransparent: req.body?.backgroundTransparent === true, backgroundUrl: safeText(req.body?.backgroundUrl, 500), theme: safeText(req.body?.theme, 20), layout: safeText(req.body?.layout, 20), nameplateText: safeText(req.body?.nameplateText, 32), nameplateColor: req.body?.nameplateColor === undefined ? undefined : safeText(req.body.nameplateColor, 7), nameplateParticle: safeText(req.body?.nameplateParticle, 20), nameplateEnabled: req.body?.nameplateEnabled !== false });
       await flushSocialStorage();
       return res.json({ ok: true, profile });
     } catch (error) { return res.status(400).json({ error: error.message || "No se pudo guardar el perfil." }); }
@@ -517,7 +517,7 @@ export function mountWebPortal(app, client) {
       const publicBadges = [...(isVerifiedDeveloperProfile(user.id)?.badges || [])];
       if (community.moderatorIds.includes(String(user.id))) publicBadges.push("moderator");
       return res.json({
-        user: { id: user.id, username: user.username, globalName: user.globalName || user.username, avatarUrl: avatarUrl(user), badges: [...new Set(publicBadges)] },
+        user: { id: user.id, username: user.username, globalName: user.globalName || user.username, avatarUrl: profile.avatarUrl || avatarUrl(user), badges: [...new Set(publicBadges)] },
         profile, profileStats, engagement, economy: getGlobalEconomyProfile(userId), races: viewerId === userId ? getRaceProfile(userId) : null,
         updates: getSocialUpdates(userId), authenticated: Boolean(viewerId), isOwner: viewerId === userId, isDeveloper: viewerId === userId && isMollyDeveloper(viewerId),
         following: Boolean(viewerId && viewerId !== userId && isFollowing(viewerId, userId))
