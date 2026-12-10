@@ -1075,5 +1075,9 @@
       "title": "Actualización automática del avatar de Molly",
       "description": "• La página principal ahora utiliza el avatar actual del bot obtenido desde Discord, en lugar de una imagen adjunta antigua.\n• Se admite el formato GIF cuando Molly tiene un avatar animado.\n• Se añadió una imagen de respaldo si Discord no entrega el avatar o el navegador no puede cargarlo."
     }
-  ]
+  ],
+  "0.41.5": {
+    "title": "Navegación web reorganizada",
+    "description": "• La navegación principal ahora muestra nombres claros para Social, Ayuda, Términos, Privacidad y Novedades, sin depender de iconos aislados.\n• Molly Servers, Molly Bots y Economía global quedan agrupados dentro de Explorar.\n• El menú de cuenta separa Mi espacio (perfil, dashboard y personalización) de Comunidad (fanarts, donaciones y equipo).\n• Se conserva el encabezado superior y el acceso a Novedades; no se añade una barra de navegación inferior.\n• Se actualizan las referencias del recurso compartido para que las páginas carguen esta organización."
+  }
 }
