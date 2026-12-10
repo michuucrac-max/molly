@@ -91,7 +91,7 @@ import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServ
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-0.41.9-clean-console-profile-media";
+const BUILD_MARKER = "molly-0.42.0-social-radio-profile-refresh";
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "").trim();
 let voiceXpInterval = null;
