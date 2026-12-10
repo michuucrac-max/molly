@@ -1,4 +1,5 @@
 import fs from "node:fs";
+const INTERACTION_LIBRARY_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "").trim();
 import path from "node:path";
 import { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, AttachmentBuilder } from "discord.js";
 import { spawn } from "node:child_process";
@@ -139,7 +140,7 @@ function getMessageGifUrls(message){
  return [...new Set([...attachmentGifs,...embedMedia,...linkedMedia].filter(isAnimationUrl))];
 }
 async function ingestInteractionLibraryMessage(message,{confirm=false}={}){
- if(!message||message.author?.bot||message.channelId!=="1579210470450143403")return {handled:false,added:0};
+ if(!message||message.author?.bot||!INTERACTION_LIBRARY_CHANNEL_ID||message.channelId!==INTERACTION_LIBRARY_CHANNEL_ID)return {handled:false,added:0};
  const channelId=message.channelId;
  const actionFromText=String(message.content||"").trim()?findAction(message.content.trim()):null;
  const candidates=getMessageGifUrls(message);
@@ -186,7 +187,7 @@ export async function handleInteractionLibraryMessage(message){
  return result.handled;
 }
 export async function backfillInteractionLibrary(channel){
- if(!channel||channel.id!=="1579210470450143403"||!channel.messages?.fetch)throw new Error("Canal de biblioteca no disponible o sin permiso para leer historial.");
+ if(!INTERACTION_LIBRARY_CHANNEL_ID||!channel||channel.id!==INTERACTION_LIBRARY_CHANNEL_ID||!channel.messages?.fetch)throw new Error("Configura MOLLY_IMAGE_CHANNEL_ID y comprueba que Molly pueda leer el historial del canal de biblioteca.");
  const pages=[];
  let before;
  while(true){
@@ -210,7 +211,7 @@ export async function backfillInteractionLibrary(channel){
   await saveCatalog();
  }
  catalog.historyBackfill||={};
- catalog.historyBackfill["1579210470450143403"]={completedAt:Date.now(),scannedMessages:scanned,addedGifs:added};
+ catalog.historyBackfill[INTERACTION_LIBRARY_CHANNEL_ID]={completedAt:Date.now(),scannedMessages:scanned,addedGifs:added};
  await saveCatalog();
  return {scanned,added};
 }
