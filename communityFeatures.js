@@ -35,13 +35,16 @@ import {
   Routes
 } from "discord.js";
 
-const CONFIG_PATH = path.resolve("./community-config.json");
-const STATE_PATH = path.resolve("./community-state.json");
+const RUNTIME_DATA_DIR = path.resolve("./.molly-data");
+const CONFIG_PATH = path.join(RUNTIME_DATA_DIR, "community-config.json");
+const STATE_PATH = path.join(RUNTIME_DATA_DIR, "community-state.json");
+const LEGACY_CONFIG_PATH = path.resolve("./community-config.json");
+const LEGACY_STATE_PATH = path.resolve("./community-state.json");
 const DEFAULT_STATE = { guilds: {} };
 
 // Load local JSON before PostgreSQL initialization. The database migration runs
 // later during ClientReady, so this helper must not assume the DB is ready here.
-async function loadCommunityDocument(name, file, fallback) {
+async function loadCommunityDocument(name, file, fallback, legacyFile = null) {
   if (isDatabaseReady()) {
     try {
       const stored = await getStoredJson(name, null);
@@ -50,14 +53,17 @@ async function loadCommunityDocument(name, file, fallback) {
       console.warn("[MOLLY][DB] No se pudo leer " + name + "; se usará el respaldo local:", error.message);
     }
   }
-  try {
-    if (fs.existsSync(file)) {
-      const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
+  // Los respaldos nuevos viven en .molly-data (ignorado por Git). Se conserva
+  // la lectura del JSON histórico de la raíz para migraciones y restauraciones.
+  for (const candidate of [file, legacyFile].filter(Boolean)) {
+    try {
+      if (!fs.existsSync(candidate)) continue;
+      const parsed = JSON.parse(fs.readFileSync(candidate, "utf8"));
       if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
-      console.warn("[MOLLY] El archivo " + name + " no contiene un objeto JSON; se usarán valores predeterminados.");
+      console.warn("[MOLLY] El archivo " + name + " no contiene un objeto JSON válido.");
+    } catch (error) {
+      console.error("[MOLLY] No se pudo leer el respaldo " + name + ":", error.message);
     }
-  } catch (error) {
-    console.error("[MOLLY] No se pudo leer " + name + "; se usarán valores predeterminados:", error.message);
   }
   return structuredClone(fallback);
 }
@@ -68,7 +74,7 @@ const DEFAULT_CONFIG = {
     message: "¡Ya puedes volver a hacer bump! Gracias por apoyar a nuestra comunidad." },
   dashboard: { enabled: true }
 };
-let config = await loadCommunityDocument("community-config.json", CONFIG_PATH, DEFAULT_CONFIG);
+let config = await loadCommunityDocument("community-config.json", CONFIG_PATH, DEFAULT_CONFIG, LEGACY_CONFIG_PATH);
 config.chatRevival ||= {}; config.chatRevival.channelIds ||= {};
 config.autoReactions ||= {};
 config.autoReactionSettings ||= {};
@@ -84,13 +90,14 @@ config.giveaways ||= {};
 const verificationChallenges = new Map();
 const pendingAutoReactionSetup = new Map();
 
-let state = await loadCommunityDocument("community-state.json", STATE_PATH, DEFAULT_STATE);
+let state = await loadCommunityDocument("community-state.json", STATE_PATH, DEFAULT_STATE, LEGACY_STATE_PATH);
 let revivalInterval;
 const pendingCommunityWrites = new Map();
 export async function flushCommunityStorage() {
   await Promise.all([...pendingCommunityWrites.values()]);
 }
 function writeLocalJsonSnapshot(file, data) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
   const temp = file + ".tmp";
   const backup = file + ".bak";
   fs.writeFileSync(temp, JSON.stringify(data, null, 2), "utf8");
