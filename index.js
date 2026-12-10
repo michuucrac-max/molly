@@ -443,7 +443,7 @@ client.once(
             `[MOLLY] 🐾 Conectado como ${readyClient.user.tag}`
         );
 
-        console.info("[MOLLY][BUILD] marker=command-dispatch-isolation-2026-12-08");
+        console.info("[MOLLY][BUILD] marker=community-storage-bump-fix-2026-12-10");
         // Initialize persistent PostgreSQL storage before starting feature services.
         await initializeDatabase();
         await initializeRaceStorage().catch(error => console.error("[MOLLY][RACES] No se pudo inicializar el almacenamiento:", error.message));
