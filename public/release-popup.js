@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.42.0";
+const VERSION="0.42.1";
 function releaseKey(data){return "molly_release_seen_"+String(data?.version||VERSION);}
-let latestData={version:VERSION,title:"Perfiles simplificados, Social y Radio renovados",description:"Se simplifica la personalización del perfil, Social recibe una nueva distribución y Radio Molly incorpora búsqueda, cola, aleatorio y control de progreso."};
+let latestData={version:VERSION,title:"Molly natural: paisajes y tipografías personalizables",description:"Molly adopta paisajes naturales permanentes y una paleta orgánica. Ahora podés elegir fuentes distintas para textos y títulos; la portada y Molly Bots también fueron renovados."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
@@ -29,9 +29,10 @@ function show(data,force=false){
 }
 window.MollyReleaseNews={open:()=>show(latestData,true)};
 async function init(){
- let data={version:VERSION,title:"Perfiles simplificados, Social y Radio renovados",description:`• Se retiran el estilo visual y la placa de nombre del perfil; se conservan los controles de biografía y medios.
-• Social se reorganiza para destacar publicaciones, descubrimiento y conexiones.
-• Radio Molly incorpora lista de reproducción, búsqueda, reproducción aleatoria y barra de progreso.`};
+ let data={version:VERSION,title:"Molly natural: paisajes y tipografías personalizables",description:`• Se elimina el cambio automático de fondos y efectos por estación; el sitio usa paisajes naturales permanentes con créditos.
+• Preferencias permite elegir fuentes para textos y títulos, guardadas en la cuenta.
+• Molly Bots estrena un directorio renovado con búsqueda en vivo y contador de resultados.
+• Portada, navegación y tarjetas adoptan tonos de bosque, piedra y marfil.`};
  try{
   const response=await fetch("/api/public-release",{cache:"no-store"});
   if(response.ok){
