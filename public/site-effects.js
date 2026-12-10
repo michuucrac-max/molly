@@ -26,7 +26,6 @@
     fonts.href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Lora:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Nunito+Sans:wght@400;500;600;700;800;900&family=Playfair+Display:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap";
     document.head.append(fonts);
   }
-  const preferenceCacheKey=userId=>"molly_visual_preferences_v1:"+String(userId||"");
   function applyPrefs(p,userId=""){
     if(!p||typeof p!=="object")return;
     if(/^#[0-9a-f]{6}$/i.test(p.accent||""))root.style.setProperty("--accent",p.accent);
