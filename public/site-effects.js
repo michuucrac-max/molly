@@ -44,6 +44,11 @@
   }
   function applySiteLayout(){const style=document.createElement("style");style.id="molly-live-layout";style.textContent='html[data-layout="compact"] .hero{padding-top:36px;padding-bottom:36px}html[data-layout="compact"] section{padding-top:42px;padding-bottom:42px}html[data-layout="wide"] .wrap{width:min(1320px,calc(100% - 40px))}html[data-layout="centered"] .hero-grid{grid-template-columns:1fr;text-align:center}html[data-layout="centered"] .hero-grid .showcase{margin:28px auto 0}html[data-layout="centered"] .features{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px;margin-inline:auto}html[data-layout="classic"] .feature{border-radius:14px;background:#21152f}html[data-layout="secret"] .hero-grid{grid-template-columns:1fr 1fr;gap:70px}html[data-layout="secret"] .feature{border:1px solid #ff9ed288;box-shadow:0 0 24px #ff4bd833}html[data-layout="secret"] .wrap{width:min(1180px,calc(100% - 34px))}html[data-background="solid"] body::before{background-image:none!important;background:#171020!important}html[data-background="special"] body::before{background-image:linear-gradient(180deg,rgba(12,8,20,.48),rgba(12,8,20,.72)),url(https://cdn.discordapp.com/attachments/1578097808995782769/1578131068559564933/molly-image-1796326166349.jpg?ex=6b131497&is=6b11c317&hm=a564fcfaf6629b2cf2d64ca29d595e95b69c9ec6dcc453dda92b03f32783a3e0&)!important;background-position:center;background-size:cover;background-repeat:no-repeat}html[data-rgb="true"] #molly-season-particles .molly-season-particle{animation-name:molly-season-fall,molly-rgb-hue;animation-duration:var(--duration),5s;animation-timing-function:linear,ease-in-out;animation-iteration-count:infinite,infinite}@keyframes molly-rgb-hue{0%,100%{color:#ff4bd8;text-shadow:0 0 9px #ff4bd8}33%{color:#48e8ff;text-shadow:0 0 9px #48e8ff}66%{color:#8bff69;text-shadow:0 0 9px #8bff69}}';document.head.append(style);}
   function organizePageInformation(){
+    const staticSelector="main .notice,main .callout,main .warning,main .success,main .info-card";
+    for(const block of document.querySelectorAll(staticSelector)){
+      if(block.closest("form,[hidden]")||block.matches("[role=status],[aria-live]")||/(?:^|[-_])(message|status)(?:$|[-_])/i.test(block.id||"")||/^cargando\b/i.test((block.textContent||"").trim()))continue;
+      block.classList.add("molly-info-card");
+    }
     const blocks=[...document.querySelectorAll("[data-molly-info-position]")];
     for(const block of blocks){
       if(block.dataset.mollyInfoReady==="true")continue;
@@ -93,7 +98,8 @@
       }
       .notice strong,.callout strong,.warning strong,.success strong,.info-card strong{color:var(--ink,var(--text,#fff5ff))}
       .notice a,.callout a,.info-card a{color:var(--accent,#ff9ed2)}
-      .molly-page-info{display:block;width:min(100%,1120px);max-width:100%;margin:14px auto 22px!important;padding:15px 18px;border-left-width:4px;box-shadow:0 8px 26px #00000016}
+      .molly-page-info,.molly-info-card{display:block;max-width:100%;margin-block:14px;padding:14px 17px;border-left-width:4px;box-shadow:0 8px 26px #00000016}
+      .molly-page-info{width:min(100%,1120px);margin:14px auto 22px!important}
       .molly-enter{opacity:0;transform:translateY(14px) scale(.995);transition:opacity .5s ease var(--molly-enter-delay,0ms),transform .56s cubic-bezier(.2,.75,.25,1) var(--molly-enter-delay,0ms);will-change:opacity,transform}
       .molly-enter.molly-enter-visible{opacity:1;transform:translateY(0) scale(1)}
       .settings-group,.profile-editor,.post,.feature,.tile,.category-card,.stat-card,.server-card,.info-card{
@@ -103,14 +109,6 @@
       main>.notice,main>.callout,main>.warning,main>.success,main>.info-card{margin-block:14px}
       .molly-page-info-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:min(100%,1120px);margin:16px auto 24px}
       .molly-page-info-stack>*{margin:0!important;max-width:100%}
-      @keyframes molly-content-arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-      html:not([data-animation="none"]):not([data-optimization="true"]) body main>.panel,
-      html:not([data-animation="none"]):not([data-optimization="true"]) body main>.card,
-      html:not([data-animation="none"]):not([data-optimization="true"]) body main>.section,
-      html:not([data-animation="none"]):not([data-optimization="true"]) body .settings-group,
-      html:not([data-animation="none"]):not([data-optimization="true"]) body .post,
-      html:not([data-animation="none"]):not([data-optimization="true"]) body .feature,
-      html:not([data-animation="none"]):not([data-optimization="true"]) body .info-card{animation:molly-content-arrive .48s cubic-bezier(.2,.7,.2,1) both}
       html:not([data-optimization="true"])[data-button-animation="glow"] button:not(:disabled):hover,html:not([data-optimization="true"])[data-button-animation="glow"] .btn:not(:disabled):hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#ff9ed2) 16%,transparent),0 9px 26px color-mix(in srgb,var(--accent,#ff9ed2) 20%,transparent)}
       @keyframes molly-button-pulse{50%{transform:scale(1.025)}}
       @keyframes molly-button-bounce{0%,100%{transform:translateY(0)}45%{transform:translateY(-3px)}}
