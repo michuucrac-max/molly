@@ -818,7 +818,6 @@ export function mountWebPortal(app, client) {
   const oauthConfigured = Boolean(clientId && clientSecret && redirectUri && sessionSecret && sessionSecret.length >= 32);
 
   app.get("/auth/discord", (req, res) => {
-    console.info("[MOLLY][OAUTH] Inicio solicitado", { configured: oauthConfigured, redirectConfigured: Boolean(redirectUri), secure: secureRequest(req), host: req.get("host") });
     if (!oauthConfigured) {
       console.error("[MOLLY][OAUTH][CONFIG] Faltan variables: " + ["DISCORD_CLIENT_ID","DISCORD_CLIENT_SECRET","DISCORD_REDIRECT_URL","WEB_SESSION_SECRET"].filter((key) => !process.env[key] || (key === "WEB_SESSION_SECRET" && process.env[key].length < 32)).join(", "));
       return res.status(503).send("El inicio de sesión todavía no está configurado. Revisá las variables OAuth de Discord en Render.");
@@ -843,7 +842,6 @@ export function mountWebPortal(app, client) {
     const oauthNext = ["/servers","/bots"].includes(savedNext) ? savedNext : /^\/dashboard\?server=\d{17,20}$/.test(savedNext) || /^\/verify\?guild=\d{17,20}$/.test(savedNext) ? savedNext : "/dashboard";
     res.append("Set-Cookie", "molly_oauth_state=; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=0" + (secureRequest(req) ? "; Secure" : ""));
     res.append("Set-Cookie", "molly_oauth_next=; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=0" + (secureRequest(req) ? "; Secure" : ""));
-    console.info("[MOLLY][OAUTH] Callback recibido", { hasCode: Boolean(code), hasState: Boolean(state), hasStateCookie: Boolean(expectedState), discordError: Boolean(error), secure: secureRequest(req) });
     if (error || !code || !state || !expectedState || String(state) !== expectedState) {
       console.error("[MOLLY][OAUTH][STATE] Callback rechazado", { discordError: error || null, hasCode: Boolean(code), hasState: Boolean(state), hasStateCookie: Boolean(expectedState), stateMatches: Boolean(state && expectedState && String(state) === expectedState) });
       return res.redirect("/dashboard?login=state_error");
@@ -904,9 +902,7 @@ export function mountWebPortal(app, client) {
       };
       for (const [key, value] of Object.entries(sessions)) if (Number(value.expiresAt) < Date.now()) delete sessions[key];
       await saveSessions();
-      console.info("[MOLLY][OAUTH] Sesión persistida", { userId: user.id, managedGuilds: managedGuilds.length, sessionCount: Object.keys(sessions).length });
       setSessionCookie(res, rawSession, secureRequest(req));
-      console.info("[MOLLY][OAUTH] Inicio completado; redirigiendo al dashboard", { secureCookie: secureRequest(req) });
       const successUrl = new URL(oauthNext, "https://molly.invalid");
       successUrl.searchParams.set("login", "success");
       successUrl.searchParams.set("community", homeGuildJoin);
@@ -994,15 +990,7 @@ export function mountWebPortal(app, client) {
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
     res.setHeader("Pragma", "no-cache");
     try {
-      const hasCookie = Boolean(cookieValue(req, "molly_session"));
       const session = await getSession(req);
-      console.info("[MOLLY][AUTH][ME]", {
-        hasSessionCookie: hasCookie,
-        authenticated: Boolean(session),
-        userId: session?.user?.id || null,
-        managedGuilds: session?.managedGuildIds?.length || 0,
-        databaseReady: isDatabaseReady()
-      });
       if (!session) return res.json({ authenticated: false });
       try {
         const freshUser = await client.users.fetch(String(session.user.id), { force: true });
@@ -1012,7 +1000,6 @@ export function mountWebPortal(app, client) {
           await saveSessions();
         }
       } catch (refreshError) {
-        console.warn("[MOLLY][AUTH][AVATAR_REFRESH]", { userId: session.user.id, message: refreshError.message });
       }
       return res.json({ authenticated: true, user: session.user, csrfToken: session.csrfToken });
     } catch (error) {
@@ -1048,11 +1035,6 @@ export function mountWebPortal(app, client) {
       const byId = new Map(metadata.map(item => [String(item.id), item]));
       for (const id of legacyIds) if (!byId.has(String(id))) byId.set(String(id), { id: String(id), name: "Servidor · " + String(id).slice(-4), icon: null, nameUnavailable: true });
       const allowed = [...byId.values()].filter(item => snowflake(String(item.id)));
-      console.info("[MOLLY][DASHBOARD][GUILDS] Solicitud", {
-        userId, allowedCount: allowed.length,
-        botReady: Boolean(client?.isReady?.()),
-        cachedGuilds: client?.guilds?.cache?.size ?? null
-      });
       if (!client?.guilds?.cache) {
         return res.status(503).json({ error: "Molly todavía está conectándose a Discord. Esperá unos segundos y recargá el dashboard." });
       }
@@ -1063,9 +1045,7 @@ export function mountWebPortal(app, client) {
         let guild = client.guilds.cache.get(guildId) || null;
         if (!guild && client.isReady?.()) {
           try { guild = await client.guilds.fetch(guildId, { force: true }); }
-          catch (fetchError) {
-            console.info("[MOLLY][DASHBOARD][GUILDS][NOT_INSTALLED]", { guildId, code: fetchError.code || null });
-          }
+          catch { /* El bot ya no está instalado en este servidor. */ }
         }
         // La lista de selección solo incluye servidores donde el bot está presente.
         if (!guild) continue;
@@ -1082,11 +1062,6 @@ export function mountWebPortal(app, client) {
           registeredByYou: Boolean(directory.servers?.[guildId]?.verifiedAt && String(directory.servers[guildId].registeredBy || directory.servers[guildId].ownerId || "") === userId)
         });
       }
-      console.info("[MOLLY][DASHBOARD][GUILDS] Resultado", {
-        userId, returnedCount: guilds.length,
-        installedCount: guilds.length,
-        inviteCount: 0
-      });
       res.setHeader("Cache-Control", "no-store, private");
       return res.json({
         guilds,
