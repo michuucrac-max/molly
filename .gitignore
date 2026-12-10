@@ -6,6 +6,10 @@
 # Dependencias
 node_modules/
 
+# Respaldo local de configuracion/estado fuera de PostgreSQL
+.molly-data/
+
+
 # Logs
 *.log
 npm-debug.log*
