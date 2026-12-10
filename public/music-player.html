@@ -24,7 +24,7 @@ body{margin:0;min-height:100vh;padding:0;background:radial-gradient(ellipse at 1
 .art:after{width:47%;animation-direction:reverse;animation-duration:16s}
 .art-icon{position:relative;z-index:1;display:block;font-size:clamp(4rem,9vw,7.2rem);filter:drop-shadow(0 10px 22px #130a2b70);animation:radio-float 4.5s ease-in-out infinite}
 @keyframes radio-orbit{to{transform:rotate(360deg)}}@keyframes radio-float{50%{transform:translateY(-8px) rotate(3deg)}}
-.radio-details{min-width:0}.season{display:inline-flex;align-items:center;padding:6px 10px;border:1px solid #bfd5b655;border-radius:999px;background:#b8d0b61a;color:#e2eedb;font-size:.67rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.radio-details{min-width:0}.playlist-label{display:inline-flex;align-items:center;padding:6px 10px;border:1px solid #bfd5b655;border-radius:999px;background:#b8d0b61a;color:#e2eedb;font-size:.67rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
 .track-title{font-size:clamp(1.55rem,3vw,2.25rem);line-height:1.18;letter-spacing:-.045em;overflow-wrap:anywhere;margin:14px 0 7px}
 .subtitle{color:var(--muted);font-size:.85rem;line-height:1.6;min-height:42px}
 .source-link{display:inline-block;margin-top:8px;color:#d3dfc8;font-size:.76rem;text-decoration:underline;text-underline-offset:3px}
@@ -41,7 +41,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .audio-native{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
 .radio-queue{padding:18px;display:flex;flex-direction:column;max-height:680px}
 .queue-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:13px}.queue-heading h2{font-size:1.05rem;margin:0 0 3px}.queue-heading p{margin:0;color:var(--muted);font-size:.78rem}#queueCount{color:var(--muted);font-size:.72rem;white-space:nowrap}
-.queue-tools{display:grid;gap:10px;margin-bottom:11px}#seasonSelect,#queueSearch{width:100%;min-width:0;padding:11px 12px;border:1px solid #ffffff20;border-radius:12px;background:#180f25;color:var(--ink);font:inherit;outline:none}#seasonSelect:focus,#queueSearch:focus{border-color:#ff9ed2}
+.queue-tools{display:grid;gap:10px;margin-bottom:11px}#playlistSelect,#queueSearch{width:100%;min-width:0;padding:11px 12px;border:1px solid #ffffff20;border-radius:12px;background:#180f25;color:var(--ink);font:inherit;outline:none}#playlistSelect:focus,#queueSearch:focus{border-color:#ff9ed2}
 .queue-list{min-height:180px;overflow:auto;overscroll-behavior:contain;display:grid;align-content:start;gap:5px;padding-right:4px;scrollbar-width:thin;scrollbar-color:#bd91cf #21152f}
 .queue-track{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:9px 10px;border:1px solid transparent;border-radius:12px;background:transparent;text-align:left;transition:background .16s,border-color .16s}
 .queue-track:hover{background:#ffffff0a;border-color:#ffffff15}.queue-track.active{background:linear-gradient(110deg,#ed9dcc22,#a98be51c);border-color:#b8d0b655}
@@ -60,12 +60,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 <body>
 <main class="player">
 <div class="top"><div class="logo"><span>♡</span> RADIO MOLLY</div><span>MÚSICA INSTRUMENTAL · LICENCIAS ABIERTAS</span></div>
-<section class="radio-intro"><div><div class="radio-kicker">UN RINCÓN PARA ESCUCHAR</div><h1>Una pausa con Molly</h1><p>Elegí una estación, explorá la selección y dejá que la música acompañe tu momento.</p></div></section>
+<section class="radio-intro"><div><div class="radio-kicker">UN RINCÓN PARA ESCUCHAR</div><h1>Una pausa con Molly</h1><p>Elegí una lista, explorá la selección y dejá que la música acompañe tu momento.</p></div></section>
 <div class="radio-grid">
 <section class="radio-now" aria-label="Reproductor actual">
-<div class="art"><div class="art-icon" id="artIcon" aria-hidden="true">❄️</div></div>
+<div class="art"><div class="art-icon" id="artIcon" aria-hidden="true">🌿</div></div>
 <div class="radio-details">
-<div class="season" id="season">❄️ INVIERNO · 01 / 20</div><h2 class="track-title" id="track">Copos de cristal</h2>
+<div class="playlist-label" id="playlistLabel">♫ TODA LA BIBLIOTECA</div><h2 class="track-title" id="track">Copos de cristal</h2>
 <div class="subtitle" id="subtitle">Artista · estilo · licencia</div>
 <a class="source-link" id="sourceLink" href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer">Ver fuente y licencia</a>
 <div class="seek-control"><div class="progress"><span id="progress"></span></div><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Posición de la pista"></div>
@@ -76,9 +76,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 </div>
 <div class="hint">Radio Molly reúne instrumentales, música clásica y piezas tradicionales. Cada pista incluye su fuente y licencia; algunas grabaciones requieren atribución.</div>
 </section>
-<aside class="radio-queue"><div class="queue-heading"><div><h2>Lista de reproducción</h2><p>Seleccioná una pista para escucharla.</p></div><span id="queueCount">20 pistas</span></div>
-<div class="queue-tools"><label for="seasonSelect" class="radio-kicker">ESTACIÓN</label><select id="seasonSelect" aria-label="Elegir estación"><option value="winter">❄️ Invierno</option><option value="spring">🌸 Primavera</option><option value="summer">☀️ Verano</option><option value="autumn">🍂 Otoño</option><option value="ambient">🎹 Ambiental y especial</option></select><input id="queueSearch" type="search" placeholder="Buscar una pista…" aria-label="Buscar en la lista de reproducción"></div>
-<div class="queue-list" id="queueList" aria-label="Pistas de la estación" aria-live="polite"></div></aside>
+<aside class="radio-queue"><div class="queue-heading"><div><h2>Lista de reproducción</h2><p>Seleccioná una pista para escucharla.</p></div><span id="queueCount">92 pistas</span></div>
+<div class="queue-tools"><label for="playlistSelect" class="radio-kicker">LISTA MUSICAL</label><select id="playlistSelect" aria-label="Elegir lista musical"><option value="all">Toda la biblioteca</option><option value="ambient">Ambiental y calma</option><option value="classical">Música clásica</option><option value="japanese">Tradicional japonesa</option><option value="acoustic">Acústica y folk</option><option value="rhythm">Ritmos y jazz</option></select><input id="queueSearch" type="search" placeholder="Buscar una pista…" aria-label="Buscar en la lista de reproducción"></div>
+<div class="queue-list" id="queueList" aria-label="Pistas de la lista" aria-live="polite"></div></aside>
 </div>
 <div class="radio-footer"><span id="status" role="status" aria-live="polite">Lista para reproducir</span><span id="count">Canciones · licencias abiertas y dominio público</span></div>
 </main>
