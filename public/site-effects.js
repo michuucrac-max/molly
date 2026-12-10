@@ -44,7 +44,7 @@
   }
   function applySiteLayout(){const style=document.createElement("style");style.id="molly-live-layout";style.textContent='html[data-layout="compact"] .hero{padding-top:36px;padding-bottom:36px}html[data-layout="compact"] section{padding-top:42px;padding-bottom:42px}html[data-layout="wide"] .wrap{width:min(1320px,calc(100% - 40px))}html[data-layout="centered"] .hero-grid{grid-template-columns:1fr;text-align:center}html[data-layout="centered"] .hero-grid .showcase{margin:28px auto 0}html[data-layout="centered"] .features{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px;margin-inline:auto}html[data-layout="classic"] .feature{border-radius:14px;background:#21152f}html[data-layout="secret"] .hero-grid{grid-template-columns:1fr 1fr;gap:70px}html[data-layout="secret"] .feature{border:1px solid #ff9ed288;box-shadow:0 0 24px #ff4bd833}html[data-layout="secret"] .wrap{width:min(1180px,calc(100% - 34px))}html[data-background="solid"] body::before{background-image:none!important;background:#171020!important}html[data-background="special"] body::before{background-image:linear-gradient(180deg,rgba(12,8,20,.48),rgba(12,8,20,.72)),url(https://cdn.discordapp.com/attachments/1578097808995782769/1578131068559564933/molly-image-1796326166349.jpg?ex=6b131497&is=6b11c317&hm=a564fcfaf6629b2cf2d64ca29d595e95b69c9ec6dcc453dda92b03f32783a3e0&)!important;background-position:center;background-size:cover;background-repeat:no-repeat}html[data-rgb="true"] #molly-season-particles .molly-season-particle{animation-name:molly-season-fall,molly-rgb-hue;animation-duration:var(--duration),5s;animation-timing-function:linear,ease-in-out;animation-iteration-count:infinite,infinite}@keyframes molly-rgb-hue{0%,100%{color:#ff4bd8;text-shadow:0 0 9px #ff4bd8}33%{color:#48e8ff;text-shadow:0 0 9px #48e8ff}66%{color:#8bff69;text-shadow:0 0 9px #8bff69}}';document.head.append(style);}
   function organizePageInformation(){
-    const staticSelector="main .notice,main .callout,main .warning,main .success,main .info-card";
+    const staticSelector="main .notice,main .callout,main .warning,main .success,main .info-card,main .hint";
     for(const block of document.querySelectorAll(staticSelector)){
       if(block.closest("form,[hidden]")||block.matches("[role=status],[aria-live]")||/(?:^|[-_])(message|status)(?:$|[-_])/i.test(block.id||"")||/^cargando\b/i.test((block.textContent||"").trim()))continue;
       block.classList.add("molly-info-card");
@@ -90,14 +90,14 @@
     style.id="molly-global-ui-system";
     style.textContent=`
       :root{--molly-motion-fast:180ms;--molly-motion-medium:360ms;--molly-motion-slow:520ms}
-      .notice,.callout,.warning,.success,.login-note,.message,.info-card{
+      .notice,.callout,.warning,.success,.login-note,.message,.info-card,.hint{
         position:relative;max-width:100%;padding:13px 16px;border:1px solid var(--line,#ffffff20);
         border-left:3px solid var(--accent,#ff9ed2);border-radius:14px;
         background:var(--panel2,#2b1b3b);color:var(--muted,#c7b4d2);
         line-height:1.65;overflow-wrap:anywhere
       }
-      .notice strong,.callout strong,.warning strong,.success strong,.info-card strong{color:var(--ink,var(--text,#fff5ff))}
-      .notice a,.callout a,.info-card a{color:var(--accent,#ff9ed2)}
+      .notice strong,.callout strong,.warning strong,.success strong,.info-card strong,.hint strong{color:var(--ink,var(--text,#fff5ff))}
+      .notice a,.callout a,.info-card a,.hint a{color:var(--accent,#ff9ed2)}
       .molly-page-info,.molly-info-card{display:block;max-width:100%;margin-block:14px;padding:14px 17px;border-left-width:4px;box-shadow:0 8px 26px #00000016}
       .molly-page-info{width:min(100%,1120px);margin:14px auto 22px!important}
       .molly-enter{opacity:0;transform:translateY(14px) scale(.995);transition:opacity .5s ease var(--molly-enter-delay,0ms),transform .56s cubic-bezier(.2,.75,.25,1) var(--molly-enter-delay,0ms);will-change:opacity,transform}
