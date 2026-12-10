@@ -78,7 +78,6 @@ export async function initializeDatabase() {
             )
         `);
         ready = true;
-        console.log("[MOLLY][DB] PostgreSQL conectado y tablas verificadas.");
 
         await importLegacyJsonFiles();
         return true;
@@ -100,7 +99,7 @@ export async function importLegacyJsonFiles() {
         [migrationKey]
     );
     if (prior.rowCount) {
-        console.log("[MOLLY][DB] Importación inicial ya completada; no se repite.");
+
         return { imported: 0, skipped: LEGACY_JSON_FILES.length, errors: 0, alreadyCompleted: true };
     }
 
@@ -142,7 +141,6 @@ export async function importLegacyJsonFiles() {
         console.error("[MOLLY][DB] La importación queda pendiente para reintentar los archivos fallidos.");
     }
 
-    console.log(`[MOLLY][DB] Importación inicial: ${imported} importados, ${skipped} omitidos, ${errors} errores.`);
     return { imported, skipped, errors, completed: errors === 0 };
 }
 
