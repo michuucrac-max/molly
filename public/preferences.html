@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#211333"><title>Molly · Personalizar página</title><link rel="stylesheet" href="/seasonal.css?v=0.40.78">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#211333"><title>Molly · Personalizar página</title><meta name="description" content="Personalizá colores, distribución y tipografías de Molly."><link rel="stylesheet" href="/seasonal.css?v=0.42.1">
 <style>
-:root{--bg:#140d20;--panel:#21152f;--ink:#fff5ff;--muted:#c7b4d2;--line:#ffffff20;--accent:#ff9ed2}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;min-height:100vh}a{color:inherit;text-decoration:none}.wrap{width:min(760px,calc(100% - 28px));margin:auto}header{padding:18px 0;border-bottom:1px solid var(--line);background:#170f22d9;backdrop-filter:blur(12px)}.nav{display:flex;align-items:center;justify-content:space-between}.brand{font-weight:950;color:var(--accent);font-size:1.1rem}.back{color:var(--muted);font-size:.9rem}main{padding:42px 0 80px}.panel{padding:24px;border:1px solid var(--line);border-radius:22px;background:var(--panel);box-shadow:0 18px 50px #0003}h1{margin:0 0 8px;font-size:clamp(1.8rem,5vw,2.5rem)}.muted{color:var(--muted);line-height:1.6}.field{margin-top:22px}.field label{display:block;font-weight:800;margin-bottom:9px}.field select,.field input[type=color]{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:#ffffff0b;color:var(--ink);padding:10px;font:inherit}.field input[type=color]{padding:5px;height:48px}.check{display:flex;align-items:flex-start;gap:12px;padding:16px;border:1px solid var(--line);border-radius:14px;margin-top:20px}.check input{margin-top:4px;accent-color:var(--accent);width:18px;height:18px}.check small{display:block;color:var(--muted);line-height:1.5;margin-top:4px}.btn{margin-top:22px;border:0;border-radius:13px;padding:12px 18px;background:linear-gradient(110deg,#d96db4,#9473ec);color:white;font:inherit;font-weight:850;cursor:pointer}.message{margin-top:14px;color:var(--accent);min-height:24px}.preview{margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(120deg,#ffffff10,#ffffff04)}.preview strong{display:block;color:var(--accent)}#login-note{padding:16px;border-radius:12px;background:#ffffff0b;color:var(--muted);margin-top:20px}
+:root{--bg:#140d20;--panel:#21152f;--ink:#fff5ff;--muted:#c7b4d2;--line:#ffffff20;--accent:#9cbd9f}*{box-sizing:border-box}body{margin:0;background:transparent;color:var(--ink);font-family:var(--molly-font-body,system-ui,sans-serif);min-height:100vh}a{color:inherit;text-decoration:none}.wrap{width:min(760px,calc(100% - 28px));margin:auto}header{padding:18px 0;border-bottom:1px solid var(--line);background:rgba(18,36,28,.88);backdrop-filter:blur(12px)}.nav{display:flex;align-items:center;justify-content:space-between}.brand{font-weight:950;color:var(--accent);font-size:1.1rem}.back{color:var(--muted);font-size:.9rem}main{padding:42px 0 80px}.panel{padding:24px;border:1px solid var(--line);border-radius:22px;background:var(--panel);box-shadow:0 18px 50px #0003}h1{margin:0 0 8px;font-size:clamp(1.8rem,5vw,2.5rem)}.muted{color:var(--muted);line-height:1.6}.field{margin-top:22px}.field label{display:block;font-weight:800;margin-bottom:9px}.field select,.field input[type=color]{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:#ffffff0b;color:var(--ink);padding:10px;font:inherit}.field input[type=color]{padding:5px;height:48px}.check{display:flex;align-items:flex-start;gap:12px;padding:16px;border:1px solid var(--line);border-radius:14px;margin-top:20px}.check input{margin-top:4px;accent-color:var(--accent);width:18px;height:18px}.check small{display:block;color:var(--muted);line-height:1.5;margin-top:4px}.btn{margin-top:22px;border:0;border-radius:13px;padding:12px 18px;background:linear-gradient(110deg,#d96db4,#9473ec);color:white;font:inherit;font-weight:850;cursor:pointer}.message{margin-top:14px;color:var(--accent);min-height:24px}.preview{margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(120deg,#ffffff10,#ffffff04)}.preview strong{display:block;color:var(--accent)}#login-note{padding:16px;border-radius:12px;background:#ffffff0b;color:var(--muted);margin-top:20px}
 
 .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
 .settings-group{min-width:0;padding:18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#ffffff0a,#ffffff04)}
@@ -22,83 +22,101 @@
 .preview-button{grid-column:1/-1;justify-self:start;margin-top:9px;padding:9px 13px;border:0;border-radius:10px;background:var(--accent);color:#25172e;font-weight:800}
 @media(max-width:700px){.settings-grid{grid-template-columns:1fr}.settings-group.wide{grid-column:auto}.settings-group{padding:15px}}
 @media(prefers-reduced-motion:reduce){.preview-surface{transition:none!important}}
-</style><script defer src="/site-effects.js?v=0.42.0"></script></head>
+</style><script defer src="/site-effects.js?v=0.42.1"></script></head>
 <body><header><div class="wrap nav"><a class="brand" href="/">♡ Molly</a><a class="back" href="/">← Volver al inicio</a></div></header>
-<main class="wrap"><section class="panel"><div class="muted">TU PERFIL · APARIENCIA</div><h1>Personalizá tu página</h1><p class="muted">Los cambios se guardan en tu cuenta y se aplican en las páginas de Molly cuando inicies sesión.</p>
+<main class="wrap"><section class="panel"><div class="muted">TU PERFIL · APARIENCIA</div><h1>Personalizá tu página</h1><p class="muted">Los cambios se guardan en tu cuenta y se aplican en todas las páginas de Molly cuando iniciás sesión.</p>
 <div class="preview" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap"><div><strong>🎨 Galería de la comunidad</strong><span class="muted">Compartí tus ilustraciones y descubrí los fanarts destacados de Molly.</span></div><a class="btn" href="/fanarts" style="margin:0;text-decoration:none">Abrir fanarts ↗</a></div>
 <div id="login-note" hidden>Iniciá sesión con Discord para guardar tu personalización. <a href="/auth/discord" style="color:var(--accent);font-weight:800">Conectar Discord ↗</a></div>
 <div id="settings" hidden>
 <div class="settings-grid">
 <section class="settings-group"><div class="settings-head"><span>01</span><div><h2>Organización</h2><p>Definí cómo se distribuye el contenido.</p></div></div>
 <div class="field"><label for="layout">Tamaño y distribución</label><select id="layout"><option value="default">Equilibrado</option><option value="small">Pequeño</option><option value="large">Grande</option><option value="centered">Centrado</option><option value="compact">Compacto</option><option value="wide">Amplio</option><option value="secret" disabled>Especial desbloqueable</option></select><small class="muted">Controla el ancho y la distribución del contenido en páginas compatibles.</small></div>
-<div class="field"><label for="visual-style">Estilo visual global</label><select id="visual-style"><option value="default">Molly original</option><option value="minimal">Minimalista pastel</option><option value="rgb">RGB neón</option><option value="programmer">Programador / terminal</option><option value="symbolic">Simbólico (broma)</option></select><small class="muted">Cambia la apariencia general de las páginas compatibles.</small></div>
-<div class="field" id="language-wrap" hidden><label for="program-language">Lenguaje del estilo programador</label><select id="program-language"><option value="javascript">JavaScript</option><option value="python">Python</option><option value="cpp">C++</option></select><small class="muted">Solo modifica la estética de los controles.</small></div></section>
-<section class="settings-group"><div class="settings-head"><span>02</span><div><h2>Colores y ambiente</h2><p>Elegí el tono y el fondo de la página.</p></div></div>
-<div class="field"><label for="theme">Tema de la página</label><select id="theme"><option value="dark">Oscuro</option><option value="light">Claro</option></select></div>
-<div class="field"><label for="accent">Color principal</label><input id="accent" type="color" value="#ff9ed2"></div>
-<div class="field"><label for="background">Fondo de la web</label><select id="background"><option value="seasonal">Fondo de temporada</option><option value="special">Fondo ilustrado especial</option><option value="solid">Color sólido</option></select></div>
-<div class="field"><label for="particles">Estilo de partículas</label><select id="particles"><option value="seasonal">Según la estación</option><option value="soft">Destellos suaves</option><option value="rgb">Neón RGB</option><option value="hearts">Corazones flotantes</option><option value="bubbles">Burbujas mágicas</option><option value="stars">Lluvia de estrellas</option><option value="none">Sin partículas</option></select></div>
+<div class="field"><label for="visual-style">Estilo visual global</label><select id="visual-style"><option value="natural">Molly natural</option><option value="minimal">Minimalista pastel</option><option value="rgb">RGB neón</option><option value="programmer">Programador / terminal</option><option value="symbolic">Simbólico (broma)</option></select><small class="muted">Cambia la apariencia general de las páginas compatibles.</small></div>
+<div class="field" id="language-wrap" hidden><label for="program-language">Lenguaje del estilo programador</label><select id="program-language"><option value="javascript">JavaScript</option><option value="python">Python</option><option value="cpp">C++</option></select><small class="muted">Solo modifica la estética de los controles.</small></div>
+<div class="field"><label for="font-family">Fuente del texto general</label><select id="font-family"><option value="nunito">Nunito Sans · cálida y amable</option><option value="dm-sans">DM Sans · limpia y natural</option><option value="poppins">Poppins · geométrica</option><option value="manrope">Manrope · moderna</option><option value="lora">Lora · serif clásica</option><option value="playfair">Playfair Display · editorial</option></select><small class="muted">Define la tipografía de párrafos, formularios y controles.</small></div>
+<div class="field"><label for="heading-font">Fuente de títulos</label><select id="heading-font"><option value="body">La misma que el texto</option><option value="dm-sans">DM Sans</option><option value="poppins">Poppins</option><option value="space-grotesk">Space Grotesk</option><option value="lora">Lora</option><option value="playfair">Playfair Display</option></select><small class="muted">Podés combinar títulos expresivos con texto sencillo.</small></div>
+<div class="font-preview" id="font-preview"><span>VISTA PREVIA TIPOGRÁFICA</span><h3>Un mundo natural para Molly</h3><p>Un estilo cómodo para leer, descubrir y compartir en comunidad.</p></div>
+</section>
+<section class="settings-group"><div class="settings-head"><span>02</span><div><h2>Paleta y paisaje</h2><p>Un ambiente inspirado en bosques, agua y luz natural.</p></div></div>
+<div class="field"><label for="theme">Tema de la página</label><select id="theme"><option value="dark">Bosque profundo</option><option value="light">Luz natural</option></select></div>
+<div class="field"><label for="accent">Color de acento</label><input id="accent" type="color" value="#9cbd9f"></div>
+<div class="landscape-preview"><img src="https://images.unsplash.com/photo-1768802489545-8f7345fbfa3a?auto=format&amp;fit=crop&amp;w=900&amp;q=80" alt="Lago de montaña con bosque y neblina"><div><strong>Paisaje natural permanente</strong><span>Una vista tranquila de lago y montañas acompaña toda la web.</span><small>Fotografía de Jeremy Huang · <a href="https://unsplash.com/photos/a-serene-lake-surrounded-by-misty-mountains-and-evergreen-trees-vjwUdvr8rXw" target="_blank" rel="noopener noreferrer">Ver en Unsplash</a></small></div></div>
 <label class="check"><input id="ticker" type="checkbox" checked><span><strong>Mensajes animados de Molly</strong><small>Mostrar mensajes que recorren la pantalla.</small></span></label>
 </section>
 <section class="settings-group"><div class="settings-head"><span>03</span><div><h2>Movimiento y animaciones</h2><p>Personalizá la sensación de movimiento de Molly.</p></div></div>
-<div class="field"><label for="animation">Animaciones de la página</label><select id="animation"><option value="seasonal">Animación de la estación actual</option><option value="snow">Nieve suave</option><option value="petals">Pétalos flotantes</option><option value="sparkles">Destellos suaves</option><option value="none">Sin animaciones</option></select></div>
+<div class="field"><label for="animation">Animaciones de la página</label><select id="animation"><option value="soft">Transiciones suaves</option><option value="none">Sin animaciones</option></select></div>
 <div class="field"><label for="button-animation">Animaciones de botones</label><select id="button-animation"><option value="glow">Brillo suave</option><option value="pulse">Pulso</option><option value="bounce">Rebote</option><option value="none">Sin animación</option></select></div>
-<label class="check"><input id="optimization" type="checkbox"><span><strong>Modo de optimización</strong><small>Reduce partículas, fondos animados y efectos para ahorrar recursos.</small></span></label>
-<div class="preview" id="secret-style-note" hidden><strong>Estilo especial desbloqueado</strong><span class="muted">Ya podés usar la distribución, el fondo ilustrado y las partículas RGB.</span></div>
-<p class="muted" id="locked-style-note">La distribución especial sigue siendo un secreto; el fondo ilustrado y los efectos de partículas ya están disponibles.</p>
+<label class="check"><input id="optimization" type="checkbox"><span><strong>Modo de optimización</strong><small>Reduce sombras y transiciones para ahorrar recursos. El paisaje natural se conserva.</small></span></label>
+<div class="preview" id="secret-style-note" hidden><strong>Estilo especial desbloqueado</strong><span class="muted">Ya podés usar la distribución especial de contenido.</span></div>
+<p class="muted" id="locked-style-note">La distribución especial sigue siendo un secreto.</p>
 </section>
 <section class="settings-group"><div class="settings-head"><span>04</span><div><h2>Sonido</h2><p>Controlá los efectos y el ambiente musical.</p></div></div>
 <label class="check"><input id="button-sounds" type="checkbox" checked><span><strong>Sonidos de botones</strong><small>Sonidos discretos al pulsar botones, enlaces y controles.</small></span></label>
 <div class="field"><label for="sound-volume">Volumen de efectos de sonido</label><input id="sound-volume" type="range" min="0" max="100" step="1" value="55"><small class="muted" id="sound-volume-value">55%</small></div>
 <label class="check"><input id="key-sounds" type="checkbox"><span><strong>Sonidos de teclado</strong><small>Un tono suave al pulsar teclas fuera de los campos de escritura.</small></span></label>
-<label class="check"><input id="season-music" type="checkbox"><span><strong>Música instrumental ambiental</strong><small>Música instrumental según la estación; comienza después de una interacción.</small></span></label>
+
 </section>
 <section class="settings-group settings-preview wide"><div class="settings-head"><span>05</span><div><h2>Vista previa</h2><p>Una muestra de los colores y el estilo seleccionados.</p></div></div>
-<div class="preview-surface" id="preferences-preview"><span class="preview-dot"></span><strong id="preview-title">♡ Molly</strong><p id="preview-description">Tu espacio, a tu manera.</p><button type="button" class="preview-button" id="preview-button">Botón de ejemplo</button></div>
+<div class="preview-surface" id="preferences-preview"><span class="preview-dot"></span><strong id="preview-title">♡ Molly</strong><p id="preview-description">Un espacio natural, con una tipografía que te representa.</p><button type="button" class="preview-button" id="preview-button">Botón de ejemplo</button></div>
 </section>
 </div>
 <div class="settings-bottom"><button class="btn" id="save" type="button">Guardar personalización</button><div class="message" id="message" role="status"></div></div>
 </div></section></main>
 <script>
 const $=id=>document.getElementById(id);let csrf="",currentUserId="";
+const fontMap={nunito:'"Nunito Sans",Nunito,ui-sans-serif,system-ui,sans-serif',"dm-sans":'"DM Sans",ui-sans-serif,system-ui,sans-serif',poppins:'Poppins,ui-sans-serif,system-ui,sans-serif',manrope:'Manrope,ui-sans-serif,system-ui,sans-serif',lora:'Lora,Georgia,serif',playfair:'"Playfair Display",Georgia,serif',"space-grotesk":'"Space Grotesk",ui-sans-serif,system-ui,sans-serif'};
+function updateFontPreview(){
+ const body=$("font-family").value,heading=$("heading-font").value;
+ const bodyFont=fontMap[body]||fontMap.nunito,titleFont=heading==="body"?bodyFont:(fontMap[heading]||fontMap["dm-sans"]);
+ const sample=$("font-preview");sample.style.setProperty("--sample-body-font",bodyFont);sample.style.setProperty("--sample-heading-font",titleFont);
+ $("preferences-preview").style.fontFamily=bodyFont;$("preview-title").style.fontFamily=titleFont;$("preview-description").style.fontFamily=bodyFont;
+ sample.querySelector("h3").style.fontFamily=titleFont;sample.querySelector("p").style.fontFamily=bodyFont;
+}
 function apply(p){
-  $("button-sounds").checked=p.buttonSounds!==false;
-  $("key-sounds").checked=p.keySounds===true;
-  $("season-music").checked=p.seasonMusic===true;
-  $("sound-volume").value=Math.round((p.soundVolume??.55)*100);$("sound-volume-value").textContent=$("sound-volume").value+"%";
-  $("visual-style").value=p.visualStyle||"default";
-  $("program-language").value=p.programLanguage||"javascript";
-  $("language-wrap").hidden=$("visual-style").value!=="programmer";
-  $("locked-style-note").hidden=Boolean(p.secretReward);
-  $("layout").querySelector('option[value="secret"]').disabled=!p.secretReward;
-  $("background").querySelector('option[value="special"]').disabled=false;
-  $("particles").querySelector('option[value="rgb"]').disabled=false;
-  $("layout").value=p.layout||"default";$("background").value=p.background||"seasonal";
-  $("particles").value=p.particles||"seasonal";$("ticker").checked=p.ticker!==false;
-  $("secret-style-note").hidden=!p.secretReward;$("accent").value=p.accent||"#ff9ed2";
-  $("theme").value=p.theme||"dark";$("animation").value=p.animation||"seasonal";
-  $("button-animation").value=p.buttonAnimation||"glow";$("optimization").checked=Boolean(p.optimization);
-  const root=document.documentElement;
-  root.dataset.particles=p.particles||"seasonal";root.dataset.ticker=p.ticker===false?"false":"true";
-  root.dataset.theme=$("theme").value;root.dataset.visualStyle=$("visual-style").value;root.dataset.style=$("visual-style").value;
-  root.dataset.programLanguage=$("program-language").value;
-  root.style.setProperty("--accent",$("accent").value);root.style.colorScheme=$("theme").value==="light"?"light":"dark";
-  root.dataset.animation=$("animation").value;root.dataset.optimization=$("optimization").checked?"true":"false";
-  root.dataset.buttonAnimation=$("button-animation").value;root.dataset.layout=p.layout||"default";
-  root.dataset.background=p.background||"seasonal";root.dataset.rgb=p.particles==="rgb"?"true":"false";
-  root.dataset.secretReward=p.secretReward?"true":"false";
-  try{if(currentUserId)localStorage.setItem("molly_visual_preferences_v1:"+currentUserId,JSON.stringify(p));}catch{}
-  window.dispatchEvent(new CustomEvent("molly:preferences",{detail:{buttons:p.buttonSounds!==false,keys:p.keySounds===true,music:p.seasonMusic===true,volume:Number(p.soundVolume??.55),style:p.visualStyle||"default",language:p.programLanguage||"javascript"}}));
+ $("button-sounds").checked=p.buttonSounds!==false;$("key-sounds").checked=p.keySounds===true;
+ $("sound-volume").value=Math.round((p.soundVolume??.55)*100);$("sound-volume-value").textContent=$("sound-volume").value+"%";
+ $("visual-style").value=p.visualStyle==="default"?"natural":(p.visualStyle||"natural");
+ $("program-language").value=p.programLanguage||"javascript";$("language-wrap").hidden=$("visual-style").value!=="programmer";
+ $("locked-style-note").hidden=Boolean(p.secretReward);$("layout").querySelector('option[value="secret"]').disabled=!p.secretReward;
+ $("layout").value=p.layout||"default";$("ticker").checked=p.ticker!==false;
+ $("secret-style-note").hidden=!p.secretReward;$("accent").value=p.accent||"#9cbd9f";
+ $("theme").value=p.theme||"dark";$("animation").value=p.animation==="none"?"none":"soft";
+ $("button-animation").value=p.buttonAnimation||"glow";$("optimization").checked=Boolean(p.optimization);
+ $("font-family").value=p.fontFamily||"nunito";$("heading-font").value=p.headingFont||"dm-sans";
+ const root=document.documentElement;
+ root.dataset.ticker=p.ticker===false?"false":"true";root.dataset.theme=$("theme").value;
+ root.dataset.visualStyle=$("visual-style").value;root.dataset.style=$("visual-style").value;root.dataset.programLanguage=$("program-language").value;
+ root.style.setProperty("--accent",$("accent").value);root.style.colorScheme=$("theme").value==="light"?"light":"dark";
+ root.dataset.animation=$("animation").value;root.dataset.optimization=$("optimization").checked?"true":"false";
+ root.dataset.buttonAnimation=$("button-animation").value;root.dataset.layout=p.layout||"default";
+ root.dataset.background="natural";root.dataset.particles="none";root.dataset.rgb="false";
+ root.dataset.fontFamily=$("font-family").value;root.dataset.headingFont=$("heading-font").value;
+ try{if(currentUserId)localStorage.setItem("molly_visual_preferences_v1:"+currentUserId,JSON.stringify({...p,background:"natural",particles:"none",fontFamily:$("font-family").value,headingFont:$("heading-font").value,seasonMusic:false}));}catch{}
+ window.dispatchEvent(new CustomEvent("molly:preferences",{detail:{buttons:p.buttonSounds!==false,keys:p.keySounds===true,music:false,volume:Number(p.soundVolume??.55),style:$("visual-style").value,language:$("program-language").value,fontFamily:$("font-family").value,headingFont:$("heading-font").value}}));
+ updateFontPreview();
 }
 $("accent").addEventListener("input",()=>document.documentElement.style.setProperty("--accent",$("accent").value));
-async function init(){try{const me=await fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json());if(!me.authenticated){$("login-note").hidden=false;return;}currentUserId=String(me.user?.id||"");csrf=me.csrfToken;try{if(localStorage.getItem("molly_secret_reward_pending")==="1"){const claim=await fetch("/api/preferences/claim-secret-reward",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify({source:"riddle"})});if(claim.ok)localStorage.removeItem("molly_secret_reward_pending");}}catch{}const p=await fetch("/api/preferences",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json());apply(p);$("settings").hidden=false;}catch{$("login-note").hidden=false;}}
-$("save").addEventListener("click",async()=>{const payload={accent:$("accent").value,theme:$("theme").value,animation:$("animation").value,buttonAnimation:$("button-animation").value,optimization:$("optimization").checked,layout:$("layout").value,background:$("background").value,particles:$("particles").value,ticker:$("ticker").checked,buttonSounds:$("button-sounds").checked,visualStyle:$("visual-style").value,programLanguage:$("program-language").value,keySounds:$("key-sounds").checked,seasonMusic:$("season-music").checked,soundVolume:Number($("sound-volume").value)/100};try{const r=await fetch("/api/preferences",{method:"PUT",credentials:"same-origin",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw new Error(d.error||"No se pudo guardar.");apply(d);$("message").textContent="✓ Tu personalización quedó guardada. Actualizando la vista…";setTimeout(()=>location.reload(),650);}catch(e){$("message").textContent=e.message;}});
+async function init(){
+ try{
+  const me=await fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json());
+  if(!me.authenticated){$("login-note").hidden=false;return;}
+  currentUserId=String(me.user?.id||"");csrf=me.csrfToken||"";
+  try{if(localStorage.getItem("molly_secret_reward_pending")==="1"){const claim=await fetch("/api/preferences/claim-secret-reward",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify({source:"riddle"})});if(claim.ok)localStorage.removeItem("molly_secret_reward_pending");}}catch{}
+  const p=await fetch("/api/preferences",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json());apply(p);$("settings").hidden=false;
+ }catch{$("login-note").hidden=false;}
+}
+$("save").addEventListener("click",async()=>{
+ const payload={accent:$("accent").value,theme:$("theme").value,animation:$("animation").value,buttonAnimation:$("button-animation").value,optimization:$("optimization").checked,layout:$("layout").value,background:"natural",particles:"none",ticker:$("ticker").checked,buttonSounds:$("button-sounds").checked,visualStyle:$("visual-style").value,programLanguage:$("program-language").value,fontFamily:$("font-family").value,headingFont:$("heading-font").value,keySounds:$("key-sounds").checked,seasonMusic:false,soundVolume:Number($("sound-volume").value)/100};
+ try{const r=await fetch("/api/preferences",{method:"PUT",credentials:"same-origin",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw new Error(d.error||"No se pudo guardar.");apply(d);$("message").textContent="✓ Tu personalización quedó guardada. Actualizando la vista…";setTimeout(()=>location.reload(),650);}catch(e){$("message").textContent=e.message;}
+});
 $("visual-style").addEventListener("change",()=>{$("language-wrap").hidden=$("visual-style").value!=="programmer";});
 $("sound-volume").addEventListener("input",()=>{$("sound-volume-value").textContent=$("sound-volume").value+"%";});
 $("accent").addEventListener("input",()=>{$("preferences-preview").style.setProperty("--accent",$("accent").value);});
-["theme","visual-style","layout","animation","button-animation"].forEach(id=>$(id).addEventListener("change",()=>{const box=$("preferences-preview");box.dataset.theme=$("theme").value;box.dataset.style=$("visual-style").value;box.dataset.layout=$("layout").value;box.dataset.animation=$("animation").value;box.dataset.buttonAnimation=$("button-animation").value;$("preview-description").textContent=[$("theme").selectedOptions[0].text,$("visual-style").selectedOptions[0].text,$("layout").selectedOptions[0].text].join(" · ");}));
-
+["theme","visual-style","layout","animation","button-animation","font-family","heading-font"].forEach(id=>$(id).addEventListener("change",()=>{
+ const box=$("preferences-preview");box.dataset.theme=$("theme").value;box.dataset.style=$("visual-style").value;box.dataset.layout=$("layout").value;box.dataset.animation=$("animation").value;box.dataset.buttonAnimation=$("button-animation").value;
+ $("preview-description").textContent=[$("theme").selectedOptions[0].text,$("visual-style").selectedOptions[0].text,$("layout").selectedOptions[0].text].join(" · ");updateFontPreview();
+}));
 init();
-</script>  <script src="/seasonal.js?v=0.42.0" defer></script>
-<script defer src="/global-nav.js?v=0.42.0"></script>
+</script>  <script src="/seasonal.js?v=0.42.1" defer></script>
+<script defer src="/global-nav.js?v=0.42.1"></script>
 </body></html>
