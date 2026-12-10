@@ -69,7 +69,7 @@
     for(const main of mains){
       const leading=[...main.children].find(child=>child.matches(".hero,.head,.page-head,.intro"));
       const movable=[...main.children].filter(child=>child.classList.contains("molly-info-card")&&!child.dataset.mollyInfoPosition&&!child.matches("[role=status],[aria-live]"));
-      if(movable.length>1){
+      if(movable.length){
         let stack=main.querySelector(":scope > .molly-page-info-stack");
         if(!stack){stack=document.createElement("div");stack.className="molly-page-info-stack";if(leading?.parentElement===main)leading.insertAdjacentElement("afterend",stack);else main.insertBefore(stack,main.firstElementChild);}
         movable.forEach(block=>stack.append(block));
