@@ -24,7 +24,6 @@ export async function loadPrefixConfig() {
       const stored = await getStoredJson("prefix-config.json", null);
       if (stored) {
         config = normalize(stored);
-        console.log("[MOLLY] Prefijos cargados desde PostgreSQL.");
         return config;
       }
     }
