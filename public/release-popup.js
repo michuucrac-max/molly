@@ -2,7 +2,7 @@
 "use strict";
 const VERSION="0.42.4";
 function releaseKey(data){return "molly_release_seen_"+String(data?.version||VERSION);}
-let latestData={version:VERSION,title:"Organizador visual de perfiles",description:"Molly adopta paisajes naturales permanentes y una paleta orgánica. Ahora podés elegir fuentes distintas para textos y títulos; la portada y Molly Bots también fueron renovados."};
+let latestData={version:VERSION,title:"Organizador visual de perfiles",description:"Ahora podés ordenar y redimensionar los cuadros de tu perfil, y elegir la posición del banner y el avatar."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
