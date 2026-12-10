@@ -1,8 +1,6 @@
 {
-  "guildId": "1570198645440127119",
   "chatRevival": {
     "enabled": true,
-    "roleId": "1570462906192232591",
     "inactiveMinutes": 90,
     "message": "Mmmm, parece que este servidor está un poco tranquilo... ¡Necesitamos revivir el chat! {role}"
   },
