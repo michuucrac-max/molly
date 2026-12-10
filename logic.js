@@ -401,14 +401,13 @@ function saveProfiles() {
 export async function initializeProfiles() {
     profiles.users ||= {};
     if (profileLoadedFromDatabase) {
-        console.log("[MOLLY] 🐘 Perfiles cargados desde PostgreSQL.");
+
         return;
     }
 
-    console.log("[MOLLY] 💾 No había perfiles en PostgreSQL; se conserva el respaldo local.");
     if (isDatabaseReady()) {
         await setStoredJson("profile.json", profiles);
-        console.log("[MOLLY][DB] Respaldo local de perfiles migrado a PostgreSQL.");
+
     }
 }
 
