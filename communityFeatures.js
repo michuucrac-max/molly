@@ -90,23 +90,42 @@ const pendingCommunityWrites = new Map();
 export async function flushCommunityStorage() {
   await Promise.all([...pendingCommunityWrites.values()]);
 }
-function atomicJsonWrite(file, data, key) {
+function writeLocalJsonSnapshot(file, data) {
   const temp = file + ".tmp";
   const backup = file + ".bak";
+  fs.writeFileSync(temp, JSON.stringify(data, null, 2), "utf8");
+  if (fs.existsSync(file) && (!fs.existsSync(backup) || Date.now() - fs.statSync(backup).mtimeMs > 86400000)) {
+    fs.copyFileSync(file, backup);
+  }
+  fs.renameSync(temp, file);
+}
+function atomicJsonWrite(file, data, key) {
+  const snapshot = structuredClone(data);
+  if (isDatabaseReady()) {
+    // PostgreSQL es la fuente principal. No reescribir JSON versionados del
+    // repositorio en cada cambio del dashboard: eso bloqueaba git pull en Altare.
+    const previous = pendingCommunityWrites.get(key) || Promise.resolve();
+    const next = previous.catch(() => {}).then(async () => {
+      try {
+        await setStoredJson(key, snapshot);
+      } catch (error) {
+        // Respaldo local únicamente si PostgreSQL deja de estar disponible.
+        try { writeLocalJsonSnapshot(file, snapshot); }
+        catch (fallbackError) {
+          console.error("[MOLLY] No se pudo crear el respaldo local de " + key + ":", fallbackError.message);
+        }
+        throw error;
+      }
+    });
+    pendingCommunityWrites.set(key, next);
+    next.catch(error => console.error("[MOLLY][DB] Error guardando " + key + ":", error.message));
+    return;
+  }
   try {
-    fs.writeFileSync(temp, JSON.stringify(data, null, 2), "utf8");
-    if (fs.existsSync(file) && (!fs.existsSync(backup) || Date.now() - fs.statSync(backup).mtimeMs > 86400000)) fs.copyFileSync(file, backup);
-    fs.renameSync(temp, file);
-    if (isDatabaseReady()) {
-      const snapshot = structuredClone(data);
-      const previous = pendingCommunityWrites.get(key) || Promise.resolve();
-      const next = previous.catch(() => {}).then(() => setStoredJson(key, snapshot));
-      pendingCommunityWrites.set(key, next);
-      next.catch(error => console.error("[MOLLY][DB] Error guardando " + key + ":", error.message));
-    }
+    writeLocalJsonSnapshot(file, snapshot);
   } catch (error) {
-    try { if (fs.existsSync(temp)) fs.unlinkSync(temp); } catch {}
-    console.error("[MOLLY] Error guardando base de datos:", error);
+    try { if (fs.existsSync(file + ".tmp")) fs.unlinkSync(file + ".tmp"); } catch {}
+    console.error("[MOLLY] Error guardando respaldo local " + key + ":", error.message);
   }
 }
 function saveConfig() { setCommunityXpConfig(config); atomicJsonWrite(CONFIG_PATH, config, "community-config.json"); }
@@ -1795,32 +1814,10 @@ async function fetchExistingBotMessages(channel, client, predicate, limit = 1000
 
 export async function cleanupDiscordPublications(client) {
   if (!client?.user) return false;
-  const targets = [
-    { id: String(process.env.MOLLY_DOCS_CHANNEL_ID || "1578938347261534218"), kind: "docs" },
-    { id: "1579129518596296774", kind: "news" }
-  ];
-  let complete = true;
-  for (const target of targets) {
-    const channel = await client.channels.fetch(target.id).catch(error => {
-      console.warn("[MOLLY][PUBLICATIONS] No se pudo consultar el canal " + target.id + ":", error.message);
-      return null;
-    });
-    if (!channel?.isTextBased?.() || !channel.messages?.fetch) continue;
-    const matches = await fetchExistingBotMessages(channel, client, message => {
-      const embedText = (message.embeds || []).map(embed =>
-        String(embed.title || "") + " " + String(embed.description || "") + " " + String(embed.footer?.text || "")
-      ).join(" ");
-      const content = String(message.content || "") + " " + embedText;
-      if (target.kind === "docs") return /documentación oficial|documentacion oficial|guía oficial|guia oficial|manual de molly/i.test(content);
-      return /MOLLY_INFO_PUBLICATION|molly.*(información|informacion|novedades|actualización|actualizacion|versión|version)|información oficial|informacion oficial|novedades oficiales/i.test(content);
-    }, 3000);
-    for (const message of matches) {
-      try { await message.delete(); }
-      catch (error) { complete = false; console.warn("[MOLLY][PUBLICATIONS] No se pudo retirar el mensaje " + message.id + ":", error.message); }
-    }
-    console.log("[MOLLY][PUBLICATIONS] Retirados " + matches.length + " mensajes antiguos (" + target.kind + ") en " + target.id + ".");
-  }
-  return complete;
+  // La documentación y el historial de novedades viven en la web. No consultar
+  // IDs de canales históricos que ya pueden no existir en los servidores.
+  console.info("[MOLLY][PUBLICATIONS] Documentación y novedades gestionadas exclusivamente desde la web; se omite la consulta de canales antiguos de Discord.");
+  return true;
 }
 
 export async function handleDashboardInteraction(interaction) {
@@ -2801,16 +2798,44 @@ export function getBumpReminderStatus(guildId) {
 }
 
 export async function checkBumpReminder(client, guildId, guildState = getGuildState(guildId)) {
-  if (!config.bump.enabled || !guildState.lastBumpAt || !guildState.lastBumpChannelId) return;
-  const dueAt = Number(guildState.lastBumpAt) + config.bump.reminderMinutes * 60_000;
-  if (Date.now() < dueAt || guildState.bumpReminderSentFor === guildState.lastBumpAt) return;
-  try {
-    const channel = await client.channels.fetch(guildState.lastBumpChannelId);
-    if (!channel?.isTextBased()) return;
-    await channel.send(applyPlaceholders(config.bump.message, channel.guild, channel));
-    guildState.bumpReminderSentFor = guildState.lastBumpAt;
+  if (config.bump?.enabled === false || !guildState.lastBumpAt || !guildState.lastBumpChannelId) return;
+  const reminderMinutes = Math.max(1, Number(config.bump?.reminderMinutes) || 120);
+  const bumpAt = guildState.lastBumpAt;
+  const dueAt = Number(bumpAt) + reminderMinutes * 60_000;
+  if (!Number.isFinite(dueAt) || Date.now() < dueAt || guildState.bumpReminderSentFor === bumpAt) return;
+
+  const markAsHandled = () => {
+    guildState.bumpReminderSentFor = bumpAt;
     saveState();
-  } catch (error) { console.error(`[MOLLY] Error enviando recordatorio de bump en ${guildId}:`, error); }
+  };
+  const guild = client.guilds.cache.get(String(guildId));
+  if (!guild) return;
+
+  try {
+    // Consultar el canal desde el servidor propietario evita intentar enviar
+    // recordatorios a IDs obsoletos o pertenecientes a otra comunidad.
+    const channel = await guild.channels.fetch(String(guildState.lastBumpChannelId));
+    if (!channel?.isTextBased()) {
+      markAsHandled();
+      console.warn(`[MOLLY][BUMP] Recordatorio omitido en ${guildId}: el canal configurado ya no es un canal de texto válido.`);
+      return;
+    }
+    await channel.send(applyPlaceholders(config.bump.message, guild, channel));
+    markAsHandled();
+  } catch (error) {
+    const permanentChannelError =
+      ["10003", "50001", "50013"].includes(String(error?.code || "")) ||
+      [403, 404].includes(Number(error?.status));
+
+    if (permanentChannelError) {
+      // No repetir el mismo error cada 30 segundos. El siguiente bump genera
+      // una marca nueva y permite volver a intentar con el canal actualizado.
+      markAsHandled();
+      console.warn(`[MOLLY][BUMP] Recordatorio omitido en ${guildId}; canal inexistente o sin acceso (${error?.code || error?.status || "Discord"}).`);
+      return;
+    }
+    console.error(`[MOLLY] Error temporal enviando recordatorio de bump en ${guildId}:`, error);
+  }
 }
 
 export function isSlashCommandEnabled(guildId, commandName) {
