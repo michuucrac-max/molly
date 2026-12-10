@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.41.8";
+const VERSION="0.41.9";
 function releaseKey(data){return "molly_release_seen_"+String(data?.version||VERSION);}
-let latestData={version:VERSION,title:"Almacenamiento y recordatorios corregidos",description:"Molly evita que la configuración de comunidad bloquee las actualizaciones automáticas, deja de repetir errores de canales de bump eliminados y ya no consulta canales antiguos de documentación y novedades."};
+let latestData={version:VERSION,title:"Perfiles multimedia y experiencia visual mejorada",description:"Los perfiles admiten avatares de vídeo con vista previa; los bloques informativos y las animaciones se organizan mejor en todas las páginas, y la consola deja de mostrar actividad rutinaria del servidor."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
@@ -21,7 +21,7 @@ function show(data,force=false){
  pinned.append(pinnedTitle,pinnedText);
  const releaseMessage=document.createElement("div");releaseMessage.textContent=data.description||"Hay mejoras nuevas disponibles.";releaseMessage.style.cssText="padding:0 0 8px;white-space:pre-line";
  description.append(pinned,releaseMessage);
- const docsLink=document.createElement("a");docsLink.href="/help#release-0418";docsLink.textContent="Ver cambios y ejemplos en la documentación";docsLink.style.cssText="display:block;width:fit-content;max-width:100%;margin:4px 0 16px;color:var(--accent,#ff9ed2);font-weight:800;text-decoration:none;overflow-wrap:anywhere";
+ const docsLink=document.createElement("a");docsLink.href="/help#release-0419";docsLink.textContent="Ver cambios y ejemplos en la documentación";docsLink.style.cssText="display:block;width:fit-content;max-width:100%;margin:4px 0 16px;color:var(--accent,#ff9ed2);font-weight:800;text-decoration:none;overflow-wrap:anywhere";
  const close=document.createElement("button");close.type="button";close.textContent="¡Entendido!";close.style.cssText="display:block;width:100%;min-height:46px;margin-top:8px;border:0;border-radius:13px;background:linear-gradient(110deg,var(--accent,#d96db4),var(--accent2,#9473ec));color:white;font:inherit;font-weight:850;cursor:pointer";
  close.addEventListener("click",()=>{try{localStorage.setItem(key,"1");}catch{}backdrop.remove();});
  backdrop.addEventListener("click",e=>{if(e.target===backdrop)close.click();});
@@ -29,7 +29,7 @@ function show(data,force=false){
 }
 window.MollyReleaseNews={open:()=>show(latestData,true)};
 async function init(){
- let data={version:VERSION,title:"Almacenamiento y recordatorios corregidos",description:`• PostgreSQL conserva la configuración comunitaria sin reescribir los archivos versionados del repositorio.
+ let data={version:VERSION,title:"Perfiles multimedia y experiencia visual mejorada",description:`• PostgreSQL conserva la configuración comunitaria sin reescribir los archivos versionados del repositorio.
 • Los recordatorios de bump dejan de repetir errores cuando el canal ya no existe o Molly perdió acceso.
 • La documentación y las novedades se administran exclusivamente desde la web; Molly ya no consulta canales históricos de Discord.
 • Se añade un marcador de compilación para distinguir el código actualizado del proceso anterior.`};
