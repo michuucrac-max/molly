@@ -23,7 +23,6 @@
       ".molly-nav-trigger .chevron{font-size:.75rem;opacity:.75;transition:transform .18s}",
       ".molly-nav-trigger[aria-expanded=true] .chevron{transform:rotate(180deg)}",
       ".molly-nav-menu{position:absolute;top:calc(100% + 9px);left:0;z-index:1003;min-width:220px;padding:7px;border:1px solid #ffffff30;border-radius:15px;background:#21152f;box-shadow:0 18px 50px #000b;backdrop-filter:blur(20px)}",
-      ".molly-nav-group[data-nav-group=legal] .molly-nav-menu{left:auto;right:0}",
       ".molly-nav-menu[hidden],.molly-profile-menu[hidden],.molly-profile-menu [hidden]{display:none!important}",
       ".molly-nav-menu a{display:flex;align-items:center;gap:9px;width:100%;padding:10px 11px;border-radius:9px;color:#fff5ff;text-decoration:none;font-size:.88rem;font-weight:650}",
       ".molly-nav-menu a:hover{background:#ffffff15}",
@@ -72,13 +71,8 @@
           '</div>',
         '</div>',
         '<a href="/help" data-section="help">Ayuda</a>',
-        '<div class="molly-nav-group" data-nav-group="legal">',
-          '<button class="molly-nav-trigger" id="molly-legal-toggle" type="button" aria-expanded="false" aria-controls="molly-legal-menu">Legal <span class="chevron" aria-hidden="true">⌄</span></button>',
-          '<div class="molly-nav-menu" id="molly-legal-menu" hidden>',
-            '<a href="/terms">📄 Términos de servicio</a>',
-            '<a href="/privacy">🔒 Política de privacidad</a>',
-          '</div>',
-        '</div>',
+        '<a href="/terms" data-section="terms">Términos</a>',
+        '<a href="/privacy" data-section="privacy">Privacidad</a>',
         '<a href="/#novedades" id="molly-open-news">Novedades</a>',
       '</div>',
       '<div class="molly-profile">',
@@ -120,18 +114,17 @@
     : currentPath.startsWith("/servers") ? "servers"
     : currentPath.startsWith("/bots") ? "bots"
     : currentPath.startsWith("/economy") ? "economy"
-    : currentPath.startsWith("/help") ? "help" : "";
+    : currentPath.startsWith("/help") ? "help"
+    : currentPath.startsWith("/terms") ? "terms"
+    : currentPath.startsWith("/privacy") ? "privacy" : "";
   const exploreActive = ["servers", "bots", "economy"].includes(activeSection);
-  const legalActive = currentPath.startsWith("/terms") || currentPath.startsWith("/privacy");
   const activeLink = header.querySelector('.molly-global-links a[data-section="' + activeSection + '"]');
   if (activeLink) activeLink.setAttribute("aria-current", "page");
   if (exploreActive) header.querySelector('[data-nav-group="explore"]')?.classList.add("is-active");
-  if (legalActive) header.querySelector('[data-nav-group="legal"]')?.classList.add("is-active");
   if (activeSection === "home") header.querySelector(".molly-global-brand")?.setAttribute("aria-current", "page");
 
   const dropdowns = [
-    { trigger: document.getElementById("molly-explore-toggle"), menu: document.getElementById("molly-explore-menu") },
-    { trigger: document.getElementById("molly-legal-toggle"), menu: document.getElementById("molly-legal-menu") }
+    { trigger: document.getElementById("molly-explore-toggle"), menu: document.getElementById("molly-explore-menu") }
   ];
   const closeDropdowns = () => dropdowns.forEach(({ trigger, menu }) => {
     if (!trigger || !menu) return;
