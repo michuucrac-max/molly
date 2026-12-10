@@ -649,6 +649,30 @@ client.on(
         const args = parts;
 
         if (!commandName) return;
+        if (!message.guild) {
+            if (["market","mercado"].includes(commandName)) {
+                await message.reply("El mercado nocturno necesita un servidor configurado.");
+                return;
+            }
+            try {
+                if (await handleRacePrefix(message, commandName, args)) return;
+                if (await handleEconomyPrefix(message, commandName, args)) return;
+                const dmSafeCommands = new Set([
+                    "help","ayuda","profile","perfil","tip","thought","consejo",
+                    "fileurl","upload","uploadfile","imageurl","imagen","img",
+                    "placeholders","placeholder","variables"
+                ]);
+                if (!dmSafeCommands.has(commandName)) {
+                    await message.reply("En mensajes directos están disponibles ayuda, perfil, actividades económicas y razas. Usa m;help para empezar.");
+                    return;
+                }
+                await handleCommand(message, commandName, args);
+            } catch (error) {
+                console.error("[MOLLY][DM][PREFIX] Error ejecutando comando:", error);
+                await message.reply("No pude completar ese comando. Probá m;help para ver las opciones disponibles.").catch(() => {});
+            }
+            return;
+        }
         if (["tickets", "ticket"].includes(commandName)) { await message.reply("🎟️ Para administrar tickets abre **/dashboard → Tickets**."); return; }
         if (["prefix", "prefijo"].includes(commandName)) { await message.reply("⚙️ Para administrar el prefijo abre **/dashboard → General → Prefijo del servidor**."); return; }
 
