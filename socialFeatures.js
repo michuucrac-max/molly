@@ -70,21 +70,6 @@ function ensureSocial(userId) {
   p.backgroundColor = String(p.backgroundColor || "120D1B").replace(/^#/, "");
   if (!/^[0-9a-f]{6}$/i.test(p.backgroundColor)) p.backgroundColor = "120D1B";
   p.backgroundUrl = String(p.backgroundUrl || "").trim();
-  p.backgroundTransparent = Boolean(p.backgroundTransparent);
-  p.profileFont = ["nunito","dm-sans","poppins","manrope","lora","playfair","space-grotesk"].includes(p.profileFont) ? p.profileFont : "nunito";
-  p.profileTextStyle = ["balanced","editorial","rounded","minimal"].includes(p.profileTextStyle) ? p.profileTextStyle : "balanced";
-  p.profileLayout = ["left","center","right","side"].includes(p.profileLayout) ? p.profileLayout : "left";
-  const layoutIds=["profile","economy-card","race-card","profile-details","composer-section","updates-section"];
-  const order=Array.isArray(p.profileGridOrder)?p.profileGridOrder.filter(id=>layoutIds.includes(id)):[];
-  p.profileGridOrder=[...new Set(order),...layoutIds.filter(id=>!order.includes(id))];
-  const defaults={"profile":"large","economy-card":"medium","race-card":"large","profile-details":"large","composer-section":"medium","updates-section":"large"};
-  p.profileGridSizes=p.profileGridSizes&&typeof p.profileGridSizes==="object"?p.profileGridSizes:{};
-  for(const id of layoutIds)p.profileGridSizes[id]=["small","medium","large"].includes(p.profileGridSizes[id])?p.profileGridSizes[id]:defaults[id];
-  const gridFonts=["inherit","nunito","dm-sans","poppins","manrope","lora","playfair","space-grotesk"];
-  p.profileGridFonts=p.profileGridFonts&&typeof p.profileGridFonts==="object"&&!Array.isArray(p.profileGridFonts)?p.profileGridFonts:{};
-  for(const id of layoutIds)p.profileGridFonts[id]=gridFonts.includes(p.profileGridFonts[id])?p.profileGridFonts[id]:"inherit";
-  p.profileBannerPosition=["top","bottom","left","right","background","hidden"].includes(p.profileBannerPosition)?p.profileBannerPosition:"top";
-  p.profileAvatarPosition=["overlap","top","left","right"].includes(p.profileAvatarPosition)?p.profileAvatarPosition:"overlap";
   p.followers = Array.isArray(p.followers) ? p.followers : [];
   p.following = Array.isArray(p.following) ? p.following : [];
   p.updates = Array.isArray(p.updates) ? p.updates.slice(-20) : [];
@@ -107,7 +92,7 @@ export function getSocialIdentity(userId) {
 }
 export function getSocialProfile(userId) {
   const p = ensureSocial(userId);
-  return { bio: p.bio, status: p.status, color: p.color, backgroundColor: p.backgroundColor, backgroundTransparent: Boolean(p.backgroundTransparent), backgroundUrl: p.backgroundUrl, avatarUrl: p.avatarUrl, bannerUrl: p.bannerUrl, theme: p.theme || "rose", layout: p.layout || "classic", profileFont: p.profileFont || "nunito", profileTextStyle: p.profileTextStyle || "balanced", profileLayout: p.profileLayout || "left", profileGridOrder:[...p.profileGridOrder],profileGridSizes:{...p.profileGridSizes},profileGridFonts:{...p.profileGridFonts},profileBannerPosition:p.profileBannerPosition,profileAvatarPosition:p.profileAvatarPosition,
+  return { bio: p.bio, status: p.status, color: p.color, backgroundColor: p.backgroundColor, backgroundTransparent: Boolean(p.backgroundTransparent), backgroundUrl: p.backgroundUrl, avatarUrl: p.avatarUrl, bannerUrl: p.bannerUrl, theme: p.theme || "rose", layout: p.layout || "classic",
     followers: p.followers.length, following: p.following.length, nameplate: { ...p.nameplate } };
 }
 export function updateSocialProfile(userId, fields = {}) {
@@ -126,24 +111,9 @@ export function updateSocialProfile(userId, fields = {}) {
   const nameplateEnabled = fields.nameplateEnabled === undefined ? p.nameplate.enabled : Boolean(fields.nameplateEnabled);
   const theme = ["rose","lavender","midnight","mint"].includes(String(fields.theme ?? p.theme ?? "rose")) ? String(fields.theme ?? p.theme ?? "rose") : "rose";
   const layout = ["classic","centered","compact"].includes(String(fields.layout ?? p.layout ?? "classic")) ? String(fields.layout ?? p.layout ?? "classic") : "classic";
-  const profileFont = ["nunito","dm-sans","poppins","manrope","lora","playfair","space-grotesk"].includes(String(fields.profileFont ?? p.profileFont ?? "nunito")) ? String(fields.profileFont ?? p.profileFont ?? "nunito") : "nunito";
-  const profileTextStyle = ["balanced","editorial","rounded","minimal"].includes(String(fields.profileTextStyle ?? p.profileTextStyle ?? "balanced")) ? String(fields.profileTextStyle ?? p.profileTextStyle ?? "balanced") : "balanced";
-  const profileLayout = ["left","center","right","side"].includes(String(fields.profileLayout ?? p.profileLayout ?? "left")) ? String(fields.profileLayout ?? p.profileLayout ?? "left") : "left";
-  const layoutIds=["profile","economy-card","race-card","profile-details","composer-section","updates-section"];
-  const rawOrder=Array.isArray(fields.profileGridOrder)?fields.profileGridOrder:(p.profileGridOrder||[]);
-  const safeOrder=rawOrder.filter(id=>layoutIds.includes(id));
-  const profileGridOrder=[...new Set(safeOrder),...layoutIds.filter(id=>!safeOrder.includes(id))];
-  const rawSizes=fields.profileGridSizes&&typeof fields.profileGridSizes==="object"&&!Array.isArray(fields.profileGridSizes)?fields.profileGridSizes:(p.profileGridSizes||{});
-  const defaults={"profile":"large","economy-card":"medium","race-card":"large","profile-details":"large","composer-section":"medium","updates-section":"large"};
-  const profileGridSizes=Object.fromEntries(layoutIds.map(id=>[id,["small","medium","large"].includes(rawSizes[id])?rawSizes[id]:defaults[id]]));
-  const rawFonts=fields.profileGridFonts&&typeof fields.profileGridFonts==="object"&&!Array.isArray(fields.profileGridFonts)?fields.profileGridFonts:(p.profileGridFonts||{});
-  const allowedGridFonts=["inherit","nunito","dm-sans","poppins","manrope","lora","playfair","space-grotesk"];
-  const profileGridFonts=Object.fromEntries(layoutIds.map(id=>[id,allowedGridFonts.includes(rawFonts[id])?rawFonts[id]:"inherit"]));
-  const profileBannerPosition=["top","bottom","left","right","background","hidden"].includes(String(fields.profileBannerPosition ?? p.profileBannerPosition ?? "top"))?String(fields.profileBannerPosition ?? p.profileBannerPosition ?? "top"):"top";
-  const profileAvatarPosition=["overlap","top","left","right"].includes(String(fields.profileAvatarPosition ?? p.profileAvatarPosition ?? "overlap"))?String(fields.profileAvatarPosition ?? p.profileAvatarPosition ?? "overlap"):"overlap";
   if (!/^[0-9a-f]{6}$/i.test(color) || !/^[0-9a-f]{6}$/i.test(backgroundColor) || !/^[0-9a-f]{6}$/i.test(nameplateColor)) throw new Error("Los colores deben ser códigos hexadecimales de seis caracteres.");
   for (const url of [avatarUrl, bannerUrl, backgroundUrl]) { if (url) { let parsed; try { parsed = new URL(url); } catch { throw new Error("Los archivos multimedia deben usar enlaces HTTPS válidos."); } if (parsed.protocol !== "https:") throw new Error("Las imágenes deben usar enlaces HTTPS válidos."); } }
-  Object.assign(p, { bio, status, color: color.toUpperCase(), backgroundColor: backgroundColor.toUpperCase(), backgroundTransparent: fields.backgroundTransparent === undefined ? Boolean(p.backgroundTransparent) : Boolean(fields.backgroundTransparent), backgroundUrl, avatarUrl, bannerUrl, theme, layout, profileFont, profileTextStyle, profileLayout, profileGridOrder, profileGridSizes, profileGridFonts, profileBannerPosition, profileAvatarPosition, nameplate: { text: nameplateText, color: nameplateColor.toUpperCase(), particle: nameplateParticle, enabled: nameplateEnabled } });
+  Object.assign(p, { bio, status, color: color.toUpperCase(), backgroundColor: backgroundColor.toUpperCase(), backgroundTransparent: fields.backgroundTransparent === undefined ? Boolean(p.backgroundTransparent) : Boolean(fields.backgroundTransparent), backgroundUrl, avatarUrl, bannerUrl, theme, layout, nameplate: { text: nameplateText, color: nameplateColor.toUpperCase(), particle: nameplateParticle, enabled: nameplateEnabled } });
   writeJson(SOCIAL_PATH, social);
   return getSocialProfile(userId);
 }

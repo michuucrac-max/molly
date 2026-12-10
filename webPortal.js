@@ -427,7 +427,7 @@ export function mountWebPortal(app, client) {
     const userId = String(req.params.userId);
     if (!snowflake(userId) || userId !== String(req.mollySession.user.id)) return res.status(403).json({ error: "Solo podés editar tu propio perfil." });
     try {
-      const profile = updateSocialProfile(userId, { bio: safeMultilineText(req.body?.bio, 190), status: safeText(req.body?.status, 60), color: safeText(req.body?.color, 7), avatarUrl: safeText(req.body?.avatarUrl, 500), bannerUrl: safeText(req.body?.bannerUrl, 500), backgroundColor: safeText(req.body?.backgroundColor, 7), backgroundTransparent: req.body?.backgroundTransparent === true, backgroundUrl: safeText(req.body?.backgroundUrl, 500), theme: safeText(req.body?.theme, 20), layout: safeText(req.body?.layout, 20), nameplateText: safeText(req.body?.nameplateText, 32), nameplateColor: req.body?.nameplateColor === undefined ? undefined : safeText(req.body.nameplateColor, 7), nameplateParticle: safeText(req.body?.nameplateParticle, 20), nameplateEnabled: req.body?.nameplateEnabled !== false, profileFont: safeText(req.body?.profileFont, 24), profileTextStyle: safeText(req.body?.profileTextStyle, 24), profileLayout: safeText(req.body?.profileLayout, 24), profileGridOrder: Array.isArray(req.body?.profileGridOrder) ? req.body.profileGridOrder.slice(0,6) : undefined, profileGridSizes: req.body?.profileGridSizes && typeof req.body.profileGridSizes === "object" && !Array.isArray(req.body.profileGridSizes) ? req.body.profileGridSizes : undefined, profileGridFonts: req.body?.profileGridFonts && typeof req.body.profileGridFonts === "object" && !Array.isArray(req.body.profileGridFonts) ? req.body.profileGridFonts : undefined, profileBannerPosition: safeText(req.body?.profileBannerPosition, 24), profileAvatarPosition: safeText(req.body?.profileAvatarPosition, 24) });
+      const profile = updateSocialProfile(userId, { bio: safeMultilineText(req.body?.bio, 190), status: safeText(req.body?.status, 60), color: safeText(req.body?.color, 7), avatarUrl: safeText(req.body?.avatarUrl, 500), bannerUrl: safeText(req.body?.bannerUrl, 500), backgroundColor: safeText(req.body?.backgroundColor, 7), backgroundTransparent: req.body?.backgroundTransparent === true, backgroundUrl: safeText(req.body?.backgroundUrl, 500), theme: safeText(req.body?.theme, 20), layout: safeText(req.body?.layout, 20), nameplateText: safeText(req.body?.nameplateText, 32), nameplateColor: req.body?.nameplateColor === undefined ? undefined : safeText(req.body.nameplateColor, 7), nameplateParticle: safeText(req.body?.nameplateParticle, 20), nameplateEnabled: req.body?.nameplateEnabled !== false });
       await flushSocialStorage();
       return res.json({ ok: true, profile });
     } catch (error) { return res.status(400).json({ error: error.message || "No se pudo guardar el perfil." }); }
@@ -916,26 +916,22 @@ export function mountWebPortal(app, client) {
   app.get("/api/preferences", requireSession, async (req, res) => {
     try {
       const preferences = await getStoredJson("molly-web-preferences-" + req.mollySession.user.id, {});
-      const fonts = ["nunito", "dm-sans", "poppins", "manrope", "lora", "playfair"];
-      const headingFonts = ["body", "dm-sans", "poppins", "space-grotesk", "lora", "playfair"];
       res.setHeader("Cache-Control", "no-store, private");
       res.json({
-        accent: /^#[0-9a-fA-F]{6}$/.test(preferences.accent || "") ? preferences.accent : "#9cbd9f",
+        accent: /^#[0-9a-fA-F]{6}$/.test(preferences.accent || "") ? preferences.accent : "#ff9ed2",
         theme: preferences.theme === "light" ? "light" : "dark",
-        animation: preferences.animation === "none" ? "none" : "soft",
+        animation: ["seasonal", "snow", "petals", "sparkles", "none"].includes(preferences.animation) ? preferences.animation : "seasonal",
         buttonAnimation: ["none", "pulse", "bounce", "glow"].includes(preferences.buttonAnimation) ? preferences.buttonAnimation : "glow",
         optimization: preferences.optimization === true,
         layout: ["default","compact","wide","centered","classic","secret"].includes(preferences.layout) ? preferences.layout : "default",
-        background: "natural",
-        particles: "none",
+        background: ["seasonal","special","solid"].includes(preferences.background) ? preferences.background : "seasonal",
+        particles: ["seasonal","soft","rgb","hearts","bubbles","stars","none"].includes(preferences.particles) ? preferences.particles : "seasonal",
         ticker: preferences.ticker !== false,
-        visualStyle: ["natural","minimal","rgb","programmer","symbolic"].includes(preferences.visualStyle) ? preferences.visualStyle : "natural",
+        visualStyle: ["default","minimal","rgb","programmer","symbolic"].includes(preferences.visualStyle) ? preferences.visualStyle : "default",
         programLanguage: ["javascript","python","cpp"].includes(preferences.programLanguage) ? preferences.programLanguage : "javascript",
-        fontFamily: fonts.includes(preferences.fontFamily) ? preferences.fontFamily : "nunito",
-        headingFont: headingFonts.includes(preferences.headingFont) ? preferences.headingFont : "dm-sans",
         buttonSounds: preferences.buttonSounds !== false,
         keySounds: preferences.keySounds === true,
-        seasonMusic: false,
+        seasonMusic: preferences.seasonMusic === true,
         soundVolume: Math.max(0, Math.min(1, Number(preferences.soundVolume ?? 0.55))),
         secretReward: preferences.secretReward === true
       });
@@ -948,40 +944,37 @@ export function mountWebPortal(app, client) {
   app.put("/api/preferences", requireSession, async (req, res) => {
     if (!requireCsrf(req, res, req.mollySession)) return;
     if (!isDatabaseReady()) return res.status(503).json({ error: "La base de datos no está disponible." });
-    const accent = String(req.body?.accent || "#9cbd9f");
+    const accent = String(req.body?.accent || "");
     const theme = String(req.body?.theme || "dark");
-    const animation = req.body?.animation === "none" ? "none" : "soft";
+    const animation = String(req.body?.animation || "seasonal");
     const optimization = req.body?.optimization === true;
     const buttonAnimation = String(req.body?.buttonAnimation || "glow");
-    const layout = String(req.body?.layout || "default");
-    const background = "natural";
-    const particles = "none";
-    const ticker = req.body?.ticker !== false;
-    const requestedStyle = String(req.body?.visualStyle || "natural");
-    const visualStyle = requestedStyle === "default" ? "natural" : requestedStyle;
-    const programLanguage = String(req.body?.programLanguage || "javascript");
-    const fontFamily = String(req.body?.fontFamily || "nunito");
-    const headingFont = String(req.body?.headingFont || "dm-sans");
-    const buttonSounds = req.body?.buttonSounds !== false;
-    const keySounds = req.body?.keySounds === true;
-    const seasonMusic = false;
-    const soundVolume = Math.max(0, Math.min(1, Number(req.body?.soundVolume ?? 0.55)));
     if (!/^#[0-9a-fA-F]{6}$/.test(accent)) return res.status(400).json({ error: "Elegí un color hexadecimal válido." });
     if (!["dark", "light"].includes(theme)) return res.status(400).json({ error: "El tema seleccionado no es válido." });
-    if (!["soft", "none"].includes(animation)) return res.status(400).json({ error: "La transición seleccionada no es válida." });
+    if (!["seasonal", "snow", "petals", "sparkles", "none"].includes(animation)) return res.status(400).json({ error: "La animación seleccionada no es válida." });
     if (!["none", "pulse", "bounce", "glow"].includes(buttonAnimation)) return res.status(400).json({ error: "La animación de botón no es válida." });
+    const layout = String(req.body?.layout || "default");
+    const background = String(req.body?.background || "seasonal");
+    const particles = String(req.body?.particles || "seasonal");
+    const ticker = req.body?.ticker !== false;
+    const visualStyle = String(req.body?.visualStyle || "default");
+    const programLanguage = String(req.body?.programLanguage || "javascript");
+    const buttonSounds = req.body?.buttonSounds !== false;
+    const keySounds = req.body?.keySounds === true;
+    const seasonMusic = req.body?.seasonMusic === true;
+    const soundVolume = Math.max(0, Math.min(1, Number(req.body?.soundVolume ?? 0.55)));
+    const secretReward = req.body?.secretReward === true;
     if (!["default","compact","wide","centered","classic","small","large","secret"].includes(layout)) return res.status(400).json({ error: "La organización seleccionada no es válida." });
-    if (!["natural","minimal","rgb","programmer","symbolic"].includes(visualStyle)) return res.status(400).json({ error: "El estilo visual seleccionado no es válido." });
+    if (!["seasonal","special","solid"].includes(background)) return res.status(400).json({ error: "El fondo seleccionado no es válido." });
+    if (!["seasonal","soft","rgb","hearts","bubbles","stars","none"].includes(particles)) return res.status(400).json({ error: "El estilo de partículas no es válido." });
+    if (!["default","minimal","rgb","programmer","symbolic"].includes(visualStyle)) return res.status(400).json({ error: "El estilo visual seleccionado no es válido." });
     if (!["javascript","python","cpp"].includes(programLanguage)) return res.status(400).json({ error: "El lenguaje del estilo programador no es válido." });
-    if (!["nunito","dm-sans","poppins","manrope","lora","playfair"].includes(fontFamily)) return res.status(400).json({ error: "La fuente del texto no es válida." });
-    if (!["body","dm-sans","poppins","space-grotesk","lora","playfair"].includes(headingFont)) return res.status(400).json({ error: "La fuente de los títulos no es válida." });
     const preferenceKey = "molly-web-preferences-" + req.mollySession.user.id;
     const existingPreferences = await getStoredJson(preferenceKey, {});
     const hasSecretReward = existingPreferences.secretReward === true;
     if (layout === "secret" && !hasSecretReward) return res.status(403).json({ error: "La distribución especial todavía no está desbloqueada." });
-    const saved = { accent, theme, animation, buttonAnimation, optimization, layout, background, particles, ticker, visualStyle, programLanguage, fontFamily, headingFont, buttonSounds, keySounds, seasonMusic, soundVolume, secretReward: hasSecretReward, updatedAt: Date.now() };
-    await setStoredJson(preferenceKey, saved);
-    res.json({ ok: true, ...saved });
+    await setStoredJson(preferenceKey, { accent, theme, animation, buttonAnimation, optimization, layout, background, particles, ticker, visualStyle, programLanguage, buttonSounds, keySounds, seasonMusic, soundVolume, secretReward: hasSecretReward, updatedAt: Date.now() });
+    res.json({ ok: true, accent, theme, animation, buttonAnimation, optimization, layout, background, particles, ticker, visualStyle, programLanguage, buttonSounds, keySounds, seasonMusic, soundVolume, secretReward: hasSecretReward });
   });
 
   app.post("/api/preferences/claim-secret-reward", requireSession, async (req, res) => {

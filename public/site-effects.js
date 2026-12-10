@@ -1,65 +1,30 @@
 (function(){
+  const month=new Date().getMonth();
+  const season=month===11||month<=1?"winter":month>=2&&month<=4?"spring":month>=5&&month<=7?"summer":"autumn";
   const root=document.documentElement;
+  root.dataset.season=season;
+  const symbols={winter:["❄","✧","❅"],spring:["✿","❀","❁"],summer:["✦","✧","☼"],autumn:["🍂","🍁","✧"],hearts:["♡","♥","ღ","❣"],bubbles:["○","◦","◎","◌"],stars:["✦","✧","★","⋆"]};
   const preferenceCacheKey=userId=>"molly_visual_preferences_v1:"+String(userId||"");
-  const fontFamilies={
-    nunito:'"Nunito Sans",Nunito,ui-sans-serif,system-ui,sans-serif',
-    "dm-sans":'"DM Sans",ui-sans-serif,system-ui,sans-serif',
-    poppins:'Poppins,ui-sans-serif,system-ui,sans-serif',
-    manrope:'Manrope,ui-sans-serif,system-ui,sans-serif',
-    lora:'Lora,Georgia,serif',
-    playfair:'"Playfair Display",Georgia,serif',
-    "space-grotesk":'"Space Grotesk",ui-sans-serif,system-ui,sans-serif'
-  };
-  function applyTypography(bodyFont="nunito",headingFont="dm-sans"){
-    const body=fontFamilies[bodyFont]?bodyFont:"nunito";
-    const heading=headingFont==="body"?body:(fontFamilies[headingFont]?headingFont:"dm-sans");
-    root.dataset.fontFamily=body;
-    root.dataset.headingFont=heading;
-    root.style.setProperty("--molly-font-body",fontFamilies[body]);
-    root.style.setProperty("--molly-font-heading",fontFamilies[heading]);
-  }
-  function installTypographyFonts(){
-    if(document.getElementById("molly-google-fonts"))return;
-    const preconnect=document.createElement("link");preconnect.rel="preconnect";preconnect.href="https://fonts.googleapis.com";document.head.append(preconnect);
-    const crossOrigin=document.createElement("link");crossOrigin.rel="preconnect";crossOrigin.href="https://fonts.gstatic.com";crossOrigin.crossOrigin="anonymous";document.head.append(crossOrigin);
-    const fonts=document.createElement("link");fonts.id="molly-google-fonts";fonts.rel="stylesheet";
-    fonts.href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Lora:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Nunito+Sans:wght@400;500;600;700;800;900&family=Playfair+Display:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap";
-    document.head.append(fonts);
-  }
-  function installLandscapeCredits(){
-    const source="https://unsplash.com/photos/a-serene-lake-surrounded-by-misty-mountains-and-evergreen-trees-vjwUdvr8rXw";
-    if(document.querySelector('a[href="'+source+'"]'))return;
-    if(document.getElementById("molly-landscape-credit"))return;
-    const credit=document.createElement("div");
-    credit.id="molly-landscape-credit";credit.className="molly-landscape-credit";
-    credit.append(document.createTextNode("Paisaje de fondo: "));
-    const link=document.createElement("a");link.href=source;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Jeremy Huang · Unsplash";
-    credit.append(link);
-    const footer=document.querySelector("footer");
-    if(footer)footer.append(credit);else document.body.append(credit);
-  }
   function applyPrefs(p,userId=""){
     if(!p||typeof p!=="object")return;
     if(/^#[0-9a-f]{6}$/i.test(p.accent||""))root.style.setProperty("--accent",p.accent);
-    root.dataset.animation=p.animation==="none"?"none":"soft";
+    root.dataset.animation=p.animation||"seasonal";
     root.dataset.buttonAnimation=p.buttonAnimation||"glow";
-    root.dataset.layout=p.layout||"default";root.dataset.background="natural";root.dataset.particles="none";root.dataset.ticker=p.ticker===false?"false":"true";root.dataset.rgb="false";
-    root.dataset.optimization=p.optimization?"true":"false";root.dataset.secretReward=p.secretReward?"true":"false";root.dataset.style=p.visualStyle==="default"?"natural":(p.visualStyle||"natural");root.dataset.visualStyle=root.dataset.style;root.dataset.programLanguage=p.programLanguage||"javascript";
-    applyTypography(p.fontFamily||"nunito",p.headingFont||"dm-sans");
-    const audioSettings={buttons:p.buttonSounds!==false,keys:p.keySounds===true,music:false,volume:Number(p.soundVolume??.55),style:root.dataset.visualStyle,language:p.programLanguage||"javascript"};try{localStorage.setItem("molly_audio_preferences_v2",JSON.stringify(audioSettings));}catch{}window.dispatchEvent(new CustomEvent("molly:preferences",{detail:audioSettings}));
+    root.dataset.layout=p.layout||"default";root.dataset.background=p.background||"seasonal";root.dataset.particles=p.particles||"seasonal";root.dataset.ticker=p.ticker===false?"false":"true";root.dataset.rgb=p.particles==="rgb"?"true":"false";
+    root.dataset.optimization=p.optimization?"true":"false";root.dataset.secretReward=p.secretReward?"true":"false";root.dataset.style=p.visualStyle||"default";root.dataset.visualStyle=p.visualStyle||"default";root.dataset.programLanguage=p.programLanguage||"javascript";const audioSettings={buttons:p.buttonSounds!==false,keys:p.keySounds===true,music:p.seasonMusic===true,volume:Number(p.soundVolume??.55),style:p.visualStyle||"default",language:p.programLanguage||"javascript"};try{localStorage.setItem("molly_audio_preferences_v2",JSON.stringify(audioSettings));}catch{}window.dispatchEvent(new CustomEvent("molly:preferences",{detail:audioSettings}));
     const light=p.theme==="light";
     root.dataset.theme=light?"light":"dark";
     if(root.style.getPropertyValue("--bg")||document.querySelector("meta[name='theme-color']")){
       root.style.colorScheme=light?"light":"dark";
-      root.style.setProperty("--bg",light?"#e9eee3":"#14241d");
-      root.style.setProperty("--panel",light?"rgba(247,249,241,.82)":"rgba(32,53,43,.76)");
-      root.style.setProperty("--panel2",light?"rgba(238,242,233,.74)":"rgba(43,64,52,.70)");
-      root.style.setProperty("--ink",light?"#25372c":"#f4f3ea");
-      root.style.setProperty("--text",light?"#25372c":"#f4f3ea");
-      root.style.setProperty("--code",light?"#edf1e8":"#17291f");
-      root.style.setProperty("--accent2",light?"#708c6d":"#b8d0b6");
-      root.style.setProperty("--muted",light?"#637165":"#c3d0c4");
-      root.style.setProperty("--line",light?"#526c4b25":"#d5e6d326");
+      root.style.setProperty("--bg",light?"#f5f1fa":"#140d20");
+      root.style.setProperty("--panel",light?"#fff":"#21152f");
+      root.style.setProperty("--panel2",light?"#f0e8f6":"#2b1b3b");
+      root.style.setProperty("--ink",light?"#24182d":"#fff5ff");
+      root.style.setProperty("--text",light?"#24182d":"#fff5ff");
+      root.style.setProperty("--code",light?"#f1ebf6":"#160e22");
+      root.style.setProperty("--accent2",light?"#7652a4":"#b99aff");
+      root.style.setProperty("--muted",light?"#695b73":"#c7b4d2");
+      root.style.setProperty("--line",light?"#35204425":"#ffffff20");
     }
     if(userId){try{localStorage.setItem(preferenceCacheKey(userId),JSON.stringify(p));}catch{}}
   }
@@ -75,27 +40,9 @@
         if(response.ok){const p=await response.json();applyPrefs(p,userId);}
       }
     }catch(error){console.warn("[MOLLY] No se pudieron sincronizar las preferencias visuales:",error?.message||error);}
-    installTypographyFonts();installLandscapeCredits();organizePageInformation();applySiteLayout();installGlobalUiSystem();installEntranceAnimations();
+    organizePageInformation();applySiteLayout();installGlobalUiSystem();installEntranceAnimations();makeParticles();
   }
-  function applySiteLayout(){
-    if(document.getElementById("molly-live-layout"))return;
-    const style=document.createElement("style");style.id="molly-live-layout";
-    style.textContent=`
-      html[data-layout="compact"] .hero{padding-top:36px;padding-bottom:36px}
-      html[data-layout="compact"] section{padding-top:42px;padding-bottom:42px}
-      html[data-layout="wide"] .wrap{width:min(1320px,calc(100% - 40px))}
-      html[data-layout="centered"] .hero-grid{grid-template-columns:1fr;text-align:center}
-      html[data-layout="centered"] .hero-grid .showcase{margin:28px auto 0}
-      html[data-layout="centered"] .features{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px;margin-inline:auto}
-      html[data-layout="classic"] .feature{border-radius:18px}
-      html[data-layout="secret"] .hero-grid{grid-template-columns:1fr 1fr;gap:70px}
-      html[data-layout="secret"] .feature{border:1px solid #b7d0b677;box-shadow:0 0 24px #b7d0b622}
-      html[data-layout="secret"] .wrap{width:min(1180px,calc(100% - 34px))}
-      body,body :is(button,input,textarea,select){font-family:var(--molly-font-body,"Nunito Sans",system-ui,sans-serif)!important}
-      h1,h2,h3,h4,h5,h6,.brand,.molly-global-brand{font-family:var(--molly-font-heading,"DM Sans",system-ui,sans-serif)!important}
-    `;
-    document.head.append(style);
-  }
+  function applySiteLayout(){const style=document.createElement("style");style.id="molly-live-layout";style.textContent='html[data-layout="compact"] .hero{padding-top:36px;padding-bottom:36px}html[data-layout="compact"] section{padding-top:42px;padding-bottom:42px}html[data-layout="wide"] .wrap{width:min(1320px,calc(100% - 40px))}html[data-layout="centered"] .hero-grid{grid-template-columns:1fr;text-align:center}html[data-layout="centered"] .hero-grid .showcase{margin:28px auto 0}html[data-layout="centered"] .features{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px;margin-inline:auto}html[data-layout="classic"] .feature{border-radius:14px;background:#21152f}html[data-layout="secret"] .hero-grid{grid-template-columns:1fr 1fr;gap:70px}html[data-layout="secret"] .feature{border:1px solid #ff9ed288;box-shadow:0 0 24px #ff4bd833}html[data-layout="secret"] .wrap{width:min(1180px,calc(100% - 34px))}html[data-background="solid"] body::before{background-image:none!important;background:#171020!important}html[data-background="special"] body::before{background-image:linear-gradient(180deg,rgba(12,8,20,.48),rgba(12,8,20,.72)),url(https://cdn.discordapp.com/attachments/1578097808995782769/1578131068559564933/molly-image-1796326166349.jpg?ex=6b131497&is=6b11c317&hm=a564fcfaf6629b2cf2d64ca29d595e95b69c9ec6dcc453dda92b03f32783a3e0&)!important;background-position:center;background-size:cover;background-repeat:no-repeat}html[data-rgb="true"] #molly-season-particles .molly-season-particle{animation-name:molly-season-fall,molly-rgb-hue;animation-duration:var(--duration),5s;animation-timing-function:linear,ease-in-out;animation-iteration-count:infinite,infinite}@keyframes molly-rgb-hue{0%,100%{color:#ff4bd8;text-shadow:0 0 9px #ff4bd8}33%{color:#48e8ff;text-shadow:0 0 9px #48e8ff}66%{color:#8bff69;text-shadow:0 0 9px #8bff69}}';document.head.append(style);}
   function organizePageInformation(){
     const staticSelector="main .notice,main .callout,main .warning,main .success,main .info-card,main .hint";
     for(const block of document.querySelectorAll(staticSelector)){
@@ -194,6 +141,29 @@
     `;
     document.head.append(style);
   }
+  function makeParticles(){
+    let mode=root.dataset.animation||"seasonal";
+    if(mode==="none"||root.dataset.optimization==="true"||root.dataset.particles==="none")return;
+    const kind=["hearts","bubbles","stars"].includes(root.dataset.particles)?root.dataset.particles:root.dataset.particles==="rgb"?"sparkles":root.dataset.particles==="soft"?"sparkles":mode==="seasonal"?season:mode;
+    const glyphs=kind==="snow"?symbols.winter:kind==="petals"?symbols.spring:kind==="sparkles"?symbols.summer:(symbols[kind]||symbols[season]);
+    const optimized=root.dataset.optimization==="true";
+    const count=root.dataset.particles==="rgb"?36:optimized?8:root.dataset.particles==="hearts"||root.dataset.particles==="bubbles"||root.dataset.particles==="stars"?30:24;
+    const host=document.createElement("div");host.id="molly-season-particles";host.setAttribute("aria-hidden","true");
+    for(let i=0;i<count;i++){
+      const item=document.createElement("span");item.className="molly-season-particle";
+      item.textContent=root.dataset.particles==="rgb"?["✦","◆","✧","●"][i%4]:glyphs[i%glyphs.length];
+      item.style.setProperty("--x",(Math.random()*100)+"%");
+      item.style.setProperty("--size",(optimized?8+Math.random()*6:10+Math.random()*12)+"px");
+      item.style.setProperty("--duration",(optimized?22+Math.random()*18:13+Math.random()*18)+"s");
+      item.style.setProperty("--delay",(-Math.random()*30)+"s");
+      item.style.setProperty("--drift",(-70+Math.random()*140)+"px");
+      item.style.setProperty("--spin",(Math.random()*540-270)+"deg");
+      item.style.setProperty("--alpha",String(optimized ? .35 : .7));
+      host.append(item);
+    }
+    document.body.append(host);
+  }
+
   function initMollyCompanion(){
     if(location.pathname!=="/")return;
     const image=document.querySelector(".bot-art");if(!image)return;const fallbackSrc=image.currentSrc||image.src;
@@ -220,7 +190,7 @@
     const readAudio=()=>{try{return JSON.parse(localStorage.getItem(audioKey)||"{}");}catch{return {};}};
     let prefs={buttons:true,keys:false,music:false,volume:.55,style:"default",language:"javascript",...readAudio()};
     prefs.volume=Math.max(0,Math.min(1,Number(prefs.volume??.55)));
-    let audio=null;
+    let audio=null,musicTimer=null,musicStarted=false,userInteracted=false,musicStep=0,musicNodes=[];
     const AudioContext=window.AudioContext||window.webkitAudioContext;
     function getAudio(){
       if(!AudioContext)return null;
@@ -238,6 +208,50 @@
       oscillator.connect(gain);gain.connect(ac.destination);
       oscillator.start(now);oscillator.stop(now+duration+.02);
     }
+    const melodies={
+      winter:[392,493.88,587.33,493.88,440,392,329.63,392,440,493.88,587.33,659.25],
+      spring:[523.25,587.33,659.25,783.99,659.25,587.33,523.25,440,493.88,587.33,659.25,587.33],
+      summer:[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,659.25,783.99,987.77,783.99],
+      autumn:[392,440,493.88,587.33,493.88,440,392,329.63,349.23,392,440,493.88]
+    };
+    const pads={
+      winter:[[196,246.94,293.66],[174.61,220,261.63],[164.81,207.65,246.94],[146.83,196,220]],
+      spring:[[220,277.18,329.63],[196,246.94,293.66],[174.61,220,261.63],[196,246.94,293.66]],
+      summer:[[261.63,329.63,392],[220,277.18,329.63],[246.94,311.13,369.99],[196,246.94,293.66]],
+      autumn:[[196,246.94,293.66],[164.81,207.65,246.94],[174.61,220,261.63],[146.83,185,220]]
+    };
+    function stopMusic(){
+      if(musicTimer)clearInterval(musicTimer);
+      musicTimer=null;
+      musicNodes.forEach(node=>{try{node.stop();}catch{}});
+      musicNodes=[];
+    }
+    function note(ac,hz,duration,volume,wave="sine"){
+      const osc=ac.createOscillator(),gain=ac.createGain(),now=ac.currentTime;
+      osc.type=wave;osc.frequency.setValueAtTime(hz,now);
+      gain.gain.setValueAtTime(.0001,now);
+      gain.gain.exponentialRampToValueAtTime(volume,now+.045);
+      gain.gain.exponentialRampToValueAtTime(.0001,now+duration);
+      osc.connect(gain);gain.connect(ac.destination);osc.start(now);osc.stop(now+duration+.04);
+      musicNodes.push(osc);osc.onended=()=>{musicNodes=musicNodes.filter(n=>n!==osc);};
+    }
+    function musicTick(){
+      if(!prefs.music||document.hidden){stopMusic();return;}
+      const ac=getAudio();if(!ac)return;
+      const season=root.dataset.season||"winter";
+      const tune=melodies[season]||melodies.winter;
+      const chords=pads[season]||pads.winter;
+      if(musicStep%12===0){
+        const chord=chords[Math.floor(musicStep/12)%chords.length];
+        chord.forEach((hz,index)=>note(ac,hz*(index===2?2:1),5.4,.0045,"sine"));
+      }
+      note(ac,tune[musicStep%tune.length],.52,.012,"triangle");
+      if(musicStep%3===0)note(ac,tune[(musicStep+4)%tune.length]/2,.9,.004,"sine");
+      musicStep++;
+    }
+    // La música vive en una ventana independiente para sobrevivir a la navegación entre páginas.
+    // Este reproductor local queda como único responsable de la música ambiental.
+    function startMusic(){ musicStarted=Boolean(prefs.music); }
     function updateAudioPreferences(next){
       prefs={...prefs,...next};
       try{localStorage.setItem(audioKey,JSON.stringify(prefs));}catch{}
@@ -245,7 +259,8 @@
       root.dataset.programLanguage=prefs.language||"javascript";
       applyProgrammerControls();
       if(prefs.style==="symbolic")applySymbolic();else restoreSymbolic();
-      
+      if(!prefs.music)stopMusic();
+      else if(userInteracted)startMusic();
     }
     window.addEventListener("molly:preferences",event=>updateAudioPreferences(event.detail||{}));
     function playSound(name="click"){
@@ -270,7 +285,7 @@
         else if(target.matches("[data-sound]"))playSound(target.dataset.sound);
         else if(!target.matches("input[type=checkbox],input[type=radio],select"))playSound("click");
       }
-      
+      if(prefs.music)startMusic();
     }
     document.addEventListener("click",soundClick,true);
     document.addEventListener("pointerover",event=>{
@@ -297,8 +312,14 @@
       if(event.repeat||event.ctrlKey||event.metaKey||event.altKey||event.key.length!==1)return;
       if(!(event.target instanceof Element)||event.target.closest("input[type=password],[data-no-key-sound]"))return;
       if(prefs.keys)playTone(790,.035,.008,"triangle");
-      
+      if(prefs.music)startMusic();
     },true);
+    document.addEventListener("visibilitychange",()=>{
+      if(document.hidden)stopMusic();
+      else if(prefs.music&&musicStarted)startMusic();
+    });
+    document.addEventListener("pointerdown",()=>{userInteracted=true;if(prefs.music)startMusic();},{passive:true});
+    document.addEventListener("keydown",()=>{userInteracted=true;if(prefs.music)startMusic();},{passive:true});
     const originals=new WeakMap();
     const glyphs=["⌘","⌬","⟡","⟁","⟢","⟣","⧫","⧬","◈","◇","※","⁂","⦿","⌖","⍟","⧖","⋆","⊹"];
     function visitText(rootNode,replace){
@@ -374,6 +395,7 @@
     root.dataset.programLanguage=prefs.language||"javascript";
     applyProgrammerControls();
     if(prefs.style==="symbolic")applySymbolic();
+    if(prefs.music)document.addEventListener("pointerdown",startMusic,{once:true});
     installMusicLauncher();
   }
 
@@ -382,9 +404,9 @@
     const style=document.createElement("style");
     style.id="molly-music-launcher-style";
     style.textContent=`
-      #molly-music-launcher{position:fixed;right:18px;bottom:18px;z-index:99990;display:flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid #c7dfc277;border-radius:999px;background:linear-gradient(120deg,#294632f2,#172d20f2);color:#f4f3ea;box-shadow:0 10px 32px #08051080;font:800 13px system-ui;cursor:pointer;backdrop-filter:blur(12px);transition:transform .2s,box-shadow .2s}
+      #molly-music-launcher{position:fixed;right:18px;bottom:18px;z-index:99990;display:flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid #ff9ed277;border-radius:999px;background:linear-gradient(120deg,#2b1a3dF2,#171020F2);color:#fff5ff;box-shadow:0 10px 32px #08051080;font:800 13px system-ui;cursor:pointer;backdrop-filter:blur(12px);transition:transform .2s,box-shadow .2s}
       #molly-music-launcher:hover{transform:translateY(-3px);box-shadow:0 14px 38px #c66cba55}
-      #molly-music-launcher .music-dot{width:8px;height:8px;border-radius:50%;background:#b8d0b6;box-shadow:0 0 12px #b8d0b6}
+      #molly-music-launcher .music-dot{width:8px;height:8px;border-radius:50%;background:#ff9ed2;box-shadow:0 0 12px #ff9ed2}
       @media(max-width:600px){#molly-music-launcher{right:12px;bottom:12px;padding:10px 12px}}
     `;
     document.head.append(style);
@@ -393,7 +415,10 @@
     button.innerHTML='<span class="music-dot"></span><span>♫ Radio Molly</span>';
     button.addEventListener("click",()=>{
       try{
-        const player=window.open("/music-player.html?v=0.42.1&autoplay=1","mollyMusicPlayer","popup=yes,width=390,height=650,resizable=yes,scrollbars=no");
+        const key="molly_audio_preferences_v2";
+        let prefs={};try{prefs=JSON.parse(localStorage.getItem(key)||"{}");}catch{}
+        prefs.music=true;localStorage.setItem(key,JSON.stringify(prefs));
+        const player=window.open("/music-player.html?v=0.38.21&autoplay=1","mollyMusicPlayer","popup=yes,width=390,height=650,resizable=yes,scrollbars=no");
         if(!player){button.querySelector("span:last-child").textContent="Permití la ventana emergente";return;}
         player.focus();
         button.querySelector("span:last-child").textContent="Reproductor abierto";
@@ -481,7 +506,6 @@
     }
   })();
 
-    applyTypography();
     initAudioAndStyles();
     loadPrefs();
   // Release popup is handled by the isolated release-popup.js module.

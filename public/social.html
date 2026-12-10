@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#211333"><title>Social · Molly</title><link rel="stylesheet" href="/seasonal.css?v=0.42.2">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#211333"><title>Social · Molly</title><link rel="stylesheet" href="/seasonal.css?v=0.40.78">
 <style>
-:root{color-scheme:dark;--bg:#14241d;--panel:#20352b;--line:#d5e6d326;--ink:#f4f3ea;--muted:#c3d0c4;--pink:#ff9ed2;--purple:#b8d0b6}
+:root{color-scheme:dark;--bg:#140d20;--panel:#21152f;--line:#ffffff20;--ink:#fff5ff;--muted:#c4b0ce;--pink:#ff9ed2;--purple:#b99aff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0,#7d45a52b,transparent 38%),radial-gradient(ellipse at 90% 35%,#ec68b31c,transparent 34%),var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
 a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}.molly-nav{height:70px;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1080px;margin:auto;padding:0 18px;border-bottom:1px solid var(--line)}.brand{font-weight:950;color:var(--pink);font-size:1.15rem}.navlinks{display:flex;gap:8px}.navlinks a{padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#ffffff09;font-size:.85rem}
 .wrap{width:min(1120px,calc(100% - 30px));margin:auto}.hero{padding:44px 0 22px}.eyebrow{color:var(--pink);font-size:.75rem;font-weight:900;letter-spacing:.15em;text-transform:uppercase}.hero h1{font-size:clamp(2.2rem,7vw,3.6rem);letter-spacing:-.06em;margin:10px 0}.hero p{color:var(--muted);line-height:1.7;margin:0;max-width:650px}
@@ -52,18 +52,6 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}.
 @media(max-width:920px){.layout{grid-template-columns:minmax(0,1fr) 270px;gap:16px}.wrap{width:min(100% - 28px,1260px)}}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.social-sidebar{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.side{padding:16px}}
 @media(max-width:560px){.wrap{width:calc(100% - 22px)}.hero{margin:22px 0 18px;padding:23px 20px;border-radius:21px}.layout{gap:16px}.social-sidebar{grid-template-columns:1fr}.composer{padding:15px}.compose-row>div{width:100%}.compose-row>div .btn{flex:1}.compose-row select{min-width:0}}
-/* Acabado natural de Social */
-.hero{border-color:#d5e6d326;background:radial-gradient(circle at 88% 12%,#b8d0b61d,transparent 33%),linear-gradient(130deg,#294632f0,#182a20 72%)}
-.hero:after{border-color:#c6dbbd2b;box-shadow:0 0 0 28px #d5e6d30a,0 0 0 56px #d5e6d307}
-.panel,.post{border-color:#d5e6d326;background:linear-gradient(145deg,rgba(39,62,47,.94),rgba(24,43,34,.95))}
-.composer{background:linear-gradient(145deg,rgba(57,82,58,.96),rgba(30,51,39,.97));border-color:#d5e6d326}
-.composer textarea,.comment-form input,.moderator-form input,.compose-row select{background:rgba(12,27,19,.58);border-color:#d5e6d326}
-.side-kicker{color:#c2d9b8}
-.following-actions{border-color:#d5e6d326}
-.tag{background:#b8d0b612;border-color:#d5e6d322}
-.post.pinned{border-color:#b8d0b677;background:linear-gradient(145deg,#b8d0b61a,#ffffff05)}
-.filter.active,.feed-tab.active{border-color:#c9dcb277;background:#b8d0b620;color:#f2f4e9}
-#social-discover .action{border-color:#b8d0b655;background:#b8d0b61a;color:#e5eddc}
 </style>
 </head>
 <body>
@@ -271,7 +259,7 @@ $("social-news-form").addEventListener("submit",async e=>{e.preventDefault();con
 
 init();setInterval(()=>{if(document.visibilityState==="visible"){load();loadSocial();loadModeration();loadModerators();}},5000);
 })();
-</script><script defer src="/site-effects.js?v=0.42.2"></script>
-<script defer src="/seasonal.js?v=0.42.2"></script>
-<script defer src="/global-nav.js?v=0.42.2"></script>
+</script><script defer src="/site-effects.js?v=0.42.0"></script>
+<script defer src="/seasonal.js?v=0.42.0"></script>
+<script defer src="/global-nav.js?v=0.42.0"></script>
 </body></html>

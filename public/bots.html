@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#211333"><link rel="stylesheet" href="/seasonal.css?v=0.42.2">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#211333"><link rel="stylesheet" href="/seasonal.css?v=0.40.80">
 <title>Molly Bots — Directorio de bots</title>
 <style>
-:root{color-scheme:dark;--bg:#14241d;--panel:#20352b;--line:#d5e6d326;--ink:#f4f3ea;--muted:#c3d0c4;--pink:#ff9ed2;--purple:#b8d0b6}
+:root{color-scheme:dark;--bg:#140d20;--panel:#21152f;--line:#ffffff20;--ink:#fff5ff;--muted:#c4b0ce;--pink:#ff9ed2;--purple:#b99aff}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0,#7d45a52b,transparent 38%),radial-gradient(ellipse at 90% 35%,#ec68b31c,transparent 34%),var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -52,66 +52,13 @@ main.wrap{padding:0 0 76px}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.head{padding:38px 0 24px}.panel{padding:17px}.directory{margin-top:5px}}
 @media(max-width:420px){.wrap{width:min(100% - 24px,1080px)}.bot-banner{height:120px}.card{padding:13px}.bot{gap:10px}.avatar{width:46px;height:46px;flex-basis:46px}}
 </style>
-<style id="molly-bots-natural">
-:root{--bg:#14241d;--panel:#20352b;--ink:#f4f3ea;--muted:#c3d0c4;--line:#d5e6d326;--pink:#e8b4d6;--purple:#b8d0b6}
-body{background:transparent!important;color:var(--ink);font-family:var(--molly-font-body,"Nunito Sans",system-ui,sans-serif)}
-.wrap{width:min(1160px,calc(100% - 36px))}
-.head{isolation:isolate;overflow:hidden;max-width:none;margin:28px 0 24px;padding:clamp(36px,6vw,72px) 25px;border:1px solid #d8e8d42e;border-radius:28px;text-align:left;box-shadow:0 24px 70px #07140d55}
-.head:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(24,42,32,.70),rgba(27,48,36,.54) 57%,rgba(27,45,37,.36))}
-.head>p:first-child{color:#d1e5c8!important;font-size:.73rem;letter-spacing:.18em}
-.head h1{font-size:clamp(2.8rem,7vw,4.7rem);color:#f7f6ee;letter-spacing:-.07em;margin:10px 0 11px}
-.head p:last-of-type{max-width:680px;margin:0;color:#e4ecdf;font-size:1rem;line-height:1.75}
-.head-credit{display:inline-flex;gap:6px;align-items:center;margin-top:16px;color:#d5e4d1;font-size:.73rem}
-.head-credit a{color:#f2d8e8;text-decoration:underline;text-underline-offset:3px}
-.layout{grid-template-columns:minmax(310px,.82fr) minmax(0,1.18fr);gap:22px;align-items:start}
-.panel,.card{border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,rgba(39,62,47,.76),rgba(24,43,34,.80));box-shadow:0 18px 48px #07140d3d}
-.panel{padding:clamp(17px,2.2vw,23px)}
-.panel-heading{display:flex;align-items:center;gap:10px;margin-bottom:5px}
-.panel-kicker,.directory-kicker{font-size:.66rem;font-weight:900;letter-spacing:.16em;color:#bdd4b1}
-.panel h2,.directory-title{font-family:var(--molly-font-heading,"DM Sans",system-ui,sans-serif);font-size:1.22rem;letter-spacing:-.035em;margin:0 0 8px}
-.panel>p.muted{font-size:.88rem;margin:0 0 17px}
-.field{gap:8px;margin:15px 0}
-.field label{font-size:.82rem;color:#e4ecdf}
-.field input,.field textarea{border:1px solid #d8e8d326;border-radius:12px;background:rgba(10,24,17,.54);color:#f4f3ea;padding:12px 13px}
-.field input:focus,.field textarea:focus{border-color:#b9d0a9;box-shadow:0 0 0 3px #b9d0a91e}
-.field input::placeholder,.field textarea::placeholder{color:#aabca9}
-.field textarea{min-height:120px;line-height:1.65}
-.hint{padding:11px 12px;border-radius:11px;background:#ffffff08;border-left:2px solid #9cbd9f;color:#c6d3c4}
-.btn{border-radius:12px;background:linear-gradient(110deg,#b681a4,#789875);color:#fffdf6}
-.btn.secondary{background:#ffffff0a;border:1px solid var(--line);color:var(--ink)}
-#publish{width:100%;min-height:46px;margin-top:7px}
-.status{color:#c4dfb8}
-.directory{min-width:0;padding-top:3px}
-.directory-heading{display:flex;justify-content:space-between;align-items:end;gap:14px;margin:0 0 14px}
-.directory-title{margin:5px 0 3px;font-size:1.55rem}
-.directory-intro{color:var(--muted);font-size:.84rem;margin:0}
-.bot-count{flex:0 0 auto;padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:#ffffff08;color:#dce8d6;font-size:.72rem;font-weight:800}
-.directory-search{display:flex;align-items:center;gap:10px;margin-bottom:14px;padding:0 13px;border:1px solid var(--line);border-radius:13px;background:rgba(23,40,30,.82);color:#b8d0b6}
-.directory-search span{font-size:1.2rem}
-.directory-search input{width:100%;min-width:0;min-height:46px;border:0!important;outline:none!important;background:transparent!important;color:var(--ink)!important;box-shadow:none!important}
-.list{display:grid;gap:14px}
-.card{position:relative;padding:15px;overflow:hidden;transition:transform .18s,border-color .18s,box-shadow .18s}
-.card:hover{transform:translateY(-3px);border-color:#b8d0b666;box-shadow:0 22px 50px #07140d55}
-.bot-banner{height:132px;margin:-1px -1px 15px;border-radius:15px;overflow:hidden;background:linear-gradient(110deg,#344d39,#526e50);position:relative}
-.bot-banner.landscape-fallback{background:linear-gradient(120deg,rgba(42,65,49,.78),rgba(24,43,34,.88))}
-.bot-banner img,.bot-banner video{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
-.bot{display:flex;gap:14px;align-items:flex-start;min-width:0}
-.avatar{width:58px;height:58px;object-fit:cover;object-position:center;border-radius:17px;background:#263f30;flex:0 0 58px;border:1px solid var(--line)}
-.bot h3{font-family:var(--molly-font-heading,"DM Sans",system-ui,sans-serif);font-size:1.04rem;color:#f4f3ea;letter-spacing:-.025em;margin:1px 0 6px;overflow-wrap:anywhere}
-.bot p{margin:0;color:#cbd8cb;font-size:.88rem;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
-.meta{font-size:.72rem;color:#aebfae;margin-top:9px}
-.bot-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
-.empty{padding:30px 17px;text-align:center;color:var(--muted);border:1px dashed #cfe5d433;border-radius:15px;background:#ffffff06;line-height:1.7}
-@media(max-width:860px){.layout{grid-template-columns:1fr}.head{padding:38px 23px}.panel{padding:18px}}
-@media(max-width:460px){.wrap{width:calc(100% - 22px)}.head{margin:16px 0 18px;border-radius:21px;padding:31px 19px}.head h1{font-size:2.65rem}.directory-heading{align-items:flex-start;flex-direction:column;gap:8px}.bot-banner{height:112px}.card{padding:13px}.bot{gap:10px}.avatar{width:48px;height:48px;flex-basis:48px}}
-</style>
 </head>
 <body>
 <header><nav class="wrap nav"><a class="brand" href="/">♡ Molly</a><div class="links"><a class="btn secondary" href="/servers">Molly Servers</a><a class="btn" href="/bots">Molly Bots</a></div></nav></header>
 <main class="wrap">
-<section class="head"><p>DIRECTORIO DE LA COMUNIDAD</p><h1>Molly Bots</h1><p>Descubrí herramientas creadas por otras personas, explorá sus funciones y encontrá el bot que acompaña mejor a tu servidor.</p></section>
+<section class="head"><p style="color:var(--pink);font-weight:800;letter-spacing:.15em">DESCUBRÍ NUEVAS HERRAMIENTAS</p><h1>Molly Bots</h1><p>Un directorio para descubrir bots de Discord creados por la comunidad. Cada cuenta puede publicar un solo bot.</p></section>
 <div class="layout">
-<section class="panel"><div class="panel-heading"><span class="panel-kicker">TU PROYECTO</span></div><h2>Publicá tu bot</h2><p class="muted">Iniciá sesión con Discord y completá los datos de tu aplicación.</p>
+<section class="panel"><h2>Publicar mi bot</h2><p class="muted">Iniciá sesión con Discord y completá los datos de tu aplicación.</p>
 <div class="field"><label for="app-id">ID de aplicación</label><input id="app-id" inputmode="numeric" maxlength="20" placeholder="ID de la aplicación de Discord"></div>
 <div class="field"><label for="public-key">Clave pública</label><input id="public-key" maxlength="64" autocomplete="off" placeholder="64 caracteres hexadecimales"><div class="hint">La encontrás en Discord Developer Portal → General Information → Public Key. Es una clave pública; nunca ingreses el token privado del bot. Molly comprueba el formato y los duplicados, pero la clave por sí sola no demuestra que seas propietario de la aplicación.</div></div>
 <div class="field"><label for="name">Nombre del bot</label><input id="name" maxlength="80" placeholder="Nombre público"></div>
@@ -122,71 +69,16 @@ body{background:transparent!important;color:var(--ink);font-family:var(--molly-f
 <div class="field"><label for="banner">URL del banner (opcional)</label><input id="banner" type="url" placeholder="https://..."></div>
 <button class="btn" id="publish" type="button">Publicar bot</button><div class="status" id="status" role="status"></div>
 </section>
-<section class="directory"><div class="directory-heading"><div><span class="directory-kicker">EXPLORAR</span><h2 class="directory-title">Bots de la comunidad</h2><p class="directory-intro">Aplicaciones publicadas por sus creadores.</p></div><span class="bot-count" id="bot-count">Cargando…</span></div><label class="directory-search"><span aria-hidden="true">⌕</span><input id="bot-search" type="search" placeholder="Buscar por nombre o descripción…" autocomplete="off" aria-label="Buscar bots"></label><div class="list" id="bots"><div class="empty">Cargando bots…</div></div><div class="empty" id="bot-search-empty" hidden>No encontramos bots con ese nombre o descripción.</div></section>
+<section class="directory"><h2 class="directory-title">Bots publicados</h2><div class="list" id="bots"><div class="empty">Cargando bots…</div></div></section>
 </div></main>
 <script>
-let csrf="",allBots=[];
+let csrf="";
 const $=id=>document.getElementById(id);
-const normalize=value=>String(value||"").toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-function applyBotSearch(){
- const query=normalize($("bot-search").value),cards=[...$("bots").querySelectorAll(".card")];
- let visible=0;
- for(const card of cards){const show=!query||card.dataset.search.includes(query);card.hidden=!show;if(show)visible++;}
- $("bot-count").textContent=query?visible+" de "+allBots.length+" bots":allBots.length+" bots";
- $("bot-search-empty").hidden=!cards.length||visible>0;
-}
-function renderBots(bots){
- allBots=Array.isArray(bots)?bots:[];
- const root=$("bots");root.replaceChildren();
- if(!allBots.length){root.append(Object.assign(document.createElement("div"),{className:"empty",textContent:"Todavía no hay bots publicados. ¡Podés ser el primero!"}));$("bot-count").textContent="0 bots";$("bot-search-empty").hidden=true;return;}
- for(const bot of allBots){
-  const card=document.createElement("article");card.className="card";
-  card.dataset.search=normalize([bot.name,bot.description,bot.id].join(" "));
-  const banner=document.createElement("div");banner.className="bot-banner";
-  if(bot.banner){
-   const path=(()=>{try{return new URL(bot.banner).pathname.toLowerCase();}catch{return "";}})();
-   const video=/\.(mp4|webm|mov|m4v)$/.test(path);
-   const media=document.createElement(video?"video":"img");media.src=bot.banner;media.alt=video?"Vídeo de "+bot.name:"Banner de "+bot.name;media.loading="lazy";
-   if(video){media.muted=true;media.autoplay=true;media.loop=true;media.playsInline=true;media.preload="metadata";}
-   banner.append(media);
-  }else{banner.classList.add("landscape-fallback");banner.setAttribute("aria-hidden","true");}
-  const row=document.createElement("div");row.className="bot";
-  if(bot.avatar){const img=document.createElement("img");img.className="avatar";img.src=bot.avatar;img.alt="Avatar de "+bot.name;img.loading="lazy";row.append(img);}
-  const body=document.createElement("div");body.className="bot-body";body.style.minWidth="0";
-  const title=document.createElement("h3");title.textContent=bot.name||"Bot de Discord";
-  const desc=document.createElement("p");desc.textContent=bot.description||"Una herramienta creada para Discord.";
-  const meta=document.createElement("div");meta.className="meta";meta.textContent="ID de aplicación · "+bot.id;
-  body.append(title,desc,meta);
-  const actions=document.createElement("div");actions.className="bot-actions";
-  if(bot.invite){const link=document.createElement("a");link.className="btn";link.href=bot.invite;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Añadir bot ↗";actions.append(link);}
-  if(bot.website){const link=document.createElement("a");link.className="btn secondary";link.href=bot.website;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Sitio web ↗";actions.append(link);}
-  body.append(actions);row.append(body);card.append(banner,row);root.append(card);
- }
- applyBotSearch();
-}
-async function boot(){
- try{const me=await fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json());if(me.authenticated)csrf=me.csrfToken||"";}catch{}
- await load();
-}
-async function load(){
- const root=$("bots");root.innerHTML='<div class="empty">Cargando bots…</div>';
- try{const data=await fetch("/api/bots",{cache:"no-store"}).then(r=>r.json());renderBots(data.bots||[]);}
- catch{root.textContent="No se pudo cargar el directorio.";$("bot-count").textContent="No disponible";}
-}
-$("bot-search").addEventListener("input",applyBotSearch);
-$("publish").addEventListener("click",async()=>{
- const button=$("publish");button.disabled=true;button.textContent="Publicando…";$("status").textContent="";
- try{
-  if(!csrf){const me=await fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json());if(!me.authenticated){location.href="/auth/discord?next=bots";return;}csrf=me.csrfToken||"";}
-  const body={applicationId:$("app-id").value.trim(),publicKey:$("public-key").value.trim(),name:$("name").value.trim(),description:$("description").value,invite:$("invite").value.trim(),website:$("website").value.trim(),avatar:$("avatar").value.trim(),banner:$("banner").value.trim()};
-  const response=await fetch("/api/bots/register",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify(body)});
-  const result=await response.json();if(!response.ok)throw new Error(result.error||"No se pudo publicar el bot.");
-  $("status").textContent="✓ Bot publicado en Molly Bots.";await load();
- }catch(error){$("status").textContent=error.message||"No se pudo publicar el bot.";}
- finally{button.disabled=false;button.textContent="Publicar bot";}
-});
+async function boot(){try{const me=await fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json());if(me.authenticated)csrf=me.csrfToken||"";}catch{}load();}
+async function load(){try{const data=await fetch("/api/bots",{cache:"no-store"}).then(r=>r.json());const root=$("bots");root.replaceChildren();if(!(data.bots||[]).length){root.innerHTML='<div class="empty">Todavía no hay bots publicados. ¡Podés ser el primero!</div>';return;}for(const bot of data.bots){const card=document.createElement("article");card.className="card";if(bot.banner){const banner=document.createElement("div");banner.className="bot-banner";const path=(()=>{try{return new URL(bot.banner).pathname.toLowerCase()}catch{return ""}})();const isVideo=/\.(mp4|webm|mov|m4v)$/.test(path);const media=document.createElement(isVideo?"video":"img");media.src=bot.banner;media.alt=isVideo?"Vídeo de "+bot.name:"Banner de "+bot.name;if(isVideo){media.muted=true;media.autoplay=true;media.loop=true;media.playsInline=true;media.preload="metadata";}media.loading="lazy";banner.append(media);card.append(banner);}const row=document.createElement("div");row.className="bot";if(bot.avatar){const img=document.createElement("img");img.className="avatar";img.src=bot.avatar;img.alt="Avatar de "+bot.name;row.append(img);}const body=document.createElement("div");body.style.minWidth="0";const title=document.createElement("h3");title.textContent=bot.name;const desc=document.createElement("p");desc.textContent=bot.description||"Bot de Discord";body.append(title,desc);const meta=document.createElement("div");meta.className="meta";meta.textContent="ID: "+bot.id;body.append(meta);const actions=document.createElement("div");actions.className="bot-actions";if(bot.invite){const a=document.createElement("a");a.className="btn";a.href=bot.invite;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Añadir bot ↗";actions.append(a);}if(bot.website){const a=document.createElement("a");a.className="btn secondary";a.href=bot.website;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Sitio web ↗";actions.append(a);}body.append(actions);row.append(body);card.append(row);root.append(card);}}catch{$("bots").textContent="No se pudo cargar el directorio.";}}
+$("publish").addEventListener("click",async()=>{const button=$("publish");button.disabled=true;button.textContent="Publicando…";$("status").textContent="";try{if(!csrf){const me=await fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json());if(!me.authenticated){location.href="/auth/discord?next=bots";return;}csrf=me.csrfToken||"";}const body={applicationId:$("app-id").value.trim(),publicKey:$("public-key").value.trim(),name:$("name").value.trim(),description:$("description").value,invite:$("invite").value.trim(),website:$("website").value.trim(),avatar:$("avatar").value.trim(),banner:$("banner").value.trim()};const response=await fetch("/api/bots/register",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify(body)});const result=await response.json();if(!response.ok)throw new Error(result.error||"No se pudo publicar el bot.");$("status").textContent="✓ Bot publicado en Molly Bots.";await load();}catch(error){$("status").textContent=error.message||"No se pudo publicar el bot.";}finally{button.disabled=false;button.textContent="Publicar bot";}});
 boot();
 </script>
-<script defer src="/global-nav.js?v=0.42.2"></script>
-<script src="/site-effects.js?v=0.42.2" defer></script><script src="/seasonal.js?v=0.42.2" defer></script>
+<script defer src="/global-nav.js?v=0.42.0"></script>
+<script src="/site-effects.js?v=0.42.0" defer></script><script src="/seasonal.js?v=0.42.0" defer></script>
 </body></html>
