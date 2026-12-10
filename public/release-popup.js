@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.41.6";
+const VERSION="0.41.7";
 function releaseKey(data){return "molly_release_seen_"+String(data?.version||VERSION);}
-let latestData={version:VERSION,title:"Social reorganizado",description:"Social ahora separa el feed público y las novedades de las personas que seguís en dos vistas: Para todos y Siguiendo. Se mantienen los filtros por categoría, la publicación de contenido, los comentarios, las reacciones y las herramientas de moderación."};
+let latestData={version:VERSION,title:"Perfiles y comandos globales",description:"Los perfiles ahora ofrecen más opciones de apariencia y la personalización de la web está mejor organizada. Molly publica su catálogo Slash globalmente, permite usar comandos personales compatibles en mensajes directos y reúne Ayuda, Términos y Privacidad en Información."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
@@ -21,7 +21,7 @@ function show(data,force=false){
  pinned.append(pinnedTitle,pinnedText);
  const releaseMessage=document.createElement("div");releaseMessage.textContent=data.description||"Hay mejoras nuevas disponibles.";releaseMessage.style.cssText="padding:0 0 8px;white-space:pre-line";
  description.append(pinned,releaseMessage);
- const docsLink=document.createElement("a");docsLink.href="/help#release-0416";docsLink.textContent="Ver cambios y ejemplos en la documentación";docsLink.style.cssText="display:block;width:fit-content;max-width:100%;margin:4px 0 16px;color:var(--accent,#ff9ed2);font-weight:800;text-decoration:none;overflow-wrap:anywhere";
+ const docsLink=document.createElement("a");docsLink.href="/help#release-0417";docsLink.textContent="Ver cambios y ejemplos en la documentación";docsLink.style.cssText="display:block;width:fit-content;max-width:100%;margin:4px 0 16px;color:var(--accent,#ff9ed2);font-weight:800;text-decoration:none;overflow-wrap:anywhere";
  const close=document.createElement("button");close.type="button";close.textContent="¡Entendido!";close.style.cssText="display:block;width:100%;min-height:46px;margin-top:8px;border:0;border-radius:13px;background:linear-gradient(110deg,var(--accent,#d96db4),var(--accent2,#9473ec));color:white;font:inherit;font-weight:850;cursor:pointer";
  close.addEventListener("click",()=>{try{localStorage.setItem(key,"1");}catch{}backdrop.remove();});
  backdrop.addEventListener("click",e=>{if(e.target===backdrop)close.click();});
@@ -29,11 +29,10 @@ function show(data,force=false){
 }
 window.MollyReleaseNews={open:()=>show(latestData,true)};
 async function init(){
- let data={version:VERSION,title:"Novedades recuperadas y mejoras de comunidad",description:`• Se corrigió la ventana de novedades y su acceso desde la web.
-• Los roles temporales de verificación se asignan al entrar y el plazo comienza desde ese momento.
-• Al completar el CAPTCHA se puede retirar un rol adicional configurado por el servidor.
-• La navegación superior incorpora accesos a Privacidad y Términos.
-• Los sorteos utilizan un único comando y la guía oficial se publica automáticamente en embeds.`};
+ let data={version:VERSION,title:"Perfiles y comandos globales",description:`• Los perfiles ahora permiten avatar propio, tema, distribución, placa de nombre y fondos.
+• La personalización de la web agrupa ambiente, animaciones, sonido y distribución.
+• Los comandos personales compatibles están disponibles en DM con User Install; la administración sigue limitada al servidor.
+• La navegación reúne Ayuda, Términos y Privacidad en Información.`};
  try{
   const response=await fetch("/api/public-release",{cache:"no-store"});
   if(response.ok){
