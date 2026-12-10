@@ -1083,5 +1083,9 @@
   "0.41.6": {
     "title": "Social reorganizado: Para todos y Siguiendo",
     "description": "• Social ahora separa el feed público y las novedades de los perfiles que seguís en dos vistas claras: Para todos y Siguiendo.\n• Los filtros por categoría se mantienen dentro de Para todos.\n• La columna de descubrimiento queda al costado en escritorio y pasa debajo del contenido principal en pantallas pequeñas.\n• Se conserva el compositor, los adjuntos, las reacciones, los comentarios, las denuncias y las herramientas de moderación."
+  },
+  "0.41.7": {
+    "title": "Perfiles, personalización global y comandos en MD",
+    "description": "• El editor de perfiles añade avatar propio por URL HTTPS, temas, distribución, placa de nombre configurable, banner y fondo de página.\n• La página de personalización ahora agrupa distribución, colores, ambiente, animaciones y sonido; incorpora una vista previa y conserva el modo de optimización.\n• El catálogo Slash se registra globalmente en Discord. Los comandos administrativos siguen limitados a instalación de servidor; los comandos personales compatibles admiten User Install y contextos DM.\n• Se elimina el segundo registro Slash por servidor y se limpian los comandos antiguos de servidor al sincronizar.\n• Se habilitan mensajes directos para comandos de prefijo personales y de economía; las funciones que requieren canales, roles o permisos de servidor siguen restringidas.\n• Ayuda, Términos y Privacidad se agrupan en el menú Información.\n• Se unifican estilos de bloques informativos, animaciones de entrada y efectos de botones; el modo de optimización y la preferencia de movimiento reducido desactivan esos efectos."
   }
 }
