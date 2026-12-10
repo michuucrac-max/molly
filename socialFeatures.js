@@ -70,6 +70,10 @@ function ensureSocial(userId) {
   p.backgroundColor = String(p.backgroundColor || "120D1B").replace(/^#/, "");
   if (!/^[0-9a-f]{6}$/i.test(p.backgroundColor)) p.backgroundColor = "120D1B";
   p.backgroundUrl = String(p.backgroundUrl || "").trim();
+  p.backgroundTransparent = Boolean(p.backgroundTransparent);
+  p.profileFont = ["nunito","dm-sans","poppins","manrope","lora","playfair","space-grotesk"].includes(p.profileFont) ? p.profileFont : "nunito";
+  p.profileTextStyle = ["balanced","editorial","rounded","minimal"].includes(p.profileTextStyle) ? p.profileTextStyle : "balanced";
+  p.profileLayout = ["left","center","right","side"].includes(p.profileLayout) ? p.profileLayout : "left";
   p.followers = Array.isArray(p.followers) ? p.followers : [];
   p.following = Array.isArray(p.following) ? p.following : [];
   p.updates = Array.isArray(p.updates) ? p.updates.slice(-20) : [];
@@ -92,7 +96,7 @@ export function getSocialIdentity(userId) {
 }
 export function getSocialProfile(userId) {
   const p = ensureSocial(userId);
-  return { bio: p.bio, status: p.status, color: p.color, backgroundColor: p.backgroundColor, backgroundTransparent: Boolean(p.backgroundTransparent), backgroundUrl: p.backgroundUrl, avatarUrl: p.avatarUrl, bannerUrl: p.bannerUrl, theme: p.theme || "rose", layout: p.layout || "classic",
+  return { bio: p.bio, status: p.status, color: p.color, backgroundColor: p.backgroundColor, backgroundTransparent: Boolean(p.backgroundTransparent), backgroundUrl: p.backgroundUrl, avatarUrl: p.avatarUrl, bannerUrl: p.bannerUrl, theme: p.theme || "rose", layout: p.layout || "classic", profileFont: p.profileFont || "nunito", profileTextStyle: p.profileTextStyle || "balanced", profileLayout: p.profileLayout || "left",
     followers: p.followers.length, following: p.following.length, nameplate: { ...p.nameplate } };
 }
 export function updateSocialProfile(userId, fields = {}) {
@@ -111,9 +115,12 @@ export function updateSocialProfile(userId, fields = {}) {
   const nameplateEnabled = fields.nameplateEnabled === undefined ? p.nameplate.enabled : Boolean(fields.nameplateEnabled);
   const theme = ["rose","lavender","midnight","mint"].includes(String(fields.theme ?? p.theme ?? "rose")) ? String(fields.theme ?? p.theme ?? "rose") : "rose";
   const layout = ["classic","centered","compact"].includes(String(fields.layout ?? p.layout ?? "classic")) ? String(fields.layout ?? p.layout ?? "classic") : "classic";
+  const profileFont = ["nunito","dm-sans","poppins","manrope","lora","playfair","space-grotesk"].includes(String(fields.profileFont ?? p.profileFont ?? "nunito")) ? String(fields.profileFont ?? p.profileFont ?? "nunito") : "nunito";
+  const profileTextStyle = ["balanced","editorial","rounded","minimal"].includes(String(fields.profileTextStyle ?? p.profileTextStyle ?? "balanced")) ? String(fields.profileTextStyle ?? p.profileTextStyle ?? "balanced") : "balanced";
+  const profileLayout = ["left","center","right","side"].includes(String(fields.profileLayout ?? p.profileLayout ?? "left")) ? String(fields.profileLayout ?? p.profileLayout ?? "left") : "left";
   if (!/^[0-9a-f]{6}$/i.test(color) || !/^[0-9a-f]{6}$/i.test(backgroundColor) || !/^[0-9a-f]{6}$/i.test(nameplateColor)) throw new Error("Los colores deben ser códigos hexadecimales de seis caracteres.");
   for (const url of [avatarUrl, bannerUrl, backgroundUrl]) { if (url) { let parsed; try { parsed = new URL(url); } catch { throw new Error("Los archivos multimedia deben usar enlaces HTTPS válidos."); } if (parsed.protocol !== "https:") throw new Error("Las imágenes deben usar enlaces HTTPS válidos."); } }
-  Object.assign(p, { bio, status, color: color.toUpperCase(), backgroundColor: backgroundColor.toUpperCase(), backgroundTransparent: fields.backgroundTransparent === undefined ? Boolean(p.backgroundTransparent) : Boolean(fields.backgroundTransparent), backgroundUrl, avatarUrl, bannerUrl, theme, layout, nameplate: { text: nameplateText, color: nameplateColor.toUpperCase(), particle: nameplateParticle, enabled: nameplateEnabled } });
+  Object.assign(p, { bio, status, color: color.toUpperCase(), backgroundColor: backgroundColor.toUpperCase(), backgroundTransparent: fields.backgroundTransparent === undefined ? Boolean(p.backgroundTransparent) : Boolean(fields.backgroundTransparent), backgroundUrl, avatarUrl, bannerUrl, theme, layout, profileFont, profileTextStyle, profileLayout, nameplate: { text: nameplateText, color: nameplateColor.toUpperCase(), particle: nameplateParticle, enabled: nameplateEnabled } });
   writeJson(SOCIAL_PATH, social);
   return getSocialProfile(userId);
 }

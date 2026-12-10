@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/seasonal.css?v=0.42.2">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/seasonal.css?v=0.42.3">
 <title>Perfil · Molly</title>
 <style>
 :root{color-scheme:dark;--accent:#e8a8d8;--bg:#14241d;--panel:#20352b;--muted:#c3d0c4}
@@ -79,6 +79,73 @@ body{background:transparent!important;color:#f4f3ea;font-family:var(--molly-font
 .btn{background:linear-gradient(110deg,#b681a4,#789875);color:#fffdf6}
 .btn.secondary{background:#ffffff0a;border-color:#d5e6d326;color:#f4f3ea}
 </style>
+<style id="molly-profile-customization">
+#profile .profile-info{min-width:0}
+#profile .profile-info .name-line{min-width:0}
+#profile .profile-info .stats,#profile .profile-info #follow-area{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+body[data-profile-transparent="true"] #profile,
+body[data-profile-transparent="true"] main>section.section:not(.profile-editor),
+body[data-profile-transparent="true"] #profile-details,
+body[data-profile-transparent="true"] #updates-section,
+body[data-profile-transparent="true"] #composer-section,
+body[data-profile-transparent="true"] #economy-card,
+body[data-profile-transparent="true"] #race-card,
+body[data-profile-transparent="true"] .profile-data-item,
+body[data-profile-transparent="true"] .race-slot{
+ background:rgba(8,19,13,.13)!important;
+ border-color:rgba(226,241,223,.30)!important;
+ backdrop-filter:blur(3px);
+ box-shadow:0 8px 28px rgba(0,0,0,.10)!important;
+}
+body[data-profile-transparent="true"] #profile-background img,
+body[data-profile-transparent="true"] #profile-background video{opacity:.94}
+body[data-profile-transparent="true"] #profile-background:after{
+ background:linear-gradient(180deg,rgba(9,20,13,.12),rgba(9,20,13,.28));
+}
+body[data-profile-page] :is(#name,#handle,#status,#bio,.stats,.profile-info h1,.profile-info p){
+ font-family:var(--profile-font,var(--molly-font-body))!important;
+}
+body[data-profile-page] #name,body[data-profile-page] .profile-info h2,body[data-profile-page] .profile-info h3{
+ font-family:var(--profile-heading-font,var(--profile-font,var(--molly-font-heading)))!important;
+}
+html[data-profile-text-style="editorial"] #name{font-size:clamp(1.75rem,4vw,2.1rem);letter-spacing:-.035em;font-weight:700}
+html[data-profile-text-style="editorial"] #bio{font-size:1.02rem;line-height:1.9}
+html[data-profile-text-style="rounded"] #name{font-weight:900;letter-spacing:-.055em}
+html[data-profile-text-style="rounded"] #bio{font-weight:600;line-height:1.8}
+html[data-profile-text-style="minimal"] #name{font-weight:650;letter-spacing:.005em}
+html[data-profile-text-style="minimal"] #bio{font-size:.94rem;line-height:1.7;letter-spacing:.01em}
+html[data-profile-layout="center"] #profile .identity{text-align:center}
+html[data-profile-layout="center"] #profile .avatar{margin-left:auto;margin-right:auto}
+html[data-profile-layout="center"] #profile .name-line,
+html[data-profile-layout="center"] #profile .profile-badges,
+html[data-profile-layout="center"] #profile .stats,
+html[data-profile-layout="center"] #profile .profile-info #follow-area{justify-content:center}
+html[data-profile-layout="right"] #profile .identity{text-align:right}
+html[data-profile-layout="right"] #profile .avatar{margin-left:auto;margin-right:0}
+html[data-profile-layout="right"] #profile .name-line,
+html[data-profile-layout="right"] #profile .profile-badges,
+html[data-profile-layout="right"] #profile .stats,
+html[data-profile-layout="right"] #profile .profile-info #follow-area{justify-content:flex-end}
+html[data-profile-layout="side"] #profile .identity{display:grid;grid-template-columns:108px minmax(0,1fr);align-items:start;column-gap:20px}
+html[data-profile-layout="side"] #profile .avatar{grid-column:1;grid-row:1;margin-top:-48px}
+html[data-profile-layout="side"] #profile .profile-info{grid-column:2;grid-row:1;margin-top:-42px}
+html[data-profile-layout="side"] #profile .name-line,
+html[data-profile-layout="side"] #profile .profile-badges,
+html[data-profile-layout="side"] #profile .stats,
+html[data-profile-layout="side"] #profile .profile-info #follow-area{justify-content:flex-start}
+.profile-custom-preview{display:flex;align-items:center;gap:14px;margin-top:16px;padding:16px;border:1px solid #ffffff25;border-radius:16px;background:rgba(12,27,19,.42);color:#f4f3ea}
+.profile-preview-avatar{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border:2px solid var(--profile-accent,#e8a8d8);border-radius:50%;background:#294332;font-size:1.2rem;font-weight:900}
+.profile-custom-preview>div:last-child{min-width:0;display:grid;gap:3px}
+#profile-preview-name{font-size:1.1rem}
+#profile-preview-handle{color:#c3d0c4;font-size:.78rem}
+#profile-preview-bio{margin:3px 0 0;color:#e1eadd;font-size:.84rem;line-height:1.5}
+#profile-editor .check.wide{grid-column:1/-1}
+@media(max-width:600px){
+ html[data-profile-layout="side"] #profile .identity{grid-template-columns:1fr;row-gap:0}
+ html[data-profile-layout="side"] #profile .avatar{grid-column:1;grid-row:auto;margin-top:-52px;margin-left:0}
+ html[data-profile-layout="side"] #profile .profile-info{grid-column:1;grid-row:auto;margin-top:0}
+}
+</style>
 </head>
 <body data-molly-profile-page="true"><div id="profile-background" aria-hidden="true"></div><main>
 <div id="loading" class="section">Cargando perfil…</div>
@@ -87,13 +154,14 @@ body{background:transparent!important;color:#f4f3ea;font-family:var(--molly-font
 <div class="banner" id="banner"></div>
 <div class="identity">
 <div class="avatar" id="avatar" role="img" aria-label="Avatar del perfil"></div>
+<div class="profile-info">
 <div class="name-line"><h1 class="name" id="name"></h1></div><div class="profile-badges" id="profile-badges" hidden aria-label="Insignias oficiales"></div><div class="handle" id="handle"></div>
 <div class="status" id="status"></div><p class="bio" id="bio"></p>
 <div class="stats"><button type="button" data-connections="followers"><strong id="followers">0</strong> seguidores</button><button type="button" data-connections="following"><strong id="following">0</strong> siguiendo</button></div>
 <div id="follow-area"><button class="btn" id="follow" hidden>♡ Seguir</button><a class="btn secondary" id="login" href="/auth/discord" hidden>Conectar Discord para seguir</a></div>
 <button class="btn secondary developer-open" id="developer-panel-open" type="button" hidden>🛠️ Centro de desarrolladores</button>
 <div class="notice" id="notice" role="status"></div>
-
+</div>
 </div></article>
 <section class="section profile-editor" id="profile-editor" hidden>
 <div class="editor-heading"><div><span class="editor-kicker">TU ESPACIO · APARIENCIA</span><h2>Personalizar mi perfil</h2><p class="muted">Ajustá tu identidad, avatar, portada y fondo.</p></div></div>
@@ -105,7 +173,16 @@ body{background:transparent!important;color:#f4f3ea;font-family:var(--molly-font
 <section class="editor-group wide"><div class="editor-group-head"><span class="editor-step">02</span><div><h3>Fondos y portadas</h3><p>Elegí una imagen, GIF o vídeo para la cabecera y el fondo de tu perfil.</p></div></div>
 <label class="wide">Banner (imagen, GIF o vídeo)<input id="edit-banner" type="url" maxlength="500" placeholder="Enlace HTTPS directo"></label>
 <label class="wide">Fondo de toda la página (imagen, GIF o vídeo)<input id="edit-background-url" type="url" maxlength="500" placeholder="Enlace HTTPS directo a JPG, PNG, GIF, WebP, MP4 o WebM"></label>
-<p class="muted wide">El banner ocupa la cabecera. El fondo aparece detrás de los bloques de información. Dejá el campo vacío para volver al fondo de temporada.</p></section>
+<label class="check wide" for="edit-transparent"><input id="edit-transparent" type="checkbox"><span><strong>Paneles transparentes</strong><small>Deja ver mejor tu fondo personalizado detrás de la información, estadísticas y secciones del perfil.</small></span></label>
+<p class="muted wide">El banner ocupa la cabecera. El fondo cubre toda la página. La transparencia se aplica a las tarjetas del perfil, no al editor.</p></section>
+<section class="editor-group wide"><div class="editor-group-head"><span class="editor-step">03</span><div><h3>Texto y distribución</h3><p>Elegí la tipografía y dónde se presenta la información de tu perfil.</p></div></div>
+<div class="form-grid">
+<label>Fuente del perfil<select id="edit-profile-font"><option value="nunito">Nunito Sans · cálida</option><option value="dm-sans">DM Sans · limpia</option><option value="poppins">Poppins · geométrica</option><option value="manrope">Manrope · moderna</option><option value="lora">Lora · clásica</option><option value="playfair">Playfair Display · editorial</option><option value="space-grotesk">Space Grotesk · técnica</option></select></label>
+<label>Estilo del texto<select id="edit-profile-text-style"><option value="balanced">Equilibrado</option><option value="editorial">Editorial</option><option value="rounded">Redondeado</option><option value="minimal">Minimalista</option></select></label>
+<label class="wide">Ubicación de la información<select id="edit-profile-layout"><option value="left">Debajo del banner · izquierda</option><option value="center">Debajo del banner · centrada</option><option value="right">Debajo del banner · derecha</option><option value="side">Al lado del avatar</option></select><small>En pantallas pequeñas, la opción lateral se adapta automáticamente a una columna.</small></label>
+</div>
+<div class="profile-custom-preview" id="profile-custom-preview"><div class="profile-preview-avatar">M</div><div><strong id="profile-preview-name">Tu nombre</strong><span id="profile-preview-handle">@tu_usuario</span><p id="profile-preview-bio">Así se verá el estilo de texto y la distribución de tu información.</p></div></div>
+</section>
 <div class="edit-actions wide"><button class="btn" id="save-profile" type="submit">Guardar personalización</button><span class="muted" id="edit-feedback" role="status"></span></div>
 </form></section>
 <section class="section" id="economy-card" hidden>
@@ -189,7 +266,7 @@ function renderAvatarMedia(root,url){if(!root)return;root.replaceChildren();cons
 function renderProfileAvatar(url){renderAvatarMedia($("avatar"),url);}
 function renderAvatarPreview(url){renderAvatarMedia($("edit-avatar-preview"),url);}
 function renderProfileBanner(url){const root=$("banner");root.replaceChildren();root.style.background=url?"transparent":"";if(url)root.append(createProfileMedia(url));}
-function applyProfileAppearance(profile={}){const layer=$("profile-background");layer.style.backgroundColor="#120D1B";layer.replaceChildren();document.body.style.background=profile.backgroundUrl?"transparent":"";if(profile.backgroundUrl)layer.append(createProfileMedia(profile.backgroundUrl));}
+function applyProfileAppearance(profile={}){const layer=$("profile-background");layer.style.backgroundColor=profile.backgroundColor?"#"+String(profile.backgroundColor).replace(/^#/,""):"#120D1B";layer.replaceChildren();document.body.style.background=profile.backgroundUrl?"transparent":"";document.body.dataset.profileTransparent=profile.backgroundTransparent?"true":"false";const root=document.documentElement;const allowedFonts=["nunito","dm-sans","poppins","manrope","lora","playfair","space-grotesk"];const font=allowedFonts.includes(profile.profileFont)?profile.profileFont:"nunito";const styles=["balanced","editorial","rounded","minimal"];const textStyle=styles.includes(profile.profileTextStyle)?profile.profileTextStyle:"balanced";const layouts=["left","center","right","side"];const layout=layouts.includes(profile.profileLayout)?profile.profileLayout:"left";const fontMap={nunito:'"Nunito Sans",ui-sans-serif,system-ui,sans-serif',"dm-sans":'"DM Sans",ui-sans-serif,system-ui,sans-serif',poppins:'Poppins,ui-sans-serif,system-ui,sans-serif',manrope:'Manrope,ui-sans-serif,system-ui,sans-serif',lora:'Lora,Georgia,serif',playfair:'"Playfair Display",Georgia,serif',"space-grotesk":'"Space Grotesk",ui-sans-serif,system-ui,sans-serif'};root.dataset.profileFont=font;root.dataset.profileTextStyle=textStyle;root.dataset.profileLayout=layout;root.style.setProperty("--profile-font",fontMap[font]);root.style.setProperty("--profile-heading-font",textStyle==="editorial"?' "Playfair Display",Georgia,serif':textStyle==="rounded"?'Poppins,ui-sans-serif,system-ui,sans-serif':textStyle==="minimal"?'Manrope,ui-sans-serif,system-ui,sans-serif':fontMap[font]);if(profile.backgroundUrl)layer.append(createProfileMedia(profile.backgroundUrl));}
 
 let raceRollToken="",raceRollResults=[];
 function raceFeedback(message){const node=$("race-feedback");if(node)node.textContent=message||"";}
@@ -331,7 +408,7 @@ document.title=(data.user.globalName||data.user.username)+" · Molly";applyProfi
 renderProfileAvatar(data.profile.avatarUrl||data.user.avatarUrl);$("name").textContent=data.user.globalName||data.user.username;renderOfficialBadges(data.user.badges||[]);$("handle").textContent="@"+data.user.username;$("status").textContent=data.profile.status||"Disponible";$("bio").textContent=data.profile.bio||"Este perfil todavía no tiene biografía.";$("followers").textContent=data.profile.followers;$("following").textContent=data.profile.following;
 window.__mollyEconomy=data.economy||{};renderRaceProfile(data.races||{},data.isOwner,csrf);renderProfileDetails(data.profileStats||{},data.engagement||{});if(data.economy){$("economy-card").hidden=false;$("wallet-coins").textContent=Number(data.economy.coins||0).toLocaleString("es-CO")+" monedas";$("wallet-items").textContent=Number(data.economy.items||0).toLocaleString("es-CO")+" objetos · "+Number(data.economy.jobs||0).toLocaleString("es-CO")+" trabajos completados";$("wallet-job").textContent=data.economy.job?"💼 Empleo actual: "+data.economy.job.emoji+" "+data.economy.job.name+" · "+data.economy.job.shifts+" turnos · combo "+Number(data.economy.job.combo||0):"💼 Sin empleo activo";}
 renderProfileBanner(data.profile.bannerUrl||"");
-if(data.isDeveloper){$("developer-panel-open").hidden=false;}if(data.isOwner){$("composer-section").hidden=false;$("profile-editor").hidden=false;$("edit-bio").value=data.profile.bio||"";$("edit-status").value=data.profile.status||"Disponible";$("edit-avatar").value=data.profile.avatarUrl||"";renderAvatarPreview(data.profile.avatarUrl||data.user.avatarUrl);$("edit-banner").value=data.profile.bannerUrl||"";$("edit-background-url").value=data.profile.backgroundUrl||"";$("edit-avatar").addEventListener("input",()=>renderAvatarPreview($("edit-avatar").value.trim()||data.user.avatarUrl));}else if(data.authenticated){$("follow").hidden=false;$("follow").textContent=data.following?"Dejar de seguir":"♡ Seguir";}else{$("login").hidden=false;}
+if(data.isDeveloper){$("developer-panel-open").hidden=false;}if(data.isOwner){$("composer-section").hidden=false;$("profile-editor").hidden=false;$("edit-bio").value=data.profile.bio||"";$("edit-status").value=data.profile.status||"Disponible";$("edit-avatar").value=data.profile.avatarUrl||"";renderAvatarPreview(data.profile.avatarUrl||data.user.avatarUrl);$("edit-banner").value=data.profile.bannerUrl||"";$("edit-background-url").value=data.profile.backgroundUrl||"";$("edit-transparent").checked=Boolean(data.profile.backgroundTransparent);$("edit-profile-font").value=data.profile.profileFont||"nunito";$("edit-profile-text-style").value=data.profile.profileTextStyle||"balanced";$("edit-profile-layout").value=data.profile.profileLayout||"left";updateProfileEditorPreview();$("edit-avatar").addEventListener("input",()=>renderAvatarPreview($("edit-avatar").value.trim()||data.user.avatarUrl));}else if(data.authenticated){$("follow").hidden=false;$("follow").textContent=data.following?"Dejar de seguir":"♡ Seguir";}else{$("login").hidden=false;}
 $("follow").addEventListener("click",async()=>{const button=$("follow");button.disabled=true;try{const r=await fetch("/api/profiles/"+userId+"/follow",{method:"POST",headers:{"x-csrf-token":csrf},credentials:"same-origin"});const d=await r.json();if(!r.ok)throw Error(d.error||"No se pudo actualizar el seguimiento.");button.textContent=d.following?"Dejar de seguir":"♡ Seguir";$("followers").textContent=d.profile.followers;$("notice").textContent=d.following?"Ahora seguís este perfil.":"Dejaste de seguir este perfil.";}catch(e){$("notice").textContent=e.message;}finally{button.disabled=false;}});
 let updateFiles=[];
 $("update-images").addEventListener("change",async()=>{
@@ -360,12 +437,15 @@ $("updates").addEventListener("click",async event=>{
  }catch(error){$("notice").textContent=error.message;}
 });
 
- $("profile-edit-form").addEventListener("submit",async event=>{event.preventDefault();const button=$("save-profile");button.disabled=true;$("edit-feedback").textContent="Guardando…";try{const r=await fetch("/api/profiles/"+encodeURIComponent(userId)+"/customize",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify({bio:$("edit-bio").value,status:$("edit-status").value,avatarUrl:$("edit-avatar").value,backgroundUrl:$("edit-background-url").value,bannerUrl:$("edit-banner").value,color:"#E8A8D8",backgroundColor:"#120D1B",backgroundTransparent:false,theme:"rose",layout:"classic",nameplateEnabled:false,nameplateText:""})});const d=await r.json();if(!r.ok)throw Error(d.error||"No se pudo guardar.");$("edit-feedback").textContent="✓ Perfil guardado y sincronizado con Discord."; $("bio").textContent=d.profile.bio||"Este perfil todavía no tiene biografía."; $("status").textContent=d.profile.status||"Disponible"; $("avatar").style.borderColor="#21172d";renderProfileAvatar(d.profile.avatarUrl||data.user.avatarUrl);$("bio").textContent=d.profile.bio||"Este perfil todavía no tiene biografía.";$("status").textContent=d.profile.status||"Disponible";applyProfileAppearance(d.profile);renderProfileBanner(d.profile.bannerUrl||"");}catch(e){$("edit-feedback").textContent=e.message;}finally{button.disabled=false;}});
+ $("profile-edit-form").addEventListener("submit",async event=>{event.preventDefault();const button=$("save-profile");button.disabled=true;$("edit-feedback").textContent="Guardando…";try{const r=await fetch("/api/profiles/"+encodeURIComponent(userId)+"/customize",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify({bio:$("edit-bio").value,status:$("edit-status").value,avatarUrl:$("edit-avatar").value,backgroundUrl:$("edit-background-url").value,bannerUrl:$("edit-banner").value,color:"#E8A8D8",backgroundColor:"#120D1B",backgroundTransparent:$("edit-transparent").checked,profileFont:$("edit-profile-font").value,profileTextStyle:$("edit-profile-text-style").value,profileLayout:$("edit-profile-layout").value,theme:"rose",layout:"classic",nameplateEnabled:false,nameplateText:""})});const d=await r.json();if(!r.ok)throw Error(d.error||"No se pudo guardar.");$("edit-feedback").textContent="✓ Perfil guardado y sincronizado con Discord."; $("bio").textContent=d.profile.bio||"Este perfil todavía no tiene biografía."; $("status").textContent=d.profile.status||"Disponible"; $("avatar").style.borderColor="#21172d";renderProfileAvatar(d.profile.avatarUrl||data.user.avatarUrl);$("bio").textContent=d.profile.bio||"Este perfil todavía no tiene biografía.";$("status").textContent=d.profile.status||"Disponible";applyProfileAppearance(d.profile);renderProfileBanner(d.profile.bannerUrl||"");}catch(e){$("edit-feedback").textContent=e.message;}finally{button.disabled=false;}});
 renderUpdates(data.updates||[],data.isOwner);lastLiveSignature=JSON.stringify(data.updates||[]);
 }catch(e){showError(e.message||"No se pudo cargar el perfil.");}}
 async function refreshLive(){if(document.visibilityState!=="visible"||$("profile").hidden)return;try{const r=await fetch("/api/profiles/"+encodeURIComponent(userId),{cache:"no-store"});if(!r.ok)return;const data=await r.json();$("followers").textContent=data.profile.followers;$("following").textContent=data.profile.following;const signature=JSON.stringify(data.updates||[]);if(signature!==lastLiveSignature){lastLiveSignature=signature;renderUpdates(data.updates||[],data.isOwner);}const detailsSignature=JSON.stringify([data.profileStats,data.engagement,data.economy]);if(detailsSignature!==lastDetailsSignature){lastDetailsSignature=detailsSignature;window.__mollyEconomy=data.economy||{};renderRaceProfile(data.races||{},data.isOwner,csrf);renderProfileDetails(data.profileStats||{},data.engagement||{});if(data.economy){$("wallet-coins").textContent=Number(data.economy.coins||0).toLocaleString("es-CO")+" monedas";$("wallet-items").textContent=Number(data.economy.items||0).toLocaleString("es-CO")+" objetos · "+Number(data.economy.jobs||0).toLocaleString("es-CO")+" trabajos completados";$("wallet-job").textContent=data.economy.job?"💼 Empleo actual: "+data.economy.job.emoji+" "+data.economy.job.name+" · "+data.economy.job.shifts+" turnos · combo "+Number(data.economy.job.combo||0):"💼 Sin empleo activo";}} }catch{}}
+const profileFontFamilies={nunito:'"Nunito Sans",ui-sans-serif,system-ui,sans-serif',"dm-sans":'"DM Sans",ui-sans-serif,system-ui,sans-serif',poppins:'Poppins,ui-sans-serif,system-ui,sans-serif',manrope:'Manrope,ui-sans-serif,system-ui,sans-serif',lora:'Lora,Georgia,serif',playfair:'"Playfair Display",Georgia,serif',"space-grotesk":'"Space Grotesk",ui-sans-serif,system-ui,sans-serif'};
+function updateProfileEditorPreview(){const box=$("profile-custom-preview");if(!box)return;const family=profileFontFamilies[$("edit-profile-font").value]||profileFontFamilies.nunito;const style=$("edit-profile-text-style").value;const layout=$("edit-profile-layout").value;box.style.fontFamily=family;box.dataset.layout=layout;$("profile-preview-name").style.fontFamily=style==="editorial"?' "Playfair Display",Georgia,serif':style==="rounded"?'Poppins,ui-sans-serif,system-ui,sans-serif':style==="minimal"?'Manrope,ui-sans-serif,system-ui,sans-serif':family;$("profile-preview-bio").style.fontWeight=style==="rounded"?"600":style==="minimal"?"400":"500";box.style.justifyContent=layout==="right"?"flex-end":layout==="center"?"center":"flex-start";if(layout==="side")box.style.alignItems="center";}
+["edit-profile-font","edit-profile-text-style","edit-profile-layout"].forEach(id=>$(id).addEventListener("change",updateProfileEditorPreview));
 load();setInterval(refreshLive,8000);
 </script>
-<script src="/site-effects.js?v=0.42.2" defer></script><script src="/seasonal.js?v=0.42.2" defer></script>
-<script defer src="/global-nav.js?v=0.42.2"></script>
+<script src="/site-effects.js?v=0.42.3" defer></script><script src="/seasonal.js?v=0.42.3" defer></script>
+<script defer src="/global-nav.js?v=0.42.3"></script>
 </body></html>
