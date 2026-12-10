@@ -49,7 +49,7 @@
     style.id="molly-global-ui-system";
     style.textContent=`
       :root{--molly-motion-fast:180ms;--molly-motion-medium:360ms;--molly-motion-slow:520ms}
-      .notice,.callout,.warning,.success,.login-note,.message,.status,.empty,.info-card{
+      .notice,.callout,.warning,.success,.login-note,.message,.info-card{
         position:relative;max-width:100%;padding:13px 16px;border:1px solid var(--line,#ffffff20);
         border-left:3px solid var(--accent,#ff9ed2);border-radius:14px;
         background:var(--panel2,#2b1b3b);color:var(--muted,#c7b4d2);
@@ -70,11 +70,11 @@
       html:not([data-animation="none"]):not([data-optimization="true"]) body .post,
       html:not([data-animation="none"]):not([data-optimization="true"]) body .feature,
       html:not([data-animation="none"]):not([data-optimization="true"]) body .info-card{animation:molly-content-arrive .48s cubic-bezier(.2,.7,.2,1) both}
-      html[data-button-animation="glow"] button:not(:disabled):hover,html[data-button-animation="glow"] .btn:not(:disabled):hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#ff9ed2) 16%,transparent),0 9px 26px color-mix(in srgb,var(--accent,#ff9ed2) 20%,transparent)}
+      html:not([data-optimization="true"])[data-button-animation="glow"] button:not(:disabled):hover,html:not([data-optimization="true"])[data-button-animation="glow"] .btn:not(:disabled):hover{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#ff9ed2) 16%,transparent),0 9px 26px color-mix(in srgb,var(--accent,#ff9ed2) 20%,transparent)}
       @keyframes molly-button-pulse{50%{transform:scale(1.025)}}
       @keyframes molly-button-bounce{0%,100%{transform:translateY(0)}45%{transform:translateY(-3px)}}
-      html[data-button-animation="pulse"] button:not(:disabled):hover,html[data-button-animation="pulse"] .btn:not(:disabled):hover{animation:molly-button-pulse .42s ease}
-      html[data-button-animation="bounce"] button:not(:disabled):hover,html[data-button-animation="bounce"] .btn:not(:disabled):hover{animation:molly-button-bounce .42s ease}
+      html:not([data-optimization="true"])[data-button-animation="pulse"] button:not(:disabled):hover,html:not([data-optimization="true"])[data-button-animation="pulse"] .btn:not(:disabled):hover{animation:molly-button-pulse .42s ease}
+      html:not([data-optimization="true"])[data-button-animation="bounce"] button:not(:disabled):hover,html:not([data-optimization="true"])[data-button-animation="bounce"] .btn:not(:disabled):hover{animation:molly-button-bounce .42s ease}
       html[data-button-animation="none"] button,html[data-button-animation="none"] .btn{transition:none!important;animation:none!important}
       @media(max-width:760px){.layout>aside.panel,.layout>aside.side{order:2}.layout>.content,.layout>section,.layout>main{order:1}}
       @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
