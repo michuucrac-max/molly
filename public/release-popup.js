@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.41.5";
+const VERSION="0.41.6";
 function releaseKey(data){return "molly_release_seen_"+String(data?.version||VERSION);}
-let latestData={version:VERSION,title:"Navegación web reorganizada",description:"La navegación principal ahora usa nombres claros y agrupa los destinos relacionados. Explorar reúne Molly Servers, Molly Bots y Economía global; el menú de cuenta separa Mi espacio de Comunidad. Términos y Privacidad permanecen visibles en la parte superior, y se conserva el acceso a Novedades."};
+let latestData={version:VERSION,title:"Social reorganizado",description:"Social ahora separa el feed público y las novedades de las personas que seguís en dos vistas: Para todos y Siguiendo. Se mantienen los filtros por categoría, la publicación de contenido, los comentarios, las reacciones y las herramientas de moderación."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
@@ -21,7 +21,7 @@ function show(data,force=false){
  pinned.append(pinnedTitle,pinnedText);
  const releaseMessage=document.createElement("div");releaseMessage.textContent=data.description||"Hay mejoras nuevas disponibles.";releaseMessage.style.cssText="padding:0 0 8px;white-space:pre-line";
  description.append(pinned,releaseMessage);
- const docsLink=document.createElement("a");docsLink.href="/help#release-0415";docsLink.textContent="Ver cambios y ejemplos en la documentación";docsLink.style.cssText="display:block;width:fit-content;max-width:100%;margin:4px 0 16px;color:var(--accent,#ff9ed2);font-weight:800;text-decoration:none;overflow-wrap:anywhere";
+ const docsLink=document.createElement("a");docsLink.href="/help#release-0416";docsLink.textContent="Ver cambios y ejemplos en la documentación";docsLink.style.cssText="display:block;width:fit-content;max-width:100%;margin:4px 0 16px;color:var(--accent,#ff9ed2);font-weight:800;text-decoration:none;overflow-wrap:anywhere";
  const close=document.createElement("button");close.type="button";close.textContent="¡Entendido!";close.style.cssText="display:block;width:100%;min-height:46px;margin-top:8px;border:0;border-radius:13px;background:linear-gradient(110deg,var(--accent,#d96db4),var(--accent2,#9473ec));color:white;font:inherit;font-weight:850;cursor:pointer";
  close.addEventListener("click",()=>{try{localStorage.setItem(key,"1");}catch{}backdrop.remove();});
  backdrop.addEventListener("click",e=>{if(e.target===backdrop)close.click();});
