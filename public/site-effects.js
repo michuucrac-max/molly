@@ -1,17 +1,41 @@
 (function(){
-  const month=new Date().getMonth();
-  const season=month===11||month<=1?"winter":month>=2&&month<=4?"spring":month>=5&&month<=7?"summer":"autumn";
   const root=document.documentElement;
-  root.dataset.season=season;
-  const symbols={winter:["❄","✧","❅"],spring:["✿","❀","❁"],summer:["✦","✧","☼"],autumn:["🍂","🍁","✧"],hearts:["♡","♥","ღ","❣"],bubbles:["○","◦","◎","◌"],stars:["✦","✧","★","⋆"]};
+  const preferenceCacheKey=userId=>"molly_visual_preferences_v1:"+String(userId||"");
+  const fontFamilies={
+    nunito:'"Nunito Sans",Nunito,ui-sans-serif,system-ui,sans-serif',
+    "dm-sans":'"DM Sans",ui-sans-serif,system-ui,sans-serif',
+    poppins:'Poppins,ui-sans-serif,system-ui,sans-serif',
+    manrope:'Manrope,ui-sans-serif,system-ui,sans-serif',
+    lora:'Lora,Georgia,serif',
+    playfair:'"Playfair Display",Georgia,serif',
+    "space-grotesk":'"Space Grotesk",ui-sans-serif,system-ui,sans-serif'
+  };
+  function applyTypography(bodyFont="nunito",headingFont="dm-sans"){
+    const body=fontFamilies[bodyFont]?bodyFont:"nunito";
+    const heading=headingFont==="body"?body:(fontFamilies[headingFont]?headingFont:"dm-sans");
+    root.dataset.fontFamily=body;
+    root.dataset.headingFont=heading;
+    root.style.setProperty("--molly-font-body",fontFamilies[body]);
+    root.style.setProperty("--molly-font-heading",fontFamilies[heading]);
+  }
+  function installTypographyFonts(){
+    if(document.getElementById("molly-google-fonts"))return;
+    const preconnect=document.createElement("link");preconnect.rel="preconnect";preconnect.href="https://fonts.googleapis.com";document.head.append(preconnect);
+    const crossOrigin=document.createElement("link");crossOrigin.rel="preconnect";crossOrigin.href="https://fonts.gstatic.com";crossOrigin.crossOrigin="anonymous";document.head.append(crossOrigin);
+    const fonts=document.createElement("link");fonts.id="molly-google-fonts";fonts.rel="stylesheet";
+    fonts.href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Lora:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Nunito+Sans:wght@400;500;600;700;800;900&family=Playfair+Display:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap";
+    document.head.append(fonts);
+  }
   const preferenceCacheKey=userId=>"molly_visual_preferences_v1:"+String(userId||"");
   function applyPrefs(p,userId=""){
     if(!p||typeof p!=="object")return;
     if(/^#[0-9a-f]{6}$/i.test(p.accent||""))root.style.setProperty("--accent",p.accent);
-    root.dataset.animation=p.animation||"seasonal";
+    root.dataset.animation=p.animation==="none"?"none":"soft";
     root.dataset.buttonAnimation=p.buttonAnimation||"glow";
-    root.dataset.layout=p.layout||"default";root.dataset.background=p.background||"seasonal";root.dataset.particles=p.particles||"seasonal";root.dataset.ticker=p.ticker===false?"false":"true";root.dataset.rgb=p.particles==="rgb"?"true":"false";
-    root.dataset.optimization=p.optimization?"true":"false";root.dataset.secretReward=p.secretReward?"true":"false";root.dataset.style=p.visualStyle||"default";root.dataset.visualStyle=p.visualStyle||"default";root.dataset.programLanguage=p.programLanguage||"javascript";const audioSettings={buttons:p.buttonSounds!==false,keys:p.keySounds===true,music:p.seasonMusic===true,volume:Number(p.soundVolume??.55),style:p.visualStyle||"default",language:p.programLanguage||"javascript"};try{localStorage.setItem("molly_audio_preferences_v2",JSON.stringify(audioSettings));}catch{}window.dispatchEvent(new CustomEvent("molly:preferences",{detail:audioSettings}));
+    root.dataset.layout=p.layout||"default";root.dataset.background="natural";root.dataset.particles="none";root.dataset.ticker=p.ticker===false?"false":"true";root.dataset.rgb="false";
+    root.dataset.optimization=p.optimization?"true":"false";root.dataset.secretReward=p.secretReward?"true":"false";root.dataset.style=p.visualStyle==="default"?"natural":(p.visualStyle||"natural");root.dataset.visualStyle=root.dataset.style;root.dataset.programLanguage=p.programLanguage||"javascript";
+    applyTypography(p.fontFamily||"nunito",p.headingFont||"dm-sans");
+    const audioSettings={buttons:p.buttonSounds!==false,keys:p.keySounds===true,music:false,volume:Number(p.soundVolume??.55),style:root.dataset.visualStyle,language:p.programLanguage||"javascript"};try{localStorage.setItem("molly_audio_preferences_v2",JSON.stringify(audioSettings));}catch{}window.dispatchEvent(new CustomEvent("molly:preferences",{detail:audioSettings}));
     const light=p.theme==="light";
     root.dataset.theme=light?"light":"dark";
     if(root.style.getPropertyValue("--bg")||document.querySelector("meta[name='theme-color']")){
@@ -40,9 +64,27 @@
         if(response.ok){const p=await response.json();applyPrefs(p,userId);}
       }
     }catch(error){console.warn("[MOLLY] No se pudieron sincronizar las preferencias visuales:",error?.message||error);}
-    organizePageInformation();applySiteLayout();installGlobalUiSystem();installEntranceAnimations();makeParticles();
+    installTypographyFonts();organizePageInformation();applySiteLayout();installGlobalUiSystem();installEntranceAnimations();
   }
-  function applySiteLayout(){const style=document.createElement("style");style.id="molly-live-layout";style.textContent='html[data-layout="compact"] .hero{padding-top:36px;padding-bottom:36px}html[data-layout="compact"] section{padding-top:42px;padding-bottom:42px}html[data-layout="wide"] .wrap{width:min(1320px,calc(100% - 40px))}html[data-layout="centered"] .hero-grid{grid-template-columns:1fr;text-align:center}html[data-layout="centered"] .hero-grid .showcase{margin:28px auto 0}html[data-layout="centered"] .features{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px;margin-inline:auto}html[data-layout="classic"] .feature{border-radius:14px;background:#21152f}html[data-layout="secret"] .hero-grid{grid-template-columns:1fr 1fr;gap:70px}html[data-layout="secret"] .feature{border:1px solid #ff9ed288;box-shadow:0 0 24px #ff4bd833}html[data-layout="secret"] .wrap{width:min(1180px,calc(100% - 34px))}html[data-background="solid"] body::before{background-image:none!important;background:#171020!important}html[data-background="special"] body::before{background-image:linear-gradient(180deg,rgba(12,8,20,.48),rgba(12,8,20,.72)),url(https://cdn.discordapp.com/attachments/1578097808995782769/1578131068559564933/molly-image-1796326166349.jpg?ex=6b131497&is=6b11c317&hm=a564fcfaf6629b2cf2d64ca29d595e95b69c9ec6dcc453dda92b03f32783a3e0&)!important;background-position:center;background-size:cover;background-repeat:no-repeat}html[data-rgb="true"] #molly-season-particles .molly-season-particle{animation-name:molly-season-fall,molly-rgb-hue;animation-duration:var(--duration),5s;animation-timing-function:linear,ease-in-out;animation-iteration-count:infinite,infinite}@keyframes molly-rgb-hue{0%,100%{color:#ff4bd8;text-shadow:0 0 9px #ff4bd8}33%{color:#48e8ff;text-shadow:0 0 9px #48e8ff}66%{color:#8bff69;text-shadow:0 0 9px #8bff69}}';document.head.append(style);}
+  function applySiteLayout(){
+    if(document.getElementById("molly-live-layout"))return;
+    const style=document.createElement("style");style.id="molly-live-layout";
+    style.textContent=`
+      html[data-layout="compact"] .hero{padding-top:36px;padding-bottom:36px}
+      html[data-layout="compact"] section{padding-top:42px;padding-bottom:42px}
+      html[data-layout="wide"] .wrap{width:min(1320px,calc(100% - 40px))}
+      html[data-layout="centered"] .hero-grid{grid-template-columns:1fr;text-align:center}
+      html[data-layout="centered"] .hero-grid .showcase{margin:28px auto 0}
+      html[data-layout="centered"] .features{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px;margin-inline:auto}
+      html[data-layout="classic"] .feature{border-radius:18px}
+      html[data-layout="secret"] .hero-grid{grid-template-columns:1fr 1fr;gap:70px}
+      html[data-layout="secret"] .feature{border:1px solid #b7d0b677;box-shadow:0 0 24px #b7d0b622}
+      html[data-layout="secret"] .wrap{width:min(1180px,calc(100% - 34px))}
+      body,body :is(button,input,textarea,select){font-family:var(--molly-font-body,"Nunito Sans",system-ui,sans-serif)!important}
+      h1,h2,h3,h4,h5,h6,.brand,.molly-global-brand{font-family:var(--molly-font-heading,"DM Sans",system-ui,sans-serif)!important}
+    `;
+    document.head.append(style);
+  }
   function organizePageInformation(){
     const staticSelector="main .notice,main .callout,main .warning,main .success,main .info-card,main .hint";
     for(const block of document.querySelectorAll(staticSelector)){
@@ -141,29 +183,6 @@
     `;
     document.head.append(style);
   }
-  function makeParticles(){
-    let mode=root.dataset.animation||"seasonal";
-    if(mode==="none"||root.dataset.optimization==="true"||root.dataset.particles==="none")return;
-    const kind=["hearts","bubbles","stars"].includes(root.dataset.particles)?root.dataset.particles:root.dataset.particles==="rgb"?"sparkles":root.dataset.particles==="soft"?"sparkles":mode==="seasonal"?season:mode;
-    const glyphs=kind==="snow"?symbols.winter:kind==="petals"?symbols.spring:kind==="sparkles"?symbols.summer:(symbols[kind]||symbols[season]);
-    const optimized=root.dataset.optimization==="true";
-    const count=root.dataset.particles==="rgb"?36:optimized?8:root.dataset.particles==="hearts"||root.dataset.particles==="bubbles"||root.dataset.particles==="stars"?30:24;
-    const host=document.createElement("div");host.id="molly-season-particles";host.setAttribute("aria-hidden","true");
-    for(let i=0;i<count;i++){
-      const item=document.createElement("span");item.className="molly-season-particle";
-      item.textContent=root.dataset.particles==="rgb"?["✦","◆","✧","●"][i%4]:glyphs[i%glyphs.length];
-      item.style.setProperty("--x",(Math.random()*100)+"%");
-      item.style.setProperty("--size",(optimized?8+Math.random()*6:10+Math.random()*12)+"px");
-      item.style.setProperty("--duration",(optimized?22+Math.random()*18:13+Math.random()*18)+"s");
-      item.style.setProperty("--delay",(-Math.random()*30)+"s");
-      item.style.setProperty("--drift",(-70+Math.random()*140)+"px");
-      item.style.setProperty("--spin",(Math.random()*540-270)+"deg");
-      item.style.setProperty("--alpha",String(optimized ? .35 : .7));
-      host.append(item);
-    }
-    document.body.append(host);
-  }
-
   function initMollyCompanion(){
     if(location.pathname!=="/")return;
     const image=document.querySelector(".bot-art");if(!image)return;const fallbackSrc=image.currentSrc||image.src;
@@ -506,6 +525,7 @@
     }
   })();
 
+    applyTypography();
     initAudioAndStyles();
     loadPrefs();
   // Release popup is handled by the isolated release-popup.js module.
