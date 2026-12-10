@@ -32,7 +32,8 @@ async function init(){
  let data={version:VERSION,title:"Molly natural: paisajes y tipografías personalizables",description:`• Se elimina el cambio automático de fondos y efectos por estación; el sitio usa paisajes naturales permanentes con créditos.
 • Preferencias permite elegir fuentes para textos y títulos, guardadas en la cuenta.
 • Molly Bots estrena un directorio renovado con búsqueda en vivo y contador de resultados.
-• Portada, navegación y tarjetas adoptan tonos de bosque, piedra y marfil.`};
+• Portada, navegación y tarjetas adoptan tonos de bosque, piedra y marfil.
+• Radio Molly deja de organizarse por estaciones y pasa a colecciones permanentes: biblioteca completa, ambiental, clásica, japonesa, acústica y ritmos.`};
  try{
   const response=await fetch("/api/public-release",{cache:"no-store"});
   if(response.ok){
