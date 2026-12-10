@@ -69,7 +69,7 @@ async function applyStrike(message,reason,s){
  const notice=await message.channel.send({content:"<@"+message.author.id+"> mensaje retirado por **"+reason+"**."+(timeoutApplied?" Se aplicó una pausa temporal por infracciones repetidas.":" Advertencia "+count+"/3."),allowedMentions:{users:[message.author.id]}}).catch(()=>null);
  if(notice)setTimeout(()=>notice.delete().catch(()=>{}),8000).unref?.();
  await recordAutomaticModeration(message.guild,message.author.id,timeoutApplied?"AutoMod · Timeout":"AutoMod · Mensaje retirado",reason+" · Infracción "+count+"/3"+(timeoutApplied?" · Timeout de "+s.timeoutMinutes+" minutos":""),message.client.user.id).catch(error=>console.error("[MOLLY][AUTOMOD] No se pudo registrar el caso:",error));
- console.log("[MOLLY][AUTOMOD] "+message.guild.id+" "+message.author.id+" "+reason+" strike="+count);
+
  return true;
 }
 export async function handleAutoModerationMessage(message){
