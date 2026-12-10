@@ -916,22 +916,26 @@ export function mountWebPortal(app, client) {
   app.get("/api/preferences", requireSession, async (req, res) => {
     try {
       const preferences = await getStoredJson("molly-web-preferences-" + req.mollySession.user.id, {});
+      const fonts = ["nunito", "dm-sans", "poppins", "manrope", "lora", "playfair"];
+      const headingFonts = ["body", "dm-sans", "poppins", "space-grotesk", "lora", "playfair"];
       res.setHeader("Cache-Control", "no-store, private");
       res.json({
-        accent: /^#[0-9a-fA-F]{6}$/.test(preferences.accent || "") ? preferences.accent : "#ff9ed2",
+        accent: /^#[0-9a-fA-F]{6}$/.test(preferences.accent || "") ? preferences.accent : "#9cbd9f",
         theme: preferences.theme === "light" ? "light" : "dark",
-        animation: ["seasonal", "snow", "petals", "sparkles", "none"].includes(preferences.animation) ? preferences.animation : "seasonal",
+        animation: preferences.animation === "none" ? "none" : "soft",
         buttonAnimation: ["none", "pulse", "bounce", "glow"].includes(preferences.buttonAnimation) ? preferences.buttonAnimation : "glow",
         optimization: preferences.optimization === true,
         layout: ["default","compact","wide","centered","classic","secret"].includes(preferences.layout) ? preferences.layout : "default",
-        background: ["seasonal","special","solid"].includes(preferences.background) ? preferences.background : "seasonal",
-        particles: ["seasonal","soft","rgb","hearts","bubbles","stars","none"].includes(preferences.particles) ? preferences.particles : "seasonal",
+        background: "natural",
+        particles: "none",
         ticker: preferences.ticker !== false,
-        visualStyle: ["default","minimal","rgb","programmer","symbolic"].includes(preferences.visualStyle) ? preferences.visualStyle : "default",
+        visualStyle: ["natural","minimal","rgb","programmer","symbolic"].includes(preferences.visualStyle) ? preferences.visualStyle : "natural",
         programLanguage: ["javascript","python","cpp"].includes(preferences.programLanguage) ? preferences.programLanguage : "javascript",
+        fontFamily: fonts.includes(preferences.fontFamily) ? preferences.fontFamily : "nunito",
+        headingFont: headingFonts.includes(preferences.headingFont) ? preferences.headingFont : "dm-sans",
         buttonSounds: preferences.buttonSounds !== false,
         keySounds: preferences.keySounds === true,
-        seasonMusic: preferences.seasonMusic === true,
+        seasonMusic: false,
         soundVolume: Math.max(0, Math.min(1, Number(preferences.soundVolume ?? 0.55))),
         secretReward: preferences.secretReward === true
       });
@@ -944,37 +948,40 @@ export function mountWebPortal(app, client) {
   app.put("/api/preferences", requireSession, async (req, res) => {
     if (!requireCsrf(req, res, req.mollySession)) return;
     if (!isDatabaseReady()) return res.status(503).json({ error: "La base de datos no está disponible." });
-    const accent = String(req.body?.accent || "");
+    const accent = String(req.body?.accent || "#9cbd9f");
     const theme = String(req.body?.theme || "dark");
-    const animation = String(req.body?.animation || "seasonal");
+    const animation = req.body?.animation === "none" ? "none" : "soft";
     const optimization = req.body?.optimization === true;
     const buttonAnimation = String(req.body?.buttonAnimation || "glow");
-    if (!/^#[0-9a-fA-F]{6}$/.test(accent)) return res.status(400).json({ error: "Elegí un color hexadecimal válido." });
-    if (!["dark", "light"].includes(theme)) return res.status(400).json({ error: "El tema seleccionado no es válido." });
-    if (!["seasonal", "snow", "petals", "sparkles", "none"].includes(animation)) return res.status(400).json({ error: "La animación seleccionada no es válida." });
-    if (!["none", "pulse", "bounce", "glow"].includes(buttonAnimation)) return res.status(400).json({ error: "La animación de botón no es válida." });
     const layout = String(req.body?.layout || "default");
-    const background = String(req.body?.background || "seasonal");
-    const particles = String(req.body?.particles || "seasonal");
+    const background = "natural";
+    const particles = "none";
     const ticker = req.body?.ticker !== false;
-    const visualStyle = String(req.body?.visualStyle || "default");
+    const requestedStyle = String(req.body?.visualStyle || "natural");
+    const visualStyle = requestedStyle === "default" ? "natural" : requestedStyle;
     const programLanguage = String(req.body?.programLanguage || "javascript");
+    const fontFamily = String(req.body?.fontFamily || "nunito");
+    const headingFont = String(req.body?.headingFont || "dm-sans");
     const buttonSounds = req.body?.buttonSounds !== false;
     const keySounds = req.body?.keySounds === true;
-    const seasonMusic = req.body?.seasonMusic === true;
+    const seasonMusic = false;
     const soundVolume = Math.max(0, Math.min(1, Number(req.body?.soundVolume ?? 0.55)));
-    const secretReward = req.body?.secretReward === true;
+    if (!/^#[0-9a-fA-F]{6}$/.test(accent)) return res.status(400).json({ error: "Elegí un color hexadecimal válido." });
+    if (!["dark", "light"].includes(theme)) return res.status(400).json({ error: "El tema seleccionado no es válido." });
+    if (!["soft", "none"].includes(animation)) return res.status(400).json({ error: "La transición seleccionada no es válida." });
+    if (!["none", "pulse", "bounce", "glow"].includes(buttonAnimation)) return res.status(400).json({ error: "La animación de botón no es válida." });
     if (!["default","compact","wide","centered","classic","small","large","secret"].includes(layout)) return res.status(400).json({ error: "La organización seleccionada no es válida." });
-    if (!["seasonal","special","solid"].includes(background)) return res.status(400).json({ error: "El fondo seleccionado no es válido." });
-    if (!["seasonal","soft","rgb","hearts","bubbles","stars","none"].includes(particles)) return res.status(400).json({ error: "El estilo de partículas no es válido." });
-    if (!["default","minimal","rgb","programmer","symbolic"].includes(visualStyle)) return res.status(400).json({ error: "El estilo visual seleccionado no es válido." });
+    if (!["natural","minimal","rgb","programmer","symbolic"].includes(visualStyle)) return res.status(400).json({ error: "El estilo visual seleccionado no es válido." });
     if (!["javascript","python","cpp"].includes(programLanguage)) return res.status(400).json({ error: "El lenguaje del estilo programador no es válido." });
+    if (!["nunito","dm-sans","poppins","manrope","lora","playfair"].includes(fontFamily)) return res.status(400).json({ error: "La fuente del texto no es válida." });
+    if (!["body","dm-sans","poppins","space-grotesk","lora","playfair"].includes(headingFont)) return res.status(400).json({ error: "La fuente de los títulos no es válida." });
     const preferenceKey = "molly-web-preferences-" + req.mollySession.user.id;
     const existingPreferences = await getStoredJson(preferenceKey, {});
     const hasSecretReward = existingPreferences.secretReward === true;
     if (layout === "secret" && !hasSecretReward) return res.status(403).json({ error: "La distribución especial todavía no está desbloqueada." });
-    await setStoredJson(preferenceKey, { accent, theme, animation, buttonAnimation, optimization, layout, background, particles, ticker, visualStyle, programLanguage, buttonSounds, keySounds, seasonMusic, soundVolume, secretReward: hasSecretReward, updatedAt: Date.now() });
-    res.json({ ok: true, accent, theme, animation, buttonAnimation, optimization, layout, background, particles, ticker, visualStyle, programLanguage, buttonSounds, keySounds, seasonMusic, soundVolume, secretReward: hasSecretReward });
+    const saved = { accent, theme, animation, buttonAnimation, optimization, layout, background, particles, ticker, visualStyle, programLanguage, fontFamily, headingFont, buttonSounds, keySounds, seasonMusic, soundVolume, secretReward: hasSecretReward, updatedAt: Date.now() };
+    await setStoredJson(preferenceKey, saved);
+    res.json({ ok: true, ...saved });
   });
 
   app.post("/api/preferences/claim-secret-reward", requireSession, async (req, res) => {
