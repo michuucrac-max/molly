@@ -2,30 +2,62 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#211333"><title>Molly · Personalizar página</title><link rel="stylesheet" href="/seasonal.css?v=0.40.78">
 <style>
 :root{--bg:#140d20;--panel:#21152f;--ink:#fff5ff;--muted:#c7b4d2;--line:#ffffff20;--accent:#ff9ed2}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;min-height:100vh}a{color:inherit;text-decoration:none}.wrap{width:min(760px,calc(100% - 28px));margin:auto}header{padding:18px 0;border-bottom:1px solid var(--line);background:#170f22d9;backdrop-filter:blur(12px)}.nav{display:flex;align-items:center;justify-content:space-between}.brand{font-weight:950;color:var(--accent);font-size:1.1rem}.back{color:var(--muted);font-size:.9rem}main{padding:42px 0 80px}.panel{padding:24px;border:1px solid var(--line);border-radius:22px;background:var(--panel);box-shadow:0 18px 50px #0003}h1{margin:0 0 8px;font-size:clamp(1.8rem,5vw,2.5rem)}.muted{color:var(--muted);line-height:1.6}.field{margin-top:22px}.field label{display:block;font-weight:800;margin-bottom:9px}.field select,.field input[type=color]{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:#ffffff0b;color:var(--ink);padding:10px;font:inherit}.field input[type=color]{padding:5px;height:48px}.check{display:flex;align-items:flex-start;gap:12px;padding:16px;border:1px solid var(--line);border-radius:14px;margin-top:20px}.check input{margin-top:4px;accent-color:var(--accent);width:18px;height:18px}.check small{display:block;color:var(--muted);line-height:1.5;margin-top:4px}.btn{margin-top:22px;border:0;border-radius:13px;padding:12px 18px;background:linear-gradient(110deg,#d96db4,#9473ec);color:white;font:inherit;font-weight:850;cursor:pointer}.message{margin-top:14px;color:var(--accent);min-height:24px}.preview{margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(120deg,#ffffff10,#ffffff04)}.preview strong{display:block;color:var(--accent)}#login-note{padding:16px;border-radius:12px;background:#ffffff0b;color:var(--muted);margin-top:20px}
-</style><script defer src="/site-effects.js?v=0.40.76"></script></head>
+
+.settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.settings-group{min-width:0;padding:18px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#ffffff0a,#ffffff04)}
+.settings-group.wide{grid-column:1/-1}
+.settings-head{display:flex;align-items:flex-start;gap:11px;margin-bottom:14px}
+.settings-head>span{display:grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:10px;color:var(--accent);background:color-mix(in srgb,var(--accent) 15%,transparent);font-size:.72rem;font-weight:900}
+.settings-head h2{margin:2px 0 3px;font-size:1.05rem}
+.settings-head p{margin:0;color:var(--muted);font-size:.82rem;line-height:1.5}
+.settings-group .field{margin-top:15px}
+.settings-group .check{margin-top:13px;padding:12px}
+.settings-bottom{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.settings-bottom .btn{margin:0}
+.settings-bottom .message{margin:0;min-height:24px}
+.preview-surface{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:5px 12px;padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--panel2);color:var(--ink);transition:background .25s,border-color .25s,transform .25s}
+.preview-surface .preview-dot{grid-row:1/3;width:42px;height:42px;border-radius:14px;background:var(--accent);box-shadow:0 0 24px color-mix(in srgb,var(--accent) 35%,transparent)}
+.preview-surface strong{font-size:1.05rem}
+.preview-surface p{margin:0;color:var(--muted);font-size:.88rem}
+.preview-button{grid-column:1/-1;justify-self:start;margin-top:9px;padding:9px 13px;border:0;border-radius:10px;background:var(--accent);color:#25172e;font-weight:800}
+@media(max-width:700px){.settings-grid{grid-template-columns:1fr}.settings-group.wide{grid-column:auto}.settings-group{padding:15px}}
+@media(prefers-reduced-motion:reduce){.preview-surface{transition:none!important}}
+</style><script defer src="/site-effects.js?v=0.41.7"></script></head>
 <body><header><div class="wrap nav"><a class="brand" href="/">♡ Molly</a><a class="back" href="/">← Volver al inicio</a></div></header>
 <main class="wrap"><section class="panel"><div class="muted">TU PERFIL · APARIENCIA</div><h1>Personalizá tu página</h1><p class="muted">Los cambios se guardan en tu cuenta y se aplican en las páginas de Molly cuando inicies sesión.</p>
 <div class="preview" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap"><div><strong>🎨 Galería de la comunidad</strong><span class="muted">Compartí tus ilustraciones y descubrí los fanarts destacados de Molly.</span></div><a class="btn" href="/fanarts" style="margin:0;text-decoration:none">Abrir fanarts ↗</a></div>
 <div id="login-note" hidden>Iniciá sesión con Discord para guardar tu personalización. <a href="/auth/discord" style="color:var(--accent);font-weight:800">Conectar Discord ↗</a></div>
-<div id="settings" hidden>
-
-<div class="field"><label for="layout">Tamaño y distribución</label><select id="layout"><option value="default">Equilibrado</option><option value="small">Pequeño</option><option value="large">Grande</option><option value="centered">Centrado</option><option value="compact">Compacto</option><option value="wide">Amplio</option><option value="secret" disabled>Especial desbloqueable</option></select><small class="muted">Controla el ancho y la distribución del contenido en todas las páginas compatibles.</small></div>
-<div class="field"><label for="visual-style">Estilo visual global</label><select id="visual-style"><option value="default">Molly original</option><option value="minimal">Minimalista pastel</option><option value="rgb">RGB neón</option><option value="programmer">Programador / terminal</option><option value="symbolic">Simbólico (broma)</option></select><small class="muted">Cambia la apariencia de todas las páginas, no solo del inicio.</small></div>
-<div class="field" id="language-wrap" hidden><label for="program-language">Lenguaje del estilo programador</label><select id="program-language"><option value="javascript">JavaScript</option><option value="python">Python</option><option value="cpp">C++</option></select><small class="muted">Solo cambia la estética de los controles; no ejecuta código ni modifica las funciones de Molly.</small></div>
+<div id="settings">
+<div class="settings-grid">
+<section class="settings-group"><div class="settings-head"><span>01</span><div><h2>Organización</h2><p>Definí cómo se distribuye el contenido.</p></div></div>
+<div class="field"><label for="layout">Tamaño y distribución</label><select id="layout"><option value="default">Equilibrado</option><option value="small">Pequeño</option><option value="large">Grande</option><option value="centered">Centrado</option><option value="compact">Compacto</option><option value="wide">Amplio</option><option value="secret" disabled>Especial desbloqueable</option></select><small class="muted">Controla el ancho y la distribución del contenido en páginas compatibles.</small></div>
+<div class="field"><label for="visual-style">Estilo visual global</label><select id="visual-style"><option value="default">Molly original</option><option value="minimal">Minimalista pastel</option><option value="rgb">RGB neón</option><option value="programmer">Programador / terminal</option><option value="symbolic">Simbólico (broma)</option></select><small class="muted">Cambia la apariencia general de las páginas compatibles.</small></div>
+<div class="field" id="language-wrap" hidden><label for="program-language">Lenguaje del estilo programador</label><select id="program-language"><option value="javascript">JavaScript</option><option value="python">Python</option><option value="cpp">C++</option></select><small class="muted">Solo modifica la estética de los controles.</small></div></section>
+<section class="settings-group"><div class="settings-head"><span>02</span><div><h2>Colores y ambiente</h2><p>Elegí el tono y el fondo de la página.</p></div></div>
+<div class="field"><label for="theme">Tema de la página</label><select id="theme"><option value="dark">Oscuro</option><option value="light">Claro</option></select></div>
+<div class="field"><label for="accent">Color principal</label><input id="accent" type="color" value="#ff9ed2"></div>
 <div class="field"><label for="background">Fondo de la web</label><select id="background"><option value="seasonal">Fondo de temporada</option><option value="special">Fondo ilustrado especial</option><option value="solid">Color sólido</option></select></div>
 <div class="field"><label for="particles">Estilo de partículas</label><select id="particles"><option value="seasonal">Según la estación</option><option value="soft">Destellos suaves</option><option value="rgb">Neón RGB</option><option value="hearts">Corazones flotantes</option><option value="bubbles">Burbujas mágicas</option><option value="stars">Lluvia de estrellas</option><option value="none">Sin partículas</option></select></div>
-<label class="check"><input id="ticker" type="checkbox" checked><span><strong>Mensajes animados de Molly</strong><small>Mostrar mensajes que recorren la pantalla. Podés desactivarlos cuando quieras.</small></span></label>
-<label class="check"><input id="button-sounds" type="checkbox" checked><span><strong>Sonidos de botones</strong><small>Sonidos discretos al pulsar botones, enlaces y controles en todas las páginas.</small></span></label>
+<label class="check"><input id="ticker" type="checkbox" checked><span><strong>Mensajes animados de Molly</strong><small>Mostrar mensajes que recorren la pantalla.</small></span></label>
+</section>
+<section class="settings-group"><div class="settings-head"><span>03</span><div><h2>Movimiento y animaciones</h2><p>Personalizá la sensación de movimiento de Molly.</p></div></div>
+<div class="field"><label for="animation">Animaciones de la página</label><select id="animation"><option value="seasonal">Animación de la estación actual</option><option value="snow">Nieve suave</option><option value="petals">Pétalos flotantes</option><option value="sparkles">Destellos suaves</option><option value="none">Sin animaciones</option></select></div>
+<div class="field"><label for="button-animation">Animaciones de botones</label><select id="button-animation"><option value="glow">Brillo suave</option><option value="pulse">Pulso</option><option value="bounce">Rebote</option><option value="none">Sin animación</option></select></div>
+<label class="check"><input id="optimization" type="checkbox"><span><strong>Modo de optimización</strong><small>Reduce partículas, fondos animados y efectos para ahorrar recursos.</small></span></label>
+<div class="preview" id="secret-style-note" hidden><strong>Estilo especial desbloqueado</strong><span class="muted">Ya podés usar la distribución, el fondo ilustrado y las partículas RGB.</span></div>
+<p class="muted" id="locked-style-note">La distribución especial sigue siendo un secreto; el fondo ilustrado y los efectos de partículas ya están disponibles.</p>
+</section>
+<section class="settings-group"><div class="settings-head"><span>04</span><div><h2>Sonido</h2><p>Controlá los efectos y el ambiente musical.</p></div></div>
+<label class="check"><input id="button-sounds" type="checkbox" checked><span><strong>Sonidos de botones</strong><small>Sonidos discretos al pulsar botones, enlaces y controles.</small></span></label>
 <div class="field"><label for="sound-volume">Volumen de efectos de sonido</label><input id="sound-volume" type="range" min="0" max="100" step="1" value="55"><small class="muted" id="sound-volume-value">55%</small></div>
-<label class="check"><input id="key-sounds" type="checkbox"><span><strong>Sonidos de teclado</strong><small>Un tono suave al pulsar teclas, también fuera de los campos de escritura.</small></span></label>
-<label class="check"><input id="season-music" type="checkbox"><span><strong>Música instrumental ambiental</strong><small>Música original generada por Molly según la estación. Se inicia tras tocar o pulsar algo en la página.</small></span></label>
-<div class="preview" id="secret-style-note" hidden><strong>Estilo especial desbloqueado</strong><span class="muted">Ya podés usar la distribución, el fondo ilustrado y las partículas Neón RGB.</span></div><p class="muted" id="locked-style-note">La distribución especial sigue siendo un secreto; el fondo ilustrado y los efectos de partículas ya están disponibles.</p>
-<div class="field"><label for="accent">Color principal</label><input id="accent" type="color" value="#ff9ed2"></div>
-<div class="field"><label for="theme">Tema de la página</label><select id="theme"><option value="dark">Oscuro</option><option value="light">Claro</option></select></div>
-<div class="field"><label for="animation">Animaciones de la página</label><select id="animation"><option value="seasonal">Animación de la estación actual</option><option value="snow">Nieve suave</option><option value="petals">Pétalos flotantes</option><option value="sparkles">Destellos suaves</option><option value="none">Sin animaciones</option></select></div><div class="field"><label for="button-animation">Animaciones de botones</label><select id="button-animation"><option value="glow">Brillo suave</option><option value="pulse">Pulso</option><option value="bounce">Rebote</option><option value="none">Sin animación</option></select></div>
-<label class="check"><input id="optimization" type="checkbox"><span><strong>Modo de optimización</strong><small>Desactiva partículas, fondos de temporada, degradados y transiciones. Usa colores sólidos para reducir el trabajo visual.</small></span></label>
-<div class="preview"><strong>♡ Vista previa</strong><span class="muted">Así se verá el color principal de tu página.</span></div>
-<button class="btn" id="save" type="button">Guardar personalización</button><div class="message" id="message" role="status"></div>
+<label class="check"><input id="key-sounds" type="checkbox"><span><strong>Sonidos de teclado</strong><small>Un tono suave al pulsar teclas fuera de los campos de escritura.</small></span></label>
+<label class="check"><input id="season-music" type="checkbox"><span><strong>Música instrumental ambiental</strong><small>Música instrumental según la estación; comienza después de una interacción.</small></span></label>
+</section>
+<section class="settings-group settings-preview wide"><div class="settings-head"><span>05</span><div><h2>Vista previa</h2><p>Una muestra de los colores y el estilo seleccionados.</p></div></div>
+<div class="preview-surface" id="preferences-preview"><span class="preview-dot"></span><strong id="preview-title">♡ Molly</strong><p id="preview-description">Tu espacio, a tu manera.</p><button type="button" class="preview-button" id="preview-button">Botón de ejemplo</button></div>
+</section>
+</div>
+<div class="settings-bottom"><button class="btn" id="save" type="button">Guardar personalización</button><div class="message" id="message" role="status"></div></div>
 </div></section></main>
 <script>
 const $=id=>document.getElementById(id);let csrf="",currentUserId="";
@@ -63,7 +95,10 @@ async function init(){try{const me=await fetch("/api/auth/me",{credentials:"same
 $("save").addEventListener("click",async()=>{const payload={accent:$("accent").value,theme:$("theme").value,animation:$("animation").value,buttonAnimation:$("button-animation").value,optimization:$("optimization").checked,layout:$("layout").value,background:$("background").value,particles:$("particles").value,ticker:$("ticker").checked,buttonSounds:$("button-sounds").checked,visualStyle:$("visual-style").value,programLanguage:$("program-language").value,keySounds:$("key-sounds").checked,seasonMusic:$("season-music").checked,soundVolume:Number($("sound-volume").value)/100};try{const r=await fetch("/api/preferences",{method:"PUT",credentials:"same-origin",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify(payload)});const d=await r.json();if(!r.ok)throw new Error(d.error||"No se pudo guardar.");apply(d);$("message").textContent="✓ Tu personalización quedó guardada. Actualizando la vista…";setTimeout(()=>location.reload(),650);}catch(e){$("message").textContent=e.message;}});
 $("visual-style").addEventListener("change",()=>{$("language-wrap").hidden=$("visual-style").value!=="programmer";});
 $("sound-volume").addEventListener("input",()=>{$("sound-volume-value").textContent=$("sound-volume").value+"%";});
+$("accent").addEventListener("input",()=>{$("preview-surface").style.setProperty("--accent",$("accent").value);});
+["theme","visual-style","layout","animation","button-animation"].forEach(id=>$(id).addEventListener("change",()=>{const box=$("preferences-preview");box.dataset.theme=$("theme").value;box.dataset.style=$("visual-style").value;box.dataset.layout=$("layout").value;box.dataset.animation=$("animation").value;box.dataset.buttonAnimation=$("button-animation").value;$("preview-description").textContent=[$("theme").selectedOptions[0].text,$("visual-style").selectedOptions[0].text,$("layout").selectedOptions[0].text].join(" · ");}));
+
 init();
-</script>  <script src="/seasonal.js?v=0.40.76" defer></script>
-<script defer src="/global-nav.js?v=0.41.5"></script>
+</script>  <script src="/seasonal.js?v=0.41.7" defer></script>
+<script defer src="/global-nav.js?v=0.41.7"></script>
 </body></html>
