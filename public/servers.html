@@ -42,7 +42,7 @@
 .molly-profile-menu a:hover,.molly-profile-menu button:hover{background:#ffffff12}
 @media(max-width:560px){.molly-global-nav{gap:6px;padding:0 10px}.molly-global-brand{font-size:.95rem}.molly-global-links{gap:4px}.molly-global-links>a{min-width:34px;width:36px;padding:0;font-size:.76rem}.molly-profile-trigger{padding:4px 7px}.molly-profile-trigger span.name{display:none}}
 </style>
-<link rel="stylesheet" href="/seasonal.css?v=0.40.78">
+<link rel="stylesheet" href="/seasonal.css?v=0.42.1">
 </head>
 <body><header><nav class="wrap"><a class="molly-global-brand" href="/">♡ Molly</a><div style="display:flex;gap:9px"><a class="btn bump" href="/servers">Molly Servers</a><a class="btn" href="/bots">Molly Bots</a></div></nav></header>
 <main class="wrap"><div class="head"><p style="color:var(--pink);font-weight:800;letter-spacing:.15em">DESCUBRÍ TU PRÓXIMA COMUNIDAD</p><h1>Un lugar para cada interés.</h1><p>Explorá comunidades que usan Molly y entrá con el botón <strong>Unirse</strong>. Los administradores pueden registrar su servidor, publicar una invitación y destacarlo con un bump.</p></div>
@@ -96,7 +96,7 @@ async function bumpServer(id){try{const me=await fetch("/api/auth/me").then(r=>r
 $("add-server").addEventListener("click",openAddServer);$("search").addEventListener("input",render);["category-filter","language-filter","sort-filter"].forEach(id=>$(id).addEventListener("change",render));$("reload").addEventListener("click",load);if(new URLSearchParams(location.search).get("login")==="success")openAddServer();load();setInterval(load,60_000);
 </script><div id="molly-cookie-backdrop" role="dialog" aria-modal="true" aria-labelledby="molly-cookie-title" hidden><section id="molly-cookie-card"><h2 id="molly-cookie-title">Aviso de cookies</h2><p>Esta sección de Molly utiliza cookies técnicas para mantener tu sesión e iniciar sesión con Discord. También puede guardar preferencias de apariencia y el estado de este aviso en el almacenamiento local del navegador.</p><p style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap"><a href="/terms">Términos de servicio</a><a href="/privacy#cookies">Política de cookies</a><a href="/privacy">Privacidad</a></p><div id="molly-cookie-actions"><button type="button" class="primary" id="molly-cookie-accept">Entendido</button></div></section></div>
 <script>(function(){const key="molly_cookie_notice_v2";const box=document.getElementById("molly-cookie-backdrop");if(!box)return;let seen=false;try{seen=localStorage.getItem(key)==="accepted";}catch(_){}if(!seen){box.hidden=false;box.style.removeProperty("display");}function closeNotice(event){if(event){event.preventDefault();event.stopPropagation();}try{localStorage.setItem(key,"accepted");}catch(_){}box.hidden=true;box.style.setProperty("display","none","important");box.setAttribute("aria-hidden","true");box.removeAttribute("aria-modal");}document.getElementById("molly-cookie-accept")?.addEventListener("click",closeNotice,true);})();</script>
-<script defer src="/site-effects.js?v=0.42.0"></script>
-  <script src="/seasonal.js?v=0.42.0" defer></script>
-<script defer src="/global-nav.js?v=0.42.0"></script>
+<script defer src="/site-effects.js?v=0.42.1"></script>
+  <script src="/seasonal.js?v=0.42.1" defer></script>
+<script defer src="/global-nav.js?v=0.42.1"></script>
 </body></html>
