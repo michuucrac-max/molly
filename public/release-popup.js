@@ -29,12 +29,7 @@ function show(data,force=false){
 }
 window.MollyReleaseNews={open:()=>show(latestData,true)};
 async function init(){
- let data={version:VERSION,title:"Editor visual de perfiles",description:`• Las secciones se ordenan desde un lienzo visual y se mueven con mouse o dedo.
-• Clic derecho o pulsación larga abre un menú compacto para cambiar tamaño y tipografía por bloque.
-• La distribución anterior se conserva como punto de partida y cada sección hereda la fuente general por defecto.
-• El banner puede colocarse arriba, abajo, a un lado o como fondo del encabezado.
-• El avatar admite varias posiciones respecto de la información.
-• El diseño se guarda y se aplica también a quienes visitan el perfil.`};
+ let data={version:VERSION,title:"Editor visual de perfiles",description:`• Las secciones se ordenan desde un lienzo visual y se mueven con mouse o con el tirador de arrastre en pantallas táctiles.\n• Clic derecho o pulsación larga abre un menú compacto para cambiar tamaño y tipografía por bloque.\n• La distribución anterior se conserva como punto de partida y cada sección hereda la fuente general por defecto.`};
  try{
   const response=await fetch("/api/public-release",{cache:"no-store"});
   if(response.ok){
