@@ -600,7 +600,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     {label:"日本語",value:"ja-JP",default:selectedLocale==="ja-JP"},
     {label:"简体中文",value:"zh-CN",default:selectedLocale==="zh-CN"},
     {label:"Italiano",value:"it-IT",default:selectedLocale==="it-IT"}
-  ])));
+  ]));
   const commandSelect = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder().setCustomId("molly_dash_commands:"+category).setPlaceholder("Funciones disponibles")
       .addOptions((groups[category] || groups.general).map(([value,label]) => ({label, value, description:(category==="commands" || category==="commands2") ? "Administrar disponibilidad de este comando" : "Abrir esta función desde el panel"})))
