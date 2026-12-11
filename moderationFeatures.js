@@ -86,6 +86,8 @@ function securityPanelEmbed(guild,d,view="actions",auto=null){
     {name:"Protección anti-raid",value:s.raidThreshold+" entradas / "+s.raidWindowSeconds+" s · cuentas < "+s.raidAccountAgeHours+" h · "+(s.raidAction==="timeout"?"Timeout "+s.raidTimeoutMinutes+" min":"Solo alerta")},
     {name:"Olas de baneos / desbaneos",value:(s.banWaveEnabled?"Baneos ON":"Baneos OFF")+" · "+(s.unbanWaveEnabled?"Desbaneos ON":"Desbaneos OFF")},
     {name:"Bots no verificados",value:(s.unverifiedBotAction==="kick"?"Expulsar si no está permitido":"Solo alertar")+" · "+s.allowedBotIds.length+" bots permitidos"},
+    {name:"Spam de bots externos",value:(s.botSpamEnabled?"Activo · "+s.botSpamMessages+" mensajes / "+s.botSpamWindowSeconds+" s · "+(s.botSpamAction||"ban"):"Pausado")+" · responsable: "+(s.botSpamInviterAction||"alert")},
+    {name:"Entrada de bots",value:"No autorizados: "+(s.botAdditionAction||"alert")},
     {name:"Excepciones y listas",value:(s.exemptRoles.length+" roles · "+s.exemptChannels.length+" canales excluidos · "+s.blockedWords.length+" palabras bloqueadas · "+s.allowedDomains.length+" dominios permitidos")}
    ).setFooter({text:"Los cambios se guardan por servidor. Ajusta los límites desde el formulario."});
  }
@@ -118,7 +120,7 @@ function securityPanelRows(guildId,userId,view="actions",auto=null){
   return [navigation,
    new ActionRowBuilder().addComponents(make("enabled","AutoMod",s.enabled),make("invites","Invitaciones",s.invites),make("links","Enlaces",s.links),make("mentions","Menciones",s.mentions),make("caps","Mayúsculas",s.caps)),
    new ActionRowBuilder().addComponents(make("spam","Spam",s.spam),make("raidEnabled","Anti-raid",s.raidEnabled),make("banWaveEnabled","Ola de baneos",s.banWaveEnabled),make("unbanWaveEnabled","Ola de desbaneos",s.unbanWaveEnabled),new ButtonBuilder().setCustomId("molly_security_automod:"+guildId+":"+userId+":limits").setLabel("Ajustar límites").setStyle(ButtonStyle.Primary)),
-   new ActionRowBuilder().addComponents(make("unverifiedBotAction","Bots no verificados",s.unverifiedBotAction==="kick"))
+   new ActionRowBuilder().addComponents(make("unverifiedBotAction","Bots no verificados",s.unverifiedBotAction==="kick"),make("botSpamEnabled","Spam de bots",s.botSpamEnabled))
   ];
  }
  if(view==="logs"){
@@ -177,7 +179,7 @@ export async function handleModerationComponent(i){
    await i.editReply({embeds:[securityPanelEmbed(i.guild,d,"automod",updated)],components:securityPanelRows(guildId,ownerId,"automod",updated)}).catch(()=>{});
    await i.followUp({content:"Límites de protección automática guardados.",ephemeral:true}).catch(()=>{});return true;
   }
-  if(!["enabled","invites","links","mentions","caps","spam","raidEnabled","banWaveEnabled","unbanWaveEnabled","unverifiedBotAction"].includes(key)){await i.reply({content:"Control no reconocido.",ephemeral:true});return true;}
+  if(!["enabled","invites","links","mentions","caps","spam","raidEnabled","banWaveEnabled","unbanWaveEnabled","unverifiedBotAction","botSpamEnabled"].includes(key)){await i.reply({content:"Control no reconocido.",ephemeral:true});return true;}
   const patch=key==="unverifiedBotAction"?{unverifiedBotAction:auto.unverifiedBotAction==="kick"?"alert":"kick"}:{[key]:!auto[key]};
   await updateAutoModerationDashboardSettings(guildId,patch);
   await ensureModerationStore();const d=dataFor(guildId),updated=getAutoModerationDashboardSettings(guildId);

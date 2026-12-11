@@ -82,8 +82,12 @@ async function fetchBotAdder(guild,botId){
 }
 async function deleteBotSpamMessages(entries){
  const unique=[...new Map(entries.map(item=>[item.message.id,item.message])).values()].slice(-100);
- for(let i=0;i<unique.length;i+=10)await Promise.allSettled(unique.slice(i,i+10).map(message=>message.delete()));
- return unique.length;
+ let removed=0;
+ for(let i=0;i<unique.length;i+=10){
+  const results=await Promise.allSettled(unique.slice(i,i+10).map(message=>message.delete()));
+  removed+=results.filter(result=>result.status==="fulfilled").length;
+ }
+ return removed;
 }
 async function handleExternalBotMessage(message,s){
  const botId=String(message.author.id),guild=message.guild,now=Date.now(),key=guild.id+":"+botId;
@@ -112,11 +116,13 @@ async function handleExternalBotMessage(message,s){
  if(botAction==="ban"&&botMember?.bannable){
   const days=Math.max(0,Math.min(7,Number(s.botSpamDeleteDays)||0));
   const banned=await guild.members.ban(botId,{deleteMessageSeconds:days*86400,reason:"Protección de Molly: spam automatizado confirmado ("+reason+")."}).then(()=>true).catch(()=>false);
-  botSanction=banned?"bot baneado":"no se pudo banear el bot";
+  botSanction=banned?"bot baneado":"no se pudo banear el bot por permisos o jerarquía";
  }else if(botAction==="kick"&&botMember?.kickable){
   const kicked=await botMember.kick("Protección de Molly: spam automatizado confirmado ("+reason+").").then(()=>true).catch(()=>false);
   botSanction=kicked?"bot expulsado":"no se pudo expulsar el bot";
- }else if(botAction==="alert")botSanction="solo alerta";
+ }else if(botAction==="ban")botSanction="mensajes retirados; no se pudo banear el bot por permisos o jerarquía";
+ else if(botAction==="kick")botSanction="mensajes retirados; no se pudo expulsar el bot por permisos o jerarquía";
+ else if(botAction==="alert")botSanction="solo alerta";
  const addEntry=await fetchBotAdder(guild,botId),inviterId=addEntry?.executor?.id?String(addEntry.executor.id):null;
  let inviterResult="sin responsable identificable en los registros de auditoría";
  if(inviterId){
