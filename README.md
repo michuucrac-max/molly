@@ -1,15 +1,14 @@
 # Molly
 
-**Versión actual: 0.43.5**
+**Versión actual: 0.43.6**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. La versión 0.43.4 corrige la detección de la biblioteca GIF y añade diagnósticos cuando Discord no entrega el texto de los mensajes.
 
 ## Biblioteca GIF e interacciones
 
 - En el canal de biblioteca GIF (<code>1579210470450143403</code>), escribe una categoría como `hug`, `kiss` o `pat` y después envía los GIF o animaciones compatibles.
-- `/view interactions` muestra todas las categorías y cuántos GIF tiene cada una. Solo funciona en el canal de biblioteca y su respuesta es privada (efímera).
+- Escribe `view interactions` como mensaje normal en el canal de biblioteca para mostrar todas las categorías y cuántos GIF tiene cada una. El texto solo se reconoce en ese canal.
 - `/interactions` consulta las estadísticas personales de interacciones; no es el listado administrativo de la biblioteca.
-- La vista privada del catálogo requiere Guild Install y el comando se registra únicamente en contextos de servidor.
 
 ## Perfil, razas y personalización visual
 
