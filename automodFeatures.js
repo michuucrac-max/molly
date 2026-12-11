@@ -195,9 +195,19 @@ export async function handleAutoModerationMemberAdd(member){
   await sendSecurityAlert(member.guild,"Posible raid detectado","Se registraron "+joins.length+" entradas en "+s.raidWindowSeconds+" segundos. Molly está aplicando la política anti-raid configurada.","join-raid");
  }
  if((activeRaids.get(guildId)||0)>now&&Date.now()-member.user.createdTimestamp<s.raidAccountAgeHours*3600000){
-  let timedOut=false;
-  if(s.raidAction==="timeout"&&member.moderatable&&member.guild.members.me?.permissions.has(PermissionFlagsBits.ModerateMembers))timedOut=await member.timeout(s.raidTimeoutMinutes*60000,"Protección anti-raid: cuenta reciente durante una ráfaga de entradas").then(()=>true).catch(()=>false);
-  await recordAutomaticModeration(member.guild,member.id,timedOut?"Anti-raid · Timeout":"Anti-raid · Cuenta reciente","Cuenta creada hace menos de "+s.raidAccountAgeHours+" horas durante una ráfaga de entradas"+(timedOut?" · Timeout de "+s.raidTimeoutMinutes+" minutos":" · Solo alerta"),member.client.user.id).catch(()=>{});
+  const action=s.raidAction||"alert";
+  const protectedMember=member.id===String(member.guild.ownerId)||member.permissions.has(PermissionFlagsBits.Administrator)||member.permissions.has(PermissionFlagsBits.ManageGuild);
+  let result="solo alerta";
+  if(!protectedMember&&action==="timeout"&&member.moderatable&&member.guild.members.me?.permissions.has(PermissionFlagsBits.ModerateMembers)){
+   const ok=await member.timeout(s.raidTimeoutMinutes*60000,"Protección anti-raid: cuenta reciente durante una ráfaga de entradas").then(()=>true).catch(()=>false);result=ok?"timeout de "+s.raidTimeoutMinutes+" minutos":"no se pudo aplicar timeout";
+  }else if(!protectedMember&&action==="kick"&&member.kickable){
+   const ok=await member.kick("Protección anti-raid: cuenta reciente durante una ráfaga de entradas").then(()=>true).catch(()=>false);result=ok?"miembro expulsado":"no se pudo expulsar";
+  }else if(!protectedMember&&action==="ban"&&member.bannable){
+   const ok=await member.guild.members.ban(member.id,{reason:"Protección anti-raid: cuenta reciente durante una ráfaga de entradas."}).then(()=>true).catch(()=>false);result=ok?"miembro baneado":"no se pudo banear";
+  }else if(protectedMember)result="acción automática omitida para una cuenta protegida";
+  const detail="Cuenta creada hace menos de "+s.raidAccountAgeHours+" horas durante una ráfaga de entradas. Respuesta: "+result+".";
+  await recordAutomaticModeration(member.guild,member.id,"Anti-raid · "+(result==="solo alerta"?"Cuenta reciente":"Respuesta aplicada"),detail,member.client.user.id).catch(()=>{});
+  if(action!=="alert")await sendSecurityAlert(member.guild,"Respuesta anti-raid aplicada","Miembro: <@"+member.id+"> ("+member.id+"). "+detail,"raid-account-action");
  }
  return true;
 }

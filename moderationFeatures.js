@@ -77,13 +77,13 @@ function securityPanelEmbed(guild,d,view="actions",auto=null){
  if(view==="automod"){
   const s=auto||getAutoModerationDashboardSettings(guild.id);
   return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Centro de seguridad y moderación")
-   .setDescription("Protección automática: configura filtros y anti-raid desde el mismo centro que las acciones manuales. Los filtros solo actúan cuando AutoMod está activado.")
+   .setDescription("Protección automática: filtros de contenido y spam, control de bots externos, detección de raids y vigilancia de acciones administrativas. Los filtros de mensajes humanos requieren AutoMod; las defensas anti-raid y de bots funcionan con sus propios interruptores.")
    .addFields(
     {name:"Estado general",value:s.enabled?"Activo":"Pausado",inline:true},
     {name:"Anti-raid",value:s.raidEnabled?"Activo":"Pausado",inline:true},
     {name:"Filtros",value:["Invitaciones: "+(s.invites?"ON":"OFF"),"Enlaces: "+(s.links?"ON":"OFF"),"Menciones: "+(s.mentions?"ON":"OFF"),"Mayúsculas: "+(s.caps?"ON":"OFF"),"Spam: "+(s.spam?"ON":"OFF")].join("\n")},
     {name:"Límites",value:"Menciones: "+s.maxMentions+" · Spam: "+s.spamMessages+" en "+s.windowSeconds+" s · Timeout: "+s.timeoutMinutes+" min"},
-    {name:"Protección anti-raid",value:s.raidThreshold+" entradas / "+s.raidWindowSeconds+" s · cuentas < "+s.raidAccountAgeHours+" h · "+(s.raidAction==="timeout"?"Timeout "+s.raidTimeoutMinutes+" min":"Solo alerta")},
+    {name:"Protección anti-raid",value:s.raidThreshold+" entradas / "+s.raidWindowSeconds+" s · cuentas < "+s.raidAccountAgeHours+" h · "+(s.raidAction==="timeout"?"Timeout "+s.raidTimeoutMinutes+" min":s.raidAction==="kick"?"Expulsar":s.raidAction==="ban"?"Banear":"Solo alerta")},
     {name:"Olas de baneos / desbaneos",value:(s.banWaveEnabled?"Baneos ON":"Baneos OFF")+" · "+(s.unbanWaveEnabled?"Desbaneos ON":"Desbaneos OFF")},
     {name:"Bots no verificados",value:(s.unverifiedBotAction==="kick"?"Expulsar si no está permitido":"Solo alertar")+" · "+s.allowedBotIds.length+" bots permitidos"},
     {name:"Spam de bots externos",value:(s.botSpamEnabled?"Activo · "+s.botSpamMessages+" mensajes / "+s.botSpamWindowSeconds+" s · "+(s.botSpamAction||"ban"):"Pausado")+" · responsable: "+(s.botSpamInviterAction||"alert")},

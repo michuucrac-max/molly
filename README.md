@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.40.81**
+**Versión actual: 0.43.1**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -31,7 +31,7 @@ Las postulaciones admiten preguntas configurables, publicación en Discord y res
 
 El punto de entrada para configurar el servidor es **`/dashboard`**. Abre un panel privado con categorías, selectores, botones y formularios. Los controles disponibles incluyen comunidad, XP y rangos, seguridad, AutoMod nativo de Discord y filtros de Molly, verificación, tickets, economía, herramientas, autorreacciones, embeds, postulaciones e invitaciones.
 
-En Seguridad y moderación hay un único centro privado con tres vistas: acciones manuales, protección automática (AutoMod) y registros/expedientes. AutoMod y las acciones manuales comparten el mismo sistema de casos. En Herramientas puedes abrir el creador de embeds, Contadores y Juego de conteo. Las acciones de administración se responden de forma privada; los anuncios que deben ver los miembros se publican en sus canales configurados. La vista general del dashboard resume los módulos y su estado.
+En Seguridad y moderación hay un único centro privado con tres vistas: acciones manuales, protección automática (AutoMod) y registros/expedientes. AutoMod y las acciones manuales comparten el mismo sistema de casos. La protección automática incluye filtros de invitaciones, enlaces, menciones, mayúsculas y spam; detección de raids por oleadas de entradas; revisión de cuentas recientes; alertas ante olas de baneos/desbaneos; control de bots externos no autorizados y detección de spam automatizado. Durante una raid, el administrador puede elegir alertar, aplicar timeout, expulsar o banear cuentas recientes; las cuentas propietarias y administrativas quedan excluidas de esas sanciones automáticas. Las defensas de bots y anti-raid tienen interruptores propios y no dependen del filtro de mensajes humanos. En Herramientas puedes abrir el creador de embeds, Contadores y Juego de conteo. Las acciones de administración se responden de forma privada; los anuncios que deben ver los miembros se publican en sus canales configurados. La vista general del dashboard resume los módulos y su estado.
 
 **`/mod`**, **`/counter`** y **`/counting`** siguen activos. Los ajustes de seguridad y comunidad que ya tienen una sección propia en los dashboards se administran desde `/dashboard`, sin comandos Slash paralelos que repitan la misma configuración.
 

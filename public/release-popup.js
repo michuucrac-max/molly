@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.43.0";
+const VERSION="0.43.1";
 function releaseKey(data){return "molly_release_seen_"+String(data?.version||VERSION);}
-let latestData={version:VERSION,title:"Centro de seguridad avanzado",description:"Molly incorpora detección de spam de bots externos, limpieza de mensajes, sanciones configurables, identificación del usuario que añadió el bot y nuevas políticas de confianza."};
+let latestData={version:VERSION,title:"Protección anti-raid reforzada",description:"Molly amplía la respuesta ante oleadas de entradas y permite configurar alertas, timeout, expulsión o baneo para cuentas recientes detectadas durante una raid."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
@@ -29,9 +29,10 @@ function show(data,force=false){
 }
 window.MollyReleaseNews={open:()=>show(latestData,true)};
 async function init(){
- let data={version:VERSION,title:"Centro de seguridad avanzado",description:`• Molly detecta ráfagas y spam de bots externos, incluidos mensajes repetidos, invitaciones, menciones masivas, enlaces no permitidos y archivos.
-• Puede eliminar mensajes recientes y expulsar o banear al bot atacante.
-• Identifica quién añadió el bot mediante la auditoría de Discord y permite configurar la respuesta al responsable.`};
+ let data={version:VERSION,title:"Protección anti-raid reforzada",description:`• La detección anti-raid permite configurar la respuesta ante cuentas recientes que entren durante una oleada: alerta, timeout, expulsión o baneo.
+• Las cuentas con permisos de administración y la propiedad del servidor quedan protegidas frente a estas sanciones automáticas.
+• El dashboard web y el panel de Discord muestran las nuevas opciones y su estado.
+• Se conserva la protección contra spam de bots externos, la identificación del usuario que los añadió y los expedientes de moderación.`};
  try{
   const response=await fetch("/api/public-release",{cache:"no-store"});
   if(response.ok){
