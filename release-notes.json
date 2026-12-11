@@ -647,5 +647,9 @@
   "0.43.5": {
     "title": "Catálogo GIF privado por interacción",
     "description": "• Se añade /view interactions para consultar todas las categorías de la biblioteca y la cantidad de GIF registrados en cada una.\\n• El comando solo funciona en el canal de biblioteca GIF y su respuesta es efímera: únicamente la ve quien lo ejecuta.\\n• /interactions queda separado para consultar las estadísticas personales de uso; se retira el antiguo alias de prefijo porque sus respuestas no podían ser privadas."
+  },
+  "0.43.6": {
+    "title": "Catálogo GIF mediante texto en el canal",
+    "description": "• Se elimina /view interactions.\\n• Escribe view interactions como mensaje normal en el canal de biblioteca GIF para mostrar todas las categorías y la cantidad de GIF registrados en cada una.\\n• El texto se reconoce únicamente en el canal 1579210470450143403; fuera de ese canal no activa el catálogo."
   }
 }
