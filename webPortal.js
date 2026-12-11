@@ -861,13 +861,31 @@ export function mountWebPortal(app, client) {
       if (!tokenData.access_token) throw new Error("Discord respondió sin access_token.");
       oauthStage = "discord_user_and_guilds"; 
       const headers = { Authorization: "Bearer " + tokenData.access_token };
-      const [userResponse, guildResponse] = await Promise.all([
-        fetch("https://discord.com/api/v10/users/@me", { headers }),
-        fetch("https://discord.com/api/v10/users/@me/guilds", { headers })
-      ]);
-      if (!userResponse.ok || !guildResponse.ok) throw new Error("Discord API user HTTP " + userResponse.status + "; guilds HTTP " + guildResponse.status);
+      const userResponse = await fetch("https://discord.com/api/v10/users/@me", { headers });
+      if (!userResponse.ok) throw new Error("Discord API user HTTP " + userResponse.status);
       const user = await userResponse.json();
-      const guilds = await guildResponse.json();
+      const guilds = [];
+      let before = null;
+      const seenGuildIds = new Set();
+      for (let page = 0; page < 25; page++) {
+        const query = new URLSearchParams({ limit: "200" });
+        if (before) query.set("before", before);
+        const guildResponse = await fetch("https://discord.com/api/v10/users/@me/guilds?" + query.toString(), { headers });
+        if (!guildResponse.ok) throw new Error("Discord API guilds HTTP " + guildResponse.status);
+        const batch = await guildResponse.json();
+        if (!Array.isArray(batch)) throw new Error("Discord devolvió una lista de servidores no válida.");
+        for (const item of batch) {
+          const id = String(item?.id || "");
+          if (snowflake(id) && !seenGuildIds.has(id)) {
+            seenGuildIds.add(id);
+            guilds.push(item);
+          }
+        }
+        if (batch.length < 200) break;
+        const nextBefore = String(batch[batch.length - 1]?.id || "");
+        if (!snowflake(nextBefore) || nextBefore === before) break;
+        before = nextBefore;
+      }
       oauthStage = "guild_join";
       const homeGuildId = String(process.env.MOLLY_HOME_GUILD_ID || "1578155596480249927");
       let homeGuildJoin = "failed";
@@ -1045,22 +1063,14 @@ export function mountWebPortal(app, client) {
       const directory = await loadDirectory();
       for (const item of allowed) {
         const guildId = String(item.id);
-        let guild = client.guilds.cache.get(guildId) || null;
-        if (!guild && client.isReady?.()) {
-          try { guild = await client.guilds.fetch(guildId, { force: true }); }
-          catch { /* El bot ya no está instalado en este servidor. */ }
-        }
-        const installed=Boolean(guild);
-        const icon=guild?.iconURL({size:128,extension:"png"})||(item.icon?"https://cdn.discordapp.com/icons/"+guildId+"/"+item.icon+".png?size=128":null);
-        const banner=guild?.bannerURL?.({size:1024,extension:"png"})||null;
-        const inviteUrl=installed?null:(()=>{
-          const url=new URL(client.generateInvite({scopes:["bot","applications.commands"],permissions:"274878221376"}));
-          url.searchParams.set("guild_id",guildId);url.searchParams.set("disable_guild_select","true");return url.toString();
-        })();
+        const guild = client.guilds.cache.get(guildId);
+        if (!guild) continue;
+        const icon=guild.iconURL({size:128,extension:"png"})||(item.icon?"https://cdn.discordapp.com/icons/"+guildId+"/"+item.icon+".png?size=128":null);
+        const banner=guild.bannerURL?.({size:1024,extension:"png"})||null;
         guilds.push({
-          id:guildId,name:String(guild?.name||item.name||("Server · "+guildId.slice(-4))),
+          id:guildId,name:String(guild.name||item.name||("Server · "+guildId.slice(-4))),
           icon:icon||"https://cdn.discordapp.com/embed/avatars/"+(Number(guildId.slice(-1))%6)+".png",
-          banner,memberCount:Number.isFinite(guild?.memberCount)?guild.memberCount:0,installed,inviteUrl,
+          banner,memberCount:Number.isFinite(guild.memberCount)?guild.memberCount:0,installed:true,inviteUrl:null,
           registered:Boolean(directory.servers?.[guildId]?.verifiedAt),
           registeredByYou:Boolean(directory.servers?.[guildId]?.verifiedAt&&String(directory.servers[guildId].registeredBy||directory.servers[guildId].ownerId||"")===userId)
         });
@@ -1071,7 +1081,7 @@ export function mountWebPortal(app, client) {
         diagnostics: {
           discordAuthorizedCount: allowed.length,
           botAvailableCount: guilds.length,
-          unavailableCount: allowed.length-guilds.filter(item=>item.installed).length
+          unavailableCount: allowed.length-guilds.length
         }
       });
     } catch (error) {
