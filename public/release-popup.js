@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const VERSION="0.42.2";
+const VERSION="0.42.6";
 function releaseKey(data){return "molly_release_seen_"+String(data?.version||VERSION);}
 let latestData={version:VERSION,title:"Configuración transparente y perfil simplificado",description:"Los bloques transparentes ahora incluyen el panel de configuración del perfil. También se retira la antigua placa de nombre y sus restos del sistema."};
 function show(data,force=false){
