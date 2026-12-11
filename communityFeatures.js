@@ -1816,6 +1816,24 @@ export async function cleanupDiscordPublications(client) {
 
 export async function handleDashboardInteraction(interaction) {
 
+  if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_language") {
+    if (!interaction.guild || !isAdmin(interaction.member)) {
+      await interaction.reply({content:"Necesitas el permiso Gestionar servidor para cambiar el idioma.",ephemeral:true});
+      return true;
+    }
+    const locale=interaction.values[0];
+    if (!["es-419","en-GB","ja-JP","zh-CN","it-IT"].includes(locale)) {
+      await interaction.reply({content:"El idioma seleccionado no es válido.",ephemeral:true});
+      return true;
+    }
+    config.guildLanguages ||= {};
+    config.guildLanguages[interaction.guild.id]=locale;
+    saveConfig();
+    const names={"es-419":"Español (Latinoamérica)","en-GB":"English (United Kingdom)","ja-JP":"日本語","zh-CN":"简体中文","it-IT":"Italiano"};
+    await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Language settings").setDescription("Idioma guardado para este servidor: **"+names[locale]+"**.")],components:dashboardRows(interaction.guild.id,"general")});
+    return true;
+  }
+
   // Cada comando de categoría abre la misma sección interactiva que el dashboard general.
   const categoryCommands = {comunidad:"community",seguridad:"security",experiencia:"xp",servidor:"server",herramientas:"tools",tickets:"tickets",economia:"economy"};
   if (interaction.isChatInputCommand() && categoryCommands[interaction.commandName]) {
