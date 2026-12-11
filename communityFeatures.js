@@ -2665,7 +2665,7 @@ export async function handleDashboardInteraction(interaction) {
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_category") {
     const category=interaction.values[0];
     const locale=dashboardLocale(interaction.guild.id);
-    const labels={general:"General",xp:"Experiencia y niveles",community:"Comunidad",security:"Seguridad y moderación",tools:"Herramientas",tickets:"Tickets y soporte",economy:"Economía"};
+    const labels={general:"General",xp:"Experiencia y niveles",community:"Comunidad",security:"Seguridad y moderación",tools:"Herramientas",tickets:"Tickets y soporte",server:"Servidor y visibilidad",economy:"Economía"};
     const description = category === "economy" ? "Configura el canal de anuncios y la disponibilidad del mercado nocturno."
       : category === "tickets" ? "Configura canales, roles, nombres, embeds y tipos de solicitud desde este panel."
       : "Selecciona una función para configurarla desde este panel. Los ajustes se guardan por servidor y las respuestas de administración son privadas.";
