@@ -2,13 +2,31 @@
 
 **Versión actual: 0.43.2**
 
-Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
+Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. La versión 0.43.2 reúne la protección anti-raid configurable y un único enlace de instalación para servidor o cuenta personal.
 
 ## Perfil, razas y personalización visual
 
 El perfil web incluye una ruleta de razas privada para su propietario: permite hacer de 1 a 5 giros por 2 de esencia cada uno, seleccionar resultados, reemplazar espacios de una colección de hasta tres razas y consultar el catálogo con probabilidades. Las razas activas aplican sus modificadores a los sistemas de economía correspondientes.
 
 El fondo ilustrado especial y las partículas Neón RGB están disponibles sin desbloqueos. También se pueden elegir corazones flotantes, burbujas mágicas y lluvia de estrellas. Las ventanas, menús y controles utilizan animaciones globales compatibles con la preferencia de movimiento reducido.
+
+## Novedades de la versión 0.43.2
+
+### Seguridad y anti-raid
+- Durante una oleada de entradas, cada servidor puede elegir la respuesta ante cuentas recientes: alerta, timeout, expulsión o baneo.
+- La propiedad del servidor y los miembros con permisos de Administrador o Gestionar servidor están excluidos de las sanciones automáticas anti-raid.
+- La protección de bots externos detecta ráfagas, mensajes repetidos, invitaciones repetidas, menciones masivas, enlaces no permitidos y envíos continuos de archivos.
+- Cuando confirma spam, puede retirar mensajes recientes y expulsar o banear al bot atacante según la política configurada.
+- Molly consulta el registro de auditoría para identificar quién añadió el bot. La respuesta contra esa persona es configurable y permanece en modo de alerta por defecto.
+- Estas funciones requieren los permisos de Discord correspondientes. La limpieza necesita Gestionar mensajes; la identificación del responsable necesita Ver registro de auditoría; las sanciones necesitan Expulsar miembros o Banear miembros y una jerarquía de roles válida.
+
+### Un único enlace de instalación
+- El botón de instalación de la web y el comando `/invite` entregan el mismo enlace de Discord.
+- Discord ofrece dos modalidades: **Guild Install** para añadir Molly a un servidor y **User Install** para instalarla en la cuenta personal.
+- User Install habilita solo los comandos compatibles en mensajes directos. No añade el bot a los servidores ni crea un rol de miembro.
+- Guild Install añade Molly al servidor y Discord crea su rol de integración; sus permisos y posición se pueden ajustar desde la configuración del servidor.
+- Para ofrecer ambas modalidades, activa Guild Install y User Install en Discord Developer Portal → Installation y selecciona Discord Provided Link. Configura `applications.commands` para User Install y `applications.commands` + `bot` para Guild Install, junto con los permisos necesarios.
+- Los comandos que necesitan canales, roles, miembros o permisos del servidor siguen requiriendo Guild Install.
 
 ## Enlaces
 
@@ -202,7 +220,7 @@ La instalación personal habilita únicamente los comandos compatibles y no aña
 
 ### Alcance de los comandos de Molly
 
-Solo las acciones sociales individuales (`/hug`, `/kiss`, `/pat`, `/cuddle`, `/wave`, `/dance`, `/cry`, `/happy`, etc.) se registran como comandos globales de Discord y admiten instalación en servidor o en cuenta de usuario. Los comandos de administración, moderación, comunidad, economía, perfiles y configuración se registran por servidor; no se publican globalmente ni se muestran al instalar Molly solo en una cuenta.
+El catálogo Slash se publica globalmente. Molly marca individualmente qué comandos admiten User Install y contextos DM: entre ellos están las interacciones sociales, utilidades personales y varios comandos de perfil, economía y actividades. Los comandos que necesitan datos del servidor, canales, roles, miembros o permisos administrativos se limitan a Guild Install y al contexto de servidor. Que un comando sea global no significa que pueda ejecutarse en mensajes directos: la compatibilidad depende de sus contextos y de su tipo de instalación. Discord puede tardar en propagar cambios del catálogo.
 
 
 ## Automensajes

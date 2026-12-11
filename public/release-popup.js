@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.43.1";
+const VERSION="0.43.2";
 function releaseKey(data){return "molly_release_seen_"+String(data?.version||VERSION);}
-let latestData={version:VERSION,title:"Protección anti-raid reforzada",description:"Molly amplía la respuesta ante oleadas de entradas y permite configurar alertas, timeout, expulsión o baneo para cuentas recientes detectadas durante una raid."};
+let latestData={version:VERSION,title:"Seguridad reforzada e instalación unificada",description:"• La protección anti-raid permite elegir entre alerta, timeout, expulsión o baneo para cuentas recientes detectadas durante una oleada. La propiedad y los miembros con permisos administrativos quedan excluidos de estas sanciones automáticas.\n• Se conserva la protección frente a bots externos que generan spam, con detección, retirada de mensajes, acciones configurables y revisión de auditoría para identificar quién añadió el bot.\n• Molly ahora utiliza un único enlace de instalación desde la web y /invite. Discord permite elegir entre añadirla a un servidor o instalarla en la cuenta personal.\n• La instalación personal habilita comandos compatibles en mensajes directos, pero no crea un rol de miembro. La instalación en servidor crea el rol de integración de Molly, cuyos permisos se pueden ajustar."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
@@ -21,7 +21,7 @@ function show(data,force=false){
  pinned.append(pinnedTitle,pinnedText);
  const releaseMessage=document.createElement("div");releaseMessage.textContent=data.description||"Hay mejoras nuevas disponibles.";releaseMessage.style.cssText="padding:0 0 8px;white-space:pre-line";
  description.append(pinned,releaseMessage);
- const docsLink=document.createElement("a");docsLink.href="/help#profile-config-glass-no-nameplate-0422";docsLink.textContent="Ver cambios y ejemplos en la documentación";docsLink.style.cssText="display:block;width:fit-content;max-width:100%;margin:4px 0 16px;color:var(--accent,#ff9ed2);font-weight:800;text-decoration:none;overflow-wrap:anywhere";
+ const docsLink=document.createElement("a");docsLink.href="/help#release-0432-current";docsLink.textContent="Ver cambios y ejemplos en la documentación";docsLink.style.cssText="display:block;width:fit-content;max-width:100%;margin:4px 0 16px;color:var(--accent,#ff9ed2);font-weight:800;text-decoration:none;overflow-wrap:anywhere";
  const close=document.createElement("button");close.type="button";close.textContent="¡Entendido!";close.style.cssText="display:block;width:100%;min-height:46px;margin-top:8px;border:0;border-radius:13px;background:linear-gradient(110deg,var(--accent,#d96db4),var(--accent2,#9473ec));color:white;font:inherit;font-weight:850;cursor:pointer";
  close.addEventListener("click",()=>{try{localStorage.setItem(key,"1");}catch{}backdrop.remove();});
  backdrop.addEventListener("click",e=>{if(e.target===backdrop)close.click();});
@@ -29,10 +29,7 @@ function show(data,force=false){
 }
 window.MollyReleaseNews={open:()=>show(latestData,true)};
 async function init(){
- let data={version:VERSION,title:"Protección anti-raid reforzada",description:`• La detección anti-raid permite configurar la respuesta ante cuentas recientes que entren durante una oleada: alerta, timeout, expulsión o baneo.
-• Las cuentas con permisos de administración y la propiedad del servidor quedan protegidas frente a estas sanciones automáticas.
-• El dashboard web y el panel de Discord muestran las nuevas opciones y su estado.
-• Se conserva la protección contra spam de bots externos, la identificación del usuario que los añadió y los expedientes de moderación.`};
+ let data={...latestData};
  try{
   const response=await fetch("/api/public-release",{cache:"no-store"});
   if(response.ok){

@@ -1,62 +1,79 @@
 # Configuración del portal web de Molly
 
-El portal utiliza OAuth2 oficial de Discord. No compartas el Client Secret ni el secreto de sesión en mensajes, capturas o repositorios.
+El portal utiliza OAuth2 oficial de Discord. No compartas el Client Secret, el token del bot, la URL de la base de datos ni el secreto de sesión en mensajes, capturas o repositorios.
 
-## 1. Crear OAuth2 en Discord
+## 1. Aplicación de Discord y OAuth2
 
-En Discord Developer Portal, abre la aplicación de Molly y entra en **OAuth2**.
+En Discord Developer Portal, abre la aplicación de Molly.
 
-Agrega esta Redirect URI exacta:
+En OAuth2 → Redirects agrega la URL exacta:
 
-`https://mitty-stoz.onrender.com/auth/discord/callback`
+`https://molly.go.altare.global/auth/discord/callback`
 
-El portal solicita los scopes `identify` y `guilds`. No necesita permisos de bot adicionales para iniciar sesión.
+En las variables de entorno configura:
+- `DISCORD_CLIENT_ID`: Application ID de Molly.
+- `DISCORD_CLIENT_SECRET`: Client Secret de OAuth2.
+- `DISCORD_REDIRECT_URL`: la URL de callback anterior.
+- `WEB_SESSION_SECRET`: secreto aleatorio, privado y largo.
+- `TOKEN`: token del bot de Discord.
 
-## 2. Variables de entorno en Render
+El portal utiliza los scopes OAuth2 necesarios para identificar al usuario y consultar los servidores a los que tiene acceso. No publiques credenciales ni copies valores secretos en este documento.
 
-En el servicio de Molly, abre Environment y configura:
+## 2. Instalación de Molly en Discord
 
-| Variable | Valor |
+El botón de instalación de la web y el comando `/invite` usan el mismo enlace de Discord. En Discord Developer Portal → Installation:
+1. Activa **Guild Install** y **User Install**.
+2. Selecciona **Discord Provided Link** como Install Link.
+3. Para User Install configura el scope `applications.commands`.
+4. Para Guild Install configura `applications.commands` y `bot`, y selecciona los permisos que realmente necesite Molly.
+
+Guild Install añade el bot a un servidor y Discord crea su rol de integración. El administrador puede ajustar sus permisos y posición. User Install autoriza comandos personales compatibles en los mensajes directos de la cuenta; no añade Molly a un servidor ni crea un rol de miembro. Los comandos que dependen de canales, roles o permisos del servidor requieren Guild Install.
+
+## 3. Variables de entorno y base de datos
+
+Molly se ejecuta en Altare con Node.js 22 y utiliza PostgreSQL externo. Configura las variables en el panel del servicio o en el archivo de entorno privado del servidor:
+
+| Variable | Uso |
 | --- | --- |
-| `DISCORD_CLIENT_ID` | Application ID de la aplicación de Molly |
-| `DISCORD_CLIENT_SECRET` | Client Secret de OAuth2 |
-| `DISCORD_REDIRECT_URI` | `https://mitty-stoz.onrender.com/auth/discord/callback` |
-| `WEB_SESSION_SECRET` | Una cadena aleatoria privada de al menos 32 caracteres |
+| `TOKEN` | Token del bot de Discord. |
+| `DISCORD_CLIENT_ID` | Application ID de Discord. |
+| `DISCORD_CLIENT_SECRET` | Client Secret OAuth2. |
+| `DISCORD_REDIRECT_URL` | Callback OAuth2 exacto. |
+| `DATABASE_URL` | URL de conexión PostgreSQL externa. |
+| `PUBLIC_BASE_URL` | URL pública del portal: `https://molly.go.altare.global`. |
+| `WEB_SESSION_SECRET` | Secreto privado para las sesiones web. |
+| `GITHUB_TOKEN` | Token de GitHub, si el flujo de la aplicación lo requiere. |
+| `MOLLY_IMAGE_CHANNEL_ID` | ID del canal de Discord que contiene la biblioteca de GIF. |
 
-Genera `WEB_SESSION_SECRET` con un gestor de contraseñas o un generador criptográfico. No reutilices el token del bot y no lo publiques.
+Usa la URL pooled de tu proveedor PostgreSQL cuando corresponda y sigue sus requisitos de SSL. La base de datos es externa a Altare; no reemplaces `DATABASE_URL` por la URL pública de la web. No guardes secretos en archivos versionados ni los incluyas en capturas.
 
-La base de datos PostgreSQL se conecta mediante `DATABASE_URL`. Molly puede usar Neon sin cambiar el motor ni el formato de almacenamiento: configura la cadena de conexión de Neon como `DATABASE_URL` en Render. Para el servicio en producción, usa la cadena pooled de Neon (host con `-pooler`) y conserva `sslmode=require`.
+## 4. Rutas principales
 
-## 3. Rutas
-
-- `/dashboard`: inicio de sesión y panel de administración.
+- `/`: sitio público de Molly.
+- `/dashboard`: panel web y selección de servidores autorizados.
 - `/servers`: directorio público Molly Servers.
-- `/auth/discord`: inicio de OAuth2.
+- `/help`: documentación oficial.
+- `/auth/discord`: inicio de sesión OAuth2.
 - `/auth/discord/callback`: retorno de Discord.
+- `/api/public-release`: novedades de la versión activa.
+- `/health`: estado, versión y conexión de los servicios.
 
-## 4. Permisos
+## 5. Acceso y permisos del dashboard
 
-El dashboard solo muestra servidores donde Molly está instalada y la cuenta autenticada tiene **Gestionar servidor** o **Administrador**. Las rutas de escritura vuelven a comprobar los permisos del miembro en Discord.
+El dashboard muestra servidores donde Molly está instalada y la cuenta autenticada tiene permisos de administración compatibles. Las rutas de escritura vuelven a comprobar los permisos del miembro en Discord. Tener User Install no concede permisos de administración de un servidor.
 
-El registro de una ficha pública permite editar descripción, invitación, sitio web, banner HTTPS y etiquetas. Los servidores que ya no tengan a Molly instalada dejan de aparecer en el directorio.
+El registro y la edición de una ficha pública de Molly Servers requieren cumplir las condiciones indicadas por la propia web y mantener una invitación válida.
 
-## 5. Bumps
+## 6. Bumps
 
-Los bumps desde la web y desde Discord comparten un cooldown de dos horas por servidor. En Discord se usa el prefijo configurado seguido de `bump` (por defecto, `m;bump`). Primero hay que registrar el servidor en Molly Servers.
+Los bumps desde la web y desde Discord comparten el sistema de enfriamiento configurado por Molly. Primero hay que registrar y publicar el servidor en Molly Servers. Las confirmaciones de servicios externos solo actualizan el recordatorio cuando corresponda; no sustituyen el bump propio del directorio.
 
-## Alcance actual del dashboard
+## 7. Despliegue y comprobación
 
-La primera versión web administra Chat Revival y el recordatorio de bump, además del perfil público de Molly Servers. Algunas opciones de Chat Revival y bump siguen siendo compartidas en la configuración actual del bot; el canal de Chat Revival se guarda por servidor. Las demás secciones del dashboard de Discord se irán migrando por módulos para que la web edite las mismas configuraciones, sin duplicar datos.
+Después de actualizar el repositorio, comprueba que Altare ejecuta la rama `main`, utiliza Node.js 22 y completa el comando de inicio `npm start`. Tras reiniciar, verifica:
+- `/health` informa la versión esperada y el estado de Discord y PostgreSQL.
+- `/api/public-release` devuelve el título y la descripción de la versión activa.
+- El botón web y `/invite` muestran el mismo enlace de instalación.
+- La documentación pública corresponde a la versión desplegada.
 
-## Migración de PostgreSQL de Render a Neon
-
-Molly utiliza PostgreSQL estándar y el mismo esquema de documentos JSONB, por lo que no necesita cambiar los módulos que leen y guardan datos. Para conservar los datos existentes:
-
-1. Crea un proyecto y una base de datos en Neon. En **Connect**, copia la cadena de conexión directa (sin `-pooler`) para la migración. Neon requiere SSL.
-2. Antes de cambiar el servicio, conserva la URL actual de la base PostgreSQL de Render. No la publiques ni la envíes por chat.
-3. En una terminal local, define temporalmente `RENDER_DATABASE_URL` con la URL antigua y `NEON_DATABASE_URL` con la URL directa de Neon.
-4. Ejecuta `npm run migrate:neon`. El script copia `molly_json_store` y `molly_migrations` sin borrar el origen ni sobrescribir claves que ya existan en el destino. Comprueba los recuentos que muestra al finalizar.
-5. En Render → servicio de Molly → Environment, cambia `DATABASE_URL` por la cadena pooled de Neon (host con `-pooler`). Guarda y despliega/reinicia el servicio.
-6. Comprueba que los registros de inicio indiquen que PostgreSQL se conectó y verifica perfiles, Social, dashboard y sesiones. Mantén la base antigua sin borrar hasta confirmar que todo funciona.
-
-No pongas las cadenas de conexión en archivos del repositorio, capturas ni mensajes. Si Neon está vacío, la migración inicial de Molly también puede importar los JSON locales que existan, pero no reemplaza la copia de la base Render; por eso se debe ejecutar el script antes del cambio.
+No marques un despliegue como correcto hasta comprobar el estado real del servicio y el flujo de autorización en Discord.
