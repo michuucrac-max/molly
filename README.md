@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.43.1**
+**Versión actual: 0.43.2**
 
 Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración.
 
@@ -195,7 +195,10 @@ Los comandos personales se pueden invocar en un mensaje directo con Molly: `/hel
 
 ### Instalación en servidores y cuentas de usuario
 
-Molly publica sus comandos mediante el endpoint global de Discord. Los comandos personales (ayuda, perfil, invitación, archivos y acciones sociales) admiten los tipos de instalación `GUILD_INSTALL` y `USER_INSTALL`, con contextos de servidor, DM y conversación privada. Los comandos que necesitan canales, roles, miembros o permisos del servidor siguen limitados a la instalación en servidores. Para ofrecer ambas opciones, activa **Guild Install** y **User Install** en Discord Developer Portal → Installation; el enlace de instalación debe incluir `applications.commands` y, para añadir el bot al servidor, también el scope `bot`.
+Molly utiliza un único enlace de instalación de Discord, disponible desde el botón de la web y el comando `/invite`. En el flujo de Discord, cada persona puede elegir **Añadir a un servidor** o **Añadir a mi cuenta**. Para habilitar ambas opciones, el propietario debe activar **Guild Install** y **User Install** en Discord Developer Portal → Installation y seleccionar **Discord Provided Link**. En Default Install Settings configura `applications.commands` para User Install y `applications.commands` + `bot` con los permisos necesarios para Guild Install.
+
+La instalación personal habilita únicamente los comandos compatibles y no añade el bot a los servidores ni crea un rol de miembro. La instalación en servidor requiere que quien autoriza tenga permisos para administrar ese servidor; Discord crea el rol de integración del bot, cuyos permisos y posición se pueden ajustar en el servidor. Los comandos que necesitan canales, roles, miembros o permisos administrativos siguen limitados a Guild Install.
+
 
 ### Alcance de los comandos de Molly
 

@@ -1461,16 +1461,16 @@ export async function handleSlashCommand(interaction) {
         return true;
     }
     if (command === "invite") {
-        const permissions = interaction.options.getString("permisos") === "admin" ? "8" : "274878221376";
-        const inviteUrl = interaction.client.generateInvite({ scopes: ["bot", "applications.commands"], permissions });
-        const userInstallUrl = "https://discord.com/oauth2/authorize?client_id=" + interaction.client.user.id + "&integration_type=1&scope=applications.commands";
+        const installUrl = "https://discord.com/oauth2/authorize?client_id=" + interaction.client.user.id;
         await interaction.reply({
-            content: `🐾 **Instalar Molly en un servidor**
-${inviteUrl}
+            content: `**Instalar Molly**
+Usá este único enlace y elegí en Discord cómo querés instalar Molly:
 
-**Activar comandos en tus mensajes directos**
-Cada persona debe autorizar Molly una vez con esta instalación personal:
-${userInstallUrl}`,
+${installUrl}
+
+**Añadir a un servidor:** requiere permiso para administrar el servidor y habilita las funciones comunitarias y de administración según los permisos concedidos.
+
+**Añadir a mi cuenta:** autoriza los comandos personales compatibles para usarlos en tus mensajes directos. Esta opción no añade un bot ni crea un rol dentro de un servidor.`,
             ephemeral: interaction.context !== 1
         });
         return true;

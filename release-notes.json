@@ -631,5 +631,9 @@
   "0.43.1": {
     "title": "Protección anti-raid reforzada y seguridad ampliada",
     "description": "• La detección anti-raid permite configurar la respuesta ante cuentas recientes que se incorporen durante una oleada: alerta, timeout, expulsión o baneo.\n• Las cuentas propietarias y administrativas quedan protegidas frente a las sanciones automáticas anti-raid.\n• Se actualizan los controles del dashboard web, la vista de seguridad de Discord y la documentación para explicar las respuestas disponibles.\n• Se conserva el sistema de protección de bots externos, revisión de quién los añadió, limpieza de spam y expedientes de moderación."
+  },
+  "0.43.2": {
+    "title": "Un solo enlace de instalación",
+    "description": "• /invite y el botón de instalación de la web ahora utilizan el mismo enlace de instalación de Discord.\\n• Discord permite elegir entre añadir Molly a un servidor o instalarla en la cuenta personal.\\n• La instalación personal habilita los comandos compatibles en mensajes directos; la instalación de servidor conserva las funciones comunitarias y administrativas según los permisos concedidos.\\n• Se aclara que la instalación personal no crea un rol de miembro en los servidores."
   }
 }

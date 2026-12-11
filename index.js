@@ -338,7 +338,7 @@ app.get("/api/public-status", (_req, res) => {
         memberCountIsEstimate: true,
         uptimeSeconds: Math.floor(process.uptime()),
         avatarUrl: ready ? client.user.displayAvatarURL({ extension: client.user.avatar?.startsWith("a_") ? "gif" : "png", size: 256 }) : null,
-        inviteUrl: ready ? client.generateInvite({ scopes: ["bot", "applications.commands"], permissions: "274878221376" }) : null,
+        inviteUrl: ready ? `https://discord.com/oauth2/authorize?client_id=${client.user.id}` : null,
         commandCount: PUBLIC_COMMANDS.length,
         commands: PUBLIC_COMMANDS,
         featuredCommand
