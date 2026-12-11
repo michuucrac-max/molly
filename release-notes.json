@@ -1088,5 +1088,9 @@
   "NaN": {
     "title": "Perfiles simplificados, Social y Radio renovados",
     "description": "• Se retira del perfil la sección de estilo visual y la placa de nombre. La personalización conserva biografía, estado, avatar, banner y fondo; al guardar se limpian los valores antiguos de apariencia y placa.\n• Social adopta una distribución más ordenada: encabezado destacado, compositor más claro, publicaciones con mayor jerarquía visual y paneles separados para descubrir personas y consultar la información del espacio.\n• Radio Molly se renueva con un reproductor amplio, cola de reproducción por estación, búsqueda de pistas, selección directa, reproducción aleatoria y barra de progreso con búsqueda temporal.\n• Se unifican los espacios, la jerarquía de tarjetas, los avisos y los márgenes de las páginas mediante el sistema visual compartido. Los mensajes dinámicos siguen junto a los controles que los generan."
+  },
+  "0.42.6": {
+    "title": "Correcciones de comandos y avisos de actualización",
+    "description": "• Los comandos globales de interacción ya no quedan bloqueados por los ajustes de activación individuales de cada servidor.\n• El panel informa cuántos servidores puede administrar la cuenta, en cuántos está instalada Molly y cuántos servidores detecta el bot.\n• Se corrige la identificación de versión y la lectura de las notas para que el aviso de actualización pueda mostrarse como una novedad nueva."
   }
 }
