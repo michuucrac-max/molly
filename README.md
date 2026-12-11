@@ -245,3 +245,13 @@ El catálogo Slash se publica globalmente. Molly marca individualmente qué coma
 - Se mantienen las estadísticas, los logros y las mascotas del perfil.
 - Las mascotas se desbloquean por hitos: Pollito al enviar 1 mensaje, Gatito al llegar a 50 mensajes, Conejito al llegar a 250 mensajes y Zorrito al usar 25 comandos. El perfil muestra el emoji y permite consultar el nombre, el método y el requisito de desbloqueo.
 - Se sincronizan el manual web, `docs/index.html`, el README y las notas de versión.
+
+
+## Biblioteca de GIF e interacciones (v0.43.3)
+
+- Configura `MOLLY_IMAGE_CHANNEL_ID` con el ID del canal privado destinado a la biblioteca.
+- En ese canal, envía el nombre de una categoría reconocida (por ejemplo `hug`, `kiss` o `pat`) y después publica los GIF o animaciones MP4/WebM. Molly guardará los archivos en esa categoría y evitará duplicados.
+- Al iniciar, Molly revisa el historial del canal para recuperar medios antiguos publicados siguiendo el formato categoría → GIF.
+- Cada interacción y cada respuesta con GIF contabilizan los GIF enviados y recibidos en los perfiles.
+- Consulta las estadísticas con `/interactions` o `m;view interactions`. La lista muestra usos enviados, recibidos y GIF disponibles por interacción.
+- Para recuperar el historial, Molly necesita acceso al canal y permiso para ver el historial de mensajes.

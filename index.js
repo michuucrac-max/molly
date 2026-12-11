@@ -77,7 +77,7 @@ import { handleTicketsInteraction, flushTicketStorage } from "./ticketFeatures.j
 import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
 import { handleModerationSlash, handleModerationComponent, openModerationPanel } from "./moderationFeatures.js";
-import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionLibraryMessage, initializeInteractionLibrary, backfillInteractionLibrary, interactionSlashCommands } from "./interactionFeatures.js";
+import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionLibraryMessage, handleInteractionViewPrefix, initializeInteractionLibrary, backfillInteractionLibrary, interactionSlashCommands } from "./interactionFeatures.js";
 import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationBanChange } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
@@ -625,6 +625,11 @@ client.on(
         const args = parts;
 
         if (!commandName) return;
+        if (commandName === "view" && String(args[0]||"").toLowerCase() === "interactions") {
+            try { await handleInteractionViewPrefix(message, ["interactions", ...args.slice(1)]); }
+            catch (error) { console.error("[MOLLY][INTERACTIONS] Error consultando estadísticas:", error); await message.reply("No pude cargar las estadísticas de interacciones.").catch(() => {}); }
+            return;
+        }
         if (!message.guild) {
             if (["market","mercado"].includes(commandName)) {
                 await message.reply("El mercado nocturno necesita un servidor configurado.");
