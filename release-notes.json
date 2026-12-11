@@ -643,5 +643,9 @@
   "0.43.3": {
     "title": "Biblioteca GIF restaurada y estadísticas de interacciones",
     "description": "• Se restaura el flujo de biblioteca GIF por categorías en el canal configurado con MOLLY_IMAGE_CHANNEL_ID: escribe el nombre de una interacción y envía sus GIF o animaciones MP4/WebM en mensajes posteriores.\n• Molly detecta adjuntos, enlaces y medios incrustados, evita duplicados y guarda el catálogo en PostgreSQL.\n• Al iniciar, Molly puede recorrer el historial del canal para recuperar GIF antiguos organizados por categoría.\n• Cada interacción realizada y cada respuesta con GIF actualiza los contadores de GIF enviados y recibidos del perfil.\n• /interactions y m;view interactions muestran el resumen y una lista por acción con usos enviados, recibidos y cantidad de GIF disponibles en la biblioteca.\n• Se actualizan la ayuda, el README y la documentación."
+  },
+  "0.43.5": {
+    "title": "Catálogo GIF privado por interacción",
+    "description": "• Se añade /view interactions para consultar todas las categorías de la biblioteca y la cantidad de GIF registrados en cada una.\\n• El comando solo funciona en el canal de biblioteca GIF y su respuesta es efímera: únicamente la ve quien lo ejecuta.\\n• /interactions queda separado para consultar las estadísticas personales de uso; se retira el antiguo alias de prefijo porque sus respuestas no podían ser privadas."
   }
 }
