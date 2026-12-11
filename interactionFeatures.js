@@ -348,7 +348,7 @@ export async function handleInteractionFeatures(i){
    return {key,label:catalog.actions?.[key]?.label||label,count:links.length};
   });
   const total=rows.reduce((sum,row)=>sum+row.count,0);
-  const listing=rows.map(row=>"**"+row.label+"** — "+row.count+" GIF").join("\\n");
+  const listing=rows.map(row=>"**"+row.label+"** — "+row.count+" GIF").join("\n");
   const embed=new EmbedBuilder().setColor(0xE8A8D8)
    .setTitle("Biblioteca GIF · Interacciones")
    .setDescription(listing||"No hay interacciones configuradas.")
