@@ -77,7 +77,7 @@ import { handleTicketsInteraction, flushTicketStorage } from "./ticketFeatures.j
 import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
 import { handleModerationSlash, handleModerationComponent, openModerationPanel } from "./moderationFeatures.js";
-import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionLibraryMessage, handleInteractionViewPrefix, initializeInteractionLibrary, backfillInteractionLibrary, interactionSlashCommands } from "./interactionFeatures.js";
+import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionLibraryMessage, initializeInteractionLibrary, backfillInteractionLibrary, interactionSlashCommands } from "./interactionFeatures.js";
 import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationBanChange } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
@@ -91,7 +91,7 @@ import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServ
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-0.43.4-gif-library-diagnostics";
+const BUILD_MARKER = "molly-0.43.5-private-gif-catalog";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set(interactionSlashCommands.map(command => String(command.name)));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -639,11 +639,6 @@ client.on(
         const args = parts;
 
         if (!commandName) return;
-        if (commandName === "view" && String(args[0]||"").toLowerCase() === "interactions") {
-            try { await handleInteractionViewPrefix(message, ["interactions", ...args.slice(1)]); }
-            catch (error) { console.error("[MOLLY][INTERACTIONS] Error consultando estadísticas:", error); await message.reply("No pude cargar las estadísticas de interacciones.").catch(() => {}); }
-            return;
-        }
         if (!message.guild) {
             if (["market","mercado"].includes(commandName)) {
                 await message.reply("El mercado nocturno necesita un servidor configurado.");
@@ -652,11 +647,6 @@ client.on(
             try {
                 if (await handleRacePrefix(message, commandName, args)) return;
                 if (await handleEconomyPrefix(message, commandName, args)) return;
-                if (commandName === "view" && String(args[0]||"").toLowerCase() === "interactions") {
-                    try { await handleInteractionViewPrefix(message, ["interactions", ...args.slice(1)]); }
-                    catch (error) { console.error("[MOLLY][DM][INTERACTIONS] Error consultando estadísticas:", error); await message.reply("No pude cargar las estadísticas de interacciones.").catch(() => {}); }
-                    return;
-                }
                 const dmSafeCommands = new Set([
                     "help","ayuda","profile","perfil","tip","thought","consejo",
                     "fileurl","upload","uploadfile","imageurl","imagen","img",
