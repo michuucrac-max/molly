@@ -17,7 +17,7 @@ El perfil web incluye una ruleta de razas privada para su propietario: permite h
 
 El fondo ilustrado especial y las partículas Neón RGB están disponibles sin desbloqueos. También se pueden elegir corazones flotantes, burbujas mágicas y lluvia de estrellas. Las ventanas, menús y controles utilizan animaciones globales compatibles con la preferencia de movimiento reducido.
 
-## Novedades de la versión 0.43.2
+## Novedades destacadas
 
 ### Seguridad y anti-raid
 - Durante una oleada de entradas, cada servidor puede elegir la respuesta ante cuentas recientes: alerta, timeout, expulsión o baneo.
