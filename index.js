@@ -638,6 +638,11 @@ client.on(
             try {
                 if (await handleRacePrefix(message, commandName, args)) return;
                 if (await handleEconomyPrefix(message, commandName, args)) return;
+                if (commandName === "view" && String(args[0]||"").toLowerCase() === "interactions") {
+                    try { await handleInteractionViewPrefix(message, ["interactions", ...args.slice(1)]); }
+                    catch (error) { console.error("[MOLLY][DM][INTERACTIONS] Error consultando estadísticas:", error); await message.reply("No pude cargar las estadísticas de interacciones.").catch(() => {}); }
+                    return;
+                }
                 const dmSafeCommands = new Set([
                     "help","ayuda","profile","perfil","tip","thought","consejo",
                     "fileurl","upload","uploadfile","imageurl","imagen","img",
