@@ -91,7 +91,7 @@ import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServ
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-0.42.2-config-glass-no-nameplate";
+const BUILD_MARKER = "molly-0.42.3-invite-entry-multilingual-presence";
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "").trim();
 let voiceXpInterval = null;
@@ -337,6 +337,7 @@ app.get("/api/public-status", (_req, res) => {
         memberCountIsEstimate: true,
         uptimeSeconds: Math.floor(process.uptime()),
         avatarUrl: ready ? client.user.displayAvatarURL({ extension: client.user.avatar?.startsWith("a_") ? "gif" : "png", size: 256 }) : null,
+        inviteUrl: ready ? client.generateInvite({ scopes: ["bot", "applications.commands"], permissions: "274878221376" }) : null,
         commandCount: PUBLIC_COMMANDS.length,
         commands: PUBLIC_COMMANDS,
         featuredCommand
