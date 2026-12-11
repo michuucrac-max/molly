@@ -1,5 +1,5 @@
 import fs from "node:fs";
-const INTERACTION_LIBRARY_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "").trim();
+const INTERACTION_LIBRARY_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
 import path from "node:path";
 import { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, AttachmentBuilder } from "discord.js";
 import { spawn } from "node:child_process";
@@ -184,7 +184,17 @@ async function ingestInteractionLibraryMessage(message,{confirm=false}={}){
 }
 export async function handleInteractionLibraryMessage(message){
  const result=await ingestInteractionLibraryMessage(message,{confirm:true});
- return result.handled;
+ if(result.handled)return true;
+ if(message&&!message.author?.bot&&message.channelId===INTERACTION_LIBRARY_CHANNEL_ID){
+  const content=String(message.content||"").trim();
+  const hasAttachments=Boolean(message.attachments?.size);
+  const response=!content&&!hasAttachments
+   ?"No puedo leer el texto de este mensaje. Activa **Message Content Intent** en Discord Developer Portal → Bot → Privileged Gateway Intents y reinicia Molly."
+   :"No reconozco esa categoría. Escribe una categoría válida, por ejemplo **hug**, **kiss**, **pat** o **wave**. Después envía los GIF o animaciones MP4/WebM.";
+  await message.reply(response).catch(error=>console.warn("[MOLLY][GIF] No se pudo enviar el diagnóstico:",error.message));
+  return true;
+ }
+ return false;
 }
 export async function backfillInteractionLibrary(channel){
  if(!INTERACTION_LIBRARY_CHANNEL_ID||!channel||channel.id!==INTERACTION_LIBRARY_CHANNEL_ID||!channel.messages?.fetch)throw new Error("Configura MOLLY_IMAGE_CHANNEL_ID y comprueba que Molly pueda leer el historial del canal de biblioteca.");
