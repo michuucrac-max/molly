@@ -1081,6 +1081,7 @@ export function mountWebPortal(app, client) {
         diagnostics: {
           discordAuthorizedCount: allowed.length,
           botAvailableCount: guilds.length,
+          botGuildCacheCount: client.guilds.cache.size,
           unavailableCount: allowed.length-guilds.length
         }
       });
