@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/seasonal.css?v=0.42.1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/seasonal.css?v=0.42.2">
 <title>Perfil · Molly</title>
 <style>
 :root{color-scheme:dark;--accent:#e8a8d8;--bg:#120d1b;--panel:#21172d;--muted:#b8a9c4}
@@ -21,7 +21,9 @@ main{max-width:960px;margin:0 auto}.top{display:flex;justify-content:space-betwe
 .profile-glass-copy small{color:#cbb9d8;font-size:.78rem;line-height:1.45}
 body[data-profile-transparent="true"] #profile-background:after{background:linear-gradient(180deg,#100b1840,#100b1868)}
 body[data-profile-transparent="true"] #profile,
-body[data-profile-transparent="true"] main>.section:not(.profile-editor){background:rgba(25,19,34,.34)!important;border-color:#ffffff2b;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);box-shadow:0 16px 42px #0003}
+body[data-profile-transparent="true"] main>.section{background:rgba(25,19,34,.34)!important;border-color:#ffffff2b;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);box-shadow:0 16px 42px #0003}
+body[data-profile-transparent="true"] #profile-editor .editor-group{background:rgba(255,255,255,.045)!important;border-color:#ffffff24}
+body[data-profile-transparent="true"] #profile-editor .profile-glass-toggle{background:rgba(255,255,255,.055)!important;border-color:#ffffff2b}
 body[data-profile-transparent="true"] .profile-data-item,
 body[data-profile-transparent="true"] .race-slot,
 body[data-profile-transparent="true"] .race-roll-results,
@@ -367,12 +369,12 @@ $("updates").addEventListener("click",async event=>{
  }catch(error){$("notice").textContent=error.message;}
 });
 
- $("profile-edit-form").addEventListener("submit",async event=>{event.preventDefault();const button=$("save-profile");button.disabled=true;$("edit-feedback").textContent="Guardando…";try{const r=await fetch("/api/profiles/"+encodeURIComponent(userId)+"/customize",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify({bio:$("edit-bio").value,status:$("edit-status").value,avatarUrl:$("edit-avatar").value,backgroundUrl:$("edit-background-url").value,bannerUrl:$("edit-banner").value,color:"#E8A8D8",backgroundColor:"#120D1B",backgroundTransparent:$("edit-transparent").checked,theme:"rose",layout:"classic",nameplateEnabled:false,nameplateText:""})});const d=await r.json();if(!r.ok)throw Error(d.error||"No se pudo guardar.");$("edit-feedback").textContent="✓ Perfil guardado y sincronizado con Discord."; $("bio").textContent=d.profile.bio||"Este perfil todavía no tiene biografía."; $("status").textContent=d.profile.status||"Disponible"; $("avatar").style.borderColor="#21172d";renderProfileAvatar(d.profile.avatarUrl||data.user.avatarUrl);$("bio").textContent=d.profile.bio||"Este perfil todavía no tiene biografía.";$("status").textContent=d.profile.status||"Disponible";applyProfileAppearance(d.profile);renderProfileBanner(d.profile.bannerUrl||"");}catch(e){$("edit-feedback").textContent=e.message;}finally{button.disabled=false;}});
+ $("profile-edit-form").addEventListener("submit",async event=>{event.preventDefault();const button=$("save-profile");button.disabled=true;$("edit-feedback").textContent="Guardando…";try{const r=await fetch("/api/profiles/"+encodeURIComponent(userId)+"/customize",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify({bio:$("edit-bio").value,status:$("edit-status").value,avatarUrl:$("edit-avatar").value,backgroundUrl:$("edit-background-url").value,bannerUrl:$("edit-banner").value,color:"#E8A8D8",backgroundColor:"#120D1B",backgroundTransparent:$("edit-transparent").checked,theme:"rose",layout:"classic"})});const d=await r.json();if(!r.ok)throw Error(d.error||"No se pudo guardar.");$("edit-feedback").textContent="✓ Perfil guardado y sincronizado con Discord."; $("bio").textContent=d.profile.bio||"Este perfil todavía no tiene biografía."; $("status").textContent=d.profile.status||"Disponible"; $("avatar").style.borderColor="#21172d";renderProfileAvatar(d.profile.avatarUrl||data.user.avatarUrl);$("bio").textContent=d.profile.bio||"Este perfil todavía no tiene biografía.";$("status").textContent=d.profile.status||"Disponible";applyProfileAppearance(d.profile);renderProfileBanner(d.profile.bannerUrl||"");}catch(e){$("edit-feedback").textContent=e.message;}finally{button.disabled=false;}});
 renderUpdates(data.updates||[],data.isOwner);lastLiveSignature=JSON.stringify(data.updates||[]);
 }catch(e){showError(e.message||"No se pudo cargar el perfil.");}}
 async function refreshLive(){if(document.visibilityState!=="visible"||$("profile").hidden)return;try{const r=await fetch("/api/profiles/"+encodeURIComponent(userId),{cache:"no-store"});if(!r.ok)return;const data=await r.json();$("followers").textContent=data.profile.followers;$("following").textContent=data.profile.following;const signature=JSON.stringify(data.updates||[]);if(signature!==lastLiveSignature){lastLiveSignature=signature;renderUpdates(data.updates||[],data.isOwner);}const detailsSignature=JSON.stringify([data.profileStats,data.engagement,data.economy]);if(detailsSignature!==lastDetailsSignature){lastDetailsSignature=detailsSignature;window.__mollyEconomy=data.economy||{};renderRaceProfile(data.races||{},data.isOwner,csrf);renderProfileDetails(data.profileStats||{},data.engagement||{});if(data.economy){$("wallet-coins").textContent=Number(data.economy.coins||0).toLocaleString("es-CO")+" monedas";$("wallet-items").textContent=Number(data.economy.items||0).toLocaleString("es-CO")+" objetos · "+Number(data.economy.jobs||0).toLocaleString("es-CO")+" trabajos completados";$("wallet-job").textContent=data.economy.job?"💼 Empleo actual: "+data.economy.job.emoji+" "+data.economy.job.name+" · "+data.economy.job.shifts+" turnos · combo "+Number(data.economy.job.combo||0):"💼 Sin empleo activo";}} }catch{}}
 load();setInterval(refreshLive,8000);
 </script>
-<script src="/site-effects.js?v=0.42.1" defer></script><script src="/seasonal.js?v=0.42.1" defer></script>
-<script defer src="/global-nav.js?v=0.42.1"></script>
+<script src="/site-effects.js?v=0.42.2" defer></script><script src="/seasonal.js?v=0.42.2" defer></script>
+<script defer src="/global-nav.js?v=0.42.2"></script>
 </body></html>

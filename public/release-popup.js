@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.42.1";
+const VERSION="0.42.2";
 function releaseKey(data){return "molly_release_seen_"+String(data?.version||VERSION);}
-let latestData={version:VERSION,title:"Perfil simplificado y tarjetas transparentes",description:"Se eliminan estadísticas repetidas de Economía y se añade un interruptor para volver transparentes las tarjetas del perfil y mostrar el fondo personalizado."};
+let latestData={version:VERSION,title:"Configuración transparente y perfil simplificado",description:"Los bloques transparentes ahora incluyen el panel de configuración del perfil. También se retira la antigua placa de nombre y sus restos del sistema."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
@@ -21,7 +21,7 @@ function show(data,force=false){
  pinned.append(pinnedTitle,pinnedText);
  const releaseMessage=document.createElement("div");releaseMessage.textContent=data.description||"Hay mejoras nuevas disponibles.";releaseMessage.style.cssText="padding:0 0 8px;white-space:pre-line";
  description.append(pinned,releaseMessage);
- const docsLink=document.createElement("a");docsLink.href="/help#profile-transparent-0421";docsLink.textContent="Ver cambios y ejemplos en la documentación";docsLink.style.cssText="display:block;width:fit-content;max-width:100%;margin:4px 0 16px;color:var(--accent,#ff9ed2);font-weight:800;text-decoration:none;overflow-wrap:anywhere";
+ const docsLink=document.createElement("a");docsLink.href="/help#profile-config-glass-no-nameplate-0422";docsLink.textContent="Ver cambios y ejemplos en la documentación";docsLink.style.cssText="display:block;width:fit-content;max-width:100%;margin:4px 0 16px;color:var(--accent,#ff9ed2);font-weight:800;text-decoration:none;overflow-wrap:anywhere";
  const close=document.createElement("button");close.type="button";close.textContent="¡Entendido!";close.style.cssText="display:block;width:100%;min-height:46px;margin-top:8px;border:0;border-radius:13px;background:linear-gradient(110deg,var(--accent,#d96db4),var(--accent2,#9473ec));color:white;font:inherit;font-weight:850;cursor:pointer";
  close.addEventListener("click",()=>{try{localStorage.setItem(key,"1");}catch{}backdrop.remove();});
  backdrop.addEventListener("click",e=>{if(e.target===backdrop)close.click();});

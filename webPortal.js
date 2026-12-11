@@ -427,7 +427,7 @@ export function mountWebPortal(app, client) {
     const userId = String(req.params.userId);
     if (!snowflake(userId) || userId !== String(req.mollySession.user.id)) return res.status(403).json({ error: "Solo podés editar tu propio perfil." });
     try {
-      const profile = updateSocialProfile(userId, { bio: safeMultilineText(req.body?.bio, 190), status: safeText(req.body?.status, 60), color: safeText(req.body?.color, 7), avatarUrl: safeText(req.body?.avatarUrl, 500), bannerUrl: safeText(req.body?.bannerUrl, 500), backgroundColor: safeText(req.body?.backgroundColor, 7), backgroundTransparent: req.body?.backgroundTransparent === true, backgroundUrl: safeText(req.body?.backgroundUrl, 500), theme: safeText(req.body?.theme, 20), layout: safeText(req.body?.layout, 20), nameplateText: safeText(req.body?.nameplateText, 32), nameplateColor: req.body?.nameplateColor === undefined ? undefined : safeText(req.body.nameplateColor, 7), nameplateParticle: safeText(req.body?.nameplateParticle, 20), nameplateEnabled: req.body?.nameplateEnabled !== false });
+      const profile = updateSocialProfile(userId, { bio: safeMultilineText(req.body?.bio, 190), status: safeText(req.body?.status, 60), color: safeText(req.body?.color, 7), avatarUrl: safeText(req.body?.avatarUrl, 500), bannerUrl: safeText(req.body?.bannerUrl, 500), backgroundColor: safeText(req.body?.backgroundColor, 7), backgroundTransparent: req.body?.backgroundTransparent === true, backgroundUrl: safeText(req.body?.backgroundUrl, 500), theme: safeText(req.body?.theme, 20), layout: safeText(req.body?.layout, 20) });
       await flushSocialStorage();
       return res.json({ ok: true, profile });
     } catch (error) { return res.status(400).json({ error: error.message || "No se pudo guardar el perfil." }); }
@@ -592,10 +592,10 @@ export function mountWebPortal(app, client) {
             globalName: user.globalName || user.username,
             avatarUrl: resolvedAvatar
           });
-          return { id, username: user.username, globalName: user.globalName || user.username, avatarUrl: resolvedAvatar, nameplate: getSocialProfile(id).nameplate };
+          return { id, username: user.username, globalName: user.globalName || user.username, avatarUrl: resolvedAvatar };
         } catch {
-          if (saved.username || saved.globalName) return { id, username: saved.username || "Usuario", globalName: saved.globalName || saved.username || "Usuario", avatarUrl: saved.avatarUrl || getSocialProfile(id).avatarUrl || "", nameplate: getSocialProfile(id).nameplate };
-          return { id, username: "Usuario de Discord", globalName: "Usuario de Discord", avatarUrl: getSocialProfile(id).avatarUrl || "", nameplate: getSocialProfile(id).nameplate };
+          if (saved.username || saved.globalName) return { id, username: saved.username || "Usuario", globalName: saved.globalName || saved.username || "Usuario", avatarUrl: saved.avatarUrl || getSocialProfile(id).avatarUrl || "" };
+          return { id, username: "Usuario de Discord", globalName: "Usuario de Discord", avatarUrl: getSocialProfile(id).avatarUrl || "" };
         }
       }));
       return res.json({ kind, users: users.filter(Boolean), total: getSocialConnections(userId, kind).length });
