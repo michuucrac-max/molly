@@ -2,7 +2,7 @@
 
 **Versión actual: 0.43.2**
 
-Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. La versión 0.43.2 reúne la protección anti-raid configurable y un único enlace de instalación para servidor o cuenta personal.
+Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. La versión 0.43.4 corrige la detección de la biblioteca GIF y añade diagnósticos cuando Discord no entrega el texto de los mensajes.
 
 ## Perfil, razas y personalización visual
 
@@ -247,10 +247,11 @@ El catálogo Slash se publica globalmente. Molly marca individualmente qué coma
 - Se sincronizan el manual web, `docs/index.html`, el README y las notas de versión.
 
 
-## Biblioteca de GIF e interacciones (v0.43.3)
+## Biblioteca de GIF e interacciones (v0.43.4)
 
-- Configura `MOLLY_IMAGE_CHANNEL_ID` con el ID del canal privado destinado a la biblioteca.
+- El canal predeterminado es `1579210470450143403`. Puedes sobrescribirlo con `MOLLY_IMAGE_CHANNEL_ID` si utilizas otro canal.
 - En ese canal, envía el nombre de una categoría reconocida (por ejemplo `hug`, `kiss` o `pat`) y después publica los GIF o animaciones MP4/WebM. Molly guardará los archivos en esa categoría y evitará duplicados.
+- Activa `Message Content Intent` en Discord Developer Portal → Bot → Privileged Gateway Intents. Molly necesita leer el texto para identificar las categorías.
 - Al iniciar, Molly revisa el historial del canal para recuperar medios antiguos publicados siguiendo el formato categoría → GIF.
 - Cada interacción y cada respuesta con GIF contabilizan los GIF enviados y recibidos en los perfiles.
 - Consulta las estadísticas con `/interactions` o `m;view interactions`. La lista muestra usos enviados, recibidos y GIF disponibles por interacción.
