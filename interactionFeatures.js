@@ -230,7 +230,8 @@ const actionSlashCommands = Object.entries(ACTION_DEFINITIONS).map(([action,[lab
  const commandName = action;
  const builder = new SlashCommandBuilder()
   .setName(commandName)
-  .setDescription((SELF_ACTIONS.has(action) ? "Acción individual: " : "Enviar a otra persona: ") + label.toLowerCase());
+  .setDescription((SELF_ACTIONS.has(action) ? "Personal action: " : "Send an interaction to another person: ") + label.toLowerCase())
+  .setIntegrationTypes(0,1).setContexts(0,1,2);
  if (!SELF_ACTIONS.has(action)) {
   builder.addUserOption(option => option.setName("usuario").setDescription("Persona destinataria").setRequired(true));
  }

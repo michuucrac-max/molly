@@ -934,7 +934,7 @@ export function mountWebPortal(app, client) {
         seasonMusic: preferences.seasonMusic === true,
         soundVolume: Math.max(0, Math.min(1, Number(preferences.soundVolume ?? 0.55))),
         secretReward: preferences.secretReward === true,
-        language: ["es-419","en-GB","ja-JP","zh-CN","it-IT"].includes(preferences.language) ? preferences.language : "es-419"
+        language: ["es-419","en-GB","ja-JP","zh-CN","it-IT"].includes(preferences.language) ? preferences.language : "en-GB"
       });
     } catch (error) {
       console.error("[MOLLY][WEB][PREFERENCES][ERROR]", { userId: req.mollySession?.user?.id || null, name: error.name, message: error.message });
@@ -1038,7 +1038,7 @@ export function mountWebPortal(app, client) {
       const byId = new Map(metadata.map(item => [String(item.id), item]));
       for (const id of legacyIds) if (!byId.has(String(id))) byId.set(String(id), { id: String(id), name: "Servidor · " + String(id).slice(-4), icon: null, nameUnavailable: true });
       const allowed = [...byId.values()].filter(item => snowflake(String(item.id)));
-      if (!client?.guilds?.cache) {
+      if (!client?.guilds?.cache || !client.isReady?.()) {
         return res.status(503).json({ error: "Molly todavía está conectándose a Discord. Esperá unos segundos y recargá el dashboard." });
       }
       const guilds = [];
@@ -1050,19 +1050,19 @@ export function mountWebPortal(app, client) {
           try { guild = await client.guilds.fetch(guildId, { force: true }); }
           catch { /* El bot ya no está instalado en este servidor. */ }
         }
-        // La lista de selección solo incluye servidores donde el bot está presente.
-        if (!guild) continue;
-        const icon = guild.iconURL({ size: 128, extension: "png" });
-        const banner = guild.bannerURL?.({ size: 1024, extension: "png" }) || null;
+        const installed=Boolean(guild);
+        const icon=guild?.iconURL({size:128,extension:"png"})||(item.icon?"https://cdn.discordapp.com/icons/"+guildId+"/"+item.icon+".png?size=128":null);
+        const banner=guild?.bannerURL?.({size:1024,extension:"png"})||null;
+        const inviteUrl=installed?null:(()=>{
+          const url=new URL(client.generateInvite({scopes:["bot","applications.commands"],permissions:"274878221376"}));
+          url.searchParams.set("guild_id",guildId);url.searchParams.set("disable_guild_select","true");return url.toString();
+        })();
         guilds.push({
-          id: guildId,
-          name: String(guild.name || item.name || ("Servidor · " + guildId.slice(-4))),
-          icon: icon || "https://cdn.discordapp.com/embed/avatars/" + (Number(guildId.slice(-1)) % 6) + ".png",
-          banner,
-          memberCount: Number.isFinite(guild.memberCount) ? guild.memberCount : 0,
-          installed: true,
-          registered: Boolean(directory.servers?.[guildId]?.verifiedAt),
-          registeredByYou: Boolean(directory.servers?.[guildId]?.verifiedAt && String(directory.servers[guildId].registeredBy || directory.servers[guildId].ownerId || "") === userId)
+          id:guildId,name:String(guild?.name||item.name||("Server · "+guildId.slice(-4))),
+          icon:icon||"https://cdn.discordapp.com/embed/avatars/"+(Number(guildId.slice(-1))%6)+".png",
+          banner,memberCount:Number.isFinite(guild?.memberCount)?guild.memberCount:0,installed,inviteUrl,
+          registered:Boolean(directory.servers?.[guildId]?.verifiedAt),
+          registeredByYou:Boolean(directory.servers?.[guildId]?.verifiedAt&&String(directory.servers[guildId].registeredBy||directory.servers[guildId].ownerId||"")===userId)
         });
       }
       res.setHeader("Cache-Control", "no-store, private");
@@ -1071,7 +1071,7 @@ export function mountWebPortal(app, client) {
         diagnostics: {
           discordAuthorizedCount: allowed.length,
           botAvailableCount: guilds.length,
-          unavailableCount: 0
+          unavailableCount: allowed.length-guilds.filter(item=>item.installed).length
         }
       });
     } catch (error) {

@@ -1,9 +1,9 @@
 {
   "0": [
-    "0.42.4",
+    "0.42.5",
     {
-      "title": "Preferencias de idioma",
-      "description": "• Se añade el selector de idioma del dashboard de Discord, con una preferencia independiente por servidor.\\n• La web incorpora una preferencia de idioma por cuenta, guardada junto con la personalización.\\n• La invitación de la página principal ahora utiliza el enlace OAuth generado por Molly con los permisos recomendados."
+      "title": "Dashboard improvements and DM interactions",
+      "description": "• The web dashboard now lists every server you can manage, including servers where Molly is not installed yet, with a server-specific invite link.\\n• British English is now Molly’s default language; existing saved preferences remain unchanged.\\n• Interaction commands are explicitly available through personal installation and Discord DM contexts, with no default user permission restriction.\\n• Discord dashboard navigation keeps the selected server language and translates common category controls."
     }
   ],
   "1": [

@@ -414,6 +414,24 @@ const applyPlaceholders = applyCommunityPlaceholders;
 function isAdmin(member) {
   return Boolean(member?.permissions?.has(PermissionFlagsBits.ManageGuild));
 }
+const DASHBOARD_LOCALE_TEXT={
+"es-419":{"Dashboard language":"Idioma del dashboard","Language settings":"Idioma","Language saved for this server: **":"Idioma guardado para este servidor: **"},
+"en-GB":{
+"Comunidad":"Community","Seguridad":"Security","Experiencia y niveles":"Experience and levels","Servidor y visibilidad":"Server and visibility","Herramientas":"Tools","Tickets y soporte":"Tickets and support","Economía":"Economy","Inicio y ajustes":"Home and settings","Seguridad y moderación":"Security and moderation","Funciones de comunidad":"Community features","Sistema de tickets":"Ticket system","Selecciona una categoría":"Choose a category","Panel principal y accesos básicos":"Main panel and quick access","Bienvenidas, formularios e invitaciones":"Welcome messages, forms and invites","CAPTCHA, Honeypot, roles automáticos y AutoMod":"CAPTCHA, Honeypot, automatic roles and AutoMod","XP, rangos y recompensas":"XP, ranks and rewards","Registro, ficha pública y bumps":"Registration, public listing and bumps","Autorreacciones y utilidades":"Auto-reactions and utilities","Atención y solicitudes de miembros":"Member support and applications","Monedas, tienda y actividades":"Currency, shop and activities","Idioma del dashboard":"Dashboard language","Funciones disponibles":"Available features","Abrir esta función desde el panel":"Open this feature from the dashboard","Administrar disponibilidad de este comando":"Manage this command's availability","Qué quieres configurar":"What would you like to configure","Prefijo del servidor":"Server prefix","Cambiar prefijo":"Change prefix","Editar intervalo y mensaje":"Edit interval and message","Selecciona qué quieres hacer":"Choose an action","Añadir regla por canal y tipo de mensaje":"Add a rule by channel and message type","Eliminar regla":"Delete rule","Ver reglas":"View rules","Abrir Molly Servers":"Open Molly Servers","Configurar bump y recordatorios":"Configure bumps and reminders","Editar recordatorio automático":"Edit automatic reminder","Configurar economía":"Configure economy","Editar duración":"Edit duration","Selecciona el rol":"Choose a role","Elegí el rol":"Choose a role","Language settings":"Language settings","Idioma guardado para este servidor: **":"Language saved for this server: **","Necesitas el permiso Gestionar servidor para cambiar el idioma.":"You need the Manage Server permission to change the language.","El idioma seleccionado no es válido.":"The selected language is not valid.","Selecciona un ajuste para editar intervalos y mensajes.":"Choose a setting to edit intervals and messages.","Activado":"Enabled","Desactivado":"Disabled","sin configurar":"not configured","Sin configurar":"Not configured","ninguno":"none","Pública":"Public","Privada":"Private","Ambas":"Both","Editar":"Edit","Publicar":"Publish","Crear":"Create","Eliminar":"Delete","Guardar":"Save","Volver":"Back","Seleccionar":"Select","Canal":"Channel","Rol":"Role","Mensaje":"Message","Descripción":"Description","Estado":"Status","Añadir":"Add","Quitar":"Remove","Ver":"View","Activar":"Enable","Desactivar":"Disable"},
+"ja-JP":{
+"General":"一般","Comunidad":"コミュニティ","Seguridad":"セキュリティ","Experiencia y niveles":"経験値とレベル","Servidor y visibilidad":"サーバーと公開設定","Herramientas":"ツール","Tickets y soporte":"チケットとサポート","Economía":"経済","Inicio y ajustes":"ホームと設定","Seguridad y moderación":"セキュリティとモデレーション","Funciones de comunidad":"コミュニティ機能","Sistema de tickets":"チケットシステム","Selecciona una categoría":"カテゴリーを選択","Panel principal y accesos básicos":"メインパネルと基本メニュー","Bienvenidas, formularios e invitaciones":"ウェルカム、フォーム、招待","CAPTCHA, Honeypot, roles automáticos y AutoMod":"CAPTCHA、Honeypot、自動ロール、AutoMod","XP, rangos y recompensas":"XP、ランク、報酬","Registro, ficha pública y bumps":"登録、公開ページ、Bump","Autorreacciones y utilidades":"自動リアクションとツール","Atención y solicitudes de miembros":"メンバーサポートと申請","Monedas, tienda y actividades":"通貨、ショップ、アクティビティ","Idioma del dashboard":"ダッシュボードの言語","Funciones disponibles":"利用可能な機能","Abrir esta función desde el panel":"この機能を開く","Administrar disponibilidad de este comando":"コマンドの利用設定","Qué quieres configurar":"設定する項目","Prefijo del servidor":"サーバープレフィックス","Cambiar prefijo":"プレフィックスを変更","Editar intervalo y mensaje":"間隔とメッセージを編集","Selecciona qué quieres hacer":"操作を選択","Añadir regla por canal y tipo de mensaje":"チャンネル別ルールを追加","Eliminar regla":"ルールを削除","Ver reglas":"ルールを表示","Abrir Molly Servers":"Molly Serversを開く","Configurar bump y recordatorios":"Bumpと通知を設定","Editar recordatorio automático":"自動通知を編集","Configurar economía":"経済を設定","Editar duración":"期間を編集","Selecciona el rol":"ロールを選択","Elegí el rol":"ロールを選択","Language settings":"言語設定","Idioma guardado para este servidor: **":"このサーバーの言語を保存しました：**","Necesitas el permiso Gestionar servidor para cambiar el idioma.":"言語を変更するにはサーバー管理権限が必要です。","El idioma seleccionado no es válido.":"選択した言語は無効です。","Activado":"有効","Desactivado":"無効","sin configurar":"未設定","Sin configurar":"未設定","ninguno":"なし","Pública":"公開","Privada":"非公開","Ambas":"両方","Editar":"編集","Publicar":"公開","Crear":"作成","Eliminar":"削除","Guardar":"保存","Volver":"戻る","Seleccionar":"選択","Canal":"チャンネル","Rol":"ロール","Mensaje":"メッセージ","Descripción":"説明","Estado":"状態","Añadir":"追加","Quitar":"削除","Ver":"表示","Activar":"有効化","Desactivar":"無効化"},
+"zh-CN":{
+"General":"常规","Comunidad":"社区","Seguridad":"安全","Experiencia y niveles":"经验与等级","Servidor y visibilidad":"服务器与展示","Herramientas":"工具","Tickets y soporte":"工单与支持","Economía":"经济","Inicio y ajustes":"主页与设置","Seguridad y moderación":"安全与管理","Funciones de comunidad":"社区功能","Sistema de tickets":"工单系统","Selecciona una categoría":"选择类别","Panel principal y accesos básicos":"主面板与快捷入口","Bienvenidas, formularios e invitaciones":"欢迎消息、表单和邀请","CAPTCHA, Honeypot, roles automáticos y AutoMod":"CAPTCHA、Honeypot、自动身份组和 AutoMod","XP, rangos y recompensas":"经验、等级和奖励","Registro, ficha pública y bumps":"注册、公开页面和 bump","Autorreacciones y utilidades":"自动回应和实用工具","Atención y solicitudes de miembros":"成员支持与申请","Monedas, tienda y actividades":"货币、商店和活动","Idioma del dashboard":"控制面板语言","Funciones disponibles":"可用功能","Abrir esta función desde el panel":"从控制面板打开此功能","Administrar disponibilidad de este comando":"管理此命令的可用性","Qué quieres configurar":"要配置什么","Prefijo del servidor":"服务器前缀","Cambiar prefijo":"更改前缀","Editar intervalo y mensaje":"编辑间隔和消息","Selecciona qué quieres hacer":"选择操作","Añadir regla por canal y tipo de mensaje":"按频道和消息类型添加规则","Eliminar regla":"删除规则","Ver reglas":"查看规则","Abrir Molly Servers":"打开 Molly Servers","Configurar bump y recordatorios":"配置 bump 和提醒","Editar recordatorio automático":"编辑自动提醒","Configurar economía":"配置经济功能","Editar duración":"编辑时长","Selecciona el rol":"选择身份组","Elegí el rol":"选择身份组","Language settings":"语言设置","Idioma guardado para este servidor: **":"已保存此服务器的语言：**","Necesitas el permiso Gestionar servidor para cambiar el idioma.":"需要管理服务器权限才能更改语言。","El idioma seleccionado no es válido.":"所选语言无效。","Activado":"已启用","Desactivado":"已停用","sin configurar":"未配置","Sin configurar":"未配置","ninguno":"无","Pública":"公开","Privada":"私密","Ambas":"两者","Editar":"编辑","Publicar":"发布","Crear":"创建","Eliminar":"删除","Guardar":"保存","Volver":"返回","Seleccionar":"选择","Canal":"频道","Rol":"身份组","Mensaje":"消息","Descripción":"描述","Estado":"状态","Añadir":"添加","Quitar":"移除","Ver":"查看","Activar":"启用","Desactivar":"停用"},
+"it-IT":{
+"General":"Generale","Comunidad":"Community","Seguridad":"Sicurezza","Experiencia y niveles":"Esperienza e livelli","Servidor y visibilidad":"Server e visibilità","Herramientas":"Strumenti","Tickets y soporte":"Ticket e assistenza","Economía":"Economia","Inicio y ajustes":"Home e impostazioni","Seguridad y moderación":"Sicurezza e moderazione","Funciones de comunidad":"Funzioni della community","Sistema de tickets":"Sistema ticket","Selecciona una categoría":"Seleziona una categoria","Panel principal y accesos básicos":"Pannello principale e accessi rapidi","Bienvenidas, formularios e invitaciones":"Messaggi di benvenuto, moduli e inviti","CAPTCHA, Honeypot, roles automáticos y AutoMod":"CAPTCHA, Honeypot, ruoli automatici e AutoMod","XP, rangos y recompensas":"XP, livelli e ricompense","Registro, ficha pública y bumps":"Registrazione, scheda pubblica e bump","Autorreacciones y utilidades":"Reazioni automatiche e utilità","Atención y solicitudes de miembros":"Assistenza e richieste dei membri","Monedas, tienda y actividades":"Valuta, negozio e attività","Idioma del dashboard":"Lingua del dashboard","Funciones disponibles":"Funzioni disponibili","Abrir esta función desde el panel":"Apri questa funzione dal pannello","Administrar disponibilidad de este comando":"Gestisci la disponibilità del comando","Qué quieres configurar":"Cosa vuoi configurare","Prefijo del servidor":"Prefisso del server","Cambiar prefijo":"Modifica prefisso","Editar intervalo y mensaje":"Modifica intervallo e messaggio","Selecciona qué quieres hacer":"Scegli un'azione","Añadir regla por canal y tipo de mensaje":"Aggiungi una regola per canale e tipo di messaggio","Eliminar regla":"Elimina regola","Ver reglas":"Visualizza regole","Abrir Molly Servers":"Apri Molly Servers","Configurar bump y recordatorios":"Configura bump e promemoria","Editar recordatorio automático":"Modifica promemoria automatico","Configurar economía":"Configura economia","Editar duración":"Modifica durata","Selecciona el rol":"Seleziona il ruolo","Elegí el rol":"Seleziona il ruolo","Language settings":"Impostazioni lingua","Idioma guardado para este servidor: **":"Lingua salvata per questo server: **","Necesitas el permiso Gestionar servidor para cambiar el idioma.":"Serve il permesso Gestisci server per cambiare lingua.","El idioma seleccionado no es válido.":"La lingua selezionata non è valida.","Activado":"Attivato","Desactivado":"Disattivato","sin configurar":"non configurato","Sin configurar":"Non configurato","ninguno":"nessuno","Pública":"Pubblica","Privada":"Privata","Ambas":"Entrambe","Editar":"Modifica","Publicar":"Pubblica","Crear":"Crea","Eliminar":"Elimina","Guardar":"Salva","Volver":"Indietro","Seleccionar":"Seleziona","Canal":"Canale","Rol":"Ruolo","Mensaje":"Messaggio","Descripción":"Descrizione","Estado":"Stato","Añadir":"Aggiungi","Quitar":"Rimuovi","Ver":"Visualizza","Activar":"Attiva","Desactivar":"Disattiva"}
+};
+function translateDashboardText(value,locale="en-GB"){
+ const dictionary=DASHBOARD_LOCALE_TEXT[locale]||DASHBOARD_LOCALE_TEXT["en-GB"];let result=String(value??"");
+ for(const [source,translated] of Object.entries(dictionary).sort((a,b)=>b[0].length-a[0].length))if(source)result=result.split(source).join(translated);
+ return result;
+}
+function dashboardLocale(guildId){return config.guildLanguages?.[String(guildId)]||"en-GB";}
+
 function dashboardEmbed(section = "general", guildId = null) {
   const common = { color: 0xE8A8D8, footer: { text: "Molly • Panel de administración" } };
   const pages = {
@@ -429,7 +447,10 @@ function dashboardEmbed(section = "general", guildId = null) {
     economy: ["Economía", "Configura el mercado nocturno, su canal de anuncios y si puede aparecer."],
     appearance: ["Apariencia", "Tema: rosa pastel y lavanda. Los cambios de apariencia no alteran los mensajes ni los perfiles."]
   };
-  const [title, description] = pages[section] || pages.general;
+  const locale=dashboardLocale(guildId);
+  const [rawTitle,rawDescription]=pages[section]||pages.general;
+  const title=translateDashboardText(rawTitle,locale);
+  const description=translateDashboardText(rawDescription,locale);
   const cleanDashboardText = value => String(value ?? "").replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/[ \t]{2,}/g, " ").trim();
   const embed = new EmbedBuilder().setAuthor({ name: "MOLLY CONTROL CENTER" })
     .setTitle(cleanDashboardText(title)).setDescription(cleanDashboardText(description)).setColor(common.color)
@@ -550,7 +571,7 @@ function allianceDashboardRows(guildId){
   ];
 }
 
-function dashboardRows(guildId = null, category = "general", target = "welcome") {
+function dashboardRowsBase(guildId = null, category = "general", target = "welcome") {
   let securityGroup = null;
   if (category === "security") {
     const grouped = String(target).match(/^(captcha|honeypot|roles|automod):(.+)$/);
@@ -593,7 +614,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     new StringSelectMenuBuilder().setCustomId("molly_dash_category").setPlaceholder("Selecciona una categoría")
       .addOptions([{label:"Inicio y ajustes",value:"general",description:"Panel principal y accesos básicos"},{label:"Comunidad",value:"community",description:"Bienvenidas, formularios e invitaciones"},{label:"Seguridad",value:"security",description:"CAPTCHA, Honeypot, roles automáticos y AutoMod"},{label:"Experiencia y niveles",value:"xp",description:"XP, rangos y recompensas"},{label:"Servidor y visibilidad",value:"server",description:"Registro, ficha pública y bumps"},{label:"Herramientas",value:"tools",description:"Autorreacciones y utilidades"},{label:"Tickets y soporte",value:"tickets",description:"Atención y solicitudes de miembros"},{label:"Economía",value:"economy",description:"Monedas, tienda y actividades"}])
   );
-  const selectedLocale = config.guildLanguages?.[guildId] || "es-419";
+  const selectedLocale = dashboardLocale(guildId);
   const languageSelect = new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_language").setPlaceholder("Idioma del dashboard").addOptions([
     {label:"Español (Latinoamérica)",value:"es-419",default:selectedLocale==="es-419"},
     {label:"English (United Kingdom)",value:"en-GB",default:selectedLocale==="en-GB"},
@@ -807,6 +828,22 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
   }
   return [categorySelect, toggles];
 }
+function dashboardRows(guildId=null,category="general",target="welcome"){
+ const locale=dashboardLocale(guildId),rows=dashboardRowsBase(guildId,category,target);
+ const hasLanguage=rows.some(row=>(row.components||[]).some(component=>component.data?.custom_id==="molly_dash_language"));
+ if(!hasLanguage&&rows.length<5){
+  const language=new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_language").setPlaceholder(translateDashboardText("Idioma del dashboard",locale)).addOptions([
+   {label:"Español (Latinoamérica)",value:"es-419",default:locale==="es-419"},{label:"English (United Kingdom)",value:"en-GB",default:locale==="en-GB"},{label:"日本語",value:"ja-JP",default:locale==="ja-JP"},{label:"简体中文",value:"zh-CN",default:locale==="zh-CN"},{label:"Italiano",value:"it-IT",default:locale==="it-IT"}
+  ]));
+  rows.splice(Math.min(1,rows.length),0,language);
+ }
+ for(const row of rows)for(const component of row.components||[]){
+  const data=component.data||{};
+  for(const key of ["label","placeholder","description"])if(typeof data[key]==="string")data[key]=translateDashboardText(data[key],locale);
+  if(Array.isArray(data.options))for(const option of data.options){if(typeof option.label==="string")option.label=translateDashboardText(option.label,locale);if(typeof option.description==="string")option.description=translateDashboardText(option.description,locale);}
+ }
+ return rows;
+}
 
 
 export const automationSlashCommands = [
@@ -856,18 +893,16 @@ export async function registerDashboard(client) {
 
     // Esta lista contiene únicamente acciones individuales: /hug, /kiss, /pat, etc.
     // No incluye ayuda, perfiles, herramientas ni comandos administrativos.
-    const globalCommandNames = new Set(["help","ping","profile","profile-customize","placeholders","upload-file","hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep","invite","social","work","race","economy","upgrade","boost","crime","prank","courier","vault","museum"]);
+    const globalCommandNames = new Set(["help","ping","profile","profile-customize","placeholders","upload-file","hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep","invite","social","work","race","economy","upgrade","boost","crime","prank","courier","vault","museum",...interactionSlashCommands.map(command=>command.name)]);
     // Toda orden publicada globalmente admite instalación de usuario y contextos DM.
     // Los comandos administrativos no se incluyen en globalCommandNames y siguen siendo GuildInstall.
     // Todo el catálogo se publica como comandos globales de aplicación.
     // Solo las funciones personales se ofrecen también mediante User Install y contextos DM.
     const globalCommands = activeCommands.map(command => {
       const supportsUserInstall = globalCommandNames.has(command.name);
-      return {
-        ...command,
-        integration_types: supportsUserInstall ? [0,1] : [0],
-        contexts: supportsUserInstall ? [0,1,2] : [0]
-      };
+      return supportsUserInstall ? {
+        ...command, default_member_permissions:null, integration_types:[0,1], contexts:[0,1,2]
+      } : { ...command, integration_types:[0], contexts:[0] };
     });
 
     const globalRoute = Routes.applicationCommands(client.user.id);
@@ -1830,7 +1865,7 @@ export async function handleDashboardInteraction(interaction) {
     config.guildLanguages[interaction.guild.id]=locale;
     saveConfig();
     const names={"es-419":"Español (Latinoamérica)","en-GB":"English (United Kingdom)","ja-JP":"日本語","zh-CN":"简体中文","it-IT":"Italiano"};
-    await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Language settings").setDescription("Idioma guardado para este servidor: **"+names[locale]+"**.")],components:dashboardRows(interaction.guild.id,"general")});
+    await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle(translateDashboardText("Language settings",locale)).setDescription(translateDashboardText("Idioma guardado para este servidor: **"+names[locale]+"**.",locale))],components:dashboardRows(interaction.guild.id,"general")});
     return true;
   }
 
@@ -2629,11 +2664,12 @@ export async function handleDashboardInteraction(interaction) {
   }
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_category") {
     const category=interaction.values[0];
-    const labels={general:"General",xp:"Experiencia y rangos",community:"Funciones de comunidad",security:"Seguridad y moderación",tools:"Herramientas",tickets:"Sistema de tickets",economy:"Economía"};
+    const locale=dashboardLocale(interaction.guild.id);
+    const labels={general:"General",xp:"Experiencia y niveles",community:"Comunidad",security:"Seguridad y moderación",tools:"Herramientas",tickets:"Tickets y soporte",economy:"Economía"};
     const description = category === "economy" ? "Configura el canal de anuncios y la disponibilidad del mercado nocturno."
       : category === "tickets" ? "Configura canales, roles, nombres, embeds y tipos de solicitud desde este panel."
       : "Selecciona una función para configurarla desde este panel. Los ajustes se guardan por servidor y las respuestas de administración son privadas.";
-    await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🐾 Molly • "+labels[category]).setDescription(description)],components:dashboardRows(interaction.guild.id,category)});
+    await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly • "+translateDashboardText(labels[category],locale)).setDescription(translateDashboardText(description,locale))],components:dashboardRows(interaction.guild.id,category)});
     return true;
   }
   if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_commands:")) {
