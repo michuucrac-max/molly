@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.42.6";
+const VERSION="0.43.0";
 function releaseKey(data){return "molly_release_seen_"+String(data?.version||VERSION);}
-let latestData={version:VERSION,title:"Configuración transparente y perfil simplificado",description:"Los bloques transparentes ahora incluyen el panel de configuración del perfil. También se retira la antigua placa de nombre y sus restos del sistema."};
+let latestData={version:VERSION,title:"Centro de seguridad avanzado",description:"Molly incorpora detección de spam de bots externos, limpieza de mensajes, sanciones configurables, identificación del usuario que añadió el bot y nuevas políticas de confianza."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
@@ -29,9 +29,9 @@ function show(data,force=false){
 }
 window.MollyReleaseNews={open:()=>show(latestData,true)};
 async function init(){
- let data={version:VERSION,title:"Perfiles simplificados, Social y Radio renovados",description:`• Se retiran el estilo visual y la placa de nombre del perfil; se conservan los controles de biografía y medios.
-• Social se reorganiza para destacar publicaciones, descubrimiento y conexiones.
-• Radio Molly incorpora lista de reproducción, búsqueda, reproducción aleatoria y barra de progreso.`};
+ let data={version:VERSION,title:"Centro de seguridad avanzado",description:`• Molly detecta ráfagas y spam de bots externos, incluidos mensajes repetidos, invitaciones, menciones masivas y archivos.
+• Puede eliminar mensajes recientes y expulsar o banear al bot atacante.
+• Identifica quién añadió el bot mediante la auditoría de Discord y permite configurar la respuesta al responsable.`};
  try{
   const response=await fetch("/api/public-release",{cache:"no-store"});
   if(response.ok){

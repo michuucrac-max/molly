@@ -18,6 +18,7 @@ const defaults={
  exemptRoles:[],exemptChannels:[],blockedWords:[],allowedDomains:[],
  raidEnabled:false,raidThreshold:8,raidWindowSeconds:20,raidAccountAgeHours:24,raidAction:"alert",raidTimeoutMinutes:10,
  unverifiedBotAction:"alert",allowedBotIds:[],
+ botAdditionAction:"alert",botSpamEnabled:false,botSpamMessages:5,botSpamWindowSeconds:8,botSpamAction:"ban",botSpamDeleteDays:1,botSpamInviterAction:"alert",botSpamInviterTimeoutMinutes:60,
  banWaveEnabled:false,banWaveThreshold:8,banWaveWindowSeconds:15,banWaveAction:"alert",
  unbanWaveEnabled:false,unbanWaveThreshold:5,unbanWaveWindowSeconds:20,unbanWaveAction:"alert"
 };
@@ -31,6 +32,7 @@ export async function updateAutoModerationDashboardSettings(guildId,patch){
 }
 
 const recent=new Map(),strikes=new Map(),cooldowns=new Map(),raidJoins=new Map(),activeRaids=new Map(),auditWindows=new Map(),noticeCooldowns=new Map();
+const botRecentMessages=new Map(),botAttackCooldowns=new Map();
 const invitePattern=/(?:discord\.gg\/|discord(?:app)?\.com\/invite\/)/i;
 function domainAllowed(url,allow){try{const host=new URL(url).hostname.toLowerCase();return allow.some(x=>host===x||host.endsWith("."+x));}catch{return false;}}
 function pruneMap(map,now,maxAge){for(const [key,entries] of map){const fresh=entries.filter(x=>now-Number(typeof x==="object"?x.time:x)<maxAge);if(fresh.length)map.set(key,fresh);else map.delete(key);}}
@@ -72,9 +74,77 @@ async function applyStrike(message,reason,s){
 
  return true;
 }
+async function fetchBotAdder(guild,botId){
+ try{
+  const logs=await guild.fetchAuditLogs({type:AuditLogEvent.BotAdd,limit:10});
+  return logs.entries.find(entry=>String(entry.target?.id)===String(botId)&&Date.now()-entry.createdTimestamp<45*24*60*60*1000)||null;
+ }catch(error){console.warn("[MOLLY][SECURITY] No se pudo identificar quién añadió el bot:",error.message);return null;}
+}
+async function deleteBotSpamMessages(entries){
+ const unique=[...new Map(entries.map(item=>[item.message.id,item.message])).values()].slice(-100);
+ for(let i=0;i<unique.length;i+=10)await Promise.allSettled(unique.slice(i,i+10).map(message=>message.delete()));
+ return unique.length;
+}
+async function handleExternalBotMessage(message,s){
+ const botId=String(message.author.id),guild=message.guild,now=Date.now(),key=guild.id+":"+botId;
+ if(!s.botSpamEnabled||botId===String(message.client.user.id)||s.allowedBotIds.includes(botId)||s.exemptChannels.includes(message.channel.id))return false;
+ if((botAttackCooldowns.get(key)||0)>now){await message.delete().catch(()=>{});return true;}
+ const text=String(message.content||"").normalize("NFKC").toLowerCase().replace(/\s+/g," ").trim().slice(0,500);
+ const entries=(botRecentMessages.get(key)||[]).filter(item=>now-item.time<s.botSpamWindowSeconds*1000);
+ entries.push({time:now,text,message,attachments:message.attachments?.size||0,mentions:message.mentions.users.size+message.mentions.roles.size});
+ botRecentMessages.set(key,entries.slice(-100));
+ const identical=entries.filter(item=>text.length>=8&&item.text===text).length;
+ const inviteCount=entries.filter(item=>invitePattern.test(item.text)).length;
+ const attachmentCount=entries.filter(item=>item.attachments>0).length;
+ const mentionBurst=entries.some(item=>item.mentions>=Math.max(12,s.maxMentions*2));
+ let reason=null;
+ if(entries.length>=s.botSpamMessages)reason="ráfaga de "+entries.length+" mensajes en "+s.botSpamWindowSeconds+" segundos";
+ else if(identical>=3)reason="repetición automatizada del mismo contenido";
+ else if(inviteCount>=2)reason="difusión repetida de invitaciones";
+ else if(mentionBurst)reason="menciones masivas";
+ else if(attachmentCount>=3)reason="envío repetido de archivos";
+ if(!reason)return false;
+ botAttackCooldowns.set(key,now+10*60*1000);
+ const removed=await deleteBotSpamMessages(entries);
+ const botMember=await guild.members.fetch(botId).catch(()=>null);
+ const botAction=s.botSpamAction||"ban";
+ let botSanction="mensajes eliminados";
+ if(botAction==="ban"&&botMember?.bannable){
+  const days=Math.max(0,Math.min(7,Number(s.botSpamDeleteDays)||0));
+  const banned=await guild.members.ban(botId,{deleteMessageSeconds:days*86400,reason:"Protección de Molly: spam automatizado confirmado ("+reason+")."}).then(()=>true).catch(()=>false);
+  botSanction=banned?"bot baneado":"no se pudo banear el bot";
+ }else if(botAction==="kick"&&botMember?.kickable){
+  const kicked=await botMember.kick("Protección de Molly: spam automatizado confirmado ("+reason+").").then(()=>true).catch(()=>false);
+  botSanction=kicked?"bot expulsado":"no se pudo expulsar el bot";
+ }else if(botAction==="alert")botSanction="solo alerta";
+ const addEntry=await fetchBotAdder(guild,botId),inviterId=addEntry?.executor?.id?String(addEntry.executor.id):null;
+ let inviterResult="sin responsable identificable en los registros de auditoría";
+ if(inviterId){
+  const inviter=await guild.members.fetch(inviterId).catch(()=>null);
+  const inviterAction=s.botSpamInviterAction||"alert";
+  if(inviterId===String(guild.ownerId)||inviterId===String(message.client.user.id)){
+   inviterResult="responsable identificado; se protegió la cuenta propietaria o de Molly";
+  }else if(inviterAction==="ban"&&inviter?.bannable){
+   const banned=await guild.members.ban(inviterId,{reason:"Protección de Molly: añadió el bot "+botId+" que después ejecutó spam automatizado confirmado."}).then(()=>true).catch(()=>false);
+   inviterResult=banned?"persona que añadió el bot baneada":"no se pudo banear a la persona que añadió el bot";
+   if(banned)await recordAutomaticModeration(guild,inviterId,"Seguridad · Responsable de bot spam baneado","Añadió el bot "+botId+" que generó "+reason+".",message.client.user.id).catch(()=>{});
+  }else if(inviterAction==="timeout"&&inviter?.moderatable){
+   const timedOut=await inviter.timeout(Math.max(1,Math.min(40320,Number(s.botSpamInviterTimeoutMinutes)||60))*60000,"Protección de Molly: añadió un bot que ejecutó spam automatizado confirmado.").then(()=>true).catch(()=>false);
+   inviterResult=timedOut?"persona que añadió el bot en timeout":"no se pudo aplicar timeout al responsable";
+   if(timedOut)await recordAutomaticModeration(guild,inviterId,"Seguridad · Responsable de bot spam en timeout","Añadió el bot "+botId+" que generó "+reason+".",message.client.user.id).catch(()=>{});
+  }else inviterResult="persona que añadió el bot identificada: "+inviterId+" · solo alerta";
+ }
+ const detail="Bot: "+message.author.tag+" ("+botId+"). Motivo: "+reason+". Mensajes retirados: "+removed+". Resultado: "+botSanction+". Añadido por: "+(inviterId?"<@"+inviterId+"> ("+inviterId+")":"no identificado")+". Acción sobre quien lo añadió: "+inviterResult+".";
+ await recordAutomaticModeration(guild,botId,"Seguridad · Bot externo detectado y limpiado",detail,message.client.user.id).catch(error=>console.error("[MOLLY][SECURITY] No se pudo guardar el caso de bot spam:",error.message));
+ await sendSecurityAlert(guild,"Ataque de spam de bot externo",detail,"external-bot-spam");
+ botRecentMessages.delete(key);
+ return true;
+}
 export async function handleAutoModerationMessage(message){
- if(!message.guild||message.author.bot||!message.member)return false;
- const s=settings(message.guild.id);if(!s.enabled)return false;
+ if(!message.guild)return false;
+ const s=settings(message.guild.id);
+ if(message.author.bot)return handleExternalBotMessage(message,s);
+ if(!message.member||!s.enabled)return false;
  if(s.exemptChannels.includes(message.channel.id)||message.member.roles.cache.some(r=>s.exemptRoles.includes(r.id)))return false;
  if(message.member.permissions.has(PermissionFlagsBits.Administrator)||message.member.permissions.has(PermissionFlagsBits.ManageMessages))return false;
  const reason=violation(message,s);return reason?applyStrike(message,reason,s):false;
@@ -94,14 +164,18 @@ export async function handleAutoModerationMemberAdd(member){
  if(!member?.guild)return false;
  const s=settings(member.guild.id),now=Date.now(),guildId=member.guild.id;
  if(member.user?.bot){
-  const allowed=s.allowedBotIds.includes(member.id);
+  if(s.allowedBotIds.includes(member.id))return true;
   const verified=Boolean(member.user.flags?.has?.(UserFlags.VerifiedBot));
-  if(!allowed&&!verified){
-   let kicked=false;
-   if(s.unverifiedBotAction==="kick"&&member.kickable)kicked=await member.kick("Protección de Molly: bot no verificado y no incluido en la lista permitida.").then(()=>true).catch(()=>false);
-   await recordAutomaticModeration(member.guild,member.id,kicked?"Seguridad · Bot no verificado expulsado":"Seguridad · Bot no verificado detectado","El bot no presenta la insignia de verificación de Discord y no está en la lista permitida.",member.client.user.id).catch(()=>{});
-   await sendSecurityAlert(member.guild,"Bot no verificado detectado","Se detectó "+member.user.tag+" ("+member.id+"). Acción: "+(kicked?"expulsado":"solo alerta")+". Agrega el ID a la lista permitida si es legítimo.","unverified-bot");
-  }
+  const addedBy=await fetchBotAdder(member.guild,member.id);
+  const inviterId=addedBy?.executor?.id?String(addedBy.executor.id):null;
+  let action=s.botAdditionAction||"alert";
+  if(!verified&&s.unverifiedBotAction==="kick"&&action==="alert")action="kick";
+  let result="solo alerta";
+  if(action==="ban"&&member.bannable)result=await member.guild.members.ban(member.id,{reason:"Protección de Molly: bot externo no incluido en la lista permitida."}).then(()=>"bot baneado").catch(()=>"no se pudo banear");
+  else if(action==="kick"&&member.kickable)result=await member.kick("Protección de Molly: bot externo no incluido en la lista permitida.").then(()=>"bot expulsado").catch(()=>"no se pudo expulsar");
+  const detail="Se añadió el bot "+member.user.tag+" ("+member.id+"). Verificado por Discord: "+(verified?"sí":"no")+". Añadido por: "+(inviterId?"<@"+inviterId+"> ("+inviterId+")":"no identificado en auditoría")+". Política aplicada: "+result+".";
+  await recordAutomaticModeration(member.guild,member.id,"Seguridad · Bot externo añadido",detail,member.client.user.id).catch(()=>{});
+  await sendSecurityAlert(member.guild,"Bot externo añadido al servidor",detail,"external-bot-added");
   return true;
  }
  if(!s.raidEnabled)return false;

@@ -510,7 +510,7 @@ client.on(
             catch (error) { console.error("[MOLLY][GIF] Error registrando GIF de la biblioteca:", error); await message.reply("No pude guardar esos GIF. Inténtalo de nuevo.").catch(() => {}); return; }
         }
 
-        if (!message.author.bot && message.guild) {
+        if (message.guild) {
             try { if (await handleAutoModerationMessage(message)) return; }
             catch (error) { console.error("[MOLLY][AUTOMOD] Error procesando mensaje:", error); }
         }
