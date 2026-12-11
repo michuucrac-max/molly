@@ -94,7 +94,7 @@ const OWNER_ID = process.env.OWNER_ID;
 const BUILD_MARKER = "molly-0.42.6-global-interactions-release-diagnostics";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set(interactionSlashCommands.map(command => String(command.name)));
 const GIF_TOKEN = process.env.GIF_TOKEN;
-const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "").trim();
+const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
 let voiceXpInterval = null;
 let statusRotationInterval = null;
 
@@ -436,13 +436,22 @@ client.once(
         await initializeCommunityAutomationStorage().catch(error => console.error("[MOLLY][COMMUNITY] No se pudo inicializar la automatización:", error.message));
         // Los comandos Slash se sincronizan una sola vez desde registerDashboard como comandos globales.
         await initializeInteractionLibrary().catch(error => console.warn("[MOLLY][GIF] No se pudo cargar la biblioteca desde la base de datos:", error.message));
-        if (MOLLY_IMAGE_CHANNEL_ID) {
-            try {
-                const gifLibraryChannel = await readyClient.channels.fetch(MOLLY_IMAGE_CHANNEL_ID);
-                const result = await backfillInteractionLibrary(gifLibraryChannel); } catch (error) {
-                console.warn("[MOLLY][GIF] No se pudo revisar el historial de la biblioteca:", error.message);
+        console.info("[MOLLY][GIF] Canal de biblioteca configurado:", MOLLY_IMAGE_CHANNEL_ID);
+        try {
+            const gifLibraryChannel = await readyClient.channels.fetch(MOLLY_IMAGE_CHANNEL_ID);
+            const permissions = gifLibraryChannel?.permissionsFor?.(readyClient.user);
+            const requiredPermissions = ["ViewChannel", "ReadMessageHistory", "SendMessages"];
+            const missingPermissions = requiredPermissions.filter(permission => !permissions?.has(permission));
+            if (missingPermissions.length) {
+                console.warn("[MOLLY][GIF] Faltan permisos en el canal de biblioteca:", missingPermissions.join(", "));
+            } else {
+                console.info("[MOLLY][GIF] Permisos del canal verificados.");
             }
-        } else { }
+            const result = await backfillInteractionLibrary(gifLibraryChannel);
+            console.info("[MOLLY][GIF] Historial revisado:", result.scanned, "mensajes;", result.added, "GIF nuevos.");
+        } catch (error) {
+            console.warn("[MOLLY][GIF] No se pudo revisar el historial de la biblioteca:", error.message);
+        }
         await setStoredJson("molly-spotify-connection", null).catch(error => console.warn("[MOLLY] No se pudo limpiar la antigua conexión Spotify:", error.message));
         // =====================================================
         // 💾 CARGAR PERFILES
@@ -505,9 +514,14 @@ client.on(
     Events.MessageCreate,
     async message => {
 
-        if (!message.author.bot && MOLLY_IMAGE_CHANNEL_ID && message.channelId === MOLLY_IMAGE_CHANNEL_ID) {
+        if (!message.author.bot && message.channelId === MOLLY_IMAGE_CHANNEL_ID) {
+            console.info("[MOLLY][GIF] Mensaje recibido en biblioteca:", {
+                channelId: message.channelId,
+                contentLength: String(message.content || "").length,
+                attachments: message.attachments?.size || 0
+            });
             try { if (await handleInteractionLibraryMessage(message)) return; }
-            catch (error) { console.error("[MOLLY][GIF] Error registrando GIF de la biblioteca:", error); await message.reply("No pude guardar esos GIF. Inténtalo de nuevo.").catch(() => {}); return; }
+            catch (error) { console.error("[MOLLY][GIF] Error registrando GIF de la biblioteca:", error); await message.reply("No pude guardar esos GIF. Revisa los registros de Molly e inténtalo de nuevo.").catch(() => {}); return; }
         }
 
         if (message.guild) {
