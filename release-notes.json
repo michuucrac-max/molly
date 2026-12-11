@@ -626,6 +626,6 @@
   },
   "0.43.0": {
     "title": "Centro de seguridad avanzado y protección contra bots de spam",
-    "description": "• Molly ahora analiza los mensajes de bots externos y detecta ráfagas, contenido repetido, invitaciones repetidas, menciones masivas y envíos continuos de archivos.\\n• Cuando confirma spam, retira los mensajes recientes y puede expulsar o banear al bot atacante.\\n• Identifica mediante los registros de auditoría quién añadió el bot y crea un expediente; la sanción a esa persona es configurable y queda en modo alerta por defecto.\\n• Se añade una política para bots nuevos no autorizados, una lista de bots permitidos y controles de umbral, ventana y limpieza.\\n• La protección se integra con el dashboard web, los registros y los expedientes de moderación."
+    "description": "• Molly ahora analiza los mensajes de bots externos y detecta ráfagas, contenido repetido, invitaciones repetidas, menciones masivas, enlaces no permitidos y envíos continuos de archivos.\\n• Cuando confirma spam, retira los mensajes recientes y puede expulsar o banear al bot atacante.\\n• Identifica mediante los registros de auditoría quién añadió el bot y crea un expediente; la sanción a esa persona es configurable y queda en modo alerta por defecto.\\n• Se añade una política para bots nuevos no autorizados, una lista de bots permitidos y controles de umbral, ventana y limpieza.\\n• La protección se integra con el dashboard web, los registros y los expedientes de moderación."
   }
 }

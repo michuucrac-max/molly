@@ -100,11 +100,13 @@ async function handleExternalBotMessage(message,s){
  const identical=entries.filter(item=>text.length>=8&&item.text===text).length;
  const inviteCount=entries.filter(item=>invitePattern.test(item.text)).length;
  const attachmentCount=entries.filter(item=>item.attachments>0).length;
+ const suspiciousLinkCount=entries.reduce((total,item)=>total+((item.text.match(/https?:\/\/[^\s<>]+/gi)||[]).filter(url=>!domainAllowed(url,s.allowedDomains)).length),0);
  const mentionBurst=entries.some(item=>item.mentions>=Math.max(12,s.maxMentions*2));
  let reason=null;
  if(entries.length>=s.botSpamMessages)reason="ráfaga de "+entries.length+" mensajes en "+s.botSpamWindowSeconds+" segundos";
  else if(identical>=3)reason="repetición automatizada del mismo contenido";
  else if(inviteCount>=2)reason="difusión repetida de invitaciones";
+ else if(s.links&&suspiciousLinkCount>=2)reason="difusión repetida de enlaces no permitidos";
  else if(mentionBurst)reason="menciones masivas";
  else if(attachmentCount>=3)reason="envío repetido de archivos";
  if(!reason)return false;

@@ -29,7 +29,7 @@ function show(data,force=false){
 }
 window.MollyReleaseNews={open:()=>show(latestData,true)};
 async function init(){
- let data={version:VERSION,title:"Centro de seguridad avanzado",description:`• Molly detecta ráfagas y spam de bots externos, incluidos mensajes repetidos, invitaciones, menciones masivas y archivos.
+ let data={version:VERSION,title:"Centro de seguridad avanzado",description:`• Molly detecta ráfagas y spam de bots externos, incluidos mensajes repetidos, invitaciones, menciones masivas, enlaces no permitidos y archivos.
 • Puede eliminar mensajes recientes y expulsar o banear al bot atacante.
 • Identifica quién añadió el bot mediante la auditoría de Discord y permite configurar la respuesta al responsable.`};
  try{
