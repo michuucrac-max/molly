@@ -77,7 +77,7 @@ import { handleTicketsInteraction, flushTicketStorage } from "./ticketFeatures.j
 import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
 import { handleModerationSlash, handleModerationComponent, openModerationPanel } from "./moderationFeatures.js";
-import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionLibraryMessage, initializeInteractionLibrary, backfillInteractionLibrary, interactionSlashCommands } from "./interactionFeatures.js";
+import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionLibraryMessage, handleInteractionCatalogText, initializeInteractionLibrary, backfillInteractionLibrary, interactionSlashCommands } from "./interactionFeatures.js";
 import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationBanChange } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
@@ -91,7 +91,7 @@ import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServ
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-0.43.5-private-gif-catalog";
+const BUILD_MARKER = "molly-0.43.6-gif-catalog-text-trigger";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set(interactionSlashCommands.map(command => String(command.name)));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -515,6 +515,8 @@ client.on(
     async message => {
 
         if (!message.author.bot && message.channelId === MOLLY_IMAGE_CHANNEL_ID) {
+            try { if (await handleInteractionCatalogText(message)) return; }
+            catch (error) { console.error("[MOLLY][GIF] Error mostrando el catálogo:", error); }
             console.info("[MOLLY][GIF] Mensaje recibido en biblioteca:", {
                 channelId: message.channelId,
                 contentLength: String(message.content || "").length,
