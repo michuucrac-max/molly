@@ -82,6 +82,7 @@ config.verification ||= {};
 config.activityRoleRules ||= {};
 config.serverTagRoles ||= {};
 config.guildEvents ||= {};
+config.guildLanguages ||= {};
 config.security ||= {};
 config.xpSettings ||= {};
 setCommunityXpConfig(config);
@@ -592,6 +593,14 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
     new StringSelectMenuBuilder().setCustomId("molly_dash_category").setPlaceholder("Selecciona una categoría")
       .addOptions([{label:"Inicio y ajustes",value:"general",description:"Panel principal y accesos básicos"},{label:"Comunidad",value:"community",description:"Bienvenidas, formularios e invitaciones"},{label:"Seguridad",value:"security",description:"CAPTCHA, Honeypot, roles automáticos y AutoMod"},{label:"Experiencia y niveles",value:"xp",description:"XP, rangos y recompensas"},{label:"Servidor y visibilidad",value:"server",description:"Registro, ficha pública y bumps"},{label:"Herramientas",value:"tools",description:"Autorreacciones y utilidades"},{label:"Tickets y soporte",value:"tickets",description:"Atención y solicitudes de miembros"},{label:"Economía",value:"economy",description:"Monedas, tienda y actividades"}])
   );
+  const selectedLocale = config.guildLanguages?.[guildId] || "es-419";
+  const languageSelect = new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_language").setPlaceholder("Idioma del dashboard").addOptions([
+    {label:"Español (Latinoamérica)",value:"es-419",default:selectedLocale==="es-419"},
+    {label:"English (United Kingdom)",value:"en-GB",default:selectedLocale==="en-GB"},
+    {label:"日本語",value:"ja-JP",default:selectedLocale==="ja-JP"},
+    {label:"简体中文",value:"zh-CN",default:selectedLocale==="zh-CN"},
+    {label:"Italiano",value:"it-IT",default:selectedLocale==="it-IT"}
+  ])));
   const commandSelect = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder().setCustomId("molly_dash_commands:"+category).setPlaceholder("Funciones disponibles")
       .addOptions((groups[category] || groups.general).map(([value,label]) => ({label, value, description:(category==="commands" || category==="commands2") ? "Administrar disponibilidad de este comando" : "Abrir esta función desde el panel"})))
@@ -623,7 +632,7 @@ function dashboardRows(guildId = null, category = "general", target = "welcome")
       const editRow=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_prefix_edit").setLabel("Cambiar prefijo").setStyle(ButtonStyle.Primary));
       return [categorySelect,targetRow,editRow];
     }
-    return [categorySelect,targetRow,toggles];
+    return [categorySelect,languageSelect,targetRow,toggles];
   }
   if (category === "server") {
     const directoryRow = new ActionRowBuilder().addComponents(

@@ -933,7 +933,8 @@ export function mountWebPortal(app, client) {
         keySounds: preferences.keySounds === true,
         seasonMusic: preferences.seasonMusic === true,
         soundVolume: Math.max(0, Math.min(1, Number(preferences.soundVolume ?? 0.55))),
-        secretReward: preferences.secretReward === true
+        secretReward: preferences.secretReward === true,
+        language: ["es-419","en-GB","ja-JP","zh-CN","it-IT"].includes(preferences.language) ? preferences.language : "es-419"
       });
     } catch (error) {
       console.error("[MOLLY][WEB][PREFERENCES][ERROR]", { userId: req.mollySession?.user?.id || null, name: error.name, message: error.message });
@@ -964,6 +965,8 @@ export function mountWebPortal(app, client) {
     const seasonMusic = req.body?.seasonMusic === true;
     const soundVolume = Math.max(0, Math.min(1, Number(req.body?.soundVolume ?? 0.55)));
     const secretReward = req.body?.secretReward === true;
+    const language = String(req.body?.language || "es-419");
+    if (!["es-419","en-GB","ja-JP","zh-CN","it-IT"].includes(language)) return res.status(400).json({ error: "El idioma seleccionado no es válido." });
     if (!["default","compact","wide","centered","classic","small","large","secret"].includes(layout)) return res.status(400).json({ error: "La organización seleccionada no es válida." });
     if (!["seasonal","special","solid"].includes(background)) return res.status(400).json({ error: "El fondo seleccionado no es válido." });
     if (!["seasonal","soft","rgb","hearts","bubbles","stars","none"].includes(particles)) return res.status(400).json({ error: "El estilo de partículas no es válido." });
@@ -973,8 +976,8 @@ export function mountWebPortal(app, client) {
     const existingPreferences = await getStoredJson(preferenceKey, {});
     const hasSecretReward = existingPreferences.secretReward === true;
     if (layout === "secret" && !hasSecretReward) return res.status(403).json({ error: "La distribución especial todavía no está desbloqueada." });
-    await setStoredJson(preferenceKey, { accent, theme, animation, buttonAnimation, optimization, layout, background, particles, ticker, visualStyle, programLanguage, buttonSounds, keySounds, seasonMusic, soundVolume, secretReward: hasSecretReward, updatedAt: Date.now() });
-    res.json({ ok: true, accent, theme, animation, buttonAnimation, optimization, layout, background, particles, ticker, visualStyle, programLanguage, buttonSounds, keySounds, seasonMusic, soundVolume, secretReward: hasSecretReward });
+    await setStoredJson(preferenceKey, { accent, theme, animation, buttonAnimation, optimization, layout, background, particles, ticker, visualStyle, programLanguage, buttonSounds, keySounds, seasonMusic, soundVolume, language, secretReward: hasSecretReward, updatedAt: Date.now() });
+    res.json({ ok: true, accent, theme, animation, buttonAnimation, optimization, layout, background, particles, ticker, visualStyle, programLanguage, buttonSounds, keySounds, seasonMusic, soundVolume, language, secretReward: hasSecretReward });
   });
 
   app.post("/api/preferences/claim-secret-reward", requireSession, async (req, res) => {
