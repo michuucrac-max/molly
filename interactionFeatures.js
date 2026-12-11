@@ -182,6 +182,23 @@ async function ingestInteractionLibraryMessage(message,{confirm=false}={}){
   : "ℹ️ Ese GIF ya estaba guardado en **"+(entry.label||action)+"**; no creé un duplicado.").catch(()=>{});
  return {handled:true,added};
 }
+export async function handleInteractionCatalogText(message){
+ if(!message||message.author?.bot||message.channelId!==INTERACTION_LIBRARY_CHANNEL_ID)return false;
+ if(String(message.content||"").trim().toLowerCase()!=="view interactions")return false;
+ const rows=Object.entries(ACTION_DEFINITIONS).map(([key,[label]])=>{
+  const links=(catalog.actions?.[key]?.links||[]).filter(validUrl);
+  return {label:catalog.actions?.[key]?.label||label,count:links.length};
+ });
+ const total=rows.reduce((sum,row)=>sum+row.count,0);
+ const listing=rows.map(row=>"**"+row.label+"** — "+row.count+" GIF").join("\n");
+ const embed=new EmbedBuilder().setColor(0xE8A8D8)
+  .setTitle("Biblioteca GIF · Interacciones")
+  .setDescription(listing||"No hay interacciones configuradas.")
+  .addFields({name:"Interacciones",value:String(rows.length),inline:true},{name:"GIF registrados",value:String(total),inline:true})
+  .setFooter({text:"Molly · Catálogo de este canal"});
+ await message.reply({embeds:[embed],allowedMentions:{repliedUser:false}}).catch(error=>console.warn("[MOLLY][GIF] No se pudo mostrar el catálogo:",error.message));
+ return true;
+}
 export async function handleInteractionLibraryMessage(message){
  const result=await ingestInteractionLibraryMessage(message,{confirm:true});
  if(result.handled)return true;
@@ -251,11 +268,7 @@ const interactionsCommand = new SlashCommandBuilder()
  .setName("interactions").setDescription("Consulta las estadísticas de interacciones de una persona.")
  .setIntegrationTypes(0,1).setContexts(0,1,2)
  .addUserOption(option=>option.setName("usuario").setDescription("Persona que quieres consultar").setRequired(false));
-const viewInteractionsCommand = new SlashCommandBuilder()
- .setName("view").setDescription("Consulta el catálogo de GIF de Molly.")
- .setIntegrationTypes(0).setContexts(0)
- .addSubcommand(sub=>sub.setName("interactions").setDescription("Muestra todas las interacciones y los GIF disponibles de cada una."));
-export const interactionSlashCommands=[...actionSlashCommands,interactionsCommand.toJSON(),viewInteractionsCommand.toJSON(),marriage.toJSON()];
+export const interactionSlashCommands=[...actionSlashCommands,interactionsCommand.toJSON(),marriage.toJSON()];
 function pick(list){return list[Math.floor(Math.random()*list.length)];}
 function validUrl(value){try{const u=new URL(value);return u.protocol==="https:";}catch{return false;}}
 function mediaExtension(rawUrl){
@@ -338,25 +351,6 @@ export async function handleInteractionViewPrefix(message,args=[]){
 function buttons(action,senderId,targetId){return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_interact:"+action+":"+senderId+":"+targetId).setLabel("Corresponder").setStyle(ButtonStyle.Primary));}
 export async function handleInteractionFeatures(i){
  if(!i.isChatInputCommand())return false;
- if(i.commandName==="view"&&i.options.getSubcommand(false)==="interactions"){
-  if(!i.guildId||i.channelId!==INTERACTION_LIBRARY_CHANNEL_ID){
-   await i.reply({content:"Este comando solo está disponible en el canal de la biblioteca GIF.",ephemeral:true});
-   return true;
-  }
-  const rows=Object.entries(ACTION_DEFINITIONS).map(([key,[label]])=>{
-   const links=(catalog.actions?.[key]?.links||[]).filter(validUrl);
-   return {key,label:catalog.actions?.[key]?.label||label,count:links.length};
-  });
-  const total=rows.reduce((sum,row)=>sum+row.count,0);
-  const listing=rows.map(row=>"**"+row.label+"** — "+row.count+" GIF").join("\n");
-  const embed=new EmbedBuilder().setColor(0xE8A8D8)
-   .setTitle("Biblioteca GIF · Interacciones")
-   .setDescription(listing||"No hay interacciones configuradas.")
-   .addFields({name:"Interacciones",value:String(rows.length),inline:true},{name:"GIF registrados",value:String(total),inline:true})
-   .setFooter({text:"Molly · Vista privada del catálogo"});
-  await i.reply({embeds:[embed],ephemeral:true});
-  return true;
- }
  const actionName=i.commandName;
  const slashAction = ACTION_DEFINITIONS[actionName];
  if(slashAction){
