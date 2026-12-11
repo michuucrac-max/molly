@@ -77,7 +77,7 @@ import { handleTicketsInteraction, flushTicketStorage } from "./ticketFeatures.j
 import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
 import { handleModerationSlash, handleModerationComponent, openModerationPanel } from "./moderationFeatures.js";
-import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionLibraryMessage, initializeInteractionLibrary, backfillInteractionLibrary } from "./interactionFeatures.js";
+import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionLibraryMessage, initializeInteractionLibrary, backfillInteractionLibrary, interactionSlashCommands } from "./interactionFeatures.js";
 import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationBanChange } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
@@ -91,7 +91,8 @@ import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServ
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-0.42.5-dashboard-dm-interactions";
+const BUILD_MARKER = "molly-0.42.6-global-interactions-release-diagnostics";
+const GLOBAL_INTERACTION_COMMAND_NAMES = new Set(interactionSlashCommands.map(command => String(command.name)));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "").trim();
 let voiceXpInterval = null;
@@ -815,6 +816,7 @@ client.on(
         };
 
         if (interaction.isChatInputCommand() && interaction.guildId && interaction.commandName !== "dashboard" &&
+            !GLOBAL_INTERACTION_COMMAND_NAMES.has(interaction.commandName) &&
             !isSlashCommandEnabled(interaction.guildId, interaction.commandName)) {
             await interaction.reply({ content: "⚙️ Este comando está desactivado en este servidor. Un administrador puede activarlo desde /dashboard.", ephemeral: true });
             return;
