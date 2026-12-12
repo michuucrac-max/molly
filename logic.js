@@ -121,7 +121,7 @@ function buildDraftEmbed(draft) {
     if (draft.thumbnail) embed.setThumbnail(draft.thumbnail);
     if (draft.image) embed.setImage(draft.image);
     if (draft.footer) embed.setFooter({ text: String(draft.footer).slice(0, 2048) });
-    if (!draft.title && !draft.description && !draft.author && !draft.image && !draft.thumbnail) embed.setDescription("Use the menu to choose a field and edit your embed.");
+    if (!draft.title && !draft.description && !draft.author && !draft.image && !draft.thumbnail) embed.setDescription("Selecciona un campo en el menú y pulsa Editar campo para comenzar.");
     return embed;
 }
 export async function openEmbedBuilderFromDashboard(interaction, options = {}) {
@@ -155,7 +155,7 @@ function embedBuilderRows(userId, selectedField = "title") {
     return [
         new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
             .setCustomId("molly_embed_field:" + userId)
-            .setPlaceholder("Selecciona el campo que quieres editar")
+            .setPlaceholder("Selecciona un campo para editar")
             .addOptions(fields.map(([value,label,description])=>({value,label,description,default:value===selectedField})))),
         new ActionRowBuilder().addComponents(
             new ButtonBuilder().setCustomId("molly_embed:" + userId + ":edit").setLabel("Editar campo").setStyle(ButtonStyle.Primary),
