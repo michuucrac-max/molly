@@ -2424,7 +2424,7 @@ export async function handleVerificationInteraction(interaction) {
         return true;
       }
       const botMember = interaction.guild.members.me;
-      const extraRoles = ["rol_temporal","rol_final","rol_quitar"].map(name => interaction.options.getRole(name)).filter(Boolean);
+      const extraRoles = ["temporary_role","final_role","remove_role"].map(name => interaction.options.getRole(name)).filter(Boolean);
       if (role.id === interaction.guild.id || role.managed || !botMember || role.position >= botMember.roles.highest.position || extraRoles.some(extra => extra.id === interaction.guild.id || extra.id === role.id || extra.managed || extra.position >= botMember.roles.highest.position)) {
         await interaction.reply({ content: "Uno de los roles configurados no se puede administrar. Revisa que no sea administrado por una integración y que esté por debajo del rol de Molly.", ephemeral: true });
         return true;
