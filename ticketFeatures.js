@@ -37,7 +37,7 @@ const opening = new Set();
 
 export const ticketsSlashCommand = new SlashCommandBuilder()
   .setName("tickets")
-  .setDescription("Abrir el editor privado para configurar paneles, categorías, permisos y canales de soporte")
+  .setDescription("Open the private editor to configure panels, categories, permissions and support channels.")
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
   .toJSON();
 
