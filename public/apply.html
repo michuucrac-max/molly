@@ -27,7 +27,7 @@ header{padding:18px 0;border-bottom:1px solid var(--line);background:#170f22d9}.
 <div class="eyebrow">FORMULARIO DE LA COMUNIDAD</div><h1 id="form-title">Cuestionario</h1><p class="muted" id="form-description"></p>
 <div class="progress"><span id="progress-fill"></span></div>
 <form id="public-form">
-<div class="field"><label for="respondent-name">Tu nombre (opcional)</label><input id="respondent-name" maxlength="64" autocomplete="name" placeholder="Cómo te llamás"></div>
+<div class="field"><label for="respondent-name">Tu nombre (opcional)</label><input id="respondent-name" maxlength="64" autocomplete="name" placeholder="What is your name?"></div>
 <div id="questions"></div>
 <div class="trap" aria-hidden="true"><label for="website">No completar</label><input id="website" tabindex="-1" autocomplete="off"></div>
 <button class="btn" id="submit" type="submit">Enviar respuestas</button>
@@ -53,7 +53,7 @@ async function init(){
   formData.questions.forEach((question,index)=>{
    const card=document.createElement("section");card.className="question";
    const label=document.createElement("label");label.htmlFor="answer-"+index;label.textContent=(index+1)+". "+question;
-   const area=document.createElement("textarea");area.id="answer-"+index;area.maxLength=4000;area.required=true;area.placeholder="Escribí tu respuesta…";
+   const area=document.createElement("textarea");area.id="answer-"+index;area.maxLength=4000;area.required=true;area.placeholder="Enter your answer…";
    area.addEventListener("input",updateProgress);card.append(label,area);host.append(card);
   });
   $("loading").classList.add("hidden");$("form-panel").classList.remove("hidden");updateProgress();
