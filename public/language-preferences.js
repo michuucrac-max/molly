@@ -3049,6 +3049,429 @@
   ]
 });
 
+  Object.assign(entries, {
+  "Código privado": [
+    "Private code",
+    "Código privado",
+    "プライベートコード",
+    "私密代码",
+    "Codice privato"
+  ],
+  "Operación matemática": [
+    "Math challenge",
+    "Operación matemática",
+    "計算チャレンジ",
+    "数学挑战",
+    "Sfida matematica"
+  ],
+  "Diseñá, guardá y publicá mensajes personalizados.": [
+    "Design, save and publish custom messages.",
+    "Diseñá, guardá y publicá mensajes personalizados.",
+    "カスタムメッセージをデザイン、保存、公開できます。",
+    "设计、保存并发布自定义消息。",
+    "Progetta, salva e pubblica messaggi personalizzati."
+  ],
+  "Elegí canales, emojis y qué tipos de mensajes activan las reacciones.": [
+    "Choose channels, emojis and the types of messages that trigger reactions.",
+    "Elegí canales, emojis y qué tipos de mensajes activan las reacciones.",
+    "チャンネル、絵文字、リアクションを起動するメッセージの種類を選択します。",
+    "选择频道、表情以及触发回应的消息类型。",
+    "Scegli canali, emoji e i tipi di messaggi che attivano le reazioni."
+  ],
+  "Destacá tu servidor.": [
+    "Feature your server.",
+    "Destacá tu servidor.",
+    "サーバーを注目表示にします。",
+    "推荐展示你的服务器。",
+    "Metti in evidenza il tuo server."
+  ],
+  "Editá los datos que aparecen en la ventana emergente.": [
+    "Edit the details shown in the pop-up.",
+    "Editá los datos que aparecen en la ventana emergente.",
+    "ポップアップに表示される情報を編集します。",
+    "编辑弹出窗口中显示的信息。",
+    "Modifica i dati mostrati nella finestra a comparsa."
+  ],
+  "← Volver a categorías": [
+    "← Back to categories",
+    "← Volver a categorías",
+    "← カテゴリーに戻る",
+    "← 返回类别",
+    "← Torna alle categorie"
+  ],
+  "Guardá plantillas para reutilizarlas en bienvenida, despedida, boosts y tickets.": [
+    "Save templates to reuse them for welcome, goodbye, boosts and tickets.",
+    "Guardá plantillas para reutilizarlas en bienvenida, despedida, boosts y tickets.",
+    "テンプレートを保存して、ウェルカム、退出、ブースト、チケットで再利用できます。",
+    "保存模板，以便在欢迎、告别、Boost 和工单中重复使用。",
+    "Salva modelli da riutilizzare per benvenuti, saluti, boost e ticket."
+  ],
+  "Usá estas variables en el título o la descripción. Molly las reemplaza cuando envía el mensaje.": [
+    "Use these variables in the title or description. Molly replaces them when the message is sent.",
+    "Usá estas variables en el título o la descripción. Molly las reemplaza cuando envía el mensaje.",
+    "タイトルまたは説明でこれらの変数を使用できます。メッセージ送信時にMollyが置き換えます。",
+    "可在标题或描述中使用这些变量。Molly 会在发送消息时替换它们。",
+    "Usa queste variabili nel titolo o nella descrizione. Molly le sostituisce quando invia il messaggio."
+  ],
+  "Tu descripción aparecerá acá.": [
+    "Your description will appear here.",
+    "Tu descripción aparecerá acá.",
+    "説明がここに表示されます。",
+    "你的描述会显示在这里。",
+    "La tua descrizione apparirà qui."
+  ],
+  "Diseñá hasta cinco botones y elegí qué ocurre cuando alguien los presiona.": [
+    "Design up to five buttons and choose what happens when someone presses them.",
+    "Diseñá hasta cinco botones y elegí qué ocurre cuando alguien los presiona.",
+    "最大5つのボタンをデザインし、押されたときの動作を選択します。",
+    "最多可设计五个按钮，并选择有人点击时的操作。",
+    "Progetta fino a cinque pulsanti e scegli cosa accade quando qualcuno li preme."
+  ],
+  "Texto del botón": [
+    "Button text",
+    "Texto del botón",
+    "ボタンのテキスト",
+    "按钮文字",
+    "Testo del pulsante"
+  ],
+  "Éxito · verde": [
+    "Success · green",
+    "Éxito · verde",
+    "成功 · 緑",
+    "成功 · 绿色",
+    "Successo · verde"
+  ],
+  "Abrir página web": [
+    "Open website",
+    "Abrir página web",
+    "ウェブサイトを開く",
+    "打开网站",
+    "Apri sito web"
+  ],
+  "Elegí un embed guardado": [
+    "Choose a saved embed",
+    "Elegí un embed guardado",
+    "保存済みの埋め込みを選択",
+    "选择已保存的嵌入内容",
+    "Scegli un embed salvato"
+  ],
+  "Mantené pulsado o usa Ctrl para seleccionar varios.": [
+    "Hold the mouse button or use Ctrl to select multiple items.",
+    "Mantené pulsado o usa Ctrl para seleccionar varios.",
+    "長押しするか、Ctrlキーを使って複数選択します。",
+    "按住鼠标或使用 Ctrl 选择多个项目。",
+    "Tieni premuto o usa Ctrl per selezionare più elementi."
+  ],
+  "Mensaje que enviará el botón": [
+    "Message sent by the button",
+    "Mensaje que enviará el botón",
+    "ボタンが送信するメッセージ",
+    "按钮发送的消息",
+    "Messaggio inviato dal pulsante"
+  ],
+  "＋ Agregar botón": [
+    "＋ Add button",
+    "＋ Agregar botón",
+    "＋ ボタンを追加",
+    "＋ 添加按钮",
+    "＋ Aggiungi pulsante"
+  ],
+  "Diseñá un cuestionario para tu comunidad. Las respuestas se guardan junto a las postulaciones de Discord.": [
+    "Create a form for your community. Responses are saved alongside Discord applications.",
+    "Diseñá un cuestionario para tu comunidad. Las respuestas se guardan junto a las postulaciones de Discord.",
+    "コミュニティ用のフォームを作成します。回答はDiscordの応募と一緒に保存されます。",
+    "为你的社区创建表单。回答会与 Discord 申请一起保存。",
+    "Crea un modulo per la tua community. Le risposte vengono salvate insieme alle candidature Discord."
+  ],
+  "Título del formulario": [
+    "Form title",
+    "Título del formulario",
+    "フォームのタイトル",
+    "表单标题",
+    "Titolo del modulo"
+  ],
+  "Cómo podrán responder": [
+    "How people can respond",
+    "Cómo podrán responder",
+    "回答方法",
+    "回答方式",
+    "Come potranno rispondere"
+  ],
+  "Cada pregunta admite respuestas largas. Podés agregar hasta 40.": [
+    "Each question supports long answers. You can add up to 40 questions.",
+    "Cada pregunta admite respuestas largas. Podés agregar hasta 40.",
+    "各質問には長文で回答できます。最大40問まで追加できます。",
+    "每个问题都支持长文本回答。最多可添加 40 个问题。",
+    "Ogni domanda consente risposte lunghe. Puoi aggiungerne fino a 40."
+  ],
+  "Tus preguntas aparecerán aquí.": [
+    "Your questions will appear here.",
+    "Tus preguntas aparecerán aquí.",
+    "質問はここに表示されます。",
+    "你的问题会显示在这里。",
+    "Le tue domande appariranno qui."
+  ],
+  "En Discord, Molly enviará cada pregunta por mensaje privado. En la web, las personas completarán una página independiente con progreso y confirmación de envío.": [
+    "On Discord, Molly sends each question by direct message. On the website, people complete a separate page with progress tracking and submission confirmation.",
+    "En Discord, Molly enviará cada pregunta por mensaje privado. En la web, las personas completarán una página independiente con progreso y confirmación de envío.",
+    "Discordでは、Mollyが各質問をDMで送信します。ウェブでは、進行状況と送信確認が表示される専用ページに回答します。",
+    "在 Discord 中，Molly 会通过私信发送每个问题。在网站上，用户会填写独立页面，并看到进度和提交确认。",
+    "Su Discord, Molly invierà ogni domanda tramite messaggio diretto. Sul web, le persone compileranno una pagina separata con avanzamento e conferma dell'invio."
+  ],
+  "Elegí qué evento querés personalizar. Todos admiten plantillas del constructor de embeds.": [
+    "Choose which event to customise. All events support templates from the embed builder.",
+    "Elegí qué evento querés personalizar. Todos admiten plantillas del constructor de embeds.",
+    "カスタマイズするイベントを選択します。すべてのイベントで埋め込みビルダーのテンプレートを使用できます。",
+    "选择要自定义的事件。所有事件都支持嵌入编辑器模板。",
+    "Scegli quale evento personalizzare. Tutti supportano i modelli del creatore di embed."
+  ],
+  "Saludo público o privado al entrar.": [
+    "Public or private welcome when a member joins.",
+    "Saludo público o privado al entrar.",
+    "メンバー参加時の公開または非公開のウェルカムメッセージ。",
+    "成员加入时发送公开或私密欢迎消息。",
+    "Benvenuto pubblico o privato quando un membro entra."
+  ],
+  "Define en qué canales reacciona Molly y qué mensajes reconoce. Las imágenes se detectan aunque el mensaje también tenga texto.": [
+    "Choose which channels Molly reacts in and which messages it recognises. Images are detected even when the message also contains text.",
+    "Define en qué canales reacciona Molly y qué mensajes reconoce. Las imágenes se detectan aunque el mensaje también tenga texto.",
+    "Mollyがリアクションするチャンネルと認識するメッセージを設定します。メッセージにテキストが含まれていても画像を検出します。",
+    "设置 Molly 在哪些频道回应以及识别哪些消息。即使消息同时包含文字，也会检测图片。",
+    "Definisci in quali canali Molly reagisce e quali messaggi riconosce. Le immagini vengono rilevate anche quando il messaggio contiene testo."
+  ],
+  "Canales donde se aplicarán las reacciones": [
+    "Channels where reactions will be applied",
+    "Canales donde se aplicarán las reacciones",
+    "リアクションを適用するチャンネル",
+    "应用回应的频道",
+    "Canali in cui verranno applicate le reazioni"
+  ],
+  "Solo mensajes con imágenes": [
+    "Images only",
+    "Solo mensajes con imágenes",
+    "画像付きメッセージのみ",
+    "仅包含图片的消息",
+    "Solo messaggi con immagini"
+  ],
+  "Emoji de reacción": [
+    "Reaction emoji",
+    "Emoji de reacción",
+    "リアクション絵文字",
+    "回应表情",
+    "Emoji di reazione"
+  ],
+  "Configura el canal donde se reciben las plantillas y el mensaje automático que Molly publicará cuando una comunidad solicite una alianza.": [
+    "Configure the channel where templates are received and the automatic message Molly will post when a community requests an alliance.",
+    "Configura el canal donde se reciben las plantillas y el mensaje automático que Molly publicará cuando una comunidad solicite una alianza.",
+    "テンプレートを受け取るチャンネルと、コミュニティが提携を申請した際にMollyが投稿する自動メッセージを設定します。",
+    "配置接收模板的频道，以及社区申请联盟时 Molly 自动发布的消息。",
+    "Configura il canale in cui ricevere i modelli e il messaggio automatico che Molly pubblicherà quando una community richiede un'alleanza."
+  ],
+  "Activar recepción automática de alianzas": [
+    "Enable automatic alliance intake",
+    "Activar recepción automática de alianzas",
+    "提携申請の自動受付を有効にする",
+    "启用联盟申请自动接收",
+    "Attiva la ricezione automatica delle alleanze"
+  ],
+  "Canal donde se enviarán las plantillas": [
+    "Channel where templates will be sent",
+    "Canal donde se enviarán las plantillas",
+    "テンプレートの送信先チャンネル",
+    "模板发送频道",
+    "Canale in cui verranno inviati i modelli"
+  ],
+  "Canal donde Molly publicará el anuncio": [
+    "Channel where Molly will publish the announcement",
+    "Canal donde Molly publicará el anuncio",
+    "Mollyが告知を投稿するチャンネル",
+    "Molly 发布公告的频道",
+    "Canale in cui Molly pubblicherà l'annuncio"
+  ],
+  "Usar el canal de recepción": [
+    "Use the intake channel",
+    "Usar el canal de recepción",
+    "受付チャンネルを使用",
+    "使用接收频道",
+    "Usa il canale di ricezione"
+  ],
+  "Plantilla que deben enviar los usuarios en el canal de recepción:": [
+    "Template users must submit in the intake channel:",
+    "Plantilla que deben enviar los usuarios en el canal de recepción:",
+    "受付チャンネルでユーザーが送信するテンプレート：",
+    "用户必须在接收频道提交的模板：",
+    "Modello che gli utenti devono inviare nel canale di ricezione:"
+  ],
+  "Invitación: https://discord.gg/...": [
+    "Invite: https://discord.gg/...",
+    "Invitación: https://discord.gg/...",
+    "招待リンク：https://discord.gg/...",
+    "邀请链接：https://discord.gg/...",
+    "Invito: https://discord.gg/..."
+  ],
+  "Descripción: Una breve presentación": [
+    "Description: A short introduction",
+    "Descripción: Una breve presentación",
+    "説明：簡単な紹介",
+    "描述：简短介绍",
+    "Descrizione: una breve presentazione"
+  ],
+  "Categoría: Gaming": [
+    "Category: Gaming",
+    "Categoría: Gaming",
+    "カテゴリー：Gaming",
+    "类别：Gaming",
+    "Categoria: Gaming"
+  ],
+  "Idioma: Español": [
+    "Language: Spanish",
+    "Idioma: Español",
+    "言語：スペイン語",
+    "语言：西班牙语",
+    "Lingua: spagnolo"
+  ],
+  "Mensaje que se publicará": [
+    "Message to publish",
+    "Mensaje que se publicará",
+    "投稿するメッセージ",
+    "要发布的消息",
+    "Messaggio da pubblicare"
+  ],
+  "Personalizá el mensaje con variables que Molly reemplaza automáticamente.": [
+    "Customise the message with variables that Molly replaces automatically.",
+    "Personalizá el mensaje con variables que Molly reemplaza automáticamente.",
+    "Mollyが自動的に置き換える変数を使ってメッセージをカスタマイズします。",
+    "使用 Molly 自动替换的变量自定义消息。",
+    "Personalizza il messaggio con variabili che Molly sostituisce automaticamente."
+  ],
+  "Podés usarlos en mensajes, títulos y descripciones de embeds.": [
+    "You can use them in messages, titles and embed descriptions.",
+    "Podés usarlos en mensajes, títulos y descripciones de embeds.",
+    "メッセージ、タイトル、埋め込みの説明で使用できます。",
+    "你可以在消息、标题和嵌入描述中使用它们。",
+    "Puoi usarle nei messaggi, nei titoli e nelle descrizioni degli embed."
+  ],
+  "Pública y privada": [
+    "Public and private",
+    "Pública y privada",
+    "公開と非公開",
+    "公开和私密",
+    "Pubblica e privata"
+  ],
+  "Título del embed (opcional)": [
+    "Embed title (optional)",
+    "Título del embed (opcional)",
+    "埋め込みタイトル（任意）",
+    "嵌入标题（可选）",
+    "Titolo dell'embed (facoltativo)"
+  ],
+  "Descripción del embed (opcional)": [
+    "Embed description (optional)",
+    "Descripción del embed (opcional)",
+    "埋め込み説明（任意）",
+    "嵌入描述（可选）",
+    "Descrizione dell'embed (facoltativa)"
+  ],
+  "Configurá el panel y elegí qué solicitudes puede abrir la comunidad.": [
+    "Configure the panel and choose which requests the community can open.",
+    "Configurá el panel y elegí qué solicitudes puede abrir la comunidad.",
+    "パネルを設定し、コミュニティが作成できるリクエストを選択します。",
+    "配置面板并选择社区成员可以创建哪些请求。",
+    "Configura il pannello e scegli quali richieste può aprire la community."
+  ],
+  "Categoría de tickets (ID)": [
+    "Ticket category (ID)",
+    "Categoría de tickets (ID)",
+    "チケットカテゴリー（ID）",
+    "工单类别（ID）",
+    "Categoria ticket (ID)"
+  ],
+  "El bump desde la web y Discord comparte un enfriamiento de 2 horas. El contador público de bumps no se muestra.": [
+    "Bumping from the website and Discord shares a 2-hour cooldown. The public bump counter is not shown.",
+    "El bump desde la web y Discord comparte un enfriamiento de 2 horas. El contador público de bumps no se muestra.",
+    "ウェブサイトとDiscordからのbumpは2時間のクールダウンを共有します。公開bumpカウンターは表示されません。",
+    "网站和 Discord 的 bump 共用 2 小时冷却时间。不会显示公开 bump 计数器。",
+    "Il bump dal sito web e da Discord condivide un tempo di attesa di 2 ore. Il contatore pubblico dei bump non viene mostrato."
+  ],
+  "Primero registrá este servidor en Molly Servers para poder destacarlo.": [
+    "List this server on Molly Servers before featuring it.",
+    "Primero registrá este servidor en Molly Servers para poder destacarlo.",
+    "注目表示するには、まずMolly Serversにこのサーバーを登録してください。",
+    "要推荐展示此服务器，请先在 Molly Servers 登记。",
+    "Registra prima questo server su Molly Servers per poterlo mettere in evidenza."
+  ],
+  "Recordatorio automático": [
+    "Automatic reminder",
+    "Recordatorio automático",
+    "自動リマインダー",
+    "自动提醒",
+    "Promemoria automatico"
+  ],
+  "Configura el aviso que Molly enviará cuando vuelva a estar disponible el bump.": [
+    "Configure the notice Molly will send when bumping becomes available again.",
+    "Configura el aviso que Molly enviará cuando vuelva a estar disponible el bump.",
+    "bumpが再び利用可能になったときにMollyが送信する通知を設定します。",
+    "配置 bump 再次可用时 Molly 发送的提醒。",
+    "Configura l'avviso che Molly invierà quando il bump sarà nuovamente disponibile."
+  ],
+  "Molly detecta la confirmación del bot que indiques y envía el recordatorio en el mismo canal. Podés usar Molly u otro bot compatible.": [
+    "Molly detects the confirmation from the bot you specify and sends the reminder in the same channel. You can use Molly or another compatible bot.",
+    "Molly detecta la confirmación del bot que indiques y envía el recordatorio en el mismo canal. Podés usar Molly u otro bot compatible.",
+    "Mollyは指定したボットからの確認を検出し、同じチャンネルにリマインダーを送信します。Mollyまたは互換性のある別のボットを使用できます。",
+    "Molly 会检测你指定的机器人发出的确认，并在同一频道发送提醒。你可以使用 Molly 或其他兼容机器人。",
+    "Molly rileva la conferma del bot indicato e invia il promemoria nello stesso canale. Puoi usare Molly o un altro bot compatibile."
+  ],
+  "Activar recordatorio automático": [
+    "Enable automatic reminder",
+    "Activar recordatorio automático",
+    "自動リマインダーを有効にする",
+    "启用自动提醒",
+    "Attiva promemoria automatico"
+  ],
+  "Minutos hasta el próximo recordatorio": [
+    "Minutes until the next reminder",
+    "Minutos hasta el próximo recordatorio",
+    "次のリマインダーまでの分数",
+    "距离下次提醒的分钟数",
+    "Minuti fino al prossimo promemoria"
+  ],
+  "Editá la información básica que se mostrará en la ventana emergente del directorio.": [
+    "Edit the basic information shown in the directory pop-up.",
+    "Editá la información básica que se mostrará en la ventana emergente del directorio.",
+    "ディレクトリのポップアップに表示される基本情報を編集します。",
+    "编辑目录弹出窗口中显示的基本信息。",
+    "Modifica le informazioni di base mostrate nella finestra del catalogo."
+  ],
+  "Invitación de Discord": [
+    "Discord invite",
+    "Invitación de Discord",
+    "Discord招待リンク",
+    "Discord 邀请链接",
+    "Invito Discord"
+  ],
+  "Vista previa de portada: imagen, GIF o vídeo": [
+    "Banner preview: image, GIF or video",
+    "Vista previa de portada: imagen, GIF o vídeo",
+    "バナープレビュー：画像、GIF、動画",
+    "横幅预览：图片、GIF 或视频",
+    "Anteprima banner: immagine, GIF o video"
+  ],
+  "Etiquetas (coma separadas, máximo 5)": [
+    "Tags (comma-separated, up to 5)",
+    "Etiquetas (coma separadas, máximo 5)",
+    "タグ（カンマ区切り、最大5つ）",
+    "标签（逗号分隔，最多 5 个）",
+    "Tag (separati da virgole, massimo 5)"
+  ],
+  "Idioma (código)": [
+    "Language (code)",
+    "Idioma (código)",
+    "言語（コード）",
+    "语言（代码）",
+    "Lingua (codice)"
+  ]
+});
+
   const dictionaries = Object.fromEntries(locales.map((locale,index)=>[locale,Object.fromEntries(Object.entries(entries).map(([source,values])=>[source,values[index]]))]));
   const languageStorageKey = "molly_web_language_v1";
   const skipSelector = "script,style,textarea,code,pre,[data-no-translate],[data-user-content],[data-custom-content],[contenteditable='true'],.user-content,.profile-bio,.user-bio,.server-description,.custom-embed-content";
