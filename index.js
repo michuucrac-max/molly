@@ -599,13 +599,22 @@ client.on(
                 return;
             }
             const previousAfk = ["afk","back","backafk","volver"].includes(prefixCommand) ? null : clearAfkStatus(message.guild.id, message.author.id);
-            if (previousAfk) await message.reply("👋 ¡Bienvenido/a de vuelta! Tu estado AFK fue retirado.").catch(() => {});
+            if (previousAfk) {
+                if (message.member?.manageable) await message.member.setNickname(previousAfk.originalNickname ?? null, "Regresó de su estado AFK").catch(() => {});
+                await message.reply("👋 ¡Bienvenido/a de vuelta! Tu estado AFK fue retirado.").catch(() => {});
+            }
             for (const user of message.mentions.users.values()) {
                 if (user.bot || user.id === message.author.id) continue;
                 const afk = getAfkStatus(message.guild.id, user.id);
                 if (afk) {
                     const elapsed = Math.max(1, Math.floor((Date.now() - Number(afk.since || Date.now())) / 60000));
-                    await message.reply("🌙 <@" + user.id + "> está AFK desde hace " + elapsed + " min. Motivo: " + afk.reason).catch(() => {});
+                    const afkMember = await message.guild.members.fetch(user.id).catch(() => null);
+                    const embed = new EmbedBuilder().setColor(0xB99AE8)
+                        .setTitle("[AFK] " + (afkMember?.displayName || user.globalName || user.username).replace(/^\[AFK\]\s*/i, ""))
+                        .setDescription("**Motivo**\n" + (afk.reason || "No especificó un motivo") + "\n\n**Tiempo ausente:** " + elapsed + " min.")
+                        .setThumbnail(user.displayAvatarURL({ size: 256 }))
+                        .setFooter({ text: message.guild.name }).setTimestamp(afk.since || Date.now());
+                    await message.reply({ embeds: [embed], allowedMentions: { parse: [] } }).catch(() => {});
                 }
             }
         }
