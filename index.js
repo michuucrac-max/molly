@@ -71,7 +71,8 @@ import {
     sendRankupMessage,
     handleInteractionRoleReaction,
     handleAutoModerationAction,
-    stopCommunityFeatures
+    stopCommunityFeatures,
+    localiseDashboardInteraction
 } from "./communityFeatures.js";
 import { handleTicketsInteraction, flushTicketStorage } from "./ticketFeatures.js";
 import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
@@ -91,7 +92,7 @@ import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServ
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-0.43.6-gif-catalog-text-trigger";
+const BUILD_MARKER = "molly-0.43.7-multilingual-localisation";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set(interactionSlashCommands.map(command => String(command.name)));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -754,6 +755,13 @@ client.on(
     async interaction => {
 
         try {
+            const localeCustomId = String(interaction.customId || "");
+            const localeDashboardCommand = interaction.isChatInputCommand() &&
+                ["dashboard","community","security","experience","server","tools","economy-settings","automation","tickets","security-config","tag-role","rankup","interactionrole","giveaway"].includes(interaction.commandName);
+            const localeDashboardComponent = /^(molly_(?:dash_|dashboard_|security_|mod_|modlog_|st_|engage_dash_|ticket_dash_|tools_))/.test(localeCustomId) || localeCustomId.startsWith("econ_dash_");
+            if (interaction.guildId && (localeDashboardCommand || localeDashboardComponent)) {
+                localiseDashboardInteraction(interaction);
+            }
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_mod") { await openModerationPanel(interaction); return; }
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_embed") { await openEmbedBuilderFromDashboard(interaction); return; }
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_counters") { await openServerToolsDashboardPanel(interaction, "counters"); return; }
@@ -846,7 +854,7 @@ client.on(
             (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() || interaction.isModalSubmit()) &&
             (customId.startsWith("molly_dash_") || (interaction.isButton() && customId.startsWith("molly:embed:")));
         const isDashboardCommand =
-            (interaction.isChatInputCommand() && ["dashboard", "automation", "comunidad", "seguridad", "experiencia", "servidor", "herramientas", "tickets", "economia", "security-config", "tag-role", "rankup", "interactionrole", "giveaway"].includes(interaction.commandName));
+            (interaction.isChatInputCommand() && ["dashboard", "automation", "community", "security", "experience", "server", "tools", "tickets", "economy-settings", "security-config", "tag-role", "rankup", "interactionrole", "giveaway"].includes(interaction.commandName));
 
         if (isDashboardComponent || isDashboardCommand) {
             if (await runInteractionHandler("dashboard", handleDashboardInteraction)) return;
