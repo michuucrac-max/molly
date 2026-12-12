@@ -757,7 +757,7 @@ client.on(
         try {
             const localeCustomId = String(interaction.customId || "");
             const localeDashboardCommand = interaction.isChatInputCommand() &&
-                ["dashboard","community","security","experience","server","tools","economy-dashboard","automation","tickets","security-config","tag-role","rankup","interactionrole","giveaway","mod","automod","counter","counting","apply","invites","social-config","automessage","verification","autoreact","bump-reminder","register","bump","prefix","embed","molly-customize"].includes(interaction.commandName);
+                ["dashboard","community","security","experience","server","tools","economy-dashboard","automation","tickets","security-config","tag-role","rankup","interactionrole","giveaway","mod","automod","counter","counting","apply","invites","social-config","automessage","verification","autoreact","bump-reminder","register","bump","prefix","embed","molly-customize","placeholders"].includes(interaction.commandName);
             const localeDashboardComponent = /^(molly_(?:dash_|dashboard_|security_|mod_|modlog_|st_|engage_dash_|engage_|ticket_|ticket_dash_|tools_|verify_|apply_))/.test(localeCustomId) || localeCustomId.startsWith("econ_dash_") || localeCustomId.startsWith("molly_guild_profile_");
             if (interaction.guildId && (localeDashboardCommand || localeDashboardComponent)) {
                 localiseDashboardInteraction(interaction);
