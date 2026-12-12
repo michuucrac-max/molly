@@ -1629,8 +1629,8 @@ export async function handleEmbedModalSubmit(interaction) {
     if (!draft) { await interaction.reply({ content: "La sesión venció. Abrí /embed create otra vez.", ephemeral: true }); return true; }
     if (field === "save") {
         const name = interaction.fields.getTextInputValue("name").trim();
-        if (!draft.title && !draft.description && !draft.image) {
-            await interaction.reply({ content: "Agregá un título, una descripción o una imagen antes de guardar la plantilla.", ephemeral: true });
+        if (!draft.title && !draft.description && !draft.image && !draft.thumbnail && !draft.author) {
+            await interaction.reply({ content: "Agregá contenido al embed antes de guardar la plantilla.", ephemeral: true });
             return true;
         }
         const saved = saveEmbedTemplate(interaction.guildId, name, draft);
@@ -1638,7 +1638,7 @@ export async function handleEmbedModalSubmit(interaction) {
             await interaction.reply({ content: "No pude guardar la plantilla. Puede que ya hayas alcanzado el límite de 50 embeds guardados.", ephemeral: true });
             return true;
         }
-        await interaction.update({ content: "✅ Plantilla **" + saved.name + "** guardada. Ya podés seleccionarla desde /dashboard → Comunidad.", embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId) });
+        await interaction.update({ content: "Plantilla **" + saved.name + "** guardada. Puedes vincularla desde el selector del evento en /dashboard → Comunidad.", embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId, draft.selectedField) });
         return true;
     }
     if (field === "linkbutton") {
@@ -1655,17 +1655,20 @@ export async function handleEmbedModalSubmit(interaction) {
     } else {
         const value = interaction.fields.getTextInputValue("value").trim();
         if (field === "title") draft.title = value;
-        if (field === "description") draft.description = value;
-        if (field === "color") {
+        else if (field === "description") draft.description = value;
+        else if (field === "footer") draft.footer = value;
+        else if (field === "author") draft.author = value;
+        else if (field === "color") {
             if (!/^#?[0-9a-fA-F]{6}$/.test(value)) { await interaction.reply({ content: "Usá un color hexadecimal de seis caracteres.", ephemeral: true }); return true; }
             draft.color = value.replace(/^#/, "");
-        }
-        if (field === "image") {
-            try { const parsed = new URL(value); if (parsed.protocol !== "https:") throw new Error(); draft.image = parsed.toString(); }
-            catch { await interaction.reply({ content: "La imagen necesita un enlace HTTP o HTTPS válido.", ephemeral: true }); return true; }
+        } else if (["image","thumbnail","authorIcon"].includes(field)) {
+            if (value) {
+                try { const parsed = new URL(value); if (parsed.protocol !== "https:") throw new Error(); draft[field] = parsed.toString(); }
+                catch { await interaction.reply({ content: "Las imágenes y sus iconos deben usar una URL HTTPS válida.", ephemeral: true }); return true; }
+            } else draft[field] = "";
         }
     }
-    await interaction.update({ content: "🧩 **Creador de embeds de Molly**\nLa vista previa ya está actualizada. Podés seguir editando o publicar.", embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId) });
+    await interaction.update({ content: "Creador de embeds de Molly · Vista previa actualizada. Puedes seguir editando, guardar la plantilla o publicar.", embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId, draft.selectedField) });
     return true;
 }
 
@@ -1730,15 +1733,27 @@ export async function handleButton(
         return;
     }
 
+    if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_embed_field:")) {
+        const ownerId = interaction.customId.split(":")[1];
+        if (interaction.user.id !== ownerId) { await interaction.reply({ content: "Este creador no es tuyo.", ephemeral: true }); return true; }
+        const draft = embedDrafts.get(ownerId);
+        if (!draft) { await interaction.reply({ content: "La sesión venció. Abrí /embed create otra vez.", ephemeral: true }); return true; }
+        const allowed = ["title","description","color","author","authorIcon","thumbnail","image","footer"];
+        if (!allowed.includes(interaction.values[0])) { await interaction.reply({ content: "Ese campo no está disponible.", ephemeral: true }); return true; }
+        draft.selectedField = interaction.values[0];
+        await interaction.update({ embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId, draft.selectedField) });
+        return true;
+    }
     if (interaction.isButton() && interaction.customId.startsWith("molly_embed:")) {
         const [, ownerId, action] = interaction.customId.split(":");
-        if (interaction.user.id !== ownerId) { await interaction.reply({ content: "Este creador no es tuyo.", ephemeral: true }); return; }
+        if (interaction.user.id !== ownerId) { await interaction.reply({ content: "Este creador no es tuyo.", ephemeral: true }); return true; }
         const draft = embedDrafts.get(ownerId);
-        if (!draft) { await interaction.reply({ content: "La sesión venció. Abrí /embed create otra vez.", ephemeral: true }); return; }
-        if (["title","description","color","image","linkbutton","save"].includes(action)) { await interaction.showModal(makeEmbedModal(ownerId, action)); return; }
-        if (action === "preview") { await interaction.reply({ embeds: [buildDraftEmbed(draft)], ephemeral: true }); return; }
+        if (!draft) { await interaction.reply({ content: "La sesión venció. Abrí /embed create otra vez.", ephemeral: true }); return true; }
+        if (action === "edit") { await interaction.showModal(makeEmbedModal(ownerId, draft.selectedField || "title")); return true; }
+        if (action === "linkbutton" || action === "save") { await interaction.showModal(makeEmbedModal(ownerId, action)); return true; }
+        if (action === "preview") { await interaction.reply({ embeds: [buildDraftEmbed(draft)], ephemeral: true }); return true; }
         if (action === "publish") {
-            if (!draft.title && !draft.description) { await interaction.reply({ content: "Agregá al menos un título o una descripción antes de publicar.", ephemeral: true }); return; }
+            if (!draft.title && !draft.description && !draft.author && !draft.image && !draft.thumbnail) { await interaction.reply({ content: "Agregá contenido al embed antes de publicar.", ephemeral: true }); return true; }
             const components = [];
             for (let index = 0; index < draft.buttons.length; index += 5) {
                 components.push(new ActionRowBuilder().addComponents(...draft.buttons.slice(index, index + 5).map(item => new ButtonBuilder().setLabel(item.label).setStyle(ButtonStyle.Link).setURL(item.url))));
@@ -1746,12 +1761,14 @@ export async function handleButton(
             const publishedDraft = {
                 ...draft,
                 title: applyInteractionPlaceholders(draft.title, interaction.guild, interaction.channel, interaction.user, null),
-                description: applyInteractionPlaceholders(draft.description, interaction.guild, interaction.channel, interaction.user, null)
+                description: applyInteractionPlaceholders(draft.description, interaction.guild, interaction.channel, interaction.user, null),
+                author: applyInteractionPlaceholders(draft.author, interaction.guild, interaction.channel, interaction.user, null),
+                footer: applyInteractionPlaceholders(draft.footer, interaction.guild, interaction.channel, interaction.user, null)
             };
             await interaction.channel.send({ embeds: [buildDraftEmbed(publishedDraft)], components });
             embedDrafts.delete(ownerId);
-            await interaction.update({ content: "✅ Embed publicado. ¡Quedó listo!", embeds: [], components: [] });
-            return;
+            await interaction.update({ content: "Embed publicado correctamente.", embeds: [], components: [] });
+            return true;
         }
     }
 
