@@ -435,6 +435,7 @@ export function applyCommunityPlaceholders(template, guild, channel, extra = {})
     username: user?.username || "", globalName: user?.globalName || "",
     displayName: member?.displayName || user?.globalName || user?.username || "",
     userId: user?.id || member?.id || "", avatar: user?.displayAvatarURL?.({size:256}) || "",
+    "user.image": user?.displayAvatarURL?.({size:256}) || "",
     level: "", xp: "", nextLevel: "",
     ticketNumber: "", ticketType: "", ticketDescription: "",
     ...extra
@@ -442,7 +443,7 @@ export function applyCommunityPlaceholders(template, guild, channel, extra = {})
   delete values.memberObject; delete values.memberRef;
   const lookup = Object.fromEntries(Object.entries(values).map(([key, value]) => [key.toLowerCase(), value]));
   return String(template ?? "")
-    .replace(/\{([a-z][a-z0-9_]*)\}/gi, (match, key) => {
+    .replace(/\{([a-z][a-z0-9_.]*)\}/gi, (match, key) => {
       const value = lookup[String(key).toLowerCase()];
       return value === undefined || value === null ? match : String(value);
     })
@@ -2323,7 +2324,7 @@ export async function createDashboardSavedEmbed(interaction, prefix = null) {
     { key: "author", prompt: "Autor: escribe el nombre del autor o limpiar para omitirlo.", max: 256 },
     { key: "authorIcon", prompt: "Icono del autor: escribe una URL HTTPS o limpiar para omitirla.", max: 1000 },
     { key: "image", prompt: "Imagen: escribe una URL HTTPS o limpiar para omitirla.", max: 1000 },
-    { key: "thumbnail", prompt: "Miniatura: escribe una URL HTTPS o limpiar para omitirla.", max: 1000 },
+    { key: "thumbnail", prompt: "Miniatura: escribe una URL HTTPS o {user.image} para mostrar el avatar de la persona del evento; escribe limpiar para omitirla.", max: 1000 },
     { key: "footer", prompt: "Pie: escribe el texto del pie o limpiar para omitirlo.", max: 1900 }
   ];
   const values = {};
@@ -2345,11 +2346,11 @@ export async function createDashboardSavedEmbed(interaction, prefix = null) {
     return null;
   }
   for (const key of ["image", "thumbnail", "authorIcon"]) {
-    if (!values[key]) continue;
+    if (!values[key] || (key === "thumbnail" && values[key].trim().toLowerCase() === "{user.image}")) continue;
     let valid = false;
     try { valid = new URL(values[key]).protocol === "https:"; } catch {}
     if (!valid) {
-      await interaction.followUp({ content: "Las URL de imágenes e iconos deben comenzar con https://.", ephemeral: true }).catch(() => {});
+      await interaction.followUp({ content: "Las URL de imágenes e iconos deben comenzar con https://. En Miniatura también puedes usar {user.image}.", ephemeral: true }).catch(() => {});
       return null;
     }
   }
@@ -2897,7 +2898,8 @@ function buildManualCommunityEmbed(settings, prefix, guild, channel, member, rol
   if (author) embed.setAuthor({ name: fill(author).slice(0, 256), ...(authorIcon && /^https:\/\//i.test(authorIcon) ? { iconURL: authorIcon } : {}) });
   if (title) embed.setTitle(fill(title).slice(0, 256));
   if (description) embed.setDescription(fill(description).slice(0, 4096));
-  if (thumbnail && /^https:\/\//i.test(thumbnail)) embed.setThumbnail(thumbnail);
+  const resolvedThumbnail = fill(thumbnail);
+  if (resolvedThumbnail && /^https:\/\//i.test(resolvedThumbnail)) embed.setThumbnail(resolvedThumbnail);
   if (image && /^https:\/\//i.test(image)) embed.setImage(image);
   if (footer) embed.setFooter({ text: fill(footer).slice(0, 2048) });
   return embed;
