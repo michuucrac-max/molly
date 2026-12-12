@@ -952,7 +952,7 @@ export function mountWebPortal(app, client) {
         seasonMusic: preferences.seasonMusic === true,
         soundVolume: Math.max(0, Math.min(1, Number(preferences.soundVolume ?? 0.55))),
         secretReward: preferences.secretReward === true,
-        language: ["es-419","en-GB","ja-JP","zh-CN","it-IT"].includes(preferences.language) ? preferences.language : "en-GB"
+        language: "es-419"
       });
     } catch (error) {
       console.error("[MOLLY][WEB][PREFERENCES][ERROR]", { userId: req.mollySession?.user?.id || null, name: error.name, message: error.message });
@@ -983,8 +983,7 @@ export function mountWebPortal(app, client) {
     const seasonMusic = req.body?.seasonMusic === true;
     const soundVolume = Math.max(0, Math.min(1, Number(req.body?.soundVolume ?? 0.55)));
     const secretReward = req.body?.secretReward === true;
-    const language = String(req.body?.language || "es-419");
-    if (!["es-419","en-GB","ja-JP","zh-CN","it-IT"].includes(language)) return res.status(400).json({ error: "El idioma seleccionado no es válido." });
+    const language = "es-419";
     if (!["default","compact","wide","centered","classic","small","large","secret"].includes(layout)) return res.status(400).json({ error: "La organización seleccionada no es válida." });
     if (!["seasonal","special","solid"].includes(background)) return res.status(400).json({ error: "El fondo seleccionado no es válido." });
     if (!["seasonal","soft","rgb","hearts","bubbles","stars","none"].includes(particles)) return res.status(400).json({ error: "El estilo de partículas no es válido." });
