@@ -7,7 +7,7 @@ import { getSocialProfile, getSocialUpdates, getSocialFeed, getSocialSuggestions
 import { getEngagementProfile } from "./engagementFeatures.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
-import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, publishWebVerificationPanel, completeWebVerification, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "./communityFeatures.js";
+import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, publishWebVerificationPanel, completeWebVerification, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "./communityFeatures.js";
 import { getSavedEmbeds, saveEmbedTemplate } from "./embedStorage.js";
 import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "./ticketFeatures.js";
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "./automodFeatures.js";
@@ -1496,6 +1496,8 @@ export function mountWebPortal(app, client) {
   app.get("/api/dashboard/:guildId/verification", requireSession, async (req,res)=>{
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
     if(!guild)return res.status(403).json({error:"Molly debe estar instalada y necesitás permisos de administración."});
+    try { await refreshCommunityConfig(); }
+    catch (error) { console.error("[MOLLY][DASHBOARD][VERIFICATION][SYNC]", error.message); }
     res.setHeader("Cache-Control","no-store, private");return res.json(getWebVerificationSettings(guild.id));
   });
   app.put("/api/dashboard/:guildId/verification", requireSession, async (req,res)=>{
@@ -1503,6 +1505,8 @@ export function mountWebPortal(app, client) {
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
     if(!guild)return res.status(403).json({error:"Molly debe estar instalada y necesitás permisos de administración."});
     if(!isDatabaseReady())return res.status(503).json({error:"La base de datos no está disponible."});
+    try { await refreshCommunityConfig(); }
+    catch (error) { console.error("[MOLLY][DASHBOARD][VERIFICATION][SYNC]", error.message); return res.status(503).json({error:"No se pudo sincronizar la configuración con PostgreSQL. Inténtalo de nuevo."}); }
     const body=req.body||{},patch={};
     if(body.enabled!==undefined)patch.enabled=Boolean(body.enabled);
     if(body.challengeStyle!==undefined)patch.challengeStyle=String(body.challengeStyle);
@@ -1533,6 +1537,8 @@ export function mountWebPortal(app, client) {
     if(!requireCsrf(req,res,req.mollySession))return;
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
     if(!guild)return res.status(403).json({error:"Molly debe estar instalada y necesitás permisos de administración."});
+    try { await refreshCommunityConfig(); }
+    catch (error) { console.error("[MOLLY][DASHBOARD][VERIFICATION][SYNC]", error.message); return res.status(503).json({error:"No se pudo sincronizar la configuración. Inténtalo de nuevo."}); }
     try{return res.json({ok:true,...await publishWebVerificationPanel(guild)});}
     catch(error){return res.status(400).json({error:error.message||"No se pudo publicar el panel CAPTCHA."});}
   });
