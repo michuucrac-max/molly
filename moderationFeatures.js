@@ -35,10 +35,19 @@ const cmd=new SlashCommandBuilder().setName("mod").setDescription("Moderation ce
 .addSubcommand(s=>s.setName("panel").setDescription("Open the interactive moderation log panel."));
 export const moderationSlashCommands=[cmd.toJSON()];
 
+export const purgeSlashCommands = [
+ new SlashCommandBuilder().setName("purge").setDescription("Limpia una cantidad de mensajes recientes del canal actual.")
+  .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
+  .addIntegerOption(o=>o.setName("cantidad").setDescription("Cantidad de mensajes que quieres eliminar (1–1.000).").setMinValue(1).setMaxValue(1000).setRequired(true))
+  .addUserOption(o=>o.setName("usuario").setDescription("Limita la limpieza a los mensajes de este usuario.")),
+ new SlashCommandBuilder().setName("purgeall").setDescription("Limpia hasta 1.000 mensajes recientes del canal actual.")
+  .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
+].map(command=>command.toJSON());
+
 const requiredPerm={
  warn:PermissionFlagsBits.ModerateMembers,warnings:PermissionFlagsBits.ModerateMembers,"clear-warnings":PermissionFlagsBits.ModerateMembers,
  timeout:PermissionFlagsBits.ModerateMembers,untimeout:PermissionFlagsBits.ModerateMembers,kick:PermissionFlagsBits.KickMembers,
- ban:PermissionFlagsBits.BanMembers,unban:PermissionFlagsBits.BanMembers,purge:PermissionFlagsBits.ManageMessages,
+ ban:PermissionFlagsBits.BanMembers,unban:PermissionFlagsBits.BanMembers,purge:PermissionFlagsBits.ManageMessages,purgeall:PermissionFlagsBits.ManageMessages,
  slowmode:PermissionFlagsBits.ManageChannels,lock:PermissionFlagsBits.ManageChannels,unlock:PermissionFlagsBits.ManageChannels,
  nick:PermissionFlagsBits.ManageNicknames,"reset-nick":PermissionFlagsBits.ManageNicknames,
  "role-add":PermissionFlagsBits.ManageRoles,"role-remove":PermissionFlagsBits.ManageRoles,
@@ -328,10 +337,11 @@ export async function executeModerationDashboardAction(guild, actorId, action, i
 }
 
 export async function handleModerationSlash(i){
- if(!i.isChatInputCommand()||i.commandName!=="mod")return false;
+ const standalonePurge=i.isChatInputCommand()&&["purge","purgeall"].includes(i.commandName);
+ if(!i.isChatInputCommand()||(i.commandName!=="mod"&&!standalonePurge))return false;
  if(!i.guild){await i.reply({content:"Este comando solo funciona dentro de un servidor.",ephemeral:true});return true;}
  await ensureModerationStore();
- const sub=i.options.getSubcommand(),permission=requiredPerm[sub];
+ const sub=standalonePurge?i.commandName:i.options.getSubcommand(),permission=requiredPerm[sub];
  if(!permission||!has(i,permission)){await i.reply({content:"No tienes el permiso de Discord necesario para esta acción.",ephemeral:true});return true;}
  const d=dataFor(i.guild.id);
  if(sub==="panel"){const auto=getAutoModerationDashboardSettings(i.guild.id);await i.reply({embeds:[securityPanelEmbed(i.guild,d,"actions",auto)],components:securityPanelRows(i.guild.id,i.user.id,"actions",auto),ephemeral:true});return true;}
@@ -364,8 +374,34 @@ export async function handleModerationSlash(i){
    const days=i.options.getInteger("days")??0;await i.guild.members.ban(user.id,{reason,deleteMessageSeconds:days*86400});const e=await record(i.guild,d,"Baneo",user.id,i.user.id,reason,{deleteMessageDays:days});await reply("Cuenta baneada · Caso #"+e.id+".");
   }else if(sub==="unban"){
    const id=i.options.getString("user_id",true).trim();if(!/^\d{17,20}$/.test(id)){await reply("El ID de Discord no parece válido.");return true;}await i.guild.members.unban(id,reason);const e=await record(i.guild,d,"Retirar baneo",id,i.user.id,reason);await reply("Baneo retirado · Caso #"+e.id+".");
-  }else if(sub==="purge"){
-   await i.deferReply({ephemeral:true});const amount=i.options.getInteger("amount",true),only=i.options.getUser("user");const selected=[];let before=null,scanned=0;while(selected.length<amount&&scanned<1000){const page=await i.channel.messages.fetch({limit:Math.min(100,1000-scanned),...(before?{before}:{})});if(!page.size)break;scanned+=page.size;before=page.last().id;for(const msg of page.values())if(!only||msg.author.id===only.id)selected.push(msg);if(page.size<100)break;}let deletedCount=0;for(let offset=0;offset<Math.min(selected.length,amount);offset+=100){const batch=selected.slice(offset,Math.min(offset+100,amount));const result=await i.channel.bulkDelete(batch,true);deletedCount+=result.size;}const e=await record(i.guild,d,"Limpieza de mensajes",i.channel.id,i.user.id,"Mensajes eliminados: "+deletedCount,{count:deletedCount});await reply("Se eliminaron "+deletedCount+" mensajes recientes · Caso #"+e.id+".");
+  }else if(sub==="purge"||sub==="purgeall"){
+   const channel=i.channel,botPermissions=bot&&channel?.permissionsFor?.(bot);
+   if(!channel?.isTextBased?.()||!channel.messages||!botPermissions?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.ReadMessageHistory,PermissionFlagsBits.ManageMessages])){
+    await reply("No puedo limpiar este canal. Comprueba que Molly tenga Ver canal, Leer el historial y Gestionar mensajes.");return true;
+   }
+   const amount=sub==="purgeall"?1000:(standalonePurge?i.options.getInteger("cantidad",true):i.options.getInteger("amount",true));
+   const only=sub==="purge"?(standalonePurge?i.options.getUser("usuario"):i.options.getUser("user")):null;
+   await i.deferReply({ephemeral:true});
+   const selected=[];let before=null,scanned=0;
+   while(selected.length<amount&&scanned<1000){
+    const page=await channel.messages.fetch({limit:Math.min(100,1000-scanned),...(before?{before}:{})});
+    if(!page.size)break;scanned+=page.size;before=page.last().id;
+    for(const message of page.values()){
+     if((!only||message.author.id===only.id)&&Date.now()-message.createdTimestamp<14*86400000)selected.push(message);
+     if(selected.length>=amount)break;
+    }
+    if(page.size<100)break;
+   }
+   let deletedCount=0;
+   for(let offset=0;offset<selected.length;offset+=100){
+    const batch=selected.slice(offset,offset+100);
+    if(batch.length===1)deletedCount+=await batch[0].delete().then(()=>1).catch(()=>0);
+    else if(batch.length>1){const result=await channel.bulkDelete(batch,true);deletedCount+=result.size;}
+   }
+   const entry=await record(i.guild,d,sub==="purgeall"?"Limpieza masiva de mensajes":"Limpieza de mensajes",channel.id,i.user.id,"Mensajes eliminados: "+deletedCount,{count:deletedCount,scanned,userId:only?.id||null});
+   const who=only?" del usuario <@"+only.id+">":"";
+   const limit=scanned>=1000&&selected.length<amount?" Se alcanzó el límite de 1.000 mensajes revisados.":"";
+   await reply((sub==="purgeall"?"Purgeall terminado: ":"Limpieza terminada: ")+"se eliminaron **"+deletedCount+"** mensajes"+who+" · Caso #"+entry.id+"."+limit);
   }else if(sub==="slowmode"){
    const secs=i.options.getInteger("seconds",true),ch=i.options.getChannel("channel")||i.channel;await ch.setRateLimitPerUser(secs,"Moderación por "+i.user.tag);const e=await record(i.guild,d,"Modo lento · "+secs+" s",ch.id,i.user.id,"Canal #"+ch.name);await reply("Modo lento actualizado en <#"+ch.id+"> · Caso #"+e.id+".");
   }else if(sub==="lock"||sub==="unlock"){
