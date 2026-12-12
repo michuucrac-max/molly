@@ -77,7 +77,7 @@ function securityPanelEmbed(guild,d,view="actions",auto=null){
  if(view==="automod"){
   const s=auto||getAutoModerationDashboardSettings(guild.id);
   return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Centro de seguridad y moderación")
-   .setDescription("Automatic protection for content, spam, external bots, raids and administrative actions.")
+   .setDescription("Protección automática para contenido, spam, bots externos, raids y acciones administrativas.")
    .addFields(
     {name:"Estado general",value:s.enabled?"Activo":"Pausado",inline:true},
     {name:"Anti-raid",value:s.raidEnabled?"Activo":"Pausado",inline:true},
@@ -99,7 +99,7 @@ function securityPanelEmbed(guild,d,view="actions",auto=null){
  }
  const autoSettings=auto||getAutoModerationDashboardSettings(guild.id);
  return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Centro de seguridad y moderación")
-  .setDescription("Manage manual actions, warnings, roles and channels. Automatic protection and logs are available in the other views.")
+  .setDescription("Gestiona advertencias, sanciones, roles, canales y expedientes. La protección automática y los registros están disponibles en las otras vistas.")
   .addFields({name:"Canal de registros",value:d.logChannelId?"<#"+d.logChannelId+">":"No configurado",inline:true},{name:"Expedientes guardados",value:String(d.cases.length),inline:true},{name:"AutoMod",value:autoSettings.enabled?"Activo":"Pausado",inline:true},{name:"Protección anti-raid",value:autoSettings.raidEnabled?"Activa":"Pausada",inline:true})
   .setFooter({text:"Solo miembros con permisos de administración pueden abrir este centro."});
 }
