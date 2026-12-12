@@ -1,8 +1,16 @@
 # Molly
 
-**Versión actual: 0.43.15**
+**Versión actual: 0.43.16**
 
-Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.15 amplía AutoMod para detectar olas de baneos, desbaneos, expulsiones, timeouts aplicados y retirados, y permite aplicar un timeout al responsable identificado por la auditoría de Discord. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.16 incorpora el creador de embeds por chat, pruebas de comunidad y limpieza de mensajes de cualquier antigüedad. La versión anterior amplió AutoMod para detectar olas de baneos, desbaneos, expulsiones, timeouts aplicados y retirados, y permite aplicar un timeout al responsable identificado por la auditoría de Discord. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+
+## Creador de embeds, pruebas y limpieza completa · 0.43.16
+
+- El creador general de embeds está disponible desde **Dashboard → Herramientas → Creador de embeds**. Molly solicita nombre, título, descripción, color, imagen, miniatura y pie mediante mensajes en el canal, sin abrir un formulario modal.
+- Bienvenida, bienvenida privada, despedida, boosts, postulaciones e invitaciones tienen un botón para crear su propio embed. La plantilla se guarda en la biblioteca del servidor y queda vinculada automáticamente a esa acción.
+- Se recupera `/community-test event`, con pruebas para bienvenida, despedida, boost, bienvenida privada y registros.
+- `/purge`, `/purgeall` y la limpieza desde el centro de moderación ahora incluyen mensajes antiguos. Los mensajes recientes se eliminan en lotes y los que superan los 14 días se eliminan individualmente, ya que Discord no permite incluirlos en la operación masiva.
+- Se mantienen los permisos **Gestionar mensajes**, **Ver canal** y **Leer historial**; las operaciones registran la cantidad que Molly pudo eliminar.
 
 ## Protección contra olas de moderación · 0.43.15
 
@@ -17,7 +25,7 @@ Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, 
 
 - `/purge cantidad [usuario]` elimina la cantidad indicada de mensajes recientes del canal actual, con filtro opcional por usuario.
 - `/purgeall` revisa y limpia hasta 1.000 mensajes recientes del canal actual.
-- Ambos comandos requieren **Gestionar mensajes** y que Molly pueda ver el canal, leer el historial y gestionar mensajes. Los mensajes con más de 14 días se omiten y cada operación queda registrada.
+- Ambos comandos requieren **Gestionar mensajes** y que Molly pueda ver el canal, leer el historial y gestionar mensajes. Cada operación queda registrada; ahora los mensajes antiguos también se intentan eliminar individualmente.
 - Las acciones del dashboard usan la configuración en memoria y guardan los cambios en una cola ordenada. PostgreSQL se consulta al abrir el panel y con una ventana de caché de cinco segundos, no en cada clic.
 
 ## Comando principal del dashboard · 0.43.13
