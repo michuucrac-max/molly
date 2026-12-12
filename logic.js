@@ -22,6 +22,7 @@ import { getSocialProfile, isFollowing } from "./socialFeatures.js";
 import { getGlobalEconomyProfile } from "./economyFeatures.js";
 import { getRaceProfile } from "./raceFeatures.js";
 import { getEngagementProfile } from "./engagementFeatures.js";
+import { collectDashboardText } from "./dashboardInput.js";
 
 // =========================================================
 // 📁 ARCHIVOS
@@ -128,18 +129,68 @@ function buildDraftEmbed(draft) {
 }
 export async function openEmbedBuilderFromDashboard(interaction, options = {}) {
     if (!interaction.guild || !interaction.memberPermissions?.has("ManageMessages")) {
-        await interaction.reply({ content: "Necesitas el permiso Administrar mensajes para crear y publicar embeds.", ephemeral: true });
+        await interaction.reply({ content: "Necesitas el permiso Administrar mensajes para crear y guardar embeds.", ephemeral: true });
         return true;
     }
-    const draft = { title: "", description: "", color: "E8A8D8", author: "", authorIcon: "", footer: "", thumbnail: "", image: "", buttons: [], selectedField: "title", guildId: interaction.guildId, eventPrefix: options.eventPrefix || null };
-    embedDrafts.set(interaction.user.id, draft);
-    const eventLabel = ({welcome:"bienvenida",welcomeDm:"bienvenida privada",goodbye:"despedida",boost:"boost"})[draft.eventPrefix];
-    await interaction.reply({
-        content: "Creador principal de embeds de Molly" + (eventLabel ? " · Plantilla para " + eventLabel : "") + "\nSelecciona un campo, edítalo y revisa la vista previa. Guarda la plantilla para vincularla después desde el editor del evento.",
-        embeds: [buildDraftEmbed(draft)],
-        components: embedBuilderRows(interaction.user.id),
-        ephemeral: true
-    });
+    await interaction.deferUpdate().catch(() => {});
+    const draft = { title: "", description: "", color: "E8A8D8", author: "", authorIcon: "", footer: "", thumbnail: "", image: "", buttons: [], guildId: interaction.guildId, eventPrefix: options.eventPrefix || null };
+    const fields = [
+        { key: "title", label: "Título", prompt: "Título: escribe en el chat el título del embed. Escribe limpiar para dejarlo vacío.", max: 256 },
+        { key: "description", label: "Descripción", prompt: "Descripción: escribe en el chat el contenido del embed. Escribe limpiar para dejarlo vacío.", max: 4000 },
+        { key: "color", label: "Color", prompt: "Color: escribe un hexadecimal de seis caracteres (por ejemplo #E8A8D8) o limpiar para usar el color predeterminado.", max: 7 },
+        { key: "author", label: "Autor", prompt: "Autor: escribe el nombre del autor o limpiar para omitirlo.", max: 256 },
+        { key: "authorIcon", label: "Icono del autor", prompt: "Icono del autor: escribe una URL HTTPS o limpiar para omitirla.", max: 1000 },
+        { key: "thumbnail", label: "Miniatura", prompt: "Miniatura: escribe una URL HTTPS o limpiar para omitirla.", max: 1000 },
+        { key: "image", label: "Imagen", prompt: "Imagen: escribe una URL HTTPS o limpiar para omitirla.", max: 1000 },
+        { key: "footer", label: "Pie", prompt: "Pie: escribe el texto del pie o limpiar para omitirlo.", max: 2048 },
+        { key: "name", label: "Nombre de plantilla", prompt: "Nombre: escribe cómo se llamará la plantilla guardada.", max: 80 }
+    ];
+    for (const field of fields) {
+        const value = await collectDashboardText(interaction, field.prompt, field.max);
+        if (value === null) return true;
+        if (field.key === "name" && !value.trim()) {
+            await interaction.followUp({ content: "El nombre de la plantilla no puede quedar vacío.", ephemeral: true }).catch(() => {});
+            return true;
+        }
+        if (field.key === "color") {
+            const normalized = String(value || "").replace(/^#/, "");
+            if (normalized && !/^[0-9a-fA-F]{6}$/.test(normalized)) {
+                await interaction.followUp({ content: "El color debe ser hexadecimal de seis caracteres. Vuelve a abrir el creador para intentarlo otra vez.", ephemeral: true }).catch(() => {});
+                return true;
+            }
+            draft.color = normalized || "E8A8D8";
+        } else if (["image", "thumbnail", "authorIcon"].includes(field.key)) {
+            if (value) {
+                try {
+                    const parsed = new URL(value);
+                    if (parsed.protocol !== "https:") throw new Error("HTTPS requerido");
+                    draft[field.key] = parsed.toString();
+                } catch {
+                    await interaction.followUp({ content: "La URL debe ser válida y comenzar por HTTPS. Vuelve a abrir el creador para intentarlo otra vez.", ephemeral: true }).catch(() => {});
+                    return true;
+                }
+            }
+        } else if (field.key === "name") {
+            draft.name = value.trim();
+        } else {
+            draft[field.key] = value;
+        }
+    }
+    if (!draft.title && !draft.description && !draft.image && !draft.thumbnail && !draft.author) {
+        await interaction.followUp({ content: "El embed necesita al menos un título, una descripción, un autor o una imagen. No se guardó la plantilla.", ephemeral: true }).catch(() => {});
+        return true;
+    }
+    const saved = saveEmbedTemplate(interaction.guildId, draft.name, draft);
+    if (!saved) {
+        await interaction.followUp({ content: "No pude guardar la plantilla. Puede que hayas alcanzado el límite de 50 embeds guardados.", ephemeral: true }).catch(() => {});
+        return true;
+    }
+    if (draft.eventPrefix) {
+        const eventLabel = ({ welcome: "bienvenida", welcomeDm: "bienvenida privada", goodbye: "despedida", boost: "boost" })[draft.eventPrefix] || draft.eventPrefix;
+        await interaction.followUp({ content: "Plantilla **" + saved.name + "** guardada para configurar " + eventLabel + ".", ephemeral: true }).catch(() => {});
+    } else {
+        await interaction.followUp({ content: "Plantilla **" + saved.name + "** guardada correctamente. Ya puedes seleccionarla desde los ajustes del evento o usarla como plantilla general.", ephemeral: true }).catch(() => {});
+    }
     return true;
 }
 function embedBuilderRows(userId, selectedField = "title") {
