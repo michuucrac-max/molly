@@ -114,36 +114,53 @@ function helpRows(userId,page=0) {
  return [select,navigation];
 }
 function buildDraftEmbed(draft) {
-    const embed = new EmbedBuilder().setColor(Number.parseInt((draft.color || "E8A8D8").replace(/^#/, ""), 16) || 0xE8A8D8);
-    if (draft.title) embed.setTitle(draft.title.slice(0, 256));
-    if (draft.description) embed.setDescription(draft.description.slice(0, 4096));
-    if (!draft.title && !draft.description) embed.setDescription("Use the buttons to complete your embed.");
+    const rawColor = String(draft.color || "E8A8D8").replace(/^#/, "");
+    const color = /^[0-9a-f]{6}$/i.test(rawColor) ? Number.parseInt(rawColor, 16) : 0xE8A8D8;
+    const embed = new EmbedBuilder().setColor(color);
+    if (draft.author) embed.setAuthor({ name: String(draft.author).slice(0, 256), ...(draft.authorIcon ? { iconURL: draft.authorIcon } : {}) });
+    if (draft.title) embed.setTitle(String(draft.title).slice(0, 256));
+    if (draft.description) embed.setDescription(String(draft.description).slice(0, 4096));
+    if (draft.thumbnail) embed.setThumbnail(draft.thumbnail);
     if (draft.image) embed.setImage(draft.image);
+    if (draft.footer) embed.setFooter({ text: String(draft.footer).slice(0, 2048) });
+    if (!draft.title && !draft.description && !draft.author && !draft.image && !draft.thumbnail) embed.setDescription("Use the menu to choose a field and edit your embed.");
     return embed;
 }
-export async function openEmbedBuilderFromDashboard(interaction) {
+export async function openEmbedBuilderFromDashboard(interaction, options = {}) {
     if (!interaction.guild || !interaction.memberPermissions?.has("ManageMessages")) {
         await interaction.reply({ content: "Necesitas el permiso Administrar mensajes para crear y publicar embeds.", ephemeral: true });
         return true;
     }
-    const draft = { title: "", description: "", color: "E8A8D8", image: "", buttons: [], guildId: interaction.guildId };
+    const draft = { title: "", description: "", color: "E8A8D8", author: "", authorIcon: "", footer: "", thumbnail: "", image: "", buttons: [], selectedField: "title", guildId: interaction.guildId, eventPrefix: options.eventPrefix || null };
     embedDrafts.set(interaction.user.id, draft);
+    const eventLabel = ({welcome:"bienvenida",welcomeDm:"bienvenida privada",goodbye:"despedida",boost:"boost"})[draft.eventPrefix];
     await interaction.reply({
-        content: "🧩 **Creador de embeds de Molly**\nElige qué quieres editar. La vista previa se actualiza aquí; después puedes guardar una plantilla o publicar el embed.",
+        content: "Creador principal de embeds de Molly" + (eventLabel ? " · Plantilla para " + eventLabel : "") + "\nSelecciona un campo, edítalo y revisa la vista previa. Guarda la plantilla para vincularla después desde el editor del evento.",
         embeds: [buildDraftEmbed(draft)],
         components: embedBuilderRows(interaction.user.id),
         ephemeral: true
     });
     return true;
 }
-function embedBuilderRows(userId) {
+function embedBuilderRows(userId, selectedField = "title") {
+    const fields = [
+        ["title","Título","Texto principal del encabezado"],
+        ["description","Descripción","Contenido del embed"],
+        ["color","Color","Color hexadecimal"],
+        ["author","Autor","Nombre del autor"],
+        ["authorIcon","Icono del autor","URL HTTPS del icono"],
+        ["thumbnail","Miniatura","URL HTTPS de la miniatura"],
+        ["image","Imagen","URL HTTPS de la imagen principal"],
+        ["footer","Pie de página","Texto inferior del embed"]
+    ];
     return [
+        new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
+            .setCustomId("molly_embed_field:" + userId)
+            .setPlaceholder("Selecciona el campo que quieres editar")
+            .addOptions(fields.map(([value,label,description])=>({value,label,description,default:value===selectedField})))),
         new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setCustomId("molly_embed:" + userId + ":title").setLabel("Título").setStyle(ButtonStyle.Secondary),
-            new ButtonBuilder().setCustomId("molly_embed:" + userId + ":description").setLabel("Descripción").setStyle(ButtonStyle.Secondary),
-            new ButtonBuilder().setCustomId("molly_embed:" + userId + ":color").setLabel("Color").setStyle(ButtonStyle.Secondary),
-            new ButtonBuilder().setCustomId("molly_embed:" + userId + ":image").setLabel("Imagen").setStyle(ButtonStyle.Secondary),
-            new ButtonBuilder().setCustomId("molly_embed:" + userId + ":linkbutton").setLabel("Añadir botón").setStyle(ButtonStyle.Primary)
+            new ButtonBuilder().setCustomId("molly_embed:" + userId + ":edit").setLabel("Editar campo").setStyle(ButtonStyle.Primary),
+            new ButtonBuilder().setCustomId("molly_embed:" + userId + ":linkbutton").setLabel("Añadir botón").setStyle(ButtonStyle.Secondary)
         ),
         new ActionRowBuilder().addComponents(
             new ButtonBuilder().setCustomId("molly_embed:" + userId + ":preview").setLabel("Vista previa").setStyle(ButtonStyle.Secondary),
@@ -153,8 +170,10 @@ function embedBuilderRows(userId) {
     ];
 }
 function makeEmbedModal(userId, field) {
+    const labels = { title:"Título", description:"Descripción", color:"Color hexadecimal", author:"Nombre del autor", authorIcon:"URL HTTPS del icono del autor", thumbnail:"URL HTTPS de la miniatura", image:"URL HTTPS de la imagen principal", footer:"Texto del pie de página" };
+    const limits = { title:256, description:4000, color:7, author:256, authorIcon:500, thumbnail:500, image:500, footer:2048 };
     const modal = new ModalBuilder().setCustomId("molly_embed_modal:" + userId + ":" + field)
-        .setTitle(field === "save" ? "Guardar plantilla" : field === "linkbutton" ? "Añadir botón con enlace" : "Editar " + ({title:"título",description:"descripción",color:"color",image:"imagen"}[field] || field));
+        .setTitle(field === "save" ? "Guardar plantilla" : field === "linkbutton" ? "Añadir botón con enlace" : "Editar " + (labels[field] || field));
     if (field === "save") {
         modal.addComponents(new ActionRowBuilder().addComponents(
             new TextInputBuilder().setCustomId("name").setLabel("Nombre de la plantilla").setStyle(TextInputStyle.Short).setMaxLength(80).setRequired(true)
@@ -167,10 +186,10 @@ function makeEmbedModal(userId, field) {
     } else {
         modal.addComponents(new ActionRowBuilder().addComponents(
             new TextInputBuilder().setCustomId("value")
-                .setLabel(({title:"Título",description:"Descripción",color:"Color hexadecimal",image:"URL de imagen HTTPS"}[field] || "Contenido"))
-                .setStyle(field === "description" ? TextInputStyle.Paragraph : TextInputStyle.Short)
-                .setRequired(true)
-                .setMaxLength(field === "description" ? 4000 : 500)
+                .setLabel(labels[field] || "Contenido")
+                .setStyle(["description","footer"].includes(field) ? TextInputStyle.Paragraph : TextInputStyle.Short)
+                .setRequired(false)
+                .setMaxLength(limits[field] || 500)
         ));
     }
     return modal;
