@@ -48,15 +48,15 @@ const safe=(s,n=1000)=>String(s||"").slice(0,n);
 function fill(template,member,inviter,invite,stats){return String(template||"").replace(/\{(member|username|userId|server|inviter|inviterId|inviteCode|inviteUses|inviterInvites|joins|leaves)\}/gi,(m,k)=>({member:"<@"+member.id+">",username:member.user.username,userId:member.id,server:member.guild.name,inviter:inviter?"<@"+inviter.id+">":"Desconocido",inviterId:inviter?.id||"desconocido",inviteCode:invite?.code||"desconocido",inviteUses:String(invite?.uses??"—"),inviterInvites:String(stats?.uses||0),joins:String(stats?.joins||0),leaves:String(stats?.leaves||0)})[k]??m);}
 const inviteCache=new Map();
 export const engagementSlashCommands=[
- new SlashCommandBuilder().setName("apply").setDescription("Administrar los formularios del servidor")
-  .addSubcommand(s=>s.setName("crear").setDescription("Crear un formulario nuevo"))
-  .addSubcommand(s=>s.setName("editar").setDescription("Abrir el editor de un formulario").addStringOption(o=>o.setName("formulario").setDescription("ID del formulario").setRequired(false)))
-  .addSubcommand(s=>s.setName("publicar").setDescription("Publicar un formulario").addStringOption(o=>o.setName("formulario").setDescription("ID del formulario").setRequired(false)))
-  .addSubcommand(s=>s.setName("revisar").setDescription("Revisar respuestas de un formulario").addStringOption(o=>o.setName("formulario").setDescription("ID del formulario").setRequired(false)))
-  .addSubcommand(s=>s.setName("eliminar").setDescription("Eliminar un formulario").addStringOption(o=>o.setName("formulario").setDescription("ID del formulario").setRequired(true))),
- new SlashCommandBuilder().setName("invites").setDescription("Configurar el seguimiento de invitaciones y consultar estadísticas de entradas y salidas")
-  .addSubcommand(s=>s.setName("configurar").setDescription("Elegir el canal de registro, personalizar los mensajes y activar o pausar el seguimiento").addChannelOption(o=>o.setName("canal").setDescription("Canal de registro").addChannelTypes(ChannelType.GuildText).setRequired(true)).addStringOption(o=>o.setName("entrada").setDescription("Mensaje al entrar; admite placeholders").setMaxLength(1500).setRequired(false)).addStringOption(o=>o.setName("salida").setDescription("Mensaje al salir; admite placeholders").setMaxLength(1500).setRequired(false)).addBooleanOption(o=>o.setName("activar").setDescription("Activar seguimiento").setRequired(false)))
-  .addSubcommand(s=>s.setName("estado").setDescription("Consultar entradas, salidas y estadísticas atribuidas a cada invitación"))
+ new SlashCommandBuilder().setName("apply").setDescription("Manage server application forms.")
+  .addSubcommand(s=>s.setName("create").setDescription("Create a new form."))
+  .addSubcommand(s=>s.setName("edit").setDescription("Open the form editor.").addStringOption(o=>o.setName("form").setDescription("ID del formulario").setRequired(false)))
+  .addSubcommand(s=>s.setName("publish").setDescription("Publicar un formulario").addStringOption(o=>o.setName("form").setDescription("ID del formulario").setRequired(false)))
+  .addSubcommand(s=>s.setName("review").setDescription("Revisar respuestas de un formulario").addStringOption(o=>o.setName("form").setDescription("ID del formulario").setRequired(false)))
+  .addSubcommand(s=>s.setName("delete").setDescription("Eliminar un formulario").addStringOption(o=>o.setName("form").setDescription("ID del formulario").setRequired(true))),
+ new SlashCommandBuilder().setName("invites").setDescription("Configure invite tracking and view join and leave statistics.")
+  .addSubcommand(s=>s.setName("configure").setDescription("Choose the log channel, customise messages and enable or pause tracking.").addChannelOption(o=>o.setName("channel").setDescription("Log channel.").addChannelTypes(ChannelType.GuildText).setRequired(true)).addStringOption(o=>o.setName("join_message").setDescription("Mensaje al entrar; admite placeholders").setMaxLength(1500).setRequired(false)).addStringOption(o=>o.setName("leave_message").setDescription("Mensaje al salir; admite placeholders").setMaxLength(1500).setRequired(false)).addBooleanOption(o=>o.setName("enable").setDescription("Enable invite tracking.").setRequired(false)))
+  .addSubcommand(s=>s.setName("status").setDescription("View joins, leaves and statistics attributed to each invite."))
 ].map(x=>x.toJSON());
 
 export async function cleanupEngagementData(client){
@@ -186,18 +186,18 @@ export async function handleEngagementInteraction(i){
   const d=guildData(i.guild.id),sub=i.options.getSubcommand();
   if(i.commandName==="apply"){
    if(!admin(i)){await i.reply({content:at(i.guild.id,"needAdmin"),ephemeral:true});return true;}
-   if(sub==="crear"){const form=createWebApplicationForm(i.guild.id,i.user.id);d.activeApplicationId=form.id;d.application=getApplication(i.guild.id,form.id);await i.reply({content:"Formulario creado. ID: "+form.id+" · Editalo desde /dashboard → Comunidad → Formularios.",ephemeral:true});return true;}
-   if(sub==="editar"){const formId=i.options.getString("formulario");await openApplicationEditor(i,formId);return true;}
-   if(sub==="publicar"){const formId=i.options.getString("formulario");if(formId){const app=getApplication(i.guild.id,formId);if(!app)throw new Error("No se encontró ese formulario.");d.activeApplicationId=app.id;d.application=app;}await publishApplication(i,d);return true;}
-   if(sub==="eliminar"){const formId=i.options.getString("formulario",true);const member=await i.guild.members.fetch(i.user.id).catch(()=>null);if(!canManageApplicationForm(i.guild.id,formId,i.user.id,member)){await i.reply({content:"Solo quien creó el formulario o el personal autorizado del servidor puede eliminarlo.",ephemeral:true});return true;}await deleteApplicationForm(i.client,i.guild.id,formId);await i.reply({content:"Formulario eliminado y retirado de la web.",ephemeral:true});return true;}
-   const reviewId=i.options.getString("formulario"),reviewForm=reviewId?getApplication(i.guild.id,reviewId):d.application;if(!reviewForm){await i.reply({content:"No se encontró ese formulario.",ephemeral:true});return true;}await showReview(i,reviewForm,i.guild.id);return true;
+   if(sub==="create"){const form=createWebApplicationForm(i.guild.id,i.user.id);d.activeApplicationId=form.id;d.application=getApplication(i.guild.id,form.id);await i.reply({content:"Formulario creado. ID: "+form.id+" · Editalo desde /dashboard → Comunidad → Formularios.",ephemeral:true});return true;}
+   if(sub==="edit"){const formId=i.options.getString("form");await openApplicationEditor(i,formId);return true;}
+   if(sub==="publish"){const formId=i.options.getString("form");if(formId){const app=getApplication(i.guild.id,formId);if(!app)throw new Error("No se encontró ese formulario.");d.activeApplicationId=app.id;d.application=app;}await publishApplication(i,d);return true;}
+   if(sub==="delete"){const formId=i.options.getString("form",true);const member=await i.guild.members.fetch(i.user.id).catch(()=>null);if(!canManageApplicationForm(i.guild.id,formId,i.user.id,member)){await i.reply({content:"Solo quien creó el formulario o el personal autorizado del servidor puede eliminarlo.",ephemeral:true});return true;}await deleteApplicationForm(i.client,i.guild.id,formId);await i.reply({content:"Formulario eliminado y retirado de la web.",ephemeral:true});return true;}
+   const reviewId=i.options.getString("form"),reviewForm=reviewId?getApplication(i.guild.id,reviewId):d.application;if(!reviewForm){await i.reply({content:"No se encontró ese formulario.",ephemeral:true});return true;}await showReview(i,reviewForm,i.guild.id);return true;
   }
-  if(sub==="configurar"){
+  if(sub==="configure"){
    if(!admin(i)){await i.reply({content:"Necesitás Gestionar servidor.",ephemeral:true});return true;}
-   d.invites.channelId=i.options.getChannel("canal",true).id;
-   if(i.options.getString("entrada")!==null)d.invites.joinMessage=i.options.getString("entrada");
-   if(i.options.getString("salida")!==null)d.invites.leaveMessage=i.options.getString("salida");
-   const active=i.options.getBoolean("activar");if(active!==null)d.invites.enabled=active;else d.invites.enabled=true;
+   d.invites.channelId=i.options.getChannel("channel",true).id;
+   if(i.options.getString("join_message")!==null)d.invites.joinMessage=i.options.getString("join_message");
+   if(i.options.getString("leave_message")!==null)d.invites.leaveMessage=i.options.getString("leave_message");
+   const active=i.options.getBoolean("enable");if(active!==null)d.invites.enabled=active;else d.invites.enabled=true;
    save();await i.reply({content:"✅ Seguimiento de invitaciones "+(d.invites.enabled?"activado":"desactivado")+". Placeholders: {member}, {username}, {userId}, {server}, {inviter}, {inviterId}, {inviteCode}, {inviteUses}, {inviterInvites}, {joins}, {leaves}.",ephemeral:true});return true;
   }
   const stats=Object.entries(d.invites.inviterStats).sort((a,b)=>(b[1].joins||0)-(a[1].joins||0)).slice(0,10);
