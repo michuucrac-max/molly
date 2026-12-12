@@ -6,6 +6,7 @@ Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, 
 
 ## Sincronización y configuración de seguridad · 0.43.12
 
+- Se registran los manejadores de comandos, botones, menús y modales del dashboard de Discord en el flujo principal de interacciones; los controles ya no quedan visibles sin un controlador conectado.
 - Los dashboards recargan la configuración compartida desde PostgreSQL antes de procesar las acciones administrativas, evitando que una copia antigua o cargada antes de que la base de datos estuviera lista oculte canales y roles ya guardados.
 - Los selectores web de CAPTCHA muestran los canales de texto y roles válidos del servidor; ya no es necesario copiar IDs manualmente.
 - La activación valida que el canal exista, que el rol sea válido y que Molly tenga jerarquía suficiente. Los errores indican qué ajuste falta.
