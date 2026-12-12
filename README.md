@@ -1,8 +1,8 @@
 # Molly
 
-**Versión actual: 0.43.9**
+**Versión actual: 0.43.10**
 
-Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.9 fija el español como único idioma de la interfaz web y de los dashboards de Discord, elimina el selector de idioma y añade herramientas de gestión y restauración de roles por servidor.
+Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.10 amplía la verificación CAPTCHA con varios roles automáticos al entrar y permite quitar hasta 25 roles en una sola operación. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
 
 ## Biblioteca GIF e interacciones
 
@@ -72,7 +72,8 @@ Los comandos y sus opciones conservan los identificadores registrados en Discord
 - `/economy-dashboard`: configuración de la economía del servidor. La economía personal sigue agrupada bajo `/economy`.
 - `/prefix`: consultar, cambiar o restablecer el prefijo clásico.
 - `/mod`: moderación manual, advertencias, sanciones y expedientes.
-- `/roles añadir` y `/roles quitar`: asignar o retirar un rol a una persona o, si se omite `usuario`, a todos los miembros del servidor. Requiere Gestionar roles y respeta los permisos y la jerarquía.
+- `/roles añadir`: asignar un rol a una persona o, si se omite `usuario`, a todos los miembros del servidor.
+- `/roles quitar`: seleccionar hasta 25 roles y retirarlos de una persona o de todos los miembros del servidor. Requiere Gestionar roles y respeta los permisos y la jerarquía.
 - `/rankup`: anuncios de nivel, recompensas, multiplicadores e importación.
 - `/tag-role`, `/interactionrole` y `/giveaway`: roles por etiqueta, roles por reacción y sorteos.
 - `/autoreact`: autorreacciones por palabras y reglas de contenido.
@@ -83,6 +84,10 @@ Los comandos y sus opciones conservan los identificadores registrados en Discord
 - Las interacciones sociales se ejecutan con comandos individuales como `/hug`, `/kiss`, `/wave` y `/highfive`.
 
 Los nombres de las opciones también utilizan identificadores ingleses, por ejemplo `user`, `channel`, `role`, `message` y `duration_minutes`. Los nombres antiguos en español dejan de publicarse; Discord recibirá el catálogo actualizado cuando Molly se reinicie.
+
+## Roles automáticos al entrar y verificación
+
+En el panel web, abre **Seguridad → Verificación CAPTCHA**. En «Roles automáticos al entrar» puedes seleccionar varios roles disponibles. Molly los asigna al miembro inmediatamente cuando se une al servidor, incluso antes de que complete el CAPTCHA. Esta función requiere que Molly tenga Gestionar roles y que los roles estén por debajo de su rol más alto. Evita seleccionar roles que concedan permisos sensibles a miembros todavía no verificados.
 
 ## Gestión de roles y roles permanentes
 
