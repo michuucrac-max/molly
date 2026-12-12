@@ -242,11 +242,11 @@ export async function backfillInteractionLibrary(channel){
  await saveCatalog();
  return {scanned,added};
 }
-const marriage=new SlashCommandBuilder().setName("wedding").setDescription("Sistema de bodas de Molly.")
- .addSubcommand(s=>s.setName("propose").setDescription("Enviar una propuesta de boda.").addUserOption(o=>o.setName("usuario").setDescription("Persona a quien proponer").setRequired(true)))
+const marriage=new SlashCommandBuilder().setName("wedding").setDescription("Molly's wedding system.")
+ .addSubcommand(s=>s.setName("propose").setDescription("Enviar una propuesta de boda.").addUserOption(o=>o.setName("user").setDescription("Person to propose to.").setRequired(true)))
  .addSubcommand(s=>s.setName("accept").setDescription("Aceptar una propuesta pendiente."))
  .addSubcommand(s=>s.setName("decline").setDescription("Rechazar una propuesta pendiente."))
- .addSubcommand(s=>s.setName("status").setDescription("Consultar tu estado de boda."));
+ .addSubcommand(s=>s.setName("status").setDescription("View your current wedding status."));
 // Solo se publican como comandos las acciones dirigidas a otra persona.
  // Las expresiones que se hacen por cuenta propia (llorar, sonreír, dormir, etc.)
  // permanecen como categorías internas de la biblioteca, pero no saturan Discord.
@@ -260,14 +260,14 @@ const actionSlashCommands = Object.entries(ACTION_DEFINITIONS).map(([action,[lab
   .setDescription((SELF_ACTIONS.has(action) ? "Personal action: " : "Send an interaction to another person: ") + label.toLowerCase())
   .setIntegrationTypes(0,1).setContexts(0,1,2);
  if (!SELF_ACTIONS.has(action)) {
-  builder.addUserOption(option => option.setName("usuario").setDescription("Persona destinataria").setRequired(true));
+  builder.addUserOption(option => option.setName("user").setDescription("Recipient.").setRequired(true));
  }
  return builder.toJSON();
 });
 const interactionsCommand = new SlashCommandBuilder()
- .setName("interactions").setDescription("Consulta las estadísticas de interacciones de una persona.")
+ .setName("interactions").setDescription("View a person's interaction statistics.")
  .setIntegrationTypes(0,1).setContexts(0,1,2)
- .addUserOption(option=>option.setName("usuario").setDescription("Persona que quieres consultar").setRequired(false));
+ .addUserOption(option=>option.setName("user").setDescription("Person to view.").setRequired(false));
 export const interactionSlashCommands=[...actionSlashCommands,interactionsCommand.toJSON(),marriage.toJSON()];
 function pick(list){return list[Math.floor(Math.random()*list.length)];}
 function validUrl(value){try{const u=new URL(value);return u.protocol==="https:";}catch{return false;}}
@@ -356,7 +356,7 @@ export async function handleInteractionFeatures(i){
  if(slashAction){
   const action=actionName;
   const selfAction=SELF_ACTIONS.has(action);
-  const target=selfAction?i.user:i.options.getUser("usuario",true);
+  const target=selfAction?i.user:i.options.getUser("user",true);
   if(!selfAction&&(target.bot||target.id===i.user.id)){await i.reply({content:"Menciona a otra persona; no puedes enviarte una interacción a ti mismo ni a un bot.",ephemeral: i.context !== 1});return true;}
   const config=catalog.actions?.[action],urls=(config?.links||[]).filter(validUrl);
   if(!urls.length){await i.reply({content:"Esta interacción todavía no tiene GIF configurados.",ephemeral: i.context !== 1});return true;}
@@ -379,14 +379,14 @@ export async function handleInteractionFeatures(i){
   return true;;
  }
  if(i.commandName==="interactions"){
-  const target=i.options.getUser("usuario")||i.user;
+  const target=i.options.getUser("user")||i.user;
   await i.reply({embeds:[buildInteractionStatsEmbed(target)],ephemeral:i.context!==1});
   return true;
  }
  if(i.commandName==="wedding"){
   const sub=i.options.getSubcommand(),me=i.user.id;
   if(sub==="propose"){
-   const target=i.options.getUser("usuario",true);
+   const target=i.options.getUser("user",true);
    if(target.bot||target.id===me){await i.reply({content:"Elige a otra persona; no puedes proponerte matrimonio a ti mismo ni a un bot.",ephemeral: i.context !== 1});return true;}
    const existing=Object.values(data.marriages).find(x=>x.status==="married"&&(x.a===me||x.b===me||x.a===target.id||x.b===target.id));
    if(existing){await i.reply({content:"Una de las dos personas ya tiene una boda registrada.",ephemeral: i.context !== 1});return true;}
