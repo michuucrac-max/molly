@@ -22,10 +22,10 @@ function clean(value,max=1800){return String(value||"").trim().slice(0,max);}
 function normalize(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").trim();}
 
 export const communityAutomationSlashCommands=[
- new SlashCommandBuilder().setName("automessage").setDescription("Configura respuestas automáticas por canal").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-  .addSubcommand(s=>s.setName("add").setDescription("Crear una respuesta por frase").addChannelOption(o=>o.setName("canal").setDescription("Canal donde detectar la frase").addChannelTypes(0).setRequired(true)).addStringOption(o=>o.setName("frase").setDescription("Frase o palabra que Molly detectará").setMaxLength(100).setRequired(true)).addStringOption(o=>o.setName("respuesta").setDescription("Mensaje personalizado; admite {user}, {server}, {role}").setMaxLength(1600).setRequired(true)).addRoleOption(o=>o.setName("rol").setDescription("Rol que Molly mencionará").setRequired(false)))
-  .addSubcommand(s=>s.setName("remove").setDescription("Eliminar una respuesta").addStringOption(o=>o.setName("frase").setDescription("Frase configurada").setMaxLength(100).setRequired(true)))
-  .addSubcommand(s=>s.setName("list").setDescription("Ver respuestas configuradas"))
+ new SlashCommandBuilder().setName("automessage").setDescription("Configure automatic replies by channel.").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+  .addSubcommand(s=>s.setName("add").setDescription("Create a phrase-based reply.").addChannelOption(o=>o.setName("channel").setDescription("Channel where the phrase will be detected.").addChannelTypes(0).setRequired(true)).addStringOption(o=>o.setName("phrase").setDescription("Phrase or word for Molly to detect.").setMaxLength(100).setRequired(true)).addStringOption(o=>o.setName("response").setDescription("Mensaje personalizado; admite {user}, {server}, {role}").setMaxLength(1600).setRequired(true)).addRoleOption(o=>o.setName("role").setDescription("Role Molly will mention.").setRequired(false)))
+  .addSubcommand(s=>s.setName("remove").setDescription("Eliminar una respuesta").addStringOption(o=>o.setName("phrase").setDescription("Frase configurada").setMaxLength(100).setRequired(true)))
+  .addSubcommand(s=>s.setName("list").setDescription("View configured replies."))
 ].map(x=>x.toJSON());
 
 export async function handleCommunityAutomationSlash(i){
@@ -33,13 +33,13 @@ export async function handleCommunityAutomationSlash(i){
  if(!i.guild||!admin(i)){await i.reply({content:"Necesitas el permiso Administrar servidor para configurar esto.",ephemeral:true});return true;}
  const d=guildData(i.guild.id),sub=i.options.getSubcommand();
  if(sub==="add"){
-  const ch=i.options.getChannel("canal",true),trigger=clean(i.options.getString("frase",true),100),response=clean(i.options.getString("respuesta",true),1600),role=i.options.getRole("rol"),key=normalize(trigger);
+  const ch=i.options.getChannel("channel",true),trigger=clean(i.options.getString("phrase",true),100),response=clean(i.options.getString("response",true),1600),role=i.options.getRole("role"),key=normalize(trigger);
   if(!key){await i.reply({content:"La frase no puede estar vacía.",ephemeral:true});return true;}
   const old=d.autoMessages.find(x=>x.channelId===ch.id&&normalize(x.trigger)===key);
   if(old){old.response=response;old.roleId=role?.id||null;}else d.autoMessages.push({id:Date.now().toString(36),channelId:ch.id,trigger,response,roleId:role?.id||null});
   await save();await i.reply({content:"✅ Respuesta configurada en "+ch+" para **"+trigger+"**"+(role?" · Rol: "+role:"")+".",ephemeral:true});
  }else if(sub==="remove"){
-  const trigger=normalize(i.options.getString("frase",true)),before=d.autoMessages.length;
+  const trigger=normalize(i.options.getString("phrase",true)),before=d.autoMessages.length;
   d.autoMessages=d.autoMessages.filter(x=>normalize(x.trigger)!==trigger);await save();
   await i.reply({content:before===d.autoMessages.length?"No encontré esa frase.":"🗑️ Respuesta eliminada.",ephemeral:true});
  }else{
