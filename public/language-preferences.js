@@ -3469,7 +3469,7 @@
     "言語（コード）",
     "语言（代码）",
     "Lingua (codice)"
-  ]
+  ],
   "Información": ["Information","Información","情報","信息","Informazioni"],
   "Novedades": ["News","Novedades","お知らせ","最新消息","Novità"],
   "Mi espacio": ["My space","Mi espacio","マイスペース","我的空间","Il mio spazio"],
