@@ -850,6 +850,15 @@ client.on(
         }
 
         const customId = String(interaction.customId || "");
+        if (interaction.isButton() && customId.startsWith("molly_dashboard_open_event_embed:")) {
+            const eventPrefix = customId.split(":")[1];
+            if (!["welcome","welcomeDm","goodbye","boost"].includes(eventPrefix)) {
+                await interaction.reply({ content: "El evento seleccionado no es válido.", ephemeral: true });
+                return;
+            }
+            await openEmbedBuilderFromDashboard(interaction, { eventPrefix });
+            return;
+        }
         const isDashboardComponent =
             (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() || interaction.isModalSubmit()) &&
             (customId.startsWith("molly_dash_") || (interaction.isButton() && customId.startsWith("molly:embed:")));
