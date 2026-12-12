@@ -148,10 +148,6 @@ export async function openEmbedBuilderFromDashboard(interaction, options = {}) {
     for (const field of fields) {
         const value = await collectDashboardText(interaction, field.prompt, field.max);
         if (value === null) return true;
-        if (field.key === "name" && !value.trim()) {
-            await interaction.followUp({ content: "El nombre de la plantilla no puede quedar vacío.", ephemeral: true }).catch(() => {});
-            return true;
-        }
         if (field.key === "color") {
             const normalized = String(value || "").replace(/^#/, "");
             if (normalized && !/^[0-9a-fA-F]{6}$/.test(normalized)) {
@@ -171,7 +167,7 @@ export async function openEmbedBuilderFromDashboard(interaction, options = {}) {
                 }
             }
         } else if (field.key === "name") {
-            draft.name = value.trim();
+            draft.name = value.trim() || draft.title.trim().slice(0, 80) || "Embed de Molly";
         } else {
             draft[field.key] = value;
         }
