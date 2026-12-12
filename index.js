@@ -876,6 +876,7 @@ client.on(
                 ["verification", handleVerificationInteraction],
                 ["autorreactions", handleAutoReactInteraction],
                 ["community-automation", handleCommunityAutomationSlash],
+                ["community-dashboard", handleDashboardInteraction],
                 ["races", handleRaceSlash],
                 ["economy", handleEconomySlash],
                 ["core", handleSlashCommand]
