@@ -726,7 +726,7 @@ export function setAfkStatus(message, reason = "") {
     if (!message.guild) return false;
     const profile = ensureProfile(message.author.id);
     const stats = profile.guildStats[message.guild.id] ||= { xp: 0, level: 0, messages: 0 };
-    stats.afk = { reason: String(reason || "No especificó un motivo").slice(0, 180), since: Date.now() };
+    stats.afk = { reason: String(reason || "No especificó un motivo").slice(0, 180), since: Date.now(), originalNickname: message.member?.nickname ?? null };
     saveProfiles();
     return true;
 }
@@ -1310,9 +1310,28 @@ export async function handleCommand(
 
 
     if (normalized === "afk") {
+        if (!message.guild) return;
         const reason = args.join(" ").trim();
-        setAfkStatus(message, reason);
-        await message.reply("🌙 Ahora apareces como AFK" + (reason ? ": " + reason : "."));
+        const existing = getAfkStatus(message.guild.id, message.author.id);
+        if (!existing) setAfkStatus(message, reason);
+        else {
+            const profile = ensureProfile(message.author.id);
+            profile.guildStats[message.guild.id].afk = { ...existing, reason: String(reason || existing.reason || "No especificó un motivo").slice(0, 180) };
+            saveProfiles();
+        }
+        const member = message.member;
+        if (member?.manageable) {
+            const current = member.nickname || member.user.username;
+            if (!/^\[AFK\]\s*/i.test(current)) await member.setNickname("[AFK] " + current.slice(0, 26), "Activó el estado AFK de Molly").catch(() => {});
+        }
+        const afk = getAfkStatus(message.guild.id, message.author.id);
+        const displayName = (member?.displayName || message.author.globalName || message.author.username).replace(/^\[AFK\]\s*/i, "");
+        const embed = new EmbedBuilder().setColor(0xB99AE8)
+            .setTitle("[AFK] " + displayName)
+            .setDescription("**Motivo**\n" + (afk?.reason || "No especificó un motivo"))
+            .setThumbnail(message.author.displayAvatarURL({ size: 256 }))
+            .setFooter({ text: message.guild.name }).setTimestamp(afk?.since || Date.now());
+        await message.reply({ embeds: [embed] });
         return;
     }
     if (normalized === "daily" || normalized === "diario") {
@@ -1340,6 +1359,7 @@ export async function handleCommand(
     if (normalized === "back" || normalized === "backafk" || normalized === "volver") {
         if (!message.guild) return;
         const afk = clearAfkStatus(message.guild.id, message.author.id);
+        if (afk && message.member?.manageable) await message.member.setNickname(afk.originalNickname ?? null, "Regresó de su estado AFK").catch(() => {});
         await message.reply(afk ? "👋 ¡Volviste! Ya no apareces como AFK." : "No estabas marcado como AFK.");
         return;
     }
