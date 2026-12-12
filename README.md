@@ -1,8 +1,15 @@
 # Molly
 
-**Versión actual: 0.43.11**
+**Versión actual: 0.43.12**
 
-Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.11 conecta las acciones administrativas de moderación con los dashboards web y de Discord, compartiendo permisos, expedientes y registros por servidor. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.12 corrige la sincronización de ajustes administrativos entre los dashboards web y de Discord, especialmente la configuración de CAPTCHA y seguridad. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+
+## Sincronización y configuración de seguridad · 0.43.12
+
+- Los dashboards recargan la configuración compartida desde PostgreSQL antes de procesar las acciones administrativas, evitando que una copia antigua o cargada antes de que la base de datos estuviera lista oculte canales y roles ya guardados.
+- Los selectores web de CAPTCHA muestran los canales de texto y roles válidos del servidor; ya no es necesario copiar IDs manualmente.
+- La activación valida que el canal exista, que el rol sea válido y que Molly tenga jerarquía suficiente. Los errores indican qué ajuste falta.
+- Publicar el panel guarda primero los cambios y muestra el canal de destino. También comprueba los permisos de Molly para ver el canal, enviar mensajes y publicar embeds.
 
 ## Moderación desde los dashboards
 
