@@ -4195,23 +4195,14 @@ export async function handleDashboardInteraction(interaction) {
     await interaction.deferUpdate();
     const value=await collectDashboardText(interaction,"Escribe el valor de **"+field.label+"** ("+field.hint+").",field.max);
     if(value===null){
-      await interaction.editReply({embeds:eventEditorEmbed(interaction.guild.id,prefix),components:eventEditorRows(interaction.guild.id,prefix,fieldName)}).catch(()=>{});
+      await interaction.editReply({embeds:eventEditorEmbed(interaction.guild.id,prefix),components:eventEditorRows(interaction.guild.id,prefix)}).catch(()=>{});
       return true;
-    }
-    if(field.value==="color"&&value&&!/^#?[0-9a-f]{6}$/i.test(value)){
-      await interaction.followUp({content:"El color debe ser hexadecimal de seis caracteres, por ejemplo #E8A8D8.",ephemeral:true}).catch(()=>{});
-      await interaction.editReply({embeds:eventEditorEmbed(interaction.guild.id,prefix),components:eventEditorRows(interaction.guild.id,prefix,fieldName)}).catch(()=>{});
-      return true;
-    }
-    if(["image","thumbnail","authorIcon"].includes(field.value)&&value){
-      try{if(new URL(value).protocol!=="https:")throw new Error();}
-      catch{await interaction.followUp({content:"La imagen debe ser una URL HTTPS válida.",ephemeral:true}).catch(()=>{});await interaction.editReply({embeds:eventEditorEmbed(interaction.guild.id,prefix),components:eventEditorRows(interaction.guild.id,prefix,fieldName)}).catch(()=>{});return true;}
     }
     const settings=guildSettings("guildEvents",interaction.guild.id);
-    settings[field.key]=field.value==="color"&&value?value.replace(/^#/,"").toUpperCase():value;
+    settings[field.key]=value.slice(0,field.max);
     saveConfig();
-    await interaction.editReply({embeds:eventEditorEmbed(interaction.guild.id,prefix),components:eventEditorRows(interaction.guild.id,prefix,fieldName)}).catch(()=>{});
-    await interaction.followUp({content:"Campo **"+field.label+"** actualizado. La vista previa ya refleja el cambio.",ephemeral:true}).catch(()=>{});
+    await interaction.editReply({embeds:eventEditorEmbed(interaction.guild.id,prefix),components:eventEditorRows(interaction.guild.id,prefix)}).catch(()=>{});
+    await interaction.followUp({content:"Mensaje actualizado correctamente.",ephemeral:true}).catch(()=>{});
     return true;
   }
   if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_pick:")) {
