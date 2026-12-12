@@ -2197,7 +2197,7 @@ function translateDashboardText(value,locale="en-GB"){
  return result;
 }
 
-function dashboardLocale(guildId){return config.guildLanguages?.[String(guildId)]||"en-GB";}
+function dashboardLocale(guildId){return "es-419";}
 export function getDashboardLocale(guildId){return dashboardLocale(guildId);}
 function translateDashboardPayload(value,locale,key="",parent=null){
  if(value&&typeof value.toJSON==="function"){try{value=value.toJSON();}catch{}}
@@ -2396,14 +2396,6 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
     new StringSelectMenuBuilder().setCustomId("molly_dash_category").setPlaceholder("Selecciona una categoría")
       .addOptions([{label:"Inicio y ajustes",value:"general",description:"Panel principal y accesos básicos"},{label:"Comunidad",value:"community",description:"Bienvenidas, formularios e invitaciones"},{label:"Seguridad",value:"security",description:"CAPTCHA, Honeypot, roles automáticos y AutoMod"},{label:"Experiencia y niveles",value:"xp",description:"XP, rangos y recompensas"},{label:"Servidor y visibilidad",value:"server",description:"Registro, ficha pública y bumps"},{label:"Herramientas",value:"tools",description:"Autorreacciones y utilidades"},{label:"Tickets y soporte",value:"tickets",description:"Atención y solicitudes de miembros"},{label:"Economía",value:"economy",description:"Monedas, tienda y actividades"}])
   );
-  const selectedLocale = dashboardLocale(guildId);
-  const languageSelect = new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_language").setPlaceholder("Idioma del dashboard").addOptions([
-    {label:"Español (Latinoamérica)",value:"es-419",default:selectedLocale==="es-419"},
-    {label:"English (United Kingdom)",value:"en-GB",default:selectedLocale==="en-GB"},
-    {label:"日本語",value:"ja-JP",default:selectedLocale==="ja-JP"},
-    {label:"简体中文",value:"zh-CN",default:selectedLocale==="zh-CN"},
-    {label:"Italiano",value:"it-IT",default:selectedLocale==="it-IT"}
-  ]));
   const commandSelect = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder().setCustomId("molly_dash_commands:"+category).setPlaceholder("Funciones disponibles")
       .addOptions((groups[category] || groups.general).map(([value,label]) => ({label, value, description:(category==="commands" || category==="commands2") ? "Administrar disponibilidad de este comando" : "Abrir esta función desde el panel"})))
@@ -2508,7 +2500,10 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       return [categorySelect,targetRow,new ActionRowBuilder().addComponents(menu)];
     }
     if (category === "security" && target === "security_center") {
-      const panelRow = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dashboard_open_mod").setLabel("Abrir centro de seguridad y moderación").setEmoji("🛡️").setStyle(ButtonStyle.Primary));
+      const panelRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("molly_dashboard_open_mod").setLabel("Abrir centro de seguridad y moderación").setEmoji("🛡️").setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId("molly_dash_open_role_management").setLabel("Gestión de roles y roles permanentes").setEmoji("🎭").setStyle(ButtonStyle.Secondary)
+      );
       return [categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), panelRow];
     }
     if(target==="apply"||target==="invites")return [categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),...engagementDashboardRows(guildId,target)];
@@ -3627,24 +3622,6 @@ export async function cleanupDiscordPublications(client) {
 }
 
 export async function handleDashboardInteraction(interaction) {
-
-  if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_language") {
-    if (!interaction.guild || !isAdmin(interaction.member)) {
-      await interaction.reply({content:"Necesitas el permiso Gestionar servidor para cambiar el idioma.",ephemeral:true});
-      return true;
-    }
-    const locale=interaction.values[0];
-    if (!["es-419","en-GB","ja-JP","zh-CN","it-IT"].includes(locale)) {
-      await interaction.reply({content:"El idioma seleccionado no es válido.",ephemeral:true});
-      return true;
-    }
-    config.guildLanguages ||= {};
-    config.guildLanguages[interaction.guild.id]=locale;
-    saveConfig();
-    const names={"es-419":"Español (Latinoamérica)","en-GB":"English (United Kingdom)","ja-JP":"日本語","zh-CN":"简体中文","it-IT":"Italiano"};
-    await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle(translateDashboardText("Language settings",locale)).setDescription(translateDashboardText("Idioma guardado para este servidor: **"+names[locale]+"**.",locale))],components:dashboardRows(interaction.guild.id,"general")});
-    return true;
-  }
 
   // Cada comando de categoría abre la misma sección interactiva que el dashboard general.
   const categoryCommands = {community:"community",security:"security",experience:"xp",server:"server",tools:"tools",tickets:"tickets","economy-dashboard":"economy"};
