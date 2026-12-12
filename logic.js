@@ -1647,7 +1647,7 @@ export async function handleEmbedModalSubmit(interaction) {
         try {
             const parsed = new URL(url);
             if (parsed.protocol !== "https:" || draft.buttons.length >= 5) throw new Error();
-            draft.buttons.push({ label: label.slice(0, 80), url: parsed.toString() });
+            draft.buttons.push({ label: label.slice(0, 80), url: parsed.toString(), action: "url" });
         } catch {
             await interaction.reply({ content: "El enlace debe ser HTTPS y podés agregar hasta cinco botones.", ephemeral: true });
             return true;
