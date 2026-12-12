@@ -3537,7 +3537,7 @@
     Object.assign(dictionaries[locale],reverse);
   }
   const languageStorageKey = "molly_web_language_v1";
-  const skipSelector = "script,style,code,pre,[data-no-translate],[data-user-content],[data-custom-content],[contenteditable='true'],.user-content,.profile-bio,.user-bio,.server-description,.custom-embed-content,.post-content,.post-body,.message-content,.user-generated,.user-text,.comment-content,.chat-message,.feed-content,.fanart-description,.server-card-description";
+  const skipSelector = "script,style,textarea,code,pre,[data-no-translate],[data-user-content],[data-custom-content],[contenteditable='true'],.user-content,.profile-bio,.user-bio,.server-description,.custom-embed-content,.post-content,.post-body,.message-content,.user-generated,.user-text,.comment-content,.chat-message,.feed-content,.fanart-description,.server-card-description";
   let activeLocale = "en-GB";
   let dictionary = dictionaries[activeLocale] || {};
   let translationKeys = Object.keys(dictionary).filter(key=>key.length>2 && dictionary[key] && dictionary[key]!==key).sort((a,b)=>b.length-a.length);
@@ -3557,6 +3557,12 @@
     return Boolean(element?.closest?.(skipSelector));
   }
 
+  function shouldSkipAttributes(element) {
+    if (!element?.closest) return false;
+    const blocked = element.closest(skipSelector);
+    return Boolean(blocked && blocked.tagName !== "TEXTAREA");
+  }
+
   function applyText(node) {
     if (!node || node.nodeType !== Node.TEXT_NODE || shouldSkip(node.parentElement)) return;
     const next = translateValue(node.nodeValue || "");
@@ -3564,7 +3570,7 @@
   }
 
   function applyAttributes(element) {
-    if (!element || element.nodeType !== Node.ELEMENT_NODE || shouldSkip(element)) return;
+    if (!element || element.nodeType !== Node.ELEMENT_NODE || shouldSkipAttributes(element)) return;
     for (const attribute of ["placeholder","title","aria-label","alt","value","content"]) {
       const current = element.getAttribute(attribute);
       if (current) {
