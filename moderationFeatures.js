@@ -44,6 +44,32 @@ export const purgeSlashCommands = [
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
 ].map(command=>command.toJSON());
 
+async function deleteMessagesRegardlessOfAge(channel, messages) {
+ const list=[...messages];
+ const cutoff=Date.now()-14*24*60*60*1000+5000;
+ const recent=list.filter(message=>message.createdTimestamp>cutoff);
+ const old=list.filter(message=>message.createdTimestamp<=cutoff);
+ let deleted=0;
+ for(let offset=0;offset<recent.length;offset+=100){
+  const batch=recent.slice(offset,offset+100);
+  if(!batch.length)continue;
+  try{
+   if(batch.length===1){await batch[0].delete();deleted++;}
+   else deleted+=(await channel.bulkDelete(batch,true)).size;
+  }catch{
+   for(let i=0;i<batch.length;i+=10){
+    const results=await Promise.allSettled(batch.slice(i,i+10).map(message=>message.delete()));
+    deleted+=results.filter(result=>result.status==="fulfilled").length;
+   }
+  }
+ }
+ for(let offset=0;offset<old.length;offset+=10){
+  const results=await Promise.allSettled(old.slice(offset,offset+10).map(message=>message.delete()));
+  deleted+=results.filter(result=>result.status==="fulfilled").length;
+ }
+ return deleted;
+}
+
 const requiredPerm={
  warn:PermissionFlagsBits.ModerateMembers,warnings:PermissionFlagsBits.ModerateMembers,"clear-warnings":PermissionFlagsBits.ModerateMembers,
  timeout:PermissionFlagsBits.ModerateMembers,untimeout:PermissionFlagsBits.ModerateMembers,kick:PermissionFlagsBits.KickMembers,
@@ -234,9 +260,9 @@ export async function handleModerationComponent(i){
    if(action==="case"){const entry=d.cases.find(x=>x.id===Number(raw));await reply(entry?"Caso #"+entry.id+"\nAcción: "+entry.action+"\nUsuario/recurso: "+entry.targetId+"\nModerador: <@"+entry.moderatorId+">\nMotivo: "+entry.reason+"\nFecha: <t:"+Math.floor(new Date(entry.createdAt).getTime()/1000)+":F>":"No existe el caso indicado.");return true;}
    if(action==="purge"){
     const amount=Number(raw);if(!Number.isInteger(amount)||amount<1||amount>100){await reply("Indica una cantidad entre 1 y 100.");return true;}
-    const fetched=await i.channel.messages.fetch({limit:amount}),deleted=await i.channel.bulkDelete(fetched,true);
-    const entry=await record(i.guild,d,"Limpieza de mensajes",i.channel.id,i.user.id,"Mensajes eliminados: "+deleted.size,{count:deleted.size});
-    await reply("Se eliminaron "+deleted.size+" mensajes recientes · Caso #"+entry.id+".");return true;
+    const fetched=await i.channel.messages.fetch({limit:amount}),deleted=await deleteMessagesRegardlessOfAge(i.channel,fetched.values());
+    const entry=await record(i.guild,d,"Limpieza de mensajes",i.channel.id,i.user.id,"Mensajes eliminados: "+deleted,{count:deleted});
+    await reply("Se eliminaron "+deleted+" mensajes, incluidos los antiguos · Caso #"+entry.id+".");return true;
    }
    if(action==="warnings"||action==="clear-warnings"){
     const id=raw.replace(/[<@!>]/g,"");if(!/^\d{17,20}$/.test(id)){await reply("Escribe un ID de Discord válido o menciona al miembro.");return true;}
@@ -318,9 +344,9 @@ export async function executeModerationDashboardAction(guild, actorId, action, i
    const amount=Number(input.amount);
    if(!Number.isInteger(amount)||amount<1||amount>100)throw Object.assign(new Error("La cantidad debe estar entre 1 y 100 mensajes."),{status:400});
    const fetched=await channel.messages.fetch({limit:amount}),filtered=[...fetched.values()].filter(x=>!input.filterUserId||x.author.id===String(input.filterUserId));
-   const deleted=filtered.length?await channel.bulkDelete(filtered,true):{size:0};
-   const entry=await record(guild,d,"Limpieza de mensajes",channel.id,actorId,"Mensajes eliminados: "+deleted.size,{count:deleted.size});
-   return reply("Se eliminaron "+deleted.size+" mensajes · Caso #"+entry.id+".");
+   const deleted=await deleteMessagesRegardlessOfAge(channel,filtered);
+   const entry=await record(guild,d,"Limpieza de mensajes",channel.id,actorId,"Mensajes eliminados: "+deleted,{count:deleted});
+   return reply("Se eliminaron "+deleted+" mensajes, incluidos los antiguos · Caso #"+entry.id+".");
   }
   if(action==="slowmode"){
    const seconds=Number(input.seconds);if(!Number.isInteger(seconds)||seconds<0||seconds>21600)throw Object.assign(new Error("El modo lento debe estar entre 0 y 21600 segundos."),{status:400});
@@ -404,17 +430,12 @@ export async function handleModerationSlash(i){
     const page=await channel.messages.fetch({limit:Math.min(100,1000-scanned),...(before?{before}:{})});
     if(!page.size)break;scanned+=page.size;before=page.last().id;
     for(const message of page.values()){
-     if((!only||message.author.id===only.id)&&Date.now()-message.createdTimestamp<14*86400000)selected.push(message);
+     if(!only||message.author.id===only.id)selected.push(message);
      if(selected.length>=amount)break;
     }
     if(page.size<100)break;
    }
-   let deletedCount=0;
-   for(let offset=0;offset<selected.length;offset+=100){
-    const batch=selected.slice(offset,offset+100);
-    if(batch.length===1)deletedCount+=await batch[0].delete().then(()=>1).catch(()=>0);
-    else if(batch.length>1){const result=await channel.bulkDelete(batch,true);deletedCount+=result.size;}
-   }
+   const deletedCount=await deleteMessagesRegardlessOfAge(channel,selected);
    const entry=await record(i.guild,d,sub==="purgeall"?"Limpieza masiva de mensajes":"Limpieza de mensajes",channel.id,i.user.id,"Mensajes eliminados: "+deletedCount,{count:deletedCount,scanned,userId:only?.id||null});
    const who=only?" del usuario <@"+only.id+">":"";
    const limit=scanned>=1000&&selected.length<amount?" Se alcanzó el límite de 1.000 mensajes revisados.":"";
