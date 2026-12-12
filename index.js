@@ -78,7 +78,7 @@ import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
 import { handleModerationSlash, handleModerationComponent, openModerationPanel } from "./moderationFeatures.js";
 import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionLibraryMessage, handleInteractionCatalogText, initializeInteractionLibrary, backfillInteractionLibrary, interactionSlashCommands } from "./interactionFeatures.js";
-import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationBanChange } from "./automodFeatures.js";
+import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationBanChange, handleAutoModerationMemberRemove, handleAutoModerationMemberUpdate } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
 import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove } from "./multiServerFeatures.js";
@@ -724,6 +724,8 @@ client.on(Events.GuildMemberAdd, async member => {
 });
 client.on(Events.GuildMemberRemove, async member => {
     recordServerMetric(member.guild.id, "leaves").catch(error => console.error("[MOLLY] Error registrando salida:", error));
+    try { await handleAutoModerationMemberRemove(member); }
+    catch (error) { console.error("[MOLLY][ANTIRAID] Error revisando una posible ola de expulsiones:", error); }
     try { await handleServerToolsMemberRemove(member); await handleGuildMemberRemove(member); await handleEngagementMemberRemove(member); await handleMultiServerMemberRemove(member); }
     catch (error) { console.error("[MOLLY] Error en despedida:", error); }
 });
@@ -741,6 +743,8 @@ client.on(Events.GuildBanRemove, async ban => {
     try { await handleAutoModerationBanChange(ban.guild, ban.user.id, "unban"); } catch (error) { console.error("[MOLLY][ANTIRAID] Error revisando ola de desbaneos:", error); }
 });
 client.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {
+    try { await handleAutoModerationMemberUpdate(oldMember, newMember); }
+    catch (error) { console.error("[MOLLY][ANTIRAID] Error revisando una ola de timeouts:", error); }
     try { await handleServerToolsMemberUpdate(oldMember, newMember); await handleGuildMemberUpdate(oldMember, newMember); }
     catch (error) { console.error("[MOLLY] Error en roles de etiqueta/boost:", error); }
 });
