@@ -1,10 +1,10 @@
 # Molly
 
-**Versión actual: 0.43.16**
+**Versión actual: 0.43.17**
 
-Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.16 incorpora el creador de embeds por chat, pruebas de comunidad y limpieza de mensajes de cualquier antigüedad. La versión anterior amplió AutoMod para detectar olas de baneos, desbaneos, expulsiones, timeouts aplicados y retirados, y permite aplicar un timeout al responsable identificado por la auditoría de Discord. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.17 corrige la ruta principal del creador de embeds para que solicite cada campo directamente en el chat, con cancelar y limpiar. La versión 0.43.16 incorporó pruebas de comunidad y limpieza de mensajes de cualquier antigüedad. La versión anterior amplió AutoMod para detectar olas de baneos, desbaneos, expulsiones, timeouts aplicados y retirados, y permite aplicar un timeout al responsable identificado por la auditoría de Discord. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
 
-## Creador de embeds, pruebas y limpieza completa · 0.43.16
+## Creador de embeds por chat · 0.43.17\n\n- El botón principal ya no abre el editor antiguo con formularios.\n- Molly pide título, descripción, color, autor, iconos, miniatura, imagen, pie y nombre de plantilla mediante mensajes sucesivos en el canal.\n- Escribe **cancelar** en cualquier paso para salir o **limpiar** para dejar vacío el campo actual.\n\n## Creador de embeds, pruebas y limpieza completa · 0.43.16
 
 - El creador general de embeds está disponible desde **Dashboard → Herramientas → Creador de embeds**. Molly solicita nombre, título, descripción, color, imagen, miniatura y pie mediante mensajes en el canal, sin abrir un formulario modal.
 - Bienvenida, bienvenida privada, despedida, boosts, postulaciones e invitaciones tienen un botón para crear su propio embed. La plantilla se guarda en la biblioteca del servidor y queda vinculada automáticamente a esa acción.
