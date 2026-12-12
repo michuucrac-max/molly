@@ -1908,6 +1908,140 @@ for(const [source,translations] of Object.entries(DASHBOARD_EXTRA_TRANSLATIONS_2
  DASHBOARD_LOCALE_TEXT["zh-CN"][source]=translations[2];
  DASHBOARD_LOCALE_TEXT["it-IT"][source]=translations[3];
 }
+const DASHBOARD_EXTRA_TRANSLATIONS_3={
+  "Inicio y ajustes": [
+    "Home and settings",
+    "ホームと設定",
+    "主页与设置",
+    "Home e impostazioni"
+  ],
+  "Experiencia y niveles": [
+    "Experience and levels",
+    "経験値とレベル",
+    "经验与等级",
+    "Esperienza e livelli"
+  ],
+  "Tickets y soporte": [
+    "Tickets and support",
+    "チケットとサポート",
+    "工单与支持",
+    "Ticket e assistenza"
+  ],
+  "Registro, ficha pública y bumps": [
+    "Listing, public profile and bumps",
+    "掲載、公開プロフィール、bump",
+    "登记、公开资料与 bump",
+    "Registrazione, profilo pubblico e bump"
+  ],
+  "CAPTCHA, Honeypot, roles automáticos y AutoMod": [
+    "CAPTCHA, Honeypot, automatic roles and AutoMod",
+    "CAPTCHA、Honeypot、自動ロール、AutoMod",
+    "CAPTCHA、Honeypot、自动身份组和 AutoMod",
+    "CAPTCHA, Honeypot, ruoli automatici e AutoMod"
+  ],
+  "Bienvenidas, formularios e invitaciones": [
+    "Welcome messages, forms and invites",
+    "ウェルカムメッセージ、フォーム、招待",
+    "欢迎消息、表单和邀请",
+    "Messaggi di benvenuto, moduli e inviti"
+  ],
+  "XP, rangos y recompensas": [
+    "XP, ranks and rewards",
+    "XP、ランク、報酬",
+    "XP、等级和奖励",
+    "XP, livelli e ricompense"
+  ],
+  "Atención y solicitudes de miembros": [
+    "Member support and applications",
+    "メンバーサポートと申請",
+    "成员支持与申请",
+    "Assistenza e richieste dei membri"
+  ],
+  "Monedas, tienda y actividades": [
+    "Coins, shop and activities",
+    "コイン、ショップ、アクティビティ",
+    "金币、商店和活动",
+    "Monete, negozio e attività"
+  ],
+  "Funciones disponibles": [
+    "Available features",
+    "利用可能な機能",
+    "可用功能",
+    "Funzioni disponibili"
+  ],
+  "Administrar disponibilidad de este comando": [
+    "Manage this command's availability",
+    "このコマンドの利用可否を管理",
+    "管理此命令的可用性",
+    "Gestisci la disponibilità di questo comando"
+  ],
+  "Abrir esta función desde el panel": [
+    "Open this feature from the dashboard",
+    "ダッシュボードからこの機能を開く",
+    "从控制面板打开此功能",
+    "Apri questa funzione dalla dashboard"
+  ],
+  "Disable rank announcements": [
+    "Desactivar los anuncios de nivel",
+    "ランクアップ通知を無効化",
+    "禁用等级公告",
+    "Disattiva gli annunci di livello"
+  ],
+  "Add reward role": [
+    "Añadir un rol de recompensa",
+    "報酬ロールを追加",
+    "添加奖励身份组",
+    "Aggiungi ruolo ricompensa"
+  ],
+  "Remove reward role": [
+    "Eliminar un rol de recompensa",
+    "報酬ロールを削除",
+    "移除奖励身份组",
+    "Rimuovi ruolo ricompensa"
+  ],
+  "Disable XP multiplier": [
+    "Desactivar el multiplicador de XP",
+    "XP倍率を無効化",
+    "禁用 XP 倍率",
+    "Disattiva moltiplicatore XP"
+  ],
+  "Import previous levels": [
+    "Importar niveles anteriores",
+    "以前のレベルをインポート",
+    "导入之前的等级",
+    "Importa i livelli precedenti"
+  ],
+  "Alliance system": [
+    "Sistema de alianzas",
+    "提携システム",
+    "联盟系统",
+    "Sistema di alleanze"
+  ],
+  "Autorreacciones": [
+    "Auto-reactions",
+    "自動リアクション",
+    "自动回应",
+    "Reazioni automatiche"
+  ],
+  "Placeholders": [
+    "Placeholders",
+    "プレースホルダー",
+    "占位符",
+    "Segnaposto"
+  ],
+  "Inicio y ajustes básicos": [
+    "Home and basic settings",
+    "ホームと基本設定",
+    "主页与基本设置",
+    "Home e impostazioni di base"
+  ]
+};
+for(const [source,translations] of Object.entries(DASHBOARD_EXTRA_TRANSLATIONS_3)){
+ DASHBOARD_LOCALE_TEXT["en-GB"][source]=translations[0];
+ DASHBOARD_LOCALE_TEXT["ja-JP"][source]=translations[1];
+ DASHBOARD_LOCALE_TEXT["zh-CN"][source]=translations[2];
+ DASHBOARD_LOCALE_TEXT["it-IT"][source]=translations[3];
+}
 const DASHBOARD_ENGLISH_TO_SPANISH=(()=>{
  const reverse=Object.create(null),ambiguous=new Set();
  for(const [source,english] of Object.entries(DASHBOARD_LOCALE_TEXT["en-GB"]||{})){
