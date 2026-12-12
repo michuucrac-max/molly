@@ -65,7 +65,7 @@ export async function saveGuildPrefix(guildId, requestedValue) {
 export const prefixSlashCommands = [
   new SlashCommandBuilder().setName("prefix").setDescription("View the current prefix or change it to 1–5 characters; use reset to restore m;.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addStringOption(option => option.setName("new_prefix").setDescription("Nuevo prefijo (1 a 5 caracteres); usa reset para volver a m;").setMaxLength(5).setRequired(false))
+    .addStringOption(option => option.setName("new_prefix").setDescription("New prefix (1–5 characters); use reset to restore m;.").setMaxLength(5).setRequired(false))
     .toJSON()
 ];
 
