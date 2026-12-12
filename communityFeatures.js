@@ -195,11 +195,12 @@ export async function updateWebGuildEventSettings(guildId, patch = {}) {
 export function getWebVerificationSettings(guildId) {
   const v = config.verification?.[String(guildId)] || {};
   const styles = ["code", "math", "buttons", "web_wait", "web_sequence"];
-  return { enabled: v.enabled === true, channelId: v.channelId || "", roleId: v.roleId || "", temporaryRoleId: v.temporaryRoleId || "", finalRoleId: v.finalRoleId || "", removeOnVerifyRoleId: v.removeOnVerifyRoleId || "", temporaryMinutes: Number(v.temporaryMinutes) || 60, challengeStyle: styles.includes(v.challengeStyle) ? v.challengeStyle : "code", expiresSeconds: Math.max(60, Number(v.expiresSeconds) || 300), maxAttempts: Math.max(1, Number(v.maxAttempts) || 5), webWaitSeconds: Math.max(5, Math.min(60, Number(v.webWaitSeconds) || 10)) };
+  return { enabled: v.enabled === true, channelId: v.channelId || "", roleId: v.roleId || "", joinRoleIds: Array.isArray(v.joinRoleIds) ? v.joinRoleIds.filter(id => /^\\d{17,20}$/.test(String(id))).slice(0, 25) : [], temporaryRoleId: v.temporaryRoleId || "", finalRoleId: v.finalRoleId || "", removeOnVerifyRoleId: v.removeOnVerifyRoleId || "", temporaryMinutes: Number(v.temporaryMinutes) || 60, challengeStyle: styles.includes(v.challengeStyle) ? v.challengeStyle : "code", expiresSeconds: Math.max(60, Number(v.expiresSeconds) || 300), maxAttempts: Math.max(1, Number(v.maxAttempts) || 5), webWaitSeconds: Math.max(5, Math.min(60, Number(v.webWaitSeconds) || 10)) };
 }
 export async function updateWebVerificationSettings(guildId, patch = {}) {
   const id = String(guildId), current = config.verification?.[id] || {}, next = { ...current };
-  for (const key of ["enabled", "channelId", "roleId", "temporaryRoleId", "finalRoleId", "removeOnVerifyRoleId", "temporaryMinutes", "challengeStyle", "expiresSeconds", "maxAttempts", "webWaitSeconds"]) if (patch[key] !== undefined) next[key] = patch[key];
+  for (const key of ["enabled", "channelId", "roleId", "joinRoleIds", "temporaryRoleId", "finalRoleId", "removeOnVerifyRoleId", "temporaryMinutes", "challengeStyle", "expiresSeconds", "maxAttempts", "webWaitSeconds"]) if (patch[key] !== undefined) next[key] = patch[key];
+  if (patch.joinRoleIds !== undefined) next.joinRoleIds = [...new Set((Array.isArray(patch.joinRoleIds) ? patch.joinRoleIds : []).map(String))].filter(id => /^\\d{17,20}$/.test(id)).slice(0, 25);
   if (!["code", "math", "buttons", "web_wait", "web_sequence"].includes(next.challengeStyle)) throw new Error("Selecciona un método CAPTCHA válido.");
   if (!Number.isInteger(Number(next.webWaitSeconds ?? 10)) || Number(next.webWaitSeconds ?? 10) < 5 || Number(next.webWaitSeconds ?? 10) > 60) throw new Error("La espera web debe estar entre 5 y 60 segundos.");
   if (!Number.isInteger(Number(next.expiresSeconds)) || Number(next.expiresSeconds) < 60 || Number(next.expiresSeconds) > 1800) throw new Error("La vigencia debe estar entre 60 y 1800 segundos.");
@@ -2878,6 +2879,21 @@ export async function sendCommunityEventTest(client, guildId, event, userId) {
 export async function handleGuildMemberAdd(member) {
 
   const verification = config.verification?.[member.guild.id];
+  // Assign the configured entry roles immediately, independently of CAPTCHA completion.
+  if (verification?.enabled && Array.isArray(verification.joinRoleIds) && verification.joinRoleIds.length) {
+    const botMember = member.guild.members.me;
+    if (botMember?.permissions.has(PermissionFlagsBits.ManageRoles)) {
+      for (const roleId of [...new Set(verification.joinRoleIds)].slice(0, 25)) {
+        const joinRole = await member.guild.roles.fetch(roleId).catch(() => null);
+        if (!joinRole || joinRole.managed || joinRole.id === member.guild.id || joinRole.position >= botMember.roles.highest.position) continue;
+        if (!member.roles.cache.has(joinRole.id)) {
+          await member.roles.add(joinRole, "Rol automático configurado en la verificación de Molly").catch(error =>
+            console.warn("[MOLLY] No se pudo asignar el rol de entrada " + joinRole.id + " en " + member.guild.id + ":", error.message)
+          );
+        }
+      }
+    }
+  }
   if (verification?.enabled && verification.roleId && verification.temporaryRoleId && !member.roles.cache.has(verification.roleId)) {
     try {
       const temporaryRole = await member.guild.roles.fetch(verification.temporaryRoleId).catch(() => null);
