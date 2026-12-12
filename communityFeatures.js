@@ -1992,8 +1992,26 @@ const DASHBOARD_ENGLISH_TO_SPANISH=(()=>{
  for(const value of ambiguous)delete reverse[value];
  return reverse;
 })();
+const DASHBOARD_ENGLISH_TO_LOCALE=Object.create(null);
+for(const locale of ["ja-JP","zh-CN","it-IT"]){
+ const reverse=Object.create(null),ambiguous=new Set(),translations=DASHBOARD_LOCALE_TEXT[locale]||{},english=DASHBOARD_LOCALE_TEXT["en-GB"]||{};
+ for(const source of Object.keys(english)){
+  const key=english[source],translated=translations[source];
+  if(!key||!translated||key===source)continue;
+  if(Object.prototype.hasOwnProperty.call(reverse,key)&&reverse[key]!==translated)ambiguous.add(key);
+  else reverse[key]=translated;
+ }
+ for(const key of ambiguous)delete reverse[key];
+ DASHBOARD_ENGLISH_TO_LOCALE[locale]=reverse;
+}
+function dashboardLocaleDictionary(locale){
+ if(locale==="es-419")return DASHBOARD_ENGLISH_TO_SPANISH;
+ const dictionary={...(DASHBOARD_LOCALE_TEXT[locale]||DASHBOARD_LOCALE_TEXT["en-GB"])};
+ if(DASHBOARD_ENGLISH_TO_LOCALE[locale])Object.assign(dictionary,DASHBOARD_ENGLISH_TO_LOCALE[locale]);
+ return dictionary;
+}
 function translateDashboardText(value,locale="en-GB"){
- const dictionary=locale==="es-419"?DASHBOARD_ENGLISH_TO_SPANISH:(DASHBOARD_LOCALE_TEXT[locale]||DASHBOARD_LOCALE_TEXT["en-GB"]);let result=String(value??"");
+ const dictionary=dashboardLocaleDictionary(locale);let result=String(value??"");
  for(const [source,translated] of Object.entries(dictionary).sort((a,b)=>b[0].length-a[0].length))if(source&&translated)result=result.split(source).join(translated);
  return result;
 }
@@ -2001,7 +2019,7 @@ function translateDashboardText(value,locale="en-GB"){
 function dashboardLocale(guildId){return config.guildLanguages?.[String(guildId)]||"en-GB";}
 export function getDashboardLocale(guildId){return dashboardLocale(guildId);}
 function translateDashboardPayload(value,locale,key=""){
- const dictionary=locale==="es-419"?DASHBOARD_ENGLISH_TO_SPANISH:(DASHBOARD_LOCALE_TEXT[locale]||DASHBOARD_LOCALE_TEXT["en-GB"]);
+ const dictionary=dashboardLocaleDictionary(locale);
  if(value&&typeof value.toJSON==="function"){try{value=value.toJSON();}catch{}}
  if(typeof value==="string"){
   if(["label","placeholder","description","title","name","text","content","value"].includes(key)){
@@ -2017,7 +2035,7 @@ function translateDashboardPayload(value,locale,key=""){
  if(value&&typeof value==="object"){
   const out={};
   for(const [childKey,childValue] of Object.entries(value)){
-   if(["custom_id","customId","id","url","emoji","style","type"].includes(childKey) || (childKey==="value" && key!=="fields" && key!=="field")){out[childKey]=childValue;continue;}
+   if(["custom_id","customId","id","url","emoji","style","type","value"].includes(childKey)){out[childKey]=childValue;continue;}
    out[childKey]=translateDashboardPayload(childValue,locale,childKey);
   }
   return out;
