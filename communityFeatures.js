@@ -2271,56 +2271,33 @@ function dashboardEmbed(section = "general", guildId = null) {
 
 function eventFieldDefinitions(prefix) {
   const base = prefix === "welcomeDm" ? "welcomeDm" : prefix;
-  return [
-    { value: "message", label: "Mensaje", key: base + "Message", max: 1900, hint: "Mensaje normal con placeholders y menciones." },
-    { value: "title", label: "Título del embed", key: base + "EmbedTitle", max: 256, hint: "Título que aparecerá arriba del embed." },
-    { value: "description", label: "Descripción", key: base + "EmbedDescription", max: 1900, hint: "Texto principal del embed. Puedes incluir menciones." },
-    { value: "footer", label: "Footer", key: base + "EmbedFooter", max: 1900, hint: "Texto pequeño al pie del embed." },
-    { value: "color", label: "Color", key: base + "EmbedColor", max: 7, hint: "Color hexadecimal, por ejemplo #E8A8D8." },
-    { value: "author", label: "Autor", key: base + "EmbedAuthor", max: 256, hint: "Nombre que aparecerá en la cabecera del embed." },
-    { value: "authorIcon", label: "Icono del autor", key: base + "EmbedAuthorIcon", max: 500, hint: "URL HTTPS de la imagen del autor." },
-    { value: "thumbnail", label: "Miniatura", key: base + "EmbedThumbnail", max: 500, hint: "URL HTTPS de la miniatura." },
-    { value: "image", label: "Imagen principal", key: base + "EmbedImage", max: 500, hint: "URL HTTPS de la imagen grande." }
-  ];
+  return [{ value: "message", label: "Mensaje", key: base + "Message", max: 1900, hint: "Mensaje normal con placeholders y menciones." }];
 }
 function eventEditorEmbed(guildId, prefix) {
   const settings = guildSettings("guildEvents", String(guildId));
   const names = { welcome: "Bienvenida", welcomeDm: "Bienvenida privada", goodbye: "Despedida", boost: "Boost" };
-  const fields = eventFieldDefinitions(prefix);
-  const summary = fields.map(field => {
-    const value = String(settings[field.key] || "").trim();
-    return "**" + field.label + ":** " + (value ? value.slice(0, 260) : "Sin configurar");
-  }).join("\n");
-  const overview = new EmbedBuilder().setColor(0xE8A8D8)
+  const templateId = settings[prefix + "EmbedTemplateId"] || "";
+  const template = templateId ? getSavedEmbed(guildId, templateId) : null;
+  const message = String(settings[prefix + "Message"] || "").trim();
+  const embed = new EmbedBuilder().setColor(0xE8A8D8)
     .setTitle("Configuración de " + (names[prefix] || prefix))
-    .setDescription("Selecciona el elemento que quieres editar. Molly te pedirá el texto en este mismo canal; después borrará tu respuesta si tiene permisos.\n\n" + summary)
-    .setFooter({ text: "Usa el menú para elegir el campo y luego pulsa Editar." });
-  const rawColor = String(settings[prefix + "EmbedColor"] || "E8A8D8").replace(/^#/, "");
-  const color = /^[0-9a-f]{6}$/i.test(rawColor) ? parseInt(rawColor, 16) : 0xE8A8D8;
+    .setDescription([
+      "**Mensaje**",
+      message ? message.slice(0, 900) : "Sin configurar; se utilizará el mensaje predeterminado.",
+      "",
+      "**Embed vinculado**",
+      template ? "Plantilla: **" + String(template.name || "Embed guardado") + "**" : "No hay una plantilla vinculada. Puedes crear una desde el creador principal."
+    ].join("\n"))
+    .setFooter({ text: "Los embeds se crean y editan desde el creador principal de Molly." });
   if (prefix !== "welcomeDm") {
-    overview.addFields(
+    embed.addFields(
       { name: "Canal de publicación", value: settings[prefix + "ChannelId"] ? "<#" + settings[prefix + "ChannelId"] + ">" : "Sin configurar", inline: true },
       { name: "Rol mencionado", value: settings[prefix + "RoleId"] ? "<@&" + settings[prefix + "RoleId"] + ">" : "Ninguno", inline: true }
     );
   }
-  const preview = new EmbedBuilder().setColor(color).setTitle("Vista previa · " + (names[prefix] || prefix));
-  const title = settings[prefix + "EmbedTitle"];
-  const description = settings[prefix + "EmbedDescription"];
-  const author = settings[prefix + "EmbedAuthor"];
-  const authorIcon = settings[prefix + "EmbedAuthorIcon"];
-  const footer = settings[prefix + "EmbedFooter"];
-  const thumbnail = settings[prefix + "EmbedThumbnail"];
-  const image = settings[prefix + "EmbedImage"];
-  if (author) preview.setAuthor({ name: String(author).slice(0, 256), ...(authorIcon && /^https:\/\//i.test(authorIcon) ? { iconURL: authorIcon } : {}) });
-  if (title) preview.setTitle(String(title).slice(0, 256));
-  if (description) preview.setDescription(String(description).slice(0, 4096));
-  if (thumbnail && /^https:\/\//i.test(thumbnail)) preview.setThumbnail(thumbnail);
-  if (image && /^https:\/\//i.test(image)) preview.setImage(image);
-  if (footer) preview.setFooter({ text: String(footer).slice(0, 2048) });
-  return [overview, preview];
+  return [embed];
 }
-function eventEditorRows(guildId, prefix, selectedField = "message") {
-  const fields = eventFieldDefinitions(prefix);
+function eventEditorRows(guildId, prefix) {
   const rows = [];
   if (prefix !== "welcomeDm") {
     rows.push(new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder()
@@ -2331,18 +2308,20 @@ function eventEditorRows(guildId, prefix, selectedField = "message") {
   const settings = guildSettings("guildEvents", String(guildId));
   const saved = getSavedEmbeds(guildId);
   const selectedTemplate = settings[prefix + "EmbedTemplateId"] || "";
-  const templateOptions = [{ label: "Usar embed manual", value: "none", description: "Desvincular la plantilla guardada", default: !selectedTemplate }];
-  templateOptions.push(...saved.slice(0, 24).map(item => ({ label: String(item.name || "Embed guardado").slice(0, 100), value: String(item.id), description: String(item.title || item.description || "Plantilla guardada").slice(0, 100), default: item.id === selectedTemplate })));
+  const templateOptions = [{ label: "Sin embed", value: "none", description: "Enviar únicamente el mensaje", default: !selectedTemplate }];
+  templateOptions.push(...saved.slice(0, 24).map(item => ({
+    label: String(item.name || "Embed guardado").slice(0, 100),
+    value: String(item.id),
+    description: String(item.title || item.description || "Plantilla guardada").slice(0, 100),
+    default: item.id === selectedTemplate
+  })));
   rows.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
     .setCustomId("molly_dash_event_template:" + prefix)
-    .setPlaceholder(selectedTemplate ? "Plantilla guardada seleccionada" : "Plantilla de embed (opcional)")
-    .addOptions(templateOptions).setDisabled(!saved.length && !selectedTemplate)));
-  rows.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
-    .setCustomId("molly_dash_event_field:" + prefix)
-    .setPlaceholder("Selecciona qué parte del mensaje quieres editar")
-    .addOptions(fields.map(field => ({ label: field.label, value: field.value, description: field.hint, default: field.value === selectedField })))));
+    .setPlaceholder(selectedTemplate ? "Selecciona otra plantilla" : (saved.length ? "Vincular una plantilla guardada" : "No hay embeds guardados"))
+    .addOptions(templateOptions)));
   rows.push(new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("molly_dash_event_edit:" + prefix + ":" + selectedField).setLabel("Editar campo seleccionado").setStyle(ButtonStyle.Primary),
+    new ButtonBuilder().setCustomId("molly_dash_event_edit:" + prefix + ":message").setLabel("Editar mensaje").setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId("molly_dashboard_open_event_embed:" + prefix).setLabel("Crear o editar embed").setStyle(ButtonStyle.Primary),
     new ButtonBuilder().setCustomId("molly_dash_event_back:" + prefix).setLabel("Volver al Dashboard").setStyle(ButtonStyle.Secondary)
   ));
   return rows;
@@ -2489,7 +2468,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
   }
   if (category === "community" || category === "xp" || category === "security") {
     const targets = category === "community"
-      ? [{label:"Canal de bienvenida",value:"welcome"},{label:"Sistema de alianzas",value:"alliances"},{label:"Modalidad de bienvenida",value:"welcome_mode"},{label:"Mensaje privado de bienvenida",value:"welcome_dm"},{label:"Canal de despedida",value:"goodbye"},{label:"Canal de boosts",value:"boost"},{label:"Canal de logs",value:"logs"},{label:"Rol para bienvenida",value:"welcome_role"},{label:"Rol para despedida",value:"goodbye_role"},{label:"Rol para boosts",value:"boost_role"},{label:"Usar embed guardado en bienvenida",value:"welcome_embed"},{label:"Usar embed guardado en bienvenida privada",value:"welcome_dm_embed"},{label:"Postulaciones / Apply",value:"apply"},{label:"Invitaciones",value:"invites"},{label:"Sorteos",value:"giveaway"},{label:"Usar embed guardado en despedida",value:"goodbye_embed"},{label:"Usar embed guardado en boosts",value:"boost_embed"}]
+      ? [{label:"Canal de bienvenida",value:"welcome"},{label:"Sistema de alianzas",value:"alliances"},{label:"Modalidad de bienvenida",value:"welcome_mode"},{label:"Mensaje privado de bienvenida",value:"welcome_dm"},{label:"Canal de despedida",value:"goodbye"},{label:"Canal de boosts",value:"boost"},{label:"Canal de logs",value:"logs"},{label:"Rol para bienvenida",value:"welcome_role"},{label:"Rol para despedida",value:"goodbye_role"},{label:"Rol para boosts",value:"boost_role"},{label:"Postulaciones / Apply",value:"apply"},{label:"Invitaciones",value:"invites"},{label:"Sorteos",value:"giveaway"},]
       : category === "xp"
         ? [{label:"Canal de rankup",value:"rankup"},{label:"Canal de consejos",value:"thoughts"},{label:"Multiplicador XP",value:"multiplier"}]
         : [{label:"CAPTCHA y verificación",value:"captcha_dashboard",description:"Método, canal y roles de verificación"},{label:"Honeypot",value:"honeypot_dashboard",description:"Canal trampa y acciones automáticas"},{label:"Roles automáticos",value:"roles_dashboard",description:"Roles por etiqueta y actividad"},{label:"AutoMod y registros",value:"automod_dashboard",description:"Registros de protección automática"},{label:"Centro de seguridad",value:"security_center",description:"Protección avanzada y moderación"}];
@@ -2554,21 +2533,15 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       return [categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),row];
     }
     const roleTarget = ["welcome_role","goodbye_role","boost_role"].includes(target);
-    if (["welcome_embed","welcome_dm_embed","goodbye_embed","boost_embed","apply","invites"].includes(target)) {
+    if (target === "apply" || target === "invites") {
       const saved = getSavedEmbeds(guildId);
-      const prefix = target === "welcome_dm_embed" ? "welcomeDm" : target.replace("_embed", "");
-      const selectedId = guildSettings("guildEvents", guildId)[prefix + "EmbedTemplateId"] || "";
-      const options = [{label:"Quitar embed guardado",value:"none",description:"Volver al mensaje o embed manual",default:!selectedId}];
-      options.push(...saved.slice(0,24).map(item=>({
-        label:item.name.slice(0,100),
-        value:item.id,
-        description:(item.title||item.description||"Plantilla guardada").slice(0,100),
-        default:item.id===selectedId
-      })));
+      const selectedId = guildSettings("guildEvents", guildId)[target + "EmbedTemplateId"] || "";
+      const options = [{label:"Quitar embed guardado",value:"none",description:"Enviar el contenido sin plantilla",default:!selectedId}];
+      options.push(...saved.slice(0,24).map(item=>({label:String(item.name||"Embed guardado").slice(0,100),value:String(item.id),description:String(item.title||item.description||"Plantilla guardada").slice(0,100),default:item.id===selectedId})));
       const row = new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
-        .setCustomId("molly_dash_saved_embed:"+target).setPlaceholder(selectedId ? "Embed guardado seleccionado" : (saved.length?"Elegí un embed guardado":"No hay embeds guardados todavía"))
-        .addOptions(options).setDisabled(!saved.length));
-      return [categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), row];
+        .setCustomId("molly_dash_saved_embed:"+target).setPlaceholder(selectedId ? "Embed guardado seleccionado" : (saved.length?"Vincular embed guardado":"No hay embeds guardados"))
+        .addOptions(options));
+      return [categorySelect, targetRow, row];
     }
     const channelRow = new ActionRowBuilder().addComponents(
       new ChannelSelectMenuBuilder().setCustomId("molly_dash_channel:"+target).setPlaceholder("Selecciona el canal").setChannelTypes(ChannelType.GuildText).setDisabled(roleTarget || !["welcome","goodbye","boost","logs","rankup","thoughts","trap","verification_channel","automod_logs"].includes(target))
@@ -4209,14 +4182,6 @@ export async function handleDashboardInteraction(interaction) {
     guildSettings("guildEvents",interaction.guild.id)[prefix+"EmbedTemplateId"]=value==="none"?"":value;saveConfig();
     await interaction.update({embeds:eventEditorEmbed(interaction.guild.id,prefix),components:eventEditorRows(interaction.guild.id,prefix)});return true;
   }
-  if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_event_field:")) {
-    const prefix=interaction.customId.split(":")[1],selectedField=interaction.values[0];
-    if(!["welcome","welcomeDm","goodbye","boost"].includes(prefix)||!eventFieldDefinitions(prefix).some(field=>field.value===selectedField)){
-      await interaction.reply({content:"Ese campo no está disponible.",ephemeral:true});return true;
-    }
-    await interaction.update({embeds:eventEditorEmbed(interaction.guild.id,prefix),components:eventEditorRows(interaction.guild.id,prefix,selectedField)});
-    return true;
-  }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_event_back:")) {
     const prefix=interaction.customId.split(":")[1],target=prefix==="welcomeDm"?"welcome_dm":prefix;
     await interaction.update({embeds:[dashboardEmbed("community",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"community",target)});
@@ -4224,7 +4189,7 @@ export async function handleDashboardInteraction(interaction) {
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_event_edit:")) {
     const [,prefix,fieldName]=interaction.customId.split(":");
-    const field=eventFieldDefinitions(prefix).find(item=>item.value===fieldName);
+    const field=fieldName==="message"?eventFieldDefinitions(prefix)[0]:null;
     if(!field){await interaction.reply({content:"Ese campo no está disponible.",ephemeral:true});return true;}
     await interaction.deferUpdate();
     const value=await collectDashboardText(interaction,"Escribe el valor de **"+field.label+"** ("+field.hint+").",field.max);
