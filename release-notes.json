@@ -1,4 +1,8 @@
 {
+  "0.43.13": {
+    "title": "Comando principal del dashboard restaurado",
+    "description": "• Se corrige el registro de ejecución de /dashboard: el comando ya no es rechazado por la lista interna del controlador.\\n• /dashboard vuelve a abrir el panel privado general con sus selectores de navegación y acceso a las secciones administrativas.\\n• Se mantiene la comprobación de permisos y la configuración independiente de cada servidor."
+  },
   "0.43.12": {
     "title": "Sincronización y configuración de seguridad corregidas",
     "description": "• Se conectan al flujo principal los controladores de comandos, botones, menús y modales del dashboard de Discord; las opciones administrativas ya no quedan visibles sin ejecutar su acción.\\\\n• Se sincroniza la configuración compartida con PostgreSQL antes de procesar las acciones administrativas, evitando que los dashboards trabajen con una copia antigua.\\n• La configuración web de CAPTCHA ahora utiliza selectores de canales y roles del servidor en lugar de solicitar IDs manuales.\\n• La activación comprueba el canal, el rol y la jerarquía de Molly; si falta algo, indica exactamente qué debe corregirse.\\n• Publicar el panel guarda primero la configuración y comprueba los permisos de canal necesarios.\\n• Se explican los pasos de configuración y la diferencia entre guardar, activar y publicar el panel."
