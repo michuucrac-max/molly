@@ -3652,7 +3652,7 @@ export async function cleanupDiscordPublications(client) {
 }
 
 export async function handleDashboardInteraction(interaction) {
-  const dashboardCommands = ["community","security","experience","server","tools","tickets","economy-dashboard","security-config","tag-role","rankup","interactionrole","giveaway"];
+  const dashboardCommands = ["dashboard","community","security","experience","server","tools","tickets","economy-dashboard","security-config","tag-role","rankup","interactionrole","giveaway"];
   const isDashboardCommand = interaction.isChatInputCommand() && dashboardCommands.includes(interaction.commandName);
   const componentId = String(interaction.customId || "");
   const isDashboardComponent = componentId.startsWith("molly_dash_") || componentId.startsWith("molly_dashboard_");
@@ -3664,7 +3664,7 @@ export async function handleDashboardInteraction(interaction) {
   }
 
   // Cada comando de categoría abre la misma sección interactiva que el dashboard general.
-  const categoryCommands = {community:"community",security:"security",experience:"xp",server:"server",tools:"tools",tickets:"tickets","economy-dashboard":"economy"};
+  const categoryCommands = {dashboard:"general",community:"community",security:"security",experience:"xp",server:"server",tools:"tools",tickets:"tickets","economy-dashboard":"economy"};
   if (interaction.isChatInputCommand() && categoryCommands[interaction.commandName]) {
     if (!interaction.guild) {
       await interaction.reply({content:"Esta configuración está disponible dentro de un servidor.",ephemeral:true});
