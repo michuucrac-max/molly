@@ -1,8 +1,8 @@
 # Molly
 
-**Versión actual: 0.43.8**
+**Versión actual: 0.43.9**
 
-Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.8 incorpora una localización compartida para todas las páginas web, amplía las traducciones de los dashboards de Discord y mantiene los comandos en inglés británico y amplía la traducción de los textos dinámicos del dashboard.
+Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.9 fija el español como único idioma de la interfaz web y de los dashboards de Discord, elimina el selector de idioma y añade herramientas de gestión y restauración de roles por servidor.
 
 ## Biblioteca GIF e interacciones
 
@@ -53,7 +53,7 @@ El fondo ilustrado especial y las partículas Neón RGB están disponibles sin d
 
 Las postulaciones admiten preguntas configurables, publicación en Discord y respuestas tanto por mensaje privado como desde la página web pública.
 
-El punto de entrada para configurar el servidor es **`/dashboard`**. Abre un panel privado con categorías, selectores, botones y formularios. Los accesos rápidos del dashboard utilizan nombres en inglés británico: `/community`, `/security`, `/experience`, `/server`, `/tools` y `/economy-dashboard`. Los textos y controles dentro de cada panel respetan el idioma elegido para ese servidor.
+El punto de entrada para configurar el servidor es **`/dashboard`**. Abre un panel privado con categorías, selectores, botones y formularios. Los accesos de administración y los controles de los dashboards se muestran en español. El idioma de la interfaz es único y no depende de preferencias por cuenta o servidor.
 
 En Seguridad y moderación hay un único centro privado con tres vistas: acciones manuales, protección automática (AutoMod) y registros/expedientes. AutoMod y las acciones manuales comparten el mismo sistema de casos. La protección automática incluye filtros de invitaciones, enlaces, menciones, mayúsculas y spam; detección de raids por oleadas de entradas; revisión de cuentas recientes; alertas ante olas de baneos/desbaneos; control de bots externos no autorizados y detección de spam automatizado. Durante una raid, el administrador puede elegir alertar, aplicar timeout, expulsar o banear cuentas recientes; las cuentas propietarias y administrativas quedan excluidas de esas sanciones automáticas. Las defensas de bots y anti-raid tienen interruptores propios y no dependen del filtro de mensajes humanos. En Herramientas puedes abrir el creador de embeds, Contadores y Juego de conteo. Las acciones de administración se responden de forma privada; los anuncios que deben ver los miembros se publican en sus canales configurados. La vista general del dashboard resume los módulos y su estado.
 
@@ -61,7 +61,7 @@ En Seguridad y moderación hay un único centro privado con tres vistas: accione
 
 ## Comandos Slash canónicos
 
-Todos los nombres de comandos, subcomandos y opciones se presentan en inglés británico, independientemente del idioma configurado para los paneles.
+Los comandos y sus opciones conservan los identificadores registrados en Discord. Los textos visibles de la web y de los dashboards de Molly se presentan en español.
 
 - `/dashboard`: panel principal de administración del servidor.
 - `/community`: bienvenida, despedida, boosts, formularios e invitaciones.
@@ -71,7 +71,8 @@ Todos los nombres de comandos, subcomandos y opciones se presentan en inglés br
 - `/tools`: embeds, contadores, autorreacciones y utilidades.
 - `/economy-dashboard`: configuración de la economía del servidor. La economía personal sigue agrupada bajo `/economy`.
 - `/prefix`: consultar, cambiar o restablecer el prefijo clásico.
-- `/mod`: moderación manual, advertencias, sanciones, roles y expedientes.
+- `/mod`: moderación manual, advertencias, sanciones y expedientes.
+- `/roles añadir` y `/roles quitar`: asignar o retirar un rol a una persona o, si se omite `usuario`, a todos los miembros del servidor. Requiere Gestionar roles y respeta los permisos y la jerarquía.
 - `/rankup`: anuncios de nivel, recompensas, multiplicadores e importación.
 - `/tag-role`, `/interactionrole` y `/giveaway`: roles por etiqueta, roles por reacción y sorteos.
 - `/autoreact`: autorreacciones por palabras y reglas de contenido.
@@ -82,6 +83,12 @@ Todos los nombres de comandos, subcomandos y opciones se presentan en inglés br
 - Las interacciones sociales se ejecutan con comandos individuales como `/hug`, `/kiss`, `/wave` y `/highfive`.
 
 Los nombres de las opciones también utilizan identificadores ingleses, por ejemplo `user`, `channel`, `role`, `message` y `duration_minutes`. Los nombres antiguos en español dejan de publicarse; Discord recibirá el catálogo actualizado cuando Molly se reinicie.
+
+## Gestión de roles y roles permanentes
+
+Desde `/dashboard → Seguridad` puedes abrir el panel de gestión de roles. Permite seleccionar hasta cinco autoroles y hasta cinco roles permanentes. Los roles permanentes se guardan cuando una persona sale del servidor y se restauran cuando vuelve, siempre que la restauración esté activada. Seleccionar roles permanentes activa la función; también puedes desactivarla desde el botón del panel. La configuración y los miembros guardados son independientes para cada servidor.
+
+El comando `/roles añadir` o `/roles quitar` permite aplicar un rol a una persona concreta o a todos los miembros si se deja vacío el campo `usuario`. Molly comprueba permisos, jerarquía del rol y roles administrados, y omite a miembros que el ejecutor no puede gestionar.
 
 ## CAPTCHA y roles por actividad
 
