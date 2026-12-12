@@ -703,5 +703,9 @@
   "0.43.20": {
     "title": "Restauración de los comandos de prueba de comunidad",
     "description": "• Se fuerzan las definiciones de /community test y /community-test al final del catálogo de comandos para evitar que otro módulo sobrescriba la opción test.\\n• Ambos comandos ofrecen pruebas de bienvenida, despedida, boost, bienvenida privada y registros.\\n• La sincronización verifica que los comandos publicados incluyan ambas entradas."
+  },
+  "0.43.21": {
+    "title": "AFK visual y miniaturas dinámicas en eventos",
+    "description": "• AFK ahora responde con un embed que incluye el motivo y el avatar del usuario como miniatura.\\\\n• Al activar AFK, Molly intenta anteponer [AFK] al apodo; al volver o enviar un mensaje normal, restaura el apodo anterior cuando tiene permisos.\\\\n• Las notificaciones al mencionar a alguien AFK también usan un embed con su avatar, motivo y tiempo ausente.\\\\n• Los embeds de bienvenida, despedida, boosts y bienvenida privada admiten {user.image} en el campo Miniatura para mostrar automáticamente el avatar del miembro del evento, sin pegar una URL.\\\\n• Se actualizan el manual, el README y las novedades públicas."
   }
 }
