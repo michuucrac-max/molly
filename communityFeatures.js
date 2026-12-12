@@ -2127,8 +2127,8 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
   const groups = {
     general: [["help","/help"],["dashboard","/dashboard"],["profile","/profile"],["ping","/ping"],["invite","/invite"]],
     server: [["register","/register"],["bump","/bump"],["bump-reminder","/bump-reminder"]],
-    xp: [["rankup","/rankup"],["rankupdisable","Desactivar rankup"],["rewards","Añadir recompensa"],["rewardremove","Eliminar recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador"],["recover","Recuperar niveles"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["tip","m;tip"]],
-    community: [["comunidad","/comunidad"],["alliances","Sistema de alianzas"],["apply","/apply setup"],["invites","/invites configurar"]],
+    xp: [["rankup","/rankup"],["rankupdisable","Disable rank announcements"],["rewards","Add reward role"],["rewardremove","Remove reward role"],["multiplier","/rankup multiplier"],["multiplierOff","Disable XP multiplier"],["recover","Import previous levels"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["tip","m;tip"]],
+    community: [["alliances","Alliance system"],["apply","/apply"],["invites","/invites configure"]],
     security: [["security_center","Centro de seguridad y moderación"]],
     tools: [["autoreact","Autorreacciones"],["placeholders","Placeholders"],["upload-file","/upload-file"],["voice","/voice"]],
     commands: [
