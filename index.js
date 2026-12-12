@@ -897,6 +897,8 @@ client.on(
                 ["interaction-buttons", handleInteractionFeatureButton],
                 ["moderation-components", handleModerationComponent],
                 ["server-tools-dashboard", handleServerToolsDashboardInteraction],
+                // Registra los botones, menús y modales del dashboard principal de comunidad.
+                ["community-dashboard", handleDashboardInteraction],
                 ["multiserver-components", handleMultiServerInteraction],
                 ["engagement-components", handleEngagementInteraction],
                 ["engagement-dashboard", handleEngagementDashboardInteraction],
