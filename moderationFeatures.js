@@ -85,6 +85,7 @@ export async function recordAutomaticModeration(guild, targetId, action, reason,
 function securityPanelEmbed(guild,d,view="actions",auto=null){
  if(view==="automod"){
   const s=auto||getAutoModerationDashboardSettings(guild.id);
+  const waveActionLabel=value=>value==="timeout_actor"?"Timeout al responsable":value==="ban_actor"?"Ban al responsable":"Solo alerta";
   return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Centro de seguridad y moderación")
    .setDescription("Protección automática para contenido, spam, bots externos, raids y acciones administrativas.")
    .addFields(
@@ -93,7 +94,7 @@ function securityPanelEmbed(guild,d,view="actions",auto=null){
     {name:"Filtros",value:["Invitaciones: "+(s.invites?"ON":"OFF"),"Enlaces: "+(s.links?"ON":"OFF"),"Menciones: "+(s.mentions?"ON":"OFF"),"Mayúsculas: "+(s.caps?"ON":"OFF"),"Spam: "+(s.spam?"ON":"OFF")].join("\n")},
     {name:"Límites",value:"Menciones: "+s.maxMentions+" · Spam: "+s.spamMessages+" en "+s.windowSeconds+" s · Timeout: "+s.timeoutMinutes+" min"},
     {name:"Protección anti-raid",value:s.raidThreshold+" entradas / "+s.raidWindowSeconds+" s · cuentas < "+s.raidAccountAgeHours+" h · "+(s.raidAction==="timeout"?"Timeout "+s.raidTimeoutMinutes+" min":s.raidAction==="kick"?"Expulsar":s.raidAction==="ban"?"Banear":"Solo alerta")},
-    {name:"Olas de acciones masivas",value:[["Baneos",s.banWaveEnabled],["Desbaneos",s.unbanWaveEnabled],["Expulsiones",s.kickWaveEnabled],["Timeouts",s.timeoutWaveEnabled],["Quitar timeouts",s.untimeoutWaveEnabled]].map(([name,on])=>name+": "+(on?"ON":"OFF")).join(" · ")+"\nAcciones: "+["banWaveAction","unbanWaveAction","kickWaveAction","timeoutWaveAction","untimeoutWaveAction"].map((key,index)=>["Baneos","Desbaneos","Expulsiones","Timeouts","Quitar timeouts"][index]+": "+(s[key]||"alert")).join(" · ")+"\nTimeout al responsable: "+s.waveActorTimeoutMinutes+" min"},
+    {name:"Olas de acciones masivas",value:[["Baneos",s.banWaveEnabled],["Desbaneos",s.unbanWaveEnabled],["Expulsiones",s.kickWaveEnabled],["Timeouts",s.timeoutWaveEnabled],["Quitar timeouts",s.untimeoutWaveEnabled]].map(([name,on])=>name+": "+(on?"ON":"OFF")).join(" · ")+"\nAcciones: "+["banWaveAction","unbanWaveAction","kickWaveAction","timeoutWaveAction","untimeoutWaveAction"].map((key,index)=>["Baneos","Desbaneos","Expulsiones","Timeouts","Quitar timeouts"][index]+": "+waveActionLabel(s[key])).join(" · ")+"\nTimeout al responsable: "+s.waveActorTimeoutMinutes+" min"},
     {name:"Bots no verificados",value:(s.unverifiedBotAction==="kick"?"Expulsar si no está permitido":"Solo alertar")+" · "+s.allowedBotIds.length+" bots permitidos"},
     {name:"Spam de bots externos",value:(s.botSpamEnabled?"Activo · "+s.botSpamMessages+" mensajes / "+s.botSpamWindowSeconds+" s · "+(s.botSpamAction||"ban"):"Pausado")+" · responsable: "+(s.botSpamInviterAction||"alert")},
     {name:"Entrada de bots",value:"No autorizados: "+(s.botAdditionAction||"alert")},
@@ -195,7 +196,7 @@ export async function handleModerationComponent(i){
    await i.editReply({embeds:[securityPanelEmbed(i.guild,d,"automod",updated)],components:securityPanelRows(guildId,ownerId,"automod",updated)}).catch(()=>{});
    await i.followUp({content:"Límites de protección automática guardados.",ephemeral:true}).catch(()=>{});return true;
   }
-  if(!["enabled","invites","links","mentions","caps","spam","raidEnabled","banWaveEnabled","unbanWaveEnabled","kickWaveEnabled","timeoutWaveEnabled","untimeoutWaveEnabled","unverifiedBotAction","botSpamEnabled"].includes(key)){await i.reply({content:"Control no reconocido.",ephemeral:true});return true;}
+  if(!["enabled","invites","links","mentions","caps","spam","raidEnabled","banWaveEnabled","unbanWaveEnabled","kickWaveEnabled","timeoutWaveEnabled","untimeoutWaveEnabled","unverifiedBotAction","botSpamEnabled","waveAction_banWaveAction","waveAction_unbanWaveAction","waveAction_kickWaveAction","waveAction_timeoutWaveAction","waveAction_untimeoutWaveAction"].includes(key)){await i.reply({content:"Control no reconocido.",ephemeral:true});return true;}
    const waveActionFields=["banWaveAction","unbanWaveAction","kickWaveAction","timeoutWaveAction","untimeoutWaveAction"];
    if(key.startsWith("waveAction_")){
     const actionKey=key.slice("waveAction_".length);
