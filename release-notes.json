@@ -1,4 +1,9 @@
 {
+  "0.43.11": {
+    "title": "Acciones administrativas conectadas en ambos dashboards",
+    "description": "• El dashboard web ahora permite ejecutar las acciones manuales del centro /mod sin salir de la página de administración.\\n• Se conectan advertencias, consulta y limpieza de advertencias, timeout, expulsión, baneo, desbaneo, limpieza de mensajes, modo lento, bloqueo y desbloqueo de canales, apodos, gestión de roles y consulta de expedientes.\\n• Las acciones web y los comandos de Discord comparten el mismo almacenamiento de casos, historial y canal de registros por servidor.\\n• Se aplican los permisos específicos de Discord y las comprobaciones de jerarquía de roles para el moderador, el miembro objetivo y Molly.\\n• El acceso desde /dashboard de Discord se identifica como centro de acciones administrativas y seguridad."
+  },
+
   "0.43.4": {
     "title": "Biblioteca GIF corregida y diagnóstico automático",
     "description": "• La biblioteca usa por defecto el canal configurado para Molly, ID 1579210470450143403; ya no depende de que MOLLY_IMAGE_CHANNEL_ID esté cargada en el hosting.\\n• Al iniciar, Molly informa en los registros qué canal está usando, comprueba permisos y resume la recuperación del historial.\\n• Si no puede leer el texto o no reconoce una categoría, responde con una indicación concreta en lugar de ignorar el mensaje.\\n• Se documenta la activación de Message Content Intent en Discord Developer Portal."
