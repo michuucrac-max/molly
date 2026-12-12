@@ -79,6 +79,6 @@ async function load(){try{const data=await fetch("/api/bots",{cache:"no-store"})
 $("publish").addEventListener("click",async()=>{const button=$("publish");button.disabled=true;button.textContent="Publicando…";$("status").textContent="";try{if(!csrf){const me=await fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json());if(!me.authenticated){location.href="/auth/discord?next=bots";return;}csrf=me.csrfToken||"";}const body={applicationId:$("app-id").value.trim(),publicKey:$("public-key").value.trim(),name:$("name").value.trim(),description:$("description").value,invite:$("invite").value.trim(),website:$("website").value.trim(),avatar:$("avatar").value.trim(),banner:$("banner").value.trim()};const response=await fetch("/api/bots/register",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify(body)});const result=await response.json();if(!response.ok)throw new Error(result.error||"No se pudo publicar el bot.");$("status").textContent="✓ Bot publicado en Molly Bots.";await load();}catch(error){$("status").textContent=error.message||"No se pudo publicar el bot.";}finally{button.disabled=false;button.textContent="Publicar bot";}});
 boot();
 </script>
-<script defer src="/global-nav.js?v=0.43.7"></script>
-<script src="/site-effects.js?v=0.43.7" defer></script><script src="/seasonal.js?v=0.43.7" defer></script>
+<script defer src="/global-nav.js?v=0.43.8"></script>
+<script src="/site-effects.js?v=0.43.8" defer></script><script src="/seasonal.js?v=0.43.8" defer></script>
 </body></html>
