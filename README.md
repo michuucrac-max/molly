@@ -1,8 +1,16 @@
 # Molly
 
-**Versión actual: 0.43.20**
+**Versión actual: 0.43.21**
 
-Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.20 incorpora `/community test` y simplifica el creador del embed de bienvenida, que se vincula automáticamente y reutiliza una única plantilla. La versión 0.43.16 incorporó pruebas de comunidad y limpieza de mensajes de cualquier antigüedad. La versión anterior amplió AutoMod para detectar olas de baneos, desbaneos, expulsiones, timeouts aplicados y retirados, y permite aplicar un timeout al responsable identificado por la auditoría de Discord. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.21 mejora AFK con embeds, avatar y etiqueta [AFK] en el apodo, y permite usar {user.image} como miniatura dinámica en los embeds de eventos. Molly 0.43.20 incorpora `/community test` y simplifica el creador del embed de bienvenida, que se vincula automáticamente y reutiliza una única plantilla. La versión 0.43.16 incorporó pruebas de comunidad y limpieza de mensajes de cualquier antigüedad. La versión anterior amplió AutoMod para detectar olas de baneos, desbaneos, expulsiones, timeouts aplicados y retirados, y permite aplicar un timeout al responsable identificado por la auditoría de Discord. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+
+## AFK y miniaturas dinámicas · 0.43.21
+
+- `m;afk [motivo]` publica una confirmación en embed con tu avatar como miniatura y el motivo indicado.
+- Molly intenta añadir `[AFK]` al inicio de tu apodo. Cuando vuelves con `m;back` o escribes un mensaje normal, retira la etiqueta y restaura el apodo anterior si tiene permisos suficientes.
+- Si alguien menciona a una persona AFK, Molly responde con un embed que muestra su avatar, motivo y tiempo ausente.
+- En los creadores de embeds de bienvenida, bienvenida privada, despedida y boost, escribe `{user.image}` en el campo **Miniatura**. Molly sustituirá el marcador por el avatar del miembro correspondiente en cada evento. No necesitas copiar una URL.
+- Las URL HTTPS normales siguen siendo compatibles.
 
 ## Pruebas de comunidad y bienvenida rápida · 0.43.20
 
