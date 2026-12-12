@@ -699,5 +699,9 @@
   "0.43.19": {
     "title": "Embeds independientes para cada evento de comunidad",
     "description": "• Bienvenida, bienvenida privada, despedida y boosts tienen su propio creador de embeds y guardan el diseño directamente en la configuración del evento.\\n• Los embeds de estos eventos ya no se guardan en la biblioteca general ni requieren vincular una plantilla.\\n• Los envíos reales y las pruebas de comunidad utilizan el embed configurado para su evento; el creador general de embeds conserva su funcionamiento independiente."
+  },
+  "0.43.20": {
+    "title": "Restauración de los comandos de prueba de comunidad",
+    "description": "• Se fuerzan las definiciones de /community test y /community-test al final del catálogo de comandos para evitar que otro módulo sobrescriba la opción test.\\n• Ambos comandos ofrecen pruebas de bienvenida, despedida, boost, bienvenida privada y registros.\\n• La sincronización verifica que los comandos publicados incluyan ambas entradas."
   }
 }
