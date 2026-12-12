@@ -204,10 +204,10 @@ export const multiServerSlashCommands = [
   new SlashCommandBuilder().setName("roles")
     .setDescription("Asignar o quitar un rol a un miembro o a todos los miembros del servidor.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
-    .addSubcommand(sub => sub.setName("add").setDescription("Asignar un rol a un miembro o a todos.")
+    .addSubcommand(sub => sub.setName("añadir").setDescription("Asignar un rol a un miembro o a todos.")
       .addRoleOption(option => option.setName("rol").setDescription("Rol que se asignará.").setRequired(true))
       .addUserOption(option => option.setName("usuario").setDescription("Dejar vacío para aplicarlo a todos los miembros.").setRequired(false)))
-    .addSubcommand(sub => sub.setName("remove").setDescription("Quitar un rol a un miembro o a todos.")
+    .addSubcommand(sub => sub.setName("quitar").setDescription("Quitar un rol a un miembro o a todos.")
       .addRoleOption(option => option.setName("rol").setDescription("Rol que se quitará.").setRequired(true))
       .addUserOption(option => option.setName("usuario").setDescription("Dejar vacío para aplicarlo a todos los miembros.").setRequired(false))),
   new SlashCommandBuilder().setName("anonymous")
@@ -277,7 +277,7 @@ async function handleRoleManagementCommand(interaction) {
       continue;
     }
     const hasRole = member.roles.cache.has(role.id);
-    if ((action === "add" && hasRole) || (action === "remove" && !hasRole)) {
+    if ((action === "añadir" && hasRole) || (action === "quitar" && !hasRole)) {
       unchanged++;
       continue;
     }
