@@ -1412,7 +1412,7 @@ export async function handleSlashCommand(interaction) {
         return true;
     }
     if (command === "upload-file" || command === "upload-image" || command === "imageurl") {
-        const attachment = interaction.options.getAttachment("archivo");
+        const attachment = interaction.options.getAttachment("file");
         if (!attachment) {
             await interaction.reply({ content: "Adjuntá cualquier archivo para obtener su enlace público de Discord.", ephemeral: false });
             return true;
@@ -1517,7 +1517,7 @@ ${installUrl}
     }
 
     if (command === "profile") {
-        const target = interaction.options.getUser("usuario") || user;
+        const target = interaction.options.getUser("user") || user;
         const data = ensureProfile(target.id);
         await interaction.reply(profilePagePayload(target, data, interaction.guildId || "", 0, user.id));
         return true;
