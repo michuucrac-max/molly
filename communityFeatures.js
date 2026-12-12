@@ -2222,7 +2222,7 @@ export function localiseDashboardInteraction(interaction){
   const original=interaction[method];
   if(typeof original!=="function"||interaction["__mollyLocalised_"+method])continue;
   const bound=original.bind(interaction);
-  Object.defineProperty(interaction,"__mollyLocalised_"+method",{value:true,configurable:true});
+  Object.defineProperty(interaction,"__mollyLocalised_"+method,{value:true,configurable:true});
   Object.defineProperty(interaction,method,{configurable:true,value:(payload,...args)=>bound(translateDashboardPayload(payload,locale),...args)});
  }
 }
