@@ -3522,6 +3522,51 @@
   "Mensaje": ["Message","Mensaje","メッセージ","消息","Messaggio"],
   "Tu espacio, a tu manera.": ["Your space, your way.","Tu espacio, a tu manera.","あなたらしいスペース。","打造属于你的空间。","Il tuo spazio, a modo tuo."],
   "Botón de ejemplo": ["Example button","Botón de ejemplo","サンプルボタン","示例按钮","Pulsante di esempio"],
+  "Molly — Un mundo mejor para tu comunidad": ["Molly — A better world for your community","Molly — Un mundo mejor para tu comunidad","Molly — コミュニティにより良い世界を","Molly — 为你的社区创造更美好的世界","Molly — Un mondo migliore per la tua community"],
+  "Molly · Dashboard": ["Molly · Dashboard","Molly · Dashboard","Molly · ダッシュボード","Molly · 控制面板","Molly · Dashboard"],
+  "Molly · Personalizar página": ["Molly · Customise page","Molly · Personalizar página","Molly · ページ設定","Molly · 自定义页面","Molly · Personalizza pagina"],
+  "Molly Servers — Directorio de comunidades": ["Molly Servers — Community directory","Molly Servers — Directorio de comunidades","Molly Servers — コミュニティ一覧","Molly Servers — 社区目录","Molly Servers — Elenco community"],
+  "Social · Molly": ["Social · Molly","Social · Molly","ソーシャル · Molly","社交 · Molly","Social · Molly"],
+  "Perfil · Molly": ["Profile · Molly","Perfil · Molly","プロフィール · Molly","个人资料 · Molly","Profilo · Molly"],
+  "Molly · Política de privacidad y cookies": ["Molly · Privacy and cookie policy","Molly · Política de privacidad y cookies","Molly · プライバシーとCookieポリシー","Molly · 隐私与 Cookie 政策","Molly · Informativa sulla privacy e cookie"],
+  "Molly · Términos y condiciones": ["Molly · Terms and conditions","Molly · Términos y condiciones","Molly · 利用規約","Molly · 条款与条件","Molly · Termini e condizioni"],
+  "Manual completo de Molly": ["Molly — Complete guide","Manual completo de Molly","Molly — 完全ガイド","Molly — 完整指南","Molly — Guida completa"],
+  "Molly Bots — Directorio de bots": ["Molly Bots — Bot directory","Molly Bots — Directorio de bots","Molly Bots — ボット一覧","Molly Bots — 机器人目录","Molly Bots — Elenco bot"],
+  "Economía global · Molly": ["Global economy · Molly","Economía global · Molly","グローバル経済 · Molly","全球经济 · Molly","Economia globale · Molly"],
+  "Molly · Fanarts": ["Molly · Fanart","Molly · Fanarts","Molly · ファンアート","Molly · 同人作品","Molly · Fanart"],
+  "Radio Molly · estaciones instrumentales": ["Radio Molly · Instrumental stations","Radio Molly · estaciones instrumentales","Radio Molly · インストゥルメンタル局","Radio Molly · 纯音乐电台","Radio Molly · Stazioni strumentali"],
+  "Molly · Cuestionario": ["Molly · Questionnaire","Molly · Cuestionario","Molly · アンケート","Molly · 问卷","Molly · Questionario"],
+  "Verificación · Molly": ["Verification · Molly","Verificación · Molly","認証 · Molly","验证 · Molly","Verifica · Molly"],
+  "Donaciones · Molly": ["Donations · Molly","Donaciones · Molly","寄付 · Molly","捐赠 · Molly","Donazioni · Molly"],
+  "Abrir el editor de la ficha pública": ["Open the public listing editor","Abrir el editor de la ficha pública","公開リストの編集画面を開く","打开公开资料编辑器","Apri l'editor della scheda pubblica"],
+  "La ficha está administrada por otra cuenta": ["This listing is managed by another account","La ficha está administrada por otra cuenta","このリストは別のアカウントで管理されています","此资料由另一个账户管理","Questa scheda è gestita da un altro account"],
+  "Añadir imágenes": ["Add images","Añadir imágenes","画像を追加","添加图片","Aggiungi immagini"],
+  "Términos de servicio": ["Terms of service","Términos de servicio","利用規約","服务条款","Termini di servizio"],
+  "Privacidad y cookies": ["Privacy and cookies","Privacidad y cookies","プライバシーとCookie","隐私与 Cookie","Privacy e cookie"],
+  "Donaciones": ["Donations","Donaciones","寄付","捐赠","Donazioni"],
+  "Dashboard": ["Dashboard","Dashboard","ダッシュボード","控制面板","Dashboard"],
+  "Directorio de comunidades": ["Community directory","Directorio de comunidades","コミュニティ一覧","社区目录","Elenco community"],
+  "Política de privacidad y cookies": ["Privacy and cookie policy","Política de privacidad y cookies","プライバシーとCookieポリシー","隐私与 Cookie 政策","Informativa sulla privacy e cookie"],
+  "Cuestionario": ["Questionnaire","Cuestionario","アンケート","问卷","Questionario"],
+  "Verificación": ["Verification","Verificación","認証","验证","Verifica"],
+  "Estaciones instrumentales": ["Instrumental stations","Estaciones instrumentales","インストゥルメンタル局","纯音乐电台","Stazioni strumentali"],
+  "Buscar por nombre, descripción o etiqueta…": ["Search by name, description or tag…","Buscar por nombre, descripción o etiqueta…","名前、説明、タグで検索…","按名称、描述或标签搜索…","Cerca per nome, descrizione o tag…"],
+  "¿Qué te gustaría compartir con la comunidad hoy?": ["What would you like to share with the community today?","¿Qué te gustaría compartir con la comunidad hoy?","今日はコミュニティと何を共有したいですか？","今天你想与社区分享什么？","Cosa vorresti condividere oggi con la community?"],
+  "Escribí un comentario…": ["Write a comment…","Escribí un comentario…","コメントを書く…","写评论…","Scrivi un commento…"],
+  "Motivo de la denuncia": ["Report reason","Motivo de la denuncia","通報理由","举报原因","Motivo della segnalazione"],
+  "Contenido de la novedad": ["News content","Contenido de la novedad","お知らせの内容","公告内容","Contenuto della novità"],
+  "ID de usuario de Discord": ["Discord user ID","ID de usuario de Discord","DiscordユーザーID","Discord 用户 ID","ID utente Discord"],
+  "ID de canal": ["Channel ID","ID de canal","チャンネルID","频道 ID","ID canale"],
+  "ID de rol": ["Role ID","ID de rol","ロールID","角色 ID","ID ruolo"],
+  "ID de bot autorizado": ["Authorised bot ID","ID de bot autorizado","許可されたボットID","授权机器人 ID","ID bot autorizzato"],
+  "ID del canal privado de moderación": ["Private moderation channel ID","ID del canal privado de moderación","モデレーション専用チャンネルID","私密管理频道 ID","ID del canale privato di moderazione"],
+  "ID del canal de texto": ["Text channel ID","ID del canal de texto","テキストチャンネルID","文本频道 ID","ID del canale testuale"],
+  "ID del rol verificado": ["Verified role ID","ID del rol verificado","認証済みロールID","已验证角色 ID","ID del ruolo verificato"],
+  "Palabra o frase": ["Word or phrase","Palabra o frase","単語またはフレーズ","单词或短语","Parola o frase"],
+  "Ej.: canal: #bienvenidas": ["E.g. channel: #welcome","Ej.: canal: #bienvenidas","例：チャンネル: #welcome","例如：频道: #welcome","Es.: canale: #benvenuto"],
+  "Buscar comando, módulo o palabra clave…": ["Search command, module or keyword…","Buscar comando, módulo o palabra clave…","コマンド、モジュール、キーワードを検索…","搜索命令、模块或关键词…","Cerca comando, modulo o parola chiave…"],
+  "Inicio": ["Home","Inicio","ホーム","首页","Home"],
+  "Términos": ["Terms","Términos","規約","条款","Termini"],
 });
 
   const dictionaries = Object.fromEntries(locales.map((locale,index)=>[locale,Object.fromEntries(Object.entries(entries).map(([source,values])=>[source,values[index]]))]));
@@ -3571,11 +3616,11 @@
 
   function applyAttributes(element) {
     if (!element || element.nodeType !== Node.ELEMENT_NODE || shouldSkipAttributes(element)) return;
-    for (const attribute of ["placeholder","title","aria-label","alt","value","content"]) {
+    for (const attribute of ["title","aria-label","alt","content"]) {
       const current = element.getAttribute(attribute);
       if (current) {
-        const next = translateValue(current,true);
-        if (next !== current) { element.setAttribute(attribute,next); if (attribute === "value" && /^(INPUT|BUTTON|OPTION)$/.test(element.tagName)) element.value = next; }
+        const next = translateValue(current,false);
+        if (next !== current) element.setAttribute(attribute,next);
       }
     }
   }
@@ -3640,7 +3685,7 @@
         }
       }
     });
-    observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label","alt","value"]});
+    observer.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["title","aria-label","alt","content"]});
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",start,{once:true});
