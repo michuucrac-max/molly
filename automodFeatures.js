@@ -258,9 +258,12 @@ async function processModerationWave(guild,targetId,type){
  if(!s[definition.enabled])return false;
 
  const entry=await findModerationAuditEntry(guild,targetId,definition);
- const executorId=entry?.executor?.id?String(entry.executor.id):null;
+ // Sin una entrada coincidente no se confirma una acción de moderación:
+ // puede tratarse de una salida voluntaria o un timeout que expiró naturalmente.
+ if(!entry)return false;
+ const executorId=entry.executor?.id?String(entry.executor.id):null;
  if(!executorId){
-  await sendSecurityAlert(guild,"No se pudo identificar una acción de moderación","Molly detectó una acción relacionada con "+definition.label+", pero no pudo identificar al responsable en el registro de auditoría. No se aplicó ninguna sanción automática. Comprueba que Molly tenga el permiso Ver registro de auditoría.","wave-audit-"+type).catch(()=>{});
+  await sendSecurityAlert(guild,"No se pudo identificar una acción de moderación","Molly encontró una acción de "+definition.label+" en la auditoría, pero Discord no indicó quién la ejecutó. No se aplicó ninguna sanción automática. Comprueba que Molly tenga el permiso Ver registro de auditoría.","wave-audit-"+type).catch(()=>{});
   return false;
  }
  if(executorId===String(guild.client.user?.id||""))return true;
