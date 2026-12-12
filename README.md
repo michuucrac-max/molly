@@ -1,8 +1,15 @@
 # Molly
 
-**Versión actual: 0.43.13**
+**Versión actual: 0.43.14**
 
-Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.13 restaura la ejecución de `/dashboard` y mantiene la sincronización de los ajustes administrativos entre los dashboards web y de Discord. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.14 restaura `/purge` y `/purgeall` como comandos independientes y mejora la velocidad de las acciones del dashboard, manteniendo la sincronización de los ajustes administrativos. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+
+## Limpieza independiente y rendimiento del dashboard · 0.43.14
+
+- `/purge cantidad [usuario]` elimina la cantidad indicada de mensajes recientes del canal actual, con filtro opcional por usuario.
+- `/purgeall` revisa y limpia hasta 1.000 mensajes recientes del canal actual.
+- Ambos comandos requieren **Gestionar mensajes** y que Molly pueda ver el canal, leer el historial y gestionar mensajes. Los mensajes con más de 14 días se omiten y cada operación queda registrada.
+- Las acciones del dashboard usan la configuración en memoria y guardan los cambios en una cola ordenada. PostgreSQL se consulta al abrir el panel y con una ventana de caché de cinco segundos, no en cada clic.
 
 ## Comando principal del dashboard · 0.43.13
 
