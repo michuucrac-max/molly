@@ -21,9 +21,9 @@ const defaults={
  botAdditionAction:"alert",botSpamEnabled:false,botSpamMessages:5,botSpamWindowSeconds:8,botSpamAction:"ban",botSpamDeleteDays:1,botSpamInviterAction:"alert",botSpamInviterTimeoutMinutes:60,
  banWaveEnabled:false,banWaveThreshold:8,banWaveWindowSeconds:15,banWaveAction:"alert",
  unbanWaveEnabled:false,unbanWaveThreshold:5,unbanWaveWindowSeconds:20,unbanWaveAction:"alert",
- kickWaveEnabled:false,kickWaveThreshold:5,kickWaveWindowSeconds:20,kickWaveAction:"alert",
- timeoutWaveEnabled:false,timeoutWaveThreshold:5,timeoutWaveWindowSeconds:20,timeoutWaveAction:"alert",
- untimeoutWaveEnabled:false,untimeoutWaveThreshold:5,untimeoutWaveWindowSeconds:20,untimeoutWaveAction:"alert",
+ kickWaveEnabled:false,kickWaveThreshold:5,kickWaveWindowSeconds:20,kickWaveAction:"timeout_actor",
+ timeoutWaveEnabled:false,timeoutWaveThreshold:5,timeoutWaveWindowSeconds:20,timeoutWaveAction:"timeout_actor",
+ untimeoutWaveEnabled:false,untimeoutWaveThreshold:5,untimeoutWaveWindowSeconds:20,untimeoutWaveAction:"timeout_actor",
  waveActorTimeoutMinutes:60
 };
 function settings(id){store.guilds[id]||=structuredClone(defaults);const s=store.guilds[id];for(const [k,v] of Object.entries(defaults))if(s[k]===undefined)s[k]=structuredClone(v);return s;}
