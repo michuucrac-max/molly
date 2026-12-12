@@ -1217,7 +1217,7 @@ function translateDashboardPayload(value,locale,key=""){
  const dictionary=DASHBOARD_LOCALE_TEXT[locale]||DASHBOARD_LOCALE_TEXT["en-GB"];
  if(value&&typeof value.toJSON==="function"){try{value=value.toJSON();}catch{}}
  if(typeof value==="string"){
-  if(["label","placeholder","description","title","name","text","content"].includes(key))return dictionary[value]??value;
+  if(["label","placeholder","description","title","name","text","content","value"].includes(key))return dictionary[value]??value;
   return value;
  }
  if(Array.isArray(value))return value.map(item=>translateDashboardPayload(item,locale,key));
