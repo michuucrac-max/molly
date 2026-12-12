@@ -236,7 +236,7 @@
 
   if (!document.querySelector('script[src*="language-preferences.js"]')) {
     const languageScript = document.createElement("script");
-    languageScript.src = "/language-preferences.js?v=0.43.12";
+    languageScript.src = "/language-preferences.js?v=0.43.13";
     document.head.append(languageScript);
   }
 })();
