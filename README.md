@@ -1,8 +1,8 @@
 # Molly
 
-**Versión actual: 0.43.7**
+**Versión actual: 0.43.8**
 
-Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.7 incorpora una localización compartida para todas las páginas web, amplía las traducciones de los dashboards de Discord y normaliza los nombres y opciones de comandos al inglés británico.
+Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.8 incorpora una localización compartida para todas las páginas web, amplía las traducciones de los dashboards de Discord y mantiene los comandos en inglés británico y amplía la traducción de los textos dinámicos del dashboard.
 
 ## Biblioteca GIF e interacciones
 
