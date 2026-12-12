@@ -1624,7 +1624,7 @@ ${installUrl}
                 return true;
             }
             const destinationRaw = await collectDashboardText(interaction, "Creador de embeds · Canal de publicación: escribe el ID del canal o limpiar para guardar la plantilla sin publicarla todavía.", 20);
-            if (destinationRaw === null) return true;
+            if (destinationRaw === null) { await interaction.editReply({ content: "Creador cancelado o expirado. No se guardaron cambios." }).catch(() => {}); return true; }
             let destination = null;
             if (destinationRaw) {
                 if (!/^\d{17,20}$/.test(destinationRaw)) { await interaction.editReply({ content: "El ID del canal no es válido. No se guardó el embed." }); return true; }
@@ -1633,6 +1633,7 @@ ${installUrl}
             }
             const saved = saveEmbedTemplate(interaction.guildId, draft.name, draft);
             if (!saved) { await interaction.editReply({ content: "No pude guardar la plantilla. Puede que hayas alcanzado el límite de 50 embeds guardados." }); return true; }
+            let publishedSuccessfully = false;
             if (destination) {
                 const published = { ...draft,
                     title: applyInteractionPlaceholders(draft.title, interaction.guild, destination, user, null),
@@ -1640,9 +1641,13 @@ ${installUrl}
                     author: applyInteractionPlaceholders(draft.author, interaction.guild, destination, user, null),
                     footer: applyInteractionPlaceholders(draft.footer, interaction.guild, destination, user, null)
                 };
-                await destination.send({ embeds: [buildDraftEmbed(published)] }).catch(async () => { await interaction.followUp({ content: "La plantilla se guardó, pero no pude publicarla en ese canal. Revisa los permisos de Molly.", ephemeral: true }).catch(() => {}); });
+                try { await destination.send({ embeds: [buildDraftEmbed(published)] }); publishedSuccessfully = true; }
+                catch { await interaction.followUp({ content: "La plantilla se guardó, pero no pude publicarla en ese canal. Revisa los permisos de Molly.", ephemeral: true }).catch(() => {}); }
             }
-            await interaction.editReply({ content: destination ? "Plantilla **" + saved.name + "** guardada y publicada en <#" + destination.id + ">." : "Plantilla **" + saved.name + "** guardada correctamente en la biblioteca de embeds." });
+            const resultMessage = publishedSuccessfully
+                ? "Plantilla **" + saved.name + "** guardada y publicada en <#" + destination.id + ">."
+                : "Plantilla **" + saved.name + "** guardada correctamente en la biblioteca de embeds.";
+            await interaction.editReply({ content: resultMessage });
             return true;
         }
         const messageId = interaction.options.getString("message", true).trim();
