@@ -1536,7 +1536,7 @@ ${installUrl}
             });
             return true;
         }
-        const messageId = interaction.options.getString("mensaje", true).trim();
+        const messageId = interaction.options.getString("message", true).trim();
         if (!/^\d{17,20}$/.test(messageId) || !interaction.channel?.isTextBased()) {
             await interaction.reply({ content: "Pasame el ID de un mensaje válido de este canal.", ephemeral: true });
             return true;
@@ -1553,8 +1553,8 @@ ${installUrl}
             await interaction.reply({ content: "🗑️ Listo, eliminé el embed.", ephemeral: true });
             return true;
         }
-        const title = interaction.options.getString("titulo");
-        const description = interaction.options.getString("descripcion");
+        const title = interaction.options.getString("title");
+        const description = interaction.options.getString("description");
         if (title === null && description === null) {
             await interaction.reply({ content: "Indicá un título o una descripción nueva para editar el embed.", ephemeral: true });
             return true;
