@@ -92,7 +92,7 @@ import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServ
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-0.43.17-embed-chat-flow";
+const BUILD_MARKER = "molly-0.43.18-community-test-welcome-embed";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set(interactionSlashCommands.map(command => String(command.name)));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -864,7 +864,8 @@ client.on(
             (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() || interaction.isModalSubmit()) &&
             (customId.startsWith("molly_dash_") || (interaction.isButton() && customId.startsWith("molly:embed:")));
         const isDashboardCommand =
-            (interaction.isChatInputCommand() && ["dashboard", "automation", "community", "security", "experience", "server", "tools", "tickets", "economy-dashboard", "security-config", "tag-role", "rankup", "interactionrole", "giveaway"].includes(interaction.commandName));
+            (interaction.isChatInputCommand() && ["dashboard", "automation", "community", "security", "experience", "server", "tools", "tickets", "economy-dashboard", "security-config", "tag-role", "rankup", "interactionrole", "giveaway"].includes(interaction.commandName) &&
+             !(interaction.commandName === "community" && interaction.options.getSubcommand(false)));
 
         if (isDashboardComponent || isDashboardCommand) {
             if (await runInteractionHandler("dashboard", handleDashboardInteraction)) return;
