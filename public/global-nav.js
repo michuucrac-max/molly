@@ -234,9 +234,5 @@
     if (document.visibilityState === "visible") refreshAccountProfile();
   });
 
-  if (!document.querySelector('script[src*="language-preferences.js"]')) {
-    const languageScript = document.createElement("script");
-    languageScript.src = "/language-preferences.js?v=0.43.14";
-    document.head.append(languageScript);
-  }
+  document.documentElement.lang = "es";
 })();
