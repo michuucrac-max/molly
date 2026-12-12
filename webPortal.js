@@ -11,7 +11,7 @@ import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEve
 import { getSavedEmbeds, saveEmbedTemplate } from "./embedStorage.js";
 import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "./ticketFeatures.js";
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "./automodFeatures.js";
-import { getModerationDashboardSettings, updateModerationLogChannel } from "./moderationFeatures.js";
+import { getModerationDashboardSettings, updateModerationLogChannel, executeModerationDashboardAction } from "./moderationFeatures.js";
 import { getWebApplicationForm, getWebApplicationSettings, listWebApplicationForms, createWebApplicationForm, updateWebApplicationForm, publishWebApplicationPanel, flushEngagementStorage, submitWebApplication, notifyApplicationResponse, deleteApplicationForm, canManageApplications, canManageApplicationForm } from "./engagementFeatures.js";
 
 const SESSION_KEY = "molly-web-sessions.json";
@@ -1174,6 +1174,21 @@ export function mountWebPortal(app, client) {
     } catch(error) {
       console.error("[MOLLY][DASHBOARD][MODERATION][WRITE]",error);
       return res.status(500).json({error:"No se pudo guardar la configuración de moderación."});
+    }
+  });
+
+
+  app.post("/api/dashboard/:guildId/moderation/actions", requireSession, async (req, res) => {
+    if (!requireCsrf(req, res, req.mollySession)) return;
+    const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
+    if (!guild) return res.status(403).json({ error: "No podés administrar este servidor." });
+    try {
+      const body=req.body||{};
+      const result=await executeModerationDashboardAction(guild,req.mollySession.user.id,String(body.action||""),body);
+      return res.json(result);
+    } catch(error) {
+      console.error("[MOLLY][DASHBOARD][MODERATION][ACTION]",error);
+      return res.status(Number(error.status)||500).json({error:error.message||"No se pudo completar la acción de moderación."});
     }
   });
 
