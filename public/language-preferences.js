@@ -3470,6 +3470,58 @@
     "语言（代码）",
     "Lingua (codice)"
   ]
+  "Información": ["Information","Información","情報","信息","Informazioni"],
+  "Novedades": ["News","Novedades","お知らせ","最新消息","Novità"],
+  "Mi espacio": ["My space","Mi espacio","マイスペース","我的空间","Il mio spazio"],
+  "Mi perfil": ["My profile","Mi perfil","マイプロフィール","我的资料","Il mio profilo"],
+  "Mi dashboard": ["My dashboard","Mi dashboard","マイダッシュボード","我的控制面板","La mia dashboard"],
+  "Donaciones": ["Donations","Donaciones","寄付","捐赠","Donazioni"],
+  "Equipo": ["Team","Equipo","チーム","团队","Team"],
+  "Iniciar sesión con Discord": ["Log in with Discord","Iniciar sesión con Discord","Discordでログイン","使用 Discord 登录","Accedi con Discord"],
+  "Personalizar página": ["Customise page","Personalizar página","ページをカスタマイズ","自定义页面","Personalizza pagina"],
+  "Conectar": ["Connect","Conectar","接続","连接","Collega"],
+  "Desconectar": ["Disconnect","Desconectar","切断","断开连接","Disconnetti"],
+  "Guardar cambios": ["Save changes","Guardar cambios","変更を保存","保存更改","Salva modifiche"],
+  "Cancelar": ["Cancel","Cancelar","キャンセル","取消","Annulla"],
+  "Guardar": ["Save","Guardar","保存","保存","Salva"],
+  "Editar": ["Edit","Editar","編集","编辑","Modifica"],
+  "Eliminar": ["Delete","Eliminar","削除","删除","Elimina"],
+  "Quitar": ["Remove","Quitar","削除","移除","Rimuovi"],
+  "Añadir": ["Add","Añadir","追加","添加","Aggiungi"],
+  "Crear": ["Create","Crear","作成","创建","Crea"],
+  "Publicar": ["Publish","Publicar","公開","发布","Pubblica"],
+  "Enviar": ["Send","Enviar","送信","发送","Invia"],
+  "Volver": ["Back","Volver","戻る","返回","Indietro"],
+  "Continuar": ["Continue","Continuar","続行","继续","Continua"],
+  "Cargando...": ["Loading...","Cargando...","読み込み中...","正在加载...","Caricamento..."],
+  "No disponible": ["Unavailable","No disponible","利用不可","不可用","Non disponibile"],
+  "Configuración": ["Settings","Configuración","設定","设置","Impostazioni"],
+  "Resumen": ["Overview","Resumen","概要","概览","Riepilogo"],
+  "Comunidad": ["Community","Comunidad","コミュニティ","社区","Community"],
+  "Seguridad": ["Security","Seguridad","セキュリティ","安全","Sicurezza"],
+  "Moderación": ["Moderation","Moderación","モデレーション","管理","Moderazione"],
+  "Automatizaciones": ["Automations","Automatizaciones","自動化","自动化","Automazioni"],
+  "Bienvenida": ["Welcome","Bienvenida","ようこそ","欢迎","Benvenuto"],
+  "Despedida": ["Goodbye","Despedida","お別れ","告别","Congedo"],
+  "Tickets": ["Tickets","Tickets","チケット","工单","Ticket"],
+  "Formularios": ["Forms","Formularios","フォーム","表单","Moduli"],
+  "Embeds": ["Embeds","Embeds","埋め込み","嵌入消息","Embed"],
+  "Economía global": ["Global economy","Economía global","グローバル経済","全球经济","Economia globale"],
+  "Perfil del servidor": ["Server profile","Perfil del servidor","サーバープロフィール","服务器资料","Profilo del server"],
+  "Actualizar perfil": ["Update profile","Actualizar perfil","プロフィールを更新","更新资料","Aggiorna profilo"],
+  "Buscar servidores": ["Search servers","Buscar servidores","サーバーを検索","搜索服务器","Cerca server"],
+  "Vista previa": ["Preview","Vista previa","プレビュー","预览","Anteprima"],
+  "Estado": ["Status","Estado","状態","状态","Stato"],
+  "Activo": ["Active","Activo","有効","启用","Attivo"],
+  "Inactivo": ["Inactive","Inactivo","無効","停用","Inattivo"],
+  "Acciones": ["Actions","Acciones","操作","操作","Azioni"],
+  "Nombre": ["Name","Nombre","名前","名称","Nome"],
+  "Descripción": ["Description","Descripción","説明","描述","Descrizione"],
+  "Canal": ["Channel","Canal","チャンネル","频道","Canale"],
+  "Rol": ["Role","Rol","ロール","角色","Ruolo"],
+  "Mensaje": ["Message","Mensaje","メッセージ","消息","Messaggio"],
+  "Tu espacio, a tu manera.": ["Your space, your way.","Tu espacio, a tu manera.","あなたらしいスペース。","打造属于你的空间。","Il tuo spazio, a modo tuo."],
+  "Botón de ejemplo": ["Example button","Botón de ejemplo","サンプルボタン","示例按钮","Pulsante di esempio"],
 });
 
   const dictionaries = Object.fromEntries(locales.map((locale,index)=>[locale,Object.fromEntries(Object.entries(entries).map(([source,values])=>[source,values[index]]))]));
@@ -3485,9 +3537,10 @@
     Object.assign(dictionaries[locale],reverse);
   }
   const languageStorageKey = "molly_web_language_v1";
-  const skipSelector = "script,style,textarea,code,pre,[data-no-translate],[data-user-content],[data-custom-content],[contenteditable='true'],.user-content,.profile-bio,.user-bio,.server-description,.custom-embed-content,.post-content,.post-body,.message-content,.user-generated,.user-text,.comment-content,.chat-message,.feed-content,.fanart-description,.server-card-description";
+  const skipSelector = "script,style,code,pre,[data-no-translate],[data-user-content],[data-custom-content],[contenteditable='true'],.user-content,.profile-bio,.user-bio,.server-description,.custom-embed-content,.post-content,.post-body,.message-content,.user-generated,.user-text,.comment-content,.chat-message,.feed-content,.fanart-description,.server-card-description";
   let activeLocale = "en-GB";
   let dictionary = dictionaries[activeLocale] || {};
+  let translationKeys = Object.keys(dictionary).filter(key=>key.length>2 && dictionary[key] && dictionary[key]!==key).sort((a,b)=>b.length-a.length);
 
   function translateValue(value, exactOnly=false) {
     if (typeof value !== "string" || !value.trim()) return value;
@@ -3495,7 +3548,7 @@
     if (dictionary[source] && dictionary[source] !== source) return value.replace(source,dictionary[source]);
     if (exactOnly) return value;
     let result = value;
-    const keys = Object.keys(dictionary).filter(key=>key.length>2 && dictionary[key] && dictionary[key]!==key).sort((a,b)=>b.length-a.length);
+    const keys = translationKeys;
     for (const key of keys) result = result.split(key).join(dictionary[key]);
     return result;
   }
@@ -3513,10 +3566,10 @@
   function applyAttributes(element) {
     if (!element || element.nodeType !== Node.ELEMENT_NODE || shouldSkip(element)) return;
     for (const attribute of ["placeholder","title","aria-label","alt","value","content"]) {
-      const current = element.getAttribute?.(attribute);
+      const current = element.getAttribute(attribute);
       if (current) {
         const next = translateValue(current,true);
-        if (next !== current) element.setAttribute(attribute,next);
+        if (next !== current) { element.setAttribute(attribute,next); if (attribute === "value" && /^(INPUT|BUTTON|OPTION)$/.test(element.tagName)) element.value = next; }
       }
     }
   }
@@ -3560,6 +3613,7 @@
   async function start() {
     activeLocale = await resolveLocale();
     dictionary = dictionaries[activeLocale] || dictionaries["en-GB"];
+    translationKeys = Object.keys(dictionary).filter(key=>key.length>2 && dictionary[key] && dictionary[key]!==key).sort((a,b)=>b.length-a.length);
     document.documentElement.lang = activeLocale;
     document.documentElement.dataset.language = activeLocale;
     window.MollyI18n = {
