@@ -192,12 +192,12 @@ function panelPayload(guildId, page = "anonymous") {
 
 export const multiServerSlashCommands = [
   new SlashCommandBuilder().setName("social-config")
-    .setDescription("Abrir el panel de mensajes anónimos, respuestas automáticas, museo y roles persistentes")
+    .setDescription("Open the anonymous messages, automatic replies, museum and persistent roles panel.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
-  new SlashCommandBuilder().setName("anonimo")
-    .setDescription("Publicar un mensaje sin mostrar tu nombre en el canal anónimo configurado")
-    .addStringOption(option => option.setName("mensaje").setDescription("Texto que querés publicar anónimamente").setMaxLength(1800).setRequired(true)),
-  new SlashCommandBuilder().setName("sugerencia")
+  new SlashCommandBuilder().setName("anonymous")
+    .setDescription("Post a message anonymously in the configured channel.")
+    .addStringOption(option => option.setName("message").setDescription("Text to post anonymously.").setMaxLength(1800).setRequired(true)),
+  new SlashCommandBuilder().setName("suggestion")
     .setDescription("Enviar una idea o propuesta directamente al equipo de Molly")
     .addStringOption(option => option.setName("idea").setDescription("Tu sugerencia para Molly").setMaxLength(1800).setRequired(true))
 ].map(command => command.toJSON());
@@ -225,7 +225,7 @@ async function publishAnonymous(interaction) {
     await interaction.reply({ content: "El canal de mensajes anónimos ya no existe. Avisale a un administrador.", ephemeral: true });
     return;
   }
-  const body = clip(interaction.options.getString("mensaje", true).trim(), 1800);
+  const body = clip(interaction.options.getString("message", true).trim(), 1800);
   if (!body) {
     await interaction.reply({ content: "Escribí un mensaje antes de enviarlo.", ephemeral: true });
     return;
@@ -426,7 +426,7 @@ export async function handleMultiServerInteraction(interaction) {
       await interaction.reply({ ...panelPayload(interaction.guild.id), ephemeral: true });
       return true;
     }
-    if (interaction.commandName === "anonimo") {
+    if (interaction.commandName === "anonymous") {
       if (!interaction.guild) {
         await interaction.reply({ content: "Este comando solo funciona dentro de un servidor.", ephemeral: true });
         return true;
@@ -434,7 +434,7 @@ export async function handleMultiServerInteraction(interaction) {
       await publishAnonymous(interaction);
       return true;
     }
-    if (interaction.commandName === "sugerencia") {
+    if (interaction.commandName === "suggestion") {
       if (!interaction.guild) {
         await interaction.reply({ content: "Este comando solo funciona dentro de un servidor.", ephemeral: true });
         return true;
