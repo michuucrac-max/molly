@@ -1,8 +1,16 @@
 # Molly
 
-**Versión actual: 0.43.21**
+**Versión actual: 0.43.22**
 
-Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.21 mejora AFK con embeds, avatar y etiqueta [AFK] en el apodo, y permite usar {user.image} como miniatura dinámica en los embeds de eventos. Molly 0.43.20 incorpora `/community test` y simplifica el creador del embed de bienvenida, que se vincula automáticamente y reutiliza una única plantilla. La versión 0.43.16 incorporó pruebas de comunidad y limpieza de mensajes de cualquier antigüedad. La versión anterior amplió AutoMod para detectar olas de baneos, desbaneos, expulsiones, timeouts aplicados y retirados, y permite aplicar un timeout al responsable identificado por la auditoría de Discord. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.22 unifica los creadores de embeds mediante mensajes en el chat y mejora Honeypot con un embed propio y un canal de publicación independiente. La versión 0.43.21 mejoró AFK con embeds, avatar y etiqueta [AFK] en el apodo, y permite usar {user.image} como miniatura dinámica en los embeds de eventos. Molly 0.43.20 incorpora `/community test` y simplifica el creador del embed de bienvenida, que se vincula automáticamente y reutiliza una única plantilla. La versión 0.43.16 incorporó pruebas de comunidad y limpieza de mensajes de cualquier antigüedad. La versión anterior amplió AutoMod para detectar olas de baneos, desbaneos, expulsiones, timeouts aplicados y retirados, y permite aplicar un timeout al responsable identificado por la auditoría de Discord. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+
+## Honeypot y creadores de embeds · 0.43.22
+
+- Honeypot tiene un creador de embed independiente de la biblioteca general. Se edita por mensajes en el chat, no mediante ventanas modales.
+- Puedes elegir el canal señuelo y, por separado, el canal donde Molly publica el aviso. Si cambias el destino, Molly actualiza la publicación y elimina la anterior cuando tiene permisos.
+- El embed de Honeypot admite título, descripción, color, autor, icono, miniatura, imagen y pie.
+- `/embed create` utiliza el mismo flujo por chat: recoge los campos, guarda una plantilla y permite publicarla en un canal de texto elegido.
+- El dashboard web incluye el selector independiente del canal de aviso.
 
 ## AFK y miniaturas dinámicas · 0.43.21
 
