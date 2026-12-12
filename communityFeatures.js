@@ -2880,7 +2880,7 @@ export async function handleGuildMemberAdd(member) {
 
   const verification = config.verification?.[member.guild.id];
   // Assign the configured entry roles immediately, independently of CAPTCHA completion.
-  if (verification?.enabled && Array.isArray(verification.joinRoleIds) && verification.joinRoleIds.length) {
+  if (Array.isArray(verification?.joinRoleIds) && verification.joinRoleIds.length) {
     const botMember = member.guild.members.me;
     if (botMember?.permissions.has(PermissionFlagsBits.ManageRoles)) {
       for (const roleId of [...new Set(verification.joinRoleIds)].slice(0, 25)) {
