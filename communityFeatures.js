@@ -2369,9 +2369,13 @@ export async function createDashboardHoneypotEmbed(interaction) {
   for (const [key, value] of Object.entries(values)) settings["trap" + key[0].toUpperCase() + key.slice(1)] = value;
   saveConfig();
   await flushCommunityStorage();
-  await refreshHoneypotNotice(interaction.guild, settings);
+  if (settings.trapChannelId) {
+    await refreshHoneypotNotice(interaction.guild, settings);
+    await interaction.followUp({ content: "Embed de Honeypot guardado y actualizado en el canal de aviso configurado.", ephemeral: true }).catch(() => {});
+  } else {
+    await interaction.followUp({ content: "Embed de Honeypot guardado. Selecciona primero el canal trampa para que Molly pueda publicar el aviso.", ephemeral: true }).catch(() => {});
+  }
   await interaction.editReply({ embeds: [dashboardEmbed("security", interaction.guild.id)], components: dashboardRows(interaction.guild.id, "security", "honeypot_dashboard") }).catch(() => {});
-  await interaction.followUp({ content: "Embed de Honeypot guardado y publicado en el canal de aviso configurado.", ephemeral: true }).catch(() => {});
   return true;
 }
 
