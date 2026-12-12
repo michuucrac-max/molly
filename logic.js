@@ -1604,35 +1604,35 @@ ${installUrl}
             ];
             for (const field of fields) {
                 const value = await collectDashboardText(interaction, field.prompt, field.max);
-                if (value === null) return true;
+                if (value === null) { await interaction.editReply({ content: "Creador cancelado o expirado. No se guardaron cambios." }).catch(() => {}); return true; }
                 if (field.key === "color") {
                     const color = String(value || "").replace(/^#/, "");
                     if (color && !/^[0-9a-fA-F]{6}$/.test(color)) {
-                        await interaction.followUp({ content: "El color debe ser hexadecimal de seis caracteres. No se guardó el embed.", ephemeral: true });
+                        await interaction.editReply({ content: "El color debe ser hexadecimal de seis caracteres. No se guardó el embed." });
                         return true;
                     }
                     draft.color = color || "E8A8D8";
                 } else if (["authorIcon","thumbnail","image"].includes(field.key)) {
                     if (!value) continue;
                     try { const url = new URL(value); if (url.protocol !== "https:") throw new Error(); draft[field.key] = url.toString(); }
-                    catch { await interaction.followUp({ content: "Las imágenes e iconos deben usar URL HTTPS válidas. No se guardó el embed.", ephemeral: true }); return true; }
+                    catch { await interaction.editReply({ content: "Las imágenes e iconos deben usar URL HTTPS válidas. No se guardó el embed." }); return true; }
                 } else if (field.key === "name") draft.name = value.trim() || draft.title.slice(0,80) || "Embed de Molly";
                 else draft[field.key] = value;
             }
             if (!draft.title && !draft.description && !draft.author && !draft.thumbnail && !draft.image) {
-                await interaction.followUp({ content: "El embed necesita un título, descripción, autor, miniatura o imagen. No se guardó.", ephemeral: true });
+                await interaction.editReply({ content: "El embed necesita un título, descripción, autor, miniatura o imagen. No se guardó." });
                 return true;
             }
             const destinationRaw = await collectDashboardText(interaction, "Creador de embeds · Canal de publicación: escribe el ID del canal o limpiar para guardar la plantilla sin publicarla todavía.", 20);
             if (destinationRaw === null) return true;
             let destination = null;
             if (destinationRaw) {
-                if (!/^\d{17,20}$/.test(destinationRaw)) { await interaction.followUp({ content: "El ID del canal no es válido. No se guardó el embed.", ephemeral: true }); return true; }
+                if (!/^\d{17,20}$/.test(destinationRaw)) { await interaction.editReply({ content: "El ID del canal no es válido. No se guardó el embed." }); return true; }
                 destination = await interaction.guild.channels.fetch(destinationRaw).catch(() => null);
-                if (!destination?.isTextBased() || destination.type === 2) { await interaction.followUp({ content: "El canal debe ser un canal de texto de este servidor. No se guardó el embed.", ephemeral: true }); return true; }
+                if (!destination?.isTextBased() || destination.type === 2) { await interaction.editReply({ content: "El canal debe ser un canal de texto de este servidor. No se guardó el embed." }); return true; }
             }
             const saved = saveEmbedTemplate(interaction.guildId, draft.name, draft);
-            if (!saved) { await interaction.followUp({ content: "No pude guardar la plantilla. Puede que hayas alcanzado el límite de 50 embeds guardados.", ephemeral: true }); return true; }
+            if (!saved) { await interaction.editReply({ content: "No pude guardar la plantilla. Puede que hayas alcanzado el límite de 50 embeds guardados." }); return true; }
             if (destination) {
                 const published = { ...draft,
                     title: applyInteractionPlaceholders(draft.title, interaction.guild, destination, user, null),
@@ -1640,9 +1640,9 @@ ${installUrl}
                     author: applyInteractionPlaceholders(draft.author, interaction.guild, destination, user, null),
                     footer: applyInteractionPlaceholders(draft.footer, interaction.guild, destination, user, null)
                 };
-                await destination.send({ embeds: [buildDraftEmbed(published)] });
+                await destination.send({ embeds: [buildDraftEmbed(published)] }).catch(async () => { await interaction.followUp({ content: "La plantilla se guardó, pero no pude publicarla en ese canal. Revisa los permisos de Molly.", ephemeral: true }).catch(() => {}); });
             }
-            await interaction.followUp({ content: destination ? "Plantilla **" + saved.name + "** guardada y publicada en <#" + destination.id + ">." : "Plantilla **" + saved.name + "** guardada correctamente en la biblioteca de embeds.", ephemeral: true });
+            await interaction.editReply({ content: destination ? "Plantilla **" + saved.name + "** guardada y publicada en <#" + destination.id + ">." : "Plantilla **" + saved.name + "** guardada correctamente en la biblioteca de embeds." });
             return true;
         }
         const messageId = interaction.options.getString("message", true).trim();
