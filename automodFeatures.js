@@ -19,14 +19,28 @@ const defaults={
  raidEnabled:false,raidThreshold:8,raidWindowSeconds:20,raidAccountAgeHours:24,raidAction:"alert",raidTimeoutMinutes:10,
  unverifiedBotAction:"alert",allowedBotIds:[],
  botAdditionAction:"alert",botSpamEnabled:false,botSpamMessages:5,botSpamWindowSeconds:8,botSpamAction:"ban",botSpamDeleteDays:1,botSpamInviterAction:"alert",botSpamInviterTimeoutMinutes:60,
- banWaveEnabled:false,banWaveThreshold:8,banWaveWindowSeconds:15,banWaveAction:"alert",
- unbanWaveEnabled:false,unbanWaveThreshold:5,unbanWaveWindowSeconds:20,unbanWaveAction:"alert",
+ banWaveEnabled:false,banWaveThreshold:8,banWaveWindowSeconds:15,banWaveAction:"timeout_actor",
+ unbanWaveEnabled:false,unbanWaveThreshold:5,unbanWaveWindowSeconds:20,unbanWaveAction:"timeout_actor",
  kickWaveEnabled:false,kickWaveThreshold:5,kickWaveWindowSeconds:20,kickWaveAction:"timeout_actor",
  timeoutWaveEnabled:false,timeoutWaveThreshold:5,timeoutWaveWindowSeconds:20,timeoutWaveAction:"timeout_actor",
  untimeoutWaveEnabled:false,untimeoutWaveThreshold:5,untimeoutWaveWindowSeconds:20,untimeoutWaveAction:"timeout_actor",
  waveActorTimeoutMinutes:60
 };
-function settings(id){store.guilds[id]||=structuredClone(defaults);const s=store.guilds[id];for(const [k,v] of Object.entries(defaults))if(s[k]===undefined)s[k]=structuredClone(v);return s;}
+function settings(id){
+ store.guilds[id]||=structuredClone(defaults);
+ const s=store.guilds[id];
+ for(const [k,v] of Object.entries(defaults))if(s[k]===undefined)s[k]=structuredClone(v);
+ let migrated=false;
+ if(s.wavePolicyVersion!==1){
+  for(const key of ["banWaveAction","unbanWaveAction","kickWaveAction","timeoutWaveAction","untimeoutWaveAction"]){
+   if(!s[key]||s[key]==="alert")s[key]="timeout_actor";
+  }
+  s.wavePolicyVersion=1;
+  migrated=true;
+ }
+ if(migrated)save().catch(error=>console.warn("[MOLLY][AUTOMOD] No se pudo guardar la política de olas actualizada:",error.message));
+ return s;
+}
 export function getAutoModerationDashboardSettings(guildId){return structuredClone(settings(String(guildId)));}
 export async function updateAutoModerationDashboardSettings(guildId,patch){
  const s=settings(String(guildId));
