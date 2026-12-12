@@ -1205,6 +1205,673 @@ const DASHBOARD_LOCALE_TEXT={
     "1 · Cambiar sección del dashboard": "1 · Cambia sezione della dashboard"
   }
 };
+const DASHBOARD_EXTRA_TRANSLATIONS={
+  "Verificación de Molly": [
+    "Molly verification",
+    "Molly認証",
+    "Molly 验证",
+    "Verifica Molly"
+  ],
+  "Título del embed": [
+    "Embed title",
+    "埋め込みタイトル",
+    "嵌入标题",
+    "Titolo dell'embed"
+  ],
+  "Descripción": [
+    "Description",
+    "説明",
+    "描述",
+    "Descrizione"
+  ],
+  "Canal donde se publicará el evento": [
+    "Channel where the event will be posted",
+    "イベントの投稿先チャンネル",
+    "活动发布频道",
+    "Canale in cui verrà pubblicato l'evento"
+  ],
+  "Rol que se mencionará (opcional)": [
+    "Role to mention (optional)",
+    "メンションするロール（任意）",
+    "要提及的身份组（可选）",
+    "Ruolo da menzionare (facoltativo)"
+  ],
+  "Selecciona qué parte del mensaje quieres editar": [
+    "Choose which part of the message to edit",
+    "編集するメッセージの部分を選択",
+    "选择要编辑的消息部分",
+    "Scegli quale parte del messaggio modificare"
+  ],
+  "Seleccionar canal donde se publicarán": [
+    "Select the channel where posts will be published",
+    "投稿先チャンネルを選択",
+    "选择发布频道",
+    "Seleziona il canale in cui pubblicare"
+  ],
+  "Selecciona una categoría": [
+    "Choose a category",
+    "カテゴリーを選択",
+    "选择类别",
+    "Scegli una categoria"
+  ],
+  "Economía": [
+    "Economy",
+    "経済",
+    "经济",
+    "Economia"
+  ],
+  "Español (Latinoamérica)": [
+    "Spanish (Latin America)",
+    "スペイン語（ラテンアメリカ）",
+    "西班牙语（拉丁美洲）",
+    "Spagnolo (America Latina)"
+  ],
+  "Qué quieres configurar": [
+    "What would you like to configure?",
+    "何を設定しますか？",
+    "要配置什么？",
+    "Che cosa vuoi configurare?"
+  ],
+  "4 · Rol que recibirá el aviso": [
+    "4 · Role to receive the notice",
+    "4 · 通知を受け取るロール",
+    "4 · 接收通知的身份组",
+    "4 · Ruolo che riceverà l'avviso"
+  ],
+  "Editar recordatorio automático": [
+    "Edit automatic reminder",
+    "自動リマインダーを編集",
+    "编辑自动提醒",
+    "Modifica promemoria automatico"
+  ],
+  "2 · Configurar economía": [
+    "2 · Configure economy",
+    "2 · 経済を設定",
+    "2 · 配置经济功能",
+    "2 · Configura economia"
+  ],
+  "CAPTCHA y verificación": [
+    "CAPTCHA and verification",
+    "CAPTCHAと認証",
+    "CAPTCHA 与验证",
+    "CAPTCHA e verifica"
+  ],
+  "Roles automáticos": [
+    "Automatic roles",
+    "自動ロール",
+    "自动身份组",
+    "Ruoli automatici"
+  ],
+  "Método, vigencia e intentos": [
+    "Method, validity and attempts",
+    "方法、有効期間、試行回数",
+    "方式、有效期和尝试次数",
+    "Metodo, validità e tentativi"
+  ],
+  "Canal de verificación": [
+    "Verification channel",
+    "認証チャンネル",
+    "验证频道",
+    "Canale di verifica"
+  ],
+  "Duración del rol temporal": [
+    "Temporary role duration",
+    "一時ロールの期間",
+    "临时身份组时长",
+    "Durata del ruolo temporaneo"
+  ],
+  "Acción del Honeypot": [
+    "Honeypot action",
+    "Honeypotのアクション",
+    "Honeypot 操作",
+    "Azione Honeypot"
+  ],
+  "Roles por reacción": [
+    "Reaction roles",
+    "リアクションロール",
+    "反应身份组",
+    "Ruoli tramite reazioni"
+  ],
+  "Centro de seguridad y moderación": [
+    "Security and moderation centre",
+    "セキュリティとモデレーションセンター",
+    "安全与管理中心",
+    "Centro sicurezza e moderazione"
+  ],
+  "Selecciona qué parte quieres configurar": [
+    "Choose which section to configure",
+    "設定する項目を選択",
+    "选择要配置的部分",
+    "Scegli la sezione da configurare"
+  ],
+  "Abrir centro de seguridad y moderación": [
+    "Open security and moderation centre",
+    "セキュリティとモデレーションセンターを開く",
+    "打开安全与管理中心",
+    "Apri il centro sicurezza e moderazione"
+  ],
+  "Selecciona una acción": [
+    "Choose an action",
+    "操作を選択",
+    "选择操作",
+    "Scegli un'azione"
+  ],
+  "Elegí qué debe hacer el Honeypot": [
+    "Choose what the Honeypot should do",
+    "Honeypotの動作を選択",
+    "选择 Honeypot 应执行的操作",
+    "Scegli cosa deve fare Honeypot"
+  ],
+  "Elegí cómo se enviará la bienvenida": [
+    "Choose how the welcome message will be sent",
+    "ウェルカムメッセージの送信方法を選択",
+    "选择欢迎消息的发送方式",
+    "Scegli come verrà inviato il messaggio di benvenuto"
+  ],
+  "Pública": [
+    "Public",
+    "公開",
+    "公开",
+    "Pubblica"
+  ],
+  "Selecciona el rol que se mencionará": [
+    "Choose the role to mention",
+    "メンションするロールを選択",
+    "选择要提及的身份组",
+    "Seleziona il ruolo da menzionare"
+  ],
+  "Selecciona el método CAPTCHA": [
+    "Choose the CAPTCHA method",
+    "CAPTCHA方式を選択",
+    "选择 CAPTCHA 方法",
+    "Seleziona il metodo CAPTCHA"
+  ],
+  "Código privado": [
+    "Private code",
+    "プライベートコード",
+    "私密代码",
+    "Codice privato"
+  ],
+  "Operación matemática": [
+    "Math challenge",
+    "計算チャレンジ",
+    "数学挑战",
+    "Sfida matematica"
+  ],
+  "Desafío con botones": [
+    "Button challenge",
+    "ボタンチャレンジ",
+    "按钮挑战",
+    "Sfida con pulsanti"
+  ],
+  "5 · Elegí el rol": [
+    "5 · Choose the role",
+    "5 · ロールを選択",
+    "5 · 选择身份组",
+    "5 · Scegli il ruolo"
+  ],
+  "Editar duración": [
+    "Edit duration",
+    "期間を編集",
+    "编辑时长",
+    "Modifica durata"
+  ],
+  "🛡️ AutoMod de Discord · Acción detectada": [
+    "🛡️ Discord AutoMod · Action detected",
+    "🛡️ Discord AutoMod · アクションを検出",
+    "🛡️ Discord AutoMod · 检测到操作",
+    "🛡️ Discord AutoMod · Azione rilevata"
+  ],
+  "🚀 ¡Bump confirmado!": [
+    "🚀 Bump confirmed!",
+    "🚀 Bumpを確認しました！",
+    "🚀 已确认 bump！",
+    "🚀 Bump confermato!"
+  ],
+  "🔐 Verificación de Molly": [
+    "🔐 Molly verification",
+    "🔐 Molly認証",
+    "🔐 Molly 验证",
+    "🔐 Verifica Molly"
+  ],
+  "Molly · Roles por reacción": [
+    "Molly · Reaction roles",
+    "Molly · リアクションロール",
+    "Molly · 反应身份组",
+    "Molly · Ruoli tramite reazioni"
+  ],
+  "Seleccioná qué querés hacer": [
+    "Choose what you want to do",
+    "実行する操作を選択",
+    "选择要执行的操作",
+    "Scegli cosa vuoi fare"
+  ],
+  "Seleccioná una acción": [
+    "Choose an action",
+    "操作を選択",
+    "选择操作",
+    "Scegli un'azione"
+  ],
+  "Seleccioná un canal de texto": [
+    "Choose a text channel",
+    "テキストチャンネルを選択",
+    "选择文字频道",
+    "Scegli un canale di testo"
+  ],
+  "Seleccioná una regla": [
+    "Choose a rule",
+    "ルールを選択",
+    "选择规则",
+    "Scegli una regola"
+  ],
+  "Escribe el ID del canal donde se publicará el sorteo.": [
+    "Enter the ID of the channel where the giveaway will be posted.",
+    "抽選を投稿するチャンネルIDを入力",
+    "输入发布抽奖的频道 ID。",
+    "Inserisci l'ID del canale in cui verrà pubblicato il giveaway."
+  ],
+  "duración en minutos": [
+    "duration in minutes",
+    "分単位の期間",
+    "持续时间（分钟）",
+    "durata in minuti"
+  ],
+  "Escribe la duración (1 a 10080 minutos).": [
+    "Enter the duration (1–10,080 minutes).",
+    "期間を入力（1～10,080分）",
+    "输入时长（1–10,080 分钟）。",
+    "Inserisci la durata (1–10.080 minuti)."
+  ],
+  "Escribe el ID del mensaje del sorteo que querés finalizar.": [
+    "Enter the ID of the giveaway message you want to end.",
+    "終了する抽選メッセージのIDを入力",
+    "输入要结束的抽奖消息 ID。",
+    "Inserisci l'ID del messaggio del giveaway da terminare."
+  ],
+  "Escribe el mensaje que se publicará al recibir una plantilla. Placeholders: {alliance}, {allianceName}, {allianceLink}, {allianceInvite}, {allianceDescription}, {allianceWebsite}, {allianceCategory}, {allianceLanguage}, {allianceTags}, {allianceOwner}, {allianceOwnerName}, {allianceOwnerId}, {allianceMembers}, {allianceMemberCount}, {allianceRole}, {allianceSubmittedBy}, {allianceServerId}, {allianceServerName}, {allianceChannel}, {allianceStatus}, {allianceCreatedAt}, {allianceDate}.": [
+    "Enter the message to post when a template is received. Placeholders: {alliance}, {allianceName}, {allianceLink}, {allianceInvite}, {allianceDescription}, {allianceWebsite}, {allianceCategory}, {allianceLanguage}, {allianceTags}, {allianceOwner}, {allianceOwnerName}, {allianceOwnerId}, {allianceMembers}, {allianceMemberCount}, {allianceRole}, {allianceSubmittedBy}, {allianceServerId}, {allianceServerName}, {allianceChannel}, {allianceStatus}, {allianceCreatedAt}, {allianceDate}.",
+    "テンプレート受信時に投稿するメッセージを入力してください。プレースホルダー：{alliance}、{allianceName}、{allianceLink}、{allianceInvite}、{allianceDescription}、{allianceWebsite}、{allianceCategory}、{allianceLanguage}、{allianceTags}、{allianceOwner}、{allianceOwnerName}、{allianceOwnerId}、{allianceMembers}、{allianceMemberCount}、{allianceRole}、{allianceSubmittedBy}、{allianceServerId}、{allianceServerName}、{allianceChannel}、{allianceStatus}、{allianceCreatedAt}、{allianceDate}。",
+    "Inserisci il messaggio da pubblicare quando viene ricevuto un modello. Segnaposto: {alliance}, {allianceName}, {allianceLink}, {allianceInvite}, {allianceDescription}, {allianceWebsite}, {allianceCategory}, {allianceLanguage}, {allianceTags}, {allianceOwner}, {allianceOwnerName}, {allianceOwnerId}, {allianceMembers}, {allianceMemberCount}, {allianceRole}, {allianceSubmittedBy}, {allianceServerId}, {allianceServerName}, {allianceChannel}, {allianceStatus}, {allianceCreatedAt}, {allianceDate}."
+  ],
+  "título del embed": [
+    "embed title",
+    "埋め込みタイトル",
+    "嵌入标题",
+    "titolo dell'embed"
+  ],
+  "Escribe el título del embed. Puedes usar los mismos placeholders.": [
+    "Enter the embed title. The same placeholders are supported.",
+    "埋め込みタイトルを入力してください。同じプレースホルダーが使えます。",
+    "输入嵌入标题。支持相同的占位符。",
+    "Inserisci il titolo dell'embed. Sono supportati gli stessi segnaposto."
+  ],
+  "descripción del embed": [
+    "embed description",
+    "埋め込み説明",
+    "嵌入描述",
+    "descrizione dell'embed"
+  ],
+  "Escribe la descripción del embed. Puedes usar los mismos placeholders.": [
+    "Enter the embed description. The same placeholders are supported.",
+    "埋め込み説明を入力してください。同じプレースホルダーが使えます。",
+    "输入嵌入描述。支持相同的占位符。",
+    "Inserisci la descrizione dell'embed. Sono supportati gli stessi segnaposto."
+  ],
+  "¿Qué mensajes deben activar la reacción?": [
+    "Which messages should trigger the reaction?",
+    "どのメッセージでリアクションしますか？",
+    "哪些消息会触发回应？",
+    "Quali messaggi devono attivare la reazione?"
+  ],
+  "Mensajes con imágenes": [
+    "Messages with images",
+    "画像付きメッセージ",
+    "包含图片的消息",
+    "Messaggi con immagini"
+  ],
+  "Seleccioná un rol": [
+    "Choose a role",
+    "ロールを選択",
+    "选择身份组",
+    "Scegli un ruolo"
+  ],
+  "Escribe el ID del mensaje al que se vinculará el emoji.": [
+    "Enter the ID of the message to link the emoji to.",
+    "絵文字を紐付けるメッセージIDを入力してください。",
+    "输入要关联表情的消息 ID。",
+    "Inserisci l'ID del messaggio a cui associare l'emoji."
+  ],
+  "Escribe el emoji que los miembros deberán reaccionar.": [
+    "Enter the emoji members must react with.",
+    "メンバーがリアクションする絵文字を入力してください。",
+    "输入成员需要回应的表情。",
+    "Inserisci l'emoji a cui i membri dovranno reagire."
+  ],
+  "Cantidad de mensajes válidos necesarios (1 a 50000). Actual: ": [
+    "Number of valid messages required (1–50,000). Current: ",
+    "必要な有効メッセージ数（1～50,000）。現在：",
+    "所需有效消息数量（1–50,000）。当前：",
+    "Numero di messaggi validi richiesti (1–50.000). Attuale: "
+  ],
+  "ID del rol que se asignará al alcanzar el objetivo.": [
+    "ID of the role to assign when the goal is reached.",
+    "目標達成時に付与するロールID",
+    "达到目标时分配的身份组 ID。",
+    "ID del ruolo da assegnare al raggiungimento dell'obiettivo."
+  ],
+  "ID del rol que se retirará al alcanzar el objetivo. Escribe limpiar si no quieres retirar ninguno.": [
+    "ID of the role to remove when the goal is reached. Type clear to remove none.",
+    "目標達成時に削除するロールID。削除しない場合はclearと入力してください。",
+    "达到目标时移除的身份组 ID。如不移除，请输入 clear。",
+    "ID del ruolo da rimuovere al raggiungimento dell'obiettivo. Scrivi clear per non rimuoverne nessuno."
+  ],
+  "duración": [
+    "duration",
+    "期間",
+    "时长",
+    "durata"
+  ],
+  "Escribe la duración en minutos (1 a 10080).": [
+    "Enter the duration in minutes (1–10,080).",
+    "期間を分で入力してください（1～10,080）。",
+    "输入时长（分钟）（1–10,080）。",
+    "Inserisci la durata in minuti (1–10.080)."
+  ],
+  "días": [
+    "days",
+    "日数",
+    "天数",
+    "giorni"
+  ],
+  "Escribe los días de historial al banear (0 a 7). Actual: ": [
+    "Enter the number of message history days to delete when banning (0–7). Current: ",
+    "BAN時に削除するメッセージ履歴の日数（0～7）。現在：",
+    "封禁时删除的消息历史天数（0–7）。当前：",
+    "Inserisci i giorni di cronologia da eliminare al ban (0–7). Attuale: "
+  ],
+  "Escribe la duración del rol temporal en minutos (1 a 43200).": [
+    "Enter the temporary role duration in minutes (1–43,200).",
+    "一時ロールの期間を分で入力してください（1～43,200）。",
+    "输入临时身份组时长（分钟）（1–43,200）。",
+    "Inserisci la durata del ruolo temporaneo in minuti (1–43.200)."
+  ],
+  "título": [
+    "title",
+    "タイトル",
+    "标题",
+    "titolo"
+  ],
+  "Escribe el título del embed (o «limpiar»).": [
+    "Enter the embed title (or “clear”).",
+    "埋め込みタイトルを入力してください（または「clear」）。",
+    "输入嵌入标题（或“clear”）。",
+    "Inserisci il titolo dell'embed (oppure “clear”)."
+  ],
+  "descripción": [
+    "description",
+    "説明",
+    "描述",
+    "descrizione"
+  ],
+  "Escribe la descripción del embed (o «limpiar»).": [
+    "Enter the embed description (or “clear”).",
+    "埋め込み説明を入力してください（または「clear」）。",
+    "输入嵌入描述（或“clear”）。",
+    "Inserisci la descrizione dell'embed (oppure “clear”)."
+  ],
+  "Molly · Centro de seguridad y moderación": [
+    "Molly · Security and moderation centre",
+    "Molly · セキュリティとモデレーションセンター",
+    "Molly · 安全与管理中心",
+    "Molly · Centro sicurezza e moderazione"
+  ],
+  "máximo de menciones": [
+    "maximum mentions",
+    "最大メンション数",
+    "最大提及数量",
+    "numero massimo di menzioni"
+  ],
+  "Escribe el máximo de menciones permitido (1 a 20). Actual: ": [
+    "Enter the maximum number of mentions allowed (1–20). Current: ",
+    "許可する最大メンション数（1～20）を入力してください。現在：",
+    "输入允许的最大提及数量（1–20）。当前：",
+    "Inserisci il numero massimo di menzioni consentite (1–20). Attuale: "
+  ],
+  "Escribe la ventana de detección de spam en segundos (3 a 30). Actual: ": [
+    "Enter the spam detection window in seconds (3–30). Current: ",
+    "スパム検出時間（3～30秒）を入力してください。現在：",
+    "输入垃圾消息检测时间窗口（3–30 秒）。当前：",
+    "Inserisci la finestra di rilevamento spam in secondi (3–30). Attuale: "
+  ],
+  "Escribe cuántas entradas activan la alerta anti-raid (3 a 30). Actual: ": [
+    "Enter the number of joins that trigger the anti-raid alert (3–30). Current: ",
+    "アンチレイド警告を発動する参加人数（3～30）を入力してください。現在：",
+    "输入触发反突袭警报的加入人数（3–30）。当前：",
+    "Inserisci il numero di ingressi che attiva l'allerta anti-raid (3–30). Attuale: "
+  ],
+  "Escribe la duración del timeout en minutos (1 a 40320).": [
+    "Enter the timeout duration in minutes (1–40,320).",
+    "タイムアウトの期間を分で入力してください（1～40,320）。",
+    "输入超时时长（分钟）（1–40,320）。",
+    "Inserisci la durata del timeout in minuti (1–40.320)."
+  ],
+  "Escribe los días de mensajes que se borrarán (0 a 7).": [
+    "Enter the number of days of messages to delete (0–7).",
+    "削除するメッセージの日数を入力してください（0～7）。",
+    "输入要删除消息的天数（0–7）。",
+    "Inserisci i giorni di messaggi da eliminare (0–7)."
+  ],
+  "Escribe el nuevo apodo (máximo 32 caracteres).": [
+    "Enter the new nickname (up to 32 characters).",
+    "新しいニックネームを入力してください（最大32文字）。",
+    "输入新昵称（最多 32 个字符）。",
+    "Inserisci il nuovo soprannome (massimo 32 caratteri)."
+  ],
+  "Cambiar número inicial": [
+    "Change starting number",
+    "開始番号を変更",
+    "更改起始数字",
+    "Modifica numero iniziale"
+  ],
+  "Escribe el dato que contará: members, humans, bots, bans o role.": [
+    "Enter the data to count: members, humans, bots, bans or role.",
+    "カウントするデータを入力してください：members、humans、bots、bans、role。",
+    "输入要统计的数据：members、humans、bots、bans 或 role。",
+    "Inserisci il dato da contare: members, humans, bots, bans o role."
+  ],
+  "ID de categoría": [
+    "Category ID",
+    "カテゴリーID",
+    "类别 ID",
+    "ID categoria"
+  ],
+  "Escribe el ID de la categoría (o «limpiar» para no usar una).": [
+    "Enter the category ID (or “clear” to use none).",
+    "カテゴリーIDを入力してください（使用しない場合は「clear」）。",
+    "输入类别 ID（或输入“clear”表示不使用）。",
+    "Inserisci l'ID della categoria (oppure “clear” per non usarne una)."
+  ],
+  "número inicial": [
+    "starting number",
+    "開始番号",
+    "起始数字",
+    "numero iniziale"
+  ],
+  "Escribe el número inicial del juego de conteo (1 a 1.000.000).": [
+    "Enter the starting number for the counting game (1–1,000,000).",
+    "カウントゲームの開始番号を入力してください（1～1,000,000）。",
+    "输入计数游戏的起始数字（1–1,000,000）。",
+    "Inserisci il numero iniziale del gioco di conteggio (1–1.000.000)."
+  ],
+  "🎟️ Molly • Configuración de tickets": [
+    "🎟️ Molly · Ticket settings",
+    "🎟️ Molly · チケット設定",
+    "🎟️ Molly · 工单设置",
+    "🎟️ Molly · Impostazioni ticket"
+  ],
+  "Categoría de tickets": [
+    "Ticket category",
+    "チケットカテゴリー",
+    "工单类别",
+    "Categoria ticket"
+  ],
+  "3 · Selecciona una categoría": [
+    "3 · Choose a category",
+    "3 · カテゴリーを選択",
+    "3 · 选择类别",
+    "3 · Scegli una categoria"
+  ],
+  "🎨 Diseñar panel": [
+    "🎨 Design the panel",
+    "🎨 パネルをデザイン",
+    "🎨 设计面板",
+    "🎨 Progetta il pannello"
+  ],
+  "🎟️ Diseñar ticket": [
+    "🎟️ Design the ticket",
+    "🎟️ チケットをデザイン",
+    "🎟️ 设计工单",
+    "🎟️ Progetta il ticket"
+  ],
+  "Escribe una descripción breve. Actual: ": [
+    "Enter a brief description. Current: ",
+    "簡単な説明を入力してください。現在：",
+    "输入简短描述。当前：",
+    "Inserisci una breve descrizione. Attuale: "
+  ],
+  "Escribe el título del embed (o «limpiar»). Actual: ": [
+    "Enter the embed title (or “clear”). Current: ",
+    "埋め込みタイトルを入力してください（または「clear」）。現在：",
+    "输入嵌入标题（或“clear”）。当前：",
+    "Inserisci il titolo dell'embed (oppure “clear”). Attuale: "
+  ],
+  "Escribe la descripción del embed (o «limpiar»). Actual: ": [
+    "Enter the embed description (or “clear”). Current: ",
+    "埋め込み説明を入力してください（または「clear」）。現在：",
+    "输入嵌入描述（或“clear”）。当前：",
+    "Inserisci la descrizione dell'embed (oppure “clear”). Attuale: "
+  ],
+  "Cuéntanos brevemente tu situación": [
+    "Briefly describe your situation",
+    "状況を簡単に説明してください",
+    "请简要说明你的情况",
+    "Descrivi brevemente la tua situazione"
+  ],
+  "Explica qué necesitas y añade los detalles importantes...": [
+    "Explain what you need and add any important details…",
+    "必要なことと重要な詳細を記入してください…",
+    "说明你的需求并补充重要细节…",
+    "Spiega di cosa hai bisogno e aggiungi i dettagli importanti…"
+  ],
+  "⭐ Valoración de ticket": [
+    "⭐ Ticket rating",
+    "⭐ チケット評価",
+    "⭐ 工单评价",
+    "⭐ Valutazione ticket"
+  ],
+  "Escribe el título del formulario. Actual: ": [
+    "Enter the form title. Current: ",
+    "フォームのタイトルを入力してください。現在：",
+    "输入表单标题。当前：",
+    "Inserisci il titolo del modulo. Attuale: "
+  ],
+  "Escribe la descripción del formulario.": [
+    "Enter the form description.",
+    "フォームの説明を入力してください。",
+    "输入表单描述。",
+    "Inserisci la descrizione del modulo."
+  ],
+  "Corazón del servidor": [
+    "Heart of the server",
+    "サーバーの中心",
+    "服务器核心",
+    "Cuore del server"
+  ],
+  "Escribe el mensaje que se publicará cuando alguien entre mediante una invitación.": [
+    "Enter the message to post when someone joins through an invite.",
+    "招待リンクから参加した人に投稿するメッセージを入力してください。",
+    "输入有人通过邀请加入时要发布的消息。",
+    "Inserisci il messaggio da pubblicare quando qualcuno entra tramite un invito."
+  ],
+  "Escribe el mensaje que se publicará cuando alguien salga del servidor.": [
+    "Enter the message to post when someone leaves the server.",
+    "サーバーから退出した人に投稿するメッセージを入力してください。",
+    "输入有人离开服务器时要发布的消息。",
+    "Inserisci il messaggio da pubblicare quando qualcuno lascia il server."
+  ],
+  "Mensajes anónimos": [
+    "Anonymous messages",
+    "匿名メッセージ",
+    "匿名消息",
+    "Messaggi anonimi"
+  ],
+  "Respuestas automáticas": [
+    "Automatic replies",
+    "自動返信",
+    "自动回复",
+    "Risposte automatiche"
+  ],
+  "Elegí el módulo que querés configurar": [
+    "Choose the module to configure",
+    "設定するモジュールを選択",
+    "选择要配置的模块",
+    "Scegli il modulo da configurare"
+  ],
+  "Elegí el canal de mensajes anónimos": [
+    "Choose the anonymous messages channel",
+    "匿名メッセージ用チャンネルを選択",
+    "选择匿名消息频道",
+    "Scegli il canale dei messaggi anonimi"
+  ],
+  "Añadir regla": [
+    "Add rule",
+    "ルールを追加",
+    "添加规则",
+    "Aggiungi regola"
+  ],
+  "Seleccioná una regla para eliminar": [
+    "Choose a rule to delete",
+    "削除するルールを選択",
+    "选择要删除的规则",
+    "Scegli una regola da eliminare"
+  ],
+  "2 · Canal donde se expondrán": [
+    "2 · Channel where they will be displayed",
+    "2 · 表示するチャンネル",
+    "2 · 展示频道",
+    "2 · Canale in cui verranno mostrati"
+  ],
+  "Elegí hasta 5 autoroles": [
+    "Choose up to 5 self-assignable roles",
+    "セルフロールを最大5つ選択",
+    "最多选择 5 个自助身份组",
+    "Scegli fino a 5 ruoli autoassegnabili"
+  ],
+  "Elegí hasta 5 permroles": [
+    "Choose up to 5 persistent roles",
+    "永続ロールを最大5つ選択",
+    "最多选择 5 个持久身份组",
+    "Scegli fino a 5 ruoli permanenti"
+  ],
+  "Escribe el mensaje exacto que activará la respuesta automática.": [
+    "Enter the exact message that will trigger the automatic reply.",
+    "自動返信を起動する正確なメッセージを入力してください。",
+    "输入触发自动回复的准确消息。",
+    "Inserisci il messaggio esatto che attiverà la risposta automatica."
+  ],
+  "Escribe la respuesta que Molly publicará. Puedes incluir menciones.": [
+    "Enter the reply Molly will post. Mentions are supported.",
+    "Mollyが投稿する返信を入力してください。メンションを含められます。",
+    "输入 Molly 将发布的回复。可以包含提及。",
+    "Inserisci la risposta che Molly pubblicherà. Puoi includere menzioni."
+  ]
+};
+for(const [source,translations] of Object.entries(DASHBOARD_EXTRA_TRANSLATIONS)){
+ DASHBOARD_LOCALE_TEXT["en-GB"][source]=translations[0];
+ DASHBOARD_LOCALE_TEXT["ja-JP"][source]=translations[1];
+ DASHBOARD_LOCALE_TEXT["zh-CN"][source]=translations[2];
+ DASHBOARD_LOCALE_TEXT["it-IT"][source]=translations[3];
+}
 const DASHBOARD_ENGLISH_TO_SPANISH=(()=>{
  const reverse=Object.create(null),ambiguous=new Set();
  for(const [source,english] of Object.entries(DASHBOARD_LOCALE_TEXT["en-GB"]||{})){
