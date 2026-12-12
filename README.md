@@ -1,8 +1,14 @@
 # Molly
 
-**Versión actual: 0.43.17**
+**Versión actual: 0.43.18**
 
-Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.17 corrige la ruta principal del creador de embeds para que solicite cada campo directamente en el chat, con cancelar y limpiar. La versión 0.43.16 incorporó pruebas de comunidad y limpieza de mensajes de cualquier antigüedad. La versión anterior amplió AutoMod para detectar olas de baneos, desbaneos, expulsiones, timeouts aplicados y retirados, y permite aplicar un timeout al responsable identificado por la auditoría de Discord. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.18 incorpora `/community test` y simplifica el creador del embed de bienvenida, que se vincula automáticamente y reutiliza una única plantilla. La versión 0.43.16 incorporó pruebas de comunidad y limpieza de mensajes de cualquier antigüedad. La versión anterior amplió AutoMod para detectar olas de baneos, desbaneos, expulsiones, timeouts aplicados y retirados, y permite aplicar un timeout al responsable identificado por la auditoría de Discord. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+
+## Pruebas de comunidad y bienvenida rápida · 0.43.18
+
+- `/community test event` permite probar bienvenida, despedida, boost, bienvenida privada y registros. También se mantiene `/community-test event` como alias.
+- Al crear el embed de bienvenida desde el editor, Molly solicita los campos directamente por chat, sin pedir un nombre de plantilla, y lo vincula automáticamente.
+- Las siguientes ediciones reutilizan la misma plantilla de bienvenida en lugar de crear copias.
 
 ## Creador de embeds por chat · 0.43.17\n\n- El botón principal ya no abre el editor antiguo con formularios.\n- Molly pide título, descripción, color, autor, iconos, miniatura, imagen, pie y nombre de plantilla mediante mensajes sucesivos en el canal.\n- Escribe **cancelar** en cualquier paso para salir o **limpiar** para dejar vacío el campo actual.\n\n## Creador de embeds, pruebas y limpieza completa · 0.43.16
 
