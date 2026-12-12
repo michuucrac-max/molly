@@ -1605,11 +1605,13 @@ export function mountWebPortal(app, client) {
     const body=req.body||{},patch={};
     if(body.action!==undefined)patch.action=String(body.action);
     if(body.banDeleteDays!==undefined)patch.banDeleteDays=Number(body.banDeleteDays);
-    if(body.channelId!==undefined){
-      const id=String(body.channelId||"");
+    for(const key of ["embedTitle","embedDescription","embedColor","embedAuthor","embedAuthorIcon","embedThumbnail","embedImage","embedFooter"])if(body[key]!==undefined)patch[key]=String(body[key]||"");
+    for(const [bodyKey,patchKey] of [["channelId","channelId"],["noticeChannelId","noticeChannelId"]]){
+      if(body[bodyKey]===undefined)continue;
+      const id=String(body[bodyKey]||"");
       if(id&&!snowflake(id))return res.status(400).json({error:"El ID del canal no es válido."});
-      if(id){const channel=await guild.channels.fetch(id).catch(()=>null);if(!channel?.isTextBased()||channel.type===ChannelType.GuildVoice)return res.status(400).json({error:"Honeypot necesita un canal de texto de este servidor."});}
-      patch.channelId=id;
+      if(id){const channel=await guild.channels.fetch(id).catch(()=>null);if(!channel||channel.type!==ChannelType.GuildText)return res.status(400).json({error:"Honeypot necesita canales de texto de este servidor."});}
+      patch[patchKey]=id;
     }
     try{
       const settings=await updateWebHoneypotSettings(guild.id,patch);
