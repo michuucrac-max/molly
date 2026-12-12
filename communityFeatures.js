@@ -266,24 +266,46 @@ export function getWebHoneypotSettings(guildId) {
   const settings = config.security?.[String(guildId)] || {};
   return {
     channelId: settings.trapChannelId || "",
+    noticeChannelId: settings.trapNoticeDestinationId || settings.trapChannelId || "",
     action: ["ban","delete"].includes(settings.trapAction) ? settings.trapAction : "ban",
-    banDeleteDays: Math.max(0, Math.min(7, Number(settings.banDeleteDays) || 0))
+    banDeleteDays: Math.max(0, Math.min(7, Number(settings.banDeleteDays) || 0)),
+    embedTitle: settings.trapEmbedTitle || "",
+    embedDescription: settings.trapEmbedDescription || "",
+    embedColor: settings.trapEmbedColor || "E7A1A1",
+    embedAuthor: settings.trapEmbedAuthor || "",
+    embedAuthorIcon: settings.trapEmbedAuthorIcon || "",
+    embedThumbnail: settings.trapEmbedThumbnail || "",
+    embedImage: settings.trapEmbedImage || "",
+    embedFooter: settings.trapEmbedFooter || ""
   };
 }
 export async function updateWebHoneypotSettings(guildId, patch = {}) {
   const id = String(guildId), current = getWebHoneypotSettings(id);
   const next = { ...current };
   if (patch.channelId !== undefined) next.channelId = String(patch.channelId || "");
+  if (patch.noticeChannelId !== undefined) next.noticeChannelId = String(patch.noticeChannelId || "");
   if (patch.action !== undefined) next.action = String(patch.action);
   if (patch.banDeleteDays !== undefined) next.banDeleteDays = Number(patch.banDeleteDays);
+  for (const key of ["embedTitle","embedDescription","embedColor","embedAuthor","embedAuthorIcon","embedThumbnail","embedImage","embedFooter"]) {
+    if (patch[key] !== undefined) next[key] = String(patch[key] || "");
+  }
   if (next.channelId && !/^\d{17,20}$/.test(next.channelId)) throw new Error("El canal Honeypot no es válido.");
+  if (next.noticeChannelId && !/^\d{17,20}$/.test(next.noticeChannelId)) throw new Error("El canal de publicación del aviso no es válido.");
   if (!["ban","delete"].includes(next.action)) throw new Error("Selecciona una acción válida para Honeypot.");
   if (!Number.isInteger(next.banDeleteDays) || next.banDeleteDays < 0 || next.banDeleteDays > 7) throw new Error("Los días de historial deben estar entre 0 y 7.");
+  if (next.embedColor && !/^#?[0-9a-fA-F]{6}$/.test(next.embedColor)) throw new Error("El color del embed debe ser hexadecimal de seis caracteres.");
+  for (const key of ["embedAuthorIcon","embedThumbnail","embedImage"]) {
+    if (!next[key]) continue;
+    let valid = false; try { valid = new URL(next[key]).protocol === "https:"; } catch {}
+    if (!valid) throw new Error("Las imágenes del embed deben usar URL HTTPS válidas.");
+  }
   config.security ||= {};
   config.security[id] ||= {};
   config.security[id].trapChannelId = next.channelId;
+  config.security[id].trapNoticeDestinationId = next.noticeChannelId;
   config.security[id].trapAction = next.action;
   config.security[id].banDeleteDays = next.banDeleteDays;
+  for (const key of ["embedTitle","embedDescription","embedColor","embedAuthor","embedAuthorIcon","embedThumbnail","embedImage","embedFooter"]) config.security[id]["trap" + key[0].toUpperCase() + key.slice(1)] = next[key];
   
   saveConfig();
   await flushCommunityStorage();
@@ -2309,6 +2331,50 @@ function dashboardEmbed(section = "general", guildId = null) {
   return embed;
 }
 
+export async function createDashboardHoneypotEmbed(interaction) {
+  if (!interaction.guild || !isAdmin(interaction.member)) {
+    await interaction.reply({ content: "Necesitas Gestionar servidor para editar el embed de Honeypot.", ephemeral: true }).catch(() => {});
+    return true;
+  }
+  const fields = [
+    { key: "embedTitle", prompt: "Honeypot · Título: escribe el título del aviso o limpiar para usar el título predeterminado.", max: 256 },
+    { key: "embedDescription", prompt: "Honeypot · Descripción: escribe el contenido del aviso o limpiar para usar la descripción automática.", max: 4000 },
+    { key: "embedColor", prompt: "Honeypot · Color: escribe un hexadecimal de seis caracteres, por ejemplo #E7A1A1, o limpiar para usar el color predeterminado.", max: 7 },
+    { key: "embedAuthor", prompt: "Honeypot · Autor: escribe el autor o limpiar para omitirlo.", max: 256 },
+    { key: "embedAuthorIcon", prompt: "Honeypot · Icono del autor: escribe una URL HTTPS o limpiar para omitirlo.", max: 1000 },
+    { key: "embedThumbnail", prompt: "Honeypot · Miniatura: escribe una URL HTTPS o limpiar para omitirla.", max: 1000 },
+    { key: "embedImage", prompt: "Honeypot · Imagen: escribe una URL HTTPS o limpiar para omitirla.", max: 1000 },
+    { key: "embedFooter", prompt: "Honeypot · Pie: escribe el texto del pie o limpiar para usar el predeterminado.", max: 2048 }
+  ];
+  const values = {};
+  for (const field of fields) {
+    const value = await collectDashboardText(interaction, field.prompt, field.max);
+    if (value === null) return true;
+    values[field.key] = value;
+  }
+  const color = String(values.embedColor || "").replace(/^#/, "") || "E7A1A1";
+  if (!/^[0-9a-f]{6}$/i.test(color)) {
+    await interaction.followUp({ content: "El color debe tener seis caracteres hexadecimales. No se guardaron los cambios.", ephemeral: true }).catch(() => {});
+    return true;
+  }
+  for (const key of ["embedAuthorIcon", "embedThumbnail", "embedImage"]) {
+    if (!values[key]) continue;
+    let valid = false; try { valid = new URL(values[key]).protocol === "https:"; } catch {}
+    if (!valid) {
+      await interaction.followUp({ content: "Las imágenes e iconos deben usar URL HTTPS válidas. No se guardaron los cambios.", ephemeral: true }).catch(() => {});
+      return true;
+    }
+  }
+  const settings = guildSettings("security", interaction.guild.id);
+  for (const [key, value] of Object.entries(values)) settings["trap" + key[0].toUpperCase() + key.slice(1)] = value;
+  saveConfig();
+  await flushCommunityStorage();
+  await refreshHoneypotNotice(interaction.guild, settings);
+  await interaction.editReply({ embeds: [dashboardEmbed("security", interaction.guild.id)], components: dashboardRows(interaction.guild.id, "security", "honeypot_dashboard") }).catch(() => {});
+  await interaction.followUp({ content: "Embed de Honeypot guardado y publicado en el canal de aviso configurado.", ephemeral: true }).catch(() => {});
+  return true;
+}
+
 export async function createDashboardSavedEmbed(interaction, prefix = null) {
   const guildId = interaction.guild.id;
   if (!["welcome", "welcomeDm", "goodbye", "boost"].includes(prefix)) {
@@ -2450,7 +2516,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       const groupsByTarget = {
         captcha_settings:"captcha",verification_channel:"captcha",verification_role:"captcha",
         verification_temp_role:"captcha",verification_final_role:"captcha",verification_remove_role:"captcha",verification_duration:"captcha",
-        trap:"honeypot",trap_action:"honeypot",trap_days:"honeypot",
+        trap:"honeypot",trap_action:"honeypot",trap_days:"honeypot",trap_notice:"honeypot",
         tagrole_role:"roles",tagrole_disable:"roles",activity_roles:"roles",interaction_roles:"roles",
         automod_logs:"automod",security_center:"automod"
       };
@@ -2553,7 +2619,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
     );
     const securitySubtargets = {
       captcha: [{label:"Método, vigencia e intentos",value:"captcha_settings"},{label:"Canal de verificación",value:"verification_channel"},{label:"Rol de verificado",value:"verification_role"},{label:"Rol temporal al entrar",value:"verification_temp_role"},{label:"Rol final al vencer",value:"verification_final_role"},{label:"Rol que se quita al verificar",value:"verification_remove_role"},{label:"Duración del rol temporal",value:"verification_duration"}],
-      honeypot: [{label:"Canal trampa",value:"trap"},{label:"Acción del Honeypot",value:"trap_action"},{label:"Historial eliminado al banear",value:"trap_days"}],
+      honeypot: [{label:"Canal trampa",value:"trap"},{label:"Canal donde publicar el aviso",value:"trap_notice"},{label:"Acción del Honeypot",value:"trap_action"},{label:"Historial eliminado al banear",value:"trap_days"}],
       roles: [{label:"Rol por etiqueta del servidor",value:"tagrole_role"},{label:"Desactivar rol por etiqueta",value:"tagrole_disable"},{label:"Roles por actividad",value:"activity_roles"},{label:"Roles por reacción",value:"interaction_roles"}],
       automod: [{label:"Canal de registros de AutoMod",value:"automod_logs"},{label:"Acciones administrativas y seguridad",value:"security_center"}]
     };
@@ -2575,6 +2641,10 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
         .setCustomId("molly_dash_security_subtarget:" + group)
         .setPlaceholder("Selecciona qué parte quieres configurar")
         .addOptions(securitySubtargets[group] || []));
+      if (group === "honeypot") {
+        const createRow = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dashboard_open_honeypot_embed").setLabel("Crear / editar embed del aviso").setStyle(ButtonStyle.Primary));
+        return [categorySelect, row, createRow];
+      }
       return [categorySelect, row];
     }
     if(category==="community"&&target==="alliances")return [categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),...allianceDashboardRows(guildId)];
@@ -2625,7 +2695,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       return [categorySelect, targetRow, row, createEmbedRow];
     }
     const channelRow = new ActionRowBuilder().addComponents(
-      new ChannelSelectMenuBuilder().setCustomId("molly_dash_channel:"+target).setPlaceholder("Selecciona el canal").setChannelTypes(ChannelType.GuildText).setDisabled(roleTarget || !["welcome","goodbye","boost","logs","rankup","thoughts","trap","verification_channel","automod_logs"].includes(target))
+      new ChannelSelectMenuBuilder().setCustomId("molly_dash_channel:"+target).setPlaceholder("Selecciona el canal").setChannelTypes(ChannelType.GuildText).setDisabled(roleTarget || !["welcome","goodbye","boost","logs","rankup","thoughts","trap","trap_notice","verification_channel","automod_logs"].includes(target))
     );
     const eventRoleRow = new ActionRowBuilder().addComponents(
       new RoleSelectMenuBuilder().setCustomId("molly_dash_event_role:"+target).setPlaceholder("Selecciona el rol que se mencionará").setDisabled(!roleTarget)
@@ -2824,29 +2894,41 @@ function guildSettings(bucket, guildId) {
 }
 async function publishHoneypotNotice(guild, settings) {
   if (!settings?.trapChannelId) return;
-  const channel = await guild.channels.fetch(settings.trapChannelId).catch(() => null);
+  const destinationId = settings.trapNoticeDestinationId || settings.trapChannelId;
+  const channel = await guild.channels.fetch(destinationId).catch(() => null);
   if (!channel?.isTextBased()) return;
   const action = settings.trapAction || "ban";
-  const description = action === "ban"
-    ? "No escribas mensajes en este canal. Cualquier miembro sin permisos de moderación que envíe un mensaje aquí será baneado automáticamente."
-    : "No escribas mensajes en este canal. Los mensajes enviados aquí serán eliminados automáticamente.";
-  const embed = new EmbedBuilder().setColor(0xE7A1A1).setTitle("⚠️ Canal protegido por Honeypot")
-    .setDescription(description)
-    .addFields({ name: "Usuarios baneados", value: String(Number(getGuildState(guild.id).honeypotBans) || 0), inline: true })
-    .setFooter({ text: "Molly • Seguridad del servidor" });
+  const warning = action === "ban"
+    ? "Cualquier miembro sin permisos de moderación que escriba en el canal señuelo será baneado automáticamente."
+    : "Los mensajes de miembros sin permisos de moderación enviados al canal señuelo serán eliminados automáticamente.";
+  const rawColor = String(settings.trapEmbedColor || "E7A1A1").replace(/^#/, "");
+  const color = /^[0-9a-f]{6}$/i.test(rawColor) ? Number.parseInt(rawColor, 16) : 0xE7A1A1;
+  const embed = new EmbedBuilder().setColor(color)
+    .setTitle(String(settings.trapEmbedTitle || "⚠️ Canal protegido por Honeypot").slice(0, 256))
+    .setDescription(String(settings.trapEmbedDescription || warning).slice(0, 4096))
+    .addFields(
+      { name: "Canal trampa", value: "<#" + settings.trapChannelId + ">", inline: true },
+      { name: "Usuarios baneados", value: String(Number(getGuildState(guild.id).honeypotBans) || 0), inline: true }
+    )
+    .setFooter({ text: String(settings.trapEmbedFooter || "Molly • Seguridad del servidor").slice(0, 2048) });
+  if (settings.trapEmbedAuthor) embed.setAuthor({ name: String(settings.trapEmbedAuthor).slice(0, 256), ...(settings.trapEmbedAuthorIcon ? { iconURL: settings.trapEmbedAuthorIcon } : {}) });
+  if (settings.trapEmbedThumbnail) embed.setThumbnail(settings.trapEmbedThumbnail);
+  if (settings.trapEmbedImage) embed.setImage(settings.trapEmbedImage);
+  const previousChannelId = settings.trapNoticeChannelId || "";
   let notice = null;
-  if (settings.trapNoticeChannelId === channel.id && settings.trapNoticeMessageId) {
+  if (settings.trapNoticeMessageId && previousChannelId === channel.id) {
     notice = await channel.messages.fetch(settings.trapNoticeMessageId).catch(() => null);
+  } else if (settings.trapNoticeMessageId && previousChannelId && previousChannelId !== channel.id) {
+    const previousChannel = await guild.channels.fetch(previousChannelId).catch(() => null);
+    const previousNotice = previousChannel?.isTextBased() ? await previousChannel.messages.fetch(settings.trapNoticeMessageId).catch(() => null) : null;
+    await previousNotice?.delete().catch(() => {});
   }
+  if (notice) await notice.edit({ embeds: [embed] }).catch(() => {});
+  else notice = await channel.send({ embeds: [embed] }).catch(error => { console.error("[MOLLY] No pude publicar el aviso Honeypot:", error.message); return null; });
   if (notice) {
-    await notice.edit({ embeds: [embed] }).catch(() => {});
-  } else {
-    notice = await channel.send({ embeds: [embed] }).catch(() => null);
-    if (notice) {
-      settings.trapNoticeChannelId = channel.id;
-      settings.trapNoticeMessageId = notice.id;
-      saveConfig();
-    }
+    settings.trapNoticeChannelId = channel.id;
+    settings.trapNoticeMessageId = notice.id;
+    saveConfig();
   }
 }
 async function refreshHoneypotNotice(guild, settings) {
@@ -4218,6 +4300,10 @@ export async function handleDashboardInteraction(interaction) {
     else{const botId=values.bot.trim();if(!/^\d{17,20}$/.test(botId)){await interaction.followUp({content:"El ID del bot de bump debe tener entre 17 y 20 dígitos.",ephemeral:true}).catch(()=>{});return true;}config.bump.reminderMinutes=minutes;config.bump.message=message.slice(0,1800);config.bump.botId=botId;}
     saveConfig();const returnCategory=target==="bump"?"server":"general";await interaction.editReply({embeds:[dashboardEmbed(returnCategory,interaction.guild.id)],components:dashboardRows(interaction.guild.id,returnCategory,target==="bump"?"bump":"revival")}).catch(()=>{});await interaction.followUp({content:"Configuración guardada.",ephemeral:true}).catch(()=>{});return true;
   }
+  if (interaction.isButton() && interaction.customId === "molly_dashboard_open_honeypot_embed") {
+    await createDashboardHoneypotEmbed(interaction);
+    return true;
+  }
   if (interaction.isButton() && interaction.customId === "molly_dashboard_open_embed") {
     await createDashboardSavedEmbed(interaction);
     return true;
@@ -4399,7 +4485,7 @@ export async function handleDashboardInteraction(interaction) {
     }
     const validGroups = {
       captcha: ["captcha_settings","verification_channel","verification_role","verification_temp_role","verification_final_role","verification_remove_role","verification_duration"],
-      honeypot: ["trap","trap_action","trap_days"],
+      honeypot: ["trap","trap_action","trap_days","trap_notice"],
       roles: ["tagrole_role","tagrole_disable","activity_roles","interaction_roles"],
       automod: ["automod_logs","security_center"]
     };
@@ -4459,7 +4545,12 @@ export async function handleDashboardInteraction(interaction) {
       const settings = guildSettings("security", interaction.guild.id);
       const previousTrapId = settings.trapChannelId || null;
       settings.trapChannelId = channelId;
+      if (!settings.trapNoticeDestinationId) settings.trapNoticeDestinationId = channelId;
       if (previousTrapId !== channelId) await publishHoneypotNotice(interaction.guild, settings);
+    } else if (target === "trap_notice") {
+      const settings = guildSettings("security", interaction.guild.id);
+      settings.trapNoticeDestinationId = channelId;
+      await publishHoneypotNotice(interaction.guild, settings);
     } else if (target === "automod_logs") {
       const settings = guildSettings("security", interaction.guild.id);
       settings.autoModLogChannelId = channelId;
