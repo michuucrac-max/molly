@@ -117,7 +117,7 @@ function buildDraftEmbed(draft) {
     const embed = new EmbedBuilder().setColor(Number.parseInt((draft.color || "E8A8D8").replace(/^#/, ""), 16) || 0xE8A8D8);
     if (draft.title) embed.setTitle(draft.title.slice(0, 256));
     if (draft.description) embed.setDescription(draft.description.slice(0, 4096));
-    if (!draft.title && !draft.description) embed.setDescription("Usá los botones para completar tu embed.");
+    if (!draft.title && !draft.description) embed.setDescription("Use the buttons to complete your embed.");
     if (draft.image) embed.setImage(draft.image);
     return embed;
 }
@@ -1325,13 +1325,13 @@ export async function handleCommand(
     if (["placeholders", "placeholder", "variables"].includes(normalized)) {
         const embed = new EmbedBuilder()
             .setTitle("🧩 Molly • Placeholders")
-            .setDescription("Podés usar estas variables en mensajes automáticos y textos compatibles. Molly las reemplaza al enviar el mensaje.")
+            .setDescription("You can use these variables in automatic messages and supported text. Molly replaces them when the message is sent.")
             .addFields(
-                { name: "{server}", value: "Nombre del servidor", inline: true },
-                { name: "{memberCount}", value: "Cantidad de miembros", inline: true },
-                { name: "{channel}", value: "Canal donde se envía el mensaje", inline: true },
-                { name: "{date}", value: "Fecha actual", inline: true },
-                { name: "{time}", value: "Hora actual", inline: true },
+                { name: "{server}", value: "Server name", inline: true },
+                { name: "{memberCount}", value: "Member count", inline: true },
+                { name: "{channel}", value: "Channel where the message is sent", inline: true },
+                { name: "{date}", value: "Current date", inline: true },
+                { name: "{time}", value: "Current time", inline: true },
                 { name: "{role}", value: "Mención del rol configurado", inline: true },
                 { name: "{member}", value: "Mención del miembro", inline: true },
                 { name: "{user}", value: "Alias de {member}", inline: true },
