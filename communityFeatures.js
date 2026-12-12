@@ -1205,16 +1205,26 @@ const DASHBOARD_LOCALE_TEXT={
     "1 · Cambiar sección del dashboard": "1 · Cambia sezione della dashboard"
   }
 };
+const DASHBOARD_ENGLISH_TO_SPANISH=(()=>{
+ const reverse=Object.create(null),ambiguous=new Set();
+ for(const [source,english] of Object.entries(DASHBOARD_LOCALE_TEXT["en-GB"]||{})){
+  if(typeof english!=="string"||!english||english===source)continue;
+  if(Object.prototype.hasOwnProperty.call(reverse,english)){ambiguous.add(english);continue;}
+  reverse[english]=source;
+ }
+ for(const value of ambiguous)delete reverse[value];
+ return reverse;
+})();
 function translateDashboardText(value,locale="en-GB"){
- const dictionary=DASHBOARD_LOCALE_TEXT[locale]||DASHBOARD_LOCALE_TEXT["en-GB"];let result=String(value??"");
- for(const [source,translated] of Object.entries(dictionary).sort((a,b)=>b[0].length-a[0].length))if(source)result=result.split(source).join(translated);
+ const dictionary=locale==="es-419"?DASHBOARD_ENGLISH_TO_SPANISH:(DASHBOARD_LOCALE_TEXT[locale]||DASHBOARD_LOCALE_TEXT["en-GB"]);let result=String(value??"");
+ for(const [source,translated] of Object.entries(dictionary).sort((a,b)=>b[0].length-a[0].length))if(source&&translated)result=result.split(source).join(translated);
  return result;
 }
 
 function dashboardLocale(guildId){return config.guildLanguages?.[String(guildId)]||"en-GB";}
 export function getDashboardLocale(guildId){return dashboardLocale(guildId);}
 function translateDashboardPayload(value,locale,key=""){
- const dictionary=DASHBOARD_LOCALE_TEXT[locale]||DASHBOARD_LOCALE_TEXT["en-GB"];
+ const dictionary=locale==="es-419"?DASHBOARD_ENGLISH_TO_SPANISH:(DASHBOARD_LOCALE_TEXT[locale]||DASHBOARD_LOCALE_TEXT["en-GB"]);
  if(value&&typeof value.toJSON==="function"){try{value=value.toJSON();}catch{}}
  if(typeof value==="string"){
   if(["label","placeholder","description","title","name","text","content","value"].includes(key))return dictionary[value]??value;
@@ -1235,7 +1245,7 @@ export function localiseDashboardInteraction(interaction){
  const guildId=interaction?.guildId;
  if(!guildId)return;
  const locale=dashboardLocale(guildId);
- if(locale==="es-419")return;
+ 
  for(const method of ["reply","update","editReply","followUp","showModal"]){
   const original=interaction[method];
   if(typeof original!=="function"||interaction["__mollyLocalised_"+method])continue;
