@@ -3512,7 +3512,7 @@
 
   function applyAttributes(element) {
     if (!element || element.nodeType !== Node.ELEMENT_NODE || shouldSkip(element)) return;
-    for (const attribute of ["placeholder","title","aria-label","alt","value"]) {
+    for (const attribute of ["placeholder","title","aria-label","alt","value","content"]) {
       const current = element.getAttribute?.(attribute);
       if (current) {
         const next = translateValue(current,true);
@@ -3567,6 +3567,7 @@
       translate(value){ return translateValue(String(value ?? "")); },
       refresh(root=document.body){ walk(root); }
     };
+    walk(document.head);
     walk(document.body);
     const observer = new MutationObserver(records => {
       for (const record of records) {
