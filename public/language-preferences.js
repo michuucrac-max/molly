@@ -2259,6 +2259,485 @@
 
   Object.assign(entries, {"Una compañera para tu servidor":["A companion for your server","Una compañera para tu servidor","あなたのサーバーのパートナー","陪伴你的服务器","Una compagna per il tuo server"],"Conocé Molly: una bot de Discord que reúne herramientas de administración, organización y entretenimiento para que tu comunidad tenga todo lo que necesita en un mismo lugar.":["Meet Molly: a Discord bot bringing together administration, organisation and entertainment tools so your community has everything it needs in one place.","Conocé Molly: una bot de Discord que reúne herramientas de administración, organización y entretenimiento para que tu comunidad tenga todo lo que necesita en un mismo lugar.","Mollyは、管理、整理、エンターテインメントのツールをひとつにまとめ、コミュニティに必要な機能を提供するDiscordボットです。","认识 Molly：一款整合管理、组织和娱乐工具的 Discord 机器人，让你的社区在一个地方拥有所需功能。","Scopri Molly: un bot Discord che riunisce strumenti di gestione, organizzazione e intrattenimento per offrire alla tua community tutto ciò di cui ha bisogno."],"✨ Hecha con cariño":["✨ Made with care","✨ Hecha con cariño","✨ 心を込めて制作","✨ 用心打造","✨ Realizzata con cura"],"Un conjunto de herramientas para ayudarte a administrar tu servidor y crear un espacio más organizado, activo y divertido.":["A set of tools to help you manage your server and create a more organised, active and enjoyable space.","Un conjunto de herramientas para ayudarte a administrar tu servidor y crear un espacio más organizado, activo y divertido.","サーバーを管理し、より整理され、活発で楽しい場所を作るためのツールです。","一套帮助你管理服务器并打造更有序、更活跃、更有趣空间的工具。","Un insieme di strumenti per gestire il tuo server e creare uno spazio più organizzato, attivo e divertente."],"Moderación y seguridad":["Moderation and security","Moderación y seguridad","モデレーションとセキュリティ","管理与安全","Moderazione e sicurezza"],"Herramientas de administración, moderación y compatibilidad con los eventos de AutoMod de Discord.":["Administration and moderation tools, with support for Discord AutoMod events.","Herramientas de administración, moderación y compatibilidad con los eventos de AutoMod de Discord.","管理・モデレーションツールとDiscord AutoModイベントへの対応。","管理和审核工具，并兼容 Discord AutoMod 事件。","Strumenti di amministrazione e moderazione, compatibili con gli eventi AutoMod di Discord."],"Organizá consultas y solicitudes mediante un sistema de soporte con interacciones.":["Organise enquiries and requests through an interactive support system.","Organizá consultas y solicitudes mediante un sistema de soporte con interacciones.","インタラクティブなサポートシステムで問い合わせや申請を整理できます。","通过交互式支持系统整理咨询和请求。","Organizza domande e richieste tramite un sistema di assistenza interattivo."],"Economía y trabajos":["Economy and jobs","Economía y trabajos","経済と仕事","经济与工作","Economia e lavori"],"Una experiencia de economía con saldo, trabajos y opciones para participar.":["An economy experience with balances, jobs and ways to take part.","Una experiencia de economía con saldo, trabajos y opciones para participar.","残高や仕事、参加できるアクティビティを備えた経済システムです。","包含余额、工作和参与活动选项的经济系统。","Un sistema economico con saldo, lavori e varie attività."],"Perfiles sociales, experiencia y herramientas que acompañan la actividad de los miembros.":["Social profiles, experience and tools that support member activity.","Perfiles sociales, experiencia y herramientas que acompañan la actividad de los miembros.","メンバーの活動を支えるソーシャルプロフィール、経験値、各種ツール。","社交资料、经验值和辅助成员活动的工具。","Profili social, esperienza e strumenti per accompagnare l'attività dei membri."],"Un panel de configuración con controles para que el equipo administre las funciones disponibles.":["A settings dashboard with controls for your team to manage the available features.","Un panel de configuración con controles para que el equipo administre las funciones disponibles.","チームが利用可能な機能を管理できる設定ダッシュボードです。","提供设置控制面板，方便团队管理可用功能。","Un pannello di configurazione con controlli per gestire le funzioni disponibili."],"Configurá herramientas de comunidad, mensajes y utilidades desde los sistemas disponibles.":["Configure community tools, messages and utilities using the available systems.","Configurá herramientas de comunidad, mensajes y utilidades desde los sistemas disponibles.","利用可能なシステムからコミュニティツール、メッセージ、ユーティリティを設定できます。","通过可用系统配置社区工具、消息和实用功能。","Configura strumenti community, messaggi e utilità tramite i sistemi disponibili."],"Un poquito sobre mí":["A little about me","Un poquito sobre mí","私について","关于我","Qualcosa su di me"],"Más que una bot, una compañera.":["More than a bot, a companion.","Más que una bot, una compañera.","単なるボットではなく、パートナーです。","不只是机器人，更是伙伴。","Più di un bot, una compagna."],"Molly está pensada para reunir funciones útiles en una experiencia sencilla y agradable. Queremos que configurar tu servidor sea más cómodo y que tengas herramientas para acompañar a tu comunidad en el día a día.":["Molly brings useful features together in a simple, pleasant experience. We want server setup to feel easier and give you tools to support your community every day.","Molly está pensada para reunir funciones útiles en una experiencia sencilla y agradable. Queremos que configurar tu servidor sea más cómodo y que tengas herramientas para acompañar a tu comunidad en el día a día.","Mollyは便利な機能をシンプルで使いやすい体験にまとめます。サーバー設定を簡単にし、日々のコミュニティ運営を支えるツールを提供します。","Molly 将实用功能整合到简单友好的体验中。我们希望服务器配置更轻松，并提供日常管理社区所需的工具。","Molly riunisce funzioni utili in un'esperienza semplice e piacevole. Vogliamo semplificare la configurazione del server e offrire strumenti per accompagnare la community ogni giorno."],"Herramientas para administración y comunidad.":["Tools for administration and community.","Herramientas para administración y comunidad.","管理とコミュニティのためのツール。","用于管理和社区的工具。","Strumenti per amministrazione e community."],"Todavía no hay fanarts destacados":["There is no featured fan art yet","Todavía no hay fanarts destacados","注目のファンアートはまだありません","暂时还没有精选同人作品","Non ci sono ancora fan art in evidenza"],"Compartí tu arte en el muro de Molly.":["Share your art on Molly's wall.","Compartí tu arte en el muro de Molly.","Mollyのウォールで作品を共有しましょう。","在 Molly 的墙上分享你的作品。","Condividi la tua arte sulla bacheca di Molly."],"Conocé el estado en tiempo real, el alcance y algunas de las herramientas de Molly.":["View Molly's real-time status, reach and some of its tools.","Conocé el estado en tiempo real, el alcance y algunas de las herramientas de Molly.","Mollyのリアルタイム状態、規模、ツールを確認できます。","查看 Molly 的实时状态、覆盖范围和部分工具。","Scopri lo stato in tempo reale, la diffusione e alcuni strumenti di Molly."],"Tiempo en línea":["Uptime","Tiempo en línea","稼働時間","在线时长","Tempo di attività"],"Preparando recomendación…":["Preparing a recommendation…","Preparando recomendación…","おすすめを準備中…","正在准备推荐…","Preparazione di un consiglio…"],"Las personas detrás del proyecto":["The people behind the project","Las personas detrás del proyecto","プロジェクトを支えるメンバー","项目背后的人们","Le persone dietro al progetto"],"Conocé al equipo":["Meet the team","Conocé al equipo","チーム紹介","认识团队","Conosci il team"],"Gracias por estar acá":["Thanks for being here","Gracias por estar acá","ここにいてくれてありがとう","感谢你的到来","Grazie per essere qui"],"Desbloqueaste nuevas opciones para personalizar tu página.":["You have unlocked new options to customise your page.","Desbloqueaste nuevas opciones para personalizar tu página.","ページをカスタマイズする新しいオプションが解除されました。","你已解锁新的页面自定义选项。","Hai sbloccato nuove opzioni per personalizzare la tua pagina."],"Abrir personalización especial":["Open special customisation","Abrir personalización especial","特別なカスタマイズを開く","打开特殊自定义","Apri la personalizzazione speciale"],"Molly. Hecha con dedicación.":["Molly. Made with dedication.","Molly. Hecha con dedicación.","Molly。心を込めて。","Molly。用心打造。","Molly. Realizzata con dedizione."],"Información personal":["Personal information","Información personal","個人情報","个人信息","Informazioni personali"],"Nombre y presentación del perfil.":["Name and profile introduction.","Nombre y presentación del perfil.","プロフィール名と紹介。","名称和个人资料介绍。","Nome e presentazione del profilo."],"Avatar personalizado (imagen, GIF o vídeo)":["Custom avatar (image, GIF or video)","Avatar personalizado (imagen, GIF o vídeo)","カスタムアバター（画像、GIF、動画）","自定义头像（图片、GIF 或视频）","Avatar personalizzato (immagine, GIF o video)"],"Imágenes y apariencia":["Images and appearance","Imágenes y apariencia","画像と外観","图片与外观","Immagini e aspetto"],"Configurá la portada y el fondo de tu página.":["Configure your page banner and background.","Configurá la portada y el fondo de tu página.","ページのバナーと背景を設定します。","配置页面横幅和背景。","Configura il banner e lo sfondo della pagina."],"Banner (imagen, GIF o vídeo)":["Banner (image, GIF or video)","Banner (imagen, GIF o vídeo)","バナー（画像、GIF、動画）","横幅（图片、GIF 或视频）","Banner (immagine, GIF o video)"],"Fondo de la página":["Page background","Fondo de la página","ページ背景","页面背景","Sfondo della pagina"],"Dejá ver el fondo de tu página detrás de la información, estadísticas y secciones del perfil.":["Show your page background behind profile information, statistics and sections.","Dejá ver el fondo de tu página detrás de la información, estadísticas y secciones del perfil.","プロフィール情報、統計、各セクションの背後にページ背景を表示します。","在个人资料信息、统计数据和各部分后方显示页面背景。","Mostra lo sfondo della pagina dietro alle informazioni, alle statistiche e alle sezioni del profilo."],"El banner aparece en la cabecera. El fondo cubre toda la página. Podés activar o desactivar la transparencia cuando quieras.":["The banner appears in the header. The background covers the entire page. You can turn transparency on or off at any time.","El banner aparece en la cabecera. El fondo cubre toda la página. Podés activar o desactivar la transparencia cuando quieras.","バナーはヘッダーに表示され、背景はページ全体を覆います。透明化はいつでも切り替えられます。","横幅显示在页眉中，背景覆盖整个页面。你可以随时开启或关闭透明效果。","Il banner appare nell'intestazione. Lo sfondo copre l'intera pagina. Puoi attivare o disattivare la trasparenza in qualsiasi momento."],"Tu próxima aventura comienza aquí":["Your next adventure starts here","Tu próxima aventura comienza aquí","次の冒険はここから","你的下一场冒险从这里开始","La tua prossima avventura inizia qui"],"¡Estos son tus resultados!":["Here are your results!","¡Estos son tus resultados!","結果はこちらです！","这是你的结果！","Ecco i tuoi risultati!"],"Guardar selección":["Save selection","Guardar selección","選択を保存","保存选择","Salva selezione"],"Tu colección está llena":["Your collection is full","Tu colección está llena","コレクションがいっぱいです","你的收藏已满","La tua collezione è piena"],"Elige qué espacios deseas reemplazar.":["Choose which slots you want to replace.","Elige qué espacios deseas reemplazar.","置き換えるスロットを選択してください。","选择要替换的栏位。","Scegli quali spazi desideri sostituire."],"Tu colección":["Your collection","Tu colección","コレクション","你的收藏","La tua collezione"],"Todavía no tienes una raza activa.":["You do not have an active race yet.","Todavía no tienes una raza activa.","まだ有効な種族がありません。","你还没有启用种族。","Non hai ancora una razza attiva."],"Hasta 5 imágenes · 3 MB en total":["Up to 5 images · 3 MB total","Hasta 5 imágenes · 3 MB en total","画像5枚まで・合計3MB","最多 5 张图片 · 总计 3 MB","Fino a 5 immagini · 3 MB in totale"],"Información general y actividad de tu comunidad.":["General information and activity for your community.","Información general y actividad de tu comunidad.","コミュニティの基本情報とアクティビティ。","社区的基本信息和活动。","Informazioni generali e attività della tua community."],"Rol más alto: —":["Highest role: —","Rol más alto: —","最上位ロール：—","最高身份组：—","Ruolo più alto: —"],"📊 Estadísticas del servidor":["📊 Server statistics","📊 Estadísticas del servidor","📊 サーバー統計","📊 服务器统计","📊 Statistiche del server"],"Tipo de gráfica":["Chart type","Tipo de gráfica","グラフの種類","图表类型","Tipo di grafico"],"Elegí un servidor":["Choose a server","Elegí un servidor","サーバーを選択","选择服务器","Scegli un server"],"🛡️ Seguridad y moderación":["🛡️ Security and moderation","🛡️ Seguridad y moderación","🛡️ セキュリティとモデレーション","🛡️ 安全与管理","🛡️ Sicurezza e moderazione"],"Centro de seguridad y moderación":["Security and moderation centre","Centro de seguridad y moderación","セキュリティとモデレーションセンター","安全与管理中心","Centro sicurezza e moderazione"],"AutoMod, protección anti-raid, filtros y registros de moderación.":["AutoMod, anti-raid protection, filters and moderation logs.","AutoMod, protección anti-raid, filtros y registros de moderación.","AutoMod、アンチレイド保護、フィルター、モデレーションログ。","AutoMod、反突袭防护、过滤器和管理日志。","AutoMod, protezione anti-raid, filtri e registri di moderazione."],"Verificación CAPTCHA":["CAPTCHA verification","Verificación CAPTCHA","CAPTCHA認証","CAPTCHA 验证","Verifica CAPTCHA"],"Roles automáticos por actividad":["Automatic roles by activity","Roles automáticos por actividad","アクティビティに応じた自動ロール","按活动分配自动身份组","Ruoli automatici in base all'attività"],"Detectar mayúsculas excesivas":["Detect excessive capitalisation","Detectar mayúsculas excesivas","過剰な大文字を検出","检测过多大写字母","Rileva l'uso eccessivo di maiuscole"],"Máximo de menciones (1–20)":["Maximum mentions (1–20)","Máximo de menciones (1–20)","最大メンション数（1～20）","最大提及次数（1–20）","Numero massimo di menzioni (1–20)"],"Protección anti-raid":["Anti-raid protection","Protección anti-raid","アンチレイド保護","反突袭防护","Protezione anti-raid"],"Protección contra acciones masivas":["Protection against mass actions","Protección contra acciones masivas","大量操作の保護","防止批量操作","Protezione contro le azioni massive"],"Registros de moderación":["Moderation logs","Registros de moderación","モデレーションログ","管理日志","Registri di moderazione"],"Conectá Discord para administrar los servidores en los que tenés permisos.":["Connect Discord to manage the servers where you have permission.","Conectá Discord para administrar los servidores en los que tenés permisos.","Discordに接続して、管理権限のあるサーバーを管理してください。","连接 Discord 以管理你有权限的服务器。","Collega Discord per gestire i server per cui hai i permessi."],"Servidores donde Molly está instalada y tenés permisos para administrarla.":["Servers where Molly is installed and you have permission to manage it.","Servidores donde Molly está instalada y tenés permisos para administrarla.","Mollyがインストールされ、管理権限のあるサーバーです。","Molly 已安装且你有权限管理的服务器。","Server in cui Molly è installata e che hai il permesso di gestire."],"Sincronización pendiente":["Synchronisation pending","Sincronización pendiente","同期保留中","等待同步","Sincronizzazione in sospeso"],"Los datos se recopilan desde la activación del sistema.":["Data has been collected since the system was enabled.","Los datos se recopilan desde la activación del sistema.","データはシステム有効化後に収集されます。","数据从系统启用后开始收集。","I dati vengono raccolti dall'attivazione del sistema."],"Explorá comunidades que usan Molly y entrá con el botón":["Explore communities using Molly and join with the button","Explorá comunidades que usan Molly y entrá con el botón","Mollyを利用するコミュニティを探してボタンから参加しましょう","探索使用 Molly 的社区并通过按钮加入","Esplora le community che usano Molly ed entra con il pulsante"],"Un lugar para cada interés.":["A place for every interest.","Un lugar para cada interés.","あらゆる興味に合う場所。","每种兴趣都有一个去处。","Un posto per ogni interesse."],"＋ Añadir mi servidor":["＋ Add my server","＋ Añadir mi servidor","＋ 自分のサーバーを追加","＋ 添加我的服务器","＋ Aggiungi il mio server"],"Añadir un servidor a Molly Servers":["Add a server to Molly Servers","Añadir un servidor a Molly Servers","Molly Serversにサーバーを追加","将服务器添加到 Molly Servers","Aggiungi un server a Molly Servers"],"Iniciá sesión con Discord y elegí un servidor que administres y donde Molly ya esté instalada. También podés seguir gestionándolo desde el dashboard.":["Sign in with Discord and choose a server you manage where Molly is already installed. You can continue managing it from the dashboard.","Iniciá sesión con Discord y elegí un servidor que administres y donde Molly ya esté instalada. También podés seguir gestionándolo desde el dashboard.","Discordにログインし、管理権限がありMollyがインストール済みのサーバーを選択してください。ダッシュボードから引き続き管理できます。","使用 Discord 登录，选择你管理且已安装 Molly 的服务器。之后仍可通过控制面板继续管理。","Accedi con Discord e scegli un server che amministri e in cui Molly sia già installata. Puoi continuare a gestirlo dalla dashboard."],"Todas las categorías":["All categories","Todas las categorías","すべてのカテゴリー","所有类别","Tutte le categorie"],"Educación":["Education","Educación","教育","教育","Istruzione"],"Tecnología":["Technology","Tecnología","テクノロジー","技术","Tecnologia"],"Portugués":["Portuguese","Portugués","ポルトガル語","葡萄牙语","Portoghese"],"Más nuevos":["Newest","Más nuevos","新着順","最新","Più recenti"],"Más miembros":["Most members","Más miembros","メンバー数順","成员最多","Più membri"],"Todavía no hay servidores registrados que coincidan con tu búsqueda.":["No listed servers match your search yet.","Todavía no hay servidores registrados que coincidan con tu búsqueda.","検索条件に一致する登録済みサーバーはまだありません。","目前没有符合搜索条件的已登记服务器。","Non ci sono ancora server registrati che corrispondono alla tua ricerca."],"Esta política explica qué información puede tratar Molly cuando utilizás el bot de Discord, el sitio web, el dashboard, los perfiles, Molly Servers y Radio Molly; para qué se utiliza y qué controles tenés.":["This policy explains what information Molly may process when you use the Discord bot, website, dashboard, profiles, Molly Servers and Radio Molly, why it is used and what controls are available to you.","Esta política explica qué información puede tratar Molly cuando utilizás el bot de Discord, el sitio web, el dashboard, los perfiles, Molly Servers y Radio Molly; para qué se utiliza y qué controles tenés.","このポリシーでは、Discordボット、ウェブサイト、ダッシュボード、プロフィール、Molly Servers、Radio Mollyの利用時にMollyが処理する可能性のある情報、その利用目的、利用者が行使できる管理方法について説明します。","本政策说明你使用 Discord 机器人、网站、控制面板、个人资料、Molly Servers 和 Radio Molly 时，Molly 可能处理哪些信息、用途以及你可使用的控制方式。","Questa informativa spiega quali informazioni Molly può trattare quando utilizzi il bot Discord, il sito web, la dashboard, i profili, Molly Servers e Radio Molly, perché vengono usate e quali controlli hai a disposizione."],"Molly procesa la información necesaria para ofrecer las funciones que elegís utilizar. No solicita tu contraseña de Discord ni vende tus datos personales.":["Molly processes the information needed to provide the features you choose to use. It does not ask for your Discord password or sell your personal data.","Molly procesa la información necesaria para ofrecer las funciones que elegís utilizar. No solicita tu contraseña de Discord ni vende tus datos personales.","Mollyは、選択した機能を提供するために必要な情報を処理します。Discordのパスワードを要求したり、個人データを販売したりすることはありません。","Molly 仅处理提供你选择使用的功能所需的信息。不会索取你的 Discord 密码，也不会出售你的个人数据。","Molly tratta le informazioni necessarie per fornire le funzioni che scegli di utilizzare. Non chiede la password Discord e non vende i tuoi dati personali."],"1. Quién opera el servicio":["1. Who operates the service","1. Quién opera el servicio","1. サービスの運営者","1. 服务运营方","1. Chi gestisce il servizio"],"3. Para qué se utiliza la información":["3. How the information is used","3. Para qué se utiliza la información","3. 情報の利用目的","3. 信息用途","3. Come vengono utilizzate le informazioni"],"2. Cuentas, autenticación y permisos":["2. Accounts, authentication and permissions","2. Cuentas, autenticación y permisos","2. アカウント、認証、権限","2. 账户、身份验证和权限","2. Account, autenticazione e permessi"],"4. Contenido y administración de comunidades":["4. Content and community management","4. Contenido y administración de comunidades","4. コンテンツとコミュニティ管理","4. 内容与社区管理","4. Contenuti e gestione delle community"],"10. Disponibilidad, cambios y suspensión":["10. Availability, changes and suspension","10. Disponibilidad, cambios y suspensión","10. 利用可能性、変更、停止","10. 可用性、更改与暂停","10. Disponibilità, modifiche e sospensione"],"Estas condiciones regulan el acceso y uso del bot Molly, su sitio web, el dashboard, Molly Servers y las herramientas relacionadas (en conjunto, el “Servicio”). Al utilizar el Servicio, aceptás estas condiciones. Si no estás de acuerdo, dejá de utilizarlo.":["These terms govern access to and use of the Molly bot, its website, dashboard, Molly Servers and related tools (collectively, the “Service”). By using the Service, you agree to these terms. If you do not agree, stop using it.","Estas condiciones regulan el acceso y uso del bot Molly, su sitio web, el dashboard, Molly Servers y las herramientas relacionadas (en conjunto, el “Servicio”). Al utilizar el Servicio, aceptás estas condiciones. Si no estás de acuerdo, dejá de utilizarlo.","本規約は、Mollyボット、ウェブサイト、ダッシュボード、Molly Servers、および関連ツール（総称して「本サービス」）へのアクセスと利用を規定します。本サービスを利用することで、本規約に同意したものとみなされます。同意できない場合は利用を中止してください。","本条款适用于 Molly 机器人、网站、控制面板、Molly Servers 及相关工具（统称“服务”）的访问和使用。使用本服务即表示你同意这些条款。如不同意，请停止使用。","Questi termini regolano l'accesso e l'utilizzo del bot Molly, del sito web, della dashboard, di Molly Servers e degli strumenti correlati (collettivamente, il “Servizio”). Utilizzando il Servizio, accetti questi termini. Se non sei d'accordo, interrompine l'utilizzo."],"2. Cookies, almacenamiento y preferencias":["2. Cookies, storage and preferences","2. Cookies, almacenamiento y preferencias","2. Cookie、保存、設定","2. Cookie、存储与偏好","2. Cookie, archiviazione e preferenze"],"Seguridad avanzada":["Advanced security","Seguridad avanzada","高度なセキュリティ","高级安全","Sicurezza avanzata"]} );
 
+  Object.assign(entries, {
+  "🏆 Economía global": [
+    "🏆 Global economy",
+    "🏆 Economía global",
+    "🏆 グローバル経済",
+    "🏆 全局经济",
+    "🏆 Economia globale"
+  ],
+  "↪ Cerrar sesión": [
+    "↪ Log out",
+    "↪ Cerrar sesión",
+    "↪ ログアウト",
+    "↪ 退出登录",
+    "↪ Esci"
+  ],
+  "✨ Mitty ahora es Molly. ¡Seguimos mejorando!": [
+    "✨ Mitty is now Molly. We keep improving!",
+    "✨ Mitty ahora es Molly. ¡Seguimos mejorando!",
+    "✨ MittyはMollyになりました。これからも改善を続けます！",
+    "✨ Mitty 现已更名为 Molly。我们会持续改进！",
+    "✨ Mitty ora è Molly. Continuiamo a migliorare!"
+  ],
+  "Información general y actividad de tu comunidad.": [
+    "General information and activity for your community.",
+    "Información general y actividad de tu comunidad.",
+    "コミュニティの基本情報とアクティビティ。",
+    "社区的基本信息和活动。",
+    "Informazioni generali e attività della tua community."
+  ],
+  "📊 Estadísticas del servidor": [
+    "📊 Server statistics",
+    "📊 Estadísticas del servidor",
+    "📊 サーバー統計",
+    "📊 服务器统计",
+    "📊 Statistiche del server"
+  ],
+  "Tipo de gráfica": [
+    "Chart type",
+    "Tipo de gráfica",
+    "グラフの種類",
+    "图表类型",
+    "Tipo di grafico"
+  ],
+  "AutoMod, anti-raid y moderación": [
+    "AutoMod, anti-raid and moderation",
+    "AutoMod, anti-raid y moderación",
+    "AutoMod、アンチレイド、モデレーション",
+    "AutoMod、反突袭和管理",
+    "AutoMod, anti-raid e moderazione"
+  ],
+  "Solicitudes y atención a miembros": [
+    "Member applications and support",
+    "Solicitudes y atención a miembros",
+    "メンバー申請とサポート",
+    "成员申请与支持",
+    "Richieste e assistenza ai membri"
+  ],
+  "También podés": [
+    "You can also",
+    "También podés",
+    "こちらも利用できます",
+    "你还可以",
+    "Puoi anche"
+  ],
+  "Diseñá cuestionarios y elegí respuestas por DM o desde la web.": [
+    "Create forms and choose whether replies are sent by DM or through the website.",
+    "Diseñá cuestionarios y elegí respuestas por DM o desde la web.",
+    "フォームを作成し、DMまたはウェブから回答できるようにします。",
+    "创建表单，并选择通过私信或网站接收回复。",
+    "Crea moduli e scegli se ricevere le risposte tramite DM o dal sito."
+  ],
+  "Recibí plantillas de otras comunidades y publica anuncios personalizados.": [
+    "Receive templates from other communities and publish custom announcements.",
+    "Recibí plantillas de otras comunidades y publica anuncios personalizados.",
+    "他のコミュニティからテンプレートを受け取り、カスタム告知を公開できます。",
+    "接收其他社区的模板并发布自定义公告。",
+    "Ricevi modelli da altre community e pubblica annunci personalizzati."
+  ],
+  "Creá y publicá formularios directamente desde este panel. También podés administrarlos con /apply en Discord.": [
+    "Create and publish forms directly from this panel. You can also manage them with /apply on Discord.",
+    "Creá y publicá formularios directamente desde este panel. También podés administrarlos con /apply en Discord.",
+    "このパネルから直接フォームを作成・公開できます。Discordの/applyでも管理できます。",
+    "直接从此面板创建和发布表单。也可以在 Discord 中使用 /apply 管理。",
+    "Crea e pubblica moduli direttamente da questo pannello. Puoi anche gestirli con /apply su Discord."
+  ],
+  "Elige entre código, operación matemática o desafío con botones.": [
+    "Choose between a code, a maths challenge or a button challenge.",
+    "Elige entre código, operación matemática o desafío con botones.",
+    "コード、計算問題、ボタンチャレンジから選択できます。",
+    "可选择代码、数学题或按钮挑战。",
+    "Scegli tra codice, sfida matematica o sfida con pulsanti."
+  ],
+  "Configura el canal trampa, la acción automática y el historial eliminado.": [
+    "Configure the honeypot channel, automatic action and message history deletion.",
+    "Configura el canal trampa, la acción automática y el historial eliminado.",
+    "Honeypotチャンネル、自動アクション、削除する履歴を設定します。",
+    "配置陷阱频道、自动操作和删除的消息历史。",
+    "Configura il canale honeypot, l'azione automatica e la cronologia da eliminare."
+  ],
+  "Las sanciones manuales se encuentran en el centro privado de seguridad y moderación de Discord.": [
+    "Manual moderation actions are available in Discord's private security and moderation centre.",
+    "Las sanciones manuales se encuentran en el centro privado de seguridad y moderación de Discord.",
+    "手動モデレーション操作はDiscordのプライベートなセキュリティ・モデレーションセンターにあります。",
+    "手动管理操作位于 Discord 的私人安全与管理中心。",
+    "Le azioni manuali di moderazione si trovano nel centro sicurezza e moderazione privato di Discord."
+  ],
+  "Configura el panel, las categorías, los roles de soporte y los mensajes de atención.": [
+    "Configure the panel, categories, support roles and support messages.",
+    "Configura el panel, las categorías, los roles de soporte y los mensajes de atención.",
+    "パネル、カテゴリー、サポートロール、サポートメッセージを設定します。",
+    "配置面板、类别、支持身份组和支持消息。",
+    "Configura il pannello, le categorie, i ruoli di supporto e i messaggi di assistenza."
+  ],
+  "🛡️ Centro de seguridad y moderación": [
+    "🛡️ Security and moderation centre",
+    "🛡️ Centro de seguridad y moderación",
+    "🛡️ セキュリティとモデレーションセンター",
+    "🛡️ 安全与管理中心",
+    "🛡️ Centro sicurezza e moderazione"
+  ],
+  "Configura la protección automática, anti-raid y el canal de registros. Las sanciones y acciones manuales se gestionan desde el mismo centro en el dashboard de Discord.": [
+    "Configure automatic protection, anti-raid and the log channel. Manual actions and sanctions are managed from the same centre in the Discord dashboard.",
+    "Configura la protección automática, anti-raid y el canal de registros. Las sanciones y acciones manuales se gestionan desde el mismo centro en el dashboard de Discord.",
+    "自動保護、アンチレイド、ログチャンネルを設定します。手動操作と制裁はDiscordダッシュボードの同じセンターで管理します。",
+    "配置自动防护、反突袭和日志频道。手动操作与处罚可在 Discord 控制面板的同一中心管理。",
+    "Configura la protezione automatica, anti-raid e il canale dei registri. Le azioni manuali e le sanzioni si gestiscono dallo stesso centro nella dashboard Discord."
+  ],
+  "Compartí publicaciones, conversá, descubrí personas, seguí perfiles y mantenete al día con todo lo que pasa en Molly.": [
+    "Share posts, chat, discover people, follow profiles and keep up with everything happening on Molly.",
+    "Compartí publicaciones, conversá, descubrí personas, seguí perfiles y mantenete al día con todo lo que pasa en Molly.",
+    "投稿を共有し、会話し、新しい人を見つけ、プロフィールをフォローして、Mollyの最新情報をチェックしましょう。",
+    "分享帖子、聊天、发现新朋友、关注个人资料，并了解 Molly 上的最新动态。",
+    "Condividi post, conversa, scopri persone, segui profili e resta aggiornato su tutto ciò che accade su Molly."
+  ],
+  "iniciá sesión con Discord .": [
+    "sign in with Discord.",
+    "iniciá sesión con Discord .",
+    "Discordでログインしてください。",
+    "请使用 Discord 登录。",
+    "accedi con Discord."
+  ],
+  "💬 Conversación": [
+    "💬 Chat",
+    "💬 Conversación",
+    "💬 会話",
+    "💬 对话",
+    "💬 Conversazione"
+  ],
+  "⚙️ Herramientas de administración": [
+    "⚙️ Administration tools",
+    "⚙️ Herramientas de administración",
+    "⚙️ 管理ツール",
+    "⚙️ 管理工具",
+    "⚙️ Strumenti di amministrazione"
+  ],
+  "🛡️ Centro de moderación": [
+    "🛡️ Moderation centre",
+    "🛡️ Centro de moderación",
+    "🛡️ モデレーションセンター",
+    "🛡️ 管理中心",
+    "🛡️ Centro di moderazione"
+  ],
+  "⚖️ Moderación avanzada de Social": [
+    "⚖️ Advanced Social moderation",
+    "⚖️ Moderación avanzada de Social",
+    "⚖️ Socialの高度なモデレーション",
+    "⚖️ Social 高级管理",
+    "⚖️ Moderazione avanzata di Social"
+  ],
+  "♡ Novedades de las personas que seguís": [
+    "♡ Updates from people you follow",
+    "♡ Novedades de las personas que seguís",
+    "♡ フォロー中の人の最新情報",
+    "♡ 关注对象的动态",
+    "♡ Aggiornamenti delle persone che segui"
+  ],
+  "Encontrá perfiles nuevos y ampliá tu círculo en Molly.": [
+    "Discover new profiles and expand your circle on Molly.",
+    "Encontrá perfiles nuevos y ampliá tu círculo en Molly.",
+    "新しいプロフィールを見つけて、Mollyで交流の輪を広げましょう。",
+    "发现新个人资料，并在 Molly 扩大你的社交圈。",
+    "Scopri nuovi profili e amplia la tua cerchia su Molly."
+  ],
+  "Pulsa el botón para cargar tus seguidos.": [
+    "Select the button to load the people you follow.",
+    "Pulsa el botón para cargar tus seguidos.",
+    "ボタンを押してフォロー中の人を読み込みます。",
+    "点击按钮加载你关注的人。",
+    "Premi il pulsante per caricare le persone che segui."
+  ],
+  "Consultá por próximas actualizaciones.": [
+    "Check for upcoming updates.",
+    "Consultá por próximas actualizaciones.",
+    "今後の更新を確認してください。",
+    "查看即将发布的更新。",
+    "Controlla i prossimi aggiornamenti."
+  ],
+  "Compartí sugerencias e ideas.": [
+    "Share suggestions and ideas.",
+    "Compartí sugerencias e ideas.",
+    "提案やアイデアを共有しましょう。",
+    "分享建议和想法。",
+    "Condividi suggerimenti e idee."
+  ],
+  "Pedí ayuda con la web o el bot.": [
+    "Get help with the website or the bot.",
+    "Pedí ayuda con la web o el bot.",
+    "ウェブサイトやボットについてサポートを受けましょう。",
+    "获取网站或机器人的帮助。",
+    "Chiedi assistenza per il sito o il bot."
+  ],
+  "Las publicaciones públicas pueden ser vistas por cualquier visitante. Para participar necesitás iniciar sesión con Discord.": [
+    "Public posts can be viewed by any visitor. You must sign in with Discord to take part.",
+    "Las publicaciones públicas pueden ser vistas por cualquier visitante. Para participar necesitás iniciar sesión con Discord.",
+    "公開投稿はすべての訪問者が閲覧できます。参加するにはDiscordでログインしてください。",
+    "任何访客都可以查看公开帖子。参与互动需要使用 Discord 登录。",
+    "I post pubblici possono essere visualizzati da chiunque. Per partecipare devi accedere con Discord."
+  ],
+  "Contanos por qué debería revisarlo el equipo.": [
+    "Tell us why the team should review it.",
+    "Contanos por qué debería revisarlo el equipo.",
+    "チームが確認すべき理由を教えてください。",
+    "告诉我们团队为什么应该审核它。",
+    "Spiegaci perché il team dovrebbe esaminarlo."
+  ],
+  "Cambiá tu información, imágenes y la apariencia de las tarjetas.": [
+    "Change your information, images and card appearance.",
+    "Cambiá tu información, imágenes y la apariencia de las tarjetas.",
+    "情報、画像、カードの外観を変更できます。",
+    "更改你的信息、图片和卡片外观。",
+    "Modifica le tue informazioni, le immagini e l'aspetto delle schede."
+  ],
+  "El avatar admite imágenes, GIF y vídeos MP4 o WebM. Para volver a tu foto de Discord, dejá el campo vacío.": [
+    "Your avatar can be an image, GIF or MP4/WebM video. Leave the field blank to use your Discord profile picture again.",
+    "El avatar admite imágenes, GIF y vídeos MP4 o WebM. Para volver a tu foto de Discord, dejá el campo vacío.",
+    "アバターには画像、GIF、MP4またはWebM動画を使用できます。Discordのプロフィール画像に戻すには、欄を空白にしてください。",
+    "头像支持图片、GIF 或 MP4/WebM 视频。留空即可恢复使用 Discord 头像。",
+    "L'avatar può essere un'immagine, GIF o video MP4/WebM. Lascia il campo vuoto per tornare alla foto del profilo Discord."
+  ],
+  "Ver clasificación global ↗": [
+    "View global leaderboard ↗",
+    "Ver clasificación global ↗",
+    "グローバルランキングを見る ↗",
+    "查看全球排行榜 ↗",
+    "Visualizza classifica globale ↗"
+  ],
+  "MOLLY · COLECCIÓN PERSONAL": [
+    "MOLLY · PERSONAL COLLECTION",
+    "MOLLY · COLECCIÓN PERSONAL",
+    "MOLLY · 個人コレクション",
+    "MOLLY · 个人收藏",
+    "MOLLY · COLLEZIONE PERSONALE"
+  ],
+  "Cargando estadísticas…": [
+    "Loading statistics…",
+    "Cargando estadísticas…",
+    "統計を読み込み中…",
+    "正在加载统计数据…",
+    "Caricamento statistiche…"
+  ],
+  "🌐 Páginas más visitadas": [
+    "🌐 Most visited pages",
+    "🌐 Páginas más visitadas",
+    "🌐 最も閲覧されたページ",
+    "🌐 访问量最高的页面",
+    "🌐 Pagine più visitate"
+  ],
+  "Las visitas web se empiezan a contabilizar desde que se instala esta actualización. No se guardan direcciones IP.": [
+    "Website visits are counted from the time this update is installed. IP addresses are not stored.",
+    "Las visitas web se empiezan a contabilizar desde que se instala esta actualización. No se guardan direcciones IP.",
+    "ウェブ訪問数はこの更新のインストール後から集計されます。IPアドレスは保存されません。",
+    "网站访问量从安装此更新后开始统计。不会保存 IP 地址。",
+    "Le visite web vengono conteggiate dall'installazione di questo aggiornamento. Gli indirizzi IP non vengono salvati."
+  ],
+  "DESCUBRÍ TU PRÓXIMA COMUNIDAD": [
+    "DISCOVER YOUR NEXT COMMUNITY",
+    "DESCUBRÍ TU PRÓXIMA COMUNIDAD",
+    "次のコミュニティを見つけよう",
+    "发现你的下一个社区",
+    "SCOPRI LA TUA PROSSIMA COMMUNITY"
+  ],
+  "Explorá comunidades que usan Molly y entrá con el botón": [
+    "Explore communities using Molly and join with the button",
+    "Explorá comunidades que usan Molly y entrá con el botón",
+    "Mollyを利用するコミュニティを探してボタンから参加しましょう",
+    "探索使用 Molly 的社区并通过按钮加入",
+    "Esplora le community che usano Molly ed entra con il pulsante"
+  ],
+  "Unirse . Los administradores pueden registrar su servidor, publicar una invitación y destacarlo con un bump.": [
+    "Join. Administrators can list their server, publish an invite and feature it with a bump.",
+    "Unirse . Los administradores pueden registrar su servidor, publicar una invitación y destacarlo con un bump.",
+    "参加する。管理者はサーバーを登録し、招待リンクを掲載してbumpで目立たせることができます。",
+    "加入。管理员可以登记服务器、发布邀请链接并通过 bump 提升展示。",
+    "Unisciti. Gli amministratori possono registrare il server, pubblicare un invito e metterlo in evidenza con un bump."
+  ],
+  "＋ Añadir mi servidor": [
+    "＋ Add my server",
+    "＋ Añadir mi servidor",
+    "＋ 自分のサーバーを追加",
+    "＋ 添加我的服务器",
+    "＋ Aggiungi il mio server"
+  ],
+  "Añadir un servidor a Molly Servers": [
+    "Add a server to Molly Servers",
+    "Añadir un servidor a Molly Servers",
+    "Molly Serversにサーバーを追加",
+    "将服务器添加到 Molly Servers",
+    "Aggiungi un server a Molly Servers"
+  ],
+  "Iniciá sesión con Discord y elegí un servidor que administres y donde Molly ya esté instalada. También podés seguir gestionándolo desde el dashboard.": [
+    "Sign in with Discord and choose a server you manage where Molly is already installed. You can continue managing it from the dashboard.",
+    "Iniciá sesión con Discord y elegí un servidor que administres y donde Molly ya esté instalada. También podés seguir gestionándolo desde el dashboard.",
+    "Discordにログインし、管理権限がありMollyがインストール済みのサーバーを選択してください。ダッシュボードから引き続き管理できます。",
+    "使用 Discord 登录，选择你管理且已安装 Molly 的服务器。之后仍可通过控制面板继续管理。",
+    "Accedi con Discord e scegli un server che amministri e in cui Molly sia già installata. Puoi continuare a gestirlo dalla dashboard."
+  ],
+  "ECONOMÍA COMPARTIDA": [
+    "SHARED ECONOMY",
+    "ECONOMÍA COMPARTIDA",
+    "共有経済",
+    "共享经济",
+    "ECONOMIA CONDIVISA"
+  ],
+  "Una sola cartera por usuario. Tu saldo y tus objetos te acompañan en todos los servidores donde esté Molly.": [
+    "One wallet per user. Your balance and items follow you across every server where Molly is present.",
+    "Una sola cartera por usuario. Tu saldo y tus objetos te acompañan en todos los servidores donde esté Molly.",
+    "ユーザーごとに1つのウォレットを使用します。残高やアイテムはMollyがいるすべてのサーバーで共有されます。",
+    "每位用户只有一个钱包。你的余额和物品会在 Molly 所在的所有服务器间共享。",
+    "Un solo portafoglio per utente. Il saldo e gli oggetti ti seguono in tutti i server in cui è presente Molly."
+  ],
+  "Clasificación global": [
+    "Global leaderboard",
+    "Clasificación global",
+    "グローバルランキング",
+    "全球排行榜",
+    "Classifica globale"
+  ],
+  "Descubrí nuevas comunidades y encontrá un lugar para cada interés.": [
+    "Discover new communities and find a place for every interest.",
+    "Descubrí nuevas comunidades y encontrá un lugar para cada interés.",
+    "新しいコミュニティを見つけて、興味に合う場所を探しましょう。",
+    "发现新的社区，为每种兴趣找到合适的地方。",
+    "Scopri nuove community e trova un posto per ogni interesse."
+  ],
+  "Una bot para tu comunidad.": [
+    "A bot for your community.",
+    "Una bot para tu comunidad.",
+    "あなたのコミュニティのためのボット。",
+    "为你的社区打造的机器人。",
+    "Un bot per la tua community."
+  ],
+  "Conocé todas las funciones de Molly.": [
+    "Discover all Molly features.",
+    "Conocé todas las funciones de Molly.",
+    "Mollyのすべての機能を確認しましょう。",
+    "了解 Molly 的全部功能。",
+    "Scopri tutte le funzionalità di Molly."
+  ],
+  "Ver más información": [
+    "View more information",
+    "Ver más información",
+    "詳細を見る",
+    "查看更多信息",
+    "Visualizza altre informazioni"
+  ],
+  "Listo, entendí": [
+    "Got it",
+    "Listo, entendí",
+    "了解しました",
+    "知道了",
+    "Ho capito"
+  ],
+  "Entendido": [
+    "Got it",
+    "Entendido",
+    "了解",
+    "知道了",
+    "Capito"
+  ],
+  "Este aviso es informativo: «Entendido» solo lo cierra. Para conocer qué datos se utilizan, consulta los documentos oficiales.": [
+    "This notice is for information only: “Got it” simply closes it. To learn what data is used, read the official documents.",
+    "Este aviso es informativo: «Entendido» solo lo cierra. Para conocer qué datos se utilizan, consulta los documentos oficiales.",
+    "この通知は情報提供のみを目的としています。「了解」を押すと閉じます。使用されるデータについては公式文書をご確認ください。",
+    "此提示仅供参考：“知道了”只会关闭提示。有关数据使用情况，请参阅官方文件。",
+    "Questo avviso è solo informativo: “Capito” lo chiude soltanto. Per sapere quali dati vengono utilizzati, consulta i documenti ufficiali."
+  ],
+  "Molly utiliza cookies técnicas para mantener tu sesión e iniciar sesión con Discord. También guarda preferencias de apariencia y avisos en el almacenamiento local del navegador.": [
+    "Molly uses technical cookies to maintain your session and sign in with Discord. It also stores appearance preferences and notices in your browser's local storage.",
+    "Molly utiliza cookies técnicas para mantener tu sesión e iniciar sesión con Discord. También guarda preferencias de apariencia y avisos en el almacenamiento local del navegador.",
+    "Mollyはセッションの維持とDiscordログインに技術Cookieを使用します。また、外観設定や通知をブラウザーのローカルストレージに保存します。",
+    "Molly 使用技术 Cookie 维持会话并通过 Discord 登录。它还会在浏览器本地存储中保存外观偏好和通知状态。",
+    "Molly utilizza cookie tecnici per mantenere la sessione e accedere con Discord. Salva anche le preferenze di aspetto e gli avvisi nella memoria locale del browser."
+  ],
+  "Esta sección de Molly utiliza cookies técnicas para mantener tu sesión e iniciar sesión con Discord. También puede guardar preferencias de apariencia y el estado de este aviso en el almacenamiento local del navegador.": [
+    "This section of Molly uses technical cookies to maintain your session and sign in with Discord. It may also store appearance preferences and this notice's state in your browser's local storage.",
+    "Esta sección de Molly utiliza cookies técnicas para mantener tu sesión e iniciar sesión con Discord. También puede guardar preferencias de apariencia y el estado de este aviso en el almacenamiento local del navegador.",
+    "Mollyのこのセクションでは、セッションの維持とDiscordログインに技術Cookieを使用します。外観設定やこの通知の状態をブラウザーのローカルストレージに保存する場合があります。",
+    "Molly 的此部分使用技术 Cookie 维持会话并通过 Discord 登录。也可能在浏览器本地存储中保存外观偏好和此提示的状态。",
+    "Questa sezione di Molly utilizza cookie tecnici per mantenere la sessione e accedere con Discord. Può anche salvare le preferenze di aspetto e lo stato di questo avviso nella memoria locale del browser."
+  ],
+  "Términos de servicio": [
+    "Terms of service",
+    "Términos de servicio",
+    "利用規約",
+    "服务条款",
+    "Termini di servizio"
+  ],
+  "Política de cookies": [
+    "Cookie policy",
+    "Política de cookies",
+    "Cookieポリシー",
+    "Cookie 政策",
+    "Informativa sui cookie"
+  ],
+  "Política de privacidad": [
+    "Privacy policy",
+    "Política de privacidad",
+    "プライバシーポリシー",
+    "隐私政策",
+    "Informativa sulla privacy"
+  ],
+  "Tu comunidad, a tu manera": [
+    "Your community, your way",
+    "Tu comunidad, a tu manera",
+    "あなたのコミュニティを、あなたらしく",
+    "打造属于你的社区",
+    "La tua community, a modo tuo"
+  ],
+  "Panel de administración": [
+    "Administration dashboard",
+    "Panel de administración",
+    "管理ダッシュボード",
+    "管理控制面板",
+    "Dashboard amministrativo"
+  ],
+  "Acceso al dashboard": [
+    "Dashboard access",
+    "Acceso al dashboard",
+    "ダッシュボードへのアクセス",
+    "控制面板入口",
+    "Accesso alla dashboard"
+  ],
+  "Ver todo": [
+    "View all",
+    "Ver todo",
+    "すべて表示",
+    "查看全部",
+    "Visualizza tutto"
+  ],
+  "Editar": [
+    "Edit",
+    "Editar",
+    "編集",
+    "编辑",
+    "Modifica"
+  ],
+  "Más información": [
+    "More information",
+    "Más información",
+    "詳細情報",
+    "更多信息",
+    "Maggiori informazioni"
+  ],
+  "Volver a Molly": [
+    "Back to Molly",
+    "Volver a Molly",
+    "Mollyに戻る",
+    "返回 Molly",
+    "Torna a Molly"
+  ],
+  "No hay datos para mostrar todavía.": [
+    "There is no data to display yet.",
+    "No hay datos para mostrar todavía.",
+    "表示するデータはまだありません。",
+    "暂时没有可显示的数据。",
+    "Non ci sono ancora dati da mostrare."
+  ]
+});
+
   const dictionaries = Object.fromEntries(locales.map((locale,index)=>[locale,Object.fromEntries(Object.entries(entries).map(([source,values])=>[source,values[index]]))]));
   const languageStorageKey = "molly_web_language_v1";
   const skipSelector = "script,style,textarea,code,pre,[data-no-translate],[data-user-content],[data-custom-content],[contenteditable='true'],.user-content,.profile-bio,.user-bio,.server-description,.custom-embed-content";
