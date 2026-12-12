@@ -2380,7 +2380,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
     server: [["register","/register"],["bump","/bump"],["bump-reminder","/bump-reminder"]],
     xp: [["rankup","/rankup"],["rankupdisable","Desactivar anuncios de nivel"],["rewards","Añadir rol de recompensa"],["rewardremove","Eliminar rol de recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador de XP"],["recover","Importar niveles anteriores"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["tip","m;tip"]],
     community: [["alliances","Alliance system"],["apply","/apply"],["invites","/invites configure"]],
-    security: [["security_center","Centro de seguridad y moderación"]],
+    security: [["security_center","Acciones administrativas y seguridad"]],
     tools: [["autoreact","Autorreacciones"],["placeholders","Placeholders"],["upload-file","/upload-file"],["voice","/voice"]],
     commands: [
       ["profile","/profile"],["voice","/voice"],["leaderboard","/leaderboard"],["upload-file","/upload-file"],
@@ -2464,7 +2464,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       ? [{label:"Canal de bienvenida",value:"welcome"},{label:"Sistema de alianzas",value:"alliances"},{label:"Modalidad de bienvenida",value:"welcome_mode"},{label:"Mensaje privado de bienvenida",value:"welcome_dm"},{label:"Canal de despedida",value:"goodbye"},{label:"Canal de boosts",value:"boost"},{label:"Canal de logs",value:"logs"},{label:"Rol para bienvenida",value:"welcome_role"},{label:"Rol para despedida",value:"goodbye_role"},{label:"Rol para boosts",value:"boost_role"},{label:"Postulaciones / Apply",value:"apply"},{label:"Invitaciones",value:"invites"},{label:"Sorteos",value:"giveaway"},]
       : category === "xp"
         ? [{label:"Canal de rankup",value:"rankup"},{label:"Canal de consejos",value:"thoughts"},{label:"Multiplicador XP",value:"multiplier"}]
-        : [{label:"CAPTCHA y verificación",value:"captcha_dashboard",description:"Método, canal y roles de verificación"},{label:"Honeypot",value:"honeypot_dashboard",description:"Canal trampa y acciones automáticas"},{label:"Roles automáticos",value:"roles_dashboard",description:"Roles por etiqueta y actividad"},{label:"AutoMod y registros",value:"automod_dashboard",description:"Registros de protección automática"},{label:"Centro de seguridad",value:"security_center",description:"Protección avanzada y moderación"}];
+        : [{label:"CAPTCHA y verificación",value:"captcha_dashboard",description:"Método, canal y roles de verificación"},{label:"Honeypot",value:"honeypot_dashboard",description:"Canal trampa y acciones automáticas"},{label:"Roles automáticos",value:"roles_dashboard",description:"Roles por etiqueta y actividad"},{label:"AutoMod y registros",value:"automod_dashboard",description:"Registros de protección automática"},{label:"Acciones administrativas y seguridad",value:"security_center",description:"Acciones manuales, AutoMod, anti-raid y expedientes"}];
     const targetRow = new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder().setCustomId("molly_dash_channel_target").setPlaceholder("Qué quieres configurar").addOptions(targets)
     );
@@ -2472,7 +2472,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       captcha: [{label:"Método, vigencia e intentos",value:"captcha_settings"},{label:"Canal de verificación",value:"verification_channel"},{label:"Rol de verificado",value:"verification_role"},{label:"Rol temporal al entrar",value:"verification_temp_role"},{label:"Rol final al vencer",value:"verification_final_role"},{label:"Rol que se quita al verificar",value:"verification_remove_role"},{label:"Duración del rol temporal",value:"verification_duration"}],
       honeypot: [{label:"Canal trampa",value:"trap"},{label:"Acción del Honeypot",value:"trap_action"},{label:"Historial eliminado al banear",value:"trap_days"}],
       roles: [{label:"Rol por etiqueta del servidor",value:"tagrole_role"},{label:"Desactivar rol por etiqueta",value:"tagrole_disable"},{label:"Roles por actividad",value:"activity_roles"},{label:"Roles por reacción",value:"interaction_roles"}],
-      automod: [{label:"Canal de registros de AutoMod",value:"automod_logs"},{label:"Centro de seguridad y moderación",value:"security_center"}]
+      automod: [{label:"Canal de registros de AutoMod",value:"automod_logs"},{label:"Acciones administrativas y seguridad",value:"security_center"}]
     };
     const isSecurityLanding = ["captcha_dashboard","honeypot_dashboard","roles_dashboard","automod_dashboard"].includes(target);
     const securitySubtargetRow = category === "security" && securityGroup && !isSecurityLanding
