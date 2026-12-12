@@ -92,7 +92,7 @@ import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServ
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-0.43.7-multilingual-localisation";
+const BUILD_MARKER = "molly-0.43.8-multilingual-localisation-fix";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set(interactionSlashCommands.map(command => String(command.name)));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
