@@ -4544,10 +4544,9 @@ export async function handleDashboardInteraction(interaction) {
       config.thoughts[interaction.guild.id].channelId = channelId;
     } else if (target === "trap") {
       const settings = guildSettings("security", interaction.guild.id);
-      const previousTrapId = settings.trapChannelId || null;
       settings.trapChannelId = channelId;
       if (!settings.trapNoticeDestinationId) settings.trapNoticeDestinationId = channelId;
-      if (previousTrapId !== channelId) await publishHoneypotNotice(interaction.guild, settings);
+      await publishHoneypotNotice(interaction.guild, settings);
     } else if (target === "trap_notice") {
       const settings = guildSettings("security", interaction.guild.id);
       settings.trapNoticeDestinationId = channelId;
