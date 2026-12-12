@@ -2794,6 +2794,7 @@ function buildSavedCommunityEmbed(template, guild, channel, member, roleId = nul
   const rawColor = String(template?.color || "E8A8D8").replace(/^#/, "");
   const color = /^[0-9a-f]{6}$/i.test(rawColor) ? Number.parseInt(rawColor, 16) : 0xE8A8D8;
   const embed = new EmbedBuilder().setColor(color);
+  if (template?.author) embed.setAuthor({ name: fillEventText(template.author, guild, channel, member, roleId).slice(0, 256), ...(template.authorIcon && /^https:\/\//i.test(template.authorIcon) ? { iconURL: template.authorIcon } : {}) });
   if (template?.title) embed.setTitle(fillEventText(template.title, guild, channel, member, roleId).slice(0, 256));
   if (template?.description) embed.setDescription(fillEventText(template.description, guild, channel, member, roleId).slice(0, 4096));
   if (template?.image) embed.setImage(template.image);
