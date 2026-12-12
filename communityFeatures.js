@@ -2249,13 +2249,14 @@ function dashboardEmbed(section = "general", guildId = null) {
   const cleanDashboardText = value => String(value ?? "").replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/[ \t]{2,}/g, " ").trim();
   const embed = new EmbedBuilder().setAuthor({ name: "MOLLY CONTROL CENTER" })
     .setTitle(cleanDashboardText(title)).setDescription(cleanDashboardText(description)).setColor(common.color)
-    .setFooter({ text: "Molly · Panel privado · Usa los selectores para navegar" }).setTimestamp();
+    .setFooter({ text: cleanDashboardText(translateDashboardText("Molly · Panel privado · Usa los selectores para navegar",locale)) }).setTimestamp();
   if (section === "general") {
+    const translateLabel = value => cleanDashboardText(translateDashboardText(value,locale));
     embed.addFields(
-      { name: "Comunidad", value: "Bienvenida · despedida · boosts · invitaciones", inline: true },
-      { name: "Seguridad", value: "Moderación · AutoMod · CAPTCHA · Honeypot · registros", inline: true },
-      { name: "Progreso", value: "XP · rangos · recompensas · actividad", inline: true },
-      { name: "Administración", value: "Tickets · embeds · contadores · economía · herramientas", inline: true }
+      { name: translateLabel("Comunidad"), value: translateLabel("Bienvenida · despedida · boosts · invitaciones"), inline: true },
+      { name: translateLabel("Seguridad"), value: translateLabel("Moderación · AutoMod · CAPTCHA · Honeypot · registros"), inline: true },
+      { name: translateLabel("Progreso"), value: translateLabel("XP · rangos · recompensas · actividad"), inline: true },
+      { name: translateLabel("Administración"), value: translateLabel("Tickets · embeds · contadores · economía · herramientas"), inline: true }
     );
   }
   return embed;
