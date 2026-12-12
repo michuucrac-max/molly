@@ -1024,7 +1024,7 @@ function translateDashboardPayload(value,locale,key=""){
  if(value&&typeof value==="object"){
   const out={};
   for(const [childKey,childValue] of Object.entries(value)){
-   if(["value","custom_id","customId","id","url","emoji","style","type"].includes(childKey)){out[childKey]=childValue;continue;}
+   if(["custom_id","customId","id","url","emoji","style","type"].includes(childKey) || (childKey==="value" && key!=="fields" && key!=="field")){out[childKey]=childValue;continue;}
    out[childKey]=translateDashboardPayload(childValue,locale,childKey);
   }
   return out;
@@ -1161,7 +1161,7 @@ function eventEditorRows(guildId, prefix, selectedField = "message") {
 function allianceDashboardEmbed(guildId){
   const a=config.alliances?.[guildId]||{};
   return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Sistema de alianzas")
-    .setDescription("Configura un canal de recepción de plantillas y el mensaje automático que Molly publicará cuando se registre una comunidad aliada.")
+    .setDescription("Configure an intake channel for templates and the automatic message Molly will post when an allied community is registered.")
     .addFields(
       {name:"Estado",value:a.enabled?"Activado":"Desactivado",inline:true},
       {name:"Canal de recepción",value:a.intakeChannelId?"<#"+a.intakeChannelId+">":"Sin configurar",inline:true},
