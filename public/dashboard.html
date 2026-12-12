@@ -72,6 +72,23 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}b
 <p class="muted">Discord permite identificar quién añadió una aplicación mediante el registro de auditoría, pero no garantiza quién la controla. La sanción a esa persona queda en modo alerta por defecto; timeout o baneo requieren activación explícita.</p>
 <div class="divider"></div><h3>Registros de moderación</h3><div class="field"><label>Canal de registros (ID de canal de texto)</label><input id="mod-log-channel" placeholder="Private moderation channel ID"></div><p class="muted">Los expedientes automáticos y manuales comparten este canal de registros.</p>
 <div class="actions"><button class="btn" id="save-moderation">Guardar configuración</button><button class="btn secondary" id="refresh-moderation">Actualizar datos</button></div><div id="moderation-message" class="message"></div><h3 style="margin-top:24px">Expedientes recientes</h3><div id="moderation-cases" class="notice">Cargando expedientes…</div>
+<div class="divider"></div><h3>Acciones administrativas</h3>
+<p class="muted">Estas acciones usan los mismos permisos, jerarquías, expedientes y canal de registros que los comandos /mod de Discord.</p>
+<div class="form-grid">
+<div class="field"><label>Acción</label><select id="mod-action"><option value="warn">Advertir</option><option value="warnings">Consultar advertencias</option><option value="clear-warnings">Limpiar advertencias</option><option value="timeout">Aplicar timeout</option><option value="untimeout">Quitar timeout</option><option value="kick">Expulsar</option><option value="ban">Banear</option><option value="unban">Desbanear</option><option value="purge">Limpiar mensajes</option><option value="slowmode">Configurar modo lento</option><option value="lock">Bloquear canal</option><option value="unlock">Desbloquear canal</option><option value="nick">Cambiar apodo</option><option value="reset-nick">Quitar apodo</option><option value="role-add">Asignar rol</option><option value="role-remove">Retirar rol</option><option value="case">Consultar expediente</option></select></div>
+<div class="field"><label>ID de usuario o miembro</label><input id="mod-action-target" placeholder="Discord user ID"></div>
+<div class="field"><label>Motivo</label><input id="mod-action-reason" maxlength="500" placeholder="Motivo de la acción"></div>
+<div class="field"><label>Canal (para mensajes y ajustes)</label><input id="mod-action-channel" placeholder="Discord channel ID"></div>
+<div class="field"><label>Rol (para asignar o retirar)</label><input id="mod-action-role" placeholder="Discord role ID"></div>
+<div class="field"><label>Duración del timeout (minutos)</label><input id="mod-action-minutes" type="number" min="1" max="40320" value="10"></div>
+<div class="field"><label>Segundos de modo lento</label><input id="mod-action-seconds" type="number" min="0" max="21600" value="0"></div>
+<div class="field"><label>Cantidad de mensajes (1–100)</label><input id="mod-action-amount" type="number" min="1" max="100" value="10"></div>
+<div class="field"><label>Días de historial al banear (0–7)</label><input id="mod-action-days" type="number" min="0" max="7" value="0"></div>
+<div class="field"><label>Nuevo apodo</label><input id="mod-action-nickname" maxlength="32" placeholder="Nuevo apodo"></div>
+<div class="field"><label>Número de expediente</label><input id="mod-action-case" type="number" min="1" placeholder="Número de caso"></div>
+<div class="field"><label>Filtrar mensajes por ID de usuario (opcional)</label><input id="mod-action-filter-user" placeholder="Discord user ID"></div>
+</div>
+<div class="actions"><button class="btn" id="run-mod-action">Ejecutar acción</button><button class="btn secondary" id="refresh-mod-cases">Actualizar expedientes</button></div><div id="mod-action-message" class="message"></div>
 </section>
 <section id="verification" class="panel hidden">
 <button class="back" data-back="category-security">← Volver a seguridad</button><div class="page-head"><div><h2>🔐 Verificación CAPTCHA</h2><p class="muted">Configura el desafío y los roles que Molly administrará cuando una persona se verifique.</p></div></div>
@@ -329,6 +346,16 @@ async function saveModeration(){
 }
 $("save-moderation")?.addEventListener("click",saveModeration);
 $("refresh-moderation")?.addEventListener("click",()=>loadModeration().catch(e=>msg("moderation-message",e.message||friendly,true)));
+async function runModerationAction(){
+ const button=$("run-mod-action");button.disabled=true;
+ const body={action:$("mod-action").value,targetId:$("mod-action-target").value.trim(),reason:$("mod-action-reason").value.trim(),channelId:$("mod-action-channel").value.trim(),roleId:$("mod-action-role").value.trim(),minutes:Number($("mod-action-minutes").value),seconds:Number($("mod-action-seconds").value),amount:Number($("mod-action-amount").value),days:Number($("mod-action-days").value),nickname:$("mod-action-nickname").value,caseNumber:Number($("mod-action-case").value),filterUserId:$("mod-action-filter-user").value.trim()};
+ try{const d=await api("/api/dashboard/"+selected+"/moderation/actions",{method:"POST",body:JSON.stringify(body)});msg("mod-action-message","✓ "+d.message);renderModerationCases(d.cases||[]);}
+ catch(e){msg("mod-action-message",e.message||friendly,true);}
+ finally{button.disabled=false;}
+}
+$("run-mod-action")?.addEventListener("click",runModerationAction);
+$("refresh-mod-cases")?.addEventListener("click",()=>loadModeration().catch(e=>msg("mod-action-message",e.message||friendly,true)));
+
 async function loadTickets(){const d=await api("/api/dashboard/"+selected+"/tickets");$("ticket-panel-channel").value=d.panelChannelId||"";$("ticket-category").value=d.categoryId||"";$("ticket-logs").value=d.logsChannelId||"";$("ticket-roles").value=(d.supportRoleIds||[]).join(", ");$("ticket-format").value=d.nameFormat||"number_username";await loadEmbeds();$("ticket-panel-embed").value=d.panelEmbedKey||"";$("ticket-message-embed").value=d.ticketEmbedKey||"";const host=$("ticket-types");host.replaceChildren();for(const [key,t] of Object.entries(d.types||{})){const row=document.createElement("div");row.className="type-row";const check=document.createElement("input");check.type="checkbox";check.checked=t.enabled!==false;check.dataset.type=key;const label=document.createElement("input");label.type="text";label.maxLength=80;label.value=t.label||key;label.dataset.label=key;label.setAttribute("aria-label","Nombre del tipo "+key);const desc=document.createElement("input");desc.type="text";desc.maxLength=100;desc.value=t.description||"";desc.dataset.description=key;desc.setAttribute("aria-label","Descripción del tipo "+key);row.append(check,label,desc);host.append(row);}}
 async function saveTickets(publish=false){const types={};document.querySelectorAll("#ticket-types input[type=checkbox]").forEach(x=>{const key=x.dataset.type;types[key]={enabled:x.checked,label:document.querySelector('#ticket-types input[data-label="'+key+'"]')?.value||key,description:document.querySelector('#ticket-types input[data-description="'+key+'"]')?.value||""};});const body={panelChannelId:$("ticket-panel-channel").value.trim(),categoryId:$("ticket-category").value.trim(),logsChannelId:$("ticket-logs").value.trim(),supportRoleIds:$("ticket-roles").value.split(",").map(x=>x.trim()).filter(Boolean),nameFormat:$("ticket-format").value,panelEmbedKey:$("ticket-panel-embed").value,ticketEmbedKey:$("ticket-message-embed").value,types};try{await api("/api/dashboard/"+selected+"/tickets",{method:"PUT",body:JSON.stringify(body)});if(publish)await api("/api/dashboard/"+selected+"/tickets/publish",{method:"POST",body:"{}"});msg("ticket-message",publish?"✓ Panel publicado o actualizado.":"✓ Configuración guardada.");}catch(e){msg("ticket-message",friendly,true);}}
 let formQuestions=[],activeFormId=null,formsCache=[];
