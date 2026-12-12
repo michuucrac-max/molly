@@ -20,7 +20,11 @@ const defaults={
  unverifiedBotAction:"alert",allowedBotIds:[],
  botAdditionAction:"alert",botSpamEnabled:false,botSpamMessages:5,botSpamWindowSeconds:8,botSpamAction:"ban",botSpamDeleteDays:1,botSpamInviterAction:"alert",botSpamInviterTimeoutMinutes:60,
  banWaveEnabled:false,banWaveThreshold:8,banWaveWindowSeconds:15,banWaveAction:"alert",
- unbanWaveEnabled:false,unbanWaveThreshold:5,unbanWaveWindowSeconds:20,unbanWaveAction:"alert"
+ unbanWaveEnabled:false,unbanWaveThreshold:5,unbanWaveWindowSeconds:20,unbanWaveAction:"alert",
+ kickWaveEnabled:false,kickWaveThreshold:5,kickWaveWindowSeconds:20,kickWaveAction:"alert",
+ timeoutWaveEnabled:false,timeoutWaveThreshold:5,timeoutWaveWindowSeconds:20,timeoutWaveAction:"alert",
+ untimeoutWaveEnabled:false,untimeoutWaveThreshold:5,untimeoutWaveWindowSeconds:20,untimeoutWaveAction:"alert",
+ waveActorTimeoutMinutes:60
 };
 function settings(id){store.guilds[id]||=structuredClone(defaults);const s=store.guilds[id];for(const [k,v] of Object.entries(defaults))if(s[k]===undefined)s[k]=structuredClone(v);return s;}
 export function getAutoModerationDashboardSettings(guildId){return structuredClone(settings(String(guildId)));}
@@ -32,6 +36,7 @@ export async function updateAutoModerationDashboardSettings(guildId,patch){
 }
 
 const recent=new Map(),strikes=new Map(),cooldowns=new Map(),raidJoins=new Map(),activeRaids=new Map(),auditWindows=new Map(),noticeCooldowns=new Map();
+const processedAuditEntries=new Map(),waveCooldowns=new Map();
 const botRecentMessages=new Map(),botAttackCooldowns=new Map();
 const invitePattern=/(?:discord\.gg\/|discord(?:app)?\.com\/invite\/)/i;
 function domainAllowed(url,allow){try{const host=new URL(url).hostname.toLowerCase();return allow.some(x=>host===x||host.endsWith("."+x));}catch{return false;}}
@@ -211,34 +216,124 @@ export async function handleAutoModerationMemberAdd(member){
  }
  return true;
 }
-export async function handleAutoModerationBanChange(guild,targetId,type){
- if(!guild||!["ban","unban"].includes(type))return false;
- const s=settings(guild.id),enabled=type==="ban"?s.banWaveEnabled:s.unbanWaveEnabled;
- if(!enabled)return false;
- const threshold=type==="ban"?s.banWaveThreshold:s.unbanWaveThreshold;
- const windowSeconds=type==="ban"?s.banWaveWindowSeconds:s.unbanWaveWindowSeconds;
- const action=type==="ban"?s.banWaveAction:s.unbanWaveAction;
- const auditType=type==="ban"?AuditLogEvent.MemberBanAdd:AuditLogEvent.MemberBanRemove;
- let executorId=null;
+const MODERATION_WAVE_DEFINITIONS = {
+ ban: { enabled:"banWaveEnabled", threshold:"banWaveThreshold", window:"banWaveWindowSeconds", action:"banWaveAction", auditType:AuditLogEvent.MemberBanAdd, label:"baneos", title:"Ola de baneos detectada" },
+ unban: { enabled:"unbanWaveEnabled", threshold:"unbanWaveThreshold", window:"unbanWaveWindowSeconds", action:"unbanWaveAction", auditType:AuditLogEvent.MemberBanRemove, label:"desbaneos", title:"Ola de desbaneos detectada" },
+ kick: { enabled:"kickWaveEnabled", threshold:"kickWaveThreshold", window:"kickWaveWindowSeconds", action:"kickWaveAction", auditType:AuditLogEvent.MemberKick, label:"expulsiones", title:"Ola de expulsiones detectada" },
+ timeout: { enabled:"timeoutWaveEnabled", threshold:"timeoutWaveThreshold", window:"timeoutWaveWindowSeconds", action:"timeoutWaveAction", auditType:AuditLogEvent.MemberUpdate, changeKey:"communication_disabled_until", label:"timeouts aplicados", title:"Ola de timeouts detectada" },
+ untimeout: { enabled:"untimeoutWaveEnabled", threshold:"untimeoutWaveThreshold", window:"untimeoutWaveWindowSeconds", action:"untimeoutWaveAction", auditType:AuditLogEvent.MemberUpdate, changeKey:"communication_disabled_until", label:"timeouts retirados", title:"Ola de retirada de timeouts detectada" }
+};
+
+async function findModerationAuditEntry(guild,targetId,definition){
+ const lookup=async()=>{
+  const logs=await guild.fetchAuditLogs({type:definition.auditType,limit:15});
+  const now=Date.now();
+  const candidates=[...logs.entries.values()].filter(entry=>{
+   const age=now-Number(entry.createdTimestamp||0);
+   if(String(entry.target?.id)!==String(targetId)||age<0||age>15000)return false;
+   if(definition.changeKey&&!entry.changes?.some(change=>change.key===definition.changeKey))return false;
+   return true;
+  });
+  return candidates.sort((a,b)=>b.createdTimestamp-a.createdTimestamp)[0]||null;
+ };
  try{
-  const logs=await guild.fetchAuditLogs({type:auditType,limit:5});
-  const entry=logs.entries.find(item=>String(item.target?.id)===String(targetId)&&Date.now()-item.createdTimestamp<15000);
-  executorId=entry?.executor?.id||null;
- }catch(error){console.warn("[MOLLY][SECURITY] No se pudo consultar auditoría:",error.message);}
- if(!executorId)return false;
- const now=Date.now(),key=guild.id+":"+type+":"+executorId;
- const events=(auditWindows.get(key)||[]).filter(item=>now-item.time<windowSeconds*1000);
- events.push({time:now,targetId:String(targetId)});auditWindows.set(key,events);
- pruneMap(auditWindows,now,Math.max(120000,windowSeconds*1000*3));
- if(events.length<threshold)return true;
- auditWindows.set(key,[]);
- const executor=await guild.members.fetch(executorId).catch(()=>null);
- let bannedActor=false;
- if(action==="ban_actor"&&executor&&executor.id!==guild.ownerId&&executor.id!==guild.client.user.id&&executor.bannable){
-  bannedActor=await guild.members.ban(executor.id,{reason:"Protección anti-"+(type==="unban"?"ola de desbaneos":"ola de baneos")+": "+events.length+" acciones en "+windowSeconds+" segundos."}).then(()=>true).catch(()=>false);
+  let entry=await lookup();
+  if(!entry){await new Promise(resolve=>setTimeout(resolve,350));entry=await lookup();}
+  if(!entry)return null;
+  const now=Date.now();
+  pruneMap(processedAuditEntries,now,5*60*1000);
+  if(processedAuditEntries.has(String(entry.id)))return null;
+  processedAuditEntries.set(String(entry.id),{time:now});
+  return entry;
+ }catch(error){
+  console.warn("[MOLLY][SECURITY] No se pudo consultar la auditoría:",error.message);
+  return null;
  }
- const description="Se detectaron "+events.length+" acciones de "+(type==="unban"?"desbaneo":"baneo")+" en "+windowSeconds+" segundos. Responsable identificado por el registro de auditoría: <@"+executorId+">. Resultado: "+(bannedActor?"responsable baneado por la política configurada":"alerta registrada; no se aplicó un baneo automático")+".";
- await recordAutomaticModeration(guild,String(executorId),"Seguridad · "+(type==="unban"?"Ola de desbaneos":"Ola de baneos"),description, guild.client.user.id).catch(()=>{});
- await sendSecurityAlert(guild,type==="unban"?"Ola de desbaneos detectada":"Actividad masiva de baneos detectada",description,type+"-wave");
+}
+
+async function processModerationWave(guild,targetId,type){
+ const definition=MODERATION_WAVE_DEFINITIONS[type];
+ if(!guild||!definition)return false;
+ const s=settings(guild.id);
+ if(!s[definition.enabled])return false;
+
+ const entry=await findModerationAuditEntry(guild,targetId,definition);
+ const executorId=entry?.executor?.id?String(entry.executor.id):null;
+ if(!executorId){
+  await sendSecurityAlert(guild,"No se pudo identificar una acción de moderación","Molly detectó una acción relacionada con "+definition.label+", pero no pudo identificar al responsable en el registro de auditoría. No se aplicó ninguna sanción automática. Comprueba que Molly tenga el permiso Ver registro de auditoría.","wave-audit-"+type).catch(()=>{});
+  return false;
+ }
+ if(executorId===String(guild.client.user?.id||""))return true;
+
+ const now=Date.now(),key=guild.id+":"+type+":"+executorId;
+ pruneMap(auditWindows,now,Math.max(120000,Number(s[definition.window]||20)*3000));
+ pruneMap(waveCooldowns,now,10*60*1000);
+ if((waveCooldowns.get(key)?.until||0)>now)return true;
+
+ const windowSeconds=Math.max(5,Math.min(120,Number(s[definition.window])||20));
+ const threshold=Math.max(3,Math.min(30,Number(s[definition.threshold])||5));
+ const events=(auditWindows.get(key)||[]).filter(item=>now-item.time<windowSeconds*1000);
+ events.push({time:now,targetId:String(targetId),auditId:String(entry.id)});
+ auditWindows.set(key,events);
+ if(events.length<threshold)return true;
+
+ auditWindows.set(key,[]);
+ waveCooldowns.set(key,{time:now,until:now+2*60*1000});
+ const executor=await guild.members.fetch(executorId).catch(()=>null);
+ const action=s[definition.action]||"alert";
+ const actorTimeoutMinutes=Math.max(1,Math.min(40320,Number(s.waveActorTimeoutMinutes)||60));
+ const reason="Protección de Molly: ola de "+definition.label+" ("+events.length+" acciones en "+windowSeconds+" segundos).";
+ let result="solo alerta; no se aplicó una sanción automática";
+
+ if(executorId===String(guild.ownerId)){
+  result="no se sancionó al propietario del servidor";
+ }else if(!executor){
+  result="responsable identificado, pero ya no es miembro del servidor";
+ }else if(action==="timeout_actor"){
+  const botMember=guild.members.me||await guild.members.fetchMe().catch(()=>null);
+  if(!botMember?.permissions.has(PermissionFlagsBits.ModerateMembers)){
+   result="no se pudo aplicar timeout: Molly necesita Moderar miembros";
+  }else if(!executor.moderatable){
+   result="no se pudo aplicar timeout por jerarquía, propiedad o permisos del responsable";
+  }else{
+   const timedOut=await executor.timeout(actorTimeoutMinutes*60000,reason).then(()=>true).catch(error=>{
+    console.warn("[MOLLY][SECURITY] No se pudo aplicar timeout al responsable:",error.message);
+    return false;
+   });
+   result=timedOut?"responsable en timeout durante "+actorTimeoutMinutes+" minutos":"Discord rechazó el timeout por permisos o jerarquía";
+  }
+ }else if(action==="ban_actor"){
+  const banned=executor.bannable?await guild.members.ban(executor.id,{reason}).then(()=>true).catch(error=>{
+   console.warn("[MOLLY][SECURITY] No se pudo banear al responsable:",error.message);
+   return false;
+  }):false;
+  result=banned?"responsable baneado por la política configurada":"no se pudo banear al responsable por permisos o jerarquía";
+ }
+
+ const description="Se detectaron "+events.length+" acciones de "+definition.label+" en "+windowSeconds+" segundos. Responsable identificado por el registro de auditoría: <@"+executorId+">. Resultado: "+result+".";
+ await recordAutomaticModeration(guild,String(executorId),"Seguridad · Ola de "+definition.label,description,guild.client.user.id).catch(error=>console.error("[MOLLY][SECURITY] No se pudo guardar el caso de ola:",error.message));
+ await sendSecurityAlert(guild,definition.title,description,"moderation-wave-"+type);
  return true;
+}
+
+export async function handleAutoModerationBanChange(guild,targetId,type){
+ if(!["ban","unban"].includes(type))return false;
+ return processModerationWave(guild,targetId,type);
+}
+
+export async function handleAutoModerationMemberRemove(member){
+ if(!member?.guild)return false;
+ return processModerationWave(member.guild,member.id,"kick");
+}
+
+export async function handleAutoModerationMemberUpdate(oldMember,newMember){
+ if(!oldMember?.guild||!newMember?.guild||oldMember.id!==newMember.id)return false;
+ const now=Date.now();
+ const before=Number(oldMember.communicationDisabledUntilTimestamp)||0;
+ const after=Number(newMember.communicationDisabledUntilTimestamp)||0;
+ let type=null;
+ if(after>now&&after!==before)type="timeout";
+ else if(before>now&&after<=now)type="untimeout";
+ if(!type)return false;
+ return processModerationWave(newMember.guild,newMember.id,type);
 }
