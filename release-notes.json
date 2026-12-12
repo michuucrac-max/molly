@@ -1,4 +1,8 @@
 {
+  "0.43.14": {
+    "title": "Comandos de limpieza restaurados y dashboard más rápido",
+    "description": "• Se restauran /purge y /purgeall como comandos independientes, además de la opción /mod purge.\\n• /purge permite elegir la cantidad de mensajes y filtrar opcionalmente por usuario; /purgeall revisa hasta 1.000 mensajes del canal actual.\\n• Ambos comandos verifican los permisos del moderador y de Molly, omiten mensajes con más de 14 días y registran la operación.\\n• Las acciones del dashboard ya no consultan PostgreSQL en cada clic: la configuración se sincroniza al abrir el panel y las lecturas se agrupan durante cinco segundos.\\n• Las escrituras se mantienen ordenadas y los selectores de canales y roles actualizan la interfaz sin esperar a que termine cada escritura."
+  },
   "0.43.13": {
     "title": "Comando principal del dashboard restaurado",
     "description": "• Se corrige el registro de ejecución de /dashboard: el comando ya no es rechazado por la lista interna del controlador.\\n• /dashboard vuelve a abrir el panel privado general con sus selectores de navegación y acceso a las secciones administrativas.\\n• Se mantiene la comprobación de permisos y la configuración independiente de cada servidor."
