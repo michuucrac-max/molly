@@ -201,7 +201,7 @@ async function getDeveloperMetrics(client) {
   const guildCount = client.isReady() ? client.guilds.cache.size : 0;
   const memberCount = client.isReady() ? client.guilds.cache.reduce((sum, guild) => sum + (Number(guild.memberCount) || 0), 0) : 0;
   const enabledAutoModGuilds = client.isReady() ? [...client.guilds.cache.values()].filter(guild => {
-    try { return getAutoModerationDashboardSettings(guild.id).enabled || getAutoModerationDashboardSettings(guild.id).raidEnabled; } catch { return false; }
+    try { const s=getAutoModerationDashboardSettings(guild.id); return s.enabled || s.raidEnabled || s.banWaveEnabled || s.unbanWaveEnabled || s.kickWaveEnabled || s.timeoutWaveEnabled || s.untimeoutWaveEnabled; } catch { return false; }
   }).length : 0;
   return {
     website: { views: websiteViews, viewsToday: websiteViewsToday, topPages: Object.entries(pageTotals).sort((a,b) => b[1]-a[1]).slice(0,8).map(([path,views]) => ({ path, views })) },
@@ -1138,12 +1138,12 @@ export function mountWebPortal(app, client) {
     if (!member?.permissions.has(PermissionFlagsBits.ManageGuild) && !member?.permissions.has(PermissionFlagsBits.Administrator)) return res.status(403).json({ error: "Necesitás Gestionar servidor para configurar la moderación." });
     try {
       const body = req.body || {}, a = body.automod || {}, m = body.moderation || {}, patch = {};
-      const boolKeys = ["enabled","invites","links","mentions","caps","spam","raidEnabled","banWaveEnabled","unbanWaveEnabled","botSpamEnabled"];
-      const intRules = {maxMentions:[1,20],capsPercent:[50,100],spamMessages:[3,15],windowSeconds:[3,30],timeoutMinutes:[1,60],raidThreshold:[3,30],raidWindowSeconds:[5,60],raidAccountAgeHours:[1,168],raidTimeoutMinutes:[1,60],banWaveThreshold:[3,30],banWaveWindowSeconds:[5,120],unbanWaveThreshold:[3,30],unbanWaveWindowSeconds:[5,120],botSpamMessages:[3,20],botSpamWindowSeconds:[3,60],botSpamDeleteDays:[0,7],botSpamInviterTimeoutMinutes:[1,40320]};
+      const boolKeys = ["enabled","invites","links","mentions","caps","spam","raidEnabled","banWaveEnabled","unbanWaveEnabled","kickWaveEnabled","timeoutWaveEnabled","untimeoutWaveEnabled","botSpamEnabled"];
+      const intRules = {maxMentions:[1,20],capsPercent:[50,100],spamMessages:[3,15],windowSeconds:[3,30],timeoutMinutes:[1,60],raidThreshold:[3,30],raidWindowSeconds:[5,60],raidAccountAgeHours:[1,168],raidTimeoutMinutes:[1,60],banWaveThreshold:[3,30],banWaveWindowSeconds:[5,120],unbanWaveThreshold:[3,30],unbanWaveWindowSeconds:[5,120],kickWaveThreshold:[3,30],kickWaveWindowSeconds:[5,120],timeoutWaveThreshold:[3,30],timeoutWaveWindowSeconds:[5,120],untimeoutWaveThreshold:[3,30],untimeoutWaveWindowSeconds:[5,120],waveActorTimeoutMinutes:[1,40320],botSpamMessages:[3,20],botSpamWindowSeconds:[3,60],botSpamDeleteDays:[0,7],botSpamInviterTimeoutMinutes:[1,40320]};
       for (const key of boolKeys) if (a[key] !== undefined) { if(typeof a[key]!=="boolean")return res.status(400).json({error:"Valor booleano no válido: "+key});patch[key]=a[key]; }
       for (const [key,[min,max]] of Object.entries(intRules)) if(a[key]!==undefined){const value=Number(a[key]);if(!Number.isInteger(value)||value<min||value>max)return res.status(400).json({error:key+" debe estar entre "+min+" y "+max+"."});patch[key]=value;}
       if(a.raidAction!==undefined){if(!["alert","timeout","kick","ban"].includes(a.raidAction))return res.status(400).json({error:"Acción anti-raid no válida."});patch.raidAction=a.raidAction;}
-      for(const key of ["banWaveAction","unbanWaveAction"])if(a[key]!==undefined){if(!["alert","ban_actor"].includes(a[key]))return res.status(400).json({error:"Acción de ola no válida."});patch[key]=a[key];}
+      for(const key of ["banWaveAction","unbanWaveAction","kickWaveAction","timeoutWaveAction","untimeoutWaveAction"])if(a[key]!==undefined){if(!["alert","timeout_actor","ban_actor"].includes(a[key]))return res.status(400).json({error:"Acción de ola no válida."});patch[key]=a[key];}
       if(a.unverifiedBotAction!==undefined){if(!["alert","kick"].includes(a.unverifiedBotAction))return res.status(400).json({error:"Acción para bots no verificados no válida."});patch.unverifiedBotAction=a.unverifiedBotAction;}
       if(a.botAdditionAction!==undefined){if(!["alert","kick","ban"].includes(a.botAdditionAction))return res.status(400).json({error:"Acción de incorporación de bots no válida."});patch.botAdditionAction=a.botAdditionAction;}
       if(a.botSpamAction!==undefined){if(!["alert","kick","ban"].includes(a.botSpamAction))return res.status(400).json({error:"Acción anti-spam para bots no válida."});patch.botSpamAction=a.botSpamAction;}
