@@ -198,8 +198,8 @@ export const multiServerSlashCommands = [
     .setDescription("Post a message anonymously in the configured channel.")
     .addStringOption(option => option.setName("message").setDescription("Text to post anonymously.").setMaxLength(1800).setRequired(true)),
   new SlashCommandBuilder().setName("suggestion")
-    .setDescription("Enviar una idea o propuesta directamente al equipo de Molly")
-    .addStringOption(option => option.setName("idea").setDescription("Tu sugerencia para Molly").setMaxLength(1800).setRequired(true))
+    .setDescription("Send an idea or suggestion directly to Molly's team.")
+    .addStringOption(option => option.setName("idea").setDescription("Your suggestion for Molly.").setMaxLength(1800).setRequired(true))
 ].map(command => command.toJSON());
 
 // =============================================================
