@@ -50,12 +50,12 @@ const inviteCache=new Map();
 export const engagementSlashCommands=[
  new SlashCommandBuilder().setName("apply").setDescription("Manage server application forms.")
   .addSubcommand(s=>s.setName("create").setDescription("Create a new form."))
-  .addSubcommand(s=>s.setName("edit").setDescription("Open the form editor.").addStringOption(o=>o.setName("form").setDescription("ID del formulario").setRequired(false)))
-  .addSubcommand(s=>s.setName("publish").setDescription("Publicar un formulario").addStringOption(o=>o.setName("form").setDescription("ID del formulario").setRequired(false)))
-  .addSubcommand(s=>s.setName("review").setDescription("Revisar respuestas de un formulario").addStringOption(o=>o.setName("form").setDescription("ID del formulario").setRequired(false)))
-  .addSubcommand(s=>s.setName("delete").setDescription("Eliminar un formulario").addStringOption(o=>o.setName("form").setDescription("ID del formulario").setRequired(true))),
+  .addSubcommand(s=>s.setName("edit").setDescription("Open the form editor.").addStringOption(o=>o.setName("form").setDescription("Form ID.").setRequired(false)))
+  .addSubcommand(s=>s.setName("publish").setDescription("Publish a form.").addStringOption(o=>o.setName("form").setDescription("Form ID.").setRequired(false)))
+  .addSubcommand(s=>s.setName("review").setDescription("Review form responses.").addStringOption(o=>o.setName("form").setDescription("Form ID.").setRequired(false)))
+  .addSubcommand(s=>s.setName("delete").setDescription("Delete a form.").addStringOption(o=>o.setName("form").setDescription("Form ID.").setRequired(true))),
  new SlashCommandBuilder().setName("invites").setDescription("Configure invite tracking and view join and leave statistics.")
-  .addSubcommand(s=>s.setName("configure").setDescription("Choose the log channel, customise messages and enable or pause tracking.").addChannelOption(o=>o.setName("channel").setDescription("Log channel.").addChannelTypes(ChannelType.GuildText).setRequired(true)).addStringOption(o=>o.setName("join_message").setDescription("Mensaje al entrar; admite placeholders").setMaxLength(1500).setRequired(false)).addStringOption(o=>o.setName("leave_message").setDescription("Mensaje al salir; admite placeholders").setMaxLength(1500).setRequired(false)).addBooleanOption(o=>o.setName("enable").setDescription("Enable invite tracking.").setRequired(false)))
+  .addSubcommand(s=>s.setName("configure").setDescription("Choose the log channel, customise messages and enable or pause tracking.").addChannelOption(o=>o.setName("channel").setDescription("Log channel.").addChannelTypes(ChannelType.GuildText).setRequired(true)).addStringOption(o=>o.setName("join_message").setDescription("Join message; placeholders are supported.").setMaxLength(1500).setRequired(false)).addStringOption(o=>o.setName("leave_message").setDescription("Leave message; placeholders are supported.").setMaxLength(1500).setRequired(false)).addBooleanOption(o=>o.setName("enable").setDescription("Enable invite tracking.").setRequired(false)))
   .addSubcommand(s=>s.setName("status").setDescription("View joins, leaves and statistics attributed to each invite."))
 ].map(x=>x.toJSON());
 
