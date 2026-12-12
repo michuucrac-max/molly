@@ -426,7 +426,7 @@ export async function handleModerationSlash(i){
    const only=sub==="purge"?(standalonePurge?i.options.getUser("usuario"):i.options.getUser("user")):null;
    await i.deferReply({ephemeral:true});
    const selected=[];let before=null,scanned=0,deletedCount=0;
-   while(sub==="purgeall"||selected.length<amount){
+   while((sub==="purgeall"||selected.length<amount)&&(sub==="purgeall"||scanned<1000)){
     const page=await channel.messages.fetch({limit:100,...(before?{before}:{})});
     if(!page.size)break;
     scanned+=page.size;before=page.last().id;
@@ -438,7 +438,7 @@ export async function handleModerationSlash(i){
    if(sub==="purge")deletedCount=await deleteMessagesRegardlessOfAge(channel,selected);
    const entry=await record(i.guild,d,sub==="purgeall"?"Limpieza masiva de mensajes":"Limpieza de mensajes",channel.id,i.user.id,"Mensajes eliminados: "+deletedCount,{count:deletedCount,scanned,userId:only?.id||null});
    const who=only?" del usuario <@"+only.id+">":"";
-   const limit=" Se revisaron "+scanned+" mensajes.";
+   const limit=sub==="purgeall"?" Se revisaron "+scanned+" mensajes del historial.":(scanned>=1000&&selected.length<amount?" Se alcanzó el límite de 1.000 mensajes revisados.":"");
    await reply((sub==="purgeall"?"Purgeall terminado: ":"Limpieza terminada: ")+"se eliminaron **"+deletedCount+"** mensajes"+who+" · Caso #"+entry.id+"."+limit);
   }else if(sub==="slowmode"){
    const secs=i.options.getInteger("seconds",true),ch=i.options.getChannel("channel")||i.channel;await ch.setRateLimitPerUser(secs,"Moderación por "+i.user.tag);const e=await record(i.guild,d,"Modo lento · "+secs+" s",ch.id,i.user.id,"Canal #"+ch.name);await reply("Modo lento actualizado en <#"+ch.id+"> · Caso #"+e.id+".");
