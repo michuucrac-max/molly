@@ -1,8 +1,16 @@
 # Molly
 
-**Versión actual: 0.43.22**
+**Versión actual: 0.43.23**
 
-Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.22 unifica los creadores de embeds mediante mensajes en el chat y mejora Honeypot con un embed propio y un canal de publicación independiente. La versión 0.43.21 mejoró AFK con embeds, avatar y etiqueta [AFK] en el apodo, y permite usar {user.image} como miniatura dinámica en los embeds de eventos. Molly 0.43.20 incorpora `/community test` y simplifica el creador del embed de bienvenida, que se vincula automáticamente y reutiliza una única plantilla. La versión 0.43.16 incorporó pruebas de comunidad y limpieza de mensajes de cualquier antigüedad. La versión anterior amplió AutoMod para detectar olas de baneos, desbaneos, expulsiones, timeouts aplicados y retirados, y permite aplicar un timeout al responsable identificado por la auditoría de Discord. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.23 incorpora un editor de embeds con menú seleccionable, vista previa y acciones separadas para guardar o publicar; también corrige la inicialización de las sesiones y la persistencia de plantillas. Molly 0.43.22 mejoró Honeypot con un embed propio y un canal de publicación independiente. La versión 0.43.21 mejoró AFK con embeds, avatar y etiqueta [AFK] en el apodo, y permite usar {user.image} como miniatura dinámica en los embeds de eventos. Molly 0.43.20 incorpora `/community test` y simplifica el creador del embed de bienvenida, que se vincula automáticamente y reutiliza una única plantilla. La versión 0.43.16 incorporó pruebas de comunidad y limpieza de mensajes de cualquier antigüedad. La versión anterior amplió AutoMod para detectar olas de baneos, desbaneos, expulsiones, timeouts aplicados y retirados, y permite aplicar un timeout al responsable identificado por la auditoría de Discord. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+
+## Creador de embeds · 0.43.23
+
+- `/embed create` abre un editor interactivo con vista previa y un menú para elegir el campo que quieres modificar.
+- Puedes editar título, descripción, color, autor, icono del autor, miniatura, imagen y pie de página.
+- **Guardar plantilla** conserva el embed en la biblioteca del servidor. **Publicar embed** lo envía al canal donde abriste el creador.
+- El borrador se mantiene durante la edición y los errores de permisos al publicar no eliminan el trabajo.
+- El mismo editor se utiliza desde el acceso del dashboard.
 
 ## Honeypot y creadores de embeds · 0.43.22
 
