@@ -191,21 +191,21 @@ export const economySlashCommands=[
   .addSubcommand(s=>s.setName("mine").setDescription("Start a mining expedition.").addStringOption(o=>o.setName("area").setDescription("Choose a mine.").setRequired(false).addChoices({name:"Galería superficial",value:"surface"},{name:"Cavernas plateadas",value:"cavern"},{name:"Núcleo antiguo",value:"core"})))
   .addSubcommand(s=>s.setName("archery").setDescription("Take part in rune target challenges."))
   .addSubcommand(s=>s.setName("fish").setDescription("Start a fishing session.").addStringOption(o=>o.setName("area").setDescription("Choose a fishing spot.").setRequired(false).addChoices({name:"Río de los Sauces",value:"river"},{name:"Lago Espejo",value:"lake"},{name:"Abismo Lunar",value:"deep"})))
-  .addSubcommand(s=>s.setName("gather").setDescription("Buscar recursos en el bosque"))
-  .addSubcommand(s=>s.setName("shop").setDescription("Explorar los objetos disponibles"))
-  .addSubcommand(s=>s.setName("buy").setDescription("Comprar un objeto").addStringOption(o=>o.setName("item").setDescription("Objeto").setRequired(true).addChoices(...Object.entries(items).filter(([,v])=>v.price>0).map(([k,v])=>({name:v.name,value:k})))))
-  .addSubcommand(s=>s.setName("sell").setDescription("Vender un objeto de tu bolsa"))
-  .addSubcommand(s=>s.setName("daily").setDescription("Reclamar la recompensa diaria"))
+  .addSubcommand(s=>s.setName("gather").setDescription("Gather resources in the forest."))
+  .addSubcommand(s=>s.setName("shop").setDescription("Explore the available items."))
+  .addSubcommand(s=>s.setName("buy").setDescription("Buy an item.").addStringOption(o=>o.setName("item").setDescription("Item.").setRequired(true).addChoices(...Object.entries(items).filter(([,v])=>v.price>0).map(([k,v])=>({name:v.name,value:k})))))
+  .addSubcommand(s=>s.setName("sell").setDescription("Sell an item from your inventory."))
+  .addSubcommand(s=>s.setName("daily").setDescription("Claim the daily reward."))
   .addSubcommand(s=>s.setName("leaderboard").setDescription("View the economy leaderboard."))
-  .addSubcommandGroup(g=>g.setName("market").setDescription("Mercado nocturno").addSubcommand(s=>s.setName("view").setDescription("View the open market.")).addSubcommand(s=>s.setName("channel").setDescription("Configure the market channel.").addChannelOption(o=>o.setName("channel").setDescription("Announcement channel.").setRequired(true))))
+  .addSubcommandGroup(g=>g.setName("market").setDescription("View the night market.").addSubcommand(s=>s.setName("view").setDescription("View the open market.")).addSubcommand(s=>s.setName("channel").setDescription("Configure the market channel.").addChannelOption(o=>o.setName("channel").setDescription("Announcement channel.").setRequired(true))))
  ,
- new SlashCommandBuilder().setName("upgrade").setDescription("Mejora tus herramientas").addSubcommand(s=>s.setName("rod").setDescription("Upgrade your fishing rod.")).addSubcommand(s=>s.setName("pickaxe").setDescription("Upgrade your mining pickaxe.")).addSubcommand(s=>s.setName("bag").setDescription("Mejorar tu bolsa de explorador")).addSubcommand(s=>s.setName("bow").setDescription("Upgrade your rune bow.")),
- new SlashCommandBuilder().setName("boost").setDescription("Activate a boost.").addSubcommand(s=>s.setName("luck").setDescription("Aumentar la posibilidad de objetos benditos")).addSubcommand(s=>s.setName("fishing").setDescription("Atraer peces raros durante 30 minutos")).addSubcommand(s=>s.setName("archery").setDescription("Boost target challenges for 30 minutes.")),
- new SlashCommandBuilder().setName("work").setDescription("Gestiona tu empleo")
+ new SlashCommandBuilder().setName("upgrade").setDescription("Upgrade your tools.").addSubcommand(s=>s.setName("rod").setDescription("Upgrade your fishing rod.")).addSubcommand(s=>s.setName("pickaxe").setDescription("Upgrade your mining pickaxe.")).addSubcommand(s=>s.setName("bag").setDescription("Upgrade your explorer's bag.")).addSubcommand(s=>s.setName("bow").setDescription("Upgrade your rune bow.")),
+ new SlashCommandBuilder().setName("boost").setDescription("Activate a boost.").addSubcommand(s=>s.setName("luck").setDescription("Increase the chance of finding blessed items.")).addSubcommand(s=>s.setName("fishing").setDescription("Attract rare fish for 30 minutes.")).addSubcommand(s=>s.setName("archery").setDescription("Boost target challenges for 30 minutes.")),
+ new SlashCommandBuilder().setName("work").setDescription("Manage your job.")
   .addSubcommand(s=>s.setName("list").setDescription("View available jobs."))
-  .addSubcommand(s=>s.setName("apply").setDescription("Solicitar un empleo").addStringOption(o=>o.setName("job").setDescription("Puesto al que quieres aplicar").setRequired(true).addChoices({name:"Maid",value:"maid"},{name:"Herrero",value:"blacksmith"},{name:"Panadero",value:"baker"},{name:"Jardinero",value:"gardener"},{name:"Mensajero",value:"courier"},{name:"Barista",value:"barista"},{name:"Bibliotecario",value:"librarian"},{name:"Sastre",value:"tailor"},{name:"Florista",value:"florist"})))
-  .addSubcommand(s=>s.setName("shift").setDescription("Completar un turno en tu empleo"))
-  .addSubcommand(s=>s.setName("resign").setDescription("Renunciar a tu empleo actual")),
+  .addSubcommand(s=>s.setName("apply").setDescription("Apply for a job.").addStringOption(o=>o.setName("job").setDescription("Job you want to apply for.").setRequired(true).addChoices({name:"Maid",value:"maid"},{name:"Herrero",value:"blacksmith"},{name:"Panadero",value:"baker"},{name:"Jardinero",value:"gardener"},{name:"Mensajero",value:"courier"},{name:"Barista",value:"barista"},{name:"Bibliotecario",value:"librarian"},{name:"Sastre",value:"tailor"},{name:"Florista",value:"florist"})))
+  .addSubcommand(s=>s.setName("shift").setDescription("Complete a shift at your job."))
+  .addSubcommand(s=>s.setName("resign").setDescription("Resign from your current job.")),
  ...["crime","prank","courier","vault","museum"].map(name=>new SlashCommandBuilder().setName(name).setDescription(({crime:"Emprender una misión",prank:"Preparar una travesura",courier:"Realizar un encargo misterioso",vault:"Resolver el acertijo de la bóveda",museum:"Investigar el misterio del museo"})[name]))
 ].map(x=>x.toJSON());
 
