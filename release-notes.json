@@ -663,5 +663,9 @@
   "0.43.9": {
     "title": "Interfaz en español y gestión de roles",
     "description": "• Se fija el español como único idioma de la interfaz web y de los dashboards de Discord.\n• Se elimina el selector de idioma y se ignoran las preferencias antiguas para evitar que páginas, botones, títulos y avisos queden mezclados entre idiomas.\n• Se incorpora un panel de gestión de roles desde Dashboard → Seguridad, con selección de autoroles y roles permanentes por servidor.\n• Los roles permanentes pueden activarse o desactivarse; cuando están activos, Molly guarda los roles configurados al salir un miembro y los restaura cuando vuelve.\n• Se añade /roles añadir y /roles quitar para aplicar o retirar un rol a una persona o a todos los miembros del servidor. Se validan permisos, jerarquía y roles administrados."
+  },
+  "0.43.10": {
+    "title": "Roles automáticos al entrar y retirada múltiple de roles",
+    "description": "• La configuración de Verificación CAPTCHA ahora permite seleccionar varios roles automáticos al entrar.\n• Molly asigna esos roles inmediatamente cuando una persona se une al servidor; no necesita esperar a que complete el CAPTCHA.\n• Los roles se eligen desde una lista del servidor y se filtran según la jerarquía del rol de Molly.\n• /roles quitar ahora abre un selector múltiple para elegir hasta 25 roles y retirarlos de un miembro o de todos los miembros que el ejecutor pueda gestionar.\n• Se mantienen las comprobaciones de permisos, jerarquía y roles administrados."
   }
 }
