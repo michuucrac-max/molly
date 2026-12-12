@@ -89,7 +89,7 @@ function apply(p){
   root.dataset.animation=$("animation").value;root.dataset.optimization=$("optimization").checked?"true":"false";
   root.dataset.buttonAnimation=$("button-animation").value;root.dataset.layout=p.layout||"default";
   root.dataset.background=p.background||"seasonal";root.dataset.rgb=p.particles==="rgb"?"true":"false";
-  root.dataset.secretReward=p.secretReward?"true":"false";try{localStorage.setItem("molly_web_language_v1",p.language||"en-GB");}catch{}
+  root.dataset.secretReward=p.secretReward?"true":"false";try{localStorage.setItem("molly_web_language_v1",p.language||"en-GB");}catch{}try{localStorage.setItem("molly_web_language_v1",p.language||"en-GB");}catch{}
   try{if(currentUserId)localStorage.setItem("molly_visual_preferences_v1:"+currentUserId,JSON.stringify(p));}catch{}
   window.dispatchEvent(new CustomEvent("molly:preferences",{detail:{buttons:p.buttonSounds!==false,keys:p.keySounds===true,music:p.seasonMusic===true,volume:Number(p.soundVolume??.55),style:p.visualStyle||"default",language:p.programLanguage||"javascript"}}));
 }
