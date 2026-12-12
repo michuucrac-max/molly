@@ -2735,6 +2735,45 @@ export async function registerDashboard(client) {
       const name = String(command?.name || "").toLowerCase();
       if (name && !retiredCommands.has(name)) commandByName.set(name, command);
     }
+    // Fuerza las definiciones de prueba al final del catálogo para impedir que
+    // otro módulo sobrescriba /community y elimine el subcomando test.
+    const communityCommand = commandByName.get("community");
+    if (communityCommand) {
+      commandByName.set("community", {
+        ...communityCommand,
+        options: [
+          ...(Array.isArray(communityCommand.options) ? communityCommand.options.filter(option => option.name !== "test") : []),
+          {
+            type: 1, name: "test", description: "Send a test of a community event.",
+            options: [{
+              type: 3, name: "event", description: "Community event to test.", required: true,
+              choices: [
+                { name: "Welcome", value: "welcome" },
+                { name: "Goodbye", value: "goodbye" },
+                { name: "Boost", value: "boost" },
+                { name: "Private welcome", value: "welcomeDm" },
+                { name: "Logs", value: "logs" }
+              ]
+            }]
+          }
+        ]
+      });
+    }
+    commandByName.set("community-test", {
+      name: "community-test",
+      description: "Send a test of a community event.",
+      default_member_permissions: "32",
+      options: [{
+        type: 3, name: "event", description: "Community event to test.", required: true,
+        choices: [
+          { name: "Welcome", value: "welcome" },
+          { name: "Goodbye", value: "goodbye" },
+          { name: "Boost", value: "boost" },
+          { name: "Private welcome", value: "welcomeDm" },
+          { name: "Logs", value: "logs" }
+        ]
+      }]
+    });
     const activeCommands = [...commandByName.values()];
     const activeNames = activeCommands.map(command => String(command.name).toLowerCase());
     const duplicateCommandNames = [...new Set(activeNames.filter((name,index)=>activeNames.indexOf(name)!==index))];
