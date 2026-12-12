@@ -8,8 +8,8 @@ import {
     ActionRowBuilder,
     ButtonBuilder,
     ButtonStyle,
-    StringSelectMenuBuilder,
- } from "discord.js";
+    StringSelectMenuBuilder
+} from "discord.js";
 
 import fs from "fs";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
