@@ -1731,9 +1731,10 @@ export async function handleButton(
             const name = await collectDashboardText(interaction, "Escribe el nombre de la plantilla que quieres guardar.", 80);
             if (name === null) return true;
             if (!draft.title && !draft.description && !draft.image && !draft.thumbnail && !draft.author) { await interaction.followUp({ content: "Agrega al menos un título, descripción, autor o imagen antes de guardar.", ephemeral: true }); return true; }
-            const saved = saveEmbedTemplate(interaction.guildId, name.trim() || draft.title.slice(0,80) || "Embed de Molly", draft);
-            if (!saved) { await interaction.followUp({ content: "No pude guardar la plantilla. Puede que hayas alcanzado el límite de 50 embeds guardados.", ephemeral: true }); return true; }
-            await interaction.editReply({ content: "Plantilla **" + saved.name + "** guardada.", embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId, draft.selectedField) }).catch(() => {});
+            const saved = saveEmbedTemplate(draft.guildId || interaction.guildId, name.trim() || draft.title.slice(0,80) || "Embed de Molly", draft);
+            if (!saved) { await interaction.followUp({ content: "No pude guardar la plantilla. Comprueba el almacenamiento o el límite de 50 plantillas.", ephemeral: true }); return true; }
+            await flushEmbedStorage();
+            await interaction.editReply({ content: "Plantilla **" + saved.name + "** guardada correctamente en la biblioteca de este servidor.", embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId, draft.selectedField) }).catch(() => {});
             return true;
         }
         if (action === "linkbutton") {
@@ -1761,9 +1762,15 @@ export async function handleButton(
                 author: applyInteractionPlaceholders(draft.author, interaction.guild, interaction.channel, interaction.user, null),
                 footer: applyInteractionPlaceholders(draft.footer, interaction.guild, interaction.channel, interaction.user, null)
             };
-            await interaction.channel.send({ embeds: [buildDraftEmbed(publishedDraft)], components });
+            try {
+                await interaction.channel.send({ embeds: [buildDraftEmbed(publishedDraft)], components });
+            } catch (error) {
+                console.error("[MOLLY] No se pudo publicar el embed:", error.message);
+                await interaction.reply({ content: "No pude publicar el embed. Revisa que Molly tenga permisos para enviar mensajes y enlaces en este canal.", ephemeral: true }).catch(() => {});
+                return true;
+            }
             embedDrafts.delete(ownerId);
-            await interaction.update({ content: "Embed publicado correctamente.", embeds: [], components: [] });
+            await interaction.update({ content: "Embed publicado correctamente en <#" + interaction.channelId + ">.", embeds: [], components: [] });
             return true;
         }
     }
