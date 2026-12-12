@@ -24,7 +24,7 @@ Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, 
 ## Limpieza independiente y rendimiento del dashboard · 0.43.14
 
 - `/purge cantidad [usuario]` elimina la cantidad indicada de mensajes recientes del canal actual, con filtro opcional por usuario.
-- `/purgeall` revisa y limpia hasta 1.000 mensajes recientes del canal actual.
+- `/purgeall` recorre y limpia todo el historial del canal actual; los mensajes antiguos se eliminan individualmente por la limitación de la API de Discord.
 - Ambos comandos requieren **Gestionar mensajes** y que Molly pueda ver el canal, leer el historial y gestionar mensajes. Cada operación queda registrada; ahora los mensajes antiguos también se intentan eliminar individualmente.
 - Las acciones del dashboard usan la configuración en memoria y guardan los cambios en una cola ordenada. PostgreSQL se consulta al abrir el panel y con una ventana de caché de cinco segundos, no en cada clic.
 
