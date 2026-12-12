@@ -63,9 +63,9 @@ export async function saveGuildPrefix(guildId, requestedValue) {
 }
 
 export const prefixSlashCommands = [
-  new SlashCommandBuilder().setName("prefix").setDescription("Consultar el prefijo actual o cambiarlo por uno de 1 a 5 caracteres; usa reset para restaurar m;")
+  new SlashCommandBuilder().setName("prefix").setDescription("View the current prefix or change it to 1–5 characters; use reset to restore m;.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addStringOption(option => option.setName("nuevo").setDescription("Nuevo prefijo (1 a 5 caracteres); usa reset para volver a m;").setMaxLength(5).setRequired(false))
+    .addStringOption(option => option.setName("new_prefix").setDescription("Nuevo prefijo (1 a 5 caracteres); usa reset para volver a m;").setMaxLength(5).setRequired(false))
     .toJSON()
 ];
 
@@ -129,7 +129,7 @@ export async function handlePrefixSlash(interaction) {
   if (!interaction.guild) { await interaction.reply({ content: "Este comando solo funciona dentro de un servidor.", ephemeral: true }); return true; }
   if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) { await interaction.reply({ content: "Necesitas el permiso Administrar servidor.", ephemeral: true }); return true; }
   const current = getGuildPrefix(interaction.guild.id);
-  const requested = String(interaction.options.getString("nuevo") || "").trim();
+  const requested = String(interaction.options.getString("new_prefix") || "").trim();
   if (!requested) { await interaction.reply({ content: "🐾 El prefijo de este servidor es **" + current + "**.", ephemeral: true }); return true; }
   if (["reset","default","predeterminado"].includes(requested.toLowerCase())) {
     const previous = config.guilds[interaction.guild.id]; delete config.guilds[interaction.guild.id];
