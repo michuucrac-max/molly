@@ -707,5 +707,9 @@
   "0.43.21": {
     "title": "AFK visual y miniaturas dinámicas en eventos",
     "description": "• AFK ahora responde con un embed que incluye el motivo y el avatar del usuario como miniatura.\\\\n• Al activar AFK, Molly intenta anteponer [AFK] al apodo; al volver o enviar un mensaje normal, restaura el apodo anterior cuando tiene permisos.\\\\n• Las notificaciones al mencionar a alguien AFK también usan un embed con su avatar, motivo y tiempo ausente.\\\\n• Los embeds de bienvenida, despedida, boosts y bienvenida privada admiten {user.image} en el campo Miniatura para mostrar automáticamente el avatar del miembro del evento, sin pegar una URL.\\\\n• Se actualizan el manual, el README y las novedades públicas."
+  },
+  "0.43.22": {
+    "title": "Honeypot con embed propio y creadores unificados",
+    "description": "• Honeypot ahora tiene un creador de embed propio por chat, con título, descripción, color, autor, icono, miniatura, imagen y pie.\\\\n• Se puede elegir un canal de publicación independiente del canal trampa; el aviso se actualiza en el destino configurado y se retira del destino anterior al cambiarlo.\\\\n• El creador normal /embed create deja de abrir ventanas modales: solicita los campos por mensajes, guarda la plantilla y permite publicarla en un canal elegido.\\\\n• El dashboard web permite elegir por separado el canal trampa y el canal del aviso.\\\\n• Se actualizan README, manual web y novedades."
   }
 }
