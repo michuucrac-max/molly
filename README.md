@@ -1,8 +1,8 @@
 # Molly
 
-**Versión actual: 0.43.6**
+**Versión actual: 0.43.7**
 
-Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. La versión 0.43.4 corrige la detección de la biblioteca GIF y añade diagnósticos cuando Discord no entrega el texto de los mensajes.
+Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.7 incorpora una localización compartida para todas las páginas web, amplía las traducciones de los dashboards de Discord y normaliza los nombres y opciones de comandos al inglés británico.
 
 ## Biblioteca GIF e interacciones
 
@@ -53,7 +53,7 @@ El fondo ilustrado especial y las partículas Neón RGB están disponibles sin d
 
 Las postulaciones admiten preguntas configurables, publicación en Discord y respuestas tanto por mensaje privado como desde la página web pública.
 
-El punto de entrada para configurar el servidor es **`/dashboard`**. Abre un panel privado con categorías, selectores, botones y formularios. Los controles disponibles incluyen comunidad, XP y rangos, seguridad, AutoMod nativo de Discord y filtros de Molly, verificación, tickets, economía, herramientas, autorreacciones, embeds, postulaciones e invitaciones.
+El punto de entrada para configurar el servidor es **`/dashboard`**. Abre un panel privado con categorías, selectores, botones y formularios. Los accesos rápidos del dashboard utilizan nombres en inglés británico: `/community`, `/security`, `/experience`, `/server`, `/tools` y `/economy-dashboard`. Los textos y controles dentro de cada panel respetan el idioma elegido para ese servidor.
 
 En Seguridad y moderación hay un único centro privado con tres vistas: acciones manuales, protección automática (AutoMod) y registros/expedientes. AutoMod y las acciones manuales comparten el mismo sistema de casos. La protección automática incluye filtros de invitaciones, enlaces, menciones, mayúsculas y spam; detección de raids por oleadas de entradas; revisión de cuentas recientes; alertas ante olas de baneos/desbaneos; control de bots externos no autorizados y detección de spam automatizado. Durante una raid, el administrador puede elegir alertar, aplicar timeout, expulsar o banear cuentas recientes; las cuentas propietarias y administrativas quedan excluidas de esas sanciones automáticas. Las defensas de bots y anti-raid tienen interruptores propios y no dependen del filtro de mensajes humanos. En Herramientas puedes abrir el creador de embeds, Contadores y Juego de conteo. Las acciones de administración se responden de forma privada; los anuncios que deben ver los miembros se publican en sus canales configurados. La vista general del dashboard resume los módulos y su estado.
 
@@ -61,20 +61,27 @@ En Seguridad y moderación hay un único centro privado con tres vistas: accione
 
 ## Comandos Slash canónicos
 
-- `/dashboard`: panel principal de administración por servidor.
+Todos los nombres de comandos, subcomandos y opciones se presentan en inglés británico, independientemente del idioma configurado para los paneles.
+
+- `/dashboard`: panel principal de administración del servidor.
+- `/community`: bienvenida, despedida, boosts, formularios e invitaciones.
+- `/security`: centro de seguridad y moderación.
+- `/experience`: XP, niveles, anuncios y recompensas.
+- `/server`: registro, visibilidad y bump del servidor.
+- `/tools`: embeds, contadores, autorreacciones y utilidades.
+- `/economy-dashboard`: configuración de la economía del servidor. La economía personal sigue agrupada bajo `/economy`.
 - `/prefix`: consultar, cambiar o restablecer el prefijo clásico.
-- `/setwelcome`, `/setgoodbye` y `/setboost`: abrir los editores interactivos de eventos de comunidad.
 - `/mod`: moderación manual, advertencias, sanciones, roles y expedientes.
-- `/rankup`: XP, anuncios, recompensas por nivel, multiplicadores e importación.
-- `/tag-role`, `/interactionrole` y `/giveaway`: roles por etiqueta, reacciones con roles y sorteos.
-- `/autoreact`: autorreacciones por palabras y reglas de contenido. El constructor de embeds se abre desde Herramientas en los dashboards.
+- `/rankup`: anuncios de nivel, recompensas, multiplicadores e importación.
+- `/tag-role`, `/interactionrole` y `/giveaway`: roles por etiqueta, roles por reacción y sorteos.
+- `/autoreact`: autorreacciones por palabras y reglas de contenido.
 - `/counter` y `/counting`: contadores y juego de conteo.
 - `/tickets`, `/apply` e `/invites`: tickets, formularios e invitaciones.
 - `/register` y `/bump`: registrar y destacar el servidor en Molly Servers.
 - `/profile`, `/leaderboard`, `/help`, `/ping`, `/invite` y `/upload-file`: consultas y utilidades.
 - Las interacciones sociales se ejecutan con comandos individuales como `/hug`, `/kiss`, `/wave` y `/highfive`.
 
-Los antiguos comandos `/automation`, `/community`, `/verification`, `/security`, `/security-config` y `/embed` se retiran del catálogo Slash porque sus funciones ya están cubiertas por los dashboards. El catálogo se depura por nombre y conserva una sola definición canónica cuando dos módulos registran el mismo comando.
+Los nombres de las opciones también utilizan identificadores ingleses, por ejemplo `user`, `channel`, `role`, `message` y `duration_minutes`. Los nombres antiguos en español dejan de publicarse; Discord recibirá el catálogo actualizado cuando Molly se reinicie.
 
 ## CAPTCHA y roles por actividad
 
