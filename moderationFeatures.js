@@ -259,6 +259,74 @@ if(!(i.isChannelSelectMenu()&&i.customId.startsWith("molly_modlog_select:"))&&!(
  const auto=getAutoModerationDashboardSettings(guildId);await i.update({embeds:[securityPanelEmbed(i.guild,d,"logs",auto)],components:securityPanelRows(guildId,ownerId,"logs",auto)});return true;
 }
 
+
+export async function executeModerationDashboardAction(guild, actorId, action, input = {}) {
+ await ensureModerationStore();
+ const permission=requiredPerm[action];
+ if(!permission)throw Object.assign(new Error("Acción de moderación no reconocida."),{status:400});
+ const actor=await guild.members.fetch(String(actorId)).catch(()=>null);
+ if(!actor)throw Object.assign(new Error("No pude comprobar tus permisos en este servidor."),{status:403});
+ if(!actor.permissions.has(PermissionFlagsBits.Administrator)&&!actor.permissions.has(permission))throw Object.assign(new Error("No tienes el permiso de Discord necesario para esta acción."),{status:403});
+ const d=dataFor(guild.id),reason=String(input.reason||"Acción desde el dashboard").trim().slice(0,500)||"Acción desde el dashboard";
+ const id=String(input.targetId||"").replace(/[<@!>]/g,"").trim();
+ const reply=async message=>({ok:true,message,cases:(await getModerationDashboardSettings(guild.id)).cases});
+ const validId=value=>/^\d{17,20}$/.test(String(value||""));
+ if(action==="case"){
+  const entry=d.cases.find(x=>x.id===Number(input.caseNumber));
+  return reply(entry?"Caso #"+entry.id+" · "+entry.action+" · Objetivo: "+entry.targetId+" · Motivo: "+entry.reason:"No existe el expediente indicado.");
+ }
+ if(action==="warnings"||action==="clear-warnings"){
+  if(!validId(id))throw Object.assign(new Error("Introduce un ID de usuario válido."),{status:400});
+  if(action==="warnings"){const rows=d.warnings.filter(x=>x.userId===id).slice(-15);return reply(rows.length?rows.map(x=>"Caso #"+x.caseId+": "+x.reason).join(" | "):"Este miembro no tiene advertencias registradas.");}
+  const before=d.warnings.length;d.warnings=d.warnings.filter(x=>x.userId!==id);const entry=createCase(d,"Limpiar advertencias",id,actorId,reason,{removed:before-d.warnings.length});await save();await log(guild,d,entry);return reply("Se limpiaron "+entry.removed+" advertencias · Caso #"+entry.id+".");
+ }
+ if(action==="unban"){
+  if(!validId(id))throw Object.assign(new Error("Introduce un ID de Discord válido."),{status:400});
+  await guild.members.unban(id,reason);const entry=await record(guild,d,"Retirar baneo",id,actorId,reason);return reply("Baneo retirado · Caso #"+entry.id+".");
+ }
+ if(action==="purge"||action==="slowmode"||action==="lock"||action==="unlock"){
+  const channelId=String(input.channelId||"").trim();
+  const channel=channelId?await guild.channels.fetch(channelId).catch(()=>null):null;
+  if(!channel||!channel.isTextBased()||channel.type===ChannelType.GuildVoice)throw Object.assign(new Error("Selecciona un canal de texto válido del servidor."),{status:400});
+  if(action==="purge"){
+   const amount=Number(input.amount);
+   if(!Number.isInteger(amount)||amount<1||amount>100)throw Object.assign(new Error("La cantidad debe estar entre 1 y 100 mensajes."),{status:400});
+   const fetched=await channel.messages.fetch({limit:amount}),filtered=[...fetched.values()].filter(x=>!input.filterUserId||x.author.id===String(input.filterUserId));
+   const deleted=filtered.length?await channel.bulkDelete(filtered,true):{size:0};
+   const entry=await record(guild,d,"Limpieza de mensajes",channel.id,actorId,"Mensajes eliminados: "+deleted.size,{count:deleted.size});
+   return reply("Se eliminaron "+deleted.size+" mensajes · Caso #"+entry.id+".");
+  }
+  if(action==="slowmode"){
+   const seconds=Number(input.seconds);if(!Number.isInteger(seconds)||seconds<0||seconds>21600)throw Object.assign(new Error("El modo lento debe estar entre 0 y 21600 segundos."),{status:400});
+   await channel.setRateLimitPerUser(seconds,reason);
+  }else await channel.permissionOverwrites.edit(guild.roles.everyone,{SendMessages:action==="unlock"?null:false},{reason});
+  const entry=await record(guild,d,action==="slowmode"?"Modo lento · "+input.seconds+" s":action==="lock"?"Bloquear canal":"Desbloquear canal",channel.id,actorId,reason);
+  return reply("Acción aplicada en <#"+channel.id+"> · Caso #"+entry.id+".");
+ }
+ if(!validId(id))throw Object.assign(new Error("Introduce un ID de usuario válido."),{status:400});
+ const target=await guild.members.fetch(id).catch(()=>null);
+ if(!target)throw Object.assign(new Error("No encontré al miembro en este servidor."),{status:404});
+ const bot=await guild.members.fetchMe().catch(()=>null);
+ const needsHierarchy=["warn","timeout","untimeout","kick","ban","nick","reset-nick","role-add","role-remove"].includes(action);
+ if(needsHierarchy&&(target.id===guild.ownerId||target.id===actor.id||!bot||bot.roles.highest.comparePositionTo(target.roles.highest)<=0||actor.id!==guild.ownerId&&actor.roles.highest.comparePositionTo(target.roles.highest)<=0))throw Object.assign(new Error("No se puede actuar sobre ese miembro por la jerarquía de roles."),{status:403});
+ if(action==="warn"){
+  const entry=createCase(d,"Advertencia",id,actorId,reason);d.warnings.push({caseId:entry.id,userId:id,reason:entry.reason,createdAt:entry.createdAt});await save();await log(guild,d,entry);await target.send("Has recibido una advertencia en "+guild.name+". Motivo: "+reason).catch(()=>{});return reply("Advertencia registrada · Caso #"+entry.id+".");
+ }
+ if(action==="timeout"||action==="untimeout"){
+  const minutes=action==="timeout"?Number(input.minutes):0;if(action==="timeout"&&(!Number.isInteger(minutes)||minutes<1||minutes>40320))throw Object.assign(new Error("La duración debe estar entre 1 y 40320 minutos."),{status:400});
+  await target.timeout(action==="timeout"?minutes*60000:null,reason);const entry=await record(guild,d,action==="timeout"?"Timeout · "+minutes+" min":"Retirar timeout",id,actorId,reason);return reply("Acción completada · Caso #"+entry.id+".");
+ }
+ if(action==="kick"){await target.kick(reason);const entry=await record(guild,d,"Expulsión",id,actorId,reason);return reply("Miembro expulsado · Caso #"+entry.id+".");}
+ if(action==="ban"){const days=Number(input.days??0);if(!Number.isInteger(days)||days<0||days>7)throw Object.assign(new Error("Los días deben estar entre 0 y 7."),{status:400});await guild.members.ban(id,{reason,deleteMessageSeconds:days*86400});const entry=await record(guild,d,"Baneo",id,actorId,reason,{deleteMessageDays:days});return reply("Cuenta baneada · Caso #"+entry.id+".");}
+ if(action==="nick"||action==="reset-nick"){const nickname=action==="reset-nick"?null:String(input.nickname||"").trim();if(action==="nick"&&(!nickname||nickname.length>32))throw Object.assign(new Error("El apodo debe tener entre 1 y 32 caracteres."),{status:400});await target.setNickname(nickname,reason);const entry=await record(guild,d,action==="reset-nick"?"Quitar apodo":"Cambiar apodo",id,actorId,nickname||"Apodo retirado");return reply("Apodo actualizado · Caso #"+entry.id+".");}
+ if(action==="role-add"||action==="role-remove"){
+  const roleId=String(input.roleId||"").trim(),role=validId(roleId)?await guild.roles.fetch(roleId).catch(()=>null):null;
+  if(!role||role.managed||role.id===guild.id||!bot||bot.roles.highest.comparePositionTo(role)<=0||actor.id!==guild.ownerId&&actor.roles.highest.comparePositionTo(role)<=0)throw Object.assign(new Error("El rol no existe o está fuera de tu jerarquía o la de Molly."),{status:403});
+  await target.roles[action==="role-add"?"add":"remove"](role,reason);const entry=await record(guild,d,action==="role-add"?"Asignar rol":"Retirar rol",id,actorId,role.name,{roleId:role.id});return reply("Rol actualizado · Caso #"+entry.id+".");
+ }
+ throw Object.assign(new Error("Acción no implementada."),{status:400});
+}
+
 export async function handleModerationSlash(i){
  if(!i.isChatInputCommand()||i.commandName!=="mod")return false;
  if(!i.guild){await i.reply({content:"Este comando solo funciona dentro de un servidor.",ephemeral:true});return true;}
