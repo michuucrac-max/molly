@@ -2153,6 +2153,16 @@ const DASHBOARD_EXTRA_TRANSLATIONS_4={
   ]
 };
 for(const [source,translations] of Object.entries(DASHBOARD_EXTRA_TRANSLATIONS_4)){DASHBOARD_LOCALE_TEXT["en-GB"][source]=translations[0];DASHBOARD_LOCALE_TEXT["ja-JP"][source]=translations[1];DASHBOARD_LOCALE_TEXT["zh-CN"][source]=translations[2];DASHBOARD_LOCALE_TEXT["it-IT"][source]=translations[3];}
+const DASHBOARD_EXTRA_TRANSLATIONS_5={
+  "Progreso": ["Progress","進捗","进度","Progressi"],
+  "Administración": ["Administration","管理","管理","Amministrazione"],
+  "Bienvenida · despedida · boosts · invitaciones": ["Welcome · goodbye · boosts · invites","ウェルカム · お別れ · boost · 招待","欢迎 · 告别 · boost · 邀请","Benvenuto · addio · boost · inviti"],
+  "Moderación · AutoMod · CAPTCHA · Honeypot · registros": ["Moderation · AutoMod · CAPTCHA · Honeypot · logs","モデレーション · AutoMod · CAPTCHA · Honeypot · ログ","审核 · AutoMod · CAPTCHA · Honeypot · 日志","Moderazione · AutoMod · CAPTCHA · Honeypot · registri"],
+  "XP · rangos · recompensas · actividad": ["XP · ranks · rewards · activity","XP · ランク · 報酬 · アクティビティ","XP · 等级 · 奖励 · 活动","XP · gradi · ricompense · attività"],
+  "Tickets · embeds · contadores · economía · herramientas": ["Tickets · embeds · counters · economy · tools","チケット · 埋め込み · カウンター · 経済 · ツール","工单 · 嵌入 · 计数器 · 经济 · 工具","Ticket · embed · contatori · economia · strumenti"],
+  "Molly · Panel privado · Usa los selectores para navegar": ["Molly · Private panel · Use the selectors to navigate","Molly · プライベートパネル · セレクターで移動","Molly · 私人面板 · 使用选择器进行导航","Molly · Pannello privato · Usa i selettori per navigare"]
+};
+for(const [source,translations] of Object.entries(DASHBOARD_EXTRA_TRANSLATIONS_5)){DASHBOARD_LOCALE_TEXT["en-GB"][source]=translations[0];DASHBOARD_LOCALE_TEXT["ja-JP"][source]=translations[1];DASHBOARD_LOCALE_TEXT["zh-CN"][source]=translations[2];DASHBOARD_LOCALE_TEXT["it-IT"][source]=translations[3];}
 const DASHBOARD_ENGLISH_TO_SPANISH=(()=>{
  const reverse=Object.create(null),ambiguous=new Set();
  for(const [source,english] of Object.entries(DASHBOARD_LOCALE_TEXT["en-GB"]||{})){
