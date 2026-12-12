@@ -655,5 +655,9 @@
   "0.43.7": {
     "title": "Localización multilingüe y comandos en inglés británico",
     "description": "• Se incorpora un motor compartido de traducción en la web para aplicar el idioma de la cuenta en navegación, páginas públicas, perfiles, directorio, documentación y controles dinámicos.\\n• La preferencia de idioma se conserva entre páginas y recargas; se amplían las entradas de inglés británico, español latinoamericano, japonés, chino simplificado e italiano.\\n• Los comandos de administración y sus opciones principales adoptan nombres en inglés británico, incluidos /community, /security, /experience, /server, /tools y /economy-dashboard.\\n• Los dashboards de Discord utilizan el idioma guardado para cada servidor y amplían las traducciones de comunidad, seguridad, moderación, tickets, formularios y herramientas.\\n• Los textos personalizados, identificadores internos y valores configurados por administradores se conservan sin traducir."
+  },
+  "0.43.8": {
+    "title": "Multilingual dashboard fixes and startup repair",
+    "description": "• Se corrige un error de sintaxis que impedía iniciar Molly en Altare después de la actualización.\\n• Los textos dinámicos de los dashboards de Discord ahora pasan por el traductor completo del idioma seleccionado, no solo por coincidencias exactas.\\n• Se conserva el catálogo de comandos en inglés británico; los nombres internos y valores de opciones no se traducen."
   }
 }
