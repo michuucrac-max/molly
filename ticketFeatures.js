@@ -348,7 +348,7 @@ export function ticketDashboardEmbed(guildId) {
   const roles = rolesOf(cfg);
   const format = NAME_FORMATS.find(x => x.value === cfg.nameFormat)?.name || cfg.nameFormat;
   return new EmbedBuilder().setColor(0xE8A8D8).setTitle("🎟️ Molly • Configuración de tickets")
-    .setDescription("Configura el sistema de tickets desde este panel. Los cambios se guardan por servidor.")
+    .setDescription("Configure the ticket system from this panel. Changes are saved per server.")
     .addFields(
       { name: "Panel", value: channel(cfg.panelChannelId), inline: true },
       { name: "Categoría", value: channel(cfg.categoryId), inline: true },
