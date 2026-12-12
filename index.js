@@ -70,6 +70,7 @@ import {
     handleGuildMemberUpdate,
     sendRankupMessage,
     handleInteractionRoleReaction,
+    createDashboardSavedEmbed,
     handleAutoModerationAction,
     stopCommunityFeatures,
 } from "./communityFeatures.js";
@@ -852,7 +853,11 @@ client.on(
                 await interaction.reply({ content: "El evento seleccionado no es válido.", ephemeral: true });
                 return;
             }
-            await openEmbedBuilderFromDashboard(interaction, { eventPrefix });
+            if (eventPrefix === "welcome") {
+                await createDashboardSavedEmbed(interaction, eventPrefix);
+            } else {
+                await openEmbedBuilderFromDashboard(interaction, { eventPrefix });
+            }
             return;
         }
         const isDashboardComponent =
