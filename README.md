@@ -1,8 +1,15 @@
 # Molly
 
-**Versión actual: 0.43.10**
+**Versión actual: 0.43.11**
 
-Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.10 amplía la verificación CAPTCHA con varios roles automáticos al entrar y permite quitar hasta 25 roles en una sola operación. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.11 conecta las acciones administrativas de moderación con los dashboards web y de Discord, compartiendo permisos, expedientes y registros por servidor. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+
+## Moderación desde los dashboards
+
+- El centro de seguridad está disponible desde `/dashboard → Seguridad → Centro de seguridad y moderación` y desde el dashboard web.
+- Ambos paneles permiten ejecutar las acciones manuales de `/mod`: advertencias, consulta y limpieza de advertencias, timeout, expulsión, baneo, desbaneo, limpieza de mensajes, modo lento, bloqueo y desbloqueo de canales, apodos, gestión de roles y consulta de expedientes.
+- Las acciones usan los permisos específicos de Discord, verifican la jerarquía del moderador y de Molly, y guardan los casos en el mismo registro del servidor.
+- Las operaciones realizadas desde la web también aparecen en el historial de casos y se envían al canal de registros configurado.
 
 ## Biblioteca GIF e interacciones
 
