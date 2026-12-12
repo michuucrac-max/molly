@@ -30,7 +30,7 @@ const DEFAULT_GUILD_CONFIG = {
   anonymous: { enabled: false, channelId: null },
   autoReplies: [],
   museum: { enabled: false, sourceChannelId: null, outputChannelId: null, emoji: "⭐", posts: {} },
-  roles: { autoRoleIds: [], persistentRoleIds: [] },
+  roles: { autoRoleIds: [], persistentRoleIds: [], persistentEnabled: false },
   persistentMembers: {}
 };
 
@@ -80,6 +80,7 @@ function guildConfig(guildId) {
   data.roles ||= { autoRoleIds: [], persistentRoleIds: [] };
   data.roles.autoRoleIds ||= [];
   data.roles.persistentRoleIds ||= [];
+  if (typeof data.roles.persistentEnabled !== "boolean") data.roles.persistentEnabled = data.roles.persistentRoleIds.length > 0;
   data.persistentMembers ||= {};
   return data;
 }
@@ -165,16 +166,22 @@ function panelPayload(guildId, page = "anonymous") {
         .setStyle(museum.enabled ? ButtonStyle.Danger : ButtonStyle.Success)
     ));
   } else if (page === "roles") {
-    description = "**Autoroles y permroles**\nAutoroles: " + data.roles.autoRoleIds.length +
-      "\nPermroles: " + data.roles.persistentRoleIds.length +
-      "\n\nAutoroles se entregan cada vez que alguien entra. Permroles se guardan cuando alguien sale y se restauran al volver a entrar.";
+    description = "**Autoroles y roles permanentes**\nAutoroles: " + data.roles.autoRoleIds.length +
+      "\nRoles permanentes: " + data.roles.persistentRoleIds.length +
+      "\nRestauración automática: **" + (data.roles.persistentEnabled ? "Activada" : "Desactivada") + "**" +
+      "\n\nLos roles permanentes se guardan al salir y se restauran al volver a entrar. También puedes usar /roles para asignar o quitar un rol a un miembro o a todos.";
     rows.push(new ActionRowBuilder().addComponents(
       new RoleSelectMenuBuilder().setCustomId("molly_tools_roles_auto")
         .setPlaceholder("Elegí hasta 5 autoroles").setMinValues(0).setMaxValues(5)
     ));
     rows.push(new ActionRowBuilder().addComponents(
       new RoleSelectMenuBuilder().setCustomId("molly_tools_roles_persistent")
-        .setPlaceholder("Elegí hasta 5 permroles").setMinValues(0).setMaxValues(5)
+        .setPlaceholder("Elegí hasta 5 roles permanentes").setMinValues(0).setMaxValues(5)
+    ));
+    rows.push(new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("molly_tools_toggle:persistent")
+        .setLabel(data.roles.persistentEnabled ? "Desactivar roles permanentes" : "Activar roles permanentes")
+        .setStyle(data.roles.persistentEnabled ? ButtonStyle.Danger : ButtonStyle.Success)
     ));
   } else {
     description = "**Sugerencias para el equipo de Molly**\nLas sugerencias enviadas con /sugerencia se entregan por mensaje privado a los programadores configurados.\n\nNo se publica la sugerencia en el servidor automáticamente.";
@@ -194,6 +201,15 @@ export const multiServerSlashCommands = [
   new SlashCommandBuilder().setName("social-config")
     .setDescription("Open the anonymous messages, automatic replies, museum and persistent roles panel.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+  new SlashCommandBuilder().setName("roles")
+    .setDescription("Asignar o quitar un rol a un miembro o a todos los miembros del servidor.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
+    .addSubcommand(sub => sub.setName("añadir").setDescription("Asignar un rol a un miembro o a todos.")
+      .addRoleOption(option => option.setName("rol").setDescription("Rol que se asignará.").setRequired(true))
+      .addUserOption(option => option.setName("usuario").setDescription("Dejar vacío para aplicarlo a todos los miembros.").setRequired(false)))
+    .addSubcommand(sub => sub.setName("quitar").setDescription("Quitar un rol a un miembro o a todos.")
+      .addRoleOption(option => option.setName("rol").setDescription("Rol que se quitará.").setRequired(true))
+      .addUserOption(option => option.setName("usuario").setDescription("Dejar vacío para aplicarlo a todos los miembros.").setRequired(false))),
   new SlashCommandBuilder().setName("anonymous")
     .setDescription("Post a message anonymously in the configured channel.")
     .addStringOption(option => option.setName("message").setDescription("Text to post anonymously.").setMaxLength(1800).setRequired(true)),
@@ -206,6 +222,79 @@ export const multiServerSlashCommands = [
 // 🕊️ ANONYMOUS MESSAGES
 // The sender is not included in the public message and is not saved.
 // =============================================================
+
+async function handleRoleManagementCommand(interaction) {
+  if (!interaction.guild) {
+    await interaction.reply({ content: "Este comando solo funciona dentro de un servidor.", ephemeral: true });
+    return;
+  }
+  const canManage = interaction.memberPermissions?.has(PermissionFlagsBits.ManageRoles) ||
+    interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) ||
+    interaction.guild.ownerId === interaction.user.id;
+  if (!canManage) {
+    await interaction.reply({ content: "Necesitas el permiso Gestionar roles para usar este comando.", ephemeral: true });
+    return;
+  }
+  const role = interaction.options.getRole("rol", true);
+  const action = interaction.options.getSubcommand();
+  const targetUser = interaction.options.getUser("usuario");
+  const guild = interaction.guild;
+  const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
+  const actorMember = await guild.members.fetch(interaction.user.id).catch(() => null);
+  if (!botMember?.permissions.has(PermissionFlagsBits.ManageRoles) ||
+      role.managed || role.id === guild.id || role.position >= botMember.roles.highest.position) {
+    await interaction.reply({ content: "No puedo gestionar ese rol. Comprueba que Molly tenga Gestionar roles y que el rol esté por debajo de su rol más alto.", ephemeral: true });
+    return;
+  }
+  const isOwner = guild.ownerId === interaction.user.id;
+  if (!isOwner && !interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) &&
+      (!actorMember || role.position >= actorMember.roles.highest.position)) {
+    await interaction.reply({ content: "No puedes gestionar un rol que esté al mismo nivel o por encima de tu rol más alto.", ephemeral: true });
+    return;
+  }
+  await interaction.deferReply({ ephemeral: true });
+  let members;
+  if (targetUser) {
+    const member = await guild.members.fetch(targetUser.id).catch(() => null);
+    if (!member) {
+      await interaction.editReply("No encontré a ese miembro en este servidor.");
+      return;
+    }
+    members = [member];
+  } else {
+    const fetched = await guild.members.fetch().catch(() => null);
+    if (!fetched) {
+      await interaction.editReply("No pude obtener la lista de miembros. Comprueba que Molly tenga acceso a los miembros del servidor.");
+      return;
+    }
+    members = [...fetched.values()];
+  }
+  let changed = 0, unchanged = 0, skipped = 0, failed = 0;
+  for (const member of members) {
+    if (!isOwner && !interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) &&
+        member.id !== interaction.user.id && member.roles.highest.position >= (actorMember?.roles.highest.position ?? 0)) {
+      skipped++;
+      continue;
+    }
+    const hasRole = member.roles.cache.has(role.id);
+    if ((action === "añadir" && hasRole) || (action === "quitar" && !hasRole)) {
+      unchanged++;
+      continue;
+    }
+    try {
+      if (action === "añadir") await member.roles.add(role, "Gestión de roles mediante Molly");
+      else await member.roles.remove(role, "Gestión de roles mediante Molly");
+      changed++;
+    } catch (error) {
+      failed++;
+      console.warn("[MOLLY] No se pudo " + action + " el rol " + role.id + " a " + member.id + " en " + guild.id + ":", error.message);
+    }
+  }
+  const scope = targetUser ? "a <@" + targetUser.id + ">" : "a todos los miembros";
+  await interaction.editReply("**Gestión de roles completada**\nAcción: " + (action === "añadir" ? "asignar" : "quitar") +
+    "\nRol: <@&" + role.id + ">\nDestino: " + scope +
+    "\nModificados: **" + changed + "** · Sin cambios: **" + unchanged + "** · Omitidos por jerarquía: **" + skipped + "** · Errores: **" + failed + "**");
+}
 
 const anonymousCooldowns = new Map();
 async function publishAnonymous(interaction) {
@@ -395,7 +484,7 @@ async function addConfiguredRoles(member, roleIds, reason) {
 
 export async function handleMultiServerMemberAdd(member) {
   const data = guildConfig(member.guild.id);
-  const savedRoles = data.persistentMembers[member.id] || [];
+  const savedRoles = data.roles.persistentEnabled ? (data.persistentMembers[member.id] || []) : [];
   await addConfiguredRoles(member, [...data.roles.autoRoleIds, ...savedRoles], "Autoroles y permroles de Molly");
   // Keep the persistent role record after a rejoin, so another departure is safe.
   if (savedRoles.length) await saveStore();
@@ -403,6 +492,7 @@ export async function handleMultiServerMemberAdd(member) {
 
 export async function handleMultiServerMemberRemove(member) {
   const data = guildConfig(member.guild.id);
+  if (!data.roles.persistentEnabled) return;
   const persistentSet = new Set(data.roles.persistentRoleIds);
   const rolesToRestore = member.roles.cache.filter(role => persistentSet.has(role.id)).map(role => role.id);
   if (rolesToRestore.length) data.persistentMembers[member.id] = rolesToRestore;
@@ -424,6 +514,10 @@ export async function handleMultiServerInteraction(interaction) {
         return true;
       }
       await interaction.reply({ ...panelPayload(interaction.guild.id), ephemeral: true });
+      return true;
+    }
+    if (interaction.commandName === "roles") {
+      await handleRoleManagementCommand(interaction);
       return true;
     }
     if (interaction.commandName === "anonymous") {
@@ -484,7 +578,7 @@ export async function handleMultiServerInteraction(interaction) {
   if (interaction.isRoleSelectMenu()) {
     const roleIds = interaction.values;
     if (interaction.customId === "molly_tools_roles_auto") data.roles.autoRoleIds = roleIds;
-    else if (interaction.customId === "molly_tools_roles_persistent") data.roles.persistentRoleIds = roleIds;
+    else if (interaction.customId === "molly_tools_roles_persistent") { data.roles.persistentRoleIds = roleIds; if (roleIds.length) data.roles.persistentEnabled = true; }
     else return false;
     await saveStore();
     await interaction.update(panelPayload(interaction.guild.id, "roles"));
@@ -494,6 +588,7 @@ export async function handleMultiServerInteraction(interaction) {
   if (interaction.isButton() && interaction.customId.startsWith("molly_tools_toggle:")) {
     const feature = interaction.customId.split(":")[1];
     if (feature === "anonymous") data.anonymous.enabled = !data.anonymous.enabled;
+    else if (feature === "persistent") data.roles.persistentEnabled = !data.roles.persistentEnabled;
     else if (feature === "museum") {
       if (!data.museum.sourceChannelId || !data.museum.outputChannelId) {
         await interaction.reply({ content: "Configurá primero el canal observado y el canal del museo.", ephemeral: true });
@@ -502,7 +597,7 @@ export async function handleMultiServerInteraction(interaction) {
       data.museum.enabled = !data.museum.enabled;
     } else return false;
     await saveStore();
-    await interaction.update(panelPayload(interaction.guild.id, feature));
+    await interaction.update(panelPayload(interaction.guild.id, feature === "persistent" ? "roles" : feature));
     return true;
   }
 
