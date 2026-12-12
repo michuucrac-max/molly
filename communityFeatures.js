@@ -266,7 +266,7 @@ export function getWebHoneypotSettings(guildId) {
   const settings = config.security?.[String(guildId)] || {};
   return {
     channelId: settings.trapChannelId || "",
-    noticeChannelId: settings.trapNoticeDestinationId || settings.trapChannelId || "",
+    noticeChannelId: settings.trapNoticeDestinationId || "",
     action: ["ban","delete"].includes(settings.trapAction) ? settings.trapAction : "ban",
     banDeleteDays: Math.max(0, Math.min(7, Number(settings.banDeleteDays) || 0)),
     embedTitle: settings.trapEmbedTitle || "",
