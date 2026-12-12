@@ -9,10 +9,7 @@ import {
     ButtonBuilder,
     ButtonStyle,
     StringSelectMenuBuilder,
-    ModalBuilder,
-    TextInputBuilder,
-    TextInputStyle
-} from "discord.js";
+ } from "discord.js";
 
 import fs from "fs";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
@@ -216,31 +213,7 @@ function embedBuilderRows(userId, selectedField = "title") {
         )
     ];
 }
-function makeEmbedModal(userId, field) {
-    const labels = { title:"Título", description:"Descripción", color:"Color hexadecimal", author:"Nombre del autor", authorIcon:"URL HTTPS del icono del autor", thumbnail:"URL HTTPS de la miniatura", image:"URL HTTPS de la imagen principal", footer:"Texto del pie de página" };
-    const limits = { title:256, description:4000, color:7, author:256, authorIcon:500, thumbnail:500, image:500, footer:2048 };
-    const modal = new ModalBuilder().setCustomId("molly_embed_modal:" + userId + ":" + field)
-        .setTitle(field === "save" ? "Guardar plantilla" : field === "linkbutton" ? "Añadir botón con enlace" : "Editar " + (labels[field] || field));
-    if (field === "save") {
-        modal.addComponents(new ActionRowBuilder().addComponents(
-            new TextInputBuilder().setCustomId("name").setLabel("Nombre de la plantilla").setStyle(TextInputStyle.Short).setMaxLength(80).setRequired(true)
-        ));
-    } else if (field === "linkbutton") {
-        modal.addComponents(
-            new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("label").setLabel("Texto del botón").setStyle(TextInputStyle.Short).setMaxLength(80).setRequired(true)),
-            new ActionRowBuilder().addComponents(new TextInputBuilder().setCustomId("url").setLabel("Enlace HTTPS").setStyle(TextInputStyle.Short).setRequired(true))
-        );
-    } else {
-        modal.addComponents(new ActionRowBuilder().addComponents(
-            new TextInputBuilder().setCustomId("value")
-                .setLabel(labels[field] || "Contenido")
-                .setStyle(["description","footer"].includes(field) ? TextInputStyle.Paragraph : TextInputStyle.Short)
-                .setRequired(false)
-                .setMaxLength(limits[field] || 500)
-        ));
-    }
-    return modal;
-}
+
 
 // =========================================================
 // 📄 CARGAR JSON
@@ -1739,54 +1712,8 @@ ${installUrl}
 // =========================================================
 
 export async function handleEmbedModalSubmit(interaction) {
-    if (!interaction.isModalSubmit() || !interaction.customId.startsWith("molly_embed_modal:")) return false;
-    const [, ownerId, field] = interaction.customId.split(":");
-    if (interaction.user.id !== ownerId) { await interaction.reply({ content: "Este creador no es tuyo.", ephemeral: true }); return true; }
-    const draft = embedDrafts.get(ownerId);
-    if (!draft) { await interaction.reply({ content: "La sesión venció. Abrí /embed create otra vez.", ephemeral: true }); return true; }
-    if (field === "save") {
-        const name = interaction.fields.getTextInputValue("name").trim();
-        if (!draft.title && !draft.description && !draft.image && !draft.thumbnail && !draft.author) {
-            await interaction.reply({ content: "Agregá contenido al embed antes de guardar la plantilla.", ephemeral: true });
-            return true;
-        }
-        const saved = saveEmbedTemplate(interaction.guildId, name, draft);
-        if (!saved) {
-            await interaction.reply({ content: "No pude guardar la plantilla. Puede que ya hayas alcanzado el límite de 50 embeds guardados.", ephemeral: true });
-            return true;
-        }
-        await interaction.update({ content: "Plantilla **" + saved.name + "** guardada. Puedes vincularla desde el selector del evento en /dashboard → Comunidad.", embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId, draft.selectedField) });
-        return true;
-    }
-    if (field === "linkbutton") {
-        const label = interaction.fields.getTextInputValue("label").trim();
-        const url = interaction.fields.getTextInputValue("url").trim();
-        try {
-            const parsed = new URL(url);
-            if (parsed.protocol !== "https:" || draft.buttons.length >= 5) throw new Error();
-            draft.buttons.push({ label: label.slice(0, 80), url: parsed.toString(), action: "url" });
-        } catch {
-            await interaction.reply({ content: "El enlace debe ser HTTPS y podés agregar hasta cinco botones.", ephemeral: true });
-            return true;
-        }
-    } else {
-        const value = interaction.fields.getTextInputValue("value").trim();
-        if (field === "title") draft.title = value;
-        else if (field === "description") draft.description = value;
-        else if (field === "footer") draft.footer = value;
-        else if (field === "author") draft.author = value;
-        else if (field === "color") {
-            if (!/^#?[0-9a-fA-F]{6}$/.test(value)) { await interaction.reply({ content: "Usá un color hexadecimal de seis caracteres.", ephemeral: true }); return true; }
-            draft.color = value.replace(/^#/, "");
-        } else if (["image","thumbnail","authorIcon"].includes(field)) {
-            if (value) {
-                try { const parsed = new URL(value); if (parsed.protocol !== "https:") throw new Error(); draft[field] = parsed.toString(); }
-                catch { await interaction.reply({ content: "Las imágenes y sus iconos deben usar una URL HTTPS válida.", ephemeral: true }); return true; }
-            } else draft[field] = "";
-        }
-    }
-    await interaction.update({ content: "Creador de embeds de Molly · Vista previa actualizada. Puedes seguir editando, guardar la plantilla o publicar.", embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId, draft.selectedField) });
-    return true;
+    // Compatibilidad con formularios antiguos: los creadores actuales funcionan por chat.
+    return false;
 }
 
 export async function handleButton(
@@ -1866,8 +1793,43 @@ export async function handleButton(
         if (interaction.user.id !== ownerId) { await interaction.reply({ content: "Este creador no es tuyo.", ephemeral: true }); return true; }
         const draft = embedDrafts.get(ownerId);
         if (!draft) { await interaction.reply({ content: "La sesión venció. Abrí /embed create otra vez.", ephemeral: true }); return true; }
-        if (action === "edit") { await interaction.showModal(makeEmbedModal(ownerId, draft.selectedField || "title")); return true; }
-        if (action === "linkbutton" || action === "save") { await interaction.showModal(makeEmbedModal(ownerId, action)); return true; }
+        if (action === "edit") {
+            const field = draft.selectedField || "title";
+            const labels = { title:"título", description:"descripción", color:"color hexadecimal", author:"autor", authorIcon:"URL HTTPS del icono del autor", thumbnail:"URL HTTPS de la miniatura", image:"URL HTTPS de la imagen", footer:"pie de página" };
+            const limits = { title:256, description:4000, color:7, author:256, authorIcon:1000, thumbnail:1000, image:1000, footer:2048 };
+            const value = await collectDashboardText(interaction, "Escribe el valor de **" + (labels[field] || field) + "**. Usa limpiar para vaciarlo.", limits[field] || 1900);
+            if (value === null) return true;
+            if (field === "color") {
+                const normalized = String(value || "").replace(/^#/, "");
+                if (normalized && !/^[0-9a-fA-F]{6}$/.test(normalized)) { await interaction.followUp({ content: "El color debe ser hexadecimal de seis caracteres.", ephemeral: true }); return true; }
+                draft.color = normalized || "E8A8D8";
+            } else if (["authorIcon","thumbnail","image"].includes(field)) {
+                if (!value) draft[field] = "";
+                else { try { const url = new URL(value); if (url.protocol !== "https:") throw new Error(); draft[field] = url.toString(); } catch { await interaction.followUp({ content: "La URL debe ser HTTPS válida.", ephemeral: true }); return true; } }
+            } else draft[field] = value;
+            await interaction.editReply({ content: "Campo actualizado. Puedes elegir otro campo, guardar la plantilla o publicar.", embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId, field) }).catch(() => {});
+            return true;
+        }
+        if (action === "save") {
+            const name = await collectDashboardText(interaction, "Escribe el nombre de la plantilla que quieres guardar.", 80);
+            if (name === null) return true;
+            if (!draft.title && !draft.description && !draft.image && !draft.thumbnail && !draft.author) { await interaction.followUp({ content: "Agregá contenido al embed antes de guardar.", ephemeral: true }); return true; }
+            const saved = saveEmbedTemplate(interaction.guildId, name.trim() || draft.title.slice(0,80) || "Embed de Molly", draft);
+            if (!saved) { await interaction.followUp({ content: "No pude guardar la plantilla. Puede que hayas alcanzado el límite de 50 embeds guardados.", ephemeral: true }); return true; }
+            await interaction.editReply({ content: "Plantilla **" + saved.name + "** guardada.", embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId, draft.selectedField) }).catch(() => {});
+            return true;
+        }
+        if (action === "linkbutton") {
+            if (draft.buttons.length >= 5) { await interaction.reply({ content: "Ya alcanzaste el máximo de cinco botones.", ephemeral: true }); return true; }
+            const label = await collectDashboardText(interaction, "Escribe el texto del botón.", 80);
+            if (label === null) return true;
+            const urlValue = await collectDashboardText(interaction, "Escribe la URL HTTPS que abrirá el botón.", 1000);
+            if (urlValue === null) return true;
+            try { const url = new URL(urlValue); if (url.protocol !== "https:") throw new Error(); draft.buttons.push({ label: label.slice(0,80), url: url.toString(), action: "url" }); }
+            catch { await interaction.followUp({ content: "El enlace debe ser una URL HTTPS válida.", ephemeral: true }); return true; }
+            await interaction.editReply({ content: "Botón agregado. Puedes seguir editando, guardar la plantilla o publicar.", embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId, draft.selectedField) }).catch(() => {});
+            return true;
+        }
         if (action === "preview") { await interaction.reply({ embeds: [buildDraftEmbed(draft)], ephemeral: true }); return true; }
         if (action === "publish") {
             if (!draft.title && !draft.description && !draft.author && !draft.image && !draft.thumbnail) { await interaction.reply({ content: "Agregá contenido al embed antes de publicar.", ephemeral: true }); return true; }
