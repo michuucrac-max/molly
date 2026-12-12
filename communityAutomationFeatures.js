@@ -23,8 +23,8 @@ function normalize(value){return String(value||"").normalize("NFD").replace(/[\u
 
 export const communityAutomationSlashCommands=[
  new SlashCommandBuilder().setName("automessage").setDescription("Configure automatic replies by channel.").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-  .addSubcommand(s=>s.setName("add").setDescription("Create a phrase-based reply.").addChannelOption(o=>o.setName("channel").setDescription("Channel where the phrase will be detected.").addChannelTypes(0).setRequired(true)).addStringOption(o=>o.setName("phrase").setDescription("Phrase or word for Molly to detect.").setMaxLength(100).setRequired(true)).addStringOption(o=>o.setName("response").setDescription("Mensaje personalizado; admite {user}, {server}, {role}").setMaxLength(1600).setRequired(true)).addRoleOption(o=>o.setName("role").setDescription("Role Molly will mention.").setRequired(false)))
-  .addSubcommand(s=>s.setName("remove").setDescription("Eliminar una respuesta").addStringOption(o=>o.setName("phrase").setDescription("Frase configurada").setMaxLength(100).setRequired(true)))
+  .addSubcommand(s=>s.setName("add").setDescription("Create a phrase-based reply.").addChannelOption(o=>o.setName("channel").setDescription("Channel where the phrase will be detected.").addChannelTypes(0).setRequired(true)).addStringOption(o=>o.setName("phrase").setDescription("Phrase or word for Molly to detect.").setMaxLength(100).setRequired(true)).addStringOption(o=>o.setName("response").setDescription("Custom reply; supports {user}, {server} and {role}.").setMaxLength(1600).setRequired(true)).addRoleOption(o=>o.setName("role").setDescription("Role Molly will mention.").setRequired(false)))
+  .addSubcommand(s=>s.setName("remove").setDescription("Remove a reply.").addStringOption(o=>o.setName("phrase").setDescription("Configured phrase.").setMaxLength(100).setRequired(true)))
   .addSubcommand(s=>s.setName("list").setDescription("View configured replies."))
 ].map(x=>x.toJSON());
 
