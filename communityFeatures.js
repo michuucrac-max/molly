@@ -137,6 +137,27 @@ function atomicJsonWrite(file, data, key) {
   }
 }
 function saveConfig() { setCommunityXpConfig(config); atomicJsonWrite(CONFIG_PATH, config, "community-config.json"); }
+
+// Recarga la configuración compartida antes de procesar paneles administrativos.
+// El bot puede iniciar antes de que PostgreSQL esté listo y conservar una copia
+// local antigua; sin esta sincronización, los selectores y los botones pueden
+// consultar valores distintos a los que acaba de guardar el otro dashboard.
+export async function refreshCommunityConfig() {
+  if (!isDatabaseReady()) return config;
+  await Promise.all([...pendingCommunityWrites.values()].map(write => write.catch(() => {})));
+  const stored = await getStoredJson("community-config.json", null);
+  if (!stored || typeof stored !== "object" || Array.isArray(stored)) return config;
+  for (const key of Object.keys(config)) if (!(key in stored)) delete config[key];
+  Object.assign(config, stored);
+  config.chatRevival ||= {}; config.chatRevival.channelIds ||= {};
+  config.autoReactions ||= {}; config.autoReactionSettings ||= {};
+  config.verification ||= {}; config.activityRoleRules ||= {};
+  config.serverTagRoles ||= {}; config.guildEvents ||= {}; config.guildLanguages ||= {};
+  config.security ||= {}; config.xpSettings ||= {}; config.rankRewards ||= {};
+  config.giveaways ||= {};
+  setCommunityXpConfig(config);
+  return config;
+}
 if (config.bump?.message === "¡Ya puedes volver a hacer bump en DISBOARD! Gracias por apoyar a Ellie's Wonderland.") {
   config.bump.message = "¡Ya puedes volver a hacer bump! Gracias por apoyar a nuestra comunidad.";
   config.bump.botIds ||= {};
@@ -3631,6 +3652,10 @@ export async function cleanupDiscordPublications(client) {
 }
 
 export async function handleDashboardInteraction(interaction) {
+  if (interaction.guildId) {
+    try { await refreshCommunityConfig(); }
+    catch (error) { console.error("[MOLLY][DASHBOARD] No se pudo sincronizar la configuración:", error.message); }
+  }
 
   // Cada comando de categoría abre la misma sección interactiva que el dashboard general.
   const categoryCommands = {community:"community",security:"security",experience:"xp",server:"server",tools:"tools",tickets:"tickets","economy-dashboard":"economy"};
@@ -4343,6 +4368,7 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.reply({content:"Ese selector no corresponde a un canal.",ephemeral:true}); return true;
     }
     saveConfig();
+    if (target === "verification_channel") await flushCommunityStorage();
     const category = ["welcome","goodbye","boost","logs","welcome_role","goodbye_role","boost_role"].includes(target) ? "community" : ["rankup","thoughts","multiplier"].includes(target) ? "xp" : "security";
     await interaction.update({embeds:[dashboardEmbed(category,interaction.guild.id)],components:dashboardRows(interaction.guild.id,category,target)});
     return true;
@@ -4382,19 +4408,26 @@ export async function handleDashboardInteraction(interaction) {
       config.verification[interaction.guild.id].roleId = roleId;
     }
     saveConfig();
+    if (String(target).startsWith("verification")) await flushCommunityStorage();
     const nextTarget=target==="verification"?"verification_role":target==="verification_temp"?"verification_temp_role":target==="verification_final"?"verification_final_role":target==="verification_remove"?"verification_remove_role":"tagrole_role";
     await interaction.update({embeds:[dashboardEmbed("security",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"security",nextTarget)});
     return true;
   }
   if (interaction.isButton() && interaction.customId === "molly_dash_publish_verification") {
-    const settings = config.verification?.[interaction.guild.id];
-    if (!settings?.enabled || !settings.channelId || !settings.roleId) {
-      await interaction.reply({ content: "Configura el canal y el rol, y activa la verificación antes de publicar el panel.", ephemeral: true });
+    const settings = config.verification?.[interaction.guild.id] || {};
+    const channel = settings.channelId ? await interaction.guild.channels.fetch(String(settings.channelId)).catch(() => null) : null;
+    const role = settings.roleId ? await interaction.guild.roles.fetch(String(settings.roleId)).catch(() => null) : null;
+    const missing = [];
+    if (!settings.enabled) missing.push("activar la verificación");
+    if (!channel || channel.type !== ChannelType.GuildText || channel.guildId !== interaction.guild.id) missing.push("elegir un canal de texto válido");
+    if (!role || role.managed || role.id === interaction.guild.id) missing.push("elegir un rol de verificado válido");
+    if (missing.length) {
+      await interaction.reply({ content: "No se puede publicar el panel. Primero debes: " + missing.join("; ") + ". Entra en Seguridad → CAPTCHA y verificación para revisar la configuración.", ephemeral: true });
       return true;
     }
-    const channel = await interaction.guild.channels.fetch(settings.channelId);
-    if (!channel || channel.type !== ChannelType.GuildText) {
-      await interaction.reply({ content: "El canal configurado ya no existe o no es un canal de texto.", ephemeral: true });
+    const bot = interaction.guild.members.me;
+    if (!bot?.permissionsIn(channel).has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks])) {
+      await interaction.reply({ content: "Molly no tiene permisos para ver el canal, enviar mensajes y publicar embeds. Ajusta los permisos del canal y vuelve a intentarlo.", ephemeral: true });
       return true;
     }
     const style = settings.challengeStyle || "code";
@@ -4567,14 +4600,27 @@ export async function handleDashboardInteraction(interaction) {
       return true;
     }
     if (feature === "verification") {
-      const settings = config.verification?.[interaction.guild.id];
-      if (!settings?.channelId || !settings?.roleId) {
-        await interaction.reply({ content: "Primero selecciona un canal y un rol en la sección Security.", ephemeral: true });
+      const settings = config.verification?.[interaction.guild.id] || {};
+      const missing = [];
+      const channel = settings.channelId ? await interaction.guild.channels.fetch(String(settings.channelId)).catch(() => null) : null;
+      const role = settings.roleId ? await interaction.guild.roles.fetch(String(settings.roleId)).catch(() => null) : null;
+      if (!channel || channel.type !== ChannelType.GuildText || channel.guildId !== interaction.guild.id) missing.push("canal de verificación (elige un canal de texto en Seguridad → CAPTCHA y verificación → Canal de verificación)");
+      if (!role || role.managed || role.id === interaction.guild.id) missing.push("rol de verificado (elige un rol válido en Seguridad → CAPTCHA y verificación → Rol de verificado)");
+      const bot = interaction.guild.members.me;
+      if (role && bot && role.position >= bot.roles.highest.position) missing.push("jerarquía: el rol de Molly debe estar por encima del rol de verificado");
+      if (missing.length) {
+        await interaction.reply({
+          content: "No se puede activar todavía. Revisa lo siguiente:\\n• " + missing.join("\\n• ") + "\\n\\nLos ajustes guardados se conservan; no necesitas volver a configurarlos si ya aparecen seleccionados.",
+          ephemeral: true
+        });
         return true;
       }
       settings.enabled = !settings.enabled;
+      config.verification ||= {};
+      config.verification[interaction.guild.id] = settings;
     }
     saveConfig();
+    if (feature === "verification") await flushCommunityStorage();
     const activeCategory = feature === "verification" ? "security" : feature === "bump" ? "server" : "general";
     const target = feature === "verification" ? "verification_channel" : feature === "bump" ? "bump" : "welcome";
     await interaction.update({ embeds: [dashboardEmbed(activeCategory, interaction.guild.id)], components: dashboardRows(interaction.guild.id, activeCategory, target) });
