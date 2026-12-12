@@ -2427,7 +2427,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       const editRow=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_prefix_edit").setLabel("Cambiar prefijo").setStyle(ButtonStyle.Primary));
       return [categorySelect,targetRow,editRow];
     }
-    return [categorySelect,languageSelect,targetRow,toggles];
+    return [categorySelect,targetRow,toggles];
   }
   if (category === "server") {
     const directoryRow = new ActionRowBuilder().addComponents(
@@ -2601,13 +2601,6 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
 }
 function dashboardRows(guildId=null,category="general",target="welcome"){
  const locale=dashboardLocale(guildId),rows=dashboardRowsBase(guildId,category,target);
- const hasLanguage=rows.some(row=>(row.components||[]).some(component=>component.data?.custom_id==="molly_dash_language"));
- if(!hasLanguage&&rows.length<5){
-  const language=new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_language").setPlaceholder(translateDashboardText("Idioma del dashboard",locale)).addOptions([
-   {label:"Español (Latinoamérica)",value:"es-419",default:locale==="es-419"},{label:"English (United Kingdom)",value:"en-GB",default:locale==="en-GB"},{label:"日本語",value:"ja-JP",default:locale==="ja-JP"},{label:"简体中文",value:"zh-CN",default:locale==="zh-CN"},{label:"Italiano",value:"it-IT",default:locale==="it-IT"}
-  ]));
-  rows.splice(Math.min(1,rows.length),0,language);
- }
  for(const row of rows)for(const component of row.components||[]){
   const data=component.data||{};
   for(const key of ["label","placeholder","description"])if(typeof data[key]==="string")data[key]=translateDashboardText(data[key],locale);
