@@ -3652,6 +3652,12 @@ export async function cleanupDiscordPublications(client) {
 }
 
 export async function handleDashboardInteraction(interaction) {
+  const dashboardCommands = ["community","security","experience","server","tools","tickets","economy-dashboard","security-config","tag-role","rankup","interactionrole","giveaway"];
+  const isDashboardCommand = interaction.isChatInputCommand() && dashboardCommands.includes(interaction.commandName);
+  const componentId = String(interaction.customId || "");
+  const isDashboardComponent = componentId.startsWith("molly_dash_") || componentId.startsWith("molly_dashboard_");
+  if (!isDashboardCommand && !isDashboardComponent) return false;
+
   if (interaction.guildId) {
     try { await refreshCommunityConfig(); }
     catch (error) { console.error("[MOLLY][DASHBOARD] No se pudo sincronizar la configuración:", error.message); }
