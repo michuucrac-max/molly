@@ -1,8 +1,17 @@
 # Molly
 
-**Versión actual: 0.43.14**
+**Versión actual: 0.43.15**
 
-Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.14 restaura `/purge` y `/purgeall` como comandos independientes y mejora la velocidad de las acciones del dashboard, manteniendo la sincronización de los ajustes administrativos. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.15 amplía AutoMod para detectar olas de baneos, desbaneos, expulsiones, timeouts aplicados y retirados, y permite aplicar un timeout al responsable identificado por la auditoría de Discord. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+
+## Protección contra olas de moderación · 0.43.15
+
+- AutoMod puede detectar olas de baneos, desbaneos, expulsiones, timeouts aplicados y retirada de timeouts.
+- Cada protección tiene su propio interruptor, umbral y ventana temporal. Las acciones se agrupan por la persona identificada en el registro de auditoría de Discord.
+- La respuesta predeterminada al habilitar una ola es aplicar timeout al responsable. También puedes elegir solo alertar o banear al responsable.
+- La duración del timeout al responsable se puede configurar entre 1 y 40.320 minutos.
+- Molly no sanciona al propietario ni a sí misma. Si no hay una entrada de auditoría coincidente o no se puede confirmar quién ejecutó la acción, no aplica una sanción automática.
+- Para aplicar timeout, Molly necesita Ver registro de auditoría y Moderar miembros, además de una jerarquía suficiente. Las detecciones empiezan desactivadas y se pueden configurar desde el dashboard web o el centro de seguridad de Discord.
 
 ## Limpieza independiente y rendimiento del dashboard · 0.43.14
 
