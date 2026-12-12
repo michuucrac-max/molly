@@ -2321,7 +2321,7 @@ function eventEditorRows(guildId, prefix) {
     .addOptions(templateOptions)));
   rows.push(new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("molly_dash_event_edit:" + prefix + ":message").setLabel("Editar mensaje").setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId("molly_dashboard_open_event_embed:" + prefix).setLabel("Crear o editar embed").setStyle(ButtonStyle.Primary),
+    new ButtonBuilder().setCustomId("molly_dashboard_open_event_embed:" + prefix).setLabel("Crear embed").setStyle(ButtonStyle.Primary),
     new ButtonBuilder().setCustomId("molly_dash_event_back:" + prefix).setLabel("Volver al Dashboard").setStyle(ButtonStyle.Secondary)
   ));
   return rows;
