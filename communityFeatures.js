@@ -2199,25 +2199,22 @@ function translateDashboardText(value,locale="en-GB"){
 
 function dashboardLocale(guildId){return config.guildLanguages?.[String(guildId)]||"en-GB";}
 export function getDashboardLocale(guildId){return dashboardLocale(guildId);}
-function translateDashboardPayload(value,locale,key=""){
- const dictionary=dashboardLocaleDictionary(locale);
+function translateDashboardPayload(value,locale,key="",parent=null){
  if(value&&typeof value.toJSON==="function"){try{value=value.toJSON();}catch{}}
  if(typeof value==="string"){
   if(["label","placeholder","description","title","name","text","content","value"].includes(key)){
-   if(Object.prototype.hasOwnProperty.call(dictionary,value))return dictionary[value];
-   if(["label","placeholder","description","title","name","text"].includes(key)){
-    const prefix=Object.keys(dictionary).filter(source=>source.endsWith(" ")&&value.startsWith(source)&&dictionary[source]).sort((a,b)=>b.length-a.length)[0];
-    if(prefix)return dictionary[prefix]+value.slice(prefix.length);
-   }
+   // Select-menu and slash-option values are identifiers, not presentation text.
+   if(key==="value"&&parent&&(parent.label!==undefined||parent.type!==undefined))return value;
+   return translateDashboardText(value,locale);
   }
   return value;
  }
- if(Array.isArray(value))return value.map(item=>translateDashboardPayload(item,locale,key));
+ if(Array.isArray(value))return value.map(item=>translateDashboardPayload(item,locale,key,parent));
  if(value&&typeof value==="object"){
   const out={};
   for(const [childKey,childValue] of Object.entries(value)){
-   if(["custom_id","customId","id","url","emoji","style","type","value"].includes(childKey)){out[childKey]=childValue;continue;}
-   out[childKey]=translateDashboardPayload(childValue,locale,childKey);
+   if(["custom_id","customId","id","url","emoji","style","type"].includes(childKey)){out[childKey]=childValue;continue;}
+   out[childKey]=translateDashboardPayload(childValue,locale,childKey,value);
   }
   return out;
  }
