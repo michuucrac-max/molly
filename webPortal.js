@@ -1500,6 +1500,16 @@ export function mountWebPortal(app, client) {
       if(key!=="channelId"&&id){const role=await guild.roles.fetch(id).catch(()=>null);const bot=guild.members.me;if(!role||role.managed||role.id===guild.id||!bot||role.position>=bot.roles.highest.position)return res.status(400).json({error:"Uno de los roles no existe o está por encima del rol de Molly."});}
       patch[key]=id;
     }
+    if(body.joinRoleIds!==undefined){
+      if(!Array.isArray(body.joinRoleIds)||body.joinRoleIds.length>25)return res.status(400).json({error:"Elegí como máximo 25 roles para asignar al entrar."});
+      const ids=[...new Set(body.joinRoleIds.map(String))];
+      for(const id of ids){
+        if(!snowflake(id))return res.status(400).json({error:"Uno de los IDs de los roles al entrar no es válido."});
+        const role=await guild.roles.fetch(id).catch(()=>null),bot=guild.members.me;
+        if(!role||role.managed||role.id===guild.id||!bot||role.position>=bot.roles.highest.position)return res.status(400).json({error:"Uno de los roles al entrar no existe o está por encima del rol de Molly."});
+      }
+      patch.joinRoleIds=ids;
+    }
     if(patch.roleId&&[patch.temporaryRoleId,patch.finalRoleId,patch.removeOnVerifyRoleId].filter(Boolean).includes(patch.roleId))return res.status(400).json({error:"El rol verificado no puede ser el mismo que un rol temporal, final o que se retira."});
     try{return res.json({ok:true,settings:await updateWebVerificationSettings(guild.id,patch)});}
     catch(error){return res.status(400).json({error:error.message||"No se pudo guardar la verificación."});}
@@ -1612,6 +1622,17 @@ export function mountWebPortal(app, client) {
   });
 
 
+
+  app.get("/api/dashboard/:guildId/roles", requireSession, async (req,res)=>{
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Molly debe estar instalada y necesitás permisos de administración."});
+    try{
+      const bot= guild.members.me || await guild.members.fetchMe().catch(()=>null);
+      if(!bot?.permissions.has(PermissionFlagsBits.ManageRoles))return res.status(400).json({error:"Molly necesita el permiso Gestionar roles."});
+      const roles=await guild.roles.fetch();
+      return res.json({roles:[...roles.values()].filter(role=>role&&!role.managed&&role.id!==guild.id&&role.position<bot.roles.highest.position).sort((a,b)=>b.position-a.position).map(role=>({id:role.id,name:role.name}))});
+    }catch{return res.status(500).json({error:"No se pudieron cargar los roles del servidor."});}
+  });
 
   app.get("/api/dashboard/:guildId/channels", requireSession, async (req,res)=>{
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
