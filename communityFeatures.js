@@ -1982,6 +1982,177 @@ for(const [source,translations] of Object.entries(DASHBOARD_EXTRA_TRANSLATIONS_3
  DASHBOARD_LOCALE_TEXT["zh-CN"][source]=translations[2];
  DASHBOARD_LOCALE_TEXT["it-IT"][source]=translations[3];
 }
+const DASHBOARD_EXTRA_TRANSLATIONS_4={
+  "Panel principal y accesos básicos": [
+    "Main dashboard and quick access",
+    "メインダッシュボードとクイックアクセス",
+    "主控制面板和快捷入口",
+    "Dashboard principale e accesso rapido"
+  ],
+  "Bienvenidas, formularios e invitaciones": [
+    "Welcome messages, forms and invites",
+    "ウェルカムメッセージ、フォーム、招待",
+    "欢迎消息、表单和邀请",
+    "Messaggi di benvenuto, moduli e inviti"
+  ],
+  "CAPTCHA, Honeypot, roles automáticos y AutoMod": [
+    "CAPTCHA, Honeypot, automatic roles and AutoMod",
+    "CAPTCHA、Honeypot、自動ロール、AutoMod",
+    "CAPTCHA、Honeypot、自动身份组和 AutoMod",
+    "CAPTCHA, Honeypot, ruoli automatici e AutoMod"
+  ],
+  "XP, rangos y recompensas": [
+    "XP, ranks and rewards",
+    "XP、ランク、報酬",
+    "XP、等级和奖励",
+    "XP, livelli e ricompense"
+  ],
+  "Registro, ficha pública y bumps": [
+    "Listing, public profile and bumps",
+    "掲載、公開プロフィール、bump",
+    "登记、公开资料与 bump",
+    "Registrazione, profilo pubblico e bump"
+  ],
+  "Autorreacciones y utilidades": [
+    "Auto-reactions and utilities",
+    "自動リアクションとユーティリティ",
+    "自动回应和实用工具",
+    "Reazioni automatiche e utilità"
+  ],
+  "Atención y solicitudes de miembros": [
+    "Member support and applications",
+    "メンバーサポートと申請",
+    "成员支持与申请",
+    "Assistenza e richieste dei membri"
+  ],
+  "Monedas, tienda y actividades": [
+    "Coins, shop and activities",
+    "コイン、ショップ、アクティビティ",
+    "金币、商店和活动",
+    "Monete, negozio e attività"
+  ],
+  "Selecciona una función para configurarla desde este panel. Los ajustes se guardan por servidor y las respuestas de administración son privadas.": [
+    "Choose a feature to configure from this dashboard. Settings are saved per server and administrative responses are private.",
+    "このダッシュボードで設定する機能を選択してください。設定はサーバーごとに保存され、管理者への応答は非公開です。",
+    "选择要在此控制面板中配置的功能。设置按服务器保存，管理响应为私密内容。",
+    "Scegli una funzione da configurare da questa dashboard. Le impostazioni vengono salvate per server e le risposte amministrative sono private."
+  ],
+  "Configura canales, roles, nombres, embeds y tipos de solicitud desde este panel.": [
+    "Configure channels, roles, names, embeds and request types from this dashboard.",
+    "このダッシュボードからチャンネル、ロール、名前、埋め込み、申請タイプを設定します。",
+    "从此控制面板配置频道、身份组、名称、嵌入内容和请求类型。",
+    "Configura canali, ruoli, nomi, embed e tipi di richiesta da questa dashboard."
+  ],
+  "Configura el canal de anuncios y la disponibilidad del mercado nocturno.": [
+    "Configure the announcement channel and the availability of the night market.",
+    "告知チャンネルとナイトマーケットの利用可否を設定します。",
+    "配置公告频道和夜市的开放状态。",
+    "Configura il canale degli annunci e la disponibilità del mercato notturno."
+  ],
+  "Funciones disponibles": [
+    "Available features",
+    "利用可能な機能",
+    "可用功能",
+    "Funzioni disponibili"
+  ],
+  "Todo, imágenes o archivos": [
+    "All messages, images or files",
+    "すべて、画像、またはファイル",
+    "全部消息、图片或文件",
+    "Tutti i messaggi, immagini o file"
+  ],
+  "Quitar una regla guardada": [
+    "Remove a saved rule",
+    "保存済みルールを削除",
+    "移除已保存规则",
+    "Rimuovi una regola salvata"
+  ],
+  "Consultar las reglas activas": [
+    "View active rules",
+    "有効なルールを表示",
+    "查看启用的规则",
+    "Visualizza le regole attive"
+  ],
+  "Vincular canal, mensaje, emoji y rol": [
+    "Link a channel, message, emoji and role",
+    "チャンネル、メッセージ、絵文字、ロールを紐付け",
+    "关联频道、消息、表情和身份组",
+    "Collega canale, messaggio, emoji e ruolo"
+  ],
+  "Quitar una regla existente": [
+    "Remove an existing rule",
+    "既存のルールを削除",
+    "移除现有规则",
+    "Rimuovi una regola esistente"
+  ],
+  "Consultar las reglas configuradas": [
+    "View configured rules",
+    "設定済みのルールを表示",
+    "查看已配置的规则",
+    "Visualizza le regole configurate"
+  ],
+  "Banear directamente": [
+    "Ban immediately",
+    "すぐにBANする",
+    "立即封禁",
+    "Banna immediatamente"
+  ],
+  "Solo eliminar el mensaje": [
+    "Delete the message only",
+    "メッセージのみ削除",
+    "仅删除消息",
+    "Elimina solo il messaggio"
+  ],
+  "Solo en el canal del servidor": [
+    "In the server channel only",
+    "サーバーチャンネルのみ",
+    "仅在服务器频道中",
+    "Solo nel canale del server"
+  ],
+  "Solo por mensaje directo": [
+    "By direct message only",
+    "ダイレクトメッセージのみ",
+    "仅通过私信",
+    "Solo tramite messaggio diretto"
+  ],
+  "En el canal y por mensaje directo": [
+    "In the channel and by direct message",
+    "チャンネルとダイレクトメッセージ",
+    "频道和私信",
+    "Nel canale e tramite messaggio diretto"
+  ],
+  "Configurar premio, canal, duración y ganadores": [
+    "Configure prize, channel, duration and winners",
+    "賞品、チャンネル、期間、当選者を設定",
+    "配置奖品、频道、时长和获奖人数",
+    "Configura premio, canale, durata e vincitori"
+  ],
+  "Cerrar un sorteo activo por ID de mensaje": [
+    "End an active giveaway by message ID",
+    "メッセージIDで開催中の抽選を終了",
+    "通过消息 ID 结束进行中的抽奖",
+    "Termina un giveaway attivo tramite ID del messaggio"
+  ],
+  "Aviso por inactividad y rol de notificación": [
+    "Inactivity notice and notification role",
+    "非アクティブ通知と通知ロール",
+    "不活跃提醒和通知身份组",
+    "Avviso di inattività e ruolo di notifica"
+  ],
+  "Cambiar el prefijo de los comandos de usuario": [
+    "Change the user command prefix",
+    "ユーザーコマンドのプレフィックスを変更",
+    "更改用户命令前缀",
+    "Cambia il prefisso dei comandi utente"
+  ],
+  "Este comando es esencial y no se puede desactivar.": [
+    "This command is essential and cannot be disabled.",
+    "このコマンドは必須のため無効にできません。",
+    "此命令为必需命令，无法停用。",
+    "Questo comando è essenziale e non può essere disattivato."
+  ]
+};
+for(const [source,translations] of Object.entries(DASHBOARD_EXTRA_TRANSLATIONS_4)){DASHBOARD_LOCALE_TEXT["en-GB"][source]=translations[0];DASHBOARD_LOCALE_TEXT["ja-JP"][source]=translations[1];DASHBOARD_LOCALE_TEXT["zh-CN"][source]=translations[2];DASHBOARD_LOCALE_TEXT["it-IT"][source]=translations[3];}
 const DASHBOARD_ENGLISH_TO_SPANISH=(()=>{
  const reverse=Object.create(null),ambiguous=new Set();
  for(const [source,english] of Object.entries(DASHBOARD_LOCALE_TEXT["en-GB"]||{})){
