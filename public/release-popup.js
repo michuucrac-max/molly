@@ -2,7 +2,7 @@
 "use strict";
 const VERSION="0.43.8";
 function releaseKey(data){return "molly_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.43.8","title":"Multilingual dashboard fixes and startup repair","description":"• Se corrige un error de sintaxis que impedía iniciar Molly en Altare después de la actualización.\\n• Los textos dinámicos de los dashboards de Discord ahora pasan por el traductor completo del idioma seleccionado, no solo por coincidencias exactas.\\n• Se conserva el catálogo de comandos en inglés británico; los nombres internos y valores de opciones no se traducen."};
+let latestData={"version":"0.43.8","title":"Multilingual dashboard fixes and startup repair","description":"• Se corrige un error de sintaxis que impedía iniciar Molly en Altare después de la actualización.\n• Los textos dinámicos de los dashboards de Discord ahora pasan por el traductor completo del idioma seleccionado, no solo por coincidencias exactas.\n• Se conserva el catálogo de comandos en inglés británico; los nombres internos y valores de opciones no se traducen."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
