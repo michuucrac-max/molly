@@ -1872,6 +1872,42 @@ for(const [source,translations] of Object.entries(DASHBOARD_EXTRA_TRANSLATIONS))
  DASHBOARD_LOCALE_TEXT["zh-CN"][source]=translations[2];
  DASHBOARD_LOCALE_TEXT["it-IT"][source]=translations[3];
 }
+const DASHBOARD_EXTRA_TRANSLATIONS_2={
+  "Selecciona la regla por canal y tipo de mensaje.": [
+    "Choose the rule by channel and message type.",
+    "Selecciona la regla por canal y tipo de mensaje.",
+    "チャンネルとメッセージの種類でルールを選択します。",
+    "按频道和消息类型选择规则。",
+    "Seleziona la regola per canale e tipo di messaggio."
+  ],
+  "Configura el sistema de tickets desde este panel. Los cambios se guardan por servidor.": [
+    "Configure the ticket system from this panel. Changes are saved per server.",
+    "Configura el sistema de tickets desde este panel. Los cambios se guardan por servidor.",
+    "このパネルからチケットシステムを設定します。変更はサーバーごとに保存されます。",
+    "在此面板配置工单系统。更改会按服务器保存。",
+    "Configura il sistema di ticket da questo pannello. Le modifiche vengono salvate per server."
+  ],
+  "Usá los botones para completar tu embed.": [
+    "Use the buttons to complete your embed.",
+    "Usá los botones para completar tu embed.",
+    "ボタンを使って埋め込みを完成させます。",
+    "使用按钮完成嵌入内容。",
+    "Usa i pulsanti per completare il tuo embed."
+  ],
+  "Podés usar estas variables en mensajes automáticos y textos compatibles. Molly las reemplaza al enviar el mensaje.": [
+    "You can use these variables in automatic messages and supported text. Molly replaces them when the message is sent.",
+    "Podés usar estas variables en mensajes automáticos y textos compatibles. Molly las reemplaza al enviar el mensaje.",
+    "自動メッセージや対応するテキストでこれらの変数を使用できます。送信時にMollyが置き換えます。",
+    "你可以在自动消息和支持的文本中使用这些变量。Molly 会在发送消息时替换它们。",
+    "Puoi usare queste variabili nei messaggi automatici e nei testi supportati. Molly le sostituisce quando invia il messaggio."
+  ]
+};
+for(const [source,translations] of Object.entries(DASHBOARD_EXTRA_TRANSLATIONS_2)){
+ DASHBOARD_LOCALE_TEXT["en-GB"][source]=translations[0];
+ DASHBOARD_LOCALE_TEXT["ja-JP"][source]=translations[1];
+ DASHBOARD_LOCALE_TEXT["zh-CN"][source]=translations[2];
+ DASHBOARD_LOCALE_TEXT["it-IT"][source]=translations[3];
+}
 const DASHBOARD_ENGLISH_TO_SPANISH=(()=>{
  const reverse=Object.create(null),ambiguous=new Set();
  for(const [source,english] of Object.entries(DASHBOARD_LOCALE_TEXT["en-GB"]||{})){
