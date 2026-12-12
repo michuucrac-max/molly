@@ -2683,7 +2683,7 @@ export async function handleDashboardInteraction(interaction) {
   }
 
   // Cada comando de categoría abre la misma sección interactiva que el dashboard general.
-  const categoryCommands = {community:"community",security:"security",experience:"xp",server:"server",tools:"tools",tickets:"tickets","economy-settings":"economy"};
+  const categoryCommands = {community:"community",security:"security",experience:"xp",server:"server",tools:"tools",tickets:"tickets","economy-dashboard":"economy"};
   if (interaction.isChatInputCommand() && categoryCommands[interaction.commandName]) {
     if (!interaction.guild) {
       await interaction.reply({content:"Esta configuración está disponible dentro de un servidor.",ephemeral:true});
