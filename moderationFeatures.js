@@ -40,7 +40,7 @@ export const purgeSlashCommands = [
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
   .addIntegerOption(o=>o.setName("cantidad").setDescription("Cantidad de mensajes que quieres eliminar (1–1.000).").setMinValue(1).setMaxValue(1000).setRequired(true))
   .addUserOption(o=>o.setName("usuario").setDescription("Limita la limpieza a los mensajes de este usuario.")),
- new SlashCommandBuilder().setName("purgeall").setDescription("Limpia hasta 1.000 mensajes recientes del canal actual.")
+ new SlashCommandBuilder().setName("purgeall").setDescription("Elimina todo el historial de mensajes del canal actual.")
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
 ].map(command=>command.toJSON());
 
@@ -422,23 +422,23 @@ export async function handleModerationSlash(i){
    if(!channel?.isTextBased?.()||!channel.messages||!botPermissions?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.ReadMessageHistory,PermissionFlagsBits.ManageMessages])){
     await reply("No puedo limpiar este canal. Comprueba que Molly tenga Ver canal, Leer el historial y Gestionar mensajes.");return true;
    }
-   const amount=sub==="purgeall"?1000:(standalonePurge?i.options.getInteger("cantidad",true):i.options.getInteger("amount",true));
+   const amount=sub==="purgeall"?Number.POSITIVE_INFINITY:(standalonePurge?i.options.getInteger("cantidad",true):i.options.getInteger("amount",true));
    const only=sub==="purge"?(standalonePurge?i.options.getUser("usuario"):i.options.getUser("user")):null;
    await i.deferReply({ephemeral:true});
-   const selected=[];let before=null,scanned=0;
-   while(selected.length<amount&&scanned<1000){
-    const page=await channel.messages.fetch({limit:Math.min(100,1000-scanned),...(before?{before}:{})});
-    if(!page.size)break;scanned+=page.size;before=page.last().id;
-    for(const message of page.values()){
-     if(!only||message.author.id===only.id)selected.push(message);
-     if(selected.length>=amount)break;
-    }
+   const selected=[];let before=null,scanned=0,deletedCount=0;
+   while(sub==="purgeall"||selected.length<amount){
+    const page=await channel.messages.fetch({limit:100,...(before?{before}:{})});
+    if(!page.size)break;
+    scanned+=page.size;before=page.last().id;
+    const matches=[...page.values()].filter(message=>!only||message.author.id===only.id);
+    if(sub==="purgeall")deletedCount+=await deleteMessagesRegardlessOfAge(channel,matches);
+    else selected.push(...matches.slice(0,Math.max(0,amount-selected.length)));
     if(page.size<100)break;
    }
-   const deletedCount=await deleteMessagesRegardlessOfAge(channel,selected);
+   if(sub==="purge")deletedCount=await deleteMessagesRegardlessOfAge(channel,selected);
    const entry=await record(i.guild,d,sub==="purgeall"?"Limpieza masiva de mensajes":"Limpieza de mensajes",channel.id,i.user.id,"Mensajes eliminados: "+deletedCount,{count:deletedCount,scanned,userId:only?.id||null});
    const who=only?" del usuario <@"+only.id+">":"";
-   const limit=scanned>=1000&&selected.length<amount?" Se alcanzó el límite de 1.000 mensajes revisados.":"";
+   const limit=" Se revisaron "+scanned+" mensajes.";
    await reply((sub==="purgeall"?"Purgeall terminado: ":"Limpieza terminada: ")+"se eliminaron **"+deletedCount+"** mensajes"+who+" · Caso #"+entry.id+"."+limit);
   }else if(sub==="slowmode"){
    const secs=i.options.getInteger("seconds",true),ch=i.options.getChannel("channel")||i.channel;await ch.setRateLimitPerUser(secs,"Moderación por "+i.user.tag);const e=await record(i.guild,d,"Modo lento · "+secs+" s",ch.id,i.user.id,"Canal #"+ch.name);await reply("Modo lento actualizado en <#"+ch.id+"> · Caso #"+e.id+".");
