@@ -243,9 +243,9 @@ export async function backfillInteractionLibrary(channel){
  return {scanned,added};
 }
 const marriage=new SlashCommandBuilder().setName("wedding").setDescription("Molly's wedding system.")
- .addSubcommand(s=>s.setName("propose").setDescription("Enviar una propuesta de boda.").addUserOption(o=>o.setName("user").setDescription("Person to propose to.").setRequired(true)))
- .addSubcommand(s=>s.setName("accept").setDescription("Aceptar una propuesta pendiente."))
- .addSubcommand(s=>s.setName("decline").setDescription("Rechazar una propuesta pendiente."))
+ .addSubcommand(s=>s.setName("propose").setDescription("Send a marriage proposal.").addUserOption(o=>o.setName("user").setDescription("Person to propose to.").setRequired(true)))
+ .addSubcommand(s=>s.setName("accept").setDescription("Accept a pending proposal."))
+ .addSubcommand(s=>s.setName("decline").setDescription("Decline a pending proposal."))
  .addSubcommand(s=>s.setName("status").setDescription("View your current wedding status."));
 // Solo se publican como comandos las acciones dirigidas a otra persona.
  // Las expresiones que se hacen por cuenta propia (llorar, sonreír, dormir, etc.)
