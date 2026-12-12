@@ -2310,29 +2310,33 @@ function dashboardEmbed(section = "general", guildId = null) {
 
 export async function createDashboardSavedEmbed(interaction, prefix = null) {
   const guildId = interaction.guild.id;
+  if (!["welcome", "welcomeDm", "goodbye", "boost"].includes(prefix)) {
+    await interaction.reply({ content: "Selecciona una acción de comunidad válida.", ephemeral: true }).catch(() => {});
+    return null;
+  }
   await interaction.deferUpdate().catch(() => {});
-  const welcomeQuickCreate = prefix === "welcome";
+  const names = { welcome: "bienvenida", welcomeDm: "bienvenida privada", goodbye: "despedida", boost: "boost" };
   const fields = [
-    ...(welcomeQuickCreate ? [] : [{ key: "name", prompt: "Escribe el nombre de la plantilla." }]),
-    { key: "title", prompt: "Escribe el título del embed. Escribe limpiar si no quieres título.", max: 256 },
-    { key: "description", prompt: "Escribe la descripción del embed. Escribe limpiar si no quieres descripción.", max: 1900 },
-    { key: "color", prompt: "Escribe el color hexadecimal, por ejemplo #E8A8D8. Escribe limpiar para usar el color predeterminado.", max: 7 },
-    { key: "image", prompt: "Escribe la URL HTTPS de la imagen grande o limpiar para omitirla.", max: 1000 },
-    { key: "thumbnail", prompt: "Escribe la URL HTTPS de la miniatura o limpiar para omitirla.", max: 1000 },
-    { key: "footer", prompt: "Escribe el pie del embed o limpiar para omitirlo.", max: 1900 }
+    { key: "title", prompt: "Título: escribe el título del embed. Escribe limpiar para dejarlo vacío.", max: 256 },
+    { key: "description", prompt: "Descripción: escribe el contenido del embed. Escribe limpiar para dejarlo vacío.", max: 1900 },
+    { key: "color", prompt: "Color: escribe un hexadecimal de seis caracteres (por ejemplo #E8A8D8) o limpiar para usar el color predeterminado.", max: 7 },
+    { key: "author", prompt: "Autor: escribe el nombre del autor o limpiar para omitirlo.", max: 256 },
+    { key: "authorIcon", prompt: "Icono del autor: escribe una URL HTTPS o limpiar para omitirla.", max: 1000 },
+    { key: "image", prompt: "Imagen: escribe una URL HTTPS o limpiar para omitirla.", max: 1000 },
+    { key: "thumbnail", prompt: "Miniatura: escribe una URL HTTPS o limpiar para omitirla.", max: 1000 },
+    { key: "footer", prompt: "Pie: escribe el texto del pie o limpiar para omitirlo.", max: 1900 }
   ];
   const values = {};
   for (const field of fields) {
-    const value = await collectDashboardText(interaction, field.prompt, field.max || 80);
+    const value = await collectDashboardText(interaction, field.prompt, field.max);
     if (value === null) {
-      const isEvent = ["welcome", "welcomeDm", "goodbye", "boost"].includes(prefix);
-      await interaction.editReply({ embeds: isEvent ? eventEditorEmbed(guildId, prefix) : [dashboardEmbed(prefix ? "community" : "tools", guildId)], components: isEvent ? eventEditorRows(guildId, prefix) : dashboardRows(guildId, prefix ? "community" : "tools", prefix || undefined) }).catch(() => {});
+      await interaction.editReply({ embeds: eventEditorEmbed(guildId, prefix), components: eventEditorRows(guildId, prefix) }).catch(() => {});
       return null;
     }
     values[field.key] = value;
   }
-  if ((!welcomeQuickCreate && !values.name.trim()) || (!values.title.trim() && !values.description.trim())) {
-    await interaction.followUp({ content: "El embed necesita al menos un título o una descripción.", ephemeral: true }).catch(() => {});
+  if (!values.title.trim() && !values.description.trim() && !values.author.trim() && !values.image.trim() && !values.thumbnail.trim() && !values.footer.trim()) {
+    await interaction.followUp({ content: "El embed necesita al menos un título, una descripción u otro elemento visible.", ephemeral: true }).catch(() => {});
     return null;
   }
   const color = String(values.color || "").replace(/^#/, "") || "E8A8D8";
@@ -2340,24 +2344,25 @@ export async function createDashboardSavedEmbed(interaction, prefix = null) {
     await interaction.followUp({ content: "El color debe tener seis caracteres hexadecimales, por ejemplo #E8A8D8.", ephemeral: true }).catch(() => {});
     return null;
   }
-  for (const key of ["image", "thumbnail"]) {
+  for (const key of ["image", "thumbnail", "authorIcon"]) {
     if (!values[key]) continue;
     let valid = false;
     try { valid = new URL(values[key]).protocol === "https:"; } catch {}
-    if (!valid) { await interaction.followUp({ content: "Las URL de imagen deben comenzar con https://.", ephemeral: true }).catch(() => {}); return null; }
+    if (!valid) {
+      await interaction.followUp({ content: "Las URL de imágenes e iconos deben comenzar con https://.", ephemeral: true }).catch(() => {});
+      return null;
+    }
   }
-  const templateName = welcomeQuickCreate ? "Molly · Bienvenida" : values.name;
-  const saved = saveEmbedTemplate(guildId, templateName, { title: values.title, description: values.description, color, image: values.image, thumbnail: values.thumbnail, footer: values.footer, buttons: [] });
-  if (!saved) { await interaction.followUp({ content: "No se pudo guardar el embed. Comprueba que no hayas alcanzado el límite de 50 plantillas.", ephemeral: true }).catch(() => {}); return null; }
-  if (prefix) {
-    if (!["welcome", "welcomeDm", "goodbye", "boost", "apply", "invites"].includes(prefix)) { await interaction.followUp({ content: "Esta acción no admite embeds propios.", ephemeral: true }).catch(() => {}); return null; }
-    guildSettings("guildEvents", guildId)[prefix + "EmbedTemplateId"] = saved.id;
-    saveConfig();
+  const settings = guildSettings("guildEvents", guildId);
+  for (const key of ["title", "description", "color", "author", "authorIcon", "image", "thumbnail", "footer"]) {
+    settings[prefix + "Embed" + key[0].toUpperCase() + key.slice(1)] = values[key];
   }
-  const isEvent = ["welcome", "welcomeDm", "goodbye", "boost"].includes(prefix);
-  await interaction.editReply({ embeds: isEvent ? eventEditorEmbed(guildId, prefix) : [dashboardEmbed(prefix ? "community" : "tools", guildId)], components: isEvent ? eventEditorRows(guildId, prefix) : dashboardRows(guildId, prefix ? "community" : "tools", prefix || undefined) }).catch(() => {});
-  await interaction.followUp({ content: welcomeQuickCreate ? "Embed de bienvenida creado y vinculado automáticamente. La próxima vez se actualizará esta misma plantilla, sin acumular copias." : prefix ? "Embed **" + saved.name + "** guardado y vinculado a esta acción de comunidad." : "Embed **" + saved.name + "** guardado en la biblioteca. Ya puedes vincularlo desde las acciones de comunidad.", ephemeral: true }).catch(() => {});
-  return saved;
+  delete settings[prefix + "EmbedTemplateId"];
+  saveConfig();
+  await flushCommunityStorage();
+  await interaction.editReply({ embeds: eventEditorEmbed(guildId, prefix), components: eventEditorRows(guildId, prefix) }).catch(() => {});
+  await interaction.followUp({ content: "Embed de " + names[prefix] + " actualizado. Se utilizará automáticamente en ese evento y no ocupa espacio en la biblioteca de embeds.", ephemeral: true }).catch(() => {});
+  return values;
 }
 function eventFieldDefinitions(prefix) {
   const base = prefix === "welcomeDm" ? "welcomeDm" : prefix;
@@ -2366,19 +2371,21 @@ function eventFieldDefinitions(prefix) {
 function eventEditorEmbed(guildId, prefix) {
   const settings = guildSettings("guildEvents", String(guildId));
   const names = { welcome: "Bienvenida", welcomeDm: "Bienvenida privada", goodbye: "Despedida", boost: "Boost" };
-  const templateId = settings[prefix + "EmbedTemplateId"] || "";
-  const template = templateId ? getSavedEmbed(guildId, templateId) : null;
   const message = String(settings[prefix + "Message"] || "").trim();
+  const title = String(settings[prefix + "EmbedTitle"] || "").trim();
+  const description = String(settings[prefix + "EmbedDescription"] || "").trim();
   const embed = new EmbedBuilder().setColor(0xE8A8D8)
     .setTitle("Configuración de " + (names[prefix] || prefix))
     .setDescription([
       "**Mensaje**",
-      message ? message.slice(0, 900) : "Sin configurar; se utilizará el mensaje predeterminado.",
+      message ? message.slice(0, 700) : "Sin configurar; se utilizará el mensaje predeterminado.",
       "",
-      "**Embed vinculado**",
-      template ? "Plantilla: **" + String(template.name || "Embed guardado") + "**" : "No hay una plantilla vinculada. Puedes crear una desde el creador principal."
+      "**Embed propio del evento**",
+      title || description ? [title ? "**" + title.slice(0, 180) + "**" : "", description.slice(0, 450)].filter(Boolean).join("\n") : "Todavía no has creado un embed para este evento.",
+      "",
+      "**Color:** #" + String(settings[prefix + "EmbedColor"] || "E8A8D8").replace(/^#/, "")
     ].join("\n"))
-    .setFooter({ text: "Los embeds se crean y editan desde el creador principal de Molly." });
+    .setFooter({ text: "Este embed se guarda únicamente en la configuración de este evento." });
   if (prefix !== "welcomeDm") {
     embed.addFields(
       { name: "Canal de publicación", value: settings[prefix + "ChannelId"] ? "<#" + settings[prefix + "ChannelId"] + ">" : "Sin configurar", inline: true },
@@ -2395,23 +2402,9 @@ function eventEditorRows(guildId, prefix) {
     rows.push(new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder()
       .setCustomId("molly_dash_event_editor_role:" + prefix).setPlaceholder("Rol que se mencionará (opcional)")));
   }
-  const settings = guildSettings("guildEvents", String(guildId));
-  const saved = getSavedEmbeds(guildId);
-  const selectedTemplate = settings[prefix + "EmbedTemplateId"] || "";
-  const templateOptions = [{ label: "Sin embed", value: "none", description: "Enviar únicamente el mensaje", default: !selectedTemplate }];
-  templateOptions.push(...saved.slice(0, 24).map(item => ({
-    label: String(item.name || "Embed guardado").slice(0, 100),
-    value: String(item.id),
-    description: String(item.title || item.description || "Plantilla guardada").slice(0, 100),
-    default: item.id === selectedTemplate
-  })));
-  rows.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
-    .setCustomId("molly_dash_event_template:" + prefix)
-    .setPlaceholder(selectedTemplate ? "Selecciona otra plantilla" : (saved.length ? "Vincular una plantilla guardada" : "No hay embeds guardados"))
-    .addOptions(templateOptions)));
   rows.push(new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("molly_dash_event_edit:" + prefix + ":message").setLabel("Editar mensaje").setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId("molly_dashboard_open_event_embed:" + prefix).setLabel("Crear embed").setStyle(ButtonStyle.Primary),
+    new ButtonBuilder().setCustomId("molly_dashboard_open_event_embed:" + prefix).setLabel("Crear / editar embed").setStyle(ButtonStyle.Primary),
     new ButtonBuilder().setCustomId("molly_dash_event_back:" + prefix).setLabel("Volver al Dashboard").setStyle(ButtonStyle.Secondary)
   ));
   return rows;
@@ -2614,8 +2607,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       return [categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),row];
     }
     if(target==="welcome_dm"){
-      const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_edit_message:welcome_dm").setLabel("✏️ Editar mensaje privado y embed").setStyle(ButtonStyle.Primary));
-      return [categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),row];
+      return [categorySelect,targetRow,...eventEditorRows(guildId,"welcomeDm")];
     }
     const roleTarget = ["welcome_role","goodbye_role","boost_role"].includes(target);
     if (target === "apply" || target === "invites") {
@@ -2900,15 +2892,7 @@ function buildSavedEmbedButtonRows(template, guildId) {
   return [row];
 }
 async function sendGuildEvent(channel, settings, prefix, fallback, guild, member, allowedUsers = []) {
-  const title=settings[prefix+"EmbedTitle"]||"", description=settings[prefix+"EmbedDescription"]||"";
   const roleId=settings[prefix+"RoleId"];
-  const templateId=settings[prefix+"EmbedTemplateId"];
-  const savedTemplate=templateId?getSavedEmbed(guild.id,templateId):null;
-  if(savedTemplate){
-    const embed=buildSavedCommunityEmbed(savedTemplate,guild,channel,member,roleId);
-    await channel.send({embeds:[embed],components:buildSavedEmbedButtonRows(savedTemplate,guild.id),allowedMentions:{users:allowedUsers,roles:roleId?[roleId]:[]}}).catch(()=>{});
-    return;
-  }
   const manualEmbed = buildManualCommunityEmbed(settings, prefix, guild, channel, member, roleId);
   if(manualEmbed){
     await channel.send({embeds:[manualEmbed],allowedMentions:{users:allowedUsers,roles:roleId?[roleId]:[]}}).catch(()=>{});
@@ -2937,13 +2921,9 @@ export async function sendCommunityEventTest(client, guildId, event, userId) {
   const settings = guildSettings("guildEvents", guild.id);
   if (event === "welcomeDm") {
     const content = fillEventText(settings.welcomeDmMessage || "¡Hola {member}! Esta es una vista previa privada.", guild, null, member).slice(0,1900);
-    const saved = settings.welcomeDmEmbedTemplateId ? getSavedEmbed(guild.id, settings.welcomeDmEmbedTemplateId) : null;
     const payload = { content, allowedMentions: { parse: ["users"], users: [member.id] } };
-    if (saved) payload.embeds = [buildSavedCommunityEmbed(saved, guild, null, member)];
-    else {
-      const embed = buildManualCommunityEmbed(settings, "welcomeDm", guild, null, member);
-      if (embed) payload.embeds = [embed];
-    }
+    const embed = buildManualCommunityEmbed(settings, "welcomeDm", guild, null, member);
+    if (embed) payload.embeds = [embed];
     await member.user.send(payload);
     return "Vista previa privada enviada por DM.";
   }
@@ -3029,14 +3009,8 @@ export async function handleGuildMemberAdd(member) {
     const content=replace(settings.welcomeDmMessage||"¡Hola {member}! 🌷 Bienvenido/a a {server}. Nos alegra tenerte acá.").slice(0,1900);
     const payload={content,allowedMentions:{users:[member.id]}};
     try {
-      const savedDmEmbed=settings.welcomeDmEmbedTemplateId?getSavedEmbed(member.guild.id,settings.welcomeDmEmbedTemplateId):null;
-      if(savedDmEmbed){
-        payload.embeds=[buildSavedCommunityEmbed(savedDmEmbed,member.guild,null,member)];
-        payload.components=buildSavedEmbedButtonRows(savedDmEmbed,member.guild.id);
-      }else{
-        const manualEmbed = buildManualCommunityEmbed(settings, "welcomeDm", member.guild, null, member);
-        if(manualEmbed) payload.embeds=[manualEmbed];
-      }
+      const manualEmbed = buildManualCommunityEmbed(settings, "welcomeDm", member.guild, null, member);
+      if(manualEmbed) payload.embeds=[manualEmbed];
       await member.user.send(payload);
     } catch (error) {
       console.warn(`[MOLLY] Falló la bienvenida privada completa para ${member.user.tag} en ${member.guild.name} (${member.guild.id}):`, error.message);
