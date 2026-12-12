@@ -3473,8 +3473,19 @@
 });
 
   const dictionaries = Object.fromEntries(locales.map((locale,index)=>[locale,Object.fromEntries(Object.entries(entries).map(([source,values])=>[source,values[index]]))]));
+  for(let index=1;index<locales.length;index++){
+    const locale=locales[index],reverse=Object.create(null),ambiguous=new Set();
+    for(const values of Object.values(entries)){
+      const source=values[0],translated=values[index];
+      if(!source||!translated||source===translated)continue;
+      if(Object.prototype.hasOwnProperty.call(reverse,source)&&reverse[source]!==translated)ambiguous.add(source);
+      else reverse[source]=translated;
+    }
+    for(const source of ambiguous)delete reverse[source];
+    Object.assign(dictionaries[locale],reverse);
+  }
   const languageStorageKey = "molly_web_language_v1";
-  const skipSelector = "script,style,textarea,code,pre,[data-no-translate],[data-user-content],[data-custom-content],[contenteditable='true'],.user-content,.profile-bio,.user-bio,.server-description,.custom-embed-content";
+  const skipSelector = "script,style,textarea,code,pre,[data-no-translate],[data-user-content],[data-custom-content],[contenteditable='true'],.user-content,.profile-bio,.user-bio,.server-description,.custom-embed-content,.post-content,.post-body,.message-content,.user-generated,.user-text,.comment-content,.chat-message,.feed-content,.fanart-description,.server-card-description";
   let activeLocale = "en-GB";
   let dictionary = dictionaries[activeLocale] || {};
 
