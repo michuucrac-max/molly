@@ -1909,60 +1909,6 @@ for(const [source,translations] of Object.entries(DASHBOARD_EXTRA_TRANSLATIONS_2
  DASHBOARD_LOCALE_TEXT["it-IT"][source]=translations[3];
 }
 const DASHBOARD_EXTRA_TRANSLATIONS_3={
-  "Inicio y ajustes": [
-    "Home and settings",
-    "ホームと設定",
-    "主页与设置",
-    "Home e impostazioni"
-  ],
-  "Experiencia y niveles": [
-    "Experience and levels",
-    "経験値とレベル",
-    "经验与等级",
-    "Esperienza e livelli"
-  ],
-  "Tickets y soporte": [
-    "Tickets and support",
-    "チケットとサポート",
-    "工单与支持",
-    "Ticket e assistenza"
-  ],
-  "Registro, ficha pública y bumps": [
-    "Listing, public profile and bumps",
-    "掲載、公開プロフィール、bump",
-    "登记、公开资料与 bump",
-    "Registrazione, profilo pubblico e bump"
-  ],
-  "CAPTCHA, Honeypot, roles automáticos y AutoMod": [
-    "CAPTCHA, Honeypot, automatic roles and AutoMod",
-    "CAPTCHA、Honeypot、自動ロール、AutoMod",
-    "CAPTCHA、Honeypot、自动身份组和 AutoMod",
-    "CAPTCHA, Honeypot, ruoli automatici e AutoMod"
-  ],
-  "Bienvenidas, formularios e invitaciones": [
-    "Welcome messages, forms and invites",
-    "ウェルカムメッセージ、フォーム、招待",
-    "欢迎消息、表单和邀请",
-    "Messaggi di benvenuto, moduli e inviti"
-  ],
-  "XP, rangos y recompensas": [
-    "XP, ranks and rewards",
-    "XP、ランク、報酬",
-    "XP、等级和奖励",
-    "XP, livelli e ricompense"
-  ],
-  "Atención y solicitudes de miembros": [
-    "Member support and applications",
-    "メンバーサポートと申請",
-    "成员支持与申请",
-    "Assistenza e richieste dei membri"
-  ],
-  "Monedas, tienda y actividades": [
-    "Coins, shop and activities",
-    "コイン、ショップ、アクティビティ",
-    "金币、商店和活动",
-    "Monete, negozio e attività"
-  ],
   "Funciones disponibles": [
     "Available features",
     "利用可能な機能",
@@ -1981,38 +1927,38 @@ const DASHBOARD_EXTRA_TRANSLATIONS_3={
     "从控制面板打开此功能",
     "Apri questa funzione dalla dashboard"
   ],
-  "Disable rank announcements": [
-    "Desactivar los anuncios de nivel",
+  "Desactivar anuncios de nivel": [
+    "Disable rank announcements",
     "ランクアップ通知を無効化",
     "禁用等级公告",
     "Disattiva gli annunci di livello"
   ],
-  "Add reward role": [
-    "Añadir un rol de recompensa",
+  "Añadir rol de recompensa": [
+    "Add reward role",
     "報酬ロールを追加",
     "添加奖励身份组",
     "Aggiungi ruolo ricompensa"
   ],
-  "Remove reward role": [
-    "Eliminar un rol de recompensa",
+  "Eliminar rol de recompensa": [
+    "Remove reward role",
     "報酬ロールを削除",
     "移除奖励身份组",
     "Rimuovi ruolo ricompensa"
   ],
-  "Disable XP multiplier": [
-    "Desactivar el multiplicador de XP",
+  "Desactivar multiplicador de XP": [
+    "Disable XP multiplier",
     "XP倍率を無効化",
     "禁用 XP 倍率",
     "Disattiva moltiplicatore XP"
   ],
-  "Import previous levels": [
-    "Importar niveles anteriores",
+  "Importar niveles anteriores": [
+    "Import previous levels",
     "以前のレベルをインポート",
     "导入之前的等级",
     "Importa i livelli precedenti"
   ],
-  "Alliance system": [
-    "Sistema de alianzas",
+  "Sistema de alianzas": [
+    "Alliance system",
     "提携システム",
     "联盟系统",
     "Sistema di alleanze"
@@ -2028,12 +1974,6 @@ const DASHBOARD_EXTRA_TRANSLATIONS_3={
     "プレースホルダー",
     "占位符",
     "Segnaposto"
-  ],
-  "Inicio y ajustes básicos": [
-    "Home and basic settings",
-    "ホームと基本設定",
-    "主页与基本设置",
-    "Home e impostazioni di base"
   ]
 };
 for(const [source,translations] of Object.entries(DASHBOARD_EXTRA_TRANSLATIONS_3)){
@@ -2261,7 +2201,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
   const groups = {
     general: [["help","/help"],["dashboard","/dashboard"],["profile","/profile"],["ping","/ping"],["invite","/invite"]],
     server: [["register","/register"],["bump","/bump"],["bump-reminder","/bump-reminder"]],
-    xp: [["rankup","/rankup"],["rankupdisable","Disable rank announcements"],["rewards","Add reward role"],["rewardremove","Remove reward role"],["multiplier","/rankup multiplier"],["multiplierOff","Disable XP multiplier"],["recover","Import previous levels"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["tip","m;tip"]],
+    xp: [["rankup","/rankup"],["rankupdisable","Desactivar anuncios de nivel"],["rewards","Añadir rol de recompensa"],["rewardremove","Eliminar rol de recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador de XP"],["recover","Importar niveles anteriores"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["tip","m;tip"]],
     community: [["alliances","Alliance system"],["apply","/apply"],["invites","/invites configure"]],
     security: [["security_center","Centro de seguridad y moderación"]],
     tools: [["autoreact","Autorreacciones"],["placeholders","Placeholders"],["upload-file","/upload-file"],["voice","/voice"]],
