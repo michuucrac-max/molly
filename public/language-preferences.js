@@ -2738,6 +2738,317 @@
   ]
 });
 
+  Object.assign(entries, {
+  "Después vas a poder entrar a cada categoría sin tener todas las opciones mezcladas.": [
+    "You can then open each category without all the options being mixed together.",
+    "Después vas a poder entrar a cada categoría sin tener todas las opciones mezcladas.",
+    "その後、すべてのオプションが混ざらないように、各カテゴリーを個別に開けます。",
+    "之后，你可以分别打开各个类别，避免所有选项混在一起。",
+    "In seguito potrai aprire ogni categoria senza avere tutte le opzioni mescolate."
+  ],
+  "Palabras o frases bloqueadas (una por línea)": [
+    "Blocked words or phrases (one per line)",
+    "Palabras o frases bloqueadas (una por línea)",
+    "ブロックする単語またはフレーズ（1行に1つ）",
+    "屏蔽的单词或短语（每行一个）",
+    "Parole o frasi bloccate (una per riga)"
+  ],
+  "Dominios permitidos para enlaces (uno por línea)": [
+    "Allowed link domains (one per line)",
+    "Dominios permitidos para enlaces (uno por línea)",
+    "リンクを許可するドメイン（1行に1つ）",
+    "允许的链接域名（每行一个）",
+    "Domini consentiti per i link (uno per riga)"
+  ],
+  "Antigüedad máxima considerada reciente (1–168 horas)": [
+    "Maximum account age considered recent (1–168 hours)",
+    "Antigüedad máxima considerada reciente (1–168 horas)",
+    "新しいアカウントとみなす最大経過時間（1～168時間）",
+    "视为新账号的最长时间（1–168 小时）",
+    "Età massima dell'account considerata recente (1–168 ore)"
+  ],
+  "Duración del timeout (1–60 minutos; solo si eliges timeout)": [
+    "Timeout duration (1–60 minutes; only when timeout is selected)",
+    "Duración del timeout (1–60 minutos; solo si eliges timeout)",
+    "タイムアウト期間（1～60分、timeout選択時のみ）",
+    "超时时长（1–60 分钟；仅在选择 timeout 时）",
+    "Durata del timeout (1–60 minuti; solo se viene selezionato timeout)"
+  ],
+  "Acción para cuentas recientes durante una raid": [
+    "Action for recent accounts during a raid",
+    "Acción para cuentas recientes durante una raid",
+    "レイド中の新しいアカウントへの対応",
+    "突袭期间对新账号的操作",
+    "Azione per gli account recenti durante un raid"
+  ],
+  "La respuesta se aplica únicamente cuando la detección anti-raid está activa, se alcanza el umbral de entradas y la cuenta es más reciente que el límite configurado. La opción predeterminada es solo alertar. Timeout, expulsión y baneo requieren permisos y jerarquía suficientes; Molly excluye de estas sanciones a la persona propietaria y a miembros con permisos de administración.": [
+    "This response is applied only when anti-raid detection is enabled, the join threshold is reached and the account is newer than the configured limit. The default is alert only. Timeouts, kicks and bans require sufficient permissions and role hierarchy. Molly excludes the server owner and members with administrative permissions from these sanctions.",
+    "La respuesta se aplica únicamente cuando la detección anti-raid está activa, se alcanza el umbral de entradas y la cuenta es más reciente que el límite configurado. La opción predeterminada es solo alertar. Timeout, expulsión y baneo requieren permisos y jerarquía suficientes; Molly excluye de estas sanciones a la persona propietaria y a miembros con permisos de administración.",
+    "この対応は、アンチレイド検出が有効で、参加数のしきい値に達し、アカウントが設定した期間より新しい場合にのみ適用されます。既定では警告のみです。タイムアウト、キック、BANには十分な権限とロール階層が必要です。Mollyはサーバー所有者と管理権限を持つメンバーを対象外にします。",
+    "仅当启用反突袭检测、达到加入阈值且账号创建时间早于设定限制时，才会执行此响应。默认仅提醒。超时、踢出和封禁需要足够权限及身份组层级。Molly 会排除服务器所有者和具有管理权限的成员。",
+    "Questa risposta viene applicata solo quando il rilevamento anti-raid è attivo, viene raggiunta la soglia di ingressi e l'account è più recente del limite configurato. L'impostazione predefinita è solo avviso. Timeout, espulsioni e ban richiedono permessi e gerarchia adeguati. Molly esclude il proprietario del server e i membri con permessi amministrativi."
+  ],
+  "La opción de baneo automático es de alto impacto. Solo se activa si la auditoría de Discord identifica al responsable y Molly tiene permisos y jerarquía suficientes. Por defecto solo se generan alertas.": [
+    "Automatic bans have a significant impact. They are only applied if Discord's audit log identifies the responsible person and Molly has sufficient permissions and role hierarchy. Alerts only are enabled by default.",
+    "La opción de baneo automático es de alto impacto. Solo se activa si la auditoría de Discord identifica al responsable y Molly tiene permisos y jerarquía suficientes. Por defecto solo se generan alertas.",
+    "自動BANは影響の大きい操作です。Discordの監査ログで責任者を特定でき、Mollyに十分な権限とロール階層がある場合にのみ実行されます。既定では警告のみです。",
+    "自动封禁影响重大。只有 Discord 审计日志识别出责任人且 Molly 拥有足够权限和身份组层级时才会执行。默认仅发送提醒。",
+    "I ban automatici hanno un impatto significativo. Vengono applicati solo se il registro di controllo di Discord identifica il responsabile e Molly dispone di permessi e gerarchia sufficienti. Per impostazione predefinita vengono inviati solo avvisi."
+  ],
+  "Acción para bots sin insignia verificada": [
+    "Action for bots without a verified badge",
+    "Acción para bots sin insignia verificada",
+    "認証バッジのないボットへの対応",
+    "没有验证徽章的机器人操作",
+    "Azione per i bot senza badge verificato"
+  ],
+  "Expulsar si no está permitido": [
+    "Kick if not allowed",
+    "Expulsar si no está permitido",
+    "許可されていない場合はキック",
+    "未经许可则踢出",
+    "Espelli se non autorizzato"
+  ],
+  "Política para bots nuevos fuera de la lista permitida": [
+    "Policy for new bots outside the allowlist",
+    "Política para bots nuevos fuera de la lista permitida",
+    "許可リストにない新しいボットのポリシー",
+    "允许列表之外的新机器人策略",
+    "Politica per i nuovi bot non inclusi nella lista consentita"
+  ],
+  "IDs de bots permitidos (uno por línea)": [
+    "Allowed bot IDs (one per line)",
+    "IDs de bots permitidos (uno por línea)",
+    "許可するボットID（1行に1つ）",
+    "允许的机器人 ID（每行一个）",
+    "ID dei bot consentiti (uno per riga)"
+  ],
+  "Protección contra spam de bots externos": [
+    "Protection against external bot spam",
+    "Protección contra spam de bots externos",
+    "外部ボットのスパム対策",
+    "外部机器人垃圾信息防护",
+    "Protezione contro lo spam dei bot esterni"
+  ],
+  "Molly vigila las cuentas bot externas aunque estén verificadas. Al confirmar una ráfaga, elimina sus mensajes recientes y aplica la acción elegida. Los bots legítimos deben añadirse a la lista permitida.": [
+    "Molly monitors external bot accounts, including verified bots. When a burst is confirmed, it removes their recent messages and applies the selected action. Legitimate bots should be added to the allowlist.",
+    "Molly vigila las cuentas bot externas aunque estén verificadas. Al confirmar una ráfaga, elimina sus mensajes recientes y aplica la acción elegida. Los bots legítimos deben añadirse a la lista permitida.",
+    "Mollyは認証済みの外部ボットも監視します。連投が確認されると最近のメッセージを削除し、選択した対応を適用します。正規のボットは許可リストに追加してください。",
+    "Molly 会监控外部机器人账号，包括已验证的机器人。确认刷屏后，会删除其近期消息并执行所选操作。合法机器人应加入允许列表。",
+    "Molly monitora gli account bot esterni, anche se verificati. Quando viene confermata una raffica, elimina i messaggi recenti e applica l'azione scelta. I bot legittimi vanno aggiunti alla lista consentita."
+  ],
+  "Activar detección de spam de bots externos": [
+    "Enable external bot spam detection",
+    "Activar detección de spam de bots externos",
+    "外部ボットのスパム検出を有効にする",
+    "启用外部机器人垃圾信息检测",
+    "Attiva il rilevamento dello spam dei bot esterni"
+  ],
+  "Ventana de detección (3–60 segundos)": [
+    "Detection window (3–60 seconds)",
+    "Ventana de detección (3–60 segundos)",
+    "検出時間（3～60秒）",
+    "检测时间窗口（3–60 秒）",
+    "Finestra di rilevamento (3–60 secondi)"
+  ],
+  "Días de historial que se eliminan al banear (0–7)": [
+    "Message history days to delete when banning (0–7)",
+    "Días de historial que se eliminan al banear (0–7)",
+    "BAN時に削除するメッセージ履歴の日数（0～7）",
+    "封禁时删除的消息历史天数（0–7）",
+    "Giorni di cronologia dei messaggi da eliminare in caso di ban (0–7)"
+  ],
+  "Acción contra el bot que hace spam": [
+    "Action against the spamming bot",
+    "Acción contra el bot que hace spam",
+    "スパムを行うボットへの対応",
+    "针对刷屏机器人的操作",
+    "Azione contro il bot che invia spam"
+  ],
+  "Acción contra quien añadió el bot": [
+    "Action against the person who added the bot",
+    "Acción contra quien añadió el bot",
+    "ボットを追加した人への対応",
+    "针对添加该机器人的成员的操作",
+    "Azione contro chi ha aggiunto il bot"
+  ],
+  "Duración del timeout al responsable (1–40320 min)": [
+    "Timeout duration for the responsible person (1–40,320 min)",
+    "Duración del timeout al responsable (1–40320 min)",
+    "責任者のタイムアウト期間（1～40,320分）",
+    "责任人的超时时长（1–40,320 分钟）",
+    "Durata del timeout per il responsabile (1–40.320 min)"
+  ],
+  "Discord permite identificar quién añadió una aplicación mediante el registro de auditoría, pero no garantiza quién la controla. La sanción a esa persona queda en modo alerta por defecto; timeout o baneo requieren activación explícita.": [
+    "Discord's audit log can identify who added an application, but it cannot guarantee who controls it. The default action against that person is an alert; timeouts or bans require explicit activation.",
+    "Discord permite identificar quién añadió una aplicación mediante el registro de auditoría, pero no garantiza quién la controla. La sanción a esa persona queda en modo alerta por defecto; timeout o baneo requieren activación explícita.",
+    "Discordの監査ログではアプリを追加した人を特定できますが、その人が実際に操作しているとは限りません。その人への既定の対応は警告のみです。タイムアウトやBANは明示的な有効化が必要です。",
+    "Discord 审计日志可以识别添加应用的人，但不能保证此人实际控制该应用。默认仅向此人发出提醒；超时或封禁需要明确启用。",
+    "Il registro di controllo di Discord può identificare chi ha aggiunto un'applicazione, ma non garantisce chi la controlli. L'azione predefinita verso quella persona è un avviso; timeout o ban richiedono l'attivazione esplicita."
+  ],
+  "Los expedientes automáticos y manuales comparten este canal de registros.": [
+    "Automatic and manual cases share this log channel.",
+    "Los expedientes automáticos y manuales comparten este canal de registros.",
+    "自動ケースと手動ケースはこのログチャンネルを共有します。",
+    "自动和手动记录共用此日志频道。",
+    "I casi automatici e manuali condividono questo canale di registrazione."
+  ],
+  "Guardar configuración": [
+    "Save configuration",
+    "Guardar configuración",
+    "設定を保存",
+    "保存配置",
+    "Salva configurazione"
+  ],
+  "Configura el desafío y los roles que Molly administrará cuando una persona se verifique.": [
+    "Configure the challenge and the roles Molly will manage when a member verifies.",
+    "Configura el desafío y los roles que Molly administrará cuando una persona se verifique.",
+    "メンバーが認証を完了した際にMollyが管理するチャレンジとロールを設定します。",
+    "配置验证挑战，以及成员完成验证后由 Molly 管理的身份组。",
+    "Configura la verifica e i ruoli che Molly gestirà quando una persona completa la verifica."
+  ],
+  "Activar verificación CAPTCHA": [
+    "Enable CAPTCHA verification",
+    "Activar verificación CAPTCHA",
+    "CAPTCHA認証を有効にする",
+    "启用 CAPTCHA 验证",
+    "Attiva la verifica CAPTCHA"
+  ],
+  "Canal de verificación (ID)": [
+    "Verification channel (ID)",
+    "Canal de verificación (ID)",
+    "認証チャンネル（ID）",
+    "验证频道（ID）",
+    "Canale di verifica (ID)"
+  ],
+  "Método CAPTCHA": [
+    "CAPTCHA method",
+    "Método CAPTCHA",
+    "CAPTCHA方式",
+    "CAPTCHA 方法",
+    "Metodo CAPTCHA"
+  ],
+  "Duración del rol temporal (1–43200 minutos)": [
+    "Temporary role duration (1–43,200 minutes)",
+    "Duración del rol temporal (1–43200 minutos)",
+    "一時ロールの期間（1～43,200分）",
+    "临时身份组时长（1–43,200 分钟）",
+    "Durata del ruolo temporaneo (1–43.200 minuti)"
+  ],
+  "Los métodos web abren una página compartida de Molly y requieren iniciar sesión con Discord. Podés elegir una espera de seguridad o una secuencia de botones. El tiempo y las respuestas se validan en el servidor; los métodos tradicionales siguen funcionando dentro de Discord.": [
+    "Web methods open a shared Molly page and require signing in with Discord. You can choose a security wait or a button sequence. The duration and responses are validated on the server; traditional methods continue to work within Discord.",
+    "Los métodos web abren una página compartida de Molly y requieren iniciar sesión con Discord. Podés elegir una espera de seguridad o una secuencia de botones. El tiempo y las respuestas se validan en el servidor; los métodos tradicionales siguen funcionando dentro de Discord.",
+    "ウェブ方式ではMollyの共通ページを開き、Discordへのログインが必要です。セキュリティ待機またはボタンシーケンスを選択できます。時間と回答はサーバー側で検証され、従来の方式もDiscord内で引き続き利用できます。",
+    "网页验证方式会打开 Molly 的共享页面，并要求使用 Discord 登录。你可以选择安全等待或按钮序列。时长和回答会在服务器端验证；传统方式仍可在 Discord 内使用。",
+    "I metodi web aprono una pagina Molly condivisa e richiedono l'accesso con Discord. Puoi scegliere un'attesa di sicurezza o una sequenza di pulsanti. Durata e risposte vengono validate sul server; i metodi tradizionali continuano a funzionare su Discord."
+  ],
+  "Configura el canal señuelo. Los mensajes enviados allí por miembros sin permisos de moderación se procesarán automáticamente.": [
+    "Configure the honeypot channel. Messages posted there by members without moderation permissions will be processed automatically.",
+    "Configura el canal señuelo. Los mensajes enviados allí por miembros sin permisos de moderación se procesarán automáticamente.",
+    "Honeypotチャンネルを設定します。モデレーション権限のないメンバーが投稿したメッセージは自動的に処理されます。",
+    "配置陷阱频道。没有管理权限的成员在此发布的消息会被自动处理。",
+    "Configura il canale honeypot. I messaggi inviati lì dai membri senza permessi di moderazione verranno elaborati automaticamente."
+  ],
+  "Acción al detectar un mensaje": [
+    "Action when a message is detected",
+    "Acción al detectar un mensaje",
+    "メッセージ検出時の対応",
+    "检测到消息时的操作",
+    "Azione al rilevamento di un messaggio"
+  ],
+  "Historial eliminado al banear (0–7 días)": [
+    "Message history deleted when banning (0–7 days)",
+    "Historial eliminado al banear (0–7 días)",
+    "BAN時に削除するメッセージ履歴（0～7日）",
+    "封禁时删除的消息历史（0–7 天）",
+    "Cronologia eliminata in caso di ban (0–7 giorni)"
+  ],
+  "El canal seleccionado queda reservado como señuelo. Si elegís banear, Molly eliminará el historial indicado además de aplicar el baneo. Los administradores y moderadores quedan exentos.": [
+    "The selected channel is reserved as a honeypot. If you choose to ban, Molly will also delete the specified message history. Administrators and moderators are exempt.",
+    "El canal seleccionado queda reservado como señuelo. Si elegís banear, Molly eliminará el historial indicado además de aplicar el baneo. Los administradores y moderadores quedan exentos.",
+    "選択したチャンネルはHoneypot専用になります。BANを選択した場合、Mollyは指定されたメッセージ履歴も削除します。管理者とモデレーターは対象外です。",
+    "所选频道将作为陷阱频道保留。如果选择封禁，Molly 还会删除指定的消息历史。管理员和版主不受影响。",
+    "Il canale selezionato è riservato come honeypot. Se scegli il ban, Molly eliminerà anche la cronologia dei messaggi indicata. Amministratori e moderatori sono esclusi."
+  ],
+  "Cuenta los mensajes de cada miembro y realiza una transición de roles cuando alcance el objetivo configurado.": [
+    "Count each member's messages and change their roles when they reach the configured target.",
+    "Cuenta los mensajes de cada miembro y realiza una transición de roles cuando alcance el objetivo configurado.",
+    "各メンバーのメッセージを数え、設定した目標に達するとロールを変更します。",
+    "统计每位成员的消息数量，并在达到设定目标时变更其身份组。",
+    "Conta i messaggi di ogni membro e cambia i suoi ruoli quando raggiunge l'obiettivo configurato."
+  ],
+  "La regla se aplica cuando el miembro tiene el rol inicial indicado. Si lo dejas vacío, Molly contará mensajes de cualquier miembro. El conteo es independiente del sistema de XP.": [
+    "The rule applies when a member has the specified starting role. If left blank, Molly will count messages from any member. This counter is separate from the XP system.",
+    "La regla se aplica cuando el miembro tiene el rol inicial indicado. Si lo dejas vacío, Molly contará mensajes de cualquier miembro. El conteo es independiente del sistema de XP.",
+    "このルールは、メンバーが指定された初期ロールを持っている場合に適用されます。空欄の場合、Mollyはすべてのメンバーのメッセージを数えます。このカウントはXPシステムとは別です。",
+    "成员拥有指定的初始身份组时，此规则才会生效。留空则 Molly 会统计所有成员的消息。此计数独立于 XP 系统。",
+    "La regola si applica quando il membro ha il ruolo iniziale indicato. Se lasci il campo vuoto, Molly conterà i messaggi di qualsiasi membro. Il conteggio è indipendente dal sistema XP."
+  ],
+  "Rol que se asignará (ID)": [
+    "Role to assign (ID)",
+    "Rol que se asignará (ID)",
+    "付与するロール（ID）",
+    "要分配的身份组（ID）",
+    "Ruolo da assegnare (ID)"
+  ],
+  "Rol que se quitará (ID, opcional)": [
+    "Role to remove (ID, optional)",
+    "Rol que se quitará (ID, opcional)",
+    "削除するロール（ID、任意）",
+    "要移除的身份组（ID，可选）",
+    "Ruolo da rimuovere (ID, facoltativo)"
+  ],
+  "Los mensajes se cuentan mientras el miembro conserve el rol inicial. Al completar el objetivo, Molly asigna el nuevo rol y retira el anterior si se configuró. Cada regla se ejecuta una sola vez por miembro.": [
+    "Messages are counted while the member keeps the starting role. When the target is reached, Molly assigns the new role and removes the previous one if configured. Each rule runs only once per member.",
+    "Los mensajes se cuentan mientras el miembro conserve el rol inicial. Al completar el objetivo, Molly asigna el nuevo rol y retira el anterior si se configuró. Cada regla se ejecuta una sola vez por miembro.",
+    "メンバーが初期ロールを保持している間、メッセージがカウントされます。目標に達すると、Mollyは新しいロールを付与し、設定されている場合は以前のロールを削除します。各ルールはメンバーごとに1回だけ実行されます。",
+    "成员保留初始身份组期间，消息会被计数。达到目标后，Molly 会分配新身份组，并在已配置时移除旧身份组。每位成员的每条规则只执行一次。",
+    "I messaggi vengono conteggiati finché il membro conserva il ruolo iniziale. Al raggiungimento dell'obiettivo, Molly assegna il nuovo ruolo e rimuove il precedente, se configurato. Ogni regola viene eseguita una sola volta per membro."
+  ],
+  "🪙 Economía global": [
+    "🪙 Global economy",
+    "🪙 Economía global",
+    "🪙 グローバル経済",
+    "🪙 全局经济",
+    "🪙 Economia globale"
+  ],
+  "📊 Información de Discord y Molly": [
+    "📊 Discord and Molly information",
+    "📊 Información de Discord y Molly",
+    "📊 DiscordとMollyの情報",
+    "📊 Discord 与 Molly 信息",
+    "📊 Informazioni su Discord e Molly"
+  ],
+  "Tus seguidores recibirán un mensaje privado de Molly. Máximo 3 publicaciones por hora.": [
+    "Your followers will receive a private message from Molly. Maximum 3 posts per hour.",
+    "Tus seguidores recibirán un mensaje privado de Molly. Máximo 3 publicaciones por hora.",
+    "フォロワーにはMollyからプライベートメッセージが届きます。投稿は1時間に最大3回です。",
+    "你的关注者会收到 Molly 的私信。每小时最多发布 3 条。",
+    "I tuoi follower riceveranno un messaggio privato da Molly. Massimo 3 post all'ora."
+  ],
+  "📖 Catálogo de razas": [
+    "📖 Race catalogue",
+    "📖 Catálogo de razas",
+    "📖 種族カタログ",
+    "📖 种族目录",
+    "📖 Catalogo delle razze"
+  ],
+  "Cargando clasificación…": [
+    "Loading leaderboard…",
+    "Cargando clasificación…",
+    "ランキングを読み込み中…",
+    "正在加载排行榜…",
+    "Caricamento classifica…"
+  ],
+  "*Suma aproximada de miembros de los servidores donde Molly está presente; una misma persona puede contarse en más de un servidor.": [
+    "*Approximate total of members across servers where Molly is present; the same person may be counted in more than one server.",
+    "*Suma aproximada de miembros de los servidores donde Molly está presente; una misma persona puede contarse en más de un servidor.",
+    "*Mollyが参加しているサーバーのメンバー数の概算です。同じ人が複数のサーバーで重複して数えられる場合があります。",
+    "*Molly 所在服务器的成员数估算总和；同一用户可能在多个服务器中重复计数。",
+    "*Somma approssimativa dei membri dei server in cui è presente Molly; la stessa persona può essere conteggiata in più server."
+  ]
+});
+
   const dictionaries = Object.fromEntries(locales.map((locale,index)=>[locale,Object.fromEntries(Object.entries(entries).map(([source,values])=>[source,values[index]]))]));
   const languageStorageKey = "molly_web_language_v1";
   const skipSelector = "script,style,textarea,code,pre,[data-no-translate],[data-user-content],[data-custom-content],[contenteditable='true'],.user-content,.profile-bio,.user-bio,.server-description,.custom-embed-content";
