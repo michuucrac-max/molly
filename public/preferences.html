@@ -22,7 +22,7 @@
 .preview-button{grid-column:1/-1;justify-self:start;margin-top:9px;padding:9px 13px;border:0;border-radius:10px;background:var(--accent);color:#25172e;font-weight:800}
 @media(max-width:700px){.settings-grid{grid-template-columns:1fr}.settings-group.wide{grid-column:auto}.settings-group{padding:15px}}
 @media(prefers-reduced-motion:reduce){.preview-surface{transition:none!important}}
-</style><script defer src="/site-effects.js?v=0.43.7"></script></head>
+</style><script defer src="/site-effects.js?v=0.43.8"></script></head>
 <body><header><div class="wrap nav"><a class="brand" href="/">♡ Molly</a><a class="back" href="/">← Volver al inicio</a></div></header>
 <main class="wrap"><section class="panel"><div class="muted">TU PERFIL · APARIENCIA</div><h1>Personalizá tu página</h1><p class="muted">Los cambios se guardan en tu cuenta y se aplican en las páginas de Molly cuando inicies sesión.</p>
 <div class="preview" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap"><div><strong>🎨 Galería de la comunidad</strong><span class="muted">Compartí tus ilustraciones y descubrí los fanarts destacados de Molly.</span></div><a class="btn" href="/fanarts" style="margin:0;text-decoration:none">Abrir fanarts ↗</a></div>
@@ -102,7 +102,7 @@ $("accent").addEventListener("input",()=>{$("preferences-preview").style.setProp
 ["theme","visual-style","layout","animation","button-animation"].forEach(id=>$(id).addEventListener("change",()=>{const box=$("preferences-preview");box.dataset.theme=$("theme").value;box.dataset.style=$("visual-style").value;box.dataset.layout=$("layout").value;box.dataset.animation=$("animation").value;box.dataset.buttonAnimation=$("button-animation").value;$("preview-description").textContent=[$("theme").selectedOptions[0].text,$("visual-style").selectedOptions[0].text,$("layout").selectedOptions[0].text].join(" · ");}));
 
 init();
-</script>  <script src="/seasonal.js?v=0.43.7" defer></script>
-<script defer src="/global-nav.js?v=0.43.7"></script>
-<script defer src="/language-preferences.js?v=0.43.7"></script>
+</script>  <script src="/seasonal.js?v=0.43.8" defer></script>
+<script defer src="/global-nav.js?v=0.43.8"></script>
+<script defer src="/language-preferences.js?v=0.43.8"></script>
 </body></html>
