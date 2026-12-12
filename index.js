@@ -92,7 +92,7 @@ import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServ
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-0.43.18-community-test-welcome-embed";
+const BUILD_MARKER = "molly-0.43.19-event-specific-embeds";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set(interactionSlashCommands.map(command => String(command.name)));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -853,11 +853,7 @@ client.on(
                 await interaction.reply({ content: "El evento seleccionado no es válido.", ephemeral: true });
                 return;
             }
-            if (eventPrefix === "welcome") {
-                await createDashboardSavedEmbed(interaction, eventPrefix);
-            } else {
-                await openEmbedBuilderFromDashboard(interaction, { eventPrefix });
-            }
+            await createDashboardSavedEmbed(interaction, eventPrefix);
             return;
         }
         const isDashboardComponent =
