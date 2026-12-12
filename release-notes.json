@@ -695,5 +695,9 @@
   "0.43.10": {
     "title": "Roles automáticos al entrar y retirada múltiple de roles",
     "description": "• La configuración de Verificación CAPTCHA ahora permite seleccionar varios roles automáticos al entrar.\n• Molly asigna esos roles inmediatamente cuando una persona se une al servidor; no necesita esperar a que complete el CAPTCHA.\n• Los roles se eligen desde una lista del servidor y se filtran según la jerarquía del rol de Molly.\n• /roles quitar ahora abre un selector múltiple para elegir hasta 25 roles y retirarlos de un miembro o de todos los miembros que el ejecutor pueda gestionar.\n• Se mantienen las comprobaciones de permisos, jerarquía y roles administrados."
+  },
+  "0.43.19": {
+    "title": "Embeds independientes para cada evento de comunidad",
+    "description": "• Bienvenida, bienvenida privada, despedida y boosts tienen su propio creador de embeds y guardan el diseño directamente en la configuración del evento.\\n• Los embeds de estos eventos ya no se guardan en la biblioteca general ni requieren vincular una plantilla.\\n• Los envíos reales y las pruebas de comunidad utilizan el embed configurado para su evento; el creador general de embeds conserva su funcionamiento independiente."
   }
 }
