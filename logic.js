@@ -14,7 +14,7 @@ import {
 import fs from "fs";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 
-import { saveEmbedTemplate } from "./embedStorage.js";
+import { saveEmbedTemplate, flushEmbedStorage } from "./embedStorage.js";
 import { getSocialProfile, isFollowing } from "./socialFeatures.js";
 import { getGlobalEconomyProfile } from "./economyFeatures.js";
 import { getRaceProfile } from "./raceFeatures.js";
@@ -130,60 +130,15 @@ export async function openEmbedBuilderFromDashboard(interaction, options = {}) {
         return true;
     }
     await interaction.deferUpdate().catch(() => {});
-    const draft = { title: "", description: "", color: "E8A8D8", author: "", authorIcon: "", footer: "", thumbnail: "", image: "", buttons: [], guildId: interaction.guildId, eventPrefix: options.eventPrefix || null };
-    const fields = [
-        { key: "title", label: "Título", prompt: "Título: escribe en el chat el título del embed. Escribe limpiar para dejarlo vacío.", max: 256 },
-        { key: "description", label: "Descripción", prompt: "Descripción: escribe en el chat el contenido del embed. Escribe limpiar para dejarlo vacío.", max: 4000 },
-        { key: "color", label: "Color", prompt: "Color: escribe un hexadecimal de seis caracteres (por ejemplo #E8A8D8) o limpiar para usar el color predeterminado.", max: 7 },
-        { key: "author", label: "Autor", prompt: "Autor: escribe el nombre del autor o limpiar para omitirlo.", max: 256 },
-        { key: "authorIcon", label: "Icono del autor", prompt: "Icono del autor: escribe una URL HTTPS o limpiar para omitirla.", max: 1000 },
-        { key: "thumbnail", label: "Miniatura", prompt: "Miniatura: escribe una URL HTTPS o limpiar para omitirla.", max: 1000 },
-        { key: "image", label: "Imagen", prompt: "Imagen: escribe una URL HTTPS o limpiar para omitirla.", max: 1000 },
-        { key: "footer", label: "Pie", prompt: "Pie: escribe el texto del pie o limpiar para omitirlo.", max: 2048 },
-        { key: "name", label: "Nombre de plantilla", prompt: "Nombre: escribe cómo se llamará la plantilla guardada.", max: 80 }
-    ];
-    for (const field of fields) {
-        const value = await collectDashboardText(interaction, field.prompt, field.max);
-        if (value === null) return true;
-        if (field.key === "color") {
-            const normalized = String(value || "").replace(/^#/, "");
-            if (normalized && !/^[0-9a-fA-F]{6}$/.test(normalized)) {
-                await interaction.followUp({ content: "El color debe ser hexadecimal de seis caracteres. Vuelve a abrir el creador para intentarlo otra vez.", ephemeral: true }).catch(() => {});
-                return true;
-            }
-            draft.color = normalized || "E8A8D8";
-        } else if (["image", "thumbnail", "authorIcon"].includes(field.key)) {
-            if (value) {
-                try {
-                    const parsed = new URL(value);
-                    if (parsed.protocol !== "https:") throw new Error("HTTPS requerido");
-                    draft[field.key] = parsed.toString();
-                } catch {
-                    await interaction.followUp({ content: "La URL debe ser válida y comenzar por HTTPS. Vuelve a abrir el creador para intentarlo otra vez.", ephemeral: true }).catch(() => {});
-                    return true;
-                }
-            }
-        } else if (field.key === "name") {
-            draft.name = value.trim() || draft.title.trim().slice(0, 80) || "Embed de Molly";
-        } else {
-            draft[field.key] = value;
-        }
-    }
-    if (!draft.title && !draft.description && !draft.image && !draft.thumbnail && !draft.author) {
-        await interaction.followUp({ content: "El embed necesita al menos un título, una descripción, un autor o una imagen. No se guardó la plantilla.", ephemeral: true }).catch(() => {});
-        return true;
-    }
-    const saved = saveEmbedTemplate(interaction.guildId, draft.name, draft);
-    if (!saved) {
-        await interaction.followUp({ content: "No pude guardar la plantilla. Puede que hayas alcanzado el límite de 50 embeds guardados.", ephemeral: true }).catch(() => {});
-        return true;
-    }
-    if (draft.eventPrefix) {
-        const eventLabel = ({ welcome: "bienvenida", welcomeDm: "bienvenida privada", goodbye: "despedida", boost: "boost" })[draft.eventPrefix] || draft.eventPrefix;
-        await interaction.followUp({ content: "Plantilla **" + saved.name + "** guardada para configurar " + eventLabel + ".", ephemeral: true }).catch(() => {});
-    } else {
-        await interaction.followUp({ content: "Plantilla **" + saved.name + "** guardada correctamente. Ya puedes seleccionarla desde los ajustes del evento o usarla como plantilla general.", ephemeral: true }).catch(() => {});
-    }
+    const draft = { title: "", description: "", color: "E8A8D8", author: "", authorIcon: "", footer: "", thumbnail: "", image: "", buttons: [], guildId: interaction.guildId, eventPrefix: options.eventPrefix || null, selectedField: "title" };
+    embedDrafts.set(interaction.user.id, draft);
+    await interaction.editReply({
+        content: "Configura tu embed desde el menú. Selecciona un campo, pulsa **Editar campo** y escribe el valor en el chat. Cuando termines, elige **Guardar plantilla** o **Publicar embed**.",
+        embeds: [buildDraftEmbed(draft)],
+        components: embedBuilderRows(interaction.user.id, draft.selectedField)
+    }).catch(async () => {
+        await interaction.followUp({ content: "No pude abrir el creador de embeds. Vuelve a intentarlo.", ephemeral: true }).catch(() => {});
+    });
     return true;
 }
 function embedBuilderRows(userId, selectedField = "title") {
@@ -1589,69 +1544,26 @@ ${installUrl}
                 await interaction.reply({ content: "El creador de embeds debe abrirse en un canal de texto de un servidor.", ephemeral: true });
                 return true;
             }
-            await interaction.deferReply({ ephemeral: true });
-            const draft = { title: "", description: "", color: "E8A8D8", author: "", authorIcon: "", thumbnail: "", image: "", footer: "", buttons: [], guildId: interaction.guildId };
-            const fields = [
-                { key: "title", prompt: "Creador de embeds · Título: escribe el título o limpiar para omitirlo.", max: 256 },
-                { key: "description", prompt: "Creador de embeds · Descripción: escribe el contenido o limpiar para omitirlo.", max: 4000 },
-                { key: "color", prompt: "Creador de embeds · Color: escribe un hexadecimal de seis caracteres (por ejemplo #E8A8D8) o limpiar para usar el color predeterminado.", max: 7 },
-                { key: "author", prompt: "Creador de embeds · Autor: escribe el nombre o limpiar para omitirlo.", max: 256 },
-                { key: "authorIcon", prompt: "Creador de embeds · Icono del autor: escribe una URL HTTPS o limpiar para omitirlo.", max: 1000 },
-                { key: "thumbnail", prompt: "Creador de embeds · Miniatura: escribe una URL HTTPS o limpiar para omitirla.", max: 1000 },
-                { key: "image", prompt: "Creador de embeds · Imagen: escribe una URL HTTPS o limpiar para omitirla.", max: 1000 },
-                { key: "footer", prompt: "Creador de embeds · Pie: escribe el texto o limpiar para omitirlo.", max: 2048 },
-                { key: "name", prompt: "Creador de embeds · Nombre de la plantilla que se guardará.", max: 80 }
-            ];
-            for (const field of fields) {
-                const value = await collectDashboardText(interaction, field.prompt, field.max);
-                if (value === null) { await interaction.editReply({ content: "Creador cancelado o expirado. No se guardaron cambios." }).catch(() => {}); return true; }
-                if (field.key === "color") {
-                    const color = String(value || "").replace(/^#/, "");
-                    if (color && !/^[0-9a-fA-F]{6}$/.test(color)) {
-                        await interaction.editReply({ content: "El color debe ser hexadecimal de seis caracteres. No se guardó el embed." });
-                        return true;
-                    }
-                    draft.color = color || "E8A8D8";
-                } else if (["authorIcon","thumbnail","image"].includes(field.key)) {
-                    if (!value) continue;
-                    try { const url = new URL(value); if (url.protocol !== "https:") throw new Error(); draft[field.key] = url.toString(); }
-                    catch { await interaction.editReply({ content: "Las imágenes e iconos deben usar URL HTTPS válidas. No se guardó el embed." }); return true; }
-                } else if (field.key === "name") draft.name = value.trim() || draft.title.slice(0,80) || "Embed de Molly";
-                else draft[field.key] = value;
-            }
-            if (!draft.title && !draft.description && !draft.author && !draft.thumbnail && !draft.image) {
-                await interaction.editReply({ content: "El embed necesita un título, descripción, autor, miniatura o imagen. No se guardó." });
+            if (!interaction.memberPermissions?.has("ManageMessages")) {
+                await interaction.reply({ content: "Necesitas el permiso Administrar mensajes para crear, guardar y publicar embeds.", ephemeral: true });
                 return true;
             }
-            const destinationRaw = await collectDashboardText(interaction, "Creador de embeds · Canal de publicación: escribe el ID del canal o limpiar para guardar la plantilla sin publicarla todavía.", 20);
-            if (destinationRaw === null) { await interaction.editReply({ content: "Creador cancelado o expirado. No se guardaron cambios." }).catch(() => {}); return true; }
-            let destination = null;
-            if (destinationRaw) {
-                if (!/^\d{17,20}$/.test(destinationRaw)) { await interaction.editReply({ content: "El ID del canal no es válido. No se guardó el embed." }); return true; }
-                destination = await interaction.guild.channels.fetch(destinationRaw).catch(() => null);
-                if (!destination?.isTextBased() || destination.type === 2) { await interaction.editReply({ content: "El canal debe ser un canal de texto de este servidor. No se guardó el embed." }); return true; }
-            }
-            const saved = saveEmbedTemplate(interaction.guildId, draft.name, draft);
-            if (!saved) { await interaction.editReply({ content: "No pude guardar la plantilla. Puede que hayas alcanzado el límite de 50 embeds guardados." }); return true; }
-            let publishedSuccessfully = false;
-            if (destination) {
-                const published = { ...draft,
-                    title: applyInteractionPlaceholders(draft.title, interaction.guild, destination, user, null),
-                    description: applyInteractionPlaceholders(draft.description, interaction.guild, destination, user, null),
-                    author: applyInteractionPlaceholders(draft.author, interaction.guild, destination, user, null),
-                    footer: applyInteractionPlaceholders(draft.footer, interaction.guild, destination, user, null)
-                };
-                try { await destination.send({ embeds: [buildDraftEmbed(published)] }); publishedSuccessfully = true; }
-                catch { await interaction.followUp({ content: "La plantilla se guardó, pero no pude publicarla en ese canal. Revisa los permisos de Molly.", ephemeral: true }).catch(() => {}); }
-            }
-            const resultMessage = publishedSuccessfully
-                ? "Plantilla **" + saved.name + "** guardada y publicada en <#" + destination.id + ">."
-                : "Plantilla **" + saved.name + "** guardada correctamente en la biblioteca de embeds.";
-            await interaction.editReply({ content: resultMessage });
+            const draft = {
+                title: "", description: "", color: "E8A8D8", author: "", authorIcon: "",
+                thumbnail: "", image: "", footer: "", buttons: [], guildId: interaction.guildId,
+                eventPrefix: null, selectedField: "title"
+            };
+            embedDrafts.set(interaction.user.id, draft);
+            await interaction.reply({
+                content: "Selecciona un campo en el menú y pulsa **Editar campo** para modificarlo. La vista previa se actualizará aquí. Al terminar, puedes guardar la plantilla o publicar el embed en este canal.",
+                embeds: [buildDraftEmbed(draft)],
+                components: embedBuilderRows(interaction.user.id, draft.selectedField),
+                ephemeral: true
+            });
             return true;
         }
         const messageId = interaction.options.getString("message", true).trim();
-        if (!/^\d{17,20}$/.test(messageId) || !interaction.channel?.isTextBased()) {
+        if (!/^\\d{17,20}$/.test(messageId) || !interaction.channel?.isTextBased()) {
             await interaction.reply({ content: "Pasame el ID de un mensaje válido de este canal.", ephemeral: true });
             return true;
         }
@@ -1664,7 +1576,7 @@ ${installUrl}
         }
         if (subcommand === "delete") {
             await targetMessage.delete();
-            await interaction.reply({ content: "🗑️ Listo, eliminé el embed.", ephemeral: true });
+            await interaction.reply({ content: "Listo, eliminé el embed.", ephemeral: true });
             return true;
         }
         const title = interaction.options.getString("title");
@@ -1677,11 +1589,11 @@ ${installUrl}
         if (title !== null) edited.setTitle(title.slice(0, 256));
         if (description !== null) edited.setDescription(description.slice(0, 4096));
         await targetMessage.edit({ embeds: [edited] });
-        await interaction.reply({ content: "✏️ Embed actualizado.", ephemeral: true });
+        await interaction.reply({ content: "Embed actualizado.", ephemeral: true });
         return true;
     }
 
-    if (command === "security") {
+        if (command === "security") {
         const guild = interaction.guild;
         const embed = new EmbedBuilder().setTitle("🛡️ Molly • Seguridad")
             .setDescription(guild
@@ -1818,7 +1730,7 @@ export async function handleButton(
         if (action === "save") {
             const name = await collectDashboardText(interaction, "Escribe el nombre de la plantilla que quieres guardar.", 80);
             if (name === null) return true;
-            if (!draft.title && !draft.description && !draft.image && !draft.thumbnail && !draft.author) { await interaction.followUp({ content: "Agregá contenido al embed antes de guardar.", ephemeral: true }); return true; }
+            if (!draft.title && !draft.description && !draft.image && !draft.thumbnail && !draft.author) { await interaction.followUp({ content: "Agrega al menos un título, descripción, autor o imagen antes de guardar.", ephemeral: true }); return true; }
             const saved = saveEmbedTemplate(interaction.guildId, name.trim() || draft.title.slice(0,80) || "Embed de Molly", draft);
             if (!saved) { await interaction.followUp({ content: "No pude guardar la plantilla. Puede que hayas alcanzado el límite de 50 embeds guardados.", ephemeral: true }); return true; }
             await interaction.editReply({ content: "Plantilla **" + saved.name + "** guardada.", embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId, draft.selectedField) }).catch(() => {});
@@ -1837,7 +1749,7 @@ export async function handleButton(
         }
         if (action === "preview") { await interaction.reply({ embeds: [buildDraftEmbed(draft)], ephemeral: true }); return true; }
         if (action === "publish") {
-            if (!draft.title && !draft.description && !draft.author && !draft.image && !draft.thumbnail) { await interaction.reply({ content: "Agregá contenido al embed antes de publicar.", ephemeral: true }); return true; }
+            if (!draft.title && !draft.description && !draft.author && !draft.image && !draft.thumbnail) { await interaction.reply({ content: "Agrega al menos un título, descripción, autor o imagen antes de publicar.", ephemeral: true }); return true; }
             const components = [];
             for (let index = 0; index < draft.buttons.length; index += 5) {
                 components.push(new ActionRowBuilder().addComponents(...draft.buttons.slice(index, index + 5).map(item => new ButtonBuilder().setLabel(item.label).setStyle(ButtonStyle.Link).setURL(item.url))));
