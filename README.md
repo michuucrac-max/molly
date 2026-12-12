@@ -1,10 +1,10 @@
 # Molly
 
-**Versión actual: 0.43.18**
+**Versión actual: 0.43.19**
 
-Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.18 incorpora `/community test` y simplifica el creador del embed de bienvenida, que se vincula automáticamente y reutiliza una única plantilla. La versión 0.43.16 incorporó pruebas de comunidad y limpieza de mensajes de cualquier antigüedad. La versión anterior amplió AutoMod para detectar olas de baneos, desbaneos, expulsiones, timeouts aplicados y retirados, y permite aplicar un timeout al responsable identificado por la auditoría de Discord. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.19 incorpora `/community test` y simplifica el creador del embed de bienvenida, que se vincula automáticamente y reutiliza una única plantilla. La versión 0.43.16 incorporó pruebas de comunidad y limpieza de mensajes de cualquier antigüedad. La versión anterior amplió AutoMod para detectar olas de baneos, desbaneos, expulsiones, timeouts aplicados y retirados, y permite aplicar un timeout al responsable identificado por la auditoría de Discord. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
 
-## Pruebas de comunidad y bienvenida rápida · 0.43.18
+## Pruebas de comunidad y bienvenida rápida · 0.43.19
 
 - `/community test event` permite probar bienvenida, despedida, boost, bienvenida privada y registros. También se mantiene `/community-test event` como alias.
 - Al crear el embed de bienvenida desde el editor, Molly solicita los campos directamente por chat, sin pedir un nombre de plantilla, y lo vincula automáticamente.
@@ -332,3 +332,8 @@ El catálogo Slash se publica globalmente. Molly marca individualmente qué coma
 - Cada interacción y cada respuesta con GIF contabilizan los GIF enviados y recibidos en los perfiles.
 - Consulta las estadísticas con `/interactions` o `m;view interactions`. La lista muestra usos enviados, recibidos y GIF disponibles por interacción.
 - Para recuperar el historial, Molly necesita acceso al canal y permiso para ver el historial de mensajes.
+
+
+### 0.43.19 · Embeds independientes por evento
+
+Los eventos de bienvenida pública, bienvenida privada, despedida y boost cuentan con un creador de embeds propio. Cada diseño se guarda directamente en la configuración de su evento, sin crear plantillas en la biblioteca general. Los envíos automáticos y las pruebas de comunidad usan el embed correspondiente. El creador general de embeds sigue disponible por separado.
