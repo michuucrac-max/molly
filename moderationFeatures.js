@@ -93,7 +93,7 @@ function securityPanelEmbed(guild,d,view="actions",auto=null){
     {name:"Filtros",value:["Invitaciones: "+(s.invites?"ON":"OFF"),"Enlaces: "+(s.links?"ON":"OFF"),"Menciones: "+(s.mentions?"ON":"OFF"),"Mayúsculas: "+(s.caps?"ON":"OFF"),"Spam: "+(s.spam?"ON":"OFF")].join("\n")},
     {name:"Límites",value:"Menciones: "+s.maxMentions+" · Spam: "+s.spamMessages+" en "+s.windowSeconds+" s · Timeout: "+s.timeoutMinutes+" min"},
     {name:"Protección anti-raid",value:s.raidThreshold+" entradas / "+s.raidWindowSeconds+" s · cuentas < "+s.raidAccountAgeHours+" h · "+(s.raidAction==="timeout"?"Timeout "+s.raidTimeoutMinutes+" min":s.raidAction==="kick"?"Expulsar":s.raidAction==="ban"?"Banear":"Solo alerta")},
-    {name:"Olas de baneos / desbaneos",value:(s.banWaveEnabled?"Baneos ON":"Baneos OFF")+" · "+(s.unbanWaveEnabled?"Desbaneos ON":"Desbaneos OFF")},
+    {name:"Olas de acciones masivas",value:[["Baneos",s.banWaveEnabled],["Desbaneos",s.unbanWaveEnabled],["Expulsiones",s.kickWaveEnabled],["Timeouts",s.timeoutWaveEnabled],["Quitar timeouts",s.untimeoutWaveEnabled]].map(([name,on])=>name+": "+(on?"ON":"OFF")).join(" · ")+"\nAcciones: "+["banWaveAction","unbanWaveAction","kickWaveAction","timeoutWaveAction","untimeoutWaveAction"].map((key,index)=>["Baneos","Desbaneos","Expulsiones","Timeouts","Quitar timeouts"][index]+": "+(s[key]||"alert")).join(" · ")+"\nTimeout al responsable: "+s.waveActorTimeoutMinutes+" min"},
     {name:"Bots no verificados",value:(s.unverifiedBotAction==="kick"?"Expulsar si no está permitido":"Solo alertar")+" · "+s.allowedBotIds.length+" bots permitidos"},
     {name:"Spam de bots externos",value:(s.botSpamEnabled?"Activo · "+s.botSpamMessages+" mensajes / "+s.botSpamWindowSeconds+" s · "+(s.botSpamAction||"ban"):"Pausado")+" · responsable: "+(s.botSpamInviterAction||"alert")},
     {name:"Entrada de bots",value:"No autorizados: "+(s.botAdditionAction||"alert")},
@@ -128,8 +128,14 @@ function securityPanelRows(guildId,userId,view="actions",auto=null){
   const make=(key,label,active)=>new ButtonBuilder().setCustomId("molly_security_automod:"+guildId+":"+userId+":"+key).setLabel(label+": "+(active?"ON":"OFF")).setStyle(active?ButtonStyle.Success:ButtonStyle.Secondary);
   return [navigation,
    new ActionRowBuilder().addComponents(make("enabled","AutoMod",s.enabled),make("invites","Invitaciones",s.invites),make("links","Enlaces",s.links),make("mentions","Menciones",s.mentions),make("caps","Mayúsculas",s.caps)),
-   new ActionRowBuilder().addComponents(make("spam","Spam",s.spam),make("raidEnabled","Anti-raid",s.raidEnabled),make("banWaveEnabled","Ola de baneos",s.banWaveEnabled),make("unbanWaveEnabled","Ola de desbaneos",s.unbanWaveEnabled),new ButtonBuilder().setCustomId("molly_security_automod:"+guildId+":"+userId+":limits").setLabel("Ajustar límites").setStyle(ButtonStyle.Primary)),
-   new ActionRowBuilder().addComponents(make("unverifiedBotAction","Bots no verificados",s.unverifiedBotAction==="kick"),make("botSpamEnabled","Spam de bots",s.botSpamEnabled))
+   new ActionRowBuilder().addComponents(make("spam","Spam",s.spam),make("raidEnabled","Anti-raid",s.raidEnabled),make("banWaveEnabled","Ola de baneos",s.banWaveEnabled),make("unbanWaveEnabled","Ola de desbaneos",s.unbanWaveEnabled),make("kickWaveEnabled","Ola de expulsiones",s.kickWaveEnabled)),
+   new ActionRowBuilder().addComponents(make("timeoutWaveEnabled","Ola de timeouts",s.timeoutWaveEnabled),make("untimeoutWaveEnabled","Quitar timeouts",s.untimeoutWaveEnabled),make("unverifiedBotAction","Bots no verificados",s.unverifiedBotAction==="kick"),make("botSpamEnabled","Spam de bots",s.botSpamEnabled),new ButtonBuilder().setCustomId("molly_security_automod:"+guildId+":"+userId+":limits").setLabel("Ajustar límites").setStyle(ButtonStyle.Primary)),
+   new ActionRowBuilder().addComponents(
+    ...[["banWaveAction","Baneos"],["unbanWaveAction","Desbaneos"],["kickWaveAction","Expulsiones"],["timeoutWaveAction","Timeouts"],["untimeoutWaveAction","Quitar timeouts"]].map(([key,label])=>{
+     const action=s[key]||"alert",caption=action==="timeout_actor"?"Timeout":action==="ban_actor"?"Ban":"Alerta";
+     return new ButtonBuilder().setCustomId("molly_security_automod:"+guildId+":"+userId+":waveAction_"+key).setLabel(label+": "+caption).setStyle(action==="ban_actor"?ButtonStyle.Danger:action==="timeout_actor"?ButtonStyle.Primary:ButtonStyle.Secondary);
+    })
+   )
   ];
  }
  if(view==="logs"){
@@ -178,18 +184,28 @@ export async function handleModerationComponent(i){
     {key:"spam",label:"mensajes para detectar spam",maxLength:2,prompt:"Escribe el umbral de mensajes para detectar spam (3 a 15). Actual: "+auto.spamMessages},
     {key:"window",label:"ventana de spam",maxLength:2,prompt:"Escribe la ventana de detección de spam en segundos (3 a 30). Actual: "+auto.windowSeconds},
     {key:"timeout",label:"timeout",maxLength:2,prompt:"Escribe el timeout en minutos (1 a 60). Actual: "+auto.timeoutMinutes},
-    {key:"raid",label:"umbral anti-raid",maxLength:2,prompt:"Escribe cuántas entradas activan la alerta anti-raid (3 a 30). Actual: "+auto.raidThreshold}
+    {key:"raid",label:"umbral anti-raid",maxLength:2,prompt:"Escribe cuántas entradas activan la alerta anti-raid (3 a 30). Actual: "+auto.raidThreshold},
+     {key:"waveTimeout",label:"timeout al responsable",maxLength:5,prompt:"Escribe cuántos minutos debe durar el timeout de quien provoque una ola de moderación (1 a 40320). Actual: "+auto.waveActorTimeoutMinutes}
    ]);
    if(!values)return true;
-   const ranges={mentions:[1,20,"maxMentions"],spam:[3,15,"spamMessages"],window:[3,30,"windowSeconds"],timeout:[1,60,"timeoutMinutes"],raid:[3,30,"raidThreshold"]},patch={};
+   const ranges={mentions:[1,20,"maxMentions"],spam:[3,15,"spamMessages"],window:[3,30,"windowSeconds"],timeout:[1,60,"timeoutMinutes"],raid:[3,30,"raidThreshold"],waveTimeout:[1,40320,"waveActorTimeoutMinutes"]},patch={};
    for(const [field,[min,max,keyName]] of Object.entries(ranges)){const value=Number(values[field]);if(!Number.isInteger(value)||value<min||value>max){await i.followUp({content:"El valor de "+field+" debe estar entre "+min+" y "+max+".",ephemeral:true}).catch(()=>{});return true;}patch[keyName]=value;}
    await updateAutoModerationDashboardSettings(guildId,patch);
    await ensureModerationStore();const d=dataFor(guildId),updated=getAutoModerationDashboardSettings(guildId);
    await i.editReply({embeds:[securityPanelEmbed(i.guild,d,"automod",updated)],components:securityPanelRows(guildId,ownerId,"automod",updated)}).catch(()=>{});
    await i.followUp({content:"Límites de protección automática guardados.",ephemeral:true}).catch(()=>{});return true;
   }
-  if(!["enabled","invites","links","mentions","caps","spam","raidEnabled","banWaveEnabled","unbanWaveEnabled","unverifiedBotAction","botSpamEnabled"].includes(key)){await i.reply({content:"Control no reconocido.",ephemeral:true});return true;}
-  const patch=key==="unverifiedBotAction"?{unverifiedBotAction:auto.unverifiedBotAction==="kick"?"alert":"kick"}:{[key]:!auto[key]};
+  if(!["enabled","invites","links","mentions","caps","spam","raidEnabled","banWaveEnabled","unbanWaveEnabled","kickWaveEnabled","timeoutWaveEnabled","untimeoutWaveEnabled","unverifiedBotAction","botSpamEnabled"].includes(key)){await i.reply({content:"Control no reconocido.",ephemeral:true});return true;}
+   const waveActionFields=["banWaveAction","unbanWaveAction","kickWaveAction","timeoutWaveAction","untimeoutWaveAction"];
+   if(key.startsWith("waveAction_")){
+    const actionKey=key.slice("waveAction_".length);
+    if(!waveActionFields.includes(actionKey)){await i.reply({content:"Configuración de ola no reconocida.",ephemeral:true});return true;}
+    const sequence=["alert","timeout_actor","ban_actor"],current=auto[actionKey]||"alert",next=sequence[(sequence.indexOf(current)+1)%sequence.length];
+    await updateAutoModerationDashboardSettings(guildId,{[actionKey]:next});
+    const d=await getModerationDashboardSettings(guildId),updated=getAutoModerationDashboardSettings(guildId);
+    await i.update({embeds:[securityPanelEmbed(i.guild,d,"automod",updated)],components:securityPanelRows(guildId,ownerId,"automod",updated)});return true;
+   }
+   const patch=key==="unverifiedBotAction"?{unverifiedBotAction:auto.unverifiedBotAction==="kick"?"alert":"kick"}:{[key]:!auto[key]};
   await updateAutoModerationDashboardSettings(guildId,patch);
   await ensureModerationStore();const d=dataFor(guildId),updated=getAutoModerationDashboardSettings(guildId);
   await i.update({embeds:[securityPanelEmbed(i.guild,d,"automod",updated)],components:securityPanelRows(guildId,ownerId,"automod",updated)});return true;
