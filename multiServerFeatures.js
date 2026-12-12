@@ -244,7 +244,7 @@ async function handleRoleManagementCommand(interaction) {
       .setMinValues(1).setMaxValues(25);
     await interaction.reply({
       content: "Seleccioná los roles que querés quitar. Podés elegir hasta 25 en una sola operación." +
-        (targetUser ? "\\nDestino: <@" + targetUser.id + ">" : "\\nDestino: todos los miembros que puedas gestionar."),
+        (targetUser ? "\nDestino: <@" + targetUser.id + ">" : "\nDestino: todos los miembros que puedas gestionar."),
       components: [new ActionRowBuilder().addComponents(selector)],
       ephemeral: true
     });
@@ -583,9 +583,9 @@ async function handleRoleRemovalSelection(interaction) {
     }
   }
   await interaction.editReply({
-    content: "**Retirada de roles completada**\\nRoles seleccionados: **" + roles.length +
-      "**\\nDestino: " + (targetId === "all" ? "todos los miembros" : "<@" + targetId + ">") +
-      "\\nRetirados: **" + changed + "** · Sin cambios: **" + unchanged +
+    content: "**Retirada de roles completada**\nRoles seleccionados: **" + roles.length +
+      "**\nDestino: " + (targetId === "all" ? "todos los miembros" : "<@" + targetId + ">") +
+      "\nRetirados: **" + changed + "** · Sin cambios: **" + unchanged +
       "** · Omitidos por jerarquía: **" + skipped + "** · Errores: **" + failed + "**",
     components: []
   });
