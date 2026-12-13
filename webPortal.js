@@ -403,10 +403,7 @@ export function mountWebPortal(app, client) {
       return res.status(503).json({ error: "No se pudo cargar la clasificación global." });
     }
   });
-  app.get("/social", (_req, res) => {
-    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
-    res.sendFile("social.html", { root: "public" });
-  });
+  app.get("/social", (_req, res) => res.redirect(301, "/"));
   app.get("/api/social/feed", requireSession, async (req, res) => {
     try {
       await refreshSocialStorage();
@@ -1794,7 +1791,7 @@ export function mountWebPortal(app, client) {
       comments: comments.filter(comment => !comment.deletedAt && Date.now() < (Number(comment.expiresAt) || (Number(comment.createdAt) + 86400000))).slice(-30).map(comment => ({ id: comment.id, text: comment.text, attachments: Array.isArray(comment.attachments) ? comment.attachments : [], author: comment.author ? { ...comment.author, id: comment.authorId, avatarUrl: getSocialProfile(comment.authorId).avatarUrl || comment.author.avatarUrl } : null, authorId: comment.authorId, createdAt: comment.createdAt }))
     };
   }
-  app.get("/community", (_req, res) => res.redirect(301, "/social"));
+  app.get("/community", (_req, res) => res.redirect(301, "/"));
   app.get("/api/community/posts", async (req, res) => {
     try {
       const data = await loadCommunity();
