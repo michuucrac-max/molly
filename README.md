@@ -116,4 +116,4 @@ Para validar los archivos JavaScript, ejecuta `node --check` sobre los archivos 
 
 ### TTS para canales de voz
 
-TTS no tiene canales ni ajustes globales del servidor. Cada usuario activa o desactiva su propia lectura, elige idioma y voz, y escribe `diga:` cuando quiere que Molly lea un texto en el canal de voz donde está conectado.
+TTS no tiene canales ni ajustes globales del servidor. Cada usuario activa o desactiva su propia lectura con `/tts enable` y `/tts disable`, elige idioma con `/tts language`, voz con `/tts voice`, consulta sus ajustes con `/tts status` y reproduce una prueba con `/tts test`. Luego escribe `diga:` cuando quiere que Molly lea un texto en el canal de voz donde está conectado. Se mantienen los alias `m;tts` por compatibilidad.
