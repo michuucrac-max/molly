@@ -1479,6 +1479,28 @@ export async function handleCommand(
         return;
     }
 
+    if (normalized === "social") {
+        const row = new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setLabel("Open Molly Social").setStyle(ButtonStyle.Link).setURL("https://molly.go.altare.global/social")
+        );
+        await message.reply({
+            content: "Molly Social brings together your public profile, connections and interactions. Profile settings are managed on the web.",
+            components: [row]
+        });
+        return;
+    }
+
+    if (normalized === "profile-customize") {
+        const row = new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setLabel("Edit my profile").setStyle(ButtonStyle.Link).setURL("https://molly.go.altare.global/social")
+        );
+        await message.reply({
+            content: "Your biography, status, accent colour, avatar and banner are edited in your Molly Social profile.",
+            components: [row]
+        });
+        return;
+    }
+
     // =====================================================
     // 📖 HELP
     // =====================================================
