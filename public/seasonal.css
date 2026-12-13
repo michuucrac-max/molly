@@ -14,7 +14,7 @@ body>header,body>main,body>footer{position:relative;z-index:1}
 body>header.molly-site-header{z-index:1000!important}
 main{min-width:0;max-width:100%;background:transparent!important}
 main>*{min-width:0;max-width:100%}
-main :is(article,.panel,.card,.section-card,.feature,.tile,.settings-group,.profile-editor,.post,.category-card,.stat-card,.server-card,.info-card,.notice,.callout,.warning,.success,.chart-wrap,.closing-card,.race-panel,.form-section,.guild-card,.server-tile,.overview-card,.stat){
+main :is(article,.panel,.card,.section,.section-card,.feature,.tile,.settings-group,.profile-editor,.post,.category-card,.stat-card,.server-card,.info-card,.notice,.callout,.warning,.success,.chart-wrap,.closing-card,.race-panel,.form-section,.guild-card,.server-tile,.overview-card,.stat){
  background:var(--molly-block-bg)!important;border-color:var(--molly-block-border)!important;box-shadow:var(--molly-block-shadow)!important;backdrop-filter:blur(12px);
 }
 .molly-page-info,.molly-info-card{background:var(--molly-block-bg)!important;border-color:var(--molly-block-border)!important;box-shadow:var(--molly-block-shadow)!important;backdrop-filter:blur(12px)}
