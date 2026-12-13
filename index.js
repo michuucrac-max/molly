@@ -52,9 +52,9 @@ import {
     stopLogicBackgroundTasks
 } from "./logic.js";
 
-import { economySlashCommands, handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handleEconomyDashboardInteraction, startEconomyEvents, stopEconomyEvents } from "./economyFeatures.js";
-import { handleTtsMessage, handleTtsSlash, initializeTts, stopTts } from "./ttsFeatures.js";
-import { raceSlashCommands, handleRaceSlash, handleRacePrefix, handleRaceInteraction, initializeRaceStorage } from "./raceFeatures.js";
+import { handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handleEconomyDashboardInteraction, startEconomyEvents, stopEconomyEvents } from "./economyFeatures.js";
+import { handleTtsMessage, handleTtsPrefix, initializeTts, stopTts } from "./ttsFeatures.js";
+import { handleRacePrefix, handleRaceInteraction, initializeRaceStorage } from "./raceFeatures.js";
 import { communityAutomationSlashCommands, handleCommunityAutomationSlash, handleCommunityAutomationMessage, initializeCommunityAutomationStorage } from "./communityAutomationFeatures.js";
 
 import {
@@ -81,7 +81,7 @@ import { handleTicketsInteraction, flushTicketStorage } from "./ticketFeatures.j
 import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
 import { handleModerationSlash, handleModerationComponent, openModerationPanel } from "./moderationFeatures.js";
-import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionLibraryMessage, handleInteractionCatalogText, handleInteractionPrefix, initializeInteractionLibrary, backfillInteractionLibrary, interactionSlashCommands } from "./interactionFeatures.js";
+import { handleInteractionFeatureButton, handleInteractionLibraryMessage, handleInteractionCatalogText, handleInteractionPrefix, initializeInteractionLibrary, backfillInteractionLibrary } from "./interactionFeatures.js";
 import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationBanChange, handleAutoModerationMemberRemove, handleAutoModerationMemberUpdate } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
@@ -95,8 +95,8 @@ import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServ
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-0.43.39-user-tts-and-use-items";
-const GLOBAL_INTERACTION_COMMAND_NAMES = new Set([...interactionSlashCommands, ...economySlashCommands, "tts"].map(command => String(command.name)));
+const BUILD_MARKER = "molly-0.43.40-prefix-personal-commands-and-english-interactions";
+const GLOBAL_INTERACTION_COMMAND_NAMES = new Set();
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
 let voiceXpInterval = null;
@@ -669,6 +669,7 @@ client.on(
 
         if (!commandName) return;
         try {
+            if (await handleTtsPrefix(message, commandName, args)) return;
             if (await handleInteractionPrefix(message, commandName, args)) return;
         } catch (error) {
             console.error("[MOLLY][PREFIX] Error ejecutando interacción o gestión de roles:", error);
@@ -686,7 +687,7 @@ client.on(
                 const dmSafeCommands = new Set([
                     "help","ayuda","profile","perfil","tip","thought","consejo",
                     "fileurl","upload","uploadfile","imageurl","imagen","img",
-                    "placeholders","placeholder","variables"
+                    "placeholders","placeholder","variables","social","profile-customize"
                 ]);
                 if (!dmSafeCommands.has(commandName)) {
                     await message.reply("En mensajes directos están disponibles ayuda, perfil, actividades económicas y razas. Usa m;ayuda para empezar.");
@@ -905,7 +906,6 @@ client.on(
         // unrelated feature module must not prevent the command's own handler.
         if (interaction.isChatInputCommand()) {
             const slashHandlers = [
-                ["interactions", handleInteractionFeatures],
                 ["multiserver", handleMultiServerInteraction],
                 ["engagement", handleEngagementInteraction],
                 ["moderation", handleModerationSlash],
@@ -917,9 +917,7 @@ client.on(
                 ["autorreactions", handleAutoReactInteraction],
                 ["community-automation", handleCommunityAutomationSlash],
                 ["community-dashboard", handleDashboardInteraction],
-                ["races", handleRaceSlash],
                 ["economy", handleEconomySlash],
-                ["tts", handleTtsSlash],
                 ["core", handleSlashCommand]
             ];
             for (const [label, handler] of slashHandlers) {
