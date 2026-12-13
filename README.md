@@ -1,8 +1,8 @@
 # Molly
 
-**Versión actual: 0.43.23**
+**Versión actual: 0.43.24**
 
-Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.23 incorpora un editor de embeds con menú seleccionable, vista previa y acciones separadas para guardar o publicar; también corrige la inicialización de las sesiones y la persistencia de plantillas. Molly 0.43.22 mejoró Honeypot con un embed propio y un canal de publicación independiente. La versión 0.43.21 mejoró AFK con embeds, avatar y etiqueta [AFK] en el apodo, y permite usar {user.image} como miniatura dinámica en los embeds de eventos. Molly 0.43.20 incorpora `/community test` y simplifica el creador del embed de bienvenida, que se vincula automáticamente y reutiliza una única plantilla. La versión 0.43.16 incorporó pruebas de comunidad y limpieza de mensajes de cualquier antigüedad. La versión anterior amplió AutoMod para detectar olas de baneos, desbaneos, expulsiones, timeouts aplicados y retirados, y permite aplicar un timeout al responsable identificado por la auditoría de Discord. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.24 convierte las interacciones sociales en comandos con prefijo y añade gestión de roles mediante prefijo con permisos y comprobaciones de jerarquía. Para interactuar con otra persona, responde a su mensaje con el comando, por ejemplo `m;pat` o `m;hug`; Molly responde al mensaje original. Molly 0.43.23 incorporó un editor de embeds con menú seleccionable, vista previa y acciones separadas para guardar o publicar. Molly 0.43.22 mejoró Honeypot con un embed propio y un canal de publicación independiente. La versión 0.43.21 mejoró AFK con embeds, avatar y etiqueta [AFK] en el apodo, y permite usar {user.image} como miniatura dinámica en los embeds de eventos. Molly 0.43.20 incorpora `/community test` y simplifica el creador del embed de bienvenida, que se vincula automáticamente y reutiliza una única plantilla. La versión 0.43.16 incorporó pruebas de comunidad y limpieza de mensajes de cualquier antigüedad. La versión anterior amplió AutoMod para detectar olas de baneos, desbaneos, expulsiones, timeouts aplicados y retirados, y permite aplicar un timeout al responsable identificado por la auditoría de Discord. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
 
 ## Creador de embeds · 0.43.23
 
@@ -93,7 +93,14 @@ El fondo ilustrado especial y las partículas Neón RGB están disponibles sin d
 
 ## Novedades destacadas
 
-### Seguridad y anti-raid
+### Comandos de interacción y roles con prefijo
+
+- Responde al mensaje de otra persona con `m;pat`, `m;hug`, `m;kiss`, `m;cuddle`, `m;wave`, `m;highfive` o cualquier otra acción disponible. Molly detecta automáticamente al destinatario y publica el GIF como respuesta al mensaje original.
+- `m;cry`, `m;sleep`, `m;happy` y `m;confused` son acciones personales y pueden usarse sin responder a un mensaje.
+- `m;interactions [@usuario]` consulta las estadísticas de interacciones.
+- `m;roles add @rol [@usuario]` asigna un rol. `m;roles remove @rol1 @rol2 [@usuario]` retira uno o varios roles. Si omites el usuario, se aplica a los miembros que Molly pueda gestionar. Requiere Gestionar roles y respeta la jerarquía de Discord.
+
+## Seguridad y anti-raid
 - Durante una oleada de entradas, cada servidor puede elegir la respuesta ante cuentas recientes: alerta, timeout, expulsión o baneo.
 - La propiedad del servidor y los miembros con permisos de Administrador o Gestionar servidor están excluidos de las sanciones automáticas anti-raid.
 - La protección de bots externos detecta ráfagas, mensajes repetidos, invitaciones repetidas, menciones masivas, enlaces no permitidos y envíos continuos de archivos.
@@ -156,7 +163,7 @@ Los comandos y sus opciones conservan los identificadores registrados en Discord
 - `/tickets`, `/apply` e `/invites`: tickets, formularios e invitaciones.
 - `/register` y `/bump`: registrar y destacar el servidor en Molly Servers.
 - `/profile`, `/leaderboard`, `/help`, `/ping`, `/invite` y `/upload-file`: consultas y utilidades.
-- Las interacciones sociales se ejecutan con comandos individuales como `/hug`, `/kiss`, `/wave` y `/highfive`.
+- Las interacciones sociales se ejecutan con prefijo: `m;hug`, `m;kiss`, `m;pat`, `m;cuddle`, `m;wave`, `m;highfive` y las demás acciones disponibles. Para dirigir una acción a otra persona, responde a uno de sus mensajes con el comando; Molly toma al autor del mensaje citado como destinatario. `m;cry`, `m;sleep`, `m;happy` y `m;confused` son acciones personales y no requieren responder a un mensaje.
 
 Los nombres de las opciones también utilizan identificadores ingleses, por ejemplo `user`, `channel`, `role`, `message` y `duration_minutes`. Los nombres antiguos en español dejan de publicarse; Discord recibirá el catálogo actualizado cuando Molly se reinicie.
 
@@ -198,7 +205,7 @@ Los mensajes de confirmación de DISBOARD solo actualizan el recordatorio de bum
 
 ## Interacciones sociales
 
-Cada acción social tiene su propio comando Slash (`/hug`, `/kiss`, `/pat`, `/cuddle`, `/wave`, etc.). Las acciones dirigidas a otra persona solicitan `usuario`; `/cry`, `/sleep`, `/happy` y `/confused` son individuales y no piden destinatario. Las estadísticas se consultan desde `/profile`.
+Las acciones sociales usan el prefijo del servidor: `m;hug`, `m;kiss`, `m;pat`, `m;cuddle`, `m;wave`, `m;highfive`, etc. Para interactuar con otra persona, responde a su mensaje con el comando. Molly publica el GIF como respuesta al mensaje original, sin pedir una mención. `m;cry`, `m;sleep`, `m;happy` y `m;confused` son acciones personales y no requieren responder a nadie. `m;interactions [@usuario]` muestra las estadísticas. Las estadísticas se consultan desde `/profile`.
 
 Las acciones actualizan el registro central del perfil de Molly, de modo que sus estadísticas quedan disponibles en Discord y en la web.
 ## Seguridad
