@@ -12,7 +12,7 @@ a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}b
 
 /* Molly dashboard · superficies moradas y minimalistas */
 :root{--bg:#100b18;--panel:#241632;--panel2:#2c1b40;--line:#ffffff16;--muted:#bdaecb;--shadow:none}
-header{background:#1a1026;border-bottom-color:#ffffff12}
+header{background:#1a1026;border-bottom:0!important}
 .panel,.card,.server-card,.tile,.category-card,.stat-card,.chart-wrap,.user-summary,.preview,.placeholder-item,.toast,.notice,.background-preview{background:#241632!important;box-shadow:none!important;border-color:#ffffff16!important}
 .server-card:hover,.server-card.active,.tile:hover,.category-card:hover{background:#302044!important;border-color:#a98acb!important;transform:none}
 .field input,.field textarea,.field select,.icon-link,.account summary,.subnav button,.placeholder-item button,.btn.secondary{background:#1a1026!important;box-shadow:none!important;border-color:#ffffff18!important}
@@ -29,7 +29,7 @@ footer{border-top-color:#ffffff12}
 #server-picker .server-card{width:100%;max-width:none;min-height:76px;align-self:stretch}
 #server-picker .message{margin-top:12px}
 </style>
-<link rel="stylesheet" href="/seasonal.css?v=0.43.48">
+<link rel="stylesheet" href="/seasonal.css?v=0.43.49">
 </head>
 <body>
 <header><div class="top"><a class="brand" href="/">♡ MOLLY</a><div class="nav"><a class="icon-link" href="/" aria-label="Inicio" title="Inicio">🏠</a><a class="icon-link" href="/terms" aria-label="Términos" title="Términos">📜</a><details class="account hidden" id="account"><summary><img id="avatar" alt=""><span id="username"></span><span aria-hidden="true">⌄</span></summary><div class="profile-menu"><button id="logout" type="button">↪ Cerrar sesión</button></div></details></div></div></header>
@@ -524,7 +524,7 @@ $("autoreact-add")?.addEventListener("click",()=>{const channelIds=[...$("autore
 $("autoreact-save")?.addEventListener("click",saveAutoReactions);
 $("alliance-save")?.addEventListener("click",saveAlliances);
 boot();setInterval(()=>{if(document.visibilityState==="visible"&&!$("app").classList.contains("hidden")){loadGuilds({silent:true});if(selected&&!$("server-overview").classList.contains("hidden"))loadOverview();}},15000);
-</script><script defer src="/site-effects.js?v=0.43.48"></script>
-  <script src="/seasonal.js?v=0.43.48" defer></script>
-<script defer src="/global-nav.js?v=0.43.48"></script>
+</script><script defer src="/site-effects.js?v=0.43.49"></script>
+  <script src="/seasonal.js?v=0.43.49" defer></script>
+<script defer src="/global-nav.js?v=0.43.49"></script>
 </body></html>
