@@ -56,7 +56,7 @@ export async function saveGuildPrefix(guildId, requestedValue) {
   const requested = String(requestedValue || "").trim();
   const previous = config.guilds[guildId];
   const reset = ["reset", "default", "predeterminado"].includes(requested.toLowerCase());
-  if (!reset && (!requested || requested.length > 5 || /\\s/.test(requested) || /[<>@]/.test(requested))) throw new Error("El prefijo debe tener entre 1 y 5 caracteres, sin espacios ni menciones.");
+  if (!reset && (!requested || requested.length > 5 || /\s/.test(requested) || /[<>@]/.test(requested))) throw new Error("El prefijo debe tener entre 1 y 5 caracteres, sin espacios ni menciones.");
   if (reset) delete config.guilds[guildId]; else config.guilds[guildId] = { prefix: requested };
   try { const cloud = await persist(); return { prefix: getGuildPrefix(guildId), cloud }; }
   catch (error) { if (previous) config.guilds[guildId] = previous; else delete config.guilds[guildId]; throw error; }
@@ -137,7 +137,7 @@ export async function handlePrefixSlash(interaction) {
     catch (error) { if (previous) config.guilds[interaction.guild.id] = previous; console.error("[MOLLY] Error guardando prefijo:", error); await interaction.reply({ content: "❌ No pude guardar el cambio; el prefijo anterior se mantiene.", ephemeral: true }); }
     return true;
   }
-  if (requested.length > 5 || /\\s/.test(requested) || /[<>@]/.test(requested)) { await interaction.reply({ content: "❌ El prefijo debe tener entre 1 y 5 caracteres, sin espacios ni menciones.", ephemeral: true }); return true; }
+  if (requested.length > 5 || /\s/.test(requested) || /[<>@]/.test(requested)) { await interaction.reply({ content: "❌ El prefijo debe tener entre 1 y 5 caracteres, sin espacios ni menciones.", ephemeral: true }); return true; }
   const previous = config.guilds[interaction.guild.id]; config.guilds[interaction.guild.id] = { prefix: requested };
   try { const cloud = await persist(); await interaction.reply({ content: "✅ El prefijo ahora es **" + requested + "**." + (cloud ? " Guardado en GitHub." : " Guardado localmente."), ephemeral: true }); }
   catch (error) { if (previous) config.guilds[interaction.guild.id] = previous; else delete config.guilds[interaction.guild.id]; console.error("[MOLLY] Error guardando prefijo:", error); await interaction.reply({ content: "❌ No pude guardar el cambio; el prefijo anterior se mantiene.", ephemeral: true }); }
