@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.43.50**
+**Versión actual: 0.43.51**
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz y la administración del servidor están en español. Los comandos personales están disponibles con prefijo (por defecto `m;`); Las interacciones también se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con el comando Slash `/tts` (enable, disable, language, voice, status y test); se conservan los comandos con prefijo como compatibilidad. Se conservan los alias en español para los comandos con prefijo.
 
@@ -70,7 +70,7 @@ La experiencia y los niveles son independientes por servidor y usuario. Los ajus
 
 ## TTS personal por usuario
 
-Cada persona gestiona sus propias preferencias, que se guardan globalmente en su cuenta y se aplican en todos los servidores. TTS se configura principalmente con `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`. Se conservan `m;tts` como alias compatibles. Puedes elegir idioma, voz femenina, masculina o grave. Cuando estés dentro de un canal de voz, escribe `diga: (Nombre) dijo: texto` o `diga: texto`; Molly se conectará al canal donde estés y leerá el texto con tu voz elegida. El nombre entre paréntesis se pronuncia como parte de la frase, no cambia la identidad de la voz. No se leen automáticamente todos los mensajes: solo los que empiezan con `diga:`.
+Cada persona gestiona sus propias preferencias, que se guardan globalmente en su cuenta y se aplican en todos los servidores. TTS se configura principalmente con `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`. Se conservan `m;tts` como alias compatibles. Puedes elegir idioma, voz femenina, masculina o grave. Cuando activas `/tts enable` y estás dentro de un canal de voz, Molly se conecta al canal y lee automáticamente tus mensajes de texto normales con el idioma y la voz que elegiste. No necesitas escribir `diga:`. Los comandos no se leen en voz alta. Cada persona controla su propia activación.
 
 ## Personalización del embed AFK
 
@@ -116,4 +116,4 @@ Para validar los archivos JavaScript, ejecuta `node --check` sobre los archivos 
 
 ### TTS para canales de voz
 
-TTS no tiene canales ni ajustes globales del servidor. Cada usuario activa o desactiva su propia lectura con `/tts enable` y `/tts disable`, elige idioma con `/tts language`, voz con `/tts voice`, consulta sus ajustes con `/tts status` y reproduce una prueba con `/tts test`. Luego escribe `diga:` cuando quiere que Molly lea un texto en el canal de voz donde está conectado. Se mantienen los alias `m;tts` por compatibilidad.
+TTS no tiene canales ni ajustes globales del servidor. Cada usuario activa o desactiva su propia lectura con `/tts enable` y `/tts disable`, elige idioma con `/tts language`, voz con `/tts voice`, consulta sus ajustes con `/tts status` y reproduce una prueba con `/tts test`. Luego envía un mensaje de texto normal mientras está conectado a voz y Molly lo lee automáticamente. Se mantienen los alias `m;tts` por compatibilidad.
