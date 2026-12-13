@@ -94,6 +94,7 @@ const CHOICE_NAMES_ES = {
 };
 
 const ROOT_DESCRIPTIONS_ES = {
+  set:"Abre los ajustes de bienvenida, despedida, boosts, roles y seguridad del servidor.",
   help:"Abre la guia de comandos y funciones de Molly.",
   dashboard:"Abre el panel privado para administrar Molly en este servidor.",
   roles:"Asigna o retira roles a una persona o a todos los miembros.",
