@@ -268,7 +268,9 @@ const interactionsCommand = new SlashCommandBuilder()
  .setName("interactions").setDescription("View a person's interaction statistics.")
  .setIntegrationTypes(0,1).setContexts(0,1,2)
  .addUserOption(option=>option.setName("user").setDescription("Person to view.").setRequired(false));
-export const interactionSlashCommands=[...actionSlashCommands,interactionsCommand.toJSON(),marriage.toJSON()];
+// Las acciones sociales se usan con prefijo para que puedan responder a un mensaje.
+// Se conserva /interactions para consultar estadísticas y /wedding para el sistema de bodas.
+export const interactionSlashCommands=[interactionsCommand.toJSON(),marriage.toJSON()];
 function pick(list){return list[Math.floor(Math.random()*list.length)];}
 function validUrl(value){try{const u=new URL(value);return u.protocol==="https:";}catch{return false;}}
 function mediaExtension(rawUrl){
@@ -347,6 +349,66 @@ export async function handleInteractionViewPrefix(message,args=[]){
  if(id){try{target=await message.client.users.fetch(id);}catch{await message.reply("No encontré a esa persona. Usa una mención o un ID válido.");return true;}}
  await message.reply({embeds:[buildInteractionStatsEmbed(target)]});
  return true;
+}
+
+export async function handleInteractionPrefix(message, commandName, args = []) {
+ const action = findAction(commandName);
+ if (action) {
+  const selfAction = SELF_ACTIONS.has(action);
+  let target = null;
+  let targetMessage = null;
+  if (!selfAction) {
+   if (!message.reference?.messageId) {
+    await message.reply("Para usar **"+message.content.split(/\\s+/)[0]+"**, responde al mensaje de la persona con ese comando.").catch(()=>{});
+    return true;
+   }
+   targetMessage = await message.channel.messages.fetch(message.reference.messageId).catch(()=>null);
+   if (!targetMessage || targetMessage.author?.bot || targetMessage.author?.id === message.author.id) {
+    await message.reply("Responde al mensaje de otra persona para enviar esta interacción.").catch(()=>{});
+    return true;
+   }
+   target = targetMessage.author;
+  } else {
+   target = message.author;
+  }
+  const urls = (catalog.actions?.[action]?.links || []).filter(validUrl);
+  if (!urls.length) {
+   await message.reply("Esta interacción todavía no tiene GIF configurados.").catch(()=>{});
+   return true;
+  }
+  const media = await prepareInteractionMedia(pick(urls)).catch(error=>{
+   console.error("[MOLLY][GIF] No se pudo preparar la animación:",error.message);
+   return null;
+  });
+  if (!media) {
+   await message.reply("No pude preparar esta animación para mostrarla dentro del embed. Inténtalo con otro GIF.").catch(()=>{});
+   return true;
+  }
+  registerInteraction(message.author.id,action,target.id,{countGif:true});
+  const sender=profile(message.author.id),receiver=profile(target.id);
+  const embed=new EmbedBuilder().setColor(0xE8A8D8)
+   .setDescription(selfAction
+    ? "**"+userDisplayName(message.author)+"** "+(ACTION_VERBS[action]||"realiza esta acción.")+"."
+    : "**"+userDisplayName(message.author)+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+userDisplayName(target)+"**.")
+   .setFooter({text:"Molly · Interacciones de la comunidad"});
+  embed.setImage(media.image);
+  interactionCountersEmbed(embed,userDisplayName(message.author),userDisplayName(target),action,sender,receiver);
+  const payload={embeds:[embed],files:media.files,allowedMentions:{parse:[]},...(selfAction?{}:{components:[buttons(action,message.author.id,target.id)]})};
+  await (targetMessage || message).reply(payload).catch(async error=>{
+   console.error("[MOLLY][PREFIX] No se pudo publicar la interacción:",error.message);
+   await message.reply("No pude publicar la interacción en ese mensaje.").catch(()=>{});
+  });
+  return true;
+ }
+ if (["interactions","interaction","interacciones"].includes(String(commandName||"").toLowerCase())) {
+  const mentioned=message.mentions?.users?.first?.();
+  const id=mentioned?.id||String(args[0]||"").replace(/[<@!>]/g,"");
+  let target=message.author;
+  if(id){try{target=await message.client.users.fetch(id);}catch{await message.reply("No encontré a esa persona. Usa una mención o un ID válido.");return true;}}
+  await message.reply({embeds:[buildInteractionStatsEmbed(target)]});
+  return true;
+ }
+ return false;
 }
 function buttons(action,senderId,targetId){return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_interact:"+action+":"+senderId+":"+targetId).setLabel("Corresponder").setStyle(ButtonStyle.Primary));}
 export async function handleInteractionFeatures(i){
