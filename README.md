@@ -4,9 +4,9 @@
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz y la administración del servidor están en español. Los comandos personales están disponibles con prefijo (por defecto `m;`); Las interacciones también se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es exclusivamente personal y se configura con el prefijo (`m;tts activar`, `m;tts idioma`, `m;tts voz`). Se conservan los alias en español para los comandos con prefijo.
 
-## Comandos personales globales
+## Comandos personales
 
-- TTS: `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`.
+- TTS personal: `m;tts activar`, `m;tts desactivar`, `m;tts idioma es-CO`, `m;tts voz femenina`, `m;tts estado` y `m;tts probar`.
 - Interacciones: `/hug`, `/kiss`, `/pat` y las demás acciones del catálogo; también se pueden usar con el prefijo personal `m;`.
 
 ## Administración en Discord
@@ -68,9 +68,9 @@ La economía personal mantiene una única billetera, banco e inventario globales
 La experiencia y los niveles son independientes por servidor y usuario. Los ajustes del mercado nocturno se administran desde `/mercado canal` y el dashboard con `/ajustes-economia`.
 
 
-## TTS personal y global por usuario
+## TTS personal por usuario
 
-Cada persona gestiona sus propias preferencias, que se guardan globalmente en su cuenta y se aplican en todos los servidores. TTS está publicado como comando Slash global (`/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`) y también admite el prefijo: `m;tts activar`, `m;tts desactivar`, `m;tts idioma es-CO`, `m;tts voz femenina`, `m;tts estado` y `m;tts probar`. Puedes elegir idioma, voz femenina, masculina o grave. Cuando estés dentro de un canal de voz, escribe `diga: (Nombre) dijo: texto` o `diga: texto`; Molly se conectará al canal donde estés y leerá el texto con tu voz elegida. El nombre entre paréntesis se pronuncia como parte de la frase, no cambia la identidad de la voz. No se leen automáticamente todos los mensajes: solo los que empiezan con `diga:`.
+Cada persona gestiona sus propias preferencias, que se guardan globalmente en su cuenta y se aplican en todos los servidores. TTS se configura exclusivamente mediante el prefijo: `m;tts activar`, `m;tts desactivar`, `m;tts idioma es-CO`, `m;tts voz femenina`, `m;tts estado` y `m;tts probar`. Puedes elegir idioma, voz femenina, masculina o grave. Cuando estés dentro de un canal de voz, escribe `diga: (Nombre) dijo: texto` o `diga: texto`; Molly se conectará al canal donde estés y leerá el texto con tu voz elegida. El nombre entre paréntesis se pronuncia como parte de la frase, no cambia la identidad de la voz. No se leen automáticamente todos los mensajes: solo los que empiezan con `diga:`.
 
 ## Personalización del embed AFK
 
