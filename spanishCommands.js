@@ -39,7 +39,7 @@ const COMMAND_NAMES_ES = {
  anonymous:"anonimo", suggestion:"sugerencia", automation:"automatizaciones",
  "molly-customize":"personalizar-molly", prefix:"prefijo", "server-info":"info-servidor", automod:"moderacion-automatica",
  automessage:"respuestas-automaticas", apply:"postulaciones", invites:"invitaciones", automod:"moderacion-automatica",
- bank:"banco", craft:"fabricar", missions:"misiones", collection:"coleccion", use:"usar", upgrade:"mejorar", boost:"potenciadores", work:"trabajo",
+ market:"mercado", bank:"banco", craft:"fabricar", missions:"misiones", collection:"coleccion", use:"usar", upgrade:"mejorar", boost:"potenciadores", work:"trabajo",
  crime:"mision", prank:"travesura", courier:"encargo", vault:"boveda", museum:"museo",
  mine:"minar", fish:"pescar", gather:"recolectar", shop:"tienda", buy:"comprar",
  sell:"vender", daily:"diario", balance:"saldo", inventory:"inventario",
