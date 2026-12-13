@@ -1,0 +1,168 @@
+// Localización de comandos Slash de Molly al español.
+// Las claves internas se restauran en cada interacción para no modificar los controladores.
+const COMMAND_NAMES_ES = {
+  help:"ayuda", dashboard:"panel", embed:"crear-embed", autoreact:"autorreaccion",
+  verification:"verificacion", "bump-reminder":"recordatorio-bump", register:"registrar",
+  bump:"destacar-servidor", profile:"perfil", "profile-customize":"personalizar-perfil",
+  voice:"voz", invite:"invitar", leaderboard:"clasificacion", ping:"latencia",
+  placeholders:"variables", "upload-file":"subir-archivo", "security-config":"configurar-seguridad",
+  "tag-role":"rol-etiqueta", rankup:"niveles", interactionrole:"rol-reaccion",
+  giveaway:"sorteo", community:"comunidad", "community-test":"probar-comunidad",
+  security:"seguridad", experience:"experiencia", server:"servidor", tools:"herramientas",
+  "economy-dashboard":"panel-economia", social:"social", "social-config":"configurar-social",
+  anonymous:"anonimo", suggestion:"sugerencia", automation:"automatizaciones",
+  automessage:"respuestas-automaticas", apply:"postulaciones", invites:"invitaciones",
+  economy:"economia", upgrade:"mejorar", boost:"potenciadores", work:"trabajo",
+  crime:"mision", prank:"travesura", courier:"encargo", vault:"boveda", museum:"museo",
+  mine:"minar", fish:"pescar", gather:"recolectar", shop:"tienda", buy:"comprar",
+  sell:"vender", daily:"diario", balance:"saldo", inventory:"inventario",
+  wordgame:"juego-palabras", openbox:"abrir-caja", archery:"tiro-arco",
+  roll:"dado", interactions:"interacciones", wedding:"boda", race:"raza",
+  mod:"moderacion", purge:"limpiar", purgeall:"limpiar-todo", counter:"contador",
+  counting:"conteo", "server-info":"info-servidor", tickets:"tickets", roles:"roles",
+  anonymous:"anonimo", "bump-reminder":"recordatorio-bump"
+};
+
+const SUBCOMMAND_NAMES_ES = {
+  create:"crear", edit:"editar", delete:"eliminar", remove:"quitar", add:"agregar",
+  configure:"configurar", status:"estado", list:"listar", start:"iniciar", end:"finalizar",
+  view:"ver", open:"abrir", set:"establecer", disable:"desactivar", enable:"activar",
+  setup:"configurar", join:"entrar", leave:"salir", warn:"advertir", warnings:"advertencias",
+  "clear-warnings":"limpiar-advertencias", timeout:"silenciar-temporalmente",
+  untimeout:"quitar-silencio", kick:"expulsar", ban:"banear", unban:"desbanear",
+  slowmode:"modo-lento", lock:"bloquear", unlock:"desbloquear", nick:"apodo",
+  "reset-nick":"restablecer-apodo", "role-add":"agregar-rol", "role-remove":"quitar-rol",
+  modlog:"canal-registros", case:"caso", panel:"panel", apply:"solicitar",
+  resign:"renunciar", shift:"turno", propose:"proponer", accept:"aceptar",
+  decline:"rechazar", reward-add:"agregar-recompensa", reward-remove:"quitar-recompensa",
+  multiplier:"multiplicador", "multiplier-off":"quitar-multiplicador", recover:"recuperar",
+  revival:"reactivar-chat", bump:"recordatorio-bump", test:"prueba", channel:"canal",
+  market:"mercado", rod:"caña", pickaxe:"pico", fishing:"pesca", luck:"suerte",
+  archery:"tiro-arco", wordgame:"juego-palabras", openbox:"abrir-caja"
+};
+
+const OPTION_NAMES_ES = {
+  user:"usuario", user_id:"id_usuario", usuario:"usuario", role:"rol", rol:"rol",
+  reason:"motivo", channel:"canal", channel_id:"id_canal", channel_type:"tipo_canal",
+  message:"mensaje", message_id:"id_mensaje", amount:"cantidad", number:"numero",
+  minutes:"minutos", duration_minutes:"duracion_minutos", seconds:"segundos", days:"dias",
+  type:"tipo", label:"etiqueta", category:"categoria", prize:"premio", winners:"ganadores",
+  blocked_words:"palabras_bloqueadas", capitalisation:"mayusculas", timeout:"tiempo_silencio",
+  max_messages:"max_mensajes", history_days:"dias_historial", honeypot_channel:"canal_trampa",
+  honeypot_action:"accion_trampa", anti_spam:"antispam", temporary_role:"rol_temporal",
+  final_role:"rol_final", remove_role:"rol_a_quitar", style:"metodo", start_number:"numero_inicial",
+  embed_title:"titulo_embed", embed_description:"descripcion_embed", multiplier:"multiplicador",
+  area:"zona", side:"lado", enable:"activar", enabled:"activo", file:"archivo",
+  permissions:"permisos", form:"formulario", phrase:"frase", response:"respuesta",
+  idea:"idea", job:"trabajo", item:"articulo", winners:"ganadores", event:"evento",
+  emoji:"emoji", sides:"caras", duration:"duracion", target:"destino", role_id:"id_rol",
+  channel_id:"id_canal", bot_id:"id_bot", "bot-id":"id-bot", "message_id":"id_mensaje"
+};
+
+const CHOICE_NAMES_ES = {
+  Text:"Texto", Voice:"Voz", "Forum (Community-enabled servers)":"Foro (servidores con Comunidad)",
+  Members:"Miembros", People:"Personas", Bots:"Bots", "Banned members":"Miembros baneados",
+  "Members with a role":"Miembros con un rol", Recommended:"Recomendados",
+  Administrator:"Administrador", "Private code":"Codigo privado", "Math challenge":"Desafio matematico",
+  "Button challenge":"Desafio con botones", "Welcome":"Bienvenida", "Goodbye":"Despedida",
+  Boost:"Impulso", "Private welcome":"Bienvenida privada", Logs:"Registros",
+  Maid:"Doncella", Blacksmith:"Herrero", Baker:"Panadero", Farmer:"Granjero",
+  Surface:"Superficie", "Silver Caverns":"Cavernas plateadas", River:"Rio",
+  "Mirror Lake":"Lago Espejo"
+};
+
+const ROOT_DESCRIPTIONS_ES = {
+  help:"Abre la guia de comandos y funciones de Molly.",
+  dashboard:"Abre el panel privado para administrar Molly en este servidor.",
+  roles:"Asigna o retira roles a una persona o a todos los miembros.",
+  profile:"Consulta tu perfil o el de otra persona.",
+  mod:"Administra advertencias, sanciones, canales y registros.",
+  community:"Configura la comunidad y prueba sus eventos.",
+  "community-test":"Envia una prueba de un evento de comunidad.",
+  social:"Abre el espacio Social de Molly."
+};
+
+const reverse = object => Object.fromEntries(Object.entries(object).map(([key,value])=>[value,key]));
+const COMMAND_NAMES_CANONICAL = reverse(COMMAND_NAMES_ES);
+const OPTION_NAMES_CANONICAL = reverse(OPTION_NAMES_ES);
+const SUBCOMMAND_NAMES_CANONICAL = reverse(SUBCOMMAND_NAMES_ES);
+
+function localizedDescription(name, kind) {
+  const label = String(name || "").replace(/[-_]/g," ");
+  if (kind === "option") return "Indica " + label + " para esta accion.";
+  if (kind === "subcommand") return "Ejecuta la accion: " + label + ".";
+  return "Comando de Molly para " + label + ".";
+}
+
+function localizeOptions(options = []) {
+  for (const option of options) {
+    const originalName = String(option.name || "");
+    if (option.type === 1 || option.type === 2) {
+      option.name = SUBCOMMAND_NAMES_ES[originalName] || originalName;
+      option.description = localizedDescription(option.name, "subcommand");
+    } else {
+      option.name = OPTION_NAMES_ES[originalName] || originalName;
+      option.description = localizedDescription(option.name, "option");
+    }
+    if (Array.isArray(option.choices)) {
+      for (const choice of option.choices) {
+        choice.name = CHOICE_NAMES_ES[choice.name] || choice.name;
+      }
+    }
+    if (Array.isArray(option.options)) localizeOptions(option.options);
+  }
+}
+
+export function localizeSlashCommand(command) {
+  const localized = structuredClone(command);
+  const canonicalName = String(localized.name || "");
+  localized.name = COMMAND_NAMES_ES[canonicalName] || canonicalName;
+  localized.description = ROOT_DESCRIPTIONS_ES[canonicalName] || localizedDescription(localized.name, "command");
+  if (Array.isArray(localized.options)) localizeOptions(localized.options);
+  return localized;
+}
+
+const OPTION_GETTERS = new Set([
+  "getString","getInteger","getNumber","getBoolean","getUser","getMember",
+  "getChannel","getRole","getAttachment","getMentionable"
+]);
+
+export function normalizeSpanishCommandInteraction(interaction) {
+  if (!interaction || interaction.__mollySpanishCommandNormalized) return;
+  const localizedName = String(interaction.commandName || "");
+  const canonicalName = COMMAND_NAMES_CANONICAL[localizedName] || localizedName;
+  if (canonicalName !== localizedName) {
+    Object.defineProperty(interaction, "commandName", { value: canonicalName, configurable: true });
+  }
+
+  const options = interaction.options;
+  if (options && !interaction.__mollySpanishOptionsNormalized) {
+    const proxy = new Proxy(options, {
+      get(target, property) {
+        if (OPTION_GETTERS.has(property)) {
+          return (name, ...args) => target[property](OPTION_NAMES_ES[String(name)] || name, ...args);
+        }
+        if (property === "getSubcommand" || property === "getSubcommandGroup") {
+          return (...args) => {
+            const value = target[property](...args);
+            return SUBCOMMAND_NAMES_CANONICAL[value] || value;
+          };
+        }
+        if (property === "getFocused") {
+          return (...args) => {
+            const focused = target.getFocused(...args);
+            if (focused && typeof focused === "object" && focused.name) {
+              return { ...focused, name: OPTION_NAMES_CANONICAL[focused.name] || focused.name };
+            }
+            return focused;
+          };
+        }
+        const value = Reflect.get(target, property, target);
+        return typeof value === "function" ? value.bind(target) : value;
+      }
+    });
+    Object.defineProperty(interaction, "options", { value: proxy, configurable: true });
+    Object.defineProperty(interaction, "__mollySpanishOptionsNormalized", { value: true, configurable: true });
+  }
+  Object.defineProperty(interaction, "__mollySpanishCommandNormalized", { value: true, configurable: true });
+}
