@@ -10,6 +10,7 @@ import { getSavedEmbeds, getSavedEmbed, saveEmbedTemplate } from "./embedStorage
 import { serverToolSlashCommands } from "./serverToolsFeatures.js";
 import { moderationSlashCommands, purgeSlashCommands } from "./moderationFeatures.js";
 import { interactionSlashCommands } from "./interactionFeatures.js";
+import { ttsSlashCommands } from "./ttsFeatures.js";
 import { ticketsSlashCommand, ticketDashboardRows } from "./ticketFeatures.js";
 import { prefixSlashCommands, getGuildPrefix } from "./prefixConfig.js";
 import { engagementSlashCommands, engagementDashboardRows, canManageApplications } from "./engagementFeatures.js";
@@ -2903,10 +2904,11 @@ export async function registerDashboard(client) {
     if (duplicateCommandNames.length) throw new Error("No se pudo depurar el catálogo Slash: "+duplicateCommandNames.join(", "));
 
     // TTS y las interacciones son comandos personales globales; se mantienen también sus variantes con prefijo.
-    const globalCommandNames = new Set(interactionSlashCommands.map(command => String(command.name).toLowerCase()));
+    const personalGlobalCommands = [...interactionSlashCommands, ...ttsSlashCommands];
+    const globalCommandNames = new Set(personalGlobalCommands.map(command => String(command.name).toLowerCase()));
     // Discord admite como máximo 100 comandos globales y 100 por servidor.
     // Solo se publican comandos de servidor; el catálogo global personal se limpia.
-    const personalCommandCatalog = [...interactionSlashCommands]
+    const personalCommandCatalog = [...personalGlobalCommands]
       .map(command => structuredClone(command));
     const personalNames = personalCommandCatalog.map(command => String(command.name || "").toLowerCase());
     const missingPersonalDefinitions = [...globalCommandNames].filter(name => !personalNames.includes(name));
