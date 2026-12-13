@@ -270,7 +270,10 @@ const interactionsCommand = new SlashCommandBuilder()
  .addUserOption(option=>option.setName("user").setDescription("Person to view.").setRequired(false));
 // Las acciones sociales se usan con prefijo para que puedan responder a un mensaje.
 // Se conserva /interactions para consultar estadísticas y /wedding para el sistema de bodas.
-export const interactionSlashCommands=[interactionsCommand.toJSON(),marriage.toJSON()];
+const rollCommand = new SlashCommandBuilder()
+ .setName("roll").setDescription("Roll a die with the selected number of sides.")
+ .addIntegerOption(option=>option.setName("sides").setDescription("Number of sides (2–1,000).").setMinValue(2).setMaxValue(1000).setRequired(false));
+export const interactionSlashCommands=[...actionSlashCommands,interactionsCommand.toJSON(),marriage.toJSON(),rollCommand.toJSON()];
 function pick(list){return list[Math.floor(Math.random()*list.length)];}
 function validUrl(value){try{const u=new URL(value);return u.protocol==="https:";}catch{return false;}}
 function mediaExtension(rawUrl){
@@ -352,6 +355,16 @@ export async function handleInteractionViewPrefix(message,args=[]){
 }
 
 export async function handleInteractionPrefix(message, commandName, args = []) {
+ if (String(commandName || "").toLowerCase() === "roll") {
+  const sides = Number(args[0] || 6);
+  if (!Number.isInteger(sides) || sides < 2 || sides > 1000) {
+   await message.reply("Usa **m;roll** o **m;roll 20**. El dado debe tener entre 2 y 1.000 caras.");
+   return true;
+  }
+  const result = Math.floor(Math.random() * sides) + 1;
+  await message.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setDescription("🎲 **"+userDisplayName(message.author)+"** lanzó un dado de **"+sides+"** caras y obtuvo **"+result+"**.")]});
+  return true;
+ }
  const action = findAction(commandName);
  if (action) {
   const selfAction = SELF_ACTIONS.has(action);
@@ -439,6 +452,12 @@ export async function handleInteractionFeatures(i){
   await i.editReply({embeds:[interactionEmbed],files:media.files,
    components:selfAction?[]:[buttons(action,i.user.id,target.id)],allowedMentions:{parse:[]}});
   return true;;
+ }
+ if(i.commandName==="roll"){
+  const sides=i.options.getInteger("sides")||6;
+  const result=Math.floor(Math.random()*sides)+1;
+  await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setDescription("🎲 **"+userDisplayName(i.user)+"** rolled a **"+sides+"**-sided die and got **"+result+"**.")]});
+  return true;
  }
  if(i.commandName==="interactions"){
   const target=i.options.getUser("user")||i.user;
