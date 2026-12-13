@@ -2783,6 +2783,34 @@ function dashboardRows(guildId=null,category="general",target="welcome"){
 }
 
 
+export const dashboardSetSlashCommands = [
+  new SlashCommandBuilder()
+    .setName("set")
+    .setDescription("Abre los ajustes de Molly por función, sin salir del panel del servidor.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addSubcommand(s=>s.setName("bienvenida").setDescription("Configurar el canal, mensaje y rol de bienvenida."))
+    .addSubcommand(s=>s.setName("despedida").setDescription("Configurar el mensaje y canal de despedida."))
+    .addSubcommand(s=>s.setName("boost").setDescription("Configurar avisos y recompensas por boosts."))
+    .addSubcommand(s=>s.setName("roles").setDescription("Abrir todos los ajustes de roles del servidor."))
+    .addSubcommand(s=>s.setName("reacciones").setDescription("Configurar roles que se asignan mediante reacciones."))
+    .addSubcommand(s=>s.setName("actividad").setDescription("Configurar roles que se obtienen por actividad."))
+    .addSubcommand(s=>s.setName("etiquetas").setDescription("Configurar roles vinculados a etiquetas del servidor."))
+    .addSubcommand(s=>s.setName("autorroles").setDescription("Configurar autorroles y roles permanentes."))
+    .addSubcommand(s=>s.setName("seguridad").setDescription("Abrir las opciones de seguridad y protección."))
+    .addSubcommand(s=>s.setName("captcha").setDescription("Configurar la verificación CAPTCHA y sus roles."))
+    .addSubcommand(s=>s.setName("honeypot").setDescription("Configurar el canal trampa y sus acciones."))
+    .addSubcommand(s=>s.setName("automod").setDescription("Abrir los filtros automáticos y registros."))
+    .addSubcommand(s=>s.setName("moderacion").setDescription("Abrir las acciones administrativas y anti-raid."))
+    .addSubcommand(s=>s.setName("niveles").setDescription("Configurar experiencia, anuncios y recompensas."))
+    .addSubcommand(s=>s.setName("comunidad").setDescription("Abrir las funciones de comunidad y sorteos."))
+    .addSubcommand(s=>s.setName("herramientas").setDescription("Abrir embeds, contadores y autorreacciones."))
+    .addSubcommand(s=>s.setName("tickets").setDescription("Configurar el sistema de tickets y soporte."))
+    .addSubcommand(s=>s.setName("servidor").setDescription("Configurar la ficha pública y los recordatorios."))
+    .addSubcommand(s=>s.setName("economia").setDescription("Configurar el mercado y las funciones económicas."))
+    .addSubcommand(s=>s.setName("revival").setDescription("Configurar los avisos para reactivar el chat."))
+].map(command=>command.toJSON());
+
+
 export const automationSlashCommands = [
   new SlashCommandBuilder().setName("automation").setDescription("Configure automations previously managed from the dashboard.")
     .addSubcommand(s=>s.setName("revival").setDescription("Configure or enable Chat Revival.")
@@ -2814,8 +2842,8 @@ export async function registerDashboard(client) {
     const commands = [{"name":"help","description":"Open the interactive help guide with commands, examples and setup steps."},{"name":"dashboard","description":"Open the private panel to manage Molly in this server.","default_member_permissions":"32"},{"name":"embed","description":"Create, edit and delete messages with custom embeds.","default_member_permissions":"8192","options":[{"type":1,"name":"create","description":"Create an embed with a preview and options to publish or save a template."},{"type":1,"name":"edit","description":"Edit a Molly embed's title or description using the message ID.","options":[{"type":3,"name":"message","description":"ID of the message containing the embed.","required":true},{"type":3,"name":"title","description":"New title.","required":false},{"type":3,"name":"description","description":"New description.","required":false}]},{"type":1,"name":"delete","description":"Delete a Molly embed from the current channel using its message ID.","options":[{"type":3,"name":"message","description":"ID of the message containing the embed.","required":true}]}]},{"name":"autoreact","description":"Manage emojis Molly applies when it detects words or phrases.","default_member_permissions":"32","options":[{"type":1,"name":"add","description":"Save a word or phrase and the emoji Molly will add when it is detected.","options":[{"type":3,"name":"word","description":"Text to look for in the message.","required":true},{"type":3,"name":"emoji","description":"Emoji Molly should react with.","required":true}]},{"type":1,"name":"remove","description":"Delete the auto-reaction rule for a word or phrase.","options":[{"type":3,"name":"word","description":"Text to remove.","required":true}]},{"type":1,"name":"list","description":"View the active auto-reaction rules in this server."}]},{"name":"verification","description":"Configure CAPTCHA and the roles members receive when they verify.","default_member_permissions":"32","options":[{"type":1,"name":"setup","description":"Choose the channel, role and CAPTCHA options for new members.","options":[{"type":7,"name":"channel","description":"Public channel where members will complete verification.","required":true,"channel_types":[0]},{"type":8,"name":"role","description":"Role given to members who complete verification.","required":true},{"type":8,"name":"temporary_role","description":"Temporary role assigned when a member joins the server.","required":false},{"type":8,"name":"final_role","description":"Role given when the temporary period ends.","required":false},{"type":8,"name":"remove_role","description":"Role removed after CAPTCHA is completed.","required":false},{"type":4,"name":"duration_minutes","description":"Temporary role duration after joining, in minutes.","required":false,"min_value":1,"max_value":43200},{"type":3,"name":"style","description":"CAPTCHA challenge type.","required":false,"choices":[{"name":"Private code","value":"code"},{"name":"Math challenge","value":"math"},{"name":"Button challenge","value":"buttons"}]}]},{"type":1,"name":"disable","description":"Disable CAPTCHA without deleting its saved settings."},{"type":1,"name":"status","description":"View the verification channel, roles and current status."}]},{"name":"bump-reminder","description":"View when the next bump reminder is due."},{"name":"register","description":"List this server in the public Molly Servers directory.","default_member_permissions":"32"},{"name":"bump","description":"Feature this server on Molly Servers; this is not the DISBOARD reminder."},{"name":"profile","description":"View your public profile or another person's profile and statistics.","options":[{"type":6,"name":"user","description":"User to view.","required":false}]},{"name":"voice","description":"Connect Molly to or disconnect it from your voice channel.","options":[{"type":1,"name":"join","description":"Connect Molly to your current voice channel."},{"type":1,"name":"leave","description":"Disconnect Molly from the server's voice channel."}]},{"name":"invite","description":"Generate an invite link with recommended or administrator permissions.","options":[{"type":3,"name":"permissions","description":"Choose the permissions included in the invite link.","required":false,"choices":[{"name":"Recommended","value":"basic"},{"name":"Administrator","value":"admin"}]}]},{"name":"leaderboard","description":"View the member leaderboard by experience and level."},{"name":"ping","description":"Check Molly's latency."},{"name":"placeholders","description":"View placeholders for custom messages and supported embeds."},{"name":"upload-file","description":"Save an attachment and get a public Discord link.","options":[{"type":11,"name":"file","description":"Image, GIF, video or document. Do not attach private files.","required":true}]},{"name":"security-config","description":"Configure Honeypot and custom anti-spam; view the overall status with /security.","default_member_permissions":"32","options":[{"type":1,"name":"configure","description":"Set the honeypot channel, action and anti-spam filter limits.","options":[{"type":7,"name":"honeypot_channel","description":"Honeypot channel that should not be used normally.","required":false,"channel_types":[0]},{"type":3,"name":"honeypot_action","description":"Action Molly will take when activity is detected in that channel.","required":false,"choices":[{"name":"Ban immediately","value":"ban"},{"name":"Delete the message only","value":"delete"}]},{"type":4,"name":"history_days","description":"Days of messages to delete when banning (0–7).","required":false,"min_value":0,"max_value":7},{"type":5,"name":"anti_spam","description":"Enable or disable repeated-message detection.","required":false},{"type":4,"name":"max_messages","description":"Maximum messages allowed in a six-second window.","required":false,"min_value":3,"max_value":20},{"type":4,"name":"timeout_minutes","description":"Timeout duration applied by the anti-spam filter.","required":false,"min_value":1,"max_value":1440}]}]},{"name":"tag-role","description":"Configure the automatic role for members with a server tag.","default_member_permissions":"32","options":[{"type":1,"name":"set","description":"Set the role Molly assigns when a server tag is detected.","options":[{"type":8,"name":"role","description":"Role to assign.","required":true}]},{"type":1,"name":"disable","description":"Disable automatic role assignment."}]},{"name":"rankup","description":"Manage level announcements, reward roles and XP multipliers.","default_member_permissions":"32","options":[{"type":1,"name":"set","description":"Set the channel and message posted when a member levels up.","options":[{"type":7,"name":"channel","description":"Announcement channel.","required":true,"channel_types":[0]},{"type":3,"name":"message","description":"Message with placeholders.","required":true},{"type":3,"name":"embed_title","description":"Optional embed title.","required":false},{"type":3,"name":"embed_description","description":"Optional embed description.","required":false}]},{"type":1,"name":"disable","description":"Pause level announcements without deleting configured rewards."},{"type":1,"name":"reward-add","description":"Link a role to a level and award it when reached.","options":[{"type":4,"name":"level","description":"Level that awards the role.","required":true,"min_value":1,"max_value":10000},{"type":8,"name":"role","description":"Role to award.","required":true}]},{"type":1,"name":"reward-remove","description":"Remove the role reward associated with a level.","options":[{"type":4,"name":"level","description":"Reward level.","required":true,"min_value":1,"max_value":10000}]},{"type":1,"name":"multiplier","description":"Apply an XP multiplier for a set period.","options":[{"type":4,"name":"multiplier","description":"Multiplier from x1 to x10.","required":true,"min_value":1,"max_value":10},{"type":4,"name":"duration_minutes","description":"Duration in minutes.","required":true,"min_value":1,"max_value":10080}]},{"type":1,"name":"multiplier-off","description":"End the active multiplier and restore normal XP."},{"type":1,"name":"recover","description":"Import levels by reading messages from the previous bot's channel.","options":[{"type":7,"name":"channel","description":"Channel where the previous bot posted levels.","required":true,"channel_types":[0]}]}]},{"name":"interactionrole","description":"Link message reactions to roles members can obtain.","default_member_permissions":"32","options":[{"type":1,"name":"add","description":"Create a rule linking a message emoji to a role.","options":[{"type":7,"name":"channel","description":"Channel containing the message to react to.","required":true,"channel_types":[0]},{"type":3,"name":"message","description":"ID of the message for this rule.","required":true},{"type":3,"name":"emoji","description":"Exact emoji members must react to.","required":true},{"type":8,"name":"role","description":"Role Molly assigns when the emoji is used.","required":true}]},{"type":1,"name":"remove","description":"Delete the role rule for a message and emoji.","options":[{"type":3,"name":"message","description":"Message ID.","required":true},{"type":3,"name":"emoji","description":"Emoji.","required":true}]},{"type":1,"name":"list","description":"View the server's reaction role rules."}]},{"name":"giveaway","description":"Create a community giveaway with buttons and manage its end.","default_member_permissions":"32","options":[{"type":1,"name":"start","description":"Start a giveaway.","options":[{"type":7,"name":"channel","description":"Channel where the giveaway will be posted.","required":true,"channel_types":[0]},{"type":3,"name":"prize","description":"A clear description of the giveaway prize.","required":true},{"type":4,"name":"duration_minutes","description":"Giveaway duration in minutes (1–10,080).","required":true,"min_value":1,"max_value":10080},{"type":4,"name":"winners","description":"Number of winners, if specified (1–10).","required":false,"min_value":1,"max_value":10}]},{"type":1,"name":"end","description":"End an active giveaway using the published message ID.","options":[{"type":3,"name":"message_id","description":"Giveaway message ID.","required":true}]}]},{"name":"community","description":"Open community controls and test community events.","default_member_permissions":"32","options":[{"type":1,"name":"test","description":"Send a test of a community event.","options":[{"type":3,"name":"event","description":"Event to test.","required":true,"choices":[{"name":"Welcome","value":"welcome"},{"name":"Goodbye","value":"goodbye"},{"name":"Boost","value":"boost"},{"name":"Private welcome","value":"welcomeDm"},{"name":"Logs","value":"logs"}]}]}]},{"name":"security","description":"Open the security centre, CAPTCHA, AutoMod, Honeypot and moderation.","default_member_permissions":"32"},{"name":"experience","description":"Configure XP, levels, announcements, rewards and activity.","default_member_permissions":"32"},{"name":"server","description":"Manage server listing, visibility, bumps and server details.","default_member_permissions":"32"},{"name":"tools","description":"Open embeds, counters, auto-reactions and tools.","default_member_permissions":"32"},{"name":"economy-dashboard","description":"Configure the market and economy tools.","default_member_permissions":"32"},{"name":"social","description":"Open your Social hub for profiles, connections and interactions."}];
     // Solo los comandos de acciones sociales se publican globalmente.
     // Todos los comandos administrativos, de comunidad y configuración quedan por servidor.
-    const allCommands = [...commands, { name: "community-test", description: "Envía una vista previa de un evento de comunidad.", default_member_permissions: "32", options: [{ type: 3, name: "event", description: "Evento que quieres probar.", required: true, choices: [{name:"Bienvenida",value:"welcome"},{name:"Despedida",value:"goodbye"},{name:"Boost",value:"boost"},{name:"Bienvenida privada",value:"welcomeDm"},{name:"Registros",value:"logs"}] }] }, ticketsSlashCommand, ...prefixSlashCommands, ...economySlashCommands, ...raceSlashCommands, ...socialSlashCommands, ...serverToolSlashCommands, ...moderationSlashCommands, ...purgeSlashCommands, ...interactionSlashCommands, ...engagementSlashCommands, ...automationSlashCommands, ...multiServerSlashCommands, ...communityAutomationSlashCommands];
-    const retiredCommands = new Set(["ban","unban","configurar","setwelcome","setgoodbye","setboost","recordatorio","imageurl","tagrole","community-setup","serverstatus","bag","crime","daily","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","automod","alliance","verification","automation"]);
+    const allCommands = [...commands, ...dashboardSetSlashCommands, { name: "community-test", description: "Envía una vista previa de un evento de comunidad.", default_member_permissions: "32", options: [{ type: 3, name: "event", description: "Evento que quieres probar.", required: true, choices: [{name:"Bienvenida",value:"welcome"},{name:"Despedida",value:"goodbye"},{name:"Boost",value:"boost"},{name:"Bienvenida privada",value:"welcomeDm"},{name:"Registros",value:"logs"}] }] }, ticketsSlashCommand, ...prefixSlashCommands, ...economySlashCommands, ...raceSlashCommands, ...socialSlashCommands, ...serverToolSlashCommands, ...moderationSlashCommands, ...purgeSlashCommands, ...interactionSlashCommands, ...engagementSlashCommands, ...automationSlashCommands, ...multiServerSlashCommands, ...communityAutomationSlashCommands];
+    const retiredCommands = new Set(["ban","unban","configurar","setwelcome","setgoodbye","setboost","recordatorio","imageurl","tagrole","community-setup","serverstatus","bag","crime","daily","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","automod","alliance","verification","automation","community","security","experience","server","tools","economy-dashboard","social-config","security-config","tag-role","rankup","interactionrole"]);
     // Los módulos funcionales se agregan después del catálogo histórico y, por tanto,
     // su definición es la canónica cuando un nombre aparece más de una vez.
     const commandByName = new Map();
@@ -3838,7 +3866,7 @@ export async function cleanupDiscordPublications(client) {
 }
 
 export async function handleDashboardInteraction(interaction) {
-  const dashboardCommands = ["dashboard","community","security","experience","server","tools","tickets","economy-dashboard","security-config","tag-role","rankup","interactionrole","giveaway"];
+  const dashboardCommands = ["dashboard","set","giveaway"];
   const isDashboardCommand = interaction.isChatInputCommand() && dashboardCommands.includes(interaction.commandName);
   const componentId = String(interaction.customId || "");
   const isDashboardComponent = componentId.startsWith("molly_dash_") || componentId.startsWith("molly_dashboard_");
@@ -3849,8 +3877,56 @@ export async function handleDashboardInteraction(interaction) {
     catch (error) { console.error("[MOLLY][DASHBOARD] No se pudo sincronizar la configuración:", error.message); }
   }
 
+  if (interaction.isChatInputCommand() && interaction.commandName === "set") {
+    if (!interaction.guild) {
+      await interaction.reply({content:"Estos ajustes solo están disponibles dentro de un servidor.",ephemeral:true});
+      return true;
+    }
+    if (!isAdmin(interaction.member)) {
+      await interaction.reply({content:"Necesitas el permiso Gestionar servidor para abrir estos ajustes.",ephemeral:true});
+      return true;
+    }
+    const shortcut=interaction.options.getSubcommand();
+    const routes={
+      bienvenida:["community","welcome"],
+      despedida:["community","goodbye"],
+      boost:["community","boost"],
+      roles:["roles","welcome"],
+      reacciones:["roles","interaction_roles"],
+      actividad:["roles","activity_roles"],
+      etiquetas:["roles","tagrole_role"],
+      autorroles:["roles","self_roles"],
+      seguridad:["security","welcome"],
+      captcha:["security","captcha_dashboard"],
+      honeypot:["security","honeypot_dashboard"],
+      automod:["security","automod_dashboard"],
+      moderacion:["security","security_center"],
+      niveles:["xp","rankup"],
+      comunidad:["community","welcome"],
+      herramientas:["tools","welcome"],
+      tickets:["tickets","panel"],
+      servidor:["server","welcome"],
+      economia:["economy","welcome"],
+      revival:["general","revival"]
+    };
+    const route=routes[shortcut];
+    if(!route){
+      await interaction.reply({content:"Ese acceso de configuración no está disponible.",ephemeral:true});
+      return true;
+    }
+    try { await refreshCommunityConfig(); }
+    catch(error) { console.error("[MOLLY][SET] No se pudo sincronizar la configuración:",error.message); }
+    const [category,target]=route;
+    await interaction.reply({
+      embeds:[dashboardEmbed(category,interaction.guild.id)],
+      components:dashboardRows(interaction.guild.id,category,target),
+      ephemeral:true
+    });
+    return true;
+  }
+
   // Cada comando de categoría abre la misma sección interactiva que el dashboard general.
-  const categoryCommands = {dashboard:"general",community:"community",security:"security",experience:"xp",server:"server",tools:"tools",tickets:"tickets","economy-dashboard":"economy"};
+  const categoryCommands = {dashboard:"general"};
   if (interaction.isChatInputCommand() && categoryCommands[interaction.commandName]) {
     if (!interaction.guild) {
       await interaction.reply({content:"Esta configuración está disponible dentro de un servidor.",ephemeral:true});
