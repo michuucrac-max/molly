@@ -150,7 +150,7 @@ async function loadStatus() {
     }
 }
 
-const statusConfig = await loadStatus();
+let statusConfig = await loadStatus();
 
 
 // =========================================================
@@ -443,6 +443,8 @@ client.once(
     Events.ClientReady,
     async readyClient => { // Initialize persistent PostgreSQL storage before starting feature services.
         await initializeDatabase();
+        // Reload the status catalogue after PostgreSQL is ready so the versioned cosmic catalogue replaces older stored rotations.
+        statusConfig = await loadStatus();
         await initializeRaceStorage().catch(error => console.error("[MOLLY][RACES] No se pudo inicializar el almacenamiento:", error.message));
         await initializeCommunityAutomationStorage().catch(error => console.error("[MOLLY][COMMUNITY] No se pudo inicializar la automatización:", error.message));
         // Los comandos Slash se sincronizan una sola vez desde registerDashboard como comandos globales.
