@@ -48,7 +48,7 @@ const SUBCOMMAND_NAMES_ES = {
   multiplier:"multiplicador", "multiplier-off":"quitar-multiplicador", recover:"recuperar",
   revival:"reactivar-chat", bump:"recordatorio-bump", channel:"canal",
   market:"mercado", rod:"caña", pickaxe:"pico", fishing:"pesca", luck:"suerte",
-  archery:"tiro-arco", wordgame:"juego-palabras", openbox:"abrir-caja",
+  archery:"tiro-arco", wordgame:"juego-palabras", openbox:"abrir-caja", equip:"equipar", info:"informacion", publish:"publicar",
   balance:"saldo", inventory:"inventario", shop:"tienda", buy:"comprar", sell:"vender",
   daily:"diario", mine:"minar", fish:"pescar", gather:"recolectar", list:"listar",
   aplicar:"solicitar", "work-apply":"solicitar", "work-shift":"turno", "market-list":"listar"
@@ -67,7 +67,7 @@ const OPTION_NAMES_ES = {
   embed_title:"titulo_embed", embed_description:"descripcion_embed", multiplier:"multiplicador",
   area:"zona", side:"lado", enable:"activar", enabled:"activo", file:"archivo",
   permissions:"permisos", form:"formulario", phrase:"frase", response:"respuesta",
-  idea:"idea", job:"trabajo", item:"articulo", winners:"ganadores", event:"evento", word:"palabra", title:"titulo", description:"descripcion", nickname:"apodo", level:"nivel", value:"valor", count:"cantidad", recipient:"destinatario", sides:"caras",
+  idea:"idea", job:"trabajo", item:"articulo", winners:"ganadores", event:"evento", join_message:"mensaje_bienvenida", leave_message:"mensaje_despedida", new_prefix:"nuevo_prefijo", links:"enlaces", mentions:"menciones", spam:"spam", slot:"espacio", word:"palabra", title:"titulo", description:"descripcion", nickname:"apodo", level:"nivel", value:"valor", count:"cantidad", recipient:"destinatario", sides:"caras",
   emoji:"emoji", duration:"duracion", target:"destino", role_id:"id_rol",
   channel_id:"id_canal", bot_id:"id_bot", "bot-id":"id-bot", "message_id":"id_mensaje", bag:"bolsa", catalog:"catalogo", collection:"coleccion", counting:"conteo", luck:"suerte", openbox:"abrir_caja", pickaxe:"pico", rod:"cana", start_number:"numero_inicial", job:"trabajo", work:"trabajo", market:"mercado", fishing:"pesca", archery:"tiro_arco", bow:"arco", area:"zona", bot_id:"id_bot", form:"formulario", item:"articulo", shift:"turno", resign:"renunciar", review:"revisar", nick:"apodo", modlog:"canal_registros", status:"estado", number:"numero", sides:"caras", collection:"coleccion", catalog:"catalogo"
 };
