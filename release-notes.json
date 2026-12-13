@@ -811,5 +811,9 @@
   "0.43.48": {
     "title": "Observatorio restaurado, Molly original y comandos personales en inglés",
     "description": "Se corrige la capa de fondo para que la imagen del observatorio aparezca detrás del contenido en todas las páginas.\\nSe conserva la ilustración estática original de Molly; se elimina el reemplazo automático por el sprite animado y se sustituye el enlace de imagen caducado por el recurso local.\\nEl selector del dashboard vuelve a una jerarquía vertical: título y descripción arriba, estado debajo y servidores en una lista uniforme; los paneles dejan de colocar su contenido en columnas flex involuntarias.\\nTTS y todas las interacciones se publican directamente desde sus definiciones canónicas en inglés, sin pasar por el traductor que convertía /hug en /abrazar y otros nombres.\\nSe agregan comprobaciones explícitas para detectar definiciones personales ausentes o duplicadas antes de sincronizar los comandos globales."
+  },
+  "0.43.49": {
+    "title": "TTS personal restaurado e interacciones globales en español",
+    "description": "El TTS vuelve a ser exclusivamente personal por prefijo: m;tts activar, desactivar, idioma, voz, estado y probar; ya no se publica como comando Slash.\\nLas preferencias de TTS se cargan desde PostgreSQL después de inicializar la conexión y los mensajes diga: se procesan antes que otras automatizaciones.\\nLas interacciones conservan sus nombres de comando en inglés (/hug, /kiss, /pat y demás), con descripciones, opciones, botones, respuestas y estadísticas en español.\\nLos comandos globales de interacción se limitan a instalación en servidor y contexto de servidor.\\nEl fondo del observatorio se aplica por una capa global detrás del contenido, incluida la página de verificación.\\nLa portada usa la nueva imagen de Molly proporcionada y se elimina la línea decorativa del encabezado del dashboard."
   }
 }
