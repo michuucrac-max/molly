@@ -1,53 +1,65 @@
 {
-  "version": 7,
+  "version": 8,
   "language": "es",
-  "interval": 30000,
+  "interval": 60000,
   "statuses": [
     {
+      "status": "online",
       "type": "Watching",
       "text": "la luna iluminar los senderos del mundo"
     },
     {
-      "type": "Playing",
-      "text": "entre leyendas y antiguos espíritus kitsune"
-    },
-    {
+      "status": "idle",
       "type": "Listening",
       "text": "el susurro del viento entre los árboles"
     },
     {
+      "status": "dnd",
+      "type": "Playing",
+      "text": "entre leyendas y antiguos espíritus kitsune"
+    },
+    {
+      "status": "online",
       "type": "Watching",
       "text": "las estrellas bordar el cielo nocturno"
     },
     {
-      "type": "Playing",
-      "text": "con la elegancia de un zorro de nueve colas"
-    },
-    {
+      "status": "idle",
       "type": "Listening",
       "text": "historias que viajan desde tierras lejanas"
     },
     {
-      "type": "Watching",
-      "text": "los pétalos de sakura danzar en la brisa"
+      "status": "online",
+      "type": "Streaming",
+      "text": "Radio Molly · música y calma"
     },
     {
+      "status": "dnd",
       "type": "Playing",
       "text": "bajo el resplandor de una luna plateada"
     },
     {
-      "type": "Watching",
-      "text": "los caminos ocultos del bosque"
-    },
-    {
+      "status": "online",
       "type": "Listening",
       "text": "la calma de una noche serena"
     },
     {
+      "status": "idle",
+      "type": "Watching",
+      "text": "los pétalos de sakura danzar en la brisa"
+    },
+    {
+      "status": "online",
       "type": "Playing",
       "text": "entre destellos de magia y luz"
     },
     {
+      "status": "online",
+      "type": "Streaming",
+      "text": "Molly · un rincón entre estrellas"
+    },
+    {
+      "status": "idle",
       "type": "Watching",
       "text": "el cambio de las estaciones"
     }
