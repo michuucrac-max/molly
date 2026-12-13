@@ -35,9 +35,9 @@ const COMMAND_NAMES_ES = {
 
 const SUBCOMMAND_NAMES_ES = {
   create:"crear", edit:"editar", delete:"eliminar", remove:"retirar", add:"agregar",
-  configure:"configurar", status:"estado", list:"listar", start:"iniciar", end:"finalizar",
+  configure:"configurar", setup:"preparar", status:"estado", list:"listar", start:"iniciar", end:"finalizar",
   view:"ver", open:"abrir", set:"establecer", disable:"desactivar", enable:"activar",
-  setup:"configurar", join:"entrar", leave:"salir", warn:"advertir", warnings:"advertencias",
+  join:"entrar", leave:"salir", warn:"advertir", warnings:"advertencias",
   "clear-warnings":"limpiar-advertencias", timeout:"silenciar-temporalmente",
   untimeout:"quitar-silencio", kick:"expulsar", ban:"banear", unban:"desbanear",
   slowmode:"modo-lento", lock:"bloquear", unlock:"desbloquear", nick:"apodo",
