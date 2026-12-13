@@ -14,7 +14,7 @@ const COMMAND_NAMES_ES = {
   handhold:"tomar-mano", bite:"morder", poke:"tocar", wave:"saludar", dance:"bailar",
   blush:"sonrojarse", cry:"llorar", smile:"sonreir", bonk:"golpecito", cheer:"animar",
   laugh:"reir", wink:"guiñar", nom:"compartir-comida", love:"dar-carino", boop:"boop",
-  comfort:"consolar", celebrate:"celebrar", salute:"saludar-formal", welcome:"bienvenida",
+  comfort:"consolar", celebrate:"celebrar", salute:"saludar-formal", welcome:"bienvenida", boop:"toquecito",
   thank:"agradecer", highfive:"chocar-cinco", spin:"girar", carry:"cargar", feed:"alimentar",
   shrug:"encogerse-hombros", facepalm:"palma-frente", stare:"mirar-fijo", handshake:"dar-mano",
   fistbump:"chocar-punos", nuzzle:"rozar-nariz", pout:"hacer-puchero", nod:"asentir",
@@ -150,7 +150,7 @@ const PREFIX_COMMAND_NAMES_ES = {
   minar:"mine", pescar:"fish", recolectar:"gather", tienda:"shop", comprar:"buy",
   vender:"sell", mercado:"market", "juego-palabras":"wordgame", "abrir-caja":"openbox",
   "tiro-arco":"archery", interacciones:"interactions", raza:"race", dado:"roll", latencia:"ping", invitar:"invite", economia:"economy", potenciadores:"boost", mejorar:"upgrade",
-  abrazar:"hug", besar:"kiss", acariciar:"pat", acurrucar:"cuddle", bofetada:"slap",
+  toquecito:"boop", abrazar:"hug", besar:"kiss", acariciar:"pat", acurrucar:"cuddle", bofetada:"slap",
   "tomar-mano":"handhold", morder:"bite", tocar:"poke", saludar:"wave", bailar:"dance",
   sonrojarse:"blush", llorar:"cry", sonreir:"smile", golpecito:"bonk", animar:"cheer",
   reir:"laugh", "guiñar":"wink", "compartir-comida":"nom", "dar-carino":"love",
@@ -160,7 +160,7 @@ const PREFIX_COMMAND_NAMES_ES = {
   "dar-mano":"handshake", "chocar-punos":"fistbump", "rozar-nariz":"nuzzle",
   "hacer-puchero":"pout", asentir:"nod", aplaudir:"clap", alegrarse:"happy",
   confundirse:"confused", asustarse:"scared", dormir:"sleep",
-  "destacar-servidor":"bump", "recordatorio-bump":"recordatorio", "recompensa-monedas":"coin-daily", "clasificacion-economia":"coin-leaderboard",
+  "destacar-servidor":"bump", "recordatorio-bump":"recordatorio", "recompensa-monedas":"coin-daily", "clasificacion-economia":"coin-leaderboard", "clasificacion-economia":"coin-leaderboard",
   voz:"voice", "info-servidor":"server-info", "mision":"crime", "travesura":"prank", "encargo":"courier", "boveda":"vault", "museo":"museum"
 };
 
