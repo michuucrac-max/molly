@@ -39,6 +39,21 @@ export function isDatabaseReady() {
     return ready;
 }
 
+function normalizePostgresConnectionString(value) {
+    try {
+        const url = new URL(value);
+        const sslMode = String(url.searchParams.get("sslmode") || "").toLowerCase();
+        if (["prefer", "require", "verify-ca"].includes(sslMode)) {
+            // pg-connection-string currently treats these as verify-full.
+            // Make that behaviour explicit so a future major release cannot weaken it.
+            url.searchParams.set("sslmode", "verify-full");
+        }
+        return url.toString();
+    } catch {
+        return value;
+    }
+}
+
 export async function initializeDatabase() {
     const connectionString = process.env.DATABASE_URL;
     if (!connectionString) {
@@ -48,7 +63,7 @@ export async function initializeDatabase() {
 
     if (!pool) {
         pool = new Pool({
-            connectionString,
+            connectionString: normalizePostgresConnectionString(connectionString),
             max: 5,
             idleTimeoutMillis: 30_000,
             connectionTimeoutMillis: 10_000,
