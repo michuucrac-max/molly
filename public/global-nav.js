@@ -61,23 +61,9 @@
     '<nav class="molly-global-nav" aria-label="Navegación principal">',
       '<a class="molly-global-brand" href="/" aria-label="Molly, página principal">♡ Molly</a>',
       '<div class="molly-global-links">',
-        '<a href="/social" data-section="social">Social</a>',
-        '<div class="molly-nav-group" data-nav-group="explore">',
-          '<button class="molly-nav-trigger" id="molly-explore-toggle" type="button" aria-expanded="false" aria-controls="molly-explore-menu">Explorar <span class="chevron" aria-hidden="true">⌄</span></button>',
-          '<div class="molly-nav-menu" id="molly-explore-menu" hidden>',
-            '<a href="/servers" data-section="servers">🌐 Molly Servers</a>',
-            '<a href="/bots" data-section="bots">🤖 Molly Bots</a>',
-            '<a href="/economy" data-section="economy">🏆 Economía global</a>',
-          '</div>',
-        '</div>',
-        '<div class="molly-nav-group" data-nav-group="information">',
-          '<button class="molly-nav-trigger" id="molly-information-toggle" type="button" aria-expanded="false" aria-controls="molly-information-menu">Información <span class="chevron" aria-hidden="true">⌄</span></button>',
-          '<div class="molly-nav-menu" id="molly-information-menu" hidden>',
-            '<a href="/help" data-section="help">❔ Ayuda y documentación</a>',
-            '<a href="/terms" data-section="terms">📄 Términos de servicio</a>',
-            '<a href="/privacy" data-section="privacy">🔒 Privacidad</a>',
-          '</div>',
-        '</div>',
+        '<a href="/dashboard">Dashboard</a>',
+        '<a href="/servers">Servidores</a>',
+        '<a href="/help">Ayuda</a>',
         '<a href="/#novedades" id="molly-open-news">Novedades</a>',
       '</div>',
       '<div class="molly-profile">',
@@ -90,11 +76,6 @@
           '<a href="/my-profile">♡ Mi perfil</a>',
           '<a href="/dashboard">⚙️ Mi dashboard</a>',
           '<a href="/preferences">🎨 Personalizar página</a>',
-          '<div class="menu-divider"></div>',
-          '<div class="menu-caption">Comunidad</div>',
-          '<a href="/fanarts">🎨 Fanarts</a>',
-          '<a href="/donate">💗 Donaciones</a>',
-          '<a href="/#equipo">👥 Equipo</a>',
           '<div class="menu-divider"></div>',
           '<a href="/auth/discord" id="molly-profile-login">Iniciar sesión con Discord</a>',
           '<button type="button" id="molly-profile-logout" hidden>Cerrar sesión</button>',
@@ -115,19 +96,14 @@
 
   const currentPath = location.pathname.replace(/\/$/, "") || "/";
   const activeSection = currentPath === "/" ? "home"
-    : currentPath.startsWith("/social") ? "social"
     : currentPath.startsWith("/servers") ? "servers"
     : currentPath.startsWith("/bots") ? "bots"
     : currentPath.startsWith("/economy") ? "economy"
     : currentPath.startsWith("/help") ? "help"
     : currentPath.startsWith("/terms") ? "terms"
     : currentPath.startsWith("/privacy") ? "privacy" : "";
-  const exploreActive = ["servers", "bots", "economy"].includes(activeSection);
-  const informationActive = ["help", "terms", "privacy"].includes(activeSection);
   const activeLink = header.querySelector('.molly-global-links a[data-section="' + activeSection + '"]');
   if (activeLink) activeLink.setAttribute("aria-current", "page");
-  if (exploreActive) header.querySelector('[data-nav-group="explore"]')?.classList.add("is-active");
-  if (informationActive) header.querySelector('[data-nav-group="information"]')?.classList.add("is-active");
   if (activeSection === "home") header.querySelector(".molly-global-brand")?.setAttribute("aria-current", "page");
 
   const dropdowns = [
