@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.43.40**
+**Versión actual: 0.43.41**
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz y la administración del servidor están en español. Los comandos personales se usan con prefijo (por defecto `m;`); las acciones de interacción conservan sus nombres principales en inglés y aceptan alias en español.
 
@@ -52,13 +52,13 @@ Los tickets se configuran desde `/ajustes-tickets` o desde **dashboard web → T
 
 Los comandos de usuario ya no se registran como Slash. Usa `m;ayuda`, `m;perfil`, `m;personalizar-perfil`, `m;top`, `m;latencia`, `m;invitar`, `m;variables`, `m;subir-archivo` y `m;social`. También están disponibles `m;anonimo TEXTO`, `m;sugerencia TEXTO`, `m;info-servidor` y `m;recordatorio-bump` para enviar un mensaje anónimo, sugerencias al equipo, consultar información del servidor y ver cuándo corresponde el siguiente bump. El prefijo puede cambiarse por servidor desde `/prefijo`.
 
-Las interacciones usan comandos principales en inglés: `m;hug`, `m;kiss`, `m;pat`, `m;facepalm`, `m;happy` y el resto del catálogo. También funcionan alias en español como `m;abrazar`, `m;besar`, `m;acariciar`, `m;sonreír` y `m;alegrarse`. Para una interacción dirigida a otra persona, responde a su mensaje con el comando; Molly publicará el GIF como respuesta al mensaje original. Las acciones personales `m;cry`, `m;sleep`, `m;happy` y `m;confused` no requieren destinatario.
+Las interacciones usan comandos principales en inglés: `m;hug`, `m;kiss`, `m;pat`, `m;facepalm`, `m;happy` y el resto del catálogo. También funcionan alias en español como `m;abrazar`, `m;besar`, `m;acariciar`, `m;sonreír` y `m;alegrarse`. Para una interacción dirigida a otra persona, responde a su mensaje con el comando o menciona a la persona; Molly publicará la interacción con su GIF. Si una categoría no tiene GIF cargados, Molly vuelve a revisar el historial del canal de biblioteca antes de responder. Las acciones personales `m;cry`, `m;sleep`, `m;happy` y `m;confused` no requieren destinatario.
 
 La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se puede cambiar mediante `MOLLY_IMAGE_CHANNEL_ID`. Molly conserva las animaciones registradas en PostgreSQL y en el respaldo local; también revisa el historial del canal al iniciar para recuperar GIF que ya se habían publicado.
 
 ## Economía
 
-La economía personal mantiene una única billetera, banco e inventario globales por usuario. Las operaciones de usuario se ejecutan con prefijo: `m;saldo`, `m;inventario`, `m;tienda`, `m;comprar ID`, `m;vender ID`, `m;diario`, `m;clasificacion-economia`, `m;banco saldo`, `m;banco depositar CANTIDAD`, `m;banco retirar CANTIDAD`, `m;fabricar recetas`, `m;fabricar crear ID`, `m;misiones`, `m;misiones reclamar diaria`, `m;coleccion`, `m;use ID`, `m;juego-palabras`, `m;minar`, `m;pescar`, `m;recolectar`, `m;tiro-arco`, `m;mejorar`, `m;potenciadores` y `m;trabajo`. El catálogo y el inventario muestran el ID interno de cada objeto; puedes copiarlo y usarlo directamente en `m;comprar ID`, `m;vender ID` o `m;use ID`. `m;use ID` unifica la apertura de cajas y el consumo de bento, té y pase de expedición. La billetera, el banco y el inventario siguen siendo globales por usuario.
+La economía personal mantiene una única billetera, banco e inventario globales por usuario. Las operaciones de usuario se ejecutan con prefijo: `m;saldo`, `m;inventario`, `m;tienda`, `m;comprar ID`, `m;vender ID`, `m;diario`, `m;clasificacion-economia`, `m;banco saldo`, `m;banco depositar CANTIDAD`, `m;banco retirar CANTIDAD`, `m;fabricar recetas`, `m;fabricar crear ID`, `m;misiones`, `m;misiones reclamar diaria`, `m;coleccion`, `m;use ID`, `m;juego-palabras`, `m;minar`, `m;pescar`, `m;recolectar`, `m;tiro-arco`, `m;mejorar`, `m;potenciadores` y `m;trabajo`. El catálogo y el inventario muestran el ID interno de cada objeto; puedes copiarlo y usarlo directamente en `m;buy ID` (también `m;comprar ID`), `m;sell ID` (también `m;vender ID`) o `m;use ID`. `m;use ID` unifica la apertura de cajas y el consumo de bento, té y pase de expedición. La billetera, el banco y el inventario siguen siendo globales por usuario.
 
 La experiencia y los niveles son independientes por servidor y usuario. Los ajustes del mercado nocturno se administran desde `/mercado canal` y el dashboard con `/ajustes-economia`.
 
