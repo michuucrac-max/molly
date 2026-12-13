@@ -315,7 +315,7 @@ export async function handleTtsMessage(message) {
 
   const prefs = settings(message.author.id);
   if (!prefs.enabled) {
-    await message.reply("Activa primero tu TTS personal con **m;tts activar**.").catch(() => {});
+    await message.reply("Activa primero tu TTS personal con **/tts enable** (también se conserva **m;tts activar**).").catch(() => {});
     return true;
   }
 
@@ -449,7 +449,7 @@ export async function handleTtsPrefix(message, command, args = []) {
   }
   if(["test","probar"].includes(action)){
     if(!message.guild){await message.reply("Para probar el audio, usa Molly dentro de un servidor y entra a un canal de voz.");return true;}
-    if(!prefs.enabled){await message.reply("Primero activa tu TTS con **m;tts activar**.");return true;}
+    if(!prefs.enabled){await message.reply("Primero activa tu TTS con **/tts enable**.");return true;}
     const member=message.member||await message.guild.members.fetch(message.author.id).catch(()=>null);
     const voiceChannelId=member?.voice?.channelId;
     if(!voiceChannelId){await message.reply("Entra a un canal de voz antes de probar el TTS.");return true;}
@@ -462,7 +462,7 @@ export async function handleTtsPrefix(message, command, args = []) {
     });
     return true;
   }
-  await message.reply("Comandos de TTS personal: m;tts activar · m;tts desactivar · m;tts idioma es-CO · m;tts voz femenina · m;tts estado · m;tts probar.");
+  await message.reply("Comandos Slash de TTS: /tts enable · /tts disable · /tts language · /tts voice · /tts status · /tts test. También se conservan los alias m;tts.");
   return true;
 }
 
