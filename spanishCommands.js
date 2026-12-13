@@ -13,7 +13,7 @@ const COMMAND_NAMES_ES = {
   hug:"abrazar", kiss:"besar", pat:"acariciar", cuddle:"acurrucar", slap:"bofetada",
   handhold:"tomar-mano", bite:"morder", poke:"tocar", wave:"saludar", dance:"bailar",
   blush:"sonrojarse", cry:"llorar", smile:"sonreir", bonk:"golpecito", cheer:"animar",
-  laugh:"reir", wink:"guiñar", nom:"compartir-comida", love:"dar-carino", boop:"boop",
+  laugh:"reir", wink:"guiñar", nom:"compartir-comida", love:"dar-carino",
   comfort:"consolar", celebrate:"celebrar", salute:"saludar-formal", welcome:"bienvenida", boop:"toquecito",
   thank:"agradecer", highfive:"chocar-cinco", spin:"girar", carry:"cargar", feed:"alimentar",
   shrug:"encogerse-hombros", facepalm:"palma-frente", stare:"mirar-fijo", handshake:"dar-mano",
@@ -160,7 +160,7 @@ const PREFIX_COMMAND_NAMES_ES = {
   "dar-mano":"handshake", "chocar-punos":"fistbump", "rozar-nariz":"nuzzle",
   "hacer-puchero":"pout", asentir:"nod", aplaudir:"clap", alegrarse:"happy",
   confundirse:"confused", asustarse:"scared", dormir:"sleep",
-  "destacar-servidor":"bump", "recordatorio-bump":"recordatorio", "recompensa-monedas":"coin-daily", "clasificacion-economia":"coin-leaderboard", "clasificacion-economia":"coin-leaderboard",
+  "destacar-servidor":"bump", "recordatorio-bump":"recordatorio", "recompensa-monedas":"coin-daily", "clasificacion-economia":"coin-leaderboard",
   voz:"voice", "info-servidor":"server-info", "mision":"crime", "travesura":"prank", "encargo":"courier", "boveda":"vault", "museo":"museum"
 };
 
