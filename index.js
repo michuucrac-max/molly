@@ -93,7 +93,7 @@ import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServ
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-0.43.29-set-roles-shortcuts-es";
+const BUILD_MARKER = "molly-0.43.30-standalone-commands-afk-duration";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set(interactionSlashCommands.map(command => String(command.name)));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -579,7 +579,16 @@ client.on(
             const previousAfk = ["afk","back","backafk","volver"].includes(prefixCommand) ? null : clearAfkStatus(message.guild.id, message.author.id);
             if (previousAfk) {
                 if (message.member?.manageable) await message.member.setNickname(previousAfk.originalNickname ?? null, "Regresó de su estado AFK").catch(() => {});
-                await message.reply("👋 ¡Bienvenido/a de vuelta! Tu estado AFK fue retirado.").catch(() => {});
+                const awayMs = Math.max(0, Date.now() - Number(previousAfk.since || Date.now()));
+                                const totalMinutes = Math.floor(awayMs / 60000);
+                                const days = Math.floor(totalMinutes / 1440);
+                                const hours = Math.floor((totalMinutes % 1440) / 60);
+                                const minutes = totalMinutes % 60;
+                                const duration = [days ? `${days} día${days === 1 ? "" : "s"}` : null, hours ? `${hours} h` : null, minutes ? `${minutes} min` : null].filter(Boolean).join(" y ") || "menos de un minuto";
+                                await message.reply({
+                                    content: `👋 ${message.author}, volviste. Estuviste AFK durante **${duration}**. Ya retiré tu estado AFK.` ,
+                                    allowedMentions: { users: [message.author.id], repliedUser: false }
+                                }).catch(() => {});
             }
             for (const user of message.mentions.users.values()) {
                 if (user.bot || user.id === message.author.id) continue;
