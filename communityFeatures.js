@@ -2673,8 +2673,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
     }
     if (category === "security" && target === "security_center") {
       const panelRow = new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId("molly_dashboard_open_mod").setLabel("Acciones administrativas y seguridad").setEmoji("🛡️").setStyle(ButtonStyle.Primary),
-        new ButtonBuilder().setCustomId("molly_dash_open_role_management").setLabel("Gestión de roles y roles permanentes").setEmoji("🎭").setStyle(ButtonStyle.Secondary)
+        new ButtonBuilder().setCustomId("molly_dashboard_open_mod").setLabel("Acciones administrativas y seguridad").setEmoji("🛡️").setStyle(ButtonStyle.Primary)
       );
       return [categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), panelRow];
     }
