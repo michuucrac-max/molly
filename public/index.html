@@ -322,7 +322,7 @@
   }
 
   document.getElementById("refresh").addEventListener("click",refreshStatus);
-  document.getElementById("random-command")?.addEventListener("click",async(event)=>{const button=event.currentTarget;button.disabled=true;try{const r=await fetch("/api/public-status?refresh="+Date.now(),{cache:"no-store"});const data=await r.json();renderFeaturedCommand(data.featuredCommand);}catch{const root=document.getElementById("featured-command");if(root)root.textContent="No se pudo cargar otro comando. Inténtalo de nuevo.";}finally{button.disabled=false;}});
+  document.getElementById("random-command")?.addEventListener("click",async(event)=>{const button=event.currentTarget;button.disabled=true;try{const current=document.querySelector("#featured-command strong")?.textContent||"";const r=await fetch("/api/public-status?refresh="+Date.now()+"&exclude="+encodeURIComponent(current),{cache:"no-store"});const data=await r.json();renderFeaturedCommand(data.featuredCommand);}catch{const root=document.getElementById("featured-command");if(root)root.textContent="No se pudo cargar otro comando. Inténtalo de nuevo.";}finally{button.disabled=false;}});
   refreshStatus();loadDevelopers();observeReveals();
 
   setInterval(refreshStatus,30000);
