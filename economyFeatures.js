@@ -248,9 +248,9 @@ function inventoryText(u){const a=stacks(u);return a.length?a.map(s=>items[s.id]
 function shopEmbedFor(category="all"){
  const selected=Object.prototype.hasOwnProperty.call(ITEM_CATEGORY_LABELS,category)?category:"all";
  const listed=Object.entries(items).filter(([id,item])=>Number(item.price)>0&&(selected==="all"||economyItemCategory(id)===selected));
- const lines=listed.map(([id,item])=>item.emoji+" **"+item.name+"** — **"+fmt(item.price)+" Bolts** · "+item.rarity+"\\n"+String(item.description||"").slice(0,180));
- let description=lines.join("\\n\\n")||"No hay artículos disponibles en esta categoría.";
- if(listed.length>25)description+="\\n\\nSelecciona una categoría para ver artículos adicionales en el menú.";
+ const lines=listed.map(([id,item])=>item.emoji+" **"+item.name+"** — **"+fmt(item.price)+" Bolts** · "+item.rarity+"\n"+String(item.description||"").slice(0,180));
+ let description=lines.join("\n\n")||"No hay artículos disponibles en esta categoría.";
+ if(listed.length>25)description+="\n\nSelecciona una categoría para ver artículos adicionales en el menú.";
  return {embed:embed("🏪 Tienda de Molly · "+ITEM_CATEGORY_LABELS[selected],description.slice(0,3900)),listed,category:selected};
 }
 function shopComponentsFor(userId,category="all"){
