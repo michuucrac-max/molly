@@ -2813,7 +2813,7 @@ export const standaloneSettingSlashCommands = [
 ].map(([name,description]) => new SlashCommandBuilder()
   .setName(name)
   .setDescription(description)
-  .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+  .setDefaultMemberPermissions(name === "afk-embed" ? null : PermissionFlagsBits.ManageGuild)
   .toJSON());
 
 
