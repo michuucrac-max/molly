@@ -76,7 +76,7 @@ async function connect(client, guildId, cfg = settings(guildId)) {
 }
 function cleanText(content) {
   return String(content || "").replace(/<@!?[0-9]+>/g, " mención ").replace(/<@&[0-9]+>/g, " rol ")
-    .replace(/<# [0-9]+>/g, " canal ").replace(/https?:[^ ]+/gi, " enlace ")
+    .replace(/<#[0-9]+>/g, " canal ").replace(/https?:[^ ]+/gi, " enlace ")
     .replace(/[*_~|>#]/g, " ").replace(/\s+/g, " ").trim().slice(0, 300);
 }
 function chunks(text) {
