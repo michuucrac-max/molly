@@ -95,7 +95,7 @@ import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServe
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-0.43.47-astral-observatory-global-interactions";
+const BUILD_MARKER = "molly-0.43.48-observatory-dashboard-personal-slash";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set([
     "tts",
     ...interactionSlashCommands.map(command => String(command.name).toLowerCase())
