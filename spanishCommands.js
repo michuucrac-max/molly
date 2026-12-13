@@ -134,7 +134,7 @@ export function localizeSlashCommand(command) {
 }
 
 const PREFIX_COMMAND_NAMES_ES = {
-  ayuda:"help", panel:"dashboard", perfil:"profile", variables:"placeholders",
+  ayuda:"help", panel:"dashboard", perfil:"profile", variables:"placeholders", niveles:"rankup", "crear-embed":"embed", comunidad:"community", moderacion:"mod",
   diario:"daily", saldo:"balance", inventario:"inventory", trabajo:"work",
   minar:"mine", pescar:"fish", recolectar:"gather", tienda:"shop", comprar:"buy",
   vender:"sell", mercado:"market", "juego-palabras":"wordgame", "abrir-caja":"openbox",
@@ -150,10 +150,7 @@ const PREFIX_COMMAND_NAMES_ES = {
   "hacer-puchero":"pout", asentir:"nod", aplaudir:"clap", alegrarse:"happy",
   confundirse:"confused", asustarse:"scared", dormir:"sleep",
   "destacar-servidor":"bump", "recordatorio-bump":"recordatorio",
-  "limpiar-todo":"purgeall", limpiar:"purge", moderacion:"mod", "configurar-social":"social-config",
-  "probar-comunidad":"community-test", "rol-etiqueta":"tag-role", "rol-reaccion":"interactionrole",
-  "crear-embed":"embed", voz:"voice", invitaciones:"invites", postulaciones:"apply",
-  sugerencia:"suggestion", anonimo:"anonymous", configuracion:"config", "info-servidor":"server-info"
+  voz:"voice", "info-servidor":"server-info"
 };
 
 const PREFIX_SUBCOMMANDS_ES = {
@@ -178,6 +175,8 @@ export function normalizePrefixCommandName(value) {
 export function normalizePrefixArguments(commandName, args = []) {
   if (!Array.isArray(args) || !args.length) return args;
   const canonical=normalizePrefixCommandName(commandName);
+  const allowed = new Set(["rankup","embed","community","mod"]);
+  if (!allowed.has(canonical)) return args;
   const copy=[...args];
   copy[0]=PREFIX_SUBCOMMANDS_ES[String(copy[0]||"").toLowerCase()] || copy[0];
   return copy;
