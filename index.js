@@ -20,7 +20,7 @@ import {
 } from "discord.js";
 
 import express from "express";
-import { normalizeSpanishCommandInteraction } from "./spanishCommands.js";
+import { normalizeSpanishCommandInteraction, normalizePrefixCommandName, normalizePrefixArguments } from "./spanishCommands.js";
 import { mountWebPortal, recordServerBump, recordServerMetric, recordServerRegistration, recordWebsiteVisit } from "./webPortal.js";
 import { closeDatabase } from "./database.js";
 import { flushSocialStorage } from "./socialFeatures.js";
@@ -545,7 +545,7 @@ client.on(
         if (!message.author.bot && message.guild) {
             const activePrefix = getGuildPrefix(message.guild.id);
             const prefixParts = message.content.startsWith(activePrefix) ? message.content.slice(activePrefix.length).trim().split(/\s+/) : [];
-            const prefixCommand = prefixParts[0]?.toLowerCase() || "";
+            const prefixCommand = normalizePrefixCommandName(prefixParts[0]?.toLowerCase() || "");
 
             if (["mod","automod"].includes(prefixCommand)) {
                 await message.reply("La configuración de Molly se administra desde **/dashboard → Seguridad y moderación → Centro de seguridad y moderación**.").catch(()=>{});
@@ -600,9 +600,10 @@ client.on(
         // Economía: comandos propios, separados del sistema de lógica general.
         if (!message.author.bot && message.guild && message.content.startsWith(getGuildPrefix(message.guild.id))) {
             const economyContent = message.content.slice(getGuildPrefix(message.guild.id).length).trim().split(/\s+/);
-            const economyCommand = (economyContent.shift() || "").toLowerCase();
+            const economyCommand = normalizePrefixCommandName((economyContent.shift() || "").toLowerCase());
+            const economyArgs = normalizePrefixArguments(economyCommand, economyContent);
             if (["prefix","prefijo"].includes(economyCommand)) { await message.reply("⚙️ Para cambiar el prefijo usa **/prefix**."); return; }
-            try { if (await handleRacePrefix(message, economyCommand, economyContent)) return; if (await handleEconomyPrefix(message, economyCommand, economyContent)) return; }
+            try { if (await handleRacePrefix(message, economyCommand, economyArgs)) return; if (await handleEconomyPrefix(message, economyCommand, economyArgs)) return; }
             catch (error) { console.error("[MOLLY] Error en economía con prefijo:", error); await message.reply("❌ No pude completar esa acción económica.").catch(() => {}); return; }
         }
 
@@ -623,10 +624,9 @@ client.on(
         const parts =
             content.split(/\s+/);
 
-        const commandName =
-            parts.shift()?.toLowerCase();
+        const commandName = normalizePrefixCommandName(parts.shift()?.toLowerCase());
 
-        const args = parts;
+        const args = normalizePrefixArguments(commandName, parts);
 
         if (!commandName) return;
         try {
