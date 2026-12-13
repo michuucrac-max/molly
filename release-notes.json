@@ -739,5 +739,9 @@
   "0.43.30": {
     "title": "Comandos independientes y regreso AFK",
     "description": "• Se retiraron los comandos /dashboard, /panel y /set de Discord.\\n• Los accesos de configuración ahora son comandos Slash independientes, sin subcomandos agrupados, y conservan sus menús interactivos por función.\\n• Los nuevos comandos están localizados al español.\\n• Al volver de AFK, Molly menciona a la persona y muestra cuánto tiempo estuvo ausente, con días, horas y minutos."
+  },
+  "0.43.31": {
+    "title": "Sincronización de comandos dentro de los límites de Discord",
+    "description": "• Se separan los comandos personales globales de los comandos administrativos publicados por servidor.\\n• Se evita superar el límite de 100 comandos globales de Discord.\\n• Se verifica la sincronización de ambos catálogos y se informa cuántos comandos se publicaron."
   }
 }
