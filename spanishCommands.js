@@ -180,7 +180,7 @@ const PREFIX_COMMAND_NAMES_ES = {
   "hacer-puchero":"pout", asentir:"nod", aplaudir:"clap", alegrarse:"happy",
   confundirse:"confused", asustarse:"scared", dormir:"sleep", acurrucarse:"cuddle", "dar-mano":"handhold",
   "destacar-servidor":"bump", "recordatorio-bump":"recordatorio", "recompensa-monedas":"coin-daily", "clasificacion-economia":"coin-leaderboard",
-  voz:"voice", volver:"back", "info-servidor":"server-info", "mision":"crime", "travesura":"prank", "encargo":"courier", "boveda":"vault", "museo":"museum"
+  voz:"voice", volver:"back", "info-servidor":"server-info", "ajustes-embed-afk":"afk-embed", "mision":"crime", "travesura":"prank", "encargo":"courier", "boveda":"vault", "museo":"museum"
 };
 
 const PREFIX_SUBCOMMANDS_ES = {
