@@ -544,6 +544,15 @@ client.on(
             catch (error) { console.error("[MOLLY][AUTOMOD] Error procesando mensaje:", error); }
         }
 
+        // El TTS personal se procesa antes que las automatizaciones que pueden finalizar el evento.
+        try {
+            if (await handleTtsMessage(message)) return;
+        } catch (error) {
+            console.error("[MOLLY][TTS] Error procesando el mensaje:", error);
+            await message.reply("No pude procesar tu mensaje de TTS. Inténtalo nuevamente.").catch(() => {});
+            return;
+        }
+
         // Registrar interacciones publicadas por otros bots antes de ignorar sus mensajes.
         if (message.author.bot) {
             try { recordExternalInteraction(message); }
@@ -558,7 +567,6 @@ client.on(
             if (multiServerHandled) return;
             const serverToolsHandled = await handleServerToolsMessage(message);
             if (serverToolsHandled) return;
-            await handleTtsMessage(message).catch(error => console.error("[MOLLY][TTS] Error leyendo el mensaje:", error));
             const communityMessageHandled = await handleCommunityMessage(message);
             if (communityMessageHandled) return;
             await handleBumpMessage(message, recordServerBump);
