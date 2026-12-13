@@ -743,5 +743,9 @@
   "0.43.31": {
     "title": "Sincronización de comandos dentro de los límites de Discord",
     "description": "• Se separan los comandos personales globales de los comandos administrativos publicados por servidor.\\n• Se evita superar el límite de 100 comandos globales de Discord.\\n• Se verifica la sincronización de ambos catálogos y se informa cuántos comandos se publicaron."
+  },
+  "0.43.32": {
+    "title": "Documentación renovada y comando aleatorio completo",
+    "description": "• Se actualiza el manual y la información pública para reflejar los comandos independientes de Discord; se eliminan las instrucciones antiguas de /panel y /set.\\n• La página principal muestra un solo comando aleatorio en lugar de una lista completa.\\n• El botón «Otro comando» elige una opción del catálogo real de comandos globales y de los servidores donde Molly está instalada.\\n• Se actualizan los estados rotativos para dejar de mencionar comandos retirados."
   }
 }
