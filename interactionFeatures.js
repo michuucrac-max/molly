@@ -594,8 +594,8 @@ export async function handleInteractionFeatureButton(i){
  if(i.customId.startsWith("molly_interact:")){
   const [,action,originalId,targetId]=i.customId.split(":");
   if(i.user.id!==targetId){await i.reply({content:"Este botón es para la persona que recibió la interacción.",ephemeral: i.context !== 1});return true;}
-  const urls=(catalog.actions?.[action]?.links||[]).filter(validUrl);
-  if(!urls.length){await i.reply({content:"No hay GIF disponibles para esta acción.",ephemeral: i.context !== 1});return true;}
+  const urls=await getActionGifUrls(i.client,action);
+  if(!urls.length){await i.reply({content:"No hay GIF disponibles para esta acción. Molly revisó el historial de la biblioteca.",ephemeral: i.context !== 1});return true;}
   // Acknowledge before converting the media so Discord does not expire the button interaction.
   await i.deferReply();
   const media=await prepareInteractionMedia(pick(urls)).catch(error=>{console.error("[MOLLY][GIF] No se pudo preparar la respuesta:",error.message);return null;});
