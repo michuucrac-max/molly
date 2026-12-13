@@ -4511,7 +4511,7 @@ export async function handleDashboardInteraction(interaction) {
     const destination=group==="roles"?"roles":"security";
     await interaction.update({
       embeds:[dashboardEmbed(destination,interaction.guild.id)],
-      components:dashboardRows(interaction.guild.id,destination,group+":"+selected)
+      components:dashboardRows(interaction.guild.id,destination,destination==="roles"?selected:group+":"+selected)
     });
     return true;
   }
