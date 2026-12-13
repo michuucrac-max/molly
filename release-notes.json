@@ -1,4 +1,8 @@
 {
+  "0.43.43": {
+    "title": "Web minimalista y navegación simplificada",
+    "description": "• Se simplifica la página principal con una presentación más limpia, menos secciones y tarjetas más discretas.\\n• Se retiran Social y Radio Molly de la navegación pública; la antigua ruta Social vuelve a la página principal.\\n• Se elimina el reproductor de Radio Molly y su acceso flotante.\\n• La página principal deja de mostrar partículas, fondos estacionales, brillos y animaciones decorativas.\\n• Se conserva el dashboard, la documentación, el estado del servicio, el directorio de servidores y las funciones del bot."
+  },
   "0.43.42": {
     "title": "IDs numéricos, prefijos por servidor y estados cósmicos",
     "description": "• Cada objeto de la economía recibe un ID numérico estable, visible en tienda e inventario. buy, sell y use aceptan el número o el nombre/alias del objeto (por ejemplo: buy pico, buy picota y buy pikaxe).\\n• Los selectores Slash de compra y uso muestran IDs numéricos.\\n• Todos los comandos de prefijo usan automáticamente el prefijo personalizado configurado en cada servidor; los mensajes directos conservan m;. Se corrige la validación de espacios al cambiar el prefijo.\\n• Los estados rotativos de Molly ahora se centran en el espacio, las nebulosas, las estrellas y las galaxias; se actualiza también la versión de migración del catálogo guardado."
