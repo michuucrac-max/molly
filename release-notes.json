@@ -723,5 +723,9 @@
   "0.43.26": {
     "title": "Panel de seguridad corregido y ajustes de instalación",
     "description": "• Se corrige el panel de Protección automática: ahora respeta el máximo de cinco filas de componentes de Discord y conserva todos sus controles.\n• La opción para alternar la protección del staff se encuentra en el selector superior y actualiza el estado del panel correctamente.\n• Las respuestas efímeras de moderación utilizan MessageFlags, evitando el aviso de API obsoleta.\n• PostgreSQL normaliza explícitamente los modos SSL heredados a verify-full, manteniendo el comportamiento de verificación actual.\n• Se autoriza de forma específica el script de instalación de ffmpeg-static 5.3.0 para que pueda preparar su binario.\n• Se actualizan el manual de documentación y la versión del proyecto."
+  },
+  "0.43.27": {
+    "title": "Sección Roles independiente y español completo",
+    "description": "• Se crea una categoría independiente Roles, separada de CAPTCHA, en los dashboards de Discord y web.\n• La sección reúne roles por reacción, por etiqueta del servidor y por actividad, además de autorroles y roles permanentes.\n• Se documenta la asignación de roles a una persona o a todos los miembros administrables mediante /roles añadir y la retirada individual o masiva mediante /roles quitar.\n• Los nombres visibles de comandos Slash y comandos globales se publican en español; Molly normaliza los nombres recibidos para conservar sus controladores internos.\n• Se incorporan alias en español para comandos de prefijo de uso personal, economía e interacciones sociales.\n• Los estados rotativos del bot pasan a un catálogo en español y se migran sobre la configuración anterior de PostgreSQL al iniciar.\n• Se actualizan la guía de ayuda, la documentación web, el manual servido y el README."
   }
 }
