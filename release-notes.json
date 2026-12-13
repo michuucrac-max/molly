@@ -1,4 +1,8 @@
 {
+  "0.43.37": {
+    "title": "Interacciones globales con nombres en inglés",
+    "description": "• Se publican todas las acciones sociales como comandos Slash globales con sus nombres originales en inglés: /hug, /pat, /happy, /facepalm y el resto del catálogo.\\n• Las acciones personales /cry, /sleep, /happy y /confused no solicitan destinatario; las demás incluyen la opción user.\\n• Se conservan las interacciones con prefijo m; usando sus nombres en inglés y respondiendo al mensaje de la persona destinataria.\\n• Se actualizan el README y el manual web con el catálogo completo."
+  },
   "0.43.18": {
     "title": "Pruebas de comunidad y creación rápida del embed de bienvenida",
     "description": "• Se incorpora /community test event al comando principal de Comunidad, además del alias /community-test.\\n• El creador de bienvenida ya no pide nombre de plantilla: solicita directamente los campos y vincula el embed al evento al terminar.\\n• Las siguientes creaciones actualizan la misma plantilla de bienvenida, evitando acumular copias en la biblioteca."
