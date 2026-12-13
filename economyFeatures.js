@@ -45,7 +45,19 @@ const defaultItems={
  bag_upgrade_kit:{name:"Kit de mejora de bolsa",emoji:"🎒",price:650,sell:130,rarity:"Raro",description:"Materiales para ampliar tu bolsa de explorador."},
  lucky_bait:{name:"Cebo brillante",emoji:"✨",price:260,sell:55,rarity:"Poco común",description:"Atrae peces poco comunes durante un rato."},
  glow_bait:{name:"Cebo lunar",emoji:"🌙",price:420,sell:90,rarity:"Raro",description:"Un cebo que ilumina las aguas profundas."},
- supply_crate:{name:"Caja de suministros",emoji:"🎁",price:0,sell:90,rarity:"Especial",description:"Una caja que puede aparecer durante tus actividades."}
+ supply_crate:{name:"Caja de suministros",emoji:"🎁",price:0,sell:90,rarity:"Especial",description:"Una caja que puede aparecer durante tus actividades."},
+ sakura_hairpin:{name:"Horquilla de sakura",emoji:"🌸",price:980,sell:240,rarity:"Raro",category:"cosmetics",description:"Un accesorio floral de edición especial."},
+ starry_background:{name:"Fondo de cielo estrellado",emoji:"🌌",price:2400,sell:600,rarity:"Épico",category:"cosmetics",description:"Un fondo nocturno para una colección distinguida."},
+ festival_bento:{name:"Bento del festival",emoji:"🍱",price:360,sell:90,rarity:"Poco común",category:"consumables",description:"Aumenta un 20% las recompensas en Bolts durante 30 minutos."},
+ lucky_tea:{name:"Té de la fortuna",emoji:"🍵",price:520,sell:130,rarity:"Raro",category:"consumables",description:"Mejora temporalmente la posibilidad de encontrar objetos benditos."},
+ expedition_pass:{name:"Pase de expedición",emoji:"🎟️",price:760,sell:180,rarity:"Raro",category:"consumables",description:"Reduce cinco minutos los enfriamientos activos."},
+ silk_thread:{name:"Hilo de seda",emoji:"🧵",price:110,sell:55,rarity:"Común",category:"materials",description:"Un hilo fino utilizado para confeccionar accesorios."},
+ starlight_shard:{name:"Esquirla estelar",emoji:"🌠",price:0,sell:175,rarity:"Raro",category:"materials",description:"Un fragmento luminoso que conserva energía celeste."},
+ moon_dust:{name:"Polvo lunar",emoji:"🌙",price:140,sell:70,rarity:"Poco común",category:"materials",description:"Polvo brillante recogido durante las expediciones nocturnas."},
+ enchanted_wood:{name:"Madera encantada",emoji:"🪵",price:130,sell:65,rarity:"Poco común",category:"materials",description:"Madera ligera con una tenue esencia mágica."},
+ moon_lantern:{name:"Farol de luna",emoji:"🏮",price:0,sell:620,rarity:"Épico",category:"collectibles",description:"Un farol artesanal que guarda el brillo de la luna."},
+ fox_mask:{name:"Máscara kitsune",emoji:"🦊",price:0,sell:850,rarity:"Épico",category:"collectibles",description:"Una máscara tradicional inspirada en los espíritus zorro."},
+ lunar_profile_frame:{name:"Marco de noche lunar",emoji:"🌙",price:0,sell:1100,rarity:"Legendario",category:"cosmetics",description:"Un marco de perfil de edición legendaria."}
 };
 function readLocal(file,fallback){try{return {...fallback,...JSON.parse(fs.readFileSync(file,"utf8"))};}catch{return structuredClone(fallback);}}
 async function loadDocument(key,file,fallback){
@@ -108,10 +120,119 @@ async function persistDocument(key,file,value){
 }
 async function save(){await persistDocument("economy-state.json",STATE_PATH,state);}
 if(legacyWalletsChanged||!state.globalMigrationSavedAt){state.globalMigrationSavedAt=Date.now();await save();}
+let economyCatalogueChanged=false;
+for(const [id,definition] of Object.entries(defaultItems)){if(!items[id]){items[id]={...definition};economyCatalogueChanged=true;}}
+if(economyCatalogueChanged)await persistDocument("economy-items.json",ITEMS_PATH,items);
 async function saveConfig(){await persistDocument("economy-config.json",CONFIG_PATH,config);}
 function guild(g){state.guilds[g]||={users:{},marketChannelId:null,market:null,lastMarketCheck:0};return state.guilds[g];}
-function user(g,u){state.globalUsers ||= {};state.globalUsers[u]||={coins:350,inventory:{},cooldowns:{},dailyAt:0,stats:{jobs:0,mined:0,fished:0,gathered:0,crimes:0,sold:0,dailyClaims:0}};const x=state.globalUsers[u];x.userId=String(u);x.jobReapplyAt=Number(x.jobReapplyAt)||0;x.discordIdentity||=null;x.coins=Number.isFinite(Number(x.coins))?Number(x.coins):350;x.inventory||={};x.cooldowns||={};x.dailyAt=Number(x.dailyAt)||0;x.stats||={};x.stats.jobs??=0;x.stats.mined??=0;x.stats.fished??=0;x.stats.gathered??=0;x.stats.archery??=0;x.stats.crimes??=0;x.stats.sold??=0;x.stats.dailyClaims??=0;x.job??=null;x.jobExpired??=false;x.upgrades||={};x.upgrades.rodLevel??=0;x.upgrades.bowLevel??=0;x.boosts||={};return x;}
+function user(g,u){state.globalUsers ||= {};state.globalUsers[u]||={coins:350,inventory:{},cooldowns:{},dailyAt:0,stats:{jobs:0,mined:0,fished:0,gathered:0,crimes:0,sold:0,dailyClaims:0}};const x=state.globalUsers[u];x.userId=String(u);x.jobReapplyAt=Number(x.jobReapplyAt)||0;x.discordIdentity||=null;x.coins=Number.isFinite(Number(x.coins))?Number(x.coins):350;x.inventory||={};x.cooldowns||={};x.dailyAt=Number(x.dailyAt)||0;x.stats||={};x.stats.jobs??=0;x.stats.mined??=0;x.stats.fished??=0;x.stats.gathered??=0;x.stats.archery??=0;x.stats.crimes??=0;x.stats.sold??=0;x.stats.dailyClaims??=0;x.job??=null;x.jobExpired??=false;x.upgrades||={};x.upgrades.rodLevel??=0;x.upgrades.bowLevel??=0;x.boosts||={};x.bank=Math.max(0,Math.min(BANK_LIMIT,Number(x.bank)||0));x.bankHistory=Array.isArray(x.bankHistory)?x.bankHistory:[];x.missions||={};x.collections||={claimed:[]};x.collections.claimed||=[];x.stats.crafted??=0;x.stats.missionClaims??=0;refreshMissionPeriods(x);return x;}
 const fmt=n=>Number(n).toLocaleString("es-CO");
+
+const BANK_LIMIT=1000000000;
+const CRAFTING_RECIPES={
+ moon_lantern:{output:"moon_lantern",materials:{moon_dust:2,enchanted_wood:1,crystal_shard:2},cost:350},
+ fox_mask:{output:"fox_mask",materials:{silk_thread:2,blue_flower:1,moonstone:1},cost:700},
+ lunar_profile_frame:{output:"lunar_profile_frame",materials:{starlight_shard:3,ancient_gem:1,silver_ore:2},cost:1600}
+};
+const ITEM_CATEGORY_LABELS={all:"Todos",tools:"Herramientas",consumables:"Consumibles",cosmetics:"Personalización",materials:"Materiales",collectibles:"Coleccionables",crates:"Cajas"};
+const ITEM_CATEGORY_MAP={
+ tools:["rusty_pickaxe","willow_rod","canvas_bag","astral_bow","rod_upgrade_kit","pickaxe_upgrade_kit","bag_upgrade_kit","bow_upgrade_kit"],
+ consumables:["lucky_bait","glow_bait","focus_charm","festival_bento","lucky_tea","expedition_pass"],
+ cosmetics:["sakura_hairpin","starry_background","lunar_profile_frame"],
+ materials:["copper_ore","silver_ore","gold_ore","crystal_shard","iron_ingot","forest_herb","silk_thread","starlight_shard","moon_dust","enchanted_wood","rune_fragment"],
+ collectibles:["lucky_charm","ancient_gem","target_medal","moonstone","river_fish","river_trout","golden_koi","silver_salmon","crystal_carp","moon_jelly","star_whale","sealed_letter","starlight_relic","cracked_crown","blue_flower","honey_bread","parcel","moon_lantern","fox_mask"],
+ crates:["mystery_crate","supply_crate"]
+};
+function economyItemCategory(id){
+ const item=items[id];
+ if(item?.category&&ITEM_CATEGORY_LABELS[item.category])return item.category;
+ for(const [category,ids] of Object.entries(ITEM_CATEGORY_MAP))if(ids.includes(id))return category;
+ return item?.price>0?"tools":"materials";
+}
+function economyLocalDate(){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+ const v=Object.fromEntries(parts.map(x=>[x.type,x.value]));
+ return v.year+"-"+v.month+"-"+v.day;
+}
+function economyLocalWeek(){
+ const [y,m,d]=economyLocalDate().split("-").map(Number);
+ const date=new Date(Date.UTC(y,m-1,d));
+ date.setUTCDate(date.getUTCDate()-((date.getUTCDay()+6)%7));
+ return date.toISOString().slice(0,10);
+}
+function createMissionSet(period,weekly=false){
+ const tasks=weekly?[
+  {id:"activity",label:"Completa 10 actividades",target:10,progress:0},
+  {id:"craft",label:"Fabrica 2 objetos",target:2,progress:0},
+  {id:"sell",label:"Vende 4 objetos",target:4,progress:0},
+  {id:"work",label:"Completa 3 turnos de trabajo",target:3,progress:0}
+ ]:[
+  {id:"activity",label:"Completa 2 actividades",target:2,progress:0},
+  {id:"sell",label:"Vende 1 objeto",target:1,progress:0},
+  {id:"work",label:"Completa 1 turno de trabajo",target:1,progress:0}
+ ];
+ return {period,claimed:false,tasks};
+}
+function refreshMissionPeriods(u){
+ u.missions||={};
+ const day=economyLocalDate(),week=economyLocalWeek();
+ if(u.missions.daily?.period!==day)u.missions.daily=createMissionSet(day,false);
+ if(u.missions.weekly?.period!==week)u.missions.weekly=createMissionSet(week,true);
+}
+function recordMissionProgress(u,type,amount=1){
+ refreshMissionPeriods(u);
+ for(const period of [u.missions.daily,u.missions.weekly]){
+  const task=period.tasks.find(x=>x.id===type);
+  if(task)task.progress=Math.min(task.target,(Number(task.progress)||0)+amount);
+ }
+}
+function missionSetText(label,period){
+ const rows=period.tasks.map(t=>(t.progress>=t.target?"✅":"▫️")+" "+t.label+" — **"+Math.min(t.progress,t.target)+"/"+t.target+"**").join("\n");
+ const complete=period.tasks.every(t=>t.progress>=t.target);
+ return "**"+label+"**\n"+rows+"\nRecompensa: **"+fmt(label==="Diarias"?420:2200)+" Bolts**"+(complete&&!period.claimed?" · Lista para reclamar":"");
+}
+function claimMissionReward(u,kind){
+ refreshMissionPeriods(u);
+ if(!["daily","weekly"].includes(kind))return "Selecciona una misión diaria o semanal.";
+ const period=u.missions[kind];
+ if(period.claimed)return "Ya reclamaste la recompensa de este periodo.";
+ if(!period.tasks.every(t=>t.progress>=t.target))return "Todavía no completaste todos los objetivos.";
+ period.claimed=true;
+ const amount=kind==="daily"?420:2200,id=kind==="daily"?"moon_dust":"starlight_shard";
+ u.coins+=amount;add(u,id);u.stats.missionClaims=(Number(u.stats.missionClaims)||0)+1;
+ return "🎉 Recompensa "+(kind==="daily"?"diaria":"semanal")+" recibida: **"+fmt(amount)+" Bolts** y "+items[id].emoji+" **"+items[id].name+"**.";
+}
+function blackMarketPrice(id){
+ const fixed={mystery_crate:850,moonstone:720,lucky_charm:900,starlight_relic:2500,cracked_crown:3600,moon_lantern:1650,fox_mask:2100,lunar_profile_frame:3200,starry_background:2900,sakura_hairpin:1350};
+ return fixed[id]??Math.max(300,Math.round((Number(items[id]?.sell)||250)*1.65));
+}
+function economyRewardMultiplier(u){return Number(u?.boosts?.rewardUntil||0)>Date.now()?1.2:1;}
+function useEconomyItem(u,id){
+ if(!["festival_bento","lucky_tea","expedition_pass"].includes(id)||!take(u,id,"normal"))return "No tienes ese consumible disponible en tu inventario.";
+ u.boosts||={};
+ if(id==="festival_bento"){u.boosts.rewardUntil=Math.max(Date.now(),Number(u.boosts.rewardUntil)||0)+30*60*1000;return "🍱 Bento activado: +20% de Bolts durante 30 minutos.";}
+ if(id==="lucky_tea"){u.boosts.luckUntil=Math.max(Date.now(),Number(u.boosts.luckUntil)||0)+30*60*1000;return "🍵 Té de la fortuna activado: mejores posibilidades de hallar objetos benditos durante 30 minutos.";}
+ for(const key of ["work","mine","fish","gather","archery","crime"])if(u.cooldowns[key])u.cooldowns[key]=Math.max(0,Number(u.cooldowns[key])-5*60*1000);
+ return "🎟️ Pase de expedición utilizado: redujiste cinco minutos los enfriamientos activos.";
+}
+function collectionReport(u){
+ const sets=[
+  {id:"minerals",name:"Colección minera",items:["copper_ore","silver_ore","gold_ore","ancient_gem"],reward:650},
+  {id:"waters",name:"Habitantes del agua",items:["river_fish","river_trout","silver_salmon","golden_koi"],reward:700},
+  {id:"forest",name:"Jardín encantado",items:["forest_herb","blue_flower","moonstone"],reward:550}
+ ];
+ u.collections||={claimed:[]};u.collections.claimed||=[];
+ const lines=[];let gained=0;
+ for(const set of sets){
+  const owned=set.items.filter(id=>count(u,id)>0).length,complete=owned===set.items.length;
+  lines.push((complete?"🌟":"▫️")+" **"+set.name+"** — "+owned+"/"+set.items.length);
+  if(complete&&!u.collections.claimed.includes(set.id)){u.collections.claimed.push(set.id);u.coins+=set.reward;gained+=set.reward;}
+ }
+ if(gained)lines.push("\n🏆 Nuevas colecciones: bonificación de **"+fmt(gained)+" Bolts**.");
+ lines.push("\nCada conjunto se recompensa una sola vez y conserva tus objetos.");
+ return lines.join("\n");
+}
+
 const conditionName=c=>c==="blessed"?" ✨ Bendito":c==="cursed"?" ☠️ Maldito":"";
 const price=(n,c)=>Math.round(n*(c==="blessed"?1.35:c==="cursed"?0.65:1));
 function count(u,id){return (u.inventory[id]||[]).reduce((a,s)=>a+s.amount,0);}
@@ -169,6 +290,9 @@ function chooseReward(session,u){
  if(session.type==="mine"){const level=Math.max(0,Math.min(3,Number(u?.upgrades?.pickaxeLevel)||0));if(r<.05+level*.055)return ["silver_ore","gold_ore","crystal_shard","ancient_gem"][Math.min(3,Math.floor(Math.random()*(1+level)))];}
   if(session.type==="archery"){const level=Math.max(0,Math.min(3,Number(u?.upgrades?.bowLevel)||0));const boosted=Number(u?.boosts?.archeryUntil||0)>Date.now();if(r<.05+level*.05+(boosted?0.12:0))return Math.random()<0.55?"rune_fragment":"target_medal";}
  if(session.type==="gather"&&r<.05+(Number(u?.upgrades?.bagLevel)||0)*.05)return Math.random()<.5?"forest_herb":"moonstone";
+ if(session.type==="mine"&&r<.12)return "starlight_shard";
+ if(session.type==="gather"&&r<.22)return ["silk_thread","enchanted_wood","moon_dust"][Math.floor(Math.random()*3)];
+ if(Number(u?.boosts?.luckUntil||0)>Date.now()&&r<.30)return ["ancient_gem","starlight_relic","cracked_crown","moonstone"][Math.floor(Math.random()*4)];
  if(session.type==="fish"){
   const boosted=Number(u?.boosts?.fishUntil||0)>Date.now();
   const rod=Math.max(0,Math.min(3,Number(u?.upgrades?.rodLevel)||0));
