@@ -2936,10 +2936,6 @@ export async function registerDashboard(client) {
     if (globalCommands.length > 100) {
       throw new Error("El catálogo personal supera el límite global de Discord: "+globalCommands.length+"/100.");
     }
-    if (guildCommands.length > 100) {
-      throw new Error("El catálogo administrativo supera el límite por servidor de Discord: "+guildCommands.length+"/100. Hay que retirar duplicados o comandos obsoletos antes de sincronizar.");
-    }
-
     const globalRoute = Routes.applicationCommands(client.user.id);
     await rest.put(globalRoute, { body: globalCommands });
     const publishedGlobal = await rest.get(globalRoute);
@@ -2949,6 +2945,10 @@ export async function registerDashboard(client) {
     const unexpectedGlobal = [...publishedGlobalNames].filter(name => !expectedGlobalNames.has(name));
     if (missingGlobal.length || unexpectedGlobal.length) {
       throw new Error("Verificación global incorrecta. Faltan: "+missingGlobal.join(", ")+"; sobran: "+unexpectedGlobal.join(", "));
+    }
+
+    if (guildCommands.length > 100) {
+      throw new Error("Los comandos personales globales quedaron publicados y verificados, pero el catálogo administrativo supera el límite por servidor de Discord: "+guildCommands.length+"/100. Se requiere depurar el catálogo administrativo antes de sincronizarlo.");
     }
 
     // Publica el catálogo de administración en cada servidor donde está Molly.
