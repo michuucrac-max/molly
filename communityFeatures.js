@@ -2910,14 +2910,25 @@ export async function registerDashboard(client) {
     ]);
     // Discord admite como máximo 100 comandos globales y 100 por servidor.
     // Solo se publican comandos de servidor; el catálogo global personal se limpia.
-    const globalCommands = activeCommands
-      .filter(command => globalCommandNames.has(String(command.name).toLowerCase()))
-      .map(command => ({
-        ...localizeSlashCommand(command),
-        default_member_permissions: null,
-        integration_types: [0, 1],
-        contexts: [0, 1, 2]
-      }));
+    const personalCommandCatalog = [...ttsSlashCommands, ...interactionSlashCommands]
+      .map(command => structuredClone(command));
+    const personalNames = personalCommandCatalog.map(command => String(command.name || "").toLowerCase());
+    const missingPersonalDefinitions = [...globalCommandNames].filter(name => !personalNames.includes(name));
+    if (missingPersonalDefinitions.length) {
+      throw new Error("Faltan definiciones del catálogo personal global: " + missingPersonalDefinitions.join(", "));
+    }
+    const duplicatePersonalNames = [...new Set(personalNames.filter((name, index) => personalNames.indexOf(name) !== index))];
+    if (duplicatePersonalNames.length) {
+      throw new Error("Hay comandos personales globales duplicados: " + duplicatePersonalNames.join(", "));
+    }
+    // Los comandos personales conservan sus nombres y opciones canónicos en inglés.
+    // No pasar por localizeSlashCommand: ese traductor cambia /hug a /abrazar, etc.
+    const globalCommands = personalCommandCatalog.map(command => ({
+      ...command,
+      default_member_permissions: null,
+      integration_types: [0, 1],
+      contexts: [0, 1, 2]
+    }));
     const guildCommands = activeCommands
       .filter(command => !globalCommandNames.has(String(command.name).toLowerCase()))
       .map(command => ({
