@@ -4,6 +4,7 @@ import { Readable } from "node:stream";
 import { EdgeTTS } from "node-edge-tts";
 import {
   EmbedBuilder,
+  SlashCommandBuilder,
   PermissionFlagsBits,
   ChannelType
 } from "discord.js";
@@ -43,6 +44,25 @@ const languages = [
   { name: "Français", value: "fr-FR" },
   { name: "Deutsch", value: "de-DE" }
 ];
+
+
+const ttsCommand = new SlashCommandBuilder()
+  .setName("tts")
+  .setDescription("Configura tu lector de voz personal de Molly.")
+  .setIntegrationTypes(0)
+  .setContexts(0)
+  .addSubcommand(command => command.setName("enable").setDescription("Activa tu TTS personal."))
+  .addSubcommand(command => command.setName("disable").setDescription("Desactiva tu TTS personal."))
+  .addSubcommand(command => command.setName("language").setDescription("Elige el idioma de tu voz.")
+    .addStringOption(option => option.setName("idioma").setDescription("Idioma que utilizará Molly.").setRequired(true)
+      .addChoices(...languages.map(language => ({ name: language.name, value: language.value })))))
+  .addSubcommand(command => command.setName("voice").setDescription("Elige el tipo de voz.")
+    .addStringOption(option => option.setName("voz").setDescription("Tipo de voz que utilizará Molly.").setRequired(true)
+      .addChoices({ name: "Femenina", value: "female" }, { name: "Masculina", value: "male" }, { name: "Grave", value: "deep" })))
+  .addSubcommand(command => command.setName("status").setDescription("Consulta tu configuración de TTS."))
+  .addSubcommand(command => command.setName("test").setDescription("Reproduce una prueba en tu canal de voz."));
+
+export const ttsSlashCommands = [ttsCommand.toJSON()];
 
 const voiceTypes = [
   { name: "Femenina", value: "female" },
@@ -316,6 +336,68 @@ export async function handleTtsMessage(message) {
     message.reply("No pude reproducir tu mensaje con TTS: " + error.message).catch(() => {});
   });
   return true;
+}
+
+
+export async function handleTtsSlash(interaction) {
+  if (!interaction?.isChatInputCommand?.() || interaction.commandName !== "tts") return false;
+  if (!interaction.guild) {
+    await interaction.reply({ content: "El TTS funciona dentro de un servidor y utiliza el canal de voz al que estás conectado.", ephemeral: true });
+    return true;
+  }
+  const prefs = settings(interaction.user.id);
+  const action = interaction.options.getSubcommand();
+  if (action === "enable") {
+    prefs.enabled = true;
+    await save();
+    await interaction.reply({ content: "Tu TTS personal está activado. Entra a un canal de voz y escribe **diga: tu texto** para que Molly lo lea.", ephemeral: true });
+    return true;
+  }
+  if (action === "disable") {
+    prefs.enabled = false;
+    for (const queue of queues.values()) queue.items = queue.items.filter(job => job.userId !== interaction.user.id);
+    await save();
+    await interaction.reply({ content: "Tu TTS personal está desactivado. Tus preferencias de idioma y voz se conservaron.", ephemeral: true });
+    return true;
+  }
+  if (action === "language") {
+    prefs.language = interaction.options.getString("idioma", true);
+    await save();
+    await interaction.reply({ content: "El idioma de tu TTS se guardó correctamente: **" + languageLabel(prefs.language) + "**.", ephemeral: true });
+    return true;
+  }
+  if (action === "voice") {
+    prefs.voice = interaction.options.getString("voz", true);
+    await save();
+    await interaction.reply({ content: "La voz de tu TTS se guardó correctamente: **" + voiceLabel(prefs.voice) + "**.", ephemeral: true });
+    return true;
+  }
+  if (action === "status") {
+    await interaction.reply({ embeds: [embed("Tu configuración de TTS", statusText(prefs))], ephemeral: true });
+    return true;
+  }
+  if (action === "test") {
+    if (!prefs.enabled) {
+      await interaction.reply({ content: "Primero activa tu TTS con **/tts enable**.", ephemeral: true });
+      return true;
+    }
+    const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+    const voiceChannelId = member?.voice?.channelId;
+    if (!voiceChannelId) {
+      await interaction.reply({ content: "Entra a un canal de voz antes de probar el TTS.", ephemeral: true });
+      return true;
+    }
+    await interaction.reply({ content: "Enviando una prueba de voz a <#" + voiceChannelId + ">.", ephemeral: true });
+    void enqueueSpeech(interaction.client, interaction.guild.id, {
+      userId: interaction.user.id, voiceChannelId,
+      text: "Esta es una prueba de tu voz de Molly.", prefs: { ...prefs }
+    }).catch(error => {
+      console.warn("[MOLLY][TTS] Slash test failed:", error.message);
+      interaction.followUp({ content: "No pude reproducir la prueba: " + error.message, ephemeral: true }).catch(() => {});
+    });
+    return true;
+  }
+  return false;
 }
 
 export async function handleTtsPrefix(message, command, args = []) {
