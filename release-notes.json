@@ -819,5 +819,9 @@
   "0.43.50": {
     "title": "TTS con comandos Slash y fondo del observatorio global",
     "description": "• TTS vuelve a estar disponible como comando Slash global de servidor: /tts enable, /tts disable, /tts language, /tts voice, /tts status y /tts test. Las preferencias siguen siendo personales por usuario y se conservan los alias con prefijo.\\n• El fondo del observatorio se aplica desde la capa raíz del documento para mantenerlo visible de forma uniforme en todas las páginas públicas.\\n• Se actualizan la documentación, el identificador de compilación y la versión."
+  },
+  "0.43.51": {
+    "title": "TTS automático y estabilidad de voz",
+    "description": "• Al activar /tts enable, Molly lee automáticamente los mensajes de texto normales del usuario cuando está conectado a un canal de voz. Ya no hace falta escribir diga:.\\n• Los comandos con prefijo no se leen en voz alta. Se mantiene la activación individual, el idioma y la voz elegidos por cada usuario.\\n• Se amplió el tiempo de espera de síntesis de voz y se añadió un segundo intento cuando el proveedor interrumpe la generación con un error de operación abortada.\\n• Se evita responder en el canal de texto con errores técnicos por cada mensaje que no pudo sintetizarse."
   }
 }
