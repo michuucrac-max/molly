@@ -247,17 +247,36 @@ const marriage=new SlashCommandBuilder().setName("wedding").setDescription("Moll
  .addSubcommand(s=>s.setName("accept").setDescription("Accept a pending proposal."))
  .addSubcommand(s=>s.setName("decline").setDescription("Decline a pending proposal."))
  .addSubcommand(s=>s.setName("status").setDescription("View your current wedding status."));
-// Solo se publican como comandos las acciones dirigidas a otra persona.
- // Las expresiones que se hacen por cuenta propia (llorar, sonreír, dormir, etc.)
- // permanecen como categorías internas de la biblioteca, pero no saturan Discord.
+// Todas las acciones sociales se publican como comandos Slash globales.
+// Las acciones personales no piden destinatario; las demás incluyen la opción user.
 const SELF_ACTIONS = new Set(["cry","sleep","happy","confused"]);
-// Cada acción social se publica como un comando Slash independiente.
-// Las acciones individuales no solicitan destinatario; las demás requieren usuario.
-const actionSlashCommands = Object.entries(ACTION_DEFINITIONS).map(([action,[label]]) => {
- const commandName = action;
+const ACTION_COMMAND_DESCRIPTIONS = {
+ hug:"Send a hug to another person.", kiss:"Send a kiss to another person.",
+ pat:"Give another person a head pat.", cuddle:"Cuddle with another person.",
+ slap:"Send a playful slap to another person.", handhold:"Hold hands with another person.",
+ bite:"Give another person a playful bite.", poke:"Poke another person.",
+ wave:"Wave to another person.", dance:"Dance with another person.",
+ blush:"Blush around another person.", cry:"Express that you're crying.",
+ smile:"Share a smile with another person.", bonk:"Give another person a playful bonk.",
+ cheer:"Cheer someone on.", laugh:"Laugh with another person.",
+ wink:"Wink at another person.", nom:"Share food with another person.",
+ love:"Send affection to another person.", boop:"Give another person a boop.",
+ comfort:"Comfort another person.", celebrate:"Celebrate with another person.",
+ salute:"Salute another person.", welcome:"Welcome another person.",
+ thank:"Thank another person.", highfive:"Give another person a high five.",
+ spin:"Spin around with another person.", carry:"Carry another person.",
+ feed:"Feed another person.", shrug:"Shrug with another person.",
+ facepalm:"Share a facepalm with another person.", stare:"Stare at another person.",
+ handshake:"Shake hands with another person.", fistbump:"Give another person a fist bump.",
+ nuzzle:"Nuzzle another person.", pout:"Pout with another person.",
+ nod:"Nod to another person.", clap:"Clap with another person.",
+ happy:"Share a happy moment.", confused:"Show that you're confused.",
+ scared:"Show that you're scared with another person.", sleep:"Show that you're going to sleep."
+};
+const actionSlashCommands = Object.entries(ACTION_DEFINITIONS).map(([action]) => {
  const builder = new SlashCommandBuilder()
-  .setName(commandName)
-  .setDescription((SELF_ACTIONS.has(action) ? "Personal action: " : "Send an interaction to another person: ") + label.toLowerCase())
+  .setName(action)
+  .setDescription(ACTION_COMMAND_DESCRIPTIONS[action] || "Send an interaction to another person.")
   .setIntegrationTypes(0,1).setContexts(0,1,2);
  if (!SELF_ACTIONS.has(action)) {
   builder.addUserOption(option => option.setName("user").setDescription("Recipient.").setRequired(true));
@@ -268,8 +287,8 @@ const interactionsCommand = new SlashCommandBuilder()
  .setName("interactions").setDescription("View a person's interaction statistics.")
  .setIntegrationTypes(0,1).setContexts(0,1,2)
  .addUserOption(option=>option.setName("user").setDescription("Person to view.").setRequired(false));
-// Las acciones sociales se usan con prefijo para que puedan responder a un mensaje.
-// Se conserva /interactions para consultar estadísticas y /wedding para el sistema de bodas.
+// Las acciones también están disponibles con prefijo; al responder a un mensaje,
+// Molly identifica automáticamente a la persona destinataria.
 const rollCommand = new SlashCommandBuilder()
  .setName("roll").setDescription("Roll a die with the selected number of sides.")
  .addIntegerOption(option=>option.setName("sides").setDescription("Number of sides (2–1,000).").setMinValue(2).setMaxValue(1000).setRequired(false));
