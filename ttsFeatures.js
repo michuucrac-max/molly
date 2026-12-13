@@ -34,6 +34,7 @@ store.users ||= {};
 // The new voice preferences are keyed by Discord user ID.
 const queues = new Map();
 const sessions = new Map();
+const monitoredConnections = new WeakSet();
 
 const languages = [
   { name: "Español (Colombia)", value: "es-CO" },
@@ -121,8 +122,54 @@ function cleanText(content) {
 }
 
 
+
+function describeTtsError(error) {
+  const parts = [];
+  let current = error;
+  let depth = 0;
+  while (current && depth < 3) {
+    const message = String(current.message || current);
+    const name = current.name && current.name !== "Error" ? current.name + ": " : "";
+    const code = current.code ? " [" + current.code + "]" : "";
+    parts.push(name + message + code);
+    current = current.cause;
+    depth += 1;
+  }
+  return parts.join(" <- ") || "Error desconocido.";
+}
+
+const delay = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+
+function monitorVoiceConnection(connection, guildId) {
+  if (monitoredConnections.has(connection)) return;
+  monitoredConnections.add(connection);
+
+  connection.on("error", error => {
+    console.warn("[MOLLY][TTS][VOICE] Error de conexión:", describeTtsError(error));
+  });
+
+  connection.on("stateChange", (oldState, newState) => {
+    if (oldState.status === newState.status) return;
+    const visibleStates = [
+      VoiceConnectionStatus.Connecting,
+      VoiceConnectionStatus.Ready,
+      VoiceConnectionStatus.Disconnected,
+      VoiceConnectionStatus.Destroyed
+    ];
+    if (visibleStates.includes(newState.status)) {
+      console.info("[MOLLY][TTS][VOICE] Estado:", oldState.status, "->", newState.status);
+    }
+  });
+
+  connection.once(VoiceConnectionStatus.Destroyed, () => {
+    const active = sessions.get(String(guildId));
+    if (active?.connection === connection) sessions.delete(String(guildId));
+  });
+}
+
 async function connect(client, guildId, voiceChannelId) {
-  const guild = client.guilds.cache.get(String(guildId));
+  const id = String(guildId);
+  const guild = client.guilds.cache.get(id);
   if (!guild) throw new Error("Molly no está disponible en este servidor.");
 
   const voice = await guild.channels.fetch(String(voiceChannelId)).catch(() => null);
@@ -138,51 +185,79 @@ async function connect(client, guildId, voiceChannelId) {
     throw new Error("Molly necesita permisos para ver, conectar y hablar en ese canal.");
   }
 
-  const current = sessions.get(String(guildId));
+  const current = sessions.get(id);
   if (current?.voiceId === voice.id &&
       current.connection.state.status !== VoiceConnectionStatus.Destroyed) {
     try {
-      await entersState(current.connection, VoiceConnectionStatus.Ready, 10000);
+      await entersState(current.connection, VoiceConnectionStatus.Ready, 15000);
       return current;
-    } catch {
-      current.connection.destroy();
-      sessions.delete(String(guildId));
+    } catch (error) {
+      console.warn("[MOLLY][TTS][VOICE] La sesión existente dejó de estar lista; se renovará:", describeTtsError(error));
+      try { current.connection.destroy(); } catch {}
+      if (sessions.get(id) === current) sessions.delete(id);
     }
   }
 
-  const existing = getVoiceConnection(String(guildId));
-  let connection = existing;
-  if (!connection || connection.joinConfig.channelId !== voice.id) {
-    if (connection) connection.destroy();
-    connection = joinVoiceChannel({
-      channelId: voice.id,
-      guildId: String(guildId),
-      adapterCreator: guild.voiceAdapterCreator,
-      selfDeaf: false,
-      selfMute: false
-    });
+  let lastError = null;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    let connection = null;
+    try {
+      connection = getVoiceConnection(id);
+      if (connection &&
+          (connection.state.status === VoiceConnectionStatus.Destroyed ||
+           connection.joinConfig.channelId !== voice.id)) {
+        try { connection.destroy(); } catch {}
+        connection = null;
+      }
+
+      if (!connection) {
+        connection = joinVoiceChannel({
+          channelId: voice.id,
+          guildId: id,
+          adapterCreator: guild.voiceAdapterCreator,
+          selfDeaf: false,
+          selfMute: false
+        });
+      }
+
+      monitorVoiceConnection(connection, id);
+      await entersState(connection, VoiceConnectionStatus.Ready, 25000);
+
+      const player = createAudioPlayer();
+      connection.subscribe(player);
+      const session = { connection, player, voiceId: voice.id };
+      sessions.set(id, session);
+      console.info("[MOLLY][TTS][VOICE] Conectada al canal de voz.");
+      return session;
+    } catch (error) {
+      lastError = error;
+      console.warn(
+        "[MOLLY][TTS][VOICE] Intento de conexión " + attempt + "/2 fallido:",
+        describeTtsError(error)
+      );
+      if (connection) {
+        try { connection.destroy(); } catch {}
+        const active = sessions.get(id);
+        if (active?.connection === connection) sessions.delete(id);
+      }
+      if (attempt < 2) await delay(1200);
+    }
   }
 
-  await entersState(connection, VoiceConnectionStatus.Ready, 20000);
-  const player = createAudioPlayer();
-  connection.subscribe(player);
-
-  const session = { connection, player, voiceId: voice.id };
-  sessions.set(String(guildId), session);
-  connection.once(VoiceConnectionStatus.Destroyed, () => {
-    if (sessions.get(String(guildId)) === session) sessions.delete(String(guildId));
-  });
-  return session;
+  throw new Error(
+    "Discord no pudo establecer la conexión de voz después de dos intentos: " + describeTtsError(lastError),
+    { cause: lastError }
+  );
 }
 
 async function getAudio(text, prefs) {
   const voiceType = prefs.voice === "deep" ? "male" : prefs.voice;
   const voice = VOICES[prefs.language]?.[voiceType] || VOICES["es-CO"].female;
-  let lastError;
+  let lastError = null;
 
-  // El proveedor puede cortar la conexión durante la síntesis. Reintentar
-  // con una instancia nueva evita reutilizar un stream abortado.
   for (let attempt = 1; attempt <= 2; attempt++) {
+    const startedAt = Date.now();
+    let chunkCount = 0;
     try {
       const engine = new EdgeTTS({
         voice,
@@ -193,68 +268,134 @@ async function getAudio(text, prefs) {
         volume: "default",
         timeout: 60000
       });
+
       const chunks = [];
       for await (const part of engine.streamAudio(text)) {
-        if (Buffer.isBuffer(part)) chunks.push(part);
+        if (Buffer.isBuffer(part) && part.length) {
+          chunks.push(part);
+          chunkCount += 1;
+        }
       }
+
       const audio = Buffer.concat(chunks);
       if (audio.length < 100) throw new Error("El servicio de voz devolvió audio vacío.");
+
+      console.info(
+        "[MOLLY][TTS][SYNTH] Audio generado en memoria:",
+        chunkCount + " fragmentos,",
+        audio.length + " bytes,",
+        (Date.now() - startedAt) + " ms."
+      );
       return audio;
     } catch (error) {
       lastError = error;
-      const aborted = error?.name === "AbortError" ||
+      const details = describeTtsError(error);
+      const retryable =
+        error?.name === "AbortError" ||
         error?.code === "ABORT_ERR" ||
-        /operation was aborted|aborted|timeout/i.test(String(error?.message || ""));
-      if (!aborted || attempt === 2) break;
-      await new Promise(resolve => setTimeout(resolve, 700));
+        /aborted|timed out|timeout|websocket|econnreset|etimedout|socket hang up|network/i.test(details);
+
+      console.warn(
+        "[MOLLY][TTS][SYNTH] Intento " + attempt + "/2 fallido:",
+        details
+      );
+
+      if (!retryable || attempt === 2) break;
+      await delay(1000);
     }
   }
 
-  if (lastError?.name === "AbortError" || lastError?.code === "ABORT_ERR" ||
-      /operation was aborted|aborted/i.test(String(lastError?.message || ""))) {
-    throw new Error("El servicio de voz interrumpió la generación después de dos intentos.");
-  }
-  throw lastError || new Error("No se pudo generar el audio.");
+  throw new Error("No se pudo generar la voz con Edge TTS: " + describeTtsError(lastError), {
+    cause: lastError
+  });
 }
 
 function play(player, resource) {
   return new Promise((resolve, reject) => {
     let settled = false;
+    let started = false;
+    let startTimer = null;
+    let playbackTimer = null;
+
     const cleanup = () => {
-      clearTimeout(timer);
-      player.off(AudioPlayerStatus.Idle, idle);
-      player.off("error", failed);
+      if (startTimer) clearTimeout(startTimer);
+      if (playbackTimer) clearTimeout(playbackTimer);
+      player.off(AudioPlayerStatus.Playing, onPlaying);
+      player.off(AudioPlayerStatus.Idle, onIdle);
+      player.off("error", onError);
     };
-    const done = () => {
+
+    const finish = () => {
       if (settled) return;
       settled = true;
       cleanup();
       resolve();
     };
-    const failed = error => {
+
+    const fail = error => {
       if (settled) return;
       settled = true;
       cleanup();
       reject(error);
     };
-    const idle = () => done();
-    const timer = setTimeout(() => failed(new Error("La reproducción de voz superó el tiempo esperado.")), 45000);
-    timer.unref?.();
-    player.once(AudioPlayerStatus.Idle, idle);
-    player.once("error", failed);
-    try { player.play(resource); } catch (error) { failed(error); }
+
+    const onPlaying = () => {
+      started = true;
+      if (startTimer) clearTimeout(startTimer);
+      console.info("[MOLLY][TTS][PLAYBACK] La reproducción comenzó en el canal de voz.");
+    };
+
+    const onIdle = () => {
+      if (started) finish();
+      else fail(new Error("El reproductor terminó antes de iniciar el audio."));
+    };
+
+    const onError = error => fail(error);
+
+    player.once(AudioPlayerStatus.Playing, onPlaying);
+    player.once(AudioPlayerStatus.Idle, onIdle);
+    player.once("error", onError);
+
+    startTimer = setTimeout(() => {
+      if (!started) fail(new Error("El reproductor no inició el audio en 15 segundos."));
+    }, 15000);
+
+    playbackTimer = setTimeout(() => {
+      fail(new Error("La reproducción de voz superó el límite de 90 segundos."));
+    }, 90000);
+
+    try {
+      player.play(resource);
+    } catch (error) {
+      fail(error);
+    }
   });
 }
 
-async function speakText(client, guildId, voiceChannelId, text, prefs) {
+async function speakText(client, guildId, voiceChannelId, text, prefs, userId) {
+  const safeText = cleanText(text);
+  if (!safeText) return;
+
+  // Sintetizar antes de conectar evita abrir una sesión de voz si el proveedor falla.
+  const audio = await getAudio(safeText, prefs);
+  if (userId && !settings(userId).enabled) return;
+
   const session = await connect(client, guildId, voiceChannelId);
-  const audio = await getAudio(cleanText(text), prefs);
+  if (userId && !settings(userId).enabled) return;
+
   const resource = createAudioResource(Readable.from([audio]), {
     inputType: StreamType.Arbitrary,
     inlineVolume: true
   });
   resource.volume?.setVolume(0.85);
-  await play(session.player, resource);
+
+  try {
+    await play(session.player, resource);
+  } catch (error) {
+    throw new Error("Falló la reproducción en el canal de voz: " + describeTtsError(error), {
+      cause: error
+    });
+  }
 }
 
 async function processQueue(client, guildId, queue) {
@@ -268,11 +409,17 @@ async function processQueue(client, guildId, queue) {
         continue;
       }
       try {
-        await speakText(client, guildId, job.voiceChannelId, job.text, job.prefs);
+        await speakText(
+          client,
+          guildId,
+          job.voiceChannelId,
+          job.text,
+          job.prefs,
+          job.userId
+        );
         job.resolve?.();
       } catch (error) {
         job.reject?.(error);
-        console.warn("[MOLLY][TTS]", error.message);
       }
     }
   } finally {
@@ -293,6 +440,22 @@ function enqueueSpeech(client, guildId, job) {
     queues.set(id, queue);
     void processQueue(client, id, queue);
   });
+}
+
+function removeQueuedForUser(userId) {
+  const target = String(userId);
+  for (const [guildId, queue] of queues) {
+    const kept = [];
+    for (const job of queue.items) {
+      if (String(job.userId) === target) {
+        job.reject?.(new Error("TTS se desactivó antes de reproducir este mensaje."));
+      } else {
+        kept.push(job);
+      }
+    }
+    queue.items = kept;
+    if (!queue.busy && !queue.items.length) queues.delete(guildId);
+  }
 }
 
 function voiceLabel(type) {
@@ -337,7 +500,7 @@ export async function handleTtsMessage(message, prefix = "m;") {
     text,
     prefs: { ...prefs }
   }).catch(error => {
-    console.warn("[MOLLY][TTS] No se pudo reproducir el mensaje:", error.message);
+    console.warn("[MOLLY][TTS] No se pudo leer el mensaje en voz:", describeTtsError(error));
   });
   return true;
 }
@@ -354,12 +517,12 @@ export async function handleTtsSlash(interaction) {
   if (action === "enable") {
     prefs.enabled = true;
     await save();
-    await interaction.reply({ content: "Tu TTS personal está activado. Entra a un canal de voz y Molly leerá automáticamente tus mensajes de texto.", ephemeral: true });
+    await interaction.reply({ content: "Tu TTS personal está activado. Entra a un canal de voz y Molly leerá tus mensajes directamente por voz, sin enviar archivos de audio a canales de texto.", ephemeral: true });
     return true;
   }
   if (action === "disable") {
     prefs.enabled = false;
-    for (const queue of queues.values()) queue.items = queue.items.filter(job => job.userId !== interaction.user.id);
+    removeQueuedForUser(interaction.user.id);
     await save();
     await interaction.reply({ content: "Tu TTS personal está desactivado. Tus preferencias de idioma y voz se conservaron.", ephemeral: true });
     return true;
@@ -391,12 +554,12 @@ export async function handleTtsSlash(interaction) {
       await interaction.reply({ content: "Entra a un canal de voz antes de probar el TTS.", ephemeral: true });
       return true;
     }
-    await interaction.reply({ content: "Enviando una prueba de voz a <#" + voiceChannelId + ">.", ephemeral: true });
+    await interaction.reply({ content: "Reproduciendo una prueba directamente en tu canal de voz: <#" + voiceChannelId + ">.", ephemeral: true });
     void enqueueSpeech(interaction.client, interaction.guild.id, {
       userId: interaction.user.id, voiceChannelId,
       text: "Esta es una prueba de tu voz de Molly.", prefs: { ...prefs }
     }).catch(error => {
-      console.warn("[MOLLY][TTS] Slash test failed:", error.message);
+      console.warn("[MOLLY][TTS] Falló la prueba de voz:", describeTtsError(error));
       interaction.followUp({ content: "No pude reproducir la prueba: " + error.message, ephemeral: true }).catch(() => {});
     });
     return true;
@@ -411,12 +574,12 @@ export async function handleTtsPrefix(message, command, args = []) {
   const prefs=settings(message.author.id);
   if(["enable","activar","on"].includes(action)){
     prefs.enabled=true;await save();
-    await message.reply("Tu TTS personal está activado. Entra a un canal de voz y Molly leerá automáticamente tus mensajes de texto.");
+    await message.reply("Tu TTS personal está activado. Entra a un canal de voz y Molly leerá tus mensajes directamente por voz, sin enviar archivos de audio a canales de texto.");
     return true;
   }
   if(["disable","desactivar","off"].includes(action)){
     prefs.enabled=false;
-    for(const queue of queues.values())queue.items=queue.items.filter(job=>job.userId!==message.author.id);
+    removeQueuedForUser(message.author.id);
     await save();
     await message.reply("Tu TTS personal está desactivado. Conservamos tus preferencias de idioma y voz.");
     return true;
@@ -457,11 +620,11 @@ export async function handleTtsPrefix(message, command, args = []) {
     const member=message.member||await message.guild.members.fetch(message.author.id).catch(()=>null);
     const voiceChannelId=member?.voice?.channelId;
     if(!voiceChannelId){await message.reply("Entra a un canal de voz antes de probar el TTS.");return true;}
-    await message.reply("Enviando una prueba de voz a <#"+voiceChannelId+">.");
+    await message.reply("Reproduciendo una prueba directamente en tu canal de voz: <#"+voiceChannelId+">.");
     void enqueueSpeech(message.client,message.guild.id,{
       userId:message.author.id,voiceChannelId,text:"Esta es una prueba de tu voz de Molly.",prefs:{...prefs}
     }).catch(error=>{
-      console.warn("[MOLLY][TTS] Prefix test failed:",error.message);
+      console.warn("[MOLLY][TTS] Falló la prueba de voz:",describeTtsError(error));
       message.reply("No pude reproducir la prueba: "+error.message).catch(()=>{});
     });
     return true;
