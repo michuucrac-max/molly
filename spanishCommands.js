@@ -34,6 +34,7 @@ const COMMAND_NAMES_ES = {
     "economy-settings":"ajustes-economia",
     "revival-settings":"ajustes-reactivacion",
     "bump-settings":"ajustes-bump",
+    "afk-embed":"ajustes-embed-afk",
     hug:"abrazar", kiss:"besar", pat:"acariciar", cuddle:"acurrucar", slap:"bofetada",
   handhold:"tomar-mano", bite:"morder", poke:"tocar", wave:"saludar", dance:"bailar",
   blush:"sonrojarse", cry:"llorar", smile:"sonreir", bonk:"golpecito", cheer:"animar",
@@ -126,6 +127,7 @@ const ROOT_DESCRIPTIONS_ES = {
   mod:"Administra advertencias, sanciones, canales y registros.",
   community:"Configura la comunidad y prueba sus eventos.",
   "community-test":"Envia una prueba de un evento de comunidad.",
+  "afk-embed":"Abre el editor del embed que se publica al activar AFK.",
   social:"Abre el espacio Social de Molly."
 };
 
