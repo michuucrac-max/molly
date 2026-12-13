@@ -2203,7 +2203,7 @@ export function mountWebPortal(app, client) {
     }
     const lastBumpAt = Number(item.lastBumpAt) || 0;
     const remainingMs = lastBumpAt ? Math.max(0, BUMP_COOLDOWN - (Date.now() - lastBumpAt)) : 0;
-    return res.json({ registered: true, lastBumpAt: lastBumpAt || null, remainingMs, nextBumpAt: lastBumpAt ? lastBumpAt + BUMP_COOLDOWN : null });
+    return res.json({ registered: true, bumpCount: Math.max(0,Number(item.bumpCount)||0), lastBumpAt: lastBumpAt || null, remainingMs, nextBumpAt: lastBumpAt ? lastBumpAt + BUMP_COOLDOWN : null });
   });
 
   app.get("/api/servers/:guildId", async (req, res) => {
@@ -2214,7 +2214,7 @@ export function mountWebPortal(app, client) {
     const guild = client.guilds.cache.get(guildId);
     if (!item?.verifiedAt || !guild) return res.status(404).json({ error: "Este servidor no tiene una ficha pública disponible." });
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
-    return res.json({ id: guild.id, name: guild.name, icon: guild.iconURL({ size: 256 }) || "https://cdn.discordapp.com/embed/avatars/" + (Number(guild.id.slice(-1)) % 6) + ".png", discordBanner: guild.bannerURL?.({ size: 1024, extension: "png" }) || null, memberCount: guild.memberCount, description: item.description || "", invite: item.invite || "", website: item.website || "", banner: item.banner || item.bannerUrl || item.bannerURL || "", bannerType: mediaKind(item.banner || item.bannerUrl || item.bannerURL || ""), tags: item.tags || [], category: item.category || "community", language: item.language || "es", verifiedAt: item.verifiedAt || null });
+    return res.json({ id: guild.id, name: guild.name, icon: guild.iconURL({ size: 256 }) || "https://cdn.discordapp.com/embed/avatars/" + (Number(guild.id.slice(-1)) % 6) + ".png", discordBanner: guild.bannerURL?.({ size: 1024, extension: "png" }) || null, memberCount: guild.memberCount, description: item.description || "", invite: item.invite || "", website: item.website || "", banner: item.banner || item.bannerUrl || item.bannerURL || "", bannerType: mediaKind(item.banner || item.bannerUrl || item.bannerURL || ""), tags: item.tags || [], category: item.category || "community", language: item.language || "es", bumpCount: Math.max(0,Number(item.bumpCount)||0), lastBumpAt: item.lastBumpAt || null, verifiedAt: item.verifiedAt || null });
   });
 
   app.get("/api/servers", async (_req, res) => {
@@ -2226,7 +2226,7 @@ export function mountWebPortal(app, client) {
         id: guild.id, name: guild.name, icon: guild.iconURL({ size: 128 }) || "https://cdn.discordapp.com/embed/avatars/" + (Number(guild.id.slice(-1)) % 6) + ".png",
         memberCount: guild.memberCount, description: item.description,
         invite: item.invite, tags: item.tags, category: item.category || "community", language: item.language || "es", website: item.website,
-        banner: item.banner || item.bannerUrl || item.bannerURL || "", bannerType: mediaKind(item.banner || item.bannerUrl || item.bannerURL || ""), lastBumpAt: item.lastBumpAt || null, verifiedAt: item.verifiedAt || null
+        banner: item.banner || item.bannerUrl || item.bannerURL || "", bannerType: mediaKind(item.banner || item.bannerUrl || item.bannerURL || ""), bumpCount: Math.max(0,Number(item.bumpCount)||0), lastBumpAt: item.lastBumpAt || null, verifiedAt: item.verifiedAt || null
       };
     });
     servers.sort((a, b) => Number(b.lastBumpAt || 0) - Number(a.lastBumpAt || 0));
@@ -2358,7 +2358,7 @@ export function mountWebPortal(app, client) {
     if (!result.ok && result.remainingMs) return res.status(429).json({ error: "Este servidor ya recibió un bump. Podés volver a destacarlo en " + Math.ceil(result.remainingMs / 60000) + " minutos.", remainingMs: result.remainingMs });
     if (!result.ok && result.error === "not_registered") return res.status(404).json({ error: "Este servidor no está publicado en Molly Servers." });
     if (!result.ok) return res.status(503).json({ error: "Oops, no pudimos registrar el bump. Intentá de nuevo." });
-    return res.json({ ok: true, nextBumpAt: result.nextBumpAt });
+    return res.json({ ok: true, bumpCount: result.bumpCount, lastBumpAt: result.lastBumpAt, nextBumpAt: result.nextBumpAt });
   });
 }
 
@@ -2408,12 +2408,12 @@ export async function recordServerBump(guildId, userId, source = "discord") {
   const now = Date.now();
   const last = Number(item.lastBumpAt) || 0;
   const remainingMs = BUMP_COOLDOWN - (now - last);
-  if (remainingMs > 0) return { ok: false, remainingMs };
+  if (remainingMs > 0) return { ok: false, remainingMs, bumpCount: Math.max(0,Number(item.bumpCount)||0), lastBumpAt: last };
   item.lastBumpAt = now;
   item.bumpCount = (Number(item.bumpCount) || 0) + 1;
   item.lastBumpSource = source === "web" ? "web" : "discord";
   item.lastBumpedBy = String(userId || "");
   await saveDirectory();
   await addMetric(guildId, "bumps", 1);
-  return { ok: true, nextBumpAt: now + BUMP_COOLDOWN };
+  return { ok: true, bumpCount: item.bumpCount, lastBumpAt: now, nextBumpAt: now + BUMP_COOLDOWN };
 }
