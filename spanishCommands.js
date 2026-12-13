@@ -21,7 +21,7 @@ const COMMAND_NAMES_ES = {
   clap:"aplaudir", happy:"alegrarse", confused:"confundirse", scared:"asustarse", sleep:"dormir",
   anonymous:"anonimo", suggestion:"sugerencia", automation:"automatizaciones",
   "molly-customize":"personalizar-molly", prefix:"prefijo", "server-info":"info-servidor",
-  automessage:"respuestas-automaticas", apply:"postulaciones", invites:"invitaciones",
+  automessage:"respuestas-automaticas", apply:"postulaciones", invites:"invitaciones", automod:"moderacion-automatica",
   economy:"economia", upgrade:"mejorar", boost:"potenciadores", work:"trabajo",
   crime:"mision", prank:"travesura", courier:"encargo", vault:"boveda", museum:"museo",
   mine:"minar", fish:"pescar", gather:"recolectar", shop:"tienda", buy:"comprar",
@@ -134,11 +134,11 @@ export function localizeSlashCommand(command) {
 }
 
 const PREFIX_COMMAND_NAMES_ES = {
-  ayuda:"help", panel:"dashboard", perfil:"profile", variables:"placeholders", niveles:"rankup", "crear-embed":"embed", comunidad:"community", moderacion:"mod",
+  ayuda:"help", perfil:"profile", variables:"placeholders", rango:"rank", niveles:"rank", clasificacion:"top", prefijo:"prefix", "subir-archivo":"uploadfile", archivo:"fileurl", moderacion:"mod",
   diario:"daily", saldo:"balance", inventario:"inventory", trabajo:"work",
   minar:"mine", pescar:"fish", recolectar:"gather", tienda:"shop", comprar:"buy",
   vender:"sell", mercado:"market", "juego-palabras":"wordgame", "abrir-caja":"openbox",
-  "tiro-arco":"archery", interacciones:"interactions", raza:"race", dado:"roll",
+  "tiro-arco":"archery", interacciones:"interactions", raza:"race", dado:"roll", latencia:"ping", invitar:"invite",
   abrazar:"hug", besar:"kiss", acariciar:"pat", acurrucar:"cuddle", bofetada:"slap",
   "tomar-mano":"handhold", morder:"bite", tocar:"poke", saludar:"wave", bailar:"dance",
   sonrojarse:"blush", llorar:"cry", sonreir:"smile", golpecito:"bonk", animar:"cheer",
