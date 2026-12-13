@@ -1,57 +1,57 @@
 {
-  "version": 8,
+  "version": 9,
   "language": "es",
   "interval": 60000,
   "statuses": [
     {
       "status": "online",
       "type": "Watching",
-      "text": "la luna iluminar los senderos del mundo"
+      "text": "las nebulosas encenderse más allá de la Vía Láctea"
     },
     {
       "status": "idle",
       "type": "Listening",
-      "text": "el susurro del viento entre los árboles"
+      "text": "el pulso silencioso de una estrella lejana"
     },
     {
       "status": "dnd",
       "type": "Playing",
-      "text": "entre leyendas y antiguos espíritus kitsune"
+      "text": "explorando los anillos de Saturno"
     },
     {
       "status": "online",
       "type": "Watching",
-      "text": "las estrellas bordar el cielo nocturno"
+      "text": "las galaxias girar en el vacío"
     },
     {
       "status": "idle",
       "type": "Listening",
-      "text": "historias que viajan desde tierras lejanas"
+      "text": "señales de radio que llegan desde una nebulosa"
     },
     {
       "status": "online",
       "type": "Streaming",
-      "text": "Radio Molly · música y calma"
+      "text": "Radio Molly · frecuencias del cosmos"
     },
     {
       "status": "dnd",
       "type": "Playing",
-      "text": "bajo el resplandor de una luna plateada"
+      "text": "una lluvia de meteoros cruzar el horizonte"
     },
     {
       "status": "online",
       "type": "Listening",
-      "text": "la calma de una noche serena"
+      "text": "el eco de una supernova distante"
     },
     {
       "status": "idle",
       "type": "Watching",
-      "text": "los pétalos de sakura danzar en la brisa"
+      "text": "la luz de Andrómeda viajar entre galaxias"
     },
     {
       "status": "online",
       "type": "Playing",
-      "text": "entre destellos de magia y luz"
+      "text": "cartografiando constelaciones desconocidas"
     },
     {
       "status": "online",
@@ -61,7 +61,7 @@
     {
       "status": "idle",
       "type": "Watching",
-      "text": "el cambio de las estaciones"
+      "text": "nuevos mundos más allá del sistema solar"
     }
   ]
 }
