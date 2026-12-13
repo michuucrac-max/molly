@@ -86,6 +86,10 @@ for (const [key,[label]] of Object.entries(ACTION_DEFINITIONS)) {
   if(old&&Array.isArray(old.links))hello.links=[...new Set([...hello.links,...old.links])];
   delete catalog.actions[legacy];
  }
+ const poke=catalog.actions.poke ||= {label:"Toquecito",links:[]};
+ const oldBoop=catalog.actions.boop;
+ if(oldBoop&&Array.isArray(oldBoop.links))poke.links=[...new Set([...poke.links,...oldBoop.links])];
+ delete catalog.actions.boop;
 }
 // La lista de acciones debe salir de las definiciones, no del catálogo cargado al arrancar.
 // El catálogo persistente se carga después de iniciar PostgreSQL; calcularla antes dejaba []
@@ -109,6 +113,10 @@ export async function initializeInteractionLibrary(){
   if(old&&Array.isArray(old.links))hello.links=[...new Set([...hello.links,...old.links])];
   delete catalog.actions[legacy];
  }
+ const poke=catalog.actions.poke ||= {label:"Toquecito",links:[]};
+ const oldBoop=catalog.actions.boop;
+ if(oldBoop&&Array.isArray(oldBoop.links))poke.links=[...new Set([...poke.links,...oldBoop.links])];
+ delete catalog.actions.boop;
 }
  for(const [key,[label]] of Object.entries(ACTION_DEFINITIONS)){
   const entry=catalog.actions[key]||{};
