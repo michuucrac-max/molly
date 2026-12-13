@@ -79,7 +79,6 @@ const ACTION_VERBS = {
  nuzzle:"nuzzles", pout:"pouts", nod:"nods to", clap:"claps with",
  happy:"celebrates", confused:"looks confused", scared:"looks scared", sleep:"goes to sleep"
 };
-for (const [key,[label]]};
 for (const [key,[label]] of Object.entries(ACTION_DEFINITIONS)) {
  const entry=catalog.actions[key] ||= {label,links:[]};
  entry.label = label;
@@ -339,27 +338,24 @@ async function prepareInteractionMedia(url){
  }finally{await fs.promises.rm(dir,{recursive:true,force:true}).catch(()=>{});}
 }
 function interactionCountersEmbed(embed,senderName,targetName,action,sender,target){
- const rawLabel=String(catalog.actions?.[action]?.label||ACTION_DEFINITIONS[action]?.[0]||action).trim().toLocaleLowerCase();
- const pluralLabels={
-  hug:"abrazos",kiss:"besos",pat:"caricias",cuddle:"acurrucadas",slap:"bofetadas de broma",
-  handhold:"veces tomados de la mano",bite:"mordisquitos de broma",poke:"toques",wave:"saludos",
-  dance:"bailes",blush:"sonrojos",cry:"llantos",smile:"sonrisas",bonk:"golpecitos de broma",
-  cheer:"ánimos",laugh:"risas",wink:"guiños",nom:"comidas compartidas",love:"muestras de cariño",
-  boop:"boops",comfort:"consuelos",celebrate:"celebraciones",salute:"saludos formales",
-  welcome:"bienvenidas",thank:"agradecimientos",highfive:"choques de cinco",spin:"vueltas",
-  carry:"veces llevando en brazos",feed:"veces dando comida",shrug:"encogimientos de hombros",
-  facepalm:"facepalms",stare:"miradas",handshake:"apretones de manos",fistbump:"choques de puños",
-  nuzzle:"roces de nariz",pout:"pucheros",nod:"asentimientos",clap:"aplausos",happy:"momentos de alegría",
-  confused:"confusiones",scared:"sustos",sleep:"siestas"
+ const labels={
+  hug:"hugs",kiss:"kisses",pat:"head pats",cuddle:"cuddles",slap:"playful slaps",
+  handhold:"hand-holding moments",bite:"playful bites",poke:"pokes",wave:"waves",
+  dance:"dances",blush:"blushes",cry:"cries",smile:"smiles",bonk:"playful bonks",
+  cheer:"cheers",laugh:"laughs",wink:"winks",nom:"shared meals",love:"affectionate gestures",
+  boop:"boops",comfort:"comforts",celebrate:"celebrations",salute:"salutes",
+  welcome:"welcomes",thank:"thanks",highfive:"high-fives",spin:"spins",
+  carry:"carries",feed:"feeds",shrug:"shrugs",facepalm:"facepalms",stare:"stares",
+  handshake:"handshakes",fistbump:"fist bumps",nuzzle:"nuzzles",pout:"pouts",
+  nod:"nods",clap:"claps",happy:"happy moments",confused:"confused moments",
+  scared:"scared moments",sleep:"sleepy moments"
  };
- const label=pluralLabels[action]||rawLabel+"s";
+ const label=labels[action]||String(ACTION_DEFINITIONS[action]?.[0]||action).toLowerCase();
  const given=Number(sender.actions?.[action]||0);
  const received=Number(target.receivedActions?.[action]||0);
- const compact="-# "+senderName+" dio "+given+" "+label+"\n-# "+targetName+" recibió "+received+" "+label;
- const current=embed.data.description||"";
- return embed.setDescription(current+"\n"+compact);
+ const compact="-# "+senderName+" has sent "+given+" "+label+"\n-# "+targetName+" has received "+received+" "+label;
+ return embed.setDescription((embed.data.description||"")+"\n"+compact);
 }
-
 const actionAliases=Object.fromEntries(Object.entries(ACTION_DEFINITIONS).map(([key,[,aliases]])=>[key,[...aliases]]));
 const SPANISH_ACTION_COMMANDS = {
  hug:"abrazar",kiss:"besar",pat:"acariciar",cuddle:"acurrucar",slap:"bofetada",handhold:"tomar-mano",
