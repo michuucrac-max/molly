@@ -40,6 +40,7 @@
         if(response.ok){const p=await response.json();applyPrefs(p,userId);}
       }
     }catch(error){console.warn("[MOLLY] No se pudieron sincronizar las preferencias visuales:",error?.message||error);}
+    if(location.pathname==="/"){root.dataset.animation="none";root.dataset.buttonAnimation="none";root.dataset.background="solid";root.dataset.particles="none";root.dataset.rgb="false";}
     organizePageInformation();applySiteLayout();installGlobalUiSystem();installEntranceAnimations();makeParticles();
   }
   function applySiteLayout(){const style=document.createElement("style");style.id="molly-live-layout";style.textContent='html[data-layout="compact"] .hero{padding-top:36px;padding-bottom:36px}html[data-layout="compact"] section{padding-top:42px;padding-bottom:42px}html[data-layout="wide"] .wrap{width:min(1320px,calc(100% - 40px))}html[data-layout="centered"] .hero-grid{grid-template-columns:1fr;text-align:center}html[data-layout="centered"] .hero-grid .showcase{margin:28px auto 0}html[data-layout="centered"] .features{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px;margin-inline:auto}html[data-layout="classic"] .feature{border-radius:14px;background:#21152f}html[data-layout="secret"] .hero-grid{grid-template-columns:1fr 1fr;gap:70px}html[data-layout="secret"] .feature{border:1px solid #ff9ed288;box-shadow:0 0 24px #ff4bd833}html[data-layout="secret"] .wrap{width:min(1180px,calc(100% - 34px))}html[data-background="solid"] body::before{background-image:none!important;background:#171020!important}html[data-background="special"] body::before{background-image:linear-gradient(180deg,rgba(12,8,20,.48),rgba(12,8,20,.72)),url(https://cdn.discordapp.com/attachments/1578097808995782769/1578131068559564933/molly-image-1796326166349.jpg?ex=6b131497&is=6b11c317&hm=a564fcfaf6629b2cf2d64ca29d595e95b69c9ec6dcc453dda92b03f32783a3e0&)!important;background-position:center;background-size:cover;background-repeat:no-repeat}html[data-rgb="true"] #molly-season-particles .molly-season-particle{animation-name:molly-season-fall,molly-rgb-hue;animation-duration:var(--duration),5s;animation-timing-function:linear,ease-in-out;animation-iteration-count:infinite,infinite}@keyframes molly-rgb-hue{0%,100%{color:#ff4bd8;text-shadow:0 0 9px #ff4bd8}33%{color:#48e8ff;text-shadow:0 0 9px #48e8ff}66%{color:#8bff69;text-shadow:0 0 9px #8bff69}}';document.head.append(style);}
@@ -395,37 +396,8 @@
     root.dataset.programLanguage=prefs.language||"javascript";
     applyProgrammerControls();
     if(prefs.style==="symbolic")applySymbolic();
-    if(prefs.music)document.addEventListener("pointerdown",startMusic,{once:true});
-    installMusicLauncher();
   }
 
-  function installMusicLauncher(){
-    if(document.getElementById("molly-music-launcher"))return;
-    const style=document.createElement("style");
-    style.id="molly-music-launcher-style";
-    style.textContent=`
-      #molly-music-launcher{position:fixed;right:18px;bottom:18px;z-index:99990;display:flex;align-items:center;gap:9px;padding:11px 15px;border:1px solid #ff9ed277;border-radius:999px;background:linear-gradient(120deg,#2b1a3dF2,#171020F2);color:#fff5ff;box-shadow:0 10px 32px #08051080;font:800 13px system-ui;cursor:pointer;backdrop-filter:blur(12px);transition:transform .2s,box-shadow .2s}
-      #molly-music-launcher:hover{transform:translateY(-3px);box-shadow:0 14px 38px #c66cba55}
-      #molly-music-launcher .music-dot{width:8px;height:8px;border-radius:50%;background:#ff9ed2;box-shadow:0 0 12px #ff9ed2}
-      @media(max-width:600px){#molly-music-launcher{right:12px;bottom:12px;padding:10px 12px}}
-    `;
-    document.head.append(style);
-    const button=document.createElement("button");
-    button.id="molly-music-launcher";button.type="button";button.setAttribute("aria-label","Abrir Radio Molly");
-    button.innerHTML='<span class="music-dot"></span><span>♫ Radio Molly</span>';
-    button.addEventListener("click",()=>{
-      try{
-        const key="molly_audio_preferences_v2";
-        let prefs={};try{prefs=JSON.parse(localStorage.getItem(key)||"{}");}catch{}
-        prefs.music=true;localStorage.setItem(key,JSON.stringify(prefs));
-        const player=window.open("/music-player.html?v=0.38.21&autoplay=1","mollyMusicPlayer","popup=yes,width=390,height=650,resizable=yes,scrollbars=no");
-        if(!player){button.querySelector("span:last-child").textContent="Permití la ventana emergente";return;}
-        player.focus();
-        button.querySelector("span:last-child").textContent="Reproductor abierto";
-      }catch{button.querySelector("span:last-child").textContent="No se pudo abrir";}
-    });
-    document.body.append(button);
-  }
   async function showRelease(){
     try{
       let release=null;
