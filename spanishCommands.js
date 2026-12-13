@@ -178,7 +178,7 @@ const PREFIX_COMMAND_NAMES_ES = {
   "encogerse-hombros":"shrug", "palma-frente":"facepalm", "mirar-fijo":"stare",
   "dar-mano":"handshake", "chocar-punos":"fistbump", "rozar-nariz":"nuzzle",
   "hacer-puchero":"pout", asentir:"nod", aplaudir:"clap", alegrarse:"happy",
-  confundirse:"confused", asustarse:"scared", dormir:"sleep", acurrucarse:"cuddle", dar-mano:"handhold",
+  confundirse:"confused", asustarse:"scared", dormir:"sleep", acurrucarse:"cuddle", "dar-mano":"handhold",
   "destacar-servidor":"bump", "recordatorio-bump":"recordatorio", "recompensa-monedas":"coin-daily", "clasificacion-economia":"coin-leaderboard",
   voz:"voice", volver:"back", "info-servidor":"server-info", "mision":"crime", "travesura":"prank", "encargo":"courier", "boveda":"vault", "museo":"museum"
 };
@@ -199,9 +199,11 @@ const PREFIX_SUBCOMMANDS_ES = {
   prueba:"test"
 };
 
+const PREFIX_COMMAND_NAMES_NORMALIZED = Object.fromEntries(Object.entries(PREFIX_COMMAND_NAMES_ES).map(([key,value])=>[key.normalize("NFD").replace(/[\\u0300-\\u036f]/g,""),value]));
 export function normalizePrefixCommandName(value) {
-  const name=String(value||"").trim().toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
-  return PREFIX_COMMAND_NAMES_ES[name] || name;
+  const original=String(value||"").trim().toLowerCase();
+  const normalized=original.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+  return PREFIX_COMMAND_NAMES_ES[original] || PREFIX_COMMAND_NAMES_NORMALIZED[normalized] || normalized;
 }
 
 const JOB_NAMES_ES = {
