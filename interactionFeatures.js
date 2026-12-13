@@ -326,7 +326,19 @@ function interactionCountersEmbed(embed,senderName,targetName,action,sender,targ
  return embed.setDescription(current+"\n"+compact);
 }
 
-const actionAliases=Object.fromEntries(Object.entries(ACTION_DEFINITIONS).map(([key,[,aliases]])=>[key,aliases]));
+const actionAliases=Object.fromEntries(Object.entries(ACTION_DEFINITIONS).map(([key,[,aliases]])=>[key,[...aliases]]));
+const SPANISH_ACTION_COMMANDS = {
+ hug:"abrazar",kiss:"besar",pat:"acariciar",cuddle:"acurrucar",slap:"bofetada",handhold:"tomar-mano",
+ bite:"morder",poke:"tocar",wave:"saludar",dance:"bailar",blush:"sonrojarse",cry:"llorar",
+ smile:"sonreir",bonk:"golpecito",cheer:"animar",laugh:"reir",wink:"guiñar",nom:"compartir-comida",
+ love:"dar-carino",boop:"boop",comfort:"consolar",celebrate:"celebrar",salute:"saludar-formal",
+ welcome:"bienvenida",thank:"agradecer",highfive:"chocar-cinco",spin:"girar",carry:"cargar",
+ feed:"alimentar",shrug:"encogerse-hombros",facepalm:"palma-frente",stare:"mirar-fijo",
+ handshake:"dar-mano",fistbump:"chocar-punos",nuzzle:"rozar-nariz",pout:"hacer-puchero",
+ nod:"asentir",clap:"aplaudir",happy:"alegrarse",confused:"confundirse",scared:"asustarse",sleep:"dormir"
+};
+for(const [action,alias] of Object.entries(SPANISH_ACTION_COMMANDS))actionAliases[action].push(alias);
+
 function findAction(raw){
  const value=String(raw||"").trim().toLowerCase().replace(/\s+/g," ");
  return actionNames.find(key=>key===value||String(catalog.actions[key]?.label||"").toLowerCase()===value||(actionAliases[key]||[]).includes(value))||null;
@@ -355,10 +367,10 @@ export async function handleInteractionViewPrefix(message,args=[]){
 }
 
 export async function handleInteractionPrefix(message, commandName, args = []) {
- if (String(commandName || "").toLowerCase() === "roll") {
+ if (["roll","dado"].includes(String(commandName || "").toLowerCase())) {
   const sides = Number(args[0] || 6);
   if (!Number.isInteger(sides) || sides < 2 || sides > 1000) {
-   await message.reply("Usa **m;roll** o **m;roll 20**. El dado debe tener entre 2 y 1.000 caras.");
+   await message.reply("Usa **m;dado** o **m;dado 20**. El dado debe tener entre 2 y 1.000 caras.");
    return true;
   }
   const result = Math.floor(Math.random() * sides) + 1;
@@ -456,7 +468,7 @@ export async function handleInteractionFeatures(i){
  if(i.commandName==="roll"){
   const sides=i.options.getInteger("sides")||6;
   const result=Math.floor(Math.random()*sides)+1;
-  await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setDescription("🎲 **"+userDisplayName(i.user)+"** rolled a **"+sides+"**-sided die and got **"+result+"**.")]});
+  await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setDescription("🎲 **"+userDisplayName(i.user)+"** sacó **"+result+"** en un dado de **"+sides+"** caras.")]});
   return true;
  }
  if(i.commandName==="interactions"){
