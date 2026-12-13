@@ -799,5 +799,9 @@
   "0.43.45": {
     "title": "Dashboard minimalista con selección inicial de servidores",
     "description": "• El dashboard web ahora comienza con una pantalla limpia para elegir uno de los servidores donde Molly está instalada.\\n• Al seleccionar un servidor, se abre su resumen y las categorías de configuración; el botón «Cambiar servidor» vuelve al selector inicial.\\n• Se simplifica el diseño del panel: fondos sólidos, tarjetas más discretas, menos efectos y una disposición centrada."
+  },
+  "0.43.46": {
+    "title": "Dashboard con bloques morados minimalistas",
+    "description": "• Se unifican las superficies del dashboard en tonos morados oscuros y sólidos.\\n• Se reducen bordes, sombras y efectos de interacción para una interfaz más limpia."
   }
 }
