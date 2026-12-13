@@ -2902,17 +2902,31 @@ export async function registerDashboard(client) {
     // Esta lista contiene únicamente acciones individuales: /hug, /kiss, /pat, etc.
     // No incluye ayuda, perfiles, herramientas ni comandos administrativos.
     const globalCommandNames = new Set(["help","ping","profile","profile-customize","placeholders","upload-file","hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep","invite","social","work","race","economy","upgrade","boost","crime","prank","courier","vault","museum",...interactionSlashCommands.map(command=>command.name)]);
-    // Toda orden publicada globalmente admite instalación de usuario y contextos DM.
-    // Los comandos administrativos no se incluyen en globalCommandNames y siguen siendo GuildInstall.
-    // Todo el catálogo se publica como comandos globales de aplicación.
-    // Solo las funciones personales se ofrecen también mediante User Install y contextos DM.
-    const globalCommands = activeCommands.map(command => {
-      const supportsUserInstall = globalCommandNames.has(command.name);
-      const spanishCommand = localizeSlashCommand(command);
-      return supportsUserInstall ? {
-        ...spanishCommand, default_member_permissions:null, integration_types:[0,1], contexts:[0,1,2]
-      } : { ...spanishCommand, integration_types:[0], contexts:[0] };
-    });
+    // Discord admite como máximo 100 comandos globales y 100 por servidor.
+    // Las acciones personales se mantienen globales; la configuración y moderación
+    // se publican por servidor para no superar el límite global.
+    const globalCommands = activeCommands
+      .filter(command => globalCommandNames.has(String(command.name).toLowerCase()))
+      .map(command => ({
+        ...localizeSlashCommand(command),
+        default_member_permissions: null,
+        integration_types: [0, 1],
+        contexts: [0, 1, 2]
+      }));
+    const guildCommands = activeCommands
+      .filter(command => !globalCommandNames.has(String(command.name).toLowerCase()))
+      .map(command => ({
+        ...localizeSlashCommand(command),
+        integration_types: [0],
+        contexts: [0]
+      }));
+
+    if (globalCommands.length > 100) {
+      throw new Error("El catálogo personal supera el límite global de Discord: "+globalCommands.length+"/100.");
+    }
+    if (guildCommands.length > 100) {
+      throw new Error("El catálogo administrativo supera el límite por servidor de Discord: "+guildCommands.length+"/100. Hay que retirar duplicados o comandos obsoletos antes de sincronizar.");
+    }
 
     const globalRoute = Routes.applicationCommands(client.user.id);
     await rest.put(globalRoute, { body: globalCommands });
@@ -2924,14 +2938,21 @@ export async function registerDashboard(client) {
     if (missingGlobal.length || unexpectedGlobal.length) {
       throw new Error("Verificación global incorrecta. Faltan: "+missingGlobal.join(", ")+"; sobran: "+unexpectedGlobal.join(", "));
     }
-    // Limpia comandos antiguos registrados por servidor para evitar duplicados.
+
+    // Publica el catálogo de administración en cada servidor donde está Molly.
     for (const guildId of connectedGuildIds) {
-      try {
-        await rest.put(Routes.applicationGuildCommands(client.user.id, guildId), { body: [] });
-      } catch {
-        // Discord puede negar el acceso a registros antiguos de servidores que ya no están disponibles.
+      const guildRoute = Routes.applicationGuildCommands(client.user.id, guildId);
+      await rest.put(guildRoute, { body: guildCommands });
+      const publishedGuild = await rest.get(guildRoute);
+      const expectedGuildNames = new Set(guildCommands.map(command => command.name));
+      const publishedGuildNames = new Set(publishedGuild.map(command => command.name));
+      const missingGuild = [...expectedGuildNames].filter(name => !publishedGuildNames.has(name));
+      const unexpectedGuild = [...publishedGuildNames].filter(name => !expectedGuildNames.has(name));
+      if (missingGuild.length || unexpectedGuild.length) {
+        throw new Error("Verificación incorrecta en el servidor "+guildId+". Faltan: "+missingGuild.join(", ")+"; sobran: "+unexpectedGuild.join(", "));
       }
     }
+    console.log("[MOLLY][SLASH] Sincronizados "+globalCommands.length+" comandos globales y "+guildCommands.length+" comandos por servidor en "+connectedGuildIds.length+" servidores.");
   } catch (error) {
     console.error("[MOLLY] No se pudieron sincronizar los comandos slash:", error);
   }
