@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.43.8";
+const VERSION="0.43.34";
 function releaseKey(data){return "molly_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.43.8","title":"Multilingual dashboard fixes and startup repair","description":"• Se corrige un error de sintaxis que impedía iniciar Molly en Altare después de la actualización.\n• Los textos dinámicos de los dashboards de Discord ahora pasan por el traductor completo del idioma seleccionado, no solo por coincidencias exactas.\n• Se conserva el catálogo de comandos en inglés británico; los nombres internos y valores de opciones no se traducen."};
+let latestData={"version":"0.43.34","title":"TTS configurable, bumps con contador, economía ampliada y editor AFK","description":"• Molly puede leer mensajes de un canal de texto en un canal de voz elegido, con idioma, velocidad y volumen configurables por servidor mediante /tts.\n• Molly Servers registra y muestra el total acumulado de bumps en Discord, en el directorio público y en el dashboard.\n• La economía global incorpora banco de Bolts, misiones diarias y semanales, fabricación por recetas, consumibles, colecciones y nuevas categorías para la tienda.\n• El mercado negro amplía su rotación de artículos virtuales. Se mantienen los saldos y los inventarios que ya existían.\n• Se incorpora /ajustes-embed-afk: cada servidor puede personalizar el título, descripción, color, autor, iconos, miniatura, imagen y pie del embed AFK, con vista previa, variables y guardado independiente. El diseño personalizado se utiliza tanto al activar AFK como cuando Molly avisa que alguien está ausente."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
