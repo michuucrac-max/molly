@@ -58,7 +58,7 @@ La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se pued
 
 ## Economía
 
-La economía personal mantiene saldo e inventario globales por usuario. Los comandos de prefijo incluyen `m;saldo`, `m;inventario`, `m;trabajo listar`, `m;trabajo solicitar PUESTO`, `m;trabajo turno`, `m;trabajo renunciar`, `m;minar`, `m;pescar`, `m;recolectar`, `m;tiro-arco`, `m;tienda`, `m;comprar`, `m;vender`, `m;abrir-caja`, `m;mejorar`, `m;potenciadores` y `m;mercado`.
+La economía personal mantiene una única billetera, banco e inventario globales por usuario. Incluye empleos, expediciones, tienda por categorías, mercado negro nocturno, misiones diarias y semanales, fabricación, colecciones y consumibles. Slash: `/economy bank`, `/economy craft`, `/economy missions`, `/economy collection`, `/economy use`, `/economy shop`, `/economy buy`, `/economy sell` y `/economy market`. Prefijo: `m;saldo`, `m;banco`, `m;fabricar`, `m;misiones`, `m;coleccion`, `m;usar`, `m;trabajo`, `m;minar`, `m;pescar`, `m;recolectar`, `m;tienda`, `m;comprar`, `m;vender` y `m;mercado`.
 
 La experiencia y los niveles son independientes por servidor y usuario. Los ajustes de economía del servidor y el mercado se abren con `/ajustes-economia`.
 
@@ -91,3 +91,8 @@ No publiques tokens, credenciales, cookies ni claves de entorno. Concede a Molly
 
 Para validar los archivos JavaScript, ejecuta `node --check` sobre los archivos del proyecto. GitHub Actions también valida la sintaxis de JavaScript, los scripts públicos y los scripts integrados en las páginas HTML.
 
+
+
+### TTS para canales de voz
+
+Los administradores configuran el canal de texto y el canal de voz con `/tts setup`. También pueden usar `/tts start`, `/tts stop`, `/tts settings` y `/tts status`. Los ajustes se guardan por servidor.
