@@ -29,7 +29,7 @@ const ACTION_DEFINITIONS = {
  handhold:["Tomarse de la mano",["hand hold","hold hands","handhold","tomar mano","tomarse de la mano"]],
  bite:["Mordisquito",["bite","bites","morder","mordisquito"]],
  poke:["Toquecito",["poke","pokes","tocar","toque"]],
- wave:["Saludo",["wave","waves","wabe","wave hand","saludo","saludar"]],
+ hello:["Saludo",["hello","wave","waves","wabe","wave hand","saludo","saludar","welcome","bienvenida"]],
  dance:["Baile",["dance","dances","bailar"]],
  blush:["Sonrojo",["blush","sonrojarse","sonrojo"]],
  cry:["Llorar",["cry","cries","llorar","llanto"]],
@@ -40,11 +40,8 @@ const ACTION_DEFINITIONS = {
  wink:["Guiño",["wink","winks","guiñar","guiño"]],
  nom:["Compartir comida",["nom","compartir comida","compartir-comida"]],
  love:["Enviar cariño",["love","dar carino","dar cariño","dar-carino"]],
- boop:["Toquecito",["boop","toquecito"]],
  comfort:["Consuelo",["comfort","comforts","consolar","consuelo"]],
  celebrate:["Celebración",["celebrate","celebrates","celebrar"]],
- salute:["Saludo formal",["salute","saludar formalmente"]],
- welcome:["Bienvenida",["welcome","dar la bienvenida","bienvenida"]],
  thank:["Agradecimiento",["thank","thanks","agradecer","dar las gracias"]],
  highfive:["Chocar los cinco",["high five","high-five","highfive","chocar cinco","chocar-cinco"]],
  spin:["Giro",["spin","girar","dar una vuelta"]],
@@ -68,11 +65,10 @@ const ACTION_DEFINITIONS = {
 const ACTION_VERBS = {
  hug:"abraza a", kiss:"le da un beso a", pat:"le da una caricia en la cabeza a", cuddle:"se acurruca con",
  slap:"le da una bofetada de broma a", handhold:"toma de la mano a", bite:"le da un mordisquito a",
- poke:"le da un toquecito a", wave:"saluda a", dance:"baila con", blush:"se sonroja cerca de",
+ poke:"le da un toquecito a", hello:"saluda a", dance:"baila con", blush:"se sonroja cerca de",
  cry:"está llorando", smile:"le sonríe a", bonk:"le da un golpecito de broma a", cheer:"anima a",
  laugh:"se ríe con", wink:"le guiña un ojo a", nom:"comparte comida con", love:"le demuestra cariño a",
- boop:"le da un toquecito en la nariz a", comfort:"consuela a", celebrate:"celebra con", salute:"saluda formalmente a",
- welcome:"le da la bienvenida a", thank:"le agradece a", highfive:"choca los cinco con", spin:"gira con",
+ comfort:"consuela a", celebrate:"celebra con", thank:"le agradece a", highfive:"choca los cinco con", spin:"gira con",
  carry:"lleva en brazos a", feed:"le da comida a", shrug:"se encoge de hombros junto a", facepalm:"hace un gesto de vergüenza ajena por",
  stare:"mira fijamente a", handshake:"le da la mano a", fistbump:"choca los puños con",
  nuzzle:"roza la nariz con", pout:"hace un puchero junto a", nod:"asiente a", clap:"aplaude con",
@@ -83,10 +79,13 @@ for (const [key,[label]] of Object.entries(ACTION_DEFINITIONS)) {
  entry.label = label;
  entry.links=Array.isArray(entry.links)?entry.links:[];
 }
-if(catalog.actions.wavehand){
- const wave=catalog.actions.wave ||= {label:"Wave",links:[]};
- wave.links=[...new Set([...(wave.links||[]),...(catalog.actions.wavehand.links||[])])];
- delete catalog.actions.wavehand;
+{
+ const hello=catalog.actions.hello ||= {label:"Saludo",links:[]};
+ for(const legacy of ["wave","wavehand","salute","welcome"]){
+  const old=catalog.actions[legacy];
+  if(old&&Array.isArray(old.links))hello.links=[...new Set([...hello.links,...old.links])];
+  delete catalog.actions[legacy];
+ }
 }
 // La lista de acciones debe salir de las definiciones, no del catálogo cargado al arrancar.
 // El catálogo persistente se carga después de iniciar PostgreSQL; calcularla antes dejaba []
@@ -103,12 +102,14 @@ export async function initializeInteractionLibrary(){
   activeActionByChannel:{...(local.activeActionByChannel||{}),...(remote.activeActionByChannel||{})}
  };
  catalog.actions||={};
- if(catalog.actions.wavehand){
-  const wave=catalog.actions.wave||{label:"Wave",links:[]};
-  wave.links=[...new Set([...(wave.links||[]),...(catalog.actions.wavehand.links||[])])];
-  catalog.actions.wave=wave;
-  delete catalog.actions.wavehand;
+ {
+ const hello=catalog.actions.hello ||= {label:"Saludo",links:[]};
+ for(const legacy of ["wave","wavehand","salute","welcome"]){
+  const old=catalog.actions[legacy];
+  if(old&&Array.isArray(old.links))hello.links=[...new Set([...hello.links,...old.links])];
+  delete catalog.actions[legacy];
  }
+}
  for(const [key,[label]] of Object.entries(ACTION_DEFINITIONS)){
   const entry=catalog.actions[key]||{};
   const localLinks=Array.isArray(local.actions?.[key]?.links)?local.actions[key].links:[];
@@ -267,15 +268,13 @@ const ACTION_COMMAND_DESCRIPTIONS = {
  pat:"Dale una caricia en la cabeza a otra persona.", cuddle:"Acurrúcate con otra persona.",
  slap:"Envía una bofetada de broma a otra persona.", handhold:"Toma de la mano a otra persona.",
  bite:"Dale un mordisquito de broma a otra persona.", poke:"Dale un toquecito a otra persona.",
- wave:"Saluda a otra persona.", dance:"Baila con otra persona.", blush:"Expresa que te sonrojas.",
+ hello:"Saluda a otra persona.", dance:"Baila con otra persona.", blush:"Expresa que te sonrojas.",
  cry:"Expresa que estás llorando.", smile:"Comparte una sonrisa con otra persona.",
  bonk:"Dale un golpecito de broma a otra persona.", cheer:"Anima a otra persona.",
  laugh:"Ríete con otra persona.", wink:"Guiña un ojo a otra persona.",
  nom:"Comparte comida con otra persona.", love:"Envía una muestra de cariño a otra persona.",
- boop:"Dale un toquecito en la nariz a otra persona.", comfort:"Consuela a otra persona.",
- celebrate:"Celebra con otra persona.", salute:"Saluda formalmente a otra persona.",
- welcome:"Dale la bienvenida a otra persona.", thank:"Agradece a otra persona.",
- highfive:"Choca los cinco con otra persona.", spin:"Gira con otra persona.",
+ comfort:"Consuela a otra persona.", celebrate:"Celebra con otra persona.",
+ thank:"Agradece a otra persona.", highfive:"Choca los cinco con otra persona.", spin:"Gira con otra persona.",
  carry:"Lleva a otra persona en brazos.", feed:"Dale comida a otra persona.",
  shrug:"Encógete de hombros.", facepalm:"Haz un gesto de vergüenza ajena.",
  stare:"Mira fijamente a otra persona.", handshake:"Dale la mano a otra persona.",
@@ -336,11 +335,10 @@ async function prepareInteractionMedia(url){
 function interactionCountersEmbed(embed,senderName,targetName,action,sender,target){
  const labels={
   hug:"abrazos",kiss:"besos",pat:"caricias en la cabeza",cuddle:"momentos de acurrucarse",slap:"bofetadas de broma",
-  handhold:"momentos tomados de la mano",bite:"mordisquitos",poke:"toquecitos",wave:"saludos",
+  handhold:"momentos tomados de la mano",bite:"mordisquitos",poke:"toquecitos",hello:"saludos",
   dance:"bailes",blush:"sonrojos",cry:"llantos",smile:"sonrisas",bonk:"golpecitos de broma",
   cheer:"ánimos",laugh:"risas",wink:"guiños",nom:"comidas compartidas",love:"muestras de cariño",
-  boop:"toquecitos",comfort:"consuelos",celebrate:"celebraciones",salute:"saludos formales",
-  welcome:"bienvenidas",thank:"agradecimientos",highfive:"choques de cinco",spin:"giros",
+  comfort:"consuelos",celebrate:"celebraciones",thank:"agradecimientos",highfive:"choques de cinco",spin:"giros",
   carry:"veces que cargó a alguien",feed:"veces que dio comida",shrug:"encogimientos de hombros",
   facepalm:"gestos de vergüenza ajena",stare:"miradas fijas",handshake:"apretones de manos",
   fistbump:"choques de puños",nuzzle:"roces de nariz",pout:"pucheros",nod:"asentimientos",
@@ -355,16 +353,15 @@ function interactionCountersEmbed(embed,senderName,targetName,action,sender,targ
 const actionAliases=Object.fromEntries(Object.entries(ACTION_DEFINITIONS).map(([key,[,aliases]])=>[key,[...aliases]]));
 const SPANISH_ACTION_COMMANDS = {
  hug:"abrazar",kiss:"besar",pat:"acariciar",cuddle:"acurrucar",slap:"bofetada",handhold:"tomar-mano",
- bite:"morder",poke:"tocar",wave:"saludar",dance:"bailar",blush:"sonrojarse",cry:"llorar",
+ bite:"morder",poke:"tocar",hello:"saludar",dance:"bailar",blush:"sonrojarse",cry:"llorar",
  smile:"sonreir",bonk:"golpecito",cheer:"animar",laugh:"reir",wink:"guiñar",nom:"compartir-comida",
- love:"dar-carino",boop:"toquecito",comfort:"consolar",celebrate:"celebrar",salute:"saludar-formal",
- welcome:"bienvenida",thank:"agradecer",highfive:"chocar-cinco",spin:"girar",carry:"cargar",
+ love:"dar-carino",comfort:"consolar",celebrate:"celebrar",thank:"agradecer",highfive:"chocar-cinco",spin:"girar",carry:"cargar",
  feed:"alimentar",shrug:"encogerse-hombros",facepalm:"palma-frente",stare:"mirar-fijo",
  handshake:"dar-mano",fistbump:"chocar-punos",nuzzle:"rozar-nariz",pout:"hacer-puchero",
  nod:"asentir",clap:"aplaudir",happy:"alegrarse",confused:"confundirse",scared:"asustarse",sleep:"dormir"
 };
 for(const [action,alias] of Object.entries(SPANISH_ACTION_COMMANDS))actionAliases[action].push(alias);
-const LEGACY_SPANISH_ACTION_LABELS={hug:"Abrazo",kiss:"Beso",pat:"Caricia",cuddle:"Acurrucarse",slap:"Bofetada de broma",handhold:"Tomarse de la mano",bite:"Mordisquito de broma",poke:"Tocar",wave:"Saludar",dance:"Bailar",blush:"Sonrojarse",cry:"Llorar",smile:"Sonreír",bonk:"Golpecito de broma",cheer:"Animar",laugh:"Reír",wink:"Guiñar",nom:"Compartir comida",love:"Enviar cariño",boop:"Hacer boop",comfort:"Consolar",celebrate:"Celebrar",salute:"Saludar formalmente",welcome:"Dar la bienvenida",thank:"Dar las gracias",highfive:"Chocar los cinco",spin:"Dar una vuelta",carry:"Llevar en brazos",feed:"Dar comida",shrug:"Encogerse de hombros",facepalm:"Facepalm",stare:"Mirar fijamente",handshake:"Dar la mano",fistbump:"Chocar puños",nuzzle:"Frotar la nariz",pout:"Hacer puchero",nod:"Asentir",clap:"Aplaudir",happy:"Alegrarse",confused:"Confundirse",scared:"Asustarse",sleep:"Dormir"};
+const LEGACY_SPANISH_ACTION_LABELS={hug:"Abrazo",kiss:"Beso",pat:"Caricia",cuddle:"Acurrucarse",slap:"Bofetada de broma",handhold:"Tomarse de la mano",bite:"Mordisquito de broma",poke:"Tocar",hello:"Saludar",dance:"Bailar",blush:"Sonrojarse",cry:"Llorar",smile:"Sonreír",bonk:"Golpecito de broma",cheer:"Animar",laugh:"Reír",wink:"Guiñar",nom:"Compartir comida",love:"Enviar cariño",comfort:"Consolar",celebrate:"Celebrar",thank:"Dar las gracias",highfive:"Chocar los cinco",spin:"Dar una vuelta",carry:"Llevar en brazos",feed:"Dar comida",shrug:"Encogerse de hombros",facepalm:"Facepalm",stare:"Mirar fijamente",handshake:"Dar la mano",fistbump:"Chocar puños",nuzzle:"Frotar la nariz",pout:"Hacer puchero",nod:"Asentir",clap:"Aplaudir",happy:"Alegrarse",confused:"Confundirse",scared:"Asustarse",sleep:"Dormir"};;
 for(const [action,label] of Object.entries(LEGACY_SPANISH_ACTION_LABELS))actionAliases[action].push(label);
 
 
