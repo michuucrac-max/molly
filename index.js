@@ -427,7 +427,7 @@ const httpServer = app.listen(PORT, '0.0.0.0');
 // =========================================================
 
 
-// La configuración de servidores se realiza manualmente desde /panel.
+// La configuración de servidores se realiza con comandos Slash independientes.
 
 client.once(
     Events.ClientReady,
@@ -570,7 +570,7 @@ client.on(
             const prefixCommand = normalizePrefixCommandName(prefixParts[0]?.toLowerCase() || "");
 
             if (["mod","automod"].includes(prefixCommand)) {
-                await message.reply("La configuración de Molly se administra desde **/panel → Seguridad y moderación → Centro de seguridad y moderación**.").catch(()=>{});
+                await message.reply("La configuración de Molly se administra con **/ajustes-moderacion** o **/ajustes-seguridad**.").catch(()=>{});
                 return;
             }
             if (prefixCommand === "recordatorio") {
@@ -691,8 +691,8 @@ client.on(
             }
             return;
         }
-        if (["tickets", "ticket"].includes(commandName)) { await message.reply("🎟️ Para administrar tickets abre **/panel → Tickets**."); return; }
-        if (["prefix", "prefijo"].includes(commandName)) { await message.reply("⚙️ Para administrar el prefijo abre **/panel → General → Prefijo del servidor**."); return; }
+        if (["tickets", "ticket"].includes(commandName)) { await message.reply("🎟️ Para administrar tickets ejecuta **/ajustes-tickets**."); return; }
+        if (["prefix", "prefijo"].includes(commandName)) { await message.reply("⚙️ Para administrar el prefijo ejecuta **/prefijo**."); return; }
 
         // =====================================================
         // ⚙️ EJECUTAR COMANDO
@@ -865,7 +865,7 @@ client.on(
         if (interaction.isChatInputCommand() && interaction.guildId && !["dashboard","set"].includes(interaction.commandName) &&
             !GLOBAL_INTERACTION_COMMAND_NAMES.has(interaction.commandName) &&
             !isSlashCommandEnabled(interaction.guildId, interaction.commandName)) {
-            await interaction.reply({ content: "⚙️ Este comando está desactivado en este servidor. Un administrador puede activarlo desde /panel.", ephemeral: true });
+            await interaction.reply({ content: "⚙️ Este comando está desactivado en este servidor. Un administrador puede revisar su disponibilidad desde el dashboard web.", ephemeral: true });
             return;
         }
         if (interaction.isChatInputCommand() && interaction.guild) {
