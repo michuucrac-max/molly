@@ -2529,21 +2529,18 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
   }
   if ((category === "commands" || category === "commands2") && target === "welcome") target = "profile";
   const groups = {
-    general: [["help","/help"],["dashboard","/dashboard"],["profile","/profile"],["ping","/ping"],["invite","/invite"]],
+    general: [["dashboard","/dashboard"],["afk-embed","/ajustes-embed-afk"]],
     server: [["register","/register"],["bump","/bump"],["bump-reminder","/bump-reminder"]],
     xp: [["rankup","/rankup"],["rankupdisable","Desactivar anuncios de nivel"],["rewards","Añadir rol de recompensa"],["rewardremove","Eliminar rol de recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador de XP"],["recover","Importar niveles anteriores"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["tip","m;tip"]],
     community: [["alliances","Alliance system"],["apply","/apply"],["invites","/invites configure"]],
     security: [["security_center","Acciones administrativas y seguridad"]],
     tools: [["autoreact","Autorreacciones"],["placeholders","Placeholders"],["upload-file","/upload-file"],["voice","/voice"]],
     commands: [
-      ["profile","/profile"],["voice","/voice"],["leaderboard","/leaderboard"],["upload-file","/upload-file"],
-      ["bump","/bump"],["tag-role","/tag-role"],["rankup","/rankup"],["interactionrole","/interactionrole"],
-      ["giveaway","/giveaway"]
+      ["voice","/voice"],["bump","/bump"],["register","/register"],["community-test","/community test"],
+      ["tag-role","/tag-role"],["rankup","/rankup"],["interactionrole","/interactionrole"],["giveaway","/giveaway"]
     ],
     commands2: [
-      ["economy","/economy"],["balance","/balance"],["inventory","/inventory"],["work","/work"],
-      ["mine","/mine"],["fish","/fish"],["gather","/gather"],["shop","/shop"],["buy","/buy"],
-      ["sell","/sell"],["market","/market"],["wordgame","/wordgame"],["openbox","/openbox"]
+      ["market","/market channel"],["afk-embed","/ajustes-embed-afk"]
     ]
   };
   const categorySelect = new ActionRowBuilder().addComponents(
@@ -2849,7 +2846,7 @@ export async function registerDashboard(client) {
     // Solo los comandos de acciones sociales se publican globalmente.
     // Todos los comandos administrativos, de comunidad y configuración quedan por servidor.
     const allCommands = [...commands, ...standaloneSettingSlashCommands, { name: "community-test", description: "Envía una vista previa de un evento de comunidad.", default_member_permissions: "32", options: [{ type: 3, name: "event", description: "Evento que quieres probar.", required: true, choices: [{name:"Bienvenida",value:"welcome"},{name:"Despedida",value:"goodbye"},{name:"Boost",value:"boost"},{name:"Bienvenida privada",value:"welcomeDm"},{name:"Registros",value:"logs"}] }] }, ticketsSlashCommand, ...prefixSlashCommands, ...economySlashCommands, ...raceSlashCommands, ...socialSlashCommands, ...serverToolSlashCommands, ...moderationSlashCommands, ...purgeSlashCommands, ...interactionSlashCommands, ...engagementSlashCommands, ...automationSlashCommands, ...multiServerSlashCommands, ...communityAutomationSlashCommands, ...ttsSlashCommands];
-    const retiredCommands = new Set(["ban","unban","configurar","setwelcome","setgoodbye","setboost","recordatorio","imageurl","tagrole","community-setup","serverstatus","bag","openbox","crime","economy","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","automod","alliance","verification","automation","community","security","experience","server","tools","economy-dashboard","social-config","security-config","tag-role","rankup","interactionrole","tickets","set","dashboard","panel"]);
+    const retiredCommands = new Set(["ban","unban","configurar","setwelcome","setgoodbye","setboost","recordatorio","imageurl","tagrole","community-setup","serverstatus","bag","openbox","crime","economy","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","automod","alliance","verification","automation","community","security","experience","server","tools","economy-dashboard","social-config","security-config","tag-role","rankup","interactionrole","tickets","set","dashboard","panel","help","ping","profile","profile-customize","placeholders","upload-file","invite","leaderboard","social","balance","inventory","wordgame","mine","archery","fish","gather","shop","buy","sell","daily","coin-leaderboard","bank","craft","missions","collection","use","upgrade","boost","work","prank","courier","vault","museum","race","tts","interactions","wedding","roll","hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep"]);
     // Los módulos funcionales se agregan después del catálogo histórico y, por tanto,
     // su definición es la canónica cuando un nombre aparece más de una vez.
     const commandByName = new Map();
@@ -2901,12 +2898,10 @@ export async function registerDashboard(client) {
     const duplicateCommandNames = [...new Set(activeNames.filter((name,index)=>activeNames.indexOf(name)!==index))];
     if (duplicateCommandNames.length) throw new Error("No se pudo depurar el catálogo Slash: "+duplicateCommandNames.join(", "));
 
-    // Esta lista contiene únicamente acciones individuales: /hug, /kiss, /pat, etc.
-    // No incluye ayuda, perfiles, herramientas ni comandos administrativos.
-    const globalCommandNames = new Set(["help","ping","profile","profile-customize","placeholders","upload-file", "balance","inventory","wordgame","mine","archery","fish","gather","shop","buy","sell","daily","coin-leaderboard","bank","craft","missions","collection","use","hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep","invite","social","tts","work","race","upgrade","boost","crime","prank","courier","vault","museum",...interactionSlashCommands.map(command=>command.name)]);
+    // Los comandos personales se exponen mediante prefijo. El catálogo Slash queda reservado a acciones de servidor y administración.
+    const globalCommandNames = new Set();
     // Discord admite como máximo 100 comandos globales y 100 por servidor.
-    // Las acciones personales se mantienen globales; la configuración y moderación
-    // se publican por servidor para no superar el límite global.
+    // Solo se publican comandos de servidor; el catálogo global personal se limpia.
     const globalCommands = activeCommands
       .filter(command => globalCommandNames.has(String(command.name).toLowerCase()))
       .map(command => ({
