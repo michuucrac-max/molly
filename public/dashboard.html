@@ -19,6 +19,15 @@ header{background:#1a1026;border-bottom-color:#ffffff12}
 .subnav button.active{background:#352247!important;border-color:#a98acb!important}
 .btn{box-shadow:none!important}
 footer{border-top-color:#ffffff12}
+
+/* Selector de servidores: jerarquía vertical, sin paneles flex que separen el título. */
+.panel{display:block}
+#server-picker{width:min(100%,880px);max-width:880px;margin:0 auto}
+#server-picker .page-head{display:block;margin:0 0 12px}
+#guild-sync-status{display:block;margin:6px 0 0}
+#server-picker .server-list{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;max-width:100%;margin:16px auto 0;text-align:left}
+#server-picker .server-card{width:100%;max-width:none;min-height:76px;align-self:stretch}
+#server-picker .message{margin-top:12px}
 </style>
 <link rel="stylesheet" href="/seasonal.css?v=0.43.47">
 </head>
