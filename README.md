@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.43.28**
+**Versión actual: 0.43.29**
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. Su interfaz y sus comandos publicados están en español. La configuración se organiza en un único dashboard y accesos directos mediante `/set`.
 
