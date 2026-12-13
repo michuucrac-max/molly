@@ -3524,7 +3524,7 @@ export async function handleCommunityMessage(message) {
   saveState();
 }
 
-export async function handleBumpMessage(message) {
+export async function handleBumpMessage(message, registerBump = null) {
   if (!message.guild || message.author.id !== (config.bump.botIds?.[message.guild.id] || config.bump.botId)) return false;
   const text = [message.content, ...message.embeds.map(embed => [embed.title, embed.description, ...(embed.fields || []).map(field => field.value)].filter(Boolean).join(" "))].join(" ").toLowerCase();
   const confirmed = /bump done|bump successful|successfully bumped|has been bumped|bump realizado|bump completado/.test(text);
@@ -3538,11 +3538,18 @@ export async function handleBumpMessage(message) {
   guildState.lastBumpConfirmationMessageId = message.id;
   saveState();
   if (!duplicate) {
+    let directoryBump = null;
+    if (typeof registerBump === "function") {
+      directoryBump = await registerBump(message.guild.id, "", "discord").catch(() => null);
+    }
+    const counterLine = Number.isFinite(Number(directoryBump?.bumpCount))
+      ? "\n**Bumps registrados en Molly Servers:** "+Number(directoryBump.bumpCount).toLocaleString("es-CO")+"."
+      : "";
     await message.channel.send({
       embeds: [new EmbedBuilder()
         .setColor(0xE8A8D8)
         .setTitle("🚀 ¡Bump confirmado!")
-        .setDescription("**" + message.guild.name + "** acaba de recibir un nuevo bump. ¡Gracias por ayudar a que más personas descubran nuestra comunidad!")
+        .setDescription("**" + message.guild.name + "** acaba de recibir un nuevo bump. ¡Gracias por ayudar a que más personas descubran nuestra comunidad!"+counterLine)
         .addFields({ name: "Próximo bump", value: "Podrás volver a hacerlo dentro de aproximadamente 2 horas." })
         .setTimestamp(new Date())],
       allowedMentions: { parse: [] }
