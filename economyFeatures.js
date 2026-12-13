@@ -316,7 +316,7 @@ export const economySlashCommands=[
   .addSubcommand(s=>s.setName("archery").setDescription("Take part in rune target challenges."))
   .addSubcommand(s=>s.setName("fish").setDescription("Start a fishing session.").addStringOption(o=>o.setName("area").setDescription("Choose a fishing spot.").setRequired(false).addChoices({name:"Río de los Sauces",value:"river"},{name:"Lago Espejo",value:"lake"},{name:"Abismo Lunar",value:"deep"})))
   .addSubcommand(s=>s.setName("gather").setDescription("Gather resources in the forest."))
-  .addSubcommand(s=>s.setName("shop").setDescription("Explore the available items."))
+  .addSubcommand(s=>s.setName("shop").setDescription("Explore the available items.").addStringOption(o=>o.setName("category").setDescription("Filter by category.").setRequired(false).addChoices({name:"All items",value:"all"},{name:"Tools",value:"tools"},{name:"Consumables",value:"consumables"},{name:"Personalisation",value:"cosmetics"},{name:"Materials",value:"materials"},{name:"Collectibles",value:"collectibles"},{name:"Boxes",value:"crates"})))
   .addSubcommand(s=>s.setName("buy").setDescription("Buy an item.").addStringOption(o=>o.setName("item").setDescription("Item.").setRequired(true).addChoices(...Object.entries(items).filter(([,v])=>v.price>0).map(([k,v])=>({name:v.name,value:k})))))
   .addSubcommand(s=>s.setName("sell").setDescription("Sell an item from your inventory."))
   .addSubcommand(s=>s.setName("daily").setDescription("Claim the daily reward."))
