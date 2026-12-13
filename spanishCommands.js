@@ -75,14 +75,22 @@ const OPTION_NAMES_ES = {
 const CHOICE_NAMES_ES = {
   Text:"Texto", Voice:"Voz", "Forum (Community-enabled servers)":"Foro (servidores con Comunidad)",
   Members:"Miembros", People:"Personas", Bots:"Bots", "Banned members":"Miembros baneados",
-  "Members with a role":"Miembros con un rol", Recommended:"Recomendados", "Banned members":"Miembros baneados", "Private welcome":"Bienvenida privada", "Goodbye":"Despedida", "Welcome":"Bienvenida", "Logs":"Registros", "Maid":"Doncella", "Blacksmith":"Herrero", "Baker":"Panadero", "Farmer":"Granjero", "Barista":"Barista", "Bibliotecario":"Bibliotecario", "Florista":"Florista", "Jardinero":"Jardinero", "Mensajero":"Mensajero", "Sastre":"Sastre", "Cavernas plateadas":"Cavernas plateadas", "Lago Espejo":"Lago Espejo", "Río de los Sauces":"Río de los Sauces", "Galería superficial":"Galería superficial", "Núcleo antiguo":"Núcleo antiguo", "Abismo Lunar":"Abismo Lunar",
-  Administrator:"Administrador", "Private code":"Codigo privado", "Math challenge":"Desafio matematico",
-  "Button challenge":"Desafio con botones", "Welcome":"Bienvenida", "Goodbye":"Despedida",
-  Boost:"Impulso", "Private welcome":"Bienvenida privada", Logs:"Registros",
-  "Bienvenida":"Bienvenida", "Despedida":"Despedida", "Bienvenida privada":"Bienvenida privada", "Registros":"Registros", "Impulso":"Impulso",
+  "Members with a role":"Miembros con un rol", Recommended:"Recomendados",
+  Administrator:"Administrador", "Private code":"Código privado", "Math challenge":"Desafío matemático",
+  "Button challenge":"Desafío con botones", "Welcome":"Bienvenida", "Goodbye":"Despedida",
+  "Private welcome":"Bienvenida privada", Logs:"Registros", Boost:"Impulso",
   Maid:"Doncella", Blacksmith:"Herrero", Baker:"Panadero", Farmer:"Granjero",
-  Surface:"Superficie", "Silver Caverns":"Cavernas plateadas", River:"Rio",
-  "Mirror Lake":"Lago Espejo"
+  Gardener:"Jardinero", Courier:"Mensajero", Barista:"Barista", Librarian:"Bibliotecario",
+  Tailor:"Sastre", Florist:"Florista", Surface:"Superficie", "Silver Caverns":"Cavernas plateadas",
+  River:"Río", "Mirror Lake":"Lago Espejo", "Deep Sea":"Abismo Lunar",
+  "Galería superficial":"Galería superficial", "Cavernas plateadas":"Cavernas plateadas",
+  "Núcleo antiguo":"Núcleo antiguo", "Río de los Sauces":"Río de los Sauces",
+  "Lago Espejo":"Lago Espejo", "Abismo Lunar":"Abismo Lunar",
+  Bienvenida:"Bienvenida", Despedida:"Despedida", "Bienvenida privada":"Bienvenida privada",
+  Registros:"Registros", "Código privado":"Código privado", "Desafío matemático":"Desafío matemático",
+  "Doncella":"Doncella", "Herrero":"Herrero", "Panadero":"Panadero", "Jardinero":"Jardinero",
+  "Mensajero":"Mensajero", "Barista":"Barista", "Bibliotecario":"Bibliotecario",
+  "Sastre":"Sastre", "Florista":"Florista"
 };
 
 const ROOT_DESCRIPTIONS_ES = {
@@ -120,7 +128,7 @@ function localizeOptions(options = []) {
     }
     if (Array.isArray(option.choices)) {
       for (const [index, choice] of option.choices.entries()) {
-        choice.name = CHOICE_NAMES_ES[choice.name] || ("Opción " + (index + 1));
+        choice.name = CHOICE_NAMES_ES[choice.name] || choice.name;
       }
     }
     if (Array.isArray(option.options)) localizeOptions(option.options);
@@ -152,7 +160,7 @@ const PREFIX_COMMAND_NAMES_ES = {
   "dar-mano":"handshake", "chocar-punos":"fistbump", "rozar-nariz":"nuzzle",
   "hacer-puchero":"pout", asentir:"nod", aplaudir:"clap", alegrarse:"happy",
   confundirse:"confused", asustarse:"scared", dormir:"sleep",
-  "destacar-servidor":"bump", "recordatorio-bump":"recordatorio",
+  "destacar-servidor":"bump", "recordatorio-bump":"recordatorio", "recompensa-monedas":"coin-daily", "clasificacion-economia":"coin-leaderboard",
   voz:"voice", "info-servidor":"server-info", "mision":"crime", "travesura":"prank", "encargo":"courier", "boveda":"vault", "museo":"museum"
 };
 
