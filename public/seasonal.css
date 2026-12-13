@@ -4,7 +4,7 @@
  --molly-block-shadow:0 14px 36px rgba(5,2,14,.24);
 }
 html,body{width:100%;max-width:100%;overflow-x:clip!important}
-body{position:relative;isolation:isolate;background:#100a19 url("/assets/molly-space-background.webp") center center / cover fixed no-repeat!important}
+body{position:relative;isolation:isolate;background:#100a19 url("/assets/molly-observatory-background.svg") center center / cover fixed no-repeat!important}
 body::before{
  content:""!important;display:block!important;position:fixed!important;inset:0!important;z-index:-1!important;pointer-events:none!important;
  background:linear-gradient(180deg,rgba(11,7,19,.30),rgba(11,7,19,.48))!important;
