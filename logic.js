@@ -174,7 +174,7 @@ function embedBuilderRows(userId, selectedField = "title") {
 
 const DEFAULT_AFK_EMBED = Object.freeze({
     title: "[AFK] {username}",
-    description: "**Motivo**\\n{reason}",
+    description: "**Motivo**\n{reason}",
     color: "B99AE8",
     author: "",
     authorIcon: "",
@@ -189,7 +189,7 @@ function getAfkEmbedConfig(guildId) {
 }
 
 function renderAfkTemplate(value, values) {
-    return String(value ?? "").replace(/\\{([a-z][a-z0-9_]*)\\}/gi, (match, key) =>
+    return String(value ?? "").replace(/\{([a-z][a-z0-9_]*)\}/gi, (match, key) =>
         Object.prototype.hasOwnProperty.call(values, String(key).toLowerCase())
             ? String(values[String(key).toLowerCase()] ?? "")
             : match
@@ -208,7 +208,7 @@ function safeAfkAssetUrl(value) {
 
 export function buildAfkEmbed({ guild, user, member, afk, elapsedMinutes = null, configOverride = null } = {}) {
     const config = { ...getAfkEmbedConfig(guild?.id), ...(configOverride || {}) };
-    const username = String(member?.displayName || user?.globalName || user?.username || "Usuario").replace(/^\\[AFK\\]\\s*/i, "");
+    const username = String(member?.displayName || user?.globalName || user?.username || "Usuario").replace(/^\[AFK\]\s*/i, "");
     const avatar = user?.displayAvatarURL?.({ size: 256 }) || "";
     const now = new Date();
     const values = {
@@ -1364,7 +1364,6 @@ export async function handleCommand(
             if (!/^\[AFK\]\s*/i.test(current)) await member.setNickname("[AFK] " + current.slice(0, 26), "Activó el estado AFK de Molly").catch(() => {});
         }
         const afk = getAfkStatus(message.guild.id, message.author.id);
-        const displayName = (member?.displayName || message.author.globalName || message.author.username).replace(/^\[AFK\]\s*/i, "");
         const embed = buildAfkEmbed({ guild: message.guild, user: message.author, member, afk });
         await message.reply({ embeds: [embed] });
         return;
@@ -1910,17 +1909,18 @@ export async function handleButton(
                 await interaction.reply({ content: "Agrega al menos un título, descripción, autor o imagen antes de guardar.", ephemeral: true });
                 return true;
             }
+            await interaction.deferUpdate();
             utilityConfig.settings ||= {};
             utilityConfig.settings.afkEmbed ||= {};
             const savedConfig = {};
             for (const key of ["title", "description", "color", "author", "authorIcon", "thumbnail", "image", "footer"]) savedConfig[key] = String(draft[key] ?? "");
             utilityConfig.settings.afkEmbed[draft.guildId] = savedConfig;
             if (!saveJSON(UTILITY_PATH, utilityConfig)) {
-                await interaction.reply({ content: "No pude guardar el embed AFK. Comprueba el almacenamiento e inténtalo de nuevo.", ephemeral: true });
+                await interaction.editReply({ content: "No pude guardar el embed AFK. Comprueba el almacenamiento e inténtalo de nuevo." }).catch(() => {});
                 return true;
             }
             await flushLogicStorage();
-            await interaction.update({
+            await interaction.editReply({
                 content: "El embed AFK quedó guardado para este servidor. Se usará cada vez que alguien active AFK.",
                 embeds: [afkEmbedPreview(interaction, draft)],
                 components: afkEmbedBuilderRows(ownerId, draft.selectedField)
