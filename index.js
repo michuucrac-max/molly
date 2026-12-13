@@ -134,7 +134,7 @@ async function loadStatus() {
         const data = JSON.parse(fs.readFileSync(STATUS_PATH, "utf8"));
         if (!Array.isArray(data.statuses)) throw new Error("status.json no contiene una lista válida de estados.");
         const stored = isDatabaseReady() ? await getStoredJson("status.json", null) : null;
-        if (stored && Number(stored.version) >= 6 && stored.language === "es" && Array.isArray(stored.statuses)) {
+        if (stored && Number(stored.version) >= 7 && stored.language === "es" && Array.isArray(stored.statuses)) {
             return stored;
         }
         if (isDatabaseReady()) {
