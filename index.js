@@ -95,7 +95,7 @@ import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServe
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-0.43.41-interaction-gif-recovery-and-prefix-fixes";
+const BUILD_MARKER = "molly-0.43.42-numeric-item-ids-cosmic-statuses";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set();
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -136,7 +136,7 @@ async function loadStatus() {
         const data = JSON.parse(fs.readFileSync(STATUS_PATH, "utf8"));
         if (!Array.isArray(data.statuses)) throw new Error("status.json no contiene una lista válida de estados.");
         const stored = isDatabaseReady() ? await getStoredJson("status.json", null) : null;
-        if (stored && Number(stored.version) >= 8 && stored.language === "es" && Array.isArray(stored.statuses)) {
+        if (stored && Number(stored.version) >= 9 && stored.language === "es" && Array.isArray(stored.statuses)) {
             return stored;
         }
         if (isDatabaseReady()) {
