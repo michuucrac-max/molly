@@ -394,7 +394,7 @@ function buildInteractionStatsEmbed(target){
   .addFields({name:"Sent",value:String(totalGiven),inline:true},{name:"Received",value:String(totalReceived),inline:true},{name:"GIFs sent",value:String(p.gifs?.sent||0),inline:true},{name:"GIFs received",value:String(p.gifs?.received||0),inline:true},{name:"Action catalogue",value:description})
   .setFooter({text:"Molly · Interaction stats and GIF library"});
 }
-export async function handleInteractionViewPrefixexport async function handleInteractionViewPrefix(message,args=[]){
+export async function handleInteractionViewPrefix(message,args=[]){
  const mentioned=message.mentions?.users?.first?.();
  const id=mentioned?.id||String(args[1]||"").replace(/[<@!>]/g,"");
  let target=message.author;
@@ -421,7 +421,7 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
   let targetMessage = null;
   if (!selfAction) {
    if (!message.reference?.messageId) {
-    await message.reply("Para usar **"+message.content.split(/\\s+/)[0]+"**, responde al mensaje de la persona con ese comando.").catch(()=>{});
+    await message.reply("Reply to the message of the person you want to interact with, then use this command.").catch(()=>{});
     return true;
    }
    targetMessage = await message.channel.messages.fetch(message.reference.messageId).catch(()=>null);
