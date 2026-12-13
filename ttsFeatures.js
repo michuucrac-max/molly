@@ -315,7 +315,7 @@ export async function handleTtsMessage(message) {
 
   const prefs = settings(message.author.id);
   if (!prefs.enabled) {
-    await message.reply("Primero activa tu TTS personal con **/tts activar**.").catch(() => {});
+    await message.reply("Enable your personal TTS with m;tts activar first.").catch(() => {});
     return true;
   }
 
@@ -335,6 +335,72 @@ export async function handleTtsMessage(message) {
     console.warn("[MOLLY][TTS] No se pudo reproducir el texto:", error.message);
     message.reply("No pude reproducir tu mensaje con TTS: " + error.message).catch(() => {});
   });
+  return true;
+}
+
+export async function handleTtsPrefix(message, command, args = []) {
+  if (String(command||"").toLowerCase() !== "tts") return false;
+  const normalize=value=>String(value||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const action=normalize(args[0]||"status");
+  const prefs=settings(message.author.id);
+  if(["enable","activar","on"].includes(action)){
+    prefs.enabled=true;await save();
+    await message.reply("Your personal TTS is enabled. Join a voice channel and write diga: your text.");
+    return true;
+  }
+  if(["disable","desactivar","off"].includes(action)){
+    prefs.enabled=false;
+    for(const queue of queues.values())queue.items=queue.items.filter(job=>job.userId!==message.author.id);
+    await save();
+    await message.reply("Your personal TTS is disabled. Your language and voice preferences have been kept.");
+    return true;
+  }
+  if(["language","idioma"].includes(action)){
+    const requested=normalize(args[1]||"");
+    const selected=languages.find(option=>normalize(option.value)===requested||normalize(option.name)===requested||
+      (requested==="es"&&option.value.startsWith("es-"))||
+      (requested==="en"&&option.value==="en-US")||
+      (requested==="ja"&&option.value==="ja-JP")||
+      (requested==="pt"&&option.value==="pt-BR")||
+      (requested==="fr"&&option.value==="fr-FR")||
+      (requested==="de"&&option.value==="de-DE")||
+      (requested==="colombia"&&option.value==="es-CO")||
+      (requested==="argentina"&&option.value==="es-AR"));
+    if(!selected){await message.reply("Use m;tts idioma followed by a code: es-CO, es-AR, en-US, ja-JP, pt-BR, fr-FR or de-DE.");return true;}
+    prefs.language=selected.value;await save();
+    await message.reply("TTS language saved globally: **"+languageLabel(prefs.language)+"**.");
+    return true;
+  }
+  if(["voice","voz"].includes(action)){
+    const requested=normalize(args[1]||"");
+    const voice=requested==="female"||requested==="femenina"||requested==="femenino"?"female":
+      requested==="male"||requested==="masculina"||requested==="masculino"?"male":
+      requested==="deep"||requested==="grave"?"deep":null;
+    if(!voice){await message.reply("Use m;tts voz femenina, m;tts voz masculina or m;tts voz grave.");return true;}
+    prefs.voice=voice;await save();
+    await message.reply("TTS voice saved globally: **"+voiceLabel(prefs.voice)+"**.");
+    return true;
+  }
+  if(["status","estado"].includes(action)){
+    await message.reply({embeds:[embed("Your TTS settings",statusText(prefs))]});
+    return true;
+  }
+  if(["test","probar"].includes(action)){
+    if(!message.guild){await message.reply("To test audio, use Molly in a server and join a voice channel.");return true;}
+    if(!prefs.enabled){await message.reply("Enable TTS first with m;tts activar.");return true;}
+    const member=message.member||await message.guild.members.fetch(message.author.id).catch(()=>null);
+    const voiceChannelId=member?.voice?.channelId;
+    if(!voiceChannelId){await message.reply("Join a voice channel before running the TTS test.");return true;}
+    await message.reply("Sending a short voice test to <#"+voiceChannelId+">.");
+    void enqueueSpeech(message.client,message.guild.id,{
+      userId:message.author.id,voiceChannelId,text:"This is a test of your Molly voice.",prefs:{...prefs}
+    }).catch(error=>{
+      console.warn("[MOLLY][TTS] Prefix test failed:",error.message);
+      message.reply("I could not play the test: "+error.message).catch(()=>{});
+    });
+    return true;
+  }
+  await message.reply("Personal TTS commands: m;tts activar · m;tts desactivar · m;tts idioma es-CO · m;tts voz femenina · m;tts estado · m;tts probar.");
   return true;
 }
 
