@@ -1,12 +1,12 @@
 # Molly
 
-**Versión actual: 0.43.52**
+**Versión actual: 0.43.53**
 
-Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz y la administración del servidor están en español. Los comandos personales están disponibles con prefijo (por defecto `m;`); Las interacciones también se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con el comando Slash `/tts` (enable, disable, language, voice, status y test); se conservan los comandos con prefijo como compatibilidad. Se conservan los alias en español para los comandos con prefijo.
+Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz y la administración del servidor están en español. Los comandos personales están disponibles con prefijo (por defecto `m;`); Las interacciones también se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con el comando Slash `/tts` (enable, disable, language, voice, status y test): Molly pronuncia los mensajes directamente en el canal de voz, sin enviar archivos de audio a canales de texto. Se conservan los comandos con prefijo como compatibilidad. Se conservan los alias en español para los comandos con prefijo.
 
 ## Comandos personales
 
-- TTS personal: `/tts enable`, `/tts disable`, `/tts language` (idioma), `/tts voice` (voz), `/tts status` y `/tts test`. También se conservan los alias `m;tts`.
+- TTS personal: `/tts enable`, `/tts disable`, `/tts language` (idioma), `/tts voice` (voz), `/tts status` y `/tts test`. Molly reproduce la voz dentro del canal de voz y mantiene el audio en memoria; nunca adjunta un archivo a un canal de texto. También se conservan los alias `m;tts`.
 - Interacciones: `/hello`, `/hug`, `/kiss`, `/pat`, `/cry`, `/carry`, `/blush` y las demás acciones del catálogo; también se pueden usar con el prefijo personal `m;`.
 
 ## Administración en Discord
