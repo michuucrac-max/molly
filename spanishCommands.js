@@ -34,7 +34,7 @@ const COMMAND_NAMES_ES = {
 };
 
 const SUBCOMMAND_NAMES_ES = {
-  create:"crear", edit:"editar", delete:"eliminar", remove:"retirar", add:"agregar",
+  create:"crear", edit:"editar", delete:"eliminar", remove:"quitar", add:"agregar",
   configure:"configurar", setup:"preparar", status:"estado", list:"listar", start:"iniciar", end:"finalizar",
   view:"ver", open:"abrir", set:"establecer", disable:"desactivar", enable:"activar",
   join:"entrar", leave:"salir", warn:"advertir", warnings:"advertencias",
