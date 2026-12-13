@@ -20,7 +20,7 @@ const COMMAND_NAMES_ES = {
   fistbump:"chocar-punos", nuzzle:"rozar-nariz", pout:"hacer-puchero", nod:"asentir",
   clap:"aplaudir", happy:"alegrarse", confused:"confundirse", scared:"asustarse", sleep:"dormir",
   anonymous:"anonimo", suggestion:"sugerencia", automation:"automatizaciones",
-  "molly-customize":"personalizar-molly", prefix:"prefijo", "server-info":"info-servidor",
+  "molly-customize":"personalizar-molly", prefix:"prefijo", "server-info":"info-servidor", automod:"moderacion-automatica",
   automessage:"respuestas-automaticas", apply:"postulaciones", invites:"invitaciones", automod:"moderacion-automatica",
   economy:"economia", upgrade:"mejorar", boost:"potenciadores", work:"trabajo",
   crime:"mision", prank:"travesura", courier:"encargo", vault:"boveda", museum:"museo",
@@ -46,9 +46,12 @@ const SUBCOMMAND_NAMES_ES = {
   resign:"renunciar", shift:"turno", propose:"proponer", accept:"aceptar",
   decline:"rechazar", "reward-add":"agregar-recompensa", "reward-remove":"quitar-recompensa",
   multiplier:"multiplicador", "multiplier-off":"quitar-multiplicador", recover:"recuperar",
-  revival:"reactivar-chat", bump:"recordatorio-bump", test:"prueba", channel:"canal",
+  revival:"reactivar-chat", bump:"recordatorio-bump", channel:"canal",
   market:"mercado", rod:"caña", pickaxe:"pico", fishing:"pesca", luck:"suerte",
-  archery:"tiro-arco", wordgame:"juego-palabras", openbox:"abrir-caja", test:"prueba"
+  archery:"tiro-arco", wordgame:"juego-palabras", openbox:"abrir-caja",
+  balance:"saldo", inventory:"inventario", shop:"tienda", buy:"comprar", sell:"vender",
+  daily:"diario", mine:"minar", fish:"pescar", gather:"recolectar", list:"listar",
+  aplicar:"solicitar", "work-apply":"solicitar", "work-shift":"turno", "market-list":"listar"
 };
 
 const OPTION_NAMES_ES = {
@@ -138,7 +141,7 @@ const PREFIX_COMMAND_NAMES_ES = {
   diario:"daily", saldo:"balance", inventario:"inventory", trabajo:"work",
   minar:"mine", pescar:"fish", recolectar:"gather", tienda:"shop", comprar:"buy",
   vender:"sell", mercado:"market", "juego-palabras":"wordgame", "abrir-caja":"openbox",
-  "tiro-arco":"archery", interacciones:"interactions", raza:"race", dado:"roll", latencia:"ping", invitar:"invite",
+  "tiro-arco":"archery", interacciones:"interactions", raza:"race", dado:"roll", latencia:"ping", invitar:"invite", economia:"economy", potenciadores:"boost", mejorar:"upgrade",
   abrazar:"hug", besar:"kiss", acariciar:"pat", acurrucar:"cuddle", bofetada:"slap",
   "tomar-mano":"handhold", morder:"bite", tocar:"poke", saludar:"wave", bailar:"dance",
   sonrojarse:"blush", llorar:"cry", sonreir:"smile", golpecito:"bonk", animar:"cheer",
@@ -154,6 +157,7 @@ const PREFIX_COMMAND_NAMES_ES = {
 };
 
 const PREFIX_SUBCOMMANDS_ES = {
+  solicitar:"apply", turno:"shift", caña:"rod", pico:"pickaxe", bolsa:"bag", arco:"bow", suerte:"luck", pesca:"fishing", "tiro-arco":"archery",
   "agregar-recompensa":"reward-add",
   "quitar-recompensa":"reward-remove",
   "quitar-multiplicador":"multiplier-off",
@@ -175,7 +179,7 @@ export function normalizePrefixCommandName(value) {
 export function normalizePrefixArguments(commandName, args = []) {
   if (!Array.isArray(args) || !args.length) return args;
   const canonical=normalizePrefixCommandName(commandName);
-  const allowed = new Set(["rankup","embed","community","mod"]);
+  const allowed = new Set(["rankup","embed","community","mod","work","upgrade","boost","economy"]);
   if (!allowed.has(canonical)) return args;
   const copy=[...args];
   copy[0]=PREFIX_SUBCOMMANDS_ES[String(copy[0]||"").toLowerCase()] || copy[0];
