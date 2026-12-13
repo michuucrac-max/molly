@@ -157,7 +157,7 @@ const PREFIX_COMMAND_NAMES_ES = {
 };
 
 const PREFIX_SUBCOMMANDS_ES = {
-  solicitar:"apply", turno:"shift", caña:"rod", pico:"pickaxe", bolsa:"bag", arco:"bow", suerte:"luck", pesca:"fishing", "tiro-arco":"archery",
+  solicitar:"apply", turno:"shift", caña:"rod", pico:"pickaxe", bolsa:"bag", arco:"bow", suerte:"luck", pesca:"fishing", "tiro-arco":"archery", saldo:"balance", inventario:"inventory", tienda:"shop", comprar:"buy", vender:"sell", diario:"daily", minar:"mine", pescar:"fish", recolectar:"gather", mercado:"market",
   "agregar-recompensa":"reward-add",
   "quitar-recompensa":"reward-remove",
   "quitar-multiplicador":"multiplier-off",
