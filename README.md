@@ -1,12 +1,12 @@
 # Molly
 
-**Versión actual: 0.43.24**
+**Versión actual: 0.43.27**
 
-Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un sitio web de administración. Molly 0.43.24 convierte las interacciones sociales en comandos con prefijo y añade gestión de roles mediante prefijo con permisos y comprobaciones de jerarquía. Para interactuar con otra persona, responde a su mensaje con el comando, por ejemplo `m;pat` o `m;hug`; Molly responde al mensaje original. Molly 0.43.23 incorporó un editor de embeds con menú seleccionable, vista previa y acciones separadas para guardar o publicar. Molly 0.43.22 mejoró Honeypot con un embed propio y un canal de publicación independiente. La versión 0.43.21 mejoró AFK con embeds, avatar y etiqueta [AFK] en el apodo, y permite usar {user.image} como miniatura dinámica en los embeds de eventos. Molly 0.43.20 incorpora `/community test` y simplifica el creador del embed de bienvenida, que se vincula automáticamente y reutiliza una única plantilla. La versión 0.43.16 incorporó pruebas de comunidad y limpieza de mensajes de cualquier antigüedad. La versión anterior amplió AutoMod para detectar olas de baneos, desbaneos, expulsiones, timeouts aplicados y retirados, y permite aplicar un timeout al responsable identificado por la auditoría de Discord. Se mantiene el español como único idioma de la interfaz web y de los dashboards de Discord.
+Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, tickets, perfiles, economía, interacciones sociales con GIF y un panel web de administración. La versión 0.43.27 separa la gestión general de roles del sistema de verificación CAPTCHA: incorpora roles por reacción, etiqueta del servidor y actividad, autorroles y roles permanentes, además de asignación y retirada individual o masiva. Los comandos Slash y globales se muestran en español, los comandos personales con prefijo cuentan con alias en español y los estados rotativos del bot también están localizados.
 
 ## Creador de embeds · 0.43.23
 
-- `/embed create` abre un editor interactivo con vista previa y un menú para elegir el campo que quieres modificar.
+- `/crear-embed crear` abre un editor interactivo con vista previa y un menú para elegir el campo que quieres modificar.
 - Puedes editar título, descripción, color, autor, icono del autor, miniatura, imagen y pie de página.
 - **Guardar plantilla** conserva el embed en la biblioteca del servidor. **Publicar embed** lo envía al canal donde abriste el creador.
 - El borrador se mantiene durante la edición y los errores de permisos al publicar no eliminan el trabajo.
@@ -17,20 +17,20 @@ Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, 
 - Honeypot tiene un creador de embed independiente de la biblioteca general. Se edita por mensajes en el chat, no mediante ventanas modales.
 - Puedes elegir el canal señuelo y, por separado, el canal donde Molly publica el aviso. Si cambias el destino, Molly actualiza la publicación y elimina la anterior cuando tiene permisos.
 - El embed de Honeypot admite título, descripción, color, autor, icono, miniatura, imagen y pie.
-- `/embed create` utiliza el mismo flujo por chat: recoge los campos, guarda una plantilla y permite publicarla en un canal de texto elegido.
+- `/crear-embed crear` utiliza el mismo flujo por chat: recoge los campos, guarda una plantilla y permite publicarla en un canal de texto elegido.
 - El dashboard web incluye el selector independiente del canal de aviso.
 
 ## AFK y miniaturas dinámicas · 0.43.21
 
 - `m;afk [motivo]` publica una confirmación en embed con tu avatar como miniatura y el motivo indicado.
-- Molly intenta añadir `[AFK]` al inicio de tu apodo. Cuando vuelves con `m;back` o escribes un mensaje normal, retira la etiqueta y restaura el apodo anterior si tiene permisos suficientes.
+- Molly intenta añadir `[AFK]` al inicio de tu apodo. Cuando vuelves con `m;volver` o escribes un mensaje normal, retira la etiqueta y restaura el apodo anterior si tiene permisos suficientes.
 - Si alguien menciona a una persona AFK, Molly responde con un embed que muestra su avatar, motivo y tiempo ausente.
 - En los creadores de embeds de bienvenida, bienvenida privada, despedida y boost, escribe `{user.image}` en el campo **Miniatura**. Molly sustituirá el marcador por el avatar del miembro correspondiente en cada evento. No necesitas copiar una URL.
 - Las URL HTTPS normales siguen siendo compatibles.
 
 ## Pruebas de comunidad y bienvenida rápida · 0.43.20
 
-- `/community test event` permite probar bienvenida, despedida, boost, bienvenida privada y registros. También se mantiene `/community-test event` como alias.
+- `/comunidad prueba event` permite probar bienvenida, despedida, boost, bienvenida privada y registros. También se mantiene `/probar-comunidad event` como alias.
 - Al crear el embed de bienvenida desde el editor, Molly solicita los campos directamente por chat, sin pedir un nombre de plantilla, y lo vincula automáticamente.
 - Las siguientes ediciones reutilizan la misma plantilla de bienvenida en lugar de crear copias.
 
@@ -38,7 +38,7 @@ Molly es un bot de Discord con herramientas de comunidad, moderación, AutoMod, 
 
 - El creador general de embeds está disponible desde **Dashboard → Herramientas → Creador de embeds**. Molly solicita nombre, título, descripción, color, imagen, miniatura y pie mediante mensajes en el canal, sin abrir un formulario modal.
 - Bienvenida, bienvenida privada, despedida, boosts, postulaciones e invitaciones tienen un botón para crear su propio embed. La plantilla se guarda en la biblioteca del servidor y queda vinculada automáticamente a esa acción.
-- Se recupera `/community-test event`, con pruebas para bienvenida, despedida, boost, bienvenida privada y registros.
+- Se recupera `/probar-comunidad event`, con pruebas para bienvenida, despedida, boost, bienvenida privada y registros.
 - `/purge`, `/purgeall` y la limpieza desde el centro de moderación ahora incluyen mensajes antiguos. Los mensajes recientes se eliminan en lotes y los que superan los 14 días se eliminan individualmente, ya que Discord no permite incluirlos en la operación masiva.
 - Se mantienen los permisos **Gestionar mensajes**, **Ver canal** y **Leer historial**; las operaciones registran la cantidad que Molly pudo eliminar.
 
@@ -95,7 +95,7 @@ El fondo ilustrado especial y las partículas Neón RGB están disponibles sin d
 
 ### Comandos de interacción y roles con prefijo
 
-- Responde al mensaje de otra persona con `m;pat`, `m;hug`, `m;kiss`, `m;cuddle`, `m;wave`, `m;highfive` o cualquier otra acción disponible. Molly detecta automáticamente al destinatario y publica el GIF como respuesta al mensaje original.
+- Responde al mensaje de otra persona con `m;acariciar`, `m;abrazar`, `m;besar`, `m;acurrucar`, `m;saludar`, `m;highfive` o cualquier otra acción disponible. Molly detecta automáticamente al destinatario y publica el GIF como respuesta al mensaje original.
 - `m;cry`, `m;sleep`, `m;happy` y `m;confused` son acciones personales y pueden usarse sin responder a un mensaje.
 - `m;interactions [@usuario]` consulta las estadísticas de interacciones.
 - `m;roles add @rol [@usuario]` asigna un rol. `m;roles remove @rol1 @rol2 [@usuario]` retira uno o varios roles. Si omites el usuario, se aplica a los miembros que Molly pueda gestionar. Requiere Gestionar roles y respeta la jerarquía de Discord.
@@ -163,7 +163,7 @@ Los comandos y sus opciones conservan los identificadores registrados en Discord
 - `/tickets`, `/apply` e `/invites`: tickets, formularios e invitaciones.
 - `/register` y `/bump`: registrar y destacar el servidor en Molly Servers.
 - `/profile`, `/leaderboard`, `/help`, `/ping`, `/invite` y `/upload-file`: consultas y utilidades.
-- Las interacciones sociales se ejecutan con prefijo: `m;hug`, `m;kiss`, `m;pat`, `m;cuddle`, `m;wave`, `m;highfive` y las demás acciones disponibles. Para dirigir una acción a otra persona, responde a uno de sus mensajes con el comando; Molly toma al autor del mensaje citado como destinatario. `m;cry`, `m;sleep`, `m;happy` y `m;confused` son acciones personales y no requieren responder a un mensaje.
+- Las interacciones sociales se ejecutan con prefijo: `m;abrazar`, `m;besar`, `m;acariciar`, `m;acurrucar`, `m;saludar`, `m;highfive` y las demás acciones disponibles. Para dirigir una acción a otra persona, responde a uno de sus mensajes con el comando; Molly toma al autor del mensaje citado como destinatario. `m;cry`, `m;sleep`, `m;happy` y `m;confused` son acciones personales y no requieren responder a un mensaje.
 
 Los nombres de las opciones también utilizan identificadores ingleses, por ejemplo `user`, `channel`, `role`, `message` y `duration_minutes`. Los nombres antiguos en español dejan de publicarse; Discord recibirá el catálogo actualizado cuando Molly se reinicie.
 
@@ -191,11 +191,11 @@ Las reglas de roles por actividad son independientes del sistema de XP. Cada reg
 - `/ping`: latencia.
 - `/invite`: enlace de invitación.
 - `/upload-file` o `m;fileurl`: subir archivos adjuntos y obtener su enlace.
-- Interacciones sociales con prefijo: responde al mensaje de otra persona con `m;hug`, `m;kiss`, `m;pat`, `m;cuddle`, `m;wave`, `m;highfive`, etc. Molly publica la interacción como respuesta al mensaje original.
+- Interacciones sociales con prefijo: responde al mensaje de otra persona con `m;abrazar`, `m;besar`, `m;acariciar`, `m;acurrucar`, `m;saludar`, `m;highfive`, etc. Molly publica la interacción como respuesta al mensaje original.
 - `m;cry`, `m;sleep`, `m;happy` y `m;confused` son acciones personales. `m;interactions [@usuario]` consulta estadísticas.
 - `m;roles add @rol [@usuario]` y `m;roles remove @rol1 @rol2 [@usuario]` permiten gestionar roles con permiso Gestionar roles.
 - `/bump` o `m;bump`: destacar el servidor en Molly Servers.
-- `m;afk`, `m;back`, `m;rank`, `m;daily`, `m;tip`: funciones personales.
+- `m;afk`, `m;volver`, `m;rank`, `m;daily`, `m;tip`: funciones personales.
 - Economía: `/economy balance`, `/economy inventory`, `/economy mine zona`, `/economy fish zona`, `/economy archery`, `/economy gather`, `/economy shop`, `/economy buy`, `/economy sell`, `/economy daily`, `/economy leaderboard` y `/economy market`. Los nueve empleos usan `/work list`, `/work apply` y `/work shift`; las mejoras usan `/upgrade rod|pickaxe|bag|bow`; los potenciadores usan `/boost luck|fishing|archery`; las misiones tienen comandos independientes `/crime`, `/prank`, `/courier`, `/vault` y `/museum`. El empleo activo aparece en los perfiles de Discord y web.
 
 La guía `m;help` enumera los comandos de prefijo y ejemplos. El catálogo Slash utiliza un solo nombre canónico por función; los nombres antiguos retirados no se publican como comandos alternativos.
@@ -206,7 +206,7 @@ Los mensajes de confirmación de DISBOARD solo actualizan el recordatorio de bum
 
 ## Interacciones sociales
 
-Las acciones sociales usan el prefijo del servidor: `m;hug`, `m;kiss`, `m;pat`, `m;cuddle`, `m;wave`, `m;highfive`, etc. Para interactuar con otra persona, responde a su mensaje con el comando. Molly publica el GIF como respuesta al mensaje original, sin pedir una mención. `m;cry`, `m;sleep`, `m;happy` y `m;confused` son acciones personales y no requieren responder a nadie. `m;interactions [@usuario]` muestra las estadísticas. Las estadísticas se consultan desde `/profile`.
+Las acciones sociales usan el prefijo del servidor: `m;abrazar`, `m;besar`, `m;acariciar`, `m;acurrucar`, `m;saludar`, `m;highfive`, etc. Para interactuar con otra persona, responde a su mensaje con el comando. Molly publica el GIF como respuesta al mensaje original, sin pedir una mención. `m;cry`, `m;sleep`, `m;happy` y `m;confused` son acciones personales y no requieren responder a nadie. `m;interactions [@usuario]` muestra las estadísticas. Las estadísticas se consultan desde `/profile`.
 
 Las acciones actualizan el registro central del perfil de Molly, de modo que sus estadísticas quedan disponibles en Discord y en la web.
 ## Seguridad
@@ -282,7 +282,7 @@ El constructor de embeds admite botones de enlace HTTPS, accesos a canales, resp
 - La biblioteca social admite una cantidad ilimitada de GIF por acción y amplía el catálogo de interacciones.
 - Se centralizan más opciones administrativas en el panel privado `/dashboard`.
 - Se agrega el acceso al creador de embeds desde Herramientas.
-- Se añaden comandos sociales directos como `m;hug`, `m;pat` y `m;kiss`.
+- Se añaden comandos sociales directos como `m;abrazar`, `m;acariciar` y `m;besar`.
 - Se actualiza `m;help` con la guía de comandos de prefijo.
 
 ## Versión 0.40.28 y anteriores
@@ -373,4 +373,4 @@ Los eventos de bienvenida pública, bienvenida privada, despedida y boost cuenta
 
 ### 0.43.20 · Comandos de prueba de comunidad
 
-Se consolidan al final del catálogo las definiciones de `/community test` y `/community-test`, evitando que otro módulo reemplace el subcomando de prueba. Ambos permiten probar bienvenida, despedida, boost, bienvenida privada y registros.
+Se consolidan al final del catálogo las definiciones de `/comunidad prueba` y `/probar-comunidad`, evitando que otro módulo reemplace el subcomando de prueba. Ambos permiten probar bienvenida, despedida, boost, bienvenida privada y registros.
