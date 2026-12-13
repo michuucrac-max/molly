@@ -52,7 +52,7 @@
     document.querySelector('link[rel="stylesheet"][href*="/seasonal.css"]') ||
     document.createElement("link");
   cosmicThemeLink.rel = "stylesheet";
-  cosmicThemeLink.href = "/seasonal.css?v=0.43.47";
+  cosmicThemeLink.href = "/seasonal.css?v=0.43.48";
   cosmicThemeLink.dataset.mollyCosmicTheme = "true";
   if (!cosmicThemeLink.isConnected) document.head.append(cosmicThemeLink);
 
