@@ -322,7 +322,7 @@ function shopComponentsFor(userId,category="all"){
 }
 function sellComponentsFor(userId,u,filterId=null){
  const available=stacks(u).filter(stack=>items[stack.id]?.sell>0&&(!filterId||stack.id===filterId));
- const options=available.slice(0,25).map(stack=>({label:(items[stack.id].name+" ×"+stack.amount).slice(0,100),value:stack.id+":"+stack.condition,description:("ID: "+stack.id+" · "+conditionName(stack.condition)+" · "+fmt(price(items[stack.id].sell,stack.condition))+" Bolts").slice(0,100)}));
+ const options=available.slice(0,25).map(stack=>({label:(items[stack.id].name+" ×"+stack.amount).slice(0,100),value:stack.id+":"+stack.condition,description:("ID: "+itemDisplayId(stack.id)+" · "+conditionName(stack.condition)+" · "+fmt(price(items[stack.id].sell,stack.condition))+" Bolts").slice(0,100)}));
  const rows=options.length?[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("econ:"+userId+":sell:select").setPlaceholder("Selecciona el objeto que quieres vender").addOptions(options))]:[];
  rows.push(economyCloseRow(userId));return rows;
 }
