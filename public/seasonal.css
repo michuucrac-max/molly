@@ -4,13 +4,12 @@
  --molly-block-shadow:0 14px 36px rgba(5,2,14,.24);
 }
 html,body{width:100%;max-width:100%;overflow-x:clip!important}
-body{position:relative;isolation:isolate;background:#100a19!important}
+body{position:relative;isolation:isolate;background:#100a19 url("/assets/molly-space-background.webp") center center / cover fixed no-repeat!important}
 body::before{
- content:""!important;display:block!important;position:fixed!important;inset:0!important;z-index:0!important;pointer-events:none!important;
- background:linear-gradient(180deg,rgba(11,7,19,.38),rgba(11,7,19,.58)),url("/assets/molly-space-background.webp") center center / cover no-repeat!important;
+ content:""!important;display:block!important;position:fixed!important;inset:0!important;z-index:-1!important;pointer-events:none!important;
+ background:linear-gradient(180deg,rgba(11,7,19,.30),rgba(11,7,19,.48))!important;
  opacity:1!important;
 }
-body>header,body>main,body>footer{position:relative;z-index:1}
 body>header.molly-site-header{z-index:1000!important}
 main{min-width:0;max-width:100%;background:transparent!important}
 main>*{min-width:0;max-width:100%}
