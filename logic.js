@@ -30,6 +30,7 @@ const EXTERNAL_INTERACTIONS_PATH = "./external-interactions.json";
 const PROFILE_PATH = "./profile.json";
 const UTILITY_PATH = "./utility.json";
 const embedDrafts = new Map();
+const afkEmbedDrafts = new Map();
 const imageUrlCooldowns = new Map();
 const IMAGE_URL_MAX_BYTES = 20 * 1024 * 1024;
 const IMAGE_STORAGE_CHANNEL_ID = process.env.MOLLY_IMAGE_CHANNEL_ID || "";
@@ -95,7 +96,7 @@ const HELP_PAGES = [
  {title:"Seguridad y moderación",description:"**/set seguridad** abre los accesos de seguridad. Usa **/set captcha**, **/set honeypot** o **/set automod** para entrar directamente a cada módulo. **/set moderacion** abre el centro de acciones administrativas y anti-raid.\\n\\nEl centro de moderación reúne **Acciones manuales** (advertencias, timeout, expulsiones, baneos, limpieza, canales, apodos y expedientes), **Protección automática** (invitaciones, enlaces, menciones, mayúsculas, spam y anti-raid) y **Registros y expedientes**.\\n\\nCAPTCHA conserva sus propios roles de verificación. Los roles por reacción, etiqueta y actividad se administran desde la sección separada Roles."},
  {title:"Herramientas y variables",description:"**/set herramientas** abre el acceso a embeds, contadores, juego de conteo y autorreacciones.\\n**/crear-embed crear** — Abre el editor visual para diseñar, guardar o publicar un embed.\\n**/variables** — Muestra las variables disponibles para mensajes y embeds compatibles.\\n**/autorreaccion** — Administra las reglas de autorreacción.\\n**/contador** y **/conteo** — Configuran los contadores del servidor y el juego de conteo.\\n**/info-servidor** — Consulta información y estadísticas del servidor."},
  {title:"Economía",description:"La economía personal se usa con comandos de prefijo y con el comando Slash **/economia**.\\n**m;saldo** — Consulta tus monedas.\\n**m;inventario** — Abre tu inventario.\\n**m;trabajo listar**, **m;trabajo solicitar PUESTO**, **m;trabajo turno** y **m;trabajo renunciar** — Administra tu empleo.\\n**m;minar**, **m;pescar**, **m;recolectar** y **m;tiro-arco** — Participa en actividades y obtén recompensas.\\n**m;mejorar** y **m;potenciadores** — Mejora herramientas y activa ventajas.\\n**m;tienda**, **m;comprar**, **m;vender**, **m;abrir-caja** y **m;mercado** — Administra tus artículos.\\n\\nLos ajustes del mercado se abren desde **/set economia**."},
- {title:"Comandos con prefijo",description:"Usa el prefijo configurado en tu servidor (por defecto **m;**).\\n\\n**Ayuda y perfil:** **m;ayuda**, **m;perfil [@usuario]**, **m;variables** y **m;consejo**.\\n**Estado:** **m;afk [motivo]** activa AFK; **m;volver** retira el estado AFK.\\n**Interacciones sociales:** responde al mensaje de otra persona con **m;abrazar**, **m;besar**, **m;acariciar**, **m;saludar**, **m;chocar-cinco** y las demás acciones. Molly toma como destinatario a quien escribió el mensaje y responde en ese mismo hilo. **m;llorar**, **m;dormir**, **m;alegrarse** y **m;confundirse** son acciones personales y no requieren responder a otra persona.\\n**Estadísticas:** **m;interacciones [@usuario]** muestra las estadísticas sociales.\\n**Dado:** **m;dado [caras]** genera una tirada.\\n\\nLa gestión administrativa, la moderación y la edición de configuración se realizan con comandos Slash o desde **/panel**."}
+ {title:"Comandos con prefijo",description:"Usa el prefijo configurado en tu servidor (por defecto **m;**).\\n\\n**Ayuda y perfil:** **m;ayuda**, **m;perfil [@usuario]**, **m;variables** y **m;consejo**.\\n**Estado:** **m;afk [motivo]** activa AFK; **m;volver** retira el estado AFK. **/ajustes-embed-afk** permite personalizar el embed que aparece al activar AFK.\\n**Interacciones sociales:** responde al mensaje de otra persona con **m;abrazar**, **m;besar**, **m;acariciar**, **m;saludar**, **m;chocar-cinco** y las demás acciones. Molly toma como destinatario a quien escribió el mensaje y responde en ese mismo hilo. **m;llorar**, **m;dormir**, **m;alegrarse** y **m;confundirse** son acciones personales y no requieren responder a otra persona.\\n**Estadísticas:** **m;interacciones [@usuario]** muestra las estadísticas sociales.\\n**Dado:** **m;dado [caras]** genera una tirada.\\n\\nLa gestión administrativa, la moderación y la edición de configuración se realizan con comandos Slash o desde **/panel**."}
 ];
 function buildHelpEmbed(page = 0) {
  const index=Math.max(0,Math.min(HELP_PAGES.length-1,Number(page)||0));
@@ -166,6 +167,115 @@ function embedBuilderRows(userId, selectedField = "title") {
             new ButtonBuilder().setCustomId("molly_embed:" + userId + ":preview").setLabel("Vista previa").setStyle(ButtonStyle.Secondary),
             new ButtonBuilder().setCustomId("molly_embed:" + userId + ":save").setLabel("Guardar plantilla").setStyle(ButtonStyle.Primary),
             new ButtonBuilder().setCustomId("molly_embed:" + userId + ":publish").setLabel("Publicar embed").setStyle(ButtonStyle.Success)
+        )
+    ];
+}
+
+
+const DEFAULT_AFK_EMBED = Object.freeze({
+    title: "[AFK] {username}",
+    description: "**Motivo**\\n{reason}",
+    color: "B99AE8",
+    author: "",
+    authorIcon: "",
+    thumbnail: "{avatar}",
+    image: "",
+    footer: "{server}"
+});
+
+function getAfkEmbedConfig(guildId) {
+    const saved = utilityConfig?.settings?.afkEmbed?.[String(guildId)] || {};
+    return { ...DEFAULT_AFK_EMBED, ...(saved && typeof saved === "object" ? saved : {}) };
+}
+
+function renderAfkTemplate(value, values) {
+    return String(value ?? "").replace(/\\{([a-z][a-z0-9_]*)\\}/gi, (match, key) =>
+        Object.prototype.hasOwnProperty.call(values, String(key).toLowerCase())
+            ? String(values[String(key).toLowerCase()] ?? "")
+            : match
+    );
+}
+
+function safeAfkAssetUrl(value) {
+    if (!value) return "";
+    try {
+        const parsed = new URL(String(value));
+        return parsed.protocol === "https:" ? parsed.toString() : "";
+    } catch {
+        return "";
+    }
+}
+
+export function buildAfkEmbed({ guild, user, member, afk, elapsedMinutes = null, configOverride = null } = {}) {
+    const config = { ...getAfkEmbedConfig(guild?.id), ...(configOverride || {}) };
+    const username = String(member?.displayName || user?.globalName || user?.username || "Usuario").replace(/^\\[AFK\\]\\s*/i, "");
+    const avatar = user?.displayAvatarURL?.({ size: 256 }) || "";
+    const now = new Date();
+    const values = {
+        user: user?.id ? "<@" + user.id + ">" : username,
+        username,
+        reason: String(afk?.reason || "No especificó un motivo"),
+        server: String(guild?.name || ""),
+        avatar,
+        duration: Number.isFinite(elapsedMinutes) ? String(elapsedMinutes) + " min." : "Recién activado",
+        date: now.toLocaleDateString("es-CO"),
+        time: now.toLocaleTimeString("es-CO", { hour: "2-digit", minute: "2-digit" })
+    };
+    const fill = value => renderAfkTemplate(value, values);
+    const rawColor = String(config.color || DEFAULT_AFK_EMBED.color).replace(/^#/, "");
+    const color = /^[0-9a-f]{6}$/i.test(rawColor) ? Number.parseInt(rawColor, 16) : 0xB99AE8;
+    const embed = new EmbedBuilder().setColor(color);
+    const author = fill(config.author);
+    const authorIcon = safeAfkAssetUrl(fill(config.authorIcon));
+    if (author) embed.setAuthor({ name: author.slice(0, 256), ...(authorIcon ? { iconURL: authorIcon } : {}) });
+    const title = fill(config.title);
+    const description = fill(config.description);
+    if (title) embed.setTitle(title.slice(0, 256));
+    if (description) embed.setDescription(description.slice(0, 4096));
+    const thumbnail = safeAfkAssetUrl(fill(config.thumbnail));
+    const image = safeAfkAssetUrl(fill(config.image));
+    if (thumbnail) embed.setThumbnail(thumbnail);
+    if (image) embed.setImage(image);
+    const footer = fill(config.footer);
+    if (footer) embed.setFooter({ text: footer.slice(0, 2048) });
+    if (Number.isFinite(elapsedMinutes) && !String(config.description || "").includes("{duration}")) {
+        embed.addFields({ name: "Tiempo ausente", value: String(elapsedMinutes) + " min.", inline: true });
+    }
+    embed.setTimestamp(Number(afk?.since) || Date.now());
+    return embed;
+}
+
+function afkEmbedPreview(interaction, draft) {
+    return buildAfkEmbed({
+        guild: interaction.guild,
+        user: interaction.user,
+        member: interaction.member,
+        afk: { reason: "Estoy tomando un descanso.", since: Date.now() },
+        configOverride: draft
+    });
+}
+
+function afkEmbedBuilderRows(userId, selectedField = "title") {
+    const fields = [
+        ["title", "Título", "Encabezado del embed"],
+        ["description", "Descripción", "Motivo y contenido principal"],
+        ["color", "Color", "Código hexadecimal"],
+        ["author", "Autor", "Texto superior"],
+        ["authorIcon", "Icono del autor", "URL HTTPS o {avatar}"],
+        ["thumbnail", "Miniatura", "URL HTTPS o {avatar}"],
+        ["image", "Imagen", "URL HTTPS"],
+        ["footer", "Pie de página", "Texto inferior"]
+    ];
+    return [
+        new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
+            .setCustomId("molly_afk_embed_field:" + userId)
+            .setPlaceholder("Selecciona el campo que quieres editar")
+            .addOptions(fields.map(([value, label, description]) => ({ value, label, description, default: value === selectedField })))),
+        new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId("molly_afk_embed:" + userId + ":edit").setLabel("Editar campo").setStyle(ButtonStyle.Primary),
+            new ButtonBuilder().setCustomId("molly_afk_embed:" + userId + ":preview").setLabel("Vista previa").setStyle(ButtonStyle.Secondary),
+            new ButtonBuilder().setCustomId("molly_afk_embed:" + userId + ":save").setLabel("Guardar cambios").setStyle(ButtonStyle.Success),
+            new ButtonBuilder().setCustomId("molly_afk_embed:" + userId + ":reset").setLabel("Restablecer").setStyle(ButtonStyle.Secondary)
         )
     ];
 }
@@ -1255,11 +1365,7 @@ export async function handleCommand(
         }
         const afk = getAfkStatus(message.guild.id, message.author.id);
         const displayName = (member?.displayName || message.author.globalName || message.author.username).replace(/^\[AFK\]\s*/i, "");
-        const embed = new EmbedBuilder().setColor(0xB99AE8)
-            .setTitle("[AFK] " + displayName)
-            .setDescription("**Motivo**\n" + (afk?.reason || "No especificó un motivo"))
-            .setThumbnail(message.author.displayAvatarURL({ size: 256 }))
-            .setFooter({ text: message.guild.name }).setTimestamp(afk?.since || Date.now());
+        const embed = buildAfkEmbed({ guild: message.guild, user: message.author, member, afk });
         await message.reply({ embeds: [embed] });
         return;
     }
@@ -1424,6 +1530,26 @@ export async function handleSlashCommand(interaction) {
     const authorProfile = ensureProfile(user.id);
     authorProfile.stats.commands++;
     saveProfiles();
+
+    if (command === "afk-embed") {
+        if (!interaction.guild) {
+            await interaction.reply({ content: "Este editor solo funciona dentro de un servidor.", ephemeral: true });
+            return true;
+        }
+        if (!interaction.memberPermissions?.has("ManageGuild")) {
+            await interaction.reply({ content: "Necesitas el permiso Gestionar servidor para editar el embed AFK.", ephemeral: true });
+            return true;
+        }
+        const draft = { ...getAfkEmbedConfig(interaction.guild.id), guildId: interaction.guild.id, selectedField: "title" };
+        afkEmbedDrafts.set(user.id, draft);
+        await interaction.reply({
+            content: "Editor del embed AFK. El diseño se aplica cuando alguien usa `m;afk`. Puedes personalizar sus campos y ver una vista previa antes de guardar.\n\n**Variables:** `{user}`, `{username}`, `{reason}`, `{server}`, `{avatar}`, `{duration}`, `{date}` y `{time}`. Para imágenes puedes usar `{avatar}`.",
+            embeds: [afkEmbedPreview(interaction, draft)],
+            components: afkEmbedBuilderRows(user.id, draft.selectedField),
+            ephemeral: true
+        });
+        return true;
+    }
 
     if (command === "placeholders") {
         const embed = new EmbedBuilder()
@@ -1705,6 +1831,103 @@ export async function handleButton(
         const safePage = Math.max(0, Math.min(HELP_PAGES.length - 1, Number.isFinite(page) ? page : 0));
         await interaction.update({ embeds: [buildHelpEmbed(safePage)], components: helpRows(ownerId, safePage) });
         return;
+    }
+
+
+    if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_afk_embed_field:")) {
+        const ownerId = interaction.customId.split(":")[1];
+        if (interaction.user.id !== ownerId) { await interaction.reply({ content: "Este editor lo abrió otra persona.", ephemeral: true }); return true; }
+        const draft = afkEmbedDrafts.get(ownerId);
+        if (!draft || draft.guildId !== interaction.guildId) { await interaction.reply({ content: "La sesión del editor venció. Ejecuta /ajustes-embed-afk otra vez.", ephemeral: true }); return true; }
+        const allowed = ["title", "description", "color", "author", "authorIcon", "thumbnail", "image", "footer"];
+        if (!allowed.includes(interaction.values[0])) { await interaction.reply({ content: "Ese campo no está disponible.", ephemeral: true }); return true; }
+        draft.selectedField = interaction.values[0];
+        await interaction.update({ embeds: [afkEmbedPreview(interaction, draft)], components: afkEmbedBuilderRows(ownerId, draft.selectedField) });
+        return true;
+    }
+
+    if (interaction.isButton() && interaction.customId.startsWith("molly_afk_embed:")) {
+        const [, ownerId, action] = interaction.customId.split(":");
+        if (interaction.user.id !== ownerId) { await interaction.reply({ content: "Este editor lo abrió otra persona.", ephemeral: true }); return true; }
+        const draft = afkEmbedDrafts.get(ownerId);
+        if (!draft || draft.guildId !== interaction.guildId) { await interaction.reply({ content: "La sesión del editor venció. Ejecuta /ajustes-embed-afk otra vez.", ephemeral: true }); return true; }
+        if (action === "edit") {
+            const field = draft.selectedField || "title";
+            const labels = { title: "título", description: "descripción", color: "color hexadecimal", author: "autor", authorIcon: "URL HTTPS del icono del autor", thumbnail: "URL HTTPS de la miniatura", image: "URL HTTPS de la imagen", footer: "pie de página" };
+            const limits = { title: 256, description: 4000, color: 7, author: 256, authorIcon: 1000, thumbnail: 1000, image: 1000, footer: 2048 };
+            const value = await collectDashboardText(interaction, "Escribe el valor de **" + labels[field] + "**. Usa limpiar para dejarlo vacío.", limits[field] || 1900);
+            if (value === null) return true;
+            if (field === "color") {
+                const normalized = String(value || "").replace(/^#/, "");
+                if (normalized && !/^[0-9a-fA-F]{6}$/.test(normalized)) {
+                    await interaction.followUp({ content: "El color debe ser hexadecimal de seis caracteres.", ephemeral: true });
+                    return true;
+                }
+                draft.color = normalized || DEFAULT_AFK_EMBED.color;
+            } else if (["authorIcon", "thumbnail", "image"].includes(field)) {
+                if (!value) draft[field] = "";
+                else if (value.trim() === "{avatar}") draft[field] = "{avatar}";
+                else {
+                    try {
+                        const url = new URL(value);
+                        if (url.protocol !== "https:") throw new Error("https");
+                        draft[field] = url.toString();
+                    } catch {
+                        await interaction.followUp({ content: "La URL debe ser HTTPS válida. En los campos compatibles también puedes escribir {avatar}.", ephemeral: true });
+                        return true;
+                    }
+                }
+            } else {
+                draft[field] = value;
+            }
+            await interaction.editReply({
+                content: "Campo actualizado. Puedes seguir editando, previsualizar o guardar los cambios.",
+                embeds: [afkEmbedPreview(interaction, draft)],
+                components: afkEmbedBuilderRows(ownerId, field)
+            }).catch(() => {});
+            return true;
+        }
+        if (action === "preview") {
+            await interaction.update({
+                content: "Vista previa del embed AFK. Los cambios todavía no se guardaron.",
+                embeds: [afkEmbedPreview(interaction, draft)],
+                components: afkEmbedBuilderRows(ownerId, draft.selectedField)
+            });
+            return true;
+        }
+        if (action === "reset") {
+            Object.assign(draft, DEFAULT_AFK_EMBED, { selectedField: "title" });
+            await interaction.update({
+                content: "Diseño predeterminado restaurado en el borrador. Pulsa Guardar cambios para aplicarlo al servidor.",
+                embeds: [afkEmbedPreview(interaction, draft)],
+                components: afkEmbedBuilderRows(ownerId, draft.selectedField)
+            });
+            return true;
+        }
+        if (action === "save") {
+            const hasContent = ["title", "description", "author", "thumbnail", "image"].some(key => String(draft[key] || "").trim());
+            if (!hasContent) {
+                await interaction.reply({ content: "Agrega al menos un título, descripción, autor o imagen antes de guardar.", ephemeral: true });
+                return true;
+            }
+            utilityConfig.settings ||= {};
+            utilityConfig.settings.afkEmbed ||= {};
+            const savedConfig = {};
+            for (const key of ["title", "description", "color", "author", "authorIcon", "thumbnail", "image", "footer"]) savedConfig[key] = String(draft[key] ?? "");
+            utilityConfig.settings.afkEmbed[draft.guildId] = savedConfig;
+            if (!saveJSON(UTILITY_PATH, utilityConfig)) {
+                await interaction.reply({ content: "No pude guardar el embed AFK. Comprueba el almacenamiento e inténtalo de nuevo.", ephemeral: true });
+                return true;
+            }
+            await flushLogicStorage();
+            await interaction.update({
+                content: "El embed AFK quedó guardado para este servidor. Se usará cada vez que alguien active AFK.",
+                embeds: [afkEmbedPreview(interaction, draft)],
+                components: afkEmbedBuilderRows(ownerId, draft.selectedField)
+            });
+            return true;
+        }
+        return true;
     }
 
     if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_embed_field:")) {
