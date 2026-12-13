@@ -75,6 +75,7 @@ const CHOICE_NAMES_ES = {
   Administrator:"Administrador", "Private code":"Codigo privado", "Math challenge":"Desafio matematico",
   "Button challenge":"Desafio con botones", "Welcome":"Bienvenida", "Goodbye":"Despedida",
   Boost:"Impulso", "Private welcome":"Bienvenida privada", Logs:"Registros",
+  "Bienvenida":"Bienvenida", "Despedida":"Despedida", "Bienvenida privada":"Bienvenida privada", "Registros":"Registros", "Impulso":"Impulso",
   Maid:"Doncella", Blacksmith:"Herrero", Baker:"Panadero", Farmer:"Granjero",
   Surface:"Superficie", "Silver Caverns":"Cavernas plateadas", River:"Rio",
   "Mirror Lake":"Lago Espejo"
