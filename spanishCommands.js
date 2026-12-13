@@ -36,7 +36,7 @@ const COMMAND_NAMES_ES = {
  "bump-settings":"ajustes-bump",
  "afk-embed":"ajustes-embed-afk",
 
- anonymous:"anonimo", suggestion:"sugerencia", automation:"automatizaciones",
+ anonimo:"anonymous", sugerencia:"suggestion", automation:"automatizaciones",
  "molly-customize":"personalizar-molly", prefix:"prefijo", "server-info":"info-servidor", automod:"moderacion-automatica",
  automessage:"respuestas-automaticas", apply:"postulaciones", invites:"invitaciones", automod:"moderacion-automatica",
  market:"mercado", bank:"banco", craft:"fabricar", missions:"misiones", collection:"coleccion", upgrade:"mejorar", boost:"potenciadores", work:"trabajo",
@@ -179,7 +179,7 @@ const PREFIX_COMMAND_NAMES_ES = {
   "dar-mano":"handshake", "chocar-punos":"fistbump", "rozar-nariz":"nuzzle",
   "hacer-puchero":"pout", asentir:"nod", aplaudir:"clap", alegrarse:"happy",
   confundirse:"confused", asustarse:"scared", dormir:"sleep", acurrucarse:"cuddle",
-  "destacar-servidor":"bump", "recordatorio-bump":"recordatorio", "recompensa-monedas":"coin-daily", "clasificacion-economia":"coin-leaderboard",
+  "destacar-servidor":"bump", "recordatorio-bump":"recordatorio", "bump-reminder":"recordatorio", "recompensa-monedas":"coin-daily", "clasificacion-economia":"coin-leaderboard",
   voz:"voice", volver:"back", "info-servidor":"server-info", "ajustes-embed-afk":"afk-embed", "mision":"crime", "travesura":"prank", "encargo":"courier", "boveda":"vault", "museo":"museum"
 };
 
