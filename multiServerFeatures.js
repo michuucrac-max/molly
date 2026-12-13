@@ -387,6 +387,71 @@ function normalizeTrigger(value) {
   return String(value || "").normalize("NFKC").trim().toLocaleLowerCase("es");
 }
 
+export async function handleMultiServerPrefix(message, commandName, args = []) {
+  const name=String(commandName||"").toLowerCase();
+  if(!["anonymous","suggestion"].includes(name))return false;
+  if(!message.guild){
+    await message.reply("This command needs to be used inside a server.").catch(()=>{});
+    return true;
+  }
+  const guild=message.guild,user=message.author;
+  if(name==="anonymous"){
+    const cooldownKey=guild.id+":"+user.id;
+    const lastSent=anonymousCooldowns.get(cooldownKey)||0;
+    if(Date.now()-lastSent<30_000){
+      await message.reply("Wait 30 seconds before sending another anonymous message.").catch(()=>{});
+      return true;
+    }
+    const data=guildConfig(guild.id);
+    if(!data.anonymous.enabled||!data.anonymous.channelId){
+      await message.reply("Anonymous messages are not configured in this server yet.").catch(()=>{});
+      return true;
+    }
+    const channel=await guild.channels.fetch(data.anonymous.channelId).catch(()=>null);
+    if(!channel?.isTextBased()){
+      await message.reply("The anonymous message channel no longer exists. Please notify a server administrator.").catch(()=>{});
+      return true;
+    }
+    const body=clip(args.join(" ").trim(),1800);
+    if(!body){
+      await message.reply("Write a message after m;anonimo before sending it.").catch(()=>{});
+      return true;
+    }
+    await channel.send({embeds:[makeEmbed("🕊️ Anonymous message",body)],allowedMentions:{parse:[]}});
+    anonymousCooldowns.set(cooldownKey,Date.now());
+    await message.reply("Your anonymous message has been published.").catch(()=>{});
+    return true;
+  }
+  const key=guild.id+":"+user.id;
+  const lastSent=suggestionCooldowns.get(key)||0;
+  if(Date.now()-lastSent<5*60_000){
+    await message.reply("You can send another suggestion in a few minutes. Thanks for your patience!").catch(()=>{});
+    return true;
+  }
+  const idea=clip(args.join(" ").trim(),1800);
+  if(!idea){
+    await message.reply("Write your idea after m;sugerencia before sending it.").catch(()=>{});
+    return true;
+  }
+  const embed=makeEmbed("💡 New suggestion for Molly",idea)
+    .addFields(
+      {name:"Server",value:clip(guild.name,100),inline:true},
+      {name:"Suggested by",value:user.tag+" ("+user.id+")",inline:false}
+    ).setTimestamp();
+  let delivered=0;
+  for(const programmerId of PROGRAMMER_IDS){
+    const programmer=await message.client.users.fetch(programmerId).catch(()=>null);
+    if(programmer&&await programmer.send({embeds:[embed]}).then(()=>true).catch(()=>false))delivered++;
+  }
+  if(!delivered){
+    await message.reply("I couldn't deliver your suggestion to Molly's team. Please try again later.").catch(()=>{});
+    return true;
+  }
+  suggestionCooldowns.set(key,Date.now());
+  await message.reply("Your suggestion was sent to Molly's team. Thanks for helping improve the bot!").catch(()=>{});
+  return true;
+}
+
 export async function handleMultiServerMessage(message) {
   if (!message.guild || message.author.bot || !message.content?.trim()) return false;
   const data = guildConfig(message.guild.id);
