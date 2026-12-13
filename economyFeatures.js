@@ -524,12 +524,19 @@ export async function handleEconomyPrefix(message,command,args=[]){
  if(!aliases.includes(command))return false;
  const rawReply=message.reply.bind(message);
  const send=payload=>{
-  if(typeof payload==="string")return rawReply({embeds:[embed("🪙 Molly • Economía",payload.slice(0,3900))]});
-  if(payload&&typeof payload==="object"&&typeof payload.content==="string"&&!payload.embeds){
-   const {content,...rest}=payload;
-   return rawReply({...rest,embeds:[embed("🪙 Molly • Economía",String(content).slice(0,3900))]});
+  let outgoing=typeof payload==="string"
+   ? {embeds:[embed("🪙 Molly • Economía",payload.slice(0,3900))]}
+   : payload&&typeof payload==="object"&&typeof payload.content==="string"&&!payload.embeds
+    ? (()=>{const {content,...rest}=payload;return {...rest,embeds:[embed("🪙 Molly • Economía",String(content).slice(0,3900))]};})()
+    : payload;
+  if(command==="work"&&outgoing&&typeof outgoing==="object"){
+   const components=[...(outgoing.components||[])];
+   const hasClose=components.some(row=>(row.components||[]).some(component=>
+    component.customId==="econ:"+uid+":close:x"||component.data?.custom_id==="econ:"+uid+":close:x"));
+   if(!hasClose)components.push(economyCloseRow(uid));
+   outgoing={...outgoing,components};
   }
-  return rawReply(payload);
+  return rawReply(outgoing);
  };
   const g=message.guild?.id||"dm",uid=message.author.id,u=user(g,uid);u.discordIdentity={username:String(message.author.username||""),globalName:String(message.author.globalName||message.author.username||""),avatarUrl:message.author.displayAvatarURL({size:128,extension:"png"})};
  if(["economy","economia"].includes(command))await send("📖 **Economía de Molly**\n**Saldo e inventario:** m;saldo · m;inventario.\n**Banco global:** m;banco saldo · m;banco depositar CANTIDAD · m;banco retirar CANTIDAD.\n**Empleos:** m;trabajo listar · m;trabajo solicitar PUESTO · m;trabajo turno · m;trabajo renunciar.\n**Actividades:** m;minar [superficie/cavernas/nucleo] · m;pescar [rio/lago/abismo] · m;tiro-arco · m;recolectar.\n**Herramientas y ventajas:** m;mejorar [caña/pico/bolsa/arco] · m;potenciadores [suerte/pesca/tiro-arco].\n**Tienda:** m;tienda [categoria] · m;comprar [ID] · m;vender · m;abrir-caja. La tienda incluye menú de categorías y selector de artículos.\n**Fabricación y misiones:** m;fabricar recetas · m;fabricar crear ID · m;misiones · m;misiones reclamar diaria/semanal.\n**Colecciones y consumibles:** m;coleccion · m;usar ID.\n**Aventuras y otras funciones:** m;mision · m;travesura · m;encargo · m;boveda · m;museo · m;recompensa-monedas · m;mercado · m;clasificacion-economia.");
