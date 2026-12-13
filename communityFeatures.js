@@ -2922,8 +2922,8 @@ export async function registerDashboard(client) {
     const globalCommands = personalCommandCatalog.map(command => ({
       ...command,
       default_member_permissions: null,
-      integration_types: [0, 1],
-      contexts: [0, 1, 2]
+      integration_types: [0],
+      contexts: [0]
     }));
     const guildCommands = activeCommands
       .filter(command => !globalCommandNames.has(String(command.name).toLowerCase()))
