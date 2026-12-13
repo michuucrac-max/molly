@@ -2617,7 +2617,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       : category === "xp"
         ? [{label:"Canal de niveles",value:"rankup"},{label:"Canal de consejos",value:"thoughts"},{label:"Multiplicador de XP",value:"multiplier"}]
         : category === "roles"
-          ? [{label:"Rol por etiqueta del servidor",value:"tagrole_role",description:"Asignar o retirar un rol según la etiqueta del servidor"},{label:"Roles por actividad",value:"activity_roles",description:"Premiar a los miembros por su actividad"},{label:"Roles por reacción",value:"interaction_roles",description:"Asignar roles al reaccionar a un mensaje"},{label:"Asignar o quitar roles",value:"bulk_roles",description:"Gestionar roles de una persona o de todos los miembros"},{label:"Autorroles y roles permanentes",value:"self_roles",description:"Configurar roles autoasignables y persistentes"}]
+          ? [{label:"Rol por etiqueta del servidor",value:"tagrole_role",description:"Asignar o retirar un rol según la etiqueta del servidor"},{label:"Desactivar rol por etiqueta",value:"tagrole_disable",description:"Dejar de asignar el rol por etiqueta"},{label:"Roles por actividad",value:"activity_roles",description:"Premiar a los miembros por su actividad"},{label:"Roles por reacción",value:"interaction_roles",description:"Asignar roles al reaccionar a un mensaje"},{label:"Asignar o quitar roles",value:"bulk_roles",description:"Gestionar roles de una persona o de todos los miembros"},{label:"Autorroles y roles permanentes",value:"self_roles",description:"Configurar roles autoasignables y persistentes"}]
           : [{label:"CAPTCHA y verificación",value:"captcha_dashboard",description:"Método, canal y roles de verificación"},{label:"Honeypot",value:"honeypot_dashboard",description:"Canal trampa y acciones automáticas"},{label:"AutoMod y registros",value:"automod_dashboard",description:"Registros de protección automática"},{label:"Acciones administrativas y seguridad",value:"security_center",description:"Acciones manuales, AutoMod, anti-raid y expedientes"}];
     const targetRow = new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder().setCustomId("molly_dash_channel_target").setPlaceholder("Qué quieres configurar").addOptions(targets)
@@ -4492,8 +4492,8 @@ export async function handleDashboardInteraction(interaction) {
       delete config.serverTagRoles[interaction.guild.id];
       saveConfig();
       await interaction.update({
-        embeds:[dashboardEmbed("security",interaction.guild.id)],
-        components:dashboardRows(interaction.guild.id,"security","roles:tagrole_role")
+        embeds:[dashboardEmbed("roles",interaction.guild.id)],
+        components:dashboardRows(interaction.guild.id,"roles","roles:tagrole_role")
       });
       await interaction.followUp({content:"Asignación automática por etiqueta desactivada.",ephemeral:true}).catch(()=>{});
       return true;
@@ -4508,9 +4508,10 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.reply({content:"Esta opción no pertenece a este panel.",ephemeral:true});
       return true;
     }
+    const destination=group==="roles"?"roles":"security";
     await interaction.update({
-      embeds:[dashboardEmbed("security",interaction.guild.id)],
-      components:dashboardRows(interaction.guild.id,"security",group+":"+selected)
+      embeds:[dashboardEmbed(destination,interaction.guild.id)],
+      components:dashboardRows(interaction.guild.id,destination,group+":"+selected)
     });
     return true;
   }
@@ -4524,7 +4525,7 @@ export async function handleDashboardInteraction(interaction) {
     const target = interaction.values[0];
     if (target === "tagrole_disable") {
       delete config.serverTagRoles[interaction.guild.id]; saveConfig();
-      await interaction.update({embeds:[dashboardEmbed("security",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"security","tagrole_role")});
+      await interaction.update({embeds:[dashboardEmbed("roles",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"roles","tagrole_role")});
       return true;
     }
     const category = ["welcome","welcome_mode","welcome_dm","goodbye","boost","logs","welcome_role","goodbye_role","boost_role","giveaway"].includes(target) ? "community" : ["rankup","thoughts","multiplier"].includes(target) ? "xp" : ["tagrole_role","tagrole_disable","activity_roles","interaction_roles","bulk_roles","self_roles"].includes(target) ? "roles" : "security";
