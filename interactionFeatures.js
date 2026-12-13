@@ -21,65 +21,68 @@ function profile(id){const p=getProfile(id);return {given:Object.values(p.intera
 let catalog=read(CATALOG,{});
 catalog.actions ||= {};
 const ACTION_DEFINITIONS = {
- hug:["Abrazo",["hug","hugs"]],
- kiss:["Beso",["kiss","kisses"]],
- pat:["Caricia",["pat pat","headpat","head pat","pat"]],
- cuddle:["Acurrucarse",["cuddle","cuddles"]],
- slap:["Bofetada de broma",["slap","slaps"]],
- handhold:["Tomarse de la mano",["hand hold","hold hands","handhold"]],
- bite:["Mordisquito de broma",["bite","bites"]],
- poke:["Tocar",["poke","pokes"]],
- wave:["Saludar",["wave","waves","wabe","wave hand"]],
- dance:["Bailar",["dance","dances"]],
- blush:["Sonrojarse",["blush"]],
- cry:["Llorar",["cry","cries"]],
- smile:["Sonreír",["smile","smiles"]],
- bonk:["Golpecito de broma",["bonk","bonks"]],
- cheer:["Animar",["cheer","cheers"]],
- laugh:["Reír",["laugh","laughs"]],
- wink:["Guiñar",["wink","winks"]],
- nom:["Compartir comida",["nom"]],
- love:["Enviar cariño",["love"]],
- boop:["Hacer boop",["boop"]],
- comfort:["Consolar",["comfort","comforts"]],
- celebrate:["Celebrar",["celebrate","celebrates"]],
- salute:["Saludar formalmente",["salute"]],
- welcome:["Dar la bienvenida",["welcome"]],
- thank:["Dar las gracias",["thank","thanks"]],
- highfive:["Chocar los cinco",["high five","high-five","highfive"]],
- spin:["Dar una vuelta",["spin"]],
- carry:["Llevar en brazos",["carry"]],
- feed:["Dar comida",["feed"]],
- shrug:["Encogerse de hombros",["shrug"]],
- facepalm:["Facepalm",["facepalm"]],
- stare:["Mirar fijamente",["stare"]],
- handshake:["Dar la mano",["handshake","shake hands"]],
- fistbump:["Chocar puños",["fist bump","fist-bump","fistbump"]],
- nuzzle:["Frotar la nariz",["nuzzle","nuzzles"]],
- pout:["Hacer puchero",["pout","pouts"]],
- nod:["Asentir",["nod","nods"]],
- clap:["Aplaudir",["clap","claps"]],
- happy:["Alegrarse",["happy"]],
- confused:["Confundirse",["confused"]],
- scared:["Asustarse",["scared"]],
- sleep:["Dormir",["sleep","sleeps"]]
+ hug:["Hug",["hug","hugs","abrazo","abrazos"]],
+ kiss:["Kiss",["kiss","kisses","beso","besos"]],
+ pat:["Head pat",["pat pat","headpat","head pat","pat","caricia","caricias"]],
+ cuddle:["Cuddle",["cuddle","cuddles","acurrucarse","acurrucar"]],
+ slap:["Playful slap",["slap","slaps","bofetada","bofetada de broma"]],
+ handhold:["Hand-holding",["hand hold","hold hands","handhold","tomar mano","tomarse de la mano"]],
+ bite:["Playful bite",["bite","bites","morder","mordisquito"]],
+ poke:["Poke",["poke","pokes","tocar","toque"]],
+ wave:["Wave",["wave","waves","wabe","wave hand","saludo","saludar"]],
+ dance:["Dance",["dance","dances","bailar"]],
+ blush:["Blush",["blush","sonrojarse","sonrojo"]],
+ cry:["Cry",["cry","cries","llorar","llanto"]],
+ smile:["Smile",["smile","smiles","sonreir","sonreír","sonrisa"]],
+ bonk:["Playful bonk",["bonk","bonks","golpecito"]],
+ cheer:["Cheer",["cheer","cheers","animar","animo","ánimo"]],
+ laugh:["Laugh",["laugh","laughs","reir","reír","risa"]],
+ wink:["Wink",["wink","winks","guiñar","guiño"]],
+ nom:["Share food",["nom","compartir comida","compartir-comida"]],
+ love:["Send affection",["love","dar carino","dar cariño","dar-carino"]],
+ boop:["Boop",["boop","toquecito"]],
+ comfort:["Comfort",["comfort","comforts","consolar","consuelo"]],
+ celebrate:["Celebrate",["celebrate","celebrates","celebrar"]],
+ salute:["Salute",["salute","saludar formalmente"]],
+ welcome:["Welcome",["welcome","dar la bienvenida","bienvenida"]],
+ thank:["Thank",["thank","thanks","agradecer","dar las gracias"]],
+ highfive:["High five",["high five","high-five","highfive","chocar cinco","chocar-cinco"]],
+ spin:["Spin",["spin","girar","dar una vuelta"]],
+ carry:["Carry",["carry","cargar","llevar en brazos"]],
+ feed:["Feed",["feed","alimentar","dar comida"]],
+ shrug:["Shrug",["shrug","encogerse de hombros"]],
+ facepalm:["Facepalm",["facepalm","palma frente","palma-frente"]],
+ stare:["Stare",["stare","mirar fijo","mirar-fijo"]],
+ handshake:["Handshake",["handshake","shake hands","dar mano","dar-mano"]],
+ fistbump:["Fist bump",["fist bump","fist-bump","fistbump","chocar puños","chocar-punos"]],
+ nuzzle:["Nuzzle",["nuzzle","nuzzles","rozar nariz","rozar-nariz"]],
+ pout:["Pout",["pout","pouts","hacer puchero","hacer-puchero"]],
+ nod:["Nod",["nod","nods","asentir"]],
+ clap:["Clap",["clap","claps","aplaudir","aplauso"]],
+ happy:["Happy",["happy","alegrarse","alegria","alegría"]],
+ confused:["Confused",["confused","confundirse","confusion","confusión"]],
+ scared:["Scared",["scared","asustarse","susto"]],
+ sleep:["Sleep",["sleep","sleeps","dormir","siesta"]]
 };
+
+const ACTION_VERBS};
 const ACTION_VERBS = {
- hug:"abraza", kiss:"besa", pat:"acaricia", cuddle:"se acurruca junto a",
- slap:"da una bofetada de broma a", handhold:"toma de la mano a", bite:"da un mordisquito de broma a",
- poke:"toca a", wave:"saluda a", dance:"baila con", blush:"se sonroja por", cry:"llora junto a",
- smile:"sonríe a", bonk:"da un golpecito de broma a", cheer:"anima a", laugh:"ríe con", wink:"le guiña un ojo a",
- nom:"comparte comida con", love:"envía cariño a", boop:"hace boop a", comfort:"consuela a",
- celebrate:"celebra con", salute:"saluda formalmente a", welcome:"da la bienvenida a", thank:"le da las gracias a",
- highfive:"choca los cinco con", spin:"da una vuelta con", carry:"lleva en brazos a", feed:"da de comer a",
- shrug:"se encoge de hombros junto a", facepalm:"hace facepalm junto a", stare:"mira fijamente a",
- handshake:"le da la mano a", fistbump:"choca los puños con", nuzzle:"frota su nariz con", pout:"hace pucheros junto a",
- nod:"asiente a", clap:"aplaude a", happy:"se alegra con", confused:"se confunde junto a", scared:"se asusta junto a",
- sleep:"se queda dormido junto a"
+ hug:"hugs", kiss:"kisses", pat:"gives a head pat to", cuddle:"cuddles with",
+ slap:"playfully slaps", handhold:"holds hands with", bite:"playfully bites",
+ poke:"pokes", wave:"waves to", dance:"dances with", blush:"blushes around",
+ cry:"cries", smile:"smiles at", bonk:"playfully bonks", cheer:"cheers for",
+ laugh:"laughs with", wink:"winks at", nom:"shares food with", love:"sends affection to",
+ boop:"boops", comfort:"comforts", celebrate:"celebrates with", salute:"salutes",
+ welcome:"welcomes", thank:"thanks", highfive:"high-fives", spin:"spins with",
+ carry:"carries", feed:"feeds", shrug:"shrugs", facepalm:"facepalms at",
+ stare:"stares at", handshake:"shakes hands with", fistbump:"fist-bumps",
+ nuzzle:"nuzzles", pout:"pouts", nod:"nods to", clap:"claps with",
+ happy:"celebrates", confused:"looks confused", scared:"looks scared", sleep:"goes to sleep"
 };
+for (const [key,[label]]};
 for (const [key,[label]] of Object.entries(ACTION_DEFINITIONS)) {
  const entry=catalog.actions[key] ||= {label,links:[]};
- entry.label ||= label;
+ entry.label = label;
  entry.links=Array.isArray(entry.links)?entry.links:[];
 }
 if(catalog.actions.wavehand){
@@ -92,23 +95,34 @@ if(catalog.actions.wavehand){
 // cuando el archivo local estaba vacío y por eso nunca se reconocían los nombres al guardar GIF.
 const actionNames=Object.keys(ACTION_DEFINITIONS);
 export async function initializeInteractionLibrary(){
- if(!isDatabaseReady())return false;
- const stored=await getStoredJson("interaction-links.json",null).catch(()=>null);
- if(stored&&stored.actions&&typeof stored.actions==="object"){
-  catalog=stored;
-  catalog.actions ||= {};
-  if(catalog.actions.wavehand){const wave=catalog.actions.wave||{label:"Saludar",links:[]};wave.links=[...new Set([...(wave.links||[]),...(catalog.actions.wavehand.links||[])])];catalog.actions.wave=wave;delete catalog.actions.wavehand;}
-  for(const [key,[label]] of Object.entries(ACTION_DEFINITIONS)){
-   const entry=catalog.actions[key] ||= {label,links:[]};
-   entry.label ||= label;
-   entry.links=Array.isArray(entry.links)?entry.links:[];
-  }
-  await saveCatalog();
-  return true;
+ const local=read(CATALOG,{});
+ const stored=isDatabaseReady()?await getStoredJson("interaction-links.json",null).catch(()=>null):null;
+ const remote=stored&&stored.actions&&typeof stored.actions==="object"?stored:{};
+ catalog={
+  ...local,
+  ...remote,
+  actions:{...(local.actions||{}),...(remote.actions||{})},
+  activeActionByChannel:{...(local.activeActionByChannel||{}),...(remote.activeActionByChannel||{})}
+ };
+ catalog.actions||={};
+ if(catalog.actions.wavehand){
+  const wave=catalog.actions.wave||{label:"Wave",links:[]};
+  wave.links=[...new Set([...(wave.links||[]),...(catalog.actions.wavehand.links||[])])];
+  catalog.actions.wave=wave;
+  delete catalog.actions.wavehand;
  }
- return false;
+ for(const [key,[label]] of Object.entries(ACTION_DEFINITIONS)){
+  const entry=catalog.actions[key]||{};
+  const localLinks=Array.isArray(local.actions?.[key]?.links)?local.actions[key].links:[];
+  const remoteLinks=Array.isArray(remote.actions?.[key]?.links)?remote.actions[key].links:[];
+  entry.label=label;
+  entry.links=[...new Set([...localLinks,...remoteLinks,...(Array.isArray(entry.links)?entry.links:[])])];
+  catalog.actions[key]=entry;
+ }
+ await saveCatalog();
+ return true;
 }
-async function saveCatalog(){
+async function saveCatalog()async function saveCatalog(){
  const tmp=CATALOG+".tmp";
  fs.writeFileSync(tmp,JSON.stringify(catalog,null,2));
  fs.renameSync(tmp,CATALOG);
@@ -164,6 +178,7 @@ async function ingestInteractionLibraryMessage(message,{confirm=false}={}){
   return {handled:true,added:0};
  }
  const entry=catalog.actions[action]||{label:ACTION_DEFINITIONS[action]?.[0]||action,links:[]};
+ entry.label=ACTION_DEFINITIONS[action]?.[0]||entry.label||action;
  entry.links=Array.isArray(entry.links)?entry.links:[];
  const known=new Set(entry.links.map(value=>{try{const u=new URL(String(value));return u.origin+u.pathname;}catch{return String(value).split("?")[0];}}));
  let added=0;
@@ -187,7 +202,7 @@ export async function handleInteractionCatalogText(message){
  if(String(message.content||"").trim().toLowerCase()!=="view interactions")return false;
  const rows=Object.entries(ACTION_DEFINITIONS).map(([key,[label]])=>{
   const links=(catalog.actions?.[key]?.links||[]).filter(validUrl);
-  return {label:catalog.actions?.[key]?.label||label,count:links.length};
+  return {label,count:links.length};
  });
  const total=rows.reduce((sum,row)=>sum+row.count,0);
  const listing=rows.map(row=>"**"+row.label+"** — "+row.count+" GIF").join("\n");
@@ -357,10 +372,17 @@ const SPANISH_ACTION_COMMANDS = {
  nod:"asentir",clap:"aplaudir",happy:"alegrarse",confused:"confundirse",scared:"asustarse",sleep:"dormir"
 };
 for(const [action,alias] of Object.entries(SPANISH_ACTION_COMMANDS))actionAliases[action].push(alias);
+const LEGACY_SPANISH_ACTION_LABELS={hug:"Abrazo",kiss:"Beso",pat:"Caricia",cuddle:"Acurrucarse",slap:"Bofetada de broma",handhold:"Tomarse de la mano",bite:"Mordisquito de broma",poke:"Tocar",wave:"Saludar",dance:"Bailar",blush:"Sonrojarse",cry:"Llorar",smile:"Sonreír",bonk:"Golpecito de broma",cheer:"Animar",laugh:"Reír",wink:"Guiñar",nom:"Compartir comida",love:"Enviar cariño",boop:"Hacer boop",comfort:"Consolar",celebrate:"Celebrar",salute:"Saludar formalmente",welcome:"Dar la bienvenida",thank:"Dar las gracias",highfive:"Chocar los cinco",spin:"Dar una vuelta",carry:"Llevar en brazos",feed:"Dar comida",shrug:"Encogerse de hombros",facepalm:"Facepalm",stare:"Mirar fijamente",handshake:"Dar la mano",fistbump:"Chocar puños",nuzzle:"Frotar la nariz",pout:"Hacer puchero",nod:"Asentir",clap:"Aplaudir",happy:"Alegrarse",confused:"Confundirse",scared:"Asustarse",sleep:"Dormir"};
+for(const [action,label] of Object.entries(LEGACY_SPANISH_ACTION_LABELS))actionAliases[action].push(label);
 
+
+function normalizeActionToken(raw){
+ return String(raw||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+}
 function findAction(raw){
- const value=String(raw||"").trim().toLowerCase().replace(/\s+/g," ");
- return actionNames.find(key=>key===value||String(catalog.actions[key]?.label||"").toLowerCase()===value||(actionAliases[key]||[]).includes(value))||null;
+ const value=normalizeActionToken(raw);
+ if(!value)return null;
+ return actionNames.find(key=>[key,catalog.actions[key]?.label,...(actionAliases[key]||[])].some(alias=>normalizeActionToken(alias)===value))||null;
 }
 
 function buildInteractionStatsEmbed(target){
@@ -368,15 +390,15 @@ function buildInteractionStatsEmbed(target){
  const totalGiven=Object.values(given).reduce((sum,n)=>sum+(Number(n)||0),0);
  const totalReceived=Object.values(received).reduce((sum,n)=>sum+(Number(n)||0),0);
  const keys=[...new Set([...Object.keys(ACTION_DEFINITIONS),...Object.keys(given),...Object.keys(received)])];
- const rows=keys.map(key=>({key,label:catalog.actions?.[key]?.label||ACTION_DEFINITIONS[key]?.[0]||key,uses:Number(given[key]||0),receivedUses:Number(received[key]||0),gifCount:(catalog.actions?.[key]?.links||[]).filter(validUrl).length}))
+ const rows=keys.map(key=>({key,label:ACTION_DEFINITIONS[key]?.[0]||key,uses:Number(given[key]||0),receivedUses:Number(received[key]||0),gifCount:(catalog.actions?.[key]?.links||[]).filter(validUrl).length}))
   .filter(row=>row.uses||row.receivedUses||row.gifCount)
   .sort((a,b)=>(b.uses+b.receivedUses)-(a.uses+a.receivedUses)||b.gifCount-a.gifCount);
- const description=rows.length?rows.map(row=>"**"+row.label+"** — "+row.uses+" enviadas · "+row.receivedUses+" recibidas · "+row.gifCount+" GIF disponibles").join("\n").slice(0,3900):"Todavía no hay interacciones registradas ni GIF cargados.";
- return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interacciones de "+userDisplayName(target))
-  .addFields({name:"Enviadas",value:String(totalGiven),inline:true},{name:"Recibidas",value:String(totalReceived),inline:true},{name:"GIF enviados",value:String(p.gifs?.sent||0),inline:true},{name:"GIF recibidos",value:String(p.gifs?.received||0),inline:true},{name:"Catálogo por interacción",value:description})
-  .setFooter({text:"Molly · Estadísticas de interacciones y biblioteca GIF"});
+ const description=rows.length?rows.map(row=>"**"+row.label+"** — "+row.uses+" sent · "+row.receivedUses+" received · "+row.gifCount+" GIFs available").join("\n").slice(0,3900):"No interactions or GIFs have been recorded yet.";
+ return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interactions · "+userDisplayName(target))
+  .addFields({name:"Sent",value:String(totalGiven),inline:true},{name:"Received",value:String(totalReceived),inline:true},{name:"GIFs sent",value:String(p.gifs?.sent||0),inline:true},{name:"GIFs received",value:String(p.gifs?.received||0),inline:true},{name:"Action catalogue",value:description})
+  .setFooter({text:"Molly · Interaction stats and GIF library"});
 }
-export async function handleInteractionViewPrefix(message,args=[]){
+export async function handleInteractionViewPrefixexport async function handleInteractionViewPrefix(message,args=[]){
  const mentioned=message.mentions?.users?.first?.();
  const id=mentioned?.id||String(args[1]||"").replace(/[<@!>]/g,"");
  let target=message.author;
@@ -408,7 +430,7 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
    }
    targetMessage = await message.channel.messages.fetch(message.reference.messageId).catch(()=>null);
    if (!targetMessage || targetMessage.author?.bot || targetMessage.author?.id === message.author.id) {
-    await message.reply("Responde al mensaje de otra persona para enviar esta interacción.").catch(()=>{});
+    await message.reply("Reply to another person's message to send this interaction.").catch(()=>{});
     return true;
    }
    target = targetMessage.author;
@@ -417,44 +439,79 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
   }
   const urls = (catalog.actions?.[action]?.links || []).filter(validUrl);
   if (!urls.length) {
-   await message.reply("Esta interacción todavía no tiene GIF configurados.").catch(()=>{});
+   await message.reply("No GIFs are configured for this action yet.").catch(()=>{});
    return true;
   }
-  const media = await prepareInteractionMedia(pick(urls)).catch(error=>{
-   console.error("[MOLLY][GIF] No se pudo preparar la animación:",error.message);
+  const selectedUrl = pick(urls);
+  const media = await prepareInteractionMedia(selectedUrl).catch(error=>{
+   console.warn("[MOLLY][GIF] No se pudo convertir la animación; se publicará el enlace original:",error.message);
    return null;
   });
-  if (!media) {
-   await message.reply("No pude preparar esta animación para mostrarla dentro del embed. Inténtalo con otro GIF.").catch(()=>{});
-   return true;
-  }
+  const directGif = /\.gif(?:$|[?#])/i.test(selectedUrl);
+  const mediaForPost = media || { image: directGif ? selectedUrl : null, files: [] };
   registerInteraction(message.author.id,action,target.id,{countGif:true});
   const sender=profile(message.author.id),receiver=profile(target.id);
   const embed=new EmbedBuilder().setColor(0xE8A8D8)
    .setDescription(selfAction
-    ? "**"+userDisplayName(message.author)+"** "+(ACTION_VERBS[action]||"realiza esta acción.")+"."
-    : "**"+userDisplayName(message.author)+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+userDisplayName(target)+"**.")
-   .setFooter({text:"Molly · Interacciones de la comunidad"});
-  embed.setImage(media.image);
+    ? "**"+userDisplayName(message.author)+"** "+(ACTION_VERBS[action]||"performs this action")+"."
+    : "**"+userDisplayName(message.author)+"** "+(ACTION_VERBS[action]||"interacts with")+" **"+userDisplayName(target)+"**.")
+   .setFooter({text:"Molly · Social interactions"});
+  if(mediaForPost.image)embed.setImage(mediaForPost.image);
   interactionCountersEmbed(embed,userDisplayName(message.author),userDisplayName(target),action,sender,receiver);
-  const payload={embeds:[embed],files:media.files,allowedMentions:{parse:[]},...(selfAction?{}:{components:[buttons(action,message.author.id,target.id)]})};
+  const payload={...(mediaForPost.image?{}:{content:selectedUrl}),embeds:[embed],files:mediaForPost.files,allowedMentions:{parse:[]},...(selfAction?{}:{components:[buttons(action,message.author.id,target.id)]})};
   await (targetMessage || message).reply(payload).catch(async error=>{
    console.error("[MOLLY][PREFIX] No se pudo publicar la interacción:",error.message);
    await message.reply("No pude publicar la interacción en ese mensaje.").catch(()=>{});
   });
   return true;
  }
+ if(["wedding","boda"].includes(String(commandName||"").toLowerCase())){
+  const sub=String(args[0]||"status").toLowerCase(),me=message.author.id;
+  if(["propose","proponer"].includes(sub)){
+   let target=message.mentions?.users?.first?.()||null;
+   if(!target&&message.reference?.messageId){
+    const replied=await message.channel.messages.fetch(message.reference.messageId).catch(()=>null);
+    target=replied?.author||null;
+   }
+   if(!target||target.bot||target.id===me){await message.reply("Reply to another person's message or mention them to send a proposal.").catch(()=>{});return true;}
+   const existing=Object.values(data.marriages).find(x=>x.status==="married"&&(x.a===me||x.b===me||x.a===target.id||x.b===target.id));
+   if(existing){await message.reply("One of you already has a registered marriage.").catch(()=>{});return true;}
+   const pending=Object.values(data.marriages).find(x=>x.status==="pending"&&(x.a===me||x.b===me||x.a===target.id||x.b===target.id));
+   if(pending){await message.reply("There is already a pending proposal involving one of you.").catch(()=>{});return true;}
+   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+   data.marriages[id]={id,a:me,b:target.id,status:"pending",createdAt:Date.now(),guildId:message.guildId||null};
+   await save();
+   const row=new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId("molly_wedding:accept:"+id).setLabel("Accept").setStyle(ButtonStyle.Success),
+    new ButtonBuilder().setCustomId("molly_wedding:decline:"+id).setLabel("Decline").setStyle(ButtonStyle.Secondary)
+   );
+   await message.reply({content:"💍 **"+userDisplayName(message.author)+"** sent a proposal to **"+userDisplayName(target)+"**. Only that person can respond.",components:[row],allowedMentions:{parse:[]}});
+   return true;
+  }
+  if(["accept","decline","aceptar","rechazar"].includes(sub)){
+   const pending=Object.values(data.marriages).find(x=>x.status==="pending"&&x.b===me);
+   if(!pending){await message.reply("You do not have any pending proposals.");return true;}
+   pending.status=["accept","aceptar"].includes(sub)?"married":"declined";
+   pending.respondedAt=Date.now();
+   await save();
+   await message.reply(pending.status==="married"?"💍 Proposal accepted. Your marriage has been registered.":"The proposal was declined.");
+   return true;
+  }
+  const married=Object.values(data.marriages).find(x=>x.status==="married"&&(x.a===me||x.b===me));
+  await message.reply(married?"💍 Your registered partner is **"+await fetchDisplayName(message.client,married.a===me?married.b:married.a)+"**.":"You do not have a registered marriage.");
+  return true;
+ }
  if (["interactions","interaction","interacciones"].includes(String(commandName||"").toLowerCase())) {
   const mentioned=message.mentions?.users?.first?.();
   const id=mentioned?.id||String(args[0]||"").replace(/[<@!>]/g,"");
   let target=message.author;
-  if(id){try{target=await message.client.users.fetch(id);}catch{await message.reply("No encontré a esa persona. Usa una mención o un ID válido.");return true;}}
+  if(id){try{target=await message.client.users.fetch(id);}catch{await message.reply("I couldn't find that person. Use a mention or a valid ID.");return true;}}
   await message.reply({embeds:[buildInteractionStatsEmbed(target)]});
   return true;
  }
  return false;
 }
-function buttons(action,senderId,targetId){return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_interact:"+action+":"+senderId+":"+targetId).setLabel("Corresponder").setStyle(ButtonStyle.Primary));}
+function buttons(action,senderId,targetId){return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_interact:"+action+":"+senderId+":"+targetId).setLabel("Reply").setStyle(ButtonStyle.Primary));}
 export async function handleInteractionFeatures(i){
  if(!i.isChatInputCommand())return false;
  const actionName=i.commandName;
