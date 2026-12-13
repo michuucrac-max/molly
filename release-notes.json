@@ -719,5 +719,9 @@
   "0.43.24": {
     "title": "Interacciones y gestión de roles con prefijo",
     "description": "• Las interacciones sociales pasan a comandos con prefijo: m;pat, m;hug, m;kiss, m;cuddle, m;wave y el resto de acciones disponibles.\\n• Para interactuar con otra persona, responde a uno de sus mensajes con el comando; Molly usa automáticamente al autor de ese mensaje como destinatario y publica la interacción como respuesta al mensaje original.\\n• m;cry, m;sleep, m;happy y m;confused siguen siendo acciones personales y no requieren responder a otro mensaje.\\n• Se incorpora m;interactions para consultar estadísticas y m;roles add/remove para gestionar roles con permiso Gestionar roles, menciones y comprobaciones de jerarquía.\\n• Los comandos Slash individuales de interacción dejan de publicarse; se mantienen /interactions y /wedding."
+  },
+  "0.43.26": {
+    "title": "Panel de seguridad corregido y ajustes de instalación",
+    "description": "• Se corrige el panel de Protección automática: ahora respeta el máximo de cinco filas de componentes de Discord y conserva todos sus controles.\n• La opción para alternar la protección del staff se encuentra en el selector superior y actualiza el estado del panel correctamente.\n• Las respuestas efímeras de moderación utilizan MessageFlags, evitando el aviso de API obsoleta.\n• PostgreSQL normaliza explícitamente los modos SSL heredados a verify-full, manteniendo el comportamiento de verificación actual.\n• Se autoriza de forma específica el script de instalación de ffmpeg-static 5.3.0 para que pueda preparar su binario.\n• Se actualizan el manual de documentación y la versión del proyecto."
   }
 }
