@@ -1,4 +1,8 @@
 {
+  "0.43.42": {
+    "title": "IDs numéricos, prefijos por servidor y estados cósmicos",
+    "description": "• Cada objeto de la economía recibe un ID numérico estable, visible en tienda e inventario. buy, sell y use aceptan el número o el nombre/alias del objeto (por ejemplo: buy pico, buy picota y buy pikaxe).\\n• Los selectores Slash de compra y uso muestran IDs numéricos.\\n• Todos los comandos de prefijo usan automáticamente el prefijo personalizado configurado en cada servidor; los mensajes directos conservan m;. Se corrige la validación de espacios al cambiar el prefijo.\\n• Los estados rotativos de Molly ahora se centran en el espacio, las nebulosas, las estrellas y las galaxias; se actualiza también la versión de migración del catálogo guardado."
+  },
   "0.43.41": {
     "title": "Interacciones recuperadas y comandos personales reforzados",
     "description": "• Las interacciones mantienen sus nombres principales en inglés (m;hug, m;kiss, m;pat y el resto) y aceptan los alias en español. Ahora también se puede indicar al destinatario mediante una mención o responder a su mensaje.\n• Si una categoría de interacción aparece vacía, Molly vuelve a revisar el historial del canal de GIF antes de responder; también aplica esta recuperación al botón para devolver una interacción.\n• La tienda y el inventario muestran los IDs internos; usa m;buy ID, m;sell ID y m;use ID. Se conservan los alias en español m;comprar ID y m;vender ID.\n• Se actualizan el README y el manual web."
@@ -783,9 +787,5 @@
   "0.43.36": {
     "title": "Menús de tienda y trabajos por categorías y presencia automática",
     "description": "• La tienda, los selectores de venta y los menús de trabajos incluyen un botón Cerrar para retirar sus mensajes públicos.\n• m;trabajo listar y /work list presentan cuatro categorías: Hogar y naturaleza, Oficios y creación, Atención y cultura, y Comercio y entregas. Cada vista muestra solamente los puestos de esa categoría y permite elegir uno desde un menú.\n• Los turnos de trabajo también incluyen un botón para cerrar y cancelar el desafío abierto sin cobrar la jornada.\n• La presencia de Molly rota automáticamente entre Activo, Inactivo y No molestar, junto con actividades de Jugando, Escuchando, Mirando y Transmitiendo.\n• Para mostrar realmente Transmitiendo, configura la variable opcional MOLLY_STREAM_URL con una dirección de Twitch o YouTube. Sin esa variable, Molly conserva la rotación de estados y utiliza una actividad de Escuchando en ese tramo."
-  },
-  "0.43.42": {
-    "title": "IDs numéricos, prefijos por servidor y estados cósmicos",
-    "description": "• Cada objeto de la economía recibe un ID numérico estable, visible en tienda e inventario. buy, sell y use aceptan el número o el nombre/alias del objeto (por ejemplo: buy pico, buy picota y buy pikaxe).\\n• Los selectores Slash de compra y uso muestran IDs numéricos.\\n• Todos los comandos de prefijo usan automáticamente el prefijo personalizado configurado en cada servidor; los mensajes directos conservan m;. Se corrige la validación de espacios al cambiar el prefijo.\\n• Los estados rotativos de Molly ahora se centran en el espacio, las nebulosas, las estrellas y las galaxias; se actualiza también la versión de migración del catálogo guardado."
   }
 }
