@@ -29,7 +29,7 @@ import { flushEmbedStorage } from "./embedStorage.js";
 import { flushEngagementStorage } from "./engagementFeatures.js";
 import { flushCommunityStorage } from "./communityFeatures.js";
 import { initializeDatabase, isDatabaseReady, getStoredJson, setStoredJson } from "./database.js";
-import { loadPrefixConfig, getGuildPrefix, handlePrefixSlash } from "./prefixConfig.js";
+import { loadPrefixConfig, getGuildPrefix, handlePrefixSlash } from "./prefijoConfig.js";
 import { handleSocialInteraction } from "./socialFeatures.js";
 import fs from "fs";
 import path from "path";
@@ -405,7 +405,7 @@ const httpServer = app.listen(PORT, '0.0.0.0');
 // =========================================================
 
 
-// La configuración de servidores se realiza manualmente desde /dashboard.
+// La configuración de servidores se realiza manualmente desde /panel.
 
 client.once(
     Events.ClientReady,
@@ -548,7 +548,7 @@ client.on(
             const prefixCommand = normalizePrefixCommandName(prefixParts[0]?.toLowerCase() || "");
 
             if (["mod","automod"].includes(prefixCommand)) {
-                await message.reply("La configuración de Molly se administra desde **/dashboard → Seguridad y moderación → Centro de seguridad y moderación**.").catch(()=>{});
+                await message.reply("La configuración de Molly se administra desde **/panel → Seguridad y moderación → Centro de seguridad y moderación**.").catch(()=>{});
                 return;
             }
             if (prefixCommand === "recordatorio") {
@@ -572,7 +572,7 @@ client.on(
                 } else if (result.error === "not_registered") {
                     await message.reply("🌷 Primero registrá este servidor en https://molly.go.altare.global/servers y después usá el bump.");
                 } else {
-                    await message.reply("Oops, no pude registrar el bump. Intentá de nuevo en un momento.");
+                    await message.reply("Ups, no pude registrar el bump. Intentá de nuevo en un momento.");
                 }
                 return;
             }
@@ -602,7 +602,7 @@ client.on(
             const economyContent = message.content.slice(getGuildPrefix(message.guild.id).length).trim().split(/\s+/);
             const economyCommand = normalizePrefixCommandName((economyContent.shift() || "").toLowerCase());
             const economyArgs = normalizePrefixArguments(economyCommand, economyContent);
-            if (["prefix","prefijo"].includes(economyCommand)) { await message.reply("⚙️ Para cambiar el prefijo usa **/prefix**."); return; }
+            if (["prefix","prefijo"].includes(economyCommand)) { await message.reply("⚙️ Para cambiar el prefijo usa **/prefijo**."); return; }
             try { if (await handleRacePrefix(message, economyCommand, economyArgs)) return; if (await handleEconomyPrefix(message, economyCommand, economyArgs)) return; }
             catch (error) { console.error("[MOLLY] Error en economía con prefijo:", error); await message.reply("❌ No pude completar esa acción económica.").catch(() => {}); return; }
         }
@@ -650,18 +650,18 @@ client.on(
                     "placeholders","placeholder","variables"
                 ]);
                 if (!dmSafeCommands.has(commandName)) {
-                    await message.reply("En mensajes directos están disponibles ayuda, perfil, actividades económicas y razas. Usa m;help para empezar.");
+                    await message.reply("En mensajes directos están disponibles ayuda, perfil, actividades económicas y razas. Usa m;ayuda para empezar.");
                     return;
                 }
                 await handleCommand(message, commandName, args);
             } catch (error) {
                 console.error("[MOLLY][DM][PREFIX] Error ejecutando comando:", error);
-                await message.reply("No pude completar ese comando. Probá m;help para ver las opciones disponibles.").catch(() => {});
+                await message.reply("No pude completar ese comando. Probá m;ayuda para ver las opciones disponibles.").catch(() => {});
             }
             return;
         }
-        if (["tickets", "ticket"].includes(commandName)) { await message.reply("🎟️ Para administrar tickets abre **/dashboard → Tickets**."); return; }
-        if (["prefix", "prefijo"].includes(commandName)) { await message.reply("⚙️ Para administrar el prefijo abre **/dashboard → General → Prefijo del servidor**."); return; }
+        if (["tickets", "ticket"].includes(commandName)) { await message.reply("🎟️ Para administrar tickets abre **/panel → Tickets**."); return; }
+        if (["prefix", "prefijo"].includes(commandName)) { await message.reply("⚙️ Para administrar el prefijo abre **/panel → General → Prefijo del servidor**."); return; }
 
         // =====================================================
         // ⚙️ EJECUTAR COMANDO
@@ -806,13 +806,13 @@ client.on(
                 } else if (result.error === "not_registered") {
                     await interaction.reply({ content: "🌷 Primero registrá este servidor en https://molly.go.altare.global/servers y después usá el bump.", ephemeral: false });
                 } else {
-                    await interaction.reply({ content: "Oops, no pudimos registrar el bump. Intentá de nuevo en un momento.", ephemeral: true });
+                    await interaction.reply({ content: "Ups, no pudimos registrar el bump. Intentá de nuevo en un momento.", ephemeral: true });
                 }
                 return;
             }
         } catch (error) {
             console.error("[MOLLY] Error en comando bump/recordatorio:", error);
-            if (!interaction.replied && !interaction.deferred) await interaction.reply({ content: "Oops, parece que hubo algunos fallos. Intentá de nuevo.", ephemeral: true }).catch(() => {});
+            if (!interaction.replied && !interaction.deferred) await interaction.reply({ content: "Ups, parece que hubo algunos fallos. Intentá de nuevo.", ephemeral: true }).catch(() => {});
             return;
         }
 
@@ -834,7 +834,7 @@ client.on(
         if (interaction.isChatInputCommand() && interaction.guildId && interaction.commandName !== "dashboard" &&
             !GLOBAL_INTERACTION_COMMAND_NAMES.has(interaction.commandName) &&
             !isSlashCommandEnabled(interaction.guildId, interaction.commandName)) {
-            await interaction.reply({ content: "⚙️ Este comando está desactivado en este servidor. Un administrador puede activarlo desde /dashboard.", ephemeral: true });
+            await interaction.reply({ content: "⚙️ Este comando está desactivado en este servidor. Un administrador puede activarlo desde /panel.", ephemeral: true });
             return;
         }
         if (interaction.isChatInputCommand() && interaction.guild) {
