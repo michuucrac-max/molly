@@ -592,6 +592,83 @@ async function handleRoleRemovalSelection(interaction) {
   return true;
 }
 
+export async function handleRolePrefix(message, args = []) {
+ if (!message.guild) {
+  await message.reply("Este comando solo funciona dentro de un servidor.");
+  return true;
+ }
+ const canManage = message.memberPermissions?.has(PermissionFlagsBits.ManageRoles) ||
+  message.memberPermissions?.has(PermissionFlagsBits.Administrator) ||
+  message.guild.ownerId === message.author.id;
+ if (!canManage) {
+  await message.reply("Necesitas el permiso **Gestionar roles** para usar este comando.");
+  return true;
+ }
+ const actionRaw=String(args[0]||"").toLowerCase();
+ const action=["add","añadir","agregar","give","dar"].includes(actionRaw)?"add":
+  ["remove","quitar","retirar","take"].includes(actionRaw)?"remove":null;
+ if (!action) {
+  await message.reply("Uso: **m;roles add @rol [@usuario]** o **m;roles remove @rol1 @rol2 [@usuario]**. Si omites el usuario, se aplica a los miembros que Molly pueda gestionar.");
+  return true;
+ }
+ const roles=[...message.mentions.roles.values()];
+ if (!roles.length) {
+  await message.reply("Menciona al menos un rol. Ejemplo: **m;roles add @Miembro**.");
+  return true;
+ }
+ if (action==="add" && roles.length>1) {
+  await message.reply("Para asignar un rol por comando, menciona solo uno. Para retirar puedes seleccionar varios.");
+  return true;
+ }
+ const guild=message.guild;
+ const botMember=guild.members.me||await guild.members.fetchMe().catch(()=>null);
+ const actorMember=message.member||await guild.members.fetch(message.author.id).catch(()=>null);
+ if (!botMember?.permissions.has(PermissionFlagsBits.ManageRoles)) {
+  await message.reply("Molly necesita el permiso **Gestionar roles**.");
+  return true;
+ }
+ const isOwner=guild.ownerId===message.author.id;
+ const manageableRoles=roles.filter(role=>
+  !role.managed && role.id!==guild.id &&
+  role.position<botMember.roles.highest.position &&
+  (isOwner || message.memberPermissions?.has(PermissionFlagsBits.Administrator) || role.position<(actorMember?.roles.highest.position||0))
+ );
+ if (manageableRoles.length!==roles.length) {
+  await message.reply("Hay roles que no puedo gestionar por permisos, porque son administrados por una integración o porque están por encima de tu rol o del rol de Molly.");
+  return true;
+ }
+ const targetUser=message.mentions.users.first();
+ let members=[];
+ if(targetUser){
+  const member=await guild.members.fetch(targetUser.id).catch(()=>null);
+  if(!member){await message.reply("No encontré a ese miembro en este servidor.");return true;}
+  members=[member];
+ }else{
+  const fetched=await guild.members.fetch().catch(()=>null);
+  if(!fetched){await message.reply("No pude obtener la lista de miembros. Comprueba que Molly tenga acceso a los miembros del servidor.");return true;}
+  members=[...fetched.values()];
+ }
+ let changed=0,unchanged=0,skipped=0,failed=0;
+ for(const member of members){
+  if(!isOwner&&!message.memberPermissions?.has(PermissionFlagsBits.Administrator)&&member.id!==message.author.id&&member.roles.highest.position>=(actorMember?.roles.highest.position||0)){skipped++;continue;}
+  for(const role of manageableRoles){
+   const hasRole=member.roles.cache.has(role.id);
+   if((action==="add"&&hasRole)||(action==="remove"&&!hasRole)){unchanged++;continue;}
+   try{
+    if(action==="add")await member.roles.add(role,"Gestión de roles mediante comando con prefijo");
+    else await member.roles.remove(role,"Gestión de roles mediante comando con prefijo");
+    changed++;
+   }catch(error){failed++;console.warn("[MOLLY][PREFIX ROLES] No se pudo modificar "+role.id+" en "+member.id+":",error.message);}
+  }
+ }
+ await message.reply("**Gestión de roles completada**\nAcción: "+(action==="add"?"asignar":"quitar")+
+  "\nRoles: "+manageableRoles.map(role=>"<@&"+role.id+">").join(", ")+
+  "\nDestino: "+(targetUser?"<@"+targetUser.id+">":"todos los miembros que Molly pudo gestionar")+
+  "\nModificados: **"+changed+"** · Sin cambios: **"+unchanged+"** · Omitidos por jerarquía: **"+skipped+"** · Errores: **"+failed+"**",
+  {allowedMentions:{parse:[]}});
+ return true;
+}
+
 export async function handleMultiServerInteraction(interaction) {
   if (interaction.isChatInputCommand()) {
     if (["social-config","community-setup"].includes(interaction.commandName)) {
