@@ -253,25 +253,9 @@
     </div>
   </section>
 
-  <section id="sobre" hidden>
-    <div class="wrap about">
-      <div class="about-art reveal"><img src="https://cdn.discordapp.com/attachments/1516066966190821422/1579993067988193310/file_00000000e43081f59b6031f4d56907a1.jpg?ex=6b19dab6&amp;is=6b188936&amp;hm=0d6cbe83b27b89792244172eae8a5fb69d601b0964d1258b95265369faf1c732&amp;" alt="Ilustración de Molly junto a la presentación" loading="lazy"></div>
-      <div class="about-copy reveal"><div class="kicker">Un poquito sobre mí</div><h2>Más que una bot, una compañera. <span class="gradient-text">♡</span></h2>
-        <p>Molly está pensada para reunir funciones útiles en una experiencia sencilla y agradable. Queremos que configurar tu servidor sea más cómodo y que tengas herramientas para acompañar a tu comunidad en el día a día.</p>
-        <ul class="check-list"><li><b>✦</b><span>Herramientas para administración y comunidad.</span></li><li><b>✦</b><span>Interacciones y paneles para configurar funciones.</span></li><li><b>✦</b><span>Mejoras continuas y nuevas ideas en desarrollo.</span></li></ul>
-      </div>
-    </div>
-  </section>
+  
 
-  <section id="fanart-feature" hidden>
-    <div class="wrap">
-      <div class="section-head reveal"><div class="kicker">Arte de la comunidad</div><h2>Fanart destacado <span class="gradient-text">♡</span></h2><p>La obra mejor valorada por la comunidad de Molly.</p></div>
-      <article class="feature reveal" id="community-fanart-card" style="display:flex;gap:22px;align-items:center;max-width:850px;margin:0 auto">
-        <img id="community-fanart-image" src="" alt="" loading="lazy" style="width:min(38%,260px);aspect-ratio:4/3;object-fit:cover;border-radius:16px;background:#21152f">
-        <div><h3 id="community-fanart-title">Todavía no hay fanarts destacados</h3><p id="community-fanart-author">Compartí tu arte en el muro de Molly.</p><a class="btn secondary" href="/fanarts">Ver muro de fanarts ↗</a></div>
-      </article>
-    </div>
-  </section>
+  
 
   <section class="status-section" id="estado">
     <div class="wrap">
@@ -282,7 +266,6 @@
         <button class="btn secondary" id="refresh" type="button">↻ Actualizar estado</button>
       </div>
       <p class="status-footnote">*Suma aproximada de miembros de los servidores donde Molly está presente; una misma persona puede contarse en más de un servidor.</p>
-
     </div>
   </section>
 
@@ -363,7 +346,6 @@
   }
 
   document.getElementById("refresh").addEventListener("click",refreshStatus);
-  document.getElementById("random-command")?.addEventListener("click",async(event)=>{const button=event.currentTarget;button.disabled=true;try{const current=document.querySelector("#featured-command strong")?.textContent||"";const r=await fetch("/api/public-status?refresh="+Date.now()+"&exclude="+encodeURIComponent(current),{cache:"no-store"});const data=await r.json();renderFeaturedCommand(data.featuredCommand);}catch{const root=document.getElementById("featured-command");if(root)root.textContent="No se pudo cargar otro comando. Inténtalo de nuevo.";}finally{button.disabled=false;}});
   refreshStatus();loadDevelopers();observeReveals();
 
   setInterval(refreshStatus,30000);
