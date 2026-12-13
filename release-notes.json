@@ -731,5 +731,9 @@
   "0.43.28": {
     "title": "Comandos de configuración unificados y catálogo en español",
     "description": "• Se crea el comando /set con accesos directos en español para bienvenida, despedida, bienvenida privada, boosts, registros, roles, seguridad, CAPTCHA, Honeypot, AutoMod, moderación, niveles, herramientas, tickets, servidor, economía, reactivación del chat y recordatorios de bump.\n• Los accesos de /set reutilizan los mismos embeds, menús, botones y formularios que /panel; el dashboard completo y sus categorías permanecen intactos.\n• Se retiran los antiguos comandos Slash que solo abrían categorías, como /community, /security, /experience, /server, /tools y /economy-dashboard.\n• Se amplía la documentación de Roles, se aclaran los accesos para roles por reacción, actividad, etiqueta, autorroles y roles permanentes, y se documenta la asignación y retirada individual o masiva.\n• Se actualizan la ayuda interactiva, el manual web, el panel web de Roles y el README con los comandos actuales en español.\n• Se corrigen ejemplos antiguos de comandos retirados y se mantienen los estados rotativos del bot en español."
+  },
+  "0.43.29": {
+    "title": "Accesos de roles y seguridad corregidos",
+    "description": "• /set roles ahora abre directamente la sección independiente de Roles, con accesos a reacciones, etiquetas, actividad, autorroles y gestión individual o masiva.\\n• /set seguridad abre el centro general de seguridad en lugar de seleccionar una opción inexistente.\\n• El subcomando de retirada de roles se publica como /roles quitar, coherente con la documentación y los accesos en español.\\n• Se conservan /panel, los dashboards completos y sus controladores existentes."
   }
 }
