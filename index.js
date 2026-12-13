@@ -52,6 +52,7 @@ import {
 } from "./logic.js";
 
 import { economySlashCommands, handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handleEconomyDashboardInteraction, startEconomyEvents, stopEconomyEvents } from "./economyFeatures.js";
+import { handleTtsMessage, handleTtsSlash, initializeTts, stopTts } from "./ttsFeatures.js";
 import { raceSlashCommands, handleRaceSlash, handleRacePrefix, handleRaceInteraction, initializeRaceStorage } from "./raceFeatures.js";
 import { communityAutomationSlashCommands, handleCommunityAutomationSlash, handleCommunityAutomationMessage, initializeCommunityAutomationStorage } from "./communityAutomationFeatures.js";
 
@@ -482,6 +483,7 @@ client.once(
         startStatusRotation(readyClient);
 
         await registerDashboard(readyClient);
+        await initializeTts(readyClient);
         setRankupCallback(sendRankupMessage);
         startCommunityFeatures(readyClient);
         startEconomyEvents(readyClient);
@@ -551,6 +553,7 @@ client.on(
             if (multiServerHandled) return;
             const serverToolsHandled = await handleServerToolsMessage(message);
             if (serverToolsHandled) return;
+            await handleTtsMessage(message).catch(error => console.error("[MOLLY][TTS] Error leyendo el mensaje:", error));
             const communityMessageHandled = await handleCommunityMessage(message);
             if (communityMessageHandled) return;
             await handleBumpMessage(message, recordServerBump);
@@ -916,6 +919,7 @@ client.on(
                 ["community-dashboard", handleDashboardInteraction],
                 ["races", handleRaceSlash],
                 ["economy", handleEconomySlash],
+                ["tts", handleTtsSlash],
                 ["core", handleSlashCommand]
             ];
             for (const [label, handler] of slashHandlers) {
@@ -979,6 +983,7 @@ async function gracefulShutdown(signal) {
     stopEconomyEvents();
     stopCommunityFeatures();
     stopServerTools();
+    stopTts();
 
     try { client.destroy(); } catch (error) {
         console.error("[MOLLY] Error cerrando Discord:", error);
