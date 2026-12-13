@@ -317,7 +317,7 @@ async function getPublicCommands() {
     return publicCommandsCache;
 }
 
-app.get("/api/public-status", async (_req, res) => {
+app.get("/api/public-status", async (req, res) => {
     const ready = client.isReady();
     const online = ready && isDatabaseReady();
     const latencyMs = ready && Number.isFinite(client.ws.ping) ? Math.max(0, Math.round(client.ws.ping)) : null;
@@ -332,7 +332,9 @@ app.get("/api/public-status", async (_req, res) => {
             commands = publicCommandsCache;
         }
     }
-    const featuredCommand = commands.length ? commands[Math.floor(Math.random() * commands.length)] : null;
+    const excludedCommand = String(req.query.exclude || "");
+    const candidates = commands.filter(command => command.name !== excludedCommand);
+    const featuredCommand = candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : (commands[0] || null);
     res.set("Cache-Control", "no-store, public");
     res.status(online ? 200 : 503).json({
         name: "Molly",
