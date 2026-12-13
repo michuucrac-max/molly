@@ -2854,6 +2854,11 @@ export async function registerDashboard(client) {
       const name = String(command?.name || "").toLowerCase();
       if (name && !retiredCommands.has(name)) commandByName.set(name, command);
     }
+    // Restore the complete personal interaction catalog after the legacy retirement filter.
+    for (const command of [...interactionSlashCommands, ...ttsSlashCommands]) {
+      const name = String(command?.name || "").toLowerCase();
+      if (name) commandByName.set(name, command);
+    }
     // Fuerza las definiciones de prueba al final del catálogo para impedir que
     // otro módulo sobrescriba /community y elimine el subcomando test.
     const communityCommand = commandByName.get("community");
@@ -2898,8 +2903,11 @@ export async function registerDashboard(client) {
     const duplicateCommandNames = [...new Set(activeNames.filter((name,index)=>activeNames.indexOf(name)!==index))];
     if (duplicateCommandNames.length) throw new Error("No se pudo depurar el catálogo Slash: "+duplicateCommandNames.join(", "));
 
-    // Los comandos personales se exponen mediante prefijo. El catálogo Slash queda reservado a acciones de servidor y administración.
-    const globalCommandNames = new Set(["tts"]);
+    // TTS y las interacciones son comandos personales globales; se mantienen también sus variantes con prefijo.
+    const globalCommandNames = new Set([
+      "tts",
+      ...interactionSlashCommands.map(command => String(command.name).toLowerCase())
+    ]);
     // Discord admite como máximo 100 comandos globales y 100 por servidor.
     // Solo se publican comandos de servidor; el catálogo global personal se limpia.
     const globalCommands = activeCommands

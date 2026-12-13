@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/seasonal.css?v=0.43.44">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/seasonal.css?v=0.43.47">
 <title>Perfil · Molly</title>
 <style>
 :root{color-scheme:dark;--accent:#e8a8d8;--bg:#120d1b;--panel:#21172d;--muted:#b8a9c4}
@@ -139,7 +139,7 @@ body[data-profile-transparent="true"] #profile-editor .editor-group,body[data-pr
 <div style="font-size:1.8rem;font-weight:850" id="wallet-coins">0 monedas</div>
 <p class="muted" id="wallet-items">0 objetos en la bolsa</p>
 <p class="muted" id="wallet-job">💼 Sin empleo activo</p>
-<a class="btn secondary" href="/economy">Ver clasificación global ↗</a>
+<p class="muted" id="wallet-rank">Puesto global: —</p>
 </section>
 <section class="section race-panel" id="race-card" hidden>
  <div class="race-heading"><div><span class="race-kicker">MOLLY · COLECCIÓN PERSONAL</span><h2>🧬 Tu universo de razas</h2><p class="muted">Gira por nuevas razas, descubre rarezas y conserva hasta tres favoritas.</p></div><button class="btn secondary" id="race-catalog-open" type="button">📖 Catálogo</button></div>
@@ -352,7 +352,7 @@ const [data,me]=await Promise.all([fetch("/api/profiles/"+encodeURIComponent(use
 csrf=me.csrfToken||"";setupRaceUI();$("loading").hidden=true;$("profile").hidden=false;$("updates-section").hidden=false;
 document.title=(data.user.globalName||data.user.username)+" · Molly";applyProfileAppearance(data.profile);
 renderProfileAvatar(data.profile.avatarUrl||data.user.avatarUrl);$("name").textContent=data.user.globalName||data.user.username;renderOfficialBadges(data.user.badges||[]);$("handle").textContent="@"+data.user.username;$("status").textContent=data.profile.status||"Disponible";$("bio").textContent=data.profile.bio||"Este perfil todavía no tiene biografía.";$("followers").textContent=data.profile.followers;$("following").textContent=data.profile.following;
-window.__mollyEconomy=data.economy||{};renderRaceProfile(data.races||{},data.isOwner,csrf);renderProfileDetails(data.profileStats||{},data.engagement||{});if(data.economy){$("economy-card").hidden=false;$("wallet-coins").textContent=Number(data.economy.coins||0).toLocaleString("es-CO")+" monedas";$("wallet-items").textContent=Number(data.economy.items||0).toLocaleString("es-CO")+" objetos · "+Number(data.economy.jobs||0).toLocaleString("es-CO")+" trabajos completados";$("wallet-job").textContent=data.economy.job?"💼 Empleo actual: "+data.economy.job.emoji+" "+data.economy.job.name+" · "+data.economy.job.shifts+" turnos · combo "+Number(data.economy.job.combo||0):"💼 Sin empleo activo";}
+window.__mollyEconomy=data.economy||{};renderRaceProfile(data.races||{},data.isOwner,csrf);renderProfileDetails(data.profileStats||{},data.engagement||{});if(data.economy){$("economy-card").hidden=false;$("wallet-coins").textContent=Number(data.economy.coins||0).toLocaleString("es-CO")+" monedas";$("wallet-items").textContent=Number(data.economy.items||0).toLocaleString("es-CO")+" objetos · "+Number(data.economy.jobs||0).toLocaleString("es-CO")+" trabajos completados";$("wallet-job").textContent=data.economy.job?"💼 Empleo actual: "+data.economy.job.emoji+" "+data.economy.job.name+" · "+data.economy.job.shifts+" turnos · combo "+Number(data.economy.job.combo||0):"💼 Sin empleo activo";const rank=Number(data.economy.rank||0),rankedUsers=Number(data.economy.rankedUsers||0);$("wallet-rank").textContent=rank?"Puesto #"+rank+" de "+rankedUsers+" en el top global":"Sin puesto global disponible";}
 renderProfileBanner(data.profile.bannerUrl||"");
 if(data.isDeveloper){$("developer-panel-open").hidden=false;}if(data.isOwner){$("composer-section").hidden=false;$("profile-editor").hidden=false;$("edit-bio").value=data.profile.bio||"";$("edit-status").value=data.profile.status||"Disponible";$("edit-avatar").value=data.profile.avatarUrl||"";renderAvatarPreview(data.profile.avatarUrl||data.user.avatarUrl);$("edit-banner").value=data.profile.bannerUrl||"";$("edit-background-url").value=data.profile.backgroundUrl||"";$("edit-transparent").checked=Boolean(data.profile.backgroundTransparent);$("edit-avatar").addEventListener("input",()=>renderAvatarPreview($("edit-avatar").value.trim()||data.user.avatarUrl));}else if(data.authenticated){$("follow").hidden=false;$("follow").textContent=data.following?"Dejar de seguir":"♡ Seguir";}else{$("login").hidden=false;}
 $("follow").addEventListener("click",async()=>{const button=$("follow");button.disabled=true;try{const r=await fetch("/api/profiles/"+userId+"/follow",{method:"POST",headers:{"x-csrf-token":csrf},credentials:"same-origin"});const d=await r.json();if(!r.ok)throw Error(d.error||"No se pudo actualizar el seguimiento.");button.textContent=d.following?"Dejar de seguir":"♡ Seguir";$("followers").textContent=d.profile.followers;$("notice").textContent=d.following?"Ahora seguís este perfil.":"Dejaste de seguir este perfil.";}catch(e){$("notice").textContent=e.message;}finally{button.disabled=false;}});
@@ -389,6 +389,6 @@ renderUpdates(data.updates||[],data.isOwner);lastLiveSignature=JSON.stringify(da
 async function refreshLive(){if(document.visibilityState!=="visible"||$("profile").hidden)return;try{const r=await fetch("/api/profiles/"+encodeURIComponent(userId),{cache:"no-store"});if(!r.ok)return;const data=await r.json();$("followers").textContent=data.profile.followers;$("following").textContent=data.profile.following;const signature=JSON.stringify(data.updates||[]);if(signature!==lastLiveSignature){lastLiveSignature=signature;renderUpdates(data.updates||[],data.isOwner);}const detailsSignature=JSON.stringify([data.profileStats,data.engagement,data.economy]);if(detailsSignature!==lastDetailsSignature){lastDetailsSignature=detailsSignature;window.__mollyEconomy=data.economy||{};renderRaceProfile(data.races||{},data.isOwner,csrf);renderProfileDetails(data.profileStats||{},data.engagement||{});if(data.economy){$("wallet-coins").textContent=Number(data.economy.coins||0).toLocaleString("es-CO")+" monedas";$("wallet-items").textContent=Number(data.economy.items||0).toLocaleString("es-CO")+" objetos · "+Number(data.economy.jobs||0).toLocaleString("es-CO")+" trabajos completados";$("wallet-job").textContent=data.economy.job?"💼 Empleo actual: "+data.economy.job.emoji+" "+data.economy.job.name+" · "+data.economy.job.shifts+" turnos · combo "+Number(data.economy.job.combo||0):"💼 Sin empleo activo";}} }catch{}}
 load();setInterval(refreshLive,8000);
 </script>
-<script src="/site-effects.js?v=0.43.8" defer></script><script src="/seasonal.js?v=0.43.8" defer></script>
-<script defer src="/global-nav.js?v=0.43.14"></script>
+<script src="/site-effects.js?v=0.43.47" defer></script><script src="/seasonal.js?v=0.43.47" defer></script>
+<script defer src="/global-nav.js?v=0.43.47"></script>
 </body></html>

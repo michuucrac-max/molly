@@ -1,4 +1,8 @@
 {
+  "0.43.47": {
+    "title": "Observatorio nocturno y comandos globales recuperados",
+    "description": "• TTS y todas las interacciones vuelven a publicarse como comandos Slash globales; se conservan sus variantes con prefijo.\\n• La web incorpora una pradera nocturna con telescopio, un widget de fases lunares estimadas, meteoros sutiles y bloques con estilo global uniforme.\\n• Se retiran la página de Personalización, sus endpoints y los restos del reproductor instrumental de Radio Molly.\\n• El dashboard elimina el botón Sincronizar, presenta los servidores en una lista vertical centrada y corrige el desbordamiento horizontal.\\n• Se elimina la clasificación pública de monedas y cada perfil muestra su puesto global."
+  },
   "0.43.44": {
     "title": "Diseño minimalista global y restauración de TTS",
     "description": "• Se eliminan fondos estacionales, imágenes ambientales, partículas y capas decorativas en todas las páginas.\\n• Los perfiles adoptan superficies sólidas y una presentación más limpia; se conservan avatares, banners, publicaciones, estadísticas y edición.\\n• Se restaura el comando global /tts con sus opciones enable, disable, language, voice, status y test.\\n• Los comandos de interacción por prefijo (hug, pat, kiss, cuddle y el resto de acciones) permanecen disponibles y se conserva el uso respondiendo al mensaje de otra persona."

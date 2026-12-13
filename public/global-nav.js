@@ -10,8 +10,7 @@
       "body:has(>header.molly-site-header){padding-top:0!important}",
       "body>header.molly-site-header+main{padding-top:24px}",
       "body::before{z-index:0!important;pointer-events:none!important}",
-      "#molly-season-particles{z-index:1!important;pointer-events:none!important}",
-      "body>header.molly-site-header{position:sticky!important;top:0!important;z-index:1000!important;width:100vw;margin-left:calc(50% - 50vw);isolation:isolate;background:rgba(23,15,34,.96)!important;backdrop-filter:blur(18px);border-bottom:1px solid #ffffff20;box-shadow:0 8px 28px #08040b35}",
+      "body>header.molly-site-header{position:sticky!important;top:0!important;z-index:1000!important;width:100%;max-width:100%;margin-left:0;isolation:isolate;background:rgba(23,15,34,.96)!important;backdrop-filter:blur(18px);border-bottom:1px solid #ffffff20;box-shadow:0 8px 28px #08040b35}",
       ".molly-global-nav{width:min(1220px,100%);min-height:72px;margin:auto;padding:9px 18px;display:flex;align-items:center;gap:18px;position:relative;z-index:1001}",
       ".molly-global-brand{flex:0 0 auto;font-weight:950;font-size:1.18rem;letter-spacing:-.04em;color:#ff9ed2;text-decoration:none;white-space:nowrap}",
       ".molly-global-links{display:flex;align-items:center;justify-content:center;gap:6px;margin-left:auto}",
@@ -49,6 +48,33 @@
     document.head.append(style);
   }
 
+  const cosmicThemeLink = document.querySelector('link[data-molly-cosmic-theme]') ||
+    document.querySelector('link[rel="stylesheet"][href*="/seasonal.css"]') ||
+    document.createElement("link");
+  cosmicThemeLink.rel = "stylesheet";
+  cosmicThemeLink.href = "/seasonal.css?v=0.43.47";
+  cosmicThemeLink.dataset.mollyCosmicTheme = "true";
+  if (!cosmicThemeLink.isConnected) document.head.append(cosmicThemeLink);
+
+  const installMeteorParticles = () => {
+    if (document.getElementById("molly-cosmic-meteors")) return;
+    const layer = document.createElement("div");
+    layer.id = "molly-cosmic-meteors";
+    layer.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 4; i++) {
+      const meteor = document.createElement("span");
+      meteor.className = "molly-cosmic-meteor";
+      meteor.style.setProperty("--meteor-x", (Math.random() * 82 + 4) + "%");
+      meteor.style.setProperty("--meteor-y", (Math.random() * 66 + 5) + "%");
+      meteor.style.setProperty("--meteor-delay", (-Math.random() * 24) + "s");
+      meteor.style.setProperty("--meteor-duration", (18 + Math.random() * 10) + "s");
+      layer.append(meteor);
+    }
+    document.body.append(layer);
+  };
+  if (document.body) installMeteorParticles();
+  else document.addEventListener("DOMContentLoaded", installMeteorParticles, { once: true });
+
   const oldHeader = document.querySelector("body>header");
   const dashboardAccount = document.getElementById("account");
   let header = oldHeader;
@@ -76,7 +102,6 @@
           '<div class="menu-caption">Mi espacio</div>',
           '<a href="/my-profile">♡ Mi perfil</a>',
           '<a href="/dashboard">⚙️ Mi dashboard</a>',
-          '<a href="/preferences">🎨 Personalizar página</a>',
           '<div class="menu-divider"></div>',
           '<a href="/auth/discord" id="molly-profile-login">Iniciar sesión con Discord</a>',
           '<button type="button" id="molly-profile-logout" hidden>Cerrar sesión</button>',
@@ -99,7 +124,6 @@
   const activeSection = currentPath === "/" ? "home"
     : currentPath.startsWith("/servers") ? "servers"
     : currentPath.startsWith("/bots") ? "bots"
-    : currentPath.startsWith("/economy") ? "economy"
     : currentPath.startsWith("/help") ? "help"
     : currentPath.startsWith("/terms") ? "terms"
     : currentPath.startsWith("/privacy") ? "privacy" : "";

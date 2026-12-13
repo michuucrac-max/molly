@@ -779,6 +779,14 @@ export function getGlobalEconomyProfile(userId) {
  if(!u)return null;
  return {coins:Number(u.coins)||0,bank:Number(u.bank)||0,totalCoins:(Number(u.coins)||0)+(Number(u.bank)||0),items:stacks(u).reduce((sum,item)=>sum+item.amount,0),jobs:Number(u.stats?.jobs)||0,mined:Number(u.stats?.mined)||0,fished:Number(u.stats?.fished)||0,gathered:Number(u.stats?.gathered)||0,adventures:Number(u.stats?.crimes)||0,archery:Number(u.stats?.archery)||0,job:u.job?{id:u.job.id,name:({maid:"Maid",blacksmith:"Herrero",baker:"Panadero",gardener:"Jardinero",courier:"Mensajero",barista:"Barista",librarian:"Bibliotecario",tailor:"Sastre",florist:"Florista"})[u.job.id]||u.job.id,emoji:({maid:"🧹",blacksmith:"🔨",baker:"🥐",gardener:"🌱",courier:"📦",barista:"☕",librarian:"📚",tailor:"🧵",florist:"💐"})[u.job.id]||"💼",shifts:Number(u.job.shifts)||0,combo:Number(u.job.combo)||0,lastShiftAt:Number(u.job.lastShiftAt)||0}:null,dailyClaims:Number(u.stats?.dailyClaims)||0,sold:Number(u.stats?.sold)||0};
 }
+export function getGlobalEconomyRank(userId) {
+ const wallets=Object.values(state.globalUsers||{});
+ const target=state.globalUsers?.[String(userId)];
+ if(!target)return null;
+ const total=wallet=>(Number(wallet?.coins)||0)+(Number(wallet?.bank)||0);
+ const targetTotal=total(target);
+ return {rank:1+wallets.filter(wallet=>total(wallet)>targetTotal).length,total:wallets.length};
+}
 export function getGlobalEconomyLeaderboard(limit=10) {
  return Object.entries(state.globalUsers||{}).map(([userId,wallet])=>({userId,coins:(Number(wallet.coins)||0)+(Number(wallet.bank)||0),availableCoins:Number(wallet.coins)||0,bank:Number(wallet.bank)||0,name:wallet.discordIdentity?.globalName||wallet.discordIdentity?.username||"",username:wallet.discordIdentity?.username||"",avatarUrl:wallet.discordIdentity?.avatarUrl||""})).sort((a,b)=>b.coins-a.coins).slice(0,Math.max(1,Math.min(50,Number(limit)||10)));
 }

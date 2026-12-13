@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { readFileSync } from "node:fs";
 import { getProfile } from "./logic.js";
-import { getGlobalEconomyProfile, getGlobalEconomyLeaderboard } from "./economyFeatures.js";
+import { getGlobalEconomyProfile, getGlobalEconomyRank } from "./economyFeatures.js";
 import { getRaceProfile, setActiveRace, getRaceCatalog, getRaceMutations, createWebRaceRoll, chooseWebRaceResults, replaceWebRaceSlots, rejectWebRaceRoll } from "./raceFeatures.js";
 import { getSocialProfile, getSocialUpdates, getSocialFeed, getSocialSuggestions, getSocialConnections, getSocialFollowActivity, updateSocialProfile, updateSocialIdentity, getSocialIdentity, isFollowing, toggleFollow, publishSocialUpdate, editSocialUpdate, deleteSocialUpdate, flushSocialStorage, refreshSocialStorage } from "./socialFeatures.js";
 import { getEngagementProfile } from "./engagementFeatures.js";
@@ -369,40 +369,7 @@ export function mountWebPortal(app, client) {
       return res.redirect("/profile/" + encodeURIComponent(session.user.id));
     } catch { return res.redirect("/auth/discord"); }
   });
-  app.get("/economy", (_req, res) => {
-    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
-    res.sendFile("economy.html", { root: "public" });
-  });
-  app.get("/api/economy/leaderboard", async (_req, res) => {
-    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
-    try {
-      const entries = getGlobalEconomyLeaderboard(20);
-      const leaderboard = await Promise.all(entries.map(async entry => {
-        const savedIdentity = getSocialIdentity(entry.userId);
-        const socialProfile = getSocialProfile(entry.userId);
-        const storedName = entry.name || entry.username || savedIdentity.globalName || savedIdentity.username || "";
-        const storedAvatar = entry.avatarUrl || savedIdentity.avatarUrl || "";
-        try {
-          const user = await client.users.fetch(entry.userId, { force: true });
-          const name = user.globalName || user.username || storedName || "Usuario de Discord";
-          const resolvedAvatar = socialProfile.avatarUrl || avatarUrl(user) || storedAvatar || null;
-          updateSocialIdentity(entry.userId, { username: user.username, globalName: user.globalName || user.username, avatarUrl: resolvedAvatar || "" });
-          return { userId: entry.userId, name, avatarUrl: resolvedAvatar, coins: entry.coins };
-        } catch {
-          return {
-            userId: entry.userId,
-            name: storedName || "Usuario de Discord",
-            avatarUrl: socialProfile.avatarUrl || storedAvatar || null,
-            coins: entry.coins
-          };
-        }
-      }));
-      return res.json({ leaderboard, global: true });
-    } catch (error) {
-      console.error("[MOLLY][ECONOMY][LEADERBOARD]", error.message);
-      return res.status(503).json({ error: "No se pudo cargar la clasificación global." });
-    }
-  });
+  app.get("/economy", (_req, res) => res.redirect(301, "/"));
   app.get("/social", (_req, res) => res.redirect(301, "/"));
   app.get("/api/social/feed", requireSession, async (req, res) => {
     try {
@@ -513,9 +480,15 @@ export function mountWebPortal(app, client) {
       const community = await loadCommunity();
       const publicBadges = [...(isVerifiedDeveloperProfile(user.id)?.badges || [])];
       if (community.moderatorIds.includes(String(user.id))) publicBadges.push("moderator");
+      const economy = getGlobalEconomyProfile(userId);
+      if (economy) {
+        const ranking = getGlobalEconomyRank(userId);
+        economy.rank = ranking?.rank ?? null;
+        economy.rankedUsers = ranking?.total ?? 0;
+      }
       return res.json({
         user: { id: user.id, username: user.username, globalName: user.globalName || user.username, avatarUrl: profile.avatarUrl || avatarUrl(user), badges: [...new Set(publicBadges)] },
-        profile, profileStats, engagement, economy: getGlobalEconomyProfile(userId), races: viewerId === userId ? getRaceProfile(userId) : null,
+        profile, profileStats, engagement, economy, races: viewerId === userId ? getRaceProfile(userId) : null,
         updates: getSocialUpdates(userId), authenticated: Boolean(viewerId), isOwner: viewerId === userId, isDeveloper: viewerId === userId && isMollyDeveloper(viewerId),
         following: Boolean(viewerId && viewerId !== userId && isFollowing(viewerId, userId))
       });
@@ -794,11 +767,7 @@ export function mountWebPortal(app, client) {
     res.setHeader("Pragma", "no-cache");
     res.sendFile("dashboard.html", { root: "public" });
   });
-  app.get("/preferences", (_req, res) => {
-    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
-    res.setHeader("Pragma", "no-cache");
-    res.sendFile("preferences.html", { root: "public" });
-  });
+  app.get("/preferences", (_req, res) => res.redirect(301, "/"));
   app.get("/help", (_req, res) => { res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private"); res.setHeader("Pragma", "no-cache"); res.sendFile("help.html", { root: "public" }); });
   app.get("/info", (_req, res) => { res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private"); res.setHeader("Pragma", "no-cache"); res.sendFile("help.html", { root: "public" }); });
   app.get("/terms", (_req, res) => res.sendFile("terms.html", { root: "public" }));
@@ -926,81 +895,6 @@ export function mountWebPortal(app, client) {
       console.error("[MOLLY][OAUTH][ERROR] Falló OAuth", { stage: oauthStage, name: error.name, message: error.message, databaseReady: isDatabaseReady() });
       res.redirect("/dashboard?login=error&stage=" + encodeURIComponent(oauthStage));
     }
-  });
-
-  app.get("/api/preferences", requireSession, async (req, res) => {
-    try {
-      const preferences = await getStoredJson("molly-web-preferences-" + req.mollySession.user.id, {});
-      res.setHeader("Cache-Control", "no-store, private");
-      res.json({
-        accent: /^#[0-9a-fA-F]{6}$/.test(preferences.accent || "") ? preferences.accent : "#ff9ed2",
-        theme: preferences.theme === "light" ? "light" : "dark",
-        animation: ["seasonal", "snow", "petals", "sparkles", "none"].includes(preferences.animation) ? preferences.animation : "seasonal",
-        buttonAnimation: ["none", "pulse", "bounce", "glow"].includes(preferences.buttonAnimation) ? preferences.buttonAnimation : "glow",
-        optimization: preferences.optimization === true,
-        layout: ["default","compact","wide","centered","classic","secret"].includes(preferences.layout) ? preferences.layout : "default",
-        background: ["seasonal","special","solid"].includes(preferences.background) ? preferences.background : "seasonal",
-        particles: ["seasonal","soft","rgb","hearts","bubbles","stars","none"].includes(preferences.particles) ? preferences.particles : "seasonal",
-        ticker: preferences.ticker !== false,
-        visualStyle: ["default","minimal","rgb","programmer","symbolic"].includes(preferences.visualStyle) ? preferences.visualStyle : "default",
-        programLanguage: ["javascript","python","cpp"].includes(preferences.programLanguage) ? preferences.programLanguage : "javascript",
-        buttonSounds: preferences.buttonSounds !== false,
-        keySounds: preferences.keySounds === true,
-        seasonMusic: preferences.seasonMusic === true,
-        soundVolume: Math.max(0, Math.min(1, Number(preferences.soundVolume ?? 0.55))),
-        secretReward: preferences.secretReward === true,
-        language: "es-419"
-      });
-    } catch (error) {
-      console.error("[MOLLY][WEB][PREFERENCES][ERROR]", { userId: req.mollySession?.user?.id || null, name: error.name, message: error.message });
-      res.status(500).json({ error: "No se pudieron cargar tus preferencias." });
-    }
-  });
-
-  app.put("/api/preferences", requireSession, async (req, res) => {
-    if (!requireCsrf(req, res, req.mollySession)) return;
-    if (!isDatabaseReady()) return res.status(503).json({ error: "La base de datos no está disponible." });
-    const accent = String(req.body?.accent || "");
-    const theme = String(req.body?.theme || "dark");
-    const animation = String(req.body?.animation || "seasonal");
-    const optimization = req.body?.optimization === true;
-    const buttonAnimation = String(req.body?.buttonAnimation || "glow");
-    if (!/^#[0-9a-fA-F]{6}$/.test(accent)) return res.status(400).json({ error: "Elegí un color hexadecimal válido." });
-    if (!["dark", "light"].includes(theme)) return res.status(400).json({ error: "El tema seleccionado no es válido." });
-    if (!["seasonal", "snow", "petals", "sparkles", "none"].includes(animation)) return res.status(400).json({ error: "La animación seleccionada no es válida." });
-    if (!["none", "pulse", "bounce", "glow"].includes(buttonAnimation)) return res.status(400).json({ error: "La animación de botón no es válida." });
-    const layout = String(req.body?.layout || "default");
-    const background = String(req.body?.background || "seasonal");
-    const particles = String(req.body?.particles || "seasonal");
-    const ticker = req.body?.ticker !== false;
-    const visualStyle = String(req.body?.visualStyle || "default");
-    const programLanguage = String(req.body?.programLanguage || "javascript");
-    const buttonSounds = req.body?.buttonSounds !== false;
-    const keySounds = req.body?.keySounds === true;
-    const seasonMusic = req.body?.seasonMusic === true;
-    const soundVolume = Math.max(0, Math.min(1, Number(req.body?.soundVolume ?? 0.55)));
-    const secretReward = req.body?.secretReward === true;
-    const language = "es-419";
-    if (!["default","compact","wide","centered","classic","small","large","secret"].includes(layout)) return res.status(400).json({ error: "La organización seleccionada no es válida." });
-    if (!["seasonal","special","solid"].includes(background)) return res.status(400).json({ error: "El fondo seleccionado no es válido." });
-    if (!["seasonal","soft","rgb","hearts","bubbles","stars","none"].includes(particles)) return res.status(400).json({ error: "El estilo de partículas no es válido." });
-    if (!["default","minimal","rgb","programmer","symbolic"].includes(visualStyle)) return res.status(400).json({ error: "El estilo visual seleccionado no es válido." });
-    if (!["javascript","python","cpp"].includes(programLanguage)) return res.status(400).json({ error: "El lenguaje del estilo programador no es válido." });
-    const preferenceKey = "molly-web-preferences-" + req.mollySession.user.id;
-    const existingPreferences = await getStoredJson(preferenceKey, {});
-    const hasSecretReward = existingPreferences.secretReward === true;
-    if (layout === "secret" && !hasSecretReward) return res.status(403).json({ error: "La distribución especial todavía no está desbloqueada." });
-    await setStoredJson(preferenceKey, { accent, theme, animation, buttonAnimation, optimization, layout, background, particles, ticker, visualStyle, programLanguage, buttonSounds, keySounds, seasonMusic, soundVolume, language, secretReward: hasSecretReward, updatedAt: Date.now() });
-    res.json({ ok: true, accent, theme, animation, buttonAnimation, optimization, layout, background, particles, ticker, visualStyle, programLanguage, buttonSounds, keySounds, seasonMusic, soundVolume, language, secretReward: hasSecretReward });
-  });
-
-  app.post("/api/preferences/claim-secret-reward", requireSession, async (req, res) => {
-    if (!requireCsrf(req, res, req.mollySession)) return;
-    if (!isDatabaseReady()) return res.status(503).json({ error: "La base de datos no está disponible." });
-    const key = "molly-web-preferences-" + req.mollySession.user.id;
-    const preferences = await getStoredJson(key, {});
-    await setStoredJson(key, { ...preferences, secretReward: true, updatedAt: Date.now() });
-    res.json({ ok: true, secretReward: true });
   });
 
   app.get("/api/auth/me", async (req, res) => {

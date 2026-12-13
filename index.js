@@ -81,7 +81,7 @@ import { handleTicketsInteraction, flushTicketStorage } from "./ticketFeatures.j
 import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
 import { handleModerationSlash, handleModerationComponent, openModerationPanel } from "./moderationFeatures.js";
-import { handleInteractionFeatureButton, handleInteractionLibraryMessage, handleInteractionCatalogText, handleInteractionPrefix, initializeInteractionLibrary, backfillInteractionLibrary } from "./interactionFeatures.js";
+import { handleInteractionFeatureButton, handleInteractionLibraryMessage, handleInteractionCatalogText, handleInteractionPrefix, handleInteractionFeatures, interactionSlashCommands, initializeInteractionLibrary, backfillInteractionLibrary } from "./interactionFeatures.js";
 import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationBanChange, handleAutoModerationMemberRemove, handleAutoModerationMemberUpdate } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsPrefix, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
@@ -95,8 +95,11 @@ import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServe
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-0.43.46-purple-minimal-dashboard";
-const GLOBAL_INTERACTION_COMMAND_NAMES = new Set(["tts"]);
+const BUILD_MARKER = "molly-0.43.47-astral-observatory-global-interactions";
+const GLOBAL_INTERACTION_COMMAND_NAMES = new Set([
+    "tts",
+    ...interactionSlashCommands.map(command => String(command.name).toLowerCase())
+]);
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
 let voiceXpInterval = null;
@@ -465,7 +468,6 @@ client.once(
         } catch (error) {
             console.warn("[MOLLY][GIF] No se pudo revisar el historial de la biblioteca:", error.message);
         }
-        await setStoredJson("molly-spotify-connection", null).catch(error => console.warn("[MOLLY] No se pudo limpiar la antigua conexión Spotify:", error.message));
         // =====================================================
         // 💾 CARGAR PERFILES
         // =====================================================
@@ -920,6 +922,7 @@ client.on(
                 ["verification", handleVerificationInteraction],
                 ["autorreactions", handleAutoReactInteraction],
                 ["community-automation", handleCommunityAutomationSlash],
+                ["interactions", handleInteractionFeatures],
                 ["tts", handleTtsSlash],
                 ["community-dashboard", handleDashboardInteraction],
                 ["economy", handleEconomySlash],
