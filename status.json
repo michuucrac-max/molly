@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "language": "es",
   "interval": 25000,
   "statuses": [
@@ -13,7 +13,7 @@
     },
     {
       "type": "Watching",
-      "text": "tu comunidad desde el /panel de administración"
+      "text": "tu comunidad con /configurar-bienvenida y otros ajustes independientes"
     },
     {
       "type": "Playing",
@@ -41,7 +41,7 @@
     },
     {
       "type": "Playing",
-      "text": "con /roles para gestionar los roles del servidor"
+      "text": "con /configurar-roles para gestionar los roles del servidor"
     },
     {
       "type": "Watching",
