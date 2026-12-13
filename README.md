@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.43.37**
+**Versión actual: 0.43.38**
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz y los comandos de configuración están en español; las acciones sociales usan nombres de comandos en inglés. La configuración de Discord utiliza comandos Slash independientes por función; el dashboard web sigue disponible para administrar el servidor.
 
@@ -58,10 +58,14 @@ La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se pued
 
 ## Economía
 
-La economía personal mantiene una única billetera, banco e inventario globales por usuario. Incluye empleos, expediciones, tienda por categorías, mercado negro nocturno, misiones diarias y semanales, fabricación, colecciones y consumibles. Slash: `/economy bank`, `/economy craft`, `/economy missions`, `/economy collection`, `/economy use`, `/economy shop`, `/economy buy`, `/economy sell` y `/economy market`. Prefijo: `m;saldo`, `m;banco`, `m;fabricar`, `m;misiones`, `m;coleccion`, `m;usar`, `m;trabajo`, `m;minar`, `m;pescar`, `m;recolectar`, `m;tienda`, `m;comprar`, `m;vender` y `m;mercado`. El comando `m;tienda` abre un menú de categorías (herramientas, consumibles, personalización, materiales, coleccionables y cajas) y un selector de artículos. `m;comprar` abre esa tienda cuando no se indica un ID y `m;vender` muestra los objetos disponibles en un selector. Las respuestas económicas con prefijo se presentan en embeds. Los mensajes públicos de tienda y venta incluyen el botón **Cerrar**. `m;trabajo listar` y `/work list` muestran cuatro categorías de empleos: Hogar y naturaleza, Oficios y creación, Atención y cultura, y Comercio y entregas. Abre una categoría para ver únicamente sus puestos y selecciónala en el menú para solicitarla. Las listas y los minijuegos de los turnos incluyen un botón **Cerrar**; cerrar un turno cancela ese desafío sin reclamar la paga.
+La economía personal mantiene una única billetera, banco e inventario globales por usuario. Incluye empleos, expediciones, tienda por categorías, mercado negro nocturno, misiones diarias y semanales, fabricación, colecciones y consumibles. Los comandos son directos, sin un grupo principal de economía: `/saldo`, `/inventario`, `/tienda`, `/comprar`, `/vender`, `/diario`, `/clasificacion-economia`, `/banco saldo`, `/banco depositar`, `/banco retirar`, `/fabricar recetas`, `/fabricar crear`, `/misiones ver`, `/misiones reclamar`, `/coleccion`, `/usar`, `/juego-palabras`, `/abrir-caja`, `/minar`, `/pescar`, `/recolectar`, `/tiro-arco`, `/mercado ver`, `/mercado canal`, `/mejorar`, `/potenciadores` y `/trabajo`. Los comandos de prefijo `m;` conservan sus nombres habituales. La tienda mantiene su menú de categorías y selector de artículos; vender ofrece un selector del inventario. Los mensajes públicos de tienda y venta incluyen el botón **Cerrar**. Los empleos continúan divididos en cuatro categorías.
 
 La experiencia y los niveles son independientes por servidor y usuario. Los ajustes de economía del servidor y el mercado se abren con `/ajustes-economia`.
 
+
+## TTS por servidor
+
+`/tts setup` guarda canales e idioma de voz para el servidor actual; `/tts start`, `/tts stop`, `/tts settings` y `/tts status` controlan esa configuración. Durante la configuración y al iniciar, Molly reproduce una frase de prueba. `/tts hablar` permite probar un texto escrito desde el canal de voz configurado. Los mensajes publicados en el canal de texto elegido se leen automáticamente. La opción de hablar exige que la persona esté conectada al canal de voz configurado; los ajustes siguen requiriendo Administrar servidor.
 
 ## Personalización del embed AFK
 
