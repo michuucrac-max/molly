@@ -1,8 +1,8 @@
 # Molly
 
-**Versión actual: 0.43.39**
+**Versión actual: 0.43.40**
 
-Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz y los comandos de configuración están en español; las acciones sociales usan nombres de comandos en inglés. La configuración de Discord utiliza comandos Slash independientes por función; el dashboard web sigue disponible para administrar el servidor.
+Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz y la administración del servidor están en español. Los comandos personales se usan con prefijo (por defecto `m;`); las acciones de interacción conservan sus nombres principales en inglés y aceptan alias en español.
 
 ## Administración en Discord
 
@@ -48,28 +48,28 @@ En Herramientas, `/ajustes-herramientas` abre el acceso al creador de embeds, co
 
 Los tickets se configuran desde `/ajustes-tickets` o desde **dashboard web → Tickets**. Los formularios e invitaciones se administran con `/postulaciones` e `/invitaciones`.
 
-## Comandos de usuario y Social
+## Comandos personales y Social
 
-Los comandos de consulta y perfil incluyen `/ayuda`, `/perfil`, `/personalizar-perfil`, `/clasificacion`, `/latencia`, `/invitar`, `/variables` y `/subir-archivo`.
+Los comandos de usuario ya no se registran como Slash. Usa `m;ayuda`, `m;perfil`, `m;personalizar-perfil`, `m;top`, `m;latencia`, `m;invitar`, `m;variables`, `m;subir-archivo` y `m;social`. El prefijo puede cambiarse por servidor desde `/prefijo`.
 
-Las acciones sociales se publican como comandos Slash globales con nombres en inglés: `/hug`, `/kiss`, `/pat`, `/facepalm`, `/happy` y el resto del catálogo. Las acciones dirigidas a otra persona muestran la opción `user`; también puedes usar el prefijo del servidor, normalmente `m;`, respondiendo al mensaje de esa persona (por ejemplo, `m;pat` o `m;hug`). Las acciones personales `/cry`, `/sleep`, `/happy` y `/confused` no requieren destinatario y también funcionan como `m;cry`, `m;sleep`, `m;happy` y `m;confused`.
+Las interacciones usan comandos principales en inglés: `m;hug`, `m;kiss`, `m;pat`, `m;facepalm`, `m;happy` y el resto del catálogo. También funcionan alias en español como `m;abrazar`, `m;besar`, `m;acariciar`, `m;sonreír` y `m;alegrarse`. Para una interacción dirigida a otra persona, responde a su mensaje con el comando; Molly publicará el GIF como respuesta al mensaje original. Las acciones personales `m;cry`, `m;sleep`, `m;happy` y `m;confused` no requieren destinatario.
 
-La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se puede cambiar mediante `MOLLY_IMAGE_CHANNEL_ID`. Para que Molly detecte las categorías en el canal, necesita acceso y permiso para leer el historial y el contenido de mensajes.
+La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se puede cambiar mediante `MOLLY_IMAGE_CHANNEL_ID`. Molly conserva las animaciones registradas en PostgreSQL y en el respaldo local; también revisa el historial del canal al iniciar para recuperar GIF que ya se habían publicado.
 
 ## Economía
 
-La economía personal mantiene una única billetera, banco e inventario globales por usuario. Incluye empleos, expediciones, tienda por categorías, mercado negro nocturno, misiones diarias y semanales, fabricación, colecciones y consumibles. Los comandos Slash son directos: `/saldo`, `/inventario`, `/tienda`, `/comprar`, `/vender`, `/diario`, `/clasificacion-economia`, `/banco saldo`, `/banco depositar`, `/banco retirar`, `/fabricar recetas`, `/fabricar crear`, `/misiones ver`, `/misiones reclamar`, `/coleccion`, `/use`, `/juego-palabras`, `/minar`, `/pescar`, `/recolectar`, `/tiro-arco`, `/mercado ver`, `/mercado canal`, `/mejorar`, `/potenciadores` y `/trabajo`. `/use` ofrece un selector único para abrir cajas, comer el bento, beber el té o usar el pase de expedición. Los comandos de prefijo `m;` mantienen sus alias históricos; para usar estos objetos, `m;usar ID`. El saldo, banco e inventario siguen siendo globales por usuario.
+La economía personal mantiene una única billetera, banco e inventario globales por usuario. Las operaciones de usuario se ejecutan con prefijo: `m;saldo`, `m;inventario`, `m;tienda`, `m;comprar ID`, `m;vender ID`, `m;diario`, `m;clasificacion-economia`, `m;banco saldo`, `m;banco depositar CANTIDAD`, `m;banco retirar CANTIDAD`, `m;fabricar recetas`, `m;fabricar crear ID`, `m;misiones`, `m;misiones reclamar diaria`, `m;coleccion`, `m;use ID`, `m;juego-palabras`, `m;minar`, `m;pescar`, `m;recolectar`, `m;tiro-arco`, `m;mejorar`, `m;potenciadores` y `m;trabajo`. El catálogo y el inventario muestran el ID interno de cada objeto; puedes copiarlo y usarlo directamente en `m;comprar ID`, `m;vender ID` o `m;use ID`. `m;use ID` unifica la apertura de cajas y el consumo de bento, té y pase de expedición. La billetera, el banco y el inventario siguen siendo globales por usuario.
 
-La experiencia y los niveles son independientes por servidor y usuario. Los ajustes de economía del servidor y el mercado se abren con `/ajustes-economia`.
+La experiencia y los niveles son independientes por servidor y usuario. Los ajustes del mercado nocturno se administran desde `/mercado canal` y el dashboard con `/ajustes-economia`.
 
 
 ## TTS personal y global por usuario
 
-Cada persona gestiona sus propias preferencias, que se guardan globalmente en su cuenta y se aplican en todos los servidores. Usa `/tts activar`, `/tts desactivar`, `/tts idioma`, `/tts voz`, `/tts estado` y `/tts probar`. Puedes elegir idioma, voz femenina, masculina o grave. Cuando estés dentro de un canal de voz, escribe `diga: (Nombre) dijo: texto` o `diga: texto`; Molly se conectará al canal donde estés y leerá el texto con tu voz elegida. El nombre entre paréntesis se pronuncia como parte de la frase, no cambia la identidad de la voz. No se leen automáticamente todos los mensajes: solo los que empiezan con `diga:`.
+Cada persona gestiona sus propias preferencias, que se guardan globalmente en su cuenta y se aplican en todos los servidores. Usa `m;tts activar`, `m;tts desactivar`, `m;tts idioma es-CO`, `m;tts voz femenina`, `m;tts estado` y `m;tts probar`. Puedes elegir idioma, voz femenina, masculina o grave. Cuando estés dentro de un canal de voz, escribe `diga: (Nombre) dijo: texto` o `diga: texto`; Molly se conectará al canal donde estés y leerá el texto con tu voz elegida. El nombre entre paréntesis se pronuncia como parte de la frase, no cambia la identidad de la voz. No se leen automáticamente todos los mensajes: solo los que empiezan con `diga:`.
 
 ## Personalización del embed AFK
 
-`/ajustes-embed-afk` abre el editor personal del embed AFK. Cada usuario guarda una sola plantilla global en su cuenta: título, descripción, color, autor, iconos, miniatura, imagen y pie de página. El diseño se reutiliza cuando esa persona activa AFK en cualquier servidor y cuando Molly avisa que está ausente. El estado AFK y su motivo siguen siendo independientes por servidor; cambiarlo en uno no altera los demás.
+`/ajustes-embed-afk` abre el editor del embed AFK. Cada usuario guarda una sola plantilla global en su cuenta: título, descripción, color, autor, iconos, miniatura, imagen y pie de página. El diseño se reutiliza cuando esa persona activa AFK en cualquier servidor y cuando Molly avisa que está ausente. El estado AFK y su motivo siguen siendo independientes por servidor; cambiarlo en uno no altera los demás.
 
 Variables disponibles: `{user}`, `{username}`, `{reason}`, `{server}`, `{avatar}`, `{duration}`, `{date}` y `{time}`.
 
