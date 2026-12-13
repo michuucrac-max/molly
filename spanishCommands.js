@@ -165,11 +165,11 @@ export function localizeSlashCommand(command) {
 
 const PREFIX_COMMAND_NAMES_ES = {
   ayuda:"help", perfil:"profile", variables:"placeholders", rango:"rank", niveles:"rank", clasificacion:"top", prefijo:"prefix", "subir-archivo":"uploadfile", archivo:"fileurl", moderacion:"mod",
-  diario:"daily", saldo:"balance", inventario:"inventory", trabajo:"work", banco:"bank", fabricar:"craft", misiones:"missions", coleccion:"collection", usar:"use",
+  diario:"daily", saldo:"balance", inventario:"inventory", trabajo:"work", banco:"bank", fabricar:"craft", misiones:"missions", coleccion:"collection", usar:"use", razas:"race", esencia:"race", boda:"wedding", "personalizar-perfil":"profile-customize",
   minar:"mine", pescar:"fish", recolectar:"gather", tienda:"shop", comprar:"buy",
   vender:"sell", mercado:"market", "juego-palabras":"wordgame", 
   "tiro-arco":"archery", interacciones:"interactions", raza:"race", dado:"roll", latencia:"ping", invitar:"invite", economia:"economy", potenciadores:"boost", mejorar:"upgrade",
-  toquecito:"boop", abrazar:"hug", besar:"kiss", acariciar:"pat", acurrucar:"cuddle", bofetada:"slap",
+  toquecito:"boop", abrazar:"hug", abrazo:"hug", abrazos:"hug", besar:"kiss", beso:"kiss", besos:"kiss", acariciar:"pat", caricia:"pat", acurrucar:"cuddle", bofetada:"slap",
   "tomar-mano":"handhold", morder:"bite", tocar:"poke", saludar:"wave", bailar:"dance",
   sonrojarse:"blush", llorar:"cry", sonreir:"smile", golpecito:"bonk", animar:"cheer",
   reir:"laugh", "guiñar":"wink", "compartir-comida":"nom", "dar-carino":"love",
@@ -178,7 +178,7 @@ const PREFIX_COMMAND_NAMES_ES = {
   "encogerse-hombros":"shrug", "palma-frente":"facepalm", "mirar-fijo":"stare",
   "dar-mano":"handshake", "chocar-punos":"fistbump", "rozar-nariz":"nuzzle",
   "hacer-puchero":"pout", asentir:"nod", aplaudir:"clap", alegrarse:"happy",
-  confundirse:"confused", asustarse:"scared", dormir:"sleep",
+  confundirse:"confused", asustarse:"scared", dormir:"sleep", acurrucarse:"cuddle", dar-mano:"handhold",
   "destacar-servidor":"bump", "recordatorio-bump":"recordatorio", "recompensa-monedas":"coin-daily", "clasificacion-economia":"coin-leaderboard",
   voz:"voice", volver:"back", "info-servidor":"server-info", "mision":"crime", "travesura":"prank", "encargo":"courier", "boveda":"vault", "museo":"museum"
 };
@@ -187,7 +187,7 @@ const PREFIX_SUBCOMMANDS_ES = {
   depositar:"deposit", retirar:"withdraw", recetas:"recipes", crear:"make", reclamar:"claim", ver:"view", semanal:"weekly", semanales:"weekly",
   solicitar:"apply", turno:"shift", caña:"rod", pico:"pickaxe", bolsa:"bag", arco:"bow", suerte:"luck", pesca:"fishing", "tiro-arco":"archery", saldo:"balance", inventario:"inventory", tienda:"shop", comprar:"buy", vender:"sell", diario:"daily", minar:"mine", pescar:"fish", recolectar:"gather", mercado:"market",
   "agregar-recompensa":"reward-add",
-  "quitar-recompensa":"reward-remove",
+  "quitar-recompensa":"reward-remove", activar:"enable", desactivar:"disable", idioma:"language", voz:"voice", estado:"status", probar:"test", catalogo:"catalog", girar:"roll", equipar:"equip", proponer:"propose", aceptar:"accept", rechazar:"decline",
   "quitar-multiplicador":"multiplier-off",
   establecer:"set",
   agregar:"add",
@@ -200,7 +200,7 @@ const PREFIX_SUBCOMMANDS_ES = {
 };
 
 export function normalizePrefixCommandName(value) {
-  const name=String(value||"").trim().toLowerCase();
+  const name=String(value||"").trim().toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
   return PREFIX_COMMAND_NAMES_ES[name] || name;
 }
 
@@ -214,7 +214,7 @@ const FISHING_AREAS_ES = {rio:"river", lago:"lake", abismo:"deep"};
 export function normalizePrefixArguments(commandName, args = []) {
   if (!Array.isArray(args) || !args.length) return args;
   const canonical=normalizePrefixCommandName(commandName);
-  const allowed = new Set(["rankup","embed","community","mod","work","upgrade","boost","economy","mine","fish","bank","craft","missions"]);
+  const allowed = new Set(["rankup","embed","community","mod","work","upgrade","boost","economy","mine","fish","bank","craft","missions","race","tts","wedding"]);
   if (!allowed.has(canonical)) return args;
   const copy=[...args];
   copy[0]=PREFIX_SUBCOMMANDS_ES[String(copy[0]||"").toLowerCase()] || copy[0];
