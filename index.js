@@ -29,7 +29,7 @@ import { flushEmbedStorage } from "./embedStorage.js";
 import { flushEngagementStorage } from "./engagementFeatures.js";
 import { flushCommunityStorage } from "./communityFeatures.js";
 import { initializeDatabase, isDatabaseReady, getStoredJson, setStoredJson } from "./database.js";
-import { loadPrefixConfig, getGuildPrefix, handlePrefixSlash } from "./prefijoConfig.js";
+import { loadPrefixConfig, getGuildPrefix, handlePrefixSlash } from "./prefixConfig.js";
 import { handleSocialInteraction } from "./socialFeatures.js";
 import fs from "fs";
 import path from "path";
