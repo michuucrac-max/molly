@@ -120,24 +120,6 @@ function cleanText(content) {
     .slice(0, 280);
 }
 
-function parseDigaMessage(content) {
-  const input = String(content || "").trim();
-  if (!/^diga\s*:/i.test(input)) return null;
-
-  // Accept "diga: (Nombre) dijo: texto", the compact "djo" variant,
-  // and the shorter "diga: texto" form.
-  const structured = input.match(/^\s*diga\s*:\s*(?:\(([^)\r\n]{1,40})\)\s*)?(?:(?:dijo|djo|dice)\s*[:,\-]?\s*)?([\s\S]+)$/i);
-  if (!structured) return null;
-
-  const speaker = String(structured[1] || "").trim().slice(0, 40);
-  const text = cleanText(structured[2]);
-  if (!text) return null;
-
-  return {
-    speaker,
-    text: speaker ? speaker + ": " + text : text
-  };
-}
 
 async function connect(client, guildId, voiceChannelId) {
   const guild = client.guilds.cache.get(String(guildId));
@@ -196,23 +178,43 @@ async function connect(client, guildId, voiceChannelId) {
 async function getAudio(text, prefs) {
   const voiceType = prefs.voice === "deep" ? "male" : prefs.voice;
   const voice = VOICES[prefs.language]?.[voiceType] || VOICES["es-CO"].female;
-  const engine = new EdgeTTS({
-    voice,
-    lang: prefs.language,
-    outputFormat: "audio-24khz-48kbitrate-mono-mp3",
-    pitch: prefs.voice === "deep" ? "-18%" : "default",
-    rate: "default",
-    volume: "default",
-    timeout: 20000
-  });
+  let lastError;
 
-  const chunks = [];
-  for await (const part of engine.streamAudio(text)) {
-    if (Buffer.isBuffer(part)) chunks.push(part);
+  // El proveedor puede cortar la conexión durante la síntesis. Reintentar
+  // con una instancia nueva evita reutilizar un stream abortado.
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const engine = new EdgeTTS({
+        voice,
+        lang: prefs.language,
+        outputFormat: "audio-24khz-48kbitrate-mono-mp3",
+        pitch: prefs.voice === "deep" ? "-18%" : "default",
+        rate: "default",
+        volume: "default",
+        timeout: 60000
+      });
+      const chunks = [];
+      for await (const part of engine.streamAudio(text)) {
+        if (Buffer.isBuffer(part)) chunks.push(part);
+      }
+      const audio = Buffer.concat(chunks);
+      if (audio.length < 100) throw new Error("El servicio de voz devolvió audio vacío.");
+      return audio;
+    } catch (error) {
+      lastError = error;
+      const aborted = error?.name === "AbortError" ||
+        error?.code === "ABORT_ERR" ||
+        /operation was aborted|aborted|timeout/i.test(String(error?.message || ""));
+      if (!aborted || attempt === 2) break;
+      await new Promise(resolve => setTimeout(resolve, 700));
+    }
   }
-  const audio = Buffer.concat(chunks);
-  if (audio.length < 100) throw new Error("El servicio de voz devolvió audio vacío.");
-  return audio;
+
+  if (lastError?.name === "AbortError" || lastError?.code === "ABORT_ERR" ||
+      /operation was aborted|aborted/i.test(String(lastError?.message || ""))) {
+    throw new Error("El servicio de voz interrumpió la generación después de dos intentos.");
+  }
+  throw lastError || new Error("No se pudo generar el audio.");
 }
 
 function play(player, resource) {
@@ -283,9 +285,9 @@ function enqueueSpeech(client, guildId, job) {
   return new Promise((resolve, reject) => {
     const id = String(guildId);
     const queue = queues.get(id) || { items: [], busy: false };
-    if (queue.items.length >= 8) {
+    if (queue.items.length >= 20) {
       const dropped = queue.items.shift();
-      dropped?.reject?.(new Error("La cola de TTS está llena; se descartó una solicitud anterior."));
+      dropped?.reject?.(new Error("La cola de TTS alcanzó su límite."));
     }
     queue.items.push({ ...job, resolve, reject });
     queues.set(id, queue);
@@ -308,32 +310,34 @@ function statusText(prefs) {
     "\n\nTus preferencias se guardan en tu cuenta y se aplican en todos los servidores.";
 }
 
-export async function handleTtsMessage(message) {
-  if (!message?.guild || message.author?.bot || message.webhookId) return false;
-  const parsed = parseDigaMessage(message.content);
-  if (!parsed) return false;
+export async function handleTtsMessage(message, prefix = "m;") {
+  if (!message?.guild || message.author?.bot || message.webhookId || message.system) return false;
+
+  const rawText = String(message.content || "").trim();
+  if (!rawText) return false;
+
+  // Los comandos siguen siendo comandos: nunca se leen como mensajes normales.
+  const activePrefix = String(prefix || "m;").toLowerCase();
+  if (activePrefix && rawText.toLowerCase().startsWith(activePrefix)) return false;
 
   const prefs = settings(message.author.id);
-  if (!prefs.enabled) {
-    await message.reply("Activa primero tu TTS personal con **/tts enable** (también se conserva **m;tts activar**).").catch(() => {});
-    return true;
-  }
+  if (!prefs.enabled) return false;
+
+  const text = cleanText(rawText);
+  if (!text) return false;
 
   const member = message.member || await message.guild.members.fetch(message.author.id).catch(() => null);
   const voiceChannelId = member?.voice?.channelId;
-  if (!voiceChannelId) {
-    await message.reply("Entra a un canal de voz y vuelve a escribir diga: tu texto.").catch(() => {});
-    return true;
-  }
+  // Solo se leen los mensajes de usuarios que estén conectados a voz.
+  if (!voiceChannelId) return false;
 
   void enqueueSpeech(message.client, message.guild.id, {
     userId: message.author.id,
     voiceChannelId,
-    text: parsed.text,
+    text,
     prefs: { ...prefs }
   }).catch(error => {
-    console.warn("[MOLLY][TTS] No se pudo reproducir el texto:", error.message);
-    message.reply("No pude reproducir tu mensaje con TTS: " + error.message).catch(() => {});
+    console.warn("[MOLLY][TTS] No se pudo reproducir el mensaje:", error.message);
   });
   return true;
 }
@@ -350,7 +354,7 @@ export async function handleTtsSlash(interaction) {
   if (action === "enable") {
     prefs.enabled = true;
     await save();
-    await interaction.reply({ content: "Tu TTS personal está activado. Entra a un canal de voz y escribe **diga: tu texto** para que Molly lo lea.", ephemeral: true });
+    await interaction.reply({ content: "Tu TTS personal está activado. Entra a un canal de voz y Molly leerá automáticamente tus mensajes de texto.", ephemeral: true });
     return true;
   }
   if (action === "disable") {
@@ -407,7 +411,7 @@ export async function handleTtsPrefix(message, command, args = []) {
   const prefs=settings(message.author.id);
   if(["enable","activar","on"].includes(action)){
     prefs.enabled=true;await save();
-    await message.reply("Tu TTS personal está activado. Entra a un canal de voz y escribe: diga: tu texto.");
+    await message.reply("Tu TTS personal está activado. Entra a un canal de voz y Molly leerá automáticamente tus mensajes de texto.");
     return true;
   }
   if(["disable","desactivar","off"].includes(action)){
