@@ -1495,7 +1495,7 @@ const DASHBOARD_EXTRA_TRANSLATIONS={
     "🔐 Verifica Molly"
   ],
   "Molly · Roles por reacción": [
-    "Molly · Reaction roles",
+    "Molly · Roles por reacción",
     "Molly · リアクションロール",
     "Molly · 反应身份组",
     "Molly · Ruoli tramite reazioni"
@@ -3899,7 +3899,7 @@ export async function handleDashboardInteraction(interaction) {
     }
     if (command === "giveaway") {
       await interaction.reply({
-        embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Sorteos").setDescription("Manage giveaways from this panel. You can create a new one or end an active giveaway.")],
+        embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Sorteos").setDescription("Administra los sorteos desde este panel. Puedes crear uno nuevo o finalizar un sorteo activo.")],
         components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_giveaway_action").setPlaceholder("Seleccioná una acción").addOptions([
           {label:"Crear sorteo",value:"start",description:"Configurar premio, canal, duración y ganadores"},
           {label:"Finalizar sorteo",value:"end",description:"Cerrar un sorteo activo por ID de mensaje"}
@@ -4175,7 +4175,7 @@ export async function handleDashboardInteraction(interaction) {
     if (!interaction.guild || !isAdmin(interaction.member)) { await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true}); return true; }
     const action=interaction.values[0], rules=config.autoReactions?.[interaction.guild.id]||[],media=config.autoReactionSettings?.[interaction.guild.id]||[];
     if(action==="add"){
-      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Nueva autorreacción").setDescription("First, select one or more text channels. You can then choose the message type and emoji.")],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_autoreact_channels").setPlaceholder("Selecciona los canales").setChannelTypes(ChannelType.GuildText).setMinValues(1).setMaxValues(25))]});return true;
+      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Nueva autorreacción").setDescription("Primero, selecciona uno o varios canales de texto. Después podrás elegir el tipo de mensaje y el emoji.")],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_autoreact_channels").setPlaceholder("Selecciona los canales").setChannelTypes(ChannelType.GuildText).setMinValues(1).setMaxValues(25))]});return true;
     }
     if(action==="remove"){
       const options=media.slice(0,25).map((rule,index)=>({label:(rule.mode==="all"?"Todos los mensajes":rule.mode==="images"?"Mensajes con imágenes":"Mensajes con archivos").slice(0,100),value:String(index),description:(rule.channelIds||[]).map(id=>"#"+id).join(", ").slice(0,100)+" · "+rule.emoji}));
@@ -4686,7 +4686,7 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.update({embeds:[allianceDashboardEmbed(interaction.guild.id)],components:allianceDashboardRows(interaction.guild.id)});return true;
     }
     if (command === "interactionadd") {
-      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 Molly • Crear interaction role").setDescription("First, choose the message channel.")],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_interaction_channel").setPlaceholder("Seleccioná un canal de texto").setChannelTypes(ChannelType.GuildText))]});
+      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 Molly • Crear interaction role").setDescription("Primero, selecciona el canal donde está el mensaje.")],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_interaction_channel").setPlaceholder("Seleccioná un canal de texto").setChannelTypes(ChannelType.GuildText))]});
       return true;
     }
     if (command === "interactionremove") {
@@ -4932,6 +4932,6 @@ export async function handleInteractionRoleReaction(reaction,user,add) {
   const role=await message.guild.roles.fetch(rule.roleId).catch(()=>null);
   const botMember=message.guild.members.me;
   if(!role||role.managed||!botMember||role.position>=botMember.roles.highest.position)return;
-  if(add) await member.roles.add(role,"Interaction role reaction").catch(()=>{});
-  else await member.roles.remove(role,"Interaction role reaction removed").catch(()=>{});
+  if(add) await member.roles.add(role,"Regla de rol por reacción").catch(()=>{});
+  else await member.roles.remove(role,"Regla de rol por reacción eliminada").catch(()=>{});
 }
