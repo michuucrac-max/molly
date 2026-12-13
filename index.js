@@ -687,7 +687,7 @@ client.on(
                 const dmSafeCommands = new Set([
                     "help","ayuda","profile","perfil","tip","thought","consejo",
                     "fileurl","upload","uploadfile","imageurl","imagen","img",
-                    "placeholders","placeholder","variables","social","profile-customize"
+                    "placeholders","placeholder","variables","social","profile-customize","afk-embed"
                 ]);
                 if (!dmSafeCommands.has(commandName)) {
                     await message.reply("En mensajes directos están disponibles ayuda, perfil, actividades económicas y razas. Usa m;ayuda para empezar.");
