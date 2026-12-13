@@ -17,6 +17,7 @@ import { collectDashboardText, collectDashboardFields } from "./dashboardInput.j
 // Commands for the independent multi-server community modules.
 import { multiServerSlashCommands } from "./multiServerFeatures.js";
 import { communityAutomationSlashCommands } from "./communityAutomationFeatures.js";
+import { localizeSlashCommand } from "./spanishCommands.js";
 import {
   ActionRowBuilder,
   ButtonBuilder,
@@ -2545,7 +2546,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
   };
   const categorySelect = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder().setCustomId("molly_dash_category").setPlaceholder("Selecciona una categoría")
-      .addOptions([{label:"Inicio y ajustes",value:"general",description:"Panel principal y accesos básicos"},{label:"Comunidad",value:"community",description:"Bienvenidas, formularios e invitaciones"},{label:"Seguridad",value:"security",description:"CAPTCHA, Honeypot, roles automáticos y AutoMod"},{label:"Experiencia y niveles",value:"xp",description:"XP, rangos y recompensas"},{label:"Servidor y visibilidad",value:"server",description:"Registro, ficha pública y bumps"},{label:"Herramientas",value:"tools",description:"Autorreacciones y utilidades"},{label:"Tickets y soporte",value:"tickets",description:"Atención y solicitudes de miembros"},{label:"Economía",value:"economy",description:"Monedas, tienda y actividades"}])
+      .addOptions([{label:"Inicio y ajustes",value:"general",description:"Panel principal y accesos básicos"},{label:"Comunidad",value:"community",description:"Bienvenidas, formularios e invitaciones"},{label:"Seguridad",value:"security",description:"CAPTCHA, Honeypot y AutoMod"},{label:"Roles",value:"roles",description:"Roles por reacción, etiqueta, actividad y gestión manual"},{label:"Experiencia y niveles",value:"xp",description:"XP, rangos y recompensas"},{label:"Servidor y visibilidad",value:"server",description:"Registro, ficha pública y bumps"},{label:"Herramientas",value:"tools",description:"Autorreacciones y utilidades"},{label:"Tickets y soporte",value:"tickets",description:"Atención y solicitudes de miembros"},{label:"Economía",value:"economy",description:"Monedas, tienda y actividades"}])
   );
   const commandSelect = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder().setCustomId("molly_dash_commands:"+category).setPlaceholder("Funciones disponibles")
@@ -3877,7 +3878,7 @@ export async function handleDashboardInteraction(interaction) {
     }
     if (command === "interactionrole") {
       await interaction.reply({
-        embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Roles por reacción").setDescription("Choose an action. Molly will open the interactive editor to create, review or remove rules.")],
+        embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Roles por reacción").setDescription("Crea, consulta o elimina reglas que asignan un rol cuando una persona reacciona a un mensaje.")],
         components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_interactionrole_action").setPlaceholder("Seleccioná qué querés hacer").addOptions([
           {label:"Crear regla",value:"add",description:"Vincular canal, mensaje, emoji y rol"},
           {label:"Eliminar regla",value:"remove",description:"Quitar una regla existente"},
