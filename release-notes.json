@@ -1,4 +1,8 @@
 {
+  "0.43.39": {
+    "title": "TTS personal por usuario y objetos unificados en /use",
+    "description": "• TTS pasa a ser personal: cada usuario activa o desactiva su lectura y guarda globalmente sus preferencias de idioma y voz (femenina, masculina o grave).\\n• Se activa con /tts activar; los ajustes se gestionan con /tts idioma, /tts voz, /tts estado y /tts desactivar. /tts probar reproduce una muestra.\\n• Molly solo lee mensajes que comienzan con diga:. Se admite diga: (Nombre) dijo: texto y diga: texto; utiliza la voz elegida por la persona que envía el mensaje en el canal de voz donde está conectada.\\n• /use reúne el uso de objetos, el bento, el té, el pase de expedición y la apertura de cajas. Se retiran /openbox y /abrir-caja como comandos separados.\\n• Se actualizan el manual web y el README."
+  },
   "0.43.38": {
     "title": "Comandos económicos directos y TTS con reproducción comprobada",
     "description": "• Se elimina el grupo /economy y se registran comandos económicos directos: /tienda, /banco, /saldo, /inventario, /comprar, /vender y las demás funciones.\\n• El banco, fabricación, misiones y mercado conservan sus subopciones bajo sus propios comandos raíz; la billetera y el inventario siguen siendo globales por usuario.\\n• TTS sigue configurándose por servidor. /tts setup y /tts start reproducen una frase de prueba; /tts hablar permite probar texto en el canal de voz configurado.\\n• Si la reproducción falla, TTS devuelve el motivo al usuario en lugar de confirmar únicamente que Molly se conectó.\\n• Las interacciones siguen siendo comandos crudos e individuales como /pat, /happy y /facepalm; no se añade un comando genérico /interact.\\n• Se actualizan el README, el manual web y las novedades."
