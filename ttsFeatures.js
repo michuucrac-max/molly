@@ -3,7 +3,6 @@ import path from "node:path";
 import { Readable } from "node:stream";
 import { EdgeTTS } from "node-edge-tts";
 import {
-  SlashCommandBuilder,
   EmbedBuilder,
   PermissionFlagsBits,
   ChannelType
@@ -89,23 +88,7 @@ const embed = (title, description) => new EmbedBuilder()
   .setDescription(description)
   .setFooter({ text: "Molly • TTS personal" });
 
-export const ttsSlashCommands = [];\n/* El TTS personal se configura únicamente mediante comandos con prefijo.\nconst unusedTtsSlashCommands = [\n  new SlashCommandBuilder()
-    .setName("tts")
-    .setDescription("Manage your personal, global text-to-speech preferences.")
-    .setIntegrationTypes(0, 1)
-    .setContexts(0, 1, 2)
-    .addSubcommand(s => s.setName("enable").setDescription("Enable your personal TTS trigger."))
-    .addSubcommand(s => s.setName("disable").setDescription("Disable your personal TTS trigger."))
-    .addSubcommand(s => s.setName("language").setDescription("Choose your TTS language.")
-      .addStringOption(o => o.setName("language").setDescription("Language used for your speech.")
-        .addChoices(...languages).setRequired(true)))
-    .addSubcommand(s => s.setName("voice").setDescription("Choose your speech voice.")
-      .addStringOption(o => o.setName("voice").setDescription("Female, male or deeper voice.")
-        .addChoices(...voiceTypes).setRequired(true)))
-    .addSubcommand(s => s.setName("status").setDescription("View your personal TTS settings."))
-    .addSubcommand(s => s.setName("test").setDescription("Play a short test in your current voice channel."))
-    .toJSON()
-];\n*/\n\nfunction cleanText(content) {
+function cleanText(content) {
   return String(content || "")
     .replace(/<@!?[0-9]+>/g, " mención ")
     .replace(/<@&[0-9]+>/g, " rol ")
@@ -399,75 +382,6 @@ export async function handleTtsPrefix(message, command, args = []) {
   }
   await message.reply("Comandos de TTS personal: m;tts activar · m;tts desactivar · m;tts idioma es-CO · m;tts voz femenina · m;tts estado · m;tts probar.");
   return true;
-}
-
-export async function handleTtsSlash(i) {
-  if (!i.isChatInputCommand() || i.commandName !== "tts") return false;
-  const prefs = settings(i.user.id);
-  const action = i.options.getSubcommand();
-
-  if (action === "enable") {
-    prefs.enabled = true;
-    await save();
-    await i.reply({ content: "Tu TTS personal está activado. Conéctate a voz y escribe diga: tu texto.", ephemeral: true });
-    return true;
-  }
-  if (action === "disable") {
-    prefs.enabled = false;
-    for (const queue of queues.values()) {
-      queue.items = queue.items.filter(job => job.userId !== i.user.id);
-    }
-    await save();
-    await i.reply({ content: "Tu TTS personal está desactivado. Tus preferencias se conservaron.", ephemeral: true });
-    return true;
-  }
-  if (action === "language") {
-    prefs.language = i.options.getString("language", true);
-    await save();
-    await i.reply({ content: "Idioma guardado para tu TTS en todos los servidores: **" + languageLabel(prefs.language) + "**.", ephemeral: true });
-    return true;
-  }
-  if (action === "voice") {
-    prefs.voice = i.options.getString("voice", true);
-    await save();
-    await i.reply({ content: "Voz guardada para tu TTS: **" + voiceLabel(prefs.voice) + "**.", ephemeral: true });
-    return true;
-  }
-  if (action === "status") {
-    await i.reply({ embeds: [embed("Tu configuración de TTS", statusText(prefs))], ephemeral: true });
-    return true;
-  }
-  if (action === "test") {
-    if (!i.guild) {
-      await i.reply({ content: "Para probar el audio, abre Molly dentro de un servidor y entra a un canal de voz.", ephemeral: true });
-      return true;
-    }
-    if (!prefs.enabled) {
-      await i.reply({ content: "Primero activa tu TTS con **/tts activar**.", ephemeral: true });
-      return true;
-    }
-    const member = await i.guild.members.fetch(i.user.id).catch(() => null);
-    const voiceChannelId = member?.voice?.channelId;
-    if (!voiceChannelId) {
-      await i.reply({ content: "Entra a un canal de voz para escuchar la prueba.", ephemeral: true });
-      return true;
-    }
-    await i.deferReply({ ephemeral: true });
-    try {
-      await enqueueSpeech(i.client, i.guild.id, {
-        userId: i.user.id,
-        voiceChannelId,
-        text: "Esta es una prueba de tu voz de Molly.",
-        prefs: { ...prefs }
-      });
-      await i.editReply("Prueba reproducida en <#" + voiceChannelId + ">.");
-    } catch (error) {
-      await i.editReply("No pude reproducir la prueba: " + error.message);
-    }
-    return true;
-  }
-
-  return false;
 }
 
 export async function initializeTts() {
