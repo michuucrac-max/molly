@@ -42,10 +42,11 @@
   "copper_ore": {
     "name": "Mineral de cobre",
     "emoji": "🟠",
-    "price": 0,
+    "price": 130,
     "sell": 65,
     "rarity": "Común",
-    "description": "Mineral recién extraído."
+    "description": "Mineral recién extraído.",
+    "category": "materials"
   },
   "silver_ore": {
     "name": "Mineral de plata",
@@ -82,10 +83,11 @@
   "iron_ingot": {
     "name": "Lingote de hierro",
     "emoji": "🔩",
-    "price": 0,
+    "price": 240,
     "sell": 125,
     "rarity": "Poco común",
-    "description": "Un lingote trabajado."
+    "description": "Un lingote trabajado.",
+    "category": "materials"
   },
   "sealed_letter": {
     "name": "Carta sellada",
@@ -242,10 +244,11 @@
   "crystal_shard": {
     "name": "Fragmento de cristal",
     "emoji": "💎",
-    "price": 0,
+    "price": 390,
     "sell": 195,
     "rarity": "Poco común",
-    "description": "Un cristal de vetas luminosas."
+    "description": "Un cristal de vetas luminosas.",
+    "category": "materials"
   },
   "ancient_gem": {
     "name": "Gema ancestral",
@@ -286,5 +289,113 @@
     "sell": 65,
     "rarity": "Poco común",
     "description": "Potencia los desafíos de dianas durante un rato."
+  },
+  "sakura_hairpin": {
+    "name": "Horquilla de sakura",
+    "emoji": "🌸",
+    "price": 980,
+    "sell": 240,
+    "rarity": "Raro",
+    "category": "cosmetics",
+    "description": "Un accesorio floral de edición especial."
+  },
+  "starry_background": {
+    "name": "Fondo de cielo estrellado",
+    "emoji": "🌌",
+    "price": 2400,
+    "sell": 600,
+    "rarity": "Épico",
+    "category": "cosmetics",
+    "description": "Un fondo nocturno para una colección distinguida."
+  },
+  "festival_bento": {
+    "name": "Bento del festival",
+    "emoji": "🍱",
+    "price": 360,
+    "sell": 90,
+    "rarity": "Poco común",
+    "category": "consumables",
+    "description": "Aumenta un 20% las recompensas en Bolts durante 30 minutos."
+  },
+  "lucky_tea": {
+    "name": "Té de la fortuna",
+    "emoji": "🍵",
+    "price": 520,
+    "sell": 130,
+    "rarity": "Raro",
+    "category": "consumables",
+    "description": "Mejora temporalmente la posibilidad de encontrar objetos benditos."
+  },
+  "expedition_pass": {
+    "name": "Pase de expedición",
+    "emoji": "🎟️",
+    "price": 760,
+    "sell": 180,
+    "rarity": "Raro",
+    "category": "consumables",
+    "description": "Reduce cinco minutos los enfriamientos activos."
+  },
+  "silk_thread": {
+    "name": "Hilo de seda",
+    "emoji": "🧵",
+    "price": 110,
+    "sell": 55,
+    "rarity": "Común",
+    "category": "materials",
+    "description": "Un hilo fino utilizado para confeccionar accesorios."
+  },
+  "starlight_shard": {
+    "name": "Esquirla estelar",
+    "emoji": "🌠",
+    "price": 0,
+    "sell": 175,
+    "rarity": "Raro",
+    "category": "materials",
+    "description": "Un fragmento luminoso que conserva energía celeste."
+  },
+  "moon_dust": {
+    "name": "Polvo lunar",
+    "emoji": "🌙",
+    "price": 140,
+    "sell": 70,
+    "rarity": "Poco común",
+    "category": "materials",
+    "description": "Polvo brillante recogido durante las expediciones nocturnas."
+  },
+  "enchanted_wood": {
+    "name": "Madera encantada",
+    "emoji": "🪵",
+    "price": 130,
+    "sell": 65,
+    "rarity": "Poco común",
+    "category": "materials",
+    "description": "Madera ligera con una tenue esencia mágica."
+  },
+  "moon_lantern": {
+    "name": "Farol de luna",
+    "emoji": "🏮",
+    "price": 0,
+    "sell": 620,
+    "rarity": "Épico",
+    "category": "collectibles",
+    "description": "Un farol artesanal que guarda el brillo de la luna."
+  },
+  "fox_mask": {
+    "name": "Máscara kitsune",
+    "emoji": "🦊",
+    "price": 0,
+    "sell": 850,
+    "rarity": "Épico",
+    "category": "collectibles",
+    "description": "Una máscara tradicional inspirada en los espíritus zorro."
+  },
+  "lunar_profile_frame": {
+    "name": "Marco de noche lunar",
+    "emoji": "🌙",
+    "price": 0,
+    "sell": 1100,
+    "rarity": "Legendario",
+    "category": "cosmetics",
+    "description": "Un marco de perfil de edición legendaria."
   }
 }
