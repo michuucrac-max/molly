@@ -1307,9 +1307,9 @@ export async function handleCommand(
     if (normalized === "tip" || normalized === "thought" || normalized === "consejo") {
         const tips = [
             "💡 Consejo: usa `m;afk [motivo]` para avisar que no estás disponible y `m;back` al regresar.",
-            "💡 Consejo: usa `m;rank` para consultar tu nivel y `m;top` para ver la clasificación.",
-            "💡 Consejo: no olvides reclamar tu recompensa diaria con `m;daily`.",
-            "💡 Consejo: puedes consultar los comandos disponibles con `m;help`."
+            "💡 Consejo: usa `m;rango` para consultar tu nivel y `m;top` para ver la clasificación.",
+            "💡 Consejo: no olvides reclamar tu recompensa diaria con `m;diario`.",
+            "💡 Consejo: puedes consultar los comandos disponibles con `m;ayuda`."
         ];
         await message.reply(tips[Math.floor(Math.random()*tips.length)]);
         return;
@@ -1324,7 +1324,7 @@ export async function handleCommand(
             } catch {}
         }
         if (!attachment) {
-            await message.reply("📎 Adjuntá cualquier archivo (imagen, GIF, vídeo o documento), o responde a un mensaje con un archivo, y usa `m;fileurl`.");
+            await message.reply("📎 Adjuntá cualquier archivo (imagen, GIF, vídeo o documento), o responde a un mensaje con un archivo, y usa `m;subir-archivo`.");
             return;
         }
         const cooldown = checkImageUrlCooldown(message.author.id);
@@ -1352,13 +1352,13 @@ export async function handleCommand(
     if (["placeholders", "placeholder", "variables"].includes(normalized)) {
         const embed = new EmbedBuilder()
             .setTitle("🧩 Molly • Placeholders")
-            .setDescription("You can use these variables in automatic messages and supported text. Molly replaces them when the message is sent.")
+            .setDescription("Puedes usar estas variables en mensajes automáticos y textos compatibles. Molly las reemplaza cuando envía el mensaje.")
             .addFields(
-                { name: "{server}", value: "Server name", inline: true },
-                { name: "{memberCount}", value: "Member count", inline: true },
-                { name: "{channel}", value: "Channel where the message is sent", inline: true },
-                { name: "{date}", value: "Current date", inline: true },
-                { name: "{time}", value: "Current time", inline: true },
+                { name: "{server}", value: "Nombre del servidor", inline: true },
+                { name: "{memberCount}", value: "Cantidad de miembros", inline: true },
+                { name: "{channel}", value: "Canal donde se publica el mensaje", inline: true },
+                { name: "{date}", value: "Fecha actual", inline: true },
+                { name: "{time}", value: "Hora actual", inline: true },
                 { name: "{role}", value: "Mención del rol configurado", inline: true },
                 { name: "{member}", value: "Mención del miembro", inline: true },
                 { name: "{user}", value: "Alias de {member}", inline: true },
