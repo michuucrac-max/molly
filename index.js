@@ -487,8 +487,8 @@ client.once(
 
         startStatusRotation(readyClient);
 
-        await registerDashboard(readyClient);
         await initializeTts(readyClient);
+        await registerDashboard(readyClient);
         setRankupCallback(sendRankupMessage);
         startCommunityFeatures(readyClient);
         startEconomyEvents(readyClient);
@@ -551,6 +551,25 @@ client.on(
             console.error("[MOLLY][TTS] Error procesando el mensaje:", error);
             await message.reply("No pude procesar tu mensaje de TTS. Inténtalo nuevamente.").catch(() => {});
             return;
+        }
+
+        // Resolver TTS por prefijo antes de las automatizaciones generales del servidor.
+        if (!message.author.bot && !message.webhookId) {
+            const ttsPrefix = message.guild ? getGuildPrefix(message.guild.id) : "m;";
+            if (message.content.startsWith(ttsPrefix)) {
+                const ttsParts = message.content.slice(ttsPrefix.length).trim().split(/\\s+/);
+                const ttsCommand = normalizePrefixCommandName(ttsParts.shift()?.toLowerCase());
+                if (ttsCommand === "tts") {
+                    const ttsArgs = normalizePrefixArguments(ttsCommand, ttsParts);
+                    try {
+                        await handleTtsPrefix(message, ttsCommand, ttsArgs);
+                    } catch (error) {
+                        console.error("[MOLLY][TTS] Error ejecutando los ajustes personales:", error);
+                        await message.reply("No pude actualizar tu configuración de TTS. Inténtalo nuevamente.").catch(() => {});
+                    }
+                    return;
+                }
+            }
         }
 
         // Registrar interacciones publicadas por otros bots antes de ignorar sus mensajes.
