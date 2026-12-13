@@ -1,6 +1,6 @@
 {
   "name": "molly",
-  "version": "0.43.38",
+  "version": "0.43.39",
   "description": "Molly — comunidad social y directorio de servidores con fichas emergentes",
   "main": "index.js",
   "type": "module",
@@ -20,7 +20,8 @@
     "axios": "^1.6.8",
     "@discordjs/voice": "^0.17.0",
     "pg": "^8.16.3",
-    "ffmpeg-static": "^5.2.0"
+    "ffmpeg-static": "^5.2.0",
+    "node-edge-tts": "^1.2.12"
   },
   "devDependencies": {
     "nodemon": "^3.0.2"
