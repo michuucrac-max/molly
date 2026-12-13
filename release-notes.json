@@ -1,4 +1,8 @@
 {
+  "0.43.38": {
+    "title": "Comandos económicos directos y TTS con reproducción comprobada",
+    "description": "• Se elimina el grupo /economy y se registran comandos económicos directos: /tienda, /banco, /saldo, /inventario, /comprar, /vender y las demás funciones.\\n• El banco, fabricación, misiones y mercado conservan sus subopciones bajo sus propios comandos raíz; la billetera y el inventario siguen siendo globales por usuario.\\n• TTS sigue configurándose por servidor. /tts setup y /tts start reproducen una frase de prueba; /tts hablar permite probar texto en el canal de voz configurado.\\n• Si la reproducción falla, TTS devuelve el motivo al usuario en lugar de confirmar únicamente que Molly se conectó.\\n• Las interacciones siguen siendo comandos crudos e individuales como /pat, /happy y /facepalm; no se añade un comando genérico /interact.\\n• Se actualizan el README, el manual web y las novedades."
+  },
   "0.43.37": {
     "title": "Interacciones globales con nombres en inglés",
     "description": "• Se publican todas las acciones sociales como comandos Slash globales con sus nombres originales en inglés: /hug, /pat, /happy, /facepalm y el resto del catálogo.\\n• Las acciones personales /cry, /sleep, /happy y /confused no solicitan destinatario; las demás incluyen la opción user.\\n• Se conservan las interacciones con prefijo m; usando sus nombres en inglés y respondiendo al mensaje de la persona destinataria.\\n• Se actualizan el README y el manual web con el catálogo completo."
