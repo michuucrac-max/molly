@@ -274,11 +274,419 @@ function sellComponentsFor(userId,u,filterId=null){
   .setCustomId("econ:"+userId+":sell:select")
   .setPlaceholder("Selecciona el objeto que quieres vender")
   .addOptions(options))]:[];
-}function sellComponentsFor(userId,u,filterId=null){
- const available=stacks(u).filter(stack=>items[stack.id]?.sell>0&&(!filterId||stack.id===filterId));
- const options=available.slice(0,25).map(stack=>({label:(items[stack.id].name+" ×"+stack.amount).slice(0,100),value:stack.id+":"+stack.condition,description:(conditionName(stack.condition)+" · "+fmt(price(items[stack.id].sell,stack.condition))+" Bolts").slice(0,100)}));
- return options.length?[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
-  .setCustomId("econ:"+userId+":sell:select")
-  .setPlaceholder("Selecciona el objeto que quieres vender")
-  .addOptions(options))]:[];
+}
+
+function cooldown(u,k){const base=k==="work"?2400000:(config.cooldowns[k]||600000),mods=getRaceModifiers(u.userId);const reduction=k==="work"?mods.cooldownReductionMs:(mods.cooldownReductionByActivity?.[k]||0);const ms=Math.max(60000,base-reduction);return Math.max(0,ms-(Date.now()-(u.cooldowns[k]||0)));}
+function setCooldown(u,k){u.cooldowns[k]=Date.now();}
+function start(g,uid,type,title,description,pool,challenge=null){const prepared=challenge?challenge.map(q=>{const choices=q.options.map((value,index)=>({value,correct:index===q.correct})).sort(()=>Math.random()-.5);return {...q,options:choices.map(x=>x.value),correct:choices.findIndex(x=>x.correct)};}):null;const s={guildId:g,userId:uid,type,title,description,pool,challenge:prepared,step:0,score:0,lives:Math.max(1,Math.min(5,Number(config.guilds?.[g]?.attempts??config.attempts)||3)),sequence:Array.from({length:3},()=>Math.random()<.5?"a":"b"),createdAt:Date.now()};sessions.set(g+":"+uid,s);return s;}
+function sessionEmbed(s){if(s.challenge){const q=s.challenge[s.step];return embed(s.title,s.description+"\n\n**"+q.question+"**\n"+q.options.map((v,k)=>String.fromCharCode(65+k)+") "+v).join("\n")+"\n\n**Pregunta "+(s.step+1)+"/"+s.challenge.length+"** · Aciertos: "+s.score+" · Intentos: "+s.lives);}return embed(s.title,s.description+"\n\n**Memorizá la secuencia:** "+s.sequence.map(x=>x.toUpperCase()).join(" → ")+"\n**Paso "+(s.step+1)+"/3** · Aciertos: "+s.score+" · Intentos: "+s.lives+"\nRepetí la secuencia con los botones.");}
+function challengeRows(uid,s){const q=s.challenge?.[s.step];return q?[row(uid,"step",q.options.map((v,k)=>[String.fromCharCode(97+k),v.slice(0,80)]))]:[row(uid,"step",[["a","A · Azul"],["b","B · Violeta"]])];}
+const jobChallenges={maid:[{question:"Terminaste de ordenar y encontrás ropa limpia fuera de lugar. ¿Qué hacés?",options:["La doblás y guardás","La escondés","La dejás para mañana"],correct:0},{question:"Quedan platos por lavar.",options:["Los lavás y dejás la cocina lista","Los apilás en otra habitación","Esperás que alguien lo haga"],correct:0},{question:"Hay que preparar la habitación para una visita.",options:["Ventilás, ordenás y cambiás sábanas","Cerrás la puerta","Movés todo a otra habitación"],correct:0}],blacksmith:[{question:"El metal está listo. ¿Qué hacés primero?",options:["Comprobás la temperatura","Lo trabajás frío","Lo mojás antes de calentarlo"],correct:0},{question:"La pieza quedó deformada.",options:["La corregís con cuidado","La descartás sin revisar","La pintás para disimularla"],correct:0},{question:"Terminaste una herramienta.",options:["Revisás su forma y acabado","La entregás sin mirarla","La guardás caliente"],correct:0}],baker:[{question:"La receta pide mezclar ingredientes secos primero.",options:["Medís y mezclás","Agregás todo sin medir","Olvidás la harina"],correct:0},{question:"La masa necesita reposo.",options:["Esperás a que leve","La horneás enseguida","La estirás de inmediato"],correct:0},{question:"El horno alcanzó la temperatura indicada.",options:["Horneás y vigilás el tiempo","Subís al máximo","Abrís la puerta a cada rato"],correct:0}],gardener:[{question:"La tierra de una planta está seca.",options:["Regás según lo que necesita","La inundás","La arrancás"],correct:0},{question:"Encontrás hojas secas.",options:["Las retirás y revisás la planta","Las cubrís con tierra","Cortás todas las ramas"],correct:0},{question:"La planta necesita más luz.",options:["La movés a un sitio adecuado","La dejás a oscuras","La regás de más"],correct:0}],courier:[{question:"El paquete tiene una dirección incompleta.",options:["Confirmás los datos","Lo entregás al azar","Lo dejás en la calle"],correct:0},{question:"Encontrás una ruta cerrada.",options:["Buscás un desvío","Ignorás el cierre","Abandonás el paquete"],correct:0},{question:"Llegaste al destino.",options:["Confirmás la entrega","Lo dejás sin avisar","Te lo quedás"],correct:0}],barista:[{question:"Llega un pedido de café con leche y espuma.",options:["Preparas el café y añades leche espumada","Sirves agua sola","Entregas una taza vacía"],correct:0},{question:"Dos clientes esperan y uno tiene su pedido listo.",options:["Entregas primero el pedido terminado","Ignoras la barra","Cambias los nombres"],correct:0},{question:"Termina la hora punta.",options:["Limpias la barra y repones las tazas","Dejas los utensilios sucios","Cierras sin revisar"],correct:0}],librarian:[{question:"Devuelven un libro de astronomía.",options:["Lo colocas en ciencias","Lo guardas con novelas","Lo dejas en el mostrador"],correct:0},{question:"Una persona busca un libro por autor.",options:["Consultas el catálogo y la orientas","Le señalas cualquier estante","Le dices que vuelva"],correct:0},{question:"Hay libros fuera de lugar.",options:["Los ordenas por categoría","Los apilas sin mirar","Los escondes"],correct:0}],tailor:[{question:"Te encargan ajustar una prenda.",options:["Revisas la ficha y preparas el patrón","Cambias el diseño sin consultar","Entregas otra prenda"],correct:0},{question:"La tela no coincide con el pedido.",options:["Compruebas el color y eliges la tela correcta","Usas cualquier retazo","Cancelas el encargo"],correct:0},{question:"La prenda está terminada.",options:["Revisas el acabado antes de entregarla","La entregas sin comprobar","La guardas en otro pedido"],correct:0}],florist:[{question:"Preparas un ramo para una celebración.",options:["Combinas las flores según los colores pedidos","Mezclas flores marchitas","Entregas el ramo sin envolver"],correct:0},{question:"Un cliente pide flores de temporada.",options:["Seleccionas flores frescas","Eliges cualquier planta","Le das hojas sueltas"],correct:0},{question:"Hay pedidos listos para recoger.",options:["Etiquetas cada ramo con su destinatario","Los intercambias","Los dejas sin identificar"],correct:0}]};
+const miningZones={surface:{label:"Galería superficial",pool:["copper_ore","crystal_shard","silver_ore"]},cavern:{label:"Cavernas plateadas",pool:["silver_ore","gold_ore","crystal_shard"]},core:{label:"Núcleo antiguo",pool:["gold_ore","ancient_gem","moonstone","crystal_shard"]}};
+const miningChallenges=[{question:"La galería se divide en vetas señaladas por minerales.",options:["Sigues la marca del mineral del mapa","Eliges una veta sin revisar","Abandonas la galería"],correct:0},{question:"Encuentras fragmentos de distintos colores.",options:["Clasificas cada mineral por su símbolo","Mezclas todos los fragmentos","Los dejas en el suelo"],correct:0},{question:"Una veta antigua revela un sello luminoso.",options:["Resuelves el patrón rúnico","Ignoras las runas","Reclamas al azar"],correct:0}];
+const miningBossChallenges=[{question:"El gólem de cristal protege la cámara.",options:["Resuelves el patrón de runas","Eliges símbolos al azar","Abandonas la cámara"],correct:0},{question:"Tres cristales se iluminan en orden.",options:["Repites el orden del mural","Pulsas todos a la vez","Ignoras la secuencia"],correct:0},{question:"El sello del guardián comienza a brillar.",options:["Seleccionas el símbolo de la pista","Cambias todos los símbolos","Te marchas"],correct:0}];
+const archeryChallenges=[{question:"Las dianas rúnicas muestran tres colores. ¿Qué medalla corresponde al sello azul?",options:["La medalla azul","La medalla dorada","La medalla violeta"],correct:0},{question:"El tablero mágico enciende los anillos en una secuencia.",options:["Azul, plata, azul","Dorado, rojo, verde","Violeta, violeta, negro"],correct:0},{question:"La última diana cambia su símbolo.",options:["Eliges el anillo que coincide con la runa","Seleccionas cualquier anillo","Cierras el tablero"],correct:0}];
+const archeryBossChallenges=[{question:"El guardián activa un tablero de luz.",options:["Resuelves la combinación de runas","Seleccionas símbolos al azar","Abandonas el desafío"],correct:0},{question:"Aparecen tres anillos encantados.",options:["Identificas el anillo que repite el patrón","Eliges uno sin pistas","Ignoras el tablero"],correct:0},{question:"La diana final muestra una constelación.",options:["Seleccionas la constelación indicada","Cambias todos los símbolos","Te retiras"],correct:0}];
+const fishingZones={river:{label:"Río de los Sauces",pool:["river_fish","river_trout","silver_salmon","golden_koi"]},lake:{label:"Lago Espejo",pool:["river_trout","crystal_carp","golden_koi","moon_jelly"]},deep:{label:"Abismo Lunar",pool:["silver_salmon","moon_jelly","star_whale","moonstone"]}};
+const fishingChallenges=[
+ {question:"La corriente se acelera. ¿Dónde colocas el anzuelo?",options:["Junto a las piedras tranquilas","En medio del remolino","Fuera del agua"],correct:0},
+ {question:"Ves una sombra bajo el reflejo de la luna.",options:["Esperas a que se acerque y recoges con calma","Tiras de golpe","Cambias de zona inmediatamente"],correct:0},
+ {question:"La caña vibra dos veces y luego queda quieta.",options:["Esperas la tercera señal","Recoges sin esperar","Sueltas la caña"],correct:0}
+];
+const bossChallenges=[
+ {question:"El guardián de las aguas despierta. ¿Qué haces?",options:["Observas su ritmo y esperas la señal","Te precipitas sin mirar","Abandonas la expedición"],correct:0},
+ {question:"Una corriente brillante bloquea el paso.",options:["Sigues las marcas luminosas","Ignoras todas las señales","Te quedas inmóvil"],correct:0},
+ {question:"El guardián deja caer una perla antigua.",options:["La recoges cuando el agua se calma","La persigues a ciegas","La dejas caer al fondo"],correct:0}
+];
+const missionChallenges={
+ crime:[{question:"El mapa antiguo muestra tres símbolos. ¿Cuál coincide con la marca del pergamino?",options:["La estrella azul","El círculo vacío","La hoja roja"],correct:0},{question:"Una puerta encantada responde a una secuencia de luces.",options:["Azul, dorado, azul","Rojo, rojo, negro","Verde, negro, rojo"],correct:0},{question:"El guardián ofrece un último acertijo.",options:["La respuesta está en las pistas anteriores","Elegir al azar","Ignorar el acertijo"],correct:0}],
+ prank:[{question:"El festival está por comenzar. ¿Qué preparas primero?",options:["Una sorpresa de confeti y música","Una broma que asuste a todos","Cancelar la celebración"],correct:0},{question:"La banda está lista, pero falta la señal.",options:["Esperas el compás acordado","Interrumpes la canción","Te marchas"],correct:0},{question:"La sorpresa salió bien. ¿Cómo cierras el evento?",options:["Agradeces y repartes dulces","Dejas todo desordenado","Apagas las luces"],correct:0}],
+ courier:[{question:"El paquete lleva un sello con una luna.",options:["Buscas el destino marcado con una luna","Lo entregas en la primera casa","Abres el paquete"],correct:0},{question:"El remitente dejó una nota con una pista.",options:["Comparas la pista con el mapa","Ignoras la nota","Cambias el destino"],correct:0},{question:"Llegaste al punto indicado.",options:["Confirmas la entrega al destinatario","Lo dejas sin avisar","Te lo llevas"],correct:0}],
+ vault:[{question:"La bóveda muestra tres runas: sol, luna y estrella.",options:["Sigues el orden grabado en la pared","Pulsas todas a la vez","Eliges una al azar"],correct:0},{question:"El segundo acertijo habla de la luz que aparece de noche.",options:["La luna","El sol","La antorcha"],correct:0},{question:"La cerradura final pide la runa que guía a los viajeros.",options:["La estrella","La piedra","La nube"],correct:0}],
+ museum:[{question:"La vitrina vacía conserva polvo con forma de espiral.",options:["Revisas las pistas de la exposición","Cierras el museo","Acusas al primer visitante"],correct:0},{question:"Una etiqueta menciona una fecha y una constelación.",options:["Buscas la sala de astronomía","Vas a la cafetería","Ignoras la etiqueta"],correct:0},{question:"Encuentras la pieza en una sala de restauración.",options:["Avisas al equipo del museo","Te la guardas","La cambias de sitio"],correct:0}]
+};
+const actionEvents={archery:["🏹 ¡Diana encantada!","El tablero de runas ha cambiado. Resuelve el patrón para ganar una medalla."],work:["🧹 ¡Turno inesperado!","Surgió una tarea urgente. Elegí la mejor respuesta en cada situación para completar el turno."],mine:["💎 ¡Veta brillante!","Una galería nueva revela minerales poco comunes. Resuelve las pistas para reclamarlos."],fish:["🐋 ¡Una sombra en el agua!","Una especie extraordinaria aparece. Resuelve las pistas de pesca para descubrirla."],gather:["🌱 ¡Hallazgo en el bosque!","Una planta poco común aparece entre la maleza. Sigue las pistas para encontrarla."],crime:["🕵️ ¡Giro inesperado!","La aventura cambió de rumbo. Resolvé la secuencia para salir bien parado."]};
+function reward(u,id){const c=rollCondition(u);add(u,id,c);return items[id].emoji+" **"+items[id].name+conditionName(c)+"**";}
+function normalCount(u,id){return (u.inventory[id]||[]).filter(s=>s.condition==="normal").reduce((n,s)=>n+(Number(s.amount)||0),0);}
+function upgradeTool(u,target){
+ const defs={rod:{key:"rodLevel",kit:"rod_upgrade_kit",material:"iron_ingot",amount:2,cost:500,name:"Caña"},pickaxe:{key:"pickaxeLevel",kit:"pickaxe_upgrade_kit",material:"copper_ore",amount:2,cost:500,name:"Pico"},bag:{key:"bagLevel",kit:"bag_upgrade_kit",material:"forest_herb",amount:2,cost:450,name:"Bolsa"},bow:{key:"bowLevel",kit:"bow_upgrade_kit",material:"rune_fragment",amount:2,cost:550,name:"Arco rúnico"}};
+ const d=defs[target];if(!d)return "Herramienta no válida. Usa rod, pickaxe, bag o bow.";
+ u.upgrades||={};u.upgrades[d.key]??=0;
+ if(u.upgrades[d.key]>=3)return "✨ "+d.name+" ya alcanzó el nivel máximo.";
+ if(normalCount(u,d.kit)<1||normalCount(u,d.material)<d.amount||u.coins<d.cost)return "Necesitas 1 "+items[d.kit].name+", "+d.amount+" "+items[d.material].name+" y "+fmt(d.cost)+" monedas.";
+ take(u,d.kit,"normal");for(let i=0;i<d.amount;i++)take(u,d.material,"normal");u.coins-=d.cost;u.upgrades[d.key]++;
+ return "✨ ¡"+d.name+" mejorado! Nivel **"+u.upgrades[d.key]+"/3**. Sus recompensas y hallazgos han mejorado.";
+}
+function chooseReward(session,u){
+ const r=Math.random();
+ if(session.type==="mine"){const level=Math.max(0,Math.min(3,Number(u?.upgrades?.pickaxeLevel)||0));if(r<.05+level*.055)return ["silver_ore","gold_ore","crystal_shard","ancient_gem"][Math.min(3,Math.floor(Math.random()*(1+level)))];}
+  if(session.type==="archery"){const level=Math.max(0,Math.min(3,Number(u?.upgrades?.bowLevel)||0));const boosted=Number(u?.boosts?.archeryUntil||0)>Date.now();if(r<.05+level*.05+(boosted?0.12:0))return Math.random()<0.55?"rune_fragment":"target_medal";}
+ if(session.type==="gather"&&r<.05+(Number(u?.upgrades?.bagLevel)||0)*.05)return Math.random()<.5?"forest_herb":"moonstone";
+ if(session.type==="mine"&&r<.12)return "starlight_shard";
+ if(session.type==="gather"&&r<.22)return ["silk_thread","enchanted_wood","moon_dust"][Math.floor(Math.random()*3)];
+ if(Number(u?.boosts?.luckUntil||0)>Date.now()&&r<.30)return ["ancient_gem","starlight_relic","cracked_crown","moonstone"][Math.floor(Math.random()*4)];
+ if(session.type==="fish"){
+  const boosted=Number(u?.boosts?.fishUntil||0)>Date.now();
+  const rod=Math.max(0,Math.min(3,Number(u?.upgrades?.rodLevel)||0));
+  const rareChance=(.04+rod*.035+(boosted ? 0.16 : 0)+(session.boss ? 0.12 : 0))*(getRaceModifiers(u.userId).activityMultipliers?.fish||1);
+  if(r<.006+rod*.003)return "star_whale";
+  if(r<rareChance)return ["moon_jelly","crystal_carp","silver_salmon","golden_koi"][Math.floor(Math.random()*4)];
+ }
+ if(r<.01)return "cracked_crown";
+ if(r<.035)return "starlight_relic";
+ return session.pool[Math.floor(Math.random()*session.pool.length)];
+}
+
+export const economySlashCommands=[
+ new SlashCommandBuilder().setName("economy").setDescription("Economy system: balance, inventory, activities, shop and market.")
+  .addSubcommand(s=>s.setName("info").setDescription("View the system guide."))
+  .addSubcommand(s=>s.setName("balance").setDescription("View your balance."))
+  .addSubcommand(s=>s.setName("inventory").setDescription("View the items in your inventory."))
+  .addSubcommand(s=>s.setName("wordgame").setDescription("Complete a word challenge."))
+  .addSubcommand(s=>s.setName("openbox").setDescription("Open a box from your inventory."))
+  .addSubcommand(s=>s.setName("mine").setDescription("Start a mining expedition.").addStringOption(o=>o.setName("area").setDescription("Choose a mine.").setRequired(false).addChoices({name:"Galería superficial",value:"surface"},{name:"Cavernas plateadas",value:"cavern"},{name:"Núcleo antiguo",value:"core"})))
+  .addSubcommand(s=>s.setName("archery").setDescription("Take part in rune target challenges."))
+  .addSubcommand(s=>s.setName("fish").setDescription("Start a fishing session.").addStringOption(o=>o.setName("area").setDescription("Choose a fishing spot.").setRequired(false).addChoices({name:"Río de los Sauces",value:"river"},{name:"Lago Espejo",value:"lake"},{name:"Abismo Lunar",value:"deep"})))
+  .addSubcommand(s=>s.setName("gather").setDescription("Gather resources in the forest."))
+  .addSubcommand(s=>s.setName("shop").setDescription("Explore the available items.").addStringOption(o=>o.setName("category").setDescription("Filter by category.").setRequired(false).addChoices({name:"All items",value:"all"},{name:"Tools",value:"tools"},{name:"Consumables",value:"consumables"},{name:"Personalisation",value:"cosmetics"},{name:"Materials",value:"materials"},{name:"Collectibles",value:"collectibles"},{name:"Boxes",value:"crates"})))
+  .addSubcommand(s=>s.setName("buy").setDescription("Buy an item.").addStringOption(o=>o.setName("item").setDescription("Item.").setRequired(true).addChoices(...Object.entries(items).filter(([,v])=>v.price>0).map(([k,v])=>({name:v.name,value:k})))))
+  .addSubcommand(s=>s.setName("sell").setDescription("Sell an item from your inventory."))
+  .addSubcommand(s=>s.setName("daily").setDescription("Claim the daily reward."))
+  .addSubcommand(s=>s.setName("leaderboard").setDescription("View the economy leaderboard."))
+  .addSubcommandGroup(g=>g.setName("market").setDescription("View the night market.").addSubcommand(s=>s.setName("view").setDescription("View the open market.")).addSubcommand(s=>s.setName("channel").setDescription("Configure the market channel.").addChannelOption(o=>o.setName("channel").setDescription("Announcement channel.").setRequired(true))))
+   .addSubcommandGroup(g=>g.setName("bank").setDescription("Manage your global Bolts bank.").addSubcommand(s=>s.setName("balance").setDescription("View wallet and bank balance.")).addSubcommand(s=>s.setName("deposit").setDescription("Deposit Bolts.").addIntegerOption(o=>o.setName("amount").setDescription("Amount to deposit.").setMinValue(1).setMaxValue(BANK_LIMIT).setRequired(true))).addSubcommand(s=>s.setName("withdraw").setDescription("Withdraw Bolts.").addIntegerOption(o=>o.setName("amount").setDescription("Amount to withdraw.").setMinValue(1).setMaxValue(BANK_LIMIT).setRequired(true))))
+   .addSubcommandGroup(g=>g.setName("craft").setDescription("Craft special items from materials.").addSubcommand(s=>s.setName("recipes").setDescription("View available recipes.")).addSubcommand(s=>s.setName("make").setDescription("Craft an item.").addStringOption(o=>o.setName("recipe").setDescription("Choose a recipe.").setRequired(true).addChoices({name:"Moon lantern",value:"moon_lantern"},{name:"Kitsune mask",value:"fox_mask"},{name:"Lunar profile frame",value:"lunar_profile_frame"}))))
+   .addSubcommandGroup(g=>g.setName("missions").setDescription("View daily and weekly missions.").addSubcommand(s=>s.setName("view").setDescription("View mission progress.")).addSubcommand(s=>s.setName("claim").setDescription("Claim a completed mission.").addStringOption(o=>o.setName("period").setDescription("Daily or weekly.").setRequired(true).addChoices({name:"Daily",value:"daily"},{name:"Weekly",value:"weekly"}))))
+   .addSubcommand(s=>s.setName("collection").setDescription("View your collectible sets."))
+   .addSubcommand(s=>s.setName("use").setDescription("Use a consumable item.").addStringOption(o=>o.setName("item").setDescription("Consumable to use.").setRequired(true).addChoices({name:"Festival bento",value:"festival_bento"},{name:"Lucky tea",value:"lucky_tea"},{name:"Expedition pass",value:"expedition_pass"})))
+ ,
+ new SlashCommandBuilder().setName("upgrade").setDescription("Upgrade your tools.").addSubcommand(s=>s.setName("rod").setDescription("Upgrade your fishing rod.")).addSubcommand(s=>s.setName("pickaxe").setDescription("Upgrade your mining pickaxe.")).addSubcommand(s=>s.setName("bag").setDescription("Upgrade your explorer's bag.")).addSubcommand(s=>s.setName("bow").setDescription("Upgrade your rune bow.")),
+ new SlashCommandBuilder().setName("boost").setDescription("Activate a boost.").addSubcommand(s=>s.setName("luck").setDescription("Increase the chance of finding blessed items.")).addSubcommand(s=>s.setName("fishing").setDescription("Attract rare fish for 30 minutes.")).addSubcommand(s=>s.setName("archery").setDescription("Boost target challenges for 30 minutes.")),
+ new SlashCommandBuilder().setName("work").setDescription("Manage your job.")
+  .addSubcommand(s=>s.setName("list").setDescription("View available jobs."))
+  .addSubcommand(s=>s.setName("apply").setDescription("Apply for a job.").addStringOption(o=>o.setName("job").setDescription("Job you want to apply for.").setRequired(true).addChoices({name:"Maid",value:"maid"},{name:"Herrero",value:"blacksmith"},{name:"Panadero",value:"baker"},{name:"Jardinero",value:"gardener"},{name:"Mensajero",value:"courier"},{name:"Barista",value:"barista"},{name:"Bibliotecario",value:"librarian"},{name:"Sastre",value:"tailor"},{name:"Florista",value:"florist"})))
+  .addSubcommand(s=>s.setName("shift").setDescription("Complete a shift at your job."))
+  .addSubcommand(s=>s.setName("resign").setDescription("Resign from your current job.")),
+ ...["crime","prank","courier","vault","museum"].map(name=>new SlashCommandBuilder().setName(name).setDescription(({crime:"Emprender una misión",prank:"Preparar una travesura",courier:"Realizar un encargo misterioso",vault:"Resolver el acertijo de la bóveda",museum:"Investigar el misterio del museo"})[name]))
+].map(x=>x.toJSON());
+
+export async function handleEconomySlash(i){
+ if(!i.isChatInputCommand())return false;
+ const ephemeral=i.context!==1;
+ const g=i.guildId||"dm";user(g,i.user.id);await recordGlobalEconomyIdentity(i.user);
+ if(i.commandName==="upgrade"||i.commandName==="boost"){
+  const u=user(g,i.user.id);
+  if(i.commandName==="upgrade"){
+   const result=upgradeTool(u,i.options.getSubcommand());await save();await i.reply({embeds:[embed("🧰 Mejora de herramienta",result)]});
+  }else{
+   u.boosts||={};const sub=i.options.getSubcommand(),id=sub==="luck"?"lucky_bait":sub==="archery"?"focus_charm":"glow_bait";
+   if(!take(u,id,"normal"))await i.reply({content:"Te falta **"+items[id].name+"**. Puedes conseguirlo en /economy shop.",ephemeral});
+   else{if(sub==="luck")u.boosts.luckUntil=Date.now()+30*60*1000;else if(sub==="archery")u.boosts.archeryUntil=Date.now()+30*60*1000;else u.boosts.fishUntil=Date.now()+30*60*1000;await save();await i.reply({embeds:[embed("✨ Potenciador activado","**"+items[id].name+"** estará activo durante 30 minutos.")]});}
+  }
+  return true;
+ }
+ if(i.commandName==="work"){
+  const u=user(g,i.user.id),sub=i.options.getSubcommand(),jobs={maid:"Doncella",blacksmith:"Herrero",baker:"Panadero",gardener:"Jardinero",courier:"Mensajero",barista:"Barista",librarian:"Bibliotecario",tailor:"Sastre",florist:"Florista"},now=Date.now();const details={maid:{pay:120,risk:"Bajo"},blacksmith:{pay:190,risk:"Alto"},baker:{pay:145,risk:"Bajo"},gardener:{pay:130,risk:"Bajo"},courier:{pay:175,risk:"Medio"},barista:{pay:150,risk:"Medio"},librarian:{pay:140,risk:"Bajo"},tailor:{pay:165,risk:"Medio"},florist:{pay:155,risk:"Bajo"}};
+  if(u.job&&now-Number(u.job.lastShiftAt||u.job.hiredAt||now)>=72*60*60*1000){u.job=null;u.jobExpired=true;}
+  if(sub==="list")await i.reply({embeds:[embed("🧰 Bolsa de empleo",Object.entries(jobs).map(([id,name])=>"• **"+name+"** · "+id+" — "+({maid:"orden y limpieza",blacksmith:"forja y revisión de piezas",baker:"recetas y pedidos",gardener:"cultivos y cuidado de plantas",courier:"clasificar y entregar paquetes",barista:"preparar bebidas y atender pedidos",librarian:"catalogar y organizar libros",tailor:"preparar patrones y revisar prendas",florist:"armar ramos y preparar encargos"})[id]+" · paga fija **"+details[id].pay+"** monedas · riesgo "+details[id].risk).join("\n")+"\n\nCada turno tiene 40 minutos de enfriamiento. Un combo aumenta la bonificación. Renuncia con /work resign; luego espera 12 horas para elegir otro empleo.")],ephemeral});
+  else if(sub==="apply"){const id=i.options.getString("job");if(u.job)await i.reply({content:"Ya tienes el puesto de **"+(jobs[u.job.id]||u.job.id)+"**. No puedes tener dos empleos a la vez.",ephemeral});else if(now<u.jobReapplyAt)await i.reply({content:"⏳ Podrás elegir otro empleo <t:"+Math.ceil(u.jobReapplyAt/1000)+":R>.",ephemeral});else{u.job={id,hiredAt:now,lastShiftAt:now,shifts:0,combo:0};u.jobExpired=false;await save();await i.reply({embeds:[embed("🎉 ¡Contratación confirmada!","Ahora trabajas como **"+jobs[id]+"**. Paga fija: **"+details[id].pay+" monedas** por turno. Riesgo: **"+details[id].risk+"**. Completa turnos con /work shift.")]});}}
+  else if(sub==="resign"){if(!u.job)await i.reply({content:"No tienes un empleo activo.",ephemeral});else{const oldJob=jobs[u.job.id]||u.job.id;u.job=null;u.jobExpired=false;u.jobReapplyAt=now+12*60*60*1000;await save();await i.reply({embeds:[embed("📨 Renuncia registrada","Has renunciado a **"+oldJob+"**. Podrás solicitar otro empleo <t:"+Math.ceil(u.jobReapplyAt/1000)+":R>.")]});}}
+  else if(sub==="shift"){if(!u.job)await i.reply({content:u.jobExpired?"Tu empleo anterior terminó por inactividad. Puedes solicitar otro con /work apply.":"Todavía no tienes empleo. Consulta /work list y solicita uno con /work apply.",ephemeral});else if(cooldown(u,"work"))await i.reply({content:"⏳ Tu próximo turno estará disponible <t:"+Math.ceil((now+cooldown(u,"work"))/1000)+":R>.",ephemeral});else{const pools={maid:["sealed_letter","blue_flower","honey_bread"],blacksmith:["iron_ingot","silver_ore"],baker:["honey_bread","sealed_letter"],gardener:["blue_flower","forest_herb"],courier:["sealed_letter","parcel"],barista:["honey_bread","river_fish"],librarian:["sealed_letter","starlight_relic"],tailor:["parcel","blue_flower"],florist:["blue_flower","forest_herb"]};const ss=start(g,i.user.id,"work","🧰 Turno · "+jobs[u.job.id],"Completa las tareas de tu puesto para cobrar tu jornada.",pools[u.job.id]||pools.maid,jobChallenges[u.job.id]||jobChallenges.maid);await i.reply({embeds:[sessionEmbed(ss)],components:challengeRows(i.user.id,ss)});}}
+  await save();return true;
+ }
+ if(["crime","prank","courier","vault","museum"].includes(i.commandName)){
+  const uid=i.user.id,u=user(g,uid);
+  if(cooldown(u,"crime"))await i.reply({content:"⏳ Podrás emprender otra misión <t:"+Math.ceil((Date.now()+cooldown(u,"crime"))/1000)+":R>.",ephemeral});
+  else{const names={crime:"🗝️ Encargo secreto",prank:"🎭 La gran travesura",courier:"📦 El paquete perdido",vault:"🧩 Acertijo de la bóveda",museum:"🏛️ Misterio del museo"},descs={crime:"Una nueva oportunidad ha llegado. Sigue las pistas y descubre qué te espera.",prank:"El festival está por comenzar. Prepara una sorpresa y supera los desafíos.",courier:"Un paquete sellado debe llegar a su destino. Sigue las pistas del remitente.",vault:"La antigua bóveda guarda un enigma. Resuelve sus pistas para reclamar el premio.",museum:"Una pieza desapareció de la exposición. Investiga las pistas y descubre el misterio."};const boss=Math.random()<0.12;const s=start(g,uid,"crime",boss?"🐉 El guardián del umbral":names[i.commandName],boss?"Un guardián aparece y bloquea el camino. Supera sus pruebas para reclamar la recompensa.":descs[i.commandName],["sealed_letter","moonstone","starlight_relic"],boss?bossChallenges:(missionChallenges[i.commandName]||missionChallenges.crime));if(boss)s.boss=true;await i.reply({embeds:[sessionEmbed(s)],components:challengeRows(uid,s)});}
+  return true;
+ }
+ if(i.commandName!=="economy")return false;
+ const group=i.options.getSubcommandGroup(false),sub=i.options.getSubcommand();
+ const uid=i.user.id,u=user(g,uid);
+ if(group==="bank"){
+  if(sub==="balance")await i.reply({embeds:[embed("🏦 Banco de Molly","**Billetera:** "+fmt(u.coins)+" Bolts\n**Banco:** "+fmt(u.bank)+" Bolts\n**Patrimonio:** "+fmt(u.coins+u.bank)+" Bolts.")],ephemeral});
+  else{
+   const amount=i.options.getInteger("amount");
+   if(!Number.isSafeInteger(amount)||amount<1)await i.reply({content:"Indica una cantidad entera válida.",ephemeral});
+   else if(sub==="deposit"){
+    if(amount>u.coins||amount>BANK_LIMIT-u.bank)await i.reply({content:"La cantidad supera tu billetera o el límite del banco.",ephemeral});
+    else{u.coins-=amount;u.bank+=amount;u.bankHistory.unshift({type:"deposit",amount,at:Date.now()});u.bankHistory=u.bankHistory.slice(0,20);await i.reply({embeds:[embed("🏦 Depósito realizado","Guardaste **"+fmt(amount)+" Bolts**. Tu banco tiene **"+fmt(u.bank)+" Bolts**.")],ephemeral});}
+   }else if(amount>u.bank)await i.reply({content:"No tienes tantos Bolts en el banco.",ephemeral});
+   else{u.bank-=amount;u.coins+=amount;u.bankHistory.unshift({type:"withdraw",amount,at:Date.now()});u.bankHistory=u.bankHistory.slice(0,20);await i.reply({embeds:[embed("🏦 Retiro realizado","Retiraste **"+fmt(amount)+" Bolts**. Tu billetera tiene **"+fmt(u.coins)+" Bolts**.")],ephemeral});}
+  }
+  await save();return true;
+ }
+ if(group==="craft"){
+  if(sub==="recipes"){
+   const lines=Object.values(CRAFTING_RECIPES).map(r=>"**"+items[r.output].emoji+" "+items[r.output].name+"**\n"+Object.entries(r.materials).map(([id,n])=>n+" × "+items[id].name).join(" · ")+" · "+fmt(r.cost)+" Bolts");
+   await i.reply({embeds:[embed("🧵 Recetario de Molly",lines.join("\n\n"))],ephemeral});
+  }else{
+   const recipe=CRAFTING_RECIPES[i.options.getString("recipe")];
+   const missing=recipe?Object.entries(recipe.materials).filter(([id,n])=>(u.inventory[id]||[]).filter(s=>(s.condition||"normal")==="normal").reduce((sum,s)=>sum+(Number(s.amount)||0),0)<n):[];
+   if(!recipe)await i.reply({content:"Esa receta no existe.",ephemeral});
+   else if(missing.length||u.coins<recipe.cost){
+    const lacking=missing.map(([id,n])=>{const have=(u.inventory[id]||[]).filter(s=>(s.condition||"normal")==="normal").reduce((sum,s)=>sum+(Number(s.amount)||0),0);return (n-have)+" × "+items[id].name;}).join(", ");
+    await i.reply({content:"Te faltan materiales"+(lacking?": "+lacking:"")+(u.coins<recipe.cost?". También necesitas "+fmt(recipe.cost-u.coins)+" Bolts.":""),ephemeral});
+   }else{
+    for(const [id,n] of Object.entries(recipe.materials))for(let k=0;k<n;k++)take(u,id,"normal");
+    u.coins-=recipe.cost;add(u,recipe.output);u.stats.crafted=(Number(u.stats.crafted)||0)+1;recordMissionProgress(u,"craft",1);
+    await i.reply({embeds:[embed("✨ Fabricación completada","Creaste "+items[recipe.output].emoji+" **"+items[recipe.output].name+"** por "+fmt(recipe.cost)+" Bolts.")]});
+   }
+  }
+  await save();return true;
+ }
+ if(group==="missions"){
+  refreshMissionPeriods(u);
+  if(sub==="view")await i.reply({embeds:[embed("📜 Misiones económicas",missionSetText("Diarias",u.missions.daily)+"\n\n"+missionSetText("Semanales",u.missions.weekly))],ephemeral});
+  else await i.reply({embeds:[embed("🎁 Recompensa de misiones",claimMissionReward(u,i.options.getString("period")))],ephemeral});
+  await save();return true;
+ }
+ const n=group==="market"?"market":({info:"economy",daily:"coin-daily",leaderboard:"coin-leaderboard"}[sub]||sub);
+ if(n==="economy")await i.reply({embeds:[embed("📖 Economía de Molly","**Comandos:** /economy balance · /economy inventory · /work list · /work apply · /work shift · /economy mine · /economy fish · /economy gather · /economy shop · /economy buy · /economy sell · /crime · /prank · /courier · /vault · /museum · /economy daily · /economy leaderboard · /economy wordgame\n\n**Trabajos:** Maid, herrero, panadero, jardinero, mensajero, barista, bibliotecario, sastre y florista. Cada puesto tiene tareas propias; solo puedes tener uno activo.\n**Actividades:** minería por galerías, pesca por zonas, tiro con arco rúnico y recolección.\n**Herramientas:** pico, caña, bolsa y arco rúnico; todas admiten mejoras.\n**Eventos:** pueden aparecer sorpresas durante cada actividad. Configurá intentos y frecuencia desde el dashboard.\n**Condiciones:** objetos normales, benditos y malditos.")],ephemeral});
+ else if(n==="balance")await i.reply({embeds:[embed("🪙 Tu saldo","Billetera: **"+fmt(u.coins)+" Bolts** · Banco: **"+fmt(u.bank)+" Bolts** · Patrimonio: **"+fmt(u.coins+u.bank)+" Bolts**.")]});
+ else if(n==="inventory")await i.reply({embeds:[embed("🎒 Tu bolsa",inventoryText(u))],components:[row(uid,"bagexit",[["x","Salir"]])]});
+ else if(n==="openbox"){const id=["mystery_crate","supply_crate"].find(k=>count(u,k)>0);if(!id)await i.reply({content:"No tenés cajas para abrir. Conseguí alguna haciendo actividades.",ephemeral});else{take(u,id,"normal");const pool=["lucky_charm","moonstone","silver_ore","golden_koi","forest_herb","iron_ingot","sealed_letter","starlight_relic","cracked_crown"];const found=pool[Math.random()<.02?8:Math.floor(Math.random()*pool.length)];await i.reply({embeds:[embed("🎁 ¡Caja abierta!","Abriste "+items[id].emoji+" **"+items[id].name+"** y encontraste "+reward(u,found)+".")]});}}
+ else if(n==="wordgame"){const q=[{question:"¿Qué palabra se forma con L O M A?",options:["MALO","LOMA","AMOR"],correct:1},{question:"¿Cuál es un anagrama de ROMA?",options:["AMOR","MESA","LUNA"],correct:0}][Math.floor(Math.random()*2)];const ss=start(g,uid,"wordgame","🔤 Juego de palabras","Elegí la respuesta correcta.",[],[q]);await i.reply({embeds:[sessionEmbed(ss)],components:challengeRows(uid,ss)});}
+ else if(n==="shop"){
+  const requested=i.options.getString("category")||"all",category=ITEM_CATEGORY_LABELS[requested]?requested:"all";
+  const listed=Object.entries(items).filter(([id,item])=>Number(item.price)>0&&(category==="all"||economyItemCategory(id)===category));
+  const opts=listed.slice(0,25).map(([id,item])=>({label:item.name.slice(0,100),value:id,description:(fmt(item.price)+" Bolts · "+item.rarity).slice(0,100)}));
+  const details=listed.map(([id,item])=>item.emoji+" **"+item.name+"** — "+fmt(item.price)+" Bolts · "+item.rarity+"\n"+item.description).join("\n\n").slice(0,3900);
+  const components=opts.length?[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("econ:"+uid+":buy:select").setPlaceholder("Selecciona un objeto").addOptions(opts))]:[];
+  await i.reply({embeds:[embed("🏪 Tienda de Molly · "+ITEM_CATEGORY_LABELS[category],details||"No hay artículos en esta categoría.")],components,ephemeral});
+ }
+ else if(n==="buy"){const id=i.options.getString("item"),it=items[id];if(!it||!it.price||u.coins<it.price)await i.reply({content:"No puedes comprarlo o no tienes suficientes monedas.",ephemeral});else{u.coins-=it.price;add(u,id);await i.reply({embeds:[embed("🛍️ Compra realizada","Compraste **"+it.name+"** por "+fmt(it.price)+" monedas.")]});}}
+ else if(n==="work"||n==="mine"||n==="fish"||n==="gather"||n==="archery"){
+  const tool=n==="mine"?"rusty_pickaxe":n==="fish"?"willow_rod":n==="gather"?"canvas_bag":n==="archery"?"astral_bow":null;
+  if(tool&&!count(u,tool))await i.reply({content:"Necesitas "+items[tool].emoji+" **"+items[tool].name+"**. Consíguelo en /shop.",ephemeral});
+  else if(cooldown(u,n))await i.reply({content:"⏳ Podrás volver <t:"+Math.ceil((Date.now()+cooldown(u,n))/1000)+":R>.",ephemeral});
+  else{
+   const zone=i.options.getString("area")||(n==="mine"?"surface":"river");
+    const title=n==="mine"?"⛏️ "+(miningZones[zone]||miningZones.surface).label:n==="fish"?"🎣 "+(fishingZones[zone]||fishingZones.river).label:n==="archery"?"🏹 Campo de dianas rúnicas":"🌿 Bosque de los susurros";
+   const desc=n==="mine"?"Explora galerías, identifica vetas y reúne minerales de distinta rareza.":n==="fish"?"Elige el momento adecuado y descubre qué especies habitan esta zona.":n==="archery"?"Resuelve patrones de dianas rúnicas y gana medallas y fragmentos encantados.":"Encuentra recursos en el bosque.";
+   const pool=n==="mine"?(miningZones[zone]||miningZones.surface).pool:n==="fish"?(fishingZones[zone]||fishingZones.river).pool:n==="archery"?["target_medal","rune_fragment","moonstone"]:["forest_herb","sealed_letter","moonstone"];
+   const raceMods=getRaceModifiers(uid);const event=actionEvents[n]&&Math.random()<Math.min(.75,(Number(config.guilds?.[g]?.eventChance??config.eventChance)||0.18)+(raceMods.eventChanceBonus||0));const boss=["fish","mine","archery"].includes(n)&&event;const ss=start(g,uid,n,boss?(n==="fish"?"🐋 Guardián de las profundidades":n==="mine"?"🪨 Gólem de cristal":"✨ Guardián de las dianas"):event?actionEvents[n][0]:title,boss?"Un guardián ancestral aparece. Supera sus pruebas para obtener una recompensa extraordinaria.":event?actionEvents[n][1]:desc,pool,boss?(n==="fish"?bossChallenges:n==="mine"?miningBossChallenges:archeryBossChallenges):(n==="fish"?fishingChallenges:n==="mine"?miningChallenges:n==="archery"?archeryChallenges:null));if(event)ss.event=true;if(boss)ss.boss=true;await i.reply({embeds:[sessionEmbed(ss)],components:challengeRows(uid,ss)});
+  }
+ }
+ else if(n==="collection")await i.reply({embeds:[embed("🏅 Colecciones",collectionReport(u))],ephemeral});
+ else if(n==="use")await i.reply({embeds:[embed("🎒 Consumible",useEconomyItem(u,i.options.getString("item")))],ephemeral});
+ else if(n==="sell"){const a=stacks(u).filter(s=>items[s.id]?.sell>0);if(!a.length)await i.reply({content:"No tienes objetos para vender.",ephemeral});else{const opts=a.slice(0,25).map(s=>({label:items[s.id].name+" ×"+s.amount,value:s.id+":"+s.condition,description:conditionName(s.condition)+" · "+fmt(price(items[s.id].sell,s.condition))+" monedas"}));await i.reply({embeds:[embed("💰 Vendedor ambulante","Selecciona un objeto. El vendedor tiene sus propios gustos y puede rechazar objetos malditos.")],components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("econ:"+uid+":sell:select").setPlaceholder("Ofrecer un objeto").addOptions(opts))]});}}
+ else if(n==="coin-daily"){const left=86400000-(Date.now()-u.dailyAt);if(left>0)await i.reply({content:"🎁 Ya reclamaste tu recompensa. Vuelve <t:"+Math.ceil((Date.now()+left)/1000)+":R>.",ephemeral});else{const coins=180+Math.floor(Math.random()*171);u.coins+=coins;u.dailyAt=Date.now();u.stats.dailyClaims++;let extra="";if(Math.random()<.04){extra="\n✨ "+reward(u,"starlight_relic");}await i.reply({embeds:[embed("🎁 Recompensa diaria","Recibiste **"+fmt(coins)+" monedas**."+extra)]});}}
+ else if(n==="coin-leaderboard"){const a=Object.entries(state.globalUsers||{}).sort((x,y)=>(Number(y[1].coins)||0)+(Number(y[1].bank)||0)-((Number(x[1].coins)||0)+(Number(x[1].bank)||0))).slice(0,10);await i.reply({embeds:[embed("🏆 Clasificación económica",a.map(([id,v],k)=>"**"+(k+1)+".** <@"+id+"> — "+fmt(v.coins)).join("\n")||"Aún no hay datos.")]});}
+ else if(n==="market"){if(group==="market"&&sub==="channel"){if(!i.guild)await i.reply({content:"Esta configuración requiere un servidor.",ephemeral});else if(!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild))await i.reply({content:"Necesitas Administrar servidor.",ephemeral});else{const ch=i.options.getChannel("channel");guild(g).marketChannelId=ch.id;await i.reply({content:"✅ Canal del mercado configurado: "+ch,ephemeral});}}else{if(!i.guild){await i.reply({content:"El mercado nocturno se consulta desde un servidor.",ephemeral});return true;}const m=guild(g).market;if(!m||m.endsAt<Date.now())await i.reply({content:"🌙 El mercado negro está cerrado. Puede aparecer durante la noche.",ephemeral});else{const opts=m.stock.map(id=>({label:items[id].name,value:id,description:fmt(blackMarketPrice(id))+" monedas"}));await i.reply({embeds:[embed("🌑 Mercado negro","El vendedor se irá <t:"+Math.ceil(m.endsAt/1000)+":R>.")],components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("econ:"+uid+":blackmarket:select").setPlaceholder("Comprar un objeto raro").addOptions(opts))],ephemeral});}}}
+ await save();return true;
+}
+
+export async function handleEconomyPrefix(message,command,args=[]){
+ const aliases=["balance","bal","inventory","inv","bag","wordgame","word","openbox","work","upgrade","boost","mine","minar","fish","pescar","archery","tiroarco","gather","recolectar","shop","tienda","buy","comprar","sell","vender","crime","crimen","prank","courier","vault","museum","econ-daily","coin-daily","economy","economia","market","mercado","economy-top","topmoney","coin-leaderboard","bank","banco","craft","fabricar","missions","misiones","collection","coleccion","use","usar"];
+ if(!aliases.includes(command))return false;
+ const rawReply=message.reply.bind(message);
+ const send=payload=>{
+  if(typeof payload==="string")return rawReply({embeds:[embed("🪙 Molly • Economía",payload.slice(0,3900))]});
+  if(payload&&typeof payload==="object"&&typeof payload.content==="string"&&!payload.embeds){
+   const {content,...rest}=payload;
+   return rawReply({...rest,embeds:[embed("🪙 Molly • Economía",String(content).slice(0,3900))]});
+  }
+  return rawReply(payload);
+ };
+  const g=message.guild?.id||"dm",uid=message.author.id,u=user(g,uid);u.discordIdentity={username:String(message.author.username||""),globalName:String(message.author.globalName||message.author.username||""),avatarUrl:message.author.displayAvatarURL({size:128,extension:"png"})};
+ if(["economy","economia"].includes(command))await send("📖 **Economía de Molly**\n**Saldo e inventario:** m;saldo · m;inventario.\n**Banco global:** m;banco saldo · m;banco depositar CANTIDAD · m;banco retirar CANTIDAD.\n**Empleos:** m;trabajo listar · m;trabajo solicitar PUESTO · m;trabajo turno · m;trabajo renunciar.\n**Actividades:** m;minar [superficie/cavernas/nucleo] · m;pescar [rio/lago/abismo] · m;tiro-arco · m;recolectar.\n**Herramientas y ventajas:** m;mejorar [caña/pico/bolsa/arco] · m;potenciadores [suerte/pesca/tiro-arco].\n**Tienda:** m;tienda [categoria] · m;comprar [ID] · m;vender · m;abrir-caja. La tienda incluye menú de categorías y selector de artículos.\n**Fabricación y misiones:** m;fabricar recetas · m;fabricar crear ID · m;misiones · m;misiones reclamar diaria/semanal.\n**Colecciones y consumibles:** m;coleccion · m;usar ID.\n**Aventuras y otras funciones:** m;mision · m;travesura · m;encargo · m;boveda · m;museo · m;recompensa-monedas · m;mercado · m;clasificacion-economia.");
+ else if(["balance","bal"].includes(command))await send({embeds:[embed("🪙 Tu saldo","Billetera: **"+fmt(u.coins)+" Bolts** · Banco: **"+fmt(u.bank)+" Bolts** · Patrimonio: **"+fmt(u.coins+u.bank)+" Bolts**.")]});
+ else if(["bank","banco"].includes(command)){
+  const sub=(args[0]||"saldo").toLowerCase(),amount=Math.floor(Number(args[1]));
+  if(["balance","saldo"].includes(sub))await send({embeds:[embed("🏦 Banco de Molly","Billetera: **"+fmt(u.coins)+" Bolts**\nBanco: **"+fmt(u.bank)+" Bolts**\nPatrimonio: **"+fmt(u.coins+u.bank)+" Bolts**.")]});
+  else if(["deposit","depositar"].includes(sub)){
+   if(!Number.isSafeInteger(amount)||amount<1||amount>u.coins||amount>BANK_LIMIT-u.bank)await send("Indica una cantidad válida que no supere tu billetera ni el límite del banco.");
+   else{u.coins-=amount;u.bank+=amount;u.bankHistory.unshift({type:"deposit",amount,at:Date.now()});u.bankHistory=u.bankHistory.slice(0,20);await send("🏦 Guardaste **"+fmt(amount)+" Bolts**.");}
+  }else if(["withdraw","retirar"].includes(sub)){
+   if(!Number.isSafeInteger(amount)||amount<1||amount>u.bank)await send("Indica una cantidad válida que no supere tu saldo bancario.");
+   else{u.bank-=amount;u.coins+=amount;u.bankHistory.unshift({type:"withdraw",amount,at:Date.now()});u.bankHistory=u.bankHistory.slice(0,20);await send("🏦 Retiraste **"+fmt(amount)+" Bolts**.");}
+  }else await send("Usa m;banco saldo, m;banco depositar CANTIDAD o m;banco retirar CANTIDAD.");
+ }
+ else if(["craft","fabricar"].includes(command)){
+  const sub=(args[0]||"").toLowerCase(),recipe=CRAFTING_RECIPES[args[1]];
+  if(["list","recipes","recetas","listar"].includes(sub))await send("🧵 **Recetas**\n"+Object.entries(CRAFTING_RECIPES).map(([id,r])=>items[r.output].name+" — "+Object.entries(r.materials).map(([m,n])=>n+" × "+items[m].name).join(", ")+" + "+fmt(r.cost)+" Bolts").join("\n"));
+  else if(["make","crear","fabricar"].includes(sub)){
+   if(!recipe)await send("Indica una receta válida. Usa m;fabricar recetas.");
+   else{
+    const missing=Object.entries(recipe.materials).filter(([id,n])=>(u.inventory[id]||[]).filter(s=>(s.condition||"normal")==="normal").reduce((sum,s)=>sum+(Number(s.amount)||0),0)<n);
+    if(missing.length||u.coins<recipe.cost)await send("Te faltan materiales normales o Bolts para fabricar "+items[recipe.output].name+".");
+    else{for(const [id,n] of Object.entries(recipe.materials))for(let k=0;k<n;k++)take(u,id,"normal");u.coins-=recipe.cost;add(u,recipe.output);u.stats.crafted=(Number(u.stats.crafted)||0)+1;recordMissionProgress(u,"craft",1);await send("✨ Fabricaste **"+items[recipe.output].name+"**.");}
+   }
+  }else await send("Usa m;fabricar recetas o m;fabricar crear ID_RECETA.");
+ }
+ else if(["missions","misiones"].includes(command)){
+  refreshMissionPeriods(u);
+  if(["claim","reclamar"].includes((args[0]||"view").toLowerCase())){const period=(args[1]||"daily").toLowerCase();await send(claimMissionReward(u,["weekly","semanal","semanales"].includes(period)?"weekly":"daily"));}
+  else await send({embeds:[embed("📜 Misiones económicas",missionSetText("Diarias",u.missions.daily)+"\n\n"+missionSetText("Semanales",u.missions.weekly))]});
+ }
+ else if(["collection","coleccion"].includes(command))await send({embeds:[embed("🏅 Colecciones",collectionReport(u))]});
+ else if(["use","usar"].includes(command))await send({embeds:[embed("🎒 Consumible",useEconomyItem(u,(args[0]||"").toLowerCase()))]});
+ else if(["inventory","inv","bag"].includes(command))await send({embeds:[embed("🎒 Tu bolsa",inventoryText(u))],components:[row(uid,"bagexit",[["x","Salir"]])]});
+ else if(command==="upgrade"){await send(upgradeTool(u,(args[0]||"").toLowerCase()));}
+  else if(command==="boost"){const target=(args[0]||"").toLowerCase();u.boosts||={};const id=target==="luck"?"lucky_bait":target==="fishing"?"glow_bait":target==="archery"?"focus_charm":null;if(!id)await send("Usa m;potenciadores suerte, m;potenciadores pesca o m;potenciadores tiro-arco.");else if(!take(u,id,"normal"))await send("Te falta "+items[id].name+". Puedes conseguirlo en m;tienda.");else{if(target==="luck")u.boosts.luckUntil=Date.now()+30*60*1000;else if(target==="archery")u.boosts.archeryUntil=Date.now()+30*60*1000;else u.boosts.fishUntil=Date.now()+30*60*1000;await send("✨ **"+items[id].name+"** activado durante 30 minutos.");}}
+  else if(command==="work"){
+  const sub=(args[0]||"").toLowerCase(),id=(args[1]||"").toLowerCase(),jobs={maid:"Doncella",blacksmith:"Herrero",baker:"Panadero",gardener:"Jardinero",courier:"Mensajero",barista:"Barista",librarian:"Bibliotecario",tailor:"Sastre",florist:"Florista"},now=Date.now(),details={maid:{pay:120,risk:"Bajo"},blacksmith:{pay:190,risk:"Alto"},baker:{pay:145,risk:"Bajo"},gardener:{pay:130,risk:"Bajo"},courier:{pay:175,risk:"Medio"},barista:{pay:150,risk:"Medio"},librarian:{pay:140,risk:"Bajo"},tailor:{pay:165,risk:"Medio"},florist:{pay:155,risk:"Bajo"}};
+  if(u.job&&now-Number(u.job.lastShiftAt||u.job.hiredAt||now)>=72*60*60*1000){u.job=null;u.jobExpired=true;}
+  if(sub==="list")await send("🧰 **Empleos disponibles**\n"+Object.entries(jobs).map(([key,name])=>"• **"+({maid:"doncella",blacksmith:"herrero",baker:"panadero",gardener:"jardinero",courier:"mensajero",barista:"barista",librarian:"bibliotecario",tailor:"sastre",florist:"florista"})[key]+"** — "+name+" · "+({maid:"orden y limpieza",blacksmith:"forja",baker:"recetas",gardener:"cultivos",courier:"entregas",barista:"bebidas y pedidos",librarian:"catálogo y libros",tailor:"patrones y prendas",florist:"ramos y encargos"})[key]+" · paga "+details[key].pay+" monedas · riesgo "+details[key].risk).join("\n")+"\n\nTurnos cada 40 minutos. Combo de aciertos: hasta +25%. Renuncia con m;trabajo renunciar; espera 12 horas para volver a elegir.");
+  else if(sub==="apply"){if(!jobs[id])await send("Indica un puesto válido: "+Object.values({maid:"doncella",blacksmith:"herrero",baker:"panadero",gardener:"jardinero",courier:"mensajero",barista:"barista",librarian:"bibliotecario",tailor:"sastre",florist:"florista"}).join(", ")+". Usa m;trabajo listar.");else if(u.job)await send("Ya tienes el empleo de **"+jobs[u.job.id]+"**. No puedes tener dos empleos a la vez.");else if(now<u.jobReapplyAt)await send("⏳ Podrás elegir otro empleo <t:"+Math.ceil(u.jobReapplyAt/1000)+":R>.");else{u.job={id,hiredAt:now,lastShiftAt:now,shifts:0,combo:0};u.jobExpired=false;await send("🎉 ¡Contratación confirmada! **"+jobs[id]+"** · paga fija "+details[id].pay+" monedas · riesgo "+details[id].risk+".");}}
+  else if(sub==="resign"){if(!u.job)await send("No tienes un empleo activo.");else{const old=jobs[u.job.id]||u.job.id;u.job=null;u.jobExpired=false;u.jobReapplyAt=now+12*60*60*1000;await send("📨 Renunciaste a **"+old+"**. Podrás elegir otro empleo <t:"+Math.ceil(u.jobReapplyAt/1000)+":R>.");}}
+  else if(sub==="shift"){if(!u.job)await send(u.jobExpired?"Tu empleo anterior terminó por inactividad. Puedes solicitar otro con m;trabajo solicitar PUESTO.":"No tienes empleo. Consulta m;trabajo listar y solicita uno con m;trabajo solicitar PUESTO.");else if(cooldown(u,"work"))await send("⏳ Tu próximo turno estará disponible en "+Math.ceil(cooldown(u,"work")/60000)+" minutos.");else{const pools={maid:["sealed_letter","blue_flower","honey_bread"],blacksmith:["iron_ingot","silver_ore"],baker:["honey_bread","sealed_letter"],gardener:["blue_flower","forest_herb"],courier:["sealed_letter","parcel"],barista:["honey_bread","river_fish"],librarian:["sealed_letter","starlight_relic"],tailor:["parcel","blue_flower"],florist:["blue_flower","forest_herb"]};const ss=start(g,uid,"work","🧰 Turno · "+jobs[u.job.id],"Completa las tareas de tu puesto para cobrar tu jornada.",pools[u.job.id]||pools.maid,jobChallenges[u.job.id]||jobChallenges.maid);await send({embeds:[sessionEmbed(ss)],components:challengeRows(uid,ss)});}}
+  else await send("Usa **m;trabajo listar**, **m;trabajo solicitar PUESTO**, **m;trabajo turno** o **m;trabajo renunciar**.");
+ }
+ else if(command==="openbox"){const box=["mystery_crate","supply_crate"].find(id=>count(u,id)>0);if(!box)await send("No tenés cajas para abrir. Conseguí alguna haciendo actividades.");else{take(u,box,"normal");const pool=["lucky_charm","moonstone","silver_ore","golden_koi","forest_herb","iron_ingot","sealed_letter","starlight_relic","cracked_crown"];const found=pool[Math.random()<0.02?8:Math.floor(Math.random()*pool.length)];await send({embeds:[embed("🎁 ¡Caja abierta!","Abriste "+items[box].name+" y encontraste "+reward(u,found)+".")]});}}
+ else if(["wordgame","word"].includes(command)){const q={question:"¿Cuál es un anagrama de ROMA?",options:["AMOR","MESA","LUNA"],correct:0};const ss=start(g,uid,"wordgame","🔤 Juego de palabras","Elegí la respuesta correcta. Tenés "+(config.guilds?.[g]?.attempts||3)+" intentos.",[],[q]);await send({embeds:[sessionEmbed(ss)],components:challengeRows(uid,ss)});}
+ else if(["shop","tienda"].includes(command)){const categoryMap={todos:"all",herramientas:"tools",consumibles:"consumables",personalizacion:"cosmetics",personalización:"cosmetics",materiales:"materials",coleccionables:"collectibles",cajas:"crates"};const requested=(args[0]||"all").toLowerCase(),category=categoryMap[requested]||requested;const listing=shopEmbedFor(category);await send({embeds:[listing.embed],components:shopComponentsFor(uid,listing.category)});}
+ else if(["buy","comprar"].includes(command)){const id=(args[0]||"").toLowerCase(),it=items[id];if(!id){const listing=shopEmbedFor("all");await send({embeds:[listing.embed],components:shopComponentsFor(uid,"all")});}else if(!it||!it.price)await send("Indica un ID válido. Usa m;tienda para elegir por categoría.");else if(u.coins<it.price)await send("No tienes suficientes Bolts para comprar **"+it.name+"**.");else{u.coins-=it.price;add(u,id);await send({embeds:[embed("🛍️ Compra realizada","Compraste "+it.emoji+" **"+it.name+"** por **"+fmt(it.price)+" Bolts**. Tu saldo actual es **"+fmt(u.coins)+" Bolts**.")]});}}
+ else if(["sell","vender"].includes(command)){const id=(args[0]||"").toLowerCase(),available=stacks(u).filter(stack=>items[stack.id]?.sell>0&&(!id||stack.id===id));if(!available.length)await send(id?"No tienes ese objeto disponible para vender.":"Tu inventario no contiene objetos que el vendedor pueda comprar.");else await send({embeds:[embed("💰 Vendedor ambulante",id?"Selecciona la condición del objeto que quieres vender.":"Selecciona un objeto de tu inventario. El vendedor puede rechazar objetos malditos.")],components:sellComponentsFor(uid,u,id)});}
+ else if(["daily","econ-daily","coin-daily"].includes(command)){const left=86400000-(Date.now()-u.dailyAt);if(left>0)await send("🎁 Ya reclamaste tu recompensa diaria.");else{const coins=180+Math.floor(Math.random()*171);u.coins+=coins;u.dailyAt=Date.now();u.stats.dailyClaims++;await send("🎁 Recibiste **"+fmt(coins)+" monedas**.");}}
+ else if(["market","mercado"].includes(command)){const m=guild(g).market;if(!m||m.endsAt<Date.now())await send("🌙 El mercado negro está cerrado.");else{const opts=m.stock.map(id=>({label:items[id].name,value:id,description:fmt(blackMarketPrice(id))+" Bolts"}));await send({embeds:[embed("🌑 Mercado negro","El vendedor se marchará <t:"+Math.ceil(m.endsAt/1000)+":R>. Elige un objeto.")],components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("econ:"+uid+":blackmarket:select").setPlaceholder("Comprar un objeto especial").addOptions(opts))]});}}
+ else if(["economy-top","topmoney","coin-leaderboard"].includes(command)){const a=Object.entries(state.globalUsers||{}).sort((x,y)=>(Number(y[1].coins)||0)+(Number(y[1].bank)||0)-((Number(x[1].coins)||0)+(Number(x[1].bank)||0))).slice(0,10);await send(a.map(([id,v],k)=>(k+1)+". <@"+id+"> — "+fmt((Number(v.coins)||0)+(Number(v.bank)||0))+" Bolts").join("\n")||"Aún no hay datos.");}
+ else {
+  const type=["minar"].includes(command)?"mine":["pescar"].includes(command)?"fish":["tiroarco"].includes(command)?"archery":["recolectar"].includes(command)?"gather":["crime","crimen","prank","courier","vault","museum"].includes(command)?"crime":command;
+  const tool=type==="mine"?"rusty_pickaxe":type==="fish"?"willow_rod":type==="gather"?"canvas_bag":type==="archery"?"astral_bow":null;
+  if(tool&&!count(u,tool))await send("Necesitas "+items[tool].emoji+" "+items[tool].name+". Consíguelo en m;tienda.");
+  else if(cooldown(u,type))await send("⏳ Esta actividad todavía está en descanso.");
+  else{
+   const crime=command==="crimen"?"crime":command,names={crime:"🗝️ Encargo secreto",prank:"🎭 La gran travesura",courier:"📦 El paquete perdido",vault:"🧩 Acertijo de la bóveda",museum:"🏛️ Misterio del museo"};
+    const zone=args[0]||(type==="mine"?"surface":"river");const title=type==="mine"?"⛏️ "+(miningZones[zone]||miningZones.surface).label:type==="fish"?"🎣 "+(fishingZones[zone]||fishingZones.river).label:type==="archery"?"🏹 Campo de dianas rúnicas":type==="gather"?"🌿 Bosque de los susurros":names[crime]||names.crime;
+   const job=args[0]||"maid",jobNames={maid:"Maid",blacksmith:"Herrero",baker:"Panadero",gardener:"Jardinero",courier:"Mensajero"},jobPools={maid:["sealed_letter","blue_flower","honey_bread"],blacksmith:["iron_ingot","silver_ore"],baker:["honey_bread","sealed_letter"],gardener:["blue_flower","forest_herb"],courier:["sealed_letter","parcel"]};
+ const pool=type==="mine"?(miningZones[zone]||miningZones.surface).pool:type==="fish"?(fishingZones[zone]||fishingZones.river).pool:type==="archery"?["target_medal","rune_fragment","moonstone"]:type==="gather"?["forest_herb","sealed_letter","moonstone"]:["sealed_letter","moonstone","starlight_relic"];
+const raceMods=getRaceModifiers(uid);const event=actionEvents[type]&&Math.random()<Math.min(.75,(Number(config.guilds?.[g]?.eventChance??config.eventChance)||0.18)+(raceMods.eventChanceBonus||0));
+ const boss=(type==="crime"&&Math.random()<0.12)||(["fish","mine","archery"].includes(type)&&event);const ss=start(g,uid,type,boss?(type==="fish"?"🐋 Guardián de las profundidades":type==="mine"?"🪨 Gólem de cristal":type==="archery"?"✨ Guardián de las dianas":"🐉 El guardián del umbral"):event?actionEvents[type][0]:title,boss?"Un guardián aparece y bloquea el camino. Supera sus pruebas para reclamar la recompensa.":event?actionEvents[type][1]:"Completá la actividad y conseguí recompensas.",pool,boss?(type==="fish"?bossChallenges:type==="mine"?miningBossChallenges:archeryBossChallenges):(type==="crime"?(missionChallenges[crime]||missionChallenges.crime):type==="fish"?fishingChallenges:type==="mine"?miningChallenges:type==="archery"?archeryChallenges:null));
+ if(event)ss.event=true;if(boss)ss.boss=true;
+await send({embeds:[sessionEmbed(ss)],components:challengeRows(uid,ss)});
+  }
+ }
+ await save();return true;
+}
+
+function economyDashboardCategoryRow(){return new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_category").setPlaceholder("1 · Cambiar sección del dashboard").addOptions([{label:"General",value:"general"},{label:"XP y rangos",value:"xp"},{label:"Comunidad",value:"community"},{label:"Seguridad y moderación",value:"security"},{label:"Herramientas",value:"tools"},{label:"Tickets",value:"tickets"},{label:"Economía",value:"economy",default:true},{label:"Comandos Slash · 1",value:"commands"},{label:"Comandos Slash · 2",value:"commands2"}]));}
+export async function handleEconomyDashboardInteraction(i){
+ if(!i.customId?.startsWith("econ_dash_"))return false;
+ if(!i.guild||!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)){
+  await i.reply({content:"Necesitas Gestionar servidor para configurar la economía.",ephemeral:true});return true;
+ }
+ const d=guild(i.guild.id);
+ if(i.isStringSelectMenu()&&i.customId==="econ_dash_target"){
+  const target=i.values[0];
+  const embed= new EmbedBuilder().setColor(0xE8A8D8).setTitle("🪙 Molly • Economía")
+   .setDescription("**Mercado nocturno:** "+(config.market?.enabled?"Activado":"Desactivado")+"\n**Canal de anuncios:** "+(d.marketChannelId?"<#"+d.marketChannelId+">":"Sin configurar")+"\n**Horario:** puede aparecer entre las 20:00 y las 05:00 (hora de Colombia).");
+  const rows=[economyDashboardCategoryRow()];
+  rows.push(new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ_dash_game_settings").setLabel("Configurar intentos y eventos").setStyle(ButtonStyle.Primary)));
+  if(target==="market_channel")rows.push(new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("econ_dash_channel").setPlaceholder("Selecciona el canal de anuncios").setChannelTypes(ChannelType.GuildText)));
+  rows.push(new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ_dash_toggle_market").setLabel(config.market?.enabled?"Desactivar mercado":"Activar mercado").setStyle(config.market?.enabled?ButtonStyle.Danger:ButtonStyle.Success)));
+  await i.update({embeds:[embed],components:rows});return true;
+ }
+ if(i.isChannelSelectMenu()&&i.customId==="econ_dash_channel"){
+  const ch=await i.guild.channels.fetch(i.values[0]).catch(()=>null);
+  if(!ch?.isTextBased()||ch.type!==ChannelType.GuildText){await i.reply({content:"Selecciona un canal de texto válido.",ephemeral:true});return true;}
+  d.marketChannelId=ch.id;await save();
+  await i.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🪙 Molly • Economía").setDescription("Canal del mercado nocturno: "+ch+"\nMercado: "+(config.market?.enabled?"Activado":"Desactivado"))],components:[economyDashboardCategoryRow(),new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ_dash_toggle_market").setLabel(config.market?.enabled?"Desactivar mercado":"Activar mercado").setStyle(config.market?.enabled?ButtonStyle.Danger:ButtonStyle.Success))]});return true;
+ }
+ if(i.isButton()&&i.customId==="econ_dash_game_settings"){
+  const current=config.guilds?.[i.guild.id]||{attempts:3,eventChance:0.18};
+  const values=await collectDashboardFields(i,[
+   {key:"attempts",label:"intentos",maxLength:1,prompt:"Escribe los intentos por actividad (1 a 5). Actual: "+(current.attempts||3)},
+   {key:"eventChance",label:"probabilidad",maxLength:2,prompt:"Escribe la probabilidad de eventos aleatorios en porcentaje (5 a 50). Actual: "+Math.round((current.eventChance??0.18)*100)}
+  ]);
+  if(!values)return true;
+  const attempts=Number(values.attempts),chance=Number(values.eventChance);
+  if(!Number.isInteger(attempts)||attempts<1||attempts>5||!Number.isFinite(chance)||chance<5||chance>50){await i.followUp({content:"Usa entre 1 y 5 intentos y una probabilidad de eventos entre 5 y 50.",ephemeral:true}).catch(()=>{});return true;}
+  config.guilds||={};config.guilds[i.guild.id]={attempts,eventChance:chance/100};await saveConfig();
+  await i.followUp({content:"Guardado: "+attempts+" intentos y "+chance+"% de eventos aleatorios.",ephemeral:true}).catch(()=>{});return true;
+ }
+ if(i.isButton()&&i.customId==="econ_dash_toggle_market"){
+  config.market ||= {...defaultConfig.market};config.market.enabled=!config.market.enabled;await saveConfig();
+  await i.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🪙 Molly • Economía").setDescription("Mercado nocturno: **"+(config.market.enabled?"Activado":"Desactivado")+"**\nCanal: "+(d.marketChannelId?"<#"+d.marketChannelId+">":"Sin configurar"))],components:[new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ_dash_toggle_market").setLabel(config.market.enabled?"Desactivar mercado":"Activar mercado").setStyle(config.market.enabled?ButtonStyle.Danger:ButtonStyle.Success))]});return true;
+ }
+ return false;
+}
+
+export async function handleEconomyComponent(i){
+ if(!i.customId?.startsWith("econ:"))return false;
+ const ephemeral=i.context!==1;
+ const [,uid,action,value]=i.customId.split(":");
+ if(i.user.id!==uid){await i.reply({content:"Este menú pertenece a otra persona.",ephemeral});return true;}
+ const g=i.guildId||"dm",u=user(g,uid),serverState=i.guild?guild(g):null;
+ if(i.isStringSelectMenu()){
+  const val=i.values[0];
+  if(action==="shopcategory"){
+   const listing=shopEmbedFor(val);
+   await i.update({embeds:[listing.embed],components:shopComponentsFor(uid,listing.category)});
+   return true;
+  }
+  if(action==="buy"){const it=items[val];if(!it||!it.price||u.coins<it.price){await i.reply({content:"No puedes comprarlo o te faltan monedas.",ephemeral});return true;}u.coins-=it.price;add(u,val);await i.update({embeds:[embed("🛍️ Compra realizada","Compraste **"+it.name+"**.")],components:[]});}
+  else if(action==="sell"){const [id,c]=val.split(":");if(c==="cursed"&&Math.random()<.45){await i.update({embeds:[embed("🧤 Oferta rechazada","«No, gracias. Esa pieza trae mala suerte».")],components:[]});return true;}if(!take(u,id,c)){await i.reply({content:"Ese objeto ya no está disponible.",ephemeral});return true;}const v=price(items[id].sell,c);u.coins+=v;u.stats.sold++;recordMissionProgress(u,"sell",1);await i.update({embeds:[embed("🤝 Trato cerrado",merchantComment(id,c)+"\nCompra "+items[id].name+conditionName(c)+" por **"+fmt(v)+" monedas**.")] ,components:[]});}
+  else if(action==="blackmarket"){const m=serverState?.market,it=items[val],v=blackMarketPrice(val);if(!m||m.endsAt<Date.now()||!m.stock.includes(val)){await i.reply({content:"El vendedor ya se marchó o agotó ese objeto.",ephemeral});return true;}if(u.coins<v){await i.reply({content:"No tienes suficientes monedas.",ephemeral});return true;}u.coins-=v;add(u,val);m.stock=m.stock.filter(x=>x!==val);await i.update({embeds:[embed("🌑 Compra especial","Conseguiste **"+it.name+"** por "+fmt(v)+" monedas.")] ,components:[]});}
+  await save();return true;
+ }
+ if(i.isButton()&&action==="bagexit"){await i.deferUpdate();await i.message.delete().catch(()=>i.editReply({content:"🎒 Bolsa cerrada.",embeds:[],components:[]}).catch(()=>{}));return true;}
+ if(i.isButton()&&action==="step"){
+  const sessionKey=(i.guildId||"dm")+":"+uid;const s=sessions.get(sessionKey);if(!s||Date.now()-s.createdAt>180000){sessions.delete(sessionKey);await i.reply({content:"La actividad expiró. Iniciá otra.",ephemeral});return true;}
+  if(s.challenge){const q=s.challenge[s.step];if(value===String.fromCharCode(97+q.correct))s.score++;else s.lives--;s.step++;if(s.lives<=0){sessions.delete((i.guildId||"dm")+":"+uid);if(s.type==="work"&&u.job)u.job.combo=0;if(s.type!=="wordgame"){setCooldown(u,s.type);await save();}await i.update({embeds:[embed("💤 Se terminaron los intentos","No llegaste a completar el desafío. ¡Podés volver a probar!")],components:[]});return true;}if(s.step<s.challenge.length){await i.update({embeds:[sessionEmbed(s)],components:challengeRows(uid,s)});return true;}sessions.delete((i.guildId||"dm")+":"+uid);if(s.score<(s.type==="wordgame"?1:2)){if(s.type==="work"&&u.job)u.job.combo=0;if(s.type!=="wordgame"){setCooldown(u,s.type);await save();}await i.update({embeds:[embed("🔤 Casi","No conseguiste la respuesta correcta. ¡A la próxima!")],components:[]});return true;}if(s.type==="wordgame"){await i.update({embeds:[embed("🎉 ¡Correcto!","¡Bien ahí! Resolviste el juego de palabras.")],components:[]});return true;}}
+  else{if(value===s.sequence[s.step])s.score++;else s.lives--;s.step++;if(s.lives<=0){sessions.delete((i.guildId||"dm")+":"+uid);if(s.type==="work"&&u.job)u.job.combo=0;setCooldown(u,s.type);await save();await i.update({embeds:[embed("🌧️ Evento fallido","El evento terminó y no conseguiste la recompensa. ¡La próxima sale!")],components:[]});return true;}if(s.step<3){await i.update({embeds:[sessionEmbed(s)],components:challengeRows(uid,s)});return true;}sessions.delete((i.guildId||"dm")+":"+uid);if(s.score<2){if(s.type==="work"&&u.job)u.job.combo=0;setCooldown(u,s.type);await save();await i.update({embeds:[embed("🌧️ Actividad terminada","Esta vez no conseguiste un objeto. Podés intentarlo cuando termine el descanso.")],components:[]});return true;}}
+  const id=chooseReward(s,u);let desc="Conseguiste "+reward(u,id)+".";if(s.type!=="wordgame")recordMissionProgress(u,s.type==="work"?"work":"activity",1);const raceMods=getRaceModifiers(u.userId),activityMultiplier=raceMods.activityMultipliers?.[s.type]||1,eventMultiplier=s.event?(raceMods.eventRewardMultiplier||1):1;if(s.boss){const bossCoins=Math.round(220*eventMultiplier*activityMultiplier*economyRewardMultiplier(u));u.coins+=bossCoins;desc+="\n🏆 Derrotaste al minijefe y recibiste **"+fmt(bossCoins)+" monedas extra**.";}if(Math.random()<0.10){const box=Math.random()<0.5?"supply_crate":"mystery_crate";add(u,box);desc+="\n📦 Además encontraste una caja: **"+items[box].name+"**. Usá m;abrir-caja para abrirla.";}if(s.type==="work"){const fixedPay=({maid:120,blacksmith:190,baker:145,gardener:130,courier:175,barista:150,librarian:140,tailor:165,florist:155})[u.job?.id]||120;if(u.job){u.job.combo=s.score===3?(Number(u.job.combo)||0)+1:0;const comboBonus=Math.min(25,u.job.combo*5),raceBonus=getRaceModifiers(u.userId).payMultiplier;const pay=Math.round(fixedPay*(1+comboBonus/100)*raceBonus*economyRewardMultiplier(u));u.coins+=pay;u.stats.jobs++;u.job.lastShiftAt=Date.now();u.job.shifts=(Number(u.job.shifts)||0)+1;u.jobExpired=false;desc+="\n💼 Paga fija: **"+fmt(fixedPay)+"** · combo: **"+u.job.combo+"** (+"+comboBonus+"%) · total con raza: **"+fmt(pay)+" monedas**.";}setCooldown(u,"work");}if(["mine","fish","gather","archery","crime"].includes(s.type)){const basePay={mine:35,fish:40,gather:25,archery:35,crime:55}[s.type],activityPay=Math.round(basePay*activityMultiplier*eventMultiplier*economyRewardMultiplier(u));u.coins+=activityPay;desc+="\n🪙 Recompensa de actividad: **"+fmt(activityPay)+" monedas** (incluye tu bonificación racial).";}if(s.type==="mine"){u.stats.mined++;setCooldown(u,"mine");}if(s.type==="fish"){u.stats.fished++;setCooldown(u,"fish");}if(s.type==="gather"){u.stats.gathered++;setCooldown(u,"gather");}if(s.type==="archery"){u.stats.archery=(Number(u.stats.archery)||0)+1;setCooldown(u,"archery");}if(s.type==="crime"){u.stats.crimes++;setCooldown(u,"crime");}
+  await save();await i.update({embeds:[embed("🎉 Actividad completada",desc)],components:[]});return true;
+ }
+ return true;
+}
+
+export function getGlobalEconomyProfile(userId) {
+ const u=state.globalUsers?.[String(userId)];
+ if(!u)return null;
+ return {coins:Number(u.coins)||0,bank:Number(u.bank)||0,totalCoins:(Number(u.coins)||0)+(Number(u.bank)||0),items:stacks(u).reduce((sum,item)=>sum+item.amount,0),jobs:Number(u.stats?.jobs)||0,mined:Number(u.stats?.mined)||0,fished:Number(u.stats?.fished)||0,gathered:Number(u.stats?.gathered)||0,adventures:Number(u.stats?.crimes)||0,archery:Number(u.stats?.archery)||0,job:u.job?{id:u.job.id,name:({maid:"Maid",blacksmith:"Herrero",baker:"Panadero",gardener:"Jardinero",courier:"Mensajero",barista:"Barista",librarian:"Bibliotecario",tailor:"Sastre",florist:"Florista"})[u.job.id]||u.job.id,emoji:({maid:"🧹",blacksmith:"🔨",baker:"🥐",gardener:"🌱",courier:"📦",barista:"☕",librarian:"📚",tailor:"🧵",florist:"💐"})[u.job.id]||"💼",shifts:Number(u.job.shifts)||0,combo:Number(u.job.combo)||0,lastShiftAt:Number(u.job.lastShiftAt)||0}:null,dailyClaims:Number(u.stats?.dailyClaims)||0,sold:Number(u.stats?.sold)||0};
+}
+export function getGlobalEconomyLeaderboard(limit=10) {
+ return Object.entries(state.globalUsers||{}).map(([userId,wallet])=>({userId,coins:(Number(wallet.coins)||0)+(Number(wallet.bank)||0),availableCoins:Number(wallet.coins)||0,bank:Number(wallet.bank)||0,name:wallet.discordIdentity?.globalName||wallet.discordIdentity?.username||"",username:wallet.discordIdentity?.username||"",avatarUrl:wallet.discordIdentity?.avatarUrl||""})).sort((a,b)=>b.coins-a.coins).slice(0,Math.max(1,Math.min(50,Number(limit)||10)));
+}
+export async function recordGlobalEconomyIdentity(discordUser) {
+ if(!discordUser?.id)return false;
+ const wallet=state.globalUsers?.[String(discordUser.id)];
+ if(!wallet)return false;
+ let avatarUrl="";try{avatarUrl=discordUser.displayAvatarURL({size:128,extension:"png"});}catch{}
+ const identity={username:String(discordUser.username||""),globalName:String(discordUser.globalName||discordUser.username||""),avatarUrl};
+ if(JSON.stringify(wallet.discordIdentity||{})===JSON.stringify(identity))return false;
+ wallet.discordIdentity=identity;await save();return true;
+}
+export function getEconomyProfileSummary(guildId, userId) {
+ const u=user(guildId,userId);
+ return {
+  coins:u.coins,
+  bank:u.bank,
+  totalCoins:u.coins+u.bank,
+  items:stacks(u).reduce((sum,item)=>sum+item.amount,0),
+  jobs:Number(u.stats.jobs)||0,
+  mined:Number(u.stats.mined)||0,
+  fished:Number(u.stats.fished)||0,
+  gathered:Number(u.stats.gathered)||0,
+   archery:Number(u.stats.archery)||0,
+   job:u.job?{id:u.job.id,shifts:Number(u.job.shifts)||0,lastShiftAt:Number(u.job.lastShiftAt)||0}:null,
+  adventures:Number(u.stats.crimes)||0,
+  dailyClaims:Number(u.stats.dailyClaims)||0,
+  sold:Number(u.stats.sold)||0
+ };
+}
+
+export function stopEconomyEvents(){if(globalThis.__mollyEconomyTimer){clearInterval(globalThis.__mollyEconomyTimer);globalThis.__mollyEconomyTimer=null;}}
+
+export function startEconomyEvents(client){
+ if(globalThis.__mollyEconomyTimer)clearInterval(globalThis.__mollyEconomyTimer);
+ globalThis.__mollyEconomyTimer=setInterval(async()=>{
+  const hour=Number(new Intl.DateTimeFormat("en-US",{timeZone:"America/Bogota",hour:"2-digit",hourCycle:"h23"}).format(new Date()));
+  let expired=false;
+  for(const wallet of Object.values(state.globalUsers||{})){if(wallet.job&&Date.now()-Number(wallet.job.lastShiftAt||wallet.job.hiredAt||Date.now())>=72*60*60*1000){wallet.job=null;wallet.jobExpired=true;expired=true;}}
+  if(expired)await save();
+  if(hour<20&&hour>=5)return;
+  for(const g of client.guilds.cache.values()){
+   const d=guild(g.id);if(d.market&&d.market.endsAt<=Date.now()){d.market=null;await save();}
+   if(!config.market?.enabled||!d.marketChannelId||d.market||Date.now()-d.lastMarketCheck<600000)continue;
+   d.lastMarketCheck=Date.now();if(Math.random()>(config.market?.chancePerCheck??.002))continue;
+   const ch=await g.channels.fetch(d.marketChannelId).catch(()=>null);if(!ch?.isTextBased())continue;
+   const stock=["mystery_crate","moonstone","lucky_charm","starlight_relic","cracked_crown","moon_lantern","fox_mask","lunar_profile_frame","starry_background","sakura_hairpin"].sort(()=>Math.random()-.5).slice(0,4);
+   d.market={endsAt:Date.now()+300000,stock};await save();
+   await ch.send({embeds:[embed("🌑 ¡Apareció el mercado negro!","Un vendedor misterioso llegó. Tienes **5 minutos** antes de que desaparezca. Usa /economia mercado ver.")] }).catch(()=>{});
+   setTimeout(async()=>{const current=guild(g.id);if(current.market&&current.market.endsAt<=Date.now()){current.market=null;await save();}},300000);
+  }
+ },60000);
 }
