@@ -4,6 +4,7 @@ import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, StringSelectMenuBuilder, SlashCommandBuilder, PermissionFlagsBits, ChannelSelectMenuBuilder, ChannelType } from "discord.js";
 import { getRaceModifiers } from "./raceFeatures.js";
 import { collectDashboardFields } from "./dashboardInput.js";
+import { getGuildPrefix } from "./prefixConfig.js";
 
 const STATE_PATH=path.resolve("./economy-state.json");
 const ITEMS_PATH=path.resolve("./economy-items.json");
@@ -608,8 +609,18 @@ export async function handleEconomyPrefix(message,command,args=[]){
   }
   return rawReply(outgoing);
  };
-  const g=message.guild?.id||"dm",uid=message.author.id,u=user(g,uid);u.discordIdentity={username:String(message.author.username||""),globalName:String(message.author.globalName||message.author.username||""),avatarUrl:message.author.displayAvatarURL({size:128,extension:"png"})};
- if(["economy","economia"].includes(command))await send("📖 **Economía de Molly**\n**Saldo e inventario:** m;saldo · m;inventario.\n**Banco global:** m;banco saldo · m;banco depositar CANTIDAD · m;banco retirar CANTIDAD.\n**Empleos:** m;trabajo listar · m;trabajo solicitar PUESTO · m;trabajo turno · m;trabajo renunciar.\n**Actividades:** m;minar [superficie/cavernas/nucleo] · m;pescar [rio/lago/abismo] · m;tiro-arco · m;recolectar.\n**Herramientas y ventajas:** m;mejorar [caña/pico/bolsa/arco] · m;potenciadores [suerte/pesca/tiro-arco].\n**Tienda:** m;tienda [categoria] · m;comprar [ID] · m;vender · m;usar mystery_crate. La tienda incluye menú de categorías y selector de artículos.\n**Fabricación y misiones:** m;fabricar recetas · m;fabricar crear ID · m;misiones · m;misiones reclamar diaria/semanal.\n**Colecciones y consumibles:** m;coleccion · m;usar ID.\n**Aventuras y otras funciones:** m;mision · m;travesura · m;encargo · m;boveda · m;museo · m;recompensa-monedas · m;mercado · m;clasificacion-economia.");
+  const activePrefix=message.guild?.id?getGuildPrefix(message.guild.id):"m;";\n const g=message.guild?.id||"dm",uid=message.author.id,u=user(g,uid);u.discordIdentity={username:String(message.author.username||""),globalName:String(message.author.globalName||message.author.username||""),avatarUrl:message.author.displayAvatarURL({size:128,extension:"png"})};
+ if(["economy","economia"].includes(command))await send([
+  "📖 **Economía de Molly**",
+  "**Saldo e inventario:** "+activePrefix+"saldo · "+activePrefix+"inventario.",
+  "**Banco global:** "+activePrefix+"banco saldo · "+activePrefix+"banco depositar CANTIDAD · "+activePrefix+"banco retirar CANTIDAD.",
+  "**Empleos:** "+activePrefix+"trabajo listar · "+activePrefix+"trabajo solicitar PUESTO · "+activePrefix+"trabajo turno · "+activePrefix+"trabajo renunciar.",
+  "**Actividades:** "+activePrefix+"minar · "+activePrefix+"pescar · "+activePrefix+"tiro-arco · "+activePrefix+"recolectar.",
+  "**Tienda:** "+activePrefix+"tienda · "+activePrefix+"buy ID o nombre · "+activePrefix+"sell ID o nombre · "+activePrefix+"use ID.",
+  "**Herramientas y ventajas:** "+activePrefix+"mejorar · "+activePrefix+"potenciadores.",
+  "**Fabricación y misiones:** "+activePrefix+"fabricar recetas · "+activePrefix+"fabricar crear ID · "+activePrefix+"misiones · "+activePrefix+"misiones reclamar diaria/semanal.",
+  "**Colecciones y aventuras:** "+activePrefix+"coleccion · "+activePrefix+"mision · "+activePrefix+"travesura · "+activePrefix+"encargo · "+activePrefix+"boveda · "+activePrefix+"museo."
+ ].join("\\n"))
  else if(["balance","bal"].includes(command))await send({embeds:[embed("🪙 Tu saldo","Billetera: **"+fmt(u.coins)+" Bolts** · Banco: **"+fmt(u.bank)+" Bolts** · Patrimonio: **"+fmt(u.coins+u.bank)+" Bolts**.")]});
  else if(["bank","banco"].includes(command)){
   const sub=(args[0]||"saldo").toLowerCase(),amount=Math.floor(Number(args[1]));
