@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.43.34**
+**Versión actual: 0.43.35**
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. Su interfaz y sus comandos publicados están en español. La configuración de Discord utiliza comandos Slash independientes por función; el dashboard web sigue disponible para administrar el servidor.
 
@@ -58,7 +58,7 @@ La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se pued
 
 ## Economía
 
-La economía personal mantiene una única billetera, banco e inventario globales por usuario. Incluye empleos, expediciones, tienda por categorías, mercado negro nocturno, misiones diarias y semanales, fabricación, colecciones y consumibles. Slash: `/economy bank`, `/economy craft`, `/economy missions`, `/economy collection`, `/economy use`, `/economy shop`, `/economy buy`, `/economy sell` y `/economy market`. Prefijo: `m;saldo`, `m;banco`, `m;fabricar`, `m;misiones`, `m;coleccion`, `m;usar`, `m;trabajo`, `m;minar`, `m;pescar`, `m;recolectar`, `m;tienda`, `m;comprar`, `m;vender` y `m;mercado`.
+La economía personal mantiene una única billetera, banco e inventario globales por usuario. Incluye empleos, expediciones, tienda por categorías, mercado negro nocturno, misiones diarias y semanales, fabricación, colecciones y consumibles. Slash: `/economy bank`, `/economy craft`, `/economy missions`, `/economy collection`, `/economy use`, `/economy shop`, `/economy buy`, `/economy sell` y `/economy market`. Prefijo: `m;saldo`, `m;banco`, `m;fabricar`, `m;misiones`, `m;coleccion`, `m;usar`, `m;trabajo`, `m;minar`, `m;pescar`, `m;recolectar`, `m;tienda`, `m;comprar`, `m;vender` y `m;mercado`. El comando `m;tienda` abre un menú de categorías (herramientas, consumibles, personalización, materiales, coleccionables y cajas) y un selector de artículos. `m;comprar` abre esa tienda cuando no se indica un ID y `m;vender` muestra los objetos disponibles en un selector. Las respuestas económicas con prefijo se presentan en embeds.
 
 La experiencia y los niveles son independientes por servidor y usuario. Los ajustes de economía del servidor y el mercado se abren con `/ajustes-economia`.
 
