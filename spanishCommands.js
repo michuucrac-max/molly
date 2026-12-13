@@ -199,10 +199,10 @@ const PREFIX_SUBCOMMANDS_ES = {
   prueba:"test"
 };
 
-const PREFIX_COMMAND_NAMES_NORMALIZED = Object.fromEntries(Object.entries(PREFIX_COMMAND_NAMES_ES).map(([key,value])=>[key.normalize("NFD").replace(/[\\u0300-\\u036f]/g,""),value]));
+const PREFIX_COMMAND_NAMES_NORMALIZED = Object.fromEntries(Object.entries(PREFIX_COMMAND_NAMES_ES).map(([key,value])=>[key.normalize("NFD").replace(/[\u0300-\u036f]/g,""),value]));
 export function normalizePrefixCommandName(value) {
   const original=String(value||"").trim().toLowerCase();
-  const normalized=original.normalize("NFD").replace(/[\\u0300-\\u036f]/g,"");
+  const normalized=original.normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   return PREFIX_COMMAND_NAMES_ES[original] || PREFIX_COMMAND_NAMES_NORMALIZED[normalized] || normalized;
 }
 
