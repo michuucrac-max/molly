@@ -1348,6 +1348,18 @@ export async function handleCommand(
     saveProfiles();
 
 
+    if (normalized === "afk-embed") {
+        const draft = { ...getAfkEmbedConfig(message.author.id), selectedField: "title" };
+        afkEmbedDrafts.set(message.author.id, draft);
+        const previewContext = { guild: message.guild || null, user: message.author, member: message.member || null };
+        await message.reply({
+            content: "AFK embed editor. This personal template applies whenever you use m;afk. Choose a field, edit it, preview the result and save your changes.\n\nVariables: {user}, {username}, {reason}, {server}, {avatar}, {duration}, {date} and {time}.",
+            embeds: [afkEmbedPreview(previewContext, draft)],
+            components: afkEmbedBuilderRows(message.author.id, draft.selectedField)
+        });
+        return;
+    }
+
     if (normalized === "afk") {
         if (!message.guild) return;
         const reason = args.join(" ").trim();
