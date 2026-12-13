@@ -89,8 +89,7 @@ const embed = (title, description) => new EmbedBuilder()
   .setDescription(description)
   .setFooter({ text: "Molly • TTS personal" });
 
-export const ttsSlashCommands = [
-  new SlashCommandBuilder()
+export const ttsSlashCommands = [];\n/* El TTS personal se configura únicamente mediante comandos con prefijo.\nconst unusedTtsSlashCommands = [\n  new SlashCommandBuilder()
     .setName("tts")
     .setDescription("Manage your personal, global text-to-speech preferences.")
     .setIntegrationTypes(0, 1)
@@ -106,9 +105,7 @@ export const ttsSlashCommands = [
     .addSubcommand(s => s.setName("status").setDescription("View your personal TTS settings."))
     .addSubcommand(s => s.setName("test").setDescription("Play a short test in your current voice channel."))
     .toJSON()
-];
-
-function cleanText(content) {
+];\n*/\n\nfunction cleanText(content) {
   return String(content || "")
     .replace(/<@!?[0-9]+>/g, " mención ")
     .replace(/<@&[0-9]+>/g, " rol ")
@@ -315,7 +312,7 @@ export async function handleTtsMessage(message) {
 
   const prefs = settings(message.author.id);
   if (!prefs.enabled) {
-    await message.reply("Enable your personal TTS with m;tts activar first.").catch(() => {});
+    await message.reply("Activa primero tu TTS personal con **m;tts activar**.").catch(() => {});
     return true;
   }
 
@@ -345,14 +342,14 @@ export async function handleTtsPrefix(message, command, args = []) {
   const prefs=settings(message.author.id);
   if(["enable","activar","on"].includes(action)){
     prefs.enabled=true;await save();
-    await message.reply("Your personal TTS is enabled. Join a voice channel and write diga: your text.");
+    await message.reply("Tu TTS personal está activado. Entra a un canal de voz y escribe: diga: tu texto.");
     return true;
   }
   if(["disable","desactivar","off"].includes(action)){
     prefs.enabled=false;
     for(const queue of queues.values())queue.items=queue.items.filter(job=>job.userId!==message.author.id);
     await save();
-    await message.reply("Your personal TTS is disabled. Your language and voice preferences have been kept.");
+    await message.reply("Tu TTS personal está desactivado. Conservamos tus preferencias de idioma y voz.");
     return true;
   }
   if(["language","idioma"].includes(action)){
@@ -366,9 +363,9 @@ export async function handleTtsPrefix(message, command, args = []) {
       (requested==="de"&&option.value==="de-DE")||
       (requested==="colombia"&&option.value==="es-CO")||
       (requested==="argentina"&&option.value==="es-AR"));
-    if(!selected){await message.reply("Use m;tts idioma followed by a code: es-CO, es-AR, en-US, ja-JP, pt-BR, fr-FR or de-DE.");return true;}
+    if(!selected){await message.reply("Usa **m;tts idioma** seguido de un código: es-CO, es-AR, en-US, ja-JP, pt-BR, fr-FR o de-DE.");return true;}
     prefs.language=selected.value;await save();
-    await message.reply("TTS language saved globally: **"+languageLabel(prefs.language)+"**.");
+    await message.reply("El idioma de tu TTS se guardó correctamente: **"+languageLabel(prefs.language)+"**.");
     return true;
   }
   if(["voice","voz"].includes(action)){
@@ -376,31 +373,31 @@ export async function handleTtsPrefix(message, command, args = []) {
     const voice=requested==="female"||requested==="femenina"||requested==="femenino"?"female":
       requested==="male"||requested==="masculina"||requested==="masculino"?"male":
       requested==="deep"||requested==="grave"?"deep":null;
-    if(!voice){await message.reply("Use m;tts voz femenina, m;tts voz masculina or m;tts voz grave.");return true;}
+    if(!voice){await message.reply("Usa **m;tts voz femenina**, **m;tts voz masculina** o **m;tts voz grave**.");return true;}
     prefs.voice=voice;await save();
-    await message.reply("TTS voice saved globally: **"+voiceLabel(prefs.voice)+"**.");
+    await message.reply("La voz de tu TTS se guardó correctamente: **"+voiceLabel(prefs.voice)+"**.");
     return true;
   }
   if(["status","estado"].includes(action)){
-    await message.reply({embeds:[embed("Your TTS settings",statusText(prefs))]});
+    await message.reply({embeds:[embed("Tu configuración de TTS",statusText(prefs))]});
     return true;
   }
   if(["test","probar"].includes(action)){
-    if(!message.guild){await message.reply("To test audio, use Molly in a server and join a voice channel.");return true;}
-    if(!prefs.enabled){await message.reply("Enable TTS first with m;tts activar.");return true;}
+    if(!message.guild){await message.reply("Para probar el audio, usa Molly dentro de un servidor y entra a un canal de voz.");return true;}
+    if(!prefs.enabled){await message.reply("Primero activa tu TTS con **m;tts activar**.");return true;}
     const member=message.member||await message.guild.members.fetch(message.author.id).catch(()=>null);
     const voiceChannelId=member?.voice?.channelId;
-    if(!voiceChannelId){await message.reply("Join a voice channel before running the TTS test.");return true;}
-    await message.reply("Sending a short voice test to <#"+voiceChannelId+">.");
+    if(!voiceChannelId){await message.reply("Entra a un canal de voz antes de probar el TTS.");return true;}
+    await message.reply("Enviando una prueba de voz a <#"+voiceChannelId+">.");
     void enqueueSpeech(message.client,message.guild.id,{
-      userId:message.author.id,voiceChannelId,text:"This is a test of your Molly voice.",prefs:{...prefs}
+      userId:message.author.id,voiceChannelId,text:"Esta es una prueba de tu voz de Molly.",prefs:{...prefs}
     }).catch(error=>{
       console.warn("[MOLLY][TTS] Prefix test failed:",error.message);
-      message.reply("I could not play the test: "+error.message).catch(()=>{});
+      message.reply("No pude reproducir la prueba: "+error.message).catch(()=>{});
     });
     return true;
   }
-  await message.reply("Personal TTS commands: m;tts activar · m;tts desactivar · m;tts idioma es-CO · m;tts voz femenina · m;tts estado · m;tts probar.");
+  await message.reply("Comandos de TTS personal: m;tts activar · m;tts desactivar · m;tts idioma es-CO · m;tts voz femenina · m;tts estado · m;tts probar.");
   return true;
 }
 
@@ -474,7 +471,22 @@ export async function handleTtsSlash(i) {
 }
 
 export async function initializeTts() {
-  // TTS is user-controlled and never auto-joins a server voice channel.
+  // Cargar las preferencias tras inicializar PostgreSQL: este módulo se importa
+  // antes de que la conexión esté lista y no debe quedarse solo con el respaldo local.
+  if (isDatabaseReady()) {
+    const persisted = await getStoredJson(KEY, null).catch(error => {
+      console.warn("[MOLLY][TTS] No se pudieron cargar las preferencias de PostgreSQL:", error.message);
+      return null;
+    });
+    if (persisted && typeof persisted === "object" && persisted.users && typeof persisted.users === "object") {
+      store.users = { ...(store.users || {}), ...persisted.users };
+      console.info("[MOLLY][TTS] Preferencias personales cargadas:", Object.keys(store.users).length);
+    } else {
+      console.info("[MOLLY][TTS] No había preferencias en PostgreSQL; se conserva el respaldo local.");
+    }
+  }
+  store.users ||= {};
+  return true;
 }
 
 export function stopTts() {
