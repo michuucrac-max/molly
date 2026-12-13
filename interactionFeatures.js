@@ -65,7 +65,6 @@ const ACTION_DEFINITIONS = {
  sleep:["Sleep",["sleep","sleeps","dormir","siesta"]]
 };
 
-const ACTION_VERBS};
 const ACTION_VERBS = {
  hug:"hugs", kiss:"kisses", pat:"gives a head pat to", cuddle:"cuddles with",
  slap:"playfully slaps", handhold:"holds hands with", bite:"playfully bites",
@@ -85,7 +84,7 @@ for (const [key,[label]] of Object.entries(ACTION_DEFINITIONS)) {
  entry.links=Array.isArray(entry.links)?entry.links:[];
 }
 if(catalog.actions.wavehand){
- const wave=catalog.actions.wave ||= {label:"Saludar",links:[]};
+ const wave=catalog.actions.wave ||= {label:"Wave",links:[]};
  wave.links=[...new Set([...(wave.links||[]),...(catalog.actions.wavehand.links||[])])];
  delete catalog.actions.wavehand;
 }
@@ -121,7 +120,7 @@ export async function initializeInteractionLibrary(){
  await saveCatalog();
  return true;
 }
-async function saveCatalog()async function saveCatalog(){
+async function saveCatalog(){
  const tmp=CATALOG+".tmp";
  fs.writeFileSync(tmp,JSON.stringify(catalog,null,2));
  fs.renameSync(tmp,CATALOG);
