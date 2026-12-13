@@ -553,7 +553,7 @@ client.on(
             if (serverToolsHandled) return;
             const communityMessageHandled = await handleCommunityMessage(message);
             if (communityMessageHandled) return;
-            await handleBumpMessage(message);
+            await handleBumpMessage(message, recordServerBump);
         } catch (error) {
             console.error("[MOLLY] Error en funciones de comunidad:", error);
         }
@@ -593,7 +593,7 @@ client.on(
             if (prefixCommand === "bump") {
                 const result = await recordServerBump(message.guild.id, message.author.id, "discord");
                 if (result.ok) {
-                    await message.reply("🚀 ¡Bump realizado! Tu servidor quedó destacado en **Molly Servers**. Podés volver a hacerlo en 2 horas.");
+                    await message.reply("🚀 **Bump #"+result.bumpCount+" registrado.** Tu servidor quedó destacado en **Molly Servers**. Próximo bump disponible en 2 horas.");
                 } else if (result.remainingMs) {
                     await message.reply("⏳ Este servidor ya hizo bump. Podés volver a hacerlo en " + Math.ceil(result.remainingMs / 60000) + " minutos.");
                 } else if (result.error === "not_registered") {
@@ -836,7 +836,7 @@ client.on(
                 }
                 const result = await recordServerBump(interaction.guild.id, interaction.user.id, "discord");
                 if (result.ok) {
-                    await interaction.reply({ content: "🚀 ¡Bump registrado! Tu servidor quedó destacado en **Molly Servers**. Podés volver a hacerlo en 2 horas.", ephemeral: false });
+                    await interaction.reply({ content: "🚀 **Bump #"+result.bumpCount+" registrado.** Tu servidor quedó destacado en **Molly Servers**. Próximo bump disponible en 2 horas.", ephemeral: false });
                 } else if (result.remainingMs) {
                     await interaction.reply({ content: "⏳ Este servidor ya hizo bump. Podés volver a hacerlo en " + Math.ceil(result.remainingMs / 60000) + " minutos.", ephemeral: false });
                 } else if (result.error === "not_registered") {
