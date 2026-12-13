@@ -1,8 +1,8 @@
 # Molly
 
-**Versión actual: 0.43.36**
+**Versión actual: 0.43.37**
 
-Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. Su interfaz y sus comandos publicados están en español. La configuración de Discord utiliza comandos Slash independientes por función; el dashboard web sigue disponible para administrar el servidor.
+Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz y los comandos de configuración están en español; las acciones sociales usan nombres de comandos en inglés. La configuración de Discord utiliza comandos Slash independientes por función; el dashboard web sigue disponible para administrar el servidor.
 
 ## Administración en Discord
 
@@ -52,7 +52,7 @@ Los tickets se configuran desde `/ajustes-tickets` o desde **dashboard web → T
 
 Los comandos de consulta y perfil incluyen `/ayuda`, `/perfil`, `/personalizar-perfil`, `/clasificacion`, `/latencia`, `/invitar`, `/variables` y `/subir-archivo`.
 
-Las acciones sociales utilizan el prefijo del servidor, normalmente `m;`. Para dirigir una interacción a otra persona, responde a uno de sus mensajes con el comando; Molly toma al autor del mensaje citado como destinatario y publica el GIF como respuesta. Algunos ejemplos son `m;abrazar`, `m;besar`, `m;acariciar`, `m;acurrucar`, `m;saludar`, `m;chocar-cinco`, `m;consolar` y `m;celebrar`. Las acciones personales `m;llorar`, `m;dormir`, `m;alegrarse` y `m;confundirse` no requieren responder a otra persona.
+Las acciones sociales se publican como comandos Slash globales con nombres en inglés: `/hug`, `/kiss`, `/pat`, `/facepalm`, `/happy` y el resto del catálogo. Las acciones dirigidas a otra persona muestran la opción `user`; también puedes usar el prefijo del servidor, normalmente `m;`, respondiendo al mensaje de esa persona (por ejemplo, `m;pat` o `m;hug`). Las acciones personales `/cry`, `/sleep`, `/happy` y `/confused` no requieren destinatario y también funcionan como `m;cry`, `m;sleep`, `m;happy` y `m;confused`.
 
 La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se puede cambiar mediante `MOLLY_IMAGE_CHANNEL_ID`. Para que Molly detecte las categorías en el canal, necesita acceso y permiso para leer el historial y el contenido de mensajes.
 
