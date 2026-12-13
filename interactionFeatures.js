@@ -380,6 +380,19 @@ function findAction(raw){
  return actionNames.find(key=>[key,catalog.actions[key]?.label,...(actionAliases[key]||[])].some(alias=>normalizeActionToken(alias)===value))||null;
 }
 
+// Recupera los GIF desde el historial si una actualización dejó vacía la categoría.
+async function getActionGifUrls(client,action){
+ let urls=(catalog.actions?.[action]?.links||[]).filter(validUrl);
+ if(urls.length)return urls;
+ try{
+  const channel=await client.channels.fetch(INTERACTION_LIBRARY_CHANNEL_ID);
+  if(channel)await backfillInteractionLibrary(channel);
+ }catch(error){
+  console.warn("[MOLLY][GIF] No se pudo recuperar el historial de la biblioteca:",error.message);
+ }
+ return (catalog.actions?.[action]?.links||[]).filter(validUrl);
+}
+
 function buildInteractionStatsEmbed(target){
  const p=getProfile(target.id),given=p.interactions?.given||{},received=p.interactions?.received||{};
  const totalGiven=Object.values(given).reduce((sum,n)=>sum+(Number(n)||0),0);
@@ -419,22 +432,26 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
   let target = null;
   let targetMessage = null;
   if (!selfAction) {
-   if (!message.reference?.messageId) {
-    await message.reply("Reply to the message of the person you want to interact with, then use this command.").catch(()=>{});
+   const mentioned=message.mentions?.users?.first?.();
+   if(message.reference?.messageId){
+    targetMessage = await message.channel.messages.fetch(message.reference.messageId).catch(()=>null);
+    if(!targetMessage || targetMessage.author?.bot || targetMessage.author?.id === message.author.id){
+     await message.reply("Reply to another person's message to send this interaction.").catch(()=>{});
+     return true;
+    }
+    target=targetMessage.author;
+   }else if(mentioned&&!mentioned.bot&&mentioned.id!==message.author.id){
+    target=mentioned;
+   }else{
+    await message.reply("Reply to the message of the person you want to interact with, or mention them, then use this command.").catch(()=>{});
     return true;
    }
-   targetMessage = await message.channel.messages.fetch(message.reference.messageId).catch(()=>null);
-   if (!targetMessage || targetMessage.author?.bot || targetMessage.author?.id === message.author.id) {
-    await message.reply("Reply to another person's message to send this interaction.").catch(()=>{});
-    return true;
-   }
-   target = targetMessage.author;
   } else {
    target = message.author;
   }
-  const urls = (catalog.actions?.[action]?.links || []).filter(validUrl);
+  const urls = await getActionGifUrls(message.client,action);
   if (!urls.length) {
-   await message.reply("No GIFs are configured for this action yet.").catch(()=>{});
+   await message.reply("No GIFs are available for this action yet. Molly checked the library history; add an animation under this category in the GIF library channel.").catch(()=>{});
    return true;
   }
   const selectedUrl = pick(urls);
