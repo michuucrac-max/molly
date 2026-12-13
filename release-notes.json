@@ -824,4 +824,9 @@
     "title": "TTS automático y estabilidad de voz",
     "description": "• Al activar /tts enable, Molly lee automáticamente los mensajes de texto normales del usuario cuando está conectado a un canal de voz. Ya no hace falta escribir diga:.\\n• Los comandos con prefijo no se leen en voz alta. Se mantiene la activación individual, el idioma y la voz elegidos por cada usuario.\\n• Se amplió el tiempo de espera de síntesis de voz y se añadió un segundo intento cuando el proveedor interrumpe la generación con un error de operación abortada.\\n• Se evita responder en el canal de texto con errores técnicos por cada mensaje que no pudo sintetizarse."
   }
+,
+  "0.43.52": {
+    "title": "Fondo de observatorio en la portada e interacciones simplificadas",
+    "description": "• La página de inicio fuerza el fondo global del observatorio y actualiza la caché de estilos para mostrarlo correctamente.\\n• Se reemplaza /wave y los saludos redundantes /salute y /welcome por un único comando /hello. Los GIF de las categorías anteriores se migran a hello para no perder contenido.\\n• Se retira /boop porque duplicaba la acción de /poke. Se mantienen interacciones habituales como /hug, /pat, /cry, /carry, /kiss y /blush, junto con sus alias en español para el prefijo.\\n• Se actualizan la versión, documentación e identificador de compilación."
+  }
 }
