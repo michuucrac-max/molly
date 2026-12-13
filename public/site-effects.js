@@ -8,9 +8,9 @@
   function applyPrefs(p,userId=""){
     if(!p||typeof p!=="object")return;
     if(/^#[0-9a-f]{6}$/i.test(p.accent||""))root.style.setProperty("--accent",p.accent);
-    root.dataset.animation=p.animation||"seasonal";
-    root.dataset.buttonAnimation=p.buttonAnimation||"glow";
-    root.dataset.layout=p.layout||"default";root.dataset.background=p.background||"seasonal";root.dataset.particles=p.particles||"seasonal";root.dataset.ticker=p.ticker===false?"false":"true";root.dataset.rgb=p.particles==="rgb"?"true":"false";
+    root.dataset.animation="none";
+    root.dataset.buttonAnimation="none";
+    root.dataset.layout=p.layout||"default";root.dataset.background="solid";root.dataset.particles="none";root.dataset.ticker=p.ticker===false?"false":"true";root.dataset.rgb="false";
     root.dataset.optimization=p.optimization?"true":"false";root.dataset.secretReward=p.secretReward?"true":"false";root.dataset.style=p.visualStyle||"default";root.dataset.visualStyle=p.visualStyle||"default";root.dataset.programLanguage=p.programLanguage||"javascript";const audioSettings={buttons:p.buttonSounds!==false,keys:p.keySounds===true,music:p.seasonMusic===true,volume:Number(p.soundVolume??.55),style:p.visualStyle||"default",language:p.programLanguage||"javascript"};try{localStorage.setItem("molly_audio_preferences_v2",JSON.stringify(audioSettings));}catch{}window.dispatchEvent(new CustomEvent("molly:preferences",{detail:audioSettings}));
     const light=p.theme==="light";
     root.dataset.theme=light?"light":"dark";
@@ -40,7 +40,8 @@
         if(response.ok){const p=await response.json();applyPrefs(p,userId);}
       }
     }catch(error){console.warn("[MOLLY] No se pudieron sincronizar las preferencias visuales:",error?.message||error);}
-    if(location.pathname==="/"){root.dataset.animation="none";root.dataset.buttonAnimation="none";root.dataset.background="solid";root.dataset.particles="none";root.dataset.rgb="false";}
+    root.dataset.animation="none";root.dataset.buttonAnimation="none";root.dataset.background="solid";root.dataset.particles="none";root.dataset.rgb="false";
+    document.getElementById("molly-season-particles")?.remove();
     organizePageInformation();applySiteLayout();installGlobalUiSystem();installEntranceAnimations();makeParticles();
   }
   function applySiteLayout(){const style=document.createElement("style");style.id="molly-live-layout";style.textContent='html[data-layout="compact"] .hero{padding-top:36px;padding-bottom:36px}html[data-layout="compact"] section{padding-top:42px;padding-bottom:42px}html[data-layout="wide"] .wrap{width:min(1320px,calc(100% - 40px))}html[data-layout="centered"] .hero-grid{grid-template-columns:1fr;text-align:center}html[data-layout="centered"] .hero-grid .showcase{margin:28px auto 0}html[data-layout="centered"] .features{grid-template-columns:repeat(2,minmax(0,1fr));max-width:900px;margin-inline:auto}html[data-layout="classic"] .feature{border-radius:14px;background:#21152f}html[data-layout="secret"] .hero-grid{grid-template-columns:1fr 1fr;gap:70px}html[data-layout="secret"] .feature{border:1px solid #ff9ed288;box-shadow:0 0 24px #ff4bd833}html[data-layout="secret"] .wrap{width:min(1180px,calc(100% - 34px))}html[data-background="solid"] body::before{background-image:none!important;background:#171020!important}html[data-background="special"] body::before{background-image:linear-gradient(180deg,rgba(12,8,20,.48),rgba(12,8,20,.72)),url(https://cdn.discordapp.com/attachments/1578097808995782769/1578131068559564933/molly-image-1796326166349.jpg?ex=6b131497&is=6b11c317&hm=a564fcfaf6629b2cf2d64ca29d595e95b69c9ec6dcc453dda92b03f32783a3e0&)!important;background-position:center;background-size:cover;background-repeat:no-repeat}html[data-rgb="true"] #molly-season-particles .molly-season-particle{animation-name:molly-season-fall,molly-rgb-hue;animation-duration:var(--duration),5s;animation-timing-function:linear,ease-in-out;animation-iteration-count:infinite,infinite}@keyframes molly-rgb-hue{0%,100%{color:#ff4bd8;text-shadow:0 0 9px #ff4bd8}33%{color:#48e8ff;text-shadow:0 0 9px #48e8ff}66%{color:#8bff69;text-shadow:0 0 9px #8bff69}}';document.head.append(style);}
