@@ -2808,7 +2808,8 @@ export const standaloneSettingSlashCommands = [
   ["server-settings","Configurar la ficha pública y recordatorios."],
   ["economy-settings","Configurar el mercado y funciones económicas."],
   ["revival-settings","Configurar avisos para reactivar el chat."],
-  ["bump-settings","Configurar recordatorios de bump."]
+  ["bump-settings","Configurar recordatorios de bump."],
+  ["afk-embed","Editar el embed que Molly publica cuando un miembro activa AFK."]
 ].map(([name,description]) => new SlashCommandBuilder()
   .setName(name)
   .setDescription(description)
