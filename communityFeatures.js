@@ -2790,7 +2790,9 @@ export const dashboardSetSlashCommands = [
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(s=>s.setName("bienvenida").setDescription("Configurar el canal, mensaje y rol de bienvenida."))
     .addSubcommand(s=>s.setName("despedida").setDescription("Configurar el mensaje y canal de despedida."))
+    .addSubcommand(s=>s.setName("bienvenida-privada").setDescription("Configurar el mensaje privado de bienvenida."))
     .addSubcommand(s=>s.setName("boost").setDescription("Configurar avisos y recompensas por boosts."))
+    .addSubcommand(s=>s.setName("registros").setDescription("Configurar el canal de registros de la comunidad."))
     .addSubcommand(s=>s.setName("roles").setDescription("Abrir todos los ajustes de roles del servidor."))
     .addSubcommand(s=>s.setName("reacciones").setDescription("Configurar roles que se asignan mediante reacciones."))
     .addSubcommand(s=>s.setName("actividad").setDescription("Configurar roles que se obtienen por actividad."))
@@ -2803,11 +2805,13 @@ export const dashboardSetSlashCommands = [
     .addSubcommand(s=>s.setName("moderacion").setDescription("Abrir las acciones administrativas y anti-raid."))
     .addSubcommand(s=>s.setName("niveles").setDescription("Configurar experiencia, anuncios y recompensas."))
     .addSubcommand(s=>s.setName("comunidad").setDescription("Abrir las funciones de comunidad y sorteos."))
+    .addSubcommand(s=>s.setName("sorteo").setDescription("Abrir la creación y administración de sorteos."))
     .addSubcommand(s=>s.setName("herramientas").setDescription("Abrir embeds, contadores y autorreacciones."))
     .addSubcommand(s=>s.setName("tickets").setDescription("Configurar el sistema de tickets y soporte."))
     .addSubcommand(s=>s.setName("servidor").setDescription("Configurar la ficha pública y los recordatorios."))
     .addSubcommand(s=>s.setName("economia").setDescription("Configurar el mercado y las funciones económicas."))
     .addSubcommand(s=>s.setName("revival").setDescription("Configurar los avisos para reactivar el chat."))
+    .addSubcommand(s=>s.setName("recordatorio-bump").setDescription("Configurar los recordatorios de bump del servidor."))
 ].map(command=>command.toJSON());
 
 
@@ -2843,7 +2847,7 @@ export async function registerDashboard(client) {
     // Solo los comandos de acciones sociales se publican globalmente.
     // Todos los comandos administrativos, de comunidad y configuración quedan por servidor.
     const allCommands = [...commands, ...dashboardSetSlashCommands, { name: "community-test", description: "Envía una vista previa de un evento de comunidad.", default_member_permissions: "32", options: [{ type: 3, name: "event", description: "Evento que quieres probar.", required: true, choices: [{name:"Bienvenida",value:"welcome"},{name:"Despedida",value:"goodbye"},{name:"Boost",value:"boost"},{name:"Bienvenida privada",value:"welcomeDm"},{name:"Registros",value:"logs"}] }] }, ticketsSlashCommand, ...prefixSlashCommands, ...economySlashCommands, ...raceSlashCommands, ...socialSlashCommands, ...serverToolSlashCommands, ...moderationSlashCommands, ...purgeSlashCommands, ...interactionSlashCommands, ...engagementSlashCommands, ...automationSlashCommands, ...multiServerSlashCommands, ...communityAutomationSlashCommands];
-    const retiredCommands = new Set(["ban","unban","configurar","setwelcome","setgoodbye","setboost","recordatorio","imageurl","tagrole","community-setup","serverstatus","bag","crime","daily","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","automod","alliance","verification","automation","community","security","experience","server","tools","economy-dashboard","social-config","security-config","tag-role","rankup","interactionrole"]);
+    const retiredCommands = new Set(["ban","unban","configurar","setwelcome","setgoodbye","setboost","recordatorio","imageurl","tagrole","community-setup","serverstatus","bag","crime","daily","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","automod","alliance","verification","automation","community","security","experience","server","tools","economy-dashboard","social-config","security-config","tag-role","rankup","interactionrole","tickets"]);
     // Los módulos funcionales se agregan después del catálogo histórico y, por tanto,
     // su definición es la canónica cuando un nombre aparece más de una vez.
     const commandByName = new Map();
@@ -3890,7 +3894,10 @@ export async function handleDashboardInteraction(interaction) {
     const routes={
       bienvenida:["community","welcome"],
       despedida:["community","goodbye"],
+      "bienvenida-privada":["community","welcome_dm"],
       boost:["community","boost"],
+      registros:["community","logs"],
+      sorteo:["community","giveaway"],
       roles:["roles","welcome"],
       reacciones:["roles","interaction_roles"],
       actividad:["roles","activity_roles"],
@@ -3907,7 +3914,8 @@ export async function handleDashboardInteraction(interaction) {
       tickets:["tickets","panel"],
       servidor:["server","welcome"],
       economia:["economy","welcome"],
-      revival:["general","revival"]
+      revival:["general","revival"],
+      "recordatorio-bump":["server","bump"]
     };
     const route=routes[shortcut];
     if(!route){
