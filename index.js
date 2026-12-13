@@ -95,7 +95,7 @@ import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServ
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-0.43.35-economy-prefix-embed-category-shop";
+const BUILD_MARKER = "molly-0.43.36-presence-rotation-work-categories";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set(interactionSlashCommands.map(command => String(command.name)));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -136,7 +136,7 @@ async function loadStatus() {
         const data = JSON.parse(fs.readFileSync(STATUS_PATH, "utf8"));
         if (!Array.isArray(data.statuses)) throw new Error("status.json no contiene una lista válida de estados.");
         const stored = isDatabaseReady() ? await getStoredJson("status.json", null) : null;
-        if (stored && Number(stored.version) >= 7 && stored.language === "es" && Array.isArray(stored.statuses)) {
+        if (stored && Number(stored.version) >= 8 && stored.language === "es" && Array.isArray(stored.statuses)) {
             return stored;
         }
         if (isDatabaseReady()) {
@@ -172,11 +172,11 @@ function startStatusRotation(client) {
 
     let currentIndex = 0;
 
+    let streamUrlWarningShown = false;
     function updateStatus() {
-
         if (!client?.isReady?.() || !client.user) return;
         const rawStatus = statuses[currentIndex];
-        const status = typeof rawStatus === "string" ? { text: rawStatus, type: "Watching" } : rawStatus;
+        const status = typeof rawStatus === "string" ? { text: rawStatus, type: "Watching", status: "online" } : rawStatus;
         const guildCount = client.guilds.cache.size;
         const memberCount = client.guilds.cache.reduce((sum, guild) => sum + (guild.memberCount || 0), 0);
         const text = String(status?.text || "")
@@ -184,31 +184,34 @@ function startStatusRotation(client) {
             .replaceAll("{members}", String(memberCount))
             .replaceAll("{users}", String(memberCount))
             .replaceAll("{uptime}", String(Math.floor(process.uptime() / 60)));
-
-        if (!status || !text) {
-            currentIndex++;
-
-            if (currentIndex >= statuses.length) {
-                currentIndex = 0;
+        const allowedStatuses = new Set(["online", "idle", "dnd", "invisible"]);
+        const presenceStatus = allowedStatuses.has(String(status?.status || "").toLowerCase())
+            ? String(status.status).toLowerCase()
+            : "online";
+        const activityType = status?.type ? (ActivityType[status.type] ?? ActivityType.Watching) : null;
+        const activities = [];
+        if (activityType === ActivityType.Streaming) {
+            const streamUrl = String(process.env.MOLLY_STREAM_URL || status.url || "").trim();
+            const supportedStreamUrl = /^https:\/\/(www\.)?(twitch\.tv|youtube\.com|youtu\.be)\//i.test(streamUrl);
+            if (supportedStreamUrl) {
+                activities.push({ name: text || "Radio Molly", type: ActivityType.Streaming, url: streamUrl });
+            } else {
+                activities.push({ name: text || "Radio Molly", type: ActivityType.Listening });
+                if (!streamUrlWarningShown) {
+                    console.warn("[MOLLY][STATUS] Para mostrar la actividad Transmitiendo, configura MOLLY_STREAM_URL con una URL de Twitch o YouTube.");
+                    streamUrlWarningShown = true;
+                }
             }
-
-            return;
+        } else if (activityType !== null && text) {
+            activities.push({ name: text, type: activityType });
         }
-
-        const activityType =
-            ActivityType[status.type] ??
-            ActivityType.Watching;
-
         try {
-            client.user.setActivity(text, { type: activityType });
+            client.user.setPresence({ status: presenceStatus, activities });
         } catch (error) {
             console.warn("[MOLLY][STATUS] No se pudo actualizar la presencia:", error.message);
             return;
-        } currentIndex++;
-
-        if (currentIndex >= statuses.length) {
-            currentIndex = 0;
         }
+        currentIndex = (currentIndex + 1) % statuses.length;
     }
 
     // Mostrar el primer estado inmediatamente
