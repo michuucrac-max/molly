@@ -6,23 +6,17 @@ Molly es un bot de Discord con herramientas de comunidad, seguridad y moderació
 
 ## Administración en Discord
 
-### Dashboard completo
+La administración en Discord utiliza comandos Slash independientes. Cada comando abre directamente su módulo y conserva los menús, selectores, botones y formularios interactivos. El dashboard web continúa disponible desde el sitio para administrar la configuración del servidor.
 
-`dashboard web` abre el dashboard privado con todas las categorías, selectores, botones y formularios. Las opciones guardan la configuración por servidor y comprueban permisos y jerarquía antes de realizar cambios.
+**Comunidad:** `/configurar-bienvenida`, `/configurar-despedida`, `/configurar-bienvenida-privada`, `/configurar-boosts`, `/configurar-registros`, `/ajustes-comunidad` y `/ajustes-sorteos`.
 
-### Accesos directos de configuración
+**Roles:** `/configurar-roles`, `/roles-por-reaccion`, `/roles-por-actividad`, `/roles-por-etiqueta` y `/autorroles`.
 
-`/set` abre una sección concreta del mismo dashboard. No crea una configuración paralela ni sustituye los menús existentes.
+**Seguridad:** `/ajustes-seguridad`, `/ajustes-captcha`, `/ajustes-honeypot`, `/ajustes-automod` y `/ajustes-moderacion`.
 
-**Comunidad:** `comando independiente bienvenida`, `comando independiente despedida`, `comando independiente bienvenida-privada`, `comando independiente boost`, `comando independiente registros`, `comando independiente sorteo`.
+**Otras secciones:** `/ajustes-niveles`, `/ajustes-herramientas`, `/ajustes-tickets`, `/ajustes-servidor`, `/ajustes-economia`, `/ajustes-reactivacion` y `/ajustes-bump`.
 
-**Roles:** `comando independiente roles`, `comando independiente reacciones`, `comando independiente actividad`, `comando independiente etiquetas`, `comando independiente autorroles`.
-
-**Seguridad:** `comando independiente seguridad`, `comando independiente captcha`, `comando independiente honeypot`, `comando independiente automod`, `comando independiente moderacion`.
-
-**Otras secciones:** `comando independiente niveles`, `comando independiente herramientas`, `comando independiente tickets`, `comando independiente servidor`, `comando independiente economia`, `comando independiente reactivacion` y `comando independiente recordatorio-bump`.
-
-Los antiguos comandos que solo abrían una categoría independiente se retiraron. El comando `dashboard web` sigue disponible y conserva el dashboard completo.
+Los antiguos comandos generales de configuración de Discord fueron retirados. No es necesario abrir un comando principal para navegar por categorías: se ejecuta directamente el comando de la función deseada.
 
 ## Roles
 
@@ -40,7 +34,7 @@ Estas funciones requieren los permisos correspondientes y respetan la jerarquía
 
 ## Seguridad y moderación
 
-`comando independiente seguridad` abre los módulos de protección. Usa `comando independiente captcha`, `comando independiente honeypot` y `comando independiente automod` para entrar directamente en cada uno. `comando independiente moderacion` abre el Centro de seguridad y moderación.
+`/ajustes-seguridad` abre los módulos de protección. Usa `/ajustes-captcha`, `/ajustes-honeypot` y `/ajustes-automod` para entrar directamente en cada uno. `/ajustes-moderacion` abre el Centro de seguridad y moderación.
 
 El centro privado reúne tres vistas: **Acciones manuales**, **Protección automática** y **Registros y expedientes**. Incluye filtros de invitaciones, enlaces, menciones, mayúsculas y spam, controles anti-raid, alertas y expedientes. La opción **No proteger al staff** puede activarse o desactivarse por servidor. Discord sigue aplicando sus límites de jerarquía: un bot no puede sancionar miembros que estén por encima de su rol.
 
@@ -50,9 +44,9 @@ El comando `/moderacion` ofrece las acciones de moderación. Los comandos admini
 
 La categoría Comunidad y sus accesos de `/set` configuran bienvenida pública y privada, despedidas, boosts, registros, formularios, invitaciones y sorteos. `/probar-comunidad` permite enviar una prueba de un evento.
 
-En Herramientas, `comando independiente herramientas` abre el acceso al creador de embeds, contadores, juego de conteo y autorreacciones. Los comandos disponibles incluyen `/crear-embed`, `/autorreaccion`, `/contador`, `/conteo` y `/voz`.
+En Herramientas, `/ajustes-herramientas` abre el acceso al creador de embeds, contadores, juego de conteo y autorreacciones. Los comandos disponibles incluyen `/crear-embed`, `/autorreaccion`, `/contador`, `/conteo` y `/voz`.
 
-Los tickets se configuran desde `comando independiente tickets` o desde **dashboard web → Tickets**. Los formularios e invitaciones se administran con `/postulaciones` e `/invitaciones`.
+Los tickets se configuran desde `/ajustes-tickets` o desde **dashboard web → Tickets**. Los formularios e invitaciones se administran con `/postulaciones` e `/invitaciones`.
 
 ## Comandos de usuario y Social
 
@@ -66,7 +60,7 @@ La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se pued
 
 La economía personal mantiene saldo e inventario globales por usuario. Los comandos de prefijo incluyen `m;saldo`, `m;inventario`, `m;trabajo listar`, `m;trabajo solicitar PUESTO`, `m;trabajo turno`, `m;trabajo renunciar`, `m;minar`, `m;pescar`, `m;recolectar`, `m;tiro-arco`, `m;tienda`, `m;comprar`, `m;vender`, `m;abrir-caja`, `m;mejorar`, `m;potenciadores` y `m;mercado`.
 
-La experiencia y los niveles son independientes por servidor y usuario. Los ajustes de economía del servidor y el mercado se abren con `comando independiente economia`.
+La experiencia y los niveles son independientes por servidor y usuario. Los ajustes de economía del servidor y el mercado se abren con `/ajustes-economia`.
 
 ## Dashboard web y documentación
 
