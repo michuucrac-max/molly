@@ -1292,6 +1292,18 @@ export async function handleCommand(
         await message.reply(afk ? "👋 ¡Volviste! Ya no apareces como AFK." : "No estabas marcado como AFK.");
         return;
     }
+    if (normalized === "ping" || normalized === "latencia") {
+        const latency = Math.max(0, Number(message.client.ws?.ping) || 0);
+        await message.reply("🏓 Molly responde correctamente. Latencia de Discord: **" + Math.round(latency) + " ms**.");
+        return;
+    }
+
+    if (normalized === "invite" || normalized === "invitar") {
+        const installUrl = "https://discord.com/oauth2/authorize?client_id=" + message.client.user.id;
+        await message.reply("**Instalar Molly**\\nElige en Discord si quieres añadir Molly a un servidor o a tu cuenta:\\n" + installUrl);
+        return;
+    }
+
     if (normalized === "tip" || normalized === "thought" || normalized === "consejo") {
         const tips = [
             "💡 Consejo: usa `m;afk [motivo]` para avisar que no estás disponible y `m;back` al regresar.",
