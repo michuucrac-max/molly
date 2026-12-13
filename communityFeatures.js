@@ -2810,8 +2810,8 @@ export const dashboardSetSlashCommands = [
     .addSubcommand(s=>s.setName("tickets").setDescription("Configurar el sistema de tickets y soporte."))
     .addSubcommand(s=>s.setName("servidor").setDescription("Configurar la ficha pública y los recordatorios."))
     .addSubcommand(s=>s.setName("economia").setDescription("Configurar el mercado y las funciones económicas."))
-    .addSubcommand(s=>s.setName("revival").setDescription("Configurar los avisos para reactivar el chat."))
-    .addSubcommand(s=>s.setName("recordatorio-bump").setDescription("Configurar los recordatorios de bump del servidor."))
+    .addSubcommand(s=>s.setName("reactivacion").setDescription("Configurar los avisos para reactivar el chat."))
+    .addSubcommand(s=>s.setName("bump").setDescription("Configurar los recordatorios de bump del servidor."))
 ].map(command=>command.toJSON());
 
 
@@ -3914,8 +3914,8 @@ export async function handleDashboardInteraction(interaction) {
       tickets:["tickets","panel"],
       servidor:["server","welcome"],
       economia:["economy","welcome"],
-      revival:["general","revival"],
-      "recordatorio-bump":["server","bump"]
+      reactivacion:["general","revival"],
+      bump:["server","bump"]
     };
     const route=routes[shortcut];
     if(!route){
