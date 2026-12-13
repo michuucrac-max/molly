@@ -21,62 +21,62 @@ function profile(id){const p=getProfile(id);return {given:Object.values(p.intera
 let catalog=read(CATALOG,{});
 catalog.actions ||= {};
 const ACTION_DEFINITIONS = {
- hug:["Hug",["hug","hugs","abrazo","abrazos"]],
- kiss:["Kiss",["kiss","kisses","beso","besos"]],
- pat:["Head pat",["pat pat","headpat","head pat","pat","caricia","caricias"]],
- cuddle:["Cuddle",["cuddle","cuddles","acurrucarse","acurrucar"]],
- slap:["Playful slap",["slap","slaps","bofetada","bofetada de broma"]],
- handhold:["Hand-holding",["hand hold","hold hands","handhold","tomar mano","tomarse de la mano"]],
- bite:["Playful bite",["bite","bites","morder","mordisquito"]],
- poke:["Poke",["poke","pokes","tocar","toque"]],
- wave:["Wave",["wave","waves","wabe","wave hand","saludo","saludar"]],
- dance:["Dance",["dance","dances","bailar"]],
- blush:["Blush",["blush","sonrojarse","sonrojo"]],
- cry:["Cry",["cry","cries","llorar","llanto"]],
- smile:["Smile",["smile","smiles","sonreir","sonreír","sonrisa"]],
- bonk:["Playful bonk",["bonk","bonks","golpecito"]],
- cheer:["Cheer",["cheer","cheers","animar","animo","ánimo"]],
- laugh:["Laugh",["laugh","laughs","reir","reír","risa"]],
- wink:["Wink",["wink","winks","guiñar","guiño"]],
- nom:["Share food",["nom","compartir comida","compartir-comida"]],
- love:["Send affection",["love","dar carino","dar cariño","dar-carino"]],
- boop:["Boop",["boop","toquecito"]],
- comfort:["Comfort",["comfort","comforts","consolar","consuelo"]],
- celebrate:["Celebrate",["celebrate","celebrates","celebrar"]],
- salute:["Salute",["salute","saludar formalmente"]],
- welcome:["Welcome",["welcome","dar la bienvenida","bienvenida"]],
- thank:["Thank",["thank","thanks","agradecer","dar las gracias"]],
- highfive:["High five",["high five","high-five","highfive","chocar cinco","chocar-cinco"]],
- spin:["Spin",["spin","girar","dar una vuelta"]],
- carry:["Carry",["carry","cargar","llevar en brazos"]],
- feed:["Feed",["feed","alimentar","dar comida"]],
- shrug:["Shrug",["shrug","encogerse de hombros"]],
- facepalm:["Facepalm",["facepalm","palma frente","palma-frente"]],
- stare:["Stare",["stare","mirar fijo","mirar-fijo"]],
- handshake:["Handshake",["handshake","shake hands","dar mano","dar-mano"]],
- fistbump:["Fist bump",["fist bump","fist-bump","fistbump","chocar puños","chocar-punos"]],
- nuzzle:["Nuzzle",["nuzzle","nuzzles","rozar nariz","rozar-nariz"]],
- pout:["Pout",["pout","pouts","hacer puchero","hacer-puchero"]],
- nod:["Nod",["nod","nods","asentir"]],
- clap:["Clap",["clap","claps","aplaudir","aplauso"]],
- happy:["Happy",["happy","alegrarse","alegria","alegría"]],
- confused:["Confused",["confused","confundirse","confusion","confusión"]],
- scared:["Scared",["scared","asustarse","susto"]],
- sleep:["Sleep",["sleep","sleeps","dormir","siesta"]]
+ hug:["Abrazo",["hug","hugs","abrazo","abrazos"]],
+ kiss:["Beso",["kiss","kisses","beso","besos"]],
+ pat:["Caricia en la cabeza",["pat pat","headpat","head pat","pat","caricia","caricias"]],
+ cuddle:["Acurrucarse",["cuddle","cuddles","acurrucarse","acurrucar"]],
+ slap:["Bofetada de broma",["slap","slaps","bofetada","bofetada de broma"]],
+ handhold:["Tomarse de la mano",["hand hold","hold hands","handhold","tomar mano","tomarse de la mano"]],
+ bite:["Mordisquito",["bite","bites","morder","mordisquito"]],
+ poke:["Toquecito",["poke","pokes","tocar","toque"]],
+ wave:["Saludo",["wave","waves","wabe","wave hand","saludo","saludar"]],
+ dance:["Baile",["dance","dances","bailar"]],
+ blush:["Sonrojo",["blush","sonrojarse","sonrojo"]],
+ cry:["Llorar",["cry","cries","llorar","llanto"]],
+ smile:["Sonrisa",["smile","smiles","sonreir","sonreír","sonrisa"]],
+ bonk:["Golpecito de broma",["bonk","bonks","golpecito"]],
+ cheer:["Animar",["cheer","cheers","animar","animo","ánimo"]],
+ laugh:["Risa",["laugh","laughs","reir","reír","risa"]],
+ wink:["Guiño",["wink","winks","guiñar","guiño"]],
+ nom:["Compartir comida",["nom","compartir comida","compartir-comida"]],
+ love:["Enviar cariño",["love","dar carino","dar cariño","dar-carino"]],
+ boop:["Toquecito",["boop","toquecito"]],
+ comfort:["Consuelo",["comfort","comforts","consolar","consuelo"]],
+ celebrate:["Celebración",["celebrate","celebrates","celebrar"]],
+ salute:["Saludo formal",["salute","saludar formalmente"]],
+ welcome:["Bienvenida",["welcome","dar la bienvenida","bienvenida"]],
+ thank:["Agradecimiento",["thank","thanks","agradecer","dar las gracias"]],
+ highfive:["Chocar los cinco",["high five","high-five","highfive","chocar cinco","chocar-cinco"]],
+ spin:["Giro",["spin","girar","dar una vuelta"]],
+ carry:["Cargar",["carry","cargar","llevar en brazos"]],
+ feed:["Dar comida",["feed","alimentar","dar comida"]],
+ shrug:["Encogerse de hombros",["shrug","encogerse de hombros"]],
+ facepalm:["Mano en la cara",["facepalm","palma frente","palma-frente"]],
+ stare:["Mirada fija",["stare","mirar fijo","mirar-fijo"]],
+ handshake:["Apretón de manos",["handshake","shake hands","dar mano","dar-mano"]],
+ fistbump:["Choque de puños",["fist bump","fist-bump","fistbump","chocar puños","chocar-punos"]],
+ nuzzle:["Rozar la nariz",["nuzzle","nuzzles","rozar nariz","rozar-nariz"]],
+ pout:["Puchero",["pout","pouts","hacer puchero","hacer-puchero"]],
+ nod:["Asentir",["nod","nods","asentir"]],
+ clap:["Aplausos",["clap","claps","aplaudir","aplauso"]],
+ happy:["Felicidad",["happy","alegrarse","alegria","alegría"]],
+ confused:["Confusión",["confused","confundirse","confusion","confusión"]],
+ scared:["Susto",["scared","asustarse","susto"]],
+ sleep:["Dormir",["sleep","sleeps","dormir","siesta"]]
 };
 
 const ACTION_VERBS = {
- hug:"hugs", kiss:"kisses", pat:"gives a head pat to", cuddle:"cuddles with",
- slap:"playfully slaps", handhold:"holds hands with", bite:"playfully bites",
- poke:"pokes", wave:"waves to", dance:"dances with", blush:"blushes around",
- cry:"cries", smile:"smiles at", bonk:"playfully bonks", cheer:"cheers for",
- laugh:"laughs with", wink:"winks at", nom:"shares food with", love:"sends affection to",
- boop:"boops", comfort:"comforts", celebrate:"celebrates with", salute:"salutes",
- welcome:"welcomes", thank:"thanks", highfive:"high-fives", spin:"spins with",
- carry:"carries", feed:"feeds", shrug:"shrugs", facepalm:"facepalms at",
- stare:"stares at", handshake:"shakes hands with", fistbump:"fist-bumps",
- nuzzle:"nuzzles", pout:"pouts", nod:"nods to", clap:"claps with",
- happy:"celebrates", confused:"looks confused", scared:"looks scared", sleep:"goes to sleep"
+ hug:"abraza a", kiss:"le da un beso a", pat:"le da una caricia en la cabeza a", cuddle:"se acurruca con",
+ slap:"le da una bofetada de broma a", handhold:"toma de la mano a", bite:"le da un mordisquito a",
+ poke:"le da un toquecito a", wave:"saluda a", dance:"baila con", blush:"se sonroja cerca de",
+ cry:"está llorando", smile:"le sonríe a", bonk:"le da un golpecito de broma a", cheer:"anima a",
+ laugh:"se ríe con", wink:"le guiña un ojo a", nom:"comparte comida con", love:"le demuestra cariño a",
+ boop:"le da un toquecito en la nariz a", comfort:"consuela a", celebrate:"celebra con", salute:"saluda formalmente a",
+ welcome:"le da la bienvenida a", thank:"le agradece a", highfive:"choca los cinco con", spin:"gira con",
+ carry:"lleva en brazos a", feed:"le da comida a", shrug:"se encoge de hombros junto a", facepalm:"hace un gesto de vergüenza ajena por",
+ stare:"mira fijamente a", handshake:"le da la mano a", fistbump:"choca los puños con",
+ nuzzle:"roza la nariz con", pout:"hace un puchero junto a", nod:"asiente a", clap:"aplaude con",
+ happy:"está feliz junto a", confused:"está confundido junto a", scared:"está asustado junto a", sleep:"se va a dormir junto a"
 };
 for (const [key,[label]] of Object.entries(ACTION_DEFINITIONS)) {
  const entry=catalog.actions[key] ||= {label,links:[]};
@@ -255,56 +255,53 @@ export async function backfillInteractionLibrary(channel){
  await saveCatalog();
  return {scanned,added};
 }
-const marriage=new SlashCommandBuilder().setName("wedding").setDescription("Molly's wedding system.")
- .addSubcommand(s=>s.setName("propose").setDescription("Send a marriage proposal.").addUserOption(o=>o.setName("user").setDescription("Person to propose to.").setRequired(true)))
- .addSubcommand(s=>s.setName("accept").setDescription("Accept a pending proposal."))
- .addSubcommand(s=>s.setName("decline").setDescription("Decline a pending proposal."))
- .addSubcommand(s=>s.setName("status").setDescription("View your current wedding status."));
-// Todas las acciones sociales se publican como comandos Slash globales.
-// Las acciones personales no piden destinatario; las demás incluyen la opción user.
+const marriage=new SlashCommandBuilder().setName("wedding").setDescription("Administra las bodas de la comunidad.")
+ .setIntegrationTypes(0).setContexts(0)
+ .addSubcommand(s=>s.setName("proponer").setDescription("Envía una propuesta de boda.").addUserOption(o=>o.setName("usuario").setDescription("Persona a quien quieres proponerle matrimonio.").setRequired(true)))
+ .addSubcommand(s=>s.setName("aceptar").setDescription("Acepta una propuesta pendiente."))
+ .addSubcommand(s=>s.setName("rechazar").setDescription("Rechaza una propuesta pendiente."))
+ .addSubcommand(s=>s.setName("estado").setDescription("Consulta tu estado de pareja."));
 const SELF_ACTIONS = new Set(["cry","sleep","happy","confused"]);
 const ACTION_COMMAND_DESCRIPTIONS = {
- hug:"Send a hug to another person.", kiss:"Send a kiss to another person.",
- pat:"Give another person a head pat.", cuddle:"Cuddle with another person.",
- slap:"Send a playful slap to another person.", handhold:"Hold hands with another person.",
- bite:"Give another person a playful bite.", poke:"Poke another person.",
- wave:"Wave to another person.", dance:"Dance with another person.",
- blush:"Blush around another person.", cry:"Express that you're crying.",
- smile:"Share a smile with another person.", bonk:"Give another person a playful bonk.",
- cheer:"Cheer someone on.", laugh:"Laugh with another person.",
- wink:"Wink at another person.", nom:"Share food with another person.",
- love:"Send affection to another person.", boop:"Give another person a boop.",
- comfort:"Comfort another person.", celebrate:"Celebrate with another person.",
- salute:"Salute another person.", welcome:"Welcome another person.",
- thank:"Thank another person.", highfive:"Give another person a high five.",
- spin:"Spin around with another person.", carry:"Carry another person.",
- feed:"Feed another person.", shrug:"Shrug with another person.",
- facepalm:"Share a facepalm with another person.", stare:"Stare at another person.",
- handshake:"Shake hands with another person.", fistbump:"Give another person a fist bump.",
- nuzzle:"Nuzzle another person.", pout:"Pout with another person.",
- nod:"Nod to another person.", clap:"Clap with another person.",
- happy:"Share a happy moment.", confused:"Show that you're confused.",
- scared:"Show that you're scared with another person.", sleep:"Show that you're going to sleep."
+ hug:"Envía un abrazo a otra persona.", kiss:"Envía un beso a otra persona.",
+ pat:"Dale una caricia en la cabeza a otra persona.", cuddle:"Acurrúcate con otra persona.",
+ slap:"Envía una bofetada de broma a otra persona.", handhold:"Toma de la mano a otra persona.",
+ bite:"Dale un mordisquito de broma a otra persona.", poke:"Dale un toquecito a otra persona.",
+ wave:"Saluda a otra persona.", dance:"Baila con otra persona.", blush:"Expresa que te sonrojas.",
+ cry:"Expresa que estás llorando.", smile:"Comparte una sonrisa con otra persona.",
+ bonk:"Dale un golpecito de broma a otra persona.", cheer:"Anima a otra persona.",
+ laugh:"Ríete con otra persona.", wink:"Guiña un ojo a otra persona.",
+ nom:"Comparte comida con otra persona.", love:"Envía una muestra de cariño a otra persona.",
+ boop:"Dale un toquecito en la nariz a otra persona.", comfort:"Consuela a otra persona.",
+ celebrate:"Celebra con otra persona.", salute:"Saluda formalmente a otra persona.",
+ welcome:"Dale la bienvenida a otra persona.", thank:"Agradece a otra persona.",
+ highfive:"Choca los cinco con otra persona.", spin:"Gira con otra persona.",
+ carry:"Lleva a otra persona en brazos.", feed:"Dale comida a otra persona.",
+ shrug:"Encógete de hombros.", facepalm:"Haz un gesto de vergüenza ajena.",
+ stare:"Mira fijamente a otra persona.", handshake:"Dale la mano a otra persona.",
+ fistbump:"Choca los puños con otra persona.", nuzzle:"Roza tu nariz con otra persona.",
+ pout:"Haz un puchero.", nod:"Asiente a otra persona.", clap:"Aplaude con otra persona.",
+ happy:"Comparte un momento de felicidad.", confused:"Expresa que estás confundido.",
+ scared:"Expresa que tienes miedo.", sleep:"Indica que te vas a dormir."
 };
 const actionSlashCommands = Object.entries(ACTION_DEFINITIONS).map(([action]) => {
  const builder = new SlashCommandBuilder()
   .setName(action)
-  .setDescription(ACTION_COMMAND_DESCRIPTIONS[action] || "Send an interaction to another person.")
-  .setIntegrationTypes(0,1).setContexts(0,1,2);
+  .setDescription(ACTION_COMMAND_DESCRIPTIONS[action] || "Envía una interacción a otra persona.")
+  .setIntegrationTypes(0).setContexts(0);
  if (!SELF_ACTIONS.has(action)) {
-  builder.addUserOption(option => option.setName("user").setDescription("Recipient.").setRequired(true));
+  builder.addUserOption(option => option.setName("usuario").setDescription("Persona destinataria.").setRequired(true));
  }
  return builder.toJSON();
 });
 const interactionsCommand = new SlashCommandBuilder()
- .setName("interactions").setDescription("View a person's interaction statistics.")
- .setIntegrationTypes(0,1).setContexts(0,1,2)
- .addUserOption(option=>option.setName("user").setDescription("Person to view.").setRequired(false));
-// Las acciones también están disponibles con prefijo; al responder a un mensaje,
-// Molly identifica automáticamente a la persona destinataria.
+ .setName("interactions").setDescription("Consulta las estadísticas de interacciones de una persona.")
+ .setIntegrationTypes(0).setContexts(0)
+ .addUserOption(option=>option.setName("usuario").setDescription("Persona cuyas estadísticas quieres consultar.").setRequired(false));
 const rollCommand = new SlashCommandBuilder()
- .setName("roll").setDescription("Roll a die with the selected number of sides.")
- .addIntegerOption(option=>option.setName("sides").setDescription("Number of sides (2–1,000).").setMinValue(2).setMaxValue(1000).setRequired(false));
+ .setName("roll").setDescription("Lanza un dado con la cantidad de caras indicada.")
+ .setIntegrationTypes(0).setContexts(0)
+ .addIntegerOption(option=>option.setName("caras").setDescription("Cantidad de caras, entre 2 y 1.000.").setMinValue(2).setMaxValue(1000).setRequired(false));
 export const interactionSlashCommands=[...actionSlashCommands,interactionsCommand.toJSON(),marriage.toJSON(),rollCommand.toJSON()];
 function pick(list){return list[Math.floor(Math.random()*list.length)];}
 function validUrl(value){try{const u=new URL(value);return u.protocol==="https:";}catch{return false;}}
@@ -352,7 +349,7 @@ function interactionCountersEmbed(embed,senderName,targetName,action,sender,targ
  const label=labels[action]||String(ACTION_DEFINITIONS[action]?.[0]||action).toLowerCase();
  const given=Number(sender.actions?.[action]||0);
  const received=Number(target.receivedActions?.[action]||0);
- const compact="-# "+senderName+" has sent "+given+" "+label+"\n-# "+targetName+" has received "+received+" "+label;
+ const compact="-# "+senderName+" ha enviado "+given+" "+label+"\n-# "+targetName+" ha recibido "+received+" "+label;
  return embed.setDescription((embed.data.description||"")+"\n"+compact);
 }
 const actionAliases=Object.fromEntries(Object.entries(ACTION_DEFINITIONS).map(([key,[,aliases]])=>[key,[...aliases]]));
@@ -401,10 +398,10 @@ function buildInteractionStatsEmbed(target){
  const rows=keys.map(key=>({key,label:ACTION_DEFINITIONS[key]?.[0]||key,uses:Number(given[key]||0),receivedUses:Number(received[key]||0),gifCount:(catalog.actions?.[key]?.links||[]).filter(validUrl).length}))
   .filter(row=>row.uses||row.receivedUses||row.gifCount)
   .sort((a,b)=>(b.uses+b.receivedUses)-(a.uses+a.receivedUses)||b.gifCount-a.gifCount);
- const description=rows.length?rows.map(row=>"**"+row.label+"** — "+row.uses+" sent · "+row.receivedUses+" received · "+row.gifCount+" GIFs available").join("\n").slice(0,3900):"No interactions or GIFs have been recorded yet.";
- return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interactions · "+userDisplayName(target))
-  .addFields({name:"Sent",value:String(totalGiven),inline:true},{name:"Received",value:String(totalReceived),inline:true},{name:"GIFs sent",value:String(p.gifs?.sent||0),inline:true},{name:"GIFs received",value:String(p.gifs?.received||0),inline:true},{name:"Action catalogue",value:description})
-  .setFooter({text:"Molly · Interaction stats and GIF library"});
+ const description=rows.length?rows.map(row=>"**"+row.label+"** — "+row.uses+" enviadas · "+row.receivedUses+" recibidas · "+row.gifCount+" GIF disponibles").join("\n").slice(0,3900):"Todavía no se han registrado interacciones ni GIF.";
+ return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interacciones · "+userDisplayName(target))
+  .addFields({name:"Enviadas",value:String(totalGiven),inline:true},{name:"Recibidas",value:String(totalReceived),inline:true},{name:"GIF enviados",value:String(p.gifs?.sent||0),inline:true},{name:"GIF recibidos",value:String(p.gifs?.received||0),inline:true},{name:"Catálogo de acciones",value:description})
+  .setFooter({text:"Molly · Estadísticas de interacciones y biblioteca de GIF"});
 }
 export async function handleInteractionViewPrefix(message,args=[]){
  const mentioned=message.mentions?.users?.first?.();
@@ -436,14 +433,14 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
    if(message.reference?.messageId){
     targetMessage = await message.channel.messages.fetch(message.reference.messageId).catch(()=>null);
     if(!targetMessage || targetMessage.author?.bot || targetMessage.author?.id === message.author.id){
-     await message.reply("Reply to another person's message to send this interaction.").catch(()=>{});
+     await message.reply("Responde al mensaje de otra persona para enviarle esta interacción.").catch(()=>{});
      return true;
     }
     target=targetMessage.author;
    }else if(mentioned&&!mentioned.bot&&mentioned.id!==message.author.id){
     target=mentioned;
    }else{
-    await message.reply("Reply to the message of the person you want to interact with, or mention them, then use this command.").catch(()=>{});
+    await message.reply("Responde al mensaje de la persona con quien quieres interactuar o menciónala antes de usar el comando.").catch(()=>{});
     return true;
    }
   } else {
@@ -451,7 +448,7 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
   }
   const urls = await getActionGifUrls(message.client,action);
   if (!urls.length) {
-   await message.reply("No GIFs are available for this action yet. Molly checked the library history; add an animation under this category in the GIF library channel.").catch(()=>{});
+   await message.reply("Todavía no hay GIF disponibles para esta acción. Molly revisó el historial de la biblioteca; puedes añadir una animación en esta categoría del canal de GIF.").catch(()=>{});
    return true;
   }
   const selectedUrl = pick(urls);
@@ -523,7 +520,7 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
  }
  return false;
 }
-function buttons(action,senderId,targetId){return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_interact:"+action+":"+senderId+":"+targetId).setLabel("Reply").setStyle(ButtonStyle.Primary));}
+function buttons(action,senderId,targetId){return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_interact:"+action+":"+senderId+":"+targetId).setLabel("Responder").setStyle(ButtonStyle.Primary));}
 export async function handleInteractionFeatures(i){
  if(!i.isChatInputCommand())return false;
  const actionName=i.commandName;
@@ -531,7 +528,7 @@ export async function handleInteractionFeatures(i){
  if(slashAction){
   const action=actionName;
   const selfAction=SELF_ACTIONS.has(action);
-  const target=selfAction?i.user:i.options.getUser("user",true);
+  const target=selfAction?i.user:i.options.getUser("usuario",true);
   if(!selfAction&&(target.bot||target.id===i.user.id)){await i.reply({content:"Menciona a otra persona; no puedes enviarte una interacción a ti mismo ni a un bot.",ephemeral: i.context !== 1});return true;}
   const config=catalog.actions?.[action],urls=(config?.links||[]).filter(validUrl);
   if(!urls.length){await i.reply({content:"Esta interacción todavía no tiene GIF configurados.",ephemeral: i.context !== 1});return true;}
@@ -554,13 +551,13 @@ export async function handleInteractionFeatures(i){
   return true;;
  }
  if(i.commandName==="roll"){
-  const sides=i.options.getInteger("sides")||6;
+  const sides=i.options.getInteger("caras")||6;
   const result=Math.floor(Math.random()*sides)+1;
   await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setDescription("🎲 **"+userDisplayName(i.user)+"** sacó **"+result+"** en un dado de **"+sides+"** caras.")]});
   return true;
  }
  if(i.commandName==="interactions"){
-  const target=i.options.getUser("user")||i.user;
+  const target=i.options.getUser("usuario")||i.user;
   await i.reply({embeds:[buildInteractionStatsEmbed(target)],ephemeral:i.context!==1});
   return true;
  }
