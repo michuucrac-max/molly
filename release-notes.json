@@ -1,4 +1,8 @@
 {
+  "0.43.44": {
+    "title": "Diseño minimalista global y restauración de TTS",
+    "description": "• Se eliminan fondos estacionales, imágenes ambientales, partículas y capas decorativas en todas las páginas.\\n• Los perfiles adoptan superficies sólidas y una presentación más limpia; se conservan avatares, banners, publicaciones, estadísticas y edición.\\n• Se restaura el comando global /tts con sus opciones enable, disable, language, voice, status y test.\\n• Los comandos de interacción por prefijo (hug, pat, kiss, cuddle y el resto de acciones) permanecen disponibles y se conserva el uso respondiendo al mensaje de otra persona."
+  },
   "0.43.43": {
     "title": "Web minimalista y navegación simplificada",
     "description": "• Se simplifica la página principal con una presentación más limpia, menos secciones y tarjetas más discretas.\\n• Se retiran Social y Radio Molly de la navegación pública; la antigua ruta Social vuelve a la página principal.\\n• Se elimina el reproductor de Radio Molly y su acceso flotante.\\n• La página principal deja de mostrar partículas, fondos estacionales, brillos y animaciones decorativas.\\n• Se conserva el dashboard, la documentación, el estado del servicio, el directorio de servidores y las funciones del bot."
