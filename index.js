@@ -45,6 +45,7 @@ import {
     setRankupCallback,
     clearAfkStatus,
     getAfkStatus,
+    buildAfkEmbed,
     handleEmbedModalSubmit,
     openEmbedBuilderFromDashboard,
     recordExternalInteraction,
@@ -626,11 +627,7 @@ client.on(
                 if (afk) {
                     const elapsed = Math.max(1, Math.floor((Date.now() - Number(afk.since || Date.now())) / 60000));
                     const afkMember = await message.guild.members.fetch(user.id).catch(() => null);
-                    const embed = new EmbedBuilder().setColor(0xB99AE8)
-                        .setTitle("[AFK] " + (afkMember?.displayName || user.globalName || user.username).replace(/^\[AFK\]\s*/i, ""))
-                        .setDescription("**Motivo**\n" + (afk.reason || "No especificó un motivo") + "\n\n**Tiempo ausente:** " + elapsed + " min.")
-                        .setThumbnail(user.displayAvatarURL({ size: 256 }))
-                        .setFooter({ text: message.guild.name }).setTimestamp(afk.since || Date.now());
+                    const embed = buildAfkEmbed({ guild: message.guild, user, member: afkMember, afk, elapsedMinutes: elapsed });
                     await message.reply({ embeds: [embed], allowedMentions: { parse: [] } }).catch(() => {});
                 }
             }
