@@ -16,7 +16,6 @@
     organizePageInformation();
     installGlobalUiSystem();
     installEntranceAnimations();
-    initMollyCompanion();
     initButtonSounds();
   }
   function organizePageInformation(){
