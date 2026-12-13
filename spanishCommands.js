@@ -39,11 +39,11 @@ const COMMAND_NAMES_ES = {
  anonymous:"anonimo", suggestion:"sugerencia", automation:"automatizaciones",
  "molly-customize":"personalizar-molly", prefix:"prefijo", "server-info":"info-servidor", automod:"moderacion-automatica",
  automessage:"respuestas-automaticas", apply:"postulaciones", invites:"invitaciones", automod:"moderacion-automatica",
- market:"mercado", bank:"banco", craft:"fabricar", missions:"misiones", collection:"coleccion", use:"usar", upgrade:"mejorar", boost:"potenciadores", work:"trabajo",
+ market:"mercado", bank:"banco", craft:"fabricar", missions:"misiones", collection:"coleccion", upgrade:"mejorar", boost:"potenciadores", work:"trabajo",
  crime:"mision", prank:"travesura", courier:"encargo", vault:"boveda", museum:"museo",
  mine:"minar", fish:"pescar", gather:"recolectar", shop:"tienda", buy:"comprar",
  sell:"vender", daily:"diario", balance:"saldo", inventory:"inventario",
- wordgame:"juego-palabras", openbox:"abrir-caja", archery:"tiro-arco", "coin-leaderboard":"clasificacion-economia",
+ wordgame:"juego-palabras", archery:"tiro-arco", "coin-leaderboard":"clasificacion-economia",
  roll:"dado", interactions:"interacciones", wedding:"boda", race:"raza",
  mod:"moderacion", purge:"limpiar", purgeall:"limpiar-todo", counter:"contador",
  counting:"conteo", "server-info":"info-servidor", tickets:"tickets", roles:"roles",
@@ -61,11 +61,11 @@ const SUBCOMMAND_NAMES_ES = {
   "reset-nick":"restablecer-apodo", "role-add":"agregar-rol", "role-remove":"quitar-rol",
   modlog:"canal-registros", case:"caso", panel:"panel", apply:"solicitar",
   resign:"renunciar", shift:"turno", propose:"proponer", accept:"aceptar",
-  decline:"rechazar", "reward-add":"agregar-recompensa", "reward-remove":"quitar-recompensa",
+  decline:"rechazar", language:"idioma", voice:"voz", test:"probar", "reward-add":"agregar-recompensa", "reward-remove":"quitar-recompensa",
   multiplier:"multiplicador", "multiplier-off":"quitar-multiplicador", recover:"recuperar",
   revival:"reactivar-chat", bump:"recordatorio-bump", channel:"canal",
   market:"mercado", rod:"caña", pickaxe:"pico", fishing:"pesca", luck:"suerte", speak:"hablar",
-  archery:"tiro-arco", wordgame:"juego-palabras", openbox:"abrir-caja", equip:"equipar", info:"informacion", publish:"publicar",
+  archery:"tiro-arco", wordgame:"juego-palabras", equip:"equipar", info:"informacion", publish:"publicar",
   balance:"saldo", inventory:"inventario", shop:"tienda", buy:"comprar", sell:"vender",
   daily:"diario", mine:"minar", fish:"pescar", gather:"recolectar", bank:"banco", craft:"fabricar", missions:"misiones", recipes:"recetas", make:"crear", deposit:"depositar", withdraw:"retirar", claim:"reclamar", collection:"coleccion", use:"usar", list:"listar",
 
@@ -85,8 +85,8 @@ const OPTION_NAMES_ES = {
   area:"zona", side:"lado", enable:"activar", enabled:"activo", file:"archivo",
   permissions:"permisos", form:"formulario", phrase:"frase", response:"respuesta",
   idea:"idea", job:"trabajo", item:"articulo", winners:"ganadores", event:"evento", join_message:"mensaje_bienvenida", leave_message:"mensaje_despedida", new_prefix:"nuevo_prefijo", links:"enlaces", mentions:"menciones", spam:"spam", slot:"espacio", word:"palabra", title:"titulo", description:"descripcion", nickname:"apodo", level:"nivel", value:"valor", count:"cantidad", recipient:"destinatario", sides:"caras",
-  emoji:"emoji", duration:"duracion", target:"destino", role_id:"id_rol", recipe:"receta", period:"periodo", text:"texto", text_channel:"canal_texto", voice_channel:"canal_voz", language:"idioma", speed:"velocidad", volume:"volumen",
-  channel_id:"id_canal", bot_id:"id_bot", "bot-id":"id-bot", "message_id":"id_mensaje", bag:"bolsa", catalog:"catalogo", collection:"coleccion", counting:"conteo", luck:"suerte", openbox:"abrir_caja", pickaxe:"pico", rod:"cana", start_number:"numero_inicial", job:"trabajo", work:"trabajo", market:"mercado", fishing:"pesca", archery:"tiro_arco", bow:"arco", area:"zona", bot_id:"id_bot", form:"formulario", item:"articulo", shift:"turno", resign:"renunciar", review:"revisar", nick:"apodo", modlog:"canal_registros", status:"estado", number:"numero", sides:"caras", collection:"coleccion", catalog:"catalogo"
+  emoji:"emoji", duration:"duracion", target:"destino", role_id:"id_rol", recipe:"receta", period:"periodo", text:"texto", text_channel:"canal_texto", voice_channel:"canal_voz", language:"idioma", voice:"voz", speed:"velocidad", volume:"volumen",
+  channel_id:"id_canal", bot_id:"id_bot", "bot-id":"id-bot", "message_id":"id_mensaje", bag:"bolsa", catalog:"catalogo", collection:"coleccion", counting:"conteo", luck:"suerte", pickaxe:"pico", rod:"cana", start_number:"numero_inicial", job:"trabajo", work:"trabajo", market:"mercado", fishing:"pesca", archery:"tiro_arco", bow:"arco", area:"zona", bot_id:"id_bot", form:"formulario", item:"articulo", shift:"turno", resign:"renunciar", review:"revisar", nick:"apodo", modlog:"canal_registros", status:"estado", number:"numero", sides:"caras", collection:"coleccion", catalog:"catalogo"
 };
 
 const CHOICE_NAMES_ES = {
@@ -167,7 +167,7 @@ const PREFIX_COMMAND_NAMES_ES = {
   ayuda:"help", perfil:"profile", variables:"placeholders", rango:"rank", niveles:"rank", clasificacion:"top", prefijo:"prefix", "subir-archivo":"uploadfile", archivo:"fileurl", moderacion:"mod",
   diario:"daily", saldo:"balance", inventario:"inventory", trabajo:"work", banco:"bank", fabricar:"craft", misiones:"missions", coleccion:"collection", usar:"use",
   minar:"mine", pescar:"fish", recolectar:"gather", tienda:"shop", comprar:"buy",
-  vender:"sell", mercado:"market", "juego-palabras":"wordgame", "abrir-caja":"openbox",
+  vender:"sell", mercado:"market", "juego-palabras":"wordgame", 
   "tiro-arco":"archery", interacciones:"interactions", raza:"race", dado:"roll", latencia:"ping", invitar:"invite", economia:"economy", potenciadores:"boost", mejorar:"upgrade",
   toquecito:"boop", abrazar:"hug", besar:"kiss", acariciar:"pat", acurrucar:"cuddle", bofetada:"slap",
   "tomar-mano":"handhold", morder:"bite", tocar:"poke", saludar:"wave", bailar:"dance",
