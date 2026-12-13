@@ -20,6 +20,7 @@ import {
 } from "discord.js";
 
 import express from "express";
+import { normalizeSpanishCommandInteraction } from "./spanishCommands.js";
 import { mountWebPortal, recordServerBump, recordServerMetric, recordServerRegistration, recordWebsiteVisit } from "./webPortal.js";
 import { closeDatabase } from "./database.js";
 import { flushSocialStorage } from "./socialFeatures.js";
@@ -92,7 +93,7 @@ import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServ
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-0.43.25-public-slash-prefix-interactions-roll-admin-slash-only";
+const BUILD_MARKER = "molly-0.43.27-panel-roles-y-espanol-completo";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set(interactionSlashCommands.map(command => String(command.name)));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -126,48 +127,24 @@ const STATUS_PATH = path.join(__dirname, "status.json");
 
 async function loadStatus() {
     try {
-        const stored = isDatabaseReady() ? await getStoredJson("status.json", null) : null;
-        if (stored && Array.isArray(stored.statuses)) return stored;
         if (!fs.existsSync(STATUS_PATH)) {
-            console.warn("[MOLLY] ⚠️ No existe status.json.");
-
-            return {
-                interval: 30000,
-                statuses: []
-            };
+            console.warn("[MOLLY] No existe status.json.");
+            return { version: 5, language: "es", interval: 25000, statuses: [] };
         }
-
-        const data = fs.readFileSync(
-            STATUS_PATH,
-            "utf8"
-        );
-
-        const status = JSON.parse(data);
-
-        if (!Array.isArray(status.statuses)) {
-            console.warn(
-                "[MOLLY] ⚠️ status.json no contiene una lista válida de estados."
-            );
-
-            return {
-                interval: 30000,
-                statuses: []
-            };
+        const data = JSON.parse(fs.readFileSync(STATUS_PATH, "utf8"));
+        if (!Array.isArray(data.statuses)) throw new Error("status.json no contiene una lista válida de estados.");
+        const stored = isDatabaseReady() ? await getStoredJson("status.json", null) : null;
+        if (stored && Number(stored.version) >= 5 && stored.language === "es" && Array.isArray(stored.statuses)) {
+            return stored;
         }
-
-        return status;
-
+        if (isDatabaseReady()) {
+            await setStoredJson("status.json", data);
+            console.log("[MOLLY][STATUS] Estados anteriores migrados al catálogo en español.");
+        }
+        return data;
     } catch (error) {
-
-        console.error(
-            "[MOLLY] ❌ Error leyendo status.json:",
-            error
-        );
-
-        return {
-            interval: 30000,
-            statuses: []
-        };
+        console.error("[MOLLY] Error leyendo status.json:", error.message);
+        return { version: 5, language: "es", interval: 25000, statuses: [] };
     }
 }
 
@@ -307,18 +284,19 @@ mountWebPortal(app, client);
 
 // Public status exposes only service availability, never secrets or internal diagnostics.
 const PUBLIC_COMMANDS = [
-    { name: "/help", description: "Abre la guía interactiva y explica las funciones de Molly." },
-    { name: "/dashboard", description: "Abre el panel privado con botones y formularios para administrar el servidor." },
-    { name: "/ping", description: "Muestra la latencia de Molly y su conexión con Discord." },
-    { name: "/invite", description: "Genera un enlace para invitar a Molly a un servidor." },
-    { name: "/profile", description: "Consulta el perfil, actividad e información pública de una persona." },
-    { name: "/profile-customize", description: "Personaliza tu perfil con imágenes GIF y vídeos MP4, WebM o MOV mediante enlaces HTTPS." },
-    { name: "/leaderboard", description: "Muestra la clasificación de experiencia del servidor." },
-    { name: "/server-info", description: "Consulta información y estadísticas generales del servidor." },
-    { name: "/register", description: "Añade este servidor al directorio público de Molly Servers." },
-    { name: "/bump", description: "Destaca el servidor en Molly Servers cuando esté disponible." },
-    { name: "/bump-reminder", description: "Consulta cuándo llegará el próximo recordatorio de bump." },
-    { name: "/upload-file", description: "Guarda imágenes, GIF, vídeos y documentos adjuntos y devuelve un enlace público de Discord." }
+    { name: "/ayuda", description: "Abre la guía de comandos y explica las funciones de Molly." },
+    { name: "/panel", description: "Abre el panel privado para administrar Molly en este servidor." },
+    { name: "/latencia", description: "Muestra la latencia de Molly y su conexión con Discord." },
+    { name: "/invitar", description: "Genera un enlace para invitar a Molly a un servidor." },
+    { name: "/perfil", description: "Consulta el perfil, la actividad y la información pública de una persona." },
+    { name: "/personalizar-perfil", description: "Personaliza tu perfil con imágenes GIF y vídeos mediante enlaces HTTPS." },
+    { name: "/clasificacion", description: "Muestra la clasificación de experiencia del servidor." },
+    { name: "/info-servidor", description: "Consulta información y estadísticas generales del servidor." },
+    { name: "/registrar", description: "Añade este servidor al directorio público de Molly Servers." },
+    { name: "/destacar-servidor", description: "Destaca el servidor en Molly Servers." },
+    { name: "/recordatorio-bump", description: "Consulta cuándo llegará el próximo recordatorio para destacar el servidor." },
+    { name: "/subir-archivo", description: "Guarda imágenes, GIF, vídeos y documentos adjuntos y devuelve un enlace público de Discord." }
+
 ];
 
 app.get("/api/public-status", (_req, res) => {
@@ -775,6 +753,7 @@ client.on(
     async interaction => {
 
         try {
+            if (interaction.isChatInputCommand() || interaction.isAutocomplete()) normalizeSpanishCommandInteraction(interaction);
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_mod") { await openModerationPanel(interaction); return; }
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_embed") { await openEmbedBuilderFromDashboard(interaction); return; }
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_counters") { await openServerToolsDashboardPanel(interaction, "counters"); return; }
