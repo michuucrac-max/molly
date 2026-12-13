@@ -253,27 +253,69 @@ function shopEmbedFor(category="all"){
  if(listed.length>25)description+="\n\nSelecciona una categoría para ver artículos adicionales en el menú.";
  return {embed:embed("🏪 Tienda de Molly · "+ITEM_CATEGORY_LABELS[selected],description.slice(0,3900)),listed,category:selected};
 }
+function economyCloseRow(userId){
+ return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ:"+userId+":close:x").setLabel("Cerrar").setStyle(ButtonStyle.Secondary));
+}
 function shopComponentsFor(userId,category="all"){
  const listing=shopEmbedFor(category);
  const categories=Object.entries(ITEM_CATEGORY_LABELS).map(([value,label])=>({label,value,default:value===listing.category}));
- const rows=[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
-  .setCustomId("econ:"+userId+":shopcategory:select")
-  .setPlaceholder("Selecciona una categoría")
-  .addOptions(categories))];
+ const rows=[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("econ:"+userId+":shopcategory:select").setPlaceholder("Selecciona una categoría").addOptions(categories))];
  const options=listing.listed.slice(0,25).map(([id,item])=>({label:String(item.name).slice(0,100),value:id,description:(fmt(item.price)+" Bolts · "+item.rarity).slice(0,100)}));
- if(options.length)rows.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
-  .setCustomId("econ:"+userId+":buy:select")
-  .setPlaceholder("Selecciona un artículo para comprar")
-  .addOptions(options)));
+ if(options.length)rows.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("econ:"+userId+":buy:select").setPlaceholder("Selecciona un artículo para comprar").addOptions(options)));
+ rows.push(economyCloseRow(userId));
  return rows;
 }
 function sellComponentsFor(userId,u,filterId=null){
  const available=stacks(u).filter(stack=>items[stack.id]?.sell>0&&(!filterId||stack.id===filterId));
  const options=available.slice(0,25).map(stack=>({label:(items[stack.id].name+" ×"+stack.amount).slice(0,100),value:stack.id+":"+stack.condition,description:(conditionName(stack.condition)+" · "+fmt(price(items[stack.id].sell,stack.condition))+" Bolts").slice(0,100)}));
- return options.length?[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
-  .setCustomId("econ:"+userId+":sell:select")
-  .setPlaceholder("Selecciona el objeto que quieres vender")
-  .addOptions(options))]:[];
+ const rows=options.length?[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("econ:"+userId+":sell:select").setPlaceholder("Selecciona el objeto que quieres vender").addOptions(options))]:[];
+ rows.push(economyCloseRow(userId));return rows;
+}
+const JOB_CATEGORIES={
+ home:{label:"Hogar y naturaleza",description:"Trabajos de cuidado, orden y plantas.",emoji:"🌿",jobs:["maid","gardener"]},
+ crafts:{label:"Oficios y creación",description:"Trabajos manuales y de confección.",emoji:"🛠️",jobs:["blacksmith","tailor"]},
+ service:{label:"Atención y cultura",description:"Preparación, atención y organización.",emoji:"☕",jobs:["baker","barista","librarian"]},
+ logistics:{label:"Comercio y entregas",description:"Atención floral y reparto de encargos.",emoji:"📦",jobs:["courier","florist"]}
+};
+const JOB_CATALOG={
+ maid:{name:"Doncella",emoji:"🧹",category:"home",description:"Orden y limpieza",pay:120,risk:"Bajo"},
+ gardener:{name:"Jardinero",emoji:"🌱",category:"home",description:"Cultivos y cuidado de plantas",pay:130,risk:"Bajo"},
+ blacksmith:{name:"Herrero",emoji:"🔨",category:"crafts",description:"Forja y revisión de piezas",pay:190,risk:"Alto"},
+ tailor:{name:"Sastre",emoji:"🧵",category:"crafts",description:"Patrones, confección y acabados",pay:165,risk:"Medio"},
+ baker:{name:"Panadero",emoji:"🥐",category:"service",description:"Recetas y preparación de pedidos",pay:145,risk:"Bajo"},
+ barista:{name:"Barista",emoji:"☕",category:"service",description:"Bebidas y atención de pedidos",pay:150,risk:"Medio"},
+ librarian:{name:"Bibliotecario",emoji:"📚",category:"service",description:"Catálogo y organización de libros",pay:140,risk:"Bajo"},
+ courier:{name:"Mensajero",emoji:"📮",category:"logistics",description:"Clasificación y entrega de paquetes",pay:175,risk:"Medio"},
+ florist:{name:"Florista",emoji:"💐",category:"logistics",description:"Ramos y preparación de encargos",pay:155,risk:"Bajo"}
+};
+const JOB_CATEGORY_ALIASES={hogar:"home",naturaleza:"home",oficios:"crafts",artesania:"crafts","artesanía":"crafts",servicios:"service",cultura:"service",comercio:"logistics",entregas:"logistics",logistica:"logistics","logística":"logistics"};
+function normalizeJobCategory(value){const key=String(value||"").trim().toLowerCase();return JOB_CATEGORY_ALIASES[key]||key;}
+function workCategoryMenu(userId,category=null){
+ const selected=normalizeJobCategory(category),categories=Object.entries(JOB_CATEGORIES);
+ if(!JOB_CATEGORIES[selected]){
+  const description=categories.map(([id,x])=>x.emoji+" **"+x.label+"** — "+x.description+" ("+x.jobs.length+" puestos)").join("\n");
+  return {embeds:[embed("🧰 Bolsa de empleo · Categorías","Elige una categoría para consultar sus puestos.\n\n"+description+"\n\nCada categoría muestra únicamente los trabajos que pertenecen a ella.")],
+   components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("econ:"+userId+":workcategory:select").setPlaceholder("Selecciona una categoría de trabajo").addOptions(categories.map(([id,x])=>({label:x.label,value:id,description:x.description.slice(0,100)})))),economyCloseRow(userId)]};
+ }
+ const group=JOB_CATEGORIES[selected];
+ const jobOptions=group.jobs.map(id=>{const job=JOB_CATALOG[id];return {label:(job.emoji+" "+job.name).slice(0,100),value:id,description:(job.description+" · "+fmt(job.pay)+" Bolts · riesgo "+job.risk).slice(0,100)};});
+ const list=group.jobs.map(id=>{const job=JOB_CATALOG[id];return job.emoji+" **"+job.name+"** — "+job.description+"\nPaga fija: **"+fmt(job.pay)+" Bolts** · Riesgo: **"+job.risk+"**";}).join("\n\n");
+ return {embeds:[embed(group.emoji+" "+group.label,list+"\n\nSelecciona un puesto en el menú para solicitarlo. Solo puedes mantener un empleo activo.")],
+  components:[
+   new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("econ:"+userId+":workapply:select").setPlaceholder("Selecciona un puesto para solicitarlo").addOptions(jobOptions)),
+   new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("econ:"+userId+":workcategory:select").setPlaceholder("Cambiar de categoría").addOptions(categories.map(([id,x])=>({label:x.label,value:id,default:id===selected})))),
+   economyCloseRow(userId)
+  ]};
+}
+function applyForJob(u,id){
+ const job=JOB_CATALOG[id];
+ if(!job)return {ok:false,title:"Puesto no disponible",message:"Selecciona un trabajo de una de las categorías de la bolsa de empleo."};
+ const now=Date.now();
+ if(u.job&&now-Number(u.job.lastShiftAt||u.job.hiredAt||now)>=72*60*60*1000){u.job=null;u.jobExpired=true;}
+ if(u.job)return {ok:false,title:"Ya tienes un empleo",message:"Actualmente trabajas como **"+(JOB_CATALOG[u.job.id]?.name||u.job.id)+"**. Renuncia antes de solicitar otro."};
+ if(now<(Number(u.jobReapplyAt)||0))return {ok:false,title:"Periodo de espera",message:"Podrás solicitar otro empleo <t:"+Math.ceil(u.jobReapplyAt/1000)+":R>."};
+ u.job={id,hiredAt:now,lastShiftAt:now,shifts:0,combo:0};u.jobExpired=false;
+ return {ok:true,title:"¡Contratación confirmada!",message:"Ahora trabajas como "+job.emoji+" **"+job.name+"**.\nPaga fija: **"+fmt(job.pay)+" Bolts** por turno · Riesgo: **"+job.risk+"**.\nCompleta turnos con m;trabajo turno."};
 }
 
 function cooldown(u,k){const base=k==="work"?2400000:(config.cooldowns[k]||600000),mods=getRaceModifiers(u.userId);const reduction=k==="work"?mods.cooldownReductionMs:(mods.cooldownReductionByActivity?.[k]||0);const ms=Math.max(60000,base-reduction);return Math.max(0,ms-(Date.now()-(u.cooldowns[k]||0)));}
@@ -388,8 +430,8 @@ export async function handleEconomySlash(i){
  if(i.commandName==="work"){
   const u=user(g,i.user.id),sub=i.options.getSubcommand(),jobs={maid:"Doncella",blacksmith:"Herrero",baker:"Panadero",gardener:"Jardinero",courier:"Mensajero",barista:"Barista",librarian:"Bibliotecario",tailor:"Sastre",florist:"Florista"},now=Date.now();const details={maid:{pay:120,risk:"Bajo"},blacksmith:{pay:190,risk:"Alto"},baker:{pay:145,risk:"Bajo"},gardener:{pay:130,risk:"Bajo"},courier:{pay:175,risk:"Medio"},barista:{pay:150,risk:"Medio"},librarian:{pay:140,risk:"Bajo"},tailor:{pay:165,risk:"Medio"},florist:{pay:155,risk:"Bajo"}};
   if(u.job&&now-Number(u.job.lastShiftAt||u.job.hiredAt||now)>=72*60*60*1000){u.job=null;u.jobExpired=true;}
-  if(sub==="list")await i.reply({embeds:[embed("🧰 Bolsa de empleo",Object.entries(jobs).map(([id,name])=>"• **"+name+"** · "+id+" — "+({maid:"orden y limpieza",blacksmith:"forja y revisión de piezas",baker:"recetas y pedidos",gardener:"cultivos y cuidado de plantas",courier:"clasificar y entregar paquetes",barista:"preparar bebidas y atender pedidos",librarian:"catalogar y organizar libros",tailor:"preparar patrones y revisar prendas",florist:"armar ramos y preparar encargos"})[id]+" · paga fija **"+details[id].pay+"** monedas · riesgo "+details[id].risk).join("\n")+"\n\nCada turno tiene 40 minutos de enfriamiento. Un combo aumenta la bonificación. Renuncia con /work resign; luego espera 12 horas para elegir otro empleo.")],ephemeral});
-  else if(sub==="apply"){const id=i.options.getString("job");if(u.job)await i.reply({content:"Ya tienes el puesto de **"+(jobs[u.job.id]||u.job.id)+"**. No puedes tener dos empleos a la vez.",ephemeral});else if(now<u.jobReapplyAt)await i.reply({content:"⏳ Podrás elegir otro empleo <t:"+Math.ceil(u.jobReapplyAt/1000)+":R>.",ephemeral});else{u.job={id,hiredAt:now,lastShiftAt:now,shifts:0,combo:0};u.jobExpired=false;await save();await i.reply({embeds:[embed("🎉 ¡Contratación confirmada!","Ahora trabajas como **"+jobs[id]+"**. Paga fija: **"+details[id].pay+" monedas** por turno. Riesgo: **"+details[id].risk+"**. Completa turnos con /work shift.")]});}}
+  if(sub==="list")await i.reply({...workCategoryMenu(i.user.id),ephemeral});
+  else if(sub==="apply"){const result=applyForJob(u,i.options.getString("job"));if(result.ok)await save();await i.reply({embeds:[embed(result.title,result.message)],ephemeral});}
   else if(sub==="resign"){if(!u.job)await i.reply({content:"No tienes un empleo activo.",ephemeral});else{const oldJob=jobs[u.job.id]||u.job.id;u.job=null;u.jobExpired=false;u.jobReapplyAt=now+12*60*60*1000;await save();await i.reply({embeds:[embed("📨 Renuncia registrada","Has renunciado a **"+oldJob+"**. Podrás solicitar otro empleo <t:"+Math.ceil(u.jobReapplyAt/1000)+":R>.")]});}}
   else if(sub==="shift"){if(!u.job)await i.reply({content:u.jobExpired?"Tu empleo anterior terminó por inactividad. Puedes solicitar otro con /work apply.":"Todavía no tienes empleo. Consulta /work list y solicita uno con /work apply.",ephemeral});else if(cooldown(u,"work"))await i.reply({content:"⏳ Tu próximo turno estará disponible <t:"+Math.ceil((now+cooldown(u,"work"))/1000)+":R>.",ephemeral});else{const pools={maid:["sealed_letter","blue_flower","honey_bread"],blacksmith:["iron_ingot","silver_ore"],baker:["honey_bread","sealed_letter"],gardener:["blue_flower","forest_herb"],courier:["sealed_letter","parcel"],barista:["honey_bread","river_fish"],librarian:["sealed_letter","starlight_relic"],tailor:["parcel","blue_flower"],florist:["blue_flower","forest_herb"]};const ss=start(g,i.user.id,"work","🧰 Turno · "+jobs[u.job.id],"Completa las tareas de tu puesto para cobrar tu jornada.",pools[u.job.id]||pools.maid,jobChallenges[u.job.id]||jobChallenges.maid);await i.reply({embeds:[sessionEmbed(ss)],components:challengeRows(i.user.id,ss)});}}
   await save();return true;
@@ -448,12 +490,8 @@ export async function handleEconomySlash(i){
  else if(n==="openbox"){const id=["mystery_crate","supply_crate"].find(k=>count(u,k)>0);if(!id)await i.reply({content:"No tenés cajas para abrir. Conseguí alguna haciendo actividades.",ephemeral});else{take(u,id,"normal");const pool=["lucky_charm","moonstone","silver_ore","golden_koi","forest_herb","iron_ingot","sealed_letter","starlight_relic","cracked_crown"];const found=pool[Math.random()<.02?8:Math.floor(Math.random()*pool.length)];await i.reply({embeds:[embed("🎁 ¡Caja abierta!","Abriste "+items[id].emoji+" **"+items[id].name+"** y encontraste "+reward(u,found)+".")]});}}
  else if(n==="wordgame"){const q=[{question:"¿Qué palabra se forma con L O M A?",options:["MALO","LOMA","AMOR"],correct:1},{question:"¿Cuál es un anagrama de ROMA?",options:["AMOR","MESA","LUNA"],correct:0}][Math.floor(Math.random()*2)];const ss=start(g,uid,"wordgame","🔤 Juego de palabras","Elegí la respuesta correcta.",[],[q]);await i.reply({embeds:[sessionEmbed(ss)],components:challengeRows(uid,ss)});}
  else if(n==="shop"){
-  const requested=i.options.getString("category")||"all",category=ITEM_CATEGORY_LABELS[requested]?requested:"all";
-  const listed=Object.entries(items).filter(([id,item])=>Number(item.price)>0&&(category==="all"||economyItemCategory(id)===category));
-  const opts=listed.slice(0,25).map(([id,item])=>({label:item.name.slice(0,100),value:id,description:(fmt(item.price)+" Bolts · "+item.rarity).slice(0,100)}));
-  const details=listed.map(([id,item])=>item.emoji+" **"+item.name+"** — "+fmt(item.price)+" Bolts · "+item.rarity+"\n"+item.description).join("\n\n").slice(0,3900);
-  const components=opts.length?[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("econ:"+uid+":buy:select").setPlaceholder("Selecciona un objeto").addOptions(opts))]:[];
-  await i.reply({embeds:[embed("🏪 Tienda de Molly · "+ITEM_CATEGORY_LABELS[category],details||"No hay artículos en esta categoría.")],components,ephemeral});
+  const listing=shopEmbedFor(i.options.getString("category")||"all");
+  await i.reply({embeds:[listing.embed],components:shopComponentsFor(uid,listing.category),ephemeral});
  }
  else if(n==="buy"){const id=i.options.getString("item"),it=items[id];if(!it||!it.price||u.coins<it.price)await i.reply({content:"No puedes comprarlo o no tienes suficientes monedas.",ephemeral});else{u.coins-=it.price;add(u,id);await i.reply({embeds:[embed("🛍️ Compra realizada","Compraste **"+it.name+"** por "+fmt(it.price)+" monedas.")]});}}
  else if(n==="work"||n==="mine"||n==="fish"||n==="gather"||n==="archery"){
@@ -528,11 +566,11 @@ export async function handleEconomyPrefix(message,command,args=[]){
   else if(command==="work"){
   const sub=(args[0]||"").toLowerCase(),id=(args[1]||"").toLowerCase(),jobs={maid:"Doncella",blacksmith:"Herrero",baker:"Panadero",gardener:"Jardinero",courier:"Mensajero",barista:"Barista",librarian:"Bibliotecario",tailor:"Sastre",florist:"Florista"},now=Date.now(),details={maid:{pay:120,risk:"Bajo"},blacksmith:{pay:190,risk:"Alto"},baker:{pay:145,risk:"Bajo"},gardener:{pay:130,risk:"Bajo"},courier:{pay:175,risk:"Medio"},barista:{pay:150,risk:"Medio"},librarian:{pay:140,risk:"Bajo"},tailor:{pay:165,risk:"Medio"},florist:{pay:155,risk:"Bajo"}};
   if(u.job&&now-Number(u.job.lastShiftAt||u.job.hiredAt||now)>=72*60*60*1000){u.job=null;u.jobExpired=true;}
-  if(sub==="list")await send("🧰 **Empleos disponibles**\n"+Object.entries(jobs).map(([key,name])=>"• **"+({maid:"doncella",blacksmith:"herrero",baker:"panadero",gardener:"jardinero",courier:"mensajero",barista:"barista",librarian:"bibliotecario",tailor:"sastre",florist:"florista"})[key]+"** — "+name+" · "+({maid:"orden y limpieza",blacksmith:"forja",baker:"recetas",gardener:"cultivos",courier:"entregas",barista:"bebidas y pedidos",librarian:"catálogo y libros",tailor:"patrones y prendas",florist:"ramos y encargos"})[key]+" · paga "+details[key].pay+" monedas · riesgo "+details[key].risk).join("\n")+"\n\nTurnos cada 40 minutos. Combo de aciertos: hasta +25%. Renuncia con m;trabajo renunciar; espera 12 horas para volver a elegir.");
-  else if(sub==="apply"){if(!jobs[id])await send("Indica un puesto válido: "+Object.values({maid:"doncella",blacksmith:"herrero",baker:"panadero",gardener:"jardinero",courier:"mensajero",barista:"barista",librarian:"bibliotecario",tailor:"sastre",florist:"florista"}).join(", ")+". Usa m;trabajo listar.");else if(u.job)await send("Ya tienes el empleo de **"+jobs[u.job.id]+"**. No puedes tener dos empleos a la vez.");else if(now<u.jobReapplyAt)await send("⏳ Podrás elegir otro empleo <t:"+Math.ceil(u.jobReapplyAt/1000)+":R>.");else{u.job={id,hiredAt:now,lastShiftAt:now,shifts:0,combo:0};u.jobExpired=false;await send("🎉 ¡Contratación confirmada! **"+jobs[id]+"** · paga fija "+details[id].pay+" monedas · riesgo "+details[id].risk+".");}}
+  if(sub==="list"){const view=workCategoryMenu(uid,args[1]);await send(view);}
+  else if(sub==="apply"){const result=applyForJob(u,id);if(result.ok)await save();await send({embeds:[embed(result.title,result.message)],components:[economyCloseRow(uid)]});}
   else if(sub==="resign"){if(!u.job)await send("No tienes un empleo activo.");else{const old=jobs[u.job.id]||u.job.id;u.job=null;u.jobExpired=false;u.jobReapplyAt=now+12*60*60*1000;await send("📨 Renunciaste a **"+old+"**. Podrás elegir otro empleo <t:"+Math.ceil(u.jobReapplyAt/1000)+":R>.");}}
   else if(sub==="shift"){if(!u.job)await send(u.jobExpired?"Tu empleo anterior terminó por inactividad. Puedes solicitar otro con m;trabajo solicitar PUESTO.":"No tienes empleo. Consulta m;trabajo listar y solicita uno con m;trabajo solicitar PUESTO.");else if(cooldown(u,"work"))await send("⏳ Tu próximo turno estará disponible en "+Math.ceil(cooldown(u,"work")/60000)+" minutos.");else{const pools={maid:["sealed_letter","blue_flower","honey_bread"],blacksmith:["iron_ingot","silver_ore"],baker:["honey_bread","sealed_letter"],gardener:["blue_flower","forest_herb"],courier:["sealed_letter","parcel"],barista:["honey_bread","river_fish"],librarian:["sealed_letter","starlight_relic"],tailor:["parcel","blue_flower"],florist:["blue_flower","forest_herb"]};const ss=start(g,uid,"work","🧰 Turno · "+jobs[u.job.id],"Completa las tareas de tu puesto para cobrar tu jornada.",pools[u.job.id]||pools.maid,jobChallenges[u.job.id]||jobChallenges.maid);await send({embeds:[sessionEmbed(ss)],components:challengeRows(uid,ss)});}}
-  else await send("Usa **m;trabajo listar**, **m;trabajo solicitar PUESTO**, **m;trabajo turno** o **m;trabajo renunciar**.");
+  else await send({embeds:[embed("🧰 Bolsa de empleo","Consulta los puestos por categoría con m;trabajo listar, solicita uno con m;trabajo solicitar PUESTO, realiza turnos con m;trabajo turno o renuncia con m;trabajo renunciar.")],components:[economyCloseRow(uid)]});
  }
  else if(command==="openbox"){const box=["mystery_crate","supply_crate"].find(id=>count(u,id)>0);if(!box)await send("No tenés cajas para abrir. Conseguí alguna haciendo actividades.");else{take(u,box,"normal");const pool=["lucky_charm","moonstone","silver_ore","golden_koi","forest_herb","iron_ingot","sealed_letter","starlight_relic","cracked_crown"];const found=pool[Math.random()<0.02?8:Math.floor(Math.random()*pool.length)];await send({embeds:[embed("🎁 ¡Caja abierta!","Abriste "+items[box].name+" y encontraste "+reward(u,found)+".")]});}}
  else if(["wordgame","word"].includes(command)){const q={question:"¿Cuál es un anagrama de ROMA?",options:["AMOR","MESA","LUNA"],correct:0};const ss=start(g,uid,"wordgame","🔤 Juego de palabras","Elegí la respuesta correcta. Tenés "+(config.guilds?.[g]?.attempts||3)+" intentos.",[],[q]);await send({embeds:[sessionEmbed(ss)],components:challengeRows(uid,ss)});}
@@ -616,12 +654,23 @@ export async function handleEconomyComponent(i){
    await i.update({embeds:[listing.embed],components:shopComponentsFor(uid,listing.category)});
    return true;
   }
+  if(action==="workcategory"){
+   const view=workCategoryMenu(uid,val);
+   await i.update({embeds:view.embeds,components:view.components});
+   return true;
+  }
+  if(action==="workapply"){
+   const result=applyForJob(u,val);
+   if(result.ok)await save();
+   await i.update({embeds:[embed(result.title,result.message)],components:[economyCloseRow(uid)]});
+   return true;
+  }
   if(action==="buy"){const it=items[val];if(!it||!it.price||u.coins<it.price){await i.reply({content:"No puedes comprarlo o te faltan monedas.",ephemeral});return true;}u.coins-=it.price;add(u,val);await i.update({embeds:[embed("🛍️ Compra realizada","Compraste **"+it.name+"**.")],components:[]});}
   else if(action==="sell"){const [id,c]=val.split(":");if(c==="cursed"&&Math.random()<.45){await i.update({embeds:[embed("🧤 Oferta rechazada","«No, gracias. Esa pieza trae mala suerte».")],components:[]});return true;}if(!take(u,id,c)){await i.reply({content:"Ese objeto ya no está disponible.",ephemeral});return true;}const v=price(items[id].sell,c);u.coins+=v;u.stats.sold++;recordMissionProgress(u,"sell",1);await i.update({embeds:[embed("🤝 Trato cerrado",merchantComment(id,c)+"\nCompra "+items[id].name+conditionName(c)+" por **"+fmt(v)+" monedas**.")] ,components:[]});}
   else if(action==="blackmarket"){const m=serverState?.market,it=items[val],v=blackMarketPrice(val);if(!m||m.endsAt<Date.now()||!m.stock.includes(val)){await i.reply({content:"El vendedor ya se marchó o agotó ese objeto.",ephemeral});return true;}if(u.coins<v){await i.reply({content:"No tienes suficientes monedas.",ephemeral});return true;}u.coins-=v;add(u,val);m.stock=m.stock.filter(x=>x!==val);await i.update({embeds:[embed("🌑 Compra especial","Conseguiste **"+it.name+"** por "+fmt(v)+" monedas.")] ,components:[]});}
   await save();return true;
  }
- if(i.isButton()&&action==="bagexit"){await i.deferUpdate();await i.message.delete().catch(()=>i.editReply({content:"🎒 Bolsa cerrada.",embeds:[],components:[]}).catch(()=>{}));return true;}
+ if(i.isButton()&&(action==="close"||action==="bagexit")){await i.deferUpdate();await i.message.delete().catch(()=>i.editReply({content:action==="bagexit"?"🎒 Bolsa cerrada.":"Menú cerrado.",embeds:[],components:[]}).catch(()=>{}));return true;}
  if(i.isButton()&&action==="step"){
   const sessionKey=(i.guildId||"dm")+":"+uid;const s=sessions.get(sessionKey);if(!s||Date.now()-s.createdAt>180000){sessions.delete(sessionKey);await i.reply({content:"La actividad expiró. Iniciá otra.",ephemeral});return true;}
   if(s.challenge){const q=s.challenge[s.step];if(value===String.fromCharCode(97+q.correct))s.score++;else s.lives--;s.step++;if(s.lives<=0){sessions.delete((i.guildId||"dm")+":"+uid);if(s.type==="work"&&u.job)u.job.combo=0;if(s.type!=="wordgame"){setCooldown(u,s.type);await save();}await i.update({embeds:[embed("💤 Se terminaron los intentos","No llegaste a completar el desafío. ¡Podés volver a probar!")],components:[]});return true;}if(s.step<s.challenge.length){await i.update({embeds:[sessionEmbed(s)],components:challengeRows(uid,s)});return true;}sessions.delete((i.guildId||"dm")+":"+uid);if(s.score<(s.type==="wordgame"?1:2)){if(s.type==="work"&&u.job)u.job.combo=0;if(s.type!=="wordgame"){setCooldown(u,s.type);await save();}await i.update({embeds:[embed("🔤 Casi","No conseguiste la respuesta correcta. ¡A la próxima!")],components:[]});return true;}if(s.type==="wordgame"){await i.update({embeds:[embed("🎉 ¡Correcto!","¡Bien ahí! Resolviste el juego de palabras.")],components:[]});return true;}}
