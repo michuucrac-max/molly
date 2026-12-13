@@ -715,5 +715,9 @@
   "0.43.23": {
     "title": "Creador de embeds con menú y guardado corregido",
     "description": "• /embed create ahora abre un editor interactivo con vista previa y menú seleccionable para editar título, descripción, color, autor, icono, miniatura, imagen y pie.\\n• Se separan las acciones Guardar plantilla y Publicar embed: guardar conserva la plantilla en la biblioteca del servidor y confirma la escritura en el almacenamiento; publicar envía el embed al canal donde se abrió el creador.\\n• Se corrige la sesión del creador: el borrador ahora se registra al abrir /embed create y desde el acceso del dashboard, evitando que los botones indiquen que la sesión venció.\\n• Los errores de permisos al publicar se notifican sin cerrar ni perder el borrador."
+  },
+  "0.43.24": {
+    "title": "Interacciones y gestión de roles con prefijo",
+    "description": "• Las interacciones sociales pasan a comandos con prefijo: m;pat, m;hug, m;kiss, m;cuddle, m;wave y el resto de acciones disponibles.\\n• Para interactuar con otra persona, responde a uno de sus mensajes con el comando; Molly usa automáticamente al autor de ese mensaje como destinatario y publica la interacción como respuesta al mensaje original.\\n• m;cry, m;sleep, m;happy y m;confused siguen siendo acciones personales y no requieren responder a otro mensaje.\\n• Se incorpora m;interactions para consultar estadísticas y m;roles add/remove para gestionar roles con permiso Gestionar roles, menciones y comprobaciones de jerarquía.\\n• Los comandos Slash individuales de interacción dejan de publicarse; se mantienen /interactions y /wedding."
   }
 }
