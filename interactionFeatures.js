@@ -76,7 +76,7 @@ const ACTION_VERBS = {
  carry:"lleva en brazos a", feed:"le da comida a", shrug:"se encoge de hombros junto a", facepalm:"hace un gesto de vergüenza ajena por",
  stare:"mira fijamente a", handshake:"le da la mano a", fistbump:"choca los puños con",
  nuzzle:"roza la nariz con", pout:"hace un puchero junto a", nod:"asiente a", clap:"aplaude con",
- happy:"está feliz junto a", confused:"está confundido junto a", scared:"está asustado junto a", sleep:"se va a dormir junto a"
+ happy:"está feliz", confused:"está confundido", scared:"está asustado", sleep:"se va a dormir"
 };
 for (const [key,[label]] of Object.entries(ACTION_DEFINITIONS)) {
  const entry=catalog.actions[key] ||= {label,links:[]};
@@ -494,7 +494,7 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
     new ButtonBuilder().setCustomId("molly_wedding:accept:"+id).setLabel("Aceptar").setStyle(ButtonStyle.Success),
     new ButtonBuilder().setCustomId("molly_wedding:decline:"+id).setLabel("Rechazar").setStyle(ButtonStyle.Secondary)
    );
-   await message.reply({content:"💍 **"+userDisplayName(message.author)+"** sent a proposal to **"+userDisplayName(target)+"**. Only that person can respond.",components:[row],allowedMentions:{parse:[]}});
+   await message.reply({content:"💍 **"+userDisplayName(message.author)+"** sent a proposal to **"+userDisplayName(target)+"**. Solo esa persona puede responder.",components:[row],allowedMentions:{parse:[]}});
    return true;
   }
   if(["accept","decline","aceptar","rechazar"].includes(sub)){
