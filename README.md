@@ -2,7 +2,7 @@
 
 **Versión actual: 0.43.32**
 
-Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. Su interfaz y sus comandos publicados están en español. La configuración se organiza en un único dashboard y accesos directos mediante `/set`.
+Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. Su interfaz y sus comandos publicados están en español. La configuración de Discord utiliza comandos Slash independientes por función; el dashboard web sigue disponible para administrar el servidor.
 
 ## Administración en Discord
 
@@ -42,7 +42,7 @@ El comando `/moderacion` ofrece las acciones de moderación. Los comandos admini
 
 ## Comunidad, herramientas y soporte
 
-La categoría Comunidad y sus accesos de `/set` configuran bienvenida pública y privada, despedidas, boosts, registros, formularios, invitaciones y sorteos. `/probar-comunidad` permite enviar una prueba de un evento.
+Los comandos `/configurar-bienvenida`, `/configurar-despedida`, `/configurar-bienvenida-privada`, `/configurar-boosts`, `/configurar-registros` y `/ajustes-sorteos` configuran las funciones de comunidad. `/probar-comunidad` permite enviar una prueba de un evento. `/probar-comunidad` permite enviar una prueba de un evento.
 
 En Herramientas, `/ajustes-herramientas` abre el acceso al creador de embeds, contadores, juego de conteo y autorreacciones. Los comandos disponibles incluyen `/crear-embed`, `/autorreaccion`, `/contador`, `/conteo` y `/voz`.
 
