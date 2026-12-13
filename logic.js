@@ -1300,7 +1300,7 @@ export async function handleCommand(
 
     if (normalized === "invite" || normalized === "invitar") {
         const installUrl = "https://discord.com/oauth2/authorize?client_id=" + message.client.user.id;
-        await message.reply("**Instalar Molly**\\nElige en Discord si quieres añadir Molly a un servidor o a tu cuenta:\\n" + installUrl);
+        await message.reply("**Instalar Molly**\nElige en Discord si quieres añadir Molly a un servidor o a tu cuenta:\n" + installUrl);
         return;
     }
 
