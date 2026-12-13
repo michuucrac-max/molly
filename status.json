@@ -1,26 +1,23 @@
 {
-  "version": 3,
+  "version": 5,
+  "language": "es",
   "interval": 25000,
   "statuses": [
     {
       "type": "Watching",
-      "text": "la guía de Molly: usá /help para descubrir sus funciones"
+      "text": "la guía de Molly: usa /ayuda para descubrir mis funciones"
     },
     {
       "type": "Playing",
-      "text": "con /hug, /wave y otras interacciones sociales"
+      "text": "con /abrazar, /saludar y otras interacciones"
     },
     {
       "type": "Watching",
-      "text": "tu comunidad desde el panel /dashboard"
+      "text": "tu comunidad desde el /panel de administración"
     },
     {
       "type": "Playing",
-      "text": "con perfiles: probá /profile y personalizá el tuyo en la web"
-    },
-    {
-      "type": "Watching",
-      "text": "la clasificación de experiencia: /leaderboard"
+      "text": "con /perfil y /clasificacion para ver tu progreso"
     },
     {
       "type": "Listening",
@@ -28,179 +25,35 @@
     },
     {
       "type": "Playing",
-      "text": "con /ping para consultar mi latencia"
+      "text": "con /latencia para consultar mi conexión"
     },
     {
       "type": "Watching",
-      "text": "los servidores de la comunidad en Molly Servers"
+      "text": "las comunidades del directorio Molly Servers"
     },
     {
       "type": "Playing",
-      "text": "con m;help: la guía rápida de comandos"
+      "text": "con m;abrazar para responder a un mensaje"
     },
     {
       "type": "Watching",
-      "text": "las novedades y funciones en la web oficial"
-    },
-    {
-      "type": "Watching",
-      "text": "Molly's guide: use /help to discover what I can do"
+      "text": "las novedades y funciones de Molly"
     },
     {
       "type": "Playing",
-      "text": "with /hug, /wave and other social interactions"
+      "text": "con /roles para gestionar los roles del servidor"
     },
     {
       "type": "Watching",
-      "text": "your community through the /dashboard"
+      "text": "la configuración de seguridad y moderación"
     },
     {
       "type": "Playing",
-      "text": "with profiles: try /profile and customise your page"
+      "text": "con /interacciones para consultar tus estadísticas"
     },
     {
       "type": "Watching",
-      "text": "the community experience leaderboard: /leaderboard"
-    },
-    {
-      "type": "Listening",
-      "text": "to ideas and suggestions from the community"
-    },
-    {
-      "type": "Playing",
-      "text": "with /ping to check my latency"
-    },
-    {
-      "type": "Watching",
-      "text": "communities discoverable through Molly Servers"
-    },
-    {
-      "type": "Playing",
-      "text": "with m;help: a quick guide to prefix commands"
-    },
-    {
-      "type": "Watching",
-      "text": "the latest features on Molly's website"
-    },
-    {
-      "type": "Watching",
-      "text": "/help から Molly の機能ガイドを確認できます"
-    },
-    {
-      "type": "Playing",
-      "text": "/hug や /wave などの交流コマンド"
-    },
-    {
-      "type": "Watching",
-      "text": "/dashboard からコミュニティを管理しています"
-    },
-    {
-      "type": "Playing",
-      "text": "/profile でプロフィールを確認・カスタマイズ"
-    },
-    {
-      "type": "Watching",
-      "text": "/leaderboard のコミュニティランキング"
-    },
-    {
-      "type": "Listening",
-      "text": "コミュニティからのアイデアや提案"
-    },
-    {
-      "type": "Playing",
-      "text": "/ping で応答速度を確認できます"
-    },
-    {
-      "type": "Watching",
-      "text": "Molly Servers のコミュニティ一覧"
-    },
-    {
-      "type": "Playing",
-      "text": "m;help でプレフィックスコマンドを確認"
-    },
-    {
-      "type": "Watching",
-      "text": "Molly のウェブサイトの最新情報"
-    },
-    {
-      "type": "Watching",
-      "text": "使用 /help 查看 Molly 的功能指南"
-    },
-    {
-      "type": "Playing",
-      "text": "使用 /hug、/wave 等社交互动指令"
-    },
-    {
-      "type": "Watching",
-      "text": "通过 /dashboard 管理你的社区"
-    },
-    {
-      "type": "Playing",
-      "text": "使用 /profile 查看并自定义个人资料"
-    },
-    {
-      "type": "Watching",
-      "text": "社区经验排行榜：/leaderboard"
-    },
-    {
-      "type": "Listening",
-      "text": "社区成员的想法与建议"
-    },
-    {
-      "type": "Playing",
-      "text": "使用 /ping 查看我的延迟"
-    },
-    {
-      "type": "Watching",
-      "text": "Molly Servers 中的社区"
-    },
-    {
-      "type": "Playing",
-      "text": "使用 m;help 查看前缀指令指南"
-    },
-    {
-      "type": "Watching",
-      "text": "Molly 网站上的最新功能"
-    },
-    {
-      "type": "Watching",
-      "text": "la guida di Molly: usa /help per scoprire tutte le funzioni"
-    },
-    {
-      "type": "Playing",
-      "text": "con /hug, /wave e altre interazioni sociali"
-    },
-    {
-      "type": "Watching",
-      "text": "la tua community dal pannello /dashboard"
-    },
-    {
-      "type": "Playing",
-      "text": "con i profili: prova /profile e personalizza il tuo"
-    },
-    {
-      "type": "Watching",
-      "text": "la classifica esperienza della community: /leaderboard"
-    },
-    {
-      "type": "Listening",
-      "text": "alle idee e ai suggerimenti della community"
-    },
-    {
-      "type": "Playing",
-      "text": "con /ping per controllare la mia latenza"
-    },
-    {
-      "type": "Watching",
-      "text": "le community su Molly Servers"
-    },
-    {
-      "type": "Playing",
-      "text": "con m;help: la guida ai comandi con prefisso"
-    },
-    {
-      "type": "Watching",
-      "text": "le ultime novità sul sito di Molly"
+      "text": "los roles por reacción, etiqueta y actividad"
     }
   ]
 }
