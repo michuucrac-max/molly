@@ -93,6 +93,8 @@ export const ttsSlashCommands = [
   new SlashCommandBuilder()
     .setName("tts")
     .setDescription("Manage your personal, global text-to-speech preferences.")
+    .setIntegrationTypes(0, 1)
+    .setContexts(0, 1, 2)
     .addSubcommand(s => s.setName("enable").setDescription("Enable your personal TTS trigger."))
     .addSubcommand(s => s.setName("disable").setDescription("Disable your personal TTS trigger."))
     .addSubcommand(s => s.setName("language").setDescription("Choose your TTS language.")
@@ -338,11 +340,6 @@ export async function handleTtsMessage(message) {
 
 export async function handleTtsSlash(i) {
   if (!i.isChatInputCommand() || i.commandName !== "tts") return false;
-  if (!i.guild) {
-    await i.reply({ content: "TTS necesita un servidor y un canal de voz.", ephemeral: true });
-    return true;
-  }
-
   const prefs = settings(i.user.id);
   const action = i.options.getSubcommand();
 
@@ -378,6 +375,10 @@ export async function handleTtsSlash(i) {
     return true;
   }
   if (action === "test") {
+    if (!i.guild) {
+      await i.reply({ content: "Para probar el audio, abre Molly dentro de un servidor y entra a un canal de voz.", ephemeral: true });
+      return true;
+    }
     if (!prefs.enabled) {
       await i.reply({ content: "Primero activa tu TTS con **/tts activar**.", ephemeral: true });
       return true;
