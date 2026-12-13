@@ -831,7 +831,7 @@ client.on(
             }
         };
 
-        if (interaction.isChatInputCommand() && interaction.guildId && interaction.commandName !== "dashboard" &&
+        if (interaction.isChatInputCommand() && interaction.guildId && !["dashboard","set"].includes(interaction.commandName) &&
             !GLOBAL_INTERACTION_COMMAND_NAMES.has(interaction.commandName) &&
             !isSlashCommandEnabled(interaction.guildId, interaction.commandName)) {
             await interaction.reply({ content: "⚙️ Este comando está desactivado en este servidor. Un administrador puede activarlo desde /panel.", ephemeral: true });
@@ -855,7 +855,7 @@ client.on(
             (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() || interaction.isModalSubmit()) &&
             (customId.startsWith("molly_dash_") || (interaction.isButton() && customId.startsWith("molly:embed:")));
         const isDashboardCommand =
-            (interaction.isChatInputCommand() && ["dashboard", "automation", "community", "security", "experience", "server", "tools", "tickets", "economy-dashboard", "security-config", "tag-role", "rankup", "interactionrole", "giveaway"].includes(interaction.commandName) &&
+            (interaction.isChatInputCommand() && ["dashboard", "set", "giveaway"].includes(interaction.commandName) &&
              !(interaction.commandName === "community" && interaction.options.getSubcommand(false)));
 
         if (isDashboardComponent || isDashboardCommand) {
