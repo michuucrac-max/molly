@@ -53,7 +53,7 @@ import {
 } from "./logic.js";
 
 import { handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handleEconomyDashboardInteraction, startEconomyEvents, stopEconomyEvents } from "./economyFeatures.js";
-import { handleTtsMessage, handleTtsPrefix, handleTtsSlash, initializeTts, stopTts } from "./ttsFeatures.js";
+import { handleTtsMessage, handleTtsPrefix, initializeTts, stopTts } from "./ttsFeatures.js";
 import { handleRacePrefix, handleRaceInteraction, initializeRaceStorage } from "./raceFeatures.js";
 import { communityAutomationSlashCommands, handleCommunityAutomationSlash, handleCommunityAutomationMessage, initializeCommunityAutomationStorage } from "./communityAutomationFeatures.js";
 
@@ -96,10 +96,7 @@ const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
 const BUILD_MARKER = "molly-0.43.48-observatory-dashboard-personal-slash";
-const GLOBAL_INTERACTION_COMMAND_NAMES = new Set([
-    "tts",
-    ...interactionSlashCommands.map(command => String(command.name).toLowerCase())
-]);
+const GLOBAL_INTERACTION_COMMAND_NAMES = new Set(interactionSlashCommands.map(command => String(command.name).toLowerCase()));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
 let voiceXpInterval = null;
@@ -923,7 +920,6 @@ client.on(
                 ["autorreactions", handleAutoReactInteraction],
                 ["community-automation", handleCommunityAutomationSlash],
                 ["interactions", handleInteractionFeatures],
-                ["tts", handleTtsSlash],
                 ["community-dashboard", handleDashboardInteraction],
                 ["economy", handleEconomySlash],
                 ["core", handleSlashCommand]
