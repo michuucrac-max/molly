@@ -2303,7 +2303,8 @@ function dashboardEmbed(section = "general", guildId = null) {
     server: ["Servidor y visibilidad", `**Registro del directorio:** /register\n**Ficha pública:** editá la descripción, invitación, etiquetas, categoría y portada desde el dashboard web de Molly.\n**Destacar servidor:** /bump\n**Recordatorio:** /bump-reminder\n\nEl registro y el bump son funciones distintas: registrar crea la ficha pública; hacer bump aumenta su visibilidad.`],
     community: ["Comunidad", (() => { const e=guildSettings("guildEvents",guildId); return "🌷 **Bienvenida:** "+(e.welcomeChannelId?"<#"+e.welcomeChannelId+">":"sin configurar")+" · Modalidad: "+({public:"Pública",private:"Privada",both:"Ambas"}[e.welcomeMode||"public"])+" · Rol: "+(e.welcomeRoleId?"<@&"+e.welcomeRoleId+">":"ninguno")+"\n**Despedida:** "+(e.goodbyeChannelId?"<#"+e.goodbyeChannelId+">":"sin configurar")+" · Rol: "+(e.goodbyeRoleId?"<@&"+e.goodbyeRoleId+">":"ninguno")+"\n**Boost:** "+(e.boostChannelId?"<#"+e.boostChannelId+">":"sin configurar")+" · Rol: "+(e.boostRoleId?"<@&"+e.boostRoleId+">":"ninguno")+"\n**Logs:** "+(e.logChannelId?"<#"+e.logChannelId+">":"sin configurar")+"\n\n**Formularios:** /apply editar · /apply publicar · /apply revisar\n**Invitaciones:** /invites configurar · /invites estado"; })()],
     xp: ["XP y rangos", (() => { const r=config.rankup?.[guildId], x=config.xpSettings?.[guildId], t=config.thoughts?.[guildId]; const active=x?.multiplierExpiresAt>Date.now(); return "**Canal rankup:** "+(r?.channelId?"<#"+r.channelId+">":"sin configurar")+"\n**Multiplicador:** x"+(active?(x.multiplier||1):1)+(active?" (temporal)":"")+"\n**Canal de consejos:** "+(t?.channelId?"<#"+t.channelId+">":"sin configurar"); })()],
-    security: ["Seguridad y moderación", (() => { const v=config.verification?.[guildId], trap=config.security?.[guildId], tag=config.serverTagRoles?.[guildId]; const autoModLog=trap?.autoModLogChannelId; return "Desde aquí puedes configurar las protecciones del servidor. Entra en **CAPTCHA y verificación** para elegir el canal y el rol; luego activa la función y publica el panel. Los cambios se guardan por servidor y se sincronizan con el dashboard web.\n\n**Centro de seguridad y moderación**\nAbre esta herramienta para ejecutar acciones administrativas, revisar AutoMod, anti-raid y consultar expedientes.\n\n**AutoMod nativo de Discord**\nRegistro de acciones: "+(autoModLog?"<#"+autoModLog+">":"sin configurar")+"\nMolly también puede registrar las reglas nativas configuradas en Ajustes del servidor → AutoMod.\n\n**Verificación CAPTCHA**\nEstado: **"+(v?.enabled?"Activada":"Desactivada")+"**\nCanal: "+(v?.channelId?"<#"+v.channelId+">":"Sin configurar")+"\nRol verificado: "+(v?.roleId?"<@&"+v.roleId+">":"Sin configurar")+"\nRol temporal al entrar: "+(v?.temporaryRoleId?"<@&"+v.temporaryRoleId+">":"Sin configurar")+"\nRol final al vencer: "+(v?.finalRoleId?"<@&"+v.finalRoleId+">":"Sin configurar")+"\nRol que se quita al verificar: "+(v?.removeOnVerifyRoleId?"<@&"+v.removeOnVerifyRoleId+">":"Sin configurar")+"\n\n**Otras protecciones**\nCanal trampa: "+(trap?.trapChannelId?"<#"+trap.trapChannelId+">":"sin configurar")+"\nRol por etiqueta: "+(tag?"<@&"+tag+">":"sin configurar")+"\nMétodo: **"+({code:"Código privado",math:"Operación matemática",buttons:"Desafío con botones"}[v?.challengeStyle]||"Código privado")+"** · Vigencia: **"+(v?.expiresSeconds||300)+" s** · Intentos: **"+(v?.maxAttempts||5)+"**\n\nCAPTCHA, Honeypot y roles por etiqueta se configuran con los selectores de esta categoría. Los contadores y el juego de conteo se administran desde /dashboard → Herramientas."; })()],
+    security: ["Seguridad y moderación", (() => { const v=config.verification?.[guildId], trap=config.security?.[guildId]; const autoModLog=trap?.autoModLogChannelId; return "Desde aquí puedes configurar CAPTCHA, Honeypot y las protecciones automáticas. Los roles que no forman parte de la verificación se administran en la sección **Roles**.\\n\\n**Centro de seguridad y moderación**\\nAbre esta herramienta para ejecutar acciones administrativas, revisar AutoMod, anti-raid y consultar expedientes.\\n\\n**AutoMod nativo de Discord**\\nRegistro de acciones: "+(autoModLog?"<#"+autoModLog+">":"sin configurar")+"\\nMolly también puede registrar las reglas nativas configuradas en Ajustes del servidor → AutoMod.\\n\\n**Verificación CAPTCHA**\\nEstado: **"+(v?.enabled?"Activada":"Desactivada")+"**\\nCanal: "+(v?.channelId?"<#"+v.channelId+">":"Sin configurar")+"\\nRol verificado: "+(v?.roleId?"<@&"+v.roleId+">":"Sin configurar")+"\\nRol temporal al entrar: "+(v?.temporaryRoleId?"<@&"+v.temporaryRoleId+">":"Sin configurar")+"\\nRol final al vencer: "+(v?.finalRoleId?"<@&"+v.finalRoleId+">":"Sin configurar")+"\\nRol que se quita al verificar: "+(v?.removeOnVerifyRoleId?"<@&"+v.removeOnVerifyRoleId+">":"Sin configurar")+"\\nMétodo: **"+({code:"Código privado",math:"Operación matemática",buttons:"Desafío con botones"}[v?.challengeStyle]||"Código privado")+"** · Vigencia: **"+(v?.expiresSeconds||300)+" s** · Intentos: **"+(v?.maxAttempts||5)+"**"; })()],
+    roles: ["Roles", "Administra los roles que no se asignan mediante CAPTCHA: roles por reacción, por etiqueta del servidor y por actividad. También puedes configurar autorroles y roles permanentes. Para asignar roles a una persona o a todos los miembros, usa /roles añadir; para retirarlos, usa /roles quitar."],
     tickets: ["Tickets", "Configura el canal del panel, la categoría donde se crearán los tickets, el canal de registros, los roles de soporte, el formato de los canales, los embeds guardados, el diseño visual de los embeds del panel y del ticket, y los tipos de solicitud."],
     tools: ["Herramientas", "Accedé al creador de embeds, contadores, juego de conteo, autorreacciones y utilidades disponibles para este servidor."],
     economy: ["Economía", "Configura el mercado nocturno, su canal de anuncios y si puede aparecer."],
@@ -2610,12 +2611,14 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
     );
     return [categorySelect, commandSelect, actions];
   }
-  if (category === "community" || category === "xp" || category === "security") {
+  if (category === "community" || category === "xp" || category === "security" || category === "roles") {
     const targets = category === "community"
       ? [{label:"Canal de bienvenida",value:"welcome"},{label:"Sistema de alianzas",value:"alliances"},{label:"Modalidad de bienvenida",value:"welcome_mode"},{label:"Mensaje privado de bienvenida",value:"welcome_dm"},{label:"Canal de despedida",value:"goodbye"},{label:"Canal de boosts",value:"boost"},{label:"Canal de logs",value:"logs"},{label:"Rol para bienvenida",value:"welcome_role"},{label:"Rol para despedida",value:"goodbye_role"},{label:"Rol para boosts",value:"boost_role"},{label:"Postulaciones / Apply",value:"apply"},{label:"Invitaciones",value:"invites"},{label:"Sorteos",value:"giveaway"},]
       : category === "xp"
-        ? [{label:"Canal de rankup",value:"rankup"},{label:"Canal de consejos",value:"thoughts"},{label:"Multiplicador XP",value:"multiplier"}]
-        : [{label:"CAPTCHA y verificación",value:"captcha_dashboard",description:"Método, canal y roles de verificación"},{label:"Honeypot",value:"honeypot_dashboard",description:"Canal trampa y acciones automáticas"},{label:"Roles automáticos",value:"roles_dashboard",description:"Roles por etiqueta y actividad"},{label:"AutoMod y registros",value:"automod_dashboard",description:"Registros de protección automática"},{label:"Acciones administrativas y seguridad",value:"security_center",description:"Acciones manuales, AutoMod, anti-raid y expedientes"}];
+        ? [{label:"Canal de niveles",value:"rankup"},{label:"Canal de consejos",value:"thoughts"},{label:"Multiplicador de XP",value:"multiplier"}]
+        : category === "roles"
+          ? [{label:"Rol por etiqueta del servidor",value:"tagrole_role",description:"Asignar o retirar un rol según la etiqueta del servidor"},{label:"Roles por actividad",value:"activity_roles",description:"Premiar a los miembros por su actividad"},{label:"Roles por reacción",value:"interaction_roles",description:"Asignar roles al reaccionar a un mensaje"},{label:"Asignar o quitar roles",value:"bulk_roles",description:"Gestionar roles de una persona o de todos los miembros"},{label:"Autorroles y roles permanentes",value:"self_roles",description:"Configurar roles autoasignables y persistentes"}]
+          : [{label:"CAPTCHA y verificación",value:"captcha_dashboard",description:"Método, canal y roles de verificación"},{label:"Honeypot",value:"honeypot_dashboard",description:"Canal trampa y acciones automáticas"},{label:"AutoMod y registros",value:"automod_dashboard",description:"Registros de protección automática"},{label:"Acciones administrativas y seguridad",value:"security_center",description:"Acciones manuales, AutoMod, anti-raid y expedientes"}];
     const targetRow = new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder().setCustomId("molly_dash_channel_target").setPlaceholder("Qué quieres configurar").addOptions(targets)
     );
@@ -2625,19 +2628,32 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       roles: [{label:"Rol por etiqueta del servidor",value:"tagrole_role"},{label:"Desactivar rol por etiqueta",value:"tagrole_disable"},{label:"Roles por actividad",value:"activity_roles"},{label:"Roles por reacción",value:"interaction_roles"}],
       automod: [{label:"Canal de registros de AutoMod",value:"automod_logs"},{label:"Acciones administrativas y seguridad",value:"security_center"}]
     };
-    const isSecurityLanding = ["captcha_dashboard","honeypot_dashboard","roles_dashboard","automod_dashboard"].includes(target);
+    const isSecurityLanding = ["captcha_dashboard","honeypot_dashboard","automod_dashboard"].includes(target);
     const securitySubtargetRow = category === "security" && securityGroup && !isSecurityLanding
       ? new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
           .setCustomId("molly_dash_security_subtarget:" + securityGroup)
           .setPlaceholder("Selecciona qué parte quieres configurar")
           .addOptions(securitySubtargets[securityGroup] || []))
       : null;
+    if(category==="roles"&&target==="tagrole_role"){
+      const row=new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_role:tagrole").setPlaceholder("Selecciona el rol que se asignará por etiqueta"));
+      return [categorySelect,targetRow,row];
+    }
+    if(category==="roles"&&target==="activity_roles")return [categorySelect,targetRow,editRow];
+    if(category==="roles"&&target==="bulk_roles"){
+      const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_roles_bulk_help").setLabel("Cómo asignar y quitar roles").setStyle(ButtonStyle.Primary));
+      return [categorySelect,targetRow,row];
+    }
+    if(category==="roles"&&target==="self_roles"){
+      const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_open_role_management").setLabel("Configurar autorroles y roles permanentes").setStyle(ButtonStyle.Primary));
+      return [categorySelect,targetRow,row];
+    }
     if (category === "security" && target === "welcome") {
       // La categoría Seguridad usa un único selector para entrar a cada módulo,
       // igual que el resto de las secciones del dashboard.
       return [categorySelect, targetRow];
     }
-    if (category === "security" && ["captcha_dashboard","honeypot_dashboard","roles_dashboard","automod_dashboard"].includes(target)) {
+    if (category === "security" && ["captcha_dashboard","honeypot_dashboard","automod_dashboard"].includes(target)) {
       const group = target.replace("_dashboard","");
       const row = new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
         .setCustomId("molly_dash_security_subtarget:" + group)
@@ -2663,7 +2679,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       return [categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), panelRow];
     }
     if(target==="apply"||target==="invites")return [categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),...engagementDashboardRows(guildId,target)];
-    if (category === "security" && target === "interaction_roles") {
+    if (category === "roles" && target === "interaction_roles") {
       const menu = new StringSelectMenuBuilder().setCustomId("molly_dash_interactionrole_action").setPlaceholder("Selecciona una acción")
         .addOptions([{label:"Crear regla",value:"add",description:"Vincular canal, mensaje, emoji y rol"},{label:"Eliminar regla",value:"remove",description:"Quitar una regla existente"},{label:"Ver reglas",value:"list",description:"Consultar las reglas configuradas"}]);
       return [categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),new ActionRowBuilder().addComponents(menu)];
@@ -2861,9 +2877,10 @@ export async function registerDashboard(client) {
     // Solo las funciones personales se ofrecen también mediante User Install y contextos DM.
     const globalCommands = activeCommands.map(command => {
       const supportsUserInstall = globalCommandNames.has(command.name);
+      const spanishCommand = localizeSlashCommand(command);
       return supportsUserInstall ? {
-        ...command, default_member_permissions:null, integration_types:[0,1], contexts:[0,1,2]
-      } : { ...command, integration_types:[0], contexts:[0] };
+        ...spanishCommand, default_member_permissions:null, integration_types:[0,1], contexts:[0,1,2]
+      } : { ...spanishCommand, integration_types:[0], contexts:[0] };
     });
 
     const globalRoute = Routes.applicationCommands(client.user.id);
@@ -3869,7 +3886,7 @@ export async function handleDashboardInteraction(interaction) {
       return true;
     }
     if (command === "tag-role") {
-      await interaction.reply({embeds:[dashboardEmbed("security",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"security","roles:tagrole_role"),ephemeral:true});
+      await interaction.reply({embeds:[dashboardEmbed("roles",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"roles","tagrole_role"),ephemeral:true});
       return true;
     }
     if (command === "rankup") {
@@ -3908,7 +3925,7 @@ export async function handleDashboardInteraction(interaction) {
     }
     const action=interaction.values[0], guildId=interaction.guild.id;
     if (action === "add") {
-      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Crear role reaction").setDescription("First, select the channel containing the message.")],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_interaction_channel").setPlaceholder("Seleccioná un canal de texto").setChannelTypes(ChannelType.GuildText))]});
+      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Crear rol por reacción").setDescription("Primero, selecciona el canal que contiene el mensaje.")],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_interaction_channel").setPlaceholder("Seleccioná un canal de texto").setChannelTypes(ChannelType.GuildText))]});
       return true;
     }
     const rules=config.interactionRoles?.[guildId]||[];
@@ -3922,7 +3939,7 @@ export async function handleDashboardInteraction(interaction) {
         await interaction.reply({content:"Todavía no hay reglas para eliminar.",ephemeral:true});
         return true;
       }
-      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Eliminar role reaction").setDescription("Select the rule you want to remove.")],components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_pick:interactionremove").setPlaceholder("Seleccioná una regla").addOptions(options))]});
+      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Eliminar rol por reacción").setDescription("Selecciona la regla que quieres eliminar.")],components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_pick:interactionremove").setPlaceholder("Seleccioná una regla").addOptions(options))]});
       return true;
     }
   }
@@ -4320,7 +4337,7 @@ export async function handleDashboardInteraction(interaction) {
     const target=interaction.customId.split(":")[1];
     let fields=[],category="security";
     if(target==="activity_roles"){
-      category="security";const current=config.activityRoleRules?.[interaction.guild.id]?.[0]||{};
+      category="roles";const current=config.activityRoleRules?.[interaction.guild.id]?.[0]||{};
       fields=[{key:"requiredRoleId",label:"rol inicial",maxLength:20,prompt:"ID del rol que debe tener el miembro al entrar o al iniciar el conteo. Escribe limpiar para contar a cualquier miembro."},{key:"messageThreshold",label:"mensajes",maxLength:5,prompt:"Cantidad de mensajes válidos necesarios (1 a 50000). Actual: "+(current.messageThreshold||25)},{key:"addRoleId",label:"rol destino",maxLength:20,prompt:"ID del rol que se asignará al alcanzar el objetivo."},{key:"removeRoleId",label:"rol a quitar",maxLength:20,prompt:"ID del rol que se retirará al alcanzar el objetivo. Escribe limpiar si no quieres retirar ninguno."}];
     }else if(target==="multiplier"){
       category="xp";const current=config.xpSettings?.[interaction.guild.id]||{};
@@ -4456,7 +4473,11 @@ export async function handleDashboardInteraction(interaction) {
       return true;
     }
     const group = interaction.customId.split(":")[1];
-    const pages = {captcha:"captcha_dashboard",honeypot:"honeypot_dashboard",roles:"roles_dashboard",automod:"automod_dashboard"};
+    const pages = {captcha:"captcha_dashboard",honeypot:"honeypot_dashboard",automod:"automod_dashboard"};
+    if(group==="roles"){
+      await interaction.update({embeds:[dashboardEmbed("roles",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"roles")});
+      return true;
+    }
     if (!pages[group]) {
       await interaction.reply({content:"Este panel de seguridad no está disponible.",ephemeral:true});
       return true;
@@ -4502,6 +4523,11 @@ export async function handleDashboardInteraction(interaction) {
     return true;
   }
 
+  if(interaction.isButton()&&interaction.customId==="molly_dash_roles_bulk_help"){
+    await interaction.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Asignar o quitar roles").setDescription("**Asignar un rol**\\nUsa `/roles añadir`, selecciona el rol y, si quieres aplicarlo a una sola persona, indica el usuario. Deja el usuario vacío para asignarlo a todos los miembros que Molly pueda gestionar.\\n\\n**Quitar uno o varios roles**\\nUsa `/roles quitar`, selecciona hasta 25 roles y, si quieres aplicarlo a una sola persona, indica el usuario. Deja el usuario vacío para retirarlos a todos los miembros que Molly pueda gestionar.\\n\\nMolly respeta la jerarquía de roles y omite los miembros o roles que no puede administrar.")],ephemeral:true});
+    return true;
+  }
+
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_channel_target") {
     const target = interaction.values[0];
     if (target === "tagrole_disable") {
@@ -4509,7 +4535,7 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.update({embeds:[dashboardEmbed("security",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"security","tagrole_role")});
       return true;
     }
-    const category = ["welcome","welcome_mode","welcome_dm","goodbye","boost","logs","welcome_role","goodbye_role","boost_role","giveaway"].includes(target) ? "community" : ["rankup","thoughts","multiplier"].includes(target) ? "xp" : "security";
+    const category = ["welcome","welcome_mode","welcome_dm","goodbye","boost","logs","welcome_role","goodbye_role","boost_role","giveaway"].includes(target) ? "community" : ["rankup","thoughts","multiplier"].includes(target) ? "xp" : ["tagrole_role","tagrole_disable","activity_roles","interaction_roles","bulk_roles","self_roles"].includes(target) ? "roles" : "security";
     await interaction.update({embeds:[dashboardEmbed(category,interaction.guild.id)],components:dashboardRows(interaction.guild.id,category,target)});
     return true;
   }
@@ -4602,7 +4628,8 @@ export async function handleDashboardInteraction(interaction) {
     }
     saveConfig();
     const nextTarget=target==="verification"?"verification_role":target==="verification_temp"?"verification_temp_role":target==="verification_final"?"verification_final_role":target==="verification_remove"?"verification_remove_role":"tagrole_role";
-    await interaction.update({embeds:[dashboardEmbed("security",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"security",nextTarget)});
+    const nextCategory=target==="tagrole"?"roles":"security";
+    await interaction.update({embeds:[dashboardEmbed(nextCategory,interaction.guild.id)],components:dashboardRows(interaction.guild.id,nextCategory,nextTarget)});
     return true;
   }
   if (interaction.isButton() && interaction.customId === "molly_dash_publish_verification") {
@@ -4636,7 +4663,7 @@ export async function handleDashboardInteraction(interaction) {
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_category") {
     const category=interaction.values[0];
     const locale=dashboardLocale(interaction.guild.id);
-    const labels={general:"General",xp:"Experiencia y niveles",community:"Comunidad",security:"Seguridad y moderación",tools:"Herramientas",tickets:"Tickets y soporte",server:"Servidor y visibilidad",economy:"Economía"};
+    const labels={general:"General",xp:"Experiencia y niveles",community:"Comunidad",security:"Seguridad y moderación",roles:"Roles",tools:"Herramientas",tickets:"Tickets y soporte",server:"Servidor y visibilidad",economy:"Economía"};
     const description = category === "economy" ? "Configura el canal de anuncios y la disponibilidad del mercado nocturno."
       : category === "tickets" ? "Configura canales, roles, nombres, embeds y tipos de solicitud desde este panel."
       : "Selecciona una función para configurarla desde este panel. Los ajustes se guardan por servidor y las respuestas de administración son privadas.";
