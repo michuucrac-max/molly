@@ -807,5 +807,9 @@
   "0.43.46": {
     "title": "Dashboard con bloques morados minimalistas",
     "description": "• Se unifican las superficies del dashboard en tonos morados oscuros y sólidos.\\n• Se reducen bordes, sombras y efectos de interacción para una interfaz más limpia."
+  },
+  "0.43.48": {
+    "title": "Observatorio restaurado, Molly original y comandos personales en inglés",
+    "description": "Se corrige la capa de fondo para que la imagen del observatorio aparezca detrás del contenido en todas las páginas.\\nSe conserva la ilustración estática original de Molly; se elimina el reemplazo automático por el sprite animado y se sustituye el enlace de imagen caducado por el recurso local.\\nEl selector del dashboard vuelve a una jerarquía vertical: título y descripción arriba, estado debajo y servidores en una lista uniforme; los paneles dejan de colocar su contenido en columnas flex involuntarias.\\nTTS y todas las interacciones se publican directamente desde sus definiciones canónicas en inglés, sin pasar por el traductor que convertía /hug en /abrazar y otros nombres.\\nSe agregan comprobaciones explícitas para detectar definiciones personales ausentes o duplicadas antes de sincronizar los comandos globales."
   }
 }
