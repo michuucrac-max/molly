@@ -50,7 +50,7 @@ Los tickets se configuran desde `/ajustes-tickets` o desde **dashboard web → T
 
 ## Comandos personales y Social
 
-Los comandos de usuario ya no se registran como Slash. Usa `m;ayuda`, `m;perfil`, `m;personalizar-perfil`, `m;top`, `m;latencia`, `m;invitar`, `m;variables`, `m;subir-archivo` y `m;social`. El prefijo puede cambiarse por servidor desde `/prefijo`.
+Los comandos de usuario ya no se registran como Slash. Usa `m;ayuda`, `m;perfil`, `m;personalizar-perfil`, `m;top`, `m;latencia`, `m;invitar`, `m;variables`, `m;subir-archivo` y `m;social`. También están disponibles `m;anonimo TEXTO`, `m;sugerencia TEXTO`, `m;info-servidor` y `m;recordatorio-bump` para enviar un mensaje anónimo, sugerencias al equipo, consultar información del servidor y ver cuándo corresponde el siguiente bump. El prefijo puede cambiarse por servidor desde `/prefijo`.
 
 Las interacciones usan comandos principales en inglés: `m;hug`, `m;kiss`, `m;pat`, `m;facepalm`, `m;happy` y el resto del catálogo. También funcionan alias en español como `m;abrazar`, `m;besar`, `m;acariciar`, `m;sonreír` y `m;alegrarse`. Para una interacción dirigida a otra persona, responde a su mensaje con el comando; Molly publicará el GIF como respuesta al mensaje original. Las acciones personales `m;cry`, `m;sleep`, `m;happy` y `m;confused` no requieren destinatario.
 
