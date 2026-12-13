@@ -20,6 +20,7 @@ const COMMAND_NAMES_ES = {
   fistbump:"chocar-punos", nuzzle:"rozar-nariz", pout:"hacer-puchero", nod:"asentir",
   clap:"aplaudir", happy:"alegrarse", confused:"confundirse", scared:"asustarse", sleep:"dormir",
   anonymous:"anonimo", suggestion:"sugerencia", automation:"automatizaciones",
+  "molly-customize":"personalizar-molly", prefix:"prefijo", "server-info":"info-servidor",
   automessage:"respuestas-automaticas", apply:"postulaciones", invites:"invitaciones",
   economy:"economia", upgrade:"mejorar", boost:"potenciadores", work:"trabajo",
   crime:"mision", prank:"travesura", courier:"encargo", vault:"boveda", museum:"museo",
@@ -130,6 +131,56 @@ export function localizeSlashCommand(command) {
   localized.description = ROOT_DESCRIPTIONS_ES[canonicalName] || localizedDescription(localized.name, "command");
   if (Array.isArray(localized.options)) localizeOptions(localized.options);
   return localized;
+}
+
+const PREFIX_COMMAND_NAMES_ES = {
+  ayuda:"help", panel:"dashboard", perfil:"profile", variables:"placeholders",
+  diario:"daily", saldo:"balance", inventario:"inventory", trabajo:"work",
+  minar:"mine", pescar:"fish", recolectar:"gather", tienda:"shop", comprar:"buy",
+  vender:"sell", mercado:"market", "juego-palabras":"wordgame", "abrir-caja":"openbox",
+  "tiro-arco":"archery", interacciones:"interactions", raza:"race", dado:"roll",
+  abrazar:"hug", besar:"kiss", acariciar:"pat", acurrucar:"cuddle", bofetada:"slap",
+  "tomar-mano":"handhold", morder:"bite", tocar:"poke", saludar:"wave", bailar:"dance",
+  sonrojarse:"blush", llorar:"cry", sonreir:"smile", golpecito:"bonk", animar:"cheer",
+  reir:"laugh", "guiñar":"wink", "compartir-comida":"nom", "dar-carino":"love",
+  consolar:"comfort", celebrar:"celebrate", "saludar-formal":"salute", bienvenida:"welcome",
+  agradecer:"thank", "chocar-cinco":"highfive", girar:"spin", cargar:"carry", alimentar:"feed",
+  "encogerse-hombros":"shrug", "palma-frente":"facepalm", "mirar-fijo":"stare",
+  "dar-mano":"handshake", "chocar-punos":"fistbump", "rozar-nariz":"nuzzle",
+  "hacer-puchero":"pout", asentir:"nod", aplaudir:"clap", alegrarse:"happy",
+  confundirse:"confused", asustarse:"scared", dormir:"sleep",
+  "destacar-servidor":"bump", "recordatorio-bump":"recordatorio",
+  "limpiar-todo":"purgeall", limpiar:"purge", moderacion:"mod", "configurar-social":"social-config",
+  "probar-comunidad":"community-test", "rol-etiqueta":"tag-role", "rol-reaccion":"interactionrole",
+  "crear-embed":"embed", voz:"voice", invitaciones:"invites", postulaciones:"apply",
+  sugerencia:"suggestion", anonimo:"anonymous", configuracion:"config", "info-servidor":"server-info"
+};
+
+const PREFIX_SUBCOMMANDS_ES = {
+  "agregar-recompensa":"reward-add",
+  "quitar-recompensa":"reward-remove",
+  "quitar-multiplicador":"multiplier-off",
+  establecer:"set",
+  agregar:"add",
+  eliminar:"delete",
+  quitar:"remove",
+  listar:"list",
+  estado:"status",
+  configurar:"configure",
+  prueba:"test"
+};
+
+export function normalizePrefixCommandName(value) {
+  const name=String(value||"").trim().toLowerCase();
+  return PREFIX_COMMAND_NAMES_ES[name] || name;
+}
+
+export function normalizePrefixArguments(commandName, args = []) {
+  if (!Array.isArray(args) || !args.length) return args;
+  const canonical=normalizePrefixCommandName(commandName);
+  const copy=[...args];
+  copy[0]=PREFIX_SUBCOMMANDS_ES[String(copy[0]||"").toLowerCase()] || copy[0];
+  return copy;
 }
 
 const OPTION_GETTERS = new Set([
