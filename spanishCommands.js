@@ -34,7 +34,7 @@ const COMMAND_NAMES_ES = {
 };
 
 const SUBCOMMAND_NAMES_ES = {
-  create:"crear", edit:"editar", delete:"eliminar", remove:"quitar", add:"agregar",
+  create:"crear", edit:"editar", delete:"eliminar", remove:"retirar", add:"agregar",
   configure:"configurar", status:"estado", list:"listar", start:"iniciar", end:"finalizar",
   view:"ver", open:"abrir", set:"establecer", disable:"desactivar", enable:"activar",
   setup:"configurar", join:"entrar", leave:"salir", warn:"advertir", warnings:"advertencias",
@@ -51,7 +51,7 @@ const SUBCOMMAND_NAMES_ES = {
   archery:"tiro-arco", wordgame:"juego-palabras", openbox:"abrir-caja", equip:"equipar", info:"informacion", publish:"publicar",
   balance:"saldo", inventory:"inventario", shop:"tienda", buy:"comprar", sell:"vender",
   daily:"diario", mine:"minar", fish:"pescar", gather:"recolectar", list:"listar",
-  aplicar:"solicitar", "work-apply":"solicitar", "work-shift":"turno", "market-list":"listar"
+
 };
 
 const OPTION_NAMES_ES = {
