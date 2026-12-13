@@ -153,7 +153,7 @@ const PREFIX_COMMAND_NAMES_ES = {
   "hacer-puchero":"pout", asentir:"nod", aplaudir:"clap", alegrarse:"happy",
   confundirse:"confused", asustarse:"scared", dormir:"sleep",
   "destacar-servidor":"bump", "recordatorio-bump":"recordatorio",
-  voz:"voice", "info-servidor":"server-info"
+  voz:"voice", "info-servidor":"server-info", "mision":"crime", "travesura":"prank", "encargo":"courier", "boveda":"vault", "museo":"museum"
 };
 
 const PREFIX_SUBCOMMANDS_ES = {
@@ -176,13 +176,25 @@ export function normalizePrefixCommandName(value) {
   return PREFIX_COMMAND_NAMES_ES[name] || name;
 }
 
+const JOB_NAMES_ES = {
+  doncella:"maid", herrero:"blacksmith", panadero:"baker", jardinero:"gardener",
+  mensajero:"courier", barista:"barista", bibliotecario:"librarian", sastre:"tailor", florista:"florist"
+};
+const MINING_AREAS_ES = {superficie:"surface", cavernas:"cavern", nucleo:"core"};
+const FISHING_AREAS_ES = {rio:"river", lago:"lake", abismo:"deep"};
+
 export function normalizePrefixArguments(commandName, args = []) {
   if (!Array.isArray(args) || !args.length) return args;
   const canonical=normalizePrefixCommandName(commandName);
-  const allowed = new Set(["rankup","embed","community","mod","work","upgrade","boost","economy"]);
+  const allowed = new Set(["rankup","embed","community","mod","work","upgrade","boost","economy","mine","fish"]);
   if (!allowed.has(canonical)) return args;
   const copy=[...args];
   copy[0]=PREFIX_SUBCOMMANDS_ES[String(copy[0]||"").toLowerCase()] || copy[0];
+  if(canonical==="work" && copy[0]==="apply" && copy[1]){
+    copy[1]=JOB_NAMES_ES[String(copy[1]).toLowerCase()] || copy[1];
+  }
+  if(canonical==="mine" && copy[0])copy[0]=MINING_AREAS_ES[String(copy[0]).toLowerCase()] || copy[0];
+  if(canonical==="fish" && copy[0])copy[0]=FISHING_AREAS_ES[String(copy[0]).toLowerCase()] || copy[0];
   return copy;
 }
 
