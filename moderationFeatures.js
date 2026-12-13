@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ChannelType, ActionRowBuilder, ChannelSelectMenuBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
+import { SlashCommandBuilder, PermissionFlagsBits, MessageFlags, EmbedBuilder, ChannelType, ActionRowBuilder, ChannelSelectMenuBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "./automodFeatures.js";
 import { collectDashboardFields } from "./dashboardInput.js";
@@ -145,7 +145,8 @@ function securityViewRow(guildId,userId,view){
   .addOptions([
    {label:"Acciones manuales",value:"actions",description:"Advertencias, sanciones, canales y roles",default:view==="actions"},
    {label:"Protección automática",value:"automod",description:"Filtros, spam, enlaces y anti-raid",default:view==="automod"},
-   {label:"Registros y expedientes",value:"logs",description:"Canal de logs y casos",default:view==="logs"}
+   {label:"Registros y expedientes",value:"logs",description:"Canal de logs y casos",default:view==="logs"},
+   {label:"Alternar protección al staff",value:"toggle_no_staff_protection",description:"Activa o desactiva la protección para miembros del staff"}
   ]));
 }
 function securityPanelRows(guildId,userId,view="actions",auto=null){
@@ -158,7 +159,6 @@ function securityPanelRows(guildId,userId,view="actions",auto=null){
    new ActionRowBuilder().addComponents(make("enabled","AutoMod",s.enabled),make("invites","Invitaciones",s.invites),make("links","Enlaces",s.links),make("mentions","Menciones",s.mentions),make("caps","Mayúsculas",s.caps)),
    new ActionRowBuilder().addComponents(make("spam","Spam",s.spam),make("raidEnabled","Anti-raid",s.raidEnabled),make("banWaveEnabled","Ola de baneos",s.banWaveEnabled),make("unbanWaveEnabled","Ola de desbaneos",s.unbanWaveEnabled),make("kickWaveEnabled","Ola de expulsiones",s.kickWaveEnabled)),
    new ActionRowBuilder().addComponents(make("timeoutWaveEnabled","Ola de timeouts",s.timeoutWaveEnabled),make("untimeoutWaveEnabled","Quitar timeouts",s.untimeoutWaveEnabled),make("unverifiedBotAction","Bots no verificados",s.unverifiedBotAction==="kick"),make("botSpamEnabled","Spam de bots",s.botSpamEnabled),new ButtonBuilder().setCustomId("molly_security_automod:"+guildId+":"+userId+":limits").setLabel("Ajustar límites").setStyle(ButtonStyle.Primary)),
-   new ActionRowBuilder().addComponents(make("noStaffProtection","No proteger al staff",s.noStaffProtection)),
    new ActionRowBuilder().addComponents(
     ...[["banWaveAction","Baneos"],["unbanWaveAction","Desbaneos"],["kickWaveAction","Expulsiones"],["timeoutWaveAction","Timeouts"],["untimeoutWaveAction","Quitar timeouts"]].map(([key,label])=>{
      const action=s[key]||"alert",caption=action==="timeout_actor"?"Timeout":action==="ban_actor"?"Ban":"Alerta";
@@ -181,10 +181,10 @@ function securityPanelRows(guildId,userId,view="actions",auto=null){
  ];
 }
 export async function openModerationPanel(interaction){
- if(!interaction.guild){await interaction.reply({content:"Este panel solo funciona dentro de un servidor.",ephemeral:true});return true;}
- if(!has(interaction,PermissionFlagsBits.ManageGuild)){await interaction.reply({content:"Necesitas Gestionar servidor para abrir el panel de moderación.",ephemeral:true});return true;}
+ if(!interaction.guild){await interaction.reply({content:"Este panel solo funciona dentro de un servidor.",flags: MessageFlags.Ephemeral});return true;}
+ if(!has(interaction,PermissionFlagsBits.ManageGuild)){await interaction.reply({content:"Necesitas Gestionar servidor para abrir el panel de moderación.",flags: MessageFlags.Ephemeral});return true;}
  await ensureModerationStore();const d=dataFor(interaction.guild.id);
- const auto=getAutoModerationDashboardSettings(interaction.guild.id);await interaction.reply({embeds:[securityPanelEmbed(interaction.guild,d,"actions",auto)],components:securityPanelRows(interaction.guild.id,interaction.user.id,"actions",auto),ephemeral:true});return true;
+ const auto=getAutoModerationDashboardSettings(interaction.guild.id);await interaction.reply({embeds:[securityPanelEmbed(interaction.guild,d,"actions",auto)],components:securityPanelRows(interaction.guild.id,interaction.user.id,"actions",auto),flags: MessageFlags.Ephemeral});return true;
 }
 export async function handleModerationPrefix(message){
  if(!message.guild)return false;
@@ -196,16 +196,23 @@ export async function handleModerationPrefix(message){
 export async function handleModerationComponent(i){
  if(i.isStringSelectMenu()&&i.customId.startsWith("molly_security_view:")){
   const [,guildId,ownerId]=i.customId.split(":");
-  if(i.guildId!==guildId||i.user.id!==ownerId){await i.reply({content:"Este centro pertenece a otra persona o servidor.",ephemeral:true});return true;}
-  if(!has(i,PermissionFlagsBits.ManageGuild)){await i.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});return true;}
+  if(i.guildId!==guildId||i.user.id!==ownerId){await i.reply({content:"Este centro pertenece a otra persona o servidor.",flags: MessageFlags.Ephemeral});return true;}
+  if(!has(i,PermissionFlagsBits.ManageGuild)){await i.reply({content:"Necesitas Gestionar servidor.",flags: MessageFlags.Ephemeral});return true;}
+  await ensureModerationStore();
+  if(i.values[0]==="toggle_no_staff_protection"){
+   const current=getAutoModerationDashboardSettings(guildId);
+   await updateAutoModerationDashboardSettings(guildId,{noStaffProtection:!current.noStaffProtection});
+   const d=dataFor(guildId),updated=getAutoModerationDashboardSettings(guildId);
+   await i.update({embeds:[securityPanelEmbed(i.guild,d,"automod",updated)],components:securityPanelRows(guildId,ownerId,"automod",updated)});return true;
+  }
   const view=["actions","automod","logs"].includes(i.values[0])?i.values[0]:"actions";
-  await ensureModerationStore();const d=dataFor(guildId),auto=getAutoModerationDashboardSettings(guildId);
+  const d=dataFor(guildId),auto=getAutoModerationDashboardSettings(guildId);
   await i.update({embeds:[securityPanelEmbed(i.guild,d,view,auto)],components:securityPanelRows(guildId,ownerId,view,auto)});return true;
  }
  if(i.isButton()&&i.customId.startsWith("molly_security_automod:")){
   const [,guildId,ownerId,key]=i.customId.split(":");
-  if(i.guildId!==guildId||i.user.id!==ownerId){await i.reply({content:"Este centro pertenece a otra persona o servidor.",ephemeral:true});return true;}
-  if(!has(i,PermissionFlagsBits.ManageGuild)){await i.reply({content:"Necesitas Gestionar servidor para cambiar estos ajustes.",ephemeral:true});return true;}
+  if(i.guildId!==guildId||i.user.id!==ownerId){await i.reply({content:"Este centro pertenece a otra persona o servidor.",flags: MessageFlags.Ephemeral});return true;}
+  if(!has(i,PermissionFlagsBits.ManageGuild)){await i.reply({content:"Necesitas Gestionar servidor para cambiar estos ajustes.",flags: MessageFlags.Ephemeral});return true;}
   const auto=getAutoModerationDashboardSettings(guildId);
   if(key==="limits"){
    const values=await collectDashboardFields(i,[
@@ -218,17 +225,17 @@ export async function handleModerationComponent(i){
    ]);
    if(!values)return true;
    const ranges={mentions:[1,20,"maxMentions"],spam:[3,15,"spamMessages"],window:[3,30,"windowSeconds"],timeout:[1,60,"timeoutMinutes"],raid:[3,30,"raidThreshold"],waveTimeout:[1,40320,"waveActorTimeoutMinutes"]},patch={};
-   for(const [field,[min,max,keyName]] of Object.entries(ranges)){const value=Number(values[field]);if(!Number.isInteger(value)||value<min||value>max){await i.followUp({content:"El valor de "+field+" debe estar entre "+min+" y "+max+".",ephemeral:true}).catch(()=>{});return true;}patch[keyName]=value;}
+   for(const [field,[min,max,keyName]] of Object.entries(ranges)){const value=Number(values[field]);if(!Number.isInteger(value)||value<min||value>max){await i.followUp({content:"El valor de "+field+" debe estar entre "+min+" y "+max+".",flags: MessageFlags.Ephemeral}).catch(()=>{});return true;}patch[keyName]=value;}
    await updateAutoModerationDashboardSettings(guildId,patch);
    await ensureModerationStore();const d=dataFor(guildId),updated=getAutoModerationDashboardSettings(guildId);
    await i.editReply({embeds:[securityPanelEmbed(i.guild,d,"automod",updated)],components:securityPanelRows(guildId,ownerId,"automod",updated)}).catch(()=>{});
-   await i.followUp({content:"Límites de protección automática guardados.",ephemeral:true}).catch(()=>{});return true;
+   await i.followUp({content:"Límites de protección automática guardados.",flags: MessageFlags.Ephemeral}).catch(()=>{});return true;
   }
-  if(!["enabled","invites","links","mentions","caps","spam","noStaffProtection","raidEnabled","banWaveEnabled","unbanWaveEnabled","kickWaveEnabled","timeoutWaveEnabled","untimeoutWaveEnabled","unverifiedBotAction","botSpamEnabled","waveAction_banWaveAction","waveAction_unbanWaveAction","waveAction_kickWaveAction","waveAction_timeoutWaveAction","waveAction_untimeoutWaveAction"].includes(key)){await i.reply({content:"Control no reconocido.",ephemeral:true});return true;}
+  if(!["enabled","invites","links","mentions","caps","spam","noStaffProtection","raidEnabled","banWaveEnabled","unbanWaveEnabled","kickWaveEnabled","timeoutWaveEnabled","untimeoutWaveEnabled","unverifiedBotAction","botSpamEnabled","waveAction_banWaveAction","waveAction_unbanWaveAction","waveAction_kickWaveAction","waveAction_timeoutWaveAction","waveAction_untimeoutWaveAction"].includes(key)){await i.reply({content:"Control no reconocido.",flags: MessageFlags.Ephemeral});return true;}
    const waveActionFields=["banWaveAction","unbanWaveAction","kickWaveAction","timeoutWaveAction","untimeoutWaveAction"];
    if(key.startsWith("waveAction_")){
     const actionKey=key.slice("waveAction_".length);
-    if(!waveActionFields.includes(actionKey)){await i.reply({content:"Configuración de ola no reconocida.",ephemeral:true});return true;}
+    if(!waveActionFields.includes(actionKey)){await i.reply({content:"Configuración de ola no reconocida.",flags: MessageFlags.Ephemeral});return true;}
     const sequence=["alert","timeout_actor","ban_actor"],current=auto[actionKey]||"alert",next=sequence[(sequence.indexOf(current)+1)%sequence.length];
     await updateAutoModerationDashboardSettings(guildId,{[actionKey]:next});
     const d=await getModerationDashboardSettings(guildId),updated=getAutoModerationDashboardSettings(guildId);
@@ -243,9 +250,9 @@ export async function handleModerationComponent(i){
 
  if(i.isButton()&&i.customId.startsWith("molly_mod_action:")){
   const [,action,ownerId]=i.customId.split(":");
-  if(i.user.id!==ownerId){await i.reply({content:"Este panel pertenece a otra persona.",ephemeral:true});return true;}
+  if(i.user.id!==ownerId){await i.reply({content:"Este panel pertenece a otra persona.",flags: MessageFlags.Ephemeral});return true;}
   const permission=requiredPerm[action];
-  if(!permission||!has(i,permission)){await i.reply({content:"No tienes el permiso de Discord necesario para esta acción.",ephemeral:true});return true;}
+  if(!permission||!has(i,permission)){await i.reply({content:"No tienes el permiso de Discord necesario para esta acción.",flags: MessageFlags.Ephemeral});return true;}
   const fields=[];
   const channelAction=["lock","unlock","slowmode"].includes(action);
   fields.push({key:"target",label:"objetivo",maxLength:24,prompt:action==="purge"?"Escribe la cantidad de mensajes que quieres limpiar (1 a 100).":action==="unban"?"Escribe el ID de la cuenta que quieres desbanear.":action==="case"?"Escribe el número del expediente.":channelAction?"Escribe el ID del canal o «limpiar» para usar este canal.":"Escribe el ID o menciona al miembro."});
@@ -257,7 +264,7 @@ export async function handleModerationComponent(i){
   if(action==="role-add"||action==="role-remove")fields.push({key:"role",label:"ID del rol",maxLength:24,prompt:"Escribe el ID del rol que quieres asignar o retirar."});
   const values=await collectDashboardFields(i,fields);if(!values)return true;
   await ensureModerationStore();const d=dataFor(i.guild.id),raw=String(values.target||"").trim(),reason=String(values.reason||"").trim()||"Acción desde el dashboard";
-  const reply=async content=>i.followUp({content,ephemeral:true}).catch(()=>{});
+  const reply=async content=>i.followUp({content,flags: MessageFlags.Ephemeral}).catch(()=>{});
   try{
    if(action==="case"){const entry=d.cases.find(x=>x.id===Number(raw));await reply(entry?"Caso #"+entry.id+"\nAcción: "+entry.action+"\nUsuario/recurso: "+entry.targetId+"\nModerador: <@"+entry.moderatorId+">\nMotivo: "+entry.reason+"\nFecha: <t:"+Math.floor(new Date(entry.createdAt).getTime()/1000)+":F>":"No existe el caso indicado.");return true;}
    if(action==="purge"){
@@ -302,12 +309,12 @@ export async function handleModerationComponent(i){
  }
 if(!(i.isChannelSelectMenu()&&i.customId.startsWith("molly_modlog_select:"))&&!(i.isButton()&&i.customId.startsWith("molly_modlog_refresh:")))return false;
  const [,guildId,ownerId]=i.customId.split(":");
- if(i.guildId!==guildId||i.user.id!==ownerId){await i.reply({content:"Este panel pertenece a otra persona o servidor.",ephemeral:true});return true;}
- if(!has(i,PermissionFlagsBits.ManageGuild)){await i.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});return true;}
+ if(i.guildId!==guildId||i.user.id!==ownerId){await i.reply({content:"Este panel pertenece a otra persona o servidor.",flags: MessageFlags.Ephemeral});return true;}
+ if(!has(i,PermissionFlagsBits.ManageGuild)){await i.reply({content:"Necesitas Gestionar servidor.",flags: MessageFlags.Ephemeral});return true;}
  await ensureModerationStore();const d=dataFor(guildId);
  if(i.isChannelSelectMenu()){
   const channel=await i.guild.channels.fetch(i.values[0]).catch(()=>null);
-  if(!channel||channel.type!==ChannelType.GuildText){await i.reply({content:"Selecciona un canal de texto de este servidor.",ephemeral:true});return true;}
+  if(!channel||channel.type!==ChannelType.GuildText){await i.reply({content:"Selecciona un canal de texto de este servidor.",flags: MessageFlags.Ephemeral});return true;}
   d.logChannelId=channel.id;await save();
  }
  const auto=getAutoModerationDashboardSettings(guildId);await i.update({embeds:[securityPanelEmbed(i.guild,d,"logs",auto)],components:securityPanelRows(guildId,ownerId,"logs",auto)});return true;
@@ -384,14 +391,14 @@ export async function executeModerationDashboardAction(guild, actorId, action, i
 export async function handleModerationSlash(i){
  const standalonePurge=i.isChatInputCommand()&&["purge","purgeall"].includes(i.commandName);
  if(!i.isChatInputCommand()||(i.commandName!=="mod"&&!standalonePurge))return false;
- if(!i.guild){await i.reply({content:"Este comando solo funciona dentro de un servidor.",ephemeral:true});return true;}
+ if(!i.guild){await i.reply({content:"Este comando solo funciona dentro de un servidor.",flags: MessageFlags.Ephemeral});return true;}
  await ensureModerationStore();
  const sub=standalonePurge?i.commandName:i.options.getSubcommand(),permission=requiredPerm[sub];
- if(!permission||!has(i,permission)){await i.reply({content:"No tienes el permiso de Discord necesario para esta acción.",ephemeral:true});return true;}
+ if(!permission||!has(i,permission)){await i.reply({content:"No tienes el permiso de Discord necesario para esta acción.",flags: MessageFlags.Ephemeral});return true;}
  const d=dataFor(i.guild.id);
- if(sub==="panel"){const auto=getAutoModerationDashboardSettings(i.guild.id);await i.reply({embeds:[securityPanelEmbed(i.guild,d,"actions",auto)],components:securityPanelRows(i.guild.id,i.user.id,"actions",auto),ephemeral:true});return true;}
+ if(sub==="panel"){const auto=getAutoModerationDashboardSettings(i.guild.id);await i.reply({embeds:[securityPanelEmbed(i.guild,d,"actions",auto)],components:securityPanelRows(i.guild.id,i.user.id,"actions",auto),flags: MessageFlags.Ephemeral});return true;}
  const user=i.options.getUser("user"),reason=i.options.getString("reason")||"Sin motivo indicado";
- const reply=async content=>{if(i.deferred||i.replied)await i.editReply({content});else await i.reply({content,ephemeral:true});};
+ const reply=async content=>{if(i.deferred||i.replied)await i.editReply({content});else await i.reply({content,flags: MessageFlags.Ephemeral});};
  const target=user?await i.guild.members.fetch(user.id).catch(()=>null):null;
  const bot=await i.guild.members.fetchMe().catch(()=>null),actor=await i.guild.members.fetch(i.user.id).catch(()=>null);
  try{
@@ -426,7 +433,7 @@ export async function handleModerationSlash(i){
    }
    const amount=sub==="purgeall"?Number.POSITIVE_INFINITY:(standalonePurge?i.options.getInteger("cantidad",true):i.options.getInteger("amount",true));
    const only=sub==="purge"?(standalonePurge?i.options.getUser("usuario"):i.options.getUser("user")):null;
-   await i.deferReply({ephemeral:true});
+   await i.deferReply({flags: MessageFlags.Ephemeral});
    const selected=[];let before=null,scanned=0,deletedCount=0;
    while((sub==="purgeall"||selected.length<amount)&&(sub==="purgeall"||scanned<1000)){
     const page=await channel.messages.fetch({limit:100,...(before?{before}:{})});
