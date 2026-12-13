@@ -13,7 +13,7 @@ function read(){try{return JSON.parse(fs.readFileSync(FILE,"utf8"));}catch{retur
 let store=isDatabaseReady()?(await getStoredJson("automod-data.json",null)??read()):read();store.guilds||={};
 async function save(){const tmp=FILE+".tmp";fs.writeFileSync(tmp,JSON.stringify(store,null,2));fs.renameSync(tmp,FILE);if(isDatabaseReady())await setStoredJson("automod-data.json",store);}
 const defaults={
- enabled:false,invites:true,links:false,mentions:true,caps:true,spam:true,
+ enabled:false,invites:true,links:false,mentions:true,caps:true,spam:true,noStaffProtection:false,
  maxMentions:5,capsPercent:80,spamMessages:6,windowSeconds:8,timeoutMinutes:5,
  exemptRoles:[],exemptChannels:[],blockedWords:[],allowedDomains:[],
  raidEnabled:false,raidThreshold:8,raidWindowSeconds:20,raidAccountAgeHours:24,raidAction:"alert",raidTimeoutMinutes:10,
@@ -173,7 +173,7 @@ export async function handleAutoModerationMessage(message){
  if(message.author.bot)return handleExternalBotMessage(message,s);
  if(!message.member||!s.enabled)return false;
  if(s.exemptChannels.includes(message.channel.id)||message.member.roles.cache.some(r=>s.exemptRoles.includes(r.id)))return false;
- if(message.member.permissions.has(PermissionFlagsBits.Administrator)||message.member.permissions.has(PermissionFlagsBits.ManageMessages))return false;
+ if(!s.noStaffProtection&&(message.member.permissions.has(PermissionFlagsBits.Administrator)||message.member.permissions.has(PermissionFlagsBits.ManageMessages)||message.member.permissions.has(PermissionFlagsBits.ManageGuild)))return false;
  const reason=violation(message,s);return reason?applyStrike(message,reason,s):false;
 }
 async function sendSecurityAlert(guild,title,description,key){
@@ -215,7 +215,7 @@ export async function handleAutoModerationMemberAdd(member){
  }
  if((activeRaids.get(guildId)||0)>now&&Date.now()-member.user.createdTimestamp<s.raidAccountAgeHours*3600000){
   const action=s.raidAction||"alert";
-  const protectedMember=member.id===String(member.guild.ownerId)||member.permissions.has(PermissionFlagsBits.Administrator)||member.permissions.has(PermissionFlagsBits.ManageGuild);
+  const protectedMember=member.id===String(member.guild.ownerId)||(!s.noStaffProtection&&(member.permissions.has(PermissionFlagsBits.Administrator)||member.permissions.has(PermissionFlagsBits.ManageGuild)||member.permissions.has(PermissionFlagsBits.ManageMessages)));
   let result="solo alerta";
   if(!protectedMember&&action==="timeout"&&member.moderatable&&member.guild.members.me?.permissions.has(PermissionFlagsBits.ModerateMembers)){
    const ok=await member.timeout(s.raidTimeoutMinutes*60000,"Protección anti-raid: cuenta reciente durante una ráfaga de entradas").then(()=>true).catch(()=>false);result=ok?"timeout de "+s.raidTimeoutMinutes+" minutos":"no se pudo aplicar timeout";
