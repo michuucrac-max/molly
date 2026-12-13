@@ -2529,7 +2529,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
   }
   if ((category === "commands" || category === "commands2") && target === "welcome") target = "profile";
   const groups = {
-    general: [["dashboard","/dashboard"],["afk-embed","/ajustes-embed-afk"]],
+    general: [["dashboard","/dashboard"]],
     server: [["register","/register"],["bump","/bump"],["bump-reminder","/bump-reminder"]],
     xp: [["rankup","/rankup"],["rankupdisable","Desactivar anuncios de nivel"],["rewards","Añadir rol de recompensa"],["rewardremove","Eliminar rol de recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador de XP"],["recover","Importar niveles anteriores"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["tip","m;tip"]],
     community: [["alliances","Alliance system"],["apply","/apply"],["invites","/invites configure"]],
@@ -2540,7 +2540,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       ["tag-role","/tag-role"],["rankup","/rankup"],["interactionrole","/interactionrole"],["giveaway","/giveaway"]
     ],
     commands2: [
-      ["market","/market channel"],["afk-embed","/ajustes-embed-afk"]
+      ["market","/market channel"]
     ]
   };
   const categorySelect = new ActionRowBuilder().addComponents(
@@ -2846,7 +2846,7 @@ export async function registerDashboard(client) {
     // Solo los comandos de acciones sociales se publican globalmente.
     // Todos los comandos administrativos, de comunidad y configuración quedan por servidor.
     const allCommands = [...commands, ...standaloneSettingSlashCommands, { name: "community-test", description: "Envía una vista previa de un evento de comunidad.", default_member_permissions: "32", options: [{ type: 3, name: "event", description: "Evento que quieres probar.", required: true, choices: [{name:"Bienvenida",value:"welcome"},{name:"Despedida",value:"goodbye"},{name:"Boost",value:"boost"},{name:"Bienvenida privada",value:"welcomeDm"},{name:"Registros",value:"logs"}] }] }, ticketsSlashCommand, ...prefixSlashCommands, ...economySlashCommands, ...raceSlashCommands, ...socialSlashCommands, ...serverToolSlashCommands, ...moderationSlashCommands, ...purgeSlashCommands, ...interactionSlashCommands, ...engagementSlashCommands, ...automationSlashCommands, ...multiServerSlashCommands, ...communityAutomationSlashCommands, ...ttsSlashCommands];
-    const retiredCommands = new Set(["ban","unban","configurar","setwelcome","setgoodbye","setboost","recordatorio","imageurl","tagrole","community-setup","serverstatus","bag","openbox","crime","economy","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","automod","alliance","verification","automation","community","security","experience","server","tools","economy-dashboard","social-config","security-config","tag-role","rankup","interactionrole","tickets","set","dashboard","panel","help","ping","profile","profile-customize","placeholders","upload-file","invite","leaderboard","social","balance","inventory","wordgame","mine","archery","fish","gather","shop","buy","sell","daily","coin-leaderboard","bank","craft","missions","collection","use","upgrade","boost","work","prank","courier","vault","museum","race","tts","interactions","wedding","roll","hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep"]);
+    const retiredCommands = new Set(["ban","unban","configurar","setwelcome","setgoodbye","setboost","recordatorio","imageurl","tagrole","community-setup","serverstatus","bag","openbox","crime","economy","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","automod","alliance","verification","automation","community","security","experience","server","tools","economy-dashboard","social-config","security-config","tag-role","rankup","interactionrole","tickets","set","dashboard","panel","help","ping","profile","profile-customize","placeholders","upload-file","invite","leaderboard","social","balance","inventory","wordgame","mine","archery","fish","gather","shop","buy","sell","daily","coin-leaderboard","bank","craft","missions","collection","use","upgrade","boost","work","prank","courier","vault","museum","race","tts","interactions","wedding","roll","hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep","afk-embed"]);
     // Los módulos funcionales se agregan después del catálogo histórico y, por tanto,
     // su definición es la canónica cuando un nombre aparece más de una vez.
     const commandByName = new Map();
