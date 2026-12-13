@@ -227,8 +227,11 @@
       </div>
       <p class="status-footnote">*Suma aproximada de miembros de los servidores donde Molly está presente; una misma persona puede contarse en más de un servidor.</p>
       <div class="status-extra-grid">
-        <article class="status-extra-card reveal"><div class="status-extra-heading"><span>⌘</span><div><h3>Comandos disponibles</h3><p><strong id="command-count-value">—</strong> comandos destacados</p></div></div><div id="command-list" class="command-list"><span class="command-loading">Cargando comandos…</span></div></article>
-        <article class="status-extra-card featured-command reveal"><div class="status-extra-heading"><span>✦</span><div><h3>Comando destacado</h3><p>Una herramienta elegida al azar</p></div></div><div id="featured-command"><strong>Preparando recomendación…</strong></div><button class="btn secondary" id="random-command" type="button">↻ Otro comando</button></article>
+        <article class="status-extra-card featured-command reveal">
+          <div class="status-extra-heading"><span>✦</span><div><h3>Comando aleatorio</h3><p>Descubre una función distinta de todo el catálogo de Molly.</p></div></div>
+          <div id="featured-command"><strong>Buscando un comando…</strong></div>
+          <button class="btn secondary" id="random-command" type="button">↻ Otro comando</button>
+        </article>
       </div>
     </div>
   </section>
@@ -268,7 +271,7 @@
       const latency=document.getElementById("latency-value"),guilds=document.getElementById("guild-count-value");
       if(latency)latency.textContent=status.latencyMs==null?"—":status.latencyMs+" ms";
       if(guilds)guilds.textContent=Number(status.guildCount||0).toLocaleString("es");
-      const members=document.getElementById("member-count-value"),uptime=document.getElementById("uptime-value"),avatar=document.getElementById("bot-avatar"),commandCount=document.getElementById("command-count-value");
+      const members=document.getElementById("member-count-value"),uptime=document.getElementById("uptime-value"),avatar=document.getElementById("bot-avatar");
       if(members)members.textContent=Number(status.memberCount||0).toLocaleString("es");
       if(uptime){const mins=Math.floor(Number(status.uptimeSeconds||0)/60);uptime.textContent=mins>=1440?Math.floor(mins/1440)+" d":mins>=60?Math.floor(mins/60)+" h":mins+" min";}
       if(avatar){
@@ -276,23 +279,12 @@
         avatar.onerror=()=>{avatar.onerror=null;avatar.src="https://cdn.discordapp.com/embed/avatars/0.png";};
         avatar.src=status.avatarUrl||"https://cdn.discordapp.com/embed/avatars/0.png";
       }
-      if(commandCount)commandCount.textContent=Number(status.commandCount||0).toLocaleString("es");
-      renderCommands(status.commands||[]);
       renderFeaturedCommand(status.featuredCommand);
     }catch{
       dot.classList.remove("online");title.textContent="Estado no disponible";detail.textContent="No se pudo consultar el servicio.";
     }
   }
 
-  function renderCommands(commands){
-    const root=document.getElementById("command-list");if(!root)return;root.replaceChildren();
-    for(const command of commands){
-      const item=document.createElement("article");item.className="command-item";
-      const name=document.createElement("code");name.textContent=command.name||"/comando";
-      const description=document.createElement("p");description.textContent=command.description||"Herramienta de Molly.";
-      item.append(name,description);root.append(item);
-    }
-  }
   function renderFeaturedCommand(command){
     const root=document.getElementById("featured-command");if(!root||!command)return;
     root.replaceChildren();const name=document.createElement("strong");name.textContent=command.name||"/comando";
@@ -330,7 +322,7 @@
   }
 
   document.getElementById("refresh").addEventListener("click",refreshStatus);
-  document.getElementById("random-command")?.addEventListener("click",async()=>{try{const r=await fetch("/api/public-status",{cache:"no-store"});const data=await r.json();renderFeaturedCommand(data.featuredCommand);}catch{}});
+  document.getElementById("random-command")?.addEventListener("click",async(event)=>{const button=event.currentTarget;button.disabled=true;try{const r=await fetch("/api/public-status?refresh="+Date.now(),{cache:"no-store"});const data=await r.json();renderFeaturedCommand(data.featuredCommand);}catch{const root=document.getElementById("featured-command");if(root)root.textContent="No se pudo cargar otro comando. Inténtalo de nuevo.";}finally{button.disabled=false;}});
   refreshStatus();loadDevelopers();observeReveals();
 
   setInterval(refreshStatus,30000);
