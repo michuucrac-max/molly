@@ -164,7 +164,7 @@ const ITEM_CATEGORY_MAP={
  crates:["mystery_crate","supply_crate"]
 };
 function normalizeItemQuery(value){
- return String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+ return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
 }
 const ITEM_SEARCH_ALIASES={
  rusty_pickaxe:["pico","picota","pickaxe","pikaxe","pick axe","pico gastado","pico de minar","mining pickaxe"],
@@ -181,7 +181,7 @@ function resolveEconomyItemId(query){
  const raw=String(query??"").trim();
  if(!raw)return null;
  if(Object.prototype.hasOwnProperty.call(items,raw))return raw;
- if(/^\\d+$/.test(raw)){const numericId=Number(raw);return Object.keys(items).find(id=>Number(items[id]?.numericId)===numericId)||null;}
+ if(/^\d+$/.test(raw)){const numericId=Number(raw);return Object.keys(items).find(id=>Number(items[id]?.numericId)===numericId)||null;}
  const normalized=normalizeItemQuery(raw);if(!normalized)return null;
  for(const [id,item] of Object.entries(items)){
   if(normalizeItemQuery(id)===normalized||normalizeItemQuery(item.name)===normalized)return id;
@@ -255,7 +255,8 @@ function blackMarketPrice(id){
  return fixed[id]??Math.max(300,Math.round((Number(items[id]?.sell)||250)*1.65));
 }
 function economyRewardMultiplier(u){return Number(u?.boosts?.rewardUntil||0)>Date.now()?1.2:1;}
-function useEconomyItem(u,id){\n id=resolveEconomyItemId(id)||id;
+function useEconomyItem(u,id){
+ id=resolveEconomyItemId(id)||id;
  if(["mystery_crate","supply_crate"].includes(id)){
   if(!take(u,id,"normal"))return "No tienes esa caja en tu inventario.";
   const pool=["lucky_charm","moonstone","silver_ore","golden_koi","forest_herb","iron_ingot","sealed_letter","starlight_relic","cracked_crown"];
@@ -609,7 +610,8 @@ export async function handleEconomyPrefix(message,command,args=[]){
   }
   return rawReply(outgoing);
  };
-  const activePrefix=message.guild?.id?getGuildPrefix(message.guild.id):"m;";\n const g=message.guild?.id||"dm",uid=message.author.id,u=user(g,uid);u.discordIdentity={username:String(message.author.username||""),globalName:String(message.author.globalName||message.author.username||""),avatarUrl:message.author.displayAvatarURL({size:128,extension:"png"})};
+  const activePrefix=message.guild?.id?getGuildPrefix(message.guild.id):"m;";
+ const g=message.guild?.id||"dm",uid=message.author.id,u=user(g,uid);u.discordIdentity={username:String(message.author.username||""),globalName:String(message.author.globalName||message.author.username||""),avatarUrl:message.author.displayAvatarURL({size:128,extension:"png"})};
  if(["economy","economia"].includes(command))await send([
   "📖 **Economía de Molly**",
   "**Saldo e inventario:** "+activePrefix+"saldo · "+activePrefix+"inventario.",
@@ -620,7 +622,7 @@ export async function handleEconomyPrefix(message,command,args=[]){
   "**Herramientas y ventajas:** "+activePrefix+"mejorar · "+activePrefix+"potenciadores.",
   "**Fabricación y misiones:** "+activePrefix+"fabricar recetas · "+activePrefix+"fabricar crear ID · "+activePrefix+"misiones · "+activePrefix+"misiones reclamar diaria/semanal.",
   "**Colecciones y aventuras:** "+activePrefix+"coleccion · "+activePrefix+"mision · "+activePrefix+"travesura · "+activePrefix+"encargo · "+activePrefix+"boveda · "+activePrefix+"museo."
- ].join("\\n"))
+ ].join("\n"))
  else if(["balance","bal"].includes(command))await send({embeds:[embed("🪙 Tu saldo","Billetera: **"+fmt(u.coins)+" Bolts** · Banco: **"+fmt(u.bank)+" Bolts** · Patrimonio: **"+fmt(u.coins+u.bank)+" Bolts**.")]});
  else if(["bank","banco"].includes(command)){
   const sub=(args[0]||"saldo").toLowerCase(),amount=Math.floor(Number(args[1]));
