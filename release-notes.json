@@ -759,5 +759,9 @@
   "0.43.35": {
     "title": "Economía corregida y tienda por categorías en comandos con prefijo",
     "description": "• Se corrigen los alias de los comandos económicos con prefijo, incluidos potenciadores, banco, fabricación y misiones.\n• Las respuestas de economía con prefijo usan embeds coherentes con el resto de Molly en lugar de mensajes de texto sin formato.\n• m;tienda muestra un menú de categorías y un selector de artículos; elegir una categoría actualiza la tienda sin cerrar el menú.\n• m;comprar abre la tienda por categorías cuando no se indica un artículo y permite comprar directamente con su ID.\n• m;vender abre un selector de objetos y condiciones del inventario.\n• Las compras, ventas, recompensas y cambios del banco conservan la billetera e inventario globales de cada usuario."
+  },
+  "0.43.36": {
+    "title": "Menús de tienda y trabajos por categorías y presencia automática",
+    "description": "• La tienda, los selectores de venta y los menús de trabajos incluyen un botón Cerrar para retirar sus mensajes públicos.\n• m;trabajo listar y /work list presentan cuatro categorías: Hogar y naturaleza, Oficios y creación, Atención y cultura, y Comercio y entregas. Cada vista muestra solamente los puestos de esa categoría y permite elegir uno desde un menú.\n• Los turnos de trabajo también incluyen un botón para cerrar y cancelar el desafío abierto sin cobrar la jornada.\n• La presencia de Molly rota automáticamente entre Activo, Inactivo y No molestar, junto con actividades de Jugando, Escuchando, Mirando y Transmitiendo.\n• Para mostrar realmente Transmitiendo, configura la variable opcional MOLLY_STREAM_URL con una dirección de Twitch o YouTube. Sin esa variable, Molly conserva la rotación de estados y utiliza una actividad de Escuchando en ese tramo."
   }
 }
