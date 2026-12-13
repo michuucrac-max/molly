@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.43.53**
+**Versión actual: 0.43.54**
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz y la administración del servidor están en español. Los comandos personales están disponibles con prefijo (por defecto `m;`); Las interacciones también se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con el comando Slash `/tts` (enable, disable, language, voice, status y test): Molly pronuncia los mensajes directamente en el canal de voz, sin enviar archivos de audio a canales de texto. Se conservan los comandos con prefijo como compatibilidad. Se conservan los alias en español para los comandos con prefijo.
 
