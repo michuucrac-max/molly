@@ -815,5 +815,9 @@
   "0.43.49": {
     "title": "TTS personal restaurado e interacciones globales en español",
     "description": "El TTS vuelve a ser exclusivamente personal por prefijo: m;tts activar, desactivar, idioma, voz, estado y probar; ya no se publica como comando Slash.\\nLas preferencias de TTS se cargan desde PostgreSQL después de inicializar la conexión y los mensajes diga: se procesan antes que otras automatizaciones.\\nLas interacciones conservan sus nombres de comando en inglés (/hug, /kiss, /pat y demás), con descripciones, opciones, botones, respuestas y estadísticas en español.\\nLos comandos globales de interacción se limitan a instalación en servidor y contexto de servidor.\\nEl fondo del observatorio se aplica por una capa global detrás del contenido, incluida la página de verificación.\\nLa portada usa la nueva imagen de Molly proporcionada y se elimina la línea decorativa del encabezado del dashboard."
+  },
+  "0.43.50": {
+    "title": "TTS con comandos Slash y fondo del observatorio global",
+    "description": "• TTS vuelve a estar disponible como comando Slash global de servidor: /tts enable, /tts disable, /tts language, /tts voice, /tts status y /tts test. Las preferencias siguen siendo personales por usuario y se conservan los alias con prefijo.\\n• El fondo del observatorio se aplica desde la capa raíz del documento para mantenerlo visible de forma uniforme en todas las páginas públicas.\\n• Se actualizan la documentación, el identificador de compilación y la versión."
   }
 }
