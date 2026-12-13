@@ -335,22 +335,22 @@ async function prepareInteractionMedia(url){
 }
 function interactionCountersEmbed(embed,senderName,targetName,action,sender,target){
  const labels={
-  hug:"hugs",kiss:"kisses",pat:"head pats",cuddle:"cuddles",slap:"playful slaps",
-  handhold:"hand-holding moments",bite:"playful bites",poke:"pokes",wave:"waves",
-  dance:"dances",blush:"blushes",cry:"cries",smile:"smiles",bonk:"playful bonks",
-  cheer:"cheers",laugh:"laughs",wink:"winks",nom:"shared meals",love:"affectionate gestures",
-  boop:"boops",comfort:"comforts",celebrate:"celebrations",salute:"salutes",
-  welcome:"welcomes",thank:"thanks",highfive:"high-fives",spin:"spins",
-  carry:"carries",feed:"feeds",shrug:"shrugs",facepalm:"facepalms",stare:"stares",
-  handshake:"handshakes",fistbump:"fist bumps",nuzzle:"nuzzles",pout:"pouts",
-  nod:"nods",clap:"claps",happy:"happy moments",confused:"confused moments",
-  scared:"scared moments",sleep:"sleepy moments"
+  hug:"abrazos",kiss:"besos",pat:"caricias en la cabeza",cuddle:"momentos de acurrucarse",slap:"bofetadas de broma",
+  handhold:"momentos tomados de la mano",bite:"mordisquitos",poke:"toquecitos",wave:"saludos",
+  dance:"bailes",blush:"sonrojos",cry:"llantos",smile:"sonrisas",bonk:"golpecitos de broma",
+  cheer:"ánimos",laugh:"risas",wink:"guiños",nom:"comidas compartidas",love:"muestras de cariño",
+  boop:"toquecitos",comfort:"consuelos",celebrate:"celebraciones",salute:"saludos formales",
+  welcome:"bienvenidas",thank:"agradecimientos",highfive:"choques de cinco",spin:"giros",
+  carry:"veces que cargó a alguien",feed:"veces que dio comida",shrug:"encogimientos de hombros",
+  facepalm:"gestos de vergüenza ajena",stare:"miradas fijas",handshake:"apretones de manos",
+  fistbump:"choques de puños",nuzzle:"roces de nariz",pout:"pucheros",nod:"asentimientos",
+  clap:"aplausos",happy:"momentos felices",confused:"momentos de confusión",scared:"momentos de susto",sleep:"momentos de sueño"
  };
  const label=labels[action]||String(ACTION_DEFINITIONS[action]?.[0]||action).toLowerCase();
  const given=Number(sender.actions?.[action]||0);
  const received=Number(target.receivedActions?.[action]||0);
- const compact="-# "+senderName+" ha enviado "+given+" "+label+"\n-# "+targetName+" ha recibido "+received+" "+label;
- return embed.setDescription((embed.data.description||"")+"\n"+compact);
+ const compact="-# "+senderName+" ha enviado "+given+" "+label+"\\n-# "+targetName+" ha recibido "+received+" "+label;
+ return embed.setDescription((embed.data.description||"")+"\\n"+compact);
 }
 const actionAliases=Object.fromEntries(Object.entries(ACTION_DEFINITIONS).map(([key,[,aliases]])=>[key,[...aliases]]));
 const SPANISH_ACTION_COMMANDS = {
@@ -462,9 +462,9 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
   const sender=profile(message.author.id),receiver=profile(target.id);
   const embed=new EmbedBuilder().setColor(0xE8A8D8)
    .setDescription(selfAction
-    ? "**"+userDisplayName(message.author)+"** "+(ACTION_VERBS[action]||"performs this action")+"."
-    : "**"+userDisplayName(message.author)+"** "+(ACTION_VERBS[action]||"interacts with")+" **"+userDisplayName(target)+"**.")
-   .setFooter({text:"Molly · Social interactions"});
+    ? "**"+userDisplayName(message.author)+"** "+(ACTION_VERBS[action]||"realiza esta acción")+"."
+    : "**"+userDisplayName(message.author)+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+userDisplayName(target)+"**.")
+   .setFooter({text:"Molly · Interacciones sociales"});
   if(mediaForPost.image)embed.setImage(mediaForPost.image);
   interactionCountersEmbed(embed,userDisplayName(message.author),userDisplayName(target),action,sender,receiver);
   const payload={...(mediaForPost.image?{}:{content:selectedUrl}),embeds:[embed],files:mediaForPost.files,allowedMentions:{parse:[]},...(selfAction?{}:{components:[buttons(action,message.author.id,target.id)]})};
@@ -484,37 +484,37 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
    }
    if(!target||target.bot||target.id===me){await message.reply("Reply to another person's message or mention them to send a proposal.").catch(()=>{});return true;}
    const existing=Object.values(data.marriages).find(x=>x.status==="married"&&(x.a===me||x.b===me||x.a===target.id||x.b===target.id));
-   if(existing){await message.reply("One of you already has a registered marriage.").catch(()=>{});return true;}
+   if(existing){await message.reply("Una de las dos personas ya tiene una boda registrada.").catch(()=>{});return true;}
    const pending=Object.values(data.marriages).find(x=>x.status==="pending"&&(x.a===me||x.b===me||x.a===target.id||x.b===target.id));
-   if(pending){await message.reply("There is already a pending proposal involving one of you.").catch(()=>{});return true;}
+   if(pending){await message.reply("Ya existe una propuesta pendiente que involucra a una de las dos personas.").catch(()=>{});return true;}
    const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
    data.marriages[id]={id,a:me,b:target.id,status:"pending",createdAt:Date.now(),guildId:message.guildId||null};
    await save();
    const row=new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("molly_wedding:accept:"+id).setLabel("Accept").setStyle(ButtonStyle.Success),
-    new ButtonBuilder().setCustomId("molly_wedding:decline:"+id).setLabel("Decline").setStyle(ButtonStyle.Secondary)
+    new ButtonBuilder().setCustomId("molly_wedding:accept:"+id).setLabel("Aceptar").setStyle(ButtonStyle.Success),
+    new ButtonBuilder().setCustomId("molly_wedding:decline:"+id).setLabel("Rechazar").setStyle(ButtonStyle.Secondary)
    );
    await message.reply({content:"💍 **"+userDisplayName(message.author)+"** sent a proposal to **"+userDisplayName(target)+"**. Only that person can respond.",components:[row],allowedMentions:{parse:[]}});
    return true;
   }
   if(["accept","decline","aceptar","rechazar"].includes(sub)){
    const pending=Object.values(data.marriages).find(x=>x.status==="pending"&&x.b===me);
-   if(!pending){await message.reply("You do not have any pending proposals.");return true;}
+   if(!pending){await message.reply("No tienes propuestas pendientes.");return true;}
    pending.status=["accept","aceptar"].includes(sub)?"married":"declined";
    pending.respondedAt=Date.now();
    await save();
-   await message.reply(pending.status==="married"?"💍 Proposal accepted. Your marriage has been registered.":"The proposal was declined.");
+   await message.reply(pending.status==="married"?"💍 ¡Propuesta aceptada! Tu boda quedó registrada.":"La propuesta fue rechazada.");
    return true;
   }
   const married=Object.values(data.marriages).find(x=>x.status==="married"&&(x.a===me||x.b===me));
-  await message.reply(married?"💍 Your registered partner is **"+await fetchDisplayName(message.client,married.a===me?married.b:married.a)+"**.":"You do not have a registered marriage.");
+  await message.reply(married?"💍 Tu pareja registrada es **"+await fetchDisplayName(message.client,married.a===me?married.b:married.a)+"**.":"No tienes una boda registrada.");
   return true;
  }
  if (["interactions","interaction","interacciones"].includes(String(commandName||"").toLowerCase())) {
   const mentioned=message.mentions?.users?.first?.();
   const id=mentioned?.id||String(args[0]||"").replace(/[<@!>]/g,"");
   let target=message.author;
-  if(id){try{target=await message.client.users.fetch(id);}catch{await message.reply("I couldn't find that person. Use a mention or a valid ID.");return true;}}
+  if(id){try{target=await message.client.users.fetch(id);}catch{await message.reply("No encontré a esa persona. Usa una mención o un ID válido.");return true;}}
   await message.reply({embeds:[buildInteractionStatsEmbed(target)]});
   return true;
  }
