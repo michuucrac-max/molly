@@ -78,11 +78,11 @@ import { handleTicketsInteraction, flushTicketStorage } from "./ticketFeatures.j
 import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
 import { handleModerationSlash, handleModerationComponent, openModerationPanel } from "./moderationFeatures.js";
-import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionLibraryMessage, handleInteractionCatalogText, initializeInteractionLibrary, backfillInteractionLibrary, interactionSlashCommands } from "./interactionFeatures.js";
+import { handleInteractionFeatures, handleInteractionFeatureButton, handleInteractionLibraryMessage, handleInteractionCatalogText, handleInteractionPrefix, initializeInteractionLibrary, backfillInteractionLibrary, interactionSlashCommands } from "./interactionFeatures.js";
 import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationBanChange, handleAutoModerationMemberRemove, handleAutoModerationMemberUpdate } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
-import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove } from "./multiServerFeatures.js";
+import { handleMultiServerInteraction, handleMultiServerMessage, handleRolePrefix, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove } from "./multiServerFeatures.js";
 
 
 // =========================================================
@@ -651,6 +651,14 @@ client.on(
         const args = parts;
 
         if (!commandName) return;
+        try {
+            if (await handleInteractionPrefix(message, commandName, args)) return;
+            if (message.guild && commandName === "roles" && await handleRolePrefix(message, args)) return;
+        } catch (error) {
+            console.error("[MOLLY][PREFIX] Error ejecutando interacción o gestión de roles:", error);
+            await message.reply("No pude completar ese comando. Revisa los permisos e inténtalo de nuevo.").catch(() => {});
+            return;
+        }
         if (!message.guild) {
             if (["market","mercado"].includes(commandName)) {
                 await message.reply("El mercado nocturno necesita un servidor configurado.");
