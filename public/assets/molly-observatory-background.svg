@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#10091e"/>
+    <stop offset=".48" stop-color="#1b1231"/>
+    <stop offset="1" stop-color="#302047"/>
+  </linearGradient>
+  <radialGradient id="aurora" cx="50%" cy="30%" r="70%">
+    <stop offset="0" stop-color="#9b68c8" stop-opacity=".28"/>
+    <stop offset=".55" stop-color="#77509f" stop-opacity=".09"/>
+    <stop offset="1" stop-color="#77509f" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="moonGlow">
+    <stop offset="0" stop-color="#f4e8ff" stop-opacity=".32"/>
+    <stop offset=".42" stop-color="#cbb3f0" stop-opacity=".13"/>
+    <stop offset="1" stop-color="#cbb3f0" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="moon" x1=".2" y1="0" x2=".8" y2="1">
+    <stop offset="0" stop-color="#fff9ef"/>
+    <stop offset="1" stop-color="#cdbce8"/>
+  </linearGradient>
+  <linearGradient id="ridgeFar" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#44325e"/>
+    <stop offset="1" stop-color="#211831"/>
+  </linearGradient>
+  <linearGradient id="ridgeNear" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#332342"/>
+    <stop offset="1" stop-color="#171020"/>
+  </linearGradient>
+  <linearGradient id="meadow" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#332746"/>
+    <stop offset="1" stop-color="#120d1c"/>
+  </linearGradient>
+  <linearGradient id="dome" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#76608c"/>
+    <stop offset="1" stop-color="#30233f"/>
+  </linearGradient>
+  <filter id="blur30"><feGaussianBlur stdDeviation="30"/></filter>
+  <filter id="blur8"><feGaussianBlur stdDeviation="8"/></filter>
+  <pattern id="stars" width="180" height="150" patternUnits="userSpaceOnUse">
+    <circle cx="16" cy="22" r="1.4" fill="#fff" opacity=".72"/>
+    <circle cx="73" cy="49" r="1" fill="#e8d9ff" opacity=".58"/>
+    <circle cx="137" cy="18" r="1.7" fill="#fff" opacity=".68"/>
+    <circle cx="112" cy="103" r="1" fill="#f8eaff" opacity=".55"/>
+    <circle cx="38" cy="126" r="1.2" fill="#fff" opacity=".46"/>
+    <circle cx="166" cy="139" r=".8" fill="#e9d7ff" opacity=".62"/>
+  </pattern>
+</defs>
+<rect width="1920" height="1080" fill="url(#sky)"/>
+<rect width="1920" height="820" fill="url(#aurora)"/>
+<ellipse cx="1460" cy="260" rx="420" ry="360" fill="url(#moonGlow)"/>
+<rect width="1920" height="760" fill="url(#stars)" opacity=".78"/>
+<g fill="none" stroke="#e8d8ff" stroke-linecap="round" opacity=".36">
+  <path d="M270 174v12m-6-6h12M1010 112v10m-5-5h10M1770 420v12m-6-6h12" stroke-width="1.5"/>
+  <path d="M580 330v8m-4-4h8M1280 80v8m-4-4h8" stroke-width="1"/>
+</g>
+<circle cx="1480" cy="250" r="155" fill="#d7c5f1" opacity=".08" filter="url(#blur30)"/>
+<circle cx="1480" cy="250" r="82" fill="url(#moon)"/>
+<circle cx="1452" cy="220" r="12" fill="#b6a4d0" opacity=".15"/>
+<circle cx="1508" cy="280" r="18" fill="#b6a4d0" opacity=".12"/>
+<circle cx="1518" cy="210" r="8" fill="#b6a4d0" opacity=".12"/>
+<path d="M0 660 180 570 310 630 480 500 650 615 820 525 1010 620 1180 500 1340 600 1510 515 1690 625 1840 545 1920 580V900H0Z" fill="url(#ridgeFar)"/>
+<path d="M0 760 220 665 390 710 610 610 790 710 1010 620 1190 730 1390 620 1570 710 1760 635 1920 700V960H0Z" fill="url(#ridgeNear)"/>
+<path d="M0 810Q280 740 520 810T1010 800T1500 785T1920 810V1080H0Z" fill="url(#meadow)"/>
+<ellipse cx="900" cy="860" rx="650" ry="85" fill="#9c72c3" opacity=".08" filter="url(#blur30)"/>
+<!-- Observatorio pequeño sobre la colina -->
+<g transform="translate(460 610)">
+  <path d="M-110 190h260v16h-260z" fill="#171020"/>
+  <path d="M-82 110h204v80H-82z" fill="#251a34"/>
+  <path d="M-92 112a112 112 0 0 1 224 0z" fill="url(#dome)" stroke="#9b84b6" stroke-opacity=".45" stroke-width="3"/>
+  <path d="M-5 4v106" stroke="#b6a1cd" stroke-opacity=".52" stroke-width="5"/>
+  <path d="M-15 110h20" stroke="#d6c4e9" stroke-opacity=".48" stroke-width="4"/>
+  <path d="M-68 130h16v34h-16zM-26 130h16v34h-16zM52 130h16v34H52z" fill="#c7a8e5" opacity=".3"/>
+  <path d="M-92 112a112 112 0 0 1 224 0" fill="none" stroke="#d4c0e9" stroke-opacity=".45" stroke-width="2"/>
+  <rect x="-12" y="112" width="24" height="78" fill="#171020"/>
+</g>
+<!-- Telescopio en primer plano -->
+<g transform="translate(1260 700)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-8 55 12 190M-8 55-76 190M-8 55 70 190" stroke="#a18bb9" stroke-width="9" opacity=".58"/>
+  <path d="m-82 12 155-66 25 42-155 66z" fill="#8d79a5" stroke="#cbb9df" stroke-opacity=".55" stroke-width="4"/>
+  <path d="m-70 21 145-62" stroke="#e5d5f4" stroke-opacity=".35" stroke-width="5"/>
+  <path d="m63-54 32-14 25 42-32 14z" fill="#bca9d2" opacity=".8"/>
+  <circle cx="-8" cy="55" r="12" fill="#d6c4e9"/>
+  <path d="M-90 190h165" stroke="#8e789f" stroke-width="7" opacity=".45"/>
+</g>
+<!-- Hierba y pequeñas flores -->
+<g fill="none" stroke-linecap="round" opacity=".38">
+  <path d="M120 1080q-10-90 10-140m-10 140q22-75 48-102m300 102q-8-72 15-118m-15 118q24-62 42-82m980 82q-5-90 18-130m-18 130q22-72 42-92m230 92q-8-68 12-105" stroke="#b49acb" stroke-width="3"/>
+  <path d="M270 1080q12-55 30-80m720 80q-12-70 6-105m520 105q14-56 33-79" stroke="#8f79aa" stroke-width="2"/>
+</g>
+<g fill="#d9b5e8" opacity=".48">
+  <circle cx="132" cy="922" r="3"/><circle cx="171" cy="965" r="2.5"/><circle cx="455" cy="978" r="3"/>
+  <circle cx="1140" cy="942" r="2.5"/><circle cx="1452" cy="958" r="3"/><circle cx="1730" cy="920" r="2.5"/>
+</g>
+<rect width="1920" height="1080" fill="url(#sky)" opacity=".10"/>
+</svg>
