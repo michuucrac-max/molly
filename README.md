@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.43.38**
+**Versión actual: 0.43.39**
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz y los comandos de configuración están en español; las acciones sociales usan nombres de comandos en inglés. La configuración de Discord utiliza comandos Slash independientes por función; el dashboard web sigue disponible para administrar el servidor.
 
@@ -58,14 +58,14 @@ La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se pued
 
 ## Economía
 
-La economía personal mantiene una única billetera, banco e inventario globales por usuario. Incluye empleos, expediciones, tienda por categorías, mercado negro nocturno, misiones diarias y semanales, fabricación, colecciones y consumibles. Los comandos son directos, sin un grupo principal de economía: `/saldo`, `/inventario`, `/tienda`, `/comprar`, `/vender`, `/diario`, `/clasificacion-economia`, `/banco saldo`, `/banco depositar`, `/banco retirar`, `/fabricar recetas`, `/fabricar crear`, `/misiones ver`, `/misiones reclamar`, `/coleccion`, `/usar`, `/juego-palabras`, `/abrir-caja`, `/minar`, `/pescar`, `/recolectar`, `/tiro-arco`, `/mercado ver`, `/mercado canal`, `/mejorar`, `/potenciadores` y `/trabajo`. Los comandos de prefijo `m;` conservan sus nombres habituales. La tienda mantiene su menú de categorías y selector de artículos; vender ofrece un selector del inventario. Los mensajes públicos de tienda y venta incluyen el botón **Cerrar**. Los empleos continúan divididos en cuatro categorías.
+La economía personal mantiene una única billetera, banco e inventario globales por usuario. Incluye empleos, expediciones, tienda por categorías, mercado negro nocturno, misiones diarias y semanales, fabricación, colecciones y consumibles. Los comandos Slash son directos: `/saldo`, `/inventario`, `/tienda`, `/comprar`, `/vender`, `/diario`, `/clasificacion-economia`, `/banco saldo`, `/banco depositar`, `/banco retirar`, `/fabricar recetas`, `/fabricar crear`, `/misiones ver`, `/misiones reclamar`, `/coleccion`, `/use`, `/juego-palabras`, `/minar`, `/pescar`, `/recolectar`, `/tiro-arco`, `/mercado ver`, `/mercado canal`, `/mejorar`, `/potenciadores` y `/trabajo`. `/use` ofrece un selector único para abrir cajas, comer el bento, beber el té o usar el pase de expedición. Los comandos de prefijo `m;` mantienen sus alias históricos; para usar estos objetos, `m;usar ID`. El saldo, banco e inventario siguen siendo globales por usuario.
 
 La experiencia y los niveles son independientes por servidor y usuario. Los ajustes de economía del servidor y el mercado se abren con `/ajustes-economia`.
 
 
-## TTS por servidor
+## TTS personal y global por usuario
 
-`/tts setup` guarda canales e idioma de voz para el servidor actual; `/tts start`, `/tts stop`, `/tts settings` y `/tts status` controlan esa configuración. Durante la configuración y al iniciar, Molly reproduce una frase de prueba. `/tts hablar` permite probar un texto escrito desde el canal de voz configurado. Los mensajes publicados en el canal de texto elegido se leen automáticamente. La opción de hablar exige que la persona esté conectada al canal de voz configurado; los ajustes siguen requiriendo Administrar servidor.
+Cada persona gestiona sus propias preferencias, que se guardan globalmente en su cuenta y se aplican en todos los servidores. Usa `/tts activar`, `/tts desactivar`, `/tts idioma`, `/tts voz`, `/tts estado` y `/tts probar`. Puedes elegir idioma, voz femenina, masculina o grave. Cuando estés dentro de un canal de voz, escribe `diga: (Nombre) dijo: texto` o `diga: texto`; Molly se conectará al canal donde estés y leerá el texto con tu voz elegida. El nombre entre paréntesis se pronuncia como parte de la frase, no cambia la identidad de la voz. No se leen automáticamente todos los mensajes: solo los que empiezan con `diga:`.
 
 ## Personalización del embed AFK
 
@@ -111,4 +111,4 @@ Para validar los archivos JavaScript, ejecuta `node --check` sobre los archivos 
 
 ### TTS para canales de voz
 
-Los administradores configuran el canal de texto y el canal de voz con `/tts setup`. También pueden usar `/tts start`, `/tts stop`, `/tts settings` y `/tts status`. Los ajustes se guardan por servidor.
+TTS no tiene canales ni ajustes globales del servidor. Cada usuario activa o desactiva su propia lectura, elige idioma y voz, y escribe `diga:` cuando quiere que Molly lea un texto en el canal de voz donde está conectado.
