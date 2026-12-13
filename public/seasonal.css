@@ -4,13 +4,15 @@
  --molly-block-shadow:0 14px 36px rgba(5,2,14,.24);
 }
 html,body{width:100%;max-width:100%;overflow-x:clip!important}
-body{position:relative;isolation:isolate;background:#100a19 url("/assets/molly-observatory-background.svg") center center / cover fixed no-repeat!important}
+html{min-height:100%;background:#10091e!important}
+body{position:relative;isolation:isolate;min-height:100vh;background:transparent!important}
 body::before{
- content:""!important;display:block!important;position:fixed!important;inset:0!important;z-index:-1!important;pointer-events:none!important;
- background:linear-gradient(180deg,rgba(11,7,19,.30),rgba(11,7,19,.48))!important;
+ content:""!important;display:block!important;position:fixed!important;inset:0!important;z-index:0!important;pointer-events:none!important;
+ background:linear-gradient(180deg,rgba(11,7,19,.28),rgba(11,7,19,.50)),url("/assets/molly-observatory-background.svg") center center / cover no-repeat!important;
  opacity:1!important;
 }
-body>header.molly-site-header{z-index:1000!important}
+body>*{position:relative;z-index:1}
+body>header.molly-site-header{position:sticky;z-index:1000!important}
 main{min-width:0;max-width:100%;background:transparent!important}
 main>*{min-width:0;max-width:100%}
 main :is(article,.panel,.card,.section,.section-card,.feature,.tile,.settings-group,.profile-editor,.post,.category-card,.stat-card,.server-card,.info-card,.notice,.callout,.warning,.success,.chart-wrap,.closing-card,.race-panel,.form-section,.guild-card,.server-tile,.overview-card,.stat){
