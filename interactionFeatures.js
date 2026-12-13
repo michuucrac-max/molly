@@ -482,7 +482,7 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
     const replied=await message.channel.messages.fetch(message.reference.messageId).catch(()=>null);
     target=replied?.author||null;
    }
-   if(!target||target.bot||target.id===me){await message.reply("Reply to another person's message or mention them to send a proposal.").catch(()=>{});return true;}
+   if(!target||target.bot||target.id===me){await message.reply("Responde al mensaje de otra persona o menciónala para enviarle una propuesta.").catch(()=>{});return true;}
    const existing=Object.values(data.marriages).find(x=>x.status==="married"&&(x.a===me||x.b===me||x.a===target.id||x.b===target.id));
    if(existing){await message.reply("Una de las dos personas ya tiene una boda registrada.").catch(()=>{});return true;}
    const pending=Object.values(data.marriages).find(x=>x.status==="pending"&&(x.a===me||x.b===me||x.a===target.id||x.b===target.id));
