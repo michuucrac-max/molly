@@ -1,4 +1,8 @@
 {
+  "0.43.54": {
+    "title": "Codificador Opus instalado para TTS",
+    "description": "• Se añade opusscript como dependencia para que prism-media pueda codificar audio Opus en servidores sin módulos nativos instalados.\n• Se corrige el error de reproducción por ausencia de @discordjs/opus, node-opus y opusscript.\n• El audio TTS continúa generándose en memoria y reproduciéndose directamente en el canal de voz, sin adjuntos en canales de texto."
+  },
   "0.43.53": {
     "title": "TTS en voz y conexión de Discord actualizada",
     "description": "• Molly reproduce el TTS directamente en el canal de voz; el audio se genera en memoria y nunca se envía como archivo a un canal de texto.\n• Se actualiza @discordjs/voice a 0.19.2 para incorporar el soporte moderno del protocolo de voz DAVE.\n• Se refuerza la recuperación de conexiones, con limpieza de sesiones anteriores y un segundo intento controlado.\n• Se separan los diagnósticos de síntesis, conexión y reproducción para identificar la etapa exacta de cualquier fallo.\n• /tts test comprueba la reproducción directamente en el canal de voz."
