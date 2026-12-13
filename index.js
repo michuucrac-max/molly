@@ -95,7 +95,7 @@ import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServe
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-0.43.50-global-tts-observatory-all-pages";
+const BUILD_MARKER = "molly-0.43.51-auto-read-tts-abort-retry";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set([...interactionSlashCommands, ...ttsSlashCommands].map(command => String(command.name).toLowerCase()));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -546,7 +546,7 @@ client.on(
 
         // El TTS personal se procesa antes que las automatizaciones que pueden finalizar el evento.
         try {
-            if (await handleTtsMessage(message)) return;
+            if (await handleTtsMessage(message, message.guild ? getGuildPrefix(message.guild.id) : "m;")) return;
         } catch (error) {
             console.error("[MOLLY][TTS] Error procesando el mensaje:", error);
             await message.reply("No pude procesar tu mensaje de TTS. Inténtalo nuevamente.").catch(() => {});
