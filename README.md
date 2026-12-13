@@ -191,8 +191,9 @@ Las reglas de roles por actividad son independientes del sistema de XP. Cada reg
 - `/ping`: latencia.
 - `/invite`: enlace de invitación.
 - `/upload-file` o `m;fileurl`: subir archivos adjuntos y obtener su enlace.
-- Comandos sociales individuales (`/hug`, `/kiss`, `/pat`, `/cuddle`, `/wave`, `/dance`, `/highfive`, etc.); las acciones personales no solicitan destinatario.
-- Las estadísticas de interacciones están integradas en `/profile` y en los perfiles web.
+- Interacciones sociales con prefijo: responde al mensaje de otra persona con `m;hug`, `m;kiss`, `m;pat`, `m;cuddle`, `m;wave`, `m;highfive`, etc. Molly publica la interacción como respuesta al mensaje original.
+- `m;cry`, `m;sleep`, `m;happy` y `m;confused` son acciones personales. `m;interactions [@usuario]` consulta estadísticas.
+- `m;roles add @rol [@usuario]` y `m;roles remove @rol1 @rol2 [@usuario]` permiten gestionar roles con permiso Gestionar roles.
 - `/bump` o `m;bump`: destacar el servidor en Molly Servers.
 - `m;afk`, `m;back`, `m;rank`, `m;daily`, `m;tip`: funciones personales.
 - Economía: `/economy balance`, `/economy inventory`, `/economy mine zona`, `/economy fish zona`, `/economy archery`, `/economy gather`, `/economy shop`, `/economy buy`, `/economy sell`, `/economy daily`, `/economy leaderboard` y `/economy market`. Los nueve empleos usan `/work list`, `/work apply` y `/work shift`; las mejoras usan `/upgrade rod|pickaxe|bag|bow`; los potenciadores usan `/boost luck|fishing|archery`; las misiones tienen comandos independientes `/crime`, `/prank`, `/courier`, `/vault` y `/museum`. El empleo activo aparece en los perfiles de Discord y web.
@@ -238,7 +239,7 @@ El constructor de embeds admite botones de enlace HTTPS, accesos a canales, resp
 ## Versión 0.40.57
 
 - Molly mantiene el catálogo global y habilita comandos compatibles en mensajes directos.
-- En DMs funcionan `/help`, `/ping`, `/profile`, `/invite`, `/placeholders`, `/upload-file` y los comandos sociales individuales (`/hug`, `/kiss`, `/cry`, etc.).
+- En DMs funcionan `/help`, `/ping`, `/profile`, `/invite`, `/placeholders`, `/upload-file` y las acciones sociales con prefijo cuando se responde a un mensaje de otra persona.
 - Las funciones que necesitan servidor (moderación, eventos, tickets, economía y ajustes) siguen limitadas al servidor.
 - Las interacciones sociales ya no exigen pertenecer al mismo servidor para usarse en un DM con Molly.
 
@@ -316,7 +317,7 @@ Estos comandos complementan `/dashboard`; el panel conserva la edición visual c
 
 ### Uso de Molly fuera de servidores
 
-Los comandos personales se pueden invocar en un mensaje directo con Molly: `/help`, `/ping`, `/profile`, `/invite`, `/placeholders`, `/upload-file` y los comandos sociales individuales, como `/hug`, `/kiss`, `/cry` y `/sleep`. Los comandos de configuración y administración permanecen disponibles dentro de servidores porque requieren canales, roles o permisos de ese servidor.
+Los comandos personales se pueden invocar en un mensaje directo con Molly: `/help`, `/ping`, `/profile`, `/invite`, `/placeholders`, `/upload-file` y las interacciones sociales con prefijo, respondiendo al mensaje de la persona. Los comandos de configuración y administración permanecen disponibles dentro de servidores porque requieren canales, roles o permisos de ese servidor.
 
 ### Instalación en servidores y cuentas de usuario
 
