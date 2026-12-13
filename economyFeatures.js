@@ -370,14 +370,59 @@ export async function handleEconomySlash(i){
  }
  if(i.commandName!=="economy")return false;
  const group=i.options.getSubcommandGroup(false),sub=i.options.getSubcommand();
- const n=group==="market"?"market":({info:"economy",daily:"coin-daily",leaderboard:"coin-leaderboard"}[sub]||sub);
  const uid=i.user.id,u=user(g,uid);
+ if(group==="bank"){
+  if(sub==="balance")await i.reply({embeds:[embed("🏦 Banco de Molly","**Billetera:** "+fmt(u.coins)+" Bolts\n**Banco:** "+fmt(u.bank)+" Bolts\n**Patrimonio:** "+fmt(u.coins+u.bank)+" Bolts.")],ephemeral});
+  else{
+   const amount=i.options.getInteger("amount");
+   if(!Number.isSafeInteger(amount)||amount<1)await i.reply({content:"Indica una cantidad entera válida.",ephemeral});
+   else if(sub==="deposit"){
+    if(amount>u.coins||amount>BANK_LIMIT-u.bank)await i.reply({content:"La cantidad supera tu billetera o el límite del banco.",ephemeral});
+    else{u.coins-=amount;u.bank+=amount;u.bankHistory.unshift({type:"deposit",amount,at:Date.now()});u.bankHistory=u.bankHistory.slice(0,20);await i.reply({embeds:[embed("🏦 Depósito realizado","Guardaste **"+fmt(amount)+" Bolts**. Tu banco tiene **"+fmt(u.bank)+" Bolts**.")],ephemeral});}
+   }else if(amount>u.bank)await i.reply({content:"No tienes tantos Bolts en el banco.",ephemeral});
+   else{u.bank-=amount;u.coins+=amount;u.bankHistory.unshift({type:"withdraw",amount,at:Date.now()});u.bankHistory=u.bankHistory.slice(0,20);await i.reply({embeds:[embed("🏦 Retiro realizado","Retiraste **"+fmt(amount)+" Bolts**. Tu billetera tiene **"+fmt(u.coins)+" Bolts**.")],ephemeral});}
+  }
+  await save();return true;
+ }
+ if(group==="craft"){
+  if(sub==="recipes"){
+   const lines=Object.values(CRAFTING_RECIPES).map(r=>"**"+items[r.output].emoji+" "+items[r.output].name+"**\n"+Object.entries(r.materials).map(([id,n])=>n+" × "+items[id].name).join(" · ")+" · "+fmt(r.cost)+" Bolts");
+   await i.reply({embeds:[embed("🧵 Recetario de Molly",lines.join("\n\n"))],ephemeral});
+  }else{
+   const recipe=CRAFTING_RECIPES[i.options.getString("recipe")];
+   const missing=recipe?Object.entries(recipe.materials).filter(([id,n])=>(u.inventory[id]||[]).filter(s=>(s.condition||"normal")==="normal").reduce((sum,s)=>sum+(Number(s.amount)||0),0)<n):[];
+   if(!recipe)await i.reply({content:"Esa receta no existe.",ephemeral});
+   else if(missing.length||u.coins<recipe.cost){
+    const lacking=missing.map(([id,n])=>{const have=(u.inventory[id]||[]).filter(s=>(s.condition||"normal")==="normal").reduce((sum,s)=>sum+(Number(s.amount)||0),0);return (n-have)+" × "+items[id].name;}).join(", ");
+    await i.reply({content:"Te faltan materiales"+(lacking?": "+lacking:"")+(u.coins<recipe.cost?". También necesitas "+fmt(recipe.cost-u.coins)+" Bolts.":""),ephemeral});
+   }else{
+    for(const [id,n] of Object.entries(recipe.materials))for(let k=0;k<n;k++)take(u,id,"normal");
+    u.coins-=recipe.cost;add(u,recipe.output);u.stats.crafted=(Number(u.stats.crafted)||0)+1;recordMissionProgress(u,"craft",1);
+    await i.reply({embeds:[embed("✨ Fabricación completada","Creaste "+items[recipe.output].emoji+" **"+items[recipe.output].name+"** por "+fmt(recipe.cost)+" Bolts.")]});
+   }
+  }
+  await save();return true;
+ }
+ if(group==="missions"){
+  refreshMissionPeriods(u);
+  if(sub==="view")await i.reply({embeds:[embed("📜 Misiones económicas",missionSetText("Diarias",u.missions.daily)+"\n\n"+missionSetText("Semanales",u.missions.weekly))],ephemeral});
+  else await i.reply({embeds:[embed("🎁 Recompensa de misiones",claimMissionReward(u,i.options.getString("period")))],ephemeral});
+  await save();return true;
+ }
+ const n=group==="market"?"market":({info:"economy",daily:"coin-daily",leaderboard:"coin-leaderboard"}[sub]||sub);
  if(n==="economy")await i.reply({embeds:[embed("📖 Economía de Molly","**Comandos:** /economy balance · /economy inventory · /work list · /work apply · /work shift · /economy mine · /economy fish · /economy gather · /economy shop · /economy buy · /economy sell · /crime · /prank · /courier · /vault · /museum · /economy daily · /economy leaderboard · /economy wordgame\n\n**Trabajos:** Maid, herrero, panadero, jardinero, mensajero, barista, bibliotecario, sastre y florista. Cada puesto tiene tareas propias; solo puedes tener uno activo.\n**Actividades:** minería por galerías, pesca por zonas, tiro con arco rúnico y recolección.\n**Herramientas:** pico, caña, bolsa y arco rúnico; todas admiten mejoras.\n**Eventos:** pueden aparecer sorpresas durante cada actividad. Configurá intentos y frecuencia desde el dashboard.\n**Condiciones:** objetos normales, benditos y malditos.")],ephemeral});
- else if(n==="balance")await i.reply({embeds:[embed("🪙 Tu saldo","Tienes **"+fmt(u.coins)+" monedas**.")]});
+ else if(n==="balance")await i.reply({embeds:[embed("🪙 Tu saldo","Billetera: **"+fmt(u.coins)+" Bolts** · Banco: **"+fmt(u.bank)+" Bolts** · Patrimonio: **"+fmt(u.coins+u.bank)+" Bolts**.")]});
  else if(n==="inventory")await i.reply({embeds:[embed("🎒 Tu bolsa",inventoryText(u))],components:[row(uid,"bagexit",[["x","Salir"]])]});
  else if(n==="openbox"){const id=["mystery_crate","supply_crate"].find(k=>count(u,k)>0);if(!id)await i.reply({content:"No tenés cajas para abrir. Conseguí alguna haciendo actividades.",ephemeral});else{take(u,id,"normal");const pool=["lucky_charm","moonstone","silver_ore","golden_koi","forest_herb","iron_ingot","sealed_letter","starlight_relic","cracked_crown"];const found=pool[Math.random()<.02?8:Math.floor(Math.random()*pool.length)];await i.reply({embeds:[embed("🎁 ¡Caja abierta!","Abriste "+items[id].emoji+" **"+items[id].name+"** y encontraste "+reward(u,found)+".")]});}}
  else if(n==="wordgame"){const q=[{question:"¿Qué palabra se forma con L O M A?",options:["MALO","LOMA","AMOR"],correct:1},{question:"¿Cuál es un anagrama de ROMA?",options:["AMOR","MESA","LUNA"],correct:0}][Math.floor(Math.random()*2)];const ss=start(g,uid,"wordgame","🔤 Juego de palabras","Elegí la respuesta correcta.",[],[q]);await i.reply({embeds:[sessionEmbed(ss)],components:challengeRows(uid,ss)});}
- else if(n==="shop"){const opts=Object.entries(items).filter(([,v])=>v.price>0).map(([id,v])=>({label:v.name,value:id,description:fmt(v.price)+" monedas · "+v.description}));const menu=new StringSelectMenuBuilder().setCustomId("econ:"+uid+":buy:select").setPlaceholder("Selecciona un objeto").addOptions(opts);await i.reply({embeds:[embed("🏪 Tienda de Molly",opts.map(o=>"• **"+o.label+"** — "+o.description.split(" · ")[0]).join("\n"))],components:[new ActionRowBuilder().addComponents(menu)]});}
+ else if(n==="shop"){
+  const requested=i.options.getString("category")||"all",category=ITEM_CATEGORY_LABELS[requested]?requested:"all";
+  const listed=Object.entries(items).filter(([id,item])=>Number(item.price)>0&&(category==="all"||economyItemCategory(id)===category));
+  const opts=listed.slice(0,25).map(([id,item])=>({label:item.name.slice(0,100),value:id,description:(fmt(item.price)+" Bolts · "+item.rarity).slice(0,100)}));
+  const details=listed.map(([id,item])=>item.emoji+" **"+item.name+"** — "+fmt(item.price)+" Bolts · "+item.rarity+"\n"+item.description).join("\n\n").slice(0,3900);
+  const components=opts.length?[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("econ:"+uid+":buy:select").setPlaceholder("Selecciona un objeto").addOptions(opts))]:[];
+  await i.reply({embeds:[embed("🏪 Tienda de Molly · "+ITEM_CATEGORY_LABELS[category],details||"No hay artículos en esta categoría.")],components,ephemeral});
+ }
  else if(n==="buy"){const id=i.options.getString("item"),it=items[id];if(!it||!it.price||u.coins<it.price)await i.reply({content:"No puedes comprarlo o no tienes suficientes monedas.",ephemeral});else{u.coins-=it.price;add(u,id);await i.reply({embeds:[embed("🛍️ Compra realizada","Compraste **"+it.name+"** por "+fmt(it.price)+" monedas.")]});}}
  else if(n==="work"||n==="mine"||n==="fish"||n==="gather"||n==="archery"){
   const tool=n==="mine"?"rusty_pickaxe":n==="fish"?"willow_rod":n==="gather"?"canvas_bag":n==="archery"?"astral_bow":null;
@@ -391,6 +436,8 @@ export async function handleEconomySlash(i){
    const raceMods=getRaceModifiers(uid);const event=actionEvents[n]&&Math.random()<Math.min(.75,(Number(config.guilds?.[g]?.eventChance??config.eventChance)||0.18)+(raceMods.eventChanceBonus||0));const boss=["fish","mine","archery"].includes(n)&&event;const ss=start(g,uid,n,boss?(n==="fish"?"🐋 Guardián de las profundidades":n==="mine"?"🪨 Gólem de cristal":"✨ Guardián de las dianas"):event?actionEvents[n][0]:title,boss?"Un guardián ancestral aparece. Supera sus pruebas para obtener una recompensa extraordinaria.":event?actionEvents[n][1]:desc,pool,boss?(n==="fish"?bossChallenges:n==="mine"?miningBossChallenges:archeryBossChallenges):(n==="fish"?fishingChallenges:n==="mine"?miningChallenges:n==="archery"?archeryChallenges:null));if(event)ss.event=true;if(boss)ss.boss=true;await i.reply({embeds:[sessionEmbed(ss)],components:challengeRows(uid,ss)});
   }
  }
+ else if(n==="collection")await i.reply({embeds:[embed("🏅 Colecciones",collectionReport(u))],ephemeral});
+ else if(n==="use")await i.reply({embeds:[embed("🎒 Consumible",useEconomyItem(u,i.options.getString("item")))],ephemeral});
  else if(n==="sell"){const a=stacks(u).filter(s=>items[s.id]?.sell>0);if(!a.length)await i.reply({content:"No tienes objetos para vender.",ephemeral});else{const opts=a.slice(0,25).map(s=>({label:items[s.id].name+" ×"+s.amount,value:s.id+":"+s.condition,description:conditionName(s.condition)+" · "+fmt(price(items[s.id].sell,s.condition))+" monedas"}));await i.reply({embeds:[embed("💰 Vendedor ambulante","Selecciona un objeto. El vendedor tiene sus propios gustos y puede rechazar objetos malditos.")],components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("econ:"+uid+":sell:select").setPlaceholder("Ofrecer un objeto").addOptions(opts))]});}}
  else if(n==="coin-daily"){const left=86400000-(Date.now()-u.dailyAt);if(left>0)await i.reply({content:"🎁 Ya reclamaste tu recompensa. Vuelve <t:"+Math.ceil((Date.now()+left)/1000)+":R>.",ephemeral});else{const coins=180+Math.floor(Math.random()*171);u.coins+=coins;u.dailyAt=Date.now();u.stats.dailyClaims++;let extra="";if(Math.random()<.04){extra="\n✨ "+reward(u,"starlight_relic");}await i.reply({embeds:[embed("🎁 Recompensa diaria","Recibiste **"+fmt(coins)+" monedas**."+extra)]});}}
  else if(n==="coin-leaderboard"){const a=Object.entries(state.globalUsers||{}).sort((x,y)=>y[1].coins-x[1].coins).slice(0,10);await i.reply({embeds:[embed("🏆 Clasificación económica",a.map(([id,v],k)=>"**"+(k+1)+".** <@"+id+"> — "+fmt(v.coins)).join("\n")||"Aún no hay datos.")]});}
