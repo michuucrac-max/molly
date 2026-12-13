@@ -46,7 +46,7 @@ const COMMAND_NAMES_ES = {
   anonymous:"anonimo", suggestion:"sugerencia", automation:"automatizaciones",
   "molly-customize":"personalizar-molly", prefix:"prefijo", "server-info":"info-servidor", automod:"moderacion-automatica",
   automessage:"respuestas-automaticas", apply:"postulaciones", invites:"invitaciones", automod:"moderacion-automatica",
-  economy:"economia", upgrade:"mejorar", boost:"potenciadores", work:"trabajo",
+  economy:"economia", bank:"banco", craft:"fabricar", missions:"misiones", collection:"coleccion", use:"usar", upgrade:"mejorar", boost:"potenciadores", work:"trabajo",
   crime:"mision", prank:"travesura", courier:"encargo", vault:"boveda", museum:"museo",
   mine:"minar", fish:"pescar", gather:"recolectar", shop:"tienda", buy:"comprar",
   sell:"vender", daily:"diario", balance:"saldo", inventory:"inventario",
@@ -74,7 +74,7 @@ const SUBCOMMAND_NAMES_ES = {
   market:"mercado", rod:"caña", pickaxe:"pico", fishing:"pesca", luck:"suerte",
   archery:"tiro-arco", wordgame:"juego-palabras", openbox:"abrir-caja", equip:"equipar", info:"informacion", publish:"publicar",
   balance:"saldo", inventory:"inventario", shop:"tienda", buy:"comprar", sell:"vender",
-  daily:"diario", mine:"minar", fish:"pescar", gather:"recolectar", list:"listar",
+  daily:"diario", mine:"minar", fish:"pescar", gather:"recolectar", bank:"banco", craft:"fabricar", missions:"misiones", recipes:"recetas", make:"crear", deposit:"depositar", withdraw:"retirar", claim:"reclamar", collection:"coleccion", use:"usar", list:"listar",
 
 };
 
@@ -92,7 +92,7 @@ const OPTION_NAMES_ES = {
   area:"zona", side:"lado", enable:"activar", enabled:"activo", file:"archivo",
   permissions:"permisos", form:"formulario", phrase:"frase", response:"respuesta",
   idea:"idea", job:"trabajo", item:"articulo", winners:"ganadores", event:"evento", join_message:"mensaje_bienvenida", leave_message:"mensaje_despedida", new_prefix:"nuevo_prefijo", links:"enlaces", mentions:"menciones", spam:"spam", slot:"espacio", word:"palabra", title:"titulo", description:"descripcion", nickname:"apodo", level:"nivel", value:"valor", count:"cantidad", recipient:"destinatario", sides:"caras",
-  emoji:"emoji", duration:"duracion", target:"destino", role_id:"id_rol", text_channel:"canal_texto", voice_channel:"canal_voz", language:"idioma", speed:"velocidad", volume:"volumen",
+  emoji:"emoji", duration:"duracion", target:"destino", role_id:"id_rol", recipe:"receta", period:"periodo", text_channel:"canal_texto", voice_channel:"canal_voz", language:"idioma", speed:"velocidad", volume:"volumen",
   channel_id:"id_canal", bot_id:"id_bot", "bot-id":"id-bot", "message_id":"id_mensaje", bag:"bolsa", catalog:"catalogo", collection:"coleccion", counting:"conteo", luck:"suerte", openbox:"abrir_caja", pickaxe:"pico", rod:"cana", start_number:"numero_inicial", job:"trabajo", work:"trabajo", market:"mercado", fishing:"pesca", archery:"tiro_arco", bow:"arco", area:"zona", bot_id:"id_bot", form:"formulario", item:"articulo", shift:"turno", resign:"renunciar", review:"revisar", nick:"apodo", modlog:"canal_registros", status:"estado", number:"numero", sides:"caras", collection:"coleccion", catalog:"catalogo"
 };
 
@@ -171,7 +171,7 @@ export function localizeSlashCommand(command) {
 
 const PREFIX_COMMAND_NAMES_ES = {
   ayuda:"help", perfil:"profile", variables:"placeholders", rango:"rank", niveles:"rank", clasificacion:"top", prefijo:"prefix", "subir-archivo":"uploadfile", archivo:"fileurl", moderacion:"mod",
-  diario:"daily", saldo:"balance", inventario:"inventory", trabajo:"work",
+  diario:"daily", saldo:"balance", inventario:"inventory", trabajo:"work", banco:"bank", fabricar:"craft", misiones:"missions", coleccion:"collection", usar:"use",
   minar:"mine", pescar:"fish", recolectar:"gather", tienda:"shop", comprar:"buy",
   vender:"sell", mercado:"market", "juego-palabras":"wordgame", "abrir-caja":"openbox",
   "tiro-arco":"archery", interacciones:"interactions", raza:"race", dado:"roll", latencia:"ping", invitar:"invite", economia:"economy", potenciadores:"boost", mejorar:"upgrade",
@@ -190,6 +190,7 @@ const PREFIX_COMMAND_NAMES_ES = {
 };
 
 const PREFIX_SUBCOMMANDS_ES = {
+  depositar:"deposit", retirar:"withdraw", recetas:"recipes", crear:"make", reclamar:"claim", ver:"view", semanal:"weekly", semanales:"weekly",
   solicitar:"apply", turno:"shift", caña:"rod", pico:"pickaxe", bolsa:"bag", arco:"bow", suerte:"luck", pesca:"fishing", "tiro-arco":"archery", saldo:"balance", inventario:"inventory", tienda:"shop", comprar:"buy", vender:"sell", diario:"daily", minar:"mine", pescar:"fish", recolectar:"gather", mercado:"market",
   "agregar-recompensa":"reward-add",
   "quitar-recompensa":"reward-remove",
@@ -219,7 +220,7 @@ const FISHING_AREAS_ES = {rio:"river", lago:"lake", abismo:"deep"};
 export function normalizePrefixArguments(commandName, args = []) {
   if (!Array.isArray(args) || !args.length) return args;
   const canonical=normalizePrefixCommandName(commandName);
-  const allowed = new Set(["rankup","embed","community","mod","work","upgrade","boost","economy","mine","fish"]);
+  const allowed = new Set(["rankup","embed","community","mod","work","upgrade","boost","economy","mine","fish","bank","craft","missions"]);
   if (!allowed.has(canonical)) return args;
   const copy=[...args];
   copy[0]=PREFIX_SUBCOMMANDS_ES[String(copy[0]||"").toLowerCase()] || copy[0];
