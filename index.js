@@ -93,7 +93,7 @@ import { handleMultiServerInteraction, handleMultiServerMessage, handleMultiServ
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-0.43.30-standalone-commands-afk-duration";
+const BUILD_MARKER = "molly-0.43.32-live-random-command-catalog";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set(interactionSlashCommands.map(command => String(command.name)));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -134,7 +134,7 @@ async function loadStatus() {
         const data = JSON.parse(fs.readFileSync(STATUS_PATH, "utf8"));
         if (!Array.isArray(data.statuses)) throw new Error("status.json no contiene una lista válida de estados.");
         const stored = isDatabaseReady() ? await getStoredJson("status.json", null) : null;
-        if (stored && Number(stored.version) >= 5 && stored.language === "es" && Array.isArray(stored.statuses)) {
+        if (stored && Number(stored.version) >= 6 && stored.language === "es" && Array.isArray(stored.statuses)) {
             return stored;
         }
         if (isDatabaseReady()) {
@@ -283,30 +283,53 @@ app.use(express.static(path.join(__dirname, "public"), {
 mountWebPortal(app, client);
 
 // Public status exposes only service availability, never secrets or internal diagnostics.
-const PUBLIC_COMMANDS = [
-    { name: "/ayuda", description: "Abre la guía de comandos y explica las funciones de Molly." },
-    { name: "/panel", description: "Abre el panel privado para administrar Molly en este servidor." },
-    { name: "/latencia", description: "Muestra la latencia de Molly y su conexión con Discord." },
-    { name: "/invitar", description: "Genera un enlace para invitar a Molly a un servidor." },
-    { name: "/perfil", description: "Consulta el perfil, la actividad y la información pública de una persona." },
-    { name: "/personalizar-perfil", description: "Personaliza tu perfil con imágenes GIF y vídeos mediante enlaces HTTPS." },
-    { name: "/clasificacion", description: "Muestra la clasificación de experiencia del servidor." },
-    { name: "/info-servidor", description: "Consulta información y estadísticas generales del servidor." },
-    { name: "/registrar", description: "Añade este servidor al directorio público de Molly Servers." },
-    { name: "/destacar-servidor", description: "Destaca el servidor en Molly Servers." },
-    { name: "/recordatorio-bump", description: "Consulta cuándo llegará el próximo recordatorio para destacar el servidor." },
-    { name: "/subir-archivo", description: "Guarda imágenes, GIF, vídeos y documentos adjuntos y devuelve un enlace público de Discord." }
+let publicCommandsCache = [];
+let publicCommandsCacheAt = 0;
 
-];
+async function getPublicCommands() {
+    const now = Date.now();
+    if (publicCommandsCache.length && now - publicCommandsCacheAt < 60_000) return publicCommandsCache;
+    const commandsByName = new Map();
+    const addCommands = collection => {
+        for (const command of collection.values()) {
+            const name = String(command.name || "").trim();
+            if (!name) continue;
+            commandsByName.set(name, {
+                name: "/" + name,
+                description: String(command.descriptionLocalizations?.es || command.description || "Comando de Molly.")
+            });
+        }
+    };
+    const globalCommands = await client.application.commands.fetch();
+    addCommands(globalCommands);
+    for (const guild of client.guilds.cache.values()) {
+        try {
+            addCommands(await guild.commands.fetch());
+        } catch (error) {
+            console.warn("[MOLLY][PUBLIC-COMMANDS] No se pudo consultar el catálogo del servidor " + guild.id + ":", error.message);
+        }
+    }
+    publicCommandsCache = [...commandsByName.values()].sort((a, b) => a.name.localeCompare(b.name, "es"));
+    publicCommandsCacheAt = now;
+    return publicCommandsCache;
+}
 
-app.get("/api/public-status", (_req, res) => {
+app.get("/api/public-status", async (_req, res) => {
     const ready = client.isReady();
     const online = ready && isDatabaseReady();
     const latencyMs = ready && Number.isFinite(client.ws.ping) ? Math.max(0, Math.round(client.ws.ping)) : null;
     const memberCount = ready
         ? client.guilds.cache.reduce((sum, guild) => sum + (Number(guild.memberCount) || 0), 0)
         : 0;
-    const featuredCommand = PUBLIC_COMMANDS[Math.floor(Math.random() * PUBLIC_COMMANDS.length)];
+    let commands = [];
+    if (ready) {
+        try { commands = await getPublicCommands(); }
+        catch (error) {
+            console.error("[MOLLY][PUBLIC-COMMANDS] No se pudo cargar el catálogo:", error.message);
+            commands = publicCommandsCache;
+        }
+    }
+    const featuredCommand = commands.length ? commands[Math.floor(Math.random() * commands.length)] : null;
     res.set("Cache-Control", "no-store, public");
     res.status(online ? 200 : 503).json({
         name: "Molly",
@@ -318,8 +341,7 @@ app.get("/api/public-status", (_req, res) => {
         uptimeSeconds: Math.floor(process.uptime()),
         avatarUrl: ready ? client.user.displayAvatarURL({ extension: client.user.avatar?.startsWith("a_") ? "gif" : "png", size: 256 }) : null,
         inviteUrl: ready ? `https://discord.com/oauth2/authorize?client_id=${client.user.id}` : null,
-        commandCount: PUBLIC_COMMANDS.length,
-        commands: PUBLIC_COMMANDS,
+        commandCount: commands.length,
         featuredCommand
     });
 });
