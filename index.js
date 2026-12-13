@@ -302,11 +302,14 @@ async function getPublicCommands() {
     };
     const globalCommands = await client.application.commands.fetch();
     addCommands(globalCommands);
-    for (const guild of client.guilds.cache.values()) {
+    // registerDashboard publica el mismo catálogo administrativo en cada servidor.
+    // Basta consultar uno para incluir todos los comandos de servidor sin hacer una petición por guild.
+    const sampleGuild = client.guilds.cache.first();
+    if (sampleGuild) {
         try {
-            addCommands(await guild.commands.fetch());
+            addCommands(await sampleGuild.commands.fetch());
         } catch (error) {
-            console.warn("[MOLLY][PUBLIC-COMMANDS] No se pudo consultar el catálogo del servidor " + guild.id + ":", error.message);
+            console.warn("[MOLLY][PUBLIC-COMMANDS] No se pudo consultar el catálogo administrativo:", error.message);
         }
     }
     publicCommandsCache = [...commandsByName.values()].sort((a, b) => a.name.localeCompare(b.name, "es"));
