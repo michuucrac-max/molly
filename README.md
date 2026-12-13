@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.43.32**
+**Versión actual: 0.43.34**
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. Su interfaz y sus comandos publicados están en español. La configuración de Discord utiliza comandos Slash independientes por función; el dashboard web sigue disponible para administrar el servidor.
 
@@ -61,6 +61,13 @@ La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se pued
 La economía personal mantiene una única billetera, banco e inventario globales por usuario. Incluye empleos, expediciones, tienda por categorías, mercado negro nocturno, misiones diarias y semanales, fabricación, colecciones y consumibles. Slash: `/economy bank`, `/economy craft`, `/economy missions`, `/economy collection`, `/economy use`, `/economy shop`, `/economy buy`, `/economy sell` y `/economy market`. Prefijo: `m;saldo`, `m;banco`, `m;fabricar`, `m;misiones`, `m;coleccion`, `m;usar`, `m;trabajo`, `m;minar`, `m;pescar`, `m;recolectar`, `m;tienda`, `m;comprar`, `m;vender` y `m;mercado`.
 
 La experiencia y los niveles son independientes por servidor y usuario. Los ajustes de economía del servidor y el mercado se abren con `/ajustes-economia`.
+
+
+## Personalización del embed AFK
+
+`/ajustes-embed-afk` abre el editor personal del embed AFK. Cada usuario guarda una sola plantilla global en su cuenta: título, descripción, color, autor, iconos, miniatura, imagen y pie de página. El diseño se reutiliza cuando esa persona activa AFK en cualquier servidor y cuando Molly avisa que está ausente. El estado AFK y su motivo siguen siendo independientes por servidor; cambiarlo en uno no altera los demás.
+
+Variables disponibles: `{user}`, `{username}`, `{reason}`, `{server}`, `{avatar}`, `{duration}`, `{date}` y `{time}`.
 
 ## Dashboard web y documentación
 
