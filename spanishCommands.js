@@ -1,7 +1,7 @@
 // Localización de comandos Slash de Molly al español.
 // Las claves internas se restauran en cada interacción para no modificar los controladores.
 const COMMAND_NAMES_ES = {
-  help:"ayuda", dashboard:"panel", embed:"crear-embed", autoreact:"autorreaccion",
+  help:"ayuda", dashboard:"panel", embed:"crear-embed", autoreact:"autorreaccion", tts:"tts",
   verification:"verificacion", "bump-reminder":"recordatorio-bump", register:"registrar",
   bump:"destacar-servidor", profile:"perfil", "profile-customize":"personalizar-perfil",
   voice:"voz", invite:"invitar", leaderboard:"clasificacion", ping:"latencia",
@@ -59,7 +59,7 @@ const COMMAND_NAMES_ES = {
 
 const SUBCOMMAND_NAMES_ES = {
   create:"crear", edit:"editar", delete:"eliminar", remove:"quitar", add:"agregar",
-  configure:"configurar", setup:"preparar", status:"estado", list:"listar", start:"iniciar", end:"finalizar",
+  configure:"configurar", setup:"preparar", status:"estado", list:"listar", start:"iniciar", stop:"detener", settings:"ajustes", end:"finalizar",
   view:"ver", open:"abrir", set:"establecer", disable:"desactivar", enable:"activar",
   join:"entrar", leave:"salir", warn:"advertir", warnings:"advertencias",
   "clear-warnings":"limpiar-advertencias", timeout:"silenciar-temporalmente",
@@ -92,12 +92,12 @@ const OPTION_NAMES_ES = {
   area:"zona", side:"lado", enable:"activar", enabled:"activo", file:"archivo",
   permissions:"permisos", form:"formulario", phrase:"frase", response:"respuesta",
   idea:"idea", job:"trabajo", item:"articulo", winners:"ganadores", event:"evento", join_message:"mensaje_bienvenida", leave_message:"mensaje_despedida", new_prefix:"nuevo_prefijo", links:"enlaces", mentions:"menciones", spam:"spam", slot:"espacio", word:"palabra", title:"titulo", description:"descripcion", nickname:"apodo", level:"nivel", value:"valor", count:"cantidad", recipient:"destinatario", sides:"caras",
-  emoji:"emoji", duration:"duracion", target:"destino", role_id:"id_rol",
+  emoji:"emoji", duration:"duracion", target:"destino", role_id:"id_rol", text_channel:"canal_texto", voice_channel:"canal_voz", language:"idioma", speed:"velocidad", volume:"volumen",
   channel_id:"id_canal", bot_id:"id_bot", "bot-id":"id-bot", "message_id":"id_mensaje", bag:"bolsa", catalog:"catalogo", collection:"coleccion", counting:"conteo", luck:"suerte", openbox:"abrir_caja", pickaxe:"pico", rod:"cana", start_number:"numero_inicial", job:"trabajo", work:"trabajo", market:"mercado", fishing:"pesca", archery:"tiro_arco", bow:"arco", area:"zona", bot_id:"id_bot", form:"formulario", item:"articulo", shift:"turno", resign:"renunciar", review:"revisar", nick:"apodo", modlog:"canal_registros", status:"estado", number:"numero", sides:"caras", collection:"coleccion", catalog:"catalogo"
 };
 
 const CHOICE_NAMES_ES = {
-  Text:"Texto", Voice:"Voz", "Forum (Community-enabled servers)":"Foro (servidores con Comunidad)",
+  Text:"Texto", Voice:"Voz", Spanish:"Español", English:"Inglés", Japanese:"Japonés", Portuguese:"Portugués", French:"Francés", German:"Alemán", "Forum (Community-enabled servers)":"Foro (servidores con Comunidad)",
   Members:"Miembros", People:"Personas", Bots:"Bots", "Banned members":"Miembros baneados",
   "Members with a role":"Miembros con un rol", Recommended:"Recomendados",
   Administrator:"Administrador", "Private code":"Código privado", "Math challenge":"Desafío matemático",
