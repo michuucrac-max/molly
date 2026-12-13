@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.43.35**
+**Versión actual: 0.43.36**
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. Su interfaz y sus comandos publicados están en español. La configuración de Discord utiliza comandos Slash independientes por función; el dashboard web sigue disponible para administrar el servidor.
 
@@ -58,7 +58,7 @@ La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se pued
 
 ## Economía
 
-La economía personal mantiene una única billetera, banco e inventario globales por usuario. Incluye empleos, expediciones, tienda por categorías, mercado negro nocturno, misiones diarias y semanales, fabricación, colecciones y consumibles. Slash: `/economy bank`, `/economy craft`, `/economy missions`, `/economy collection`, `/economy use`, `/economy shop`, `/economy buy`, `/economy sell` y `/economy market`. Prefijo: `m;saldo`, `m;banco`, `m;fabricar`, `m;misiones`, `m;coleccion`, `m;usar`, `m;trabajo`, `m;minar`, `m;pescar`, `m;recolectar`, `m;tienda`, `m;comprar`, `m;vender` y `m;mercado`. El comando `m;tienda` abre un menú de categorías (herramientas, consumibles, personalización, materiales, coleccionables y cajas) y un selector de artículos. `m;comprar` abre esa tienda cuando no se indica un ID y `m;vender` muestra los objetos disponibles en un selector. Las respuestas económicas con prefijo se presentan en embeds.
+La economía personal mantiene una única billetera, banco e inventario globales por usuario. Incluye empleos, expediciones, tienda por categorías, mercado negro nocturno, misiones diarias y semanales, fabricación, colecciones y consumibles. Slash: `/economy bank`, `/economy craft`, `/economy missions`, `/economy collection`, `/economy use`, `/economy shop`, `/economy buy`, `/economy sell` y `/economy market`. Prefijo: `m;saldo`, `m;banco`, `m;fabricar`, `m;misiones`, `m;coleccion`, `m;usar`, `m;trabajo`, `m;minar`, `m;pescar`, `m;recolectar`, `m;tienda`, `m;comprar`, `m;vender` y `m;mercado`. El comando `m;tienda` abre un menú de categorías (herramientas, consumibles, personalización, materiales, coleccionables y cajas) y un selector de artículos. `m;comprar` abre esa tienda cuando no se indica un ID y `m;vender` muestra los objetos disponibles en un selector. Las respuestas económicas con prefijo se presentan en embeds. Los mensajes públicos de tienda y venta incluyen el botón **Cerrar**. `m;trabajo listar` y `/work list` muestran cuatro categorías de empleos: Hogar y naturaleza, Oficios y creación, Atención y cultura, y Comercio y entregas. Abre una categoría para ver únicamente sus puestos y selecciónala en el menú para solicitarla. Las listas y los minijuegos de los turnos incluyen un botón **Cerrar**; cerrar un turno cancela ese desafío sin reclamar la paga.
 
 La experiencia y los niveles son independientes por servidor y usuario. Los ajustes de economía del servidor y el mercado se abren con `/ajustes-economia`.
 
@@ -68,6 +68,10 @@ La experiencia y los niveles son independientes por servidor y usuario. Los ajus
 `/ajustes-embed-afk` abre el editor personal del embed AFK. Cada usuario guarda una sola plantilla global en su cuenta: título, descripción, color, autor, iconos, miniatura, imagen y pie de página. El diseño se reutiliza cuando esa persona activa AFK en cualquier servidor y cuando Molly avisa que está ausente. El estado AFK y su motivo siguen siendo independientes por servidor; cambiarlo en uno no altera los demás.
 
 Variables disponibles: `{user}`, `{username}`, `{reason}`, `{server}`, `{avatar}`, `{duration}`, `{date}` y `{time}`.
+
+## Presencia automática
+
+Molly rota su presencia cada 60 segundos entre los estados de Discord Activo, Inactivo y No molestar. También alterna actividades como Jugando, Escuchando, Mirando y Transmitiendo. Para que la actividad Transmitiendo aparezca como tal, configura `MOLLY_STREAM_URL` con una URL de Twitch o YouTube. Sin esa variable, el tramo de transmisión usa una actividad de Escuchando como alternativa.
 
 ## Dashboard web y documentación
 
@@ -93,6 +97,7 @@ Molly utiliza Node.js 22 y una base de datos PostgreSQL externa. Los nombres de 
 - `WEB_SESSION_SECRET`
 - `GITHUB_TOKEN`
 - `MOLLY_IMAGE_CHANNEL_ID`
+- `MOLLY_STREAM_URL` (opcional; URL de Twitch o YouTube para mostrar la actividad Transmitiendo).
 
 No publiques tokens, credenciales, cookies ni claves de entorno. Concede a Molly solo los permisos requeridos por los módulos habilitados y comprueba la jerarquía de roles antes de activar funciones automáticas.
 
