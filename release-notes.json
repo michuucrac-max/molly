@@ -747,5 +747,9 @@
   "0.43.32": {
     "title": "Documentación renovada y comando aleatorio completo",
     "description": "• Se actualiza el manual y la información pública para reflejar los comandos independientes de Discord; se eliminan las instrucciones antiguas de /panel y /set.\\n• La página principal muestra un solo comando aleatorio en lugar de una lista completa.\\n• El botón «Otro comando» elige una opción del catálogo real de comandos globales y de los servidores donde Molly está instalada.\\n• Se actualizan los estados rotativos para dejar de mencionar comandos retirados."
+  },
+  "0.43.33": {
+    "title": "Una presencia más elegante para Molly",
+    "description": "• Se renueva la rotación de estados con una identidad inspirada en los kitsune: elegante, serena y mística.\n• Los estados evocan la luna, las estrellas, los bosques, las estaciones y las leyendas espirituales, sin saturar la presencia con comandos.\n• Se amplía la versión del catálogo de estados para que la nueva selección sustituya también los estados antiguos guardados en PostgreSQL."
   }
 }
