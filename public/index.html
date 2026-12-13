@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-animation="none" data-button-animation="none" data-background="solid" data-particles="none">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#211333">
-  <meta name="description" content="Molly es un bot de Discord para comunidades: moderación, seguridad, tickets, economía, perfiles, interacciones y herramientas para tu servidor.">
+  <meta name="description" content="Molly es un bot de Discord con herramientas de moderación, seguridad, comunidad y administración.">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
   <meta name="google-site-verification" content="qhZ1sceTYTT7eCMcHpt78y-f0lME4zKAPbGrt5ZlHZU">
   <meta name="google-site-verification" content="l0v-BoUsaD6BYRasE3K1iB_E1RC1TGM4_TS2P-jAuZ0">
@@ -12,21 +12,21 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Molly">
   <meta property="og:title" content="Molly — Bot de Discord para tu comunidad">
-  <meta property="og:description" content="Moderación, seguridad, tickets, economía e interacciones sociales en un solo bot de Discord.">
+  <meta property="og:description" content="Herramientas de administración, seguridad y comunidad para Discord.">
   <meta property="og:url" content="https://molly.go.altare.global/">
   <meta property="og:image" content="https://cdn.discordapp.com/attachments/1516066966190821422/1579993067988193310/file_00000000e43081f59b6031f4d56907a1.jpg?ex=6b19dab6&amp;is=6b188936&amp;hm=0d6cbe83b27b89792244172eae8a5fb69d601b0964d1258b95265369faf1c732&amp;">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Molly — Bot de Discord para tu comunidad">
-  <meta name="twitter:description" content="Herramientas de comunidad, moderación e interacciones sociales para Discord.">
+  <meta name="twitter:description" content="Herramientas de administración y comunidad para Discord.">
   <meta name="twitter:image" content="https://cdn.discordapp.com/attachments/1516066966190821422/1579993067988193310/file_00000000e43081f59b6031f4d56907a1.jpg?ex=6b19dab6&amp;is=6b188936&amp;hm=0d6cbe83b27b89792244172eae8a5fb69d601b0964d1258b95265369faf1c732&amp;">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "Molly",
-    "applicationCategory": "SocialNetworkingApplication",
+    "applicationCategory": "UtilitiesApplication",
     "operatingSystem": "Discord",
-    "description": "Bot de Discord con herramientas de moderación, seguridad, tickets, economía, perfiles e interacciones sociales.",
+    "description": "Bot de Discord con herramientas de moderación, seguridad y administración para comunidades.",
     "url": "https://molly.go.altare.global/",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
   }
@@ -159,26 +159,82 @@
 .molly-profile-menu .menu-caption{padding:7px 11px 3px;color:#bdaacb;font-size:.72rem;font-weight:850;letter-spacing:.09em;text-transform:uppercase}
 @media(max-width:560px){.molly-global-nav{gap:6px;padding:0 10px}.molly-global-brand{font-size:.95rem}.molly-global-links{gap:4px}.molly-global-links>a{min-width:36px;width:38px;padding:0;font-size:.78rem}.molly-profile-trigger{padding:4px 7px}.molly-profile-trigger span.name{display:none}}
 </style>
-<link rel="stylesheet" href="/seasonal.css?v=0.40.78">
+<link rel="stylesheet" href="/seasonal.css?v=0.43.43">
+
+<style id="molly-minimal-refresh">
+  :root{--bg:#17151c;--panel:#201d26;--panel2:#28232f;--ink:#f5f1f7;--muted:#aaa2b2;--pink:#d9a6c8;--purple:#b7a4d8;--line:#ffffff16;--shadow:none}
+  body,body:before{background:#17151c!important;background-image:none!important}
+  body:before,.glow,.orb,.float-tag,.feature:after,.closing-card:before,.closing-card:after{display:none!important}
+  header{background:#17151cf2!important;backdrop-filter:none!important;border-bottom:1px solid #ffffff14!important}
+  .wrap{width:min(1080px,calc(100% - 40px))}
+  .hero{padding:76px 0 58px}
+  .hero-grid{min-height:0;grid-template-columns:1.15fr .55fr;gap:54px}
+  .eyebrow{padding:0;border:0;background:none;color:#c8b6d8;font-size:.78rem;letter-spacing:.06em}
+  .eyebrow i{width:6px;height:6px;box-shadow:none}
+  h1{font-size:clamp(3rem,6vw,5.1rem);letter-spacing:-.07em;margin:20px 0 16px}
+  .gradient-text{background:none;color:#d9a6c8}
+  .lead{max-width:560px;color:#bdb5c5;font-size:1rem;line-height:1.75}
+  .actions{gap:9px;margin-top:24px}
+  .btn,.nav-cta{border-radius:10px;box-shadow:none!important;transition:background .16s,border-color .16s}
+  .btn.primary,.nav-cta{background:#b88fb5;color:#17121a}
+  .btn.secondary{background:transparent;border:1px solid #ffffff25;color:var(--ink)}
+  .btn:hover,.nav-cta:hover{transform:none;filter:none}
+  .hero-note{margin-top:18px;color:#938b9b}
+  .showcase{min-height:250px}
+  .bot-art{width:min(260px,100%);height:250px;border:0;border-radius:0;filter:none;animation:none}
+  section{padding:58px 0}
+  .section-head{text-align:left;max-width:720px;margin:0 0 28px}
+  .kicker{color:#c49abd;font-size:.72rem;letter-spacing:.12em}
+  h2{font-size:clamp(1.8rem,3.6vw,2.55rem);letter-spacing:-.05em;margin:9px 0}
+  .section-head p{max-width:620px;color:#aaa2b2}
+  .features{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .feature,.dev,.status-panel{background:#201d26!important;border:1px solid #ffffff16!important;border-radius:13px;box-shadow:none!important}
+  .feature{padding:21px;min-height:0;transition:border-color .16s}
+  .feature:hover,.dev:hover{transform:none;border-color:#c49abd66!important;background:#201d26!important}
+  .feature-icon{display:none}
+  .feature h3{margin:0 0 8px;font-size:1rem}
+  .feature p{color:#aaa2b2;font-size:.88rem;line-height:1.65}
+  .status-section{background:none;border-top:1px solid #ffffff14;border-bottom:1px solid #ffffff14}
+  .status-panel{max-width:100%;padding:20px;gap:20px}
+  .status-metrics{flex-wrap:wrap;justify-content:flex-start;gap:20px}
+  .status-metrics span{text-align:left}
+  .status-metrics strong{font-size:.95rem}
+  .status-footnote{margin-top:10px}
+  .team{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .dev{padding:15px}
+  .avatar{width:46px;height:46px;border-radius:12px}
+  .badge{background:#ffffff08;border-color:#ffffff18;color:#cdb6cb}
+  .team-note{color:#938b9b}
+  .closing{padding:38px 0 56px}
+  .closing-card{padding:28px 20px;background:#201d26;border:1px solid #ffffff16;border-radius:14px}
+  .closing-card p{color:#aaa2b2}
+  footer{padding:22px 0;border-top:1px solid #ffffff14;color:#938b9b}
+  .foot strong{color:#d9a6c8}
+  .reveal{opacity:1!important;transform:none!important;transition:none!important}
+  @media(max-width:800px){.hero-grid{grid-template-columns:1fr;gap:10px}.showcase{min-height:210px}.bot-art{height:210px;width:220px}.features{grid-template-columns:repeat(2,minmax(0,1fr))}.section-head{text-align:left}.team{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:560px){.wrap{width:calc(100% - 30px)}.hero{padding:52px 0 42px}h1{font-size:3.25rem}.showcase{min-height:170px}.bot-art{height:170px;width:180px}section{padding:44px 0}.features,.team{grid-template-columns:1fr}.status-panel{align-items:flex-start;flex-direction:column}.status-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.actions .btn{flex:1 1 auto}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+
 </head>
 <body>
 <header>
   <nav class="wrap"><a class="molly-global-brand" href="/">♡ Molly</a><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><a class="btn secondary" href="/servers">🌐 Molly Servers</a><a class="btn secondary" href="/bots">🤖 Molly Bots</a><a class="btn secondary" href="/economy">🏆 Economía global</a><a class="btn secondary" href="/privacy" aria-label="Política de privacidad">🔒 Privacidad</a><a class="btn secondary" href="/terms" aria-label="Términos de servicio">📄 Términos</a><a class="btn secondary" href="#novedades" id="molly-open-news" aria-label="Abrir novedades de Molly">✨ Novedades</a></div></nav>
 </header>
 <main><section class="hero" id="inicio">
-    <div class="glow" style="top:10%;right:3%"></div>
+    
     <div class="wrap hero-grid">
       <div class="reveal">
         <div class="eyebrow"><i></i> Una compañera para tu servidor</div>
         <h1>Tu comunidad.<br><span class="gradient-text">Tu mundo.</span></h1>
         <p class="lead">Conocé Molly: una bot de Discord que reúne herramientas de administración, organización y entretenimiento para que tu comunidad tenga todo lo que necesita en un mismo lugar.</p>
         <div class="actions"><a class="btn primary" href="/dashboard">Abrir dashboard <span>↗</span></a><a class="btn secondary" id="molly-invite-button" href="#" hidden>Invitar a Molly</a><a class="btn secondary" href="/help">Centro de ayuda</a><a class="btn secondary" href="/donate">Apoyar a Molly ♡</a><a class="btn secondary" href="#funciones">Descubrir funciones</a></div>
-        <div class="hero-note">♡ Creada para hacer que cada comunidad se sienta especial.</div><div class="actions"><a class="btn secondary" href="/music-player.html">♫ Escuchar Radio Molly</a></div>
+        <div class="hero-note">Herramientas claras para que administrar tu servidor sea más sencillo.</div>
       </div>
       <div class="showcase reveal">
-        <div class="orb"></div>
+        
         <img class="bot-art" src="https://cdn.discordapp.com/attachments/1516066966190821422/1579993067988193310/file_00000000e43081f59b6031f4d56907a1.jpg?ex=6b19dab6&amp;is=6b188936&amp;hm=0d6cbe83b27b89792244172eae8a5fb69d601b0964d1258b95265369faf1c732&amp;" alt="Molly">
-        <div class="float-tag tag-one">🌸 Siempre creciendo</div><div class="float-tag tag-two">✨ Hecha con cariño</div>
+        
       </div>
     </div>
   </section>
@@ -190,14 +246,14 @@
         <article class="feature reveal"><div class="feature-icon">🛡️</div><h3>Moderación y seguridad</h3><p>Herramientas de administración, moderación y compatibilidad con los eventos de AutoMod de Discord.</p><div class="badges"><span class="badge">Slash Commands</span><span class="badge">AutoMod compatible</span></div></article>
         <article class="feature reveal"><div class="feature-icon">🎟️</div><h3>Sistema de tickets</h3><p>Organizá consultas y solicitudes mediante un sistema de soporte con interacciones.</p></article>
         <article class="feature reveal"><div class="feature-icon">💜</div><h3>Economía y trabajos</h3><p>Una experiencia de economía con saldo, trabajos y opciones para participar.</p></article>
-        <article class="feature reveal"><div class="feature-icon">🌷</div><h3>Perfiles y experiencia</h3><p>Perfiles sociales, experiencia y herramientas que acompañan la actividad de los miembros.</p></article>
+        <article class="feature reveal"><div class="feature-icon">✦</div><h3>Comunidad y niveles</h3><p>Herramientas para mantener tu servidor organizado y acompañar la actividad de sus miembros.</p></article>
         <article class="feature reveal"><div class="feature-icon">⚙️</div><h3>Dashboard interactivo</h3><p>Un panel de configuración con controles para que el equipo administre las funciones disponibles.</p></article>
-        <article class="feature reveal"><div class="feature-icon">📨</div><h3>Automatizaciones</h3><p>Configurá herramientas de comunidad, mensajes y utilidades desde los sistemas disponibles.</p></article>
+        <article class="feature reveal"><div class="feature-icon">↗</div><h3>Automatizaciones</h3><p>Configura mensajes, roles y utilidades desde un solo panel.</p></article>
       </div>
     </div>
   </section>
 
-  <section id="sobre">
+  <section id="sobre" hidden>
     <div class="wrap about">
       <div class="about-art reveal"><img src="https://cdn.discordapp.com/attachments/1516066966190821422/1579993067988193310/file_00000000e43081f59b6031f4d56907a1.jpg?ex=6b19dab6&amp;is=6b188936&amp;hm=0d6cbe83b27b89792244172eae8a5fb69d601b0964d1258b95265369faf1c732&amp;" alt="Ilustración de Molly junto a la presentación" loading="lazy"></div>
       <div class="about-copy reveal"><div class="kicker">Un poquito sobre mí</div><h2>Más que una bot, una compañera. <span class="gradient-text">♡</span></h2>
@@ -207,7 +263,7 @@
     </div>
   </section>
 
-  <section id="fanart-feature">
+  <section id="fanart-feature" hidden>
     <div class="wrap">
       <div class="section-head reveal"><div class="kicker">Arte de la comunidad</div><h2>Fanart destacado <span class="gradient-text">♡</span></h2><p>La obra mejor valorada por la comunidad de Molly.</p></div>
       <article class="feature reveal" id="community-fanart-card" style="display:flex;gap:22px;align-items:center;max-width:850px;margin:0 auto">
@@ -226,13 +282,7 @@
         <button class="btn secondary" id="refresh" type="button">↻ Actualizar estado</button>
       </div>
       <p class="status-footnote">*Suma aproximada de miembros de los servidores donde Molly está presente; una misma persona puede contarse en más de un servidor.</p>
-      <div class="status-extra-grid" style="grid-template-columns:minmax(0,760px);justify-content:center">
-        <article class="status-extra-card featured-command reveal">
-          <div class="status-extra-heading"><span>✦</span><div><h3>Comando aleatorio</h3><p>Descubre una función distinta de todo el catálogo de Molly.</p></div></div>
-          <div id="featured-command"><strong>Buscando un comando…</strong></div>
-          <button class="btn secondary" id="random-command" type="button">↻ Otro comando</button>
-        </article>
-      </div>
+
     </div>
   </section>
 
@@ -254,8 +304,6 @@
 <footer><div class="wrap foot"><span>♡ <strong>Molly</strong> · Un mundo mejor para tu comunidad.</span><span><a href="/help">Ayuda</a> · <a href="/donate">Donaciones</a> · <a href="/terms">Términos</a> · <a href="/privacy">Privacidad y cookies</a> · <a href="/privacy#cookies">Cookies</a> · <a href="#novedades" id="molly-open-news">📌 Novedades</a></span><span>© <span id="year"></span> Molly. Hecha con dedicación.</span></div></footer>
 <script>
   document.getElementById("year").textContent = new Date().getFullYear();
-
-  fetch("/api/fanarts",{cache:"no-store"}).then(r=>r.json()).then(data=>{const f=data.featured;if(!f)return;const image=document.getElementById("community-fanart-image");if(image){image.src=f.image;image.alt=f.title;}document.getElementById("community-fanart-title").textContent=f.title;document.getElementById("community-fanart-author").textContent="Por "+f.authorName+" · "+f.likes+" likes";}).catch(()=>{});
 
   async function refreshStatus(){
     const dot=document.getElementById("status-dot"),title=document.getElementById("status-title"),detail=document.getElementById("status-detail");
@@ -279,18 +327,11 @@
         avatar.onerror=()=>{avatar.onerror=null;avatar.src="https://cdn.discordapp.com/embed/avatars/0.png";};
         avatar.src=status.avatarUrl||"https://cdn.discordapp.com/embed/avatars/0.png";
       }
-      renderFeaturedCommand(status.featuredCommand);
     }catch{
       dot.classList.remove("online");title.textContent="Estado no disponible";detail.textContent="No se pudo consultar el servicio.";
     }
   }
 
-  function renderFeaturedCommand(command){
-    const root=document.getElementById("featured-command");if(!root||!command)return;
-    root.replaceChildren();const name=document.createElement("strong");name.textContent=command.name||"/comando";
-    const description=document.createElement("p");description.textContent=command.description||"Descubrí esta herramienta de Molly.";
-    root.append(name,description);
-  }
   async function loadDevelopers(){
     const root=document.getElementById("developers");
     try{
@@ -329,9 +370,9 @@
 </script>
 <div id="molly-cookie-backdrop" role="dialog" aria-modal="true" aria-labelledby="molly-cookie-title" hidden><section id="molly-cookie-card"><h2 id="molly-cookie-title">Aviso de cookies y almacenamiento</h2><p>Molly utiliza cookies técnicas para mantener tu sesión e iniciar sesión con Discord. También guarda preferencias de apariencia y avisos en el almacenamiento local del navegador. </p><p style="margin-top:12px">Este aviso es informativo: «Entendido» solo lo cierra. Para conocer qué datos se utilizan, consulta los documentos oficiales.</p><p style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap"><a href="/terms">Términos de servicio</a><a href="/privacy#cookies">Política de cookies</a><a href="/privacy">Política de privacidad</a></p><div id="molly-cookie-actions"><button type="button" class="primary" id="molly-cookie-accept">Entendido</button></div></section></div>
 <script>(function(){const key="molly_cookie_notice_v2";const box=document.getElementById("molly-cookie-backdrop");if(!box)return;let seen=false;try{seen=localStorage.getItem(key)==="accepted";}catch(_){}if(!seen){box.hidden=false;box.style.removeProperty("display");}function closeNotice(event){if(event){event.preventDefault();event.stopPropagation();}try{localStorage.setItem(key,"accepted");}catch(_){}box.hidden=true;box.style.setProperty("display","none","important");box.setAttribute("aria-hidden","true");box.removeAttribute("aria-modal");}document.getElementById("molly-cookie-accept")?.addEventListener("click",closeNotice,true);document.getElementById("molly-cookie-essential")?.addEventListener("click",closeNotice,true);})();</script>
-<script defer src="/site-effects.js?v=0.43.8"></script>
+<script defer src="/site-effects.js?v=0.43.43"></script>
  <script defer src="/release-popup.js?v=0.43.15"></script>
-<script src="/seasonal.js?v=0.43.8" defer></script>
-<script defer src="/global-nav.js?v=0.43.14"></script>
+<script src="/seasonal.js?v=0.43.43" defer></script>
+<script defer src="/global-nav.js?v=0.43.43"></script>
 </body>
 </html>
