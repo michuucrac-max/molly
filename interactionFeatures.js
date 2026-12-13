@@ -331,7 +331,7 @@ const SPANISH_ACTION_COMMANDS = {
  hug:"abrazar",kiss:"besar",pat:"acariciar",cuddle:"acurrucar",slap:"bofetada",handhold:"tomar-mano",
  bite:"morder",poke:"tocar",wave:"saludar",dance:"bailar",blush:"sonrojarse",cry:"llorar",
  smile:"sonreir",bonk:"golpecito",cheer:"animar",laugh:"reir",wink:"guiñar",nom:"compartir-comida",
- love:"dar-carino",boop:"boop",comfort:"consolar",celebrate:"celebrar",salute:"saludar-formal",
+ love:"dar-carino",boop:"toquecito",comfort:"consolar",celebrate:"celebrar",salute:"saludar-formal",
  welcome:"bienvenida",thank:"agradecer",highfive:"chocar-cinco",spin:"girar",carry:"cargar",
  feed:"alimentar",shrug:"encogerse-hombros",facepalm:"palma-frente",stare:"mirar-fijo",
  handshake:"dar-mano",fistbump:"chocar-punos",nuzzle:"rozar-nariz",pout:"hacer-puchero",
