@@ -183,8 +183,8 @@ const DEFAULT_AFK_EMBED = Object.freeze({
     footer: "{server}"
 });
 
-function getAfkEmbedConfig(guildId) {
-    const saved = utilityConfig?.settings?.afkEmbed?.[String(guildId)] || {};
+function getAfkEmbedConfig(userId) {
+    const saved = utilityConfig?.settings?.afkEmbed?.[String(userId)] || {};
     return { ...DEFAULT_AFK_EMBED, ...(saved && typeof saved === "object" ? saved : {}) };
 }
 
@@ -207,7 +207,7 @@ function safeAfkAssetUrl(value) {
 }
 
 export function buildAfkEmbed({ guild, user, member, afk, elapsedMinutes = null, configOverride = null } = {}) {
-    const config = { ...getAfkEmbedConfig(guild?.id), ...(configOverride || {}) };
+    const config = { ...getAfkEmbedConfig(user?.id), ...(configOverride || {}) };
     const username = String(member?.displayName || user?.globalName || user?.username || "Usuario").replace(/^\[AFK\]\s*/i, "");
     const avatar = user?.displayAvatarURL?.({ size: 256 }) || "";
     const now = new Date();
@@ -1531,15 +1531,7 @@ export async function handleSlashCommand(interaction) {
     saveProfiles();
 
     if (command === "afk-embed") {
-        if (!interaction.guild) {
-            await interaction.reply({ content: "Este editor solo funciona dentro de un servidor.", ephemeral: true });
-            return true;
-        }
-        if (!interaction.memberPermissions?.has("ManageGuild")) {
-            await interaction.reply({ content: "Necesitas el permiso Gestionar servidor para editar el embed AFK.", ephemeral: true });
-            return true;
-        }
-        const draft = { ...getAfkEmbedConfig(interaction.guild.id), guildId: interaction.guild.id, selectedField: "title" };
+        const draft = { ...getAfkEmbedConfig(user.id), selectedField: "title" };
         afkEmbedDrafts.set(user.id, draft);
         await interaction.reply({
             content: "Editor del embed AFK. El diseño se aplica cuando alguien usa `m;afk`. Puedes personalizar sus campos y ver una vista previa antes de guardar.\n\n**Variables:** `{user}`, `{username}`, `{reason}`, `{server}`, `{avatar}`, `{duration}`, `{date}` y `{time}`. Para imágenes puedes usar `{avatar}`.",
@@ -1837,7 +1829,7 @@ export async function handleButton(
         const ownerId = interaction.customId.split(":")[1];
         if (interaction.user.id !== ownerId) { await interaction.reply({ content: "Este editor lo abrió otra persona.", ephemeral: true }); return true; }
         const draft = afkEmbedDrafts.get(ownerId);
-        if (!draft || draft.guildId !== interaction.guildId) { await interaction.reply({ content: "La sesión del editor venció. Ejecuta /ajustes-embed-afk otra vez.", ephemeral: true }); return true; }
+        if (!draft) { await interaction.reply({ content: "La sesión del editor venció. Ejecuta /ajustes-embed-afk otra vez.", ephemeral: true }); return true; }
         const allowed = ["title", "description", "color", "author", "authorIcon", "thumbnail", "image", "footer"];
         if (!allowed.includes(interaction.values[0])) { await interaction.reply({ content: "Ese campo no está disponible.", ephemeral: true }); return true; }
         draft.selectedField = interaction.values[0];
@@ -1897,7 +1889,7 @@ export async function handleButton(
         if (action === "reset") {
             Object.assign(draft, DEFAULT_AFK_EMBED, { selectedField: "title" });
             await interaction.update({
-                content: "Diseño predeterminado restaurado en el borrador. Pulsa Guardar cambios para aplicarlo al servidor.",
+                content: "Diseño predeterminado restaurado en el borrador. Pulsa Guardar cambios para aplicarlo a tu cuenta en todos los servidores.",
                 embeds: [afkEmbedPreview(interaction, draft)],
                 components: afkEmbedBuilderRows(ownerId, draft.selectedField)
             });
@@ -1914,14 +1906,14 @@ export async function handleButton(
             utilityConfig.settings.afkEmbed ||= {};
             const savedConfig = {};
             for (const key of ["title", "description", "color", "author", "authorIcon", "thumbnail", "image", "footer"]) savedConfig[key] = String(draft[key] ?? "");
-            utilityConfig.settings.afkEmbed[draft.guildId] = savedConfig;
+            utilityConfig.settings.afkEmbed[ownerId] = savedConfig;
             if (!saveJSON(UTILITY_PATH, utilityConfig)) {
                 await interaction.editReply({ content: "No pude guardar el embed AFK. Comprueba el almacenamiento e inténtalo de nuevo." }).catch(() => {});
                 return true;
             }
             await flushLogicStorage();
             await interaction.editReply({
-                content: "El embed AFK quedó guardado para este servidor. Se usará cada vez que alguien active AFK.",
+                content: "Tu embed AFK quedó guardado globalmente. Molly lo usará cuando actives AFK en cualquier servidor.",
                 embeds: [afkEmbedPreview(interaction, draft)],
                 components: afkEmbedBuilderRows(ownerId, draft.selectedField)
             });
