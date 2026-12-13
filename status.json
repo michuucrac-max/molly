@@ -1,59 +1,55 @@
 {
-  "version": 6,
+  "version": 7,
   "language": "es",
-  "interval": 25000,
+  "interval": 30000,
   "statuses": [
     {
       "type": "Watching",
-      "text": "la guía de Molly: usa /ayuda para descubrir mis funciones"
+      "text": "la luna iluminar los senderos del mundo"
     },
     {
       "type": "Playing",
-      "text": "con /abrazar, /saludar y otras interacciones"
-    },
-    {
-      "type": "Watching",
-      "text": "tu comunidad con /configurar-bienvenida y otros ajustes independientes"
-    },
-    {
-      "type": "Playing",
-      "text": "con /perfil y /clasificacion para ver tu progreso"
+      "text": "entre leyendas y antiguos espíritus kitsune"
     },
     {
       "type": "Listening",
-      "text": "las ideas y sugerencias de la comunidad"
-    },
-    {
-      "type": "Playing",
-      "text": "con /latencia para consultar mi conexión"
+      "text": "el susurro del viento entre los árboles"
     },
     {
       "type": "Watching",
-      "text": "las comunidades del directorio Molly Servers"
+      "text": "las estrellas bordar el cielo nocturno"
     },
     {
       "type": "Playing",
-      "text": "con m;abrazar para responder a un mensaje"
+      "text": "con la elegancia de un zorro de nueve colas"
+    },
+    {
+      "type": "Listening",
+      "text": "historias que viajan desde tierras lejanas"
     },
     {
       "type": "Watching",
-      "text": "las novedades y funciones de Molly"
+      "text": "los pétalos de sakura danzar en la brisa"
     },
     {
       "type": "Playing",
-      "text": "con /configurar-roles para gestionar los roles del servidor"
+      "text": "bajo el resplandor de una luna plateada"
     },
     {
       "type": "Watching",
-      "text": "la configuración de seguridad y moderación"
+      "text": "los caminos ocultos del bosque"
+    },
+    {
+      "type": "Listening",
+      "text": "la calma de una noche serena"
     },
     {
       "type": "Playing",
-      "text": "con /interacciones para consultar tus estadísticas"
+      "text": "entre destellos de magia y luz"
     },
     {
       "type": "Watching",
-      "text": "los roles por reacción, etiqueta y actividad"
+      "text": "el cambio de las estaciones"
     }
   ]
 }
