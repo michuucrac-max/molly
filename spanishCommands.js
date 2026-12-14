@@ -120,7 +120,7 @@ const ROOT_DESCRIPTIONS_ES = {
   configure:"Abre el editor unificado para cambiar los ajustes de comunidad, seguridad, niveles, tickets, economía y otras funciones del servidor.",
   help:"Muestra la guía de Molly con explicaciones y ejemplos de los comandos disponibles.",
   dashboard:"Abre el panel privado para configurar las funciones de Molly en este servidor.",
-  embed:"Crea, edita o elimina embeds personalizados y publícalos en un canal.",
+  embed:"Crea embeds personalizados con vista previa, plantillas y botones para administrarlos.",
   autoreact:"Configura emojis que Molly añadirá al detectar palabras o frases en los mensajes.",
   verification:"Configura el CAPTCHA de entrada, el canal de verificación y los roles de nuevos miembros.",
   "bump-reminder":"Consulta cuándo corresponde el próximo recordatorio de bump de este servidor.",
@@ -855,7 +855,20 @@ export function normalizeSpanishCommandInteraction(interaction) {
     const proxy = new Proxy(options, {
       get(target, property) {
         if (OPTION_GETTERS.has(property)) {
-          return (name, ...args) => target[property](OPTION_NAMES_ES[String(name)] || name, ...args);
+          return (name, ...args) => {
+            const canonicalOptionName = String(name);
+            const localizedOptionName = OPTION_NAMES_ES[canonicalOptionName] || canonicalOptionName;
+            if (localizedOptionName !== canonicalOptionName) {
+              try {
+                return target[property](localizedOptionName, ...args);
+              } catch (error) {
+                // Some legacy command definitions still register the English option key.
+                // Retry the canonical key instead of failing with CommandInteractionOptionNotFound.
+                if (error?.code !== "CommandInteractionOptionNotFound") throw error;
+              }
+            }
+            return target[property](canonicalOptionName, ...args);
+          };
         }
         if (property === "getSubcommand" || property === "getSubcommandGroup") {
           return (...args) => {
