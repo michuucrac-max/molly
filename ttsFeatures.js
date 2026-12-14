@@ -52,6 +52,7 @@ const ttsCommand = new SlashCommandBuilder()
   .setDescription("Configura tu lector de voz personal de Molly.")
   .setIntegrationTypes(0)
   .setContexts(0)
+  .addSubcommand(command => command.setName("info").setDescription("Consulta la guía de comandos y voces del observatorio."))
   .addSubcommand(command => command.setName("enable").setDescription("Activa tu TTS personal."))
   .addSubcommand(command => command.setName("disable").setDescription("Desactiva tu TTS personal."))
   .addSubcommand(command => command.setName("language").setDescription("Elige el idioma de tu voz.")
@@ -59,7 +60,13 @@ const ttsCommand = new SlashCommandBuilder()
       .addChoices(...languages.map(language => ({ name: language.name, value: language.value })))))
   .addSubcommand(command => command.setName("voice").setDescription("Elige el tipo de voz.")
     .addStringOption(option => option.setName("voz").setDescription("Tipo de voz que utilizará Molly.").setRequired(true)
-      .addChoices({ name: "Femenina", value: "female" }, { name: "Masculina", value: "male" }, { name: "Grave", value: "deep" })))
+      .addChoices(
+        { name: "Femenina", value: "female" },
+        { name: "Masculina", value: "male" },
+        { name: "Grave", value: "deep" },
+        { name: "Niño · tono juvenil", value: "young_male" },
+        { name: "Niña · tono juvenil", value: "young_female" }
+      )))
   .addSubcommand(command => command.setName("status").setDescription("Consulta tu configuración de TTS."))
   .addSubcommand(command => command.setName("test").setDescription("Reproduce una prueba en tu canal de voz."));
 
@@ -68,7 +75,9 @@ export const ttsSlashCommands = [ttsCommand.toJSON()];
 const voiceTypes = [
   { name: "Femenina", value: "female" },
   { name: "Masculina", value: "male" },
-  { name: "Grave", value: "deep" }
+  { name: "Grave", value: "deep" },
+  { name: "Niño · tono juvenil", value: "young_male" },
+  { name: "Niña · tono juvenil", value: "young_female" }
 ];
 
 const VOICES = {
@@ -86,7 +95,7 @@ function settings(userId) {
   store.users[id] ||= { enabled: false, language: "es-CO", voice: "female" };
   const prefs = store.users[id];
   if (!languages.some(option => option.value === prefs.language)) prefs.language = "es-CO";
-  if (!["female", "male", "deep"].includes(prefs.voice)) prefs.voice = "female";
+  if (!["female", "male", "deep", "young_male", "young_female"].includes(prefs.voice)) prefs.voice = "female";
   prefs.enabled = Boolean(prefs.enabled);
   return prefs;
 }
@@ -107,7 +116,7 @@ const embed = (title, description) => new EmbedBuilder()
   .setColor(0xE8A8D8)
   .setTitle(title)
   .setDescription(description)
-  .setFooter({ text: "Molly • TTS personal" });
+  .setFooter({ text: "Molly · Observatorio kitsune · TTS personal" });
 
 function cleanText(content) {
   return String(content || "")
@@ -251,8 +260,11 @@ async function connect(client, guildId, voiceChannelId) {
 }
 
 async function getAudio(text, prefs) {
-  const voiceType = prefs.voice === "deep" ? "male" : prefs.voice;
+  const voiceType = ["male", "deep", "young_male"].includes(prefs.voice) ? "male" : "female";
   const voice = VOICES[prefs.language]?.[voiceType] || VOICES["es-CO"].female;
+  const pitch = prefs.voice === "deep" ? "-18%" :
+    prefs.voice === "young_male" ? "+20%" :
+    prefs.voice === "young_female" ? "+18%" : "default";
   let lastError = null;
 
   for (let attempt = 1; attempt <= 2; attempt++) {
@@ -263,8 +275,8 @@ async function getAudio(text, prefs) {
         voice,
         lang: prefs.language,
         outputFormat: "audio-24khz-48kbitrate-mono-mp3",
-        pitch: prefs.voice === "deep" ? "-18%" : "default",
-        rate: "default",
+        pitch,
+        rate: prefs.voice === "young_male" || prefs.voice === "young_female" ? "+3%" : "default",
         volume: "default",
         timeout: 60000
       });
@@ -459,7 +471,7 @@ function removeQueuedForUser(userId) {
 }
 
 function voiceLabel(type) {
-  return ({ female: "Femenina", male: "Masculina", deep: "Grave" })[type] || "Femenina";
+  return ({ female: "Femenina", male: "Masculina", deep: "Grave", young_male: "Niño · tono juvenil", young_female: "Niña · tono juvenil" })[type] || "Femenina";
 }
 
 function languageLabel(value) {
@@ -471,6 +483,37 @@ function statusText(prefs) {
     "\n**Idioma:** " + languageLabel(prefs.language) +
     "\n**Voz:** " + voiceLabel(prefs.voice) +
     "\n\nTus preferencias se guardan en tu cuenta y se aplican en todos los servidores.";
+}
+
+
+function buildTtsHelpEmbed(prefix = "m;") {
+  const p = String(prefix || "m;");
+  const description = [
+    "Los kitsunes del observatorio leen el cielo y también pueden dar voz a tus mensajes cuando estás en un canal de voz.",
+    "",
+    "**Comandos Slash**",
+    "`/tts enable` — Activar la lectura personal.",
+    "`/tts disable` — Desactivar la lectura.",
+    "`/tts language` — Elegir el idioma.",
+    "`/tts voice` — Elegir la voz.",
+    "`/tts status` — Consultar tu configuración.",
+    "`/tts test` — Escuchar una prueba.",
+    "`/tts info` — Mostrar esta guía.",
+    "",
+    "**Comandos con prefijo**",
+    "`" + p + "tts enable` · `" + p + "tts disable`",
+    "`" + p + "tts idioma es-CO` · `" + p + "tts voz femenina`",
+    "`" + p + "tts voz masculina` · `" + p + "tts voz grave`",
+    "`" + p + "tts voz niño` · `" + p + "tts voz niña`",
+    "`" + p + "tts estado` · `" + p + "tts probar` · `" + p + "tts ayuda`",
+    "",
+    "**Cómo funciona**",
+    "Activa TTS, entra a un canal de voz y escribe normalmente. Molly leerá tus mensajes en ese canal. Los comandos no se leen y no se envían archivos de audio al chat.",
+    "",
+    "**Sobre las voces juveniles**",
+    "Niño y niña son presets de tono más agudo y ritmo ligeramente más rápido sobre las voces neuronales disponibles; no son modelos de voz infantil independientes."
+  ].join("\n");
+  return embed("Guía del observatorio · TTS", description);
 }
 
 export async function handleTtsMessage(message, prefix = "m;") {
@@ -514,6 +557,10 @@ export async function handleTtsSlash(interaction) {
   }
   const prefs = settings(interaction.user.id);
   const action = interaction.options.getSubcommand();
+  if (action === "info") {
+    await interaction.reply({ embeds: [buildTtsHelpEmbed()], ephemeral: true });
+    return true;
+  }
   if (action === "enable") {
     prefs.enabled = true;
     await save();
@@ -557,7 +604,7 @@ export async function handleTtsSlash(interaction) {
     await interaction.reply({ content: "Reproduciendo una prueba directamente en tu canal de voz: <#" + voiceChannelId + ">.", ephemeral: true });
     void enqueueSpeech(interaction.client, interaction.guild.id, {
       userId: interaction.user.id, voiceChannelId,
-      text: "Esta es una prueba de tu voz de Molly.", prefs: { ...prefs }
+      text: "Esta es una prueba de voz desde el observatorio kitsune de Molly.", prefs: { ...prefs }
     }).catch(error => {
       console.warn("[MOLLY][TTS] Falló la prueba de voz:", describeTtsError(error));
       interaction.followUp({ content: "No pude reproducir la prueba: " + error.message, ephemeral: true }).catch(() => {});
@@ -570,8 +617,15 @@ export async function handleTtsSlash(interaction) {
 export async function handleTtsPrefix(message, command, args = []) {
   if (String(command||"").toLowerCase() !== "tts") return false;
   const normalize=value=>String(value||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-  const action=normalize(args[0]||"status");
+  const action=normalize(args[0]||"info");
+  const rawContent=String(message.content||"");
+  const ttsPosition=rawContent.toLowerCase().lastIndexOf("tts");
+  const activePrefix=ttsPosition>=0?rawContent.slice(0,ttsPosition):"m;";
   const prefs=settings(message.author.id);
+  if(["info","help","ayuda"].includes(action)){
+    await message.reply({embeds:[buildTtsHelpEmbed(activePrefix)]});
+    return true;
+  }
   if(["enable","activar","on"].includes(action)){
     prefs.enabled=true;await save();
     await message.reply("Tu TTS personal está activado. Entra a un canal de voz y Molly leerá tus mensajes directamente por voz, sin enviar archivos de audio a canales de texto.");
@@ -604,8 +658,10 @@ export async function handleTtsPrefix(message, command, args = []) {
     const requested=normalize(args[1]||"");
     const voice=requested==="female"||requested==="femenina"||requested==="femenino"?"female":
       requested==="male"||requested==="masculina"||requested==="masculino"?"male":
-      requested==="deep"||requested==="grave"?"deep":null;
-    if(!voice){await message.reply("Usa **m;tts voz femenina**, **m;tts voz masculina** o **m;tts voz grave**.");return true;}
+      requested==="deep"||requested==="grave"?"deep":
+      ["nino","boy","young-male","child-boy"].includes(requested)?"young_male":
+      ["nina","girl","young-female","child-girl"].includes(requested)?"young_female":null;
+    if(!voice){await message.reply("Usa **m;tts voz femenina**, **masculina**, **grave**, **niño** o **niña**.");return true;}
     prefs.voice=voice;await save();
     await message.reply("La voz de tu TTS se guardó correctamente: **"+voiceLabel(prefs.voice)+"**.");
     return true;
@@ -622,14 +678,14 @@ export async function handleTtsPrefix(message, command, args = []) {
     if(!voiceChannelId){await message.reply("Entra a un canal de voz antes de probar el TTS.");return true;}
     await message.reply("Reproduciendo una prueba directamente en tu canal de voz: <#"+voiceChannelId+">.");
     void enqueueSpeech(message.client,message.guild.id,{
-      userId:message.author.id,voiceChannelId,text:"Esta es una prueba de tu voz de Molly.",prefs:{...prefs}
+      userId:message.author.id,voiceChannelId,text:"Esta es una prueba de voz desde el observatorio kitsune de Molly.",prefs:{...prefs}
     }).catch(error=>{
       console.warn("[MOLLY][TTS] Falló la prueba de voz:",describeTtsError(error));
       message.reply("No pude reproducir la prueba: "+error.message).catch(()=>{});
     });
     return true;
   }
-  await message.reply("Comandos Slash de TTS: /tts enable · /tts disable · /tts language · /tts voice · /tts status · /tts test. También se conservan los alias m;tts.");
+  await message.reply({embeds:[buildTtsHelpEmbed(activePrefix)]});
   return true;
 }
 
