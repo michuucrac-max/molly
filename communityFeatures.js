@@ -2456,7 +2456,7 @@ function eventEditorEmbed(guildId, prefix) {
       "",
       "**Color:** #" + String(settings[prefix + "EmbedColor"] || "E8A8D8").replace(/^#/, "")
     ].join("\n"))
-    .setFooter({ text: "Este embed se guarda únicamente en la configuración de este evento." });
+    .setFooter({ text: "Este embed se guarda únicamente en la configuración de este evento. · Observatorio kitsune" });
   if (prefix !== "welcomeDm") {
     embed.addFields(
       { name: "Canal de publicación", value: settings[prefix + "ChannelId"] ? "<#" + settings[prefix + "ChannelId"] + ">" : "Sin configurar", inline: true },
