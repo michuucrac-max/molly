@@ -48,6 +48,24 @@ const safe=(s,n=1000)=>String(s||"").slice(0,n);
 function fill(template,member,inviter,invite,stats){return String(template||"").replace(/\{(member|username|userId|server|inviter|inviterId|inviteCode|inviteUses|inviterInvites|joins|leaves)\}/gi,(m,k)=>({member:"<@"+member.id+">",username:member.user.username,userId:member.id,server:member.guild.name,inviter:inviter?"<@"+inviter.id+">":"Desconocido",inviterId:inviter?.id||"desconocido",inviteCode:invite?.code||"desconocido",inviteUses:String(invite?.uses??"—"),inviterInvites:String(stats?.uses||0),joins:String(stats?.joins||0),leaves:String(stats?.leaves||0)})[k]??m);}
 const inviteCache=new Map();
 export const engagementSlashCommands=[
+ new SlashCommandBuilder().setName("apply").setDescription("Create and manage application forms for this server.")
+  .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild|PermissionFlagsBits.ManageMessages|PermissionFlagsBits.ManageRoles|PermissionFlagsBits.ModerateMembers)
+  .addSubcommand(s=>s.setName("create").setDescription("Create a new application form."))
+  .addSubcommand(s=>s.setName("configure").setDescription("Set the form channels and response method.")
+   .addStringOption(o=>o.setName("form").setDescription("Form ID; leave empty to use the active form.").setRequired(false))
+   .addChannelOption(o=>o.setName("channel").setDescription("Channel where the form panel will be published.").addChannelTypes(ChannelType.GuildText).setRequired(false))
+   .addChannelOption(o=>o.setName("response_channel").setDescription("Private channel for submitted responses.").addChannelTypes(ChannelType.GuildText).setRequired(false))
+   .addStringOption(o=>o.setName("mode").setDescription("How members can complete the form.")
+    .addChoices({name:"Discord",value:"discord"},{name:"Web",value:"web"},{name:"Discord and web",value:"both"}).setRequired(false)))
+  .addSubcommand(s=>s.setName("edit").setDescription("Open the interactive form editor.")
+   .addStringOption(o=>o.setName("form").setDescription("Form ID; leave empty to use the active form.").setRequired(false)))
+  .addSubcommand(s=>s.setName("publish").setDescription("Publish the selected form.")
+   .addStringOption(o=>o.setName("form").setDescription("Form ID; leave empty to use the active form.").setRequired(false)))
+  .addSubcommand(s=>s.setName("review").setDescription("Review submitted applications.")
+   .addStringOption(o=>o.setName("form").setDescription("Form ID; leave empty to review the active form.").setRequired(false)))
+  .addSubcommand(s=>s.setName("delete").setDescription("Delete a form and its responses.")
+   .addStringOption(o=>o.setName("form").setDescription("Form ID to delete.").setRequired(true)))
+  .toJSON(),
  new SlashCommandBuilder().setName("invites").setDescription("Configure invite tracking and view join and leave statistics.")
   .addSubcommand(s=>s.setName("configure").setDescription("Choose the log channel, customise messages and enable or pause tracking.").addChannelOption(o=>o.setName("channel").setDescription("Log channel; leave empty to keep the current one.").addChannelTypes(ChannelType.GuildText).setRequired(false)).addStringOption(o=>o.setName("join_message").setDescription("Join message; placeholders are supported.").setMaxLength(1500).setRequired(false)).addStringOption(o=>o.setName("leave_message").setDescription("Leave message; placeholders are supported.").setMaxLength(1500).setRequired(false)).addBooleanOption(o=>o.setName("enable").setDescription("Enable invite tracking.").setRequired(false)))
   .addSubcommand(s=>s.setName("status").setDescription("View joins, leaves and statistics attributed to each invite."))
@@ -122,7 +140,7 @@ async function publishApplication(i,d){
   await i.reply({content:"Agregá y guardá al menos una pregunta completa antes de publicar.",ephemeral:true});return;
  }
  const channel=app.channelId?await i.guild.channels.fetch(app.channelId).catch(()=>null):null;
- if(!channel?.isTextBased()){await i.reply({content:"Elegí primero un canal de texto válido en Comunidad → Formularios.",ephemeral:true});return;}
+ if(!channel?.isTextBased()){await i.reply({content:"Elegí primero un canal con /apply configure y la opción channel.",ephemeral:true});return;}
  const bot=await i.guild.members.fetchMe().catch(()=>null);
  if(!bot||!channel.permissionsFor(bot)?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.SendMessages,PermissionFlagsBits.EmbedLinks])){
   await i.reply({content:"Molly necesita Ver canal, Enviar mensajes e Insertar enlaces en el canal seleccionado.",ephemeral:true});return;
@@ -142,7 +160,7 @@ function editorPayload(app,guildId){
   new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_apply_editor_add").setLabel(at(guildId,"add")).setStyle(ButtonStyle.Success),new ButtonBuilder().setCustomId("molly_apply_editor_details").setLabel(at(guildId,"details")).setStyle(ButtonStyle.Primary)),
   new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_apply_editor_remove").setLabel(at(guildId,"remove")).setStyle(ButtonStyle.Secondary).setDisabled(!app.questions.length),new ButtonBuilder().setCustomId("molly_apply_editor_clear").setLabel(at(guildId,"clear")).setStyle(ButtonStyle.Danger).setDisabled(!app.questions.length),new ButtonBuilder().setCustomId("molly_apply_editor_publish").setLabel(at(guildId,"publish")).setStyle(ButtonStyle.Success).setDisabled(!app.questions.length))
  ];
- return {embeds:[em("📝 "+at(guildId,"editor")+" · Molly","**"+safe(app.title,180)+"**\n"+safe(app.description,900)+"\n\n**Preguntas ("+app.questions.length+"):**\n"+preview+more+"\n\nPodés agregar todas las preguntas que necesites. Se enviarán por privado, una por una.")],components:rows};
+ return {embeds:[em("📝 "+at(guildId,"editor")+" · Molly","**"+safe(app.title,180)+"**\n"+safe(app.description,900)+"\n\n**Preguntas ("+app.questions.length+"):**\n"+preview+more+"\n\nCanales y modalidad: /apply configure. Podés agregar todas las preguntas que necesites. Se enviarán por privado, una por una.")],components:rows};
 }
 function questionPayload(app,guildId,session,index){
  const questions=session.questions||app.questions;
@@ -196,12 +214,13 @@ export async function handleEngagementInteraction(i){
    save();await i.reply({content:"✅ Configuración de invitaciones guardada. Estado: **"+(d.invites.enabled?"Activado":"Desactivado")+"**. Puedes omitir el canal en futuras ediciones para conservarlo.",ephemeral:true});return true;
   }
  }
- if(i.isChatInputCommand()&&(["apply","invites"].includes(i.commandName)||(i.commandName==="community"&&i.options.getSubcommandGroup(false)==="apply"))){
+ if(i.isChatInputCommand()&&["apply","invites"].includes(i.commandName)){
   if(!i.guild){await i.reply({content:"Usá este comando dentro de un servidor.",ephemeral:true});return true;}
   const d=guildData(i.guild.id),sub=i.options.getSubcommand();
-  if(i.commandName==="apply"||(i.commandName==="community"&&i.options.getSubcommandGroup(false)==="apply")){
+  if(i.commandName==="apply"){
    if(!admin(i)){await i.reply({content:at(i.guild.id,"needAdmin"),ephemeral:true});return true;}
-   if(sub==="create"){const form=createWebApplicationForm(i.guild.id,i.user.id);d.activeApplicationId=form.id;d.application=getApplication(i.guild.id,form.id);await i.reply({content:"Formulario creado. ID: "+form.id+" · Editalo desde /dashboard → Comunidad → Formularios.",ephemeral:true});return true;}
+   if(sub==="create"){const form=createWebApplicationForm(i.guild.id,i.user.id);d.activeApplicationId=form.id;d.application=getApplication(i.guild.id,form.id);await i.reply({content:"Formulario creado. ID: "+form.id+". Usa /apply configure para elegir canales y modalidad, /apply edit para añadir preguntas y /apply publish cuando esté listo.",ephemeral:true});return true;}
+   if(sub==="configure"){const formId=i.options.getString("form"),app=formId?getApplication(i.guild.id,formId):d.application;if(!app){await i.reply({content:"No se encontró ese formulario.",ephemeral:true});return true;}const channel=i.options.getChannel("channel"),responseChannel=i.options.getChannel("response_channel"),mode=i.options.getString("mode");d.activeApplicationId=app.id;d.application=app;if(channel)app.channelId=channel.id;if(responseChannel)app.responseChannelId=responseChannel.id;if(mode)app.mode=mode;if(channel||responseChannel||mode){touchApplication(app);save();await flushEngagementStorage();}const modeLabel={discord:"Discord",web:"Web",both:"Discord y web"}[app.mode]||"Discord y web";await i.reply({content:"**Configuración de "+safe(app.title,180)+"**\nCanal de publicación: "+(app.channelId?"<#"+app.channelId+">":"Sin configurar")+"\nCanal privado de respuestas: "+(app.responseChannelId?"<#"+app.responseChannelId+">":"Sin configurar")+"\nModalidad: **"+modeLabel+"**",ephemeral:true});return true;}
    if(sub==="edit"){const formId=i.options.getString("form");await openApplicationEditor(i,formId);return true;}
    if(sub==="publish"){const formId=i.options.getString("form");if(formId){const app=getApplication(i.guild.id,formId);if(!app)throw new Error("No se encontró ese formulario.");d.activeApplicationId=app.id;d.application=app;}await publishApplication(i,d);return true;}
    if(sub==="delete"){const formId=i.options.getString("form",true);const member=await i.guild.members.fetch(i.user.id).catch(()=>null);if(!canManageApplicationForm(i.guild.id,formId,i.user.id,member)){await i.reply({content:"Solo quien creó el formulario o el personal autorizado del servidor puede eliminarlo.",ephemeral:true});return true;}await deleteApplicationForm(i.client,i.guild.id,formId);await i.reply({content:"Formulario eliminado y retirado de la web.",ephemeral:true});return true;}
