@@ -19,6 +19,7 @@ const JSON_WRITE_DEBOUNCE_MS = 750;
 const JSON_WRITE_MAX_WAIT_MS = 2500;
 let jsonWriteTimer = null;
 let jsonWriteMaxTimer = null;
+let jsonWriteRetryTimer = null;
 let jsonWriteInFlight = null;
 
 function clearJsonWriteTimers() {
@@ -26,6 +27,17 @@ function clearJsonWriteTimers() {
     if (jsonWriteMaxTimer) clearTimeout(jsonWriteMaxTimer);
     jsonWriteTimer = null;
     jsonWriteMaxTimer = null;
+}
+
+function scheduleJsonWriteRetry() {
+    if (jsonWriteRetryTimer || !pendingJsonWrites.size) return;
+    jsonWriteRetryTimer = setTimeout(() => {
+        jsonWriteRetryTimer = null;
+        flushStoredJsonWrites().catch(error =>
+            console.error("[MOLLY][DB] Reintento de escritura pendiente fallido:", error.message)
+        );
+    }, 10_000);
+    jsonWriteRetryTimer.unref?.();
 }
 
 function scheduleJsonWriteFlush() {
@@ -233,7 +245,16 @@ export async function flushStoredJsonWrites() {
         return true;
     }
     if (!pendingJsonWrites.size) return true;
-    if (!ready || !pool) throw new Error("PostgreSQL no está disponible para vaciar las escrituras pendientes.");
+    if (!pool) throw new Error("PostgreSQL no está disponible para vaciar las escrituras pendientes.");
+    if (!ready) {
+        try {
+            await pool.query("SELECT 1");
+            ready = true;
+        } catch (error) {
+            scheduleJsonWriteRetry();
+            throw new Error("PostgreSQL sigue sin responder; las escrituras permanecen en cola: " + error.message);
+        }
+    }
 
     const batch = [...pendingJsonWrites.entries()];
     for (const [key] of batch) pendingJsonWrites.delete(key);
@@ -270,7 +291,7 @@ export async function flushStoredJsonWrites() {
                 pendingJsonWrites.set(key, { value: entry.value, waiters: [] });
             }
         }
-        scheduleJsonWriteFlush();
+        scheduleJsonWriteRetry();
         throw error;
     } finally {
         jsonWriteInFlight = null;
