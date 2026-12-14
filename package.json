@@ -1,6 +1,6 @@
 {
   "name": "molly",
-  "version": "0.43.54",
+  "version": "0.43.55",
   "description": "Molly — bot de Discord con herramientas de administración y comunidad",
   "main": "index.js",
   "type": "module",
