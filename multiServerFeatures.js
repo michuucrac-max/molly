@@ -199,7 +199,7 @@ function panelPayload(guildId, page = "anonymous") {
 
 export const multiServerSlashCommands = [
   new SlashCommandBuilder().setName("social-config")
-    .setDescription("Open the anonymous messages, automatic replies, museum and persistent roles panel.")
+    .setDescription("Abre la configuración de mensajes anónimos, respuestas automáticas, museo y roles permanentes.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
   new SlashCommandBuilder().setName("roles")
     .setDescription("Asignar o quitar un rol a un miembro o a todos los miembros del servidor.")
@@ -210,11 +210,11 @@ export const multiServerSlashCommands = [
     .addSubcommand(sub => sub.setName("quitar").setDescription("Elegir varios roles para quitarlos a un miembro o a todos.")
       .addUserOption(option => option.setName("usuario").setDescription("Dejar vacío para aplicarlo a todos los miembros.").setRequired(false))),
   new SlashCommandBuilder().setName("anonymous")
-    .setDescription("Post a message anonymously in the configured channel.")
-    .addStringOption(option => option.setName("message").setDescription("Text to post anonymously.").setMaxLength(1800).setRequired(true)),
+    .setDescription("Publica un mensaje anónimo en el canal configurado.")
+    .addStringOption(option => option.setName("message").setDescription("Texto que se publicará de forma anónima.").setMaxLength(1800).setRequired(true)),
   new SlashCommandBuilder().setName("suggestion")
-    .setDescription("Send an idea or suggestion directly to Molly's team.")
-    .addStringOption(option => option.setName("idea").setDescription("Your suggestion for Molly.").setMaxLength(1800).setRequired(true))
+    .setDescription("Envía una idea o sugerencia al equipo de Molly.")
+    .addStringOption(option => option.setName("idea").setDescription("Escribe tu sugerencia para Molly.").setMaxLength(1800).setRequired(true))
 ].map(command => command.toJSON());
 
 // =============================================================
