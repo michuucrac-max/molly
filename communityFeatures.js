@@ -2837,30 +2837,6 @@ function dashboardRows(guildId=null,category="general",target="welcome"){
 
 
 export const standaloneSettingSlashCommands = [
-  ["welcome-settings","Configurar el canal, mensaje y rol de bienvenida."],
-  ["goodbye-settings","Configurar el mensaje y canal de despedida."],
-  ["private-welcome-settings","Configurar el mensaje privado de bienvenida."],
-  ["boost-settings","Configurar avisos y recompensas por boosts."],
-  ["logs-settings","Configurar el canal de registros."],
-  ["roles-settings","Abrir la configuración independiente de roles."],
-  ["reaction-roles","Configurar roles asignados mediante reacciones."],
-  ["activity-roles","Configurar roles obtenidos por actividad."],
-  ["tag-roles","Configurar roles vinculados a etiquetas del servidor."],
-  ["self-roles","Configurar autorroles y roles permanentes."],
-  ["security-settings","Abrir las opciones de seguridad."],
-  ["captcha-settings","Configurar CAPTCHA y sus roles."],
-  ["honeypot-settings","Configurar el canal trampa y sus acciones."],
-  ["automod-settings","Configurar filtros automáticos y registros."],
-  ["moderation-settings","Abrir las opciones de moderación y anti-raid."],
-  ["levels-settings","Configurar experiencia, anuncios y recompensas."],
-  ["community-settings","Abrir las opciones de comunidad."],
-  ["giveaway-settings","Crear y administrar sorteos."],
-  ["tools-settings","Abrir herramientas de embeds, contadores y autorreacciones."],
-  ["tickets-settings","Configurar el sistema de tickets y soporte."],
-  ["server-settings","Configurar la ficha pública y recordatorios."],
-  ["economy-settings","Configurar el mercado y funciones económicas."],
-  ["revival-settings","Configurar avisos para reactivar el chat."],
-  ["bump-settings","Configurar recordatorios de bump."],
   ["afk-embed","Editar el embed que Molly publica cuando un miembro activa AFK."]
 ].map(([name,description]) => new SlashCommandBuilder()
   .setName(name)
@@ -4039,20 +4015,15 @@ export async function handleDashboardInteraction(interaction) {
     }
     const routes = {
       welcome: ["community", "welcome"],
-      goodbye: ["community", "goodbye"],
-      "private-welcome": ["community", "welcome_dm"],
-      boost: ["community", "boost"],
-      logs: ["community", "logs"],
+      goodbye: ["community", "goodbye_mode"],
+      community: ["community", "welcome"],
       security: ["security", "security_center"],
-      captcha: ["security", "captcha_dashboard"],
-      honeypot: ["security", "honeypot_dashboard"],
-      automod: ["security", "automod_dashboard"],
-      levels: ["xp", "rankup"],
-      tickets: ["tickets", "panel"],
+      progress: ["xp", "rankup"],
+      roles: ["roles", "tagrole_role"],
+      support: ["tickets", "panel"],
       economy: ["economy", "welcome"],
       server: ["server", "welcome"],
-      giveaway: ["community", "giveaway"],
-      roles: ["roles", "tagrole_role"]
+      tools: ["tools", "welcome"]
     };
     const route = routes[section];
     if (!route) return false;
