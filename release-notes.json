@@ -855,5 +855,9 @@
   "0.43.59": {
     "title": "Escrituras PostgreSQL corregidas",
     "description": "• Se corrigen los parámetros de las escrituras agrupadas para que PostgreSQL reciba correctamente las claves y los documentos JSONB.\\n• Se restablece el guardado de tickets, contadores, métricas y biblioteca de GIF mediante la cola central.\\n• Se conserva la información existente; no se eliminan tablas ni registros."
+  },
+  "0.43.60": {
+    "title": "Persistencia PostgreSQL restaurada",
+    "description": "• Se corrigen los marcadores de parámetros de la consulta agrupada: PostgreSQL recibe $1, $2 y los siguientes valores enlazados, en lugar de números literales.\\n• Se restablecen las escrituras JSONB de tickets, contadores, métricas y biblioteca de GIF.\\n• No se eliminan tablas ni registros existentes."
   }
 }
