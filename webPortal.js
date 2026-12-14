@@ -1382,21 +1382,25 @@ export function mountWebPortal(app, client) {
       if (!["public", "private", "both"].includes(body.welcomeMode)) return res.status(400).json({ error: "Elegí una modalidad de bienvenida válida." });
       patch.welcomeMode = body.welcomeMode;
     }
-    const textKeys = ["welcomeMessage","welcomeDmMessage","welcomeEmbedTitle","welcomeEmbedDescription","welcomeDmEmbedTitle","welcomeDmEmbedDescription","goodbyeMessage","goodbyeEmbedTitle","goodbyeEmbedDescription","boostMessage","boostEmbedTitle","boostEmbedDescription"];
+    if (body.goodbyeMode !== undefined) {
+      if (!["public", "private", "both"].includes(body.goodbyeMode)) return res.status(400).json({ error: "Elegí una modalidad de despedida válida." });
+      patch.goodbyeMode = body.goodbyeMode;
+    }
+    const textKeys = ["welcomeMessage","welcomeDmMessage","welcomeEmbedTitle","welcomeEmbedDescription","welcomeEmbedFooter","welcomeEmbedAuthor","welcomeDmEmbedTitle","welcomeDmEmbedDescription","welcomeDmEmbedFooter","welcomeDmEmbedAuthor","goodbyeMessage","goodbyeDmMessage","goodbyeEmbedTitle","goodbyeEmbedDescription","goodbyeEmbedFooter","goodbyeEmbedAuthor","goodbyeDmEmbedTitle","goodbyeDmEmbedDescription","goodbyeDmEmbedFooter","goodbyeDmEmbedAuthor","boostMessage","boostEmbedTitle","boostEmbedDescription","boostEmbedFooter","boostEmbedAuthor"];
     for (const key of textKeys) if (body[key] !== undefined) { const max = key.toLowerCase().includes("description") ? 4096 : key.toLowerCase().includes("title") ? 256 : 1800; patch[key] = key.toLowerCase().includes("title") ? safeText(body[key], max) : safeMultilineText(body[key], max); }
-    const imageKeys = ["welcomeEmbedImage","welcomeDmEmbedImage","goodbyeEmbedImage","boostEmbedImage"];
+    const imageKeys = ["welcomeEmbedImage","welcomeEmbedThumbnail","welcomeEmbedAuthorIcon","welcomeDmEmbedImage","welcomeDmEmbedThumbnail","welcomeDmEmbedAuthorIcon","goodbyeEmbedImage","goodbyeEmbedThumbnail","goodbyeEmbedAuthorIcon","goodbyeDmEmbedImage","goodbyeDmEmbedThumbnail","goodbyeDmEmbedAuthorIcon","boostEmbedImage","boostEmbedThumbnail","boostEmbedAuthorIcon"];
     for (const key of imageKeys) if (body[key] !== undefined) {
       const value = safeText(body[key], 1000);
       if (value && !validHttps(value)) return res.status(400).json({ error: "Las imágenes deben tener un enlace HTTPS." });
       patch[key] = value;
     }
-    const colorKeys = ["welcomeEmbedColor","welcomeDmEmbedColor","goodbyeEmbedColor","boostEmbedColor"];
+    const colorKeys = ["welcomeEmbedColor","welcomeDmEmbedColor","goodbyeEmbedColor","goodbyeDmEmbedColor","boostEmbedColor"];
     for (const key of colorKeys) if (body[key] !== undefined) {
       const value = String(body[key]).replace(/^#/, "");
       if (!/^[0-9a-fA-F]{6}$/.test(value)) return res.status(400).json({ error: "Revisá el color del embed." });
       patch[key] = value;
     }
-    const templateKeys = ["welcomeEmbedTemplateId","welcomeDmEmbedTemplateId","goodbyeEmbedTemplateId","boostEmbedTemplateId"];
+    const templateKeys = ["welcomeEmbedTemplateId","welcomeDmEmbedTemplateId","goodbyeEmbedTemplateId","goodbyeDmEmbedTemplateId","boostEmbedTemplateId"];
     for (const key of templateKeys) if (body[key] !== undefined) {
       const value = String(body[key] || "");
       if (value && !getSavedEmbeds(guild.id).some(item => item.id === value)) return res.status(400).json({ error: "No encontramos una de las plantillas seleccionadas." });
@@ -1674,7 +1678,7 @@ export function mountWebPortal(app, client) {
     const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
     if (!guild) return res.status(403).json({ error: "No podés administrar este servidor ahora." });
     const event = String(req.body?.event || "");
-    if (!["welcome", "welcomeDm", "goodbye", "boost", "logs"].includes(event)) return res.status(400).json({ error: "Seleccioná un evento válido." });
+    if (!["welcome", "welcomeDm", "goodbye", "goodbyeDm", "boost", "logs"].includes(event)) return res.status(400).json({ error: "Seleccioná un evento válido." });
     try {
       const message = await sendCommunityEventTest(client, guild.id, event, req.mollySession.user.id);
       return res.json({ ok: true, message });
