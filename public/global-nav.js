@@ -151,6 +151,29 @@
     menu.querySelectorAll("a").forEach(link => link.addEventListener("click", closeDropdowns));
   });
 
+  const recordDiarySecretClick = (source, threshold) => {
+    const unlockedKey = "molly_diary_" + source + "_unlocked";
+    const countKey = "molly_diary_" + source + "_clicks";
+    try {
+      if (localStorage.getItem(unlockedKey) === "1") return false;
+      const clicks = (Number(localStorage.getItem(countKey)) || 0) + 1;
+      localStorage.setItem(countKey, String(clicks));
+      if (clicks < threshold) return false;
+      localStorage.setItem(unlockedKey, "1");
+      window.dispatchEvent(new CustomEvent("molly:diary-unlock", { detail: { source } }));
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const privacyDiaryLink = header.querySelector('.molly-global-links a[href="/privacy"]');
+  privacyDiaryLink?.addEventListener("click", event => {
+    if (!recordDiarySecretClick("privacy", 12)) return;
+    event.preventDefault();
+    if (location.pathname !== "/") location.assign("/?molly-diary=privacy");
+  });
+
   const trigger = document.getElementById("molly-profile-trigger");
   const menu = document.getElementById("molly-profile-menu");
   const closeMenu = () => {
@@ -160,6 +183,8 @@
   };
   if (trigger && menu) {
     trigger.addEventListener("click", () => {
+      const discovered = recordDiarySecretClick("profile", 5);
+      if (discovered && location.pathname !== "/") location.assign("/?molly-diary=profile");
       const open = menu.hidden;
       menu.hidden = !open;
       trigger.setAttribute("aria-expanded", String(open));
