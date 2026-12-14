@@ -1,67 +1,67 @@
 {
-  "version": 9,
+  "version": 10,
   "language": "es",
   "interval": 60000,
   "statuses": [
     {
       "status": "online",
       "type": "Watching",
-      "text": "las nebulosas encenderse más allá de la Vía Láctea"
+      "text": "la luna nueva desde el observatorio kitsune"
     },
     {
       "status": "idle",
       "type": "Listening",
-      "text": "el pulso silencioso de una estrella lejana"
+      "text": "el silencio entre las constelaciones"
     },
     {
       "status": "dnd",
       "type": "Playing",
-      "text": "explorando los anillos de Saturno"
+      "text": "contando estrellas con los kitsunes"
     },
     {
       "status": "online",
       "type": "Watching",
-      "text": "las galaxias girar en el vacío"
+      "text": "la luna creciente iluminar el horizonte"
     },
     {
       "status": "idle",
       "type": "Listening",
-      "text": "señales de radio que llegan desde una nebulosa"
+      "text": "el susurro de una estrella fugaz"
     },
     {
       "status": "online",
       "type": "Streaming",
-      "text": "Radio Molly · frecuencias del cosmos"
+      "text": "Radio Molly · señales del observatorio kitsune"
     },
     {
       "status": "dnd",
       "type": "Playing",
-      "text": "una lluvia de meteoros cruzar el horizonte"
+      "text": "dibujando mapas de constelaciones"
     },
     {
       "status": "online",
-      "type": "Listening",
-      "text": "el eco de una supernova distante"
+      "type": "Watching",
+      "text": "la luna llena reflejar la luz de las estrellas"
     },
     {
       "status": "idle",
-      "type": "Watching",
-      "text": "la luz de Andrómeda viajar entre galaxias"
+      "type": "Listening",
+      "text": "el eco de la noche bajo la luna menguante"
     },
     {
       "status": "online",
       "type": "Playing",
-      "text": "cartografiando constelaciones desconocidas"
+      "text": "siguiendo el rastro de un cometa"
     },
     {
       "status": "online",
       "type": "Streaming",
-      "text": "Molly · un rincón entre estrellas"
+      "text": "Molly · un refugio bajo las estrellas"
     },
     {
       "status": "idle",
       "type": "Watching",
-      "text": "nuevos mundos más allá del sistema solar"
+      "text": "la luna menguante despedir la noche"
     }
   ]
 }
