@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.43.34";
+const VERSION="0.43.71";
 function releaseKey(data){return "molly_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.43.34","title":"TTS configurable, bumps con contador, economía ampliada y editor AFK","description":"• Molly puede leer mensajes de un canal de texto en un canal de voz elegido, con idioma, velocidad y volumen configurables por servidor mediante /tts.\n• Molly Servers registra y muestra el total acumulado de bumps en Discord, en el directorio público y en el dashboard.\n• La economía global incorpora banco de Bolts, misiones diarias y semanales, fabricación por recetas, consumibles, colecciones y nuevas categorías para la tienda.\n• El mercado negro amplía su rotación de artículos virtuales. Se mantienen los saldos y los inventarios que ya existían.\n• Se incorpora /ajustes-embed-afk: cada servidor puede personalizar el título, descripción, color, autor, iconos, miniatura, imagen y pie del embed AFK, con vista previa, variables y guardado independiente. El diseño personalizado se utiliza tanto al activar AFK como cuando Molly avisa que alguien está ausente."};
+let latestData={"version":"0.43.71","title":"Formularios reunidos y nuevas páginas del diario","description":"• Los formularios de postulación ahora se administran desde /community apply create, /community apply edit, /community apply publish, /community apply review y /community apply delete.\\n• /afk-embed conserva un editor personal, separado de /embed; TTS mantiene sus preferencias individuales en /tts.\\n• El diario de Molly cuenta una historia que continúa en notas escondidas por distintas partes del sitio."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
@@ -21,7 +21,7 @@ function show(data,force=false){
  pinned.append(pinnedTitle,pinnedText);
  const releaseMessage=document.createElement("div");releaseMessage.textContent=window.MollyI18n?.translate?.(data.description||"Hay mejoras nuevas disponibles en Molly.")||(data.description||"Hay mejoras nuevas disponibles en Molly.");releaseMessage.style.cssText="padding:0 0 8px;white-space:pre-line";
  description.append(pinned,releaseMessage);
- const docsLink=document.createElement("a");docsLink.href="/help#release-0437-localisation";docsLink.textContent=window.MollyI18n?.translate?.("Ver cambios y ejemplos en la documentación")||"Ver cambios y ejemplos en la documentación";docsLink.style.cssText="display:block;width:fit-content;max-width:100%;margin:4px 0 16px;color:var(--accent,#ff9ed2);font-weight:800;text-decoration:none;overflow-wrap:anywhere";
+ const docsLink=document.createElement("a");docsLink.href="/help";docsLink.textContent=window.MollyI18n?.translate?.("Ver cambios y ejemplos en la documentación")||"Ver cambios y ejemplos en la documentación";docsLink.style.cssText="display:block;width:fit-content;max-width:100%;margin:4px 0 16px;color:var(--accent,#ff9ed2);font-weight:800;text-decoration:none;overflow-wrap:anywhere";
  const close=document.createElement("button");close.type="button";close.textContent=window.MollyI18n?.translate?.("¡Entendido!")||"¡Entendido!";close.style.cssText="display:block;width:100%;min-height:46px;margin-top:8px;border:0;border-radius:13px;background:linear-gradient(110deg,var(--accent,#d96db4),var(--accent2,#9473ec));color:white;font:inherit;font-weight:850;cursor:pointer";
  close.addEventListener("click",()=>{try{localStorage.setItem(key,"1");}catch{}backdrop.remove();});
  backdrop.addEventListener("click",e=>{if(e.target===backdrop)close.click();});
