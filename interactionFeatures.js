@@ -271,26 +271,9 @@ const marriage=new SlashCommandBuilder().setName("wedding").setDescription("Admi
  .addSubcommand(s=>s.setName("rechazar").setDescription("Rechaza una propuesta pendiente."))
  .addSubcommand(s=>s.setName("estado").setDescription("Consulta tu estado de pareja."));
 const SELF_ACTIONS = new Set(["cry","sleep","happy","confused"]);
-const ACTION_COMMAND_DESCRIPTIONS = {
- hug:"Envía un abrazo a otra persona.", kiss:"Envía un beso a otra persona.",
- pat:"Dale una caricia en la cabeza a otra persona.", cuddle:"Acurrúcate con otra persona.",
- slap:"Envía una bofetada de broma a otra persona.", handhold:"Toma de la mano a otra persona.",
- bite:"Dale un mordisquito de broma a otra persona.", poke:"Dale un toquecito a otra persona.",
- hello:"Saluda a otra persona.", dance:"Baila con otra persona.", blush:"Expresa que te sonrojas.",
- cry:"Expresa que estás llorando.", smile:"Comparte una sonrisa con otra persona.",
- bonk:"Dale un golpecito de broma a otra persona.", cheer:"Anima a otra persona.",
- laugh:"Ríete con otra persona.", wink:"Guiña un ojo a otra persona.",
- nom:"Comparte comida con otra persona.", love:"Envía una muestra de cariño a otra persona.",
- comfort:"Consuela a otra persona.", celebrate:"Celebra con otra persona.",
- thank:"Agradece a otra persona.", highfive:"Choca los cinco con otra persona.", spin:"Gira con otra persona.",
- carry:"Lleva a otra persona en brazos.", feed:"Dale comida a otra persona.",
- shrug:"Encógete de hombros.", facepalm:"Haz un gesto de vergüenza ajena.",
- stare:"Mira fijamente a otra persona.", handshake:"Dale la mano a otra persona.",
- fistbump:"Choca los puños con otra persona.", nuzzle:"Roza tu nariz con otra persona.",
- pout:"Haz un puchero.", nod:"Asiente a otra persona.", clap:"Aplaude con otra persona.",
- happy:"Comparte un momento de felicidad.", confused:"Expresa que estás confundido.",
- scared:"Expresa que tienes miedo.", sleep:"Indica que te vas a dormir."
-};
+const ACTION_COMMAND_DESCRIPTIONS = Object.fromEntries(Object.entries(ACTION_DEFINITIONS).map(([action, [label]]) => [
+ action, "Acción social: " + label.toLowerCase() + " bajo las estrellas."
+]));
 const actionSlashCommands = Object.entries(ACTION_DEFINITIONS).map(([action]) => {
  const builder = new SlashCommandBuilder()
   .setName(action)
@@ -356,7 +339,7 @@ function interactionCountersEmbed(embed,senderName,targetName,action,sender,targ
  const given=Number(sender.actions?.[action]||0);
  const received=Number(target.receivedActions?.[action]||0);
  const compact="-# "+senderName+" ha enviado "+given+" "+label+"\\n-# "+targetName+" ha recibido "+received+" "+label;
- return embed.setDescription((embed.data.description||"")+"\\n"+compact);
+ return embed.setDescription((embed.data.description||"")+"\\n"+compact+"\\n\\n-# El observatorio kitsune guarda el eco de cada gesto.");
 }
 const actionAliases=Object.fromEntries(Object.entries(ACTION_DEFINITIONS).map(([key,[,aliases]])=>[key,[...aliases]]));
 const SPANISH_ACTION_COMMANDS = {
@@ -406,7 +389,7 @@ function buildInteractionStatsEmbed(target){
  const description=rows.length?rows.map(row=>"**"+row.label+"** — "+row.uses+" enviadas · "+row.receivedUses+" recibidas · "+row.gifCount+" GIF disponibles").join("\n").slice(0,3900):"Todavía no se han registrado interacciones ni GIF.";
  return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interacciones · "+userDisplayName(target))
   .addFields({name:"Enviadas",value:String(totalGiven),inline:true},{name:"Recibidas",value:String(totalReceived),inline:true},{name:"GIF enviados",value:String(p.gifs?.sent||0),inline:true},{name:"GIF recibidos",value:String(p.gifs?.received||0),inline:true},{name:"Catálogo de acciones",value:description})
-  .setFooter({text:"Molly · Estadísticas de interacciones y biblioteca de GIF"});
+  .setFooter({text:"Molly · Observatorio kitsune · Estadísticas sociales"});
 }
 export async function handleInteractionViewPrefix(message,args=[]){
  const mentioned=message.mentions?.users?.first?.();
@@ -453,7 +436,7 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
   }
   const urls = await getActionGifUrls(message.client,action);
   if (!urls.length) {
-   await message.reply("Todavía no hay GIF disponibles para esta acción. Molly revisó el historial de la biblioteca; puedes añadir una animación en esta categoría del canal de GIF.").catch(()=>{});
+   await message.reply("Esta acción todavía no tiene una animación en el archivo del observatorio. Molly revisó el historial; puedes añadir un GIF a esta categoría del canal de la biblioteca.").catch(()=>{});
    return true;
   }
   const selectedUrl = pick(urls);
@@ -469,7 +452,7 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
    .setDescription(selfAction
     ? "**"+userDisplayName(message.author)+"** "+(ACTION_VERBS[action]||"realiza esta acción")+"."
     : "**"+userDisplayName(message.author)+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+userDisplayName(target)+"**.")
-   .setFooter({text:"Molly · Interacciones sociales"});
+   .setFooter({text:"Molly · Observatorio kitsune · Interacciones sociales"});
   if(mediaForPost.image)embed.setImage(mediaForPost.image);
   interactionCountersEmbed(embed,userDisplayName(message.author),userDisplayName(target),action,sender,receiver);
   const payload={...(mediaForPost.image?{}:{content:selectedUrl}),embeds:[embed],files:mediaForPost.files,allowedMentions:{parse:[]},...(selfAction?{}:{components:[buttons(action,message.author.id,target.id)]})};
@@ -499,7 +482,7 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
     new ButtonBuilder().setCustomId("molly_wedding:accept:"+id).setLabel("Aceptar").setStyle(ButtonStyle.Success),
     new ButtonBuilder().setCustomId("molly_wedding:decline:"+id).setLabel("Rechazar").setStyle(ButtonStyle.Secondary)
    );
-   await message.reply({content:"💍 **"+userDisplayName(message.author)+"** sent a proposal to **"+userDisplayName(target)+"**. Solo esa persona puede responder.",components:[row],allowedMentions:{parse:[]}});
+   await message.reply({content:"💍 **"+userDisplayName(message.author)+"** envió una propuesta a **"+userDisplayName(target)+"**. Solo esa persona puede responder.",components:[row],allowedMentions:{parse:[]}});
    return true;
   }
   if(["accept","decline","aceptar","rechazar"].includes(sub)){
@@ -536,19 +519,19 @@ export async function handleInteractionFeatures(i){
   const target=selfAction?i.user:i.options.getUser("usuario",true);
   if(!selfAction&&(target.bot||target.id===i.user.id)){await i.reply({content:"Menciona a otra persona; no puedes enviarte una interacción a ti mismo ni a un bot.",ephemeral: i.context !== 1});return true;}
   const config=catalog.actions?.[action],urls=(config?.links||[]).filter(validUrl);
-  if(!urls.length){await i.reply({content:"Esta interacción todavía no tiene GIF configurados.",ephemeral: i.context !== 1});return true;}
+  if(!urls.length){await i.reply({content:"Esta acción todavía no tiene una animación en el archivo del observatorio kitsune.",ephemeral: i.context !== 1});return true;}
   // MP4/WebM conversion can take longer than Discord's initial response window.
   // Acknowledge immediately, then edit the deferred response with the finished embed.
   await i.deferReply();
   const media=await prepareInteractionMedia(pick(urls)).catch(error=>{console.error("[MOLLY][GIF] No se pudo preparar la animación:",error.message);return null;});
-  if(!media){await i.editReply({content:"No pude preparar esta animación para mostrarla dentro del embed. Inténtalo con otro GIF."});return true;}
+  if(!media){await i.editReply({content:"No pude preparar esta animación para mostrarla en el observatorio. Inténtalo con otro GIF."});return true;}
   registerInteraction(i.user.id,action,target.id,{countGif:true});
   const sender=profile(i.user.id),receiver=profile(target.id);
   const interactionEmbed=new EmbedBuilder().setColor(0xE8A8D8)
    .setDescription(selfAction
     ?"**"+userDisplayName(i.user)+"** "+(ACTION_VERBS[action]||"realiza esta acción.")+"."
     :"**"+userDisplayName(i.user)+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+userDisplayName(target)+"**.")
-   .setFooter({text:"Molly · Interacciones de la comunidad"});
+   .setFooter({text:"Molly · Observatorio kitsune · Interacciones sociales"});
   interactionEmbed.setImage(media.image);
   interactionCountersEmbed(interactionEmbed,userDisplayName(i.user),userDisplayName(target),action,sender,receiver);
   await i.editReply({embeds:[interactionEmbed],files:media.files,
