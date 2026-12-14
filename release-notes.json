@@ -864,4 +864,9 @@
     "title": "Rankup manual y comandos restaurados",
     "description": "• El sistema de niveles queda desactivado por defecto y se activa de forma independiente en cada servidor con /rankup enable. /rankup disable lo pausa sin borrar niveles, XP, canales ni recompensas.\n• Mientras está desactivado, Molly no acumula XP por mensajes, voz ni recompensas diarias.\n• Se incorpora /rank para consultar tu rango o el de otro miembro y se restaura /leaderboard.\n• Se recuperan /alliances, /race, /anonymous, /suggestion y /social-config, además de los comandos funcionales /automod y /server-info.\n• El control anterior de desactivar rankup ahora conserva toda su configuración.\n• Los nombres de todos los comandos Slash se conservan en inglés; sus descripciones, opciones y respuestas se muestran en español."
   }
+,
+  "0.43.62": {
+    "title": "Interacciones globales ampliadas",
+    "description": "• Los comandos de interacción se publican como comandos globales de Discord y admiten tanto la instalación en servidores como la instalación personal de usuarios.\\n• Se habilitan los contextos de servidor y mensajes directos con Molly.\\n• Los comandos administrativos siguen registrados por servidor y TTS conserva su disponibilidad exclusiva para instalaciones de servidor.\\n• La sincronización comprueba que cada interacción tenga los contextos e instalaciones esperados y elimina las copias locales antiguas."
+  }
 }
