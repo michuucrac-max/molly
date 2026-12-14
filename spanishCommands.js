@@ -128,25 +128,46 @@ const COMMAND_NAMES_CANONICAL = reverse(COMMAND_NAMES_ES);
 const OPTION_NAMES_CANONICAL = reverse(OPTION_NAMES_ES);
 const SUBCOMMAND_NAMES_CANONICAL = reverse(SUBCOMMAND_NAMES_ES);
 
+const COMMAND_LABELS_ES = {
+  help:"la ayuda y la guía", dashboard:"el panel de administración", embed:"los mensajes y embeds",
+  autoreact:"las autorreacciones", verification:"la verificación", "bump-reminder":"los recordatorios de bump",
+  register:"el registro del servidor", bump:"los bumps del directorio", profile:"los perfiles", voice:"la conexión de voz",
+  invite:"las invitaciones", leaderboard:"la clasificación", ping:"la latencia", placeholders:"las variables disponibles",
+  "upload-file":"la subida de archivos", "security-config":"la seguridad del servidor", "tag-role":"los roles por etiqueta",
+  rankup:"los niveles y recompensas", interactionrole:"los roles por reacción", giveaway:"los sorteos",
+  community:"la comunidad", "community-test":"las pruebas de eventos", security:"el centro de seguridad",
+  experience:"la experiencia", server:"la configuración del servidor", tools:"las herramientas",
+  "economy-dashboard":"el panel de economía", social:"el espacio Social", automessage:"las respuestas automáticas",
+  apply:"los formularios de postulación", invites:"el seguimiento de invitaciones", market:"el mercado",
+  interactions:"las estadísticas de interacciones", wedding:"las bodas", roll:"los dados", tts:"el lector de voz",
+  mod:"la moderación", purge:"la limpieza de mensajes", counter:"los contadores", counting:"el juego de conteo",
+  anonymous:"los mensajes anónimos", suggestion:"las sugerencias", prefix:"el prefijo del servidor"
+};
 function localizedDescription(name, kind) {
-  const label = String(name || "").replace(/[-_]/g," ");
-  if (kind === "option") return "Indica " + label + " para esta accion.";
-  if (kind === "subcommand") return "Ejecuta la accion: " + label + ".";
-  return "Comando de Molly para " + label + ".";
+  const canonical = String(name || "");
+  if (kind === "option") {
+    const label = OPTION_NAMES_ES[canonical] || canonical.replace(/[-_]/g, " ");
+    return "Indica " + label + " para esta acción.";
+  }
+  if (kind === "subcommand") {
+    const label = SUBCOMMAND_NAMES_ES[canonical] || canonical.replace(/[-_]/g, " ");
+    return "Permite " + label + " dentro de este comando.";
+  }
+  return "Herramienta de Molly para " + (COMMAND_LABELS_ES[canonical] || canonical.replace(/[-_]/g, " ")) + ".";
 }
 
 function localizeOptions(options = []) {
   for (const option of options) {
     const originalName = String(option.name || "");
     if (option.type === 1 || option.type === 2) {
-      option.name = SUBCOMMAND_NAMES_ES[originalName] || originalName;
+      option.name = SUBCOMMAND_NAMES_CANONICAL[originalName] || originalName;
       option.description = localizedDescription(option.name, "subcommand");
     } else {
-      option.name = OPTION_NAMES_ES[originalName] || originalName;
+      option.name = OPTION_NAMES_CANONICAL[originalName] || originalName;
       option.description = localizedDescription(option.name, "option");
     }
     if (Array.isArray(option.choices)) {
-      for (const [index, choice] of option.choices.entries()) {
+      for (const choice of option.choices) {
         choice.name = CHOICE_NAMES_ES[choice.name] || choice.name;
       }
     }
@@ -156,9 +177,9 @@ function localizeOptions(options = []) {
 
 export function localizeSlashCommand(command) {
   const localized = structuredClone(command);
-  const canonicalName = String(localized.name || "");
-  localized.name = COMMAND_NAMES_ES[canonicalName] || canonicalName;
-  localized.description = ROOT_DESCRIPTIONS_ES[canonicalName] || localizedDescription(localized.name, "command");
+  const originalName = String(localized.name || "");
+  localized.name = COMMAND_NAMES_CANONICAL[originalName] || originalName;
+  localized.description = ROOT_DESCRIPTIONS_ES[localized.name] || localizedDescription(localized.name, "command");
   if (Array.isArray(localized.options)) localizeOptions(localized.options);
   return localized;
 }
@@ -246,7 +267,7 @@ export function normalizeSpanishCommandInteraction(interaction) {
     const proxy = new Proxy(options, {
       get(target, property) {
         if (OPTION_GETTERS.has(property)) {
-          return (name, ...args) => target[property](OPTION_NAMES_ES[String(name)] || name, ...args);
+          return (name, ...args) => target[property](OPTION_NAMES_CANONICAL[String(name)] || name, ...args);
         }
         if (property === "getSubcommand" || property === "getSubcommandGroup") {
           return (...args) => {
