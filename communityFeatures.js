@@ -94,11 +94,30 @@ const pendingAutoReactionSetup = new Map();
 let state = await loadCommunityDocument("community-state.json", STATE_PATH, DEFAULT_STATE, LEGACY_STATE_PATH);
 let revivalInterval;
 const pendingCommunityWrites = new Map();
+let communityStateSaveTimer = null;
+let communityStateMaxSaveTimer = null;
 let communityConfigMutationVersion = 0;
 let communityConfigRefreshedAt = 0;
 let communityConfigRefreshPromise = null;
 const COMMUNITY_CONFIG_REFRESH_TTL_MS = 5000;
+function flushCommunityStateSnapshot() {
+  if (communityStateSaveTimer) clearTimeout(communityStateSaveTimer);
+  if (communityStateMaxSaveTimer) clearTimeout(communityStateMaxSaveTimer);
+  communityStateSaveTimer = null;
+  communityStateMaxSaveTimer = null;
+  atomicJsonWrite(STATE_PATH, state, "community-state.json");
+}
+function scheduleCommunityStateSave() {
+  if (!communityStateMaxSaveTimer) {
+    communityStateMaxSaveTimer = setTimeout(flushCommunityStateSnapshot, 5000);
+    communityStateMaxSaveTimer.unref?.();
+  }
+  if (communityStateSaveTimer) clearTimeout(communityStateSaveTimer);
+  communityStateSaveTimer = setTimeout(flushCommunityStateSnapshot, 1200);
+  communityStateSaveTimer.unref?.();
+}
 export async function flushCommunityStorage() {
+  if (communityStateSaveTimer || communityStateMaxSaveTimer) flushCommunityStateSnapshot();
   await Promise.all([...pendingCommunityWrites.values()]);
 }
 function writeLocalJsonSnapshot(file, data) {
@@ -415,7 +434,7 @@ export async function updateWebCommunitySettings(guildId, patch = {}) {
   await flushCommunityStorage();
   return getWebCommunitySettings(id);
 }
-function saveState() { atomicJsonWrite(STATE_PATH, state, "community-state.json"); }
+function saveState() { scheduleCommunityStateSave(); }
 // Legacy IDs are used only to preserve old configuration migrations. Message
 // handling is no longer restricted to an allowlist: every connected guild works.
 function getGuildState(guildId) {
