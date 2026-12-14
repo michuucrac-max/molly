@@ -337,7 +337,7 @@ export const multiServerSlashCommands = [
   new SlashCommandBuilder().setName("suggestion")
     .setDescription("Envía una idea privada al equipo de Molly; no se publica en tu servidor.")
     .addStringOption(option => option.setName("idea").setDescription("Describe la mejora o el problema que quieres compartir con el equipo.").setMaxLength(1800).setRequired(true))
-.map(command => command.toJSON());
+].map(command => command.toJSON());
 
 // =============================================================
 // 🕊️ ANONYMOUS MESSAGES
