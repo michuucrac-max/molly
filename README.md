@@ -1,8 +1,8 @@
 # Molly
 
-**Versión actual: 0.43.55**
+**Versión actual: 0.43.56**
 
-Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz y la administración del servidor están en español. Los comandos personales están disponibles con prefijo (por defecto `m;`); Las interacciones se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con `/tts info`, `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`, o con `m;tts` y sus subcomandos. Se conservan los comandos con prefijo como compatibilidad. Se conservan los alias en español para los comandos con prefijo.
+Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz, las descripciones, las opciones visibles y la documentación están en español. Los identificadores de todos los comandos y subcomandos se mantienen en inglés. Los comandos personales están disponibles con prefijo (por defecto `m;`); Las interacciones se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con `/tts info`, `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`, o con `m;tts` y sus subcomandos. Se conservan los comandos con prefijo como compatibilidad. Se conservan alias anteriores en español para mantener compatibilidad, pero los nombres principales documentados son los ingleses.
 
 ## Comandos personales
 
@@ -11,15 +11,17 @@ Molly es un bot de Discord con herramientas de comunidad, seguridad y moderació
 
 ## Administración en Discord
 
+Los nombres de comandos y subcomandos se escriben en inglés; Molly presenta sus descripciones, opciones y respuestas en español.
+
 La administración en Discord utiliza comandos Slash independientes. Cada comando abre directamente su módulo y conserva los menús, selectores, botones y formularios interactivos. El dashboard web continúa disponible desde el sitio para administrar la configuración del servidor.
 
-**Comunidad:** `/configurar-bienvenida`, `/configurar-despedida`, `/configurar-bienvenida-privada`, `/configurar-boosts`, `/configurar-registros`, `/ajustes-comunidad` y `/ajustes-sorteos`.
+**Comunidad:** `/welcome-settings`, `/goodbye-settings`, `/private-welcome-settings`, `/boost-settings`, `/logs-settings`, `/ajustes-comunidad` y `/giveaway-settings`.
 
-**Roles:** `/configurar-roles`, `/roles-por-reaccion`, `/roles-por-actividad`, `/roles-por-etiqueta` y `/autorroles`.
+**Roles:** `/roles-settings`, `/reaction-roles`, `/activity-roles`, `/tag-roles` y `/self-roles`.
 
-**Seguridad:** `/ajustes-seguridad`, `/ajustes-captcha`, `/ajustes-honeypot`, `/ajustes-automod` y `/ajustes-moderacion`.
+**Seguridad:** `/security-settings`, `/captcha-settings`, `/honeypot-settings`, `/automod-settings` y `/moderation-settings`.
 
-**Otras secciones:** `/ajustes-niveles`, `/ajustes-herramientas`, `/ajustes-tickets`, `/ajustes-servidor`, `/ajustes-economia`, `/ajustes-reactivacion` y `/ajustes-bump`.
+**Otras secciones:** `/levels-settings`, `/tools-settings`, `/tickets-settings`, `/ajustes-servidor`, `/ajustes-economia`, `/revival-settings` y `/ajustes-bump`.
 
 Los antiguos comandos generales de configuración de Discord fueron retirados. No es necesario abrir un comando principal para navegar por categorías: se ejecuta directamente el comando de la función deseada.
 
@@ -33,29 +35,29 @@ La sección **Roles** es independiente de CAPTCHA. Incluye:
 - **Autorroles y roles permanentes:** configura roles autoasignables y roles compatibles que Molly restaura cuando un miembro vuelve al servidor.
 - **Gestión individual o masiva:** asigna roles a una persona o a todos los miembros que Molly pueda administrar.
 
-Los comandos de gestión masiva son `/roles añadir` y `/roles quitar`. En ambos casos, dejar el usuario vacío aplica la acción a todos los miembros administrables. La retirada permite seleccionar hasta 25 roles.
+Los comandos de gestión masiva son `/roles add` y `/roles remove`. En ambos casos, dejar el usuario vacío aplica la acción a todos los miembros administrables. La retirada permite seleccionar hasta 25 roles.
 
 Estas funciones requieren los permisos correspondientes y respetan la jerarquía de Discord. Molly no puede administrar roles gestionados por integraciones ni roles iguales o superiores a su rol más alto. CAPTCHA conserva su propia configuración en **Seguridad → CAPTCHA y verificación**; sus roles no se mezclan con los roles de comunidad.
 
 ## Seguridad y moderación
 
-`/ajustes-seguridad` abre los módulos de protección. Usa `/ajustes-captcha`, `/ajustes-honeypot` y `/ajustes-automod` para entrar directamente en cada uno. `/ajustes-moderacion` abre el Centro de seguridad y moderación.
+`/security-settings` abre los módulos de protección. Usa `/captcha-settings`, `/honeypot-settings` y `/automod-settings` para entrar directamente en cada uno. `/moderation-settings` abre el Centro de seguridad y moderación.
 
 El centro privado reúne tres vistas: **Acciones manuales**, **Protección automática** y **Registros y expedientes**. Incluye filtros de invitaciones, enlaces, menciones, mayúsculas y spam, controles anti-raid, alertas y expedientes. La opción **No proteger al staff** puede activarse o desactivarse por servidor. Discord sigue aplicando sus límites de jerarquía: un bot no puede sancionar miembros que estén por encima de su rol.
 
-El comando `/moderacion` ofrece las acciones de moderación. Los comandos administrativos se ejecutan dentro de servidores y comprueban los permisos necesarios.
+El comando `/mod` ofrece las acciones de moderación. Los comandos administrativos se ejecutan dentro de servidores y comprueban los permisos necesarios.
 
 ## Comunidad, herramientas y soporte
 
-Los comandos `/configurar-bienvenida`, `/configurar-despedida`, `/configurar-bienvenida-privada`, `/configurar-boosts`, `/configurar-registros` y `/ajustes-sorteos` configuran las funciones de comunidad. `/probar-comunidad` permite enviar una prueba de un evento. `/probar-comunidad` permite enviar una prueba de un evento.
+Los comandos `/welcome-settings`, `/goodbye-settings`, `/private-welcome-settings`, `/boost-settings`, `/logs-settings` y `/giveaway-settings` configuran las funciones de comunidad. `/community-test` permite enviar una prueba de un evento. `/community-test` permite enviar una prueba de un evento.
 
-En Herramientas, `/ajustes-herramientas` abre el acceso al creador de embeds, contadores, juego de conteo y autorreacciones. Los comandos disponibles incluyen `/crear-embed`, `/autorreaccion`, `/contador`, `/conteo` y `/voz`.
+En Herramientas, `/tools-settings` abre el acceso al creador de embeds, contadores, juego de conteo y autorreacciones. Los comandos disponibles incluyen `/embed`, `/autoreact`, `/counter`, `/counting` y `/voice`.
 
-Los tickets se configuran desde `/ajustes-tickets` o desde **dashboard web → Tickets**. Los formularios e invitaciones se administran con `/postulaciones` e `/invitaciones`.
+Los tickets se configuran desde `/tickets-settings` o desde **dashboard web → Tickets**. Los formularios e invitaciones se administran con `/apply` e `/invites`.
 
 ## Comandos personales y Social
 
-Los comandos de usuario ya no se registran como Slash. Usa `m;ayuda`, `m;perfil`, `m;personalizar-perfil`, `m;top`, `m;latencia`, `m;invitar`, `m;variables`, `m;subir-archivo` y `m;social`. También están disponibles `m;anonimo TEXTO`, `m;sugerencia TEXTO`, `m;info-servidor` y `m;recordatorio-bump` para enviar un mensaje anónimo, sugerencias al equipo, consultar información del servidor y ver cuándo corresponde el siguiente bump. El prefijo puede cambiarse por servidor desde `/prefijo`; todos los comandos con prefijo reconocen automáticamente el valor configurado en cada servidor. En mensajes directos se conserva `m;`.
+Los comandos de usuario ya no se registran como Slash. Usa `m;help`, `m;profile`, `m;personalizar-perfil`, `m;top`, `m;ping`, `m;invite`, `m;placeholders`, `m;subir-archivo` y `m;social`. También están disponibles `m;anonymous TEXTO`, `m;suggestion TEXTO`, `m;info-servidor` y `m;recordatorio-bump` para enviar un mensaje anónimo, sugerencias al equipo, consultar información del servidor y ver cuándo corresponde el siguiente bump. El prefijo puede cambiarse por servidor desde `/prefix`; todos los comandos con prefijo reconocen automáticamente el valor configurado en cada servidor. En mensajes directos se conserva `m;`.
 
 Las interacciones usan comandos principales en inglés y se publican tanto como Slash globales (`/hug`, `/kiss`, `/pat` y el resto del catálogo) como con prefijo (`m;hug`, `m;kiss`, `m;pat`, `m;facepalm`, `m;happy`). También funcionan alias en español como `m;abrazar`, `m;besar`, `m;acariciar`, `m;sonreír` y `m;alegrarse`. Para una interacción dirigida a otra persona, responde a su mensaje con el comando o menciona a la persona; Molly publicará la interacción con su GIF. Si una categoría no tiene GIF cargados, Molly vuelve a revisar el historial del canal de biblioteca antes de responder. Las acciones personales `m;cry`, `m;sleep`, `m;happy` y `m;confused` no requieren destinatario.
 
@@ -63,9 +65,9 @@ La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se pued
 
 ## Economía
 
-La economía personal mantiene una única billetera, banco e inventario globales por usuario. Las operaciones de usuario se ejecutan con prefijo: `m;saldo`, `m;inventario`, `m;tienda`, `m;comprar ID`, `m;vender ID`, `m;diario`, `m;clasificacion-economia`, `m;banco saldo`, `m;banco depositar CANTIDAD`, `m;banco retirar CANTIDAD`, `m;fabricar recetas`, `m;fabricar crear ID`, `m;misiones`, `m;misiones reclamar diaria`, `m;coleccion`, `m;use ID`, `m;juego-palabras`, `m;minar`, `m;pescar`, `m;recolectar`, `m;tiro-arco`, `m;mejorar`, `m;potenciadores` y `m;trabajo`. El catálogo, el inventario y los selectores muestran un ID numérico único por objeto. Puedes usar ese número o el nombre/alias del artículo: por ejemplo, `m;buy 1001`, `m;buy pico`, `m;buy picota` o `m;buy pikaxe`. También funcionan `m;sell ID o nombre` y `m;use ID o nombre`; se conservan los alias españoles `m;comprar` y `m;vender`. Los IDs numéricos se mantienen estables entre reinicios. `m;use ID` unifica la apertura de cajas y el consumo de bento, té y pase de expedición. La billetera, el banco y el inventario siguen siendo globales por usuario.
+La economía personal mantiene una única billetera, banco e inventario globales por usuario. Las operaciones de usuario se ejecutan con prefijo: `m;balance`, `m;inventory`, `m;shop`, `m;buy ID`, `m;sell ID`, `m;daily`, `m;top-economia`, `m;bank saldo`, `m;bank depositar CANTIDAD`, `m;bank retirar CANTIDAD`, `m;craft recetas`, `m;craft crear ID`, `m;crimees`, `m;crimees reclamar diaria`, `m;collection`, `m;use ID`, `m;wordgame`, `m;mine`, `m;fish`, `m;gather`, `m;archery`, `m;upgrade`, `m;boost` y `m;work`. El catálogo, el inventario y los selectores muestran un ID numérico único por objeto. Puedes usar ese número o el nombre/alias del artículo: por ejemplo, `m;buy 1001`, `m;buy pico`, `m;buy picota` o `m;buy pikaxe`. También funcionan `m;sell ID o nombre` y `m;use ID o nombre`; se conservan los alias españoles `m;buy` y `m;sell`. Los IDs numéricos se mantienen estables entre reinicios. `m;use ID` unifica la apertura de cajas y el consumo de bento, té y pase de expedición. La billetera, el banco y el inventario siguen siendo globales por usuario.
 
-La experiencia y los niveles son independientes por servidor y usuario. Los ajustes del mercado nocturno se administran desde `/mercado canal` y el dashboard con `/ajustes-economia`.
+La experiencia y los niveles son independientes por servidor y usuario. Los ajustes del mercado nocturno se administran desde `/market canal` y el dashboard con `/ajustes-economia`.
 
 
 ## TTS personal por usuario
