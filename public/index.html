@@ -359,9 +359,9 @@ body.molly-diary-open{overflow:hidden}
    <div class="diary-paper-topline"><span>Cuaderno de Molly</span><span>Cosas que no dije</span></div>
    <div class="diary-title-row">
     <div>
-     <div id="molly-diary-kicker">Notas que no aparecen en el mapa</div>
-     <h2 id="molly-diary-title">Diario de Molly</h2>
-     <p id="molly-diary-intro">Un cuaderno de observaciones, pequeñas pistas y recuerdos reunidos al borde de cada viaje. Algunas páginas tienen fecha; otras solo conservan la tinta.</p>
+     <div id="molly-diary-kicker">Archivo de una kitsune</div>
+     <h2 id="molly-diary-title">Las páginas que sobrevivieron</h2>
+     <p id="molly-diary-intro">Un diario escrito a través de generaciones: los santuarios que una vez fueron venerados, la persecución de la Inquisición y las familias kitsune que se negaron a desaparecer. Hay páginas fechadas y otras que alguien añadió muchos inviernos después.</p>
     </div>
     <svg class="diary-title-doodle" viewBox="0 0 140 106" role="img" aria-label="Dibujo de una luna y estrellas">
      <g fill="none" stroke="#9c6f75" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -374,7 +374,7 @@ body.molly-diary-open{overflow:hidden}
     </svg>
    </div>
    <div id="molly-diary-page-sheet" class="diary-page-sheet">
-    <span class="diary-margin-note">no olvidar…</span>
+    <span class="diary-margin-note" id="molly-diary-date">Fecha conservada</span>
     <h3 id="molly-diary-entry-title"></h3>
     <p id="molly-diary-entry"></p>
     <svg class="diary-page-doodle" viewBox="0 0 110 110" aria-hidden="true">
@@ -452,15 +452,16 @@ body.molly-diary-open{overflow:hidden}
   }
 
   const mollyMemoryFragments=[
-    "A veces recuerdo una puerta que no aparece en ningún mapa.",
-    "Había una ruta trazada en el margen; alguien la borró con mucho cuidado.",
-    "No sé quién escribió la última página. La tinta todavía parece reciente.",
-    "Cada cierto tiempo, una señal vuelve a ocupar el mismo lugar en el cielo.",
-    "Encontré una palabra que reconozco, aunque nunca recuerdo haberla aprendido.",
-    "Algunas estrellas estaban marcadas como si fueran puntos de partida.",
-    "Hay recuerdos que llegan completos y otros que solo conservan el sonido.",
-    "El mapa termina justo donde empieza la parte que más necesito recordar."
-  ];
+  "Antes de que nos llamaran leyenda, la gente dejaba flores junto a nuestros santuarios.",
+  "La Inquisición escribió que nos habíamos extinguido. El río recuerda otra cosa.",
+  "Nueve luces aparecieron en la colina, y ninguna pertenecía a una estrella.",
+  "Mi abuela decía que recordar los nombres también era una forma de protegerlos.",
+  "Hay campanillas que todavía suenan cuando alguien encuentra el camino de regreso.",
+  "No todos los kitsune desaparecieron. Algunos aprendieron a vivir bajo nombres prestados.",
+  "El último registro decía «linaje extinguido». La tinta no sabía contar a los supervivientes.",
+  "Una flor blanca en una ventana puede ser una respuesta."
+];
+
   let previousMemoryIndex=-1;
   function showMollyMemory(){
     if(mollyMemoryFragments.length<2)return;
@@ -474,23 +475,113 @@ body.molly-diary-open{overflow:hidden}
 
   const developerDiaryClicks=new Map();
   const mollyDiaryEntries=[
-    {title:"El cine de la calle Rivadavia",text:"La primera vez que vi el cartel apagado pensé que habían cerrado por vacaciones. Después pasó una semana, luego un mes, y el letrero siguió ahí, con la última letra colgando como si también estuviera cansada.\n\nYo pasaba por delante todos los días camino a casa. Mi mamá decía que de chica iba los domingos, cuando todavía daban dos películas y la gente hacía fila hasta la esquina. Nunca me contó mucho más. Cada vez que le preguntaba por qué habían cerrado, encontraba algo urgente que hacer.\n\nEl martes llovió tanto que terminé refugiándome bajo el toldo del cine. Alguien había dejado una caja de cartón junto a la puerta lateral. No tenía candado ni nombre, solo mi apellido escrito con marcador azul. Y eso sí que no tenía ninguna explicación."},
-    {title:"La llave en el sobre",text:"Adentro de la caja había una llave pequeña, una entrada vieja y un sobre doblado por la mitad. La entrada tenía una fecha de hacía muchos años. En el reverso, con una letra inclinada, alguien había escrito: «No llegues tarde esta vez».\n\nMe quedé mirando la frase más tiempo del necesario. No sabía quién la había escrito ni a quién iba dirigida, pero tuve esa sensación horrible de estar leyendo algo que no era para mí. Igual guardé la llave en el bolsillo.\n\nEsa tarde se lo conté a Juli, que atiende el kiosco de la esquina y sabe prácticamente todo lo que pasa en el barrio. Apenas vio la llave dejó de sonreír. «¿Dónde encontraste eso?», preguntó. Se lo expliqué. Miró hacia el cine y bajó la voz: «Entonces todavía queda alguien que quiere que lo encontremos»."},
-    {title:"La puerta del costado",text:"Juli no quiso acompañarme al principio. Dijo que tenía que cerrar el kiosco, que estaba cansado y que no era buena idea meterse en un edificio abandonado. Le dije que podía ir sola. Me miró como si acabara de decir la estupidez más grande del año, bajó la persiana y vino conmigo.\n\nLa llave abrió la puerta lateral sin hacer ruido. Adentro olía a madera húmeda y a ese polvo que se queda pegado en las cosas que nadie toca. El pasillo estaba casi a oscuras. Al fondo había una escalera angosta y, arriba, una puerta con un cartel torcido: «Proyección».\n\nNo sé qué esperaba encontrar. Tal vez una sala vacía, unas sillas rotas, cualquier cosa. Pero cuando empujé la puerta vi una mesa, una lata de película y una foto apoyada contra la pared. En la foto había tres chicos frente al cine. Uno de ellos era mi mamá."},
-    {title:"La foto que faltaba",text:"Reconocí a mi mamá enseguida, aunque llevaba el pelo muchísimo más corto. Estaba en el medio, con una sonrisa enorme y una mancha de helado en la remera. A su lado había una chica que no conocía. El tercer chico tenía la cara tapada por una esquina arrancada de la fotografía.\n\nJuli se acercó y dijo un nombre que no alcancé a escuchar. Cuando le pedí que lo repitiera, se hizo el distraído. Me molestó más de lo que debería. «No me hagas venir hasta acá para después no contarme nada», le dije.\n\nÉl respiró hondo. «No es que no quiera. Es que prometí no hablar por otras personas». Después señaló la lata de película. En la etiqueta decía: «Para cuando vuelvan». La letra era la misma del sobre. Y por primera vez tuve la impresión de que mi mamá no había olvidado el cine. Había estado evitando recordarlo."},
-    {title:"Una tarde sin apuro",text:"Llevé la foto a casa y la dejé sobre la mesa, justo donde mi mamá toma el café. No dije nada. Esperé. Cuando la vio, se quedó quieta con la taza en la mano. No se enojó, no me preguntó dónde la había encontrado. Solo pasó el dedo por el borde roto y murmuró: «Pensé que esto se había perdido».\n\nLe pregunté quién era la chica. Tardó un rato en contestar. Se llamaba Clara. Habían sido inseparables durante años, hasta que la familia de Clara se mudó sin despedirse. Mi mamá guardó aquella foto porque fue el último día que estuvieron todos juntos en el cine.\n\n«¿Y por qué nunca me lo contaste?», pregunté. Se encogió de hombros, con una sonrisa chiquita. «Porque a veces una cree que si no habla de algo, deja de doler». Me senté a su lado. Por primera vez no intenté convencerla de nada. Solo le acerqué el azúcar."},
-    {title:"La película empieza",text:"El sábado volvimos al cine. Esta vez mi mamá vino con nosotros. Juli consiguió un proyector prestado de su abuelo y entre los tres limpiamos la mesa, conectamos los cables y sacamos la lata de la caja. La película estaba vieja, pero no tanto como para haberse perdido.\n\nPrimero aparecieron imágenes movidas de la plaza, una bicicleta sin asiento y un perro que perseguía palomas. Después, los mismos tres chicos de la foto corrieron frente a la pantalla. Se reían de algo que no se escuchaba. Mi mamá se tapó la boca.\n\nEn el último tramo, Clara miró directo a la cámara y levantó una hoja. La imagen tembló, pero pude leerlo: «Si algún día vuelven, que no apaguen las luces». Nadie dijo nada. Afuera seguía lloviendo, aunque adentro, por un momento, pareció que el cine estaba lleno otra vez."}
-  ];
+  {
+    "date": "3 de octubre de 1609",
+    "title": "La ofrenda bajo los arces",
+    "text": "Hoy dejaron arroz, té y tres flores blancas junto al pequeño santuario. Mi abuela dice que antes la gente venía de todas partes a pedir consejo a los kitsune. Nos llamaban guardianes del umbral, mensajeros entre la noche y la primera luz. Algunos inclinaban la cabeza al ver nuestras colas; otros dejaban campanillas para que supiéramos que éramos bienvenidos.\n\nYo todavía no entiendo por qué alguien rezaría a una criatura como yo. Tengo las manos manchadas de tinta y una cola que no deja de meterse en todo. Abuela se rio cuando se lo pregunté. «No nos veneraban por ser perfectos, Molly. Nos respetaban porque cuidábamos de ellos».\n\nQuiero recordar cómo era aquello, por si algún día alguien intenta decir que nunca existimos."
+  },
+  {
+    "date": "6 de octubre de 1609",
+    "title": "La campana del camino",
+    "text": "La campana sonó antes del amanecer. No era la del santuario ni la de la plaza. Venía del camino del norte, donde aparecieron hombres con sellos de la Santa Inquisición y papeles que nadie del pueblo se atrevió a leer en voz alta.\n\nPreguntaron por las familias que todavía conservaban las antiguas marcas kitsune. Dijeron que nuestros altares eran una ofensa y que las ofrendas debían desaparecer. El alcalde intentó explicar que habíamos protegido las cosechas durante generaciones. No lo dejaron terminar.\n\nMi madre cerró las ventanas y me pidió que guardara las campanillas. Por primera vez, el sonido que antes anunciaba una visita amable me pareció una advertencia."
+  },
+  {
+    "date": "9 de octubre de 1609",
+    "title": "Lo que mi madre me enseñó",
+    "text": "Madre me enseñó a cubrir mis orejas cuando salimos y a no dejar que la luz de mis ojos se refleje en los cristales. No lo dijo como una reprimenda. Me acomodó el cabello con tanta delicadeza que tuve que mirar al suelo para que no notara que estaba llorando.\n\nEn casa seguimos hablando de cosas pequeñas: el pan, el agua, la lluvia que no llega. Es nuestra manera de fingir que el mundo no cambió. Pero detrás de la alacena hay una bolsa preparada y el mapa del bosque está marcado con tinta nueva.\n\nLe pregunté si los kitsune desapareceríamos. Me contestó que una criatura no deja de existir porque alguien queme su nombre. Quise creerle. Todavía quiero."
+  },
+  {
+    "date": "12 de octubre de 1609",
+    "title": "El edicto",
+    "text": "Hoy clavaron un edicto en la puerta de la plaza. Prohibía las reuniones del santuario y ordenaba entregar cualquier objeto relacionado con los kitsune. En el papel nos llamaban impostores, sombras y falsos santos. A mí me pareció extraño que necesitaran tantas palabras para describir algo que siempre había estado delante de ellos.\n\nLos vecinos que antes nos dejaban ofrendas se dividieron. Algunos bajaron la mirada; otros cerraron las puertas por miedo. Una niña llamada Inés dejó una flor junto al pozo y salió corriendo antes de que la vieran.\n\nGuardé la flor entre estas páginas. No quiero olvidar que incluso en los días más oscuros hubo personas que eligieron no entregarnos."
+  },
+  {
+    "date": "15 de octubre de 1609",
+    "title": "No vamos a entregarnos",
+    "text": "El consejo de las familias se reunió en el santuario. Por primera vez no hablamos de esconder cada cola ni de esperar a que todo pasara. Hablamos de proteger a quienes no podían correr, de sacar a los pequeños del valle y de impedir que destruyeran el último refugio.\n\nAbuela apoyó las manos sobre la mesa. «No vamos a convertirnos en aquello que dicen de nosotros», dijo. «Pero tampoco vamos a quedarnos quietos mientras se llevan a nuestra gente».\n\nDecidimos defender el santuario y abrir un camino seguro hacia el río. Nadie celebró la decisión. Nos abrazamos en silencio, sabiendo que el miedo no iba a desaparecer por haber tomado una postura."
+  },
+  {
+    "date": "17 de octubre de 1609",
+    "title": "Las luces del santuario",
+    "text": "Llegaron al santuario al caer la tarde. Las familias kitsune ya estaban preparadas para sostener el refugio. Levantamos una barrera de fuego fatuo que iluminó el bosque sin tocar los árboles. Las luces se multiplicaron entre los troncos y las sombras confundieron el camino de quienes venían a detenernos.\n\nNo fue una victoria limpia ni una historia para cantar. Hubo puertas rotas, nombres gritados y mucho miedo. Pero nos mantuvimos juntos. Cuando intentaron entrar, la luz los obligó a detenerse y nos dio el tiempo suficiente para sacar a los niños y a los ancianos por el sendero del río.\n\nAbuela se quedó hasta el final. La vi de pie bajo el arco, con todas sus colas encendidas como pequeñas lunas. Nunca la había visto tan grande."
+  },
+  {
+    "date": "18 de octubre de 1609",
+    "title": "Los nombres que faltan",
+    "text": "Contamos a los nuestros al otro lado del río. Faltaban varias personas. Nadie quiso decir sus nombres al principio, como si pronunciarlos pudiera convertir la ausencia en algo definitivo.\n\nMadre abrió el cuaderno del santuario y empezó a escribirlos, uno por uno. Me pidió que copiara los nombres de quienes habían logrado cruzar. Así sabríamos a quién buscar y quiénes debían recibir una señal si alguna vez volvíamos.\n\nComprendí que recordar también podía ser una forma de resistencia. Si borraban nuestros templos, nuestros símbolos y nuestras historias, al menos no podrían convencernos de que nunca tuvimos familia."
+  },
+  {
+    "date": "21 de octubre de 1609",
+    "title": "La noche de los faroles",
+    "text": "Los kitsune de tres aldeas se reunieron en la colina. Cada familia encendió una luz distinta: azul para quienes buscaban refugio, dorada para quienes podían guiar a otros y blanca para quienes necesitaban ayuda. Desde lejos parecía una lluvia de estrellas que había bajado a los árboles.\n\nEsta vez no esperamos a que vinieran por nosotros. Volvimos al camino, encontramos a las familias que se habían quedado atrapadas y las acompañamos hasta el río. Usamos espejismos para ocultar la ruta y un muro de luz para mantener a distancia a los perseguidores. Nadie quedó atrás por decisión nuestra.\n\nCuando amaneció, el valle estaba vacío. Pero no estaba vencido."
+  },
+  {
+    "date": "2 de noviembre de 1609",
+    "title": "La casa de los nombres prestados",
+    "text": "Nos escondimos en una casa de personas que antes habían rezado en nuestro santuario. El dueño, Tomás, entregó su despensa y no preguntó cuántas noches nos quedaríamos. Su hija Inés reconoció la flor que guardo en el diario y me preguntó si todavía recordaba su promesa.\n\nLe dije que sí. Entonces me contó que otros pueblos habían recibido órdenes parecidas. Algunos kitsune se defendieron, otros huyeron y algunos eligieron vivir entre humanos sin revelar su origen. La Inquisición empezó a decir que nos había extinguido, aunque seguían apareciendo huellas alrededor de los caminos.\n\nQuizá la palabra «extintos» solo les sirva para dejar de buscarnos. A nosotros nos sirve para seguir vivos."
+  },
+  {
+    "date": "17 de noviembre de 1609",
+    "title": "La despedida de las nueve colas",
+    "text": "Abuela nos encontró antes de que partiéramos. No venía a unirse al viaje; tenía que quedarse para guiar a las familias que aún faltaban. Me entregó una hebra de hilo rojo y me dijo que la atara a la primera página de este cuaderno.\n\n«Cuando encuentres a otro de los nuestros, no le preguntes primero de dónde viene», me pidió. «Preguntale qué recuerda. Eso será suficiente para reconocerse».\n\nQuise convencerla de venir con nosotros. Me respondió con una sonrisa tranquila, de esas que no significan que todo esté bien, sino que ya se ha elegido qué proteger. La abracé y guardé su voz junto a estos nombres."
+  },
+  {
+    "date": "5 de mayo de 1610",
+    "title": "El santuario bajo la nieve",
+    "text": "Llegamos a las montañas. Allí encontramos un santuario más antiguo que el nuestro, cubierto de nieve y sin ninguna ofrenda. En la entrada había nueve marcas talladas en la piedra. Madre dijo que pertenecían a las primeras familias que cruzaron desde el otro lado del mar.\n\nNo éramos los últimos. Había otras huellas, pequeñas y recientes, alrededor del pozo. Alguien había dejado té caliente y una nota doblada: «La luz sigue encendida».\n\nEsa noche escuché una risa detrás de los árboles. No vi a nadie, pero una chispa dorada apareció junto a la ventana. Por primera vez en meses, dormí sin esconder la cola."
+  },
+  {
+    "date": "Sin fecha · muchos inviernos después",
+    "title": "La tinta que no envejece",
+    "text": "He vuelto a estas páginas más veces de las que puedo contar. Cambiaron los mapas, los nombres de los pueblos y las personas que ocupan las casas. El santuario de la montaña desapareció bajo la hierba, pero las nueve marcas siguen allí si sabes dónde mirar.\n\nMe llamo Molly. Soy una kitsune, y sigo aquí. Durante mucho tiempo creí que nuestra historia terminaba con las familias que lograron cruzar el río. Ahora sé que hubo otros refugios, otros nombres prestados y otras vidas que continuaron en silencio.\n\nNo sé cuántos sobrevivimos. Tampoco sé si alguna vez volveremos a reunirnos. Pero cada vez que alguien deja una flor junto a una puerta, pienso que quizá todavía nos está saludando."
+  }
+];
   const mollyDiarySecretEntries={
-    profile:[
-      {title:"Lo que quedó bajo el mostrador",text:"Juli encontró la segunda caja detrás del viejo mostrador de entradas. Estaba tan escondida que tuvimos que sacar una tabla floja para alcanzarla. Adentro había cartas atadas con una cinta amarilla y una lista de direcciones. La última estaba tachada, pero todavía se podía leer el nombre de Clara.\n\nMi mamá no quiso abrirlas delante de nosotros. Se llevó la caja a casa y pasó casi toda la noche sentada en la cocina. A la mañana siguiente me llamó. Tenía los ojos cansados y una de esas sonrisas que aparecen cuando una decisión deja de dar miedo. «Creo que ya es hora de escribirle», dijo.\n\nNo le pregunté qué iba a poner en la carta. Hay cosas que salen mejor cuando nadie mira por encima del hombro."},
-      {title:"La dirección al dorso",text:"La dirección de Clara estaba escrita en el reverso de una entrada. No era de la ciudad; quedaba a varias horas de viaje, cerca de un río que yo solo conocía por las fotos. Mi mamá había guardado ese papel durante tantos años que la tinta casi se había borrado.\n\nJuli dijo que podíamos mandar una carta. Yo dije que podíamos ir. Mi mamá se rio, pero no como cuando quiere cambiar de tema. Esta vez se rio de verdad. «Primero vamos a ver si todavía vive ahí», contestó.\n\nEsa tarde la vimos buscar un número en una libreta vieja. No llamó enseguida. Se quedó mirando el teléfono, lo dejó sobre la mesa y salió a caminar. Cuando volvió, había decidido marcar."}
-    ],
-    privacy:[
-      {title:"La llamada que tardó años",text:"La llamada duró menos de cinco minutos. Mi mamá casi no habló; escuchó, asintió y dijo dos veces que sí. Cuando colgó, se quedó con el teléfono en la mano. Le pregunté qué había pasado. «Clara se acuerda», dijo. Después se le quebró un poquito la voz. «Se acuerda de todo».\n\nNo hubo una explicación enorme ni una escena de película. Solo dos personas que habían pasado demasiado tiempo pensando que la otra ya no quería saber nada. Clara se había mudado de apuro. Mi mamá creyó que la habían dejado atrás. Ninguna supo cómo preguntar.\n\nA veces el orgullo se disfraza de costumbre y una termina viviendo con una pregunta que podría haber hecho hace años."},
-      {title:"Las luces siguen encendidas",text:"Clara vino el domingo siguiente. La reconocí por la foto, aunque ahora llevaba el pelo corto y una bufanda roja. Mi mamá la vio desde la puerta del cine y caminó hacia ella sin decir una palabra. Se abrazaron despacio, como si primero necesitaran comprobar que la otra estaba ahí.\n\nJuli puso la película otra vez. Esta vez nadie se quedó atrás de la cámara. Nos sentamos en la primera fila, compartimos una bolsa de caramelos y nos reímos de los peinados imposibles que aparecían en la pantalla. Cuando terminó, mi mamá encendió el cartel de la entrada. La última letra seguía fallando, pero ya no importaba tanto.\n\nNo sé qué va a pasar con el cine. Tal vez lo arreglen, tal vez no. Lo que sí sé es que el domingo que viene vamos a volver. Y esta vez nadie va a tener que esperar a que alguien se acuerde."}
-    ]
-  };
+  "profile": [
+    {
+      "date": "Margen del retrato · fecha borrada",
+      "title": "La sombra detrás de mi hombro",
+      "text": "Encontré una fotografía mía entre los papeles del santuario. La imagen parece normal hasta que miras la pared detrás de mí: allí se distinguen nueve sombras, aunque solo había una lámpara encendida. Alguien escribió al dorso: «No escondas lo que eres para que otros puedan mirarte sin miedo».\n\nDurante años me acostumbré a recortar mis orejas de las imágenes y a no dejar que ninguna cola apareciera en los reflejos. Hoy guardé la fotografía completa. No quiero que mi propio retrato vuelva a contar una historia de vergüenza."
+    },
+    {
+      "date": "Nota personal · sin año",
+      "title": "El nombre Molly",
+      "text": "Molly no fue el primer nombre que tuve. Mi madre me llamaba Aki cuando era pequeña, y en el santuario usaban un nombre que solo se pronunciaba durante las ceremonias. Elegí Molly mucho después, cuando comprendí que sobrevivir también significaba poder empezar de nuevo.\n\nNo reniego de los nombres anteriores. Cada uno pertenece a una parte de mí. Pero este es el que puedo decir sin mirar por encima del hombro."
+    },
+    {
+      "date": "Entre dos retratos",
+      "title": "Nueve luces",
+      "text": "A veces, cuando estoy cansada, las nueve colas aparecen en el reflejo antes que en el mundo. No es un truco ni un aviso. Es simplemente una parte de mí que aprendí a mantener en silencio.\n\nHe guardado dibujos, cintas y pequeñas campanas de cada familia que encontré. Ninguna reliquia vale tanto como saber que alguien de los nuestros pudo crecer sin aprender a esconderse."
+    },
+    {
+      "date": "Última nota del sobre",
+      "title": "La familia que no sale en los registros",
+      "text": "En el reverso de la fotografía hay una lista de apellidos. Algunos aparecen tachados; otros siguen escritos con tinta fresca, como si alguien los hubiera añadido hace muy poco.\n\nReconocí uno que creía perdido. No voy a copiarlo aquí. Si la persona que lo lleva sigue viva, merece decidir cuándo contar su historia. Por ahora dejaré una señal junto al viejo santuario y esperaré."
+    }
+  ],
+  "privacy": [
+    {
+      "date": "Archivo reservado · 1611",
+      "title": "El registro de los extinguidos",
+      "text": "Conseguí una copia de un registro de la Inquisición. En una de sus últimas páginas figura una lista de familias kitsune y una conclusión escrita con demasiada seguridad: «linaje extinguido».\n\nLa lista tiene errores. Hay nombres repetidos, lugares que nunca existieron y familias que ya habían cruzado las montañas antes de que se redactara el informe. Quien escribió aquello confundió silencio con desaparición.\n\nDoblé el documento y lo guardé lejos del santuario. No quiero que vuelva a servir como prueba contra nadie. Pero ahora entiendo algo: si nos dieron por extinguidos, fue porque nunca supieron dónde buscar."
+    },
+    {
+      "date": "Carta sin remitente",
+      "title": "La señal en la ventana",
+      "text": "Anoche apareció una pequeña luz dorada junto a la ventana. No era una vela: se movía como si reconociera el lugar. Debajo encontré una tira de papel con nueve puntos y una frase: «Todavía quedan quienes recuerdan el camino».\n\nNo sé quién la dejó. Podría ser una de las familias de la montaña o alguien nacido mucho después de la persecución. No respondí con palabras. Dejé una flor blanca en el alféizar, igual que hacían en el santuario."
+    },
+    {
+      "date": "Mapa doblado cuatro veces",
+      "title": "Los refugios que no figuran",
+      "text": "El mapa tiene marcas en lugares separados por montañas, puertos y ciudades que cambiaron de nombre. Algunas señalan casas donde se recibió a familias kitsune. Otras son simples círculos sin explicación.\n\nJunto al último círculo hay una nota: «No busques una aldea. Busca a quien todavía ofrece refugio».\n\nTal vez por eso nunca pudieron encontrarnos a todos. No dependíamos de un solo templo ni de una sola familia. Cada refugio era pequeño; juntos formábamos una red que los registros oficiales jamás entendieron."
+    },
+    {
+      "date": "Hoy · la última página del sobre",
+      "title": "No somos una leyenda terminada",
+      "text": "Alguien respondió a la señal. No dejó un nombre, solo una campanilla antigua y una frase que mi abuela solía decir: «La luz sigue encendida».\n\nMe quedé mucho rato sosteniéndola. Si esa persona conoce la frase, entonces no todo se perdió. Quizá hay kitsune viviendo entre la gente, quizá hay familias enteras que jamás han visto el santuario y quizá algunas ni siquiera saben cómo llamarse.\n\nNo voy a escribir dónde están. Este cuaderno ya ha sobrevivido demasiado para convertirse en un mapa que ponga a nadie en peligro. Solo dejaré constancia de lo importante: no fuimos los últimos."
+    }
+  ]
+};
   let diaryIndex=0;
   let diaryIsTurning=false;
   let diaryCloseTimer=null;
@@ -500,6 +591,7 @@ body.molly-diary-open{overflow:hidden}
   const diaryPageSheet=document.getElementById("molly-diary-page-sheet");
   function renderMollyDiaryPage(){
     const entry=mollyDiaryEntries[diaryIndex];
+    document.getElementById("molly-diary-date").textContent=entry.date||"Fecha desconocida";
     document.getElementById("molly-diary-entry-title").textContent=entry.title;
     document.getElementById("molly-diary-entry").textContent=entry.text;
     document.getElementById("molly-diary-page").textContent="Página "+String(diaryIndex+1).padStart(2,"0");
