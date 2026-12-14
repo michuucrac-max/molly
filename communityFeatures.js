@@ -4351,27 +4351,64 @@ export async function handleDashboardInteraction(interaction) {
   }
 
   if (interaction.isChannelSelectMenu() && interaction.customId === "molly_dash_interaction_channel") {
+    if (!interaction.guild || !isAdmin(interaction.member)) {
+      await interaction.reply({content:"Necesitas Gestionar servidor para configurar roles por reacción.",ephemeral:true});
+      return true;
+    }
     const channelId=interaction.values[0];
+    const channel=await interaction.guild.channels.fetch(channelId).catch(()=>null);
+    if(!channel || channel.type!==ChannelType.GuildText){
+      await interaction.reply({content:"Selecciona un canal de texto válido de este servidor.",ephemeral:true});
+      return true;
+    }
     await interaction.update({content:"Ahora elegí el rol que se asignará con la reacción.",embeds:[],components:[new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_interaction_role:"+channelId).setPlaceholder("Seleccioná un rol"))]});
     return true;
   }
   if (interaction.isRoleSelectMenu() && interaction.customId.startsWith("molly_dash_interaction_role:")) {
+    if (!interaction.guild || !isAdmin(interaction.member)) {
+      await interaction.reply({content:"Necesitas Gestionar servidor para configurar roles por reacción.",ephemeral:true});
+      return true;
+    }
     const channelId=interaction.customId.split(":")[1], roleId=interaction.values[0];
-    const role=await interaction.guild.roles.fetch(roleId).catch(()=>null),bot=interaction.guild.members.me;
-    if(!role||role.managed||role.id===interaction.guild.id||!bot||role.position>=bot.roles.highest.position){await interaction.reply({content:"Ese rol no se puede asignar. Revisá la jerarquía de Molly.",ephemeral:true});return true;}
+    const role=await interaction.guild.roles.fetch(roleId).catch(()=>null),bot=await interaction.guild.members.fetchMe().catch(()=>null);
+    if(!role||role.managed||role.id===interaction.guild.id||!bot||!bot.permissions.has(PermissionFlagsBits.ManageRoles)||role.position>=bot.roles.highest.position){
+      await interaction.reply({content:"No puedo asignar ese rol. Comprueba que Molly tenga Gestionar roles y que su rol esté por encima del rol seleccionado.",ephemeral:true});
+      return true;
+    }
     const values=await collectDashboardFields(interaction,[
       {key:"message",label:"ID del mensaje",maxLength:20,prompt:"Escribe el ID del mensaje al que se vinculará el emoji."},
-      {key:"emoji",label:"emoji",maxLength:50,prompt:"Escribe el emoji que los miembros deberán reaccionar."}
+      {key:"emoji",label:"emoji",maxLength:50,prompt:"Escribe el emoji que los miembros deberán reaccionar. Puedes usar un emoji normal o uno personalizado del servidor."}
     ]);
     if(!values)return true;
     const channel=await interaction.guild.channels.fetch(channelId).catch(()=>null),messageId=values.message.trim(),emoji=values.emoji.trim();
-    if(!channel?.messages||!/^[0-9]{17,20}$/.test(messageId)){await interaction.followUp({content:"Revisá el ID del mensaje y el canal seleccionados.",ephemeral:true}).catch(()=>{});return true;}
+    if(!channel || channel.type!==ChannelType.GuildText || !/^[0-9]{17,20}$/.test(messageId) || !emoji){
+      await interaction.followUp({content:"Revisá el ID del mensaje, el emoji y el canal seleccionados.",ephemeral:true}).catch(()=>{});
+      return true;
+    }
+    const botPerms=channel.permissionsFor(bot);
+    if(!botPerms?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.ReadMessageHistory,PermissionFlagsBits.AddReactions])){
+      await interaction.followUp({content:"Molly necesita Ver canal, Leer historial y Añadir reacciones en ese canal.",ephemeral:true}).catch(()=>{});
+      return true;
+    }
     try{
-      const target=await channel.messages.fetch(messageId);await target.react(emoji);
-      config.interactionRoles ||= {};const rules=config.interactionRoles[interaction.guild.id] ||= [];
-      rules.push({channelId,messageId,emoji,roleId});saveConfig();
-      await interaction.followUp({content:"Interaction role creado en "+channel+" con "+role+".",ephemeral:true}).catch(()=>{});
-    }catch{await interaction.followUp({content:"No pude encontrar el mensaje o agregar la reacción. Revisá el ID, el emoji y los permisos.",ephemeral:true}).catch(()=>{});}
+      const target=await channel.messages.fetch(messageId);
+      if(target.guildId!==interaction.guild.id)throw new Error("El mensaje no pertenece a este servidor.");
+      config.interactionRoles ||= {};
+      const rules=config.interactionRoles[interaction.guild.id] ||= [];
+      const normalizedEmoji=emoji.replace(/^<a?:[A-Za-z0-9_]+:(\d+)>$/,"$1");
+      const duplicate=rules.some(rule=>rule.messageId===messageId&&rule.channelId===channelId&&String(rule.emoji).replace(/^<a?:[A-Za-z0-9_]+:(\d+)>$/,"$1")===normalizedEmoji);
+      if(duplicate){
+        await interaction.followUp({content:"Ya existe una regla para ese emoji en ese mensaje. Puedes verla o eliminarla desde este mismo panel.",ephemeral:true}).catch(()=>{});
+        return true;
+      }
+      await target.react(emoji);
+      rules.push({channelId,messageId,emoji,roleId});
+      saveConfig();
+      await interaction.followUp({content:"Rol por reacción creado correctamente en "+channel+" para "+role+".",ephemeral:true}).catch(()=>{});
+    }catch(error){
+      console.error("[MOLLY][REACTION-ROLES] No se pudo crear la regla:",error);
+      await interaction.followUp({content:"No pude encontrar el mensaje o agregar esa reacción. Verifica el ID, el emoji y los permisos de Molly.",ephemeral:true}).catch(()=>{});
+    }
     return true;
   }
   if (interaction.isButton() && interaction.customId === "molly_dash_prefix_edit") {
@@ -5034,16 +5071,49 @@ export async function sendRankupMessage(guild, member, xpResult) {
   }
 }
 export async function handleInteractionRoleReaction(reaction,user,add) {
-  if(user.bot)return; if(reaction.partial) await reaction.fetch().catch(()=>null);
-  const message=reaction.message; if(!message.guild)return;
+  if(!user || user.bot) return false;
+  if(reaction.partial) {
+    const fetched=await reaction.fetch().catch(error=>{
+      console.warn("[MOLLY][REACTION-ROLES] No se pudo recuperar una reacción parcial:",error.message);
+      return null;
+    });
+    if(!fetched) return false;
+  }
+  const message=reaction.message;
+  if(!message?.guild || !message.id || !message.channelId) return false;
   const rules=config.interactionRoles?.[message.guild.id]||[];
-  const emojiKey=reaction.emoji.id||reaction.emoji.name;
-  const rule=rules.find(x=>x.messageId===message.id&&x.channelId===message.channelId&&(x.emoji===emojiKey||x.emoji===reaction.emoji.toString()));
-  if(!rule)return;
-  const member=await message.guild.members.fetch(user.id).catch(()=>null); if(!member)return;
-  const role=await message.guild.roles.fetch(rule.roleId).catch(()=>null);
-  const botMember=message.guild.members.me;
-  if(!role||role.managed||!botMember||role.position>=botMember.roles.highest.position)return;
-  if(add) await member.roles.add(role,"Regla de rol por reacción").catch(()=>{});
-  else await member.roles.remove(role,"Regla de rol por reacción eliminada").catch(()=>{});
+  if(!rules.length) return false;
+  const emojiId=reaction.emoji?.id||null;
+  const emojiName=reaction.emoji?.name||null;
+  const emojiText=reaction.emoji?.toString?.()||"";
+  const normalize=value=>String(value||"").trim().replace(/^<a?:[A-Za-z0-9_]+:(\d+)>$/,"$1");
+  const candidates=new Set([normalize(emojiId),normalize(emojiName),normalize(emojiText)].filter(Boolean));
+  const rule=rules.find(item=>
+    item.messageId===message.id &&
+    item.channelId===message.channelId &&
+    candidates.has(normalize(item.emoji))
+  );
+  if(!rule) return false;
+  const [member,role,botMember]=await Promise.all([
+    message.guild.members.fetch(user.id).catch(()=>null),
+    message.guild.roles.fetch(rule.roleId).catch(()=>null),
+    message.guild.members.fetchMe().catch(()=>null)
+  ]);
+  if(!member || !role || role.managed || role.id===message.guild.id || !botMember ||
+     !botMember.permissions.has(PermissionFlagsBits.ManageRoles) ||
+     role.position>=botMember.roles.highest.position) {
+    console.warn("[MOLLY][REACTION-ROLES] Regla omitida por miembro, rol, permisos o jerarquía inválidos.",{guildId:message.guild.id,messageId:message.id,roleId:rule.roleId});
+    return false;
+  }
+  try {
+    if(add) {
+      if(!member.roles.cache.has(role.id)) await member.roles.add(role,"Rol asignado por reacción de Molly");
+    } else if(member.roles.cache.has(role.id)) {
+      await member.roles.remove(role,"Rol retirado por reacción de Molly");
+    }
+    return true;
+  } catch(error) {
+    console.error("[MOLLY][REACTION-ROLES] Discord rechazó el cambio de rol:",error);
+    return false;
+  }
 }
