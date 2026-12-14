@@ -69,6 +69,12 @@ const SUBCOMMAND_NAMES_ES = {
   balance:"saldo", inventory:"inventario", shop:"tienda", buy:"comprar", sell:"vender",
   daily:"diario", mine:"minar", fish:"pescar", gather:"recolectar", bank:"banco", craft:"fabricar", missions:"misiones", recipes:"recetas", make:"crear", deposit:"depositar", withdraw:"retirar", claim:"reclamar", collection:"coleccion", use:"usar", list:"listar",
 
+  anonymous:"anonimos", autoreply:"respuestas-auto", museum:"museo", "community-roles":"roles-comunidad",
+  suggestions:"sugerencias", welcome:"bienvenida", goodbye:"despedida", "private-welcome":"bienvenida-privada",
+  boost:"boosts", logs:"registros", security:"seguridad", captcha:"captcha", honeypot:"honeypot",
+  automod:"automod", levels:"niveles", tickets:"tickets", economy:"economia", server:"servidor",
+  alliances:"alianzas", counters:"contadores", counting:"conteo", invitations:"invitaciones",
+  forms:"formularios", giveaway:"sorteos", roles:"roles-servidor",
 };
 
 const OPTION_NAMES_ES = {
@@ -111,6 +117,7 @@ const CHOICE_NAMES_ES = {
 };
 
 const ROOT_DESCRIPTIONS_ES = {
+  configure:"Abre el editor unificado para cambiar los ajustes de comunidad, seguridad, niveles, tickets, economía y otras funciones del servidor.",const ROOT_DESCRIPTIONS_ES = {
   help:"Muestra la guía de Molly con explicaciones y ejemplos de los comandos disponibles.",
   dashboard:"Abre el panel privado para configurar las funciones de Molly en este servidor.",
   embed:"Crea, edita o elimina embeds personalizados y publícalos en un canal.",
@@ -421,6 +428,33 @@ const SUBCOMMAND_DESCRIPTIONS_ES = {
   aceptar:"Acepta la propuesta que tienes pendiente.",
   rechazar:"Rechaza la propuesta que tienes pendiente.",
   estado:"Muestra el estado actual de tu configuración o registro."
+  "configure.anonymous":"Edita el canal, el título, el pie del mensaje y la pausa entre publicaciones anónimas.",
+  "configure.autoreply":"Abre el editor para crear, modificar o eliminar respuestas automáticas exactas.",
+  "configure.museum":"Edita los canales vigilado y de exposición, la reacción y el estado del museo.",
+  "configure.community-roles":"Selecciona los autoroles y los roles que Molly restaura cuando alguien vuelve.",
+  "configure.suggestions":"Pausa o reactiva el envío de sugerencias y cambia el intervalo entre propuestas.",
+  "configure.welcome":"Abre los ajustes del canal, mensaje y rol de bienvenida.",
+  "configure.goodbye":"Abre los ajustes del mensaje y canal de despedida.",
+  "configure.private-welcome":"Edita el mensaje privado que reciben los nuevos miembros.",
+  "configure.boost":"Abre los ajustes de avisos y recompensas por impulsar el servidor.",
+  "configure.logs":"Selecciona el canal donde Molly guardará los registros del servidor.",
+  "configure.security":"Abre el centro de seguridad y moderación del servidor.",
+  "configure.captcha":"Abre los ajustes del CAPTCHA y de los roles de verificación.",
+  "configure.honeypot":"Abre la configuración del canal señuelo y de las acciones automáticas.",
+  "configure.automod":"Abre los ajustes de los filtros automáticos de Molly.",
+  "configure.levels":"Abre los ajustes de XP, anuncios de nivel y recompensas.",
+  "configure.tickets":"Abre el editor de paneles, categorías, permisos y soporte.",
+  "configure.economy":"Abre la configuración del mercado y las funciones económicas.",
+  "configure.server":"Abre la configuración de la ficha pública y los bumps.",
+  "configure.alliances":"Abre el editor de solicitudes y mensajes de alianzas.",
+  "configure.counters":"Abre la lista de contadores y permite crear o editar sus datos.",
+  "configure.counting":"Abre el editor del canal y del número inicial del conteo.",
+  "configure.invitations":"Edita el canal de registros, los mensajes de entrada y salida y el seguimiento.",
+  "configure.forms":"Abre el formulario activo para editar preguntas y presentación.",
+  "configure.giveaway":"Abre las herramientas para configurar y administrar sorteos.",
+  "configure.roles":"Abre los ajustes de roles del servidor, por reacción y actividad.",
+  "automessage.edit":"Modifica una respuesta automática existente sin eliminar su regla ni crear otra.",
+  "counter.edit":"Modifica la etiqueta, el dato contabilizado o el rol de un contador existente.",
 };
 
 const OPTION_DESCRIPTIONS_ES = {
@@ -632,6 +666,18 @@ const OPTION_DESCRIPTION_OVERRIDES_ES = {
   "roll.caras":"Cantidad de caras del dado, entre 2 y 1.000.",
   "rank.user":"Miembro cuyo nivel y experiencia quieres consultar.",
   "profile.user":"Persona cuyo perfil público quieres ver."
+  "automessage.edit.channel":"Canal donde está guardada la respuesta automática que quieres modificar.",
+  "automessage.edit.phrase":"Frase actual que activa la respuesta que quieres editar.",
+  "automessage.edit.response":"Nuevo texto que Molly enviará cuando detecte la frase.",
+  "automessage.edit.role":"Rol que Molly mencionará en la nueva respuesta; déjalo vacío para quitar la mención.",
+  "counter.edit.channel_id":"ID del canal que ya funciona como contador.",
+  "counter.edit.type":"Dato que contará a partir de ahora: miembros, personas, bots, baneos o miembros con un rol.",
+  "counter.edit.label":"Nuevo texto que aparecerá antes del número del contador.",
+  "counter.edit.role":"Rol cuyos miembros quieres contar cuando el tipo sea «miembros con un rol».",
+  "configure.invitations.channel":"Canal donde se publicarán las entradas y salidas; déjalo vacío para conservar el actual.",
+  "configure.invitations.join_message":"Mensaje que se enviará cuando alguien entre; admite variables de invitación.",
+  "configure.invitations.leave_message":"Mensaje que se enviará cuando alguien se vaya; admite variables de invitación.",
+  "configure.invitations.enable":"Activa o pausa el seguimiento de invitaciones sin borrar sus estadísticas.",
 };
 
 const reverse = object => Object.fromEntries(Object.entries(object).filter(([key,value])=>key !== value).map(([key,value])=>[value,key]));
