@@ -265,7 +265,7 @@ export async function backfillInteractionLibrary(channel){
  return {scanned,added};
 }
 const marriage=new SlashCommandBuilder().setName("wedding").setDescription("Administra las bodas de la comunidad.")
- .setIntegrationTypes(0).setContexts(0)
+ .setIntegrationTypes(0, 1).setContexts(0, 1)
  .addSubcommand(s=>s.setName("proponer").setDescription("Envía una propuesta de boda.").addUserOption(o=>o.setName("usuario").setDescription("Persona a quien quieres proponerle matrimonio.").setRequired(true)))
  .addSubcommand(s=>s.setName("aceptar").setDescription("Acepta una propuesta pendiente."))
  .addSubcommand(s=>s.setName("rechazar").setDescription("Rechaza una propuesta pendiente."))
@@ -278,7 +278,7 @@ const actionSlashCommands = Object.entries(ACTION_DEFINITIONS).map(([action]) =>
  const builder = new SlashCommandBuilder()
   .setName(action)
   .setDescription(ACTION_COMMAND_DESCRIPTIONS[action] || "Envía una interacción a otra persona.")
-  .setIntegrationTypes(0).setContexts(0);
+  .setIntegrationTypes(0, 1).setContexts(0, 1);
  if (!SELF_ACTIONS.has(action)) {
   builder.addUserOption(option => option.setName("usuario").setDescription("Persona destinataria.").setRequired(true));
  }
@@ -286,11 +286,11 @@ const actionSlashCommands = Object.entries(ACTION_DEFINITIONS).map(([action]) =>
 });
 const interactionsCommand = new SlashCommandBuilder()
  .setName("interactions").setDescription("Consulta las estadísticas de interacciones de una persona.")
- .setIntegrationTypes(0).setContexts(0)
+ .setIntegrationTypes(0, 1).setContexts(0, 1)
  .addUserOption(option=>option.setName("usuario").setDescription("Persona cuyas estadísticas quieres consultar.").setRequired(false));
 const rollCommand = new SlashCommandBuilder()
  .setName("roll").setDescription("Lanza un dado con la cantidad de caras indicada.")
- .setIntegrationTypes(0).setContexts(0)
+ .setIntegrationTypes(0, 1).setContexts(0, 1)
  .addIntegerOption(option=>option.setName("caras").setDescription("Cantidad de caras, entre 2 y 1.000.").setMinValue(2).setMaxValue(1000).setRequired(false));
 export const interactionSlashCommands=[...actionSlashCommands,interactionsCommand.toJSON(),marriage.toJSON(),rollCommand.toJSON()];
 function pick(list){return list[Math.floor(Math.random()*list.length)];}
