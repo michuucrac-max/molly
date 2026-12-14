@@ -719,6 +719,16 @@ function interactionCounterFields(actorId, targetId, interactionName, actorName,
 let rankupCallback = null;
 export function setRankupCallback(callback) { rankupCallback = typeof callback === "function" ? callback : null; }
 
+// La experiencia permanece desactivada hasta que cada servidor la active manualmente.
+let xpSystemEnabledCheck = () => false;
+export function setXpSystemEnabledCallback(callback) {
+    xpSystemEnabledCheck = typeof callback === "function" ? callback : () => false;
+}
+export function isXpSystemEnabled(guildId) {
+    try { return Boolean(xpSystemEnabledCheck(String(guildId))); }
+    catch { return false; }
+}
+
 const xpCooldowns = new Map();
 const XP_COOLDOWN_MS = 60_000;
 export function xpNeeded(level) { return 100; }
@@ -746,7 +756,7 @@ function addXpToProfile(profile, guildId, amount, source) {
 }
 
 export function grantMessageXp(message) {
-    if (!message.guild || message.author.bot || !message.content?.trim()) return null;
+    if (!message.guild || !isXpSystemEnabled(message.guild.id) || message.author.bot || !message.content?.trim()) return null;
     const key = message.guild.id + ":" + message.author.id;
     const now = Date.now();
     if (now - (xpCooldowns.get(key) || 0) < XP_COOLDOWN_MS) return null;
@@ -757,7 +767,7 @@ export function grantMessageXp(message) {
 }
 
 export function grantVoiceXp(member) {
-    if (!member?.guild || member.user?.bot || !member.voice?.channelId || member.voice.selfMute || member.voice.serverMute || member.voice.selfDeaf || member.voice.serverDeaf) return null;
+    if (!member?.guild || !isXpSystemEnabled(member.guild.id) || member.user?.bot || !member.voice?.channelId || member.voice.selfMute || member.voice.serverMute || member.voice.selfDeaf || member.voice.serverDeaf) return null;
     const profile = ensureProfile(member.id);
     return addXpToProfile(profile, member.guild.id, 5, "voice");
 }
@@ -786,6 +796,7 @@ export function getAfkStatus(guildId, userId) {
 }
 
 export function claimDailyReward(guildId, userId) {
+    if (!isXpSystemEnabled(guildId)) return { claimed: false, disabled: true };
     const profile = ensureProfile(userId);
     const stats = profile.guildStats[guildId] ||= { xp: 0, level: 0, messages: 0 };
     const now = Date.now();
@@ -1384,6 +1395,7 @@ export async function handleCommand(
     if (normalized === "daily" || normalized === "diario") {
         if (!message.guild) { await message.reply("Este comando solo funciona en un servidor."); return; }
         const result = claimDailyReward(message.guild.id, message.author.id);
+        if (result.disabled) { await message.reply("El sistema de niveles está desactivado en este servidor. Un administrador puede activarlo con /rankup enable."); return; }
         if (!result.claimed) { await message.reply("⏳ Ya reclamaste tu recompensa. Podrás volver a hacerlo <t:" + Math.ceil((Date.now() + result.remaining) / 1000) + ":R>."); return; }
         await message.reply("🎁 Recompensa diaria: **+" + result.gained + " XP**. Tu nivel actual es **" + result.level + "**.");
         if (result.leveledUp && rankupCallback && message.member) await rankupCallback(message.guild, message.member, result);
@@ -1652,6 +1664,19 @@ ${installUrl}
 **Añadir a mi cuenta:** autoriza los comandos personales compatibles para usarlos en tus mensajes directos. Esta opción no añade un bot ni crea un rol dentro de un servidor.`,
             ephemeral: interaction.context !== 1
         });
+        return true;
+    }
+    if (command === "rank") {
+        if (!interaction.guild) { await interaction.reply({ content: "Este comando solo funciona dentro de un servidor.", ephemeral: true }); return true; }
+        const target = interaction.options.getUser("user") || user;
+        const stats = ensureProfile(target.id).guildStats?.[interaction.guild.id] || { level: 0, xp: 0 };
+        const enabled = isXpSystemEnabled(interaction.guild.id);
+        const embed = new EmbedBuilder()
+            .setColor(0xE8A8D8)
+            .setTitle("🏅 Rango de " + (target.globalName || target.username))
+            .setThumbnail(target.displayAvatarURL({ size: 128 }))
+            .setDescription("**Nivel:** " + (Number(stats.level) || 0) + "\n**Experiencia:** " + (Number(stats.xp) || 0) + "/100 XP\n\n" + (enabled ? "El sistema de niveles está activo en este servidor." : "El sistema de niveles está desactivado en este servidor."));
+        await interaction.reply({ embeds: [embed] });
         return true;
     }
     if (command === "leaderboard") {
