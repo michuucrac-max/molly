@@ -1,7 +1,7 @@
 {
   "0.43.56": {
     "title": "Contadores de comandos y nombres canónicos",
-    "description": "• Se registran las ejecuciones reales de comandos Slash y con prefijo, con totales globales y separados por servidor.\\n• El selector de comandos del dashboard muestra cuántas veces se usó cada función en el servidor y en total. El centro privado de desarrolladores incorpora el total de ejecuciones y el ranking de los comandos más utilizados.\\n• Los contadores distinguen invocaciones Slash y de prefijo. El registro comienza con esta versión; no inventa cifras históricas.\\n• Todos los identificadores de comandos, subcomandos y opciones se publican en inglés. Las descripciones, etiquetas visibles, respuestas e instrucciones permanecen en español.\\n\\nUna pista extra: «No tengo voz, pero cuento cada intento; no elijo el camino, pero muestro cuál se repite más. ¿Qué soy?»"
+    "description": "• Se registran las ejecuciones reales de comandos Slash y con prefijo, con totales globales y separados por servidor.\\n• El selector de comandos del dashboard muestra cuántas veces se usó cada función en el servidor y en total. El centro privado de desarrolladores incorpora el total de ejecuciones y el ranking de los comandos más utilizados.\\n• Los contadores distinguen invocaciones Slash y de prefijo. El registro comienza con esta versión; no inventa cifras históricas.\\n• Los nombres de comandos y subcomandos se publican en inglés. Las etiquetas de opciones visibles, descripciones, respuestas e instrucciones permanecen en español.\\n\\nUna pista extra: «No tengo voz, pero cuento cada intento; no elijo el camino, pero muestro cuál se repite más. ¿Qué soy?»"
   },
   "0.43.55": {
     "title": "Voces juveniles y comandos globales",
