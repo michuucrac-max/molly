@@ -2862,7 +2862,7 @@ export const automationSlashCommands = [
 
 
 const DASHBOARD_ROUTED_COMMANDS = new Set([
-  "dashboard", "set", "giveaway", "security-config", "tag-role",
+  "dashboard", "set", "giveaway", "security-config", "tag-role", "configure",
   "rankup", "alliances", "interactionrole", "automation", "community-test", "security",
   ...standaloneSettingSlashCommands
     .map(command => String(command.name || "").toLowerCase())
@@ -3996,6 +3996,48 @@ export async function handleDashboardInteraction(interaction) {
   if (isDashboardCommand && interaction.guildId) {
     try { await refreshCommunityConfig(); }
     catch (error) { console.error("[MOLLY][DASHBOARD] No se pudo sincronizar la configuración:", error.message); }
+  }
+
+  if (interaction.isChatInputCommand() && commandName === "configure") {
+    if (!interaction.guild) {
+      await interaction.reply({ content: "La configuración solo está disponible dentro de un servidor.", ephemeral: true });
+      return true;
+    }
+    if (!isAdmin(interaction.member)) {
+      await interaction.reply({ content: "Necesitas el permiso Gestionar servidor para editar la configuración.", ephemeral: true });
+      return true;
+    }
+    const section = interaction.options.getSubcommand(false);
+    if (section === "alliances") {
+      await interaction.reply({ embeds: [allianceDashboardEmbed(interaction.guild.id)], components: allianceDashboardRows(interaction.guild.id), ephemeral: true });
+      return true;
+    }
+    const routes = {
+      welcome: ["community", "welcome"],
+      goodbye: ["community", "goodbye"],
+      "private-welcome": ["community", "welcome_dm"],
+      boost: ["community", "boost"],
+      logs: ["community", "logs"],
+      security: ["security", "security_center"],
+      captcha: ["security", "captcha_dashboard"],
+      honeypot: ["security", "honeypot_dashboard"],
+      automod: ["security", "automod_dashboard"],
+      levels: ["xp", "rankup"],
+      tickets: ["tickets", "panel"],
+      economy: ["economy", "welcome"],
+      server: ["server", "welcome"],
+      giveaway: ["community", "giveaway"],
+      roles: ["roles", "tagrole_role"]
+    };
+    const route = routes[section];
+    if (!route) return false;
+    const [category, target] = route;
+    await interaction.reply({
+      embeds: [dashboardEmbed(category, interaction.guild.id)],
+      components: dashboardRows(interaction.guild.id, category, target),
+      ephemeral: true
+    });
+    return true;
   }
 
   if (interaction.isChatInputCommand() && ["dashboard", "set"].includes(commandName)) {
