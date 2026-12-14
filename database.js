@@ -262,7 +262,15 @@ export async function flushStoredJsonWrites() {
         await writeTask;
         for (const [, entry] of batch) for (const waiter of entry.waiters) waiter.resolve(true);
     } catch (error) {
-        for (const [, entry] of batch) for (const waiter of entry.waiters) waiter.reject(error);
+        // Requeue failed snapshots so a transient database outage does not
+        // silently discard the newest in-memory document state.
+        for (const [key, entry] of batch) {
+            for (const waiter of entry.waiters) waiter.reject(error);
+            if (!pendingJsonWrites.has(key)) {
+                pendingJsonWrites.set(key, { value: entry.value, waiters: [] });
+            }
+        }
+        scheduleJsonWriteFlush();
         throw error;
     } finally {
         jsonWriteInFlight = null;
