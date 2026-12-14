@@ -6,7 +6,7 @@ Molly es un bot de Discord con herramientas de comunidad, seguridad y moderació
 
 ## Comandos personales
 
-- TTS personal: ejecuta `/tts info` o `m;tts` para abrir la guía. Comandos Slash: `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`; con prefijo: `m;tts enable`, `m;tts disable`, `m;tts idioma es-CO`, `m;tts voz femenina`, `m;tts voz masculina`, `m;tts voz grave`, `m;tts voz niño`, `m;tts voz niña`, `m;tts estado` y `m;tts probar`. Molly reproduce el audio en memoria directamente en el canal de voz, sin adjuntos de texto. Niño y niña son presets de tono juvenil sobre voces neuronales existentes, no modelos infantiles independientes.
+- TTS personal: ejecuta `/tts info` o `m;tts` para abrir la guía. Comandos Slash: `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`; con prefijo: `m;tts enable`, `m;tts disable`, `m;tts language es-CO`, `m;tts voice female`, `m;tts voice male`, `m;tts voice deep`, `m;tts voice young_male`, `m;tts voice young_female`, `m;tts status` y `m;tts test`. Molly reproduce el audio en memoria directamente en el canal de voz, sin adjuntos de texto. Niño y niña son presets de tono juvenil sobre voces neuronales existentes, no modelos infantiles independientes.
 - Interacciones: `/hello`, `/hug`, `/kiss`, `/pat`, `/cry`, `/carry`, `/blush` y las demás acciones del catálogo; también se pueden usar con el prefijo personal `m;`.
 
 ## Administración en Discord
@@ -15,13 +15,13 @@ Los nombres de comandos y subcomandos se escriben en inglés; Molly presenta sus
 
 La administración en Discord utiliza comandos Slash independientes. Cada comando abre directamente su módulo y conserva los menús, selectores, botones y formularios interactivos. El dashboard web continúa disponible desde el sitio para administrar la configuración del servidor.
 
-**Comunidad:** `/welcome-settings`, `/goodbye-settings`, `/private-welcome-settings`, `/boost-settings`, `/logs-settings`, `/ajustes-comunidad` y `/giveaway-settings`.
+**Comunidad:** `/welcome-settings`, `/goodbye-settings`, `/private-welcome-settings`, `/boost-settings`, `/logs-settings`, `/community-settings` y `/giveaway-settings`.
 
 **Roles:** `/roles-settings`, `/reaction-roles`, `/activity-roles`, `/tag-roles` y `/self-roles`.
 
 **Seguridad:** `/security-settings`, `/captcha-settings`, `/honeypot-settings`, `/automod-settings` y `/moderation-settings`.
 
-**Otras secciones:** `/levels-settings`, `/tools-settings`, `/tickets-settings`, `/ajustes-servidor`, `/ajustes-economia`, `/revival-settings` y `/ajustes-bump`.
+**Otras secciones:** `/levels-settings`, `/tools-settings`, `/tickets-settings`, `/server-settings`, `/economy-settings`, `/revival-settings` y `/bump-settings`.
 
 Los antiguos comandos generales de configuración de Discord fueron retirados. No es necesario abrir un comando principal para navegar por categorías: se ejecuta directamente el comando de la función deseada.
 
@@ -67,7 +67,7 @@ La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se pued
 
 La economía personal mantiene una única billetera, banco e inventario globales por usuario. Las operaciones de usuario se ejecutan con prefijo: `m;balance`, `m;inventory`, `m;shop`, `m;buy ID`, `m;sell ID`, `m;daily`, `m;top-economia`, `m;bank saldo`, `m;bank depositar CANTIDAD`, `m;bank retirar CANTIDAD`, `m;craft recetas`, `m;craft crear ID`, `m;crimees`, `m;crimees reclamar diaria`, `m;collection`, `m;use ID`, `m;wordgame`, `m;mine`, `m;fish`, `m;gather`, `m;archery`, `m;upgrade`, `m;boost` y `m;work`. El catálogo, el inventario y los selectores muestran un ID numérico único por objeto. Puedes usar ese número o el nombre/alias del artículo: por ejemplo, `m;buy 1001`, `m;buy pico`, `m;buy picota` o `m;buy pikaxe`. También funcionan `m;sell ID o nombre` y `m;use ID o nombre`; se conservan los alias españoles `m;buy` y `m;sell`. Los IDs numéricos se mantienen estables entre reinicios. `m;use ID` unifica la apertura de cajas y el consumo de bento, té y pase de expedición. La billetera, el banco y el inventario siguen siendo globales por usuario.
 
-La experiencia y los niveles son independientes por servidor y usuario. Los ajustes del mercado nocturno se administran desde `/market canal` y el dashboard con `/ajustes-economia`.
+La experiencia y los niveles son independientes por servidor y usuario. Los ajustes del mercado nocturno se administran desde `/market canal` y el dashboard con `/economy-settings`.
 
 
 ## TTS personal por usuario
