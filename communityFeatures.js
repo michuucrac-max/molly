@@ -3951,7 +3951,8 @@ export async function handleDashboardInteraction(interaction) {
   const isDashboardComponent =
     componentId.startsWith("molly_dash_") ||
     componentId.startsWith("molly_dashboard_") ||
-    componentId.startsWith("molly:embed:");
+    componentId.startsWith("molly:embed:") ||
+    (interaction.isButton() && componentId.startsWith("molly_giveaway_join:"));
   if (!isDashboardCommand && !isDashboardComponent) return false;
 
   if (isDashboardCommand && interaction.guildId) {
@@ -4068,6 +4069,58 @@ export async function handleDashboardInteraction(interaction) {
       });
       return true;
     }
+  }
+
+  if (interaction.isButton() && componentId.startsWith("molly_giveaway_join:")) {
+    const messageId = componentId.slice("molly_giveaway_join:".length);
+    if (!interaction.guild || !interaction.message || interaction.message.id !== messageId) {
+      await interaction.reply({ content: "No pude validar este sorteo. Vuelve a abrir el mensaje original.", ephemeral: true });
+      return true;
+    }
+
+    const giveaway = (config.giveaways?.[interaction.guild.id] || [])
+      .find(item => String(item.messageId) === messageId);
+    if (!giveaway || giveaway.ended) {
+      await interaction.reply({ content: "Este sorteo ya no está disponible.", ephemeral: true });
+      return true;
+    }
+    if (Number(giveaway.endsAt) <= Date.now()) {
+      try { await finishGiveaway(interaction.guild, messageId); }
+      catch (error) { console.error("[MOLLY][GIVEAWAY] No se pudo cerrar el sorteo vencido:", error); }
+      await interaction.reply({ content: "El periodo de participación terminó. El sorteo ya está cerrándose.", ephemeral: true });
+      return true;
+    }
+
+    giveaway.entrants = Array.isArray(giveaway.entrants) ? giveaway.entrants : [];
+    if (giveaway.entrants.includes(interaction.user.id)) {
+      await interaction.reply({ content: "Ya estás participando en este sorteo.", ephemeral: true });
+      return true;
+    }
+
+    giveaway.entrants.push(interaction.user.id);
+    saveConfig();
+
+    const count = giveaway.entrants.length;
+    const existingEmbed = interaction.message.embeds?.[0]
+      ? EmbedBuilder.from(interaction.message.embeds[0])
+      : null;
+    if (existingEmbed) {
+      const description = String(existingEmbed.data.description || "");
+      const updatedDescription = description.replace(/Participantes:\s*\*\*\d+\*\*/i, "Participantes: **" + count + "**");
+      if (updatedDescription !== description) existingEmbed.setDescription(updatedDescription);
+    }
+    const row = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId("molly_giveaway_join:" + messageId)
+        .setLabel("Participar (" + count + ")")
+        .setStyle(ButtonStyle.Success)
+    );
+    await interaction.message.edit({
+      ...(existingEmbed ? { embeds: [existingEmbed] } : {}),
+      components: [row]
+    }).catch(error => console.error("[MOLLY][GIVEAWAY] No se pudo actualizar el contador del botón:", error.message));
+    await interaction.reply({ content: "¡Listo! Ya estás participando en **" + giveaway.prize + "**.", ephemeral: true });
+    return true;
   }
 
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_interactionrole_action") {
