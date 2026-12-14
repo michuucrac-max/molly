@@ -127,7 +127,7 @@ async function publishApplication(i,d){
   await i.reply({content:"Agregá y guardá al menos una pregunta completa antes de publicar.",ephemeral:true});return;
  }
  const channel=app.channelId?await i.guild.channels.fetch(app.channelId).catch(()=>null):null;
- if(!channel?.isTextBased()){await i.reply({content:"Elegí primero un canal con /apply configure y la opción channel.",ephemeral:true});return;}
+ if(!channel?.isTextBased()){await i.reply({content:"Elegí primero el canal desde el botón **Ajustes** del dashboard de /apply.",ephemeral:true});return;}
  const bot=await i.guild.members.fetchMe().catch(()=>null);
  if(!bot||!channel.permissionsFor(bot)?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.SendMessages,PermissionFlagsBits.EmbedLinks])){
   await i.reply({content:"Molly necesita Ver canal, Enviar mensajes e Insertar enlaces en el canal seleccionado.",ephemeral:true});return;
@@ -148,7 +148,7 @@ function editorPayload(app,guildId){
   new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_apply_editor_remove").setLabel(at(guildId,"remove")).setStyle(ButtonStyle.Secondary).setDisabled(!app.questions.length),new ButtonBuilder().setCustomId("molly_apply_editor_clear").setLabel(at(guildId,"clear")).setStyle(ButtonStyle.Danger).setDisabled(!app.questions.length),new ButtonBuilder().setCustomId("molly_apply_editor_publish").setLabel(at(guildId,"publish")).setStyle(ButtonStyle.Success).setDisabled(!app.questions.length)),
   new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_apply_menu_back").setLabel("Volver al gestor").setStyle(ButtonStyle.Secondary))
  ];
- return {embeds:[em("📝 "+at(guildId,"editor")+" · Molly","**"+safe(app.title,180)+"**\n"+safe(app.description,900)+"\n\n**Preguntas ("+app.questions.length+"):**\n"+preview+more+"\n\nCanales y modalidad: /apply configure. Podés agregar todas las preguntas que necesites. Se enviarán por privado, una por una.")],components:rows};
+ return {embeds:[em("📝 "+at(guildId,"editor")+" · Molly","**"+safe(app.title,180)+"**\n"+safe(app.description,900)+"\n\n**Preguntas ("+app.questions.length+"):**\n"+preview+more+"\n\nUsá el botón **Ajustes** del dashboard de /apply para elegir los canales y la modalidad. Podés agregar todas las preguntas que necesites. Se enviarán por privado, una por una.")],components:rows};
 }
 function questionPayload(app,guildId,session,index){
  const questions=session.questions||app.questions;
