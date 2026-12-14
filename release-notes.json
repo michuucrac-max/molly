@@ -887,5 +887,9 @@
     "0.43.67": {
         "title": "Accesos directos para los comandos más usados",
         "description": "• Se protegen los comandos independientes de uso frecuente: /embed create, /voice join y leave, /rank, /leaderboard, /rankup y /bump.\\n• /tts se mantiene como comando global independiente, con sus opciones personales de lectura de voz.\\n• Las configuraciones administrativas menos frecuentes continúan agrupadas por módulos en /configure."
+    },
+    "0.43.68": {
+        "title": "Editor de embeds con botones y controladores corregidos",
+        "description": "• /embed conserva únicamente el acceso /embed create. Los embeds publicados incorporan botones para editarlos o eliminarlos sin subcomandos separados.\\n• La edición actualiza el mensaje original y conserva los botones de enlace y los campos existentes del embed.\\n• Se corrige la resolución de opciones Slash para aceptar el nombre inglés registrado o su equivalente localizado.\\n• /roles usa los subcomandos add y remove, con controladores alineados y respuestas en español."
     }
 }
