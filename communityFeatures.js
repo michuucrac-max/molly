@@ -2929,8 +2929,7 @@ export async function registerDashboard(client) {
     if (duplicatePersonalNames.length) {
       throw new Error("Hay comandos personales globales duplicados: " + duplicatePersonalNames.join(", "));
     }
-    // Los comandos personales conservan sus nombres y opciones canónicos en inglés.
-    // No pasar por localizeSlashCommand: ese traductor cambia /hug a /abrazar, etc.
+    // Los nombres de comandos y subcomandos quedan en inglés; descripciones y campos visibles se localizan al español.
     const globalCommands = personalCommandCatalog.map(command => ({
       ...command,
       default_member_permissions: null,
