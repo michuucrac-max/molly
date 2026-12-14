@@ -187,8 +187,8 @@ function localizeOptions(options = []) {
       option.name = SUBCOMMAND_NAMES_CANONICAL[originalName] || originalName;
       option.description = localizedDescription(option.name, "subcommand");
     } else {
-      option.name = OPTION_NAMES_CANONICAL[originalName] || originalName;
-      option.description = localizedDescription(option.name, "option");
+      option.name = OPTION_NAMES_ES[originalName] || originalName;
+      option.description = localizedDescription(originalName, "option");
     }
     if (Array.isArray(option.choices)) {
       for (const choice of option.choices) {
@@ -291,7 +291,7 @@ export function normalizeSpanishCommandInteraction(interaction) {
     const proxy = new Proxy(options, {
       get(target, property) {
         if (OPTION_GETTERS.has(property)) {
-          return (name, ...args) => target[property](OPTION_NAMES_CANONICAL[String(name)] || name, ...args);
+          return (name, ...args) => target[property](OPTION_NAMES_ES[String(name)] || name, ...args);
         }
         if (property === "getSubcommand" || property === "getSubcommandGroup") {
           return (...args) => {
