@@ -153,6 +153,8 @@ const COMMAND_LABELS_ES = {
   bag:"tu bolsa", bow:"tu arco", boost:"los potenciadores", luck:"la suerte", fishing:"la pesca",
   work:"el trabajo y los empleos", race:"tus razas", "profile-customize":"la personalización de tu perfil",
   "molly-customize":"la apariencia de Molly", automod:"la moderación automática", tickets:"los tickets",
+  rank:"consultar tu rango y experiencia", alliances:"la configuración de alianzas del servidor",
+  anonymous:"los mensajes anónimos", suggestion:"enviar sugerencias al equipo de Molly",
   roles:"la gestión de roles", "social-config":"la configuración de Social", anonymous:"los mensajes anónimos",
   suggestion:"las sugerencias", prefix:"el prefijo del servidor",
   hug:"enviar abrazos", kiss:"enviar besos", pat:"acariciar", cuddle:"acurrucarse",
@@ -201,8 +203,9 @@ function localizeOptions(options = []) {
 
 export function localizeSlashCommand(command) {
   const localized = structuredClone(command);
+  // Los nombres Slash se conservan en inglés; solo se localizan descripciones y campos visibles.
   const originalName = String(localized.name || "");
-  localized.name = COMMAND_NAMES_CANONICAL[originalName] || originalName;
+  localized.name = originalName;
   localized.description = ROOT_DESCRIPTIONS_ES[localized.name] || localizedDescription(localized.name, "command");
   if (Array.isArray(localized.options)) localizeOptions(localized.options);
   return localized;
