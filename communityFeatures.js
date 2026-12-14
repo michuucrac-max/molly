@@ -2531,7 +2531,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
   if ((category === "commands" || category === "commands2") && target === "welcome") target = "profile";
   const groups = {
     general: [["dashboard","/dashboard"]],
-    server: [["register","/register"],["bump","/bump"],["bump-reminder","/bump-reminder"]],
+    server: [["register","/register"],["bump","/bump"],["bump-reminder","m;bump-reminder"]],
     xp: [["rankup","/rankup"],["rankupdisable","Desactivar anuncios de nivel"],["rewards","Añadir rol de recompensa"],["rewardremove","Eliminar rol de recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador de XP"],["recover","Importar niveles anteriores"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["tip","m;tip"]],
     community: [["alliances","Sistema de alianzas"],["apply","/apply"],["invites","/invites configure"]],
     security: [["security_center","Acciones administrativas y seguridad"]],
@@ -2552,7 +2552,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
     new StringSelectMenuBuilder().setCustomId("molly_dash_commands:"+category).setPlaceholder("Funciones disponibles")
        .addOptions((groups[category] || groups.general).map(([value,label]) => {
          const commandEntries = new Set(["register","bump","bump-reminder","rankup","leaderboard","daily","rank","tip","alliances","apply","invites"]);
-         const prefixEntries = new Set(["daily","rank","tip"]);
+         const prefixEntries = new Set(["daily","rank","tip","bump-reminder"]);
          const isCommandList = ["commands","commands2","tools"].includes(category) || commandEntries.has(value);
          const usage = getCommandUsage(guildId, value);
          const description = isCommandList
