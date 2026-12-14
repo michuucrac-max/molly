@@ -1766,27 +1766,71 @@ ${installUrl}
     }
 
     if (command === "embed") {
-        const subcommand = interaction.options.getSubcommand(false) || "create";
-        if (subcommand !== "create") {
-            await interaction.reply({ content: "La edición y eliminación se realizan con los botones de cada embed publicado.", ephemeral: true });
+        if (!interaction.guild) {
+            await interaction.reply({ content: "El editor de embeds solo está disponible dentro de un servidor.", ephemeral: true });
             return true;
         }
-        if (!interaction.guild || !interaction.channel?.isTextBased()) {
-            await interaction.reply({ content: "El creador de embeds debe abrirse en un canal de texto de un servidor.", ephemeral: true });
+        if (!interaction.memberPermissions?.has("ManageMessages") &&
+            !interaction.memberPermissions?.has("Administrator")) {
+            await interaction.reply({ content: "Necesitas el permiso Administrar mensajes para crear o editar embeds.", ephemeral: true });
             return true;
         }
-        if (!interaction.memberPermissions?.has("ManageMessages")) {
-            await interaction.reply({ content: "Necesitas el permiso Administrar mensajes para crear, guardar y publicar embeds.", ephemeral: true });
+        const messageId = String(interaction.options.getString("message_id") || "").trim();
+        const targetChannel = interaction.options.getChannel("channel") || interaction.channel;
+        if (!targetChannel?.isTextBased?.() || !targetChannel.messages) {
+            await interaction.reply({ content: "Selecciona un canal de texto válido para trabajar con el embed.", ephemeral: true });
             return true;
         }
-        const draft = {
-            title: "", description: "", color: "E8A8D8", author: "", authorIcon: "", authorUrl: "",
-            thumbnail: "", image: "", footer: "", footerIcon: "", fields: [], timestamp: null,
-            buttons: [], guildId: interaction.guildId, eventPrefix: null, selectedField: "title"
-        };
+
+        let draft;
+        if (messageId) {
+            const targetMessage = await targetChannel.messages.fetch(messageId).catch(() => null);
+            if (!targetMessage) {
+                await interaction.reply({ content: "No encontré ese mensaje en el canal seleccionado. Comprueba el ID y el canal.", ephemeral: true });
+                return true;
+            }
+            if (targetMessage.author?.id !== interaction.client.user?.id || !targetMessage.embeds?.length) {
+                await interaction.reply({ content: "Solo puedes editar un embed publicado por Molly en ese canal.", ephemeral: true });
+                return true;
+            }
+            const source = targetMessage.embeds[0].toJSON();
+            const rawColor = Number(source.color);
+            const color = Number.isFinite(rawColor) ? rawColor.toString(16).padStart(6, "0").toUpperCase() : "E8A8D8";
+            const buttons = (targetMessage.components || []).flatMap(row => row.components || [])
+                .filter(component => Number(component.style) === ButtonStyle.Link && component.url)
+                .map(component => ({ label: component.label || "Abrir enlace", url: component.url, action: "url" }))
+                .slice(0, 20);
+            draft = {
+                title: source.title || "",
+                description: source.description || "",
+                color,
+                author: source.author?.name || "",
+                authorIcon: source.author?.icon_url || "",
+                authorUrl: source.author?.url || "",
+                thumbnail: source.thumbnail?.url || "",
+                image: source.image?.url || "",
+                footer: source.footer?.text || "",
+                footerIcon: source.footer?.icon_url || "",
+                fields: Array.isArray(source.fields) ? source.fields.map(field => ({ name: field.name, value: field.value, inline: field.inline === true })) : [],
+                timestamp: source.timestamp || null,
+                buttons,
+                guildId: interaction.guildId,
+                editMessageId: targetMessage.id,
+                editChannelId: targetMessage.channelId,
+                selectedField: "title"
+            };
+        } else {
+            draft = {
+                title: "", description: "", color: "E8A8D8", author: "", authorIcon: "", authorUrl: "",
+                thumbnail: "", image: "", footer: "", footerIcon: "", fields: [], timestamp: null,
+                buttons: [], guildId: interaction.guildId, eventPrefix: null, selectedField: "title"
+            };
+        }
         embedDrafts.set(interaction.user.id, draft);
         await interaction.reply({
-            content: "Selecciona un campo en el menú y pulsa **Editar campo** para modificarlo. La vista previa se actualizará aquí. Al terminar, puedes guardar una plantilla o publicar el embed en este canal.",
+            content: draft.editMessageId
+                ? "Editando el embed publicado. Los cambios se aplicarán al mismo mensaje cuando pulses **Publicar cambios**. Los botones de enlace existentes se conservarán."
+                : "Crea tu embed desde el menú. Puedes previsualizarlo, guardar una plantilla o publicarlo en este canal.",
             embeds: [buildDraftEmbed(draft)],
             components: embedBuilderRows(interaction.user.id, draft.selectedField),
             ephemeral: true
