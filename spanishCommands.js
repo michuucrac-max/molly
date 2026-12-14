@@ -265,6 +265,12 @@ const ROOT_DESCRIPTIONS_ES = {
 };
 
 const SUBCOMMAND_DESCRIPTIONS_ES = {
+  "community.apply":"Gestiona los formularios de postulación y solicitudes del servidor.",
+  "community.apply.create":"Crea un formulario nuevo para recibir postulaciones o solicitudes.",
+  "community.apply.edit":"Abre el editor del formulario seleccionado para cambiar sus preguntas y ajustes.",
+  "community.apply.publish":"Publica el formulario seleccionado para que los miembros puedan responder.",
+  "community.apply.review":"Consulta y revisa las respuestas recibidas en un formulario.",
+  "community.apply.delete":"Elimina el formulario seleccionado y su configuración.",
   "rankup.enable":"Activa la obtención de experiencia y las subidas de nivel en este servidor.",
   "rankup.disable":"Pausa la obtención de experiencia sin borrar los niveles ni las recompensas guardadas.",
   "rankup.status":"Muestra si los niveles están activos y resume su configuración actual.",
@@ -736,9 +742,11 @@ function localizedDescription(name, kind, context = {}) {
     return String(description).slice(0, 100);
   }
   if (kind === "subcommand") {
-    const path = [command, original].filter(Boolean).join(".");
+    const path = [command, ...parents, original].filter(Boolean).join(".");
+    const parentPath = [...parents, original].filter(Boolean).join(".");
     const label = SUBCOMMAND_NAMES_ES[original] || original.replace(/[-_]/g, " ");
     const description = SUBCOMMAND_DESCRIPTIONS_ES[path]
+      || SUBCOMMAND_DESCRIPTIONS_ES[parentPath]
       || SUBCOMMAND_DESCRIPTIONS_ES[original]
       || ("Ejecuta la opción «" + label + "» dentro de este comando.");
     return String(description).slice(0, 100);
