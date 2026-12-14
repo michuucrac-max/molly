@@ -427,7 +427,7 @@ const SUBCOMMAND_DESCRIPTIONS_ES = {
   proponer:"Envía una propuesta de boda a otra persona.",
   aceptar:"Acepta la propuesta que tienes pendiente.",
   rechazar:"Rechaza la propuesta que tienes pendiente.",
-  estado:"Muestra el estado actual de tu configuración o registro."
+  estado:"Muestra el estado actual de tu configuración o registro.",
   "configure.anonymous":"Edita el canal, el título, el pie del mensaje y la pausa entre publicaciones anónimas.",
   "configure.autoreply":"Abre el editor para crear, modificar o eliminar respuestas automáticas exactas.",
   "configure.museum":"Edita los canales vigilado y de exposición, la reacción y el estado del museo.",
