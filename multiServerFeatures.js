@@ -269,7 +269,7 @@ function panelPayload(guildId, page = "anonymous") {
     description = "**Autoroles y roles permanentes**\nAutoroles: " + data.roles.autoRoleIds.length +
       "\nRoles permanentes: " + data.roles.persistentRoleIds.length +
       "\nRestauración automática: **" + (data.roles.persistentEnabled ? "Activada" : "Desactivada") + "**" +
-      "\n\nLos roles permanentes se guardan al salir y se restauran al volver a entrar. También puedes usar /roles para asignar o quitar un rol a un miembro o a todos.";
+      "\n\nLos roles permanentes se guardan al salir y se restauran al volver a entrar. Para asignaciones manuales también puedes usar m;roles add o m;roles remove.";
     rows.push(new ActionRowBuilder().addComponents(
       new RoleSelectMenuBuilder().setCustomId("molly_tools_roles_auto")
         .setPlaceholder("Elegí hasta 5 autoroles").setMinValues(0).setMaxValues(5)
@@ -323,14 +323,10 @@ export const multiServerSlashCommands = [
     .addSubcommand(s=>s.setName("server").setDescription("Configura la ficha pública, los registros y los bumps."))
     .addSubcommand(s=>s.setName("tools").setDescription("Abre embeds, contadores, conteo y utilidades."))
     .addSubcommand(s=>s.setName("entertainment").setDescription("Configura mensajes anónimos, respuestas automáticas y el museo.")),
-  new SlashCommandBuilder().setName("roles")
-    .setDescription("Asigna o retira roles a una persona o a todos los miembros del servidor.")
+  new SlashCommandBuilder().setName("role")
+    .setDescription("Abre el centro de configuración de roles del servidor.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
-    .addSubcommand(sub => sub.setName("add").setDescription("Asigna un rol a una persona o a todos los miembros.")
-      .addRoleOption(option => option.setName("rol").setDescription("Rol que se asignará.").setRequired(true))
-      .addUserOption(option => option.setName("usuario").setDescription("Miembro que recibirá el rol; déjalo vacío para aplicarlo a todos.").setRequired(false)))
-    .addSubcommand(sub => sub.setName("remove").setDescription("Selecciona roles para retirarlos a una persona o a todos los miembros.")
-      .addUserOption(option => option.setName("usuario").setDescription("Miembro al que se le quitarán los roles; déjalo vacío para aplicarlo a todos.").setRequired(false))),
+    .addSubcommand(sub => sub.setName("setup").setDescription("Configura autoroles y roles permanentes desde el panel interactivo.")),
   new SlashCommandBuilder().setName("anonymous")
     .setDescription("Publica un mensaje anónimo en el canal configurado de este servidor.")
     .addStringOption(option => option.setName("message").setDescription("Texto que se publicará sin mostrar tu identidad.").setMaxLength(1800).setRequired(true)),
@@ -885,8 +881,19 @@ export async function handleMultiServerInteraction(interaction) {
       await interaction.reply({ ...panelPayload(interaction.guild.id), ephemeral: true });
       return true;
     }
-    if (interaction.commandName === "roles") {
-      await handleRoleManagementCommand(interaction);
+    if (interaction.commandName === "role") {
+      if (!interaction.guild) {
+        await interaction.reply({ content: "Este comando solo funciona dentro de un servidor.", ephemeral: true });
+        return true;
+      }
+      const canManageRoles = interaction.memberPermissions?.has(PermissionFlagsBits.ManageRoles) ||
+        interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) ||
+        interaction.guild.ownerId === interaction.user.id;
+      if (!canManageRoles) {
+        await interaction.reply({ content: "Necesitás el permiso Gestionar roles para abrir esta configuración.", ephemeral: true });
+        return true;
+      }
+      await interaction.reply({ ...panelPayload(interaction.guild.id, "roles"), ephemeral: true });
       return true;
     }
     if (interaction.commandName === "anonymous") {
@@ -925,8 +932,17 @@ export async function handleMultiServerInteraction(interaction) {
       !interaction.isChannelSelectMenu() && !interaction.isRoleSelectMenu()) return false;
   if (!interaction.customId.startsWith("molly_tools_")) return false;
 
-  if (!interaction.guild || !isAdmin(interaction)) {
-    await interaction.reply({ content: "Necesitás Gestionar servidor para modificar esta configuración.", ephemeral: true });
+  const rolePanelControl = String(interaction.customId || "").startsWith("molly_tools_roles_") ||
+    interaction.customId === "molly_tools_toggle:persistent";
+  const canManageRolePanel = rolePanelControl && (
+    interaction.memberPermissions?.has(PermissionFlagsBits.ManageRoles) ||
+    interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) ||
+    interaction.guild?.ownerId === interaction.user.id
+  );
+  if (!interaction.guild || (!isAdmin(interaction) && !canManageRolePanel)) {
+    await interaction.reply({ content: rolePanelControl
+      ? "Necesitás Gestionar roles para modificar esta configuración."
+      : "Necesitás Gestionar servidor para modificar esta configuración.", ephemeral: true });
     return true;
   }
   const data = guildConfig(interaction.guild.id);
