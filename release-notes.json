@@ -1,5 +1,10 @@
 {
-  "0.43.56": {
+  
+  "0.43.63": {
+    "title": "Interacciones disponibles en MD y grupos",
+    "description": "• Los comandos de interacción globales ahora admiten los tres contextos de Discord: servidores, MD con Molly y MD privados o grupos de MD.\\n• Se mantiene la instalación por servidor y por usuario.\\n• La sincronización verifica los tres contextos para evitar que vuelvan a quedar limitados a los MD del bot.\\n• Los comandos administrativos y TTS conservan sus alcances anteriores."
+  },
+"0.43.56": {
     "title": "Contadores de comandos y nombres canónicos",
     "description": "• Se registran las ejecuciones reales de comandos Slash y con prefijo, con totales globales y separados por servidor.\\n• El selector de comandos del dashboard muestra cuántas veces se usó cada función en el servidor y en total. El centro privado de desarrolladores incorpora el total de ejecuciones y el ranking de los comandos más utilizados.\\n• Los contadores distinguen invocaciones Slash y de prefijo. El registro comienza con esta versión; no inventa cifras históricas.\\n• Los nombres de comandos y subcomandos se publican en inglés. Las etiquetas de opciones visibles, descripciones, respuestas e instrucciones permanecen en español.\\n\\nUna pista extra: «No tengo voz, pero cuento cada intento; no elijo el camino, pero muestro cuál se repite más. ¿Qué soy?»"
   },
