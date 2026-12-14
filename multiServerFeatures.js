@@ -227,40 +227,19 @@ function panelPayload(guildId, page = "anonymous") {
 
 export const multiServerSlashCommands = [
   new SlashCommandBuilder().setName("configure")
-    .setDescription("Abre el editor de configuración de una función de este servidor.")
+    .setDescription("Abre los ajustes agrupados de Molly para este servidor.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addSubcommand(s=>s.setName("anonymous").setDescription("Edita el canal, diseño y pausa de los mensajes anónimos."))
-    .addSubcommand(s=>s.setName("autoreply").setDescription("Añade, edita o elimina las respuestas automáticas exactas."))
-    .addSubcommand(s=>s.setName("museum").setDescription("Configura los canales, la reacción y el estado del museo comunitario."))
-    .addSubcommand(s=>s.setName("community-roles").setDescription("Edita los autoroles y los roles que se restauran al volver."))
-    .addSubcommand(s=>s.setName("suggestions").setDescription("Activa o pausa las sugerencias y cambia el tiempo entre envíos."))
-    .addSubcommand(s=>s.setName("welcome").setDescription("Edita el mensaje, canal y rol de bienvenida."))
-    .addSubcommand(s=>s.setName("goodbye").setDescription("Edita el canal y el mensaje de despedida."))
-    .addSubcommand(s=>s.setName("private-welcome").setDescription("Edita el mensaje privado de bienvenida."))
-    .addSubcommand(s=>s.setName("boost").setDescription("Edita los avisos y recompensas por boosts."))
-    .addSubcommand(s=>s.setName("logs").setDescription("Selecciona el canal de registros del servidor."))
-    .addSubcommand(s=>s.setName("security").setDescription("Abre el centro de seguridad y moderación."))
-    .addSubcommand(s=>s.setName("captcha").setDescription("Edita el CAPTCHA y los roles de verificación."))
-    .addSubcommand(s=>s.setName("honeypot").setDescription("Edita el canal señuelo y la respuesta de seguridad."))
-    .addSubcommand(s=>s.setName("automod").setDescription("Edita los filtros automáticos de mensajes."))
-    .addSubcommand(s=>s.setName("levels").setDescription("Edita los niveles, anuncios y recompensas del servidor."))
-    .addSubcommand(s=>s.setName("tickets").setDescription("Edita paneles, categorías, permisos y soporte."))
-    .addSubcommand(s=>s.setName("economy").setDescription("Edita los ajustes del mercado y las funciones económicas."))
-    .addSubcommand(s=>s.setName("server").setDescription("Edita la ficha pública, visibilidad y bump del servidor."))
-    .addSubcommand(s=>s.setName("alliances").setDescription("Edita la recepción y el mensaje de las alianzas."))
-    .addSubcommand(s=>s.setName("counters").setDescription("Crea y edita los canales contadores del servidor."))
-    .addSubcommand(s=>s.setName("counting").setDescription("Edita el canal y el número inicial del juego de conteo."))
-    .addSubcommand(s=>s.setName("invitations").setDescription("Edita el canal, mensajes y estado del seguimiento de invitaciones.")
-      .addChannelOption(o=>o.setName("channel").setDescription("Canal de registros; déjalo vacío para conservar el actual.").addChannelTypes(ChannelType.GuildText))
-      .addStringOption(o=>o.setName("join_message").setDescription("Mensaje para nuevas entradas; admite variables de invitación.").setMaxLength(1500))
-      .addStringOption(o=>o.setName("leave_message").setDescription("Mensaje para salidas; admite variables de invitación.").setMaxLength(1500))
-      .addBooleanOption(o=>o.setName("enable").setDescription("Activa o pausa el seguimiento de invitaciones.")))
-    .addSubcommand(s=>s.setName("forms").setDescription("Abre el editor de formularios y sus preguntas."))
-    .addSubcommand(s=>s.setName("giveaway").setDescription("Abre los ajustes y herramientas de sorteos."))
-    .addSubcommand(s=>s.setName("roles").setDescription("Edita los roles del servidor, por reacción y actividad.")),
-  new SlashCommandBuilder().setName("social-config")
-    .setDescription("Abre el panel de mensajes anónimos, respuestas automáticas, museo, roles y sugerencias.")
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+    .addSubcommand(s=>s.setName("welcome").setDescription("Configura la bienvenida pública, privada o ambas."))
+    .addSubcommand(s=>s.setName("goodbye").setDescription("Configura la despedida pública, privada o ambas."))
+    .addSubcommand(s=>s.setName("community").setDescription("Abre mensajes de comunidad, invitaciones, alianzas y formularios."))
+    .addSubcommand(s=>s.setName("security").setDescription("Abre seguridad, verificación y moderación."))
+    .addSubcommand(s=>s.setName("progress").setDescription("Configura experiencia, rangos y recompensas del servidor."))
+    .addSubcommand(s=>s.setName("roles").setDescription("Abre todos los ajustes de roles y asignaciones."))
+    .addSubcommand(s=>s.setName("support").setDescription("Configura tickets, solicitudes y formularios de soporte."))
+    .addSubcommand(s=>s.setName("economy").setDescription("Abre la configuración del mercado y la economía."))
+    .addSubcommand(s=>s.setName("server").setDescription("Configura la ficha pública, los registros y los bumps."))
+    .addSubcommand(s=>s.setName("tools").setDescription("Abre embeds, contadores, conteo y utilidades."))
+    .addSubcommand(s=>s.setName("entertainment").setDescription("Configura mensajes anónimos, respuestas automáticas y el museo.")),
   new SlashCommandBuilder().setName("roles")
     .setDescription("Asigna o retira roles a una persona o a todos los miembros del servidor.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
@@ -275,7 +254,7 @@ export const multiServerSlashCommands = [
   new SlashCommandBuilder().setName("suggestion")
     .setDescription("Envía una idea privada al equipo de Molly; no se publica en tu servidor.")
     .addStringOption(option => option.setName("idea").setDescription("Describe la mejora o el problema que quieres compartir con el equipo.").setMaxLength(1800).setRequired(true))
-].map(command => command.toJSON());
+.map(command => command.toJSON());
 
 // =============================================================
 // 🕊️ ANONYMOUS MESSAGES
@@ -805,16 +784,12 @@ export async function handleRolePrefix(message, args = []) {
 export async function handleMultiServerInteraction(interaction) {
   if (interaction.isChatInputCommand() && interaction.commandName === "configure") {
     const section = interaction.options.getSubcommand();
-    const pages = {
-      "anonymous":"anonymous", "autoreply":"autoreply", "museum":"museum",
-      "community-roles":"roles", "suggestions":"suggestions"
-    };
-    if (pages[section]) {
+    if (section === "entertainment") {
       if (!interaction.guild || !isAdmin(interaction)) {
-        await interaction.reply({ content: "Necesitás el permiso Administrar servidor para editar esta función.", ephemeral: true });
+        await interaction.reply({ content: "Necesitás el permiso Administrar servidor para editar estos módulos.", ephemeral: true });
         return true;
       }
-      await interaction.reply({ ...panelPayload(interaction.guild.id, pages[section]), ephemeral: true });
+      await interaction.reply({ ...panelPayload(interaction.guild.id, "anonymous"), ephemeral: true });
       return true;
     }
   }
