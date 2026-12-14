@@ -1,67 +1,67 @@
 {
-  "version": 10,
+  "version": 11,
   "language": "es",
   "interval": 60000,
   "statuses": [
     {
       "status": "online",
       "type": "Watching",
-      "text": "la luna nueva desde el observatorio kitsune"
+      "text": "las rutas que vuelven a aparecer"
     },
     {
       "status": "idle",
       "type": "Listening",
-      "text": "el silencio entre las constelaciones"
+      "text": "el eco de una voz distante"
+    },
+    {
+      "status": "online",
+      "type": "Watching",
+      "text": "las marcas que deja la marea"
     },
     {
       "status": "dnd",
-      "type": "Playing",
-      "text": "contando estrellas con los kitsunes"
+      "type": "Listening",
+      "text": "el silencio entre dos señales"
     },
     {
       "status": "online",
       "type": "Watching",
-      "text": "la luna creciente iluminar el horizonte"
+      "text": "los mapas que la noche revela"
     },
     {
       "status": "idle",
       "type": "Listening",
-      "text": "el susurro de una estrella fugaz"
+      "text": "una melodía sin nombre"
     },
     {
       "status": "online",
-      "type": "Streaming",
-      "text": "Radio Molly · señales del observatorio kitsune"
+      "type": "Watching",
+      "text": "el cielo cambiar de forma"
     },
     {
       "status": "dnd",
-      "type": "Playing",
-      "text": "dibujando mapas de constelaciones"
-    },
-    {
-      "status": "online",
       "type": "Watching",
-      "text": "la luna llena reflejar la luz de las estrellas"
+      "text": "las señales que regresan con la luna"
     },
     {
       "status": "idle",
       "type": "Listening",
-      "text": "el eco de la noche bajo la luna menguante"
+      "text": "el murmullo de páginas antiguas"
     },
     {
       "status": "online",
-      "type": "Playing",
-      "text": "siguiendo el rastro de un cometa"
-    },
-    {
-      "status": "online",
-      "type": "Streaming",
-      "text": "Molly · un refugio bajo las estrellas"
+      "type": "Watching",
+      "text": "un horizonte que no figura en los mapas"
     },
     {
       "status": "idle",
+      "type": "Listening",
+      "text": "el eco de pasos muy lejanos"
+    },
+    {
+      "status": "online",
       "type": "Watching",
-      "text": "la luna menguante despedir la noche"
+      "text": "las huellas que el tiempo no borró"
     }
   ]
 }
