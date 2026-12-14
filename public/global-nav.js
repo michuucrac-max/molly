@@ -84,7 +84,7 @@
   }
   header.classList.add("molly-site-header");
   header.innerHTML = [
-    '<nav class="molly-global-nav" aria-label="Navegación principal">',
+    '<nav class="molly-global-nav" aria-label="Navegación del observatorio de Molly">',
       '<a class="molly-global-brand" href="/" aria-label="Molly, página principal">♡ Molly</a>',
       '<div class="molly-global-links">',
         '<a href="/dashboard">Dashboard</a>',
@@ -99,7 +99,7 @@
           '<span class="name" id="molly-profile-name">Perfil</span><span aria-hidden="true">⌄</span>',
         '</button>',
         '<div class="molly-profile-menu" id="molly-profile-menu" hidden>',
-          '<div class="menu-caption">Mi espacio</div>',
+          '<div class="menu-caption">Mi constelación</div>',
           '<a href="/my-profile">♡ Mi perfil</a>',
           '<a href="/dashboard">⚙️ Mi dashboard</a>',
           '<div class="menu-divider"></div>',
