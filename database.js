@@ -12,6 +12,42 @@ const { Pool } = pg;
 let pool = null;
 let ready = false;
 
+// Centralized write-behind queue: repeated updates to the same JSON document
+// are coalesced and sent in one PostgreSQL statement.
+const pendingJsonWrites = new Map();
+const JSON_WRITE_DEBOUNCE_MS = 750;
+const JSON_WRITE_MAX_WAIT_MS = 2500;
+let jsonWriteTimer = null;
+let jsonWriteMaxTimer = null;
+let jsonWriteInFlight = null;
+
+function clearJsonWriteTimers() {
+    if (jsonWriteTimer) clearTimeout(jsonWriteTimer);
+    if (jsonWriteMaxTimer) clearTimeout(jsonWriteMaxTimer);
+    jsonWriteTimer = null;
+    jsonWriteMaxTimer = null;
+}
+
+function scheduleJsonWriteFlush() {
+    if (!jsonWriteMaxTimer) {
+        jsonWriteMaxTimer = setTimeout(() => {
+            jsonWriteMaxTimer = null;
+            flushStoredJsonWrites().catch(error =>
+                console.error("[MOLLY][DB] No se pudieron vaciar las escrituras agrupadas:", error.message)
+            );
+        }, JSON_WRITE_MAX_WAIT_MS);
+        jsonWriteMaxTimer.unref?.();
+    }
+    if (jsonWriteTimer) clearTimeout(jsonWriteTimer);
+    jsonWriteTimer = setTimeout(() => {
+        jsonWriteTimer = null;
+        flushStoredJsonWrites().catch(error =>
+            console.error("[MOLLY][DB] No se pudieron vaciar las escrituras agrupadas:", error.message)
+        );
+    }, JSON_WRITE_DEBOUNCE_MS);
+    jsonWriteTimer.unref?.();
+}
+
 const LEGACY_JSON_FILES = [
     "profile.json",
     "interactions.json",
@@ -161,29 +197,84 @@ export async function importLegacyJsonFiles() {
 
 export async function getStoredJson(key, fallback = null) {
     if (!ready || !pool) return fallback;
+    const normalizedKey = String(key);
+    if (pendingJsonWrites.has(normalizedKey)) await flushStoredJsonWrites();
     const result = await pool.query(
         "SELECT value FROM molly_json_store WHERE store_key = $1",
-        [String(key)]
+        [normalizedKey]
     );
     return result.rows[0]?.value ?? fallback;
 }
 
-export async function setStoredJson(key, value) {
+export function setStoredJson(key, value) {
     if (!ready || !pool) {
-        throw new Error("PostgreSQL no está disponible; no se guardó el documento.");
+        return Promise.reject(new Error("PostgreSQL no está disponible; no se guardó el documento."));
     }
-    await pool.query(
-        `INSERT INTO molly_json_store (store_key, value, updated_at)
-         VALUES ($1, $2::jsonb, NOW())
-         ON CONFLICT (store_key)
-         DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
-        [String(key), JSON.stringify(value)]
-    );
+    const normalizedKey = String(key);
+    let serialized;
+    try { serialized = JSON.stringify(value); }
+    catch (error) { return Promise.reject(error); }
+
+    return new Promise((resolve, reject) => {
+        const pending = pendingJsonWrites.get(normalizedKey) || { value: null, waiters: [] };
+        // Keep only the newest complete snapshot for each document.
+        pending.value = serialized;
+        pending.waiters.push({ resolve, reject });
+        pendingJsonWrites.set(normalizedKey, pending);
+        scheduleJsonWriteFlush();
+    });
+}
+
+export async function flushStoredJsonWrites() {
+    clearJsonWriteTimers();
+    if (jsonWriteInFlight) {
+        await jsonWriteInFlight;
+        if (pendingJsonWrites.size) return flushStoredJsonWrites();
+        return true;
+    }
+    if (!pendingJsonWrites.size) return true;
+    if (!ready || !pool) throw new Error("PostgreSQL no está disponible para vaciar las escrituras pendientes.");
+
+    const batch = [...pendingJsonWrites.entries()];
+    for (const [key] of batch) pendingJsonWrites.delete(key);
+
+    const writeTask = (async () => {
+        // Keep statements bounded while still collapsing many document writes.
+        for (let offset = 0; offset < batch.length; offset += 100) {
+            const chunk = batch.slice(offset, offset + 100);
+            const values = [];
+            const tuples = chunk.map(([key, entry], index) => {
+                const base = index * 2;
+                values.push(key, entry.value);
+                return `(${base + 1}, ${base + 2}::jsonb, NOW())`;
+            });
+            await pool.query(
+                `INSERT INTO molly_json_store (store_key, value, updated_at)
+                 VALUES ${tuples.join(", ")}
+                 ON CONFLICT (store_key)
+                 DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
+                values
+            );
+        }
+    })();
+    jsonWriteInFlight = writeTask;
+    try {
+        await writeTask;
+        for (const [, entry] of batch) for (const waiter of entry.waiters) waiter.resolve(true);
+    } catch (error) {
+        for (const [, entry] of batch) for (const waiter of entry.waiters) waiter.reject(error);
+        throw error;
+    } finally {
+        jsonWriteInFlight = null;
+    }
+
+    if (pendingJsonWrites.size) return flushStoredJsonWrites();
     return true;
 }
 
 export async function deleteStoredJson(key) {
     if (!ready || !pool) return false;
+    await flushStoredJsonWrites();
     const result = await pool.query(
         "DELETE FROM molly_json_store WHERE store_key = $1",
         [String(key)]
@@ -193,6 +284,8 @@ export async function deleteStoredJson(key) {
 
 export async function closeDatabase() {
     if (!pool) return;
+    try { await flushStoredJsonWrites(); }
+    catch (error) { console.error("[MOLLY][DB] Error al guardar la cola antes del cierre:", error.message); }
     await pool.end();
     pool = null;
     ready = false;
