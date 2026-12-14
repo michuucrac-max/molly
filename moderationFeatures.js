@@ -23,6 +23,7 @@ const cmd=new SlashCommandBuilder().setName("mod").setDescription("Moderation ce
 .addSubcommand(s=>s.setName("ban").setDescription("Ban a user from the server.").addUserOption(o=>o.setName("user").setDescription("Account.").setRequired(true)).addStringOption(o=>o.setName("reason").setDescription("Reason.").setMaxLength(500).setRequired(true)).addIntegerOption(o=>o.setName("days").setDescription("Days of messages to delete (0–7).").setMinValue(0).setMaxValue(7)))
 .addSubcommand(s=>s.setName("unban").setDescription("Unban a user by Discord ID.").addStringOption(o=>o.setName("user_id").setDescription("Discord ID.").setRequired(true)).addStringOption(o=>o.setName("reason").setDescription("Reason.").setMaxLength(300)))
 .addSubcommand(s=>s.setName("purge").setDescription("Delete recent messages from a channel.").addIntegerOption(o=>o.setName("amount").setDescription("Amount (1–1,000).").setMinValue(1).setMaxValue(1000).setRequired(true)).addUserOption(o=>o.setName("user").setDescription("Filter by author.")))
+.addSubcommand(s=>s.setName("purgeall").setDescription("Clear the accessible message history of the current channel."))
 .addSubcommand(s=>s.setName("slowmode").setDescription("Configure a channel's slowmode.").addIntegerOption(o=>o.setName("seconds").setDescription("0–21,600 seconds.").setMinValue(0).setMaxValue(21600).setRequired(true)).addChannelOption(o=>o.setName("channel").setDescription("Channel; defaults to the current channel.").addChannelTypes(ChannelType.GuildText,ChannelType.GuildAnnouncement)))
 .addSubcommand(s=>s.setName("lock").setDescription("Prevent members from sending messages in a channel.").addChannelOption(o=>o.setName("channel").setDescription("Channel; defaults to the current channel.").addChannelTypes(ChannelType.GuildText,ChannelType.GuildAnnouncement)).addStringOption(o=>o.setName("reason").setDescription("Reason.").setMaxLength(300)))
 .addSubcommand(s=>s.setName("unlock").setDescription("Allow members to send messages in a channel.").addChannelOption(o=>o.setName("channel").setDescription("Channel; defaults to the current channel.").addChannelTypes(ChannelType.GuildText,ChannelType.GuildAnnouncement)))
@@ -30,7 +31,8 @@ const cmd=new SlashCommandBuilder().setName("mod").setDescription("Moderation ce
 .addSubcommand(s=>s.setName("reset-nick").setDescription("Remove a member's custom nickname.").addUserOption(o=>o.setName("user").setDescription("Member.").setRequired(true)))
 .addSubcommand(s=>s.setName("modlog").setDescription("Choose the moderation log channel.").addChannelOption(o=>o.setName("channel").setDescription("Text channel").addChannelTypes(ChannelType.GuildText).setRequired(true)))
 .addSubcommand(s=>s.setName("case").setDescription("View a moderation case.").addIntegerOption(o=>o.setName("number").setDescription("Case number").setMinValue(1).setRequired(true)))
-.addSubcommand(s=>s.setName("panel").setDescription("Open the interactive moderation log panel."));
+.addSubcommand(s=>s.setName("panel").setDescription("Open the interactive moderation panel."))
+.addSubcommand(s=>s.setName("automod").setDescription("Open automatic moderation, anti-raid and protection settings."));
 export const moderationSlashCommands=[cmd.toJSON()];
 
 export const purgeSlashCommands = [
@@ -75,7 +77,7 @@ const requiredPerm={
  slowmode:PermissionFlagsBits.ManageChannels,lock:PermissionFlagsBits.ManageChannels,unlock:PermissionFlagsBits.ManageChannels,
  nick:PermissionFlagsBits.ManageNicknames,"reset-nick":PermissionFlagsBits.ManageNicknames,
  "role-add":PermissionFlagsBits.ManageRoles,"role-remove":PermissionFlagsBits.ManageRoles,
- modlog:PermissionFlagsBits.ManageGuild,panel:PermissionFlagsBits.ManageGuild,case:PermissionFlagsBits.ModerateMembers
+ modlog:PermissionFlagsBits.ManageGuild,panel:PermissionFlagsBits.ManageGuild,automod:PermissionFlagsBits.ManageGuild,case:PermissionFlagsBits.ModerateMembers
 };
 const has=(interaction,p)=>Boolean(interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)||interaction.memberPermissions?.has(p));
 function createCase(d,action,targetId,moderatorId,reason,extra={}){const entry={id:d.nextCase++,action,targetId:String(targetId),moderatorId:String(moderatorId),reason:String(reason||"Sin motivo indicado").slice(0,500),createdAt:new Date().toISOString(),...extra};d.cases.push(entry);if(d.cases.length>1000)d.cases.splice(0,d.cases.length-1000);return entry;}
@@ -395,6 +397,7 @@ export async function handleModerationSlash(i){
  if(!permission||!has(i,permission)){await i.reply({content:"No tienes el permiso de Discord necesario para esta acción.",flags: MessageFlags.Ephemeral});return true;}
  const d=dataFor(i.guild.id);
  if(sub==="panel"){const auto=getAutoModerationDashboardSettings(i.guild.id);await i.reply({embeds:[securityPanelEmbed(i.guild,d,"actions",auto)],components:securityPanelRows(i.guild.id,i.user.id,"actions",auto),flags: MessageFlags.Ephemeral});return true;}
+ if(sub==="automod"){const auto=getAutoModerationDashboardSettings(i.guild.id);await i.reply({embeds:[securityPanelEmbed(i.guild,d,"automod",auto)],components:securityPanelRows(i.guild.id,i.user.id,"automod",auto),flags: MessageFlags.Ephemeral});return true;}
  const user=i.options.getUser("user"),reason=i.options.getString("reason")||"Sin motivo indicado";
  const reply=async content=>{if(i.deferred||i.replied)await i.editReply({content});else await i.reply({content,flags: MessageFlags.Ephemeral});};
  const target=user?await i.guild.members.fetch(user.id).catch(()=>null):null;
