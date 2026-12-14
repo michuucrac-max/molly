@@ -329,7 +329,7 @@ export const multiServerSlashCommands = [
     .addSubcommand(sub => sub.setName("add").setDescription("Asigna un rol a una persona o a todos los miembros.")
       .addRoleOption(option => option.setName("rol").setDescription("Rol que se asignará.").setRequired(true))
       .addUserOption(option => option.setName("usuario").setDescription("Miembro que recibirá el rol; déjalo vacío para aplicarlo a todos.").setRequired(false)))
-    .addSubcommand(sub => sub.setName("quitar").setDescription("Selecciona roles para retirarlos a una persona o a todos los miembros.")
+    .addSubcommand(sub => sub.setName("remove").setDescription("Selecciona roles para retirarlos a una persona o a todos los miembros.")
       .addUserOption(option => option.setName("usuario").setDescription("Miembro al que se le quitarán los roles; déjalo vacío para aplicarlo a todos.").setRequired(false))),
   new SlashCommandBuilder().setName("anonymous")
     .setDescription("Publica un mensaje anónimo en el canal configurado de este servidor.")
@@ -411,12 +411,12 @@ async function handleRoleManagementCommand(interaction) {
       continue;
     }
     const hasRole = member.roles.cache.has(role.id);
-    if ((action === "añadir" && hasRole) || (action === "quitar" && !hasRole)) {
+    if ((action === "add" && hasRole) || (action === "remove" && !hasRole)) {
       unchanged++;
       continue;
     }
     try {
-      if (action === "añadir") await member.roles.add(role, "Gestión de roles mediante Molly");
+      if (action === "add") await member.roles.add(role, "Gestión de roles mediante Molly");
       else await member.roles.remove(role, "Gestión de roles mediante Molly");
       changed++;
     } catch (error) {
@@ -425,7 +425,7 @@ async function handleRoleManagementCommand(interaction) {
     }
   }
   const scope = targetUser ? "a <@" + targetUser.id + ">" : "a todos los miembros";
-  await interaction.editReply("**Gestión de roles completada**\nAcción: " + (action === "añadir" ? "asignar" : "quitar") +
+  await interaction.editReply("**Gestión de roles completada**\nAcción: " + (action === "add" ? "asignar" : "quitar") +
     "\nRol: <@&" + role.id + ">\nDestino: " + scope +
     "\nModificados: **" + changed + "** · Sin cambios: **" + unchanged + "** · Omitidos por jerarquía: **" + skipped + "** · Errores: **" + failed + "**");
 }
