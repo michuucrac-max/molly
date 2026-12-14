@@ -1,4 +1,8 @@
 {
+  "0.43.73": {
+    "title": "La memoria de los kitsune",
+    "description": "• El diario de Molly cuenta una nueva historia de supervivencia: los kitsune que una vez fueron venerados, la persecución de la Inquisición y las familias que defendieron sus refugios.\\n• Se añadieron nuevas páginas fechadas y recuerdos ocultos que amplían el misterio de los supervivientes.\\n• /apply reúne crear, configurar, editar, publicar, revisar y eliminar formularios; /apply configure permite elegir canal de publicación, canal privado de respuestas y modalidad.\\n• /configure concentra los bloques interactivos de comunidad, seguridad, progreso, roles, soporte, economía, servidor, herramientas y entretenimiento. Los ajustes de roles y alianzas dejan de duplicar accesos fuera de ese panel."
+  },
   "0.43.72": {
     "title": "Formularios centralizados en /apply",
     "description": "• Los formularios se administran desde un único comando: /apply create, /apply configure, /apply edit, /apply publish, /apply review y /apply delete.\\n• /apply configure reúne el canal de publicación, el canal privado de respuestas y la modalidad Discord, web o ambas.\\n• /community queda reservado para probar eventos de la comunidad."
