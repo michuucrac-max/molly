@@ -24,6 +24,11 @@ function normalize(value){return String(value||"").normalize("NFD").replace(/[\u
 export const communityAutomationSlashCommands=[
  new SlashCommandBuilder().setName("automessage").setDescription("Configure automatic replies by channel.").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
   .addSubcommand(s=>s.setName("add").setDescription("Create a phrase-based reply.").addChannelOption(o=>o.setName("channel").setDescription("Channel where the phrase will be detected.").addChannelTypes(0).setRequired(true)).addStringOption(o=>o.setName("phrase").setDescription("Phrase or word for Molly to detect.").setMaxLength(100).setRequired(true)).addStringOption(o=>o.setName("response").setDescription("Custom reply; supports {user}, {server} and {role}.").setMaxLength(1600).setRequired(true)).addRoleOption(o=>o.setName("role").setDescription("Role Molly will mention.").setRequired(false)))
+  .addSubcommand(s=>s.setName("edit").setDescription("Edit an existing automatic reply without deleting its rule.")
+    .addChannelOption(o=>o.setName("channel").setDescription("Channel where the rule is configured.").addChannelTypes(0).setRequired(true))
+    .addStringOption(o=>o.setName("phrase").setDescription("Current phrase that triggers the reply.").setMaxLength(100).setRequired(true))
+    .addStringOption(o=>o.setName("response").setDescription("New reply; supports {user}, {server} and {role}.").setMaxLength(1600).setRequired(true))
+    .addRoleOption(o=>o.setName("role").setDescription("Role Molly will mention; omit to remove the current mention.")))
   .addSubcommand(s=>s.setName("remove").setDescription("Remove a reply.").addStringOption(o=>o.setName("phrase").setDescription("Configured phrase.").setMaxLength(100).setRequired(true)))
   .addSubcommand(s=>s.setName("list").setDescription("View configured replies."))
 ].map(x=>x.toJSON());
@@ -38,6 +43,14 @@ export async function handleCommunityAutomationSlash(i){
   const old=d.autoMessages.find(x=>x.channelId===ch.id&&normalize(x.trigger)===key);
   if(old){old.response=response;old.roleId=role?.id||null;}else d.autoMessages.push({id:Date.now().toString(36),channelId:ch.id,trigger,response,roleId:role?.id||null});
   await save();await i.reply({content:"✅ Respuesta configurada en "+ch+" para **"+trigger+"**"+(role?" · Rol: "+role:"")+".",ephemeral:true});
+ }else if(sub==="edit"){
+  const channel=i.options.getChannel("channel",true),trigger=normalize(i.options.getString("phrase",true));
+  const existing=d.autoMessages.find(x=>x.channelId===channel.id&&normalize(x.trigger)===trigger);
+  if(!existing){await i.reply({content:"No encontré esa regla en el canal seleccionado. Usa /automessage list para revisar las reglas guardadas.",ephemeral:true});return true;}
+  const response=clean(i.options.getString("response",true),1600),role=i.options.getRole("role");
+  if(!response){await i.reply({content:"La respuesta no puede quedar vacía.",ephemeral:true});return true;}
+  existing.response=response;existing.roleId=role?.id||null;existing.updatedAt=Date.now();await save();
+  await i.reply({content:"✅ Respuesta automática actualizada para **"+existing.trigger+"** en "+channel+".",ephemeral:true});
  }else if(sub==="remove"){
   const trigger=normalize(i.options.getString("phrase",true)),before=d.autoMessages.length;
   d.autoMessages=d.autoMessages.filter(x=>normalize(x.trigger)!==trigger);await save();
