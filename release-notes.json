@@ -862,6 +862,6 @@
   },
   "0.43.61": {
     "title": "Rankup manual y comandos restaurados",
-    "description": "• El sistema de niveles queda desactivado por defecto y se activa de forma independiente en cada servidor con /rankup enable. /rankup disable lo pausa sin borrar niveles, XP, canales ni recompensas.\n• Mientras está desactivado, Molly no acumula XP por mensajes, voz ni recompensas diarias.\n• Se incorpora /rank para consultar tu rango o el de otro miembro y se restaura /leaderboard.\n• Se recuperan /alliances, /race, /anonymous, /suggestion y /social-config, además de los comandos funcionales /automod y /server-info.\n• El control anterior de desactivar rankup ahora conserva toda su configuración."
+    "description": "• El sistema de niveles queda desactivado por defecto y se activa de forma independiente en cada servidor con /rankup enable. /rankup disable lo pausa sin borrar niveles, XP, canales ni recompensas.\n• Mientras está desactivado, Molly no acumula XP por mensajes, voz ni recompensas diarias.\n• Se incorpora /rank para consultar tu rango o el de otro miembro y se restaura /leaderboard.\n• Se recuperan /alliances, /race, /anonymous, /suggestion y /social-config, además de los comandos funcionales /automod y /server-info.\n• El control anterior de desactivar rankup ahora conserva toda su configuración.\n• Los nombres de todos los comandos Slash se conservan en inglés; sus descripciones, opciones y respuestas se muestran en español."
   }
 }
