@@ -1,7 +1,7 @@
 {
   "0.43.55": {
-    "title": "El observatorio kitsune: voces juveniles e interacciones globales",
-    "description": "• El TTS incorpora presets de tono juvenil niño y niña, además de las voces femenina, masculina y grave.\n• /tts info y m;tts sin subcomando muestran la guía completa de opciones, con equivalencias Slash y de prefijo.\n• Las voces juveniles usan ajustes de tono sobre voces neuronales existentes; no se presentan como modelos infantiles independientes.\n• Se refuerza la verificación del registro global de Discord para garantizar que el catálogo de interacciones siga publicado con sus nombres en inglés y sin duplicados por servidor.\n• La presencia, la guía, las respuestas sociales y los pies de los embeds adoptan el lore del observatorio kitsune, las estrellas y las fases de la luna."
+    "title": "Voces juveniles y comandos globales",
+    "description": "• El TTS incorpora presets de tono juvenil niño y niña, además de las voces femenina, masculina y grave.\\n• /tts info y m;tts sin subcomando muestran la guía completa de opciones, con equivalencias Slash y de prefijo.\\n• Las voces juveniles usan ajustes de tono sobre voces neuronales existentes; no son modelos infantiles independientes.\\n• Se refuerza la verificación del registro global para conservar las interacciones con sus nombres en inglés y evitar duplicados por servidor.\\n\\nUna pista extra: «No tengo luz propia, pero brillo en la noche. Cambio de forma sin abandonar el cielo y siempre vuelvo a empezar. ¿Qué soy?»"
   },
   "0.43.54": {
     "title": "Codificador Opus instalado para TTS",
