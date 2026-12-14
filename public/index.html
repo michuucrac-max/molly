@@ -228,6 +228,26 @@
 html,html[data-background]{min-height:100%;background-color:#10091e!important;background-image:linear-gradient(180deg,rgba(11,7,19,.28),rgba(11,7,19,.50)),url("/assets/molly-observatory-background.svg")!important;background-position:center center!important;background-size:cover!important;background-attachment:fixed!important;background-repeat:no-repeat!important}
 body{min-height:100vh;background:transparent!important}
 </style>
+<style id="molly-memory-diary-style">
+.memory-fragment{width:min(460px,100%);margin-top:16px;padding:13px 16px;border:1px solid #ffffff16;border-left:2px solid #c49abd;border-radius:11px;background:#201d26}
+.memory-fragment-label{color:#c49abd;font-size:.64rem;font-weight:900;letter-spacing:.13em}
+.memory-fragment p{margin:8px 0 10px;color:#d8cfdd;font-size:.88rem;line-height:1.65;min-height:2.8em}
+.memory-fragment button{border:0;padding:0;background:none;color:#c49abd;font:inherit;font-size:.76rem;font-weight:800;cursor:pointer}
+.dev{cursor:pointer}
+#molly-diary-backdrop{position:fixed;inset:0;z-index:10010;display:grid;place-items:center;padding:18px;background:#07050bd9;backdrop-filter:blur(8px)}
+#molly-diary-backdrop[hidden]{display:none!important}
+#molly-diary-card{width:min(660px,100%);max-height:min(82vh,760px);overflow:auto;padding:clamp(22px,4vw,34px);border:1px solid #c49abd45;border-radius:16px;background:#1d1923;color:#f4edf5;box-shadow:0 24px 80px #000a}
+#molly-diary-kicker{color:#c49abd;font-size:.66rem;font-weight:900;letter-spacing:.15em}
+#molly-diary-title{margin:10px 0 6px;font-size:clamp(1.5rem,4vw,2rem);letter-spacing:-.04em}
+#molly-diary-rule{height:1px;margin:16px 0;background:#ffffff20}
+#molly-diary-entry-title{margin:0 0 12px;color:#e2c9df;font-size:1rem}
+#molly-diary-entry{min-height:150px;color:#c8bfce;line-height:1.9;white-space:pre-line}
+#molly-diary-page{margin-top:16px;color:#90869a;font-size:.72rem}
+#molly-diary-actions{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:18px}
+#molly-diary-actions button{border:1px solid #ffffff20;border-radius:9px;padding:9px 13px;background:#ffffff08;color:#f4edf5;font:inherit;font-size:.82rem;font-weight:750;cursor:pointer}
+#molly-diary-actions button.primary{border-color:#c49abd55;background:#c49abd22}
+@media(max-width:540px){.memory-fragment{margin-top:14px}#molly-diary-card{max-height:88vh}#molly-diary-entry{min-height:180px}}
+</style>
 </head>
 <body>
 <header>
@@ -246,6 +266,11 @@ body{min-height:100vh;background:transparent!important}
  <span class="moon-phase-orb" id="moon-phase-icon" aria-hidden="true">🌔</span>
  <span class="moon-phase-copy"><span class="moon-phase-kicker">REGISTRO LUNAR</span><strong id="moon-phase-name">Calculando fase lunar…</strong><small id="moon-phase-details">Iluminación aproximada</small><small id="moon-phase-age">Fase estimada para hoy</small></span>
 </aside>
+<div class="memory-fragment" aria-live="polite">
+ <div class="memory-fragment-label">FRAGMENTO CONSERVADO</div>
+ <p id="molly-memory-text">A veces recuerdo una puerta que no aparece en ningún mapa.</p>
+ <button type="button" id="molly-memory-next">Otro fragmento</button>
+</div>
       </div>
       <div class="showcase reveal">
         
@@ -299,6 +324,22 @@ body{min-height:100vh;background:transparent!important}
 
   </main>
 <footer><div class="wrap foot"><span>♡ <strong>Molly</strong> · Un mundo mejor para tu comunidad.</span><span><a href="/help">Ayuda</a> · <a href="/donate">Donaciones</a> · <a href="/terms">Términos</a> · <a href="/privacy">Privacidad y cookies</a> · <a href="/privacy#cookies">Cookies</a> · <a href="#novedades" id="molly-open-news">📌 Novedades</a></span><span>© <span id="year"></span> Molly. Hecha con dedicación.</span></div></footer>
+<div id="molly-diary-backdrop" role="dialog" aria-modal="true" aria-labelledby="molly-diary-title" hidden>
+ <section id="molly-diary-card">
+  <div id="molly-diary-kicker">DECRETO DE RESGUARDO · SIN FECHA</div>
+  <h2 id="molly-diary-title">Cuaderno de Molly</h2>
+  <p style="margin:0;color:#a99eae;font-size:.82rem;line-height:1.7">Por decreto, estos fragmentos no se copiarán en la cartelera pública. Se conservarán incluso cuando falten sus fechas.</p>
+  <div id="molly-diary-rule"></div>
+  <h3 id="molly-diary-entry-title"></h3>
+  <p id="molly-diary-entry"></p>
+  <div id="molly-diary-page"></div>
+  <div id="molly-diary-actions">
+   <button type="button" id="molly-diary-prev">Anterior</button>
+   <button type="button" class="primary" id="molly-diary-next">Siguiente</button>
+   <button type="button" id="molly-diary-close">Cerrar</button>
+  </div>
+ </section>
+</div>
 <script>
   document.getElementById("year").textContent = new Date().getFullYear();
 
@@ -335,8 +376,14 @@ body{min-height:100vh;background:transparent!important}
       const response=await fetch("/api/developers",{cache:"no-store"});
       if(!response.ok)throw new Error("No disponible");
       const data=await response.json();root.replaceChildren();
-      for(const dev of data.developers||[]){
-        const card=document.createElement("article");card.className="dev reveal";
+      for(const [index,dev] of (data.developers||[]).entries()){
+        const card=document.createElement("article");card.className="dev reveal";card.tabIndex=0;card.setAttribute("role","button");card.setAttribute("aria-label","Perfil del equipo");
+        const secretKey=String(index)+"|"+String(dev.name||"developer");
+        card.addEventListener("click",()=>{
+          const next=(developerDiaryClicks.get(secretKey)||0)+1;
+          if(next>=10){developerDiaryClicks.set(secretKey,0);openMollyDiary();return;}
+          developerDiaryClicks.set(secretKey,next);
+        });
         const avatar=document.createElement("img");avatar.className="avatar";avatar.alt="";avatar.src=dev.avatar||"https://cdn.discordapp.com/embed/avatars/0.png";
         const info=document.createElement("div");info.style.minWidth="0";
         const name=document.createElement("div");name.className="dev-name";name.textContent=dev.name||"Desarrollador de Molly";
@@ -349,6 +396,56 @@ body{min-height:100vh;background:transparent!important}
     }catch{root.textContent="No se pudo cargar el equipo por el momento.";}
   }
 
+  const mollyMemoryFragments=[
+    "A veces recuerdo una puerta que no aparece en ningún mapa.",
+    "Había una ruta trazada en el margen; alguien la borró con mucho cuidado.",
+    "No sé quién escribió la última página. La tinta todavía parece reciente.",
+    "Cada cierto tiempo, una señal vuelve a ocupar el mismo lugar en el cielo.",
+    "Encontré una palabra que reconozco, aunque nunca recuerdo haberla aprendido.",
+    "Algunas estrellas estaban marcadas como si fueran puntos de partida.",
+    "Hay recuerdos que llegan completos y otros que solo conservan el sonido.",
+    "El mapa termina justo donde empieza la parte que más necesito recordar."
+  ];
+  let previousMemoryIndex=-1;
+  function showMollyMemory(){
+    if(mollyMemoryFragments.length<2)return;
+    let next=Math.floor(Math.random()*mollyMemoryFragments.length);
+    while(next===previousMemoryIndex)next=Math.floor(Math.random()*mollyMemoryFragments.length);
+    previousMemoryIndex=next;
+    document.getElementById("molly-memory-text").textContent=mollyMemoryFragments[next];
+  }
+  document.getElementById("molly-memory-next")?.addEventListener("click",showMollyMemory);
+  showMollyMemory();
+
+  const developerDiaryClicks=new Map();
+  const mollyDiaryEntries=[
+    {title:"Una nota sin fecha",text:"No recuerdo el primer día de este cuaderno. Sus páginas estaban ordenadas antes de que yo supiera que podía leerlas.\n\nEn el margen hay una instrucción breve: conservar lo que regresa, aunque no se sepa de dónde viene."},
+    {title:"El mapa incompleto",text:"Los mapas antiguos no siempre señalaban lugares. Algunos describían caminos que solo podían seguirse cuando ciertas luces coincidían.\n\nHay un trazo que vuelve a aparecer después de cada ciclo. Nunca queda exactamente en el mismo sitio."},
+    {title:"La sala de los ecos",text:"Una sala vacía puede guardar más voces que una habitación llena. En sus paredes se repiten nombres que ya no pertenecen a nadie.\n\nA veces escucho una respuesta antes de formular la pregunta."},
+    {title:"El registro de las mareas",text:"Las anotaciones no estaban separadas por días, sino por cambios. Una marca, una pausa, una nueva marca.\n\nQuien escribió esto parecía confiar más en los ciclos que en los calendarios."},
+    {title:"Lo que no debe borrarse",text:"Hay símbolos que no indican una orden. Son recordatorios para quienes lleguen después: no confundir el silencio con el olvido, ni una ausencia con un final.\n\nDejé esta página abierta porque todavía falta una línea."},
+    {title:"Al margen",text:"No puedo asegurar que estos recuerdos sean míos. Reconozco la letra, la distancia entre las palabras y el modo en que termina cada frase.\n\nEso debería bastar por ahora."}
+  ];
+  let diaryIndex=0;
+  const diaryBackdrop=document.getElementById("molly-diary-backdrop");
+  function renderMollyDiaryPage(){
+    const entry=mollyDiaryEntries[diaryIndex];
+    document.getElementById("molly-diary-entry-title").textContent=entry.title;
+    document.getElementById("molly-diary-entry").textContent=entry.text;
+    document.getElementById("molly-diary-page").textContent="Fragmento "+(diaryIndex+1)+" de "+mollyDiaryEntries.length;
+    document.getElementById("molly-diary-prev").disabled=diaryIndex===0;
+    document.getElementById("molly-diary-next").disabled=diaryIndex===mollyDiaryEntries.length-1;
+  }
+  function openMollyDiary(){
+    diaryIndex=0;renderMollyDiaryPage();diaryBackdrop.hidden=false;
+    document.getElementById("molly-diary-close").focus();
+  }
+  function closeMollyDiary(){diaryBackdrop.hidden=true;}
+  document.getElementById("molly-diary-prev").addEventListener("click",()=>{diaryIndex=Math.max(0,diaryIndex-1);renderMollyDiaryPage();});
+  document.getElementById("molly-diary-next").addEventListener("click",()=>{diaryIndex=Math.min(mollyDiaryEntries.length-1,diaryIndex+1);renderMollyDiaryPage();});
+  document.getElementById("molly-diary-close").addEventListener("click",closeMollyDiary);
+  diaryBackdrop.addEventListener("click",event=>{if(event.target===diaryBackdrop)closeMollyDiary();});
+  document.addEventListener("keydown",event=>{if(diaryBackdrop.hidden)return;if(event.key==="Escape")closeMollyDiary();if(event.key==="ArrowLeft"&&diaryIndex>0){diaryIndex--;renderMollyDiaryPage();}if(event.key==="ArrowRight"&&diaryIndex<mollyDiaryEntries.length-1){diaryIndex++;renderMollyDiaryPage();}});
   let revealObserver;
   function observeReveals(){
     const elements=document.querySelectorAll(".reveal:not(.visible)");
