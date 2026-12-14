@@ -1,12 +1,12 @@
 # Molly
 
-**Versión actual: 0.43.54**
+**Versión actual: 0.43.55**
 
-Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz y la administración del servidor están en español. Los comandos personales están disponibles con prefijo (por defecto `m;`); Las interacciones también se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con el comando Slash `/tts` (enable, disable, language, voice, status y test): Molly pronuncia los mensajes directamente en el canal de voz, sin enviar archivos de audio a canales de texto. Se conservan los comandos con prefijo como compatibilidad. Se conservan los alias en español para los comandos con prefijo.
+Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz y la administración del servidor están en español. Los comandos personales están disponibles con prefijo (por defecto `m;`); Las interacciones se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con `/tts info`, `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`, o con `m;tts` y sus subcomandos. Se conservan los comandos con prefijo como compatibilidad. Se conservan los alias en español para los comandos con prefijo.
 
 ## Comandos personales
 
-- TTS personal: `/tts enable`, `/tts disable`, `/tts language` (idioma), `/tts voice` (voz), `/tts status` y `/tts test`. Molly reproduce la voz dentro del canal de voz y mantiene el audio en memoria; nunca adjunta un archivo a un canal de texto. También se conservan los alias `m;tts`.
+- TTS personal: ejecuta `/tts info` o `m;tts` para abrir la guía. Comandos Slash: `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`; con prefijo: `m;tts enable`, `m;tts disable`, `m;tts idioma es-CO`, `m;tts voz femenina`, `m;tts voz masculina`, `m;tts voz grave`, `m;tts voz niño`, `m;tts voz niña`, `m;tts estado` y `m;tts probar`. Molly reproduce el audio en memoria directamente en el canal de voz, sin adjuntos de texto. Niño y niña son presets de tono juvenil sobre voces neuronales existentes, no modelos infantiles independientes.
 - Interacciones: `/hello`, `/hug`, `/kiss`, `/pat`, `/cry`, `/carry`, `/blush` y las demás acciones del catálogo; también se pueden usar con el prefijo personal `m;`.
 
 ## Administración en Discord
@@ -70,7 +70,7 @@ La experiencia y los niveles son independientes por servidor y usuario. Los ajus
 
 ## TTS personal por usuario
 
-Cada persona gestiona sus propias preferencias, que se guardan globalmente en su cuenta y se aplican en todos los servidores. TTS se configura principalmente con `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`. Se conservan `m;tts` como alias compatibles. Puedes elegir idioma, voz femenina, masculina o grave. Cuando activas `/tts enable` y estás dentro de un canal de voz, Molly se conecta al canal y lee automáticamente tus mensajes de texto normales con el idioma y la voz que elegiste. No necesitas escribir `diga:`. Los comandos no se leen en voz alta. Cada persona controla su propia activación.
+Cada persona gestiona sus propias preferencias, que se guardan globalmente en su cuenta y se aplican en todos los servidores. La identidad de Molly sigue el lore del observatorio kitsune: sus guardianes contemplan las constelaciones y las fases de la luna. TTS se configura principalmente con `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`. Se conservan `m;tts` como alias compatibles. Puedes elegir idioma, voz femenina, masculina o grave. Cuando activas `/tts enable` y estás dentro de un canal de voz, Molly se conecta al canal y lee automáticamente tus mensajes de texto normales con el idioma y la voz que elegiste. No necesitas escribir `diga:`. Los comandos no se leen en voz alta. Cada persona controla su propia activación.
 
 ## Personalización del embed AFK
 
