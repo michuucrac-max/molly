@@ -288,7 +288,7 @@ export async function flushStoredJsonWrites() {
             const tuples = chunk.map(([key, entry], index) => {
                 const base = index * 2;
                 values.push(key, entry.value);
-                return `(${base + 1}, ${base + 2}::jsonb, NOW())`;
+                return `($${base + 1}, $${base + 2}::jsonb, NOW())`;
             });
             await pool.query(
                 `INSERT INTO molly_json_store (store_key, value, updated_at)
