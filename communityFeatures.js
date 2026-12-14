@@ -2551,7 +2551,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
   const groups = {
     general: [["dashboard","/dashboard"]],
     server: [["register","/register"],["bump","/bump"],["bump-reminder","m;bump-reminder"]],
-    xp: [["rankup","/rankup"],["rankupdisable","Desactivar anuncios de nivel"],["rewards","Añadir rol de recompensa"],["rewardremove","Eliminar rol de recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador de XP"],["recover","Importar niveles anteriores"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["tip","m;tip"]],
+    xp: [["rankup","/rankup"],["rankupdisable","Desactivar sistema de niveles"],["rewards","Añadir rol de recompensa"],["rewardremove","Eliminar rol de recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador de XP"],["recover","Importar niveles anteriores"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["tip","m;tip"]],
     community: [["alliances","Sistema de alianzas"],["apply","/apply"],["invites","/invites configure"]],
     security: [["security_center","Acciones administrativas y seguridad"]],
     tools: [["autoreact","Autorreacciones"],["placeholders","Placeholders"],["upload-file","/upload-file"],["voice","/voice"]],
@@ -4982,7 +4982,7 @@ export async function handleDashboardInteraction(interaction) {
     const instantActions={rankupdisable:"rankupDisable",multiplierOff:"multiplierOff",interactionlist:"interactionList"};
     if(instantActions[command]){
       const action=instantActions[command],guildId=interaction.guild.id;
-      if(action==="rankupDisable"){config.rankup ||= {};delete config.rankup[guildId];saveConfig();await interaction.reply({content:"Anuncios de rankup desactivados. Las recompensas siguen activas.",ephemeral:true});return true;}
+      if(action==="rankupDisable"){config.rankup ||= {};config.rankup[guildId] ||= {};config.rankup[guildId].enabled=false;saveConfig();await flushCommunityStorage();await interaction.reply({content:"Sistema de niveles desactivado. Se conservan el canal, las recompensas, los niveles y la experiencia guardada.",ephemeral:true});return true;}
       if(action==="multiplierOff"){config.xpSettings ||= {};config.xpSettings[guildId]={multiplier:1,multiplierExpiresAt:0};saveConfig();await interaction.reply({content:"Multiplicador desactivado; XP vuelve a x1.",ephemeral:true});return true;}
       const rules=config.interactionRoles?.[guildId]||[];await interaction.reply({content:rules.length?rules.map(x=>"<#"+x.channelId+"> · "+x.messageId+" · "+x.emoji+" → <@&"+x.roleId+">").join("\n"):"No hay interaction roles configurados.",ephemeral:true});return true;
     }
