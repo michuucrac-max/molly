@@ -48,12 +48,6 @@ const safe=(s,n=1000)=>String(s||"").slice(0,n);
 function fill(template,member,inviter,invite,stats){return String(template||"").replace(/\{(member|username|userId|server|inviter|inviterId|inviteCode|inviteUses|inviterInvites|joins|leaves)\}/gi,(m,k)=>({member:"<@"+member.id+">",username:member.user.username,userId:member.id,server:member.guild.name,inviter:inviter?"<@"+inviter.id+">":"Desconocido",inviterId:inviter?.id||"desconocido",inviteCode:invite?.code||"desconocido",inviteUses:String(invite?.uses??"—"),inviterInvites:String(stats?.uses||0),joins:String(stats?.joins||0),leaves:String(stats?.leaves||0)})[k]??m);}
 const inviteCache=new Map();
 export const engagementSlashCommands=[
- new SlashCommandBuilder().setName("apply").setDescription("Manage server application forms.")
-  .addSubcommand(s=>s.setName("create").setDescription("Create a new form."))
-  .addSubcommand(s=>s.setName("edit").setDescription("Open the form editor.").addStringOption(o=>o.setName("form").setDescription("Form ID.").setRequired(false)))
-  .addSubcommand(s=>s.setName("publish").setDescription("Publish a form.").addStringOption(o=>o.setName("form").setDescription("Form ID.").setRequired(false)))
-  .addSubcommand(s=>s.setName("review").setDescription("Review form responses.").addStringOption(o=>o.setName("form").setDescription("Form ID.").setRequired(false)))
-  .addSubcommand(s=>s.setName("delete").setDescription("Delete a form.").addStringOption(o=>o.setName("form").setDescription("Form ID.").setRequired(true))),
  new SlashCommandBuilder().setName("invites").setDescription("Configure invite tracking and view join and leave statistics.")
   .addSubcommand(s=>s.setName("configure").setDescription("Choose the log channel, customise messages and enable or pause tracking.").addChannelOption(o=>o.setName("channel").setDescription("Log channel; leave empty to keep the current one.").addChannelTypes(ChannelType.GuildText).setRequired(false)).addStringOption(o=>o.setName("join_message").setDescription("Join message; placeholders are supported.").setMaxLength(1500).setRequired(false)).addStringOption(o=>o.setName("leave_message").setDescription("Leave message; placeholders are supported.").setMaxLength(1500).setRequired(false)).addBooleanOption(o=>o.setName("enable").setDescription("Enable invite tracking.").setRequired(false)))
   .addSubcommand(s=>s.setName("status").setDescription("View joins, leaves and statistics attributed to each invite."))
@@ -202,10 +196,10 @@ export async function handleEngagementInteraction(i){
    save();await i.reply({content:"✅ Configuración de invitaciones guardada. Estado: **"+(d.invites.enabled?"Activado":"Desactivado")+"**. Puedes omitir el canal en futuras ediciones para conservarlo.",ephemeral:true});return true;
   }
  }
- if(i.isChatInputCommand()&&["apply","invites"].includes(i.commandName)){
+ if(i.isChatInputCommand()&&(["apply","invites"].includes(i.commandName)||(i.commandName==="community"&&i.options.getSubcommandGroup(false)==="apply"))){
   if(!i.guild){await i.reply({content:"Usá este comando dentro de un servidor.",ephemeral:true});return true;}
   const d=guildData(i.guild.id),sub=i.options.getSubcommand();
-  if(i.commandName==="apply"){
+  if(i.commandName==="apply"||(i.commandName==="community"&&i.options.getSubcommandGroup(false)==="apply")){
    if(!admin(i)){await i.reply({content:at(i.guild.id,"needAdmin"),ephemeral:true});return true;}
    if(sub==="create"){const form=createWebApplicationForm(i.guild.id,i.user.id);d.activeApplicationId=form.id;d.application=getApplication(i.guild.id,form.id);await i.reply({content:"Formulario creado. ID: "+form.id+" · Editalo desde /dashboard → Comunidad → Formularios.",ephemeral:true});return true;}
    if(sub==="edit"){const formId=i.options.getString("form");await openApplicationEditor(i,formId);return true;}
