@@ -23,6 +23,7 @@ import express from "express";
 import { normalizeSpanishCommandInteraction, normalizePrefixCommandName, normalizePrefixArguments } from "./spanishCommands.js";
 import { mountWebPortal, recordServerBump, recordServerMetric, recordServerRegistration, recordWebsiteVisit } from "./webPortal.js";
 import { closeDatabase } from "./database.js";
+import { initializeCommandStats, recordCommandExecution, flushCommandStats } from "./commandStats.js";
 import { flushSocialStorage } from "./socialFeatures.js";
 import { flushLogicStorage } from "./logic.js";
 import { flushEmbedStorage } from "./embedStorage.js";
@@ -95,7 +96,7 @@ import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServe
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-0.43.55-kitsune-lunar-tts-global-interactions";
+const BUILD_MARKER = "molly-0.43.56-command-usage-english-names";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set([...interactionSlashCommands, ...ttsSlashCommands].map(command => String(command.name).toLowerCase()));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -443,6 +444,7 @@ client.once(
     Events.ClientReady,
     async readyClient => { // Initialize persistent PostgreSQL storage before starting feature services.
         await initializeDatabase();
+        await initializeCommandStats().catch(error => console.error("[MOLLY][COMMAND-STATS] No se pudieron cargar los contadores:", error.message));
         // Reload the status catalogue after PostgreSQL is ready so the versioned cosmic catalogue replaces older stored rotations.
         statusConfig = await loadStatus();
         await initializeRaceStorage().catch(error => console.error("[MOLLY][RACES] No se pudo inicializar el almacenamiento:", error.message));
@@ -560,6 +562,7 @@ client.on(
                 const ttsParts = message.content.slice(ttsPrefix.length).trim().split(/\\s+/);
                 const ttsCommand = normalizePrefixCommandName(ttsParts.shift()?.toLowerCase());
                 if (ttsCommand === "tts") {
+                    recordCommandExecution(message.guild?.id || null, ttsCommand, "prefix");
                     const ttsArgs = normalizePrefixArguments(ttsCommand, ttsParts);
                     try {
                         await handleTtsPrefix(message, ttsCommand, ttsArgs);
@@ -608,6 +611,7 @@ client.on(
             const activePrefix = getGuildPrefix(message.guild.id);
             const prefixParts = message.content.startsWith(activePrefix) ? message.content.slice(activePrefix.length).trim().split(/\s+/) : [];
             const prefixCommand = normalizePrefixCommandName(prefixParts[0]?.toLowerCase() || "");
+            if (prefixCommand) recordCommandExecution(message.guild.id, prefixCommand, "prefix");
 
             if (["mod","automod"].includes(prefixCommand)) {
                 await message.reply("La configuración de Molly se administra con **/ajustes-moderacion** o **/ajustes-seguridad**.").catch(()=>{});
@@ -696,6 +700,7 @@ client.on(
         const args = normalizePrefixArguments(commandName, parts);
 
         if (!commandName) return;
+        if (!message.guild) recordCommandExecution(null, commandName, "prefix");
         try {
             if (await handleTtsPrefix(message, commandName, args)) return;
             if (await handleMultiServerPrefix(message, commandName, args)) return;
@@ -824,6 +829,7 @@ client.on(
 
         try {
             if (interaction.isChatInputCommand() || interaction.isAutocomplete()) normalizeSpanishCommandInteraction(interaction);
+            if (interaction.isChatInputCommand()) recordCommandExecution(interaction.guildId || null, interaction.commandName, "slash");
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_mod") { await openModerationPanel(interaction); return; }
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_embed") { await openEmbedBuilderFromDashboard(interaction); return; }
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_counters") { await openServerToolsDashboardPanel(interaction, "counters"); return; }
@@ -1025,7 +1031,8 @@ async function gracefulShutdown(signal) {
         ["embeds guardados", flushEmbedStorage],
         ["actividad de comunidad", flushEngagementStorage],
         ["configuración y estado de comunidad", flushCommunityStorage],
-        ["tickets", flushTicketStorage]
+        ["tickets", flushTicketStorage],
+        ["contadores de comandos", flushCommandStats]
     ];
 
     const results = await Promise.allSettled(
