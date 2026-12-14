@@ -220,7 +220,7 @@ export async function handleEngagementInteraction(i){
    if(!d.invites.channelId){await i.reply({content:"Selecciona el canal de registros la primera vez que configures las invitaciones.",ephemeral:true});return true;}
    if(i.options.getString("join_message")!==null)d.invites.joinMessage=i.options.getString("join_message");
    if(i.options.getString("leave_message")!==null)d.invites.leaveMessage=i.options.getString("leave_message");
-   const active=i.options.getBoolean("enable");if(active!==null)d.invites.enabled=active;else d.invites.enabled=true;
+   const active=i.options.getBoolean("enable");if(active!==null)d.invites.enabled=active;else if(typeof d.invites.enabled!=="boolean")d.invites.enabled=true;
    save();await i.reply({content:"✅ Seguimiento de invitaciones "+(d.invites.enabled?"activado":"desactivado")+". Placeholders: {member}, {username}, {userId}, {server}, {inviter}, {inviterId}, {inviteCode}, {inviteUses}, {inviterInvites}, {joins}, {leaves}.",ephemeral:true});return true;
   }
   const stats=Object.entries(d.invites.inviterStats).sort((a,b)=>(b[1].joins||0)-(a[1].joins||0)).slice(0,10);
