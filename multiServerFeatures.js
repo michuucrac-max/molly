@@ -237,7 +237,7 @@ async function handleRoleManagementCommand(interaction) {
   const action = interaction.options.getSubcommand();
   const targetUser = interaction.options.getUser("usuario");
   const guild = interaction.guild;
-  if (action === "quitar") {
+  if (action === "remove") {
     const customId = "molly_roles_remove:" + (targetUser?.id || "all");
     const selector = new RoleSelectMenuBuilder().setCustomId(customId)
       .setPlaceholder("Seleccioná uno o varios roles para quitar")
