@@ -55,7 +55,7 @@ export const engagementSlashCommands=[
   .addSubcommand(s=>s.setName("review").setDescription("Review form responses.").addStringOption(o=>o.setName("form").setDescription("Form ID.").setRequired(false)))
   .addSubcommand(s=>s.setName("delete").setDescription("Delete a form.").addStringOption(o=>o.setName("form").setDescription("Form ID.").setRequired(true))),
  new SlashCommandBuilder().setName("invites").setDescription("Configure invite tracking and view join and leave statistics.")
-  .addSubcommand(s=>s.setName("configure").setDescription("Choose the log channel, customise messages and enable or pause tracking.").addChannelOption(o=>o.setName("channel").setDescription("Log channel.").addChannelTypes(ChannelType.GuildText).setRequired(true)).addStringOption(o=>o.setName("join_message").setDescription("Join message; placeholders are supported.").setMaxLength(1500).setRequired(false)).addStringOption(o=>o.setName("leave_message").setDescription("Leave message; placeholders are supported.").setMaxLength(1500).setRequired(false)).addBooleanOption(o=>o.setName("enable").setDescription("Enable invite tracking.").setRequired(false)))
+  .addSubcommand(s=>s.setName("configure").setDescription("Choose the log channel, customise messages and enable or pause tracking.").addChannelOption(o=>o.setName("channel").setDescription("Log channel; leave empty to keep the current one.").addChannelTypes(ChannelType.GuildText).setRequired(false)).addStringOption(o=>o.setName("join_message").setDescription("Join message; placeholders are supported.").setMaxLength(1500).setRequired(false)).addStringOption(o=>o.setName("leave_message").setDescription("Leave message; placeholders are supported.").setMaxLength(1500).setRequired(false)).addBooleanOption(o=>o.setName("enable").setDescription("Enable invite tracking.").setRequired(false)))
   .addSubcommand(s=>s.setName("status").setDescription("View joins, leaves and statistics attributed to each invite."))
 ].map(x=>x.toJSON());
 
@@ -181,6 +181,27 @@ async function openApplicationEditor(i,formId){
  await i.reply({...editorPayload(app,i.guild.id),ephemeral:true});
 }
 export async function handleEngagementInteraction(i){
+ if(i.isChatInputCommand()&&i.commandName==="configure"){
+  const section=i.options.getSubcommand(false);
+  if(section==="forms"){
+   if(!i.guild||!admin(i)){await i.reply({content:"Necesitas Administrar servidor para editar los formularios.",ephemeral:true});return true;}
+   const d=guildData(i.guild.id);
+   let form=d.application||d.applications?.[0]||null;
+   if(!form){form=createWebApplicationForm(i.guild.id,i.user.id);d.activeApplicationId=form.id;d.application=form;}
+   await openApplicationEditor(i,form.id);
+   return true;
+  }
+  if(section==="invitations"){
+   if(!i.guild||!admin(i)){await i.reply({content:"Necesitas Administrar servidor para configurar las invitaciones.",ephemeral:true});return true;}
+   const d=guildData(i.guild.id),channel=i.options.getChannel("channel");
+   if(channel)d.invites.channelId=channel.id;
+   if(!d.invites.channelId){await i.reply({content:"Selecciona un canal con /configure invitations para iniciar el seguimiento.",ephemeral:true});return true;}
+   if(i.options.getString("join_message")!==null)d.invites.joinMessage=i.options.getString("join_message");
+   if(i.options.getString("leave_message")!==null)d.invites.leaveMessage=i.options.getString("leave_message");
+   const enabled=i.options.getBoolean("enable");if(enabled!==null)d.invites.enabled=enabled;
+   save();await i.reply({content:"✅ Configuración de invitaciones guardada. Estado: **"+(d.invites.enabled?"Activado":"Desactivado")+"**. Puedes omitir el canal en futuras ediciones para conservarlo.",ephemeral:true});return true;
+  }
+ }
  if(i.isChatInputCommand()&&["apply","invites"].includes(i.commandName)){
   if(!i.guild){await i.reply({content:"Usá este comando dentro de un servidor.",ephemeral:true});return true;}
   const d=guildData(i.guild.id),sub=i.options.getSubcommand();
@@ -194,7 +215,9 @@ export async function handleEngagementInteraction(i){
   }
   if(sub==="configure"){
    if(!admin(i)){await i.reply({content:"Necesitás Gestionar servidor.",ephemeral:true});return true;}
-   d.invites.channelId=i.options.getChannel("channel",true).id;
+   const channel=i.options.getChannel("channel");
+   if(channel)d.invites.channelId=channel.id;
+   if(!d.invites.channelId){await i.reply({content:"Selecciona el canal de registros la primera vez que configures las invitaciones.",ephemeral:true});return true;}
    if(i.options.getString("join_message")!==null)d.invites.joinMessage=i.options.getString("join_message");
    if(i.options.getString("leave_message")!==null)d.invites.leaveMessage=i.options.getString("leave_message");
    const active=i.options.getBoolean("enable");if(active!==null)d.invites.enabled=active;else d.invites.enabled=true;
