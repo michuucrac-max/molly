@@ -224,7 +224,7 @@ const PREFIX_COMMAND_NAMES_ES = {
   "dar-mano":"handshake", "chocar-punos":"fistbump", "rozar-nariz":"nuzzle",
   "hacer-puchero":"pout", asentir:"nod", aplaudir:"clap", alegrarse:"happy",
   confundirse:"confused", asustarse:"scared", dormir:"sleep", acurrucarse:"cuddle",
-  "destacar-servidor":"bump", "recordatorio-bump":"recordatorio", "bump-reminder":"recordatorio", "recompensa-monedas":"coin-daily", "clasificacion-economia":"coin-leaderboard",
+  "destacar-servidor":"bump", "recordatorio-bump":"bump-reminder", recordatorio:"bump-reminder", "bump-reminder":"bump-reminder", "recompensa-monedas":"coin-daily", "clasificacion-economia":"coin-leaderboard",
   voz:"voice", volver:"back", "info-servidor":"server-info", "ajustes-embed-afk":"afk-embed", "mision":"crime", "travesura":"prank", "encargo":"courier", "boveda":"vault", "museo":"museum"
 };
 
