@@ -881,21 +881,6 @@ export async function handleMultiServerInteraction(interaction) {
       await interaction.reply({ ...panelPayload(interaction.guild.id), ephemeral: true });
       return true;
     }
-    if (interaction.commandName === "role") {
-      if (!interaction.guild) {
-        await interaction.reply({ content: "Este comando solo funciona dentro de un servidor.", ephemeral: true });
-        return true;
-      }
-      const canManageRoles = interaction.memberPermissions?.has(PermissionFlagsBits.ManageRoles) ||
-        interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) ||
-        interaction.guild.ownerId === interaction.user.id;
-      if (!canManageRoles) {
-        await interaction.reply({ content: "Necesitás el permiso Gestionar roles para abrir esta configuración.", ephemeral: true });
-        return true;
-      }
-      await interaction.reply({ ...panelPayload(interaction.guild.id, "roles"), ephemeral: true });
-      return true;
-    }
     if (interaction.commandName === "anonymous") {
       if (!interaction.guild) {
         await interaction.reply({ content: "Este comando solo funciona dentro de un servidor.", ephemeral: true });
