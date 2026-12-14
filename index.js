@@ -21,7 +21,7 @@ import {
 
 import express from "express";
 import { normalizeSpanishCommandInteraction, normalizePrefixCommandName, normalizePrefixArguments } from "./spanishCommands.js";
-import { mountWebPortal, recordServerBump, recordServerMetric, recordServerRegistration, recordWebsiteVisit } from "./webPortal.js";
+import { mountWebPortal, recordServerBump, recordServerMetric, recordServerRegistration, recordWebsiteVisit, flushWebMetrics } from "./webPortal.js";
 import { closeDatabase } from "./database.js";
 import { initializeCommandStats, recordCommandExecution, flushCommandStats } from "./commandStats.js";
 import { flushSocialStorage } from "./socialFeatures.js";
@@ -1035,7 +1035,8 @@ async function gracefulShutdown(signal) {
         ["actividad de comunidad", flushEngagementStorage],
         ["configuración y estado de comunidad", flushCommunityStorage],
         ["tickets", flushTicketStorage],
-        ["contadores de comandos", flushCommandStats]
+        ["contadores de comandos", flushCommandStats],
+        ["métricas de la web y servidores", flushWebMetrics]
     ];
 
     const results = await Promise.allSettled(
