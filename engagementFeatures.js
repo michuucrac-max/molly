@@ -49,14 +49,14 @@ function fill(template,member,inviter,invite,stats){return String(template||"").
 const inviteCache=new Map();
 export const engagementSlashCommands=[
  new SlashCommandBuilder().setName("apply").setDescription("Create and manage application forms for this server.")
-  .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild|PermissionFlagsBits.ManageMessages|PermissionFlagsBits.ManageRoles|PermissionFlagsBits.ModerateMembers)
+  .setDefaultMemberPermissions(null)
   .addSubcommand(s=>s.setName("create").setDescription("Create a new application form."))
   .addSubcommand(s=>s.setName("configure").setDescription("Set the form channels and response method.")
    .addStringOption(o=>o.setName("form").setDescription("Form ID; leave empty to use the active form.").setRequired(false))
    .addChannelOption(o=>o.setName("channel").setDescription("Channel where the form panel will be published.").addChannelTypes(ChannelType.GuildText).setRequired(false))
    .addChannelOption(o=>o.setName("response_channel").setDescription("Private channel for submitted responses.").addChannelTypes(ChannelType.GuildText).setRequired(false))
    .addStringOption(o=>o.setName("mode").setDescription("How members can complete the form.")
-    .addChoices({name:"Discord",value:"discord"},{name:"Web",value:"web"},{name:"Discord and web",value:"both"}).setRequired(false)))
+    .addChoices({name:"Discord",value:"discord"},{name:"Web",value:"web"},{name:"Discord y web",value:"both"}).setRequired(false)))
   .addSubcommand(s=>s.setName("edit").setDescription("Open the interactive form editor.")
    .addStringOption(o=>o.setName("form").setDescription("Form ID; leave empty to use the active form.").setRequired(false)))
   .addSubcommand(s=>s.setName("publish").setDescription("Publish the selected form.")
