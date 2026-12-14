@@ -176,8 +176,7 @@ function securityPanelRows(guildId,userId,view="actions",auto=null){
  return [navigation,
   new ActionRowBuilder().addComponents(actionButton("warn","Advertir"),actionButton("timeout","Timeout"),actionButton("untimeout","Quitar timeout"),actionButton("kick","Expulsar",ButtonStyle.Danger),actionButton("ban","Banear",ButtonStyle.Danger)),
   new ActionRowBuilder().addComponents(actionButton("unban","Desbanear"),actionButton("warnings","Ver advertencias"),actionButton("clear-warnings","Limpiar advertencias"),actionButton("purge","Limpiar mensajes",ButtonStyle.Danger),actionButton("slowmode","Modo lento")),
-  new ActionRowBuilder().addComponents(actionButton("lock","Bloquear canal"),actionButton("unlock","Desbloquear canal"),actionButton("nick","Cambiar apodo"),actionButton("reset-nick","Quitar apodo"),actionButton("role-add","Asignar rol")),
-  new ActionRowBuilder().addComponents(actionButton("role-remove","Retirar rol"),actionButton("case","Consultar caso"))
+  new ActionRowBuilder().addComponents(actionButton("lock","Bloquear canal"),actionButton("unlock","Desbloquear canal"),actionButton("nick","Cambiar apodo"),actionButton("reset-nick","Quitar apodo"),actionButton("case","Consultar caso"))
  ];
 }
 export async function openModerationPanel(interaction){
