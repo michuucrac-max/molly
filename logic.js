@@ -1487,7 +1487,7 @@ export async function handleCommand(
                 { name: "{targetName}", value: "Nombre del usuario objetivo", inline: true }
             )
             .setColor(0xE8A8D8)
-            .setFooter({ text: "Molly • Ayuda de configuración" });
+            .setFooter({ text: "Molly • Ayuda de configuración · Observatorio kitsune" });
         await message.reply({ embeds: [embed] });
         return;
     }
@@ -1586,7 +1586,7 @@ export async function handleSlashCommand(interaction) {
                 { name: "Miembros · bienvenida y despedida", value: "`{member}` o `{user}` · Mención del miembro\n`{username}` · Nombre de usuario\n`{userId}` · ID del miembro\n`{avatar}` o `{user.image}` · URL del avatar del miembro (miniatura dinámica)\n`{role}` o `@(rol)` · Mención del rol configurado", inline: false },
                 { name: "XP y rangos", value: "`{level}` · Nivel alcanzado\n`{xp}` · XP actual\n`{nextLevel}` · XP restante o referencia al siguiente nivel", inline: false },
                 { name: "Tickets · embeds del ticket", value: "`{ticketNumber}` · Número del ticket\n`{ticketType}` · Tipo de solicitud\n`{ticketDescription}` · Descripción enviada por el usuario", inline: false }
-            ).setColor(0xE8A8D8).setFooter({ text: "Molly • Usa las variables solo en los sistemas compatibles" });
+            ).setColor(0xE8A8D8).setFooter({ text: "Molly • Usa las variables solo en los sistemas compatibles · Observatorio kitsune" });
         await interaction.reply({ embeds: [embed], ephemeral: interaction.context !== 1 });
         return true;
     }
@@ -1687,7 +1687,7 @@ ${installUrl}
                 "",
                 "Las funciones sociales también están disponibles en la web de Molly."
             ].join("\n"))
-            .setFooter({text:"Molly · Social"});
+            .setFooter({text:"Molly · Social · Observatorio kitsune"});
         const row = new ActionRowBuilder().addComponents(
             new ButtonBuilder().setLabel("Abrir Social en la web").setStyle(ButtonStyle.Link).setURL("https://molly.go.altare.global/social")
         );
