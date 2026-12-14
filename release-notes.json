@@ -1,4 +1,8 @@
 {
+  "0.43.55": {
+    "title": "El observatorio kitsune: voces juveniles e interacciones globales",
+    "description": "• El TTS incorpora presets de tono juvenil niño y niña, además de las voces femenina, masculina y grave.\n• /tts info y m;tts sin subcomando muestran la guía completa de opciones, con equivalencias Slash y de prefijo.\n• Las voces juveniles usan ajustes de tono sobre voces neuronales existentes; no se presentan como modelos infantiles independientes.\n• Se refuerza la verificación del registro global de Discord para garantizar que el catálogo de interacciones siga publicado con sus nombres en inglés y sin duplicados por servidor.\n• La presencia, la guía, las respuestas sociales y los pies de los embeds adoptan el lore del observatorio kitsune, las estrellas y las fases de la luna."
+  },
   "0.43.54": {
     "title": "Codificador Opus instalado para TTS",
     "description": "• Se añade opusscript como dependencia para que prism-media pueda codificar audio Opus en servidores sin módulos nativos instalados.\n• Se corrige el error de reproducción por ausencia de @discordjs/opus, node-opus y opusscript.\n• El audio TTS continúa generándose en memoria y reproduciéndose directamente en el canal de voz, sin adjuntos en canales de texto."
@@ -835,9 +839,5 @@
   "0.43.52": {
     "title": "Fondo de observatorio en la portada e interacciones simplificadas",
     "description": "• La página de inicio fuerza el fondo global del observatorio y actualiza la caché de estilos para mostrarlo correctamente.\\n• Se reemplaza /wave y los saludos redundantes /salute y /welcome por un único comando /hello. Los GIF de las categorías anteriores se migran a hello para no perder contenido.\\n• Se retira /boop porque duplicaba la acción de /poke y sus GIF se conservan al migrarse a poke. Se mantienen interacciones habituales como /hug, /pat, /cry, /carry, /kiss y /blush, junto con sus alias en español para el prefijo.\\n• Se actualizan la versión, documentación e identificador de compilación."
-  },
-  "0.43.55": {
-    "title": "El observatorio kitsune: voces juveniles e interacciones globales",
-    "description": "• El TTS incorpora presets de tono juvenil niño y niña, además de las voces femenina, masculina y grave.\n• /tts info y m;tts sin subcomando muestran la guía completa de opciones, con equivalencias Slash y de prefijo.\n• Las voces juveniles usan ajustes de tono sobre voces neuronales existentes; no se presentan como modelos infantiles independientes.\n• Se refuerza la verificación del registro global de Discord para garantizar que el catálogo de interacciones siga publicado con sus nombres en inglés y sin duplicados por servidor.\n• La presencia, la guía, las respuestas sociales y los pies de los embeds adoptan el lore del observatorio kitsune, las estrellas y las fases de la luna."
   }
 }
