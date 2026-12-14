@@ -123,7 +123,7 @@ const ROOT_DESCRIPTIONS_ES = {
   social:"Abre el espacio Social de Molly."
 };
 
-const reverse = object => Object.fromEntries(Object.entries(object).map(([key,value])=>[value,key]));
+const reverse = object => Object.fromEntries(Object.entries(object).filter(([key,value])=>key !== value).map(([key,value])=>[value,key]));
 const COMMAND_NAMES_CANONICAL = reverse(COMMAND_NAMES_ES);
 const OPTION_NAMES_CANONICAL = reverse(OPTION_NAMES_ES);
 const SUBCOMMAND_NAMES_CANONICAL = reverse(SUBCOMMAND_NAMES_ES);
