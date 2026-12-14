@@ -174,7 +174,8 @@ body[data-profile-transparent="true"] #profile-editor .editor-group,body[data-pr
   <div class="developer-metrics-grid" id="developer-metrics-grid"></div>
   <section class="developer-metric"><strong>🛡️ Progreso de insignia AutoMod</strong><div id="developer-automod-progress-copy" class="developer-muted">Calculando…</div><div class="developer-progress"><span id="developer-automod-progress-bar"></span></div></section>
   <section class="developer-metric" style="margin-top:12px"><strong>🌐 Páginas más visitadas</strong><div class="developer-pages" id="developer-top-pages"></div></section>
-  <p class="developer-muted">Las visitas web se empiezan a contabilizar desde que se instala esta actualización. No se guardan direcciones IP.</p>
+   <section class="developer-metric" style="margin-top:12px"><strong>⌨️ Comandos más ejecutados</strong><div class="developer-pages" id="developer-top-commands"></div></section>
+   <p class="developer-muted">Las visitas web y las ejecuciones de comandos se contabilizan desde esta actualización. No se guardan direcciones IP ni contenido de mensajes.</p>
  </div>
 </dialog>
 <script>
@@ -192,6 +193,7 @@ function renderDeveloperMetrics(data){
   ["Servidores",Number(data.bot?.guilds||0).toLocaleString("es-CO"),"Servidores conectados"],
   ["Miembros",Number(data.bot?.members||0).toLocaleString("es-CO"),"Suma aproximada de miembros"],
   ["Mensajes",Number(data.bot?.messages||0).toLocaleString("es-CO"),"Actividad registrada en servidores"],
+   ["Ejecuciones de comandos",Number(data.commands?.total||0).toLocaleString("es-CO"),"Invocaciones Slash y con prefijo registradas desde esta versión"],
   ["Comunidad",Number(data.bot?.joins||0).toLocaleString("es-CO")+" / "+Number(data.bot?.leaves||0).toLocaleString("es-CO"),"Entradas / salidas registradas"],
   ["Bumps",Number(data.bot?.bumps||0).toLocaleString("es-CO"),"Bumps registrados"],
   ["Latencia",data.bot?.latencyMs==null?"—":data.bot.latencyMs+" ms","Conexión con Discord"],
@@ -205,6 +207,7 @@ function renderDeveloperMetrics(data){
  if(target>0){const percent=Math.min(100,Math.round(actions/target*100));$("developer-automod-progress-copy").textContent=actions.toLocaleString("es-CO")+" / "+target.toLocaleString("es-CO")+" acciones · faltan "+Math.max(0,target-actions).toLocaleString("es-CO")+" ("+percent+"%)";$("developer-automod-progress-bar").style.width=percent+"%";}
  else{$("developer-automod-progress-copy").textContent=actions.toLocaleString("es-CO")+" acciones AutoMod registradas. Falta definir la meta oficial para calcular cuánto falta para la insignia.";$("developer-automod-progress-bar").style.width="0%";}
  const pages=$("developer-top-pages");pages.replaceChildren();for(const item of data.website?.topPages||[]){const row=document.createElement("div");row.className="developer-page-row";const path=document.createElement("span");path.textContent=item.path;const count=document.createElement("strong");count.textContent=Number(item.views||0).toLocaleString("es-CO");row.append(path,count);pages.append(row);}if(!pages.children.length){const empty=document.createElement("p");empty.className="developer-muted";empty.textContent="Todavía no hay visitas contabilizadas.";pages.append(empty);}
+  const commands=$("developer-top-commands");commands.replaceChildren();for(const item of data.commands?.topCommands||[]){const row=document.createElement("div");row.className="developer-page-row";const name=document.createElement("span");name.textContent="/"+item.name;const count=document.createElement("strong");count.textContent=Number(item.total||0).toLocaleString("es-CO")+" · Slash "+Number(item.slash||0).toLocaleString("es-CO")+" · prefijo "+Number(item.prefix||0).toLocaleString("es-CO");row.append(name,count);commands.append(row);}if(!commands.children.length){const empty=document.createElement("p");empty.className="developer-muted";empty.textContent="Todavía no hay ejecuciones contabilizadas.";commands.append(empty);}
 }
 $("developer-panel-open").addEventListener("click",async()=>{const modal=$("developer-metrics-modal");modal.showModal();$("developer-metrics-status").textContent="Cargando estadísticas…";$("developer-metrics-grid").replaceChildren();try{const response=await fetch("/api/developer/metrics",{credentials:"same-origin",cache:"no-store"});const result=await response.json();if(!response.ok)throw Error(result.error||"No se pudieron cargar las métricas.");renderDeveloperMetrics(result.metrics||{});$("developer-metrics-status").textContent="Actualizado: "+new Date(result.metrics.collectedAt).toLocaleString("es-CO");}catch(error){$("developer-metrics-status").textContent=error.message;}});
 
