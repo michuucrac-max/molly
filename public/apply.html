@@ -20,14 +20,14 @@ header{padding:18px 0;border-bottom:1px solid var(--line);background:#170f22d9}.
 <script defer src="/site-effects.js?v=0.43.49"></script>
 </head>
 <body>
-<header><div class="top"><a class="brand" href="/">♡ Molly</a><a href="/">Página principal ↗</a></div></header>
+<header><div class="top"><a class="brand" href="/">♡ Molly</a><a href="/">Volver al observatorio ↗</a></div></header>
 <main class="wrap">
-<section class="panel" id="loading"><p class="muted">Cargando cuestionario…</p></section>
+<section class="panel" id="loading"><p class="muted">Preparando el cuestionario…</p></section>
 <section class="panel hidden" id="form-panel">
-<div class="eyebrow">FORMULARIO DE LA COMUNIDAD</div><h1 id="form-title">Cuestionario</h1><p class="muted" id="form-description"></p>
+<div class="eyebrow">UNA PREGUNTA DE TU COMUNIDAD</div><h1 id="form-title">Cuestionario</h1><p class="muted" id="form-description"></p>
 <div class="progress"><span id="progress-fill"></span></div>
 <form id="public-form">
-<div class="field"><label for="respondent-name">Tu nombre (opcional)</label><input id="respondent-name" maxlength="64" autocomplete="name" placeholder="What is your name?"></div>
+<div class="field"><label for="respondent-name">Tu nombre (opcional)</label><input id="respondent-name" maxlength="64" autocomplete="name" placeholder="¿Cómo te llamás?"></div>
 <div id="questions"></div>
 <div class="trap" aria-hidden="true"><label for="website">No completar</label><input id="website" tabindex="-1" autocomplete="off"></div>
 <button class="btn" id="submit" type="submit">Enviar respuestas</button>
@@ -35,7 +35,7 @@ header{padding:18px 0;border-bottom:1px solid var(--line);background:#170f22d9}.
 </form>
 <p class="muted" style="font-size:.82rem;margin-top:24px">Tus respuestas se envían al equipo del servidor para su revisión. No compartas información sensible.</p>
 </section>
-<section class="panel hidden success" id="success"><div class="eyebrow">MOLLY · FORMULARIOS</div><strong>¡Respuesta enviada!</strong><p class="muted">Gracias por completar el cuestionario. El equipo del servidor podrá revisar tu respuesta.</p><a href="/">Volver a Molly</a></section>
+<section class="panel hidden success" id="success"><div class="eyebrow">MOLLY · FORMULARIOS</div><strong>¡Respuesta enviada!</strong><p class="muted">Tu respuesta llegó a destino. El equipo del servidor podrá revisarla y continuar desde allí.</p><a href="/">Volver a Molly</a></section>
 </main>
 <script>
 const pathParts=location.pathname.split("/").filter(Boolean);const guildId=pathParts[1]||"";const formId=pathParts[2]||"";
