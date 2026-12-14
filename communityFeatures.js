@@ -2961,12 +2961,21 @@ export async function registerDashboard(client) {
       throw new Error("Hay comandos personales globales duplicados: " + duplicatePersonalNames.join(", "));
     }
     // Los nombres de comandos y subcomandos quedan en inglés; descripciones y campos visibles se localizan al español.
-    const globalCommands = personalCommandCatalog.map(command => ({
-      ...command,
-      default_member_permissions: null,
-      integration_types: [0],
-      contexts: [0]
-    }));
+    const interactionCommandNames = new Set(
+      interactionSlashCommands.map(command => String(command.name || "").toLowerCase())
+    );
+    // Las interacciones son globales y admiten instalación en servidores o por usuarios.
+    // Se limitan a servidores y MD privados para mantener respuestas compatibles con el módulo.
+    // TTS sigue siendo global, pero solo está disponible cuando Molly se instala en un servidor.
+    const globalCommands = personalCommandCatalog.map(command => {
+      const isInteraction = interactionCommandNames.has(String(command.name || "").toLowerCase());
+      return {
+        ...command,
+        default_member_permissions: null,
+        integration_types: isInteraction ? [0, 1] : [0],
+        contexts: isInteraction ? [0, 1] : [0]
+      };
+    });
     const guildCommands = activeCommands
       .filter(command => !globalCommandNames.has(String(command.name).toLowerCase()))
       .map(command => ({
@@ -2987,6 +2996,16 @@ export async function registerDashboard(client) {
     const missingInteractions = [...requiredInteractionNames].filter(name => !publishedGlobalNames.has(name));
     if (missingInteractions.length) {
       throw new Error("Faltan comandos de interacción en el registro global de Discord: " + missingInteractions.join(", "));
+    }
+    const publishedGlobalByName = new Map(publishedGlobal.map(command => [String(command.name).toLowerCase(), command]));
+    const interactionsWithWrongScope = [...requiredInteractionNames].filter(name => {
+      const command = publishedGlobalByName.get(name);
+      const installations = Array.isArray(command?.integration_types) ? command.integration_types.map(Number) : [];
+      const contexts = Array.isArray(command?.contexts) ? command.contexts.map(Number) : [];
+      return !installations.includes(0) || !installations.includes(1) || !contexts.includes(0) || !contexts.includes(1);
+    });
+    if (interactionsWithWrongScope.length) {
+      throw new Error("Las siguientes interacciones no admiten instalación en servidor y usuario: " + interactionsWithWrongScope.join(", "));
     }
     const missingGlobal = [...expectedGlobalNames].filter(name => !publishedGlobalNames.has(name));
     const unexpectedGlobal = [...publishedGlobalNames].filter(name => !expectedGlobalNames.has(name));
@@ -3015,7 +3034,7 @@ export async function registerDashboard(client) {
         throw new Error("Verificación incorrecta en el servidor "+guildId+". Faltan: "+missingGuild.join(", ")+"; sobran: "+unexpectedGuild.join(", "));
       }
     }
-    console.log("[MOLLY][SLASH] Verificados "+globalCommands.length+" comandos globales ("+interactionSlashCommands.length+" de interacciones y "+ttsSlashCommands.length+" de TTS) y "+guildCommands.length+" comandos administrativos por servidor en "+connectedGuildIds.length+" servidores.");
+    console.log("[MOLLY][SLASH] Verificados "+globalCommands.length+" comandos globales ("+interactionSlashCommands.length+" de interacciones con instalación de servidor/usuario y "+ttsSlashCommands.length+" de TTS solo en servidor) y "+guildCommands.length+" comandos administrativos por servidor en "+connectedGuildIds.length+" servidores.");
   } catch (error) {
     console.error("[MOLLY] No se pudieron sincronizar los comandos slash:", error);
   }
