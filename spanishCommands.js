@@ -455,19 +455,17 @@ const SUBCOMMAND_DESCRIPTIONS_ES = {
 };
 
 const OPTION_DESCRIPTIONS_ES = {
-  message_id:"ID del mensaje que quieres editar; si lo omites, se crea un embed nuevo.",
-  channel:"Canal que contiene el embed publicado; si lo omites, se usa el canal actual.",
   user:"Miembro al que se aplicará la acción o cuya información quieres consultar.",
   user_id:"ID de Discord de la cuenta que quieres localizar o desbanear.",
   usuario:"Persona a la que quieres dirigir la acción o de la que consultarás los datos.",
   role:"Rol que Molly debe asignar, retirar o utilizar en esta configuración.",
   rol:"Rol que quieres asignar o quitar.",
   reason:"Motivo que quedará registrado para explicar esta acción administrativa.",
-  channel:"Canal del servidor donde se publicará el mensaje o se aplicará esta función.",
+  channel:"Canal que contiene el embed publicado; si lo omites, se usa el canal actual.",
   channel_id:"ID del canal de contador que quieres modificar o eliminar.",
   channel_type:"Tipo de canal que Molly debe crear para mostrar el contador.",
   message:"Texto que Molly publicará o utilizará en esta configuración.",
-  message_id:"ID del mensaje que quieres editar, administrar o vincular a esta regla.",
+  message_id:"ID del mensaje de Molly que quieres editar. Déjalo vacío para crear un embed nuevo.",
   amount:"Cantidad que quieres usar en esta operación.",
   number:"Número del expediente o valor que quieres consultar.",
   minutes:"Duración o intervalo expresado en minutos.",
