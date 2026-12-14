@@ -2888,7 +2888,7 @@ export const automationSlashCommands = [
 
 const DASHBOARD_ROUTED_COMMANDS = new Set([
   "dashboard", "set", "giveaway", "security-config", "tag-role", "configure", "role",
-  "rankup", "alliances", "interactionrole", "automation", "community-test", "security",
+  "rankup", "alliances", "interactionrole", "automation", "community", "security",
   ...standaloneSettingSlashCommands
     .map(command => String(command.name || "").toLowerCase())
     .filter(name => name && name !== "afk-embed")
@@ -2912,8 +2912,8 @@ export async function registerDashboard(client) {
     const allCommands = [...commands, ...standaloneSettingSlashCommands, { name: "community-test", description: "Envía una vista previa de un evento de comunidad.", default_member_permissions: "32", options: [{ type: 3, name: "event", description: "Evento que quieres probar.", required: true, choices: [{name:"Bienvenida",value:"welcome"},{name:"Despedida",value:"goodbye"},{name:"Boost",value:"boost"},{name:"Bienvenida privada",value:"welcomeDm"},{name:"Registros",value:"logs"}] }] }, ticketsSlashCommand, ...prefixSlashCommands, ...economySlashCommands, ...raceSlashCommands, ...socialSlashCommands, ...serverToolSlashCommands, ...moderationSlashCommands, ...purgeSlashCommands, ...interactionSlashCommands, ...engagementSlashCommands, ...automationSlashCommands, ...multiServerSlashCommands, ...communityAutomationSlashCommands];
     // Accesos directos de uso frecuente: no deben convertirse en subcomandos de /configure ni retirarse del catálogo.
     // TTS se publica por separado como comando global desde ttsSlashCommands.
-    const coreStandaloneCommandNames = new Set(["embed", "voice", "rank", "leaderboard", "rankup", "bump", "register", "profile", "social"]);
-    const retiredCommands = new Set(["configurar","setwelcome","setgoodbye","setboost","recordatorio","imageurl","tagrole","community-setup","serverstatus","roles","bag","openbox","crime","economy","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","alliance","automation","community","security","experience","server","tools","economy-dashboard","security-config","tag-role","interactionrole","tickets","automod","purge","purgeall","set","panel","help","ping","profile","profile-customize","placeholders","upload-file","invite","social","balance","inventory","wordgame","mine","archery","fish","gather","shop","buy","sell","daily","coin-leaderboard","bank","craft","missions","collection","use","upgrade","boost","work","prank","courier","vault","museum","interactions","wedding","roll","hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep","tts","afk-embed","bump-reminder"]);
+    const coreStandaloneCommandNames = new Set(["embed", "voice", "rank", "leaderboard", "rankup", "bump", "register", "profile", "social", "afk-embed"]);
+    const retiredCommands = new Set(["configurar","setwelcome","setgoodbye","setboost","recordatorio","imageurl","tagrole","community-setup","serverstatus","roles","bag","openbox","crime","economy","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","alliance","automation","security","experience","server","tools","economy-dashboard","security-config","tag-role","interactionrole","tickets","automod","purge","purgeall","set","panel","help","ping","profile","profile-customize","placeholders","upload-file","invite","social","balance","inventory","wordgame","mine","archery","fish","gather","shop","buy","sell","daily","coin-leaderboard","bank","craft","missions","collection","use","upgrade","boost","work","prank","courier","vault","museum","interactions","wedding","roll","hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep","tts","afk-embed","bump-reminder"]);
     // Los módulos funcionales se agregan después del catálogo histórico y, por tanto,
     // su definición es la canónica cuando un nombre aparece más de una vez.
     const commandByName = new Map();
@@ -2932,10 +2932,30 @@ export async function registerDashboard(client) {
     // otro módulo sobrescriba /community y elimine el subcomando test.
     const communityCommand = commandByName.get("community");
     if (communityCommand) {
+      const applyGroup = {
+        type: 2,
+        name: "apply",
+        description: "Manage application forms for this server.",
+        options: [
+          { type: 1, name: "create", description: "Create a new application form." },
+          { type: 1, name: "edit", description: "Open the form editor.", options: [
+            { type: 3, name: "form", description: "Form ID; leave empty to use the active form.", required: false }
+          ]},
+          { type: 1, name: "publish", description: "Publish the selected form.", options: [
+            { type: 3, name: "form", description: "Form ID; leave empty to use the active form.", required: false }
+          ]},
+          { type: 1, name: "review", description: "Review received responses.", options: [
+            { type: 3, name: "form", description: "Form ID; leave empty to review the active form.", required: false }
+          ]},
+          { type: 1, name: "delete", description: "Delete a form.", options: [
+            { type: 3, name: "form", description: "Form ID to delete.", required: true }
+          ]}
+        ]
+      };
       commandByName.set("community", {
         ...communityCommand,
         options: [
-          ...(Array.isArray(communityCommand.options) ? communityCommand.options.filter(option => option.name !== "test") : []),
+          ...(Array.isArray(communityCommand.options) ? communityCommand.options.filter(option => option.name !== "test" && option.name !== "apply") : []),
           {
             type: 1, name: "test", description: "Send a test of a community event.",
             options: [{
@@ -2948,25 +2968,11 @@ export async function registerDashboard(client) {
                 { name: "Logs", value: "logs" }
               ]
             }]
-          }
+          },
+          applyGroup
         ]
       });
     }
-    commandByName.set("community-test", {
-      name: "community-test",
-      description: "Send a test of a community event.",
-      default_member_permissions: "32",
-      options: [{
-        type: 3, name: "event", description: "Community event to test.", required: true,
-        choices: [
-          { name: "Welcome", value: "welcome" },
-          { name: "Goodbye", value: "goodbye" },
-          { name: "Boost", value: "boost" },
-          { name: "Private welcome", value: "welcomeDm" },
-          { name: "Logs", value: "logs" }
-        ]
-      }]
-    });
     const activeCommands = [...commandByName.values()];
     const activeNames = activeCommands.map(command => String(command.name).toLowerCase());
     const duplicateCommandNames = [...new Set(activeNames.filter((name,index)=>activeNames.indexOf(name)!==index))];
