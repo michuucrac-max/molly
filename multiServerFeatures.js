@@ -93,6 +93,89 @@ function guildConfig(guildId) {
   return data;
 }
 
+export function getWebMultiServerSettings(guildId) {
+  const data = guildConfig(String(guildId));
+  return {
+    anonymous: {
+      enabled: data.anonymous.enabled === true,
+      channelId: data.anonymous.channelId || "",
+      title: data.anonymous.title || DEFAULT_GUILD_CONFIG.anonymous.title,
+      footer: data.anonymous.footer || DEFAULT_GUILD_CONFIG.anonymous.footer,
+      cooldownSeconds: Number(data.anonymous.cooldownSeconds) || 30
+    },
+    autoReplies: data.autoReplies.map(rule => ({
+      trigger: clip(rule.trigger, 100),
+      response: clip(rule.response, 1800)
+    })),
+    museum: {
+      enabled: data.museum.enabled === true,
+      sourceChannelId: data.museum.sourceChannelId || "",
+      outputChannelId: data.museum.outputChannelId || "",
+      emoji: data.museum.emoji || "⭐"
+    },
+    suggestions: {
+      enabled: data.suggestions.enabled !== false,
+      cooldownSeconds: Number(data.suggestions.cooldownSeconds) || 300
+    }
+  };
+}
+
+export async function updateWebMultiServerSettings(guildId, patch = {}) {
+  const data = guildConfig(String(guildId));
+  if (patch.anonymous && typeof patch.anonymous === "object") {
+    const value = patch.anonymous;
+    if (value.enabled !== undefined) data.anonymous.enabled = value.enabled === true;
+    if (value.channelId !== undefined) data.anonymous.channelId = String(value.channelId || "");
+    if (value.title !== undefined) data.anonymous.title = clip(String(value.title || "").trim() || DEFAULT_GUILD_CONFIG.anonymous.title, 100);
+    if (value.footer !== undefined) data.anonymous.footer = clip(String(value.footer || "").trim() || DEFAULT_GUILD_CONFIG.anonymous.footer, 150);
+    if (value.cooldownSeconds !== undefined) {
+      const seconds = Number(value.cooldownSeconds);
+      if (!Number.isInteger(seconds) || seconds < 10 || seconds > 600) throw new Error("La pausa anónima debe estar entre 10 y 600 segundos.");
+      data.anonymous.cooldownSeconds = seconds;
+    }
+  }
+  if (patch.autoReplies !== undefined) {
+    if (!Array.isArray(patch.autoReplies) || patch.autoReplies.length > 25) throw new Error("Puedes guardar hasta 25 respuestas automáticas.");
+    const next = [];
+    const seen = new Set();
+    for (const rule of patch.autoReplies) {
+      const trigger = clip(String(rule?.trigger || "").trim(), 100);
+      const response = clip(String(rule?.response || "").trim(), 1800);
+      const normalized = normalizeTrigger(trigger);
+      if (!normalized || !response) throw new Error("Cada respuesta automática necesita un disparador y una respuesta.");
+      if (seen.has(normalized)) throw new Error("No puede haber dos respuestas con el mismo disparador.");
+      seen.add(normalized);
+      next.push({ trigger, response, updatedAt: Date.now() });
+    }
+    data.autoReplies = next;
+  }
+  if (patch.museum && typeof patch.museum === "object") {
+    const value = patch.museum;
+    if (value.enabled !== undefined) data.museum.enabled = value.enabled === true;
+    if (value.sourceChannelId !== undefined) data.museum.sourceChannelId = String(value.sourceChannelId || "");
+    if (value.outputChannelId !== undefined) data.museum.outputChannelId = String(value.outputChannelId || "");
+    if (value.emoji !== undefined) {
+      const emoji = String(value.emoji || "").trim();
+      if (!emoji || emoji.length > 100) throw new Error("El emoji del museo no es válido.");
+      data.museum.emoji = emoji;
+    }
+    if (data.museum.enabled && (!data.museum.sourceChannelId || !data.museum.outputChannelId)) {
+      throw new Error("Configura ambos canales del museo antes de activarlo.");
+    }
+  }
+  if (patch.suggestions && typeof patch.suggestions === "object") {
+    const value = patch.suggestions;
+    if (value.enabled !== undefined) data.suggestions.enabled = value.enabled === true;
+    if (value.cooldownSeconds !== undefined) {
+      const seconds = Number(value.cooldownSeconds);
+      if (!Number.isInteger(seconds) || seconds < 60 || seconds > 3600) throw new Error("La pausa de sugerencias debe estar entre 60 y 3600 segundos.");
+      data.suggestions.cooldownSeconds = seconds;
+    }
+  }
+  await saveStore();
+  return getWebMultiServerSettings(guildId);
+}
+
 const isAdmin = interaction => Boolean(
   interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) ||
   interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)
