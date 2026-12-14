@@ -128,7 +128,7 @@ let metricsSaveTimer = null;
 let metricsWritePromise = Promise.resolve();
 let developerMetricsSaveTimer = null;
 let developerMetricsWritePromise = Promise.resolve();
-const METRICS_SAVE_DEBOUNCE_MS = 5000;
+const METRICS_SAVE_DEBOUNCE_MS = 15000;
 
 function scheduleMetricsSave() {
   if (!isDatabaseReady() || metricsSaveTimer) return;
