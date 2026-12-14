@@ -1,4 +1,9 @@
 {
+    "0.43.66": {
+        "title": "Configuración agrupada y lectura de voz más estable",
+        "description": "• Los ajustes administrativos se agrupan en /configure por módulos, con modalidades para los mensajes de bienvenida y despedida.\\n• El dashboard de Discord reemplaza el selector de categorías por accesos directos; el dashboard web conserva sus secciones y suma controles de entretenimiento.\\n• La lectura de voz reintenta solicitudes cuando el servicio no entrega audio y recupera la conexión tras fallos de reproducción.\\n\\nUna pista: «Guardo caminos que nadie recuerda y solo aparecen cuando cambia la luz. ¿Qué soy?»"
+    },
+
     "0.43.63": {
         "title": "Interacciones disponibles en MD y grupos",
         "description": "• Los comandos de interacción globales ahora admiten los tres contextos de Discord: servidores, MD con Molly y MD privados o grupos de MD.\\n• Se mantiene la instalación por servidor y por usuario.\\n• La sincronización verifica los tres contextos para evitar que vuelvan a quedar limitados a los MD del bot.\\n• Los comandos administrativos y TTS conservan sus alcances anteriores."
