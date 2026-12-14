@@ -2965,6 +2965,10 @@ export async function registerDashboard(client) {
       const publishedGuild = await rest.get(guildRoute);
       const expectedGuildNames = new Set(guildCommands.map(command => command.name));
       const publishedGuildNames = new Set(publishedGuild.map(command => command.name));
+      const misplacedGlobalCommands = [...globalCommandNames].filter(name => publishedGuildNames.has(name));
+      if (misplacedGlobalCommands.length) {
+        throw new Error("Los comandos personales globales no deben duplicarse en servidores: " + misplacedGlobalCommands.join(", "));
+      }
       const missingGuild = [...expectedGuildNames].filter(name => !publishedGuildNames.has(name));
       const unexpectedGuild = [...publishedGuildNames].filter(name => !expectedGuildNames.has(name));
       if (missingGuild.length || unexpectedGuild.length) {
