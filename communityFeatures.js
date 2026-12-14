@@ -130,28 +130,28 @@ function writeLocalJsonSnapshot(file, data) {
   }
   fs.renameSync(temp, file);
 }
+const pendingCommunitySnapshots = new Map();
 function atomicJsonWrite(file, data, key) {
   const snapshot = structuredClone(data);
   if (isDatabaseReady()) {
-    // PostgreSQL es la fuente principal. No reescribir JSON versionados del
-    // repositorio en cada cambio del dashboard: eso bloqueaba git pull en Altare.
-    const previous = pendingCommunityWrites.get(key) || Promise.resolve();
-    const next = previous.catch(() => {}).then(async () => {
-      try {
-        await setStoredJson(key, snapshot);
-      } catch (error) {
-        // Respaldo local únicamente si PostgreSQL deja de estar disponible.
+    // Cada módulo entrega snapshots al buffer central. No serializar aquí:
+    // la cola PostgreSQL combina los cambios repetidos del mismo documento.
+    pendingCommunitySnapshots.set(key, snapshot);
+    const next = setStoredJson(key, snapshot).catch(error => {
+      // Solo el snapshot más reciente puede convertirse en respaldo local.
+      if (pendingCommunitySnapshots.get(key) === snapshot) {
         try { writeLocalJsonSnapshot(file, snapshot); }
         catch (fallbackError) {
           console.error("[MOLLY] No se pudo crear el respaldo local de " + key + ":", fallbackError.message);
         }
-        throw error;
       }
+      throw error;
     });
     pendingCommunityWrites.set(key, next);
     next.catch(error => console.error("[MOLLY][DB] Error guardando " + key + ":", error.message));
     next.finally(() => {
       if (pendingCommunityWrites.get(key) === next) pendingCommunityWrites.delete(key);
+      if (pendingCommunitySnapshots.get(key) === snapshot) pendingCommunitySnapshots.delete(key);
     }).catch(() => {});
     return;
   }
@@ -2476,7 +2476,7 @@ function eventEditorEmbed(guildId, prefix) {
       "",
       "**Color:** #" + String(settings[prefix + "EmbedColor"] || "E8A8D8").replace(/^#/, "")
     ].join("\n"))
-    .setFooter({ text: "Este embed se guarda únicamente en la configuración de este evento. · Observatorio kitsune" });
+    .setFooter({ text: "Este embed se guarda únicamente en la configuración de este evento." });
   if (prefix !== "welcomeDm") {
     embed.addFields(
       { name: "Canal de publicación", value: settings[prefix + "ChannelId"] ? "<#" + settings[prefix + "ChannelId"] + ">" : "Sin configurar", inline: true },
