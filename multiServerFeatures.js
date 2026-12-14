@@ -91,7 +91,7 @@ const isAdmin = interaction => Boolean(
 );
 const makeEmbed = (title, description) => new EmbedBuilder()
   .setColor(0xE8A8D8).setTitle(title).setDescription(description)
-  .setFooter({ text: "Molly • Comunidad multi-servidor" });
+  .setFooter({ text: "Molly • Comunidad multi-servidor · Observatorio kitsune" });
 const clip = (value, max = 1800) => String(value || "").slice(0, max);
 
 // =============================================================
