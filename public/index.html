@@ -234,19 +234,48 @@ body{min-height:100vh;background:transparent!important}
 .memory-fragment p{margin:8px 0 10px;color:#d8cfdd;font-size:.88rem;line-height:1.65;min-height:2.8em}
 .memory-fragment button{border:0;padding:0;background:none;color:#c49abd;font:inherit;font-size:.76rem;font-weight:800;cursor:pointer}
 .dev{cursor:pointer}
-#molly-diary-backdrop{position:fixed;inset:0;z-index:10010;display:grid;place-items:center;padding:18px;background:#07050bd9;backdrop-filter:blur(8px)}
+body.molly-diary-open{overflow:hidden}
+#molly-diary-backdrop{position:fixed;inset:0;z-index:10010;display:grid;place-items:center;padding:18px;background:rgba(9,7,14,.82);backdrop-filter:blur(9px);opacity:1}
 #molly-diary-backdrop[hidden]{display:none!important}
-#molly-diary-card{width:min(660px,100%);max-height:min(82vh,760px);overflow:auto;padding:clamp(22px,4vw,34px);border:1px solid #c49abd45;border-radius:16px;background:#1d1923;color:#f4edf5;box-shadow:0 24px 80px #000a}
-#molly-diary-kicker{color:#c49abd;font-size:.66rem;font-weight:900;letter-spacing:.15em}
-#molly-diary-title{margin:10px 0 6px;font-size:clamp(1.5rem,4vw,2rem);letter-spacing:-.04em}
-#molly-diary-rule{height:1px;margin:16px 0;background:#ffffff20}
-#molly-diary-entry-title{margin:0 0 12px;color:#e2c9df;font-size:1rem}
-#molly-diary-entry{min-height:150px;color:#c8bfce;line-height:1.9;white-space:pre-line}
-#molly-diary-page{margin-top:16px;color:#90869a;font-size:.72rem}
-#molly-diary-actions{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:18px}
-#molly-diary-actions button{border:1px solid #ffffff20;border-radius:9px;padding:9px 13px;background:#ffffff08;color:#f4edf5;font:inherit;font-size:.82rem;font-weight:750;cursor:pointer}
-#molly-diary-actions button.primary{border-color:#c49abd55;background:#c49abd22}
-@media(max-width:540px){.memory-fragment{margin-top:14px}#molly-diary-card{max-height:88vh}#molly-diary-entry{min-height:180px}}
+#molly-diary-card{position:relative;width:min(760px,100%);max-height:min(88vh,850px);overflow:auto;padding:13px;border:1px solid #b99a72;border-radius:9px 18px 18px 9px;background:linear-gradient(135deg,#51344e,#2b1d32 42%,#594051);box-shadow:0 28px 100px #000b, inset 5px 0 0 #d2b18b33;transform-origin:left center}
+#molly-diary-paper{position:relative;overflow:hidden;padding:clamp(22px,4.5vw,42px);border:1px solid #b89b6e;border-radius:4px 12px 12px 4px;background:linear-gradient(110deg,rgba(122,88,56,.12),transparent 12%,transparent 88%,rgba(122,88,56,.10)),repeating-linear-gradient(0deg,#f5e9cc 0px,#f5e9cc 30px,#eadbb9 31px,#f5e9cc 32px);color:#49384a;box-shadow:inset 13px 0 18px #704c3a18,inset 0 0 35px #a8804c22}
+#molly-diary-paper:before{content:"";position:absolute;inset:10px;border:1px solid #b79a7555;border-radius:3px;pointer-events:none}
+#molly-diary-paper:after{content:"";position:absolute;left:28px;top:0;bottom:0;width:1px;background:#bb7b7950;pointer-events:none}
+.diary-paper-topline{position:relative;z-index:1;display:flex;justify-content:space-between;gap:12px;padding:0 0 12px;border-bottom:1px solid #92724b66;color:#98734e;font-size:.66rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+.diary-title-row{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;padding:20px 0 14px}
+#molly-diary-kicker{color:#9a6a68;font-size:.68rem;font-weight:800;letter-spacing:.17em;text-transform:uppercase}
+#molly-diary-title{margin:8px 0 5px;color:#493248;font-family:"Palatino Linotype","Book Antiqua",Georgia,serif;font-size:clamp(2rem,5vw,3.1rem);font-weight:500;font-style:italic;letter-spacing:-.045em}
+#molly-diary-intro{max-width:520px;margin:0;color:#745b55;font-family:"Palatino Linotype","Book Antiqua",Georgia,serif;font-size:.95rem;line-height:1.75}
+.diary-title-doodle{width:116px;min-width:88px;height:auto;opacity:.78;transform:rotate(5deg)}
+.diary-page-sheet{position:relative;z-index:1;min-height:260px;margin:8px 0 0;padding:26px clamp(16px,3vw,34px) 18px 44px;border-top:1px dashed #9c7d5b77;border-bottom:1px dashed #9c7d5b66;background:rgba(255,252,235,.24);transform-origin:left center;backface-visibility:hidden}
+.diary-page-sheet.is-flipping-next{animation:molly-diary-page-next .48s cubic-bezier(.22,.7,.22,1) both}
+.diary-page-sheet.is-flipping-prev{animation:molly-diary-page-prev .48s cubic-bezier(.22,.7,.22,1) both}
+.diary-page-sheet.is-arriving{animation:molly-diary-page-arrive .32s ease-out both}
+.diary-margin-note{position:absolute;right:8px;top:19px;color:#a16d70;font-family:"Segoe Print","Bradley Hand",cursive;font-size:.73rem;transform:rotate(7deg)}
+.diary-page-doodle{position:absolute;right:16px;bottom:18px;width:100px;height:100px;opacity:.52;pointer-events:none}
+#molly-diary-entry-title{position:relative;z-index:1;margin:0 0 14px;color:#563a50;font-family:"Palatino Linotype","Book Antiqua",Georgia,serif;font-size:clamp(1.35rem,3vw,1.7rem);font-weight:600;font-style:italic}
+#molly-diary-entry{position:relative;z-index:1;max-width:620px;min-height:150px;margin:0;color:#51434a;font-family:"Palatino Linotype","Book Antiqua",Georgia,serif;font-size:clamp(.98rem,2.2vw,1.08rem);line-height:1.95;white-space:pre-line}
+.diary-page-footer{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px;padding-top:11px;border-top:1px solid #92724b55}
+#molly-diary-page{color:#94745c;font-family:Georgia,serif;font-size:.76rem;font-style:italic}
+.diary-signature{color:#9a6b70;font-family:"Segoe Print","Bradley Hand",cursive;font-size:.78rem;transform:rotate(-4deg)}
+#molly-diary-actions{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:18px}
+#molly-diary-actions button{border:1px solid #d9bf91;border-radius:7px;padding:10px 15px;background:#f4e4c2;color:#543d52;font-family:"Palatino Linotype","Book Antiqua",Georgia,serif;font-size:.91rem;font-weight:700;cursor:pointer;box-shadow:0 2px 0 #9d805b55;transition:transform .16s ease,background .16s ease,opacity .16s ease}
+#molly-diary-actions button:hover:not(:disabled){transform:translateY(-2px) rotate(-1deg);background:#fff0d3}
+#molly-diary-actions button.primary{border-color:#c58d9c;background:#e8c4c8;color:#58364f}
+#molly-diary-actions button:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}
+#molly-diary-backdrop.is-opening{animation:molly-diary-backdrop-in .35s ease-out both}
+#molly-diary-backdrop.is-closing{animation:molly-diary-backdrop-out .34s ease-in both}
+#molly-diary-backdrop.is-opening #molly-diary-card{animation:molly-diary-open .58s cubic-bezier(.18,.8,.22,1) both}
+#molly-diary-backdrop.is-closing #molly-diary-card{animation:molly-diary-close .32s ease-in both}
+@keyframes molly-diary-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes molly-diary-backdrop-out{from{opacity:1}to{opacity:0}}
+@keyframes molly-diary-open{from{opacity:0;transform:perspective(1100px) rotateY(-18deg) translateY(24px) scale(.93)}to{opacity:1;transform:perspective(1100px) rotateY(0) translateY(0) scale(1)}}
+@keyframes molly-diary-close{from{opacity:1;transform:perspective(1100px) rotateY(0) scale(1)}to{opacity:0;transform:perspective(1100px) rotateY(17deg) translateY(16px) scale(.94)}}
+@keyframes molly-diary-page-next{0%{opacity:1;transform:perspective(900px) rotateY(0)}48%{opacity:.35;transform:perspective(900px) rotateY(-72deg)}100%{opacity:0;transform:perspective(900px) rotateY(-92deg)}}
+@keyframes molly-diary-page-prev{0%{opacity:1;transform:perspective(900px) rotateY(0)}48%{opacity:.35;transform:perspective(900px) rotateY(72deg)}100%{opacity:0;transform:perspective(900px) rotateY(92deg)}}
+@keyframes molly-diary-page-arrive{from{opacity:0;transform:translateX(14px) rotate(-1deg)}to{opacity:1;transform:translateX(0) rotate(0)}}
+@media(max-width:560px){.memory-fragment{margin-top:14px}#molly-diary-card{max-height:92vh;padding:8px}#molly-diary-paper{padding:20px 15px 20px 20px}.diary-title-doodle{width:76px}.diary-page-sheet{padding:25px 10px 16px 25px;min-height:260px}#molly-diary-entry{min-height:180px}.diary-page-doodle{width:68px;height:68px;right:5px;bottom:8px}.diary-margin-note{right:0;top:7px;font-size:.64rem}#molly-diary-actions{gap:6px}#molly-diary-actions button{padding:9px 10px;font-size:.82rem}}
+@media(prefers-reduced-motion:reduce){#molly-diary-backdrop.is-opening,#molly-diary-backdrop.is-closing,#molly-diary-backdrop.is-opening #molly-diary-card,#molly-diary-backdrop.is-closing #molly-diary-card,.diary-page-sheet.is-flipping-next,.diary-page-sheet.is-flipping-prev,.diary-page-sheet.is-arriving{animation:none!important}#molly-diary-actions button{transition:none!important}}
 </style>
 </head>
 <body>
@@ -324,19 +353,45 @@ body{min-height:100vh;background:transparent!important}
 
   </main>
 <footer><div class="wrap foot"><span>♡ <strong>Molly</strong> · Un mundo mejor para tu comunidad.</span><span><a href="/help">Ayuda</a> · <a href="/donate">Donaciones</a> · <a href="/terms">Términos</a> · <a href="/privacy">Privacidad y cookies</a> · <a href="/privacy#cookies">Cookies</a> · <a href="#novedades" id="molly-open-news">📌 Novedades</a></span><span>© <span id="year"></span> Molly. Hecha con dedicación.</span></div></footer>
-<div id="molly-diary-backdrop" role="dialog" aria-modal="true" aria-labelledby="molly-diary-title" hidden>
+<div id="molly-diary-backdrop" role="dialog" aria-modal="true" aria-labelledby="molly-diary-title" aria-hidden="true" hidden>
  <section id="molly-diary-card">
-  <div id="molly-diary-kicker">DECRETO DE RESGUARDO · SIN FECHA</div>
-  <h2 id="molly-diary-title">Cuaderno de Molly</h2>
-  <p style="margin:0;color:#a99eae;font-size:.82rem;line-height:1.7">Por decreto, estos fragmentos no se copiarán en la cartelera pública. Se conservarán incluso cuando falten sus fechas.</p>
-  <div id="molly-diary-rule"></div>
-  <h3 id="molly-diary-entry-title"></h3>
-  <p id="molly-diary-entry"></p>
-  <div id="molly-diary-page"></div>
-  <div id="molly-diary-actions">
-   <button type="button" id="molly-diary-prev">Anterior</button>
-   <button type="button" class="primary" id="molly-diary-next">Siguiente</button>
-   <button type="button" id="molly-diary-close">Cerrar</button>
+  <div id="molly-diary-paper">
+   <div class="diary-paper-topline"><span>Cuaderno de campo · Observatorio</span><span>Archivo n.º 07</span></div>
+   <div class="diary-title-row">
+    <div>
+     <div id="molly-diary-kicker">Notas que no aparecen en el mapa</div>
+     <h2 id="molly-diary-title">Diario de Molly</h2>
+     <p id="molly-diary-intro">Un cuaderno de observaciones, pequeñas pistas y recuerdos reunidos al borde de cada viaje. Algunas páginas tienen fecha; otras solo conservan la tinta.</p>
+    </div>
+    <svg class="diary-title-doodle" viewBox="0 0 140 106" role="img" aria-label="Dibujo de una luna y estrellas">
+     <g fill="none" stroke="#9c6f75" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M76 14c-20 8-27 35-12 51 13 15 38 12 48-4-19 9-42-1-44-21-1-11 2-19 8-26z"/>
+      <path d="M24 28l4 10 10 4-10 4-4 10-4-10-10-4 10-4zM111 12l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+      <path d="M21 83c13-13 24-17 38-15M44 90l17-5M90 78c10 3 16 9 21 17"/>
+      <path d="M67 48l2 2m8-11l2 2m-20 9l2 2" />
+     </g>
+     <g fill="#9c6f75"><circle cx="44" cy="20" r="2"/><circle cx="124" cy="55" r="2"/><circle cx="19" cy="66" r="1.8"/></g>
+    </svg>
+   </div>
+   <div id="molly-diary-page-sheet" class="diary-page-sheet">
+    <span class="diary-margin-note">no olvidar…</span>
+    <h3 id="molly-diary-entry-title"></h3>
+    <p id="molly-diary-entry"></p>
+    <svg class="diary-page-doodle" viewBox="0 0 110 110" aria-hidden="true">
+     <g fill="none" stroke="#9a7274" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M53 98c3-18 5-34 1-51M54 71c-17-1-28-10-32-24 17-2 30 7 32 24zM54 58c5-18 17-27 32-27-1 17-11 29-32 27zM53 82c-13 2-22 10-26 21M56 88c12-2 19 2 25 10"/>
+      <path d="M18 20c7-6 13-8 20-6m-18 13c8-1 13-1 19 3M83 11c5 2 8 5 11 10"/>
+      <path d="M18 47l3 2m63-4l3 2m5 19l3 2"/>
+     </g>
+     <g fill="#9a7274"><circle cx="47" cy="16" r="2"/><circle cx="94" cy="45" r="2"/><circle cx="14" cy="82" r="2"/></g>
+    </svg>
+    <div class="diary-page-footer"><span id="molly-diary-page"></span><span class="diary-signature">— M. / margem direita</span></div>
+   </div>
+   <div id="molly-diary-actions">
+    <button type="button" id="molly-diary-prev" aria-label="Página anterior">← Anterior</button>
+    <button type="button" class="primary" id="molly-diary-next" aria-label="Página siguiente">Siguiente →</button>
+    <button type="button" id="molly-diary-close">Cerrar cuaderno</button>
+   </div>
   </div>
  </section>
 </div>
@@ -419,33 +474,88 @@ body{min-height:100vh;background:transparent!important}
 
   const developerDiaryClicks=new Map();
   const mollyDiaryEntries=[
-    {title:"Una nota sin fecha",text:"No recuerdo el primer día de este cuaderno. Sus páginas estaban ordenadas antes de que yo supiera que podía leerlas.\n\nEn el margen hay una instrucción breve: conservar lo que regresa, aunque no se sepa de dónde viene."},
-    {title:"El mapa incompleto",text:"Los mapas antiguos no siempre señalaban lugares. Algunos describían caminos que solo podían seguirse cuando ciertas luces coincidían.\n\nHay un trazo que vuelve a aparecer después de cada ciclo. Nunca queda exactamente en el mismo sitio."},
-    {title:"La sala de los ecos",text:"Una sala vacía puede guardar más voces que una habitación llena. En sus paredes se repiten nombres que ya no pertenecen a nadie.\n\nA veces escucho una respuesta antes de formular la pregunta."},
-    {title:"El registro de las mareas",text:"Las anotaciones no estaban separadas por días, sino por cambios. Una marca, una pausa, una nueva marca.\n\nQuien escribió esto parecía confiar más en los ciclos que en los calendarios."},
-    {title:"Lo que no debe borrarse",text:"Hay símbolos que no indican una orden. Son recordatorios para quienes lleguen después: no confundir el silencio con el olvido, ni una ausencia con un final.\n\nDejé esta página abierta porque todavía falta una línea."},
-    {title:"Al margen",text:"No puedo asegurar que estos recuerdos sean míos. Reconozco la letra, la distancia entre las palabras y el modo en que termina cada frase.\n\nEso debería bastar por ahora."}
+    {title:"Una nota sin fecha",text:"No recuerdo el primer día de este cuaderno. Sus páginas estaban ordenadas antes de que yo supiera que podía leerlas, y la primera hoja no tiene nombre ni fecha. Solo hay una pequeña estrella dibujada junto al borde, como si alguien quisiera dejar una señal para quien llegara después.\n\nEn el margen aparece una instrucción escrita con tinta violeta: conservar lo que regresa, incluso cuando no sepamos de dónde viene. No sé quién la dejó, pero la letra me resulta extrañamente familiar."},
+    {title:"El mapa incompleto",text:"Los mapas antiguos no siempre señalaban lugares. Algunos describían caminos que solo podían seguirse cuando ciertas luces coincidían, y otros parecían cambiar cada vez que alguien los miraba. Encontré uno doblado dentro de la tapa del cuaderno. Le faltaba una esquina y tenía tres marcas alrededor de una luna muy pequeña.\n\nHay un trazo que vuelve a aparecer después de cada ciclo. Nunca queda exactamente en el mismo sitio. Lo repasé con lápiz para no perderlo, aunque una parte del camino termina en una zona vacía que nadie se tomó el trabajo de nombrar."},
+    {title:"La sala de los ecos",text:"Una sala vacía puede guardar más voces que una habitación llena. En sus paredes se repiten nombres, frases y pequeñas promesas que ya no pertenecen a nadie. Cuando pasé por allí, una corriente de aire movió las hojas sueltas del archivo y dejó abierta una página que estaba pegada por la humedad.\n\nA veces escucho una respuesta antes de formular la pregunta. No es una voz clara; se parece más al recuerdo de una melodía que uno no consigue tararear. Anoté la sensación para comprobar si vuelve a ocurrir cuando cambie la estación."},
+    {title:"El registro de las mareas",text:"Las anotaciones no estaban separadas por días, sino por cambios: una marca, una pausa, una nueva marca. Quien escribió esto parecía confiar más en los ciclos que en los calendarios. En la parte inferior de la hoja hay una línea de pequeñas lunas, cada una dibujada con un trazo distinto. Algunas están completas y otras apenas son una curva.\n\nMe pregunto si el cuaderno registra el tiempo o si intenta recordar cómo se sentía cada momento. Dejé espacio para una observación nueva. La tinta se corre un poco cuando la noche está húmeda, así que tendré que escribir más despacio."},
+    {title:"Lo que no debe borrarse",text:"Hay símbolos que no indican una orden. Son recordatorios para quienes lleguen después: no confundir el silencio con el olvido, ni una ausencia con un final. En la esquina superior alguien dibujó una flor pequeña y, debajo, escribió que las cosas importantes no siempre hacen ruido.\n\nDejé esta página abierta porque todavía falta una línea. No quiero completarla solo por llenar el espacio. Algunas notas necesitan esperar hasta que aparezca la palabra correcta, y quizá eso también forme parte de cuidar un recuerdo."},
+    {title:"Al margen",text:"No puedo asegurar que estos recuerdos sean míos. Reconozco la letra, la distancia entre las palabras y el modo en que termina cada frase. También reconozco los pequeños errores: una estrella torcida, una fecha corregida y una mancha que parece haberse hecho al apoyar la mano sobre la tinta fresca.\n\nEso debería bastar por ahora. Si encuentro otra página, la guardaré junto a esta. No hace falta entender un cuaderno entero de una vez; basta con no perder las pistas que todavía permanecen."},
+    {title:"La constelación de papel",text:"Hoy encontré un dibujo entre dos páginas. No era un mapa del cielo, sino una constelación inventada con puntos unidos por líneas temblorosas. A un lado había nombres de lugares que no aparecen en los registros del observatorio. Los rodeé con un círculo para volver a buscarlos.\n\nQuizá alguien dibujó esa figura para recordar una ruta, o quizá solo quería que el papel pareciera menos vacío. Me gusta pensar que ambas cosas pueden ser ciertas. Añadí una estrella diminuta en el extremo, sin tocar las líneas originales."},
+    {title:"Una flor entre las hojas",text:"Entre las últimas hojas había una flor prensada. Conserva apenas el contorno de sus pétalos y un poco de color en el centro. No sé de qué jardín vino ni cuánto tiempo lleva allí, pero el papel que la protege está escrito con una letra más pequeña que la del resto del diario.\n\nLa nota dice que algunas cosas sobreviven mejor cuando se las deja descansar. No añadí nada más. Cerré con cuidado esa parte del cuaderno y marqué la página con una cinta, para que nadie la encuentre por accidente al pasar demasiado rápido."},
+    {title:"La última página, por ahora",text:"Creí que esta sería la última hoja, pero todavía queda una página en blanco después de ella. Tiene una esquina doblada y una línea tenue que atraviesa el centro. Quizá estaba destinada a una fecha que nunca llegó, o quizá el cuaderno simplemente quería dejar lugar para una historia nueva.\n\nNo voy a escribir un final donde todavía hay espacio para continuar. Guardaré el lápiz junto al lomo y dejaré una pequeña marca en el borde. Cuando vuelva a abrirlo, sabré por dónde seguir."}
   ];
   let diaryIndex=0;
+  let diaryIsTurning=false;
+  let diaryCloseTimer=null;
+  let diaryPreviousFocus=null;
   const diaryBackdrop=document.getElementById("molly-diary-backdrop");
+  const diaryCard=document.getElementById("molly-diary-card");
+  const diaryPageSheet=document.getElementById("molly-diary-page-sheet");
   function renderMollyDiaryPage(){
     const entry=mollyDiaryEntries[diaryIndex];
     document.getElementById("molly-diary-entry-title").textContent=entry.title;
     document.getElementById("molly-diary-entry").textContent=entry.text;
-    document.getElementById("molly-diary-page").textContent="Fragmento "+(diaryIndex+1)+" de "+mollyDiaryEntries.length;
+    document.getElementById("molly-diary-page").textContent="Página "+String(diaryIndex+1).padStart(2,"0")+" / "+String(mollyDiaryEntries.length).padStart(2,"0");
     document.getElementById("molly-diary-prev").disabled=diaryIndex===0;
     document.getElementById("molly-diary-next").disabled=diaryIndex===mollyDiaryEntries.length-1;
   }
   function openMollyDiary(){
-    diaryIndex=0;renderMollyDiaryPage();diaryBackdrop.hidden=false;
+    if(!diaryBackdrop||!diaryBackdrop.hidden)return;
+    if(diaryCloseTimer)clearTimeout(diaryCloseTimer);
+    diaryPreviousFocus=document.activeElement;
+    diaryIndex=0;diaryIsTurning=false;renderMollyDiaryPage();
+    diaryBackdrop.hidden=false;
+    diaryBackdrop.setAttribute("aria-hidden","false");
+    diaryBackdrop.classList.remove("is-closing","is-opening");
+    document.body.classList.add("molly-diary-open");
+    void diaryBackdrop.offsetWidth;
+    diaryBackdrop.classList.add("is-opening");
     document.getElementById("molly-diary-close").focus();
   }
-  function closeMollyDiary(){diaryBackdrop.hidden=true;}
-  document.getElementById("molly-diary-prev").addEventListener("click",()=>{diaryIndex=Math.max(0,diaryIndex-1);renderMollyDiaryPage();});
-  document.getElementById("molly-diary-next").addEventListener("click",()=>{diaryIndex=Math.min(mollyDiaryEntries.length-1,diaryIndex+1);renderMollyDiaryPage();});
+  function closeMollyDiary(){
+    if(!diaryBackdrop||diaryBackdrop.hidden||diaryBackdrop.classList.contains("is-closing"))return;
+    diaryBackdrop.classList.remove("is-opening");
+    diaryBackdrop.classList.add("is-closing");
+    diaryBackdrop.setAttribute("aria-hidden","true");
+    diaryCloseTimer=window.setTimeout(()=>{
+      diaryBackdrop.hidden=true;
+      diaryBackdrop.classList.remove("is-closing","is-opening");
+      document.body.classList.remove("molly-diary-open");
+      diaryIsTurning=false;
+      if(diaryPreviousFocus&&typeof diaryPreviousFocus.focus==="function")diaryPreviousFocus.focus();
+      diaryCloseTimer=null;
+    },350);
+  }
+  function turnMollyDiaryPage(direction){
+    if(diaryIsTurning||diaryBackdrop.hidden)return;
+    const nextIndex=Math.max(0,Math.min(mollyDiaryEntries.length-1,diaryIndex+direction));
+    if(nextIndex===diaryIndex)return;
+    diaryIsTurning=true;
+    const animationClass=direction>0?"is-flipping-next":"is-flipping-prev";
+    diaryPageSheet.classList.remove("is-arriving","is-flipping-next","is-flipping-prev");
+    void diaryPageSheet.offsetWidth;
+    diaryPageSheet.classList.add(animationClass);
+    window.setTimeout(()=>{
+      diaryIndex=nextIndex;
+      renderMollyDiaryPage();
+      diaryPageSheet.classList.remove("is-flipping-next","is-flipping-prev");
+      diaryPageSheet.classList.add("is-arriving");
+      window.setTimeout(()=>{
+        diaryPageSheet.classList.remove("is-arriving");
+        diaryIsTurning=false;
+      },340);
+    },230);
+  }
+  document.getElementById("molly-diary-prev").addEventListener("click",()=>turnMollyDiaryPage(-1));
+  document.getElementById("molly-diary-next").addEventListener("click",()=>turnMollyDiaryPage(1));
   document.getElementById("molly-diary-close").addEventListener("click",closeMollyDiary);
   diaryBackdrop.addEventListener("click",event=>{if(event.target===diaryBackdrop)closeMollyDiary();});
-  document.addEventListener("keydown",event=>{if(diaryBackdrop.hidden)return;if(event.key==="Escape")closeMollyDiary();if(event.key==="ArrowLeft"&&diaryIndex>0){diaryIndex--;renderMollyDiaryPage();}if(event.key==="ArrowRight"&&diaryIndex<mollyDiaryEntries.length-1){diaryIndex++;renderMollyDiaryPage();}});
+  document.addEventListener("keydown",event=>{
+    if(diaryBackdrop.hidden)return;
+    if(event.key==="Escape"){event.preventDefault();closeMollyDiary();}
+    if(event.key==="ArrowLeft"){event.preventDefault();turnMollyDiaryPage(-1);}
+    if(event.key==="ArrowRight"){event.preventDefault();turnMollyDiaryPage(1);}
+  });
   let revealObserver;
   function observeReveals(){
     const elements=document.querySelectorAll(".reveal:not(.visible)");
