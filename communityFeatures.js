@@ -2973,7 +2973,7 @@ export async function registerDashboard(client) {
         ...command,
         default_member_permissions: null,
         integration_types: isInteraction ? [0, 1] : [0],
-        contexts: isInteraction ? [0, 1] : [0]
+        contexts: isInteraction ? [0, 1, 2] : [0]
       };
     });
     const guildCommands = activeCommands
@@ -3002,10 +3002,10 @@ export async function registerDashboard(client) {
       const command = publishedGlobalByName.get(name);
       const installations = Array.isArray(command?.integration_types) ? command.integration_types.map(Number) : [];
       const contexts = Array.isArray(command?.contexts) ? command.contexts.map(Number) : [];
-      return !installations.includes(0) || !installations.includes(1) || !contexts.includes(0) || !contexts.includes(1);
+      return !installations.includes(0) || !installations.includes(1) || !contexts.includes(0) || !contexts.includes(1) || !contexts.includes(2);
     });
     if (interactionsWithWrongScope.length) {
-      throw new Error("Las siguientes interacciones no admiten instalación en servidor y usuario: " + interactionsWithWrongScope.join(", "));
+      throw new Error("Las siguientes interacciones no admiten instalación en servidor/usuario y contextos de servidor, MD con Molly y MD privadas: " + interactionsWithWrongScope.join(", "));
     }
     const missingGlobal = [...expectedGlobalNames].filter(name => !publishedGlobalNames.has(name));
     const unexpectedGlobal = [...publishedGlobalNames].filter(name => !expectedGlobalNames.has(name));
@@ -3034,7 +3034,7 @@ export async function registerDashboard(client) {
         throw new Error("Verificación incorrecta en el servidor "+guildId+". Faltan: "+missingGuild.join(", ")+"; sobran: "+unexpectedGuild.join(", "));
       }
     }
-    console.log("[MOLLY][SLASH] Verificados "+globalCommands.length+" comandos globales ("+interactionSlashCommands.length+" de interacciones con instalación de servidor/usuario y "+ttsSlashCommands.length+" de TTS solo en servidor) y "+guildCommands.length+" comandos administrativos por servidor en "+connectedGuildIds.length+" servidores.");
+    console.log("[MOLLY][SLASH] Verificados "+globalCommands.length+" comandos globales ("+interactionSlashCommands.length+" de interacciones con instalación de servidor/usuario y contextos GUILD/BOT_DM/PRIVATE_CHANNEL, además de "+ttsSlashCommands.length+" de TTS solo en servidor) y "+guildCommands.length+" comandos administrativos por servidor en "+connectedGuildIds.length+" servidores.");
   } catch (error) {
     console.error("[MOLLY] No se pudieron sincronizar los comandos slash:", error);
   }
