@@ -875,5 +875,9 @@
     "0.43.64": {
         "title": "Descripciones de comandos más claras",
         "description": "• Se reescribieron las descripciones de los comandos Slash para explicar qué hace cada función y cuándo usarla.\n• Los subcomandos ahora explican acciones concretas en vez de mostrar textos genéricos.\n• Los parámetros indican qué dato hay que introducir y para qué se utiliza.\n• Se mantienen los nombres y el comportamiento de los comandos; solo se mejora la información que aparece en Discord."
+    },
+    "0.43.65": {
+        "title": "Configuración y edición de módulos ampliadas",
+        "description": "• Se añade /configure como acceso unificado a los editores de comunidad, seguridad, niveles, tickets, economía, alianzas, formularios, invitaciones y herramientas del servidor.\n• Los mensajes anónimos ahora permiten cambiar el canal, el título, el pie del embed y la pausa por persona.\n• El panel de sugerencias permite activarlas o pausarlas y ajustar el intervalo entre envíos.\n• Las reglas de respuestas automáticas exactas y las respuestas por canal ahora se pueden editar sin eliminarlas y recrearlas.\n• Los contadores existentes permiten cambiar la etiqueta, el dato contabilizado y el rol asociado.\n• La configuración de invitaciones permite actualizar mensajes o estado sin tener que volver a seleccionar el canal."
     }
 }
