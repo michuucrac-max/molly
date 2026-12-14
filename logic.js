@@ -154,7 +154,7 @@ function publishedEmbedComponents(draft) {
     const rows = [];
     const linkButtons = (Array.isArray(draft.buttons) ? draft.buttons : [])
         .filter(item => item?.label && item?.url)
-        .slice(0, 25);
+        .slice(0, 20);
     for (let index = 0; index < linkButtons.length; index += 5) {
         rows.push(new ActionRowBuilder().addComponents(
             ...linkButtons.slice(index, index + 5).map(item =>
@@ -2030,7 +2030,7 @@ export async function handleButton(
         const buttons = (targetMessage.components || []).flatMap(row => row.components || [])
             .filter(component => Number(component.style) === ButtonStyle.Link && component.url)
             .map(component => ({ label: component.label || "Abrir enlace", url: component.url, action: "url" }))
-            .slice(0, 25);
+            .slice(0, 20);
         const draft = {
             title: source.title || "",
             description: source.description || "",
