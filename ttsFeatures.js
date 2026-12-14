@@ -551,8 +551,8 @@ function notifyTtsFailure(message, error) {
   const now = Date.now();
   if (!userId || now - (lastFailureNoticeAt.get(userId) || 0) < 15000) return;
   lastFailureNoticeAt.set(userId, now);
-  const details = describeTtsError(error).slice(0, 180);
-  message.reply("No pude reproducir este texto después de varios intentos. Puedes reenviarlo en un momento. Detalle: " + details).catch(() => {});
+  // Los detalles técnicos quedan en los registros; el canal solo recibe un aviso claro.
+  message.reply("No pude leer este mensaje después de varios intentos. Podés reenviarlo en un momento; la próxima lectura volverá a intentarlo automáticamente.").catch(() => {});
 }
 
 export async function handleTtsMessage(message, prefix = "m;") {
