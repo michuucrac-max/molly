@@ -665,7 +665,7 @@ const OPTION_DESCRIPTION_OVERRIDES_ES = {
   "interactions.usuario":"Persona cuyas estadísticas de interacciones quieres consultar.",
   "roll.caras":"Cantidad de caras del dado, entre 2 y 1.000.",
   "rank.user":"Miembro cuyo nivel y experiencia quieres consultar.",
-  "profile.user":"Persona cuyo perfil público quieres ver."
+  "profile.user":"Persona cuyo perfil público quieres ver.",
   "automessage.edit.channel":"Canal donde está guardada la respuesta automática que quieres modificar.",
   "automessage.edit.phrase":"Frase actual que activa la respuesta que quieres editar.",
   "automessage.edit.response":"Nuevo texto que Molly enviará cuando detecte la frase.",
