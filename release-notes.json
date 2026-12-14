@@ -843,5 +843,9 @@
   "0.43.52": {
     "title": "Fondo de observatorio en la portada e interacciones simplificadas",
     "description": "• La página de inicio fuerza el fondo global del observatorio y actualiza la caché de estilos para mostrarlo correctamente.\\n• Se reemplaza /wave y los saludos redundantes /salute y /welcome por un único comando /hello. Los GIF de las categorías anteriores se migran a hello para no perder contenido.\\n• Se retira /boop porque duplicaba la acción de /poke y sus GIF se conservan al migrarse a poke. Se mantienen interacciones habituales como /hug, /pat, /cry, /carry, /kiss y /blush, junto con sus alias en español para el prefijo.\\n• Se actualizan la versión, documentación e identificador de compilación."
+  },
+  "0.43.57": {
+    "title": "Controladores Slash conectados",
+    "description": "• Se conectó /race con su controlador real.\\n• Se corrigió el acceso a los comandos independientes de configuración, incluidos /reaction-roles y los ajustes del dashboard.\\n• /dashboard vuelve a abrir el panel principal; los botones de embeds guardados también llegan a su controlador.\\n• /automessage ahora llega a su módulo de automatizaciones, sin ser interceptado por el controlador antiguo de herramientas.\\n• Los botones de sorteos registran participantes, evitan duplicados y actualizan el contador."
   }
 }
