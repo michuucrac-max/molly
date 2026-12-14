@@ -1,4 +1,8 @@
 {
+  "0.43.72": {
+    "title": "Formularios centralizados en /apply",
+    "description": "• Los formularios se administran desde un único comando: /apply create, /apply configure, /apply edit, /apply publish, /apply review y /apply delete.\\n• /apply configure reúne el canal de publicación, el canal privado de respuestas y la modalidad Discord, web o ambas.\\n• /community queda reservado para probar eventos de la comunidad."
+  },
   "0.43.66": {
     "title": "Configuración agrupada y lectura de voz más estable",
     "description": "• Los ajustes administrativos se agrupan en /configure por módulos, con modalidades para los mensajes de bienvenida y despedida.\\n• El dashboard de Discord reemplaza el selector de categorías por accesos directos; el dashboard web conserva sus secciones y suma controles de entretenimiento.\\n• La lectura de voz reintenta solicitudes cuando el servicio no entrega audio y recupera la conexión tras fallos de reproducción.\\n\\nUna pista: «Guardo caminos que nadie recuerda y solo aparecen cuando cambia la luz. ¿Qué soy?»"
