@@ -189,7 +189,7 @@ function applicationMenuPayload(guildId, notice="") {
  ));
  const active=forms.find(x=>x.id===d.activeApplicationId)||d.application;
  const description=active?"**Formulario seleccionado:** "+safe(active.title,180)+"\nID: `"+active.id+"`\nPreguntas: "+active.questions.length+" · Respuestas: "+active.submissions.length+"\nEstado: "+(active.enabled?"Publicado":"Borrador"):"Todavía no hay formularios. Creá uno para empezar.";
- return {embeds:[em("Gestor de formularios · Molly",(notice?notice+"\n\n":"")+description+"\n\nElegí un formulario en el menú y después seleccioná la acción que querés realizar. Podés administrar hasta 20 formularios por servidor.")],components:rows,ephemeral:true};
+ return {embeds:[em("Gestor de formularios · Molly",(notice?notice+"\n\n":"")+description+"\n\nElegí un formulario en el menú y después seleccioná la acción que querés realizar. Podés administrar hasta 20 formularios por servidor.")],components:rows};
 }
 async function openApplicationEditor(i,formId){
  const d=guildData(i.guild.id),app=formId?getApplication(i.guild.id,formId):d.application;
@@ -221,7 +221,7 @@ export async function handleEngagementInteraction(i){
  if(i.isChatInputCommand()&&i.commandName==="apply"){
   if(!i.guild){await i.reply({content:"Usá /apply dentro de un servidor.",ephemeral:true});return true;}
   if(!admin(i)){await i.reply({content:at(i.guild.id,"needAdmin"),ephemeral:true});return true;}
-  await i.reply(applicationMenuPayload(i.guild.id));
+  await i.reply({...applicationMenuPayload(i.guild.id),ephemeral:true});
   return true;
  }
  if(i.isChatInputCommand()&&i.commandName==="invites"){
