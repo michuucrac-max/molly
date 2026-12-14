@@ -746,7 +746,7 @@ function localizeOptions(options = [], command = "", parents = []) {
     const originalName = String(option.name || "");
     if (option.type === 1 || option.type === 2) {
       option.description = localizedDescription(originalName, "subcommand", { command, parents });
-      option.name = command === "configure" ? originalName : (SUBCOMMAND_NAMES_ES[originalName] || originalName);
+      option.name = originalName;
       if (Array.isArray(option.options)) {
         localizeOptions(option.options, command, [...parents, originalName]);
       }
