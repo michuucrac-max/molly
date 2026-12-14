@@ -217,7 +217,7 @@ export async function handleInteractionCatalogText(message){
   .setTitle("Biblioteca GIF · Interacciones")
   .setDescription(listing||"No hay interacciones configuradas.")
   .addFields({name:"Interacciones",value:String(rows.length),inline:true},{name:"GIF registrados",value:String(total),inline:true})
-  .setFooter({text:"Molly · Catálogo de este canal"});
+  .setFooter({text:"Molly · Catálogo de este canal · Observatorio kitsune"});
  await message.reply({embeds:[embed],allowedMentions:{repliedUser:false}}).catch(error=>console.warn("[MOLLY][GIF] No se pudo mostrar el catálogo:",error.message));
  return true;
 }
@@ -589,7 +589,7 @@ export async function handleInteractionFeatureButton(i){
   const sender=profile(i.user.id),target=profile(originalId);
   const replyEmbed=new EmbedBuilder().setColor(0xE8A8D8)
    .setDescription("**"+userDisplayName(i.user)+"** también "+(ACTION_VERBS[action]||"interactúa con")+" **"+await fetchDisplayName(i.client,originalId)+"**.")
-   .setFooter({text:"Molly · Interacciones de la comunidad"});
+   .setFooter({text:"Molly · Interacciones de la comunidad · Observatorio kitsune"});
   replyEmbed.setImage(media.image);
   interactionCountersEmbed(replyEmbed,userDisplayName(i.user),await fetchDisplayName(i.client,originalId),action,sender,target);
   await i.editReply({embeds:[replyEmbed],files:media.files,allowedMentions:{parse:[]}});
