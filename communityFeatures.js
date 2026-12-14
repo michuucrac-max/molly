@@ -2928,30 +2928,9 @@ export async function registerDashboard(client) {
       const name = String(command?.name || "").toLowerCase();
       if (name) commandByName.set(name, command);
     }
-    // Fuerza las definiciones de prueba al final del catálogo para impedir que
-    // otro módulo sobrescriba /community y elimine el subcomando test.
+    // /community queda reservado para probar eventos; los formularios viven en /apply.
     const communityCommand = commandByName.get("community");
     if (communityCommand) {
-      const applyGroup = {
-        type: 2,
-        name: "apply",
-        description: "Manage application forms for this server.",
-        options: [
-          { type: 1, name: "create", description: "Create a new application form." },
-          { type: 1, name: "edit", description: "Open the form editor.", options: [
-            { type: 3, name: "form", description: "Form ID; leave empty to use the active form.", required: false }
-          ]},
-          { type: 1, name: "publish", description: "Publish the selected form.", options: [
-            { type: 3, name: "form", description: "Form ID; leave empty to use the active form.", required: false }
-          ]},
-          { type: 1, name: "review", description: "Review received responses.", options: [
-            { type: 3, name: "form", description: "Form ID; leave empty to review the active form.", required: false }
-          ]},
-          { type: 1, name: "delete", description: "Delete a form.", options: [
-            { type: 3, name: "form", description: "Form ID to delete.", required: true }
-          ]}
-        ]
-      };
       commandByName.set("community", {
         ...communityCommand,
         default_member_permissions: String(PermissionFlagsBits.ManageGuild | PermissionFlagsBits.ManageMessages | PermissionFlagsBits.ManageRoles | PermissionFlagsBits.ModerateMembers),
@@ -2969,8 +2948,7 @@ export async function registerDashboard(client) {
                 { name: "Logs", value: "logs" }
               ]
             }]
-          },
-          applyGroup
+          }
         ]
       });
     }
