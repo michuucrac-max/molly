@@ -2406,12 +2406,12 @@ export async function createDashboardHoneypotEmbed(interaction) {
 
 export async function createDashboardSavedEmbed(interaction, prefix = null) {
   const guildId = interaction.guild.id;
-  if (!["welcome", "welcomeDm", "goodbye", "boost"].includes(prefix)) {
+  if (!["welcome", "welcomeDm", "goodbye", "goodbyeDm", "boost"].includes(prefix)) {
     await interaction.reply({ content: "Selecciona una acción de comunidad válida.", ephemeral: true }).catch(() => {});
     return null;
   }
   await interaction.deferUpdate().catch(() => {});
-  const names = { welcome: "bienvenida", welcomeDm: "bienvenida privada", goodbye: "despedida", boost: "boost" };
+  const names = { welcome: "bienvenida", welcomeDm: "bienvenida privada", goodbye: "despedida", goodbyeDm: "despedida privada", boost: "boost" };
   const fields = [
     { key: "title", prompt: "Título: escribe el título del embed. Escribe limpiar para dejarlo vacío.", max: 256 },
     { key: "description", prompt: "Descripción: escribe el contenido del embed. Escribe limpiar para dejarlo vacío.", max: 1900 },
@@ -2466,7 +2466,7 @@ function eventFieldDefinitions(prefix) {
 }
 function eventEditorEmbed(guildId, prefix) {
   const settings = guildSettings("guildEvents", String(guildId));
-  const names = { welcome: "Bienvenida", welcomeDm: "Bienvenida privada", goodbye: "Despedida", boost: "Boost" };
+  const names = { welcome: "Bienvenida", welcomeDm: "Bienvenida privada", goodbye: "Despedida", goodbyeDm: "Despedida privada", boost: "Boost" };
   const message = String(settings[prefix + "Message"] || "").trim();
   const title = String(settings[prefix + "EmbedTitle"] || "").trim();
   const description = String(settings[prefix + "EmbedDescription"] || "").trim();
@@ -2482,7 +2482,7 @@ function eventEditorEmbed(guildId, prefix) {
       "**Color:** #" + String(settings[prefix + "EmbedColor"] || "E8A8D8").replace(/^#/, "")
     ].join("\n"))
     .setFooter({ text: "Este embed se guarda únicamente en la configuración de este evento." });
-  if (prefix !== "welcomeDm") {
+  if (!["welcomeDm", "goodbyeDm"].includes(prefix)) {
     embed.addFields(
       { name: "Canal de publicación", value: settings[prefix + "ChannelId"] ? "<#" + settings[prefix + "ChannelId"] + ">" : "Sin configurar", inline: true },
       { name: "Rol mencionado", value: settings[prefix + "RoleId"] ? "<@&" + settings[prefix + "RoleId"] + ">" : "Ninguno", inline: true }
@@ -2492,7 +2492,7 @@ function eventEditorEmbed(guildId, prefix) {
 }
 function eventEditorRows(guildId, prefix) {
   const rows = [];
-  if (prefix !== "welcomeDm") {
+  if (!["welcomeDm", "goodbyeDm"].includes(prefix)) {
     rows.push(new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder()
       .setCustomId("molly_dash_event_channel:" + prefix).setPlaceholder("Canal donde se publicará el evento").setChannelTypes(ChannelType.GuildText)));
     rows.push(new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder()
@@ -2669,7 +2669,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
   }
   if (category === "community" || category === "xp" || category === "security" || category === "roles") {
     const targets = category === "community"
-      ? [{label:"Canal de bienvenida",value:"welcome"},{label:"Sistema de alianzas",value:"alliances"},{label:"Modalidad de bienvenida",value:"welcome_mode"},{label:"Mensaje privado de bienvenida",value:"welcome_dm"},{label:"Canal de despedida",value:"goodbye"},{label:"Canal de boosts",value:"boost"},{label:"Canal de logs",value:"logs"},{label:"Rol para bienvenida",value:"welcome_role"},{label:"Rol para despedida",value:"goodbye_role"},{label:"Rol para boosts",value:"boost_role"},{label:"Postulaciones / Apply",value:"apply"},{label:"Invitaciones",value:"invites"},{label:"Sorteos",value:"giveaway"},]
+      ? [{label:"Bienvenida · pública / privada",value:"welcome"},{label:"Despedida · pública / privada",value:"goodbye"},{label:"Sistema de alianzas",value:"alliances"},{label:"Canal de boosts",value:"boost"},{label:"Canal de logs",value:"logs"},{label:"Rol para bienvenida",value:"welcome_role"},{label:"Rol para despedida",value:"goodbye_role"},{label:"Rol para boosts",value:"boost_role"},{label:"Postulaciones / Apply",value:"apply"},{label:"Invitaciones",value:"invites"},{label:"Sorteos",value:"giveaway"},]
       : category === "xp"
         ? [{label:"Canal de niveles",value:"rankup"},{label:"Canal de consejos",value:"thoughts"},{label:"Multiplicador de XP",value:"multiplier"}]
         : category === "roles"
@@ -2744,6 +2744,27 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       const row=new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_trap_action").setPlaceholder("Elegí qué debe hacer el Honeypot")
         .addOptions([{label:"Banear directamente",value:"ban",default:current==="ban"},{label:"Solo eliminar el mensaje",value:"delete",default:current==="delete"}]));
       return [...categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),row];
+    }
+    if (category === "community" && ["welcome", "goodbye"].includes(target)) {
+      const eventSettings = guildSettings("guildEvents", guildId);
+      const currentMode = target === "welcome"
+        ? (["public","private","both"].includes(eventSettings.welcomeMode) ? eventSettings.welcomeMode : "public")
+        : (["public","private","both"].includes(eventSettings.goodbyeMode) ? eventSettings.goodbyeMode : "public");
+      const modeRow = new ActionRowBuilder().addComponents(
+        new StringSelectMenuBuilder().setCustomId("molly_dash_event_mode:" + target)
+          .setPlaceholder("Modalidad de envío")
+          .addOptions([
+            {label:"Pública",value:"public",description:"Solo en el canal del servidor",default:currentMode==="public"},
+            {label:"Privada",value:"private",description:"Solo por mensaje directo",default:currentMode==="private"},
+            {label:"Ambas",value:"both",description:"En el canal y por mensaje directo",default:currentMode==="both"}
+          ])
+      );
+      const privateRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("molly_dash_event_private:" + target)
+          .setLabel(target === "welcome" ? "Editar mensaje privado" : "Editar despedida privada")
+          .setStyle(ButtonStyle.Secondary)
+      );
+      return [...categorySelect, targetRow, modeRow, ...eventEditorRows(guildId, target), privateRow];
     }
     if(target==="welcome_mode"){
       const current=guildSettings("guildEvents",guildId).welcomeMode||"public";
@@ -4669,7 +4690,7 @@ export async function handleDashboardInteraction(interaction) {
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dashboard_open_event_embed:")) {
     const prefix = interaction.customId.split(":")[1];
-    if (!["welcome", "welcomeDm", "goodbye", "boost", "apply", "invites"].includes(prefix)) { await interaction.reply({ content: "Esta acción no admite un embed propio.", ephemeral: true }); return true; }
+    if (!["welcome", "welcomeDm", "goodbye", "goodbyeDm", "boost", "apply", "invites"].includes(prefix)) { await interaction.reply({ content: "Esta acción no admite un embed propio.", ephemeral: true }); return true; }
     await createDashboardSavedEmbed(interaction, prefix);
     return true;
   }
@@ -4714,6 +4735,13 @@ export async function handleDashboardInteraction(interaction) {
     else if(target==="rankup"){config.rankup||={};config.rankup[guildId]||={};Object.assign(config.rankup[guildId],{message:values.message.trim().slice(0,1800),embedTitle:values.title.trim().slice(0,256),embedDescription:values.description.trim().slice(0,3500)});}
     saveConfig();await interaction.editReply({embeds:[dashboardEmbed(category,guildId)],components:dashboardRows(guildId,category,target)}).catch(()=>{});await interaction.followUp({content:"Configuración guardada correctamente.",ephemeral:true}).catch(()=>{});return true;
   }
+  if (interaction.isButton() && interaction.customId.startsWith("molly_dash_event_private:")) {
+    const event = interaction.customId.split(":")[1];
+    const privatePrefix = event === "welcome" ? "welcomeDm" : event === "goodbye" ? "goodbyeDm" : null;
+    if (!privatePrefix) return false;
+    await interaction.update({ embeds: eventEditorEmbed(interaction.guild.id, privatePrefix), components: eventEditorRows(interaction.guild.id, privatePrefix) });
+    return true;
+  }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_edit_message:")) {
     const target=interaction.customId.split(":")[1];
     if(["welcome","goodbye","boost","welcome_dm"].includes(target)){
@@ -4736,13 +4764,13 @@ export async function handleDashboardInteraction(interaction) {
   }
   if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_event_template:")) {
     const prefix=interaction.customId.split(":")[1],value=interaction.values[0];
-    if(!["welcome","welcomeDm","goodbye","boost"].includes(prefix)){await interaction.reply({content:"Evento no válido.",ephemeral:true});return true;}
+    if(!["welcome","welcomeDm","goodbye","goodbyeDm","boost"].includes(prefix)){await interaction.reply({content:"Evento no válido.",ephemeral:true});return true;}
     if(value!=="none"&&!getSavedEmbed(interaction.guild.id,value)){await interaction.reply({content:"Ese embed guardado ya no existe.",ephemeral:true});return true;}
     guildSettings("guildEvents",interaction.guild.id)[prefix+"EmbedTemplateId"]=value==="none"?"":value;saveConfig();
     await interaction.update({embeds:eventEditorEmbed(interaction.guild.id,prefix),components:eventEditorRows(interaction.guild.id,prefix)});return true;
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_event_back:")) {
-    const prefix=interaction.customId.split(":")[1],target=prefix==="welcomeDm"?"welcome_dm":prefix;
+    const prefix=interaction.customId.split(":")[1],target=prefix==="welcomeDm"?"welcome":prefix==="goodbyeDm"?"goodbye":prefix;
     await interaction.update({embeds:[dashboardEmbed("community",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"community",target)});
     return true;
   }
@@ -4778,6 +4806,17 @@ export async function handleDashboardInteraction(interaction) {
     settings.trapAction=interaction.values[0];saveConfig();
     await refreshHoneypotNotice(interaction.guild,settings);
     await interaction.update({embeds:[dashboardEmbed("security",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"security","trap_action")});return true;
+  }
+  if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_event_mode:")) {
+    const event = interaction.customId.split(":")[1], mode = interaction.values[0];
+    if (!["welcome","goodbye"].includes(event) || !["public","private","both"].includes(mode)) {
+      await interaction.reply({content:"Modalidad no válida.",ephemeral:true}); return true;
+    }
+    const eventSettings = guildSettings("guildEvents", interaction.guild.id);
+    eventSettings[event === "welcome" ? "welcomeMode" : "goodbyeMode"] = mode;
+    saveConfig(); await flushCommunityStorage();
+    await interaction.update({embeds:[dashboardEmbed("community",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"community",event)});
+    return true;
   }
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_welcome_mode") {
     const mode=interaction.values[0];if(!["public","private","both"].includes(mode)){await interaction.reply({content:"Modalidad no válida.",ephemeral:true});return true;}
