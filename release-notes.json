@@ -891,5 +891,9 @@
     "0.43.68": {
         "title": "Editor de embeds con botones y controladores corregidos",
         "description": "• /embed conserva únicamente el acceso /embed create. Los embeds publicados incorporan botones para editarlos o eliminarlos sin subcomandos separados.\\n• La edición actualiza el mensaje original y conserva los botones de enlace y los campos existentes del embed.\\n• Se corrige la resolución de opciones Slash para aceptar el nombre inglés registrado o su equivalente localizado.\\n• /roles usa los subcomandos add y remove, con controladores alineados y respuestas en español."
+    },
+    "0.43.69": {
+        "title": "Nombres de comandos en inglés y ayuda actualizada",
+        "description": "• Los nombres de todos los comandos y subcomandos Slash se conservan en inglés; las descripciones, opciones visibles, botones y respuestas permanecen en español.\\n• Se actualiza la guía /help para mostrar los nombres vigentes.\\n• Se limita la cantidad de botones de enlace en embeds editados para reservar espacio a los botones de administración."
     }
 }
