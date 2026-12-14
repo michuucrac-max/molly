@@ -100,7 +100,8 @@ export function getCommandUsage(guildId, commandName) {
     guild: Math.max(0, Number(guildEntry.total) || 0),
     guildSlash: Math.max(0, Number(guildEntry.slash) || 0),
     guildPrefix: Math.max(0, Number(guildEntry.prefix) || 0),
-    lastUsedAt: Math.max(0, Number(guildEntry.lastUsedAt) || Number(globalEntry.lastUsedAt) || 0)
+    guildLastUsedAt: Math.max(0, Number(guildEntry.lastUsedAt) || 0),
+    lastUsedAt: Math.max(0, Number(globalEntry.lastUsedAt) || 0)
   };
 }
 
