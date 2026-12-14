@@ -36,7 +36,7 @@ const COMMAND_NAMES_ES = {
  "bump-settings":"ajustes-bump",
  "afk-embed":"ajustes-embed-afk",
 
- anonimo:"anonymous", sugerencia:"suggestion", automation:"automatizaciones",
+ automation:"automatizaciones",
  "molly-customize":"personalizar-molly", prefix:"prefijo", "server-info":"info-servidor", automod:"moderacion-automatica",
  automessage:"respuestas-automaticas", apply:"postulaciones", invites:"invitaciones", automod:"moderacion-automatica",
  market:"mercado", bank:"banco", craft:"fabricar", missions:"misiones", collection:"coleccion", upgrade:"mejorar", boost:"potenciadores", work:"trabajo",
@@ -47,7 +47,7 @@ const COMMAND_NAMES_ES = {
  roll:"dado", interactions:"interacciones", wedding:"boda", race:"raza",
  mod:"moderacion", purge:"limpiar", purgeall:"limpiar-todo", counter:"contador",
  counting:"conteo", "server-info":"info-servidor", tickets:"tickets", roles:"roles",
- anonymous:"anonimo", "bump-reminder":"recordatorio-bump"
+ "bump-reminder":"recordatorio-bump"
 };
 
 const SUBCOMMAND_NAMES_ES = {
