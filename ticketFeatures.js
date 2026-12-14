@@ -434,7 +434,10 @@ async function publishTicketPanel(interaction) {
 
 
 export async function handleTicketsInteraction(interaction) {
-  if (interaction.isChatInputCommand() && interaction.commandName === "tickets") {
+  if (interaction.isChatInputCommand() && (
+    interaction.commandName === "tickets" ||
+    (interaction.commandName === "configure" && interaction.options.getSubcommand(false) === "tickets")
+  )) {
     if (!interaction.guild) { await interaction.reply({ content: "Este comando solo funciona dentro de un servidor.", ephemeral: true }); return true; }
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) { await interaction.reply({ content: "Necesitas el permiso Gestionar servidor.", ephemeral: true }); return true; }
     const payload = { embeds: [ticketDashboardEmbed(interaction.guild.id)], components: ticketDashboardRows(interaction.guild.id, "panel", "direct") };
