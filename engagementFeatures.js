@@ -50,21 +50,8 @@ const inviteCache=new Map();
 export const engagementSlashCommands=[
  new SlashCommandBuilder()
   .setName("apply")
-  .setDescription("Administra los formularios y las postulaciones del servidor.")
+  .setDescription("Abre el panel interactivo para administrar todos los formularios.")
   .setDefaultMemberPermissions(null)
-  .addSubcommand(s=>s.setName("panel").setDescription("Abre el gestor y permite seleccionar un formulario."))
-  .addSubcommand(s=>s.setName("create").setDescription("Crea un formulario y abre su editor.")
-   .addStringOption(o=>o.setName("title").setDescription("Título del formulario.").setMaxLength(180).setRequired(false))
-   .addStringOption(o=>o.setName("description").setDescription("Descripción del formulario.").setMaxLength(900).setRequired(false)))
-  .addSubcommand(s=>s.setName("configure").setDescription("Configura los canales y la modalidad de respuesta.")
-   .addChannelOption(o=>o.setName("channel").setDescription("Canal donde se publicará el formulario.").addChannelTypes(ChannelType.GuildText).setRequired(false))
-   .addChannelOption(o=>o.setName("response_channel").setDescription("Canal privado donde llegarán las respuestas.").addChannelTypes(ChannelType.GuildText).setRequired(false))
-   .addStringOption(o=>o.setName("mode").setDescription("Dónde podrán responder las personas.")
-    .addChoices({name:"Discord",value:"discord"},{name:"Web",value:"web"},{name:"Ambos",value:"both"}).setRequired(false)))
-  .addSubcommand(s=>s.setName("edit").setDescription("Abre el editor de título, descripción y preguntas."))
-  .addSubcommand(s=>s.setName("publish").setDescription("Publica el formulario seleccionado."))
-  .addSubcommand(s=>s.setName("review").setDescription("Revisa y decide sobre las respuestas pendientes."))
-  .addSubcommand(s=>s.setName("delete").setDescription("Solicita confirmación para eliminar el formulario seleccionado."))
   .toJSON(),
  new SlashCommandBuilder().setName("invites").setDescription("Configure invite tracking and view join and leave statistics.")
   .addSubcommand(s=>s.setName("configure").setDescription("Choose the log channel, customise messages and enable or pause tracking.").addChannelOption(o=>o.setName("channel").setDescription("Log channel; leave empty to keep the current one.").addChannelTypes(ChannelType.GuildText).setRequired(false)).addStringOption(o=>o.setName("join_message").setDescription("Join message; placeholders are supported.").setMaxLength(1500).setRequired(false)).addStringOption(o=>o.setName("leave_message").setDescription("Leave message; placeholders are supported.").setMaxLength(1500).setRequired(false)).addBooleanOption(o=>o.setName("enable").setDescription("Enable invite tracking.").setRequired(false)))
@@ -237,96 +224,9 @@ export async function handleEngagementInteraction(i){
  if(i.isChatInputCommand()&&i.commandName==="apply"){
   if(!i.guild){await i.reply({content:"Usá /apply dentro de un servidor.",ephemeral:true});return true;}
   if(!admin(i)){await i.reply({content:at(i.guild.id,"needAdmin"),ephemeral:true});return true;}
-  const action=i.options.getSubcommand(false)||"panel";
-  const guildId=i.guild.id,d=guildData(guildId);
-  let app=d.application||d.applications?.[0]||null;
-
-  if(action==="panel"){
-   await i.reply({...applicationMenuPayload(guildId),ephemeral:true});
-   return true;
-  }
-
-  if(action==="create"){
-   try{
-    const created=createWebApplicationForm(guildId,i.user.id);
-    const patch={};
-    const title=i.options.getString("title"),description=i.options.getString("description");
-    if(title!==null)patch.title=title;
-    if(description!==null)patch.description=description;
-    if(Object.keys(patch).length)updateWebApplicationForm(guildId,patch,created.id);
-    app=getApplication(guildId,created.id);
-    d.activeApplicationId=app.id;d.application=app;save();
-    await flushEngagementStorage();
-    await i.reply({...editorPayload(app,guildId),ephemeral:true});
-   }catch(error){
-    await i.reply({content:error.message||"No se pudo crear el formulario.",ephemeral:true}).catch(()=>{});
-   }
-   return true;
-  }
-
-  if(!app){
-   await i.reply({content:"Primero crea un formulario con **/apply create**.",ephemeral:true});
-   return true;
-  }
-
-  if(action==="configure"){
-   const channel=i.options.getChannel("channel"),responseChannel=i.options.getChannel("response_channel"),mode=i.options.getString("mode");
-   const patch={};
-   if(channel){
-    if(channel.guildId!==guildId||!channel.isTextBased()){await i.reply({content:"Seleccioná un canal de texto de este servidor.",ephemeral:true});return true;}
-    patch.channelId=channel.id;
-   }
-   if(responseChannel){
-    if(responseChannel.guildId!==guildId||!responseChannel.isTextBased()){await i.reply({content:"Seleccioná un canal privado de texto de este servidor.",ephemeral:true});return true;}
-    patch.responseChannelId=responseChannel.id;
-   }
-   if(mode)patch.mode=mode;
-   if(!Object.keys(patch).length){
-    const modeLabel={discord:"Discord",web:"Web",both:"Discord y Web"}[app.mode]||"Discord y Web";
-    await i.reply({embeds:[em("Configuración de "+safe(app.title,180),
-     "**Publicación:** "+(app.channelId?"<#"+app.channelId+">":"Sin configurar")+
-     "\n**Respuestas:** "+(app.responseChannelId?"<#"+app.responseChannelId+">":"Sin configurar")+
-     "\n**Modalidad:** "+modeLabel+
-     "\n\nSeleccioná las opciones de este comando para actualizar los ajustes.")],ephemeral:true});
-    return true;
-   }
-   try{
-    updateWebApplicationForm(guildId,patch,app.id);
-    await flushEngagementStorage();
-    app=getApplication(guildId,app.id);
-    const modeLabel={discord:"Discord",web:"Web",both:"Discord y Web"}[app.mode]||"Discord y Web";
-    await i.reply({content:"Configuración guardada para **"+safe(app.title,180)+"**.\nPublicación: "+(app.channelId?"<#"+app.channelId+">":"Sin configurar")+" · Respuestas: "+(app.responseChannelId?"<#"+app.responseChannelId+">":"Sin configurar")+" · Modalidad: **"+modeLabel+"**.",ephemeral:true});
-   }catch(error){
-    await i.reply({content:error.message||"No se pudo guardar la configuración.",ephemeral:true}).catch(()=>{});
-   }
-   return true;
-  }
-
-  if(action==="edit"){
-   await openApplicationEditor(i,app.id);
-   return true;
-  }
-  if(action==="publish"){
-   await publishApplication(i,d);
-   return true;
-  }
-  if(action==="review"){
-   await showReview(i,app,guildId);
-   return true;
-  }
-  if(action==="delete"){
-   await i.reply({
-    embeds:[em("Confirmar eliminación","¿Querés eliminar **"+safe(app.title,180)+"** y todas sus respuestas? Esta acción no se puede deshacer.")],
-    components:[new ActionRowBuilder().addComponents(
-     new ButtonBuilder().setCustomId("molly_apply_menu_delete_confirm:"+app.id).setLabel("Sí, eliminar").setStyle(ButtonStyle.Danger),
-     new ButtonBuilder().setCustomId("molly_apply_menu_delete_cancel:"+app.id).setLabel("Cancelar").setStyle(ButtonStyle.Secondary)
-    )],
-    ephemeral:true
-   });
-   return true;
-  }
-
-  await i.reply({...applicationMenuPayload(guildId),ephemeral:true});
+  // /apply es un comando único y sin opciones: todas las acciones se realizan
+  // desde este dashboard privado mediante botones y el selector de formularios.
+  await i.reply({...applicationMenuPayload(i.guild.id),ephemeral:true});
   return true;
  }
  if(i.isChatInputCommand()&&i.commandName==="invites"){
