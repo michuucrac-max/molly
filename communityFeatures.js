@@ -223,13 +223,15 @@ export function getWebGuildEventSettings(guildId) {
   const keys = [
     "welcomeChannelId", "welcomeMessage", "welcomeRoleId", "welcomeEmbedTitle", "welcomeEmbedDescription", "welcomeEmbedColor", "welcomeEmbedImage", "welcomeEmbedThumbnail", "welcomeEmbedFooter", "welcomeEmbedAuthor", "welcomeEmbedAuthorIcon", "welcomeEmbedTemplateId",
     "welcomeDmMessage", "welcomeDmEmbedTitle", "welcomeDmEmbedDescription", "welcomeDmEmbedColor", "welcomeDmEmbedImage", "welcomeDmEmbedThumbnail", "welcomeDmEmbedFooter", "welcomeDmEmbedAuthor", "welcomeDmEmbedAuthorIcon", "welcomeDmEmbedTemplateId",
-    "goodbyeChannelId", "goodbyeMessage", "goodbyeRoleId", "goodbyeEmbedTitle", "goodbyeEmbedDescription", "goodbyeEmbedColor", "goodbyeEmbedImage", "goodbyeEmbedThumbnail", "goodbyeEmbedFooter", "goodbyeEmbedAuthor", "goodbyeEmbedAuthorIcon", "goodbyeEmbedTemplateId",
+    "goodbyeChannelId", "goodbyeMode", "goodbyeMessage", "goodbyeRoleId", "goodbyeEmbedTitle", "goodbyeEmbedDescription", "goodbyeEmbedColor", "goodbyeEmbedImage", "goodbyeEmbedThumbnail", "goodbyeEmbedFooter", "goodbyeEmbedAuthor", "goodbyeEmbedAuthorIcon", "goodbyeEmbedTemplateId",
+    "goodbyeDmMessage", "goodbyeDmEmbedTitle", "goodbyeDmEmbedDescription", "goodbyeDmEmbedColor", "goodbyeDmEmbedImage", "goodbyeDmEmbedThumbnail", "goodbyeDmEmbedFooter", "goodbyeDmEmbedAuthor", "goodbyeDmEmbedAuthorIcon", "goodbyeDmEmbedTemplateId",
     "boostChannelId", "boostMessage", "boostRoleId", "boostEmbedTitle", "boostEmbedDescription", "boostEmbedColor", "boostEmbedImage", "boostEmbedThumbnail", "boostEmbedFooter", "boostEmbedAuthor", "boostEmbedAuthorIcon", "boostEmbedTemplateId",
     "logChannelId"
   ];
   const result = {};
   for (const key of keys) result[key] = settings[key] ?? "";
   result.welcomeMode = ["public", "private", "both"].includes(settings.welcomeMode) ? settings.welcomeMode : "public";
+  result.goodbyeMode = ["public", "private", "both"].includes(settings.goodbyeMode) ? settings.goodbyeMode : "public";
   return result;
 }
 
@@ -240,7 +242,8 @@ export async function updateWebGuildEventSettings(guildId, patch = {}) {
   const allowed = [
     "welcomeChannelId", "welcomeMode", "welcomeMessage", "welcomeRoleId", "welcomeEmbedTitle", "welcomeEmbedDescription", "welcomeEmbedColor", "welcomeEmbedImage", "welcomeEmbedThumbnail", "welcomeEmbedFooter", "welcomeEmbedAuthor", "welcomeEmbedAuthorIcon", "welcomeEmbedTemplateId",
     "welcomeDmMessage", "welcomeDmEmbedTitle", "welcomeDmEmbedDescription", "welcomeDmEmbedColor", "welcomeDmEmbedImage", "welcomeDmEmbedThumbnail", "welcomeDmEmbedFooter", "welcomeDmEmbedAuthor", "welcomeDmEmbedAuthorIcon", "welcomeDmEmbedTemplateId",
-    "goodbyeChannelId", "goodbyeMessage", "goodbyeRoleId", "goodbyeEmbedTitle", "goodbyeEmbedDescription", "goodbyeEmbedColor", "goodbyeEmbedImage", "goodbyeEmbedThumbnail", "goodbyeEmbedFooter", "goodbyeEmbedAuthor", "goodbyeEmbedAuthorIcon", "goodbyeEmbedTemplateId",
+    "goodbyeChannelId", "goodbyeMode", "goodbyeMessage", "goodbyeRoleId", "goodbyeEmbedTitle", "goodbyeEmbedDescription", "goodbyeEmbedColor", "goodbyeEmbedImage", "goodbyeEmbedThumbnail", "goodbyeEmbedFooter", "goodbyeEmbedAuthor", "goodbyeEmbedAuthorIcon", "goodbyeEmbedTemplateId",
+    "goodbyeDmMessage", "goodbyeDmEmbedTitle", "goodbyeDmEmbedDescription", "goodbyeDmEmbedColor", "goodbyeDmEmbedImage", "goodbyeDmEmbedThumbnail", "goodbyeDmEmbedFooter", "goodbyeDmEmbedAuthor", "goodbyeDmEmbedAuthorIcon", "goodbyeDmEmbedTemplateId",
     "boostChannelId", "boostMessage", "boostRoleId", "boostEmbedTitle", "boostEmbedDescription", "boostEmbedColor", "boostEmbedImage", "boostEmbedThumbnail", "boostEmbedFooter", "boostEmbedAuthor", "boostEmbedAuthorIcon", "boostEmbedTemplateId",
     "logChannelId"
   ];
@@ -3304,9 +3307,21 @@ export async function handleGuildMemberAdd(member) {
 export async function handleGuildMemberRemove(member) {
 
   const settings = guildSettings("guildEvents", member.guild.id);
-  if (settings.goodbyeChannelId) {
+  const mode = ["public","private","both"].includes(settings.goodbyeMode) ? settings.goodbyeMode : "public";
+  if (["public","both"].includes(mode) && settings.goodbyeChannelId) {
     const channel = await member.guild.channels.fetch(settings.goodbyeChannelId).catch(() => null);
     if (channel?.isTextBased()) await sendGuildEvent(channel,settings,"goodbye","Hasta luego, {member}. ¡Gracias por formar parte de {server}!",member.guild,member,[]);
+  }
+  if (["private","both"].includes(mode)) {
+    const content = fillEventText(settings.goodbyeDmMessage || "Hasta luego, {member}. Gracias por haber formado parte de {server}.", member.guild, null, member).slice(0,1900);
+    const payload = { content, allowedMentions: { parse: [] } };
+    try {
+      const manualEmbed = buildManualCommunityEmbed(settings, "goodbyeDm", member.guild, null, member);
+      if (manualEmbed) payload.embeds = [manualEmbed];
+      await member.user.send(payload);
+    } catch (error) {
+      console.warn("[MOLLY] No se pudo enviar la despedida privada a " + member.id + " en " + member.guild.name + ":", error.message);
+    }
   }
   await sendConfiguredLog(member.guild, "📤 Salió " + member.user.tag + " (" + member.id + ").");
 }
