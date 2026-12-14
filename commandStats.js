@@ -110,7 +110,8 @@ export function getCommandUsageSummary() {
     .map(([name, value]) => ({ name, total: Math.max(0, Number(value?.total) || 0), slash: Math.max(0, Number(value?.slash) || 0), prefix: Math.max(0, Number(value?.prefix) || 0) }))
     .sort((a, b) => b.total - a.total)
     .slice(0, 20);
-  return { total: Math.max(0, Number(stats.total) || 0), unique: Object.keys(stats.commands || {}).length, topCommands };
+  const totals = Object.values(stats.commands || {}).reduce((sum, value) => ({ slash: sum.slash + Math.max(0, Number(value?.slash) || 0), prefix: sum.prefix + Math.max(0, Number(value?.prefix) || 0) }), { slash: 0, prefix: 0 });
+  return { total: Math.max(0, Number(stats.total) || 0), slash: totals.slash, prefix: totals.prefix, unique: Object.keys(stats.commands || {}).length, topCommands };
 }
 
 export async function flushCommandStats() {
