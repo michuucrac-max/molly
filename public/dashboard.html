@@ -347,8 +347,8 @@ async function loadOverview(){
 }
 $("chart-metric").addEventListener("change",drawServerChart);$("chart-type").addEventListener("change",drawServerChart);
 async function loadEmbeds(){const d=await api("/api/dashboard/"+selected+"/embeds");embeds=d.embeds||[];for(const id of ["embed-list","button-embed","button-embeds","event-template","event-dm-template","ticket-panel-embed","ticket-message-embed"]){const el=$(id);if(!el)continue;const current=el.value;el.replaceChildren();if(id!=="button-embeds"){const base=document.createElement("option");base.value="";base.textContent=id==="embed-list"?"Elegí una plantilla":"Sin plantilla / predeterminado";el.append(base);}for(const e of embeds){const o=document.createElement("option");o.value=e.id;o.textContent=e.name;el.append(o);}if([...el.options].some(o=>o.value===current))el.value=current;}}
-function renderEventTemplatePreview(){
- const isDm=eventType==="welcomeDm",isLogs=eventType==="logs";
+function renderEventTemplatePreview(forDm=false){
+ const isDm=forDm||["welcomeDm","goodbyeDm"].includes(eventType),isLogs=eventType==="logs";
  const select=$(isDm?"event-dm-template":"event-template"),root=$("event-template-preview");
  if(!select||!root)return;
  const id=select.value||"",template=embeds.find(item=>item.id===id);
@@ -369,16 +369,165 @@ function renderEventTemplatePreview(){
 }
 async function openEmbeds(){show("embeds");renderPlaceholders("embed-placeholders");try{await loadEmbeds();}catch(e){msg("embed-message",friendly,true);}}
 function renderPreview(){const t=$("embed-title").value,d=$("embed-description").value,c=$("embed-color").value;$("preview-title").textContent=t||"Vista previa del embed";$("preview-description").textContent=d||"Tu descripción aparecerá acá.";$("embed-preview").style.borderLeftColor=c;const root=$("embed-preview");root.querySelectorAll(".embed-extra").forEach(x=>x.remove());if($("embed-thumbnail").value){const img=document.createElement("img");img.className="embed-extra";img.src=$("embed-thumbnail").value;img.alt="Thumbnail";img.style.cssText="width:76px;height:76px;object-fit:cover;border-radius:12px;float:right";root.prepend(img);}if($("embed-footer").value){const foot=document.createElement("small");foot.className="embed-extra";foot.textContent=$("embed-footer").value;foot.style.cssText="display:block;margin-top:16px;color:var(--muted)";root.append(foot);}if($("embed-image").value){const img=document.createElement("img");img.className="embed-extra";img.src=$("embed-image").value;img.alt="Imagen del embed";img.style.cssText="display:block;max-width:100%;max-height:180px;object-fit:contain;margin-top:12px;border-radius:10px";root.append(img);}}
-function currentEventKeys(){if(eventType==="welcomeDm")return {message:"welcomeDmMessage",title:"welcomeDmEmbedTitle",description:"welcomeDmEmbedDescription",color:"welcomeDmEmbedColor",image:"welcomeDmEmbedImage",thumbnail:"welcomeDmEmbedThumbnail",footer:"welcomeDmEmbedFooter",author:"welcomeDmEmbedAuthor",authorIcon:"welcomeDmEmbedAuthorIcon",template:"welcomeDmEmbedTemplateId"};const p=eventType;return {channel:p+"ChannelId",role:p+"RoleId",message:p+"Message",title:p+"EmbedTitle",description:p+"EmbedDescription",color:p+"EmbedColor",image:p+"EmbedImage",thumbnail:p+"EmbedThumbnail",footer:p+"EmbedFooter",author:p+"EmbedAuthor",authorIcon:p+"EmbedAuthorIcon",template:p+"EmbedTemplateId"};}
-async function openEvent(type){eventType=type;show("event-editor");renderPlaceholders("event-placeholders");const names={welcome:"Bienvenidas",welcomeDm:"Bienvenida privada",goodbye:"Despedidas",boost:"Boosts",logs:"Registros"};$("event-title").textContent=names[type]||"Comunidad";const isLogs=type==="logs",isDm=type==="welcomeDm";$("welcome-mode-wrap").classList.toggle("hidden",type!=="welcome");$("event-channel-wrap").classList.toggle("hidden",isDm||isLogs);$("event-role-wrap").classList.toggle("hidden",isDm||isLogs);$("event-message-wrap").classList.toggle("hidden",isLogs||isDm);$("event-dm-wrap").classList.toggle("hidden",!isDm);$("event-template-wrap").classList.toggle("hidden",isDm||isLogs);$("manual-embed").classList.toggle("hidden",isLogs);try{const d=await api("/api/dashboard/"+selected+"/community");const k=currentEventKeys();if(type==="welcome")$("welcome-mode").value=d.welcomeMode||"public";$("event-channel").value=d[k.channel]||"";$("event-role").value=d[k.role]||"";$("event-message").value=d[k.message]||"";$("event-dm-message").value=d.welcomeDmMessage||"";$("event-embed-title").value=d[k.title]||"";$("event-embed-description").value=d[k.description]||"";$("event-embed-color").value="#"+(d[k.color]||"E8A8D8").replace(/^#/,"");$("event-embed-image").value=d[k.image]||"";$("event-embed-thumbnail").value=d[k.thumbnail]||"";$("event-embed-footer").value=d[k.footer]||"";$("event-embed-author").value=d[k.author]||"";$("event-embed-author-icon").value=d[k.authorIcon]||"";$("event-template").value=d[k.template]||"";$("event-dm-template").value=d.welcomeDmEmbedTemplateId||"";if(isLogs)$("event-channel").value=d.logChannelId||"";await loadEmbeds();$("event-template").value=d[k.template]||"";$("event-dm-template").value=d.welcomeDmEmbedTemplateId||"";renderEventTemplatePreview();msg("event-feedback","");}catch(e){msg("event-feedback",friendly,true);}}
+function currentEventKeys(){
+ const isPrivate=["welcomeDm","goodbyeDm"].includes(eventType),p=eventType;
+ return isPrivate
+  ? {message:p+"Message",title:p+"EmbedTitle",description:p+"EmbedDescription",color:p+"EmbedColor",image:p+"EmbedImage",thumbnail:p+"EmbedThumbnail",footer:p+"EmbedFooter",author:p+"EmbedAuthor",authorIcon:p+"EmbedAuthorIcon",template:p+"EmbedTemplateId"}
+  : {channel:p+"ChannelId",role:p+"RoleId",message:p+"Message",title:p+"EmbedTitle",description:p+"EmbedDescription",color:p+"EmbedColor",image:p+"EmbedImage",thumbnail:p+"EmbedThumbnail",footer:p+"EmbedFooter",author:p+"EmbedAuthor",authorIcon:p+"EmbedAuthorIcon",template:p+"EmbedTemplateId"};
+}
+function currentCommunityMode(){
+ if(eventType==="welcome")return $("welcome-mode").value||"public";
+ if(eventType==="goodbye")return $("goodbye-mode").value||"public";
+ return "public";
+}
+function syncEventModeFields(){
+ const isLogs=eventType==="logs",isWelcome=eventType==="welcome",isGoodbye=eventType==="goodbye";
+ const isCombined=isWelcome||isGoodbye,isPrivateEditor=["welcomeDm","goodbyeDm"].includes(eventType);
+ const mode=isCombined?currentCommunityMode():"public";
+ const showPublic=!isLogs&&!isPrivateEditor&&(!isCombined||["public","both"].includes(mode));
+ const showPrivate=isPrivateEditor||(isCombined&&["private","both"].includes(mode));
+ $("welcome-mode-wrap").classList.toggle("hidden",!isWelcome);
+ $("goodbye-mode-wrap").classList.toggle("hidden",!isGoodbye);
+ $("event-channel-wrap").classList.toggle("hidden",!showPublic);
+ $("event-role-wrap").classList.toggle("hidden",!showPublic);
+ $("event-message-wrap").classList.toggle("hidden",!showPublic);
+ $("event-template-wrap").classList.toggle("hidden",!showPublic);
+ $("event-dm-wrap").classList.toggle("hidden",!showPrivate);
+ $("manual-embed").classList.toggle("hidden",isLogs||(!showPublic&&!isPrivateEditor));
+ if(isLogs)$("event-channel-wrap").classList.remove("hidden");
+ $("event-dm-label").textContent=isGoodbye||eventType==="goodbyeDm"?"Mensaje de despedida por MD":"Mensaje privado";
+}
+async function openEvent(type){
+ eventType=type;show("event-editor");renderPlaceholders("event-placeholders");
+ const names={welcome:"Bienvenida",welcomeDm:"Bienvenida privada",goodbye:"Despedida",goodbyeDm:"Despedida privada",boost:"Boosts",logs:"Registros"};
+ $("event-title").textContent=names[type]||"Comunidad";
+ try{
+  const d=await api("/api/dashboard/"+selected+"/community"),k=currentEventKeys();
+  const dmPrefix=type==="welcome"||type==="welcomeDm"?"welcomeDm":type==="goodbye"||type==="goodbyeDm"?"goodbyeDm":null;
+  if(type==="welcome")$("welcome-mode").value=d.welcomeMode||"public";
+  if(type==="goodbye")$("goodbye-mode").value=d.goodbyeMode||"public";
+  $("event-channel").value=d[k.channel]||"";$("event-role").value=d[k.role]||"";
+  $("event-message").value=d[k.message]||"";
+  $("event-dm-message").value=dmPrefix?d[dmPrefix+"Message"]||"":"";
+  $("event-embed-title").value=d[k.title]||"";$("event-embed-description").value=d[k.description]||"";
+  $("event-embed-color").value="#"+(d[k.color]||"E8A8D8").replace(/^#/,"");
+  $("event-embed-image").value=d[k.image]||"";$("event-embed-thumbnail").value=d[k.thumbnail]||"";
+  $("event-embed-footer").value=d[k.footer]||"";$("event-embed-author").value=d[k.author]||"";
+  $("event-embed-author-icon").value=d[k.authorIcon]||"";
+  $("event-template").value=d[k.template]||"";
+  $("event-dm-template").value=dmPrefix?d[dmPrefix+"EmbedTemplateId"]||"":"";
+  if(type==="logs")$("event-channel").value=d.logChannelId||"";
+  await loadEmbeds();
+  $("event-template").value=d[k.template]||"";
+  $("event-dm-template").value=dmPrefix?d[dmPrefix+"EmbedTemplateId"]||"":"";
+  syncEventModeFields();renderEventTemplatePreview(["welcomeDm","goodbyeDm"].includes(type));
+  msg("event-feedback","");
+ }catch(e){msg("event-feedback",friendly,true);}
+}
 
 async function testEvent(){try{const d=await api("/api/dashboard/"+selected+"/community/test",{method:"POST",body:JSON.stringify({event:eventType})});msg("event-feedback","🧪 "+(d.message||"Vista previa enviada."));}catch(e){msg("event-feedback",e.message||"No se pudo enviar la prueba.",true);}}
-async function saveEvent(){const k=currentEventKeys(),p={};if(eventType==="welcome")p.welcomeMode=$("welcome-mode").value;if(eventType==="logs"){p.logChannelId=$("event-channel").value.trim();}else if(eventType==="welcomeDm"){p.welcomeDmMessage=$("event-dm-message").value;p.welcomeDmEmbedTitle=$("event-embed-title").value;p.welcomeDmEmbedDescription=$("event-embed-description").value;p.welcomeDmEmbedColor=$("event-embed-color").value;p.welcomeDmEmbedImage=$("event-embed-image").value.trim();p.welcomeDmEmbedThumbnail=$("event-embed-thumbnail").value.trim();p.welcomeDmEmbedFooter=$("event-embed-footer").value;p.welcomeDmEmbedAuthor=$("event-embed-author").value;p.welcomeDmEmbedAuthorIcon=$("event-embed-author-icon").value.trim();p.welcomeDmEmbedTemplateId=$("event-dm-template").value;}else{p[k.channel]=$("event-channel").value.trim();p[k.role]=$("event-role").value.trim();p[k.message]=$("event-message").value;p[k.title]=$("event-embed-title").value;p[k.description]=$("event-embed-description").value;p[k.color]=$("event-embed-color").value;p[k.image]=$("event-embed-image").value.trim();p[k.thumbnail]=$("event-embed-thumbnail").value.trim();p[k.footer]=$("event-embed-footer").value;p[k.author]=$("event-embed-author").value;p[k.authorIcon]=$("event-embed-author-icon").value.trim();p[k.template]=$("event-template").value;}try{await api("/api/dashboard/"+selected+"/community",{method:"PUT",body:JSON.stringify(p)});msg("event-feedback","✓ Cambios guardados. Molly ya los puede utilizar.");}catch(e){msg("event-feedback",friendly,true);}}
+async function saveEvent(){
+ const k=currentEventKeys(),p={},isWelcome=eventType==="welcome",isGoodbye=eventType==="goodbye";
+ const isUnified=isWelcome||isGoodbye,dmPrefix=isWelcome||eventType==="welcomeDm"?"welcomeDm":isGoodbye||eventType==="goodbyeDm"?"goodbyeDm":null;
+ if(eventType==="logs"){p.logChannelId=$("event-channel").value.trim();}
+ else if(isUnified){
+  const mode=currentCommunityMode();p[isWelcome?"welcomeMode":"goodbyeMode"]=mode;
+  p[dmPrefix+"Message"]=$("event-dm-message").value;p[dmPrefix+"EmbedTemplateId"]=$("event-dm-template").value;
+  if(["public","both"].includes(mode)){
+   p[k.channel]=$("event-channel").value.trim();p[k.role]=$("event-role").value.trim();
+   p[k.message]=$("event-message").value;p[k.title]=$("event-embed-title").value;
+   p[k.description]=$("event-embed-description").value;p[k.color]=$("event-embed-color").value;
+   p[k.image]=$("event-embed-image").value.trim();p[k.thumbnail]=$("event-embed-thumbnail").value.trim();
+   p[k.footer]=$("event-embed-footer").value;p[k.author]=$("event-embed-author").value;
+   p[k.authorIcon]=$("event-embed-author-icon").value.trim();p[k.template]=$("event-template").value;
+  }
+ }else if(["welcomeDm","goodbyeDm"].includes(eventType)){
+  p[k.message]=$("event-dm-message").value;p[k.title]=$("event-embed-title").value;
+  p[k.description]=$("event-embed-description").value;p[k.color]=$("event-embed-color").value;
+  p[k.image]=$("event-embed-image").value.trim();p[k.thumbnail]=$("event-embed-thumbnail").value.trim();
+  p[k.footer]=$("event-embed-footer").value;p[k.author]=$("event-embed-author").value;
+  p[k.authorIcon]=$("event-embed-author-icon").value.trim();p[k.template]=$("event-dm-template").value;
+ }else{
+  p[k.channel]=$("event-channel").value.trim();p[k.role]=$("event-role").value.trim();
+  p[k.message]=$("event-message").value;p[k.title]=$("event-embed-title").value;
+  p[k.description]=$("event-embed-description").value;p[k.color]=$("event-embed-color").value;
+  p[k.image]=$("event-embed-image").value.trim();p[k.thumbnail]=$("event-embed-thumbnail").value.trim();
+  p[k.footer]=$("event-embed-footer").value;p[k.author]=$("event-embed-author").value;
+  p[k.authorIcon]=$("event-embed-author-icon").value.trim();p[k.template]=$("event-template").value;
+ }
+ try{
+  await api("/api/dashboard/"+selected+"/community",{method:"PUT",body:JSON.stringify(p)});
+  msg("event-feedback","✓ Cambios guardados. Molly ya los puede utilizar.");
+ }catch(e){msg("event-feedback",e.message||friendly,true);}
+}
 async function loadDashboardChannels(){
  const data=await api("/api/dashboard/"+selected+"/channels");
  const channels=data.channels||[];
  for(const id of ["autoreact-channels","alliance-intake","alliance-publish","honeypot-channel","honeypot-notice-channel","anon-channel","museum-source","museum-output"]){const select=$(id);if(!select)continue;const prior=id==="autoreact-channels"?[...select.selectedOptions].map(x=>x.value):select.value;select.replaceChildren();if(id!=="autoreact-channels"){const empty=document.createElement("option");empty.value="";empty.textContent=id==="alliance-publish"?"Usar el canal de recepción":id==="honeypot-notice-channel"?"Usar el canal trampa":"Selecciona un canal";select.append(empty);}for(const channel of channels){const option=document.createElement("option");option.value=channel.id;option.textContent=(channel.category?channel.category+" / ":"")+"#"+channel.name;select.append(option);}if(id==="autoreact-channels")for(const option of select.options)option.selected=prior.includes(option.value);}
 }
+let entertainmentSettings=null,autoReplyEditingIndex=null;
+function renderWebAutoReplies(){
+ const host=$("autoreply-rules");host.replaceChildren();
+ const rules=entertainmentSettings?.autoReplies||[];
+ if(!rules.length){host.textContent="Todavía no hay respuestas automáticas.";return;}
+ rules.forEach((rule,index)=>{
+  const card=document.createElement("div");card.className="placeholder-item";
+  const info=document.createElement("div"),title=document.createElement("strong"),detail=document.createElement("small");
+  title.textContent=rule.trigger;detail.textContent=rule.response;info.append(title,detail);
+  const actions=document.createElement("div");actions.style.display="flex";actions.style.gap="6px";
+  const edit=document.createElement("button");edit.type="button";edit.className="btn secondary";edit.textContent="Editar";
+  edit.addEventListener("click",()=>{autoReplyEditingIndex=index;$("autoreply-trigger").value=rule.trigger;$("autoreply-response").value=rule.response;$("autoreply-add").textContent="Actualizar regla";$("autoreply-cancel-edit").hidden=false;});
+  const remove=document.createElement("button");remove.type="button";remove.className="btn secondary";remove.textContent="Quitar";
+  remove.addEventListener("click",()=>{entertainmentSettings.autoReplies.splice(index,1);renderWebAutoReplies();});
+  actions.append(edit,remove);card.append(info,actions);host.append(card);
+ });
+}
+async function loadEntertainment(){
+ await loadDashboardChannels();
+ entertainmentSettings=await api("/api/dashboard/"+selected+"/entertainment");
+ const a=entertainmentSettings.anonymous||{},m=entertainmentSettings.museum||{},g=entertainmentSettings.suggestions||{};
+ $("anon-enabled").checked=!!a.enabled;$("anon-channel").value=a.channelId||"";
+ $("anon-title").value=a.title||"";$("anon-footer").value=a.footer||"";$("anon-cooldown").value=a.cooldownSeconds||30;
+ $("museum-enabled").checked=!!m.enabled;$("museum-source").value=m.sourceChannelId||"";
+ $("museum-output").value=m.outputChannelId||"";$("museum-emoji").value=m.emoji||"⭐";
+ $("suggestions-enabled").checked=g.enabled!==false;$("suggestions-cooldown").value=g.cooldownSeconds||300;
+ resetAutoReplyEditor();renderWebAutoReplies();msg("entertainment-message","Configuración cargada desde Molly.");
+}
+function resetAutoReplyEditor(){
+ autoReplyEditingIndex=null;$("autoreply-trigger").value="";$("autoreply-response").value="";
+ $("autoreply-add").textContent="Añadir regla";$("autoreply-cancel-edit").hidden=true;
+}
+function addWebAutoReply(){
+ const trigger=$("autoreply-trigger").value.trim(),response=$("autoreply-response").value.trim();
+ if(!trigger||!response){msg("entertainment-message","Completá el disparador y la respuesta.",true);return;}
+ const normalized=trigger.normalize("NFKC").trim().toLocaleLowerCase("es");
+ const duplicate=(entertainmentSettings?.autoReplies||[]).some((rule,index)=>index!==autoReplyEditingIndex&&rule.trigger.normalize("NFKC").trim().toLocaleLowerCase("es")===normalized);
+ if(duplicate){msg("entertainment-message","Ya existe una regla con ese disparador.",true);return;}
+ if(autoReplyEditingIndex===null&&(entertainmentSettings?.autoReplies||[]).length>=25){msg("entertainment-message","Podés guardar hasta 25 reglas.",true);return;}
+ if(autoReplyEditingIndex===null)entertainmentSettings.autoReplies.push({trigger,response});
+ else entertainmentSettings.autoReplies[autoReplyEditingIndex]={trigger,response};
+ resetAutoReplyEditor();renderWebAutoReplies();msg("entertainment-message","Regla añadida al borrador. Guardá la configuración para aplicarla.");
+}
+async function saveEntertainment(){
+ if(!entertainmentSettings)return;
+ const body={
+  anonymous:{enabled:$("anon-enabled").checked,channelId:$("anon-channel").value,title:$("anon-title").value,footer:$("anon-footer").value,cooldownSeconds:Number($("anon-cooldown").value)},
+  autoReplies:entertainmentSettings.autoReplies||[],
+  museum:{enabled:$("museum-enabled").checked,sourceChannelId:$("museum-source").value,outputChannelId:$("museum-output").value,emoji:$("museum-emoji").value},
+  suggestions:{enabled:$("suggestions-enabled").checked,cooldownSeconds:Number($("suggestions-cooldown").value)}
+ };
+ const button=$("save-entertainment");button.disabled=true;
+ try{
+  const result=await api("/api/dashboard/"+selected+"/entertainment",{method:"PUT",body:JSON.stringify(body)});
+  entertainmentSettings=result.settings;renderWebAutoReplies();
+  msg("entertainment-message","✓ Configuración guardada y sincronizada con Molly.");
+ }catch(e){msg("entertainment-message",e.message||friendly,true);}
+ finally{button.disabled=false;}
+}
+$("autoreply-add")?.addEventListener("click",addWebAutoReply);
+$("autoreply-cancel-edit")?.addEventListener("click",resetAutoReplyEditor);
+$("save-entertainment")?.addEventListener("click",saveEntertainment);
+
 function renderAutoReactionRules(){
  const host=$("autoreact-rules");host.replaceChildren();
  if(!autoReactionRules.length){host.textContent="Todavía no hay reglas por tipo de mensaje.";return;}
@@ -555,7 +704,7 @@ $("button-action").addEventListener("change",syncButtonAction);
 $("open-embed-buttons").addEventListener("click",openEmbedButtons);
 $("cancel-embed-button").addEventListener("click",()=>show("embeds"));
 $("add-embed-button").addEventListener("click",()=>{if(embedButtons.length>=5){msg("button-editor-message","Cada embed admite hasta cinco botones.",true);return;}const action=$("button-action").value;const item={label:$("button-label").value.trim()||"Abrir",style:$("button-style").value,action,channelId:$("button-channel").value.trim(),url:$("button-url").value.trim(),embedId:$("button-embed").value,embedIds:[...$("button-embeds").selectedOptions].map(o=>o.value),message:$("button-message").value.trim(),roleId:$("button-role").value.trim()};if(action==="channel"&&!/^\d{17,20}$/.test(item.channelId)){msg("button-editor-message","Escribí un ID de canal válido.",true);return;}if(action==="role"&&!/^\d{17,20}$/.test(item.roleId)){msg("button-editor-message","Escribí un ID de rol válido.",true);return;}if(action==="url"&&!/^https:\/\//i.test(item.url)){msg("button-editor-message","Usá una dirección HTTPS válida.",true);return;}if(action==="ephemeral_embed"&&!item.embedId){msg("button-editor-message","Elegí el embed que se mostrará.",true);return;}if(action==="ephemeral_embeds"&&!item.embedIds.length){msg("button-editor-message","Elegí uno o varios embeds.",true);return;}if(["message","dm"].includes(action)&&!item.message){msg("button-editor-message","Escribí el mensaje que enviará el botón.",true);return;}embedButtons.push(item);$("button-label").value="";renderEmbedButtons();msg("button-editor-message","✓ Botón agregado. Guardá la plantilla para aplicar los cambios.");});
-["embed-title","embed-description","embed-color"].forEach(id=>$(id).addEventListener("input",renderPreview));["event-template","event-dm-template"].forEach(id=>$(id).addEventListener("change",renderEventTemplatePreview));$("save-event").addEventListener("click",saveEvent);$("test-event")?.addEventListener("click",testEvent);$("save-tickets").addEventListener("click",()=>saveTickets(false));$("save-reminder").addEventListener("click",saveReminder);$("publish-tickets").addEventListener("click",()=>saveTickets(true));
+["embed-title","embed-description","embed-color"].forEach(id=>$(id).addEventListener("input",renderPreview));$("event-template").addEventListener("change",()=>renderEventTemplatePreview(false));$("event-dm-template").addEventListener("change",()=>renderEventTemplatePreview(true));$("welcome-mode").addEventListener("change",()=>{syncEventModeFields();renderEventTemplatePreview(false);});$("goodbye-mode").addEventListener("change",()=>{syncEventModeFields();renderEventTemplatePreview(false);});$("save-event").addEventListener("click",saveEvent);$("test-event")?.addEventListener("click",testEvent);$("save-tickets").addEventListener("click",()=>saveTickets(false));$("save-reminder").addEventListener("click",saveReminder);$("publish-tickets").addEventListener("click",()=>saveTickets(true));
 $("bump-button").addEventListener("click",async()=>{try{const d=await api("/api/servers/"+selected+"/bump",{method:"POST",body:"{}"});msg("bump-message","🚀 ¡Bump realizado! Tu servidor quedó destacado.");await loadBump();}catch(e){msg("bump-message",friendly,true);await loadBump().catch(()=>{});}});
 $("bump-register-button").addEventListener("click",async()=>{try{await api("/api/servers/register",{method:"POST",body:JSON.stringify({guildId:selected})});await loadBump();msg("bump-message","✓ Servidor registrado. Ya podés hacer bump.");}catch(e){msg("bump-message",friendly,true);}});
 $("register-server").addEventListener("click",async()=>{try{await api("/api/servers/register",{method:"POST",body:JSON.stringify({guildId:selected})});await loadProfile();msg("profile-message","✓ Servidor registrado.");}catch(e){msg("profile-message",friendly,true);}});
