@@ -617,7 +617,7 @@ client.on(
                 await message.reply("La configuración de Molly se administra con **/ajustes-moderacion** o **/ajustes-seguridad**.").catch(()=>{});
                 return;
             }
-            if (prefixCommand === "recordatorio") {
+            if (prefixCommand === "bump-reminder" || prefixCommand === "recordatorio") {
                 const status = getBumpReminderStatus(message.guild.id);
                 const reply = !status.enabled
                     ? "Los recordatorios de bump están desactivados."
