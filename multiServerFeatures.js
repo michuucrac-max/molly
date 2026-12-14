@@ -326,7 +326,7 @@ export const multiServerSlashCommands = [
   new SlashCommandBuilder().setName("role")
     .setDescription("Abre el centro de configuración de roles del servidor.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
-    .addSubcommand(sub => sub.setName("setup").setDescription("Configura autoroles y roles permanentes desde el panel interactivo.")),
+    .addSubcommand(sub => sub.setName("setup").setDescription("Abre todos los módulos de roles del servidor: etiquetas, actividad, reacciones y autoroles.")),
   new SlashCommandBuilder().setName("anonymous")
     .setDescription("Publica un mensaje anónimo en el canal configurado de este servidor.")
     .addStringOption(option => option.setName("message").setDescription("Texto que se publicará sin mostrar tu identidad.").setMaxLength(1800).setRequired(true)),
