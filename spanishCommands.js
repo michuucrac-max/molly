@@ -265,12 +265,6 @@ const ROOT_DESCRIPTIONS_ES = {
 };
 
 const SUBCOMMAND_DESCRIPTIONS_ES = {
-  "community.apply":"Gestiona los formularios de postulación y solicitudes del servidor.",
-  "community.apply.create":"Crea un formulario nuevo para recibir postulaciones o solicitudes.",
-  "community.apply.edit":"Abre el editor del formulario seleccionado para cambiar sus preguntas y ajustes.",
-  "community.apply.publish":"Publica el formulario seleccionado para que los miembros puedan responder.",
-  "community.apply.review":"Consulta y revisa las respuestas recibidas en un formulario.",
-  "community.apply.delete":"Elimina el formulario seleccionado y su configuración.",
   "rankup.enable":"Activa la obtención de experiencia y las subidas de nivel en este servidor.",
   "rankup.disable":"Pausa la obtención de experiencia sin borrar los niveles ni las recompensas guardadas.",
   "rankup.status":"Muestra si los niveles están activos y resume su configuración actual.",
@@ -324,6 +318,7 @@ const SUBCOMMAND_DESCRIPTIONS_ES = {
   "counter.delete":"Elimina un contador y deja de actualizar el canal asociado.",
   "counting.configure":"Selecciona el canal del juego de conteo y define el número inicial.",
   "counting.status":"Muestra el canal de conteo y el próximo número válido.",
+  "apply.configure":"Configura los canales, el método de respuesta y el formulario que quieres ajustar.",
   "apply.create":"Crea un formulario nuevo para recibir postulaciones o solicitudes.",
   "apply.edit":"Abre el editor del formulario seleccionado para cambiar sus preguntas y ajustes.",
   "apply.publish":"Publica el formulario seleccionado para que los miembros puedan responder.",
@@ -637,6 +632,10 @@ const OPTION_DESCRIPTION_OVERRIDES_ES = {
   "apply.edit.form":"ID del formulario que quieres abrir en el editor.",
   "apply.publish.form":"ID del formulario que quieres publicar.",
   "apply.review.form":"ID del formulario cuyas respuestas quieres revisar.",
+  "apply.configure.form":"ID del formulario que quieres configurar; si lo omites, se usa el activo.",
+  "apply.configure.channel":"Canal donde se publicará el panel del formulario.",
+  "apply.configure.response_channel":"Canal privado donde Molly enviará las respuestas recibidas.",
+  "apply.configure.mode":"Elige si los miembros podrán responder por Discord, por la web o por ambos medios.",
   "apply.delete.form":"ID del formulario que quieres eliminar.",
   "invites.configure.channel":"Canal donde Molly publicará los registros de invitaciones y movimientos.",
   "invites.configure.join_message":"Mensaje de bienvenida para las entradas atribuidas a una invitación.",
