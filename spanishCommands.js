@@ -120,7 +120,7 @@ const ROOT_DESCRIPTIONS_ES = {
   configure:"Abre el editor unificado para cambiar los ajustes de comunidad, seguridad, niveles, tickets, economía y otras funciones del servidor.",
   help:"Muestra la guía de Molly con explicaciones y ejemplos de los comandos disponibles.",
   dashboard:"Abre el panel privado para configurar las funciones de Molly en este servidor.",
-  embed:"Crea embeds personalizados con vista previa, plantillas y botones para administrarlos.",
+  embed:"Crea un embed nuevo o edita uno de Molly usando el ID de su mensaje.",
   role:"Abre el panel para configurar autoroles y roles permanentes del servidor.",
   autoreact:"Configura emojis que Molly añadirá al detectar palabras o frases en los mensajes.",
   verification:"Configura el CAPTCHA de entrada, el canal de verificación y los roles de nuevos miembros.",
@@ -451,6 +451,8 @@ const SUBCOMMAND_DESCRIPTIONS_ES = {
 };
 
 const OPTION_DESCRIPTIONS_ES = {
+  message_id:"ID del mensaje que quieres editar; si lo omites, se crea un embed nuevo.",
+  channel:"Canal que contiene el embed publicado; si lo omites, se usa el canal actual.",
   user:"Miembro al que se aplicará la acción o cuya información quieres consultar.",
   user_id:"ID de Discord de la cuenta que quieres localizar o desbanear.",
   usuario:"Persona a la que quieres dirigir la acción o de la que consultarás los datos.",
