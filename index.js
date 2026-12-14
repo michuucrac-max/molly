@@ -55,7 +55,7 @@ import {
 
 import { handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handleEconomyDashboardInteraction, startEconomyEvents, stopEconomyEvents } from "./economyFeatures.js";
 import { handleTtsMessage, handleTtsPrefix, handleTtsSlash, ttsSlashCommands, initializeTts, stopTts } from "./ttsFeatures.js";
-import { handleRacePrefix, handleRaceInteraction, initializeRaceStorage } from "./raceFeatures.js";
+import { handleRaceSlash, handleRacePrefix, handleRaceInteraction, initializeRaceStorage } from "./raceFeatures.js";
 import { communityAutomationSlashCommands, handleCommunityAutomationSlash, handleCommunityAutomationMessage, initializeCommunityAutomationStorage } from "./communityAutomationFeatures.js";
 
 import {
@@ -951,6 +951,7 @@ client.on(
                 ["tickets", handleTicketsInteraction],
                 ["prefix", handlePrefixSlash],
                 ["social", handleSocialInteraction],
+                ["race", handleRaceSlash],
                 ["verification", handleVerificationInteraction],
                 ["autorreactions", handleAutoReactInteraction],
                 ["community-automation", handleCommunityAutomationSlash],
