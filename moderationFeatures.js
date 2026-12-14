@@ -13,7 +13,7 @@ let moderationDbLoaded = isDatabaseReady();
 async function ensureModerationStore(){if(moderationDbLoaded||!isDatabaseReady())return;const stored=await getStoredJson("moderation-data.json",null);if(stored&&typeof stored==="object"&&!Array.isArray(stored))store=stored;store.guilds ||= {};moderationDbLoaded=true;}
 async function save(){if(isDatabaseReady())await setStoredJson("moderation-data.json",store);const tmp=FILE+".tmp";fs.writeFileSync(tmp,JSON.stringify(store,null,2));fs.renameSync(tmp,FILE);}
 function dataFor(id){store.guilds[id] ||= {cases:[],warnings:[],logChannelId:null,nextCase:1};const d=store.guilds[id];d.cases ||= [];d.warnings ||= [];d.warnings=d.warnings.filter(item=>!item.expiresAt||Number(item.expiresAt)>Date.now());d.nextCase ||= 1;return d;}
-const cmd=new SlashCommandBuilder().setName("mod").setDescription("Moderation centre for actions, warnings, channels and logs.")
+const cmd=new SlashCommandBuilder().setName("mod").setDescription("Unified moderation, server protection, warnings, channel tools and case logs.")
 .addSubcommand(s=>s.setName("warn").setDescription("Issue a warning to a member.").addUserOption(o=>o.setName("user").setDescription("Member.").setRequired(true)).addStringOption(o=>o.setName("reason").setDescription("Reason.").setMaxLength(500).setRequired(true)))
 .addSubcommand(s=>s.setName("warnings").setDescription("View a member's warnings.").addUserOption(o=>o.setName("user").setDescription("Member.").setRequired(true)))
 .addSubcommand(s=>s.setName("clear-warnings").setDescription("Clear a member's warnings.").addUserOption(o=>o.setName("user").setDescription("Member.").setRequired(true)).addStringOption(o=>o.setName("reason").setDescription("Administrative reason.").setMaxLength(300)))
