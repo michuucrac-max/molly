@@ -846,10 +846,10 @@
   },
   "0.43.57": {
     "title": "Controladores Slash conectados",
-    "description": "• Se conectó /race con su controlador real.\\n• Se corrigió el acceso a los comandos independientes de configuración, incluidos /reaction-roles y los ajustes del dashboard.\\n• /dashboard vuelve a abrir el panel principal; los botones de embeds guardados también llegan a su controlador.\\n• /automessage ahora llega a su módulo de automatizaciones, sin ser interceptado por el controlador antiguo de herramientas.\\n• Los botones de sorteos registran participantes, evitan duplicados y actualizan el contador."
+    "description": "• Se conectó /race con su controlador real.\n• Se corrigió el acceso a los comandos independientes de configuración, incluidos /reaction-roles y los ajustes del dashboard.\n• /dashboard vuelve a abrir el panel principal; los botones de embeds guardados también llegan a su controlador.\n• /automessage ahora llega a su módulo de automatizaciones, sin ser interceptado por el controlador antiguo de herramientas.\n• Los botones de sorteos registran participantes, evitan duplicados y actualizan el contador."
   },
   "0.43.58": {
     "title": "Persistencia agrupada y señales más discretas",
-    "description": "• PostgreSQL ahora agrupa las escrituras repetidas del mismo documento y envía varios cambios en una sola consulta.\\n• Las escrituras fallidas se conservan en cola para reintentar; los datos existentes y los respaldos locales se mantienen.\\n• Las métricas de la web y de los servidores se guardan en intervalos más amplios, y la cola se vacía al apagar Molly.\\n• Los cambios de estado de comunidad se agrupan antes de guardarse.\\n• Los textos de la web dejan de nombrar directamente el trasfondo: quedan pequeñas referencias a registros antiguos, rutas y ciclos lunares."
+    "description": "• PostgreSQL ahora agrupa las escrituras repetidas del mismo documento y envía varios cambios en una sola consulta.\n• Las escrituras fallidas se conservan en cola para reintentar; los datos existentes y los respaldos locales se mantienen.\n• Las métricas de la web y de los servidores se guardan en intervalos más amplios, y la cola se vacía al apagar Molly.\n• Los cambios de estado de comunidad se agrupan antes de guardarse.\n• Los textos de la web dejan de nombrar directamente el trasfondo: quedan pequeñas referencias a registros antiguos, rutas y ciclos lunares."
   }
 }
