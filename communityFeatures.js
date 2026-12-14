@@ -2954,6 +2954,7 @@ export async function registerDashboard(client) {
       };
       commandByName.set("community", {
         ...communityCommand,
+        default_member_permissions: String(PermissionFlagsBits.ManageGuild | PermissionFlagsBits.ManageMessages | PermissionFlagsBits.ManageRoles | PermissionFlagsBits.ModerateMembers),
         options: [
           ...(Array.isArray(communityCommand.options) ? communityCommand.options.filter(option => option.name !== "test" && option.name !== "apply") : []),
           {
