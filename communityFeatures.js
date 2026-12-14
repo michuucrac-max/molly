@@ -2551,12 +2551,15 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
   const commandSelect = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder().setCustomId("molly_dash_commands:"+category).setPlaceholder("Funciones disponibles")
        .addOptions((groups[category] || groups.general).map(([value,label]) => {
-         const isCommandList = ["commands","commands2","tools"].includes(category);
+         const commandEntries = new Set(["register","bump","bump-reminder","rankup","leaderboard","daily","rank","tip","alliances","apply","invites"]);
+         const prefixEntries = new Set(["daily","rank","tip"]);
+         const isCommandList = ["commands","commands2","tools"].includes(category) || commandEntries.has(value);
          const usage = getCommandUsage(guildId, value);
          const description = isCommandList
            ? "Ejecuciones: " + usage.guild.toLocaleString("es-CO") + " en este servidor · " + usage.total.toLocaleString("es-CO") + " globales"
            : (category==="commands" || category==="commands2") ? "Administrar disponibilidad de este comando" : "Abrir esta función desde el panel";
-         return { label: (isCommandList ? "/" + value : label).slice(0, 100), value, description: description.slice(0, 100) };
+         const commandLabel = prefixEntries.has(value) ? "m;" + value : "/" + value;
+         return { label: (isCommandList ? commandLabel : label).slice(0, 100), value, description: description.slice(0, 100) };
        }))
   );
   const toggles = new ActionRowBuilder().addComponents(
