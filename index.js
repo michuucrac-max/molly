@@ -700,7 +700,9 @@ client.on(
         const args = normalizePrefixArguments(commandName, parts);
 
         if (!commandName) return;
-        if (!message.guild) recordCommandExecution(null, commandName, "prefix");
+        // Registrar todos los comandos con prefijo en servidores y mensajes directos.
+        // El punto único de registro evita que los handlers especializados queden fuera.
+        recordCommandExecution(message.guild?.id || null, commandName, "prefix");
         try {
             if (await handleTtsPrefix(message, commandName, args)) return;
             if (await handleMultiServerPrefix(message, commandName, args)) return;
