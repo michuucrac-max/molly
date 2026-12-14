@@ -2943,6 +2943,11 @@ export async function registerDashboard(client) {
     const publishedGlobal = await rest.get(globalRoute);
     const expectedGlobalNames = new Set(globalCommands.map(command => command.name));
     const publishedGlobalNames = new Set(publishedGlobal.map(command => command.name));
+    const requiredInteractionNames = new Set(interactionSlashCommands.map(command => String(command.name).toLowerCase()));
+    const missingInteractions = [...requiredInteractionNames].filter(name => !publishedGlobalNames.has(name));
+    if (missingInteractions.length) {
+      throw new Error("Faltan comandos de interacción en el registro global de Discord: " + missingInteractions.join(", "));
+    }
     const missingGlobal = [...expectedGlobalNames].filter(name => !publishedGlobalNames.has(name));
     const unexpectedGlobal = [...publishedGlobalNames].filter(name => !expectedGlobalNames.has(name));
     if (missingGlobal.length || unexpectedGlobal.length) {
@@ -2966,7 +2971,7 @@ export async function registerDashboard(client) {
         throw new Error("Verificación incorrecta en el servidor "+guildId+". Faltan: "+missingGuild.join(", ")+"; sobran: "+unexpectedGuild.join(", "));
       }
     }
-    console.log("[MOLLY][SLASH] Sincronizados "+globalCommands.length+" comandos globales y "+guildCommands.length+" comandos por servidor en "+connectedGuildIds.length+" servidores.");
+    console.log("[MOLLY][SLASH] Verificados "+globalCommands.length+" comandos globales ("+interactionSlashCommands.length+" de interacciones y "+ttsSlashCommands.length+" de TTS) y "+guildCommands.length+" comandos administrativos por servidor en "+connectedGuildIds.length+" servidores.");
   } catch (error) {
     console.error("[MOLLY] No se pudieron sincronizar los comandos slash:", error);
   }
