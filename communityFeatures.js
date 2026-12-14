@@ -19,6 +19,7 @@ import { collectDashboardText, collectDashboardFields } from "./dashboardInput.j
 import { multiServerSlashCommands } from "./multiServerFeatures.js";
 import { communityAutomationSlashCommands } from "./communityAutomationFeatures.js";
 import { localizeSlashCommand } from "./spanishCommands.js";
+import { getCommandUsage } from "./commandStats.js";
 import {
   ActionRowBuilder,
   ButtonBuilder,
@@ -2549,7 +2550,14 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
   );
   const commandSelect = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder().setCustomId("molly_dash_commands:"+category).setPlaceholder("Funciones disponibles")
-      .addOptions((groups[category] || groups.general).map(([value,label]) => ({label, value, description:(category==="commands" || category==="commands2") ? "Administrar disponibilidad de este comando" : "Abrir esta función desde el panel"})))
+       .addOptions((groups[category] || groups.general).map(([value,label]) => {
+         const isCommandList = ["commands","commands2","tools"].includes(category);
+         const usage = getCommandUsage(guildId, value);
+         const description = isCommandList
+           ? "Ejecuciones: " + usage.guild.toLocaleString("es-CO") + " en este servidor · " + usage.total.toLocaleString("es-CO") + " globales"
+           : (category==="commands" || category==="commands2") ? "Administrar disponibilidad de este comando" : "Abrir esta función desde el panel";
+         return { label: (isCommandList ? "/" + value : label).slice(0, 100), value, description: description.slice(0, 100) };
+       }))
   );
   const toggles = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("molly_dash_toggle:revival").setLabel(`Chat Revival: ${config.chatRevival.enabled ? "ON" : "OFF"}`).setStyle(config.chatRevival.enabled ? ButtonStyle.Success : ButtonStyle.Danger),
@@ -2850,12 +2858,14 @@ export async function registerDashboard(client) {
     // Los módulos funcionales se agregan después del catálogo histórico y, por tanto,
     // su definición es la canónica cuando un nombre aparece más de una vez.
     const commandByName = new Map();
-    for (const command of allCommands) {
+    for (const rawCommand of allCommands) {
+      const command = localizeSlashCommand(rawCommand);
       const name = String(command?.name || "").toLowerCase();
       if (name && !retiredCommands.has(name)) commandByName.set(name, command);
     }
     // Restore the complete personal interaction catalog after the legacy retirement filter.
-    for (const command of [...interactionSlashCommands]) {
+    for (const rawCommand of [...interactionSlashCommands]) {
+      const command = localizeSlashCommand(rawCommand);
       const name = String(command?.name || "").toLowerCase();
       if (name) commandByName.set(name, command);
     }
@@ -2909,7 +2919,7 @@ export async function registerDashboard(client) {
     // Discord admite como máximo 100 comandos globales y 100 por servidor.
     // Solo se publican comandos de servidor; el catálogo global personal se limpia.
     const personalCommandCatalog = [...personalGlobalCommands]
-      .map(command => structuredClone(command));
+      .map(command => localizeSlashCommand(command));
     const personalNames = personalCommandCatalog.map(command => String(command.name || "").toLowerCase());
     const missingPersonalDefinitions = [...globalCommandNames].filter(name => !personalNames.includes(name));
     if (missingPersonalDefinitions.length) {
@@ -4766,11 +4776,12 @@ export async function handleDashboardInteraction(interaction) {
     const command=interaction.values[0], category=interaction.customId.split(":")[1];
     if (category === "commands" || category === "commands2") {
       const enabled = config.commandSettings?.[interaction.guild.id]?.[command] !== false;
+       const usage = getCommandUsage(interaction.guild.id, command);
       const label = ["dashboard","help","ping","invite"].includes(command)
         ? "Este comando es esencial y no se puede desactivar."
         : "Estado actual: **" + (enabled ? "activado" : "desactivado") + "**. El cambio se aplica solo a este servidor.";
       await interaction.update({
-        embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("⚙️ Molly • /" + command).setDescription(label)],
+        embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("⚙️ Molly • /" + command).setDescription(label + "\n\n**Ejecuciones registradas**\nEn este servidor: **" + usage.guild.toLocaleString("es-CO") + "** · Globales: **" + usage.total.toLocaleString("es-CO") + "**\nSlash: " + usage.guildSlash.toLocaleString("es-CO") + " · Prefijo: " + usage.guildPrefix.toLocaleString("es-CO") + (usage.guildLastUsedAt ? "\nÚltima ejecución aquí: <t:" + Math.floor(usage.guildLastUsedAt / 1000) + ":R>." : "\nTodavía no se ejecutó en este servidor."))],
         components:dashboardRows(interaction.guild.id,category,command)
       });
       return true;
