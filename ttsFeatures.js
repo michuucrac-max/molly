@@ -267,7 +267,9 @@ async function getAudio(text, prefs) {
     prefs.voice === "young_female" ? "+18%" : "default";
   let lastError = null;
 
-  for (let attempt = 1; attempt <= 2; attempt++) {
+  // Edge TTS a veces finaliza el WebSocket sin entregar audio: el mismo texto
+  // puede funcionar al segundo intento. Reintentar explícitamente ese caso.
+  for (let attempt = 1; attempt <= 3; attempt++) {
     const startedAt = Date.now();
     let chunkCount = 0;
     try {
@@ -278,7 +280,7 @@ async function getAudio(text, prefs) {
         pitch,
         rate: prefs.voice === "young_male" || prefs.voice === "young_female" ? "+3%" : "default",
         volume: "default",
-        timeout: 60000
+        timeout: 35000
       });
 
       const chunks = [];
@@ -302,18 +304,20 @@ async function getAudio(text, prefs) {
     } catch (error) {
       lastError = error;
       const details = describeTtsError(error);
+      const errorCode = String(error?.code || "").toUpperCase();
       const retryable =
         error?.name === "AbortError" ||
-        error?.code === "ABORT_ERR" ||
-        /aborted|timed out|timeout|websocket|econnreset|etimedout|socket hang up|network/i.test(details);
+        errorCode === "ABORT_ERR" ||
+        errorCode === "NO_AUDIO" ||
+        /audio vacío|audio vac[ií]o|no audio|no se recibi[oó] audio|connectionclosedbeforeaudio|closed before audio|aborted|timed out|timeout|websocket|econnreset|etimedout|socket hang up|network|429|502|503|temporar/i.test(details);
 
       console.warn(
-        "[MOLLY][TTS][SYNTH] Intento " + attempt + "/2 fallido:",
+        "[MOLLY][TTS][SYNTH] Intento " + attempt + "/3 fallido:",
         details
       );
 
-      if (!retryable || attempt === 2) break;
-      await delay(1000);
+      if (!retryable || attempt === 3) break;
+      await delay(attempt === 1 ? 900 : 1800);
     }
   }
 
@@ -404,6 +408,10 @@ async function speakText(client, guildId, voiceChannelId, text, prefs, userId) {
   try {
     await play(session.player, resource);
   } catch (error) {
+    // Evita que un player o una conexión en estado incompleto bloquee la cola.
+    try { session.player.stop(true); } catch {}
+    try { session.connection.destroy(); } catch {}
+    if (sessions.get(String(guildId)) === session) sessions.delete(String(guildId));
     throw new Error("Falló la reproducción en el canal de voz: " + describeTtsError(error), {
       cause: error
     });
@@ -421,16 +429,27 @@ async function processQueue(client, guildId, queue) {
         continue;
       }
       try {
-        await speakText(
-          client,
-          guildId,
-          job.voiceChannelId,
-          job.text,
-          job.prefs,
-          job.userId
-        );
+        let lastError = null;
+        for (let attempt = 1; attempt <= 2; attempt++) {
+          try {
+            await speakText(client, guildId, job.voiceChannelId, job.text, job.prefs, job.userId);
+            lastError = null;
+            break;
+          } catch (error) {
+            lastError = error;
+            if (attempt >= 2 || !shouldRetrySpeech(error)) break;
+            console.warn("[MOLLY][TTS] Se reintentará el mismo mensaje (" + attempt + "/2):", describeTtsError(error));
+            await delay(900);
+          }
+        }
+        if (lastError) throw lastError;
         job.resolve?.();
       } catch (error) {
+        console.warn("[MOLLY][TTS] Mensaje no reproducido:", {
+          guildId, channelId: job.voiceChannelId, userId: job.userId,
+          messageId: job.messageId || null, error: describeTtsError(error)
+        });
+        try { job.onFailure?.(error); } catch {}
         job.reject?.(error);
       }
     }
@@ -440,13 +459,22 @@ async function processQueue(client, guildId, queue) {
   }
 }
 
+function shouldRetrySpeech(error) {
+  const details = describeTtsError(error);
+  const code = String(error?.code || error?.cause?.code || "").toUpperCase();
+  if (["NO_AUDIO", "ABORT_ERR", "ETIMEDOUT", "ECONNRESET", "ECONNREFUSED"].includes(code)) return true;
+  return /audio vacío|no audio|connectionclosedbeforeaudio|closed before audio|aborted|timed out|timeout|websocket|econnreset|econnrefused|etimedout|socket hang up|network|player.*inici|reproducci[oó]n.*voz|voice.*disconnect|connection.*closed|429|502|503|temporar/i.test(details);
+}
+
 function enqueueSpeech(client, guildId, job) {
   return new Promise((resolve, reject) => {
     const id = String(guildId);
     const queue = queues.get(id) || { items: [], busy: false };
     if (queue.items.length >= 20) {
       const dropped = queue.items.shift();
-      dropped?.reject?.(new Error("La cola de TTS alcanzó su límite."));
+      const overflowError = new Error("La cola de TTS estaba completa y este mensaje quedó fuera. Envíalo nuevamente cuando termine la lectura actual.");
+      try { dropped?.onFailure?.(overflowError); } catch {}
+      dropped?.reject?.(overflowError);
     }
     queue.items.push({ ...job, resolve, reject });
     queues.set(id, queue);
@@ -516,6 +544,17 @@ function buildTtsHelpEmbed(prefix = "m;") {
   return embed("Guía del observatorio · TTS", description);
 }
 
+const lastFailureNoticeAt = new Map();
+
+function notifyTtsFailure(message, error) {
+  const userId = String(message?.author?.id || "");
+  const now = Date.now();
+  if (!userId || now - (lastFailureNoticeAt.get(userId) || 0) < 15000) return;
+  lastFailureNoticeAt.set(userId, now);
+  const details = describeTtsError(error).slice(0, 180);
+  message.reply("No pude reproducir este texto después de varios intentos. Puedes reenviarlo en un momento. Detalle: " + details).catch(() => {});
+}
+
 export async function handleTtsMessage(message, prefix = "m;") {
   if (!message?.guild || message.author?.bot || message.webhookId || message.system) return false;
 
@@ -541,6 +580,8 @@ export async function handleTtsMessage(message, prefix = "m;") {
     userId: message.author.id,
     voiceChannelId,
     text,
+    messageId: message.id,
+    onFailure: error => notifyTtsFailure(message, error),
     prefs: { ...prefs }
   }).catch(error => {
     console.warn("[MOLLY][TTS] No se pudo leer el mensaje en voz:", describeTtsError(error));
