@@ -2887,7 +2887,7 @@ export const automationSlashCommands = [
 
 
 const DASHBOARD_ROUTED_COMMANDS = new Set([
-  "dashboard", "set", "giveaway", "security-config", "tag-role", "configure",
+  "dashboard", "set", "giveaway", "security-config", "tag-role", "configure", "role",
   "rankup", "alliances", "interactionrole", "automation", "community-test", "security",
   ...standaloneSettingSlashCommands
     .map(command => String(command.name || "").toLowerCase())
@@ -4110,6 +4110,28 @@ export async function handleDashboardInteraction(interaction) {
       embeds: [dashboardEmbed(category, interaction.guild.id)],
       components: dashboardRows(interaction.guild.id, category, target),
       ephemeral: true
+    });
+    return true;
+  }
+
+  if (interaction.isChatInputCommand() && commandName === "role") {
+    if (!interaction.guild) {
+      await interaction.reply({content:"La configuración de roles solo está disponible dentro de un servidor.",ephemeral:true});
+      return true;
+    }
+    const canManageRoles = interaction.memberPermissions?.has(PermissionFlagsBits.ManageRoles) ||
+      interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) ||
+      interaction.guild.ownerId === interaction.user.id;
+    if (!canManageRoles) {
+      await interaction.reply({content:"Necesitás el permiso Gestionar roles para abrir esta sección.",ephemeral:true});
+      return true;
+    }
+    try { await refreshCommunityConfig(); }
+    catch(error) { console.error("[MOLLY][ROLES] No se pudo sincronizar la configuración:",error.message); }
+    await interaction.reply({
+      embeds:[dashboardEmbed("roles",interaction.guild.id)],
+      components:dashboardRows(interaction.guild.id,"roles","tagrole_role"),
+      ephemeral:true
     });
     return true;
   }
