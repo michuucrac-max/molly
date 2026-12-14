@@ -117,7 +117,7 @@ const CHOICE_NAMES_ES = {
 };
 
 const ROOT_DESCRIPTIONS_ES = {
-  configure:"Abre el editor unificado para cambiar los ajustes de comunidad, seguridad, niveles, tickets, economía y otras funciones del servidor.",const ROOT_DESCRIPTIONS_ES = {
+  configure:"Abre el editor unificado para cambiar los ajustes de comunidad, seguridad, niveles, tickets, economía y otras funciones del servidor.",
   help:"Muestra la guía de Molly con explicaciones y ejemplos de los comandos disponibles.",
   dashboard:"Abre el panel privado para configurar las funciones de Molly en este servidor.",
   embed:"Crea, edita o elimina embeds personalizados y publícalos en un canal.",
