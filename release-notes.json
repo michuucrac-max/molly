@@ -851,5 +851,9 @@
   "0.43.58": {
     "title": "Persistencia agrupada y señales más discretas",
     "description": "• PostgreSQL ahora agrupa las escrituras repetidas del mismo documento y envía varios cambios en una sola consulta.\n• Las escrituras fallidas se conservan en cola para reintentar; los datos existentes y los respaldos locales se mantienen.\n• Las métricas de la web y de los servidores se guardan en intervalos más amplios, y la cola se vacía al apagar Molly.\n• Los cambios de estado de comunidad se agrupan antes de guardarse.\n• Los textos de la web dejan de nombrar directamente el trasfondo: quedan pequeñas referencias a registros antiguos, rutas y ciclos lunares."
+  },
+  "0.43.59": {
+    "title": "Escrituras PostgreSQL corregidas",
+    "description": "• Se corrigen los parámetros de las escrituras agrupadas para que PostgreSQL reciba correctamente las claves y los documentos JSONB.\\n• Se restablece el guardado de tickets, contadores, métricas y biblioteca de GIF mediante la cola central.\\n• Se conserva la información existente; no se eliminan tablas ni registros."
   }
 }
