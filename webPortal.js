@@ -5,6 +5,7 @@ import { getGlobalEconomyProfile, getGlobalEconomyRank } from "./economyFeatures
 import { getRaceProfile, setActiveRace, getRaceCatalog, getRaceMutations, createWebRaceRoll, chooseWebRaceResults, replaceWebRaceSlots, rejectWebRaceRoll } from "./raceFeatures.js";
 import { getSocialProfile, getSocialUpdates, getSocialFeed, getSocialSuggestions, getSocialConnections, getSocialFollowActivity, updateSocialProfile, updateSocialIdentity, getSocialIdentity, isFollowing, toggleFollow, publishSocialUpdate, editSocialUpdate, deleteSocialUpdate, flushSocialStorage, refreshSocialStorage } from "./socialFeatures.js";
 import { getEngagementProfile } from "./engagementFeatures.js";
+import { getWebMultiServerSettings, updateWebMultiServerSettings } from "./multiServerFeatures.js";
 import { getCommandUsageSummary } from "./commandStats.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
@@ -1410,6 +1411,55 @@ export function mountWebPortal(app, client) {
     }
   });
 
+
+  app.get("/api/dashboard/:guildId/entertainment", requireSession, async (req, res) => {
+    const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
+    if (!guild) return res.status(403).json({ error: "No podés administrar este servidor ahora." });
+    res.setHeader("Cache-Control", "no-store, private");
+    return res.json(getWebMultiServerSettings(guild.id));
+  });
+
+  app.put("/api/dashboard/:guildId/entertainment", requireSession, async (req, res) => {
+    if (!requireCsrf(req, res, req.mollySession)) return;
+    const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
+    if (!guild) return res.status(403).json({ error: "No podés administrar este servidor ahora." });
+    if (!isDatabaseReady()) return res.status(503).json({ error: "No pudimos guardar los cambios. Intentá de nuevo en un momento." });
+    const body = req.body || {};
+    const patch = {};
+    for (const [section, fields] of Object.entries({
+      anonymous: ["enabled", "channelId", "title", "footer", "cooldownSeconds"],
+      museum: ["enabled", "sourceChannelId", "outputChannelId", "emoji"],
+      suggestions: ["enabled", "cooldownSeconds"]
+    })) {
+      if (!body[section] || typeof body[section] !== "object") continue;
+      patch[section] = {};
+      for (const key of fields) if (body[section][key] !== undefined) patch[section][key] = body[section][key];
+    }
+    if (body.autoReplies !== undefined) patch.autoReplies = body.autoReplies;
+    for (const path of [
+      ["anonymous", "channelId"],
+      ["museum", "sourceChannelId"],
+      ["museum", "outputChannelId"]
+    ]) {
+      const [section, key] = path;
+      if (patch[section]?.[key] === undefined) continue;
+      const id = String(patch[section][key] || "");
+      if (id) {
+        if (!snowflake(id)) return res.status(400).json({ error: "Revisá uno de los canales seleccionados." });
+        const channel = await guild.channels.fetch(id).catch(() => null);
+        if (!channel?.isTextBased() || channel.type === ChannelType.GuildVoice) {
+          return res.status(400).json({ error: "Elegí canales de texto de este servidor." });
+        }
+      }
+      patch[section][key] = id;
+    }
+    try {
+      const settings = await updateWebMultiServerSettings(guild.id, patch);
+      return res.json({ ok: true, settings });
+    } catch (error) {
+      return res.status(400).json({ error: safeText(error.message || "No se pudo guardar la configuración.", 500) });
+    }
+  });
 
   app.get("/api/dashboard/:guildId/verification", requireSession, async (req,res)=>{
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
