@@ -5,6 +5,7 @@ import { getGlobalEconomyProfile, getGlobalEconomyRank } from "./economyFeatures
 import { getRaceProfile, setActiveRace, getRaceCatalog, getRaceMutations, createWebRaceRoll, chooseWebRaceResults, replaceWebRaceSlots, rejectWebRaceRoll } from "./raceFeatures.js";
 import { getSocialProfile, getSocialUpdates, getSocialFeed, getSocialSuggestions, getSocialConnections, getSocialFollowActivity, updateSocialProfile, updateSocialIdentity, getSocialIdentity, isFollowing, toggleFollow, publishSocialUpdate, editSocialUpdate, deleteSocialUpdate, flushSocialStorage, refreshSocialStorage } from "./socialFeatures.js";
 import { getEngagementProfile } from "./engagementFeatures.js";
+import { getCommandUsageSummary } from "./commandStats.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, publishWebVerificationPanel, completeWebVerification, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "./communityFeatures.js";
@@ -207,6 +208,7 @@ async function getDeveloperMetrics(client) {
     website: { views: websiteViews, viewsToday: websiteViewsToday, topPages: Object.entries(pageTotals).sort((a,b) => b[1]-a[1]).slice(0,8).map(([path,views]) => ({ path, views })) },
     bot: { guilds: guildCount, members: memberCount, uptimeSeconds: Math.floor(process.uptime()), latencyMs: client.isReady() && Number.isFinite(client.ws.ping) ? Math.max(0, Math.round(client.ws.ping)) : null, memoryMb: Math.round(process.memoryUsage().rss / 1024 / 1024), ...botTotals },
     automod: { actions: automodActions, enabledGuilds: enabledAutoModGuilds },
+    commands: getCommandUsageSummary(),
     collectedAt: new Date().toISOString()
   };
 }
