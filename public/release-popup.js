@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.43.71";
+const VERSION="0.43.72";
 function releaseKey(data){return "molly_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.43.71","title":"Formularios reunidos y nuevas páginas del diario","description":"• Los formularios de postulación ahora se administran desde /community apply create, /community apply edit, /community apply publish, /community apply review y /community apply delete.\\n• /afk-embed conserva un editor personal, separado de /embed; TTS mantiene sus preferencias individuales en /tts.\\n• El diario de Molly cuenta una historia que continúa en notas escondidas por distintas partes del sitio."};
+let latestData={"version":"0.43.72","title":"Formularios centralizados en /apply","description":"• Los formularios se administran desde /apply create, /apply configure, /apply edit, /apply publish, /apply review y /apply delete.\\n• /apply configure reúne el canal de publicación, el canal privado de respuestas y la modalidad Discord, web o ambas.\\n• /community queda reservado para probar eventos de la comunidad."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
