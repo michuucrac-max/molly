@@ -135,6 +135,25 @@ export async function initializeDatabase() {
                 updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )
         `);
+        // Repair an older/incompatible column definition without dropping rows.
+        // The JSON store must use JSONB; convert scalar legacy SQL types safely.
+        const valueColumn = await pool.query(`
+            SELECT data_type
+            FROM information_schema.columns
+            WHERE table_schema = current_schema()
+              AND table_name = 'molly_json_store'
+              AND column_name = 'value'
+            LIMIT 1
+        `);
+        const valueDataType = valueColumn.rows[0]?.data_type;
+        if (valueDataType && valueDataType !== "jsonb") {
+            const conversion = ["text", "character varying", "character"].includes(valueDataType)
+                ? "value::jsonb"
+                : "to_jsonb(value)";
+            console.warn(`[MOLLY][DB] Ajustando molly_json_store.value de ${valueDataType} a JSONB sin eliminar registros.`);
+            await pool.query(`ALTER TABLE molly_json_store ALTER COLUMN value TYPE JSONB USING ${conversion}`);
+        }
+
         await pool.query(`
             CREATE TABLE IF NOT EXISTS molly_migrations (
                 migration_key TEXT PRIMARY KEY,
