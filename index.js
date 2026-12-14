@@ -44,6 +44,7 @@ import {
     grantMessageXp,
     grantVoiceXp,
     setRankupCallback,
+    setXpSystemEnabledCallback,
     clearAfkStatus,
     getAfkStatus,
     buildAfkEmbed,
@@ -73,6 +74,7 @@ import {
     handleGuildMemberRemove,
     handleGuildMemberUpdate,
     sendRankupMessage,
+    isRankupEnabled,
     handleInteractionRoleReaction,
     createDashboardSavedEmbed,
     handleAutoModerationAction,
@@ -491,6 +493,7 @@ client.once(
 
         await initializeTts(readyClient);
         await registerDashboard(readyClient);
+        setXpSystemEnabledCallback(isRankupEnabled);
         setRankupCallback(sendRankupMessage);
         startCommunityFeatures(readyClient);
         startEconomyEvents(readyClient);
