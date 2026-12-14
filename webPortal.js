@@ -124,9 +124,21 @@ async function loadMetrics() {
   if (!metricsCache || typeof metricsCache !== "object" || !metricsCache.guilds) metricsCache = { guilds: {} };
   return metricsCache;
 }
-async function saveMetrics() {
-  if (!isDatabaseReady()) return;
-  await setStoredJson(METRICS_KEY, metricsCache || { guilds: {} });
+let metricsSaveTimer = null;
+let metricsWritePromise = Promise.resolve();
+let developerMetricsSaveTimer = null;
+let developerMetricsWritePromise = Promise.resolve();
+const METRICS_SAVE_DEBOUNCE_MS = 5000;
+
+function scheduleMetricsSave() {
+  if (!isDatabaseReady() || metricsSaveTimer) return;
+  metricsSaveTimer = setTimeout(() => {
+    metricsSaveTimer = null;
+    const snapshot = structuredClone(metricsCache || { guilds: {} });
+    metricsWritePromise = metricsWritePromise.catch(() => {}).then(() => setStoredJson(METRICS_KEY, snapshot));
+    metricsWritePromise.catch(error => console.error("[MOLLY][WEB-METRICS] No se pudieron guardar las métricas:", error.message));
+  }, METRICS_SAVE_DEBOUNCE_MS);
+  metricsSaveTimer.unref?.();
 }
 function utcDay(timestamp = Date.now()) { return new Date(timestamp).toISOString().slice(0, 10); }
 async function addMetric(guildId, type, amount = 1) {
@@ -136,7 +148,7 @@ async function addMetric(guildId, type, amount = 1) {
   const day = guild.days[utcDay()] ||= { messages: 0, joins: 0, leaves: 0, bumps: 0 };
   day[type] = Math.max(0, Number(day[type]) || 0) + Math.max(0, Number(amount) || 0);
   guild.lastUpdatedAt = Date.now();
-  await saveMetrics();
+  scheduleMetricsSave();
 }
 async function loadFanarts() {
   if (fanartsCache) return fanartsCache;
@@ -156,11 +168,24 @@ async function loadDeveloperMetrics() {
     ? stored : { days: {} };
   return developerMetricsCache;
 }
-async function saveDeveloperMetrics() {
-  if (!isDatabaseReady()) return;
-  const snapshot = structuredClone(developerMetricsCache || { days: {} });
-  developerMetricsWrite = developerMetricsWrite.catch(() => {}).then(() => setStoredJson(DEVELOPER_METRICS_KEY, snapshot));
-  await developerMetricsWrite;
+function scheduleDeveloperMetricsSave() {
+  if (!isDatabaseReady() || developerMetricsSaveTimer) return;
+  developerMetricsSaveTimer = setTimeout(() => {
+    developerMetricsSaveTimer = null;
+    const snapshot = structuredClone(developerMetricsCache || { days: {} });
+    developerMetricsWritePromise = developerMetricsWritePromise.catch(() => {}).then(() => setStoredJson(DEVELOPER_METRICS_KEY, snapshot));
+    developerMetricsWritePromise.catch(error => console.error("[MOLLY][WEB-METRICS] No se pudieron guardar las visitas:", error.message));
+  }, METRICS_SAVE_DEBOUNCE_MS);
+  developerMetricsSaveTimer.unref?.();
+}
+export async function flushWebMetrics() {
+  if (metricsSaveTimer) { clearTimeout(metricsSaveTimer); metricsSaveTimer = null; }
+  if (developerMetricsSaveTimer) { clearTimeout(developerMetricsSaveTimer); developerMetricsSaveTimer = null; }
+  if (isDatabaseReady()) {
+    if (metricsCache) metricsWritePromise = metricsWritePromise.catch(() => {}).then(() => setStoredJson(METRICS_KEY, structuredClone(metricsCache)));
+    if (developerMetricsCache) developerMetricsWritePromise = developerMetricsWritePromise.catch(() => {}).then(() => setStoredJson(DEVELOPER_METRICS_KEY, structuredClone(developerMetricsCache)));
+  }
+  await Promise.all([metricsWritePromise, developerMetricsWritePromise]);
 }
 export async function recordWebsiteVisit(pathname = "/") {
   if (!isDatabaseReady()) return false;
@@ -173,7 +198,7 @@ export async function recordWebsiteVisit(pathname = "/") {
   day.pages[page] = (Number(day.pages[page]) || 0) + 1;
   const oldDays = Object.keys(data.days).sort();
   while (oldDays.length > 90) delete data.days[oldDays.shift()];
-  await saveDeveloperMetrics();
+  scheduleDeveloperMetricsSave();
   return true;
 }
 async function getDeveloperMetrics(client) {
