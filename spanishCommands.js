@@ -140,8 +140,32 @@ const COMMAND_LABELS_ES = {
   "economy-dashboard":"el panel de economía", social:"el espacio Social", automessage:"las respuestas automáticas",
   apply:"los formularios de postulación", invites:"el seguimiento de invitaciones", market:"el mercado",
   interactions:"las estadísticas de interacciones", wedding:"las bodas", roll:"los dados", tts:"el lector de voz",
-  mod:"la moderación", purge:"la limpieza de mensajes", counter:"los contadores", counting:"el juego de conteo",
-  anonymous:"los mensajes anónimos", suggestion:"las sugerencias", prefix:"el prefijo del servidor"
+  mod:"la moderación", purge:"la limpieza de mensajes", purgeall:"la limpieza completa de mensajes",
+  counter:"los contadores del servidor", counting:"el juego de conteo", "server-info":"la información del servidor",
+  balance:"consultar tu saldo", inventory:"consultar tu inventario", wordgame:"el juego de palabras",
+  mine:"la minería", archery:"el tiro con arco", fish:"la pesca", gather:"la recolección de recursos",
+  shop:"la tienda", buy:"las compras", sell:"las ventas", daily:"las recompensas diarias",
+  "coin-leaderboard":"la clasificación de monedas", bank:"tu banco", deposit:"los depósitos",
+  withdraw:"los retiros", craft:"la fabricación de objetos", recipes:"las recetas",
+  make:"la creación de objetos", missions:"las misiones", view:"la consulta de información",
+  claim:"el reclamo de recompensas", period:"la selección de períodos", collection:"tu colección",
+  use:"el uso de artículos", upgrade:"las mejoras", rod:"la caña de pescar", pickaxe:"el pico",
+  bag:"tu bolsa", bow:"tu arco", boost:"los potenciadores", luck:"la suerte", fishing:"la pesca",
+  work:"el trabajo y los empleos", race:"tus razas", "profile-customize":"la personalización de tu perfil",
+  "molly-customize":"la apariencia de Molly", automod:"la moderación automática", tickets:"los tickets",
+  roles:"la gestión de roles", "social-config":"la configuración de Social", anonymous:"los mensajes anónimos",
+  suggestion:"las sugerencias", prefix:"el prefijo del servidor",
+  hug:"enviar abrazos", kiss:"enviar besos", pat:"acariciar", cuddle:"acurrucarse",
+  slap:"enviar una bofetada de broma", handhold:"tomar de la mano", bite:"dar un mordisquito de broma",
+  poke:"dar un toque", wave:"saludar", dance:"bailar", blush:"sonrojarse", cry:"expresar tristeza",
+  smile:"sonreír", bonk:"dar un golpecito de broma", cheer:"animar", laugh:"reír", wink:"guiñar",
+  nom:"compartir comida", love:"enviar cariño", boop:"dar un toquecito", comfort:"consolar",
+  celebrate:"celebrar", salute:"saludar formalmente", welcome:"dar la bienvenida", thank:"agradecer",
+  highfive:"chocar los cinco", spin:"girar", carry:"cargar", feed:"alimentar", shrug:"encogerse de hombros",
+  facepalm:"llevarse la mano a la frente", stare:"mirar fijamente", handshake:"dar la mano",
+  fistbump:"chocar los puños", nuzzle:"rozar la nariz", pout:"hacer puchero", nod:"asentir",
+  clap:"aplaudir", happy:"expresar alegría", confused:"expresar confusión", scared:"expresar miedo",
+  sleep:"dormir"
 };
 function localizedDescription(name, kind) {
   const canonical = String(name || "");
@@ -153,7 +177,7 @@ function localizedDescription(name, kind) {
     const label = SUBCOMMAND_NAMES_ES[canonical] || canonical.replace(/[-_]/g, " ");
     return "Permite " + label + " dentro de este comando.";
   }
-  return "Herramienta de Molly para " + (COMMAND_LABELS_ES[canonical] || canonical.replace(/[-_]/g, " ")) + ".";
+  return COMMAND_LABELS_ES[canonical] ? "Herramienta de Molly para " + COMMAND_LABELS_ES[canonical] + "." : "Ejecuta una función de Molly.";
 }
 
 function localizeOptions(options = []) {
