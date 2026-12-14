@@ -2842,6 +2842,15 @@ export const automationSlashCommands = [
 ].map(command=>command.toJSON());
 
 
+const DASHBOARD_ROUTED_COMMANDS = new Set([
+  "dashboard", "set", "giveaway", "security-config", "tag-role",
+  "rankup", "interactionrole", "automation", "community-test", "security",
+  ...standaloneSettingSlashCommands
+    .map(command => String(command.name || "").toLowerCase())
+    .filter(name => name && name !== "afk-embed")
+]);
+
+
 export async function registerDashboard(client) {
   // Publicar todos los comandos como GLOBALS para que aparezcan en todos
   // los servidores donde esté instalada Molly (la propagación puede tardar).
@@ -3933,10 +3942,16 @@ export async function cleanupDiscordPublications(client) {
 }
 
 export async function handleDashboardInteraction(interaction) {
-  const dashboardCommands = ["dashboard","set","giveaway"];
-  const isDashboardCommand = interaction.isChatInputCommand() && dashboardCommands.includes(interaction.commandName);
+  const commandName = String(interaction.commandName || "").toLowerCase();
+  const isLegacyCommunityTest = interaction.isChatInputCommand() &&
+    commandName === "community" && interaction.options.getSubcommand(false) === "test";
+  const isDashboardCommand = interaction.isChatInputCommand() &&
+    (DASHBOARD_ROUTED_COMMANDS.has(commandName) || isLegacyCommunityTest);
   const componentId = String(interaction.customId || "");
-  const isDashboardComponent = componentId.startsWith("molly_dash_") || componentId.startsWith("molly_dashboard_");
+  const isDashboardComponent =
+    componentId.startsWith("molly_dash_") ||
+    componentId.startsWith("molly_dashboard_") ||
+    componentId.startsWith("molly:embed:");
   if (!isDashboardCommand && !isDashboardComponent) return false;
 
   if (isDashboardCommand && interaction.guildId) {
