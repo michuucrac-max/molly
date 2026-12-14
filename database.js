@@ -27,6 +27,8 @@ function clearJsonWriteTimers() {
     if (jsonWriteMaxTimer) clearTimeout(jsonWriteMaxTimer);
     jsonWriteTimer = null;
     jsonWriteMaxTimer = null;
+    if (jsonWriteRetryTimer) clearTimeout(jsonWriteRetryTimer);
+    jsonWriteRetryTimer = null;
 }
 
 function scheduleJsonWriteRetry() {
