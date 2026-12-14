@@ -3959,6 +3959,23 @@ export async function handleDashboardInteraction(interaction) {
     catch (error) { console.error("[MOLLY][DASHBOARD] No se pudo sincronizar la configuración:", error.message); }
   }
 
+  if (interaction.isChatInputCommand() && ["dashboard", "set"].includes(commandName)) {
+    if (!interaction.guild) {
+      await interaction.reply({ content: "El dashboard de administración solo está disponible dentro de un servidor.", ephemeral: true });
+      return true;
+    }
+    if (!isAdmin(interaction.member)) {
+      await interaction.reply({ content: "Necesitas el permiso Gestionar servidor para abrir el dashboard.", ephemeral: true });
+      return true;
+    }
+    await interaction.reply({
+      embeds: [dashboardEmbed("general", interaction.guild.id)],
+      components: dashboardRows(interaction.guild.id, "general"),
+      ephemeral: true
+    });
+    return true;
+  }
+
   if (interaction.isChatInputCommand() && Object.hasOwn({
     "welcome-settings":1,"goodbye-settings":1,"private-welcome-settings":1,"boost-settings":1,"logs-settings":1,"roles-settings":1,"reaction-roles":1,"activity-roles":1,"tag-roles":1,"self-roles":1,"security-settings":1,"captcha-settings":1,"honeypot-settings":1,"automod-settings":1,"moderation-settings":1,"levels-settings":1,"community-settings":1,"giveaway-settings":1,"tools-settings":1,"tickets-settings":1,"server-settings":1,"economy-settings":1,"revival-settings":1,"bump-settings":1
   }, interaction.commandName)) {
