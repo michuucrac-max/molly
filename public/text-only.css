@@ -1,0 +1,101 @@
+/* Molly — presentation without content cards.
+   Keeps text, images and working controls; removes decorative card surfaces. */
+:where(
+  .card,.panel,.tile,.server-card,.stat-card,.category-card,.chart-wrap,
+  .user-summary,.preview,.placeholder-item,.toast,.notice,.background-preview,
+  .feature,.dev,.status-section,.status-panel,.status-extra-card,.command-item,
+  .closing-card,.moon-phase-widget,.eyebrow,.connections-card,.connection-user,
+  .race-panel,.profile-data-item,.race-slot,.race-roll-results,.race-replace-panel,
+  .race-result-option,.race-replace-option,.race-essence-pill,.race-catalog-item,
+  .command,.mini,.note,.warning,.success,.callout,.toc,.side,.art,.donor-empty,
+  .empty,.question,.faq details,.profile-menu,.bot,.tag,.chip
+) {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+}
+:where(
+  .card,.panel,.tile,.server-card,.stat-card,.category-card,.chart-wrap,
+  .user-summary,.preview,.placeholder-item,.toast,.notice,.background-preview,
+  .feature,.dev,.status-section,.status-panel,.status-extra-card,.command-item,
+  .closing-card,.moon-phase-widget,.connections-card,.connection-user,
+  .race-panel,.profile-data-item,.race-slot,.race-roll-results,.race-replace-panel,
+  .race-result-option,.race-replace-option,.race-essence-pill,.race-catalog-item,
+  .command,.mini,.note,.warning,.success,.callout,.toc,.side,.art,.donor-empty,
+  .empty,.question,.faq details,.profile-menu,.bot
+)::before,
+:where(
+  .card,.panel,.tile,.server-card,.stat-card,.category-card,.chart-wrap,
+  .user-summary,.preview,.placeholder-item,.toast,.notice,.background-preview,
+  .feature,.dev,.status-section,.status-panel,.status-extra-card,.command-item,
+  .closing-card,.moon-phase-widget,.connections-card,.connection-user,
+  .race-panel,.profile-data-item,.race-slot,.race-roll-results,.race-replace-panel,
+  .race-result-option,.race-replace-option,.race-essence-pill,.race-catalog-item,
+  .command,.mini,.note,.warning,.success,.callout,.toc,.side,.art,.donor-empty,
+  .empty,.question,.faq details,.profile-menu,.bot
+)::after {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Main content areas that were styled as a single large card. */
+body:has(.command) main section,
+body:has(.toc) article,
+body:has(.choices) main,
+#server-modal-card,
+#server-modal-content,
+#molly-cookie-card,
+#molly-diary-card,
+#molly-diary-paper {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  padding: 0 !important;
+}
+body:has(.command) pre,
+body:has(.command) code {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Release dialog is plain text, not a stack of announcement cards. */
+#molly-release-backdrop > section,
+#molly-release-backdrop aside,
+#molly-release-backdrop [role="note"],
+#molly-release-backdrop h2,
+#molly-release-backdrop div[style*="border-radius"] {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+#molly-release-backdrop button {
+  width: auto !important;
+  min-height: 0 !important;
+  padding: 8px 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--accent, #ff9ed2) !important;
+  text-align: left !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.card,.panel,.tile,.server-card,.stat-card,.category-card,.feature,.dev) {
+    transition: none !important;
+  }
+}
