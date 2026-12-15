@@ -101,7 +101,7 @@
       const driftX = reducedMotion.matches ? 0 : Math.sin(time * .000035 + group.pathOrder * 1.7) * 14;
       const driftY = reducedMotion.matches ? 0 : Math.cos(time * .00003 + group.pathOrder) * 8;
       const scrollOffset = (window.scrollY || window.pageYOffset || 0) * .56;
-      const cycleDistance = height * visibleConstellations.length * 1.03;
+      const cycleDistance = height * 3.42;
       const slowSkyDrift = reducedMotion.matches || !cycleDistance
         ? 0
         : ((time - motionStartedAt) * .012) % cycleDistance;
