@@ -2916,7 +2916,6 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
     if(target==="welcome_dm"){
       return [...categorySelect,targetRow,...eventEditorRows(guildId,"welcomeDm")];
     }
-    const roleTarget = false;
     if (target === "apply" || target === "invites") {
       const saved = getSavedEmbeds(guildId);
       const selectedId = guildSettings("guildEvents", guildId)[target + "EmbedTemplateId"] || "";
@@ -2931,7 +2930,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       return [...categorySelect, targetRow, row, createEmbedRow];
     }
     const channelRow = new ActionRowBuilder().addComponents(
-      new ChannelSelectMenuBuilder().setCustomId("molly_dash_channel:"+target).setPlaceholder("Selecciona el canal").setChannelTypes(ChannelType.GuildText).setDisabled(roleTarget || !["welcome","goodbye","boost","logs","rankup","thoughts","trap","trap_notice","verification_channel","automod_logs"].includes(target))
+      new ChannelSelectMenuBuilder().setCustomId("molly_dash_channel:"+target).setPlaceholder("Selecciona el canal").setChannelTypes(ChannelType.GuildText).setDisabled(!["welcome","goodbye","boost","logs","rankup","thoughts","trap","trap_notice","verification_channel","automod_logs"].includes(target))
     );
     if(category==="xp"&&target==="rankup"){
       const enabled=config.rankup?.[guildId]?.enabled===true;
@@ -2946,9 +2945,6 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       );
       return [...categorySelect,targetRow,channelRow,toggleRow,editRow];
     }
-    const eventRoleRow = new ActionRowBuilder().addComponents(
-      new RoleSelectMenuBuilder().setCustomId("molly_dash_event_role:"+target).setPlaceholder("Selecciona el rol que se mencionará").setDisabled(!roleTarget)
-    );
     const canEditMessage = ["welcome","goodbye","boost","rankup","thoughts","multiplier","trap_days","captcha_settings","activity_roles"].includes(target);
     const editRow = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("molly_dash_edit_message:"+target).setLabel(["multiplier","thoughts","trap_days","captcha_settings","activity_roles"].includes(target)?"Editar ajustes":"Editar mensaje y embed").setStyle(ButtonStyle.Primary).setDisabled(!canEditMessage)
@@ -2998,14 +2994,8 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
         const roleRow = new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_role:tagrole").setPlaceholder("Selecciona el rol"));
         return [...categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), roleRow];
       }
-    return roleTarget ? [...categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), eventRoleRow, editRow] : [...categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), channelRow, editRow];
+     return [...categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), channelRow, editRow];
     }
-    if(roleTarget){
-      const clearRoleRow=new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId("molly_dash_event_role_clear:"+target)
-          .setLabel("Quitar rol del evento").setStyle(ButtonStyle.Secondary)
-      );
-      return [...categorySelect,targetRow,eventRoleRow,clearRoleRow];
     }
     return [...categorySelect,targetRow,...(securitySubtargetRow?[securitySubtargetRow]:[]),channelRow,editRow];
   }
@@ -5280,7 +5270,7 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.followUp({content:"La asignación automática por etiqueta quedó desactivada.",ephemeral:true}).catch(()=>{});
       return true;
     }
-    const category = ["welcome","welcome_mode","welcome_dm","goodbye","boost","logs","giveaway","alliances","apply","invites"].includes(target) ? "community" : ["rankup","thoughts","multiplier"].includes(target) ? "xp" : ["event_roles","welcome_role","goodbye_role","boost_role","tagrole_role","tagrole_disable","activity_roles","interaction_roles","bulk_roles","self_roles"].includes(target) ? "roles" : "security";
+    const category = ["welcome","welcome_mode","welcome_dm","goodbye","boost","logs","giveaway","alliances","apply","invites"].includes(target) ? "community" : ["rankup","thoughts","multiplier"].includes(target) ? "xp" : ["tagrole_role","tagrole_disable","activity_roles","interaction_roles","bulk_roles","self_roles"].includes(target) ? "roles" : "security";
     if(category==="roles"&&!canManageRoleSettings(interaction)){
       await interaction.reply({content:"Necesitas Gestionar roles para abrir esta sección.",ephemeral:true});
       return true;
@@ -5337,7 +5327,7 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.reply({content:"Ese selector no corresponde a un canal.",ephemeral:true}); return true;
     }
     saveConfig();
-    const category = ["welcome","goodbye","boost","logs","welcome_role","goodbye_role","boost_role"].includes(target) ? "community" : ["rankup","thoughts","multiplier"].includes(target) ? "xp" : "security";
+    const category = ["welcome","goodbye","boost","logs"].includes(target) ? "community" : ["rankup","thoughts","multiplier"].includes(target) ? "xp" : "security";
     await interaction.update({embeds:[dashboardEmbed(category,interaction.guild.id)],components:dashboardRows(interaction.guild.id,category,target)});
     return true;
   }
@@ -5421,30 +5411,29 @@ export async function handleDashboardInteraction(interaction) {
     }
     if(target==="tagrole"){
       config.serverTagRoles ||= {};
-      if(selectedRoles[0])config.serverTagRoles[interaction.guild.id]=selectedRoles[0].id;
+      if(selectedRoles[0]) config.serverTagRoles[interaction.guild.id]=selectedRoles[0].id;
       else delete config.serverTagRoles[interaction.guild.id];
-    }else{
+    } else {
       config.verification ||= {};
       config.verification[interaction.guild.id] ||= {enabled:false,expiresSeconds:300,maxAttempts:5};
       const settings=config.verification[interaction.guild.id];
-        const roleFields={
-          verification:"roleId",
-          verification_temp:"temporaryRoleId",
-          verification_final:"finalRoleId",
-          verification_remove:"removeOnVerifyRoleId"
-        };
-        if(!Object.hasOwn(roleFields,target)){
-          await interaction.reply({content:"Esta asignación de rol no existe.",ephemeral:true});
-          return true;
-        }
-        const roleId=selectedRoles[0]?.id||null;
-        if(roleId&&Object.entries(roleFields).some(([otherKey,field])=>otherKey!==target&&settings[field]===roleId)){
-          await interaction.reply({content:"Cada función de CAPTCHA necesita un rol distinto. Elige otro para evitar asignaciones contradictorias.",ephemeral:true});
-          return true;
-        }
-        if(roleId)settings[roleFields[target]]=roleId;
-        else delete settings[roleFields[target]];
+      const roleFields={
+        verification:"roleId",
+        verification_temp:"temporaryRoleId",
+        verification_final:"finalRoleId",
+        verification_remove:"removeOnVerifyRoleId"
+      };
+      if(!Object.hasOwn(roleFields,target)){
+        await interaction.reply({content:"Esta asignación de rol no existe.",ephemeral:true});
+        return true;
       }
+      const roleId=selectedRoles[0]?.id||null;
+      if(roleId&&Object.entries(roleFields).some(([otherKey,field])=>otherKey!==target&&settings[field]===roleId)){
+        await interaction.reply({content:"Cada función de CAPTCHA necesita un rol distinto. Elige otro para evitar asignaciones contradictorias.",ephemeral:true});
+        return true;
+      }
+      if(roleId) settings[roleFields[target]]=roleId;
+      else delete settings[roleFields[target]];
     }
     saveConfig();
     await flushCommunityStorage();
