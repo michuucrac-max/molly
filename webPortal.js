@@ -1491,16 +1491,6 @@ export function mountWebPortal(app, client) {
       if(key!=="channelId"&&id){const role=await guild.roles.fetch(id).catch(()=>null);const bot=guild.members.me;if(!role||role.managed||role.id===guild.id||!bot||role.position>=bot.roles.highest.position)return res.status(400).json({error:"Uno de los roles no existe o está por encima del rol de Molly."});}
       patch[key]=id;
     }
-    if(body.joinRoleIds!==undefined){
-      if(!Array.isArray(body.joinRoleIds)||body.joinRoleIds.length>25)return res.status(400).json({error:"Elegí como máximo 25 roles para asignar al entrar."});
-      const ids=[...new Set(body.joinRoleIds.map(String))];
-      for(const id of ids){
-        if(!snowflake(id))return res.status(400).json({error:"Uno de los IDs de los roles al entrar no es válido."});
-        const role=await guild.roles.fetch(id).catch(()=>null),bot=guild.members.me;
-        if(!role||role.managed||role.id===guild.id||!bot||role.position>=bot.roles.highest.position)return res.status(400).json({error:"Uno de los roles al entrar no existe o está por encima del rol de Molly."});
-      }
-      patch.joinRoleIds=ids;
-    }
     if(patch.roleId&&[patch.temporaryRoleId,patch.finalRoleId,patch.removeOnVerifyRoleId].filter(Boolean).includes(patch.roleId))return res.status(400).json({error:"El rol verificado no puede ser el mismo que un rol temporal, final o que se retira."});
     try{return res.json({ok:true,settings:await updateWebVerificationSettings(guild.id,patch)});}
     catch(error){return res.status(400).json({error:error.message||"No se pudo guardar la verificación."});}
