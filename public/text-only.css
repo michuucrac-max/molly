@@ -1,202 +1,168 @@
-/* Molly — presentation without content cards.
-   Keeps text, images and working controls; removes decorative card surfaces. */
-:where(
-  .card,.panel,.tile,.server-card,.stat-card,.category-card,.chart-wrap,
-  .user-summary,.preview,.placeholder-item,.toast,.notice,.background-preview,
-  .feature,.dev,.status-section,.status-panel,.status-extra-card,.command-item,
-  .closing-card,.moon-phase-widget,.eyebrow,.connections-card,.connection-user,
-  .race-panel,.profile-data-item,.race-slot,.race-roll-results,.race-replace-panel,
-  .race-result-option,.race-replace-option,.race-essence-pill,.race-catalog-item,
-  .command,.mini,.note,.warning,.success,.callout,.toc,.side,.art,.donor-empty,
-  .empty,.question,.faq details,.profile-menu,.bot,.tag,.chip
-) {
+/* Molly — minimal cosmic presentation. Shared by every public page. */
+:root,
+:root[data-theme="light"] {
+  color-scheme: dark !important;
+  --bg: #000000 !important;
+  --panel: transparent !important;
+  --panel2: transparent !important;
+  --line: rgba(220, 225, 255, .13) !important;
+  --glass: transparent !important;
+  --shadow: none !important;
+  --ink: #f0f1f8 !important;
+  --text: #f0f1f8 !important;
+  --muted: #aaaebe !important;
+  --accent: #d5d9f5 !important;
+  --accent2: #b9c2e8 !important;
+  --pink: #d5d9f5 !important;
+  --purple: #b9c2e8 !important;
+  --violet: #9eaad7 !important;
+  --molly-block-bg: transparent !important;
+  --molly-block-border: transparent !important;
+  --molly-block-shadow: none !important;
+}
+
+html,
+html:root {
+  min-height: 100%;
+  background: #000000 !important;
+  background-color: #000000 !important;
+  background-image: none !important;
+  color-scheme: dark !important;
+}
+
+html body {
+  position: relative;
+  min-height: 100vh;
   background: transparent !important;
+  background-color: transparent !important;
+  color: #f0f1f8 !important;
+  isolation: isolate;
+}
+
+/* A quiet star map: connected constellations and small distant stars. */
+html body::before {
+  content: "";
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: -1 !important;
+  display: block !important;
+  pointer-events: none !important;
+  opacity: .86 !important;
+  background-color: transparent !important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%201600%20900'%3E%0A%3Cg%20fill%3D'none'%20stroke%3D'%238791b4'%20stroke-width%3D'1.15'%20stroke-opacity%3D'.28'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%0A%3Cpath%20d%3D'M120%20180%20L205%20240%20L300%20215%20L390%20290%20L485%20365%20L565%20330%20L650%20385'%2F%3E%0A%3Cpath%20d%3D'M205%20240%20L230%20125%20L315%2075%20L405%20110%20L390%20290'%2F%3E%0A%3Cpath%20d%3D'M825%20170%20L925%20215%20L1015%20185%20L1100%20265%20L1155%20365%20L1245%20330'%2F%3E%0A%3Cpath%20d%3D'M925%20215%20L960%2095%20L1055%2065%20L1130%20120%20L1100%20265'%2F%3E%0A%3Cpath%20d%3D'M1260%20580%20L1350%20525%20L1440%20565%20L1510%20500%20L1550%20420'%2F%3E%0A%3Cpath%20d%3D'M1260%20580%20L1325%20680%20L1435%20730%20L1510%20665%20L1440%20565'%2F%3E%0A%3Cpath%20d%3D'M580%20660%20L675%20600%20L760%20655%20L850%20610%20L930%20680'%2F%3E%0A%3Cpath%20d%3D'M675%20600%20L720%20500%20L810%20470%20L850%20610'%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20fill%3D'%23e8eaff'%3E%0A%3Ccircle%20cx%3D'120'%20cy%3D'180'%20r%3D'2.7'%2F%3E%3Ccircle%20cx%3D'205'%20cy%3D'240'%20r%3D'2.2'%2F%3E%3Ccircle%20cx%3D'300'%20cy%3D'215'%20r%3D'2.2'%2F%3E%3Ccircle%20cx%3D'390'%20cy%3D'290'%20r%3D'2.5'%2F%3E%3Ccircle%20cx%3D'485'%20cy%3D'365'%20r%3D'2.3'%2F%3E%3Ccircle%20cx%3D'565'%20cy%3D'330'%20r%3D'2.1'%2F%3E%3Ccircle%20cx%3D'650'%20cy%3D'385'%20r%3D'2.4'%2F%3E%0A%3Ccircle%20cx%3D'230'%20cy%3D'125'%20r%3D'2.1'%2F%3E%3Ccircle%20cx%3D'315'%20cy%3D'75'%20r%3D'2.5'%2F%3E%3Ccircle%20cx%3D'405'%20cy%3D'110'%20r%3D'2.1'%2F%3E%0A%3Ccircle%20cx%3D'825'%20cy%3D'170'%20r%3D'2.3'%2F%3E%3Ccircle%20cx%3D'925'%20cy%3D'215'%20r%3D'2.4'%2F%3E%3Ccircle%20cx%3D'1015'%20cy%3D'185'%20r%3D'2.2'%2F%3E%3Ccircle%20cx%3D'1100'%20cy%3D'265'%20r%3D'2.6'%2F%3E%3Ccircle%20cx%3D'1155'%20cy%3D'365'%20r%3D'2.3'%2F%3E%3Ccircle%20cx%3D'1245'%20cy%3D'330'%20r%3D'2.1'%2F%3E%0A%3Ccircle%20cx%3D'960'%20cy%3D'95'%20r%3D'2.1'%2F%3E%3Ccircle%20cx%3D'1055'%20cy%3D'65'%20r%3D'2.4'%2F%3E%3Ccircle%20cx%3D'1130'%20cy%3D'120'%20r%3D'2.2'%2F%3E%0A%3Ccircle%20cx%3D'1260'%20cy%3D'580'%20r%3D'2.2'%2F%3E%3Ccircle%20cx%3D'1350'%20cy%3D'525'%20r%3D'2.6'%2F%3E%3Ccircle%20cx%3D'1440'%20cy%3D'565'%20r%3D'2.3'%2F%3E%3Ccircle%20cx%3D'1510'%20cy%3D'500'%20r%3D'2.4'%2F%3E%3Ccircle%20cx%3D'1550'%20cy%3D'420'%20r%3D'2.2'%2F%3E%0A%3Ccircle%20cx%3D'1325'%20cy%3D'680'%20r%3D'2.1'%2F%3E%3Ccircle%20cx%3D'1435'%20cy%3D'730'%20r%3D'2.6'%2F%3E%3Ccircle%20cx%3D'1510'%20cy%3D'665'%20r%3D'2.2'%2F%3E%0A%3Ccircle%20cx%3D'580'%20cy%3D'660'%20r%3D'2.4'%2F%3E%3Ccircle%20cx%3D'675'%20cy%3D'600'%20r%3D'2.3'%2F%3E%3Ccircle%20cx%3D'760'%20cy%3D'655'%20r%3D'2.1'%2F%3E%3Ccircle%20cx%3D'850'%20cy%3D'610'%20r%3D'2.5'%2F%3E%3Ccircle%20cx%3D'930'%20cy%3D'680'%20r%3D'2.2'%2F%3E%0A%3Ccircle%20cx%3D'720'%20cy%3D'500'%20r%3D'2.2'%2F%3E%3Ccircle%20cx%3D'810'%20cy%3D'470'%20r%3D'2.4'%2F%3E%0A%3C%2Fg%3E%3C%2Fsvg%3E"),
+    radial-gradient(1.4px 1.4px at 8% 12%, rgba(245,247,255,.85) 98%, transparent),
+    radial-gradient(1px 1px at 18% 72%, rgba(220,228,255,.72) 98%, transparent),
+    radial-gradient(1.6px 1.6px at 29% 42%, rgba(245,247,255,.75) 98%, transparent),
+    radial-gradient(1px 1px at 38% 85%, rgba(220,228,255,.7) 98%, transparent),
+    radial-gradient(1.4px 1.4px at 48% 18%, rgba(245,247,255,.8) 98%, transparent),
+    radial-gradient(1px 1px at 57% 52%, rgba(220,228,255,.68) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 67% 9%, rgba(245,247,255,.8) 98%, transparent),
+    radial-gradient(1px 1px at 76% 82%, rgba(220,228,255,.68) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 87% 33%, rgba(245,247,255,.82) 98%, transparent),
+    radial-gradient(1px 1px at 94% 68%, rgba(220,228,255,.72) 98%, transparent);
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+
+/* Remove seasonal overlays and ornamental glow effects. */
+#molly-cosmic-meteors,
+.glow,
+[class*="glow-orb"],
+[class*="ambient-glow"] {
+  display: none !important;
+  opacity: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+/* Headers and navigation stay transparent and light. */
+html body header,
+html body nav,
+html body footer,
+html body .top,
+html body .nav,
+html body .subnav,
+html body .links,
+html body .navlinks {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* All page containers are plain content, never cards or filled panels. */
+html body main,
+html body main > *,
+html body main :is(div, section, article, aside, li, details, fieldset, figure, pre),
+html body :is(
+  .card, .panel, .tile, .server-card, .stat-card, .category-card, .chart-wrap,
+  .user-summary, .preview, .placeholder-item, .toast, .notice, .background-preview,
+  .feature, .dev, .status-section, .status-panel, .status-extra-card, .command-item,
+  .closing-card, .moon-phase-widget, .connections-card, .connection-user,
+  .race-panel, .profile-data-item, .race-slot, .race-roll-results, .race-replace-panel,
+  .race-result-option, .race-replace-option, .race-essence-pill, .race-catalog-item,
+  .command, .mini, .note, .warning, .success, .callout, .toc, .side, .art,
+  .donor-empty, .empty, .question, .faq details, .profile-menu, .bot, .tag, .chip,
+  .section, .settings-group, .profile-editor, .post, .stat, .form-section,
+  .guild-card, .server-tile, .overview-card, .info-card, .directory-card,
+  .faq-item, .molly-page-info, .molly-info-card
+),
+html body [role="dialog"],
+html body dialog,
+html body [class*="modal-card"],
+html body [class*="popup-card"],
+html body [class*="dialog-card"],
+html body #server-modal-card,
+html body #molly-cookie-card,
+html body #molly-diary-card,
+html body #molly-diary-paper {
+  background: transparent !important;
+  background-color: transparent !important;
   background-image: none !important;
   border: 0 !important;
+  border-color: transparent !important;
   border-radius: 0 !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  padding: 0 !important;
 }
-:where(
-  .card,.panel,.tile,.server-card,.stat-card,.category-card,.chart-wrap,
-  .user-summary,.preview,.placeholder-item,.toast,.notice,.background-preview,
-  .feature,.dev,.status-section,.status-panel,.status-extra-card,.command-item,
-  .closing-card,.moon-phase-widget,.connections-card,.connection-user,
-  .race-panel,.profile-data-item,.race-slot,.race-roll-results,.race-replace-panel,
-  .race-result-option,.race-replace-option,.race-essence-pill,.race-catalog-item,
-  .command,.mini,.note,.warning,.success,.callout,.toc,.side,.art,.donor-empty,
-  .empty,.question,.faq details,.profile-menu,.bot
+
+/* Remove decorative surfaces generated by pseudo-elements on content blocks. */
+html body main :is(div, section, article, aside, li, details)::before,
+html body main :is(div, section, article, aside, li, details)::after,
+html body :is(
+  .card, .panel, .tile, .server-card, .stat-card, .category-card,
+  .feature, .dev, .notice, .preview, .mini, .command, .section,
+  .settings-group, .profile-editor, .post, .info-card, .directory-card
 )::before,
-:where(
-  .card,.panel,.tile,.server-card,.stat-card,.category-card,.chart-wrap,
-  .user-summary,.preview,.placeholder-item,.toast,.notice,.background-preview,
-  .feature,.dev,.status-section,.status-panel,.status-extra-card,.command-item,
-  .closing-card,.moon-phase-widget,.connections-card,.connection-user,
-  .race-panel,.profile-data-item,.race-slot,.race-roll-results,.race-replace-panel,
-  .race-result-option,.race-replace-option,.race-essence-pill,.race-catalog-item,
-  .command,.mini,.note,.warning,.success,.callout,.toc,.side,.art,.donor-empty,
-  .empty,.question,.faq details,.profile-menu,.bot
+html body :is(
+  .card, .panel, .tile, .server-card, .stat-card, .category-card,
+  .feature, .dev, .notice, .preview, .mini, .command, .section,
+  .settings-group, .profile-editor, .post, .info-card, .directory-card
 )::after {
   background: none !important;
   border: 0 !important;
   box-shadow: none !important;
 }
 
-/* Main content areas that were styled as a single large card. */
-body:has(.command) main section,
-body:has(.toc) article,
-body:has(.choices) main,
-#server-modal-card,
-#server-modal-content,
-#molly-cookie-card,
-#molly-diary-card,
-#molly-diary-paper {
-  background: transparent !important;
-  background-image: none !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  padding: 0 !important;
-}
-body:has(.command) pre,
-body:has(.command) code {
-  background: transparent !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-}
-
-/* Release dialog is plain text, not a stack of announcement cards. */
-#molly-release-backdrop > section,
-#molly-release-backdrop aside,
-#molly-release-backdrop [role="note"],
-#molly-release-backdrop h2,
-#molly-release-backdrop div[style*="border-radius"] {
-  background: transparent !important;
-  background-image: none !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  padding-left: 0 !important;
-  padding-right: 0 !important;
-}
-#molly-release-backdrop button {
-  width: auto !important;
-  min-height: 0 !important;
-  padding: 9px 14px !important;
-  border: 1px solid #574a65 !important;
-  border-radius: 9px !important;
-  background: #292233 !important;
-  background-image: none !important;
-  box-shadow: none !important;
-  color: #f1eaf6 !important;
-  text-align: center !important;
-}
-#molly-release-backdrop button:hover {
-  background: #352b42 !important;
-  border-color: #766586 !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  :where(.card,.panel,.tile,.server-card,.stat-card,.category-card,.feature,.dev) {
-    transition: none !important;
-  }
-}
-
-/* Plain-text presentation for remaining semantic layout containers. */
-:where(main article, main section.panel, main section.card, main .section, main .content-card, main .glass, main .surface, main .feature-card, main .directory-card, main .server-card, main .profile-section, main .info-panel, main .faq-item) {
- background: transparent !important;
- background-image: none !important;
- border: 0 !important;
- border-radius: 0 !important;
- box-shadow: none !important;
- backdrop-filter: none !important;
- -webkit-backdrop-filter: none !important;
- padding: 0 !important;
-}
-:where(main article, main section.panel, main section.card, main .section, main .content-card, main .glass, main .surface, main .feature-card, main .directory-card, main .server-card, main .profile-section, main .info-panel, main .faq-item)::before,
-:where(main article, main section.panel, main section.card, main .section, main .content-card, main .glass, main .surface, main .feature-card, main .directory-card, main .server-card, main .profile-section, main .info-panel, main .faq-item)::after {
- background: none !important;
- border: 0 !important;
- box-shadow: none !important;
-}
-
-/* Flatten the diary modal's paper and page cards as well. */
-#molly-diary-card,
-#molly-diary-paper,
-.diary-page-sheet {
- background: transparent !important;
- background-image: none !important;
- border: 0 !important;
- border-radius: 0 !important;
- box-shadow: none !important;
- padding: 0 !important;
-}
-.diary-paper-topline,
-.diary-page-footer {
- border: 0 !important;
-}
-
-
-/* Interactive controls retain a clear shape with a restrained dark finish. */
-:where(
-  button,
-  input[type="button"],
-  input[type="submit"],
-  input[type="reset"],
-  .btn,
-  .nav-cta,
-  a[role="button"]
-) {
-  background: #292233 !important;
-  background-image: none !important;
-  border: 1px solid #574a65 !important;
-  border-radius: 9px !important;
-  color: #f1eaf6 !important;
-  box-shadow: 0 2px 8px #00000024 !important;
-  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease !important;
-}
-:where(
-  button,
-  input[type="button"],
-  input[type="submit"],
-  input[type="reset"],
-  .btn,
-  .nav-cta,
-  a[role="button"]
-):not(:disabled):not([aria-disabled="true"]):hover {
-  background: #352b42 !important;
-  border-color: #766586 !important;
-  color: #ffffff !important;
-}
-:where(
-  button,
-  input[type="button"],
-  input[type="submit"],
-  input[type="reset"],
-  .btn,
-  .nav-cta,
-  a[role="button"]
-):focus-visible {
-  outline: 2px solid #a993bb !important;
-  outline-offset: 2px;
-}
-:where(button, input[type="button"], input[type="submit"], input[type="reset"]):disabled {
-  opacity: .55;
-  cursor: not-allowed;
-}
-
-
-/* Final text-only pass: buttons remain clickable, but their surfaces disappear. */
-button,
-input[type="button"],
-input[type="submit"],
-input[type="reset"],
-.btn,
-.nav-cta,
-a[role="button"] {
+/* Buttons are labels with actions: no fill, border, shadow or button-shaped box. */
+html body button,
+html body input[type="button"],
+html body input[type="submit"],
+html body input[type="reset"],
+html body .btn,
+html body .nav-cta,
+html body .button,
+html body a[class*="button"],
+html body a[class*="btn"],
+html body a[role="button"],
+html body [role="button"],
+html body summary[role="button"] {
   -webkit-appearance: none !important;
   appearance: none !important;
   background: transparent !important;
@@ -207,206 +173,152 @@ a[role="button"] {
   border-radius: 0 !important;
   box-shadow: none !important;
   color: inherit !important;
-  min-height: 0 !important;
   min-width: 0 !important;
+  min-height: 0 !important;
   padding: 0 !important;
   text-decoration: none !important;
-  cursor: pointer;
+  text-shadow: none !important;
+  cursor: pointer !important;
+  transform: none !important;
+  filter: none !important;
 }
-button:hover,
-input[type="button"]:hover,
-input[type="submit"]:hover,
-input[type="reset"]:hover,
-.btn:hover,
-.nav-cta:hover,
-a[role="button"]:hover {
+
+html body button:hover,
+html body input[type="button"]:hover,
+html body input[type="submit"]:hover,
+html body input[type="reset"]:hover,
+html body .btn:hover,
+html body .nav-cta:hover,
+html body .button:hover,
+html body a[class*="button"]:hover,
+html body a[class*="btn"]:hover,
+html body a[role="button"]:hover,
+html body [role="button"]:hover {
   background: transparent !important;
-  background-image: none !important;
   border: 0 !important;
   box-shadow: none !important;
-  filter: none !important;
-  opacity: .78;
+  opacity: .76 !important;
   text-decoration: underline !important;
   transform: none !important;
+  filter: none !important;
 }
-button:focus-visible,
-input[type="button"]:focus-visible,
-input[type="submit"]:focus-visible,
-input[type="reset"]:focus-visible,
-.btn:focus-visible,
-.nav-cta:focus-visible,
-a[role="button"]:focus-visible {
+
+html body button:focus-visible,
+html body input[type="button"]:focus-visible,
+html body input[type="submit"]:focus-visible,
+html body input[type="reset"]:focus-visible,
+html body .btn:focus-visible,
+html body a[role="button"]:focus-visible,
+html body [role="button"]:focus-visible {
   outline: 1px dotted currentColor !important;
-  outline-offset: 3px !important;
+  outline-offset: 4px !important;
   text-decoration: underline !important;
 }
-button:disabled,
-input[type="button"]:disabled,
-input[type="submit"]:disabled,
-input[type="reset"]:disabled,
-[aria-disabled="true"] {
-  opacity: .45 !important;
+
+html body button:disabled,
+html body input:disabled,
+html body [aria-disabled="true"] {
+  opacity: .42 !important;
   cursor: not-allowed !important;
 }
 
-/* Also override the higher-specificity button styles used by dialogs. */
-#molly-release-backdrop button,
-#molly-cookie-actions button,
-#molly-diary-actions button,
-#molly-profile-menu button,
-.molly-profile-menu button,
-.memory-fragment button {
-  -webkit-appearance: none !important;
-  appearance: none !important;
+/* Keep form fields usable without returning to filled cards. */
+html body input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+html body textarea,
+html body select {
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
   border: 0 !important;
+  border-bottom: 1px solid rgba(220,225,255,.28) !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  color: inherit !important;
-  min-height: 0 !important;
-  padding: 0 !important;
-  text-decoration: none !important;
-}
-#molly-release-backdrop button:hover,
-#molly-cookie-actions button:hover,
-#molly-diary-actions button:hover,
-#molly-profile-menu button:hover,
-.molly-profile-menu button:hover,
-.memory-fragment button:hover {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  opacity: .78;
-  text-decoration: underline !important;
-  transform: none !important;
+  color: #f0f1f8 !important;
 }
 
-/* Flatten card-like wrappers even when pages use different class names. */
-:where(
-  main article,
-  main aside,
-  main :is(div,article,section,aside,li)[class*="card"],
-  main :is(div,article,section,aside,li)[class*="panel"],
-  main :is(div,article,section,aside,li)[class*="tile"],
-  main :is(div,article,section,aside,li)[class*="widget"],
-  main :is(div,article,section,aside,li)[class*="surface"],
-  main :is(div,article,section,aside,li)[class*="box"],
-  main :is(div,article,section,aside,li)[class*="block"],
-  main :is(div,article,section,aside,li)[class*="module"],
-  main :is(div,article,section,aside,li)[class*="notice"],
-  main :is(div,article,section,aside,li)[class*="callout"],
-  main :is(div,article,section,aside,li)[class*="info-box"],
-  main :is(div,article,section,aside,li)[class*="summary-card"],
-  [role="dialog"] > section,
-  [class*="modal-card"],
-  [class*="popup-card"],
-  [class*="dialog-card"]
-) {
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  padding: 0 !important;
-}
-:where(
-  main article,
-  main aside,
-  main :is(div,article,section,aside,li)[class*="card"],
-  main :is(div,article,section,aside,li)[class*="panel"],
-  main :is(div,article,section,aside,li)[class*="tile"],
-  main :is(div,article,section,aside,li)[class*="widget"],
-  main :is(div,article,section,aside,li)[class*="surface"],
-  main :is(div,article,section,aside,li)[class*="box"],
-  main :is(div,article,section,aside,li)[class*="block"],
-  main :is(div,article,section,aside,li)[class*="module"],
-  main :is(div,article,section,aside,li)[class*="notice"],
-  main :is(div,article,section,aside,li)[class*="callout"],
-  main :is(div,article,section,aside,li)[class*="info-box"],
-  main :is(div,article,section,aside,li)[class*="summary-card"],
-  [role="dialog"] > section,
-  [class*="modal-card"],
-  [class*="popup-card"],
-  [class*="dialog-card"]
-)::before,
-:where(
-  main article,
-  main aside,
-  main :is(div,article,section,aside,li)[class*="card"],
-  main :is(div,article,section,aside,li)[class*="panel"],
-  main :is(div,article,section,aside,li)[class*="tile"],
-  main :is(div,article,section,aside,li)[class*="widget"],
-  main :is(div,article,section,aside,li)[class*="surface"],
-  main :is(div,article,section,aside,li)[class*="box"],
-  main :is(div,article,section,aside,li)[class*="block"],
-  main :is(div,article,section,aside,li)[class*="module"],
-  main :is(div,article,section,aside,li)[class*="notice"],
-  main :is(div,article,section,aside,li)[class*="callout"],
-  main :is(div,article,section,aside,li)[class*="info-box"],
-  main :is(div,article,section,aside,li)[class*="summary-card"],
-  [role="dialog"] > section,
-  [class*="modal-card"],
-  [class*="popup-card"],
-  [class*="dialog-card"]
-)::after {
-  background: none !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
-
-
-/* Remove panel surfaces from plain semantic sections as well, while preserving their spacing. */
-main section,
-main > article,
-main > aside,
-main [role="region"],
-main :is(article,aside,section,div)[style*="background"] {
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-
-/* Link and custom-element buttons follow the same label-only treatment. */
-.button,
-a[class*="button"],
-a[class*="btn"],
-[role="button"] {
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  color: inherit !important;
-  padding: 0 !important;
-  text-decoration: none !important;
-}
-.button:hover,
-a[class*="button"]:hover,
-a[class*="btn"]:hover,
-[role="button"]:hover {
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  opacity: .78;
-  text-decoration: underline !important;
-  transform: none !important;
-}
-.button:focus-visible,
-a[class*="button"]:focus-visible,
-a[class*="btn"]:focus-visible,
-[role="button"]:focus-visible {
-  outline: 1px dotted currentColor !important;
+html body input:focus,
+html body textarea:focus,
+html body select:focus {
+  outline: 1px solid rgba(210,218,255,.5) !important;
   outline-offset: 3px !important;
+}
+
+html body input::placeholder,
+html body textarea::placeholder {
+  color: #858ba0 !important;
+}
+
+/* Text and code remain readable without chips, gradient titles or text panels. */
+html body .gradient-text,
+html body .brand span {
+  background: none !important;
+  background-image: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: #f0f1f8 !important;
+  text-shadow: none !important;
+}
+
+html body h1,
+html body h2,
+html body h3,
+html body h4,
+html body strong,
+html body .brand,
+html body .eyebrow {
+  text-shadow: none !important;
+}
+
+html body p,
+html body li,
+html body td,
+html body .muted,
+html body .lead {
+  color: #b8bdce !important;
+}
+
+html body a {
+  color: #d8dcf2 !important;
+  text-decoration-color: rgba(216,220,242,.45);
+}
+
+html body code,
+html body pre,
+html body table,
+html body th,
+html body td {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+html body code,
+html body pre {
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+
+html body table th,
+html body table td {
+  border-color: rgba(220,225,255,.13) !important;
+}
+
+/* Dialog backdrops remain legible; their inner panels do not regain a surface. */
+html body #molly-cookie-backdrop,
+html body #molly-release-backdrop,
+html body #server-modal {
+  background: rgba(0,0,0,.78) !important;
+  backdrop-filter: blur(3px) !important;
+}
+
+/* Preserve visible keyboard focus and respect reduced-motion preferences. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }
