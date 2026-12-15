@@ -1455,9 +1455,10 @@ export async function handleCommand(
         const userInstallUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId + "&integration_type=1&scope=applications.commands";
         await message.reply(
             "**Instalar Molly**\n" +
-            "**Enlace de instalación de Molly:** " + serverInstallUrl + "\n\n" +
+            "**Enlace general de instalación:** " + installUrl + "\n" +
+            "Elige la instalación en un servidor para añadir el bot y sus funciones administrativas. Requiere permiso para administrar ese servidor.\n\n" +
             "**Añadir a mi cuenta:** " + userInstallUrl + "\n" +
-            "La instalación en tu cuenta habilita los comandos sociales compatibles, como /hug, /kiss y /pat, en tus servidores aunque Molly no esté invitada allí. Solo tú podrás usar esa instalación; no añade el bot al servidor ni activa sus funciones administrativas."
+            "Esta opción habilita tus comandos sociales compatibles en todos tus servidores, incluso cuando Molly no está invitada allí. Solo tú podrás usar esa instalación; no añade el bot al servidor ni activa funciones administrativas."
         );
         return;
     }
@@ -1686,8 +1687,8 @@ export async function handleSlashCommand(interaction) {
         await interaction.reply({
             content: `**Instalar Molly**
 
-**Enlace general de instalación:** ${installUrl}\nElige la instalación en un servidor para añadir el bot y sus funciones administrativas. Requiere permiso para administrar ese servidor.
-Requiere permiso para administrar ese servidor y habilita las funciones comunitarias y administrativas según los permisos concedidos.
+**Enlace general de instalación:** ${installUrl}
+Elige la instalación en un servidor para añadir el bot y sus funciones administrativas. Requiere permiso para administrar ese servidor.
 
 **Añadir a mi cuenta:** ${userInstallUrl}
 Esta opción habilita tus comandos sociales compatibles en todos tus servidores, incluso cuando Molly no está invitada allí. Solo tú podrás usar esa instalación; no añade el bot al servidor ni activa funciones administrativas.`,
