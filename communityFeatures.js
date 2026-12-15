@@ -5346,7 +5346,6 @@ export async function handleDashboardInteraction(interaction) {
       verification_remove:"removeOnVerifyRoleId"
     };
     if(Object.hasOwn(roleFields,target)) {
-    else if(Object.hasOwn(roleFields,target)) {
       delete settings[roleFields[target]];
       if(target==="verification") settings.enabled=false;
     }
