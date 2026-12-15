@@ -2996,7 +2996,6 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       }
      return [...categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), channelRow, editRow];
     }
-    }
     return [...categorySelect,targetRow,...(securitySubtargetRow?[securitySubtargetRow]:[]),channelRow,editRow];
   }
   return [...categorySelect, toggles];
