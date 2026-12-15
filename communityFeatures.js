@@ -4897,7 +4897,7 @@ export async function handleDashboardInteraction(interaction) {
     }
     await interaction.reply({
       embeds: [dashboardEmbed("security", interaction.guild.id)],
-      components: dashboardRows(interaction.guild.id, "security", "captcha_dashboard"),
+      components: dashboardRows(interaction.guild.id, "security", "welcome"),
       ephemeral: true
     });
     return true;
