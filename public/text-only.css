@@ -693,3 +693,93 @@ html body :is(
   text-decoration: underline !important;
 }
 
+
+
+/* Keep the page in one horizontal scroll context so the top navigation can stick. */
+html,
+html body {
+  overflow-x: clip !important;
+}
+
+html body > header.molly-site-header {
+  position: sticky !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 10000 !important;
+  align-self: flex-start !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  transform: none !important;
+  contain: none !important;
+}
+
+/* No zooming the sky when scrolling: its position may drift, its scale stays fixed. */
+#molly-cosmic-sky,
+html body::before {
+  scale: 1 !important;
+  zoom: 1 !important;
+}
+
+/* Remove hover flashes, lifts and glow from content blocks and section controls. */
+html body main :is(
+  section, article, aside, .card, .panel, .tile, .feature, .stat-card,
+  .category-card, .server-card, .info-card, .molly-page-info, .molly-info-card,
+  .settings-group, .profile-editor, .post, .command, .mini, .notice, .callout,
+  .warning, .success, .faq-item, .section, .widget, .chart-wrap, .guild-card
+):is(:hover, :focus, :active) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  outline: none !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+html body main :is(
+  section, article, aside, .card, .panel, .tile, .feature, .stat-card,
+  .category-card, .server-card, .info-card, .molly-page-info, .molly-info-card,
+  .settings-group, .profile-editor, .post, .command, .mini, .notice, .callout,
+  .warning, .success, .faq-item, .section, .widget, .chart-wrap, .guild-card
+):is(:hover, :focus, :active)::before,
+html body main :is(
+  section, article, aside, .card, .panel, .tile, .feature, .stat-card,
+  .category-card, .server-card, .info-card, .molly-page-info, .molly-info-card,
+  .settings-group, .profile-editor, .post, .command, .mini, .notice, .callout,
+  .warning, .success, .faq-item, .section, .widget, .chart-wrap, .guild-card
+):is(:hover, :focus, :active)::after {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  animation: none !important;
+  transform: none !important;
+}
+
+/* Prevent inherited hover rules from changing button size or adding visual flashes. */
+html body :is(button, a, [role="button"], summary, .btn, .button):is(:hover, :active) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+/* Star twinkling is driven by steady opacity changes, not scale changes. */
+@media (prefers-reduced-motion: reduce) {
+  html body > header.molly-site-header {
+    position: static !important;
+  }
+  #molly-cosmic-sky,
+  html body::before {
+    scale: 1 !important;
+    zoom: 1 !important;
+  }
+}
