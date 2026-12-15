@@ -323,10 +323,15 @@ export const multiServerSlashCommands = [
     .addSubcommand(s=>s.setName("server").setDescription("Configura la ficha pública, los registros y los bumps."))
     .addSubcommand(s=>s.setName("tools").setDescription("Abre embeds, contadores, conteo y utilidades."))
     .addSubcommand(s=>s.setName("entertainment").setDescription("Configura mensajes anónimos, respuestas automáticas y el museo.")),
-  new SlashCommandBuilder().setName("role")
-    .setDescription("Abre el centro de configuración de roles del servidor.")
+  new SlashCommandBuilder().setName("roles")
+    .setDescription("Administra los roles del servidor o abre su panel de configuración.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
-    .addSubcommand(sub => sub.setName("setup").setDescription("Abre todos los módulos de roles del servidor: etiquetas, actividad, reacciones y autoroles.")),
+    .addSubcommand(sub => sub.setName("add").setDescription("Asigna un rol a una persona o a los miembros que puedas gestionar.")
+      .addRoleOption(o => o.setName("role").setDescription("Rol que se asignará.").setRequired(true))
+      .addUserOption(o => o.setName("user").setDescription("Persona destinataria; déjalo vacío para aplicarlo a los miembros que puedas gestionar.")))
+    .addSubcommand(sub => sub.setName("remove").setDescription("Elige uno o varios roles para retirarlos.")
+      .addUserOption(o => o.setName("user").setDescription("Persona destinataria; déjalo vacío para aplicarlo a los miembros que puedas gestionar.")))
+    .addSubcommand(sub => sub.setName("setup").setDescription("Abre la sección Roles del dashboard principal.")),
   new SlashCommandBuilder().setName("anonymous")
     .setDescription("Publica un mensaje anónimo en el canal configurado de este servidor.")
     .addStringOption(option => option.setName("message").setDescription("Texto que se publicará sin mostrar tu identidad.").setMaxLength(1800).setRequired(true)),
@@ -353,7 +358,7 @@ async function handleRoleManagementCommand(interaction) {
     return;
   }
   const action = interaction.options.getSubcommand();
-  const targetUser = interaction.options.getUser("usuario");
+  const targetUser = interaction.options.getUser("user");
   const guild = interaction.guild;
   if (action === "remove") {
     const customId = "molly_roles_remove:" + (targetUser?.id || "all");
@@ -368,7 +373,7 @@ async function handleRoleManagementCommand(interaction) {
     });
     return;
   }
-  const role = interaction.options.getRole("rol", true);
+  const role = interaction.options.getRole("role", true);
   const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
   const actorMember = await guild.members.fetch(interaction.user.id).catch(() => null);
   if (!botMember?.permissions.has(PermissionFlagsBits.ManageRoles) ||
@@ -515,6 +520,7 @@ function normalizeTrigger(value) {
 
 export async function handleMultiServerPrefix(message, commandName, args = []) {
   const name=String(commandName||"").toLowerCase();
+  if(name==="roles") return handleRolePrefix(message,args);
   if(!["anonymous","suggestion"].includes(name))return false;
   if(!message.guild){
     await message.reply("This command needs to be used inside a server.").catch(()=>{});
@@ -861,6 +867,15 @@ export async function handleRolePrefix(message, args = []) {
 }
 
 export async function handleMultiServerInteraction(interaction) {
+  if (interaction.isChatInputCommand() && interaction.commandName === "roles") {
+    const action=interaction.options.getSubcommand();
+    if (action==="add" || action==="remove") {
+      await handleRoleManagementCommand(interaction);
+      return true;
+    }
+    // /roles setup is routed by the main dashboard controller below.
+    if (action==="setup") return false;
+  }
   if (interaction.isChatInputCommand() && interaction.commandName === "configure") {
     const section = interaction.options.getSubcommand();
     if (section === "entertainment") {
