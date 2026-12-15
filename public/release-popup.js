@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.43.73";
+const VERSION="0.43.74";
 function releaseKey(data){return "molly_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.43.73","title":"La memoria de los kitsune","description":"• El diario de Molly cuenta una nueva historia de supervivencia: los kitsune que una vez fueron venerados, la persecución de la Inquisición y las familias que defendieron sus refugios.\\n• Se añadieron nuevas páginas fechadas y recuerdos ocultos que amplían el misterio de los supervivientes.\\n• /apply reúne crear, configurar, editar, publicar, revisar y eliminar formularios; /configure concentra los bloques interactivos de los ajustes del servidor."};
+let latestData={"version":"0.43.74","title":"Una pista entre las páginas","description":"• /apply ahora es un único comando sin subcomandos: abre un dashboard privado para crear, seleccionar, configurar, editar, publicar, revisar y eliminar formularios.\\n• /configure mantiene agrupadas las secciones administrativas y sus controles interactivos.\\n\\nUna pista: «Hubo templos que guardaron mi nombre y hogares que dejaron ofrendas a mi paso. Después, alguien quiso borrar hasta el recuerdo de mi existencia. Hoy solo quedan huellas donde la luna toca el bosque. ¿Quién soy?»"};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
