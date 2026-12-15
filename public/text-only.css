@@ -187,3 +187,174 @@ body:has(.command) code {
   opacity: .55;
   cursor: not-allowed;
 }
+
+
+/* Final text-only pass: buttons remain clickable, but their surfaces disappear. */
+button,
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+.btn,
+.nav-cta,
+a[role="button"] {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  text-decoration: none !important;
+  cursor: pointer;
+}
+button:hover,
+input[type="button"]:hover,
+input[type="submit"]:hover,
+input[type="reset"]:hover,
+.btn:hover,
+.nav-cta:hover,
+a[role="button"]:hover {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  opacity: .78;
+  text-decoration: underline !important;
+  transform: none !important;
+}
+button:focus-visible,
+input[type="button"]:focus-visible,
+input[type="submit"]:focus-visible,
+input[type="reset"]:focus-visible,
+.btn:focus-visible,
+.nav-cta:focus-visible,
+a[role="button"]:focus-visible {
+  outline: 1px dotted currentColor !important;
+  outline-offset: 3px !important;
+  text-decoration: underline !important;
+}
+button:disabled,
+input[type="button"]:disabled,
+input[type="submit"]:disabled,
+input[type="reset"]:disabled,
+[aria-disabled="true"] {
+  opacity: .45 !important;
+  cursor: not-allowed !important;
+}
+
+/* Also override the higher-specificity button styles used by dialogs. */
+#molly-release-backdrop button,
+#molly-cookie-actions button,
+#molly-diary-actions button,
+#molly-profile-menu button,
+.molly-profile-menu button,
+.memory-fragment button {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  text-decoration: none !important;
+}
+#molly-release-backdrop button:hover,
+#molly-cookie-actions button:hover,
+#molly-diary-actions button:hover,
+#molly-profile-menu button:hover,
+.molly-profile-menu button:hover,
+.memory-fragment button:hover {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  opacity: .78;
+  text-decoration: underline !important;
+  transform: none !important;
+}
+
+/* Flatten card-like wrappers even when pages use different class names. */
+:where(
+  main article,
+  main aside,
+  main [class*="card"],
+  main [class*="panel"],
+  main [class*="tile"],
+  main [class*="widget"],
+  main [class*="surface"],
+  main [class*="box"],
+  main [class*="block"],
+  main [class*="module"],
+  main [class*="notice"],
+  main [class*="callout"],
+  main [class*="info-box"],
+  main [class*="summary-card"],
+  [role="dialog"] > section,
+  [class*="modal-card"],
+  [class*="popup-card"],
+  [class*="dialog-card"]
+) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 0 !important;
+}
+:where(
+  main article,
+  main aside,
+  main [class*="card"],
+  main [class*="panel"],
+  main [class*="tile"],
+  main [class*="widget"],
+  main [class*="surface"],
+  main [class*="box"],
+  main [class*="block"],
+  main [class*="module"],
+  main [class*="notice"],
+  main [class*="callout"],
+  main [class*="info-box"],
+  main [class*="summary-card"],
+  [role="dialog"] > section,
+  [class*="modal-card"],
+  [class*="popup-card"],
+  [class*="dialog-card"]
+)::before,
+:where(
+  main article,
+  main aside,
+  main [class*="card"],
+  main [class*="panel"],
+  main [class*="tile"],
+  main [class*="widget"],
+  main [class*="surface"],
+  main [class*="box"],
+  main [class*="block"],
+  main [class*="module"],
+  main [class*="notice"],
+  main [class*="callout"],
+  main [class*="info-box"],
+  main [class*="summary-card"],
+  [role="dialog"] > section,
+  [class*="modal-card"],
+  [class*="popup-card"],
+  [class*="dialog-card"]
+)::after {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
