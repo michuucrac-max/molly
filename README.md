@@ -11,49 +11,67 @@ Molly es un bot de Discord con herramientas de comunidad, seguridad y moderació
 
 ## Administración en Discord
 
-Los nombres de comandos y subcomandos se escriben en inglés; Molly presenta sus descripciones, opciones y respuestas en español.
+El punto de entrada para la configuración administrativa es **`/dashboard`**. Abre un panel privado organizado por secciones: Comunidad, Seguridad, Roles, Experiencia y niveles, Tickets, Servidor, Herramientas, Economía y Entretenimiento. Cada opción muestra qué hace antes de abrir sus controles. Los ajustes se guardan por servidor y los controladores validan los permisos y la jerarquía de Discord.
 
-La administración en Discord utiliza comandos Slash independientes. Cada comando abre directamente su módulo y conserva los menús, selectores, botones y formularios interactivos. El dashboard web continúa disponible desde el sitio para administrar la configuración del servidor.
+No hace falta memorizar un comando diferente para cada ajuste. Las funciones de configuración se administran desde el dashboard; los comandos independientes se conservan para acciones frecuentes, tareas directas y funciones que los miembros utilizan sin administrar el servidor.
 
-**Comunidad:** `/welcome-settings`, `/goodbye-settings`, `/private-welcome-settings`, `/boost-settings`, `/logs-settings`, `/community-settings` y `/giveaway-settings`.
+**Comandos directos de administración y herramientas**
 
-**Roles:** `/roles-settings`, `/reaction-roles`, `/activity-roles`, `/tag-roles` y `/self-roles`.
+- `/dashboard`: abre el centro de configuración del servidor.
+- `/roles setup`: abre directamente la sección Roles del dashboard.
+- `/roles add` y `/roles remove`: asignan o retiran roles de una persona o de los miembros que el moderador puede administrar. En `add`, selecciona el rol; en `remove`, selecciona hasta 25 roles. El campo de usuario es opcional: si se omite, la operación se aplica al grupo administrable, con un límite de 1.000 miembros por ejecución.
+- `/apply`: abre el panel privado para crear, editar, publicar, revisar y eliminar formularios. Solo está disponible para responsables del servidor.
+- `/mod`: reúne las acciones de moderación, protección y consulta de expedientes; sus opciones requieren los permisos adecuados.
+- `/purge`: elimina mensajes según los filtros disponibles y comprueba los permisos del canal.
+- `/embed`: crea un embed o edita uno publicado por Molly.
+- `/autoreact`: administra reglas de autorreacción.
+- `/voice`: conecta o desconecta a Molly del canal de voz.
+- `/rankup`: activa, pausa o consulta el sistema de experiencia del servidor.
+- `/register` y `/bump`: registran la comunidad o aumentan su visibilidad en Molly Servers; son acciones distintas.
+- `/bump-reminder`: consulta cuándo corresponde el siguiente recordatorio.
+- `/invites configure` y `/invites status`: configuran el seguimiento y consultan sus estadísticas.
+- `/community test`: publica una prueba de un evento comunitario.
 
-**Seguridad:** `/security-settings`, `/captcha-settings`, `/honeypot-settings`, `/automod-settings` y `/moderation-settings`.
-
-**Otras secciones:** `/levels-settings`, `/tools-settings`, `/tickets-settings`, `/server-settings`, `/economy-settings`, `/revival-settings` y `/bump-settings`.
-
-Los antiguos comandos generales de configuración de Discord fueron retirados. No es necesario abrir un comando principal para navegar por categorías: se ejecuta directamente el comando de la función deseada.
+Los identificadores de comandos y subcomandos están en inglés. Las descripciones, los paneles y las respuestas visibles de Molly se muestran en español.
 
 ## Roles
 
-La sección **Roles** es independiente de CAPTCHA. Incluye:
+La sección **Roles** agrupa las funciones de administración de roles del servidor:
 
-- **Roles por reacción:** vincula un emoji de un mensaje con un rol; los miembros reciben el rol al reaccionar y lo pierden al quitar la reacción.
-- **Roles por etiqueta:** asigna un rol cuando Molly detecta la etiqueta de servidor correspondiente.
-- **Roles por actividad:** asigna o cambia roles al alcanzar un objetivo de mensajes. Sus reglas son independientes del XP y se conservan por miembro y servidor.
-- **Autorroles y roles permanentes:** configura roles autoasignables y roles compatibles que Molly restaura cuando un miembro vuelve al servidor.
-- **Gestión individual o masiva:** asigna roles a una persona o a todos los miembros que Molly pueda administrar.
+- **Roles de eventos:** el rol que acompaña los avisos de bienvenida, despedida y boost.
+- **Roles por etiqueta:** asigna un rol a los miembros que tengan activa la etiqueta del servidor.
+- **Roles por actividad:** entrega o retira roles al alcanzar una cantidad de mensajes configurada. Estas reglas son independientes del sistema de XP.
+- **Roles por reacción:** vincula una reacción a un mensaje con un rol que los miembros pueden obtener o retirar.
+- **Autorroles y roles permanentes:** configura roles autoasignables y los roles que Molly restaura cuando un miembro vuelve al servidor.
+- **Asignación manual:** administra los roles de una persona o de los miembros que el responsable puede gestionar.
 
-Los comandos de gestión masiva son `/roles add` y `/roles remove`. En ambos casos, dejar el usuario vacío aplica la acción a todos los miembros administrables. La retirada permite seleccionar hasta 25 roles.
+Los comandos manuales también están disponibles con prefijo:
 
-Estas funciones requieren los permisos correspondientes y respetan la jerarquía de Discord. Molly no puede administrar roles gestionados por integraciones ni roles iguales o superiores a su rol más alto. CAPTCHA conserva su propia configuración en **Seguridad → CAPTCHA y verificación**; sus roles no se mezclan con los roles de comunidad.
+- `m;roles add @rol [@usuario]`
+- `m;roles remove @rol1 @rol2 [@usuario]`
+
+Al omitir la persona, Molly aplica el cambio a los miembros que el responsable puede administrar. Las operaciones masivas tienen un límite de 1.000 miembros por ejecución. Se omiten los miembros que superen la jerarquía del responsable y los roles que Molly no pueda gestionar. No se modifican roles administrados por integraciones, el rol @everyone ni roles iguales o superiores al rol más alto de Molly.
+
+**CAPTCHA no forma parte de Roles.** Sus roles de entrada, verificado, temporal, definitivo y retirada al completar la verificación se configuran exclusivamente en **Dashboard → Seguridad → CAPTCHA y verificación**.
 
 ## Seguridad y moderación
 
-`/security-settings` abre los módulos de protección. Usa `/captcha-settings`, `/honeypot-settings` y `/automod-settings` para entrar directamente en cada uno. `/moderation-settings` abre el Centro de seguridad y moderación.
+La sección **Seguridad** contiene las medidas de protección del servidor:
 
-El centro privado reúne tres vistas: **Acciones manuales**, **Protección automática** y **Registros y expedientes**. Incluye filtros de invitaciones, enlaces, menciones, mayúsculas y spam, controles anti-raid, alertas y expedientes. La opción **No proteger al staff** puede activarse o desactivarse por servidor. Discord sigue aplicando sus límites de jerarquía: un bot no puede sancionar miembros que estén por encima de su rol.
+- **CAPTCHA y verificación:** método de desafío, canal, vigencia, intentos, roles que se asignan al entrar, rol verificado, rol temporal, rol definitivo, rol que se retira al verificar y publicación del panel.
+- **Honeypot:** canal trampa, canal del aviso, acción aplicada y cantidad de historial que se elimina cuando corresponde.
+- **AutoMod:** consulta y registro de acciones de protección automática, incluidas las reglas nativas configuradas en Discord.
+- **Centro de seguridad y moderación:** acciones manuales, protección automática, controles anti-raid, filtros y expedientes.
 
-El comando `/mod` ofrece las acciones de moderación. Los comandos administrativos se ejecutan dentro de servidores y comprueban los permisos necesarios.
+Los roles de CAPTCHA permanecen dentro del propio módulo de Seguridad; no se muestran en la sección Roles. Las respuestas de configuración son privadas y cada acción respeta los permisos y la jerarquía del servidor. Molly no puede moderar miembros ni administrar roles que estén por encima de su posición.
 
 ## Comunidad, herramientas y soporte
 
-Los comandos `/welcome-settings`, `/goodbye-settings`, `/private-welcome-settings`, `/boost-settings`, `/logs-settings` y `/giveaway-settings` configuran las funciones de comunidad. `/community-test` permite enviar una prueba de un evento.
+La sección **Comunidad** reúne bienvenida pública o privada, despedida, boosts, registros, sorteos, alianzas, invitaciones y formularios. `/apply` conserva su panel independiente para administrar varios formularios de un servidor.
 
-En Herramientas, `/tools-settings` abre el acceso al creador de embeds, contadores, juego de conteo y autorreacciones. Los comandos disponibles incluyen `/embed`, `/autoreact`, `/counter`, `/counting` y `/voice`.
+En **Herramientas**, el dashboard permite abrir el creador de embeds, los contadores, el juego de conteo y las autorreacciones. Los accesos directos que se mantienen publicados son `/embed`, `/autoreact` y `/voice`; las funciones de configuración menos frecuentes se mantienen agrupadas en el dashboard para evitar comandos duplicados.
 
-Los tickets se configuran desde `/tickets-settings` o desde **dashboard web → Tickets**. Los formularios e invitaciones se administran con `/apply` e `/invites`.
+Los tickets se administran desde **Dashboard → Tickets y soporte** o desde el dashboard web.
 
 ## Comandos personales y Social
 
