@@ -277,7 +277,7 @@ body.molly-diary-open{overflow:hidden}
 @media(max-width:560px){.memory-fragment{margin-top:14px}#molly-diary-card{max-height:92vh;padding:8px}#molly-diary-paper{padding:20px 15px 20px 20px}.diary-title-doodle{width:76px}.diary-page-sheet{padding:25px 10px 16px 25px;min-height:260px}#molly-diary-entry{min-height:180px}.diary-page-doodle{width:68px;height:68px;right:5px;bottom:8px}.diary-margin-note{right:0;top:7px;font-size:.64rem}#molly-diary-actions{gap:6px}#molly-diary-actions button{padding:9px 10px;font-size:.82rem}}
 @media(prefers-reduced-motion:reduce){#molly-diary-backdrop.is-opening,#molly-diary-backdrop.is-closing,#molly-diary-backdrop.is-opening #molly-diary-card,#molly-diary-backdrop.is-closing #molly-diary-card,.diary-page-sheet.is-flipping-next,.diary-page-sheet.is-flipping-prev,.diary-page-sheet.is-arriving{animation:none!important}#molly-diary-actions button{transition:none!important}}
 </style>
-<link rel="stylesheet" href="/text-only.css?v=0.43.75">
+<link rel="stylesheet" href="/text-only.css?v=0.43.76">
 </head>
 <body>
 <header>
@@ -681,8 +681,15 @@ body.molly-diary-open{overflow:hidden}
   document.getElementById("molly-diary-prev").addEventListener("click",()=>turnMollyDiaryPage(-1));
   document.getElementById("molly-diary-next").addEventListener("click",()=>turnMollyDiaryPage(1));
   try{
-    const pending=new URLSearchParams(location.search).get("molly-diary");
-    if(pending==="profile"||pending==="privacy")window.setTimeout(()=>unlockMollyDiaryFragment(pending,true),80);
+    const diaryUrl=new URL(window.location.href);
+    const pending=diaryUrl.searchParams.get("molly-diary");
+    if(pending==="profile"||pending==="privacy"){
+      diaryUrl.searchParams.delete("molly-diary");
+      window.history.replaceState(window.history.state,"",diaryUrl.pathname+diaryUrl.search+diaryUrl.hash);
+      let unlocked=false;
+      try{unlocked=localStorage.getItem("molly_diary_"+pending+"_unlocked")==="1";}catch{}
+      if(unlocked)window.setTimeout(()=>unlockMollyDiaryFragment(pending,true),80);
+    }
   }catch{}
   document.getElementById("molly-diary-close").addEventListener("click",closeMollyDiary);
   diaryBackdrop.addEventListener("click",event=>{if(event.target===diaryBackdrop)closeMollyDiary();});
@@ -711,7 +718,7 @@ body.molly-diary-open{overflow:hidden}
 <script>(function(){const key="molly_cookie_notice_v2";const box=document.getElementById("molly-cookie-backdrop");if(!box)return;let seen=false;try{seen=localStorage.getItem(key)==="accepted";}catch(_){}if(!seen){box.hidden=false;box.style.removeProperty("display");}function closeNotice(event){if(event){event.preventDefault();event.stopPropagation();}try{localStorage.setItem(key,"accepted");}catch(_){}box.hidden=true;box.style.setProperty("display","none","important");box.setAttribute("aria-hidden","true");box.removeAttribute("aria-modal");}document.getElementById("molly-cookie-accept")?.addEventListener("click",closeNotice,true);document.getElementById("molly-cookie-essential")?.addEventListener("click",closeNotice,true);})();</script>
 <script defer src="/moon-phase.js?v=0.43.49"></script>
 <script defer src="/site-effects.js?v=0.43.49"></script>
- <script defer src="/release-popup.js?v=0.43.75"></script>
+ <script defer src="/release-popup.js?v=0.43.76"></script>
 <script src="/seasonal.js?v=0.43.49" defer></script>
 <script defer src="/global-nav.js?v=0.43.73"></script>
 </body>
