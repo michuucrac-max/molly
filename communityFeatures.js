@@ -5100,31 +5100,66 @@ export async function handleDashboardInteraction(interaction) {
     return true;
   }
   if (interaction.isRoleSelectMenu() && interaction.customId.startsWith("molly_dash_role:")) {
-    const target = interaction.customId.split(":")[1], roleId = interaction.values[0];
-    const role = await interaction.guild.roles.fetch(roleId).catch(()=>null), bot = interaction.guild.members.me;
-    const verificationSettings = config.verification?.[interaction.guild.id] || {};
-    if (target === "verification_remove" && roleId === verificationSettings.roleId) {
-      await interaction.reply({ content: "No puedes configurar como rol a quitar el mismo rol que se entrega al completar el CAPTCHA.", ephemeral: true });
+    if (!interaction.guild || !isAdmin(interaction.member)) {
+      await interaction.reply({content:"Necesitas Gestionar servidor para editar los roles.",ephemeral:true});
       return true;
     }
-    if (!role || role.managed || role.id === interaction.guild.id || !bot || role.position >= bot.roles.highest.position) {
-      await interaction.reply({ content: "Ese rol no se puede asignar. Revisa la jerarquía de Molly.", ephemeral: true });
+    const target = interaction.customId.slice("molly_dash_role:".length);
+    const roleId = interaction.values[0];
+    const role = await interaction.guild.roles.fetch(roleId).catch(()=>null);
+    const bot = interaction.guild.members.me || await interaction.guild.members.fetchMe().catch(()=>null);
+    const actor = await interaction.guild.members.fetch(interaction.user.id).catch(()=>null);
+    if (!bot?.permissions.has(PermissionFlagsBits.ManageRoles)) {
+      await interaction.reply({content:"Molly necesita el permiso Gestionar roles para configurar estas asignaciones.",ephemeral:true});
       return true;
     }
-    if (target === "tagrole") config.serverTagRoles[interaction.guild.id] = roleId;
-    else if(target==="verification_temp"||target==="verification_final"||target==="verification_remove"){
-      config.verification[interaction.guild.id] ||= {enabled:false,expiresSeconds:300,maxAttempts:5};
-      const key=target==="verification_temp"?"temporaryRoleId":target==="verification_final"?"finalRoleId":"removeOnVerifyRoleId";
-      config.verification[interaction.guild.id][key]=roleId;
+    if (!actor || (!actor.permissions.has(PermissionFlagsBits.Administrator) &&
+        interaction.guild.ownerId !== interaction.user.id &&
+        !actor.permissions.has(PermissionFlagsBits.ManageRoles))) {
+      await interaction.reply({content:"También necesitas el permiso Gestionar roles para cambiar estas asignaciones.",ephemeral:true});
+      return true;
     }
-    else if (target === "verification") {
+    if (!role || role.managed || role.id === interaction.guild.id ||
+        role.position >= bot.roles.highest.position ||
+        (!actor.permissions.has(PermissionFlagsBits.Administrator) &&
+         interaction.guild.ownerId !== interaction.user.id &&
+         role.position >= actor.roles.highest.position)) {
+      await interaction.reply({content:"Ese rol no se puede gestionar. Comprueba los permisos y la jerarquía tuya y de Molly.",ephemeral:true});
+      return true;
+    }
+    if (target === "tagrole") {
+      config.serverTagRoles[interaction.guild.id] = roleId;
+    } else {
+      const roleFields = {
+        verification:"roleId",
+        verification_temp:"temporaryRoleId",
+        verification_final:"finalRoleId",
+        verification_remove:"removeOnVerifyRoleId"
+      };
+      if (!Object.hasOwn(roleFields,target)) {
+        await interaction.reply({content:"Esta asignación de rol no existe.",ephemeral:true});
+        return true;
+      }
+      config.verification ||= {};
       config.verification[interaction.guild.id] ||= {enabled:false,expiresSeconds:300,maxAttempts:5};
-      config.verification[interaction.guild.id].roleId = roleId;
+      const settings = config.verification[interaction.guild.id];
+      const duplicated = Object.entries(roleFields).some(([otherKey,field]) =>
+        otherKey !== target && settings[field] === roleId
+      );
+      if (duplicated) {
+        await interaction.reply({content:"Cada función de CAPTCHA necesita un rol distinto. Elige otro para evitar asignaciones contradictorias.",ephemeral:true});
+        return true;
+      }
+      settings[roleFields[target]] = roleId;
     }
     saveConfig();
-    const nextTarget=target==="verification"?"verification_role":target==="verification_temp"?"verification_temp_role":target==="verification_final"?"verification_final_role":target==="verification_remove"?"verification_remove_role":"tagrole_role";
-    const nextCategory=target==="tagrole"?"roles":"security";
-    await interaction.update({embeds:[dashboardEmbed(nextCategory,interaction.guild.id)],components:dashboardRows(interaction.guild.id,nextCategory,nextTarget)});
+    await flushCommunityStorage();
+    const nextCategory = "roles";
+    const nextTarget = target === "tagrole" ? "tagrole_role" : "verification_roles";
+    await interaction.update({
+      embeds:[dashboardOptionEmbed(nextCategory,interaction.guild.id,nextTarget)],
+      components:dashboardRows(interaction.guild.id,nextCategory,nextTarget)
+    });
     return true;
   }
   if (interaction.isButton() && interaction.customId === "molly_dash_publish_verification") {
