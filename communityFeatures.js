@@ -2326,9 +2326,9 @@ function dashboardEmbed(section = "general", guildId = null) {
     bump: ["Bump", `Estado: **${config.bump.enabled ? "Activado" : "Desactivado"}**\nRecordatorio: **${config.bump.reminderMinutes} minutos** después de un bump confirmado.\nBot verificado: <@${config.bump.botId}>`],
     server: ["Servidor y visibilidad", `**Registro del directorio:** /register\n**Ficha pública:** editá la descripción, invitación, etiquetas, categoría y portada desde el dashboard web de Molly.\n**Destacar servidor:** /bump\n**Recordatorio:** /bump-reminder\n\nEl registro y el bump son funciones distintas: registrar crea la ficha pública; hacer bump aumenta su visibilidad.`],
     community: ["Comunidad", (() => { const e=guildSettings("guildEvents",guildId); return "🌷 **Bienvenida:** "+(e.welcomeChannelId?"<#"+e.welcomeChannelId+">":"sin configurar")+" · Modalidad: "+({public:"Pública",private:"Privada",both:"Ambas"}[e.welcomeMode||"public"])+" · Rol: "+(e.welcomeRoleId?"<@&"+e.welcomeRoleId+">":"ninguno")+"\n**Despedida:** "+(e.goodbyeChannelId?"<#"+e.goodbyeChannelId+">":"sin configurar")+" · Rol: "+(e.goodbyeRoleId?"<@&"+e.goodbyeRoleId+">":"ninguno")+"\n**Boost:** "+(e.boostChannelId?"<#"+e.boostChannelId+">":"sin configurar")+" · Rol: "+(e.boostRoleId?"<@&"+e.boostRoleId+">":"ninguno")+"\n**Logs:** "+(e.logChannelId?"<#"+e.logChannelId+">":"sin configurar")+"\n\n**Formularios:** /apply abre el dashboard privado para crear, seleccionar, configurar, editar, publicar, revisar y eliminar formularios.\n**Invitaciones:** /invites configure · /invites status"; })()],
-    xp: ["XP y rangos", (() => { const r=config.rankup?.[guildId], x=config.xpSettings?.[guildId], t=config.thoughts?.[guildId]; const active=x?.multiplierExpiresAt>Date.now(); const enabled=r?.enabled===true; return "**Sistema de niveles:** **"+(enabled?"Activado":"Desactivado")+"** · "+(enabled?"XP en curso":"No se acumula XP")+"\nActívalo manualmente con /rankup enable o páusalo con /rankup disable. Los niveles guardados se conservan.\n**Canal rankup:** "+(r?.channelId?"<#"+r.channelId+">":"sin configurar")+"\n**Multiplicador:** x"+(active?(x.multiplier||1):1)+(active?" (temporal)":"")+"\n**Canal de consejos:** "+(t?.channelId?"<#"+t.channelId+">":"sin configurar"); })()],
-    security: ["Seguridad y moderación", (() => { const v=config.verification?.[guildId], trap=config.security?.[guildId]; const autoModLog=trap?.autoModLogChannelId; return "Desde aquí puedes configurar CAPTCHA, Honeypot y las protecciones automáticas. Los roles que no forman parte de la verificación se administran en la sección **Roles**.\n\n**Centro de seguridad y moderación**\nAbre esta herramienta para ejecutar acciones administrativas, revisar AutoMod, anti-raid y consultar expedientes.\n\n**AutoMod nativo de Discord**\nRegistro de acciones: "+(autoModLog?"<#"+autoModLog+">":"sin configurar")+"\nMolly también puede registrar las reglas nativas configuradas en Ajustes del servidor → AutoMod.\n\n**Verificación CAPTCHA**\nEstado: **"+(v?.enabled?"Activada":"Desactivada")+"**\nCanal: "+(v?.channelId?"<#"+v.channelId+">":"Sin configurar")+"\nRol verificado: "+(v?.roleId?"<@&"+v.roleId+">":"Sin configurar")+"\nRol temporal al entrar: "+(v?.temporaryRoleId?"<@&"+v.temporaryRoleId+">":"Sin configurar")+"\nRol final al vencer: "+(v?.finalRoleId?"<@&"+v.finalRoleId+">":"Sin configurar")+"\nRol que se quita al verificar: "+(v?.removeOnVerifyRoleId?"<@&"+v.removeOnVerifyRoleId+">":"Sin configurar")+"\nMétodo: **"+({code:"Código privado",math:"Operación matemática",buttons:"Desafío con botones"}[v?.challengeStyle]||"Código privado")+"** · Vigencia: **"+(v?.expiresSeconds||300)+" s** · Intentos: **"+(v?.maxAttempts||5)+"**"; })()],
-    roles: ["Roles", "Administra los roles que no se asignan mediante CAPTCHA: roles por reacción, por etiqueta del servidor y por actividad. También puedes configurar autorroles y roles permanentes. Para asignar roles a una persona o a todos los miembros, usa /roles añadir; para retirarlos, usa /roles quitar."],
+    xp: ["XP y rangos", (() => { const r=config.rankup?.[guildId], x=config.xpSettings?.[guildId], t=config.thoughts?.[guildId]; const active=x?.multiplierExpiresAt>Date.now(); const enabled=r?.enabled===true; return "**Sistema de niveles:** **"+(enabled?"Activado":"Desactivado")+"** · "+(enabled?"XP en curso":"No se acumula XP")+"\nPuedes activarlo o pausarlo con el control de esta sección; los niveles y recompensas guardados se conservan.\n**Canal rankup:** "+(r?.channelId?"<#"+r.channelId+">":"sin configurar")+"\n**Multiplicador:** x"+(active?(x.multiplier||1):1)+(active?" (temporal)":"")+"\n**Canal de consejos:** "+(t?.channelId?"<#"+t.channelId+">":"sin configurar"); })()],
+    security: ["Seguridad y moderación", (() => { const v=config.verification?.[guildId], trap=config.security?.[guildId]; const autoModLog=trap?.autoModLogChannelId; return "Configura CAPTCHA, Honeypot y las protecciones automáticas. Los roles de verificación se administran por separado en Roles → Roles de CAPTCHA.\n\n**Centro de seguridad y moderación**\nAbre esta herramienta para gestionar medidas de protección, anti-raid, acciones de moderación y expedientes.\n\n**AutoMod nativo de Discord**\nRegistro de acciones: "+(autoModLog?"<#"+autoModLog+">":"sin configurar")+"\nMolly también puede registrar las reglas nativas configuradas en Ajustes del servidor → AutoMod.\n\n**Verificación CAPTCHA**\nEstado: **"+(v?.enabled?"Activada":"Desactivada")+"**\nCanal: "+(v?.channelId?"<#"+v.channelId+">":"Sin configurar")+"\nMétodo: **"+({code:"Código privado",math:"Operación matemática",buttons:"Desafío con botones",web_wait:"Verificación web por espera",web_sequence:"Verificación web por secuencia"}[v?.challengeStyle]||"Código privado")+"** · Vigencia: **"+(v?.expiresSeconds||300)+" s** · Intentos: **"+(v?.maxAttempts||5)+"**"; })()],
+    roles: ["Roles", (() => { const v=config.verification?.[guildId]||{}, tag=config.serverTagRoles?.[guildId], activity=config.activityRoleRules?.[guildId]||[], reactions=config.interactionRoles?.[guildId]||[]; const events=guildSettings("guildEvents",guildId); return "Administra las asignaciones de roles desde una sola sección.\n\n**Roles de CAPTCHA**\nVerificado: "+(v.roleId?"<@&"+v.roleId+">":"sin configurar")+" · Temporal: "+(v.temporaryRoleId?"<@&"+v.temporaryRoleId+">":"sin configurar")+" · Final: "+(v.finalRoleId?"<@&"+v.finalRoleId+">":"sin configurar")+" · Retirar al verificar: "+(v.removeOnVerifyRoleId?"<@&"+v.removeOnVerifyRoleId+">":"sin configurar")+"\n**Rol por etiqueta:** "+(tag?"<@&"+tag+">":"sin configurar")+"\n**Reglas de actividad:** "+activity.length+" · **Roles por reacción:** "+reactions.length+"\n**Roles de bienvenida, despedida y boost:** "+[events.welcomeRoleId,events.goodbyeRoleId,events.boostRoleId].filter(Boolean).length+" configurados.\n\nTambién puedes configurar autorroles y roles permanentes. Para asignaciones manuales usa m;roles add y m;roles remove."; })()],
     tickets: ["Tickets", "Configura el canal del panel, la categoría donde se crearán los tickets, el canal de registros, los roles de soporte, el formato de los canales, los embeds guardados, el diseño visual de los embeds del panel y del ticket, y los tipos de solicitud."],
     tools: ["Herramientas", "Accedé al creador de embeds, contadores, juego de conteo, autorreacciones y utilidades disponibles para este servidor."],
     economy: ["Economía", "Configura el mercado nocturno, su canal de anuncios y si puede aparecer."],
@@ -2353,6 +2353,62 @@ function dashboardEmbed(section = "general", guildId = null) {
       { name: translateLabel("Entretenimiento"), value: translateLabel("Mensajes anónimos · museo · respuestas automáticas · sugerencias"), inline: true }
     );
   }
+  return embed;
+}
+
+
+const DASHBOARD_OPTION_DESCRIPTIONS = {
+  welcome:"Configura canal, modalidad pública o privada, mensaje, embed y rol de bienvenida.",
+  goodbye:"Configura el aviso que Molly envía cuando alguien sale del servidor.",
+  boost:"Selecciona dónde se anuncian los boosts y qué mensaje o rol acompaña el aviso.",
+  logs:"Selecciona el canal donde se publican los registros de eventos.",
+  welcome_role:"Selecciona el rol que se menciona en las bienvenidas.",
+  goodbye_role:"Selecciona el rol que se menciona en las despedidas.",
+  boost_role:"Selecciona el rol que se menciona en los avisos de boost.",
+  alliances:"Configura el canal de recepción y el mensaje de publicación de alianzas.",
+  apply:"Administra formularios: crear, editar, publicar, revisar respuestas o eliminar.",
+  invites:"Configura el seguimiento de invitaciones y consulta las estadísticas de entradas y salidas.",
+  giveaway:"Crea un sorteo con premio, duración y ganadores, o finaliza uno activo.",
+  rankup:"Configura el canal, el mensaje, las recompensas y la activación del sistema de niveles.",
+  thoughts:"Configura el canal y los consejos que Molly comparte con la comunidad.",
+  multiplier:"Configura un multiplicador de experiencia temporal.",
+  verification_roles:"Configura los roles de entrada, verificado, temporal, final y el que se retira tras el CAPTCHA.",
+  captcha_dashboard:"Abre los ajustes de CAPTCHA: método, canal, intentos y duración.",
+  honeypot_dashboard:"Configura el canal trampa y la respuesta automática.",
+  automod_dashboard:"Consulta los registros de AutoMod y abre las protecciones automáticas.",
+  security_center:"Abre el centro de seguridad, moderación, anti-raid y expedientes.",
+  captcha_settings:"Elige el tipo de desafío, la vigencia y el número máximo de intentos.",
+  verification_channel:"Selecciona el canal donde Molly publica el panel de verificación.",
+  verification_duration:"Define cuánto dura el rol temporal antes de retirarlo y entregar el rol final, una vez verificado el miembro.",
+  trap:"Selecciona el canal señuelo que Molly vigilará.",
+  trap_action:"Elige la respuesta del Honeypot cuando alguien escribe en el canal trampa.",
+  trap_days:"Define cuántos días de mensajes se eliminan al aplicar el baneo del Honeypot.",
+  trap_notice:"Selecciona el canal donde se publica el aviso del Honeypot.",
+  automod_logs:"Selecciona dónde se registran las acciones automáticas.",
+  tagrole_role:"Selecciona el rol automático para miembros con la etiqueta de este servidor.",
+  tagrole_disable:"Desactiva la asignación automática por etiqueta sin eliminar otras reglas.",
+  activity_roles:"Crea reglas que entregan o retiran roles al alcanzar un umbral de actividad.",
+  interaction_roles:"Vincula un mensaje y un emoji con un rol que se obtiene o retira al reaccionar.",
+  bulk_roles:"Consulta cómo asignar o retirar roles manualmente respetando las jerarquías.",
+  self_roles:"Configura autorroles y roles permanentes que Molly restaura al volver un miembro.",
+  market_channel:"Selecciona el canal donde se anuncian los artículos del mercado nocturno.",
+  market_toggle:"Activa o pausa las publicaciones del mercado nocturno.",
+  autoreact:"Configura reglas de autorreacción por canal y tipo de contenido.",
+  placeholders:"Consulta las variables disponibles para mensajes y embeds personalizados.",
+  "upload-file":"Guarda un archivo adjunto y devuelve un enlace de Discord.",
+  voice:"Conecta o desconecta a Molly de tu canal de voz.",
+  revival:"Configura los avisos que Molly publica cuando un canal lleva tiempo sin actividad.",
+  prefix:"Cambia el prefijo de texto del servidor o restablece el valor predeterminado.",
+  bump:"Configura el recordatorio automático de bump.",
+  register:"Añade esta comunidad al directorio público Molly Servers."
+};
+function dashboardOptionHelp(value) {
+  return DASHBOARD_OPTION_DESCRIPTIONS[String(value||"").split(":").pop()] || "";
+}
+function dashboardOptionEmbed(section,guildId,target) {
+  const embed=dashboardEmbed(section,guildId);
+  const description=dashboardOptionHelp(target);
+  if(description) embed.addFields({name:"Qué hace esta opción",value:description.slice(0,1024),inline:false});
   return embed;
 }
 
