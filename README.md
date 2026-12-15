@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.43.56**
+**Versión actual: 0.43.76**
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz, las descripciones, las opciones visibles y la documentación están en español. Los identificadores de todos los comandos y subcomandos se mantienen en inglés. Los comandos personales están disponibles con prefijo (por defecto `m;`); Las interacciones se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con `/tts info`, `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`, o con `m;tts` y sus subcomandos. Se conservan los comandos con prefijo como compatibilidad. Se conservan alias anteriores en español para mantener compatibilidad, pero los nombres principales documentados son los ingleses.
 
@@ -59,9 +59,15 @@ Los tickets se configuran desde `/tickets-settings` o desde **dashboard web → 
 
 Los comandos personales de consulta usan prefijo; las acciones sociales también permanecen publicadas como comandos Slash globales. Usa `m;help`, `m;profile`, `m;profile-customize`, `m;top`, `m;ping`, `m;invite`, `m;placeholders`, `m;uploadfile` y `m;social`. También están disponibles `m;anonymous TEXTO`, `m;suggestion TEXTO`, `m;server-info` y `m;bump-reminder` para enviar un mensaje anónimo, sugerencias al equipo, consultar información del servidor y ver cuándo corresponde el siguiente bump. El prefijo puede cambiarse por servidor desde `/prefix`; todos los comandos con prefijo reconocen automáticamente el valor configurado en cada servidor. En mensajes directos se conserva `m;`.
 
-Las interacciones usan comandos principales en inglés y se publican tanto como Slash globales (`/hug`, `/kiss`, `/pat` y el resto del catálogo) como con prefijo (`m;hug`, `m;kiss`, `m;pat`, `m;facepalm`, `m;happy`). También funcionan alias en español como `m;abrazar`, `m;besar`, `m;acariciar`, `m;sonreír` y `m;alegrarse`. Para una interacción dirigida a otra persona, responde a su mensaje con el comando o menciona a la persona; Molly publicará la interacción con su GIF. Si una categoría no tiene GIF cargados, Molly vuelve a revisar el historial del canal de biblioteca antes de responder. Las acciones personales `m;cry`, `m;sleep`, `m;happy` y `m;confused` no requieren destinatario.
+Las interacciones usan comandos principales en inglés y se publican tanto como Slash globales (`/hug`, `/kiss`, `/pat` y el resto del catálogo) como con prefijo (`m;hug`, `m;kiss`, `m;pat`, `m;facepalm`, `m;happy`). También funcionan alias en español como `m;abrazar`, `m;besar`, `m;acariciar`, `m;sonreír` y `m;alegrarse`. Para una interacción dirigida a otra persona, responde a su mensaje con el comando o menciona a la persona; Molly publicará la interacción con su GIF. Si una categoría no tiene GIF cargados, Molly vuelve a revisar el historial del canal de biblioteca antes de responder. Las acciones personales `/cry`, `/sleep`, `/happy` y `/confused` (también `m;cry`, `m;sleep`, `m;happy` y `m;confused`) no requieren destinatario. Sus contadores registran la acción realizada por quien ejecuta el comando, sin duplicarla como una interacción recibida. Los resultados extensos y catálogos disponen de un botón `Cerrar` que solo puede usar quien abrió el mensaje.
 
 La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se puede cambiar mediante `MOLLY_IMAGE_CHANNEL_ID`. Molly conserva las animaciones registradas en PostgreSQL y en el respaldo local; también revisa el historial del canal al iniciar para recuperar GIF que ya se habían publicado.
+
+## Formularios y postulaciones
+
+Cada servidor puede gestionar hasta 20 formularios independientes desde un único comando: `/apply`. Este comando abre un dashboard privado con acciones para crear, seleccionar, configurar, editar, publicar, revisar y eliminar formularios; no hay subcomandos separados para cada acción. Cada formulario puede incluir hasta 40 preguntas y tener su propio canal de publicación, canal privado de respuestas y modalidad Discord, web o ambas.
+
+La caducidad se configura entre 1 y 240 horas desde la creación del formulario. El valor predeterminado es 240 horas (10 días); las respuestas nuevas no reinician el plazo. Al vencer, Molly elimina el formulario y retira el panel publicado cuando está disponible. Las respuestas se conservan hasta 90 días, las sesiones incompletas 24 horas y los registros individuales de invitaciones 90 días.
 
 ## Economía
 
@@ -83,6 +89,10 @@ Variables disponibles: `{user}`, `{username}`, `{reason}`, `{server}`, `{avatar}
 ## Presencia automática
 
 Molly rota su presencia cada 60 segundos entre los estados de Discord Activo, Inactivo y No molestar. También alterna actividades como Jugando, Escuchando, Mirando y Transmitiendo. Para que la actividad Transmitiendo aparezca como tal, configura `MOLLY_STREAM_URL` con una URL de Twitch o YouTube. Sin esa variable, el tramo de transmisión usa una actividad de Escuchando como alternativa.
+
+## Interfaz web
+
+El sitio mantiene una presentación centrada en el texto y en el contenido, sin recuperar tarjetas decorativas para cada bloque. Los botones y controles siguen siendo visibles y utilizables, con superficies moradas oscuras, bordes discretos y estados de interacción sobrios, sin gradientes brillantes.
 
 ## Dashboard web y documentación
 
