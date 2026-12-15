@@ -45,7 +45,7 @@
     body:before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 12% 12%,#7d45a52b,transparent 34%),radial-gradient(ellipse at 90% 35%,#ec68b31c,transparent 34%),radial-gradient(ellipse at 48% 100%,#6545a51c,transparent 42%)}
     a{color:inherit;text-decoration:none}button{font:inherit}.wrap{width:min(1120px,calc(100% - 42px));margin:auto}
     .glow{position:absolute;width:280px;height:280px;border-radius:50%;filter:blur(90px);opacity:.2;pointer-events:none;background:#c879ff}
-    header{position:sticky;top:0;z-index:10;background:#170f22d9;backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+    header{position:static;top:auto;z-index:10;background:#170f22d9;backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
     nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
     .brand{display:flex;align-items:center;gap:11px;font-size:1.2rem;font-weight:900;letter-spacing:-.04em}
     .brand img{width:42px;height:42px;border-radius:14px;object-fit:cover;box-shadow:0 0 24px #e78bc65c}
@@ -170,7 +170,7 @@
   :root{--bg:#17151c;--panel:#201d26;--panel2:#28232f;--ink:#f5f1f7;--muted:#aaa2b2;--pink:#d9a6c8;--purple:#b7a4d8;--line:#ffffff16;--shadow:none}
   body,body:before{background:#17151c!important;background-image:none!important}
   body:before,.glow,.orb,.float-tag,.feature:after,.closing-card:before,.closing-card:after{display:none!important}
-  header{background:#17151cf2!important;backdrop-filter:none!important;border-bottom:1px solid #ffffff14!important}
+  header{position:static!important;top:auto!important;background:#17151cf2!important;backdrop-filter:none!important;border-bottom:1px solid #ffffff14!important}
   .wrap{width:min(1080px,calc(100% - 40px))}
   .hero{padding:76px 0 58px}
   .hero-grid{min-height:0;grid-template-columns:1.15fr .55fr;gap:54px}
@@ -223,8 +223,10 @@
 
 
 <style id="molly-home-observatory-background">
-html,html[data-background]{min-height:100%;background-color:#10091e!important;background-image:linear-gradient(180deg,rgba(11,7,19,.28),rgba(11,7,19,.50)),url("/assets/molly-observatory-background.svg")!important;background-position:center center!important;background-size:cover!important;background-attachment:fixed!important;background-repeat:no-repeat!important}
+html,html[data-background]{min-height:100%;background-color:#10091e!important;background-image:linear-gradient(180deg,rgba(11,7,19,.28),rgba(11,7,19,.50)),url("/assets/molly-observatory-background.svg")!important;background-position:center center,46% 50%!important;background-size:cover,108% 108%!important;background-attachment:fixed,fixed!important;background-repeat:no-repeat!important;animation:molly-observatory-drift 165s ease-in-out infinite!important}
+@keyframes molly-observatory-drift{0%,100%{background-position:center center,46% 50%}25%{background-position:center center,54% 47%}50%{background-position:center center,53% 55%}75%{background-position:center center,47% 53%}}
 body{min-height:100vh;background:transparent!important}
+@media(prefers-reduced-motion:reduce){html,html[data-background]{animation:none!important}}
 </style>
 <style id="molly-memory-diary-style">
 .memory-fragment{width:min(460px,100%);margin-top:16px;padding:13px 16px;border:1px solid #ffffff16;border-left:2px solid #c49abd;border-radius:11px;background:#201d26}
@@ -275,7 +277,7 @@ body.molly-diary-open{overflow:hidden}
 @media(max-width:560px){.memory-fragment{margin-top:14px}#molly-diary-card{max-height:92vh;padding:8px}#molly-diary-paper{padding:20px 15px 20px 20px}.diary-title-doodle{width:76px}.diary-page-sheet{padding:25px 10px 16px 25px;min-height:260px}#molly-diary-entry{min-height:180px}.diary-page-doodle{width:68px;height:68px;right:5px;bottom:8px}.diary-margin-note{right:0;top:7px;font-size:.64rem}#molly-diary-actions{gap:6px}#molly-diary-actions button{padding:9px 10px;font-size:.82rem}}
 @media(prefers-reduced-motion:reduce){#molly-diary-backdrop.is-opening,#molly-diary-backdrop.is-closing,#molly-diary-backdrop.is-opening #molly-diary-card,#molly-diary-backdrop.is-closing #molly-diary-card,.diary-page-sheet.is-flipping-next,.diary-page-sheet.is-flipping-prev,.diary-page-sheet.is-arriving{animation:none!important}#molly-diary-actions button{transition:none!important}}
 </style>
-<link rel="stylesheet" href="/text-only.css?v=0.43.87">
+<link rel="stylesheet" href="/text-only.css?v=0.43.88">
 </head>
 <body>
 <header>
@@ -718,7 +720,7 @@ body.molly-diary-open{overflow:hidden}
 <script defer src="/site-effects.js?v=0.43.49"></script>
  <script defer src="/release-popup.js?v=0.43.76"></script>
 <script src="/seasonal.js?v=0.43.49" defer></script>
-<script defer src="/global-nav.js?v=0.43.86"></script>
-<script defer src="/cosmic-sky.js?v=5"></script>
+<script defer src="/global-nav.js?v=0.43.88"></script>
+<script defer src="/cosmic-sky.js?v=6"></script>
 </body>
 </html>
