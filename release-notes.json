@@ -919,5 +919,9 @@
   "0.43.76": {
     "title": "El umbral en penumbra",
     "description": "«No soy puerta ni camino, pero separo lo que se ve de aquello que permanece oculto. No tengo llave, aunque escucho a quien sabe llamar. ¿Qué soy?»"
+  },
+  "0.43.77": {
+    "title": "Seguridad y comandos independientes recuperados",
+    "description": "• CAPTCHA y todos sus roles de entrada, verificación, transición y retirada permanecen dentro de Seguridad; la sección Roles reúne los demás sistemas de roles del servidor.\n• Se recuperan comandos independientes funcionales para /security, /alliances, /interactionrole, /automod, /counter, /counting y /purgeall.\n• /giveaway start y /giveaway end ahora ejecutan directamente la publicación y el cierre de sorteos.\n• Se actualizan README, el manual web y la documentación heredada para reflejar los comandos vigentes."
   }
 }
