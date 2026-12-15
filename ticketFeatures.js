@@ -441,7 +441,7 @@ export async function handleTicketsInteraction(interaction) {
     if (!interaction.guild) { await interaction.reply({ content: "Este comando solo funciona dentro de un servidor.", ephemeral: true }); return true; }
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) { await interaction.reply({ content: "Necesitas el permiso Gestionar servidor.", ephemeral: true }); return true; }
     const payload = { embeds: [ticketDashboardEmbed(interaction.guild.id)], components: ticketDashboardRows(interaction.guild.id, "panel", "direct") };
-    await interaction.reply({ content: "🎟️ **Molly · Editor de tickets**\\nEsta configuración es privada y solo tú puedes interactuar con ella.", ...payload, ephemeral: true });
+    await interaction.reply({ content: "🎟️ **Molly · Editor de tickets**\nEsta configuración es privada y solo tú puedes interactuar con ella.", ...payload, ephemeral: true });
     return true;
   }
   const dashboardContext = interaction.message?.components?.[0]?.components?.[0]?.customId === "molly_dash_category";
