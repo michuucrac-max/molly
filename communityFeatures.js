@@ -2326,13 +2326,14 @@ export function localiseDashboardInteraction(interaction){
 
 function dashboardDirectCommandSummary(guildId, commandNames = []) {
   const entries = commandNames.map(name => {
-    const label = String(name).replace(/^\\//, "");
-    const root = label.split(/\\s+/)[0];
+    const raw = String(name);
+    const label = raw.startsWith("/") ? raw.slice(1) : raw;
+    const root = label.split(" ")[0];
     const usage = getCommandUsage(guildId, root);
     return { label, count: Number(usage?.guild) || 0 };
   }).sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "es"));
   if (!entries.length) return "";
-  return "\\n\\n**Comandos individuales más utilizados**\\n" + entries.slice(0, 5)
+  return "\n\n**Comandos individuales más utilizados**\n" + entries.slice(0, 5)
     .map(item => "/" + item.label + " · " + item.count.toLocaleString("es-CO") + " usos")
     .join(" · ");
 }
@@ -2686,27 +2687,24 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       ["market","/market channel"]
     ]
   };
-  // Navegación sin desplegable de categorías: el inicio muestra accesos y
-  // cada sección ofrece un único botón para regresar al panel principal.
-  const categorySelect = category === "general"
-    ? [
-        new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId("molly_dash_open_section:community").setLabel("Comunidad").setStyle(ButtonStyle.Secondary),
-          new ButtonBuilder().setCustomId("molly_dash_open_section:security").setLabel("Seguridad").setStyle(ButtonStyle.Secondary),
-          new ButtonBuilder().setCustomId("molly_dash_open_section:roles").setLabel("Roles").setStyle(ButtonStyle.Secondary),
-          new ButtonBuilder().setCustomId("molly_dash_open_section:xp").setLabel("Niveles").setStyle(ButtonStyle.Secondary),
-          new ButtonBuilder().setCustomId("molly_dash_open_section:entertainment").setLabel("Entretenimiento").setStyle(ButtonStyle.Secondary)
-        ),
-        new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId("molly_dash_open_section:tickets").setLabel("Tickets y soporte").setStyle(ButtonStyle.Secondary),
-          new ButtonBuilder().setCustomId("molly_dash_open_section:server").setLabel("Servidor").setStyle(ButtonStyle.Secondary),
-          new ButtonBuilder().setCustomId("molly_dash_open_section:tools").setLabel("Herramientas").setStyle(ButtonStyle.Secondary),
-          new ButtonBuilder().setCustomId("molly_dash_open_section:economy").setLabel("Economía").setStyle(ButtonStyle.Secondary)
-        )
-      ]
-    : [new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId("molly_dash_home").setLabel("Volver al inicio").setStyle(ButtonStyle.Secondary)
-      )];
+  // Navegación histórica por selector, visible desde cada sección del panel.
+  const categorySelect = [new ActionRowBuilder().addComponents(
+    new StringSelectMenuBuilder().setCustomId("molly_dash_category")
+      .setPlaceholder("Ir a una sección del dashboard")
+      .addOptions([
+        {label:"Inicio y ajustes",value:"general",description:"Resumen y comandos más utilizados"},
+        {label:"Comunidad",value:"community",description:"Bienvenida, despedida, boosts, alianzas, invitaciones y sorteos"},
+        {label:"Seguridad",value:"security",description:"CAPTCHA, AutoMod, Honeypot y moderación"},
+        {label:"Roles",value:"roles",description:"Autoroles, roles permanentes, actividad y reacciones"},
+        {label:"Experiencia y niveles",value:"xp",description:"XP, rangos y recompensas"},
+        {label:"Entretenimiento",value:"entertainment",description:"Mensajes anónimos, museo y respuestas automáticas"},
+        {label:"Tickets y soporte",value:"tickets",description:"Paneles, categorías, registros y solicitudes"},
+        {label:"Servidor y visibilidad",value:"server",description:"Molly Servers, registro y bumps"},
+        {label:"Herramientas",value:"tools",description:"Embeds, contadores, autorreacciones y utilidades"},
+        {label:"Economía",value:"economy",description:"Mercado, Bolts y actividades"}
+      ])
+  )];
+
   const commandSelect = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder().setCustomId("molly_dash_commands:"+category).setPlaceholder("Funciones disponibles")
        .addOptions((groups[category] || groups.general).map(([value,label]) => {
