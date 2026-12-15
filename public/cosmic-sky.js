@@ -64,7 +64,15 @@
         lines: [[0,1,2],[0,3,4],[0,5]] }
     ];
 
+    // Four constellations per page, selected deterministically and spaced along the sky.
+    const pathSeed = [...location.pathname].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 7);
+    const visibleConstellations = Array.from({ length: 4 }, (_, index) => ({
+      ...constellations[(pathSeed + index * 3) % constellations.length],
+      pathOrder: index
+    }));
+
     let width = 0, height = 0, pixelRatio = 1;
+    const motionStartedAt = performance.now();
     let ambientStars = [];
     let animationFrame = 0, lastFrame = 0;
     let nextMeteor = 0, nextAsteroid = 0;
@@ -89,21 +97,36 @@
     }
 
     function mapPoint(group, point, time) {
-      const driftX = reducedMotion.matches ? 0 : Math.sin(time * .000035 + group.box[0] * 8) * 2.2;
-      const driftY = reducedMotion.matches ? 0 : Math.cos(time * .00003 + group.box[1] * 7) * 1.6;
+      const driftX = reducedMotion.matches ? 0 : Math.sin(time * .000035 + group.pathOrder * 1.7) * 2.2;
+      const driftY = reducedMotion.matches ? 0 : Math.cos(time * .00003 + group.pathOrder) * 1.6;
+      const scrollOffset = (window.scrollY || window.pageYOffset || 0) * .64;
+      const slowSkyDrift = reducedMotion.matches ? 0 : (time - motionStartedAt) * .0055;
+      const top = (group.pathOrder * 1.03 + .13) * height - scrollOffset - slowSkyDrift;
+      const sizeScale = smallScreen.matches ? .78 : 1;
       return {
-        x: (group.box[0] + point[0] * group.box[2]) * width + driftX,
-        y: (group.box[1] + point[1] * group.box[3]) * height + driftY
+        x: (group.box[0] + point[0] * group.box[2] * sizeScale) * width + driftX,
+        y: top + point[1] * Math.min(group.box[3] * height * sizeScale, height * .17) + driftY,
+        top,
+        groupHeight: Math.min(group.box[3] * height * sizeScale, height * .17)
       };
     }
 
     function drawConstellations(time) {
       const labelSize = smallScreen.matches ? 6.5 : 8;
-      const alpha = reducedMotion.matches ? .28 : .22 + (Math.sin(time * .00032) + 1) * .035;
-      const lineColor = 'rgba(151,169,222,' + alpha.toFixed(3) + ')';
+      const pulse = reducedMotion.matches ? .28 : .22 + (Math.sin(time * .00032) + 1) * .035;
 
-      for (const group of constellations) {
+      for (const group of visibleConstellations) {
+        const first = mapPoint(group, [0, 0], time);
+        const heightOfGroup = first.groupHeight;
+        if (first.top > height + 90 || first.top + heightOfGroup < -90) continue;
+
+        // Fade each constellation in as it enters the viewport, then out as it leaves.
+        const enter = Math.max(0, Math.min(1, (height + 80 - first.top) / 150));
+        const leave = Math.max(0, Math.min(1, (first.top + heightOfGroup + 80) / 150));
+        const visibility = Math.min(enter, leave, 1);
+        const lineColor = 'rgba(151,169,222,' + (pulse * visibility).toFixed(3) + ')';
         const points = group.stars.map(point => mapPoint(group, point, time));
+
         ctx.lineWidth = .8;
         ctx.strokeStyle = lineColor;
         ctx.beginPath();
@@ -122,22 +145,22 @@
           const radius = bright ? 1.65 : 1.05;
           const twinkle = reducedMotion.matches ? .78 : .62 + Math.sin(time * .001 + index) * .23;
           ctx.beginPath();
-          ctx.fillStyle = 'rgba(239,243,255,' + Math.max(.3, twinkle).toFixed(3) + ')';
+          ctx.fillStyle = 'rgba(239,243,255,' + (Math.max(.3, twinkle) * visibility).toFixed(3) + ')';
           ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
           ctx.fill();
           if (bright) {
             ctx.beginPath();
-            ctx.fillStyle = 'rgba(195,209,255,.08)';
+            ctx.fillStyle = 'rgba(195,209,255,' + (.08 * visibility) + ')';
             ctx.arc(point.x, point.y, 4.8, 0, Math.PI * 2);
             ctx.fill();
           }
         });
 
         if (width > 420) {
-          const label = mapPoint(group, [0, 1.12], time);
+          const labelPoint = mapPoint(group, [0, 1.12], time);
           ctx.font = '500 ' + labelSize + 'px system-ui, sans-serif';
-          ctx.fillStyle = 'rgba(178,190,225,.25)';
-          ctx.fillText(group.name, label.x, label.y);
+          ctx.fillStyle = 'rgba(178,190,225,' + (.25 * visibility) + ')';
+          ctx.fillText(group.name, labelPoint.x, labelPoint.y);
         }
       }
     }
