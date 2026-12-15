@@ -601,3 +601,95 @@ html body::before {
     transform: none !important;
   }
 }
+
+
+/* Absolute button-state reset: hover/focus/active must never restore a surface or glow. */
+html body :is(
+  button,
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  a,
+  .btn,
+  .button,
+  .nav-cta,
+  .nav-icon,
+  .icon-link,
+  [role="button"],
+  summary
+):is(:hover, :active, :focus) {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  outline: none !important;
+  opacity: .78 !important;
+  text-decoration: underline !important;
+  text-decoration-color: currentColor !important;
+  transform: none !important;
+}
+
+html body :is(
+  button,
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  a,
+  .btn,
+  .button,
+  .nav-cta,
+  .nav-icon,
+  .icon-link,
+  [role="button"],
+  summary
+):is(:hover, :active, :focus)::before,
+html body :is(
+  button,
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  a,
+  .btn,
+  .button,
+  .nav-cta,
+  .nav-icon,
+  .icon-link,
+  [role="button"],
+  summary
+):is(:hover, :active, :focus)::after {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+html body :is(
+  button,
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  a,
+  .btn,
+  .button,
+  .nav-cta,
+  .nav-icon,
+  .icon-link,
+  [role="button"],
+  summary
+):focus-visible {
+  outline: 1px dotted currentColor !important;
+  outline-offset: 4px !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  text-decoration: underline !important;
+}
+
