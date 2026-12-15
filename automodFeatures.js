@@ -49,6 +49,56 @@ export async function updateAutoModerationDashboardSettings(guildId,patch){
  await save();return structuredClone(s);
 }
 
+// One-time migration for servers that had the retired server-tools AutoMod enabled.
+// Keep active filters, move them to the single Security engine, and never overwrite
+// a central AutoMod configuration that is already enabled.
+async function migrateLegacyServerToolsAutoMod(){
+ let legacy=null;
+ try {
+  legacy=isDatabaseReady()?await getStoredJson("server-tools-config.json",null):null;
+  if(!legacy){
+   const legacyFile=path.resolve("./server-tools-config.json");
+   if(fs.existsSync(legacyFile))legacy=JSON.parse(fs.readFileSync(legacyFile,"utf8"));
+  }
+ } catch(error) {
+  console.warn("[MOLLY][AUTOMOD] No se pudo leer la configuración heredada:",error.message);
+  return;
+ }
+ const guilds=legacy?.guilds;
+ if(!guilds||typeof guilds!=="object")return;
+ let changed=false;
+ for(const [guildId,guildData] of Object.entries(guilds)){
+  const old=guildData?.automod;
+  if(!old||old.enabled!==true)continue;
+  const current=settings(String(guildId));
+  if(current.legacyServerToolsAutoModMigrationVersion===1)continue;
+  if(current.enabled!==true){
+   current.enabled=true;
+   for(const key of ["spam","links","invites","caps","mentions"]){
+    if(typeof old[key]==="boolean")current[key]=old[key];
+   }
+   if(Number.isFinite(Number(old.timeoutMinutes))&&Number(old.timeoutMinutes)>=1){
+    current.timeoutMinutes=Math.min(1440,Math.floor(Number(old.timeoutMinutes)));
+   }
+   if(Array.isArray(old.badWords)){
+    current.blockedWords=[...new Set([...current.blockedWords,...old.badWords])]
+      .map(word=>String(word).trim().toLowerCase())
+      .filter(Boolean).slice(0,100);
+   }
+   const legacySpamLimit=Number(old.maxMessages);
+   if(Number.isInteger(legacySpamLimit)&&legacySpamLimit>=3&&legacySpamLimit<=20){
+    current.spamMessages=legacySpamLimit;
+   }
+  }
+  current.legacyServerToolsAutoModMigrationVersion=1;
+  changed=true;
+ }
+ if(changed)await save();
+}
+await migrateLegacyServerToolsAutoMod().catch(error=>{
+ console.error("[MOLLY][AUTOMOD] Error migrando los filtros heredados:",error);
+});
+
 const recent=new Map(),strikes=new Map(),cooldowns=new Map(),raidJoins=new Map(),activeRaids=new Map(),auditWindows=new Map(),noticeCooldowns=new Map();
 const processedAuditEntries=new Map(),waveCooldowns=new Map();
 const botRecentMessages=new Map(),botAttackCooldowns=new Map();
