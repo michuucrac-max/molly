@@ -91,8 +91,6 @@
         x: random(0, width), y: random(0, height),
         radius: random(.35, 1.15), alpha: random(.22, .72),
         phase: random(0, Math.PI * 2), speed: random(.00035, .0014),
-        // Deriva individual constante, en píxeles por segundo, para que el campo estelar también viaje.
-        driftX: random(-1.8, 1.8), driftY: random(-1.35, 1.35),
         sparkle: Math.random() > .88,
         sparklePhase: random(0, Math.PI * 2),
         sparkleSpeed: random(.00065, .00125),
@@ -102,28 +100,24 @@
     }
 
     function mapPoint(group, point, time) {
-      // El cielo acompaña el desplazamiento con parallax lateral y deriva suave en dos ejes.
-      const driftX = reducedMotion.matches ? 0 : Math.sin(time * .000035 + group.pathOrder * 1.7) * 20;
-      const driftY = reducedMotion.matches ? 0 : Math.cos(time * .00003 + group.pathOrder) * 12;
+      // Estrellas y constelaciones comparten exactamente la misma deriva del cielo.
+      // La velocidad conjunta es un poco mayor que la deriva anterior de las estrellas.
+      const elapsed = reducedMotion.matches ? 0 : Math.max(0, (time - motionStartedAt) / 1000);
+      const skyDriftX = width ? (elapsed * 1.4) % width : 0;
+      const skyDriftY = elapsed * .9;
       const scrollOffset = (window.scrollY || window.pageYOffset || 0) * .56;
       const cycleDistance = height * 3.42;
-      const slowSkyDrift = reducedMotion.matches || !cycleDistance
-        ? 0
-        : ((time - motionStartedAt) * .012) % cycleDistance;
-      const slowSkyDriftX = reducedMotion.matches || !width
-        ? 0
-        : Math.sin((time - motionStartedAt) * .000075 + group.pathOrder * 1.1) * Math.min(34, width * .028);
-      const skyTravel = scrollOffset + slowSkyDrift;
+      const skyTravel = scrollOffset + skyDriftY;
       const wrappedTravel = cycleDistance
         ? ((skyTravel % cycleDistance) + cycleDistance) % cycleDistance
         : skyTravel;
       const scrollLateral = reducedMotion.matches
         ? 0
         : Math.sin(scrollOffset * .004 + group.pathOrder * .85) * Math.min(30, width * .035);
-      const top = (group.pathOrder * 1.03 + .13) * height - wrappedTravel + driftY;
+      const top = (group.pathOrder * 1.03 + .13) * height - wrappedTravel;
       const sizeScale = smallScreen.matches ? .78 : 1;
       return {
-        x: (group.box[0] + point[0] * group.box[2] * sizeScale) * width + driftX + scrollLateral + slowSkyDriftX,
+        x: (group.box[0] + point[0] * group.box[2] * sizeScale) * width + skyDriftX + scrollLateral,
         y: top + point[1] * Math.min(group.box[3] * height * sizeScale, height * .17),
         top,
         groupHeight: Math.min(group.box[3] * height * sizeScale, height * .17)
@@ -181,16 +175,17 @@
     }
 
     function drawAmbientStars(time) {
-      const elapsed = reducedMotion.matches ? 0 : (time - motionStartedAt) / 1000;
+      const elapsed = reducedMotion.matches ? 0 : Math.max(0, (time - motionStartedAt) / 1000);
+      // Mismo desplazamiento que las constelaciones: 1.4 px/s en horizontal y 0.9 px/s en vertical.
+      const skyDriftX = width ? (elapsed * 1.4) % width : 0;
+      const skyDriftY = elapsed * .9;
       for (const star of ambientStars) {
         const shimmer = reducedMotion.matches
           ? 1
           : .72 + .28 * (Math.sin(time * star.speed + star.phase) + 1) / 2;
         const alpha = star.alpha * shimmer;
-        const wobbleX = reducedMotion.matches ? 0 : Math.sin(time * .00012 + star.phase) * 5;
-        const wobbleY = reducedMotion.matches ? 0 : Math.cos(time * .00010 + star.phase * .8) * 3;
-        const x = ((star.x + star.driftX * elapsed + wobbleX) % width + width) % width;
-        const y = ((star.y + star.driftY * elapsed + wobbleY) % height + height) % height;
+        const x = ((star.x + skyDriftX) % width + width) % width;
+        const y = ((star.y - skyDriftY) % height + height) % height;
         ctx.beginPath();
         ctx.fillStyle = 'rgba(' + star.tint + ',' + alpha.toFixed(3) + ')';
         ctx.arc(x, y, star.radius, 0, Math.PI * 2);
