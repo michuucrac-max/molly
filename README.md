@@ -34,6 +34,8 @@ No hace falta memorizar un comando diferente para cada ajuste. Las funciones de 
 - `/counter create`, `/counter list`, `/counter label`, `/counter edit` y `/counter delete`: administran los canales de contadores del servidor.
 - `/counting configure` y `/counting status`: configuran o consultan el canal del juego de conteo.
 - `/embed`: crea un embed o edita uno publicado por Molly.
+- `/placeholders`: consulta las variables que puedes utilizar en mensajes y embeds.
+- `/upload-file`: guarda un adjunto de Discord y devuelve su enlace público.
 - `/autoreact`: administra reglas de autorreacción.
 - `/voice`: conecta o desconecta a Molly del canal de voz.
 - `/rankup`: activa, pausa o consulta el sistema de experiencia del servidor.
