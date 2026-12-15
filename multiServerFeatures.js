@@ -328,9 +328,9 @@ export const multiServerSlashCommands = [
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
     .addSubcommand(sub => sub.setName("add").setDescription("Asigna un rol a una persona o a los miembros que puedas gestionar.")
       .addRoleOption(o => o.setName("role").setDescription("Rol que se asignará.").setRequired(true))
-      .addUserOption(o => o.setName("user").setDescription("Persona que recibirá el rol.").setRequired(true)))
+      .addUserOption(o => o.setName("user").setDescription("Persona destinataria; déjalo vacío para aplicarlo a los miembros que puedas gestionar.").setRequired(false)))
     .addSubcommand(sub => sub.setName("remove").setDescription("Elige uno o varios roles para retirarlos.")
-      .addUserOption(o => o.setName("user").setDescription("Persona a quien se le retirarán los roles.").setRequired(true)))
+      .addUserOption(o => o.setName("user").setDescription("Persona destinataria; déjalo vacío para aplicarlo a los miembros que puedas gestionar.").setRequired(false)))
     .addSubcommand(sub => sub.setName("setup").setDescription("Abre la sección Roles del dashboard principal.")),
   new SlashCommandBuilder().setName("anonymous")
     .setDescription("Publica un mensaje anónimo en el canal configurado de este servidor.")
