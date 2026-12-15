@@ -253,7 +253,7 @@ export async function handleEngagementInteraction(i){
   if(!i.guild||!admin(i)){await i.reply({content:"No tenés permiso para administrar formularios.",ephemeral:true});return true;}
   const d=guildData(i.guild.id),app=getApplication(i.guild.id,i.values[0]);
   if(!app){await i.reply({content:"Ese formulario ya no existe.",ephemeral:true});return true;}
-  d.activeApplicationId=app.id;d.application=app;save();
+  d.activeApplicationId=app.id;d.application=app;touchApplication(app);save();
   await i.update(applicationMenuPayload(i.guild.id,"Formulario seleccionado: "+safe(app.title,180)));
   return true;
  }
@@ -262,7 +262,7 @@ export async function handleEngagementInteraction(i){
   const d=guildData(i.guild.id),parts=i.customId.slice("molly_apply_menu_".length).split(":");
   const action=parts[0],requestedFormId=parts[1]||null;
   let app=requestedFormId?getApplication(i.guild.id,requestedFormId):(d.application||d.applications?.[0]||null);
-  if(requestedFormId&&app){d.activeApplicationId=app.id;d.application=app;save();}
+  if(app){d.activeApplicationId=app.id;d.application=app;touchApplication(app);save();}
   if(action==="create"){
    const created=createWebApplicationForm(i.guild.id,i.user.id);
    app=getApplication(i.guild.id,created.id);
@@ -322,7 +322,7 @@ export async function handleEngagementInteraction(i){
   try{
    await i.deferReply({ephemeral:true});
    await i.user.send({embeds:[em("📝 "+safe(app.title,180),safe(app.description,900)+"\n\nEl formulario tiene **"+app.questions.length+" preguntas**. Te las voy a enviar una por una.")]});
-   app.sessions[i.user.id]=session;save();
+   app.sessions[i.user.id]=session;touchApplication(app);save();
    await sendNextApplicationQuestion(i.user,app,guildId,session);
    await i.editReply("📬 Te mandé el formulario por mensaje privado. Revisá tus DMs para empezar.");
   }catch(error){
