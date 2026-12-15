@@ -10,7 +10,7 @@
       "body:has(>header.molly-site-header){padding-top:0!important}",
       "body>header.molly-site-header+main{padding-top:24px}",
       "body::before{z-index:-1!important;pointer-events:none!important}",
-      "body>header.molly-site-header{position:static!important;top:auto!important;z-index:1000!important;width:100%;max-width:100%;margin-left:0;isolation:isolate;background:transparent!important;background-color:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}",
+      "body>header.molly-site-header{position:static!important;top:auto!important;bottom:auto!important;transform:none!important;z-index:1000!important;width:100%;max-width:100%;margin-left:0;isolation:isolate;background:transparent!important;background-color:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}",
       ".molly-global-nav{width:min(1220px,100%);min-height:72px;margin:auto;padding:9px 18px;display:flex;align-items:center;gap:18px;position:relative;z-index:1001}",
       ".molly-global-brand{flex:0 0 auto;font-weight:950;font-size:1.18rem;letter-spacing:-.04em;color:#ff9ed2;text-decoration:none;white-space:nowrap}",
       ".molly-global-links{display:flex;align-items:center;justify-content:center;gap:6px;margin-left:auto}",
