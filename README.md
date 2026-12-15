@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.43.76**
+**Versión actual: 0.43.77**
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz, las descripciones, las opciones visibles y la documentación están en español. Los identificadores de todos los comandos y subcomandos se mantienen en inglés. Los comandos personales están disponibles con prefijo (por defecto `m;`); Las interacciones se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con `/tts info`, `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`, o con `m;tts` y sus subcomandos. Se conservan los comandos con prefijo como compatibilidad. Se conservan alias anteriores en español para mantener compatibilidad, pero los nombres principales documentados son los ingleses.
 
@@ -18,12 +18,19 @@ No hace falta memorizar un comando diferente para cada ajuste. Las funciones de 
 **Comandos directos de administración y herramientas**
 
 - `/dashboard`: abre el centro de configuración del servidor.
+- `/security`: abre directamente **Seguridad**, con CAPTCHA, Honeypot, AutoMod y el centro de protección.
 - `/roles setup`: abre directamente la sección Roles del dashboard.
 - `/roles add` y `/roles remove`: asignan o retiran roles de una persona o de los miembros que el moderador puede administrar. En `add`, selecciona el rol; en `remove`, selecciona hasta 25 roles. El campo de usuario es opcional: si se omite, la operación se aplica al grupo administrable, con un límite de 1.000 miembros por ejecución.
+- `/alliances`: abre el administrador de alianzas para configurar la recepción, publicación y revisión de comunidades aliadas.
+- `/interactionrole`: abre el configurador de roles por reacción; permite crear, consultar o retirar reglas.
 - `/apply`: abre el panel privado para crear, editar, publicar, revisar y eliminar formularios. Solo está disponible para responsables del servidor.
 - `/mod`: reúne las acciones de moderación, protección y consulta de expedientes; sus opciones requieren los permisos adecuados.
-- `/verification setup`, `/verification status` y `/verification disable`: accesos directos para activar, revisar o pausar CAPTCHA. La configuración avanzada y la limpieza de roles siguen disponibles en **Dashboard → Seguridad → CAPTCHA y verificación**.
-- `/purge`: elimina mensajes según los filtros disponibles y comprueba los permisos del canal.
+- `/verification setup`, `/verification status` y `/verification disable`: accesos directos para activar, revisar o pausar CAPTCHA. La configuración avanzada y todos sus roles siguen disponibles en **Dashboard → Seguridad → CAPTCHA y verificación**.
+- `/automod configure` y `/automod status`: activan o configuran los filtros de spam, enlaces, invitaciones, mayúsculas, menciones y palabras bloqueadas.
+- `/purge` y `/purgeall`: limpian mensajes con los permisos y límites correspondientes.
+- `/giveaway start` y `/giveaway end`: crean un sorteo o finalizan uno activo directamente, sin tener que abrir el menú del dashboard.
+- `/counter create`, `/counter list`, `/counter label`, `/counter edit` y `/counter delete`: administran los canales de contadores del servidor.
+- `/counting configure` y `/counting status`: configuran o consultan el canal del juego de conteo.
 - `/embed`: crea un embed o edita uno publicado por Molly.
 - `/autoreact`: administra reglas de autorreacción.
 - `/voice`: conecta o desconecta a Molly del canal de voz.
@@ -62,7 +69,7 @@ La sección **Seguridad** contiene las medidas de protección del servidor:
 - **CAPTCHA y verificación:** método de desafío, canal, vigencia, intentos, roles que se asignan al entrar, rol verificado, rol temporal, rol definitivo, rol que se retira al verificar y publicación del panel.
 - **Honeypot:** canal trampa, canal del aviso, acción aplicada y cantidad de historial que se elimina cuando corresponde.
 - **AutoMod:** consulta y registro de acciones de protección automática, incluidas las reglas nativas configuradas en Discord.
-- **Centro de seguridad y moderación:** acciones manuales, protección automática, controles anti-raid, filtros y expedientes.
+- **Centro de seguridad y moderación:** acciones manuales, protección automática, controles anti-raid, filtros y expedientes. También puedes abrir la sección con `/security`, configurar filtros con `/automod` y administrar sanciones con `/mod`.
 
 Los roles de CAPTCHA permanecen dentro del propio módulo de Seguridad; no se muestran en la sección Roles. Las respuestas de configuración son privadas y cada acción respeta los permisos y la jerarquía del servidor. Molly no puede moderar miembros ni administrar roles que estén por encima de su posición.
 
@@ -70,7 +77,7 @@ Los roles de CAPTCHA permanecen dentro del propio módulo de Seguridad; no se mu
 
 La sección **Comunidad** reúne bienvenida pública o privada, despedida, boosts, registros, sorteos, alianzas, invitaciones y formularios. `/apply` conserva su panel independiente para administrar varios formularios de un servidor.
 
-En **Herramientas**, el dashboard permite abrir el creador de embeds, los contadores, el juego de conteo y las autorreacciones. Los accesos directos que se mantienen publicados son `/embed`, `/autoreact` y `/voice`; las funciones de configuración menos frecuentes se mantienen agrupadas en el dashboard para evitar comandos duplicados.
+En **Herramientas**, el dashboard permite abrir el creador de embeds, los contadores, el juego de conteo y las autorreacciones. También existen comandos directos para `/embed`, `/autoreact`, `/counter` y `/counting`; así se puede elegir entre el panel visual o una acción puntual sin duplicar sus controladores.
 
 Los tickets se administran desde **Dashboard → Tickets y soporte** o desde el dashboard web.
 
