@@ -2407,7 +2407,33 @@ const DASHBOARD_OPTION_DESCRIPTIONS = {
   revival:"Configura los avisos que Molly publica cuando un canal lleva tiempo sin actividad.",
   prefix:"Cambia el prefijo de texto del servidor o restablece el valor predeterminado.",
   bump:"Configura el recordatorio automático de bump.",
-  register:"Añade esta comunidad al directorio público Molly Servers."
+  "bump-reminder":"Consulta cuándo corresponde el siguiente recordatorio de bump.",
+  register:"Añade esta comunidad al directorio público Molly Servers.",
+  leaderboard:"Muestra la clasificación de experiencia de este servidor.",
+  daily:"Consulta y reclama tu recompensa diaria de economía.",
+  rank:"Consulta tu rango y tu experiencia en este servidor.",
+  tip:"Muestra consejos y comandos útiles de Molly.",
+  balance:"Consulta tu saldo global de Bolts.",
+  inventory:"Revisa los objetos que tienes en tu inventario.",
+  shop:"Explora los objetos disponibles para comprar.",
+  buy:"Compra un objeto de la tienda con tus Bolts.",
+  sell:"Vende objetos de tu inventario.",
+  bank:"Consulta tu banco y deposita o retira Bolts.",
+  work:"Consulta empleos, solicita un puesto o realiza tu turno.",
+  missions:"Consulta tus misiones y reclama las que hayas completado.",
+  collection:"Revisa tus colecciones y objetos reunidos.",
+  use:"Usa un objeto, consumible o caja de tu inventario.",
+  upgrade:"Mejora tus herramientas con los materiales disponibles.",
+  boost:"Activa una mejora temporal para tus actividades.",
+  fish:"Inicia una sesión de pesca y recoge sus resultados.",
+  mine:"Inicia una expedición minera.",
+  gather:"Recoge recursos en el bosque.",
+  wordgame:"Resuelve un desafío de palabras.",
+  archery:"Participa en un desafío de tiro a objetivos dentro del juego.",
+  race:"Participa en las carreras y consulta tu progreso.",
+  "server-info":"Consulta información general y estadísticas del servidor.",
+  "profile-customize":"Personaliza la presentación de tu perfil.",
+  "molly-customize":"Configura las opciones personales de Molly."
 };
 function dashboardOptionHelp(value) {
   return DASHBOARD_OPTION_DESCRIPTIONS[String(value||"").split(":").pop()] || "";
@@ -5404,8 +5430,16 @@ export async function handleDashboardInteraction(interaction) {
       security_center:"Abre el centro unificado con vistas de acciones manuales, protección automática y registros.",verification:"Configura CAPTCHA.", "security-config":"Configura anti-spam y canal trampa.",tagrole:"Configura rol por etiqueta.",ban:"Banea un miembro.",unban:"Retira un baneo.",
       embed:"Crea y edita embeds.",autoreact:"Configura autorreacciones.",placeholders:"Lista los placeholders.",dashboard:"Abre este panel."
     };
-    const text=descriptions[command]||"Comando de Molly.";
-    await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🐾 Molly • "+command).setDescription(text+"\n\nPuedes ejecutar el comando directamente en Discord.")],components:dashboardRows(interaction.guild.id,category)});
+    const text=descriptions[command]||dashboardOptionHelp(command)||"Función de Molly. Selecciona esta opción para conocer su uso.";
+    const detailEmbed=dashboardOptionEmbed(category,interaction.guild.id,command)
+      .setTitle("Molly • /"+command)
+      .setDescription(text+"\n\nPuedes ejecutar el comando directamente en Discord.");
+    const trackedCommands=new Set(["register","bump","rankup","leaderboard","daily","rank","tip","apply","invites","balance","inventory","shop","buy","sell","bank","work","missions","collection","use","upgrade","boost","fish","mine","gather","wordgame","archery","race","profile","social","voice"]);
+    if(trackedCommands.has(command)){
+      const usage=getCommandUsage(interaction.guild.id,command);
+      detailEmbed.addFields({name:"Uso registrado",value:"Este servidor: **"+usage.guild.toLocaleString("es-CO")+"** · Global: **"+usage.total.toLocaleString("es-CO")+"**",inline:false});
+    }
+    await interaction.update({embeds:[detailEmbed],components:dashboardRows(interaction.guild.id,category)});
     return true;
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_command_toggle:")) {
