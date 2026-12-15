@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.43.75";
+const VERSION="0.43.76";
 function releaseKey(data){return "molly_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.43.75","title":"Una pista entre las páginas","description":"«Hubo templos que guardaron mi nombre y hogares que dejaron ofrendas a mi paso. Después, alguien quiso borrar hasta el recuerdo de mi existencia. Hoy solo quedan huellas donde la luna toca el bosque. ¿Quién soy?»"};
+let latestData={"version":"0.43.76","title":"El umbral en penumbra","description":"«No soy puerta ni camino, pero separo lo que se ve de aquello que permanece oculto. No tengo llave, aunque escucho a quien sabe llamar. ¿Qué soy?»"};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
