@@ -22,6 +22,7 @@ No hace falta memorizar un comando diferente para cada ajuste. Las funciones de 
 - `/roles add` y `/roles remove`: asignan o retiran roles de una persona o de los miembros que el moderador puede administrar. En `add`, selecciona el rol; en `remove`, selecciona hasta 25 roles. El campo de usuario es opcional: si se omite, la operación se aplica al grupo administrable, con un límite de 1.000 miembros por ejecución.
 - `/apply`: abre el panel privado para crear, editar, publicar, revisar y eliminar formularios. Solo está disponible para responsables del servidor.
 - `/mod`: reúne las acciones de moderación, protección y consulta de expedientes; sus opciones requieren los permisos adecuados.
+- `/verification setup`, `/verification status` y `/verification disable`: accesos directos para activar, revisar o pausar CAPTCHA. La configuración avanzada y la limpieza de roles siguen disponibles en **Dashboard → Seguridad → CAPTCHA y verificación**.
 - `/purge`: elimina mensajes según los filtros disponibles y comprueba los permisos del canal.
 - `/embed`: crea un embed o edita uno publicado por Molly.
 - `/autoreact`: administra reglas de autorreacción.
