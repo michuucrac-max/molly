@@ -91,6 +91,9 @@
         x: random(0, width), y: random(0, height),
         radius: random(.35, 1.15), alpha: random(.22, .72),
         phase: random(0, Math.PI * 2), speed: random(.00035, .0014),
+        sparkle: Math.random() > .88,
+        sparklePhase: random(0, Math.PI * 2),
+        sparkleSpeed: random(.00065, .00125),
         tint: Math.random() > .82 ? '205,216,255' : '239,242,255'
       }));
       draw(performance.now(), true);
@@ -184,15 +187,35 @@
 
     function drawAmbientStars(time) {
       for (const star of ambientStars) {
-        const alpha = reducedMotion.matches
-          ? star.alpha
-          : star.alpha * (.58 + .42 * (Math.sin(time * star.speed + star.phase) + 1) / 2);
+        const shimmer = reducedMotion.matches
+          ? 1
+          : .72 + .28 * (Math.sin(time * star.speed + star.phase) + 1) / 2;
+        const alpha = star.alpha * shimmer;
         const driftX = reducedMotion.matches ? 0 : Math.sin(time * .00012 + star.phase) * 5;
         const driftY = reducedMotion.matches ? 0 : Math.cos(time * .00010 + star.phase * .8) * 3;
         ctx.beginPath();
         ctx.fillStyle = 'rgba(' + star.tint + ',' + alpha.toFixed(3) + ')';
         ctx.arc(star.x + driftX, star.y + driftY, star.radius, 0, Math.PI * 2);
         ctx.fill();
+
+        if (star.sparkle && !reducedMotion.matches) {
+          const glint = (Math.sin(time * star.sparkleSpeed + star.sparklePhase) + 1) / 2;
+          if (glint > .68) {
+            ctx.save();
+            ctx.globalAlpha = (glint - .68) * .34;
+            ctx.strokeStyle = 'rgba(210,220,255,.8)';
+            ctx.lineWidth = .55;
+            const reach = star.radius * (2.2 + glint * .8);
+            const x = star.x + driftX, y = star.y + driftY;
+            ctx.beginPath();
+            ctx.moveTo(x - reach, y);
+            ctx.lineTo(x + reach, y);
+            ctx.moveTo(x, y - reach);
+            ctx.lineTo(x, y + reach);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
       }
     }
 
