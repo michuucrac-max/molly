@@ -243,6 +243,16 @@ export async function handleSocialInteraction(interaction) {
     }
   }
 
+  if (interaction.isButton() && interaction.customId.startsWith("molly_social_list_close:")) {
+    const ownerId = interaction.customId.split(":")[1];
+    if (interaction.user.id !== ownerId) {
+      await interaction.reply({ content: "Solo quien abrió esta lista puede cerrarla.", ephemeral: true });
+      return true;
+    }
+    await interaction.deferUpdate();
+    await interaction.message.delete().catch(() => interaction.editReply({ content: "Lista cerrada.", components: [] }).catch(() => {}));
+    return true;
+  }
   if (interaction.isButton() && interaction.customId.startsWith("molly_social_list:")) {
     const [, kind, targetId] = interaction.customId.split(":");
     if (!["followers", "following"].includes(kind)) {
@@ -255,7 +265,7 @@ export async function handleSocialInteraction(interaction) {
       return user ? "• " + user.username + " (<@" + id + ">)" : null;
     }));
     const list = names.filter(Boolean);
-    await interaction.reply({ content: (kind === "followers" ? "👥 **Seguidores**" : "➡️ **Siguiendo**") + "\n" + (list.join("\n") || "Todavía no hay perfiles en esta lista.") + (ids.length > 30 ? "\n…y " + (ids.length - 30) + " más." : ""), ephemeral: interaction.context !== 1 });
+    await interaction.reply({ content: (kind === "followers" ? "👥 **Seguidores**" : "➡️ **Siguiendo**") + "\n" + (list.join("\n") || "Todavía no hay perfiles en esta lista.") + (ids.length > 30 ? "\n…y " + (ids.length - 30) + " más." : ""), components: [new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_social_list_close:" + interaction.user.id).setLabel("Cerrar").setStyle(ButtonStyle.Secondary))], ephemeral: interaction.context !== 1 });
     return true;
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_social_follow:")) {
