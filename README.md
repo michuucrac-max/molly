@@ -24,11 +24,11 @@ No hace falta memorizar un comando diferente para cada ajuste. Las funciones de 
 - `/roles setup`: abre directamente la sección Roles del dashboard.
 - `/roles add` y `/roles remove`: asignan o retiran roles de una persona o de los miembros que el moderador puede administrar. En `add`, selecciona el rol; en `remove`, selecciona hasta 25 roles. El campo de usuario es opcional: si se omite, la operación se aplica al grupo administrable, con un límite de 1.000 miembros por ejecución.
 - `/alliances`: abre el administrador de alianzas para configurar la recepción, publicación y revisión de comunidades aliadas.
-- `/interactionrole`: abre el configurador de roles por reacción; permite crear, consultar o retirar reglas.
+- `/interactionrole`: abre directamente Roles → Roles por reacción. Desde su menú puedes crear, consultar o retirar reglas.
 - `/apply`: abre el panel privado para crear, editar, publicar, revisar y eliminar formularios. Solo está disponible para responsables del servidor.
 - `/mod`: reúne las acciones de moderación, protección y consulta de expedientes; sus opciones requieren los permisos adecuados.
 - `/verification setup`, `/verification status` y `/verification disable`: accesos directos para activar, revisar o pausar CAPTCHA. La configuración avanzada y todos sus roles siguen disponibles en **Dashboard → Seguridad → CAPTCHA y verificación**.
-- `/automod configure` y `/automod status`: activan o configuran los filtros de spam, enlaces, invitaciones, mayúsculas, menciones y palabras bloqueadas.
+- `/automod`: abre directamente los controles centrales de AutoMod y protección automática dentro de Seguridad. Usa `/mod automod` para llegar al mismo panel desde las herramientas de moderación.
 - `/purge` y `/purgeall`: limpian mensajes con los permisos y límites correspondientes.
 - `/giveaway start` y `/giveaway end`: crean un sorteo o finalizan uno activo directamente, sin tener que abrir el menú del dashboard.
 - `/counter create`, `/counter list`, `/counter label`, `/counter edit` y `/counter delete`: administran los canales de contadores del servidor.
