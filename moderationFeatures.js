@@ -126,19 +126,19 @@ function securityPanelEmbed(guild,d,view="actions",auto=null){
     {name:"Spam de bots externos",value:(s.botSpamEnabled?"Activo · "+s.botSpamMessages+" mensajes / "+s.botSpamWindowSeconds+" s · "+(s.botSpamAction||"ban"):"Pausado")+" · responsable: "+(s.botSpamInviterAction||"alert")},
     {name:"Entrada de bots",value:"No autorizados: "+(s.botAdditionAction||"alert")},
     {name:"Excepciones y listas",value:(s.exemptRoles.length+" roles · "+s.exemptChannels.length+" canales excluidos · "+s.blockedWords.length+" palabras bloqueadas · "+s.allowedDomains.length+" dominios permitidos")}
-   ).setFooter({text:"Los cambios se guardan por servidor. Ajusta los límites desde el formulario. · Observatorio kitsune"});
+   ).setFooter({text:"Los cambios se guardan por servidor. Ajusta los límites desde el formulario."});
  }
  if(view==="logs"){
   return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Centro de seguridad y moderación")
    .setDescription("Registros y expedientes del servidor **"+guild.name+"**.")
    .addFields({name:"Canal de registros",value:d.logChannelId?"<#"+d.logChannelId+">":"No configurado",inline:true},{name:"Expedientes guardados",value:String(d.cases.length),inline:true},{name:"Siguiente número",value:"#"+d.nextCase,inline:true})
-   .setFooter({text:"Selecciona un canal de texto para guardar los próximos registros. · Observatorio kitsune"});
+   .setFooter({text:"Selecciona un canal de texto para guardar los próximos registros."});
  }
  const autoSettings=auto||getAutoModerationDashboardSettings(guild.id);
  return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Centro de seguridad y moderación")
   .setDescription("Gestiona advertencias, sanciones, roles, canales y expedientes. La protección automática y los registros están disponibles en las otras vistas.")
   .addFields({name:"Canal de registros",value:d.logChannelId?"<#"+d.logChannelId+">":"No configurado",inline:true},{name:"Expedientes guardados",value:String(d.cases.length),inline:true},{name:"AutoMod",value:autoSettings.enabled?"Activo":"Pausado",inline:true},{name:"Protección anti-raid",value:autoSettings.raidEnabled?"Activa":"Pausada",inline:true})
-  .setFooter({text:"Solo miembros con permisos de administración pueden abrir este centro. · Observatorio kitsune"});
+  .setFooter({text:"Solo miembros con permisos de administración pueden abrir este centro."});
 }
 function securityViewRow(guildId,userId,view){
  return new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_security_view:"+guildId+":"+userId).setPlaceholder("Centro de seguridad y moderación")
