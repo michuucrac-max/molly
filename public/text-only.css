@@ -783,3 +783,61 @@ html body :is(button, a, [role="button"], summary, .btn, .button):is(:hover, :ac
     zoom: 1 !important;
   }
 }
+
+
+/* Global block hover reset, including pages whose sections sit outside main. */
+html body :is(
+  section, article, aside, .card, .panel, .tile, .feature, .stat-card,
+  .category-card, .server-card, .info-card, .molly-page-info, .molly-info-card,
+  .settings-group, .profile-editor, .post, .command, .mini, .notice, .callout,
+  .warning, .success, .faq-item, .section, .widget, .chart-wrap, .guild-card,
+  .server-tile, .overview-card, .directory-card, .status-panel, .profile-menu
+):is(:hover, :active, :focus) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+  outline: none !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+html body :is(
+  section, article, aside, .card, .panel, .tile, .feature, .stat-card,
+  .category-card, .server-card, .info-card, .molly-page-info, .molly-info-card,
+  .settings-group, .profile-editor, .post, .command, .mini, .notice, .callout,
+  .warning, .success, .faq-item, .section, .widget, .chart-wrap, .guild-card,
+  .server-tile, .overview-card, .directory-card, .status-panel, .profile-menu
+):is(:hover, :active, :focus)::before,
+html body :is(
+  section, article, aside, .card, .panel, .tile, .feature, .stat-card,
+  .category-card, .server-card, .info-card, .molly-page-info, .molly-info-card,
+  .settings-group, .profile-editor, .post, .command, .mini, .notice, .callout,
+  .warning, .success, .faq-item, .section, .widget, .chart-wrap, .guild-card,
+  .server-tile, .overview-card, .directory-card, .status-panel, .profile-menu
+):is(:hover, :active, :focus)::after {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+html body > header.molly-site-header,
+html body > header.molly-site-header:hover {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 10000 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
