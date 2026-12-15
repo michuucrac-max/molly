@@ -361,7 +361,7 @@ input[type="reset"]:disabled,
 
 
 /* Remove panel surfaces from plain semantic sections as well, while preserving their spacing. */
-main > section,
+main section,
 main > article,
 main > aside,
 main [role="region"],
