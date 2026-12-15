@@ -2977,7 +2977,7 @@ export const automationSlashCommands = [
 
 
 const DASHBOARD_ROUTED_COMMANDS = new Set([
-  "dashboard", "set", "giveaway", "security-config", "tag-role", "configure", "role",
+  "dashboard", "set", "giveaway", "security-config", "tag-role", "roles",
   "rankup", "alliances", "interactionrole", "automation", "community", "community-test", "security",
   ...standaloneSettingSlashCommands
     .map(command => String(command.name || "").toLowerCase())
@@ -3008,7 +3008,7 @@ export async function registerDashboard(client) {
       "wordgame","mine","archery","fish","gather","coin-leaderboard","craft","crime","prank","courier","vault","museum",
       "race","profile-customize","molly-customize","anonymous","suggestion","invites","apply","server-info","roles"
     ]);
-    const retiredCommands = new Set(["configurar","setwelcome","setgoodbye","setboost","recordatorio","imageurl","tagrole","community-setup","serverstatus","community-test","role","alliances","roles","bag","openbox","crime","economy","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","alliance","automation","security","experience","server","tools","economy-dashboard","security-config","tag-role","interactionrole","tickets","automod","purge","purgeall","set","panel","help","ping","profile","profile-customize","placeholders","upload-file","invite","social","balance","inventory","wordgame","mine","archery","fish","gather","shop","buy","sell","daily","coin-leaderboard","bank","craft","missions","collection","use","upgrade","boost","work","prank","courier","vault","museum","interactions","wedding","roll","hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep","tts","afk-embed","bump-reminder"]);
+    const retiredCommands = new Set(["configure","configurar","setwelcome","setgoodbye","setboost","recordatorio","imageurl","tagrole","community-setup","serverstatus","community-test","role","alliances","roles","bag","openbox","crime","economy","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","alliance","automation","security","experience","server","tools","economy-dashboard","security-config","tag-role","interactionrole","tickets","automod","purge","purgeall","set","panel","help","ping","profile","profile-customize","placeholders","upload-file","invite","social","balance","inventory","wordgame","mine","archery","fish","gather","shop","buy","sell","daily","coin-leaderboard","bank","craft","missions","collection","use","upgrade","boost","work","prank","courier","vault","museum","interactions","wedding","roll","hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep","tts","afk-embed","bump-reminder"]);
     // Los módulos funcionales se agregan después del catálogo histórico y, por tanto,
     // su definición es la canónica cuando un nombre aparece más de una vez.
     const commandByName = new Map();
@@ -4194,7 +4194,7 @@ export async function handleDashboardInteraction(interaction) {
     return true;
   }
 
-  if (interaction.isChatInputCommand() && commandName === "role") {
+  if (interaction.isChatInputCommand() && commandName === "roles" && interaction.options.getSubcommand(false) === "setup") {
     if (!interaction.guild) {
       await interaction.reply({content:"La configuración de roles solo está disponible dentro de un servidor.",ephemeral:true});
       return true;
