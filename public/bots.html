@@ -1,8 +1,7 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000000"><link rel="stylesheet" href="/seasonal.css?v=0.43.50">
-<title>Molly Bots — Directorio de bots</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000000"><title>Molly Bots — Directorio de bots</title>
 <style>
 :root{color-scheme:dark;--bg:#140d20;--panel:#21152f;--line:#ffffff20;--ink:#fff5ff;--muted:#c4b0ce;--pink:#ff9ed2;--purple:#b99aff}
 *{box-sizing:border-box}
@@ -52,7 +51,7 @@ main.wrap{padding:0 0 76px}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.head{padding:38px 0 24px}.panel{padding:17px}.directory{margin-top:5px}}
 @media(max-width:420px){.wrap{width:min(100% - 24px,1080px)}.bot-banner{height:120px}.card{padding:13px}.bot{gap:10px}.avatar{width:46px;height:46px;flex-basis:46px}}
 </style>
-<link rel="stylesheet" href="/text-only.css?v=0.43.82">
+<link rel="stylesheet" href="/text-only.css?v=0.43.83">
 </head>
 <body>
 <header><nav class="wrap nav"><a class="brand" href="/">♡ Molly</a><div class="links"><a class="btn secondary" href="/servers">Molly Servers</a><a class="btn" href="/bots">Molly Bots</a></div></nav></header>
@@ -80,7 +79,7 @@ async function load(){try{const data=await fetch("/api/bots",{cache:"no-store"})
 $("publish").addEventListener("click",async()=>{const button=$("publish");button.disabled=true;button.textContent="Publicando…";$("status").textContent="";try{if(!csrf){const me=await fetch("/api/auth/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.json());if(!me.authenticated){location.href="/auth/discord?next=bots";return;}csrf=me.csrfToken||"";}const body={applicationId:$("app-id").value.trim(),publicKey:$("public-key").value.trim(),name:$("name").value.trim(),description:$("description").value,invite:$("invite").value.trim(),website:$("website").value.trim(),avatar:$("avatar").value.trim(),banner:$("banner").value.trim()};const response=await fetch("/api/bots/register",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","x-csrf-token":csrf},body:JSON.stringify(body)});const result=await response.json();if(!response.ok)throw new Error(result.error||"No se pudo publicar el bot.");$("status").textContent="✓ Bot publicado en Molly Bots.";await load();}catch(error){$("status").textContent=error.message||"No se pudo publicar el bot.";}finally{button.disabled=false;button.textContent="Publicar bot";}});
 boot();
 </script>
-<script defer src="/global-nav.js?v=0.43.49"></script>
+<script defer src="/global-nav.js?v=0.43.50"></script>
 <script src="/site-effects.js?v=0.43.49" defer></script><script src="/seasonal.js?v=0.43.49" defer></script>
-<script defer src="/cosmic-sky.js?v=1"></script>
+<script defer src="/cosmic-sky.js?v=2"></script>
 </body></html>
