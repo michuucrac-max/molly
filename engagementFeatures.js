@@ -75,7 +75,7 @@ export async function cleanupEngagementData(client){
    if(form.submissions.length!==before)changed=true;
    for(const [userId,session] of Object.entries(form.sessions||{})){if(now-Number(session.startedAt||0)>sessionTtl){delete form.sessions[userId];changed=true;}}
   }
-  const active=forms.filter(f=>{const hours=normalizeFormExpirationHours(f.expirationHours);const lastActivity=Number(f.lastActivityAt||f.updatedAt||f.createdAt||now);return now-lastActivity<hours*hour;});
+  const active=forms.filter(f=>{const hours=normalizeFormExpirationHours(f.expirationHours);const createdAt=Number(f.createdAt||f.updatedAt||now);return now-createdAt<hours*hour;});
   if(active.length!==forms.length){
    for(const expired of forms.filter(f=>!active.includes(f))){if(client&&expired.channelId&&expired.panelMessageId){const channel=await client.channels.fetch(expired.channelId).catch(()=>null);if(channel?.isTextBased()){const message=await channel.messages.fetch(expired.panelMessageId).catch(()=>null);if(message)await message.delete().catch(()=>{});}}}
    d.applications=active;changed=true;
@@ -195,8 +195,8 @@ function applicationMenuPayload(guildId, notice="") {
   new ButtonBuilder().setCustomId("molly_apply_menu_delete").setLabel("Eliminar formulario seleccionado").setStyle(ButtonStyle.Danger).setDisabled(!forms.length)
  ));
  const active=forms.find(x=>x.id===d.activeApplicationId)||d.application;
- const expirationHours=active?normalizeFormExpirationHours(active.expirationHours):DEFAULT_FORM_EXPIRATION_HOURS;const expirationLabel=expirationHours%24===0?(expirationHours/24)+" días":expirationHours+" hora(s)";const description=active?"**Formulario seleccionado:** "+safe(active.title,180)+"\nID: `"+active.id+"`\nPreguntas: "+active.questions.length+" · Respuestas: "+active.submissions.length+"\nEstado: "+(active.enabled?"Publicado":"Borrador")+"\nCaducidad por inactividad: "+expirationLabel:"Todavía no hay formularios. Creá uno para empezar.";
- return {embeds:[em("Gestor de formularios · Molly",(notice?notice+"\n\n":"")+description+"\n\nElegí un formulario en el menú y después seleccioná la acción que querés realizar. Podés administrar hasta 20 formularios por servidor. Los formularios se eliminan después del periodo de inactividad configurado; el valor inicial es de 10 días.")],components:rows};
+ const expirationHours=active?normalizeFormExpirationHours(active.expirationHours):DEFAULT_FORM_EXPIRATION_HOURS;const expirationLabel=expirationHours%24===0?(expirationHours/24)+" días":expirationHours+" hora(s)";const description=active?"**Formulario seleccionado:** "+safe(active.title,180)+"\nID: `"+active.id+"`\nPreguntas: "+active.questions.length+" · Respuestas: "+active.submissions.length+"\nEstado: "+(active.enabled?"Publicado":"Borrador")+"\nCaducidad automática: "+expirationLabel:"Todavía no hay formularios. Creá uno para empezar.";
+ return {embeds:[em("Gestor de formularios · Molly",(notice?notice+"\n\n":"")+description+"\n\nElegí un formulario en el menú y después seleccioná la acción que querés realizar. Podés administrar hasta 20 formularios por servidor. Los formularios se eliminan al cumplirse el plazo desde su creación; el valor inicial es de 10 días.")],components:rows};
 }
 async function openApplicationEditor(i,formId){
  const d=guildData(i.guild.id),app=formId?getApplication(i.guild.id,formId):d.application;
@@ -290,7 +290,7 @@ export async function handleEngagementInteraction(i){
     {key:"channelId",label:"ID del canal de publicación",maxLength:20,prompt:"ID del canal donde se publicará el formulario. Dejalo vacío para conservar el actual."},
     {key:"responseChannelId",label:"ID del canal privado de respuestas",maxLength:20,prompt:"ID del canal privado donde llegarán las respuestas. Dejalo vacío para conservar el actual."},
     {key:"mode",label:"Modalidad",maxLength:10,prompt:"Escribí discord, web o both."},
-    {key:"expirationHours",label:"Caducidad en horas",maxLength:3,prompt:"¿Cuántas horas sin actividad deben pasar para eliminar el formulario? Elige entre 1 y 240 horas. Escribí limpiar para restablecer el valor predeterminado de 240 horas (10 días)."}
+    {key:"expirationHours",label:"Caducidad en horas",maxLength:3,prompt:"¿Cuántas horas después de crear el formulario debe eliminarse? Elige entre 1 y 240 horas. Escribí limpiar para restablecer el valor predeterminado de 240 horas (10 días)."}
    ]);
    if(!values)return true;
    const updates={};
