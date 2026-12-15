@@ -116,7 +116,7 @@ const embed = (title, description) => new EmbedBuilder()
   .setColor(0xE8A8D8)
   .setTitle(title)
   .setDescription(description)
-  .setFooter({ text: "Molly · Observatorio kitsune · TTS personal" });
+  .setFooter({ text: "Molly · TTS personal" });
 
 function cleanText(content) {
   return String(content || "")
@@ -645,7 +645,7 @@ export async function handleTtsSlash(interaction) {
     await interaction.reply({ content: "Reproduciendo una prueba directamente en tu canal de voz: <#" + voiceChannelId + ">.", ephemeral: true });
     void enqueueSpeech(interaction.client, interaction.guild.id, {
       userId: interaction.user.id, voiceChannelId,
-      text: "Esta es una prueba de voz desde el observatorio kitsune de Molly.", prefs: { ...prefs }
+      text: "Esta es una prueba de voz desde el Molly.", prefs: { ...prefs }
     }).catch(error => {
       console.warn("[MOLLY][TTS] Falló la prueba de voz:", describeTtsError(error));
       interaction.followUp({ content: "No pude reproducir la prueba: " + error.message, ephemeral: true }).catch(() => {});
@@ -719,7 +719,7 @@ export async function handleTtsPrefix(message, command, args = []) {
     if(!voiceChannelId){await message.reply("Entra a un canal de voz antes de probar el TTS.");return true;}
     await message.reply("Reproduciendo una prueba directamente en tu canal de voz: <#"+voiceChannelId+">.");
     void enqueueSpeech(message.client,message.guild.id,{
-      userId:message.author.id,voiceChannelId,text:"Esta es una prueba de voz desde el observatorio kitsune de Molly.",prefs:{...prefs}
+      userId:message.author.id,voiceChannelId,text:"Esta es una prueba de voz desde el Molly.",prefs:{...prefs}
     }).catch(error=>{
       console.warn("[MOLLY][TTS] Falló la prueba de voz:",describeTtsError(error));
       message.reply("No pude reproducir la prueba: "+error.message).catch(()=>{});
