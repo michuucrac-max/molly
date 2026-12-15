@@ -100,7 +100,10 @@
       const driftX = reducedMotion.matches ? 0 : Math.sin(time * .000035 + group.pathOrder * 1.7) * 2.2;
       const driftY = reducedMotion.matches ? 0 : Math.cos(time * .00003 + group.pathOrder) * 1.6;
       const scrollOffset = (window.scrollY || window.pageYOffset || 0) * .64;
-      const slowSkyDrift = reducedMotion.matches ? 0 : (time - motionStartedAt) * .0055;
+      const cycleDistance = height * visibleConstellations.length * 1.03;
+      const slowSkyDrift = reducedMotion.matches || !cycleDistance
+        ? 0
+        : ((time - motionStartedAt) * .012) % cycleDistance;
       const top = (group.pathOrder * 1.03 + .13) * height - scrollOffset - slowSkyDrift;
       const sizeScale = smallScreen.matches ? .78 : 1;
       return {
