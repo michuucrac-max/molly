@@ -601,7 +601,8 @@ export async function handleEconomyPrefix(message,command,args=[]){
    : payload&&typeof payload==="object"&&typeof payload.content==="string"&&!payload.embeds
     ? (()=>{const {content,...rest}=payload;return {...rest,embeds:[embed("🪙 Molly • Economía",String(content).slice(0,3900))]};})()
     : payload;
-  if(command==="work"&&outgoing&&typeof outgoing==="object"){
+  const closeableCommands=new Set(["economy","economia","craft","fabricar","missions","misiones","collection","coleccion","inventory","inv","bag","shop","tienda","sell","vender","market","mercado","economy-top","topmoney","coin-leaderboard","work"]);
+  if(closeableCommands.has(command)&&outgoing&&typeof outgoing==="object"){
    const components=[...(outgoing.components||[])];
    const hasClose=components.some(row=>(row.components||[]).some(component=>
     component.customId==="econ:"+uid+":close:x"||component.data?.custom_id==="econ:"+uid+":close:x"));
@@ -654,7 +655,7 @@ export async function handleEconomyPrefix(message,command,args=[]){
  }
  else if(["collection","coleccion"].includes(command))await send({embeds:[embed("🏅 Colecciones",collectionReport(u))]});
  else if(["use","usar"].includes(command))await send({embeds:[embed("🎒 Consumible",useEconomyItem(u,args.join(" ").toLowerCase()))]});
- else if(["inventory","inv","bag"].includes(command))await send({embeds:[embed("🎒 Tu bolsa",inventoryText(u))],components:[row(uid,"bagexit",[["x","Salir"]])]});
+ else if(["inventory","inv","bag"].includes(command))await send({embeds:[embed("🎒 Tu bolsa",inventoryText(u))],components:[economyCloseRow(uid)]});
  else if(command==="upgrade"){await send(upgradeTool(u,(args[0]||"").toLowerCase()));}
   else if(command==="boost"){const target=(args[0]||"").toLowerCase();u.boosts||={};const id=target==="luck"?"lucky_bait":target==="fishing"?"glow_bait":target==="archery"?"focus_charm":null;if(!id)await send("Usa m;potenciadores suerte, m;potenciadores pesca o m;potenciadores tiro-arco.");else if(!take(u,id,"normal"))await send("Te falta "+items[id].name+". Puedes conseguirlo en m;tienda.");else{if(target==="luck")u.boosts.luckUntil=Date.now()+30*60*1000;else if(target==="archery")u.boosts.archeryUntil=Date.now()+30*60*1000;else u.boosts.fishUntil=Date.now()+30*60*1000;await send("✨ **"+items[id].name+"** activado durante 30 minutos.");}}
   else if(command==="work"){
