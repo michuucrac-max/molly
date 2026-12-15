@@ -61,22 +61,53 @@
         lines: [[0,1,2,3,4,0]] },
       { box: [0.81, 0.57, 0.15, 0.13],
         stars: [[.48,.52],[.21,.28],[.05,.08],[.76,.32],[.96,.05],[.76,.80]],
-        lines: [[0,1,2],[0,3,4],[0,5]] }
+        lines: [[0,1,2],[0,3,4],[0,5]] },
+      { box: [0.22, 0.12, 0.13, 0.16],
+        stars: [[.08,.22],[.36,.04],[.68,.18],[.93,.55],[.63,.92],[.31,.76]],
+        lines: [[0,1,2,3,4,5,0]] },
+      { box: [0.58, 0.18, 0.17, 0.15],
+        stars: [[.05,.72],[.26,.28],[.48,.08],[.7,.29],[.94,.76]],
+        lines: [[0,1,2,3,4]] },
+      { box: [0.13, 0.43, 0.18, 0.15],
+        stars: [[.08,.16],[.3,.52],[.52,.18],[.74,.52],[.94,.16],[.52,.92]],
+        lines: [[0,1,2,3,4],[2,5]] },
+      { box: [0.68, 0.38, 0.17, 0.2],
+        stars: [[.5,.02],[.08,.38],[.27,.88],[.73,.88],[.92,.38]],
+        lines: [[0,1,2,3,4,0]] },
+      { box: [0.31, 0.68, 0.2, 0.15],
+        stars: [[.03,.5],[.23,.12],[.48,.5],[.73,.12],[.97,.5],[.73,.88],[.23,.88]],
+        lines: [[0,1,2,3,4,5,6,0]] },
+      { box: [0.05, 0.76, 0.14, 0.16],
+        stars: [[.08,.08],[.92,.08],[.92,.92],[.08,.92],[.5,.5]],
+        lines: [[0,1,2,3,0],[0,4,2]] },
+      { box: [0.76, 0.75, 0.17, 0.17],
+        stars: [[.04,.88],[.22,.52],[.4,.2],[.58,.52],[.76,.88],[.94,.52],[.58,.08]],
+        lines: [[0,1,2,3,4,5],[2,6,3]] }
     ];
 
-    // Four constellations per page, selected deterministically and spaced along the sky.
+    // Se muestran seis figuras a la vez, distribuidas en tres franjas y dos columnas.
     const pathSeed = [...location.pathname].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 7);
-    const visibleConstellations = Array.from({ length: 4 }, (_, index) => ({
-      ...constellations[(pathSeed + index * 3) % constellations.length],
-      pathOrder: index
-    }));
+    const constellationSlots = [
+      [.035, .075], [.675, .075],
+      [.16, .385], [.635, .385],
+      [.035, .695], [.675, .695]
+    ];
+    const visibleConstellations = Array.from({ length: 6 }, (_, index) => {
+      const selected = constellations[(pathSeed + index * 3) % constellations.length];
+      const slot = constellationSlots[index];
+      return {
+        ...selected,
+        box: [slot[0], slot[1], selected.box[2], selected.box[3]],
+        pathOrder: index
+      };
+    });
 
     let width = 0, height = 0, pixelRatio = 1;
     const motionStartedAt = performance.now();
     let ambientStars = [];
     let animationFrame = 0, lastFrame = 0;
-    let nextMeteor = 0, nextAsteroid = 0;
-    let meteor = null, asteroid = null, running = false;
+    let nextMeteor = 0, nextAsteroid = 0, nextBlackHole = 0, nextStarDeath = 0;
+    let meteor = null, asteroid = null, blackHole = null, starDeath = null, running = false;
 
     function resize() {
       width = Math.max(1, window.innerWidth);
@@ -100,24 +131,17 @@
     }
 
     function mapPoint(group, point, time) {
-      // Estrellas y constelaciones comparten exactamente la misma deriva del cielo.
-      // La velocidad conjunta es un poco mayor que la deriva anterior de las estrellas.
+      // Cada constelación comparte el mismo recorrido, velocidad y retorno que las estrellas.
       const elapsed = reducedMotion.matches ? 0 : Math.max(0, (time - motionStartedAt) / 1000);
       const skyDriftX = width ? (elapsed * 1.4) % width : 0;
-      const skyDriftY = elapsed * .9;
-      const scrollOffset = (window.scrollY || window.pageYOffset || 0) * .56;
-      const cycleDistance = height * 3.42;
-      const skyTravel = scrollOffset + skyDriftY;
-      const wrappedTravel = cycleDistance
-        ? ((skyTravel % cycleDistance) + cycleDistance) % cycleDistance
-        : skyTravel;
-      const scrollLateral = reducedMotion.matches
-        ? 0
-        : Math.sin(scrollOffset * .004 + group.pathOrder * .85) * Math.min(30, width * .035);
-      const top = (group.pathOrder * 1.03 + .13) * height - wrappedTravel;
+      const skyDriftY = height ? (elapsed * .9) % height : 0;
       const sizeScale = smallScreen.matches ? .78 : 1;
+      const groupWidth = group.box[2] * width * sizeScale;
+      const rawLeft = group.box[0] * width + skyDriftX;
+      const left = ((rawLeft + groupWidth) % (width + groupWidth) + (width + groupWidth)) % (width + groupWidth) - groupWidth;
+      const top = ((group.box[1] * height - skyDriftY) % height + height) % height;
       return {
-        x: (group.box[0] + point[0] * group.box[2] * sizeScale) * width + skyDriftX + scrollLateral,
+        x: left + point[0] * groupWidth,
         y: top + point[1] * Math.min(group.box[3] * height * sizeScale, height * .17),
         top,
         groupHeight: Math.min(group.box[3] * height * sizeScale, height * .17)
@@ -295,6 +319,101 @@
       if (progress >= 1) asteroid = null;
     }
 
+    function launchBlackHole(now) {
+      blackHole = {
+        start: now,
+        duration: random(11000, 17000),
+        x: random(width * .16, width * .84),
+        y: random(height * .16, height * .84),
+        radius: random(15, 25),
+        rotation: random(-.22, .22)
+      };
+      nextBlackHole = now + random(85000, 145000);
+    }
+
+    function drawBlackHole(now) {
+      if (!blackHole) return;
+      const progress = Math.min(1, (now - blackHole.start) / blackHole.duration);
+      const fade = Math.sin(Math.PI * progress);
+      const radius = blackHole.radius;
+
+      ctx.save();
+      ctx.translate(blackHole.x, blackHole.y);
+      ctx.rotate(blackHole.rotation + progress * .28);
+      ctx.globalAlpha = fade * .82;
+
+      const halo = ctx.createRadialGradient(0, 0, radius * .35, 0, 0, radius * 2.2);
+      halo.addColorStop(0, 'rgba(7,5,18,.98)');
+      halo.addColorStop(.38, 'rgba(40,31,74,.56)');
+      halo.addColorStop(1, 'rgba(113,132,205,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.shadowBlur = 16;
+      ctx.shadowColor = 'rgba(164,174,255,.72)';
+      ctx.strokeStyle = 'rgba(195,204,255,.82)';
+      ctx.lineWidth = Math.max(2, radius * .18);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, radius * 1.75, radius * .62, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(1,1,8,.98)';
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * .72, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(225,230,255,.48)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * .75, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      if (progress >= 1) blackHole = null;
+    }
+
+    function launchStarDeath(now) {
+      starDeath = {
+        start: now,
+        duration: random(1150, 1650),
+        x: random(width * .12, width * .88),
+        y: random(height * .12, height * .88),
+        radius: random(1.4, 2.4)
+      };
+      nextStarDeath = now + random(52000, 92000);
+    }
+
+    function drawStarDeath(now) {
+      if (!starDeath) return;
+      const progress = Math.min(1, (now - starDeath.start) / starDeath.duration);
+      const envelope = Math.sin(Math.PI * progress);
+      // Un destello único y suave, sin parpadeo repetido.
+      const screenFlash = Math.exp(-Math.pow((progress - .22) / .14, 2)) * .105;
+      ctx.save();
+      ctx.fillStyle = 'rgba(221,231,255,' + screenFlash.toFixed(3) + ')';
+      ctx.fillRect(0, 0, width, height);
+
+      const glowRadius = Math.max(width, height) * (.12 + progress * .42);
+      const glow = ctx.createRadialGradient(starDeath.x, starDeath.y, 0, starDeath.x, starDeath.y, glowRadius);
+      glow.addColorStop(0, 'rgba(246,249,255,' + (.72 * envelope).toFixed(3) + ')');
+      glow.addColorStop(.12, 'rgba(214,226,255,' + (.28 * envelope).toFixed(3) + ')');
+      glow.addColorStop(1, 'rgba(174,193,255,0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, width, height);
+
+      const expandingRadius = starDeath.radius * (2 + progress * 12);
+      ctx.strokeStyle = 'rgba(234,241,255,' + (.7 * envelope).toFixed(3) + ')';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.arc(starDeath.x, starDeath.y, expandingRadius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      if (progress >= 1) starDeath = null;
+    }
+
     function draw(now, staticOnly) {
       ctx.clearRect(0, 0, width, height);
       drawAmbientStars(now);
@@ -302,8 +421,12 @@
       if (!staticOnly && !reducedMotion.matches) {
         if (!meteor && now >= nextMeteor) launchMeteor(now);
         if (!asteroid && now >= nextAsteroid) launchAsteroid(now);
+        if (!blackHole && now >= nextBlackHole) launchBlackHole(now);
+        if (!starDeath && now >= nextStarDeath) launchStarDeath(now);
+        drawBlackHole(now);
         drawMeteor(now);
         drawAsteroid(now);
+        drawStarDeath(now);
       }
     }
 
@@ -330,6 +453,10 @@
       const now = performance.now();
       nextMeteor = now + random(9000, 18000);
       nextAsteroid = now + random(30000, 52000);
+      nextBlackHole = now + random(45000, 90000);
+      nextStarDeath = now + random(25000, 52000);
+      blackHole = null;
+      starDeath = null;
       animationFrame = window.requestAnimationFrame(frame);
     }
 
@@ -364,6 +491,8 @@
         stopAnimation();
         meteor = null;
         asteroid = null;
+        blackHole = null;
+        starDeath = null;
         draw(performance.now(), true);
       } else startAnimation();
     });
