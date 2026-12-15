@@ -86,13 +86,18 @@ body:has(.command) code {
 #molly-release-backdrop button {
   width: auto !important;
   min-height: 0 !important;
-  padding: 8px 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
+  padding: 9px 14px !important;
+  border: 1px solid #574a65 !important;
+  border-radius: 9px !important;
+  background: #292233 !important;
+  background-image: none !important;
   box-shadow: none !important;
-  color: var(--accent, #ff9ed2) !important;
-  text-align: left !important;
+  color: #f1eaf6 !important;
+  text-align: center !important;
+}
+#molly-release-backdrop button:hover {
+  background: #352b42 !important;
+  border-color: #766586 !important;
 }
 @media (prefers-reduced-motion: reduce) {
   :where(.card,.panel,.tile,.server-card,.stat-card,.category-card,.feature,.dev) {
@@ -132,4 +137,53 @@ body:has(.command) code {
 .diary-paper-topline,
 .diary-page-footer {
  border: 0 !important;
+}
+
+
+/* Interactive controls retain a clear shape with a restrained dark finish. */
+:where(
+  button,
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  .btn,
+  .nav-cta,
+  a[role="button"]
+) {
+  background: #292233 !important;
+  background-image: none !important;
+  border: 1px solid #574a65 !important;
+  border-radius: 9px !important;
+  color: #f1eaf6 !important;
+  box-shadow: 0 2px 8px #00000024 !important;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease !important;
+}
+:where(
+  button,
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  .btn,
+  .nav-cta,
+  a[role="button"]
+):not(:disabled):not([aria-disabled="true"]):hover {
+  background: #352b42 !important;
+  border-color: #766586 !important;
+  color: #ffffff !important;
+}
+:where(
+  button,
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  .btn,
+  .nav-cta,
+  a[role="button"]
+):focus-visible {
+  outline: 2px solid #a993bb !important;
+  outline-offset: 2px;
+}
+:where(button, input[type="button"], input[type="submit"], input[type="reset"]):disabled {
+  opacity: .55;
+  cursor: not-allowed;
 }
