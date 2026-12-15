@@ -498,6 +498,13 @@ const applyPlaceholders = applyCommunityPlaceholders;
 function isAdmin(member) {
   return Boolean(member?.permissions?.has(PermissionFlagsBits.ManageGuild));
 }
+function canManageRoleSettings(interaction) {
+  return Boolean(
+    interaction.memberPermissions?.has(PermissionFlagsBits.ManageRoles) ||
+    interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) ||
+    interaction.guild?.ownerId === interaction.user?.id
+  );
+}
 const DASHBOARD_LOCALE_TEXT={
   "es-419": {
     "Dashboard language": "Idioma del dashboard",
@@ -5104,9 +5111,45 @@ export async function handleDashboardInteraction(interaction) {
     await interaction.update({embeds:[dashboardEmbed("community",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"community",target)});
     return true;
   }
+  if (interaction.isRoleSelectMenu() && interaction.customId === "molly_dash_verification_join_roles") {
+    if (!interaction.guild || !canManageRoleSettings(interaction)) {
+      await interaction.reply({content:"Necesitas Gestionar roles para configurar los roles inmediatos de entrada.",ephemeral:true});
+      return true;
+    }
+    const bot = interaction.guild.members.me || await interaction.guild.members.fetchMe().catch(()=>null);
+    const actor = await interaction.guild.members.fetch(interaction.user.id).catch(()=>null);
+    if (!bot?.permissions.has(PermissionFlagsBits.ManageRoles)) {
+      await interaction.reply({content:"Molly necesita el permiso Gestionar roles.",ephemeral:true});
+      return true;
+    }
+    const selected = [];
+    for (const roleId of interaction.values) {
+      const role = await interaction.guild.roles.fetch(roleId).catch(()=>null);
+      if (!role || role.managed || role.id === interaction.guild.id ||
+          role.position >= bot.roles.highest.position ||
+          (!actor?.permissions.has(PermissionFlagsBits.Administrator) &&
+           interaction.guild.ownerId !== interaction.user.id &&
+           role.position >= (actor?.roles.highest.position || 0))) {
+        await interaction.reply({content:"Uno de los roles supera la jerarquía tuya o de Molly, o pertenece a una integración. No se guardaron los cambios.",ephemeral:true});
+        return true;
+      }
+      selected.push(role.id);
+    }
+    config.verification ||= {};
+    config.verification[interaction.guild.id] ||= {enabled:false,expiresSeconds:300,maxAttempts:5};
+    config.verification[interaction.guild.id].joinRoleIds = [...new Set(selected)].slice(0,25);
+    saveConfig();
+    await flushCommunityStorage();
+    await interaction.update({
+      embeds:[dashboardOptionEmbed("roles",interaction.guild.id,"verification_roles")],
+      components:dashboardRows(interaction.guild.id,"roles","verification_roles")
+    });
+    await interaction.followUp({content:selected.length ? "Roles inmediatos de entrada guardados." : "Se quitaron los roles automáticos de entrada.",ephemeral:true}).catch(()=>{});
+    return true;
+  }
   if (interaction.isRoleSelectMenu() && interaction.customId.startsWith("molly_dash_role:")) {
-    if (!interaction.guild || !isAdmin(interaction.member)) {
-      await interaction.reply({content:"Necesitas Gestionar servidor para editar los roles.",ephemeral:true});
+    if (!interaction.guild || !canManageRoleSettings(interaction)) {
+      await interaction.reply({content:"Necesitas Gestionar roles para editar estas asignaciones.",ephemeral:true});
       return true;
     }
     const target = interaction.customId.slice("molly_dash_role:".length);
@@ -5206,15 +5249,14 @@ export async function handleDashboardInteraction(interaction) {
     const category = interaction.customId.split(":")[1];
     const allowed = new Set(["community","security","roles","xp","entertainment","tickets","server","tools","economy"]);
     if (!allowed.has(category)) return false;
-    const labels = {community:"Comunidad",security:"Seguridad y moderación",roles:"Roles",xp:"Experiencia y niveles",entertainment:"Entretenimiento",tickets:"Tickets y soporte",server:"Servidor y visibilidad",tools:"Herramientas",economy:"Economía"};
-    const description = category === "economy"
-      ? "Configura el canal de anuncios y la disponibilidad del mercado nocturno."
-      : category === "tickets"
-        ? "Configura canales, roles, nombres, embeds y tipos de solicitud desde este panel."
-        : "Selecciona una función para configurarla. Los ajustes se guardan por servidor y las respuestas administrativas son privadas.";
+    const allowedToOpen = category === "roles" ? canManageRoleSettings(interaction) : isAdmin(interaction.member);
+    if (!interaction.guild || !allowedToOpen) {
+      await interaction.reply({content:category === "roles" ? "Necesitas Gestionar roles para administrar esta sección." : "Necesitas Gestionar servidor para abrir este panel.",ephemeral:true});
+      return true;
+    }
     await interaction.update({
-      embeds: [new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly • " + translateDashboardText(labels[category], dashboardLocale(interaction.guild.id))).setDescription(translateDashboardText(description, dashboardLocale(interaction.guild.id)))],
-      components: dashboardRows(interaction.guild.id, category)
+      embeds:[dashboardEmbed(category,interaction.guild.id)],
+      components:dashboardRows(interaction.guild.id,category)
     });
     return true;
   }
