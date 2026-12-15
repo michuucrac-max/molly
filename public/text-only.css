@@ -375,3 +375,38 @@ main :is(article,aside,section,div)[style*="background"] {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+
+/* Link and custom-element buttons follow the same label-only treatment. */
+.button,
+a[class*="button"],
+a[class*="btn"],
+[role="button"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  padding: 0 !important;
+  text-decoration: none !important;
+}
+.button:hover,
+a[class*="button"]:hover,
+a[class*="btn"]:hover,
+[role="button"]:hover {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  opacity: .78;
+  text-decoration: underline !important;
+  transform: none !important;
+}
+.button:focus-visible,
+a[class*="button"]:focus-visible,
+a[class*="btn"]:focus-visible,
+[role="button"]:focus-visible {
+  outline: 1px dotted currentColor !important;
+  outline-offset: 3px !important;
+}
