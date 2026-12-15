@@ -29,7 +29,7 @@ function calc(src){let s=String(src).replace(/×/g,"*").replace(/÷/g,"/").repla
 function toolsAdmin(i){return Boolean(i.memberPermissions?.has(PermissionFlagsBits.Administrator)||i.memberPermissions?.has(PermissionFlagsBits.ManageGuild));}
 function countersDashboardEmbed(guild,c){
  const lines=c.counters.map((x,n)=>{const channel=guild.channels.cache.get(x.channelId);return (n+1)+". "+(channel?"<#"+channel.id+">":"Canal eliminado")+" · "+x.label+" · "+x.type;});
- return em("Contadores del servidor",lines.join("\\n")||"Todavía no hay contadores configurados.").addFields({name:"Total",value:String(c.counters.length),inline:true},{name:"Actualización",value:"Automática cada 15 minutos y al cambiar miembros o roles",inline:true});
+ return em("Contadores del servidor",lines.join("\n")||"Todavía no hay contadores configurados.").addFields({name:"Total",value:String(c.counters.length),inline:true},{name:"Actualización",value:"Automática cada 15 minutos y al cambiar miembros o roles",inline:true});
 }
 function countersDashboardRows(guildId,userId,c){
  const rows=[new ActionRowBuilder().addComponents(
@@ -40,7 +40,7 @@ function countersDashboardRows(guildId,userId,c){
  return rows;
 }
 function countingDashboardEmbed(guild,c){
- return em("Juego de conteo",c.counting?"Canal: <#"+c.counting.channelId+">\\nSiguiente número: **"+c.counting.next+"**\\nÚltima persona: "+(c.counting.lastUserId?"<@"+c.counting.lastUserId+">":"Nadie todavía"):"El juego de conteo todavía no está configurado.");
+ return em("Juego de conteo",c.counting?"Canal: <#"+c.counting.channelId+">\nSiguiente número: **"+c.counting.next+"**\nÚltima persona: "+(c.counting.lastUserId?"<@"+c.counting.lastUserId+">":"Nadie todavía"):"El juego de conteo todavía no está configurado.");
 }
 function countingDashboardRows(guildId,userId){
  return [
