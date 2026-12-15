@@ -81,7 +81,7 @@ async function migrateLegacyServerToolsAutoMod(){
     current.timeoutMinutes=Math.min(1440,Math.floor(Number(old.timeoutMinutes)));
    }
    if(Array.isArray(old.badWords)){
-    current.blockedWords=[...new Set([...current.blockedWords,...old.badWords])]
+    current.blockedWords=[...new Set([...(Array.isArray(current.blockedWords)?current.blockedWords:[]),...old.badWords])]
       .map(word=>String(word).trim().toLowerCase())
       .filter(Boolean).slice(0,100);
    }
