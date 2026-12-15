@@ -345,83 +345,129 @@ export const multiServerSlashCommands = [
 // The sender is not included in the public message and is not saved.
 // =============================================================
 
+const MAX_BULK_ROLE_TARGETS = 1000;
+
+async function fetchRoleTargets(guild, targetUserId = null) {
+  if (targetUserId) {
+    const member = await guild.members.fetch(targetUserId).catch(() => null);
+    return member
+      ? { members: [member], error: null }
+      : { members: null, error: "No encontré a esa persona en este servidor." };
+  }
+
+  const fetched = await guild.members.fetch().catch(() => null);
+  if (!fetched) {
+    return {
+      members: null,
+      error: "No pude obtener la lista de miembros. Molly necesita acceso a la lista de miembros del servidor."
+    };
+  }
+
+  const members = [...fetched.values()].filter(member => !member.user.bot);
+  if (members.length > MAX_BULK_ROLE_TARGETS) {
+    return {
+      members: null,
+      error: "La operación masiva supera el límite de " + MAX_BULK_ROLE_TARGETS.toLocaleString("es-CO") +
+        " miembros por ejecución. Indica una persona concreta para limitar el cambio."
+    };
+  }
+  return { members, error: null };
+}
+
 async function handleRoleManagementCommand(interaction) {
   if (!interaction.guild) {
     await interaction.reply({ content: "Este comando solo funciona dentro de un servidor.", ephemeral: true });
     return;
   }
+
+  const guild = interaction.guild;
   const canManage = interaction.memberPermissions?.has(PermissionFlagsBits.ManageRoles) ||
     interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) ||
-    interaction.guild.ownerId === interaction.user.id;
+    guild.ownerId === interaction.user.id;
   if (!canManage) {
     await interaction.reply({ content: "Necesitas el permiso Gestionar roles para usar este comando.", ephemeral: true });
     return;
   }
+
   const action = interaction.options.getSubcommand();
-  const targetUser = interaction.options.getUser("user", true);
-  if (targetUser.bot) {
-    await interaction.reply({content:"Selecciona a una persona, no a una aplicación o bot.",ephemeral:true});
+  const targetUser = interaction.options.getUser("user");
+  if (targetUser?.bot) {
+    await interaction.reply({ content: "Selecciona a una persona, no a una aplicación o bot.", ephemeral: true });
     return;
   }
-  const guild = interaction.guild;
+
+  const targetId = targetUser?.id || "all";
+  const targetLabel = targetUser ? "<@" + targetUser.id + ">" : "los miembros que puedes administrar";
+
   if (action === "remove") {
-    const customId = "molly_roles_remove:" + targetUser.id;
-    const selector = new RoleSelectMenuBuilder().setCustomId(customId)
-      .setPlaceholder("Seleccioná uno o varios roles para quitar")
-      .setMinValues(1).setMaxValues(25);
+    const selector = new RoleSelectMenuBuilder()
+      .setCustomId("molly_roles_remove:" + targetId)
+      .setPlaceholder("Selecciona uno o varios roles para quitar")
+      .setMinValues(1)
+      .setMaxValues(25);
     await interaction.reply({
-      content: "Seleccioná los roles que querés quitar. Podés elegir hasta 25 en una sola operación.\nDestino: <@" + targetUser.id + ">.",
+      content: "Selecciona los roles que quieres quitar. Puedes elegir hasta 25 en una sola operación.\nDestino: " + targetLabel + ".",
       components: [new ActionRowBuilder().addComponents(selector)],
       ephemeral: true
     });
     return;
   }
+
   const role = interaction.options.getRole("role", true);
   const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
   const actorMember = await guild.members.fetch(interaction.user.id).catch(() => null);
+  const isOwner = guild.ownerId === interaction.user.id;
+  const isAdminUser = interaction.memberPermissions?.has(PermissionFlagsBits.Administrator);
+
   if (!botMember?.permissions.has(PermissionFlagsBits.ManageRoles) ||
       role.managed || role.id === guild.id || role.position >= botMember.roles.highest.position) {
-    await interaction.reply({ content: "No puedo gestionar ese rol. Comprueba que Molly tenga Gestionar roles y que el rol esté por debajo de su rol más alto.", ephemeral: true });
+    await interaction.reply({
+      content: "No puedo gestionar ese rol. Comprueba que Molly tenga Gestionar roles y que el rol esté por debajo de su rol más alto.",
+      ephemeral: true
+    });
     return;
   }
-  const isOwner = guild.ownerId === interaction.user.id;
-  if (!isOwner && !interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) &&
+  if (!isOwner && !isAdminUser &&
       (!actorMember || role.position >= actorMember.roles.highest.position)) {
-    await interaction.reply({ content: "No puedes gestionar un rol que esté al mismo nivel o por encima de tu rol más alto.", ephemeral: true });
+    await interaction.reply({
+      content: "No puedes gestionar un rol que esté al mismo nivel o por encima de tu rol más alto.",
+      ephemeral: true
+    });
     return;
   }
+
   await interaction.deferReply({ ephemeral: true });
-  const member = await guild.members.fetch(targetUser.id).catch(() => null);
-  if (!member) {
-    await interaction.editReply("No encontré a ese miembro en este servidor.");
+  const resolved = await fetchRoleTargets(guild, targetUser?.id || null);
+  if (resolved.error) {
+    await interaction.editReply(resolved.error);
     return;
   }
-  const members = [member];
+
   let changed = 0, unchanged = 0, skipped = 0, failed = 0;
-  for (const member of members) {
-    if (!isOwner && !interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) &&
-        member.id !== interaction.user.id && member.roles.highest.position >= (actorMember?.roles.highest.position ?? 0)) {
+  for (const member of resolved.members) {
+    if (!isOwner && !isAdminUser && member.id !== interaction.user.id &&
+        member.roles.highest.position >= (actorMember?.roles.highest.position ?? 0)) {
       skipped++;
       continue;
     }
-    const hasRole = member.roles.cache.has(role.id);
-    if ((action === "add" && hasRole) || (action === "remove" && !hasRole)) {
+    if (member.roles.cache.has(role.id)) {
       unchanged++;
       continue;
     }
     try {
-      if (action === "add") await member.roles.add(role, "Gestión de roles mediante Molly");
-      else await member.roles.remove(role, "Gestión de roles mediante Molly");
+      await member.roles.add(role, "Gestión de roles mediante Molly");
       changed++;
     } catch (error) {
       failed++;
-      console.warn("[MOLLY] No se pudo " + action + " el rol " + role.id + " a " + member.id + " en " + guild.id + ":", error.message);
+      console.warn("[MOLLY] No se pudo asignar el rol " + role.id + " a " + member.id + " en " + guild.id + ":", error.message);
     }
   }
-  const scope = targetUser ? "a <@" + targetUser.id + ">" : "a todos los miembros";
-  await interaction.editReply("**Gestión de roles completada**\nAcción: " + (action === "add" ? "asignar" : "quitar") +
-    "\nRol: <@&" + role.id + ">\nDestino: " + scope +
-    "\nModificados: **" + changed + "** · Sin cambios: **" + unchanged + "** · Omitidos por jerarquía: **" + skipped + "** · Errores: **" + failed + "**");
+
+  await interaction.editReply(
+    "**Asignación de roles completada**\nRol: <@&" + role.id + ">\nDestino: " + targetLabel +
+    "\nModificados: **" + changed + "** · Sin cambios: **" + unchanged +
+    "** · Omitidos por jerarquía: **" + skipped + "** · Errores: **" + failed + "**"
+  );
 }
 
 const anonymousCooldowns = new Map();
@@ -710,53 +756,66 @@ export async function handleMultiServerMemberRemove(member) {
 
 async function handleRoleRemovalSelection(interaction) {
   if (!interaction.guild) return false;
+
   const canManage = interaction.memberPermissions?.has(PermissionFlagsBits.ManageRoles) ||
     interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) ||
     interaction.guild.ownerId === interaction.user.id;
   if (!canManage) {
-    await interaction.reply({ content: "Necesitás el permiso Gestionar roles para quitar roles.", ephemeral: true });
+    await interaction.reply({ content: "Necesitas el permiso Gestionar roles para quitar roles.", ephemeral: true });
     return true;
   }
+
   const targetId = interaction.customId.slice("molly_roles_remove:".length);
-  if (!/^\d{17,20}$/.test(targetId)) {
-    await interaction.reply({content:"Esta selección no tiene una persona destinataria válida. Vuelve a ejecutar /roles remove y elige un miembro.",ephemeral:true});
+  if (targetId !== "all" && !/^\d{17,20}$/.test(targetId)) {
+    await interaction.reply({ content: "Esta selección no tiene un destino válido. Vuelve a ejecutar /roles remove.", ephemeral: true });
     return true;
   }
-  const roles = [];
+
   const botMember = interaction.guild.members.me || await interaction.guild.members.fetchMe().catch(() => null);
   const actorMember = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
   const isOwner = interaction.guild.ownerId === interaction.user.id;
   const isAdminUser = interaction.memberPermissions?.has(PermissionFlagsBits.Administrator);
+
   if (!botMember?.permissions.has(PermissionFlagsBits.ManageRoles)) {
     await interaction.reply({ content: "Molly necesita el permiso Gestionar roles.", ephemeral: true });
     return true;
   }
+
+  const roles = [];
   for (const roleId of interaction.values) {
     const role = await interaction.guild.roles.fetch(roleId).catch(() => null);
     if (!role || role.managed || role.id === interaction.guild.id || role.position >= botMember.roles.highest.position) continue;
     if (!isOwner && !isAdminUser && (!actorMember || role.position >= actorMember.roles.highest.position)) continue;
     roles.push(role);
   }
+
   if (!roles.length) {
-    await interaction.update({ content: "No hay roles seleccionados que Molly y vos puedan gestionar según la jerarquía del servidor.", components: [] });
+    await interaction.update({
+      content: "No hay roles seleccionados que Molly y tú puedan gestionar según la jerarquía del servidor.",
+      components: []
+    });
     return true;
   }
+
   await interaction.deferUpdate();
-  const member = await interaction.guild.members.fetch(targetId).catch(() => null);
-  if (!member) {
-    await interaction.editReply({ content: "No encontré a ese miembro en este servidor.", components: [] });
+  const resolved = await fetchRoleTargets(interaction.guild, targetId === "all" ? null : targetId);
+  if (resolved.error) {
+    await interaction.editReply({ content: resolved.error, components: [] });
     return true;
   }
-  const members = [member];
+
   let changed = 0, unchanged = 0, skipped = 0, failed = 0;
-  for (const member of members) {
+  for (const member of resolved.members) {
     if (!isOwner && !isAdminUser && member.id !== interaction.user.id &&
         member.roles.highest.position >= (actorMember?.roles.highest.position ?? 0)) {
       skipped++;
       continue;
     }
     const removable = roles.filter(role => member.roles.cache.has(role.id));
-    if (!removable.length) { unchanged += roles.length; continue; }
+    if (!removable.length) {
+      unchanged += roles.length;
+      continue;
+    }
     try {
       await member.roles.remove(removable, "Gestión múltiple de roles mediante Molly");
       changed += removable.length;
@@ -766,9 +825,10 @@ async function handleRoleRemovalSelection(interaction) {
       console.warn("[MOLLY] No se pudieron quitar varios roles a " + member.id + " en " + interaction.guild.id + ":", error.message);
     }
   }
+
   await interaction.editReply({
     content: "**Retirada de roles completada**\nRoles seleccionados: **" + roles.length +
-      "**\nDestino: " + (targetId === "all" ? "todos los miembros" : "<@" + targetId + ">") +
+      "**\nDestino: " + (targetId === "all" ? "los miembros que puedes administrar" : "<@" + targetId + ">") +
       "\nRetirados: **" + changed + "** · Sin cambios: **" + unchanged +
       "** · Omitidos por jerarquía: **" + skipped + "** · Errores: **" + failed + "**",
     components: []
@@ -777,85 +837,105 @@ async function handleRoleRemovalSelection(interaction) {
 }
 
 export async function handleRolePrefix(message, args = []) {
- if (!message.guild) {
-  await message.reply("Este comando solo funciona dentro de un servidor.");
-  return true;
- }
- const actorPermissions=message.member?.permissions;
- const canManage = actorPermissions?.has(PermissionFlagsBits.ManageRoles) ||
-  actorPermissions?.has(PermissionFlagsBits.Administrator) ||
-  message.guild.ownerId === message.author.id;
- if (!canManage) {
-  await message.reply("Necesitas el permiso **Gestionar roles** para usar este comando.");
-  return true;
- }
- const actionRaw=String(args[0]||"").toLowerCase();
- const action=["add","añadir","agregar","give","dar"].includes(actionRaw)?"add":
-  ["remove","quitar","retirar","take"].includes(actionRaw)?"remove":null;
- if (!action) {
-  await message.reply("Uso: **m;roles add @rol @usuario** o **m;roles remove @rol1 @rol2 @usuario**. Siempre indica la persona destinataria.");
-  return true;
- }
- const targetUser=message.mentions.users.first();
- if(!targetUser||targetUser.bot){
-  await message.reply("Menciona a una persona para indicar quién recibirá o perderá los roles. Molly no aplicará cambios masivos con este comando.");
-  return true;
- }
- const roles=[...message.mentions.roles.values()];
- if (!roles.length) {
-  await message.reply("Menciona al menos un rol. Ejemplo: **m;roles add @Miembro**.");
-  return true;
- }
- if (action==="add" && roles.length>1) {
-  await message.reply("Para asignar un rol por comando, menciona solo uno. Para retirar puedes seleccionar varios.");
-  return true;
- }
- const guild=message.guild;
- const botMember=guild.members.me||await guild.members.fetchMe().catch(()=>null);
- const actorMember=message.member||await guild.members.fetch(message.author.id).catch(()=>null);
- if (!botMember?.permissions.has(PermissionFlagsBits.ManageRoles)) {
-  await message.reply("Molly necesita el permiso **Gestionar roles**.");
-  return true;
- }
- const isOwner=guild.ownerId===message.author.id;
- const manageableRoles=roles.filter(role=>
-  !role.managed && role.id!==guild.id &&
-  role.position<botMember.roles.highest.position &&
-  (isOwner || actorMember?.permissions?.has(PermissionFlagsBits.Administrator) || role.position<(actorMember?.roles.highest.position||0))
- );
- if (manageableRoles.length!==roles.length) {
-  await message.reply("Hay roles que no puedo gestionar por permisos, porque son administrados por una integración o porque están por encima de tu rol o del rol de Molly.");
-  return true;
- }
- let members=[];
- if(targetUser){
-  const member=await guild.members.fetch(targetUser.id).catch(()=>null);
-  if(!member){await message.reply("No encontré a ese miembro en este servidor.");return true;}
-  members=[member];
- }else{
-  const fetched=await guild.members.fetch().catch(()=>null);
-  if(!fetched){await message.reply("No pude obtener la lista de miembros. Comprueba que Molly tenga acceso a los miembros del servidor.");return true;}
-  members=[...fetched.values()];
- }
- let changed=0,unchanged=0,skipped=0,failed=0;
- for(const member of members){
-  if(!isOwner&&!actorMember?.permissions?.has(PermissionFlagsBits.Administrator)&&member.id!==message.author.id&&member.roles.highest.position>=(actorMember?.roles.highest.position||0)){skipped++;continue;}
-  for(const role of manageableRoles){
-   const hasRole=member.roles.cache.has(role.id);
-   if((action==="add"&&hasRole)||(action==="remove"&&!hasRole)){unchanged++;continue;}
-   try{
-    if(action==="add")await member.roles.add(role,"Gestión de roles mediante comando con prefijo");
-    else await member.roles.remove(role,"Gestión de roles mediante comando con prefijo");
-    changed++;
-   }catch(error){failed++;console.warn("[MOLLY][PREFIX ROLES] No se pudo modificar "+role.id+" en "+member.id+":",error.message);}
+  if (!message.guild) {
+    await message.reply("Este comando solo funciona dentro de un servidor.");
+    return true;
   }
- }
- await message.reply("**Gestión de roles completada**\nAcción: "+(action==="add"?"asignar":"quitar")+
-  "\nRoles: "+manageableRoles.map(role=>"<@&"+role.id+">").join(", ")+
-  "\nDestino: <@"+targetUser.id+">"+
-  "\nModificados: **"+changed+"** · Sin cambios: **"+unchanged+"** · Omitidos por jerarquía: **"+skipped+"** · Errores: **"+failed+"**",
-  {allowedMentions:{parse:[]}});
- return true;
+
+  const actorPermissions = message.member?.permissions;
+  const canManage = actorPermissions?.has(PermissionFlagsBits.ManageRoles) ||
+    actorPermissions?.has(PermissionFlagsBits.Administrator) ||
+    message.guild.ownerId === message.author.id;
+  if (!canManage) {
+    await message.reply("Necesitas el permiso **Gestionar roles** para usar este comando.");
+    return true;
+  }
+
+  const actionRaw = String(args[0] || "").toLowerCase();
+  const action = ["add","añadir","agregar","give","dar"].includes(actionRaw) ? "add" :
+    ["remove","quitar","retirar","take"].includes(actionRaw) ? "remove" : null;
+  if (!action) {
+    await message.reply("Uso: **m;roles add @rol [@usuario]** o **m;roles remove @rol1 @rol2 [@usuario]**. Si omites la persona, se aplica a los miembros que puedes administrar.");
+    return true;
+  }
+
+  const targetUser = message.mentions.users.first() || null;
+  if (targetUser?.bot) {
+    await message.reply("Selecciona a una persona, no a una aplicación o bot.");
+    return true;
+  }
+
+  const roles = [...message.mentions.roles.values()];
+  if (!roles.length) {
+    await message.reply("Menciona al menos un rol. Ejemplo: **m;roles add @Miembro**.");
+    return true;
+  }
+  if (action === "add" && roles.length > 1) {
+    await message.reply("Para asignar un rol por comando, menciona solo uno. Para retirar puedes mencionar varios.");
+    return true;
+  }
+
+  const guild = message.guild;
+  const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
+  const actorMember = message.member || await guild.members.fetch(message.author.id).catch(() => null);
+  const isOwner = guild.ownerId === message.author.id;
+  const isAdminUser = actorMember?.permissions?.has(PermissionFlagsBits.Administrator);
+
+  if (!botMember?.permissions.has(PermissionFlagsBits.ManageRoles)) {
+    await message.reply("Molly necesita el permiso **Gestionar roles**.");
+    return true;
+  }
+
+  const manageableRoles = roles.filter(role =>
+    !role.managed && role.id !== guild.id &&
+    role.position < botMember.roles.highest.position &&
+    (isOwner || isAdminUser || role.position < (actorMember?.roles.highest.position || 0))
+  );
+  if (manageableRoles.length !== roles.length) {
+    await message.reply("Hay roles que Molly no puede gestionar por permisos, integración o jerarquía. No se realizó ningún cambio.");
+    return true;
+  }
+
+  const resolved = await fetchRoleTargets(guild, targetUser?.id || null);
+  if (resolved.error) {
+    await message.reply(resolved.error);
+    return true;
+  }
+
+  let changed = 0, unchanged = 0, skipped = 0, failed = 0;
+  for (const member of resolved.members) {
+    if (!isOwner && !isAdminUser && member.id !== message.author.id &&
+        member.roles.highest.position >= (actorMember?.roles.highest.position || 0)) {
+      skipped++;
+      continue;
+    }
+    for (const role of manageableRoles) {
+      const hasRole = member.roles.cache.has(role.id);
+      if ((action === "add" && hasRole) || (action === "remove" && !hasRole)) {
+        unchanged++;
+        continue;
+      }
+      try {
+        if (action === "add") await member.roles.add(role, "Gestión de roles mediante comando con prefijo");
+        else await member.roles.remove(role, "Gestión de roles mediante comando con prefijo");
+        changed++;
+      } catch (error) {
+        failed++;
+        console.warn("[MOLLY][PREFIX ROLES] No se pudo modificar " + role.id + " en " + member.id + ":", error.message);
+      }
+    }
+  }
+
+  const targetLabel = targetUser ? "<@" + targetUser.id + ">" : "los miembros que puedes administrar";
+  await message.reply(
+    "**Gestión de roles completada**\nAcción: " + (action === "add" ? "asignar" : "quitar") +
+    "\nRoles: " + manageableRoles.map(role => "<@&" + role.id + ">").join(", ") +
+    "\nDestino: " + targetLabel +
+    "\nModificados: **" + changed + "** · Sin cambios: **" + unchanged +
+    "** · Omitidos por jerarquía: **" + skipped + "** · Errores: **" + failed + "**",
+    { allowedMentions: { parse: [] } }
+  );
+  return true;
 }
 
 export async function handleMultiServerInteraction(interaction) {
