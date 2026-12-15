@@ -50,11 +50,10 @@ Los identificadores de comandos y subcomandos están en inglés. Las descripcion
 
 La sección **Roles** agrupa las funciones de administración de roles del servidor:
 
-- **Roles de eventos:** el rol que acompaña los avisos de bienvenida, despedida y boost.
 - **Roles por etiqueta:** asigna un rol a los miembros que tengan activa la etiqueta del servidor.
 - **Roles por actividad:** entrega o retira roles al alcanzar una cantidad de mensajes configurada. Estas reglas son independientes del sistema de XP.
 - **Roles por reacción:** vincula una reacción a un mensaje con un rol que los miembros pueden obtener o retirar.
-- **Autorroles y roles permanentes:** configura roles autoasignables y los roles que Molly restaura cuando un miembro vuelve al servidor.
+- **Autorroles y roles permanentes:** permite elegir hasta cinco roles que Molly asigna automáticamente cuando una persona entra, y roles que restaura cuando un miembro vuelve al servidor.
 - **Asignación manual:** administra los roles de una persona o de los miembros que el responsable puede gestionar.
 
 Los comandos manuales también están disponibles con prefijo:
@@ -64,13 +63,13 @@ Los comandos manuales también están disponibles con prefijo:
 
 Al omitir la persona, Molly aplica el cambio a los miembros que el responsable puede administrar. Las operaciones masivas tienen un límite de 1.000 miembros por ejecución. Se omiten los miembros que superen la jerarquía del responsable y los roles que Molly no pueda gestionar. No se modifican roles administrados por integraciones, el rol @everyone ni roles iguales o superiores al rol más alto de Molly.
 
-**CAPTCHA no forma parte de Roles.** Sus roles de entrada, verificado, temporal, definitivo y retirada al completar la verificación se configuran exclusivamente en **Dashboard → Seguridad → CAPTCHA y verificación**.
+**CAPTCHA no forma parte de Roles.** Sus roles propios de verificación —verificado, temporal, definitivo y retirada al completar el proceso— se configuran exclusivamente en **Dashboard → Seguridad → CAPTCHA y verificación**. Los roles genéricos que se asignan al entrar pertenecen a **Roles → Autorroles**.
 
 ## Seguridad y moderación
 
 La sección **Seguridad** contiene las medidas de protección del servidor:
 
-- **CAPTCHA y verificación:** método de desafío, canal, vigencia, intentos, roles que se asignan al entrar, rol verificado, rol temporal, rol definitivo, rol que se retira al verificar y publicación del panel.
+- **CAPTCHA y verificación:** método de desafío, canal, vigencia, intentos, rol verificado, rol temporal, rol definitivo, rol que se retira al verificar y publicación del panel.
 - **Honeypot:** canal trampa, canal del aviso, acción aplicada y cantidad de historial que se elimina cuando corresponde.
 - **AutoMod:** consulta y registro de acciones de protección automática, incluidas las reglas nativas configuradas en Discord.
 - **Centro de seguridad y moderación:** acciones manuales, protección automática, controles anti-raid, filtros y expedientes. También puedes abrir la sección con `/security`, configurar filtros con `/automod` y administrar sanciones con `/mod`.
@@ -79,7 +78,7 @@ Los roles de CAPTCHA permanecen dentro del propio módulo de Seguridad; no se mu
 
 ## Comunidad, herramientas y soporte
 
-La sección **Comunidad** reúne bienvenida pública o privada, despedida, boosts, registros, sorteos, alianzas, invitaciones y formularios. `/apply` conserva su panel independiente para administrar varios formularios de un servidor.
+La sección **Comunidad** reúne bienvenida pública o privada, despedida, anuncios de boost (con un rol personalizable que se asigna a quien impulsa el servidor), registros, sorteos, alianzas, invitaciones y formularios. El selector de categorías del dashboard permite entrar y volver entre Comunidad, Seguridad, Roles, XP, Herramientas, Tickets, Servidor y Economía. `/apply` conserva su panel independiente para administrar varios formularios de un servidor. Los comandos Slash frecuentes, como `/embed`, `/apply`, `/roles`, `/security`, `/automod`, `/giveaway`, `/counter` y `/counting`, siguen siendo comandos independientes; el dashboard los resume con sus estadísticas de uso.
 
 En **Herramientas**, el dashboard permite abrir el creador de embeds, los contadores, el juego de conteo y las autorreacciones. También existen comandos directos para `/embed`, `/autoreact`, `/counter` y `/counting`; así se puede elegir entre el panel visual o una acción puntual sin duplicar sus controladores.
 
