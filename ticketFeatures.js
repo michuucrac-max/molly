@@ -360,7 +360,7 @@ export function ticketDashboardEmbed(guildId) {
       { name: "Tickets abiertos", value: String(Object.values(cfg.records).filter(x=>x?.status==="open").length), inline: true },
       { name: "Tickets cerrados", value: String(Object.values(cfg.records).filter(x=>x?.status==="closed").length), inline: true },
       { name: "Valoración media", value: (()=>{const ratings=Object.values(cfg.records).map(x=>Number(x?.rating)).filter(x=>x>=1&&x<=5);return ratings.length?(ratings.reduce((a,b)=>a+b,0)/ratings.length).toFixed(1)+"/5 ("+ratings.length+")":"Sin valoraciones todavía";})(), inline: true },
-    ).setFooter({ text: "Molly • Panel de administración · Observatorio kitsune" });
+    ).setFooter({ text: "Molly • Panel de administración" });
 }
 export function ticketDashboardRows(guildId, target = "panel", mode = "dashboard") {
   const cfg = cfgFor(guildId);
