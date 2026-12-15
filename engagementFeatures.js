@@ -66,10 +66,17 @@ export async function cleanupEngagementData(client){
  let changed=false;
  for(const guildId of Object.keys(store.guilds||{})){
   const original=store.guilds[guildId];
-  const needsMigration=!Array.isArray(original.applications)||!original.application?.id||(original.applications||[]).some(f=>!f.id||!Number.isInteger(Number(f.expirationHours))||Number(f.expirationHours)<MIN_FORM_EXPIRATION_HOURS||Number(f.expirationHours)>MAX_FORM_EXPIRATION_HOURS);
+  const storedForms=Array.isArray(original.applications)?original.applications:(original.application?[original.application]:[]);
+  const formsNeedingExpiryMigration=new Set(storedForms.filter(f=>!Number.isInteger(Number(f.expirationHours))||Number(f.expirationHours)<MIN_FORM_EXPIRATION_HOURS||Number(f.expirationHours)>MAX_FORM_EXPIRATION_HOURS));
+  const needsMigration=!Array.isArray(original.applications)||!original.application?.id||(original.applications||[]).some(f=>!f.id)||formsNeedingExpiryMigration.size>0;
   const d=guildData(guildId);if(needsMigration)changed=true;
   const forms=Array.isArray(d.applications)?d.applications:(d.application?[d.application]:[]);
   for(const form of forms){
+   if(formsNeedingExpiryMigration.has(form)){
+    form.expirationHours=DEFAULT_FORM_EXPIRATION_HOURS;
+    form.createdAt=now;form.updatedAt=now;form.lastActivityAt=now;
+    changed=true;
+   }
    const before=form.submissions?.length||0;
    form.submissions=(form.submissions||[]).filter(x=>now-Number(x.createdAt||0)<responseTtl);
    if(form.submissions.length!==before)changed=true;
