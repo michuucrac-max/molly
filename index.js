@@ -354,6 +354,7 @@ app.get("/api/public-status", async (req, res) => {
         uptimeSeconds: Math.floor(process.uptime()),
         avatarUrl: ready ? client.user.displayAvatarURL({ extension: client.user.avatar?.startsWith("a_") ? "gif" : "png", size: 256 }) : null,
         inviteUrl: ready ? `https://discord.com/oauth2/authorize?client_id=${client.user.id}` : null,
+        userInstallUrl: ready ? `https://discord.com/oauth2/authorize?client_id=${client.user.id}&integration_type=1&scope=applications.commands` : null,
         commandCount: commands.length,
         featuredCommand
     });
