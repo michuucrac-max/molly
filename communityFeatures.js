@@ -2630,18 +2630,16 @@ function allianceDashboardRows(guildId){
 function dashboardRowsBase(guildId = null, category = "general", target = "welcome") {
   let securityGroup = null;
   if (category === "security") {
-    const grouped = String(target).match(/^(captcha|honeypot|roles|automod):(.+)$/);
+    const grouped = String(target).match(/^(captcha|honeypot|automod):(.+)$/);
     if (grouped) { securityGroup = grouped[1]; target = grouped[2]; }
     else if (target === "captcha_dashboard") securityGroup = "captcha";
     else if (target === "honeypot_dashboard") securityGroup = "honeypot";
-    else if (target === "roles_dashboard") securityGroup = "roles";
     else if (target === "automod_dashboard") securityGroup = "automod";
     else {
       const groupsByTarget = {
         captcha_settings:"captcha",verification_channel:"captcha",verification_role:"captcha",verification_roles:"captcha",
         verification_temp_role:"captcha",verification_final_role:"captcha",verification_remove_role:"captcha",verification_duration:"captcha",
         trap:"honeypot",trap_action:"honeypot",trap_days:"honeypot",trap_notice:"honeypot",
-        tagrole_role:"roles",tagrole_disable:"roles",activity_roles:"roles",interaction_roles:"roles",
         automod_logs:"automod",security_center:"automod"
       };
       securityGroup = groupsByTarget[target] || null;
@@ -3078,7 +3076,8 @@ export async function registerDashboard(client) {
       "dashboard","help","ping","invite","embed","voice","rank","leaderboard","rankup","bump","register","profile","social","afk-embed","purge","mod",
       "balance","inventory","daily","shop","buy","sell","bank","work","missions","collection","use","upgrade","boost",
       "wordgame","mine","archery","fish","gather","coin-leaderboard","craft","crime","prank","courier","vault","museum",
-      "race","profile-customize","molly-customize","anonymous","suggestion","invites","apply","server-info","roles"
+      "race","profile-customize","molly-customize","anonymous","suggestion","invites","apply","server-info","roles",
+      "security","alliances","interactionrole","automod","counter","counting","purgeall"
     ]);
     const retiredCommands = new Set(["configure","market","prefix","automessage","counter","counting","configurar","setwelcome","setgoodbye","setboost","recordatorio","imageurl","tagrole","community-setup","serverstatus","community-test","role","alliances","roles","bag","openbox","crime","economy","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","alliance","automation","security","experience","server","tools","economy-dashboard","security-config","tag-role","interactionrole","tickets","automod","purge","purgeall","set","panel","help","ping","profile","profile-customize","placeholders","upload-file","invite","social","balance","inventory","wordgame","mine","archery","fish","gather","shop","buy","sell","daily","coin-leaderboard","bank","craft","missions","collection","use","upgrade","boost","work","prank","courier","vault","museum","interactions","wedding","roll","hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep","tts","afk-embed","bump-reminder"]);
     // Los módulos funcionales se agregan después del catálogo histórico y, por tanto,
@@ -4480,6 +4479,63 @@ export async function handleDashboardInteraction(interaction) {
       return true;
     }
     if (command === "giveaway") {
+      const action = interaction.options.getSubcommand(false);
+      if (action === "start") {
+        const guild = interaction.guild;
+        const channel = interaction.options.getChannel("channel", true);
+        const prize = interaction.options.getString("prize", true).trim();
+        const minutes = interaction.options.getInteger("duration_minutes", true);
+        const winners = interaction.options.getInteger("winners") || 1;
+        if (!channel?.isTextBased() || channel.guildId !== guild.id || !prize ||
+            !Number.isInteger(minutes) || minutes < 1 || minutes > 10080 ||
+            !Number.isInteger(winners) || winners < 1 || winners > 10) {
+          await interaction.reply({content:"Revisa el canal, el premio, la duración y la cantidad de ganadores.",ephemeral:true});
+          return true;
+        }
+        const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
+        const channelPermissions = botMember ? channel.permissionsFor(botMember) : null;
+        if (!channelPermissions?.has([
+          PermissionFlagsBits.ViewChannel,
+          PermissionFlagsBits.SendMessages,
+          PermissionFlagsBits.EmbedLinks
+        ])) {
+          await interaction.reply({content:"Molly necesita Ver canal, Enviar mensajes e Insertar enlaces en el canal del sorteo.",ephemeral:true});
+          return true;
+        }
+        await interaction.deferReply({ephemeral:true});
+        const endsAt = Date.now() + minutes * 60000;
+        const embed = new EmbedBuilder().setColor(0xE8A8D8)
+          .setTitle("Sorteo: " + prize)
+          .setDescription("Pulsa el botón para participar.\nGanadores: **" + winners +
+            "**\nFinaliza: <t:" + Math.floor(endsAt / 1000) + ":R>\nParticipantes: **0**");
+        const row = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId("molly_giveaway_join:pending")
+            .setLabel("Participar (0)").setStyle(ButtonStyle.Success)
+        );
+        let sent = null;
+        try {
+          sent = await channel.send({embeds:[embed],components:[row]});
+          row.components[0].setCustomId("molly_giveaway_join:" + sent.id);
+          await sent.edit({components:[row]});
+          config.giveaways ||= {};
+          const list = config.giveaways[guild.id] ||= [];
+          list.push({messageId:sent.id,channelId:channel.id,prize,endsAt,winners,entrants:[],ended:false});
+          saveConfig();
+          await interaction.editReply({content:"Sorteo publicado en <#" + channel.id + ">. Finaliza <t:" + Math.floor(endsAt / 1000) + ":R>."});
+        } catch (error) {
+          await sent?.delete().catch(() => {});
+          console.error("[MOLLY][GIVEAWAY] No se pudo publicar el sorteo:", error);
+          await interaction.editReply({content:"No pude publicar el sorteo. Comprueba los permisos del canal y vuelve a intentarlo."}).catch(() => {});
+        }
+        return true;
+      }
+      if (action === "end") {
+        const messageId = interaction.options.getString("message_id", true).trim();
+        await interaction.deferReply({ephemeral:true});
+        const result = await finishGiveaway(interaction.guild, messageId);
+        await interaction.editReply({content:result || "No encontré un sorteo activo con ese ID."});
+        return true;
+      }
       await interaction.reply({
         embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Sorteos").setDescription("Administra los sorteos desde este panel. Puedes crear uno nuevo o finalizar un sorteo activo.")],
         components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_giveaway_action").setPlaceholder("Seleccioná una acción").addOptions([
@@ -4835,24 +4891,15 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.reply({ content: "Este comando solo funciona dentro de un servidor.", ephemeral: true });
       return true;
     }
-    const settings = guildSettings("security", interaction.guild.id);
-    const trap = settings.trapChannelId ? await interaction.guild.channels.fetch(settings.trapChannelId).catch(() => null) : null;
-    const bot = await interaction.guild.members.fetchMe().catch(() => null);
-    const perms = trap && bot ? trap.permissionsFor(bot) : null;
-    const checks = [
-      ["Ver canal", perms?.has(PermissionFlagsBits.ViewChannel)],
-      ["Leer historial", perms?.has(PermissionFlagsBits.ReadMessageHistory)],
-      ["Borrar mensajes", perms?.has(PermissionFlagsBits.ManageMessages)],
-      ["Banear miembros", bot?.permissions?.has(PermissionFlagsBits.BanMembers)]
-    ];
-    const embed = new EmbedBuilder().setColor(0xE8A8D8).setTitle("🛡️ Molly · Estado de seguridad")
-      .setDescription("**Canal trampa:** " + (trap ? "<#" + trap.id + ">" : "Sin configurar") +
-        "\n**Usuarios baneados por Honeypot:** " + (Number(getGuildState(interaction.guild.id).honeypotBans) || 0) +
-        "\n**Acción:** " + (settings.trapAction || "ban") +
-        "\n**Historial eliminado:** " + (Number(settings.banDeleteDays) || 0) + " días" +
-        "\n**Protección anti-spam:** administrada desde el Centro de seguridad y moderación")
-      .addFields({ name: "Permisos para el canal trampa", value: trap ? checks.map(([name, ok]) => (ok ? "✅ " : "❌ ") + name).join("\n") : "Configura primero el canal trampa con /security-config set." });
-    await interaction.reply({ embeds: [embed], ephemeral: true });
+    if (!isAdmin(interaction.member)) {
+      await interaction.reply({ content: "Necesitas el permiso Gestionar servidor para abrir Seguridad.", ephemeral: true });
+      return true;
+    }
+    await interaction.reply({
+      embeds: [dashboardEmbed("security", interaction.guild.id)],
+      components: dashboardRows(interaction.guild.id, "security", "captcha_dashboard"),
+      ephemeral: true
+    });
     return true;
   }
 
