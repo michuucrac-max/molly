@@ -217,8 +217,8 @@ export async function handleInteractionCatalogText(message){
   .setTitle("Biblioteca GIF · Interacciones")
   .setDescription(listing||"No hay interacciones configuradas.")
   .addFields({name:"Interacciones",value:String(rows.length),inline:true},{name:"GIF registrados",value:String(total),inline:true})
-  .setFooter({text:"Molly · Catálogo de este canal · Observatorio kitsune"});
- await message.reply({embeds:[embed],allowedMentions:{repliedUser:false}}).catch(error=>console.warn("[MOLLY][GIF] No se pudo mostrar el catálogo:",error.message));
+  .setFooter({text:"Molly · Catálogo de este canal"});
+ await message.reply({embeds:[embed],components:[interactionCloseRow(message.author.id)],allowedMentions:{repliedUser:false}}).catch(error=>console.warn("[MOLLY][GIF] No se pudo mostrar el catálogo:",error.message));
  return true;
 }
 export async function handleInteractionLibraryMessage(message){
@@ -323,7 +323,7 @@ async function prepareInteractionMedia(url){
   return {image:"attachment://molly-interaction.gif",files:[new AttachmentBuilder(output,{name:"molly-interaction.gif"})]};
  }finally{await fs.promises.rm(dir,{recursive:true,force:true}).catch(()=>{});}
 }
-function interactionCountersEmbed(embed,senderName,targetName,action,sender,target){
+function interactionCountersEmbed(embed,senderName,targetName,action,sender,target,selfAction=false){
  const labels={
   hug:"abrazos",kiss:"besos",pat:"caricias en la cabeza",cuddle:"momentos de acurrucarse",slap:"bofetadas de broma",
   handhold:"momentos tomados de la mano",bite:"mordisquitos",poke:"toquecitos",hello:"saludos",
@@ -335,11 +335,26 @@ function interactionCountersEmbed(embed,senderName,targetName,action,sender,targ
   fistbump:"choques de puños",nuzzle:"roces de nariz",pout:"pucheros",nod:"asentimientos",
   clap:"aplausos",happy:"momentos felices",confused:"momentos de confusión",scared:"momentos de susto",sleep:"momentos de sueño"
  };
- const label=labels[action]||String(ACTION_DEFINITIONS[action]?.[0]||action).toLowerCase();
  const given=Number(sender.actions?.[action]||0);
+ if(selfAction){
+  const countText=given===1?"vez":"veces";
+  const summary={
+   cry:senderName+" ha llorado "+given+" "+countText+".",
+   sleep:senderName+" se ha dormido "+given+" "+countText+".",
+   happy:senderName+" ha expresado felicidad "+given+" "+countText+".",
+   confused:senderName+" ha mostrado confusión "+given+" "+countText+"."
+  }[action]||senderName+" ha realizado esta acción "+given+" "+countText+".";
+  return embed.setDescription((embed.data.description||"")+"\n\n-# "+summary);
+ }
+ const label=labels[action]||String(ACTION_DEFINITIONS[action]?.[0]||action).toLowerCase();
  const received=Number(target.receivedActions?.[action]||0);
- const compact="-# "+senderName+" ha enviado "+given+" "+label+"\\n-# "+targetName+" ha recibido "+received+" "+label;
- return embed.setDescription((embed.data.description||"")+"\\n"+compact+"\\n\\n-# El observatorio kitsune guarda el eco de cada gesto.");
+ const compact="-# "+senderName+" ha enviado "+given+" "+label+"\n-# "+targetName+" ha recibido "+received+" "+label;
+ return embed.setDescription((embed.data.description||"")+"\n"+compact);
+}
+function interactionCloseRow(ownerId){
+ return new ActionRowBuilder().addComponents(
+  new ButtonBuilder().setCustomId("molly_interactions_close:"+ownerId).setLabel("Cerrar").setStyle(ButtonStyle.Secondary)
+ );
 }
 const actionAliases=Object.fromEntries(Object.entries(ACTION_DEFINITIONS).map(([key,[,aliases]])=>[key,[...aliases]]));
 const SPANISH_ACTION_COMMANDS = {
@@ -389,14 +404,14 @@ function buildInteractionStatsEmbed(target){
  const description=rows.length?rows.map(row=>"**"+row.label+"** — "+row.uses+" enviadas · "+row.receivedUses+" recibidas · "+row.gifCount+" GIF disponibles").join("\n").slice(0,3900):"Todavía no se han registrado interacciones ni GIF.";
  return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interacciones · "+userDisplayName(target))
   .addFields({name:"Enviadas",value:String(totalGiven),inline:true},{name:"Recibidas",value:String(totalReceived),inline:true},{name:"GIF enviados",value:String(p.gifs?.sent||0),inline:true},{name:"GIF recibidos",value:String(p.gifs?.received||0),inline:true},{name:"Catálogo de acciones",value:description})
-  .setFooter({text:"Molly · Observatorio kitsune · Estadísticas sociales"});
+  .setFooter({text:"Molly · Estadísticas sociales"});
 }
 export async function handleInteractionViewPrefix(message,args=[]){
  const mentioned=message.mentions?.users?.first?.();
  const id=mentioned?.id||String(args[1]||"").replace(/[<@!>]/g,"");
  let target=message.author;
  if(id){try{target=await message.client.users.fetch(id);}catch{await message.reply("No encontré a esa persona. Usa una mención o un ID válido.");return true;}}
- await message.reply({embeds:[buildInteractionStatsEmbed(target)]});
+ await message.reply({embeds:[buildInteractionStatsEmbed(target)],components:[interactionCloseRow(message.author.id)]});
  return true;
 }
 
@@ -436,7 +451,7 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
   }
   const urls = await getActionGifUrls(message.client,action);
   if (!urls.length) {
-   await message.reply("Esta acción todavía no tiene una animación en el archivo del observatorio. Molly revisó el historial; puedes añadir un GIF a esta categoría del canal de la biblioteca.").catch(()=>{});
+   await message.reply("Esta acción todavía no tiene una animación disponible en la biblioteca de GIF. Molly revisó el historial; puedes añadir un GIF a esta categoría del canal de la biblioteca.").catch(()=>{});
    return true;
   }
   const selectedUrl = pick(urls);
@@ -452,9 +467,9 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
    .setDescription(selfAction
     ? "**"+userDisplayName(message.author)+"** "+(ACTION_VERBS[action]||"realiza esta acción")+"."
     : "**"+userDisplayName(message.author)+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+userDisplayName(target)+"**.")
-   .setFooter({text:"Molly · Observatorio kitsune · Interacciones sociales"});
+   .setFooter({text:"Molly · Interacciones sociales"});
   if(mediaForPost.image)embed.setImage(mediaForPost.image);
-  interactionCountersEmbed(embed,userDisplayName(message.author),userDisplayName(target),action,sender,receiver);
+  interactionCountersEmbed(embed,userDisplayName(message.author),userDisplayName(target),action,sender,receiver,selfAction);
   const payload={...(mediaForPost.image?{}:{content:selectedUrl}),embeds:[embed],files:mediaForPost.files,allowedMentions:{parse:[]},...(selfAction?{}:{components:[buttons(action,message.author.id,target.id)]})};
   await (targetMessage || message).reply(payload).catch(async error=>{
    console.error("[MOLLY][PREFIX] No se pudo publicar la interacción:",error.message);
@@ -519,7 +534,7 @@ export async function handleInteractionFeatures(i){
   const target=selfAction?i.user:i.options.getUser("usuario",true);
   if(!selfAction&&(target.bot||target.id===i.user.id)){await i.reply({content:"Menciona a otra persona; no puedes enviarte una interacción a ti mismo ni a un bot.",ephemeral: i.context !== 1});return true;}
   const config=catalog.actions?.[action],urls=(config?.links||[]).filter(validUrl);
-  if(!urls.length){await i.reply({content:"Esta acción todavía no tiene una animación en el archivo del observatorio kitsune.",ephemeral: i.context !== 1});return true;}
+  if(!urls.length){await i.reply({content:"Esta acción todavía no tiene una animación disponible en la biblioteca de GIF.",ephemeral: i.context !== 1});return true;}
   // MP4/WebM conversion can take longer than Discord's initial response window.
   // Acknowledge immediately, then edit the deferred response with the finished embed.
   await i.deferReply();
@@ -531,9 +546,9 @@ export async function handleInteractionFeatures(i){
    .setDescription(selfAction
     ?"**"+userDisplayName(i.user)+"** "+(ACTION_VERBS[action]||"realiza esta acción.")+"."
     :"**"+userDisplayName(i.user)+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+userDisplayName(target)+"**.")
-   .setFooter({text:"Molly · Observatorio kitsune · Interacciones sociales"});
+   .setFooter({text:"Molly · Interacciones sociales"});
   interactionEmbed.setImage(media.image);
-  interactionCountersEmbed(interactionEmbed,userDisplayName(i.user),userDisplayName(target),action,sender,receiver);
+  interactionCountersEmbed(interactionEmbed,userDisplayName(i.user),userDisplayName(target),action,sender,receiver,selfAction);
   await i.editReply({embeds:[interactionEmbed],files:media.files,
    components:selfAction?[]:[buttons(action,i.user.id,target.id)],allowedMentions:{parse:[]}});
   return true;;
@@ -546,7 +561,7 @@ export async function handleInteractionFeatures(i){
  }
  if(i.commandName==="interactions"){
   const target=i.options.getUser("usuario")||i.user;
-  await i.reply({embeds:[buildInteractionStatsEmbed(target)],ephemeral:i.context!==1});
+  await i.reply({embeds:[buildInteractionStatsEmbed(target)],components:[interactionCloseRow(i.user.id)],ephemeral:i.context!==1});
   return true;
  }
  if(i.commandName==="wedding"){
@@ -576,6 +591,13 @@ export async function handleInteractionFeatures(i){
 }
 export async function handleInteractionFeatureButton(i){
  if(!i.isButton())return false;
+ if(i.customId.startsWith("molly_interactions_close:")){
+  const ownerId=i.customId.split(":")[1];
+  if(i.user.id!==ownerId){await i.reply({content:"Solo quien abrió esta lista puede cerrarla.",ephemeral:true});return true;}
+  await i.deferUpdate();
+  await i.message.delete().catch(()=>i.editReply({content:"Lista cerrada.",embeds:[],components:[]}).catch(()=>{}));
+  return true;
+ }
  if(i.customId.startsWith("molly_interact:")){
   const [,action,originalId,targetId]=i.customId.split(":");
   if(i.user.id!==targetId){await i.reply({content:"Este botón es para la persona que recibió la interacción.",ephemeral: i.context !== 1});return true;}
@@ -589,7 +611,7 @@ export async function handleInteractionFeatureButton(i){
   const sender=profile(i.user.id),target=profile(originalId);
   const replyEmbed=new EmbedBuilder().setColor(0xE8A8D8)
    .setDescription("**"+userDisplayName(i.user)+"** también "+(ACTION_VERBS[action]||"interactúa con")+" **"+await fetchDisplayName(i.client,originalId)+"**.")
-   .setFooter({text:"Molly · Interacciones de la comunidad · Observatorio kitsune"});
+   .setFooter({text:"Molly · Interacciones de la comunidad"});
   replyEmbed.setImage(media.image);
   interactionCountersEmbed(replyEmbed,userDisplayName(i.user),await fetchDisplayName(i.client,originalId),action,sender,target);
   await i.editReply({embeds:[replyEmbed],files:media.files,allowedMentions:{parse:[]}});
