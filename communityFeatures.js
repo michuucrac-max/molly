@@ -2372,6 +2372,7 @@ const DASHBOARD_OPTION_DESCRIPTIONS = {
   welcome_role:"Selecciona el rol que se menciona en las bienvenidas.",
   goodbye_role:"Selecciona el rol que se menciona en las despedidas.",
   boost_role:"Selecciona el rol que se menciona en los avisos de boost.",
+  event_roles:"Configura por separado el rol que se menciona en bienvenida, despedida y boosts.",
   alliances:"Configura el canal de recepción y el mensaje de publicación de alianzas.",
   apply:"Administra formularios: crear, editar, publicar, revisar respuestas o eliminar.",
   invites:"Configura el seguimiento de invitaciones y consulta las estadísticas de entradas y salidas.",
@@ -2757,11 +2758,11 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
   }
   if (category === "community" || category === "xp" || category === "security" || category === "roles") {
     const targets = category === "community"
-      ? [{label:"Bienvenida · pública / privada",value:"welcome"},{label:"Despedida · pública / privada",value:"goodbye"},{label:"Sistema de alianzas",value:"alliances"},{label:"Canal de boosts",value:"boost"},{label:"Canal de logs",value:"logs"},{label:"Rol para bienvenida",value:"welcome_role"},{label:"Rol para despedida",value:"goodbye_role"},{label:"Rol para boosts",value:"boost_role"},{label:"Postulaciones / Apply",value:"apply"},{label:"Invitaciones",value:"invites"},{label:"Sorteos",value:"giveaway"},]
+      ? [{label:"Bienvenida · pública / privada",value:"welcome",description:"Configura el mensaje y la modalidad de bienvenida"},{label:"Despedida · pública / privada",value:"goodbye",description:"Configura el mensaje y la modalidad de despedida"},{label:"Sistema de alianzas",value:"alliances",description:"Administra solicitudes y publicaciones de alianzas"},{label:"Canal de boosts",value:"boost",description:"Selecciona el canal donde se anuncian los boosts"},{label:"Canal de logs",value:"logs",description:"Elige el canal de registros de eventos"},{label:"Postulaciones / Apply",value:"apply",description:"Administra formularios y sus respuestas"},{label:"Invitaciones",value:"invites",description:"Configura el seguimiento y las estadísticas de invitaciones"},{label:"Sorteos",value:"giveaway",description:"Crea y administra sorteos del servidor"},]
       : category === "xp"
         ? [{label:"Canal de niveles",value:"rankup"},{label:"Canal de consejos",value:"thoughts"},{label:"Multiplicador de XP",value:"multiplier"}]
         : category === "roles"
-          ? [{label:"Roles de CAPTCHA",value:"verification_roles",description:"Configura los roles que se asignan al entrar y al completar la verificación"},{label:"Rol por etiqueta del servidor",value:"tagrole_role",description:"Asigna un rol a quienes tengan activa la etiqueta de este servidor"},{label:"Desactivar rol por etiqueta",value:"tagrole_disable",description:"Deja de asignar roles por etiqueta"},{label:"Roles por actividad",value:"activity_roles",description:"Premia a los miembros según su actividad"},{label:"Roles por reacción",value:"interaction_roles",description:"Permite obtener roles al reaccionar a un mensaje"},{label:"Asignar o quitar roles",value:"bulk_roles",description:"Gestiona roles de un miembro o de los miembros que Molly puede administrar"},{label:"Autorroles y roles permanentes",value:"self_roles",description:"Configura roles autoasignables y restaura roles al regresar"}]
+          ? [{label:"Roles de CAPTCHA",value:"verification_roles",description:"Configura los roles de entrada, verificado, temporal, final y retiro"},{label:"Roles de eventos",value:"event_roles",description:"Selecciona los roles que se mencionan en bienvenida, despedida y boosts"},{label:"Rol por etiqueta del servidor",value:"tagrole_role",description:"Asigna un rol a quienes tengan activa la etiqueta de este servidor"},{label:"Desactivar rol por etiqueta",value:"tagrole_disable",description:"Deja de asignar roles por etiqueta"},{label:"Roles por actividad",value:"activity_roles",description:"Premia a los miembros según su actividad"},{label:"Roles por reacción",value:"interaction_roles",description:"Permite obtener roles al reaccionar a un mensaje"},{label:"Asignar o quitar roles",value:"bulk_roles",description:"Gestiona roles de un miembro o de los miembros que Molly puede administrar"},{label:"Autorroles y roles permanentes",value:"self_roles",description:"Configura roles autoasignables y restaura roles al regresar"}]
           : [{label:"CAPTCHA y verificación",value:"captcha_dashboard",description:"Método, canal y roles de verificación"},{label:"Honeypot",value:"honeypot_dashboard",description:"Canal trampa y acciones automáticas"},{label:"AutoMod y registros",value:"automod_dashboard",description:"Registros de protección automática"},{label:"Acciones administrativas y seguridad",value:"security_center",description:"Acciones manuales, AutoMod, anti-raid y expedientes"}];
     const targetRow = new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder().setCustomId("molly_dash_channel_target").setPlaceholder("Qué quieres configurar").addOptions(targets)
@@ -5108,7 +5109,7 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.followUp({content:"La asignación automática por etiqueta quedó desactivada.",ephemeral:true}).catch(()=>{});
       return true;
     }
-    const category = ["welcome","welcome_mode","welcome_dm","goodbye","boost","logs","welcome_role","goodbye_role","boost_role","giveaway"].includes(target) ? "community" : ["rankup","thoughts","multiplier"].includes(target) ? "xp" : ["verification_roles","tagrole_role","tagrole_disable","activity_roles","interaction_roles","bulk_roles","self_roles"].includes(target) ? "roles" : "security";
+    const category = ["welcome","welcome_mode","welcome_dm","goodbye","boost","logs","giveaway","alliances","apply","invites"].includes(target) ? "community" : ["rankup","thoughts","multiplier"].includes(target) ? "xp" : ["verification_roles","event_roles","welcome_role","goodbye_role","boost_role","tagrole_role","tagrole_disable","activity_roles","interaction_roles","bulk_roles","self_roles"].includes(target) ? "roles" : "security";
     if(category==="roles"&&!canManageRoleSettings(interaction)){
       await interaction.reply({content:"Necesitas Gestionar roles para abrir esta sección.",ephemeral:true});
       return true;
@@ -5170,15 +5171,27 @@ export async function handleDashboardInteraction(interaction) {
     return true;
   }
   if (interaction.isRoleSelectMenu() && interaction.customId.startsWith("molly_dash_event_role:")) {
+    if(!interaction.guild||!canManageRoleSettings(interaction)){
+      await interaction.reply({content:"Necesitas Gestionar roles para administrar los roles de eventos.",ephemeral:true});
+      return true;
+    }
     const target=interaction.customId.split(":")[1], roleId=interaction.values[0];
-    const role=await interaction.guild.roles.fetch(roleId).catch(()=>null), bot=interaction.guild.members.me;
-    if(!role || role.managed || role.id===interaction.guild.id || !bot || role.position>=bot.roles.highest.position){
-      await interaction.reply({content:"Ese rol no se puede mencionar o Molly no tiene jerarquía suficiente.",ephemeral:true});return true;
+    const role=await interaction.guild.roles.fetch(roleId).catch(()=>null);
+    const bot=interaction.guild.members.me||await interaction.guild.members.fetchMe().catch(()=>null);
+    const actor=await interaction.guild.members.fetch(interaction.user.id).catch(()=>null);
+    if(!bot?.permissions.has(PermissionFlagsBits.ManageRoles)){
+      await interaction.reply({content:"Molly necesita el permiso Gestionar roles.",ephemeral:true});return true;
+    }
+    if(!role||role.managed||role.id===interaction.guild.id||role.position>=bot.roles.highest.position||
+      (!actor?.permissions.has(PermissionFlagsBits.Administrator)&&interaction.guild.ownerId!==interaction.user.id&&role.position>=(actor?.roles.highest.position||0))){
+      await interaction.reply({content:"Ese rol no se puede gestionar. Comprueba los permisos y la jerarquía tuya y de Molly.",ephemeral:true});return true;
     }
     const key={welcome_role:"welcomeRoleId",goodbye_role:"goodbyeRoleId",boost_role:"boostRoleId"}[target];
     if(!key){await interaction.reply({content:"Selector de rol no válido.",ephemeral:true});return true;}
     guildSettings("guildEvents",interaction.guild.id)[key]=roleId;saveConfig();
-    await interaction.update({embeds:[dashboardEmbed("community",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"community",target)});
+    await flushCommunityStorage();
+    await interaction.update({embeds:[dashboardOptionEmbed("roles",interaction.guild.id,"event_roles")],components:dashboardRows(interaction.guild.id,"roles","event_roles")});
+    await interaction.followUp({content:"Rol de evento guardado correctamente.",ephemeral:true}).catch(()=>{});
     return true;
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_role_clear:")) {
