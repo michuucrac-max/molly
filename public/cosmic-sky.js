@@ -146,14 +146,17 @@
         points.forEach((point, index) => {
           const bright = index === 0 || index === Math.floor(points.length / 2);
           const radius = bright ? 1.65 : 1.05;
-          const twinkle = reducedMotion.matches ? .78 : .62 + Math.sin(time * .001 + index) * .23;
+          const phase = group.pathOrder * .93 + index * 1.71;
+          const twinkle = reducedMotion.matches ? .72 : .43 + (Math.sin(time * .00135 + phase) + 1) * .27;
           ctx.beginPath();
-          ctx.fillStyle = 'rgba(239,243,255,' + (Math.max(.3, twinkle) * visibility).toFixed(3) + ')';
+          ctx.fillStyle = 'rgba(239,243,255,' + (Math.max(.22, twinkle) * visibility).toFixed(3) + ')';
           ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
           ctx.fill();
           if (bright) {
+            // Fixed-size soft halo: only its brightness changes, never the star's scale.
+            const halo = reducedMotion.matches ? .07 : .035 + (Math.sin(time * .0011 + phase) + 1) * .045;
             ctx.beginPath();
-            ctx.fillStyle = 'rgba(195,209,255,' + (.08 * visibility) + ')';
+            ctx.fillStyle = 'rgba(195,209,255,' + (halo * visibility).toFixed(3) + ')';
             ctx.arc(point.x, point.y, 4.8, 0, Math.PI * 2);
             ctx.fill();
           }
@@ -311,10 +314,10 @@
     const style = document.createElement('style');
     style.id = 'molly-cosmic-sky-motion';
     style.textContent =
-      '#molly-cosmic-sky{position:fixed!important;inset:0!important;z-index:-2!important;pointer-events:none!important;animation:molly-cosmos-drift 165s ease-in-out infinite alternate}' +
-      'html body::before{transform-origin:center center;animation:molly-constellation-drift 190s ease-in-out infinite alternate}' +
-      '@keyframes molly-cosmos-drift{from{transform:translate3d(-.22vw,.12vh,0) scale(1.006)}to{transform:translate3d(.22vw,-.12vh,0) scale(1.012)}}' +
-      '@keyframes molly-constellation-drift{from{transform:translate3d(-.18vw,.1vh,0) scale(1.004)}to{transform:translate3d(.18vw,-.1vh,0) scale(1.01)}}' +
+      '#molly-cosmic-sky{position:fixed!important;inset:0!important;z-index:-2!important;pointer-events:none!important;animation:molly-cosmos-drift 210s ease-in-out infinite alternate;transform-origin:center center}' +
+      'html body::before{transform-origin:center center;animation:molly-constellation-drift 225s ease-in-out infinite alternate}' +
+      '@keyframes molly-cosmos-drift{from{transform:translate3d(-.18vw,.1vh,0)}to{transform:translate3d(.18vw,-.1vh,0)}}' +
+      '@keyframes molly-constellation-drift{from{transform:translate3d(-.14vw,.08vh,0)}to{transform:translate3d(.14vw,-.08vh,0)}}' +
       '@media(prefers-reduced-motion:reduce){#molly-cosmic-sky,html body::before{animation:none!important;transform:none!important}}';
     document.head.appendChild(style);
 
