@@ -565,3 +565,39 @@ html body [class*="modal-card"] {
   overflow: auto;
   scrollbar-color: #555 #050505;
 }
+
+
+/* Soft distant stars beneath the animated, atlas-style constellation layer. */
+html body::before {
+  z-index: -1 !important;
+  background-image:
+    radial-gradient(1.5px 1.5px at 5% 9%, rgba(246,248,255,.88) 98%, transparent),
+    radial-gradient(1px 1px at 13% 38%, rgba(213,224,255,.72) 98%, transparent),
+    radial-gradient(1.3px 1.3px at 21% 79%, rgba(246,248,255,.78) 98%, transparent),
+    radial-gradient(1px 1px at 32% 18%, rgba(213,224,255,.68) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 43% 57%, rgba(246,248,255,.82) 98%, transparent),
+    radial-gradient(1px 1px at 52% 88%, rgba(213,224,255,.7) 98%, transparent),
+    radial-gradient(1.4px 1.4px at 61% 27%, rgba(246,248,255,.8) 98%, transparent),
+    radial-gradient(1px 1px at 72% 69%, rgba(213,224,255,.7) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 83% 13%, rgba(246,248,255,.84) 98%, transparent),
+    radial-gradient(1px 1px at 94% 47%, rgba(213,224,255,.72) 98%, transparent) !important;
+  background-size: 100% 100% !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  pointer-events: none !important;
+}
+
+#molly-cosmic-sky {
+  display: block !important;
+  visibility: visible !important;
+  opacity: .94 !important;
+  pointer-events: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body::before,
+  #molly-cosmic-sky {
+    animation: none !important;
+    transform: none !important;
+  }
+}
