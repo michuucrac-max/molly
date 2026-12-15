@@ -916,11 +916,17 @@ export async function handleMultiServerInteraction(interaction) {
 
   // Main dashboard shortcut: open this module's own interactive sub-panel.
   if (interaction.isButton() && ["molly_dash_open_community_tools","molly_dash_open_role_management"].includes(interaction.customId)) {
-    if (!interaction.guild || !isAdmin(interaction)) {
-      await interaction.reply({ content: "Necesitás Gestionar servidor para abrir esta configuración.", ephemeral: true });
+    const rolePanel=interaction.customId==="molly_dash_open_role_management";
+    const canManageRoles=interaction.memberPermissions?.has(PermissionFlagsBits.ManageRoles) ||
+      interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) ||
+      interaction.guild?.ownerId===interaction.user.id;
+    if (!interaction.guild || (rolePanel ? !canManageRoles : !isAdmin(interaction))) {
+      await interaction.reply({ content: rolePanel
+        ? "Necesitás Gestionar roles para abrir esta configuración."
+        : "Necesitás Gestionar servidor para abrir esta configuración.", ephemeral: true });
       return true;
     }
-    const page = interaction.customId === "molly_dash_open_role_management" ? "roles" : "anonymous";
+    const page = rolePanel ? "roles" : "anonymous";
     await interaction.reply({ ...panelPayload(interaction.guild.id, page), ephemeral: true });
     return true;
   }
