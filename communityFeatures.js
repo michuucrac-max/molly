@@ -2659,9 +2659,8 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
          const prefixEntries = new Set(["daily","rank","tip","bump-reminder"]);
          const isCommandList = ["commands","commands2","tools"].includes(category) || commandEntries.has(value);
          const usage = getCommandUsage(guildId, value);
-         const description = isCommandList
-           ? "Ejecuciones: " + usage.guild.toLocaleString("es-CO") + " en este servidor · " + usage.total.toLocaleString("es-CO") + " globales"
-           : (category==="commands" || category==="commands2") ? "Administrar disponibilidad de este comando" : "Abrir esta función desde el panel";
+         const description = dashboardOptionHelp(value) ||
+           (isCommandList ? "Comando disponible para esta función del servidor." : "Selecciona para consultar y configurar esta función.");
          const commandLabel = prefixEntries.has(value) ? "m;" + value : "/" + value;
          return { label: (isCommandList ? commandLabel : label).slice(0, 100), value, description: description.slice(0, 100) };
        }))
@@ -2781,6 +2780,19 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
     if(category==="roles"&&target==="self_roles"){
       const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_open_role_management").setLabel("Configurar autorroles y roles permanentes").setStyle(ButtonStyle.Primary));
       return [...categorySelect,targetRow,row];
+    }
+    if(category==="xp"&&target==="rankup"){
+      const enabled=config.rankup?.[guildId]?.enabled===true;
+      const toggleRow=new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("molly_dash_toggle:rankup")
+          .setLabel(enabled?"Pausar sistema de niveles":"Activar sistema de niveles")
+          .setStyle(enabled?ButtonStyle.Danger:ButtonStyle.Success)
+      );
+      const editRow=new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("molly_dash_edit_message:rankup")
+          .setLabel("Editar mensaje de subida de nivel").setStyle(ButtonStyle.Primary)
+      );
+      return [...categorySelect,targetRow,channelRow,toggleRow,editRow];
     }
     if (category === "security" && target === "welcome") {
       // La categoría Seguridad usa un único selector para entrar a cada módulo,
@@ -5021,10 +5033,11 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.reply({content:"Esta opción no pertenece a este panel.",ephemeral:true});
       return true;
     }
-    const destination=group==="roles"?"roles":"security";
+    const destination="security";
+    const selectedTarget=group+":"+selected;
     await interaction.update({
-      embeds:[dashboardEmbed(destination,interaction.guild.id)],
-      components:dashboardRows(interaction.guild.id,destination,destination==="roles"?selected:group+":"+selected)
+      embeds:[dashboardOptionEmbed(destination,interaction.guild.id,selectedTarget)],
+      components:dashboardRows(interaction.guild.id,destination,selectedTarget)
     });
     return true;
   }
@@ -5043,6 +5056,10 @@ export async function handleDashboardInteraction(interaction) {
       return true;
     }
     const category = ["welcome","welcome_mode","welcome_dm","goodbye","boost","logs","welcome_role","goodbye_role","boost_role","giveaway"].includes(target) ? "community" : ["rankup","thoughts","multiplier"].includes(target) ? "xp" : ["verification_roles","tagrole_role","tagrole_disable","activity_roles","interaction_roles","bulk_roles","self_roles"].includes(target) ? "roles" : "security";
+    if(category==="roles"&&!canManageRoleSettings(interaction)){
+      await interaction.reply({content:"Necesitas Gestionar roles para abrir esta sección.",ephemeral:true});
+      return true;
+    }
     await interaction.update({embeds:[dashboardOptionEmbed(category,interaction.guild.id,target)],components:dashboardRows(interaction.guild.id,category,target)});
     return true;
   }
@@ -5413,6 +5430,11 @@ export async function handleDashboardInteraction(interaction) {
     const feature = interaction.customId.split(":")[1];
     if (feature === "revival") config.chatRevival.enabled = !config.chatRevival.enabled;
     if (feature === "bump") config.bump.enabled = !config.bump.enabled;
+    if (feature === "rankup") {
+      config.rankup ||= {};
+      config.rankup[interaction.guild.id] ||= {};
+      config.rankup[interaction.guild.id].enabled = config.rankup[interaction.guild.id].enabled !== true;
+    }
     if (feature === "tagroleDisable") {
       delete config.serverTagRoles[interaction.guild.id];
       saveConfig();
@@ -5441,8 +5463,8 @@ export async function handleDashboardInteraction(interaction) {
     }
     saveConfig();
     if (feature === "verification") await flushCommunityStorage();
-    const activeCategory = feature === "verification" ? "security" : feature === "bump" ? "server" : "general";
-    const target = feature === "verification" ? "verification_channel" : feature === "bump" ? "bump" : "welcome";
+    const activeCategory = feature === "verification" ? "security" : feature === "bump" ? "server" : feature === "rankup" ? "xp" : "general";
+    const target = feature === "verification" ? "verification_channel" : feature === "bump" ? "bump" : feature === "rankup" ? "rankup" : "welcome";
     await interaction.update({ embeds: [dashboardEmbed(activeCategory, interaction.guild.id)], components: dashboardRows(interaction.guild.id, activeCategory, target) });
     return true;
   }
