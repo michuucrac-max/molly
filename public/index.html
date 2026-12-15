@@ -300,7 +300,7 @@ body.molly-diary-open{overflow:hidden}
         <div class="eyebrow"><i></i> Una guía para explorar tu comunidad</div>
         <h1>Tu comunidad.<br><span class="gradient-text">Tu universo.</span></h1>
         <p class="lead">Conocé Molly: un espacio de herramientas para cuidar, organizar y hacer crecer tu comunidad. Todo lo importante está a tu alcance; lo demás puede descubrirse con tiempo.</p>
-        <div class="actions"><a class="btn primary" href="/dashboard">Abrir dashboard <span>↗</span></a><a class="btn secondary" id="molly-invite-button" href="#" hidden>Invitar a Molly</a><a class="btn secondary" href="/help">Documentación</a><a class="btn secondary" href="/donate">Apoyar a Molly ♡</a><a class="btn secondary" href="#funciones">Descubrir funciones</a></div>
+        <div class="actions"><a class="btn primary" href="/dashboard">Abrir dashboard <span>↗</span></a><a class="btn secondary" id="molly-invite-button" href="#" hidden>Invitar a Molly</a><a class="btn secondary" id="molly-user-install-button" href="#" hidden>Añadir a mi cuenta</a><a class="btn secondary" href="/help">Documentación</a><a class="btn secondary" href="/donate">Apoyar a Molly ♡</a><a class="btn secondary" href="#funciones">Descubrir funciones</a></div>
         <div class="hero-note">No todos los mapas muestran el mismo camino.</div>
 <aside class="moon-phase-widget" id="moon-phase-widget" aria-label="Estado estimado de la Luna">
  <span class="moon-phase-orb" id="moon-phase-icon" aria-hidden="true">🌔</span>
@@ -417,6 +417,8 @@ body.molly-diary-open{overflow:hidden}
       const status=await response.json();
       const inviteButton=document.getElementById("molly-invite-button");
       if(inviteButton&&status.inviteUrl){inviteButton.href=status.inviteUrl;inviteButton.hidden=false;}
+      const userInstallButton=document.getElementById("molly-user-install-button");
+      if(userInstallButton&&status.userInstallUrl){userInstallButton.href=status.userInstallUrl;userInstallButton.hidden=false;}
       const online=response.ok&&status.status==="online";
       dot.classList.toggle("online",online);
       title.textContent=online?"Molly está en línea":"Molly está iniciando";
