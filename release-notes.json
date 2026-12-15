@@ -1,4 +1,8 @@
 {
+  "0.43.78": {
+    "title": "Comunidad y roles vuelven a su lugar",
+    "description": "• Se recupera el selector de categorías persistente del dashboard de Discord y la navegación entre secciones funcionales.\n• Comunidad vuelve a reunir bienvenida, despedida, boosts, registros, alianzas, formularios, invitaciones y sorteos.\n• Se retiran los inexistentes roles de bienvenida y despedida. Autoroles permite asignar hasta cinco roles al entrar; CAPTCHA conserva solo los roles de su verificación.\n• El rol personalizable de boost ahora se asigna realmente a quien empieza a impulsar el servidor.\n• El dashboard muestra comandos Slash individuales relacionados y sus estadísticas de uso, sin convertirlos en subcomandos de /dashboard."
+  },
   "0.43.74": {
     "title": "Una pista entre las páginas",
     "description": "• /apply ahora es un único comando sin subcomandos: abre un dashboard privado para crear, seleccionar, configurar, editar, publicar, revisar y eliminar formularios.\n• /configure mantiene agrupadas las secciones administrativas y sus controles interactivos.\n\nUna pista: «Hubo templos que guardaron mi nombre y hogares que dejaron ofrendas a mi paso. Después, alguien quiso borrar hasta el recuerdo de mi existencia. Hoy solo quedan huellas donde la luna toca el bosque. ¿Quién soy?»"
