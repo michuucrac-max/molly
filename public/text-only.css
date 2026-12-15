@@ -47,10 +47,10 @@ html body::before {
   z-index: -1 !important;
   display: block !important;
   pointer-events: none !important;
-  opacity: .86 !important;
+  opacity: .96 !important;
   background-color: transparent !important;
   background-image:
-    url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%201600%20900'%3E%0A%3Cg%20fill%3D'none'%20stroke%3D'%238791b4'%20stroke-width%3D'1.15'%20stroke-opacity%3D'.28'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%0A%3Cpath%20d%3D'M120%20180%20L205%20240%20L300%20215%20L390%20290%20L485%20365%20L565%20330%20L650%20385'%2F%3E%0A%3Cpath%20d%3D'M205%20240%20L230%20125%20L315%2075%20L405%20110%20L390%20290'%2F%3E%0A%3Cpath%20d%3D'M825%20170%20L925%20215%20L1015%20185%20L1100%20265%20L1155%20365%20L1245%20330'%2F%3E%0A%3Cpath%20d%3D'M925%20215%20L960%2095%20L1055%2065%20L1130%20120%20L1100%20265'%2F%3E%0A%3Cpath%20d%3D'M1260%20580%20L1350%20525%20L1440%20565%20L1510%20500%20L1550%20420'%2F%3E%0A%3Cpath%20d%3D'M1260%20580%20L1325%20680%20L1435%20730%20L1510%20665%20L1440%20565'%2F%3E%0A%3Cpath%20d%3D'M580%20660%20L675%20600%20L760%20655%20L850%20610%20L930%20680'%2F%3E%0A%3Cpath%20d%3D'M675%20600%20L720%20500%20L810%20470%20L850%20610'%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20fill%3D'%23e8eaff'%3E%0A%3Ccircle%20cx%3D'120'%20cy%3D'180'%20r%3D'2.7'%2F%3E%3Ccircle%20cx%3D'205'%20cy%3D'240'%20r%3D'2.2'%2F%3E%3Ccircle%20cx%3D'300'%20cy%3D'215'%20r%3D'2.2'%2F%3E%3Ccircle%20cx%3D'390'%20cy%3D'290'%20r%3D'2.5'%2F%3E%3Ccircle%20cx%3D'485'%20cy%3D'365'%20r%3D'2.3'%2F%3E%3Ccircle%20cx%3D'565'%20cy%3D'330'%20r%3D'2.1'%2F%3E%3Ccircle%20cx%3D'650'%20cy%3D'385'%20r%3D'2.4'%2F%3E%0A%3Ccircle%20cx%3D'230'%20cy%3D'125'%20r%3D'2.1'%2F%3E%3Ccircle%20cx%3D'315'%20cy%3D'75'%20r%3D'2.5'%2F%3E%3Ccircle%20cx%3D'405'%20cy%3D'110'%20r%3D'2.1'%2F%3E%0A%3Ccircle%20cx%3D'825'%20cy%3D'170'%20r%3D'2.3'%2F%3E%3Ccircle%20cx%3D'925'%20cy%3D'215'%20r%3D'2.4'%2F%3E%3Ccircle%20cx%3D'1015'%20cy%3D'185'%20r%3D'2.2'%2F%3E%3Ccircle%20cx%3D'1100'%20cy%3D'265'%20r%3D'2.6'%2F%3E%3Ccircle%20cx%3D'1155'%20cy%3D'365'%20r%3D'2.3'%2F%3E%3Ccircle%20cx%3D'1245'%20cy%3D'330'%20r%3D'2.1'%2F%3E%0A%3Ccircle%20cx%3D'960'%20cy%3D'95'%20r%3D'2.1'%2F%3E%3Ccircle%20cx%3D'1055'%20cy%3D'65'%20r%3D'2.4'%2F%3E%3Ccircle%20cx%3D'1130'%20cy%3D'120'%20r%3D'2.2'%2F%3E%0A%3Ccircle%20cx%3D'1260'%20cy%3D'580'%20r%3D'2.2'%2F%3E%3Ccircle%20cx%3D'1350'%20cy%3D'525'%20r%3D'2.6'%2F%3E%3Ccircle%20cx%3D'1440'%20cy%3D'565'%20r%3D'2.3'%2F%3E%3Ccircle%20cx%3D'1510'%20cy%3D'500'%20r%3D'2.4'%2F%3E%3Ccircle%20cx%3D'1550'%20cy%3D'420'%20r%3D'2.2'%2F%3E%0A%3Ccircle%20cx%3D'1325'%20cy%3D'680'%20r%3D'2.1'%2F%3E%3Ccircle%20cx%3D'1435'%20cy%3D'730'%20r%3D'2.6'%2F%3E%3Ccircle%20cx%3D'1510'%20cy%3D'665'%20r%3D'2.2'%2F%3E%0A%3Ccircle%20cx%3D'580'%20cy%3D'660'%20r%3D'2.4'%2F%3E%3Ccircle%20cx%3D'675'%20cy%3D'600'%20r%3D'2.3'%2F%3E%3Ccircle%20cx%3D'760'%20cy%3D'655'%20r%3D'2.1'%2F%3E%3Ccircle%20cx%3D'850'%20cy%3D'610'%20r%3D'2.5'%2F%3E%3Ccircle%20cx%3D'930'%20cy%3D'680'%20r%3D'2.2'%2F%3E%0A%3Ccircle%20cx%3D'720'%20cy%3D'500'%20r%3D'2.2'%2F%3E%3Ccircle%20cx%3D'810'%20cy%3D'470'%20r%3D'2.4'%2F%3E%0A%3C%2Fg%3E%3C%2Fsvg%3E"),
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%201600%20900'%3E%0A%3Cg%20fill%3D'none'%20stroke%3D'%238791b4'%20stroke-width%3D'1.15'%20stroke-opacity%3D'.40'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%0A%3Cpath%20d%3D'M120%20180%20L205%20240%20L300%20215%20L390%20290%20L485%20365%20L565%20330%20L650%20385'%2F%3E%0A%3Cpath%20d%3D'M205%20240%20L230%20125%20L315%2075%20L405%20110%20L390%20290'%2F%3E%0A%3Cpath%20d%3D'M825%20170%20L925%20215%20L1015%20185%20L1100%20265%20L1155%20365%20L1245%20330'%2F%3E%0A%3Cpath%20d%3D'M925%20215%20L960%2095%20L1055%2065%20L1130%20120%20L1100%20265'%2F%3E%0A%3Cpath%20d%3D'M1260%20580%20L1350%20525%20L1440%20565%20L1510%20500%20L1550%20420'%2F%3E%0A%3Cpath%20d%3D'M1260%20580%20L1325%20680%20L1435%20730%20L1510%20665%20L1440%20565'%2F%3E%0A%3Cpath%20d%3D'M580%20660%20L675%20600%20L760%20655%20L850%20610%20L930%20680'%2F%3E%0A%3Cpath%20d%3D'M675%20600%20L720%20500%20L810%20470%20L850%20610'%2F%3E%0A%3C%2Fg%3E%0A%3Cg%20fill%3D'%23e8eaff'%3E%0A%3Ccircle%20cx%3D'120'%20cy%3D'180'%20r%3D'2.7'%2F%3E%3Ccircle%20cx%3D'205'%20cy%3D'240'%20r%3D'2.2'%2F%3E%3Ccircle%20cx%3D'300'%20cy%3D'215'%20r%3D'2.2'%2F%3E%3Ccircle%20cx%3D'390'%20cy%3D'290'%20r%3D'2.5'%2F%3E%3Ccircle%20cx%3D'485'%20cy%3D'365'%20r%3D'2.3'%2F%3E%3Ccircle%20cx%3D'565'%20cy%3D'330'%20r%3D'2.1'%2F%3E%3Ccircle%20cx%3D'650'%20cy%3D'385'%20r%3D'2.4'%2F%3E%0A%3Ccircle%20cx%3D'230'%20cy%3D'125'%20r%3D'2.1'%2F%3E%3Ccircle%20cx%3D'315'%20cy%3D'75'%20r%3D'2.5'%2F%3E%3Ccircle%20cx%3D'405'%20cy%3D'110'%20r%3D'2.1'%2F%3E%0A%3Ccircle%20cx%3D'825'%20cy%3D'170'%20r%3D'2.3'%2F%3E%3Ccircle%20cx%3D'925'%20cy%3D'215'%20r%3D'2.4'%2F%3E%3Ccircle%20cx%3D'1015'%20cy%3D'185'%20r%3D'2.2'%2F%3E%3Ccircle%20cx%3D'1100'%20cy%3D'265'%20r%3D'2.6'%2F%3E%3Ccircle%20cx%3D'1155'%20cy%3D'365'%20r%3D'2.3'%2F%3E%3Ccircle%20cx%3D'1245'%20cy%3D'330'%20r%3D'2.1'%2F%3E%0A%3Ccircle%20cx%3D'960'%20cy%3D'95'%20r%3D'2.1'%2F%3E%3Ccircle%20cx%3D'1055'%20cy%3D'65'%20r%3D'2.4'%2F%3E%3Ccircle%20cx%3D'1130'%20cy%3D'120'%20r%3D'2.2'%2F%3E%0A%3Ccircle%20cx%3D'1260'%20cy%3D'580'%20r%3D'2.2'%2F%3E%3Ccircle%20cx%3D'1350'%20cy%3D'525'%20r%3D'2.6'%2F%3E%3Ccircle%20cx%3D'1440'%20cy%3D'565'%20r%3D'2.3'%2F%3E%3Ccircle%20cx%3D'1510'%20cy%3D'500'%20r%3D'2.4'%2F%3E%3Ccircle%20cx%3D'1550'%20cy%3D'420'%20r%3D'2.2'%2F%3E%0A%3Ccircle%20cx%3D'1325'%20cy%3D'680'%20r%3D'2.1'%2F%3E%3Ccircle%20cx%3D'1435'%20cy%3D'730'%20r%3D'2.6'%2F%3E%3Ccircle%20cx%3D'1510'%20cy%3D'665'%20r%3D'2.2'%2F%3E%0A%3Ccircle%20cx%3D'580'%20cy%3D'660'%20r%3D'2.4'%2F%3E%3Ccircle%20cx%3D'675'%20cy%3D'600'%20r%3D'2.3'%2F%3E%3Ccircle%20cx%3D'760'%20cy%3D'655'%20r%3D'2.1'%2F%3E%3Ccircle%20cx%3D'850'%20cy%3D'610'%20r%3D'2.5'%2F%3E%3Ccircle%20cx%3D'930'%20cy%3D'680'%20r%3D'2.2'%2F%3E%0A%3Ccircle%20cx%3D'720'%20cy%3D'500'%20r%3D'2.2'%2F%3E%3Ccircle%20cx%3D'810'%20cy%3D'470'%20r%3D'2.4'%2F%3E%0A%3C%2Fg%3E%3C%2Fsvg%3E"),
     radial-gradient(1.4px 1.4px at 8% 12%, rgba(245,247,255,.85) 98%, transparent),
     radial-gradient(1px 1px at 18% 72%, rgba(220,228,255,.72) 98%, transparent),
     radial-gradient(1.6px 1.6px at 29% 42%, rgba(245,247,255,.75) 98%, transparent),
@@ -322,3 +322,171 @@ html body #server-modal {
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Molly cosmic minimal: final override for page-specific and inline component skins. */
+:root,
+html,
+html[data-theme="light"],
+html[data-theme="dark"] {
+  color-scheme: dark !important;
+  --bg: #000000 !important;
+  --panel: transparent !important;
+  --panel2: transparent !important;
+  --glass: transparent !important;
+  --line: transparent !important;
+  --shadow: none !important;
+  --ink: #f2f3fa !important;
+  --text: #f2f3fa !important;
+  --muted: #aeb4c6 !important;
+  --accent: #d8def8 !important;
+  --accent2: #c4cbe8 !important;
+  --pink: #d8def8 !important;
+  --purple: #c4cbe8 !important;
+  --violet: #aeb9e4 !important;
+  background: #000000 !important;
+  background-color: #000000 !important;
+  background-image: none !important;
+}
+
+html,
+html body {
+  min-height: 100%;
+  background: #000000 !important;
+  background-color: #000000 !important;
+  background-image: none !important;
+}
+
+html body {
+  color: #f2f3fa !important;
+  isolation: isolate !important;
+}
+
+/* Keep only the black sky and the constellation map behind the whole site. */
+html body::before {
+  content: "" !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: -1 !important;
+  display: block !important;
+  pointer-events: none !important;
+  opacity: .96 !important;
+  background-color: transparent !important;
+  background-image:
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%201600%20900'%3E%3Cg%20fill%3D'none'%20stroke%3D'%2395a1d0'%20stroke-width%3D'1.2'%20stroke-opacity%3D'.42'%20stroke-linecap%3D'round'%3E%3Cpath%20d%3D'M90%20220%20L180%20150%20L280%20195%20L365%20115%20L470%20155%20L555%20245%20L660%20205'%2F%3E%3Cpath%20d%3D'M180%20150%20L205%2055%20L300%2045%20L365%20115'%2F%3E%3Cpath%20d%3D'M800%20125%20L895%20190%20L1000%20145%20L1100%20215%20L1190%20155%20L1290%20215'%2F%3E%3Cpath%20d%3D'M895%20190%20L920%2090%20L1025%2055%20L1100%20215'%2F%3E%3Cpath%20d%3D'M210%20635%20L300%20570%20L390%20615%20L490%20535%20L590%20610%20L700%20565'%2F%3E%3Cpath%20d%3D'M300%20570%20L325%20465%20L425%20420%20L490%20535'%2F%3E%3Cpath%20d%3D'M900%20645%20L995%20570%20L1090%20615%20L1190%20535%20L1290%20600%20L1400%20545%20L1510%20605'%2F%3E%3Cpath%20d%3D'M1090%20615%20L1115%20505%20L1210%20465%20L1290%20600'%2F%3E%3C/g%3E%3Cg%20fill%3D'%23eef1ff'%3E%3Ccircle%20cx%3D'90'%20cy%3D'220'%20r%3D'2.8'/%3E%3Ccircle%20cx%3D'180'%20cy%3D'150'%20r%3D'2.5'/%3E%3Ccircle%20cx%3D'280'%20cy%3D'195'%20r%3D'2.3'/%3E%3Ccircle%20cx%3D'365'%20cy%3D'115'%20r%3D'2.8'/%3E%3Ccircle%20cx%3D'470'%20cy%3D'155'%20r%3D'2.3'/%3E%3Ccircle%20cx%3D'555'%20cy%3D'245'%20r%3D'2.6'/%3E%3Ccircle%20cx%3D'660'%20cy%3D'205'%20r%3D'2.3'/%3E%3Ccircle%20cx%3D'205'%20cy%3D'55'%20r%3D'2.4'/%3E%3Ccircle%20cx%3D'300'%20cy%3D'45'%20r%3D'2.5'/%3E%3Ccircle%20cx%3D'800'%20cy%3D'125'%20r%3D'2.6'/%3E%3Ccircle%20cx%3D'895'%20cy%3D'190'%20r%3D'2.6'/%3E%3Ccircle%20cx%3D'1000'%20cy%3D'145'%20r%3D'2.4'/%3E%3Ccircle%20cx%3D'1100'%20cy%3D'215'%20r%3D'2.8'/%3E%3Ccircle%20cx%3D'1190'%20cy%3D'155'%20r%3D'2.4'/%3E%3Ccircle%20cx%3D'1290'%20cy%3D'215'%20r%3D%272.6%27/%3E%3Ccircle%20cx%3D'920'%20cy%3D'90'%20r%3D'2.3'/%3E%3Ccircle%20cx%3D'1025'%20cy%3D'55'%20r%3D'2.6'/%3E%3Ccircle%20cx%3D'210'%20cy%3D'635'%20r%3D'2.5'/%3E%3Ccircle%20cx%3D'300'%20cy%3D'570'%20r%3D'2.5'/%3E%3Ccircle%20cx%3D'390'%20cy%3D'615'%20r%3D'2.4'/%3E%3Ccircle%20cx%3D'490'%20cy%3D'535'%20r%3D'2.7'/%3E%3Ccircle%20cx%3D'590'%20cy%3D'610'%20r%3D'2.4'/%3E%3Ccircle%20cx%3D'700'%20cy%3D'565'%20r%3D'2.5'/%3E%3Ccircle%20cx%3D'325'%20cy%3D'465'%20r%3D'2.3'/%3E%3Ccircle%20cx%3D'425'%20cy%3D'420'%20r%3D'2.5'/%3E%3Ccircle%20cx%3D'900'%20cy%3D'645'%20r%3D'2.5'/%3E%3Ccircle%20cx%3D'995'%20cy%3D'570'%20r%3D'2.4'/%3E%3Ccircle%20cx%3D'1090'%20cy%3D'615'%20r%3D'2.6'/%3E%3Ccircle%20cx%3D'1190'%20cy%3D'535'%20r%3D'2.7'/%3E%3Ccircle%20cx%3D'1290'%20cy%3D'600'%20r%3D'2.4'/%3E%3Ccircle%20cx%3D'1400'%20cy%3D'545'%20r%3D'2.6'/%3E%3Ccircle%20cx%3D'1510'%20cy%3D'605'%20r%3D'2.7'/%3E%3Ccircle%20cx%3D'1115'%20cy%3D'505'%20r%3D'2.4'/%3E%3Ccircle%20cx%3D'1210'%20cy%3D'465'%20r%3D'2.5'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(1.5px 1.5px at 7% 13%, #f4f6ff 98%, transparent),
+    radial-gradient(1px 1px at 14% 84%, #dce3ff 98%, transparent),
+    radial-gradient(1.5px 1.5px at 24% 47%, #f4f6ff 98%, transparent),
+    radial-gradient(1px 1px at 34% 25%, #dce3ff 98%, transparent),
+    radial-gradient(1.5px 1.5px at 44% 76%, #f4f6ff 98%, transparent),
+    radial-gradient(1px 1px at 53% 11%, #dce3ff 98%, transparent),
+    radial-gradient(1.5px 1.5px at 62% 43%, #f4f6ff 98%, transparent),
+    radial-gradient(1px 1px at 73% 88%, #dce3ff 98%, transparent),
+    radial-gradient(1.5px 1.5px at 82% 29%, #f4f6ff 98%, transparent),
+    radial-gradient(1px 1px at 94% 72%, #dce3ff 98%, transparent) !important;
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* Remove every decorative surface, including classes that older pages invented locally. */
+html body * {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: transparent !important;
+}
+
+/* Decorative pseudo-elements must not recreate a card, pill or colored button. */
+html body *::before,
+html body *::after {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+/* Buttons and button-like links keep only their readable, clickable labels. */
+html body button,
+html body input[type="button"],
+html body input[type="submit"],
+html body input[type="reset"],
+html body .btn,
+html body .button,
+html body .nav-cta,
+html body a[class*="button"],
+html body a[class*="btn"],
+html body a[role="button"],
+html body [role="button"],
+html body summary[role="button"] {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: inherit !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+html body button:hover,
+html body input[type="button"]:hover,
+html body input[type="submit"]:hover,
+html body input[type="reset"]:hover,
+html body .btn:hover,
+html body .button:hover,
+html body .nav-cta:hover,
+html body a[role="button"]:hover,
+html body [role="button"]:hover {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  opacity: .76 !important;
+  text-decoration: underline !important;
+  transform: none !important;
+}
+
+/* Neutralize gradient lettering so no text disappears on a flat black canvas. */
+html body .gradient,
+html body .gradient-text,
+html body [class*="gradient-text"],
+html body .brand,
+html body .brand span {
+  background: none !important;
+  background-image: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  -webkit-text-fill-color: #f2f3fa !important;
+  color: #f2f3fa !important;
+  text-shadow: none !important;
+}
+
+/* Keep modal scrims dark while their dialog contents remain unboxed. */
+html body #molly-cookie-backdrop,
+html body #molly-release-backdrop,
+html body #server-modal,
+html body .connections-modal {
+  background: rgba(0,0,0,.82) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Retain clear keyboard focus without restoring button shapes. */
+html body button:focus-visible,
+html body input:focus-visible,
+html body a:focus-visible,
+html body [role="button"]:focus-visible {
+  outline: 1px dotted currentColor !important;
+  outline-offset: 4px !important;
+}
+
