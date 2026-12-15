@@ -2827,6 +2827,17 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
         ]);
       return [...categorySelect,targetRow,new ActionRowBuilder().addComponents(eventMenu)];
     }
+    if(category==="roles"&&target==="event_roles"){
+      const eventMenu=new StringSelectMenuBuilder()
+        .setCustomId("molly_dash_event_role_kind")
+        .setPlaceholder("Selecciona el evento cuyo rol quieres configurar")
+        .addOptions([
+          {label:"Rol de bienvenida",value:"welcome_role",description:"Se menciona cuando entra un miembro"},
+          {label:"Rol de despedida",value:"goodbye_role",description:"Se menciona cuando sale un miembro"},
+          {label:"Rol de boost",value:"boost_role",description:"Se menciona en los avisos de boost"}
+        ]);
+      return [...categorySelect,targetRow,new ActionRowBuilder().addComponents(eventMenu)];
+    }
     if(category==="roles"&&target==="tagrole_role"){
       const row=new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_role:tagrole").setPlaceholder("Selecciona el rol que se asignará por etiqueta"));
       return [...categorySelect,targetRow,row];
@@ -5204,6 +5215,22 @@ export async function handleDashboardInteraction(interaction) {
     });
     return true;
   }
+  if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_event_role_kind") {
+    if(!interaction.guild||!canManageRoleSettings(interaction)){
+      await interaction.reply({content:"Necesitas Gestionar roles para administrar los roles de eventos.",ephemeral:true});
+      return true;
+    }
+    const target=interaction.values[0];
+    if(!["welcome_role","goodbye_role","boost_role"].includes(target)){
+      await interaction.reply({content:"Selecciona un tipo de rol de evento válido.",ephemeral:true});
+      return true;
+    }
+    await interaction.update({
+      embeds:[dashboardOptionEmbed("roles",interaction.guild.id,target)],
+      components:dashboardRows(interaction.guild.id,"roles",target)
+    });
+    return true;
+  }
   if (interaction.isRoleSelectMenu() && interaction.customId.startsWith("molly_dash_event_role:")) {
     if(!interaction.guild||!canManageRoleSettings(interaction)){
       await interaction.reply({content:"Necesitas Gestionar roles para administrar los roles de eventos.",ephemeral:true});
@@ -5224,7 +5251,7 @@ export async function handleDashboardInteraction(interaction) {
     if(!key){await interaction.reply({content:"Selector de rol no válido.",ephemeral:true});return true;}
     guildSettings("guildEvents",interaction.guild.id)[key]=roleId;saveConfig();
     await flushCommunityStorage();
-    await interaction.update({embeds:[dashboardOptionEmbed("roles",interaction.guild.id,"event_roles")],components:dashboardRows(interaction.guild.id,"roles","event_roles")});
+    await interaction.update({embeds:[dashboardOptionEmbed("roles",interaction.guild.id,target)],components:dashboardRows(interaction.guild.id,"roles",target)});
     await interaction.followUp({content:"Rol de evento guardado correctamente.",ephemeral:true}).catch(()=>{});
     return true;
   }
