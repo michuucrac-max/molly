@@ -176,7 +176,8 @@ export async function handleServerToolsMessage(message) {
     await message.react("❌").catch(() => {});
     await message.reply("Ese no era el número correcto. Sigue siendo " + expected + ".").catch(() => {});
   }
-  return true;
+  // Let community activity and per-server XP continue processing this message.
+  return false;
 }
 export async function handleServerToolsMemberAdd(member){refresh(member.guild).catch(()=>{});let communityWelcome=false;try{const community=(isDatabaseReady()?await getStoredJson("community-config.json",null):null)??loadLocal();communityWelcome=Boolean(community.guildEvents?.[member.guild.id]?.welcomeChannelId || ["private","both"].includes(community.guildEvents?.[member.guild.id]?.welcomeMode));}catch{}if(communityWelcome)return;const w=cfg(member.guild.id).automessages.welcome;if(!w)return;const ch=await member.guild.channels.fetch(w.channelId).catch(()=>null);if(!ch?.isTextBased())return;const rep=s=>String(s||"").replaceAll("{user}","<@"+member.id+">").replaceAll("{username}",member.user.username).replaceAll("{server}",member.guild.name).replaceAll("{members}",String(member.guild.memberCount));const payload={content:rep(w.message),allowedMentions:{users:[member.id]}};if(w.title||w.description||w.image){const e=new EmbedBuilder().setColor(/^[0-9a-f]{6}$/i.test(w.color)?parseInt(w.color,16):0xE8A8D8);if(w.title)e.setTitle(rep(w.title));e.setDescription(rep(w.description||w.message));if(w.image)e.setImage(w.image);payload.embeds=[e];}await ch.send(payload).catch(()=>{});}
 export async function handleServerToolsMemberRemove(member){await refresh(member.guild).catch(()=>{});}
