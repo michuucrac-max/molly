@@ -515,7 +515,7 @@ export async function deleteApplicationForm(client,guildId,formId){
 
 export function getWebApplicationSettings(guildId,formId) {
  const d=guildData(String(guildId)),app=formId?getApplication(String(guildId),formId):d.application;if(!app)return null;
- return {id:app.id,title:safe(app.title,180),description:safe(app.description,900),questions:app.questions.map(q=>safe(q,1000)),channelId:app.channelId||"",responseChannelId:app.responseChannelId||"",mode:["discord","web","both"].includes(app.mode)?app.mode:"both",enabled:Boolean(app.enabled),createdBy:app.createdBy||null,createdAt:app.createdAt,lastActivityAt:app.lastActivityAt};
+ return {id:app.id,title:safe(app.title,180),description:safe(app.description,900),questions:app.questions.map(q=>safe(q,1000)),channelId:app.channelId||"",responseChannelId:app.responseChannelId||"",mode:["discord","web","both"].includes(app.mode)?app.mode:"both",expirationHours:normalizeFormExpirationHours(app.expirationHours),enabled:Boolean(app.enabled),createdBy:app.createdBy||null,createdAt:app.createdAt,lastActivityAt:app.lastActivityAt};
 }
 export function listWebApplicationForms(guildId){return guildData(String(guildId)).applications.map(app=>getWebApplicationSettings(guildId,app.id));}
 export function createWebApplicationForm(guildId,creatorId){const d=guildData(String(guildId));if(d.applications.length>=20)throw new Error("Cada servidor puede tener hasta 20 formularios activos.");const app=blankApplication(null,String(creatorId));d.applications.push(app);d.application=app;d.activeApplicationId=app.id;save();return getWebApplicationSettings(guildId,app.id);}
@@ -530,6 +530,7 @@ export function updateWebApplicationForm(guildId, patch = {},formId) {
  if(patch.channelId!==undefined)app.channelId=patch.channelId?String(patch.channelId):null;
  if(patch.responseChannelId!==undefined)app.responseChannelId=patch.responseChannelId?String(patch.responseChannelId):null;
  if(patch.mode!==undefined){if(!["discord","web","both"].includes(patch.mode))throw new Error("Seleccioná un método de respuesta válido.");app.mode=patch.mode;}
+ if(patch.expirationHours!==undefined){const hours=Number(patch.expirationHours);if(!Number.isInteger(hours)||hours<MIN_FORM_EXPIRATION_HOURS||hours>MAX_FORM_EXPIRATION_HOURS)throw new Error("La caducidad debe estar entre 1 y 240 horas.");app.expirationHours=hours;}
  if(patch.enabled!==undefined)app.enabled=Boolean(patch.enabled);
  else if(app.questions.length)app.enabled=true;
  touchApplication(app);save();
