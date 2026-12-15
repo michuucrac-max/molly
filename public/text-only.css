@@ -891,3 +891,21 @@ html body main :is(.molly-enter.molly-enter-visible, .reveal.visible) {
     border-radius: 10px !important;
   }
 }
+
+/* Mantener las superficies estables también al pasar el cursor. */
+html body main :is(
+  section, article, aside, .card, .panel, .tile, .feature, .stat-card,
+  .category-card, .server-card, .info-card, .molly-page-info, .molly-info-card,
+  .settings-group, .profile-editor, .post, .command, .mini, .section,
+  .section-card, .widget, .chart-wrap, .guild-card, .server-tile,
+  .overview-card, .directory-card, .status-panel, .race-panel,
+  .connection-card, .race-slot, .race-roll-results
+):is(:hover, :focus, :active) {
+  background-color: var(--panel, rgba(20, 17, 27, .82)) !important;
+  background-image: none !important;
+  border-color: var(--line, rgba(255,255,255,.12)) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  transform: none !important;
+  filter: none !important;
+}
