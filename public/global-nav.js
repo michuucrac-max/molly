@@ -14,6 +14,7 @@
       ".molly-global-nav{width:min(1220px,100%);min-height:72px;margin:auto;padding:9px 18px;display:flex;align-items:center;gap:18px;position:relative;z-index:1001}",
       ".molly-global-brand{flex:0 0 auto;font-weight:950;font-size:1.18rem;letter-spacing:-.04em;color:#ff9ed2;text-decoration:none;white-space:nowrap}",
       ".molly-global-links{display:flex;align-items:center;justify-content:center;gap:6px;margin-left:auto}",
+      ".molly-global-links>a[hidden]{display:none!important}",
       ".molly-global-links>a,.molly-nav-trigger{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 8px;border:0;border-radius:0;background:transparent;color:#f2f3fa;text-decoration:none;font:inherit;font-size:.88rem;font-weight:750;white-space:nowrap;cursor:pointer;transition:opacity .18s,text-decoration-color .18s}",
       ".molly-global-links>a:hover,.molly-nav-trigger:hover{background:transparent!important;border:0!important;box-shadow:none!important;transform:none!important;opacity:.76;text-decoration:underline}",
       ".molly-global-links>a[aria-current=page],.molly-nav-group.is-active>.molly-nav-trigger{background:transparent!important;border:0!important;color:#ffffff;text-decoration:underline}",
@@ -60,11 +61,11 @@
     '<nav class="molly-global-nav" aria-label="Navegación principal">',
       '<a class="molly-global-brand" href="/" aria-label="Molly, página principal">♡ Molly</a>',
       '<div class="molly-global-links">',
-        '<a href="/dashboard">Dashboard</a>',
-        '<a href="/servers">Servidores</a>',
-        '<a href="/help">Documentación</a>',
-        '<a href="/privacy">Privacidad</a>',
-        '<a href="/#novedades" id="molly-open-news">Novedades</a>',
+        '<a href="/" data-section="home">Inicio</a>',
+        '<a href="/dashboard" data-section="dashboard">Dashboard</a>',
+        '<a href="/servers" data-section="servers">Servidores</a>',
+        '<a href="/help" data-section="help">Documentación</a>',
+        '<a href="/privacy" data-section="privacy">Privacidad</a>',
       '</div>',
       '<div class="molly-profile">',
         '<button class="molly-profile-trigger" id="molly-profile-trigger" type="button" aria-expanded="false" aria-controls="molly-profile-menu">',
@@ -95,13 +96,16 @@
 
   const currentPath = location.pathname.replace(/\/$/, "") || "/";
   const activeSection = currentPath === "/" ? "home"
+    : currentPath.startsWith("/dashboard") ? "dashboard"
     : currentPath.startsWith("/servers") ? "servers"
     : currentPath.startsWith("/bots") ? "bots"
     : currentPath.startsWith("/help") ? "help"
-    : currentPath.startsWith("/terms") ? "terms"
-    : currentPath.startsWith("/privacy") ? "privacy" : "";
+    : currentPath.startsWith("/privacy") || currentPath.startsWith("/terms") ? "privacy" : "";
   const activeLink = header.querySelector('.molly-global-links a[data-section="' + activeSection + '"]');
-  if (activeLink) activeLink.setAttribute("aria-current", "page");
+  if (activeLink) {
+    activeLink.hidden = true;
+    activeLink.removeAttribute("aria-current");
+  }
   if (activeSection === "home") header.querySelector(".molly-global-brand")?.setAttribute("aria-current", "page");
 
   const dropdowns = [
