@@ -44,7 +44,13 @@ const cmd=new SlashCommandBuilder().setName("mod")
 .addSubcommand(s=>s.setName("case").setDescription("View a moderation case.").addIntegerOption(o=>o.setName("number").setDescription("Case number").setMinValue(1).setRequired(true)))
 .addSubcommand(s=>s.setName("panel").setDescription("Open the interactive moderation panel."))
 .addSubcommand(s=>s.setName("automod").setDescription("Open automatic moderation, anti-raid and protection settings."));
-export const moderationSlashCommands=[cmd.toJSON()];
+export const moderationSlashCommands=[
+ cmd.toJSON(),
+ new SlashCommandBuilder().setName("automod")
+  .setDescription("Abre los controles de AutoMod y protección automática del servidor.")
+  .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+  .toJSON()
+];
 
 export const purgeSlashCommands = [
  new SlashCommandBuilder().setName("purge").setDescription("Limpia una cantidad de mensajes recientes del canal actual.")
@@ -400,10 +406,11 @@ export async function executeModerationDashboardAction(guild, actorId, action, i
 
 export async function handleModerationSlash(i){
  const standalonePurge=i.isChatInputCommand()&&["purge","purgeall"].includes(i.commandName);
- if(!i.isChatInputCommand()||(i.commandName!=="mod"&&!standalonePurge))return false;
+ const standaloneAutoMod=i.isChatInputCommand()&&i.commandName==="automod";
+ if(!i.isChatInputCommand()||(i.commandName!=="mod"&&!standalonePurge&&!standaloneAutoMod))return false;
  if(!i.guild){await i.reply({content:"Este comando solo funciona dentro de un servidor.",flags: MessageFlags.Ephemeral});return true;}
  await ensureModerationStore();
- const sub=standalonePurge?i.commandName:i.options.getSubcommand(),permission=requiredPerm[sub];
+ const sub=standalonePurge?i.commandName:standaloneAutoMod?"automod":i.options.getSubcommand(),permission=requiredPerm[sub];
  if(!permission||!has(i,permission)){await i.reply({content:"No tienes el permiso de Discord necesario para esta acción.",flags: MessageFlags.Ephemeral});return true;}
  const d=dataFor(i.guild.id);
  if(sub==="panel"){const auto=getAutoModerationDashboardSettings(i.guild.id);await i.reply({embeds:[securityPanelEmbed(i.guild,d,"actions",auto)],components:securityPanelRows(i.guild.id,i.user.id,"actions",auto),flags: MessageFlags.Ephemeral});return true;}
