@@ -266,10 +266,10 @@ function panelPayload(guildId, page = "anonymous") {
         .setStyle(museum.enabled ? ButtonStyle.Danger : ButtonStyle.Success)
     ));
   } else if (page === "roles") {
-    description = "**Autoroles y roles permanentes**\nAutoroles: " + data.roles.autoRoleIds.length +
+    description = "**Autoroles y roles permanentes**\nAutoroles asignados al entrar: " + data.roles.autoRoleIds.length +
       "\nRoles permanentes: " + data.roles.persistentRoleIds.length +
       "\nRestauración automática: **" + (data.roles.persistentEnabled ? "Activada" : "Desactivada") + "**" +
-      "\n\nLos roles permanentes se guardan al salir y se restauran al volver a entrar. Para asignaciones manuales también puedes usar m;roles add o m;roles remove.";
+      "\n\nLos autoroles se asignan automáticamente cuando una persona entra al servidor (puedes elegir varios, hasta cinco). Los roles permanentes se guardan al salir y se restauran al volver a entrar. Para asignaciones manuales también puedes usar m;roles add o m;roles remove.";
     rows.push(new ActionRowBuilder().addComponents(
       new RoleSelectMenuBuilder().setCustomId("molly_tools_roles_auto")
         .setPlaceholder("Elegí hasta 5 autoroles").setMinValues(0).setMaxValues(5)
