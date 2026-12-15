@@ -490,3 +490,78 @@ html body [role="button"]:focus-visible {
   outline-offset: 4px !important;
 }
 
+
+
+/* Opaque black surfaces are reserved for the diary and modal windows. */
+html body #molly-diary-backdrop,
+html body #molly-cookie-backdrop,
+html body #molly-release-backdrop,
+html body #server-modal,
+html body .connections-modal {
+  background: rgba(0,0,0,.94) !important;
+  background-color: rgba(0,0,0,.94) !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html body #molly-diary-card,
+html body #molly-diary-paper,
+html body #molly-cookie-card,
+html body #molly-release-card,
+html body #server-modal-card,
+html body .connections-card,
+html body .pet-modal-inner,
+html body .race-catalog-inner,
+html body .developer-metrics-modal,
+html body [class*="modal-card"],
+html body [class*="modal-inner"],
+html body [class*="popup-card"],
+html body [class*="dialog-card"] {
+  background: #050505 !important;
+  background-color: #050505 !important;
+  background-image: none !important;
+  color: #f2f3fa !important;
+  border-color: rgba(220,225,255,.18) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Any custom native dialog also uses an opaque black sheet, never the starfield. */
+html body dialog,
+html body [role="dialog"] > section,
+html body [role="dialog"] > article,
+html body [role="dialog"] > .modal-content,
+html body [role="dialog"] > .modal-inner {
+  background: #050505 !important;
+  background-color: #050505 !important;
+  background-image: none !important;
+  color: #f2f3fa !important;
+  border-color: rgba(220,225,255,.18) !important;
+  box-shadow: none !important;
+}
+
+/* Preserve readable diary typography on its black paper. */
+html body #molly-diary-paper :is(h1,h2,h3,h4,p,span,div),
+html body #molly-diary-paper #molly-diary-kicker,
+html body #molly-diary-paper #molly-diary-title,
+html body #molly-diary-paper #molly-diary-intro,
+html body #molly-diary-paper #molly-diary-entry-title,
+html body #molly-diary-paper #molly-diary-entry,
+html body #molly-diary-paper #molly-diary-page {
+  color: #e5e7f0 !important;
+  -webkit-text-fill-color: #e5e7f0 !important;
+}
+
+/* Modal content may scroll, but it stays on a solid black surface. */
+html body #molly-diary-card,
+html body #molly-cookie-card,
+html body #server-modal-card,
+html body .connections-card,
+html body dialog,
+html body [class*="modal-inner"],
+html body [class*="modal-card"] {
+  overflow: auto;
+  scrollbar-color: #555 #050505;
+}
