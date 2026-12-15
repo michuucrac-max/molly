@@ -97,18 +97,26 @@
     }
 
     function mapPoint(group, point, time) {
-      const driftX = reducedMotion.matches ? 0 : Math.sin(time * .000035 + group.pathOrder * 1.7) * 2.2;
-      const driftY = reducedMotion.matches ? 0 : Math.cos(time * .00003 + group.pathOrder) * 1.6;
-      const scrollOffset = (window.scrollY || window.pageYOffset || 0) * .64;
+      // El cielo acompaña el desplazamiento con parallax lateral y deriva suave en dos ejes.
+      const driftX = reducedMotion.matches ? 0 : Math.sin(time * .000035 + group.pathOrder * 1.7) * 14;
+      const driftY = reducedMotion.matches ? 0 : Math.cos(time * .00003 + group.pathOrder) * 8;
+      const scrollOffset = (window.scrollY || window.pageYOffset || 0) * .56;
       const cycleDistance = height * visibleConstellations.length * 1.03;
       const slowSkyDrift = reducedMotion.matches || !cycleDistance
         ? 0
         : ((time - motionStartedAt) * .012) % cycleDistance;
-      const top = (group.pathOrder * 1.03 + .13) * height - scrollOffset - slowSkyDrift;
+      const skyTravel = scrollOffset + slowSkyDrift;
+      const wrappedTravel = cycleDistance
+        ? ((skyTravel % cycleDistance) + cycleDistance) % cycleDistance
+        : skyTravel;
+      const scrollLateral = reducedMotion.matches
+        ? 0
+        : Math.sin(scrollOffset * .004 + group.pathOrder * .85) * Math.min(30, width * .035);
+      const top = (group.pathOrder * 1.03 + .13) * height - wrappedTravel + driftY;
       const sizeScale = smallScreen.matches ? .78 : 1;
       return {
-        x: (group.box[0] + point[0] * group.box[2] * sizeScale) * width + driftX,
-        y: top + point[1] * Math.min(group.box[3] * height * sizeScale, height * .17) + driftY,
+        x: (group.box[0] + point[0] * group.box[2] * sizeScale) * width + driftX + scrollLateral,
+        y: top + point[1] * Math.min(group.box[3] * height * sizeScale, height * .17),
         top,
         groupHeight: Math.min(group.box[3] * height * sizeScale, height * .17)
       };
@@ -316,8 +324,8 @@
     style.textContent =
       '#molly-cosmic-sky{position:fixed!important;inset:0!important;z-index:-2!important;pointer-events:none!important;animation:molly-cosmos-drift 210s ease-in-out infinite alternate;transform-origin:center center}' +
       'html body::before{transform-origin:center center;animation:molly-constellation-drift 225s ease-in-out infinite alternate}' +
-      '@keyframes molly-cosmos-drift{from{transform:translate3d(-.18vw,.1vh,0)}to{transform:translate3d(.18vw,-.1vh,0)}}' +
-      '@keyframes molly-constellation-drift{from{transform:translate3d(-.14vw,.08vh,0)}to{transform:translate3d(.14vw,-.08vh,0)}}' +
+      '@keyframes molly-cosmos-drift{from{transform:translate3d(-.5vw,.28vh,0)}to{transform:translate3d(.5vw,-.28vh,0)}}' +
+      '@keyframes molly-constellation-drift{from{transform:translate3d(-.36vw,.2vh,0)}to{transform:translate3d(.36vw,-.2vh,0)}}' +
       '@media(prefers-reduced-motion:reduce){#molly-cosmic-sky,html body::before{animation:none!important;transform:none!important}}';
     document.head.appendChild(style);
 
