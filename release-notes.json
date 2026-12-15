@@ -911,5 +911,9 @@
   "0.43.71": {
     "title": "Formularios reunidos y nuevas páginas del diario",
     "description": "• Los formularios de postulación ahora se administran desde /community apply create, /community apply edit, /community apply publish, /community apply review y /community apply delete.\n• /afk-embed conserva un editor personal, separado de /embed; TTS mantiene sus preferencias individuales en /tts.\n• El diario de Molly cuenta una historia que continúa en notas escondidas por distintas partes del sitio."
+  },
+  "0.43.75": {
+    "title": "Una pista entre las páginas",
+    "description": "«Hubo templos que guardaron mi nombre y hogares que dejaron ofrendas a mi paso. Después, alguien quiso borrar hasta el recuerdo de mi existencia. Hoy solo quedan huellas donde la luna toca el bosque. ¿Quién soy?»"
   }
 }
