@@ -29,12 +29,16 @@ function save(){
  }catch(e){try{fs.unlinkSync(tmp);}catch{}console.error("[MOLLY] No se pudo guardar community-engagement.json:",e);return false;}
 }
 export async function flushEngagementStorage(){await pendingWrite;}
-function blankApplication(id,creatorId=null){const now=Date.now();return {id:id||crypto.randomBytes(6).toString("hex"),title:"Nuevo formulario",description:"Responde con sinceridad.",questions:[],submissions:[],sessions:{},channelId:null,responseChannelId:null,mode:"both",enabled:false,createdBy:creatorId,createdAt:now,updatedAt:now,lastActivityAt:now,panelMessageId:null};}
+const DEFAULT_FORM_EXPIRATION_HOURS=240;
+const MIN_FORM_EXPIRATION_HOURS=1;
+const MAX_FORM_EXPIRATION_HOURS=240;
+function normalizeFormExpirationHours(value){const hours=Number(value);return Number.isInteger(hours)&&hours>=MIN_FORM_EXPIRATION_HOURS&&hours<=MAX_FORM_EXPIRATION_HOURS?hours:DEFAULT_FORM_EXPIRATION_HOURS;}
+function blankApplication(id,creatorId=null){const now=Date.now();return {id:id||crypto.randomBytes(6).toString("hex"),title:"Nuevo formulario",description:"Responde con sinceridad.",questions:[],submissions:[],sessions:{},channelId:null,responseChannelId:null,mode:"both",expirationHours:DEFAULT_FORM_EXPIRATION_HOURS,enabled:false,createdBy:creatorId,createdAt:now,updatedAt:now,lastActivityAt:now,panelMessageId:null};}
 function guildData(id){
  store.guilds||={};store.guilds[id]||={application:blankApplication("legacy"),invites:{enabled:false,joins:{},leaves:{},inviterStats:{}}};
  const d=store.guilds[id];d.application||=blankApplication("legacy");d.application.questions||=[];d.application.submissions||=[];d.application.sessions||={};d.application.responseChannelId??=null;d.application.mode||="both";
  d.applications=Array.isArray(d.applications)?d.applications:[d.application];if(d.applications.length&&!d.applications.some(x=>x.id===d.application.id))d.applications.unshift(d.application);
- for(const f of d.applications){f.id||=crypto.randomBytes(6).toString("hex");f.questions||=[];f.submissions||=[];f.sessions||={};f.responseChannelId??=null;f.mode||="both";f.createdAt||=Date.now();f.updatedAt||=f.createdAt;f.lastActivityAt||=f.updatedAt;f.createdBy??=null;}
+ for(const f of d.applications){f.id||=crypto.randomBytes(6).toString("hex");f.questions||=[];f.submissions||=[];f.sessions||={};f.responseChannelId??=null;f.mode||="both";f.expirationHours=normalizeFormExpirationHours(f.expirationHours);f.createdAt||=Date.now();f.updatedAt||=f.createdAt;f.lastActivityAt||=f.updatedAt;f.createdBy??=null;}
  if(d.applications.length){d.activeApplicationId||=d.application.id;d.application=d.applications.find(x=>x.id===d.activeApplicationId)||d.applications[0];d.activeApplicationId=d.application.id;}else{d.application=blankApplication(null,null);d.activeApplicationId=null;}
  d.invites||={enabled:false,joins:{},leaves:{},inviterStats:{}};d.invites.joins||={};d.invites.leaves||={};d.invites.inviterStats||={};return d;
 }
@@ -43,7 +47,7 @@ export function canManageApplicationForm(guildId,formId,userId,member){return Bo
 function touchApplication(app){const now=Date.now();app.updatedAt=now;app.lastActivityAt=now;}
 export function canManageApplications(member){const p=member?.permissions;return Boolean(p?.has(PermissionFlagsBits.Administrator)||p?.has(PermissionFlagsBits.ManageGuild)||p?.has(PermissionFlagsBits.ManageMessages)||p?.has(PermissionFlagsBits.ManageRoles)||p?.has(PermissionFlagsBits.ModerateMembers));}
 const admin=i=>Boolean(i.memberPermissions?.has(PermissionFlagsBits.Administrator)||i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)||i.memberPermissions?.has(PermissionFlagsBits.ManageMessages)||i.memberPermissions?.has(PermissionFlagsBits.ManageRoles)||i.memberPermissions?.has(PermissionFlagsBits.ModerateMembers));
-const em=(title,description)=>new EmbedBuilder().setColor(0xE8A8D8).setTitle(title).setDescription(description).setFooter({text:"Molly • Comunidad · Observatorio kitsune"});
+const em=(title,description)=>new EmbedBuilder().setColor(0xE8A8D8).setTitle(title).setDescription(description).setFooter({text:"Molly • Comunidad"});
 const safe=(s,n=1000)=>String(s||"").slice(0,n);
 function fill(template,member,inviter,invite,stats){return String(template||"").replace(/\{(member|username|userId|server|inviter|inviterId|inviteCode|inviteUses|inviterInvites|joins|leaves)\}/gi,(m,k)=>({member:"<@"+member.id+">",username:member.user.username,userId:member.id,server:member.guild.name,inviter:inviter?"<@"+inviter.id+">":"Desconocido",inviterId:inviter?.id||"desconocido",inviteCode:invite?.code||"desconocido",inviteUses:String(invite?.uses??"—"),inviterInvites:String(stats?.uses||0),joins:String(stats?.joins||0),leaves:String(stats?.leaves||0)})[k]??m);}
 const inviteCache=new Map();
@@ -58,10 +62,11 @@ export const engagementSlashCommands=[
 ].map(x=>x.toJSON());
 
 export async function cleanupEngagementData(client){
- const now=Date.now(),formTtl=90*24*60*60*1000,responseTtl=90*24*60*60*1000,sessionTtl=24*60*60*1000;
+ const now=Date.now(),hour=60*60*1000,inviteTtl=90*24*60*60*1000,responseTtl=90*24*60*60*1000,sessionTtl=24*60*60*1000;
  let changed=false;
  for(const guildId of Object.keys(store.guilds||{})){
-  const original=store.guilds[guildId],needsMigration=!Array.isArray(original.applications)||!original.application?.id||(original.applications||[]).some(f=>!f.id);
+  const original=store.guilds[guildId];
+  const needsMigration=!Array.isArray(original.applications)||!original.application?.id||(original.applications||[]).some(f=>!f.id||!Number.isInteger(Number(f.expirationHours))||Number(f.expirationHours)<MIN_FORM_EXPIRATION_HOURS||Number(f.expirationHours)>MAX_FORM_EXPIRATION_HOURS);
   const d=guildData(guildId);if(needsMigration)changed=true;
   const forms=Array.isArray(d.applications)?d.applications:(d.application?[d.application]:[]);
   for(const form of forms){
@@ -70,7 +75,7 @@ export async function cleanupEngagementData(client){
    if(form.submissions.length!==before)changed=true;
    for(const [userId,session] of Object.entries(form.sessions||{})){if(now-Number(session.startedAt||0)>sessionTtl){delete form.sessions[userId];changed=true;}}
   }
-  const active=forms.filter(f=>now-Number(f.lastActivityAt||f.updatedAt||f.createdAt||0)<formTtl);
+  const active=forms.filter(f=>{const hours=normalizeFormExpirationHours(f.expirationHours);const lastActivity=Number(f.lastActivityAt||f.updatedAt||f.createdAt||now);return now-lastActivity<hours*hour;});
   if(active.length!==forms.length){
    for(const expired of forms.filter(f=>!active.includes(f))){if(client&&expired.channelId&&expired.panelMessageId){const channel=await client.channels.fetch(expired.channelId).catch(()=>null);if(channel?.isTextBased()){const message=await channel.messages.fetch(expired.panelMessageId).catch(()=>null);if(message)await message.delete().catch(()=>{});}}}
    d.applications=active;changed=true;
@@ -78,15 +83,15 @@ export async function cleanupEngagementData(client){
   if(!d.applications.length){d.application=blankApplication(null,null);d.activeApplicationId=null;}
   else if(!d.applications.some(f=>f.id===d.activeApplicationId)){d.application=d.applications[0];d.activeApplicationId=d.application.id;}
   const invites=d.invites||{};
-  for(const key of ["joins","leaves"]){for(const [id,entry] of Object.entries(invites[key]||{})){if(now-Number(entry.at||0)>formTtl){delete invites[key][id];changed=true;}}}
-  for(const [id,stats] of Object.entries(invites.inviterStats||{})){if(stats.lastActivityAt&&now-Number(stats.lastActivityAt)>formTtl){delete invites.inviterStats[id];changed=true;}}
+  for(const key of ["joins","leaves"]){for(const [id,entry] of Object.entries(invites[key]||{})){if(now-Number(entry.at||0)>inviteTtl){delete invites[key][id];changed=true;}}}
+  for(const [id,stats] of Object.entries(invites.inviterStats||{})){if(stats.lastActivityAt&&now-Number(stats.lastActivityAt)>inviteTtl){delete invites.inviterStats[id];changed=true;}}
  }
  if(changed){save();await flushEngagementStorage();}
  return {changed};
 }
 export async function startEngagementTracking(client){
  await cleanupEngagementData(client).catch(error=>console.error("[MOLLY] Error limpiando datos inactivos:",error));
- const cleanupTimer=setInterval(()=>cleanupEngagementData(client).catch(error=>console.error("[MOLLY] Error limpiando datos inactivos:",error)),24*60*60*1000);
+ const cleanupTimer=setInterval(()=>cleanupEngagementData(client).catch(error=>console.error("[MOLLY] Error limpiando datos inactivos:",error)),5*60*1000);
  cleanupTimer.unref?.();
  for(const guild of client.guilds.cache.values()){
   try{inviteCache.set(guild.id,await guild.invites.fetch());}catch(e){console.warn("[MOLLY] No pude leer invitaciones de "+guild.id+"; revisa Gestionar servidor:",e.message);}
@@ -190,8 +195,8 @@ function applicationMenuPayload(guildId, notice="") {
   new ButtonBuilder().setCustomId("molly_apply_menu_delete").setLabel("Eliminar formulario seleccionado").setStyle(ButtonStyle.Danger).setDisabled(!forms.length)
  ));
  const active=forms.find(x=>x.id===d.activeApplicationId)||d.application;
- const description=active?"**Formulario seleccionado:** "+safe(active.title,180)+"\nID: `"+active.id+"`\nPreguntas: "+active.questions.length+" · Respuestas: "+active.submissions.length+"\nEstado: "+(active.enabled?"Publicado":"Borrador"):"Todavía no hay formularios. Creá uno para empezar.";
- return {embeds:[em("Gestor de formularios · Molly",(notice?notice+"\n\n":"")+description+"\n\nElegí un formulario en el menú y después seleccioná la acción que querés realizar. Podés administrar hasta 20 formularios por servidor.")],components:rows};
+ const expirationHours=active?normalizeFormExpirationHours(active.expirationHours):DEFAULT_FORM_EXPIRATION_HOURS;const expirationLabel=expirationHours%24===0?(expirationHours/24)+" días":expirationHours+" hora(s)";const description=active?"**Formulario seleccionado:** "+safe(active.title,180)+"\nID: `"+active.id+"`\nPreguntas: "+active.questions.length+" · Respuestas: "+active.submissions.length+"\nEstado: "+(active.enabled?"Publicado":"Borrador")+"\nCaducidad por inactividad: "+expirationLabel:"Todavía no hay formularios. Creá uno para empezar.";
+ return {embeds:[em("Gestor de formularios · Molly",(notice?notice+"\n\n":"")+description+"\n\nElegí un formulario en el menú y después seleccioná la acción que querés realizar. Podés administrar hasta 20 formularios por servidor. Los formularios se eliminan después del periodo de inactividad configurado; el valor inicial es de 10 días.")],components:rows};
 }
 async function openApplicationEditor(i,formId){
  const d=guildData(i.guild.id),app=formId?getApplication(i.guild.id,formId):d.application;
@@ -284,7 +289,8 @@ export async function handleEngagementInteraction(i){
    const values=await collectDashboardFields(i,[
     {key:"channelId",label:"ID del canal de publicación",maxLength:20,prompt:"ID del canal donde se publicará el formulario. Dejalo vacío para conservar el actual."},
     {key:"responseChannelId",label:"ID del canal privado de respuestas",maxLength:20,prompt:"ID del canal privado donde llegarán las respuestas. Dejalo vacío para conservar el actual."},
-    {key:"mode",label:"Modalidad",maxLength:10,prompt:"Escribí discord, web o both."}
+    {key:"mode",label:"Modalidad",maxLength:10,prompt:"Escribí discord, web o both."},
+    {key:"expirationHours",label:"Caducidad en horas",maxLength:3,prompt:"¿Cuántas horas sin actividad deben pasar para eliminar el formulario? Elige entre 1 y 240 horas. Escribí limpiar para restablecer el valor predeterminado de 240 horas (10 días)."}
    ]);
    if(!values)return true;
    const updates={};
@@ -294,6 +300,9 @@ export async function handleEngagementInteraction(i){
    }
    const mode=String(values.mode||"").trim().toLowerCase();
    if(mode){if(!["discord","web","both"].includes(mode)){await i.followUp({content:"La modalidad debe ser discord, web o both.",ephemeral:true}).catch(()=>{});return true;}updates.mode=mode;}
+   const rawExpiration=String(values.expirationHours??"").trim();
+   if(!rawExpiration){updates.expirationHours=DEFAULT_FORM_EXPIRATION_HOURS;}
+   else{const hours=Number(rawExpiration);if(!Number.isInteger(hours)||hours<MIN_FORM_EXPIRATION_HOURS||hours>MAX_FORM_EXPIRATION_HOURS){await i.followUp({content:"La caducidad debe ser un número entero entre 1 y 240 horas. Usa 240 para 10 días.",ephemeral:true}).catch(()=>{});return true;}updates.expirationHours=hours;}
    updateWebApplicationForm(i.guild.id,updates,app.id);await flushEngagementStorage();
    await i.editReply(applicationMenuPayload(i.guild.id,"Ajustes guardados para "+safe(app.title,180)+".")).catch(()=>{});
    return true;
