@@ -59,6 +59,67 @@ html[data-visual-style="minimal"] section,html[data-visual-style="minimal"] .car
 html[data-visual-style="programmer"] section,html[data-visual-style="programmer"] .card,html[data-visual-style="programmer"] .mini,html[data-visual-style="programmer"] .side,html[data-visual-style="programmer"] .command{border-radius:7px!important}
 html[data-optimization="true"] section,html[data-optimization="true"] .card,html[data-optimization="true"] .mini,html[data-optimization="true"] .side,html[data-optimization="true"] .command{animation:none!important}
 .race-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:18px 0}.race-guide-tier{padding:14px 16px;border:1px solid #ffffff26;border-radius:15px;background:#ffffff08;display:grid;gap:7px}.race-guide-tier span{line-height:1.5;color:var(--muted,#cbbfd2)}.race-guide-tier.common{border-color:#ffffff35}.race-guide-tier.uncommon{border-color:#78cba877;background:#78cba811}.race-guide-tier.rare{border-color:#78a9ff99;background:#78a9ff12}.race-guide-tier.epic{border-color:#bd85f4aa;background:#bd85f414}.race-guide-tier.legendary{border-color:#f5c76aaa;background:#f5c76a12}.race-guide-tier.mythic{border-color:#f08acaaa;background:#f08aca12}.race-guide-tier.ethereal{border-color:#7ee7e4cc;background:linear-gradient(135deg,#7ee7e422,#9276ed18)}.alliance-example{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px;border:1px solid #e8a8d855;border-radius:14px;background:linear-gradient(145deg,#e8a8d814,#ffffff06);line-height:1.55}
+
+/* Presentación de texto: sin superficies para paneles ni botones. */
+button,
+button.secondary,
+input[type="button"],
+input[type="submit"],
+input[type="reset"],
+a[role="button"] {
+  appearance:none!important;
+  background:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  color:inherit!important;
+  padding:0!important;
+  cursor:pointer;
+}
+button:hover,
+button.secondary:hover,
+input[type="button"]:hover,
+input[type="submit"]:hover,
+input[type="reset"]:hover,
+a[role="button"]:hover {
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+  opacity:.78;
+  text-decoration:underline!important;
+}
+button:focus-visible,
+input[type="button"]:focus-visible,
+input[type="submit"]:focus-visible,
+input[type="reset"]:focus-visible,
+a[role="button"]:focus-visible {
+  outline:1px dotted currentColor!important;
+  outline-offset:3px!important;
+}
+main section,
+main article,
+main aside,
+main .mini,
+main .command,
+main .preview,
+main .side,
+main .note,
+main .warning,
+main .success,
+main .chip,
+main .tag {
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  padding:0!important;
+}
 </style>
 </head>
 <body>
