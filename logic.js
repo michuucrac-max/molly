@@ -103,14 +103,14 @@ const HELP_PAGES = [
 function buildHelpEmbed(page = 0) {
  const index=Math.max(0,Math.min(HELP_PAGES.length-1,Number(page)||0));
  const current=HELP_PAGES[index];
- return new EmbedBuilder().setTitle("Molly · "+current.title).setDescription("Una guía del observatorio para descubrir las herramientas, configuraciones y atajos disponibles.\n\n"+current.description).setColor(0xE8A8D8).setFooter({text:"Molly · Guía de comandos • Página "+(index+1)+" de "+HELP_PAGES.length});
+ return new EmbedBuilder().setTitle("Molly · "+current.title).setDescription("Una guía de Molly para descubrir las herramientas, configuraciones y atajos disponibles.\n\n"+current.description).setColor(0xE8A8D8).setFooter({text:"Molly · Guía de comandos • Página "+(index+1)+" de "+HELP_PAGES.length});
 }
 function helpRows(userId,page=0) {
  const current=Math.max(0,Math.min(HELP_PAGES.length-1,Number(page)||0));
  const select=new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_help_select:"+userId).setPlaceholder("Elige una constelación de la guía").addOptions(HELP_PAGES.map((item,index)=>({label:item.title,value:String(index),default:index===current}))));
  const navigation=new ActionRowBuilder().addComponents(
   new ButtonBuilder().setCustomId("molly_help_page:"+userId+":"+(current-1)).setEmoji("⬅️").setStyle(ButtonStyle.Secondary).setDisabled(current===0),
-  new ButtonBuilder().setCustomId("molly_help_exit:"+userId).setEmoji("✖️").setStyle(ButtonStyle.Danger),
+  new ButtonBuilder().setCustomId("molly_help_exit:"+userId).setLabel("Cerrar").setEmoji("✖️").setStyle(ButtonStyle.Danger),
   new ButtonBuilder().setCustomId("molly_help_page:"+userId+":"+(current+1)).setEmoji("➡️").setStyle(ButtonStyle.Primary).setDisabled(current===HELP_PAGES.length-1)
  );
  return [select,navigation];
@@ -648,46 +648,23 @@ export function loadInteractions() {
 // ➕ REGISTRAR INTERACCIÓN
 // =========================================================
 
-export function registerInteraction(
-    userId,
-    interactionName,
-    targetId,
-    options = {}
-) {
+export function registerInteraction(userId, interactionName, targetId, options = {}) {
+    const userProfile = ensureProfile(userId);
+    const selfAction = String(userId) === String(targetId);
+    const targetProfile = selfAction ? userProfile : ensureProfile(targetId);
 
-    const userProfile =
-        ensureProfile(userId);
+    userProfile.interactions.given[interactionName] ??= 0;
+    userProfile.interactions.given[interactionName]++;
 
-
-    const targetProfile =
-        ensureProfile(targetId);
-
-
-    userProfile
-        .interactions
-        .given[interactionName] ??= 0;
-
-
-    userProfile
-        .interactions
-        .given[interactionName]++;
-
-
-    targetProfile
-        .interactions
-        .received[interactionName] ??= 0;
-
-
-    targetProfile
-        .interactions
-        .received[interactionName]++;
-
+    if (!selfAction) {
+        targetProfile.interactions.received[interactionName] ??= 0;
+        targetProfile.interactions.received[interactionName]++;
+    }
 
     if (options.countGif !== false) {
         userProfile.gifs.sent++;
-        targetProfile.gifs.received++;
+        if (!selfAction) targetProfile.gifs.received++;
     }
-
 
     saveProfiles();
 }
@@ -1134,7 +1111,7 @@ function profileRows(ownerId, targetId, page = 0) {
         new ButtonBuilder().setLabel("Abrir perfil web").setEmoji("🌐").setStyle(ButtonStyle.Link).setURL(publicBaseUrl + "/profile/" + targetId)
     );
     actions.addComponents(
-        new ButtonBuilder().setCustomId("molly_profile_exit:"+ownerId).setLabel("Salir").setEmoji("🚪").setStyle(ButtonStyle.Danger)
+        new ButtonBuilder().setCustomId("molly_profile_exit:"+ownerId).setLabel("Cerrar").setEmoji("✖️").setStyle(ButtonStyle.Danger)
     );
     const connections = new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId("molly_social_list:followers:"+targetId).setLabel("Seguidores").setStyle(ButtonStyle.Secondary),
@@ -1538,7 +1515,7 @@ export async function handleCommand(
                 { name: "{targetName}", value: "Nombre del usuario objetivo", inline: true }
             )
             .setColor(0xE8A8D8)
-            .setFooter({ text: "Molly • Ayuda de configuración · Observatorio kitsune" });
+            .setFooter({ text: "Molly • Ayuda de configuración" });
         await message.reply({ embeds: [embed] });
         return;
     }
@@ -1637,7 +1614,7 @@ export async function handleSlashCommand(interaction) {
                 { name: "Miembros · bienvenida y despedida", value: "`{member}` o `{user}` · Mención del miembro\n`{username}` · Nombre de usuario\n`{userId}` · ID del miembro\n`{avatar}` o `{user.image}` · URL del avatar del miembro (miniatura dinámica)\n`{role}` o `@(rol)` · Mención del rol configurado", inline: false },
                 { name: "XP y rangos", value: "`{level}` · Nivel alcanzado\n`{xp}` · XP actual\n`{nextLevel}` · XP restante o referencia al siguiente nivel", inline: false },
                 { name: "Tickets · embeds del ticket", value: "`{ticketNumber}` · Número del ticket\n`{ticketType}` · Tipo de solicitud\n`{ticketDescription}` · Descripción enviada por el usuario", inline: false }
-            ).setColor(0xE8A8D8).setFooter({ text: "Molly • Usa las variables solo en los sistemas compatibles · Observatorio kitsune" });
+            ).setColor(0xE8A8D8).setFooter({ text: "Molly • Usa las variables solo en los sistemas compatibles" });
         await interaction.reply({ embeds: [embed], ephemeral: interaction.context !== 1 });
         return true;
     }
@@ -1751,7 +1728,7 @@ ${installUrl}
                 "",
                 "Las funciones sociales también están disponibles en la web de Molly."
             ].join("\n"))
-            .setFooter({text:"Molly · Social · Observatorio kitsune"});
+            .setFooter({text:"Molly · Social"});
         const row = new ActionRowBuilder().addComponents(
             new ButtonBuilder().setLabel("Abrir Social en la web").setStyle(ButtonStyle.Link).setURL("https://molly.go.altare.global/social")
         );
