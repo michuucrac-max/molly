@@ -2816,6 +2816,17 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       }
       return rows;
     }
+    if(category==="roles"&&target==="event_roles"){
+      const eventMenu=new StringSelectMenuBuilder()
+        .setCustomId("molly_dash_event_role_kind")
+        .setPlaceholder("Selecciona el evento cuyo rol quieres configurar")
+        .addOptions([
+          {label:"Rol de bienvenida",value:"welcome_role",description:"Se menciona cuando entra un miembro"},
+          {label:"Rol de despedida",value:"goodbye_role",description:"Se menciona cuando sale un miembro"},
+          {label:"Rol de boost",value:"boost_role",description:"Se menciona en los avisos de boost"}
+        ]);
+      return [...categorySelect,targetRow,new ActionRowBuilder().addComponents(eventMenu)];
+    }
     if(category==="roles"&&target==="tagrole_role"){
       const row=new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_role:tagrole").setPlaceholder("Selecciona el rol que se asignará por etiqueta"));
       return [...categorySelect,targetRow,row];
@@ -2984,7 +2995,14 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       }
     return roleTarget ? [...categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), eventRoleRow, editRow] : [...categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), channelRow, editRow];
     }
-    return roleTarget ? [...categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), eventRoleRow, editRow] : [...categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), channelRow, editRow];
+    if(roleTarget){
+      const clearRoleRow=new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("molly_dash_event_role_clear:"+target)
+          .setLabel("Quitar rol del evento").setStyle(ButtonStyle.Secondary)
+      );
+      return [...categorySelect,targetRow,eventRoleRow,clearRoleRow];
+    }
+    return [...categorySelect,targetRow,...(securitySubtargetRow?[securitySubtargetRow]:[]),channelRow,editRow];
   }
   return [...categorySelect, toggles];
 }
@@ -5170,6 +5188,22 @@ export async function handleDashboardInteraction(interaction) {
     await interaction.update({embeds:[dashboardEmbed(category,interaction.guild.id)],components:dashboardRows(interaction.guild.id,category,target)});
     return true;
   }
+  if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_event_role_kind") {
+    if(!interaction.guild||!canManageRoleSettings(interaction)){
+      await interaction.reply({content:"Necesitas Gestionar roles para administrar los roles de eventos.",ephemeral:true});
+      return true;
+    }
+    const target=interaction.values[0];
+    if(!["welcome_role","goodbye_role","boost_role"].includes(target)){
+      await interaction.reply({content:"Selecciona un tipo de rol de evento válido.",ephemeral:true});
+      return true;
+    }
+    await interaction.update({
+      embeds:[dashboardOptionEmbed("roles",interaction.guild.id,target)],
+      components:dashboardRows(interaction.guild.id,"roles",target)
+    });
+    return true;
+  }
   if (interaction.isRoleSelectMenu() && interaction.customId.startsWith("molly_dash_event_role:")) {
     if(!interaction.guild||!canManageRoleSettings(interaction)){
       await interaction.reply({content:"Necesitas Gestionar roles para administrar los roles de eventos.",ephemeral:true});
@@ -5194,6 +5228,28 @@ export async function handleDashboardInteraction(interaction) {
     await interaction.followUp({content:"Rol de evento guardado correctamente.",ephemeral:true}).catch(()=>{});
     return true;
   }
+  if (interaction.isButton() && interaction.customId.startsWith("molly_dash_event_role_clear:")) {
+    if(!interaction.guild||!canManageRoleSettings(interaction)){
+      await interaction.reply({content:"Necesitas Gestionar roles para quitar este rol de evento.",ephemeral:true});
+      return true;
+    }
+    const target=interaction.customId.slice("molly_dash_event_role_clear:".length);
+    const key={welcome_role:"welcomeRoleId",goodbye_role:"goodbyeRoleId",boost_role:"boostRoleId"}[target];
+    if(!key){
+      await interaction.reply({content:"Esta asignación de rol no existe.",ephemeral:true});
+      return true;
+    }
+    const events=guildSettings("guildEvents",interaction.guild.id);
+    delete events[key];
+    saveConfig();
+    await flushCommunityStorage();
+    await interaction.update({
+      embeds:[dashboardOptionEmbed("roles",interaction.guild.id,target)],
+      components:dashboardRows(interaction.guild.id,"roles",target)
+    });
+    await interaction.followUp({content:"Rol de evento eliminado correctamente.",ephemeral:true}).catch(()=>{});
+    return true;
+  }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_role_clear:")) {
     if(!interaction.guild||!canManageRoleSettings(interaction)){
       await interaction.reply({content:"Necesitas Gestionar roles para limpiar esta asignación.",ephemeral:true});
@@ -5210,7 +5266,10 @@ export async function handleDashboardInteraction(interaction) {
       verification_remove:"removeOnVerifyRoleId"
     };
     if(target==="join")settings.joinRoleIds=[];
-    else if(Object.hasOwn(roleFields,target))delete settings[roleFields[target]];
+    else if(Object.hasOwn(roleFields,target)) {
+      delete settings[roleFields[target]];
+      if(target==="verification") settings.enabled=false;
+    }
     else {
       await interaction.reply({content:"Esta asignación no existe.",ephemeral:true});
       return true;
