@@ -88,19 +88,42 @@
         lines: [[0,1,5,3,4],[5,2]] }
     ];
 
-    // Se muestran seis figuras a la vez, distribuidas en tres franjas y dos columnas.
-    const pathSeed = [...location.pathname].reduce((value, char) => (value * 31 + char.charCodeAt(0)) >>> 0, 7);
-    const constellationSlots = [
-      [.035, .075], [.675, .075],
-      [.16, .385], [.635, .385],
-      [.035, .695], [.675, .695]
-    ];
-    const visibleConstellations = Array.from({ length: 6 }, (_, index) => {
-      const selected = constellations[(pathSeed + index * 3) % constellations.length];
-      const slot = constellationSlots[index];
+    // Seis constelaciones distintas por página, colocadas en puntos aleatorios y sin formar filas.
+    const shuffledConstellations = [...constellations];
+    for (let i = shuffledConstellations.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffledConstellations[i], shuffledConstellations[j]] = [shuffledConstellations[j], shuffledConstellations[i]];
+    }
+    const constellationPlacements = [];
+    const visibleConstellations = shuffledConstellations.slice(0, 6).map((selected, index) => {
+      let position = null;
+      for (let attempt = 0; attempt < 500; attempt++) {
+        const x = random(.025, Math.max(.025, .975 - selected.box[2]));
+        const y = random(.025, Math.max(.025, .975 - selected.box[3]));
+        const candidate = { x, y, width: selected.box[2], height: selected.box[3] };
+        const overlaps = constellationPlacements.some(other =>
+          candidate.x < other.x + other.width + .025 &&
+          candidate.x + candidate.width + .025 > other.x &&
+          candidate.y < other.y + other.height + .025 &&
+          candidate.y + candidate.height + .025 > other.y
+        );
+        if (!overlaps) {
+          position = { x, y };
+          break;
+        }
+      }
+      // Respaldo excepcional para pantallas pequeñas: conserva la aleatoriedad sin detener el fondo.
+      if (!position) position = {
+        x: random(.025, Math.max(.025, .975 - selected.box[2])),
+        y: random(.025, Math.max(.025, .975 - selected.box[3]))
+      };
+      constellationPlacements.push({
+        x: position.x, y: position.y,
+        width: selected.box[2], height: selected.box[3]
+      });
       return {
         ...selected,
-        box: [slot[0], slot[1], selected.box[2], selected.box[3]],
+        box: [position.x, position.y, selected.box[2], selected.box[3]],
         pathOrder: index
       };
     });
@@ -124,10 +147,10 @@
       ambientStars = Array.from({ length: count }, () => ({
         x: random(0, width), y: random(0, height),
         radius: random(.35, 1.15), alpha: random(.22, .72),
-        phase: random(0, Math.PI * 2), speed: random(.00035, .0014),
+        phase: random(0, Math.PI * 2), speed: random(.00043, .0017),
         sparkle: Math.random() > .88,
         sparklePhase: random(0, Math.PI * 2),
-        sparkleSpeed: random(.00065, .00125),
+        sparkleSpeed: random(.0008, .00155),
         tint: Math.random() > .82 ? '205,216,255' : '239,242,255'
       }));
       draw(performance.now(), true);
@@ -136,8 +159,8 @@
     function mapPoint(group, point, time) {
       // Cada constelación comparte el mismo recorrido, velocidad y retorno que las estrellas.
       const elapsed = reducedMotion.matches ? 0 : Math.max(0, (time - motionStartedAt) / 1000);
-      const skyDriftX = width ? (elapsed * 1.4) % width : 0;
-      const skyDriftY = height ? (elapsed * .9) % height : 0;
+      const skyDriftX = width ? (elapsed * 1.8) % width : 0;
+      const skyDriftY = height ? (elapsed * 1.2) % height : 0;
       const sizeScale = smallScreen.matches ? .78 : 1;
       const groupWidth = group.box[2] * width * sizeScale;
       const rawLeft = group.box[0] * width + skyDriftX;
@@ -152,7 +175,7 @@
     }
 
     function drawConstellations(time) {
-      const pulse = reducedMotion.matches ? .28 : .22 + (Math.sin(time * .00032) + 1) * .035;
+      const pulse = reducedMotion.matches ? .28 : .22 + (Math.sin(time * .0004) + 1) * .035;
 
       for (const group of visibleConstellations) {
         const first = mapPoint(group, [0, 0], time);
@@ -183,14 +206,14 @@
           const bright = index === 0 || index === Math.floor(points.length / 2);
           const radius = bright ? 1.65 : 1.05;
           const phase = group.pathOrder * .93 + index * 1.71;
-          const twinkle = reducedMotion.matches ? .72 : .43 + (Math.sin(time * .00135 + phase) + 1) * .27;
+          const twinkle = reducedMotion.matches ? .72 : .43 + (Math.sin(time * .00165 + phase) + 1) * .27;
           ctx.beginPath();
           ctx.fillStyle = 'rgba(239,243,255,' + (Math.max(.22, twinkle) * visibility).toFixed(3) + ')';
           ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
           ctx.fill();
           if (bright) {
             // Fixed-size soft halo: only its brightness changes, never the star's scale.
-            const halo = reducedMotion.matches ? .07 : .035 + (Math.sin(time * .0011 + phase) + 1) * .045;
+            const halo = reducedMotion.matches ? .07 : .035 + (Math.sin(time * .00135 + phase) + 1) * .045;
             ctx.beginPath();
             ctx.fillStyle = 'rgba(195,209,255,' + (halo * visibility).toFixed(3) + ')';
             ctx.arc(point.x, point.y, 4.8, 0, Math.PI * 2);
@@ -204,8 +227,8 @@
     function drawAmbientStars(time) {
       const elapsed = reducedMotion.matches ? 0 : Math.max(0, (time - motionStartedAt) / 1000);
       // Mismo desplazamiento que las constelaciones: 1.4 px/s en horizontal y 0.9 px/s en vertical.
-      const skyDriftX = width ? (elapsed * 1.4) % width : 0;
-      const skyDriftY = elapsed * .9;
+      const skyDriftX = width ? (elapsed * 1.8) % width : 0;
+      const skyDriftY = elapsed * 1.2;
       for (const star of ambientStars) {
         const shimmer = reducedMotion.matches
           ? 1
@@ -240,21 +263,21 @@
 
     function launchMeteor(now) {
       meteor = {
-        start: now, duration: random(850, 1450),
+        start: now, duration: random(680, 1160),
         x: random(width * .38, width * .98), y: random(height * .04, height * .55),
-        length: random(85, 155), travelX: random(-260, -170), travelY: random(210, 330)
+        length: random(85, 155), travelX: random(-300, -195), travelY: random(240, 380)
       };
-      nextMeteor = now + random(18000, 34000);
+      nextMeteor = now + random(14000, 27000);
     }
 
     function launchAsteroid(now) {
       asteroid = {
-        start: now, duration: random(2600, 4100),
+        start: now, duration: random(2100, 3300),
         x: random(width * .72, width * 1.04), y: random(height * .12, height * .68),
-        travelX: random(-190, -110), travelY: random(95, 170),
+        travelX: random(-230, -135), travelY: random(115, 205),
         size: random(3.2, 5.8), rotation: random(0, Math.PI * 2), seed: random(0, 100)
       };
-      nextAsteroid = now + random(52000, 89000);
+      nextAsteroid = now + random(42000, 72000);
     }
 
     function drawMeteor(now) {
@@ -291,7 +314,7 @@
       const size = asteroid.size;
       ctx.save();
       ctx.translate(x, y);
-      ctx.rotate(asteroid.rotation + progress * .7);
+      ctx.rotate(asteroid.rotation + progress * .9);
       ctx.fillStyle = 'rgba(177,184,202,' + (.76 * fade) + ')';
       ctx.strokeStyle = 'rgba(226,232,255,' + (.48 * fade) + ')';
       ctx.lineWidth = .7;
@@ -325,13 +348,13 @@
     function launchBlackHole(now) {
       blackHole = {
         start: now,
-        duration: random(11000, 17000),
+        duration: random(9000, 14000),
         x: random(width * .16, width * .84),
         y: random(height * .16, height * .84),
         radius: random(15, 25),
         rotation: random(-.22, .22)
       };
-      nextBlackHole = now + random(85000, 145000);
+      nextBlackHole = now + random(65000, 115000);
     }
 
     function drawBlackHole(now) {
@@ -342,7 +365,7 @@
 
       ctx.save();
       ctx.translate(blackHole.x, blackHole.y);
-      ctx.rotate(blackHole.rotation + progress * .28);
+      ctx.rotate(blackHole.rotation + progress * .36);
       ctx.globalAlpha = fade * .82;
 
       const halo = ctx.createRadialGradient(0, 0, radius * .35, 0, 0, radius * 2.2);
@@ -380,12 +403,12 @@
     function launchStarDeath(now) {
       starDeath = {
         start: now,
-        duration: random(1150, 1650),
+        duration: random(900, 1300),
         x: random(width * .12, width * .88),
         y: random(height * .12, height * .88),
         radius: random(1.4, 2.4)
       };
-      nextStarDeath = now + random(52000, 92000);
+      nextStarDeath = now + random(40000, 72000);
     }
 
     function drawStarDeath(now) {
@@ -398,7 +421,7 @@
       ctx.fillStyle = 'rgba(221,231,255,' + screenFlash.toFixed(3) + ')';
       ctx.fillRect(0, 0, width, height);
 
-      const glowRadius = Math.max(width, height) * (.12 + progress * .42);
+      const glowRadius = Math.max(width, height) * (.12 + progress * .48);
       const glow = ctx.createRadialGradient(starDeath.x, starDeath.y, 0, starDeath.x, starDeath.y, glowRadius);
       glow.addColorStop(0, 'rgba(246,249,255,' + (.72 * envelope).toFixed(3) + ')');
       glow.addColorStop(.12, 'rgba(214,226,255,' + (.28 * envelope).toFixed(3) + ')');
@@ -454,10 +477,10 @@
       running = true;
       lastFrame = 0;
       const now = performance.now();
-      nextMeteor = now + random(9000, 18000);
-      nextAsteroid = now + random(30000, 52000);
-      nextBlackHole = now + random(45000, 90000);
-      nextStarDeath = now + random(25000, 52000);
+      nextMeteor = now + random(7000, 15000);
+      nextAsteroid = now + random(23000, 42000);
+      nextBlackHole = now + random(35000, 70000);
+      nextStarDeath = now + random(20000, 40000);
       blackHole = null;
       starDeath = null;
       animationFrame = window.requestAnimationFrame(frame);
@@ -472,8 +495,8 @@
     const style = document.createElement('style');
     style.id = 'molly-cosmic-sky-motion';
     style.textContent =
-      '#molly-cosmic-sky{position:fixed!important;inset:0!important;z-index:-2!important;pointer-events:none!important;animation:molly-cosmos-drift 165s ease-in-out infinite;transform-origin:center center}' +
-      'html body::before{transform-origin:center center;animation:molly-constellation-drift 190s ease-in-out infinite}' +
+      '#molly-cosmic-sky{position:fixed!important;inset:0!important;z-index:-2!important;pointer-events:none!important;animation:molly-cosmos-drift 140s ease-in-out infinite;transform-origin:center center}' +
+      'html body::before{transform-origin:center center;animation:molly-constellation-drift 160s ease-in-out infinite}' +
       '@keyframes molly-cosmos-drift{0%,100%{transform:translate3d(-.85vw,.48vh,0) scale(1.025)}25%{transform:translate3d(.55vw,-.62vh,0) scale(1.035)}50%{transform:translate3d(.9vw,.52vh,0) scale(1.025)}75%{transform:translate3d(-.48vw,-.55vh,0) scale(1.035)}}' +
       '@keyframes molly-constellation-drift{0%,100%{transform:translate3d(-.62vw,.34vh,0) scale(1.018)}25%{transform:translate3d(.42vw,-.46vh,0) scale(1.025)}50%{transform:translate3d(.68vw,.38vh,0) scale(1.018)}75%{transform:translate3d(-.36vw,-.4vh,0) scale(1.025)}}' +
       '@media(prefers-reduced-motion:reduce){#molly-cosmic-sky,html body::before{animation:none!important;transform:none!important}}';
