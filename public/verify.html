@@ -10,5 +10,5 @@ $("start").addEventListener("click",async()=>{try{$("start").disabled=true;chall
 async function complete(sequence){try{const result=await request("/api/verification/"+guildId+"/complete",{method:"POST",body:JSON.stringify(sequence?{sequence}:{})});show("finish",false);show("sequence",false);say(result.alreadyVerified?"Tu cuenta ya estaba verificada.":"¡Verificación completada! "+(result.roleName?"Se te asignó el rol "+result.roleName+".":"Ya tenés acceso al servidor.")+" Podés volver a Discord.")}catch(e){if(e.data?.attemptsLeft!==undefined){selected=[];document.querySelectorAll(".choices button").forEach(b=>b.classList.remove("selected"));$("submit-sequence").disabled=true;if(e.data.attemptsLeft<=0){show("sequence",false);$("start").disabled=false;show("start");say("Se agotaron los intentos. Podés iniciar un nuevo desafío.")}else say(e.message+" Intentos restantes: "+e.data.attemptsLeft+".")}else say(e.message)}}
 $("finish").addEventListener("click",()=>complete());$("submit-sequence").addEventListener("click",()=>complete(selected));init();
 </script><script defer src="/language-preferences.js?v=0.43.13"></script>
-<script defer src="/cosmic-sky.js?v=10"></script>
+<script defer src="/cosmic-sky.js?v=11"></script>
 </body></html>
