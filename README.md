@@ -2,6 +2,8 @@
 
 **Versión actual: 0.43.77**
 
+**Novedades 0.43.77:** CAPTCHA y sus roles permanecen en Seguridad; los demás sistemas de roles se agrupan en Roles. Se recuperan comandos directos para seguridad, alianzas, roles por reacción, AutoMod, contadores y conteo, y se corrige la ejecución directa de sorteos.
+
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz, las descripciones, las opciones visibles y la documentación están en español. Los identificadores de todos los comandos y subcomandos se mantienen en inglés. Los comandos personales están disponibles con prefijo (por defecto `m;`); Las interacciones se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con `/tts info`, `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`, o con `m;tts` y sus subcomandos. Se conservan los comandos con prefijo como compatibilidad. Se conservan alias anteriores en español para mantener compatibilidad, pero los nombres principales documentados son los ingleses.
 
 ## Comandos personales
