@@ -221,9 +221,9 @@ export function getWebCommunitySettings(guildId) {
 export function getWebGuildEventSettings(guildId) {
   const settings = guildSettings("guildEvents", String(guildId));
   const keys = [
-    "welcomeChannelId", "welcomeMessage", "welcomeRoleId", "welcomeEmbedTitle", "welcomeEmbedDescription", "welcomeEmbedColor", "welcomeEmbedImage", "welcomeEmbedThumbnail", "welcomeEmbedFooter", "welcomeEmbedAuthor", "welcomeEmbedAuthorIcon", "welcomeEmbedTemplateId",
+    "welcomeChannelId", "welcomeMessage", "welcomeEmbedTitle", "welcomeEmbedDescription", "welcomeEmbedColor", "welcomeEmbedImage", "welcomeEmbedThumbnail", "welcomeEmbedFooter", "welcomeEmbedAuthor", "welcomeEmbedAuthorIcon", "welcomeEmbedTemplateId",
     "welcomeDmMessage", "welcomeDmEmbedTitle", "welcomeDmEmbedDescription", "welcomeDmEmbedColor", "welcomeDmEmbedImage", "welcomeDmEmbedThumbnail", "welcomeDmEmbedFooter", "welcomeDmEmbedAuthor", "welcomeDmEmbedAuthorIcon", "welcomeDmEmbedTemplateId",
-    "goodbyeChannelId", "goodbyeMode", "goodbyeMessage", "goodbyeRoleId", "goodbyeEmbedTitle", "goodbyeEmbedDescription", "goodbyeEmbedColor", "goodbyeEmbedImage", "goodbyeEmbedThumbnail", "goodbyeEmbedFooter", "goodbyeEmbedAuthor", "goodbyeEmbedAuthorIcon", "goodbyeEmbedTemplateId",
+    "goodbyeChannelId", "goodbyeMode", "goodbyeMessage", "goodbyeEmbedTitle", "goodbyeEmbedDescription", "goodbyeEmbedColor", "goodbyeEmbedImage", "goodbyeEmbedThumbnail", "goodbyeEmbedFooter", "goodbyeEmbedAuthor", "goodbyeEmbedAuthorIcon", "goodbyeEmbedTemplateId",
     "goodbyeDmMessage", "goodbyeDmEmbedTitle", "goodbyeDmEmbedDescription", "goodbyeDmEmbedColor", "goodbyeDmEmbedImage", "goodbyeDmEmbedThumbnail", "goodbyeDmEmbedFooter", "goodbyeDmEmbedAuthor", "goodbyeDmEmbedAuthorIcon", "goodbyeDmEmbedTemplateId",
     "boostChannelId", "boostMessage", "boostRoleId", "boostEmbedTitle", "boostEmbedDescription", "boostEmbedColor", "boostEmbedImage", "boostEmbedThumbnail", "boostEmbedFooter", "boostEmbedAuthor", "boostEmbedAuthorIcon", "boostEmbedTemplateId",
     "logChannelId"
@@ -240,9 +240,9 @@ export async function updateWebGuildEventSettings(guildId, patch = {}) {
   
   const settings = guildSettings("guildEvents", id);
   const allowed = [
-    "welcomeChannelId", "welcomeMode", "welcomeMessage", "welcomeRoleId", "welcomeEmbedTitle", "welcomeEmbedDescription", "welcomeEmbedColor", "welcomeEmbedImage", "welcomeEmbedThumbnail", "welcomeEmbedFooter", "welcomeEmbedAuthor", "welcomeEmbedAuthorIcon", "welcomeEmbedTemplateId",
+    "welcomeChannelId", "welcomeMode", "welcomeMessage", "welcomeEmbedTitle", "welcomeEmbedDescription", "welcomeEmbedColor", "welcomeEmbedImage", "welcomeEmbedThumbnail", "welcomeEmbedFooter", "welcomeEmbedAuthor", "welcomeEmbedAuthorIcon", "welcomeEmbedTemplateId",
     "welcomeDmMessage", "welcomeDmEmbedTitle", "welcomeDmEmbedDescription", "welcomeDmEmbedColor", "welcomeDmEmbedImage", "welcomeDmEmbedThumbnail", "welcomeDmEmbedFooter", "welcomeDmEmbedAuthor", "welcomeDmEmbedAuthorIcon", "welcomeDmEmbedTemplateId",
-    "goodbyeChannelId", "goodbyeMode", "goodbyeMessage", "goodbyeRoleId", "goodbyeEmbedTitle", "goodbyeEmbedDescription", "goodbyeEmbedColor", "goodbyeEmbedImage", "goodbyeEmbedThumbnail", "goodbyeEmbedFooter", "goodbyeEmbedAuthor", "goodbyeEmbedAuthorIcon", "goodbyeEmbedTemplateId",
+    "goodbyeChannelId", "goodbyeMode", "goodbyeMessage", "goodbyeEmbedTitle", "goodbyeEmbedDescription", "goodbyeEmbedColor", "goodbyeEmbedImage", "goodbyeEmbedThumbnail", "goodbyeEmbedFooter", "goodbyeEmbedAuthor", "goodbyeEmbedAuthorIcon", "goodbyeEmbedTemplateId",
     "goodbyeDmMessage", "goodbyeDmEmbedTitle", "goodbyeDmEmbedDescription", "goodbyeDmEmbedColor", "goodbyeDmEmbedImage", "goodbyeDmEmbedThumbnail", "goodbyeDmEmbedFooter", "goodbyeDmEmbedAuthor", "goodbyeDmEmbedAuthorIcon", "goodbyeDmEmbedTemplateId",
     "boostChannelId", "boostMessage", "boostRoleId", "boostEmbedTitle", "boostEmbedDescription", "boostEmbedColor", "boostEmbedImage", "boostEmbedThumbnail", "boostEmbedFooter", "boostEmbedAuthor", "boostEmbedAuthorIcon", "boostEmbedTemplateId",
     "logChannelId"
@@ -255,12 +255,11 @@ export async function updateWebGuildEventSettings(guildId, patch = {}) {
 export function getWebVerificationSettings(guildId) {
   const v = config.verification?.[String(guildId)] || {};
   const styles = ["code", "math", "buttons", "web_wait", "web_sequence"];
-  return { enabled: v.enabled === true, channelId: v.channelId || "", roleId: v.roleId || "", joinRoleIds: Array.isArray(v.joinRoleIds) ? v.joinRoleIds.filter(id => /^\d{17,20}$/.test(String(id))).slice(0, 25) : [], temporaryRoleId: v.temporaryRoleId || "", finalRoleId: v.finalRoleId || "", removeOnVerifyRoleId: v.removeOnVerifyRoleId || "", temporaryMinutes: Number(v.temporaryMinutes) || 60, challengeStyle: styles.includes(v.challengeStyle) ? v.challengeStyle : "code", expiresSeconds: Math.max(60, Number(v.expiresSeconds) || 300), maxAttempts: Math.max(1, Number(v.maxAttempts) || 5), webWaitSeconds: Math.max(5, Math.min(60, Number(v.webWaitSeconds) || 10)) };
+  return { enabled: v.enabled === true, channelId: v.channelId || "", roleId: v.roleId || "", temporaryRoleId: v.temporaryRoleId || "", finalRoleId: v.finalRoleId || "", removeOnVerifyRoleId: v.removeOnVerifyRoleId || "", temporaryMinutes: Number(v.temporaryMinutes) || 60, challengeStyle: styles.includes(v.challengeStyle) ? v.challengeStyle : "code", expiresSeconds: Math.max(60, Number(v.expiresSeconds) || 300), maxAttempts: Math.max(1, Number(v.maxAttempts) || 5), webWaitSeconds: Math.max(5, Math.min(60, Number(v.webWaitSeconds) || 10)) };
 }
 export async function updateWebVerificationSettings(guildId, patch = {}) {
   const id = String(guildId), current = config.verification?.[id] || {}, next = { ...current };
-  for (const key of ["enabled", "channelId", "roleId", "joinRoleIds", "temporaryRoleId", "finalRoleId", "removeOnVerifyRoleId", "temporaryMinutes", "challengeStyle", "expiresSeconds", "maxAttempts", "webWaitSeconds"]) if (patch[key] !== undefined) next[key] = patch[key];
-  if (patch.joinRoleIds !== undefined) next.joinRoleIds = [...new Set((Array.isArray(patch.joinRoleIds) ? patch.joinRoleIds : []).map(String))].filter(id => /^\d{17,20}$/.test(id)).slice(0, 25);
+  for (const key of ["enabled", "channelId", "roleId", "temporaryRoleId", "finalRoleId", "removeOnVerifyRoleId", "temporaryMinutes", "challengeStyle", "expiresSeconds", "maxAttempts", "webWaitSeconds"]) if (patch[key] !== undefined) next[key] = patch[key];
   if (!["code", "math", "buttons", "web_wait", "web_sequence"].includes(next.challengeStyle)) throw new Error("Selecciona un método CAPTCHA válido.");
   if (!Number.isInteger(Number(next.webWaitSeconds ?? 10)) || Number(next.webWaitSeconds ?? 10) < 5 || Number(next.webWaitSeconds ?? 10) > 60) throw new Error("La espera web debe estar entre 5 y 60 segundos.");
   if (!Number.isInteger(Number(next.expiresSeconds)) || Number(next.expiresSeconds) < 60 || Number(next.expiresSeconds) > 1800) throw new Error("La vigencia debe estar entre 60 y 1800 segundos.");
@@ -2578,10 +2577,10 @@ function eventEditorEmbed(guildId, prefix) {
     ].join("\n"))
     .setFooter({ text: "Este embed se guarda únicamente en la configuración de este evento." });
   if (!["welcomeDm", "goodbyeDm"].includes(prefix)) {
-    embed.addFields(
-      { name: "Canal de publicación", value: settings[prefix + "ChannelId"] ? "<#" + settings[prefix + "ChannelId"] + ">" : "Sin configurar", inline: true },
-      { name: "Rol mencionado", value: settings[prefix + "RoleId"] ? "<@&" + settings[prefix + "RoleId"] + ">" : "Ninguno", inline: true }
-    );
+    embed.addFields({ name: "Canal de publicación", value: settings[prefix + "ChannelId"] ? "<#" + settings[prefix + "ChannelId"] + ">" : "Sin configurar", inline: true });
+  }
+  if (prefix === "boost") {
+    embed.addFields({ name: "Rol asignado al booster", value: settings.boostRoleId ? "<@&" + settings.boostRoleId + ">" : "Sin configurar", inline: true });
   }
   return [embed];
 }
@@ -2590,13 +2589,17 @@ function eventEditorRows(guildId, prefix) {
   if (!["welcomeDm", "goodbyeDm"].includes(prefix)) {
     rows.push(new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder()
       .setCustomId("molly_dash_event_channel:" + prefix).setPlaceholder("Canal donde se publicará el evento").setChannelTypes(ChannelType.GuildText)));
+  }
+  if (prefix === "boost") {
     rows.push(new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder()
-      .setCustomId("molly_dash_event_editor_role:" + prefix).setPlaceholder("Rol que se mencionará (opcional)")));
+      .setCustomId("molly_dash_event_editor_role:boost").setPlaceholder("Rol que Molly asignará a quien impulse el servidor")));
+    rows.push(new ActionRowBuilder().addComponents(new ButtonBuilder()
+      .setCustomId("molly_dash_event_editor_role_clear:boost").setLabel("Quitar rol de boost").setStyle(ButtonStyle.Secondary)));
   }
   rows.push(new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("molly_dash_event_edit:" + prefix + ":message").setLabel("Editar mensaje").setStyle(ButtonStyle.Secondary),
     new ButtonBuilder().setCustomId("molly_dashboard_open_event_embed:" + prefix).setLabel("Crear / editar embed").setStyle(ButtonStyle.Primary),
-    new ButtonBuilder().setCustomId("molly_dash_event_back:" + prefix).setLabel("Volver al Dashboard").setStyle(ButtonStyle.Secondary)
+    new ButtonBuilder().setCustomId("molly_dash_event_back:" + prefix).setLabel("Volver a Comunidad").setStyle(ButtonStyle.Secondary)
   ));
   return rows;
 }
