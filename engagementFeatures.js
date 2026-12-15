@@ -55,7 +55,7 @@ export const engagementSlashCommands=[
  new SlashCommandBuilder()
   .setName("apply")
   .setDescription("Abre el panel interactivo para administrar todos los formularios.")
-  .setDefaultMemberPermissions(null),
+  .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
  new SlashCommandBuilder().setName("invites").setDescription("Configure invite tracking and view join and leave statistics.")
   .addSubcommand(s=>s.setName("configure").setDescription("Choose the log channel, customise messages and enable or pause tracking.").addChannelOption(o=>o.setName("channel").setDescription("Log channel; leave empty to keep the current one.").addChannelTypes(ChannelType.GuildText).setRequired(false)).addStringOption(o=>o.setName("join_message").setDescription("Join message; placeholders are supported.").setMaxLength(1500).setRequired(false)).addStringOption(o=>o.setName("leave_message").setDescription("Leave message; placeholders are supported.").setMaxLength(1500).setRequired(false)).addBooleanOption(o=>o.setName("enable").setDescription("Enable invite tracking.").setRequired(false)))
   .addSubcommand(s=>s.setName("status").setDescription("View joins, leaves and statistics attributed to each invite."))
