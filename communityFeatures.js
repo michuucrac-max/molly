@@ -2729,16 +2729,15 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       : category === "xp"
         ? [{label:"Canal de niveles",value:"rankup"},{label:"Canal de consejos",value:"thoughts"},{label:"Multiplicador de XP",value:"multiplier"}]
         : category === "roles"
-          ? [{label:"Rol por etiqueta del servidor",value:"tagrole_role",description:"Asignar o retirar un rol según la etiqueta del servidor"},{label:"Desactivar rol por etiqueta",value:"tagrole_disable",description:"Dejar de asignar el rol por etiqueta"},{label:"Roles por actividad",value:"activity_roles",description:"Premiar a los miembros por su actividad"},{label:"Roles por reacción",value:"interaction_roles",description:"Asignar roles al reaccionar a un mensaje"},{label:"Asignar o quitar roles",value:"bulk_roles",description:"Gestionar roles de una persona o de todos los miembros"},{label:"Autorroles y roles permanentes",value:"self_roles",description:"Configurar roles autoasignables y persistentes"}]
+          ? [{label:"Roles de CAPTCHA",value:"verification_roles",description:"Configura los roles que se asignan al entrar y al completar la verificación"},{label:"Rol por etiqueta del servidor",value:"tagrole_role",description:"Asigna un rol a quienes tengan activa la etiqueta de este servidor"},{label:"Desactivar rol por etiqueta",value:"tagrole_disable",description:"Deja de asignar roles por etiqueta"},{label:"Roles por actividad",value:"activity_roles",description:"Premia a los miembros según su actividad"},{label:"Roles por reacción",value:"interaction_roles",description:"Permite obtener roles al reaccionar a un mensaje"},{label:"Asignar o quitar roles",value:"bulk_roles",description:"Gestiona roles de un miembro o de los miembros que Molly puede administrar"},{label:"Autorroles y roles permanentes",value:"self_roles",description:"Configura roles autoasignables y restaura roles al regresar"}]
           : [{label:"CAPTCHA y verificación",value:"captcha_dashboard",description:"Método, canal y roles de verificación"},{label:"Honeypot",value:"honeypot_dashboard",description:"Canal trampa y acciones automáticas"},{label:"AutoMod y registros",value:"automod_dashboard",description:"Registros de protección automática"},{label:"Acciones administrativas y seguridad",value:"security_center",description:"Acciones manuales, AutoMod, anti-raid y expedientes"}];
     const targetRow = new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder().setCustomId("molly_dash_channel_target").setPlaceholder("Qué quieres configurar").addOptions(targets)
     );
     const securitySubtargets = {
-      captcha: [{label:"Método, vigencia e intentos",value:"captcha_settings"},{label:"Canal de verificación",value:"verification_channel"},{label:"Rol de verificado",value:"verification_role"},{label:"Rol temporal al entrar",value:"verification_temp_role"},{label:"Rol final al vencer",value:"verification_final_role"},{label:"Rol que se quita al verificar",value:"verification_remove_role"},{label:"Duración del rol temporal",value:"verification_duration"}],
-      honeypot: [{label:"Canal trampa",value:"trap"},{label:"Canal donde publicar el aviso",value:"trap_notice"},{label:"Acción del Honeypot",value:"trap_action"},{label:"Historial eliminado al banear",value:"trap_days"}],
-      roles: [{label:"Rol por etiqueta del servidor",value:"tagrole_role"},{label:"Desactivar rol por etiqueta",value:"tagrole_disable"},{label:"Roles por actividad",value:"activity_roles"},{label:"Roles por reacción",value:"interaction_roles"}],
-      automod: [{label:"Canal de registros de AutoMod",value:"automod_logs"},{label:"Acciones administrativas y seguridad",value:"security_center"}]
+      captcha: [{label:"Método, vigencia e intentos",value:"captcha_settings",description:"Elige el desafío, cuánto dura y cuántos intentos permite"},{label:"Canal de verificación",value:"verification_channel",description:"Selecciona el canal donde se publicará el panel CAPTCHA"},{label:"Duración del rol temporal",value:"verification_duration",description:"Define cuánto tiempo se conserva el rol temporal tras verificar"}],
+      honeypot: [{label:"Canal trampa",value:"trap",description:"Selecciona el canal que Molly vigilará"},{label:"Canal donde publicar el aviso",value:"trap_notice",description:"Elige dónde mostrar las reglas del canal trampa"},{label:"Acción del Honeypot",value:"trap_action",description:"Decide si elimina el mensaje o aplica el baneo configurado"},{label:"Historial eliminado al banear",value:"trap_days",description:"Ajusta cuánto historial se elimina con el baneo"}],
+      automod: [{label:"Canal de registros de AutoMod",value:"automod_logs",description:"Elige dónde se registran las acciones automáticas"},{label:"Acciones administrativas y seguridad",value:"security_center",description:"Abre el panel de protección y moderación"}]
     };
     const isSecurityLanding = ["captcha_dashboard","honeypot_dashboard","automod_dashboard"].includes(target);
     const securitySubtargetRow = category === "security" && securityGroup && !isSecurityLanding
@@ -2747,6 +2746,17 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
           .setPlaceholder("Selecciona qué parte quieres configurar")
           .addOptions(securitySubtargets[securityGroup] || []))
       : null;
+    if(category==="roles"&&target==="verification_roles"){
+      const verificationRoleRows = [
+        ["verification","Rol entregado al completar CAPTCHA"],
+        ["verification_temp","Rol temporal asignado al entrar, antes de verificar"],
+        ["verification_final","Rol definitivo que se entrega cuando vence el temporal"],
+        ["verification_remove","Rol que se retira al completar la verificación"]
+      ].map(([key,placeholder]) => new ActionRowBuilder().addComponents(
+        new RoleSelectMenuBuilder().setCustomId("molly_dash_role:"+key).setPlaceholder(placeholder)
+      ));
+      return [...categorySelect,...verificationRoleRows];
+    }
     if(category==="roles"&&target==="tagrole_role"){
       const row=new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_role:tagrole").setPlaceholder("Selecciona el rol que se asignará por etiqueta"));
       return [...categorySelect,targetRow,row];
@@ -4991,9 +5001,8 @@ export async function handleDashboardInteraction(interaction) {
       return true;
     }
     const validGroups = {
-      captcha: ["captcha_settings","verification_channel","verification_role","verification_temp_role","verification_final_role","verification_remove_role","verification_duration"],
+      captcha: ["captcha_settings","verification_channel","verification_duration"],
       honeypot: ["trap","trap_action","trap_days","trap_notice"],
-      roles: ["tagrole_role","tagrole_disable","activity_roles","interaction_roles"],
       automod: ["automod_logs","security_center"]
     };
     if (!validGroups[group]?.includes(selected)) {
@@ -5009,7 +5018,7 @@ export async function handleDashboardInteraction(interaction) {
   }
 
   if(interaction.isButton()&&interaction.customId==="molly_dash_roles_bulk_help"){
-    await interaction.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Asignar o quitar roles").setDescription("**Asignar un rol**\nUsa `/roles añadir`, selecciona el rol y, si quieres aplicarlo a una sola persona, indica el usuario. Deja el usuario vacío para asignarlo a todos los miembros que Molly pueda gestionar.\n\n**Quitar uno o varios roles**\nUsa `/roles quitar`, selecciona hasta 25 roles y, si quieres aplicarlo a una sola persona, indica el usuario. Deja el usuario vacío para retirarlos a todos los miembros que Molly pueda gestionar.\n\nMolly respeta la jerarquía de roles y omite los miembros o roles que no puede administrar.")],ephemeral:true});
+    await interaction.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Asignar o quitar roles").setDescription("**Asignar un rol**\nUsa `m;roles add @rol [@usuario]`. Si omites la persona, Molly intentará asignarlo a los miembros que puedas gestionar.\n\n**Quitar uno o varios roles**\nUsa `m;roles remove @rol1 @rol2 [@usuario]`. Puedes mencionar varios roles para retirarlos en una sola operación.\n\nEstas acciones requieren Gestionar roles. Molly respeta las jerarquías del servidor y no modifica roles de integraciones.")],ephemeral:true});
     return true;
   }
 
@@ -5017,11 +5026,12 @@ export async function handleDashboardInteraction(interaction) {
     const target = interaction.values[0];
     if (target === "tagrole_disable") {
       delete config.serverTagRoles[interaction.guild.id]; saveConfig();
-      await interaction.update({embeds:[dashboardEmbed("roles",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"roles","tagrole_role")});
+      await interaction.update({embeds:[dashboardOptionEmbed("roles",interaction.guild.id,"tagrole_role")],components:dashboardRows(interaction.guild.id,"roles","tagrole_role")});
+      await interaction.followUp({content:"La asignación automática por etiqueta quedó desactivada.",ephemeral:true}).catch(()=>{});
       return true;
     }
-    const category = ["welcome","welcome_mode","welcome_dm","goodbye","boost","logs","welcome_role","goodbye_role","boost_role","giveaway"].includes(target) ? "community" : ["rankup","thoughts","multiplier"].includes(target) ? "xp" : ["tagrole_role","tagrole_disable","activity_roles","interaction_roles","bulk_roles","self_roles"].includes(target) ? "roles" : "security";
-    await interaction.update({embeds:[dashboardEmbed(category,interaction.guild.id)],components:dashboardRows(interaction.guild.id,category,target)});
+    const category = ["welcome","welcome_mode","welcome_dm","goodbye","boost","logs","welcome_role","goodbye_role","boost_role","giveaway"].includes(target) ? "community" : ["rankup","thoughts","multiplier"].includes(target) ? "xp" : ["verification_roles","tagrole_role","tagrole_disable","activity_roles","interaction_roles","bulk_roles","self_roles"].includes(target) ? "roles" : "security";
+    await interaction.update({embeds:[dashboardOptionEmbed(category,interaction.guild.id,target)],components:dashboardRows(interaction.guild.id,category,target)});
     return true;
   }
   if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_saved_embed:")) {
