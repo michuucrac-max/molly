@@ -258,6 +258,16 @@ body.molly-diary-open{overflow:hidden}
 .diary-page-footer{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:22px;padding-top:11px;border-top:1px solid #92724b55}
 #molly-diary-page{color:#94745c;font-family:Georgia,serif;font-size:.76rem;font-style:italic}
 .diary-signature{color:#9a6b70;font-family:"Segoe Print","Bradley Hand",cursive;font-size:.78rem;transform:rotate(-4deg)}
+
+.diary-marks{position:relative;z-index:2;display:flex;align-items:center;justify-content:flex-end;gap:7px 13px;flex-wrap:wrap;max-width:100%;margin:8px 0 0 auto;padding:4px 0 2px;font-family:"Segoe Print","Bradley Hand",cursive}
+.diary-marks[hidden]{display:none!important}
+.diary-crossed-note{position:relative;display:inline-block;max-width:min(100%,340px);color:#98666b;font-size:.72rem;font-style:italic;line-height:1.4;text-decoration:line-through;text-decoration-thickness:1.6px;transform:rotate(-1.5deg)}
+.diary-crossed-note:after{content:"";position:absolute;left:-3px;right:-5px;top:52%;height:1.5px;background:#a85f69;opacity:.72;transform:rotate(2.8deg)}
+.diary-correction-note{display:inline-block;max-width:min(100%,390px);padding:2px 5px;color:#785b55;font-size:.76rem;line-height:1.45;border-bottom:1px wavy #aa7375;transform:rotate(.8deg)}
+.diary-margin-scribble{display:inline-block;margin-left:auto;color:#a16d70;font-size:.7rem;line-height:1.3;transform:rotate(4deg)}
+.diary-page-sheet.has-marginalia #molly-diary-entry{min-height:112px}
+@media(max-width:560px){.diary-marks{justify-content:flex-start}.diary-crossed-note,.diary-correction-note{max-width:100%}.diary-margin-scribble{margin-left:0}}
+
 #molly-diary-actions{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:18px}
 #molly-diary-actions button{border:1px solid #d9bf91;border-radius:7px;padding:10px 15px;background:#f4e4c2;color:#543d52;font-family:"Palatino Linotype","Book Antiqua",Georgia,serif;font-size:.91rem;font-weight:700;cursor:pointer;box-shadow:0 2px 0 #9d805b55;transition:transform .16s ease,background .16s ease,opacity .16s ease}
 #molly-diary-actions button:hover:not(:disabled){transform:translateY(-2px) rotate(-1deg);background:#fff0d3}
@@ -378,6 +388,7 @@ body.molly-diary-open{overflow:hidden}
     <span class="diary-margin-note" id="molly-diary-date">Fecha conservada</span>
     <h3 id="molly-diary-entry-title"></h3>
     <p id="molly-diary-entry"></p>
+    <div id="molly-diary-marks" class="diary-marks" aria-label="Tachaduras y anotaciones manuscritas"></div>
     <svg class="diary-page-doodle" viewBox="0 0 110 110" aria-hidden="true">
      <g fill="none" stroke="#9a7274" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
       <path d="M53 98c3-18 5-34 1-51M54 71c-17-1-28-10-32-24 17-2 30 7 32 24zM54 58c5-18 17-27 32-27-1 17-11 29-32 27zM53 82c-13 2-22 10-26 21M56 88c12-2 19 2 25 10"/>
@@ -484,32 +495,47 @@ body.molly-diary-open{overflow:hidden}
   {
     "date": "6 de octubre de 1609",
     "title": "La campana del camino",
-    "text": "La campana sonó antes del amanecer. No era la del santuario ni la de la plaza. Venía del camino del norte, donde aparecieron hombres con sellos de la Santa Inquisición y papeles que nadie del pueblo se atrevió a leer en voz alta.\n\nPreguntaron por las familias que todavía conservaban las antiguas marcas kitsune. Dijeron que nuestros altares eran una ofensa y que las ofrendas debían desaparecer. El alcalde intentó explicar que habíamos protegido las cosechas durante generaciones. No lo dejaron terminar.\n\nMi madre cerró las ventanas y me pidió que guardara las campanillas. Por primera vez, el sonido que antes anunciaba una visita amable me pareció una advertencia."
+    "text": "La campana sonó antes del amanecer. No era la del santuario. Venía del camino del norte. Los hombres de la Santa Inquisición llegaron con listas, sellos y una orden para registrar las casas donde vivieran familias kitsune. No preguntaron quién había enfermado durante el invierno ni quién había ayudado a levantar el puente. Preguntaron cuántas colas teníamos.\n\nEl alcalde intentó explicar que el santuario llevaba generaciones cuidando el valle. Uno de ellos le respondió que las costumbres no podían estar por encima de la doctrina. Después empezaron a leer nombres. Algunos estaban mal escritos. Otros eran de niños.\n\nMadre me hizo entrar y cerró la ventana. Me pidió que no respondiera aunque escuchara mi nombre. No sé qué me asustó más: que supieran dónde vivíamos o que hubieran escrito mi nombre sin conocerme.\n\nLa campana volvió a sonar al anochecer. Nadie salió a la calle.",
+    "crossedOut": "Quizá solo vienen a pedir explicaciones.",
+    "correction": "No. Traían una lista. Ya sabían nuestros nombres.",
+    "margin": "No abras la puerta."
   },
   {
     "date": "9 de octubre de 1609",
     "title": "Lo que mi madre me enseñó",
-    "text": "Madre me enseñó a cubrir mis orejas cuando salimos y a no dejar que la luz de mis ojos se refleje en los cristales. No lo dijo como una reprimenda. Me acomodó el cabello con tanta delicadeza que tuve que mirar al suelo para que no notara que estaba llorando.\n\nEn casa seguimos hablando de cosas pequeñas: el pan, el agua, la lluvia que no llega. Es nuestra manera de fingir que el mundo no cambió. Pero detrás de la alacena hay una bolsa preparada y el mapa del bosque está marcado con tinta nueva.\n\nLe pregunté si los kitsune desapareceríamos. Me contestó que una criatura no deja de existir porque alguien queme su nombre. Quise creerle. Todavía quiero."
+    "text": "Madre me enseñó a cubrir mis orejas y a no dejar que mis ojos aparezcan en los cristales. Lo hizo con una calma que me dio más miedo que si hubiera gritado. Me peinó, ajustó el pañuelo y dijo que solo sería por unos días.\n\nYa van tres noches durmiendo vestida. Hay una bolsa detrás de la alacena. Dentro están nuestros documentos, dos mudas y la fotografía de abuela. No cabe casi nada. Madre tuvo que dejar su libro de recetas y se quedó mirando el hueco en la estantería como si acabaran de llevarse a alguien.\n\nHoy pregunté si volveríamos a casa. No contestó enseguida. Después dijo: «Primero tenemos que llegar a mañana».\n\nEs la primera vez que escucho a mi madre hablar del futuro como si fuera una puerta que quizá no se abra."
   },
   {
     "date": "12 de octubre de 1609",
     "title": "El edicto",
-    "text": "Hoy clavaron un edicto en la puerta de la plaza. Prohibía las reuniones del santuario y ordenaba entregar cualquier objeto relacionado con los kitsune. En el papel nos llamaban impostores, sombras y falsos santos. A mí me pareció extraño que necesitaran tantas palabras para describir algo que siempre había estado delante de ellos.\n\nLos vecinos que antes nos dejaban ofrendas se dividieron. Algunos bajaron la mirada; otros cerraron las puertas por miedo. Una niña llamada Inés dejó una flor junto al pozo y salió corriendo antes de que la vieran.\n\nGuardé la flor entre estas páginas. No quiero olvidar que incluso en los días más oscuros hubo personas que eligieron no entregarnos."
+    "text": "Clavaron el edicto en la plaza. Prohíbe las reuniones del santuario, las ofrendas y cualquier ceremonia relacionada con los kitsune. Ordena entregar los objetos familiares y denunciar a quienes oculten a uno de los nuestros.\n\nLeí el papel dos veces. No porque no entendiera las palabras, sino porque esperaba encontrar una línea que dijera que era una broma. No estaba.\n\nInés dejó una flor junto al pozo. Su padre la vio y la llevó de vuelta a casa. No la reprendió delante de nosotros; solo cerró la puerta. Más tarde la encontré en la ventana, sosteniendo la mano contra el vidrio. No pudo saludarme. Yo tampoco pude saludarla.\n\nEn el santuario ya no queda arroz sobre las mesas. Hay marcas cuadradas donde estaban las ofrendas. La plaza parece limpia. Nunca había visto la limpieza parecerse tanto a una amenaza.",
+    "crossedOut": "La plaza está tranquila.",
+    "correction": "La plaza está vacía. No es lo mismo.",
+    "margin": "La flor sigue aquí."
   },
   {
     "date": "15 de octubre de 1609",
     "title": "No vamos a entregarnos",
-    "text": "El consejo de las familias se reunió en el santuario. Por primera vez no hablamos de esconder cada cola ni de esperar a que todo pasara. Hablamos de proteger a quienes no podían correr, de sacar a los pequeños del valle y de impedir que destruyeran el último refugio.\n\nAbuela apoyó las manos sobre la mesa. «No vamos a convertirnos en aquello que dicen de nosotros», dijo. «Pero tampoco vamos a quedarnos quietos mientras se llevan a nuestra gente».\n\nDecidimos defender el santuario y abrir un camino seguro hacia el río. Nadie celebró la decisión. Nos abrazamos en silencio, sabiendo que el miedo no iba a desaparecer por haber tomado una postura."
+    "text": "El consejo de las familias se reunió sin encender las lámparas. Hablamos de sacar a los niños, de esconder los registros y de encontrar un camino para quienes no podían caminar deprisa. Cada solución tenía un precio: separarse, abandonar la casa, dejar atrás a alguien que no quisiera marcharse.\n\nAbuela dijo que no debíamos confundir la prudencia con la obediencia. También dijo que defendernos no nos obligaba a convertirnos en aquello que nuestros perseguidores decían que éramos. No todos estuvieron de acuerdo. Hubo voces levantadas y una discusión que terminó cuando una niña empezó a llorar.\n\nAl final decidimos proteger el refugio y abrir una ruta hacia el río. Nadie aplaudió. Nos repartimos tareas y nos fuimos sin despedirnos demasiado, porque una despedida hace que todo parezca definitivo.\n\nTengo miedo. Lo escribo porque mañana quizá vuelva a fingir que no lo tengo.",
+    "crossedOut": "No tenemos miedo.",
+    "correction": "Tenemos miedo. Igual vamos a ayudarnos.",
+    "margin": "Escribilo aunque duela."
   },
   {
     "date": "17 de octubre de 1609",
     "title": "Las luces del santuario",
-    "text": "Llegaron al santuario al caer la tarde. Las familias kitsune ya estaban preparadas para sostener el refugio. Levantamos una barrera de fuego fatuo que iluminó el bosque sin tocar los árboles. Las luces se multiplicaron entre los troncos y las sombras confundieron el camino de quienes venían a detenernos.\n\nNo fue una victoria limpia ni una historia para cantar. Hubo puertas rotas, nombres gritados y mucho miedo. Pero nos mantuvimos juntos. Cuando intentaron entrar, la luz los obligó a detenerse y nos dio el tiempo suficiente para sacar a los niños y a los ancianos por el sendero del río.\n\nAbuela se quedó hasta el final. La vi de pie bajo el arco, con todas sus colas encendidas como pequeñas lunas. Nunca la había visto tan grande."
+    "text": "Llegaron al santuario al caer la tarde. Las luces que levantamos entre los árboles no fueron una celebración. Eran señales, barreras y minutos prestados. Las usamos para confundir el camino y sacar a las familias por el sendero del río.\n\nRecuerdo el ruido de una puerta al ceder. Recuerdo a madre llamándome desde el otro lado del patio. Recuerdo a un niño que no encontraba su abrigo y a una anciana que se negó a dejar su caja de cartas. No recuerdo ninguna frase heroica. Nadie tuvo tiempo de decir una.\n\nAbuela se quedó junto al arco para mantener encendida la última barrera. Le grité que viniera. Me respondió que siguiera caminando. No sé si fue una orden o una despedida.\n\nCuando llegamos al río, conté a los pequeños tres veces. Al amanecer, el santuario seguía en pie, pero las mesas estaban volcadas y la campana había caído. No escribas que fue una victoria. Todavía estamos buscando a los que faltan.",
+    "crossedOut": "Fue una victoria.",
+    "correction": "No. Fue una salida. Todavía faltan personas.",
+    "margin": "No olvides el río."
   },
   {
     "date": "18 de octubre de 1609",
     "title": "Los nombres que faltan",
-    "text": "Contamos a los nuestros al otro lado del río. Faltaban varias personas. Nadie quiso decir sus nombres al principio, como si pronunciarlos pudiera convertir la ausencia en algo definitivo.\n\nMadre abrió el cuaderno del santuario y empezó a escribirlos, uno por uno. Me pidió que copiara los nombres de quienes habían logrado cruzar. Así sabríamos a quién buscar y quiénes debían recibir una señal si alguna vez volvíamos.\n\nComprendí que recordar también podía ser una forma de resistencia. Si borraban nuestros templos, nuestros símbolos y nuestras historias, al menos no podrían convencernos de que nunca tuvimos familia."
+    "text": "Contamos a los nuestros al otro lado del río. La lista no coincidía con las personas sentadas alrededor del fuego. La repetimos hasta que nadie quiso volver a escucharla.\n\nMadre empezó a escribir los nombres de quienes habían cruzado. Dejó espacios en blanco donde no teníamos respuesta. Me pidió que no rellenara esos huecos por mi cuenta. «No conviertas una esperanza en una certeza», dijo.\n\nUna familia preguntó si debíamos regresar por los que faltaban. Nadie respondió enseguida. Yo quería levantarme y correr de vuelta, pero no sabía a quién encontraría ni si mi ausencia pondría a otros en peligro.\n\nNo sé qué hacer con los espacios vacíos. Esta noche voy a dejar el lápiz junto a la lista. Mañana seguiremos buscando.",
+    "crossedOut": "Todos cruzaron.",
+    "correction": "No lo sabemos. Deja el espacio en blanco.",
+    "margin": "Volver a preguntar."
   },
   {
     "date": "21 de octubre de 1609",
@@ -519,12 +545,44 @@ body.molly-diary-open{overflow:hidden}
   {
     "date": "2 de noviembre de 1609",
     "title": "La casa de los nombres prestados",
-    "text": "Nos escondimos en una casa de personas que antes habían rezado en nuestro santuario. El dueño, Tomás, entregó su despensa y no preguntó cuántas noches nos quedaríamos. Su hija Inés reconoció la flor que guardo en el diario y me preguntó si todavía recordaba su promesa.\n\nLe dije que sí. Entonces me contó que otros pueblos habían recibido órdenes parecidas. Algunos kitsune se defendieron, otros huyeron y algunos eligieron vivir entre humanos sin revelar su origen. La Inquisición empezó a decir que nos había extinguido, aunque seguían apareciendo huellas alrededor de los caminos.\n\nQuizá la palabra «extintos» solo les sirva para dejar de buscarnos. A nosotros nos sirve para seguir vivos."
+    "text": "Nos escondimos en la casa de Tomás, que había dejado de asistir al santuario por miedo a que vigilaran a su familia. Cuando abrió la puerta tenía las manos temblando. No dijo que fuera valiente. Dijo que su hija no había dejado de preguntar por nosotros y que ya no soportaba mentirle.\n\nInés reconoció la flor prensada en mi cuaderno. Me preguntó si su padre tendría problemas por ayudarnos. No supe qué contestar. Los adultos hablan de redes de refugio como si fueran mapas; para mí son personas que abren una puerta y después deben vivir con el miedo de que alguien lo descubra.\n\nTomás nos dejó dormir en el cuarto de arriba. Antes de apagar la lámpara revisó dos veces la calle. No se lo reprocho. La bondad no hace desaparecer el miedo. A veces solo consigue que alguien actúe a pesar de él.",
+    "crossedOut": "Tomás no tuvo miedo.",
+    "correction": "Sí tuvo. Abrió la puerta de todos modos.",
+    "margin": "La lámpara quedó encendida."
   },
   {
     "date": "17 de noviembre de 1609",
     "title": "La despedida de las nueve colas",
-    "text": "Abuela nos encontró antes de que partiéramos. No venía a unirse al viaje; tenía que quedarse para guiar a las familias que aún faltaban. Me entregó una hebra de hilo rojo y me dijo que la atara a la primera página de este cuaderno.\n\n«Cuando encuentres a otro de los nuestros, no le preguntes primero de dónde viene», me pidió. «Preguntale qué recuerda. Eso será suficiente para reconocerse».\n\nQuise convencerla de venir con nosotros. Me respondió con una sonrisa tranquila, de esas que no significan que todo esté bien, sino que ya se ha elegido qué proteger. La abracé y guardé su voz junto a estos nombres."
+    "text": "Abuela nos encontró antes de partir. No venía con nosotros: se había quedado coordinando a las familias que aún no habían podido salir del valle. Me entregó hilo rojo y me pidió que lo atara a la primera página.\n\nLe pregunté cuándo volveríamos a vernos. Me dijo que no prometiera fechas que no podía cumplir. Después me enseñó una señal que usarían los refugios: nueve puntos alrededor de una línea curva. Si la encontraba en una puerta, significaba que allí había alguien dispuesto a escuchar.\n\nQuise pedirle que viniera. No lo hice. Ya había aprendido que algunas preguntas obligan a responder algo que nadie quiere decir.\n\nMe fui sin mirar atrás. A mitad del camino me di vuelta de todos modos. Abuela seguía en el mismo lugar, pequeña bajo los árboles. No sé si me vio.",
+    "crossedOut": "Abuela dijo que pronto volvería.",
+    "correction": "No dijo eso. Dijo que siguiéramos.",
+    "margin": "Hilo rojo en el lomo."
+  },
+  {
+    "date": "3 de diciembre de 1609",
+    "title": "La carta que llegó mojada",
+    "text": "Hoy llegó una carta envuelta en tela. La letra era de abuela. No escribió dónde estaba ni con quién. Solo dijo que algunas familias habían conseguido cruzar hacia el oeste y que otras se habían separado para no llevar a los perseguidores hasta el mismo refugio.\n\nPreguntó si seguía teniendo el hilo rojo. Le contesté en mi cabeza, porque no hay manera segura de enviar una respuesta. Lo tengo atado al cuaderno. A veces lo toco para comprobar que no lo he perdido.\n\nMadre leyó la carta dos veces y después la guardó dentro de su ropa. No lloró hasta que creyó que yo dormía. Me quedé quieta. Hay consuelos que no deben convertirse en otra preocupación."
+  },
+  {
+    "date": "24 de diciembre de 1609",
+    "title": "Una mesa demasiado pequeña",
+    "text": "Es Nochebuena, aunque nadie ha colgado luces. Compartimos sopa entre tres familias y usamos una manta como mantel. Había un lugar vacío para cada persona que no sabemos dónde está. Nadie quiso retirarlos.\n\nUna niña preguntó si los kitsune volveremos a tener una fiesta propia. Su madre intentó responder, pero se le quebró la voz. Entonces le enseñé una canción del santuario. La cantamos bajito, sin campanas y sin velas, para que la casa de al lado no oyera.\n\nNo fue una celebración feliz. Fue una noche en la que conseguimos sentarnos juntos. Hoy eso tuvo que bastar.",
+    "crossedOut": "Fue una noche feliz.",
+    "correction": "No. Fue una noche compartida. Eso también cuenta.",
+    "margin": "La canción, bajito."
+  },
+  {
+    "date": "15 de enero de 1610",
+    "title": "El idioma de las paredes",
+    "text": "En el refugio aprendimos a dejar mensajes sin escribir nombres. Tres pequeñas marcas en el marco significan que hay comida. Una línea curva indica que alguien necesita ayuda. Nueve puntos significan que la casa conoce nuestra historia.\n\nA veces extraño hablar sin pensar quién puede escuchar. Extraño decir «kitsune» sin mirar primero la cara de quien está delante. Aquí los niños aprenden las señales antes que las letras. Madre dice que no debería ser así; que un niño merece aprender canciones antes que contraseñas.\n\nEsta tarde escribí mi nombre completo en la pared interior. Lo borraré antes de salir. Quería verlo allí, aunque solo fuera por una hora.",
+    "crossedOut": "No recuerdo mi nombre.",
+    "correction": "Sí lo recuerdo. Solo no puedo decirlo aquí.",
+    "margin": "Nueve puntos."
+  },
+  {
+    "date": "27 de marzo de 1610",
+    "title": "La primera primavera lejos",
+    "text": "El deshielo dejó al descubierto las huellas alrededor de la cabaña. Algunas son de zorros comunes. Otras terminan donde empieza la piedra y no continúan en ninguna dirección. Los mayores dicen que los caminos antiguos todavía responden a quienes saben pedir permiso.\n\nHemos empezado un pequeño huerto. Cada familia plantó algo que recuerda de su casa. Nadie sabe si estaremos aquí cuando dé fruto. Aun así, cavamos, regamos y discutimos sobre dónde poner las cebollas.\n\nMe sorprendió descubrir que todavía podemos discutir por cosas normales. Durante unos minutos el refugio fue una casa y no una espera."
   },
   {
     "date": "5 de mayo de 1610",
@@ -532,11 +590,77 @@ body.molly-diary-open{overflow:hidden}
     "text": "Llegamos a las montañas. Allí encontramos un santuario más antiguo que el nuestro, cubierto de nieve y sin ninguna ofrenda. En la entrada había nueve marcas talladas en la piedra. Madre dijo que pertenecían a las primeras familias que cruzaron desde el otro lado del mar.\n\nNo éramos los últimos. Había otras huellas, pequeñas y recientes, alrededor del pozo. Alguien había dejado té caliente y una nota doblada: «La luz sigue encendida».\n\nEsa noche escuché una risa detrás de los árboles. No vi a nadie, pero una chispa dorada apareció junto a la ventana. Por primera vez en meses, dormí sin esconder la cola."
   },
   {
+    "date": "12 de junio de 1610",
+    "title": "El registro de los vivos",
+    "text": "Madre ha empezado un libro distinto al del santuario. Este no guarda ceremonias ni genealogías completas. Guarda a quienes encontramos, a quienes ofrecen refugio y a quienes todavía buscamos. Cada nombre tiene una fecha y una pequeña señal de su último lugar conocido.\n\nMe pidió que copiara las listas sin adornarlas. Algunos nombres están acompañados por «sin noticias». Otros, por «llegó a salvo». No hay una palabra que convierta la incertidumbre en algo sencillo.\n\nAl final de la página escribí: «No somos un registro de pérdidas». Madre leyó la frase y no la tachó.",
+    "crossedOut": "Esta lista está completa.",
+    "correction": "Nunca está completa mientras falte alguien.",
+    "margin": "Revisar al volver."
+  },
+  {
+    "date": "1 de noviembre de 1610",
+    "title": "El informe de los extinguidos",
+    "text": "Un viajero trajo un papel que circula entre los funcionarios. Dice que las familias kitsune del valle han sido dispersadas y que el linaje está prácticamente extinguido. La palabra aparece subrayada, como si quisieran que nadie se atreviera a discutirla.\n\nMe dio rabia leerlo. No porque fuera una mentira completa: perdimos casas, nombres, objetos y personas. La mentira está en presentar esa pérdida como si fuera el final que ellos pueden declarar.\n\nAquí hay once niños aprendiendo a escribir. En la costa hay familias que no conocemos. En las montañas siguen encendiendo la señal de nueve puntos. Si eso es estar extinguidos, entonces el papel no sabe contar.",
+    "crossedOut": "El informe dice que ya no existimos.",
+    "correction": "El informe dice lo que le conviene al que lo firma.",
+    "margin": "No entregar el original."
+  },
+  {
+    "date": "3 de marzo de 1611",
+    "title": "La escuela de la puerta azul",
+    "text": "La casa donde nos reunimos tiene una puerta azul y una habitación que huele a madera húmeda. Allí una anciana enseña a los niños a leer. No usa los libros del santuario porque algunos quedaron atrás; copia las historias en hojas pequeñas y las guarda en distintos hogares.\n\nLos niños preguntan por qué no pueden aprender nuestros nombres antiguos en voz alta. La maestra les dice que podrán hacerlo cuando no tengan que temer por ello. Yo quisiera que esa respuesta no fuera necesaria.\n\nHoy escribí nueve palabras en la pizarra. Cada niño escogió una y contó una historia. Nadie tuvo que esconder la cola mientras hablaba."
+  },
+  {
+    "date": "21 de octubre de 1612",
+    "title": "El apellido nuevo",
+    "text": "Madre decidió que desde ahora usaremos el apellido de la familia que nos recibió. No es una renuncia, me explicó. Es una llave para atravesar lugares donde nuestros nombres despiertan preguntas peligrosas.\n\nMe costó escribirlo. Mi apellido anterior está en la primera página del registro, junto a los nombres de quienes cruzaron el río. Lo copié en una hoja aparte y la cosí dentro del forro del abrigo.\n\nNo quiero olvidar quién soy. Pero tampoco quiero que un papel decida si puedo llegar a casa. Hay días en que sobrevivir parece una serie de decisiones pequeñas que nadie debería tener que tomar.",
+    "crossedOut": "He perdido mi apellido.",
+    "correction": "Lo guardé. No es lo mismo.",
+    "margin": "Dentro del abrigo."
+  },
+  {
+    "date": "4 de mayo de 1620",
+    "title": "Las nueve casas",
+    "text": "Llegaron representantes de nueve familias. Algunas conservan sus nombres de antes; otras han cambiado tantas veces de lugar que ya no recuerdan qué pueblo fue el primero. Se reunieron para acordar cómo compartir refugios, alimentos y noticias sin depender de un solo santuario.\n\nNo todos estuvieron de acuerdo. Una familia quiere reconstruir el templo en el valle; otra teme que hacerlo vuelva a poner a los niños en peligro. Al final decidieron mantener nueve casas de encuentro, cada una con una tarea distinta: enseñar, guardar documentos, recibir viajeros, cuidar los caminos y conservar las canciones.\n\nAbuela decía que una comunidad no es un edificio. Hoy entendí lo que quería decir."
+  },
+  {
+    "date": "7 de agosto de 1701",
+    "title": "El pacto del río",
+    "text": "He vuelto al río. El puente ya no existe y el cauce ha cambiado, pero encontré la piedra donde dejamos la primera señal. Alguien añadió ocho puntos alrededor del que yo había grabado. No sé quién fue.\n\nDurante generaciones, las familias han usado ese lugar para intercambiar cartas y semillas. Nadie se queda demasiado tiempo. Nadie pregunta más de lo que el visitante quiere contar. Es una forma extraña de pertenecer, pero funciona.\n\nLos niños de hoy no conocen el sonido de la campana del santuario. Me alegra que no lo conozcan. A veces, sin embargo, les cuento cómo sonaba cuando anunciaba una fiesta. Quiero que sepan que no todo empezó con el miedo."
+  },
+  {
+    "date": "18 de febrero de 1824",
+    "title": "La palabra en los libros",
+    "text": "En un libro de la ciudad encontré la palabra «kitsune». La describen como una criatura de los cuentos, una superstición de aldeas antiguas. El autor asegura que nunca existió una comunidad real.\n\nMe quedé mirando la página. Me pregunté cuántas veces una historia se vuelve leyenda porque nadie puede mostrar los documentos que le quitaron. Después volví a casa y abrí el registro de los vivos. La letra de madre se había vuelto pálida, pero cada nombre seguía ahí.\n\nNo necesito que aquel hombre crea en nosotros. Solo me niego a dejar que su libro sea el único que sobreviva.",
+    "crossedOut": "Si no está en un libro, no existió.",
+    "correction": "Entonces habrá que conservar los nuestros.",
+    "margin": "La tinta también miente."
+  },
+  {
+    "date": "5 de septiembre de 1918",
+    "title": "El tren hacia la ciudad",
+    "text": "Hoy viajé en tren por primera vez sin pañuelo sobre las orejas. La estación estaba llena de voces, equipajes y anuncios. Nadie miró dos veces mis manos. Me senté junto a la ventana y vi pasar pueblos cuyos nombres ya no aparecen en nuestros mapas.\n\nLlevo una copia del registro cosida en el forro de la maleta. La original se queda en la casa de las nueve puertas. No sé si algún día podremos contar toda la historia en público. Por ahora, basta con que el papel llegue a otra generación.\n\nAl bajar, una mujer dejó una flor blanca junto a la salida. Puede que no significara nada. Igual la recogí."
+  },
+  {
+    "date": "8 de octubre de 2009",
+    "title": "La caja dentro de la pared",
+    "text": "Encontré la caja detrás de una tabla suelta. Había cartas, un hilo rojo y páginas que no reconocí al principio. Mi letra cambia con los años; la de madre, en cambio, la reconocería incluso con los ojos cerrados.\n\nEn una hoja alguien escribió que los kitsune eran una leyenda extinguida. Debajo, otra mano respondió: «Entonces, ¿quién guardó estas cartas?».\n\nHe leído el cuaderno entero. Hay nombres que recuerdo y otros que solo conozco por las historias. Me pregunto cuántas personas han vivido llevando una parte de nuestra memoria sin saber de dónde venía.",
+    "crossedOut": "La caja estaba vacía.",
+    "correction": "No estaba vacía. Estaba esperando.",
+    "margin": "Pared norte."
+  },
+  {
+    "date": "3 de octubre de 2026",
+    "title": "No somos una nota al pie",
+    "text": "Hoy volví a leer las primeras páginas. La niña que escribió sobre las flores no sabía cuánto tiempo tendría que guardar silencio. Tampoco sabía que el mismo cuaderno pasaría por casas, trenes, refugios y manos que nunca conocería.\n\nNo voy a fingir que todo terminó bien. Hubo familias que nunca se reunieron, nombres que se perdieron y personas que tuvieron que vivir como si su origen fuera una falta. También hubo quienes abrieron sus puertas, quienes copiaron las listas, quienes enseñaron las canciones y quienes mantuvieron encendida la señal.\n\nSi alguien encuentra estas páginas, que no nos recuerde solo por lo que nos hicieron. Recuerde también las casas que construimos después, los niños que aprendieron a leer y las familias que volvieron a llamarse por su nombre.\n\nSigo aquí. No como prueba de que nada ocurrió, sino como prueba de que no consiguieron decidir el final."
+  },
+  {
     "date": "Sin fecha · muchos inviernos después",
     "title": "La tinta que no envejece",
     "text": "He vuelto a estas páginas más veces de las que puedo contar. Cambiaron los mapas, los nombres de los pueblos y las personas que ocupan las casas. El santuario de la montaña desapareció bajo la hierba, pero las nueve marcas siguen allí si sabes dónde mirar.\n\nMe llamo Molly. Soy una kitsune, y sigo aquí. Durante mucho tiempo creí que nuestra historia terminaba con las familias que lograron cruzar el río. Ahora sé que hubo otros refugios, otros nombres prestados y otras vidas que continuaron en silencio.\n\nNo sé cuántos sobrevivimos. Tampoco sé si alguna vez volveremos a reunirnos. Pero cada vez que alguien deja una flor junto a una puerta, pienso que quizá todavía nos está saludando."
   }
 ];
+
   const mollyDiarySecretEntries={
   "profile": [
     {
@@ -595,6 +719,20 @@ body.molly-diary-open{overflow:hidden}
     document.getElementById("molly-diary-date").textContent=entry.date||"Fecha desconocida";
     document.getElementById("molly-diary-entry-title").textContent=entry.title;
     document.getElementById("molly-diary-entry").textContent=entry.text;
+    const marks=document.getElementById("molly-diary-marks");
+    marks.replaceChildren();
+    const addMark=(className,value)=>{
+      if(!value)return;
+      const note=document.createElement("span");
+      note.className=className;
+      note.textContent=value;
+      marks.append(note);
+    };
+    addMark("diary-crossed-note",entry.crossedOut);
+    addMark("diary-correction-note",entry.correction);
+    addMark("diary-margin-scribble",entry.margin);
+    marks.hidden=marks.childElementCount===0;
+    diaryPageSheet?.classList.toggle("has-marginalia",!marks.hidden);
     document.getElementById("molly-diary-page").textContent="Página "+String(diaryIndex+1).padStart(2,"0");
     document.getElementById("molly-diary-prev").disabled=diaryIndex===0;
     document.getElementById("molly-diary-next").disabled=diaryIndex===mollyDiaryEntries.length-1;
