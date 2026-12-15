@@ -2807,19 +2807,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_open_role_management").setLabel("Configurar autorroles y roles permanentes").setStyle(ButtonStyle.Primary));
       return [...categorySelect,targetRow,row];
     }
-    if(category==="xp"&&target==="rankup"){
-      const enabled=config.rankup?.[guildId]?.enabled===true;
-      const toggleRow=new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId("molly_dash_toggle:rankup")
-          .setLabel(enabled?"Pausar sistema de niveles":"Activar sistema de niveles")
-          .setStyle(enabled?ButtonStyle.Danger:ButtonStyle.Success)
-      );
-      const editRow=new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId("molly_dash_edit_message:rankup")
-          .setLabel("Editar mensaje de subida de nivel").setStyle(ButtonStyle.Primary)
-      );
-      return [...categorySelect,targetRow,channelRow,toggleRow,editRow];
-    }
+
     if (category === "security" && target === "welcome") {
       // La categoría Seguridad usa un único selector para entrar a cada módulo,
       // igual que el resto de las secciones del dashboard.
@@ -2907,6 +2895,19 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
     const channelRow = new ActionRowBuilder().addComponents(
       new ChannelSelectMenuBuilder().setCustomId("molly_dash_channel:"+target).setPlaceholder("Selecciona el canal").setChannelTypes(ChannelType.GuildText).setDisabled(roleTarget || !["welcome","goodbye","boost","logs","rankup","thoughts","trap","trap_notice","verification_channel","automod_logs"].includes(target))
     );
+    if(category==="xp"&&target==="rankup"){
+      const enabled=config.rankup?.[guildId]?.enabled===true;
+      const toggleRow=new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("molly_dash_toggle:rankup")
+          .setLabel(enabled?"Pausar sistema de niveles":"Activar sistema de niveles")
+          .setStyle(enabled?ButtonStyle.Danger:ButtonStyle.Success)
+      );
+      const editRow=new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("molly_dash_edit_message:rankup")
+          .setLabel("Editar mensaje de subida de nivel").setStyle(ButtonStyle.Primary)
+      );
+      return [...categorySelect,targetRow,channelRow,toggleRow,editRow];
+    }
     const eventRoleRow = new ActionRowBuilder().addComponents(
       new RoleSelectMenuBuilder().setCustomId("molly_dash_event_role:"+target).setPlaceholder("Selecciona el rol que se mencionará").setDisabled(!roleTarget)
     );
