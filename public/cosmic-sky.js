@@ -98,13 +98,16 @@
 
     function mapPoint(group, point, time) {
       // El cielo acompaña el desplazamiento con parallax lateral y deriva suave en dos ejes.
-      const driftX = reducedMotion.matches ? 0 : Math.sin(time * .000035 + group.pathOrder * 1.7) * 14;
-      const driftY = reducedMotion.matches ? 0 : Math.cos(time * .00003 + group.pathOrder) * 8;
+      const driftX = reducedMotion.matches ? 0 : Math.sin(time * .000035 + group.pathOrder * 1.7) * 20;
+      const driftY = reducedMotion.matches ? 0 : Math.cos(time * .00003 + group.pathOrder) * 12;
       const scrollOffset = (window.scrollY || window.pageYOffset || 0) * .56;
       const cycleDistance = height * 3.42;
       const slowSkyDrift = reducedMotion.matches || !cycleDistance
         ? 0
         : ((time - motionStartedAt) * .012) % cycleDistance;
+      const slowSkyDriftX = reducedMotion.matches || !width
+        ? 0
+        : Math.sin((time - motionStartedAt) * .000075 + group.pathOrder * 1.1) * Math.min(34, width * .028);
       const skyTravel = scrollOffset + slowSkyDrift;
       const wrappedTravel = cycleDistance
         ? ((skyTravel % cycleDistance) + cycleDistance) % cycleDistance
@@ -115,7 +118,7 @@
       const top = (group.pathOrder * 1.03 + .13) * height - wrappedTravel + driftY;
       const sizeScale = smallScreen.matches ? .78 : 1;
       return {
-        x: (group.box[0] + point[0] * group.box[2] * sizeScale) * width + driftX + scrollLateral,
+        x: (group.box[0] + point[0] * group.box[2] * sizeScale) * width + driftX + scrollLateral + slowSkyDriftX,
         y: top + point[1] * Math.min(group.box[3] * height * sizeScale, height * .17),
         top,
         groupHeight: Math.min(group.box[3] * height * sizeScale, height * .17)
@@ -184,9 +187,11 @@
         const alpha = reducedMotion.matches
           ? star.alpha
           : star.alpha * (.58 + .42 * (Math.sin(time * star.speed + star.phase) + 1) / 2);
+        const driftX = reducedMotion.matches ? 0 : Math.sin(time * .00012 + star.phase) * 5;
+        const driftY = reducedMotion.matches ? 0 : Math.cos(time * .00010 + star.phase * .8) * 3;
         ctx.beginPath();
         ctx.fillStyle = 'rgba(' + star.tint + ',' + alpha.toFixed(3) + ')';
-        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        ctx.arc(star.x + driftX, star.y + driftY, star.radius, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -322,10 +327,10 @@
     const style = document.createElement('style');
     style.id = 'molly-cosmic-sky-motion';
     style.textContent =
-      '#molly-cosmic-sky{position:fixed!important;inset:0!important;z-index:-2!important;pointer-events:none!important;animation:molly-cosmos-drift 210s ease-in-out infinite alternate;transform-origin:center center}' +
-      'html body::before{transform-origin:center center;animation:molly-constellation-drift 225s ease-in-out infinite alternate}' +
-      '@keyframes molly-cosmos-drift{from{transform:translate3d(-.5vw,.28vh,0)}to{transform:translate3d(.5vw,-.28vh,0)}}' +
-      '@keyframes molly-constellation-drift{from{transform:translate3d(-.36vw,.2vh,0)}to{transform:translate3d(.36vw,-.2vh,0)}}' +
+      '#molly-cosmic-sky{position:fixed!important;inset:0!important;z-index:-2!important;pointer-events:none!important;animation:molly-cosmos-drift 165s ease-in-out infinite;transform-origin:center center}' +
+      'html body::before{transform-origin:center center;animation:molly-constellation-drift 190s ease-in-out infinite}' +
+      '@keyframes molly-cosmos-drift{0%,100%{transform:translate3d(-.85vw,.48vh,0) scale(1.025)}25%{transform:translate3d(.55vw,-.62vh,0) scale(1.035)}50%{transform:translate3d(.9vw,.52vh,0) scale(1.025)}75%{transform:translate3d(-.48vw,-.55vh,0) scale(1.035)}}' +
+      '@keyframes molly-constellation-drift{0%,100%{transform:translate3d(-.62vw,.34vh,0) scale(1.018)}25%{transform:translate3d(.42vw,-.46vh,0) scale(1.025)}50%{transform:translate3d(.68vw,.38vh,0) scale(1.018)}75%{transform:translate3d(-.36vw,-.4vh,0) scale(1.025)}}' +
       '@media(prefers-reduced-motion:reduce){#molly-cosmic-sky,html body::before{animation:none!important;transform:none!important}}';
     document.head.appendChild(style);
 
