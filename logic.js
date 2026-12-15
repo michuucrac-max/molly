@@ -1451,7 +1451,7 @@ export async function handleCommand(
 
     if (normalized === "invite" || normalized === "invitar") {
         const applicationId = message.client.user.id;
-        const serverInstallUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId;
+        const installUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId;
         const userInstallUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId + "&integration_type=1&scope=applications.commands";
         await message.reply(
             "**Instalar Molly**\n" +
@@ -1681,12 +1681,12 @@ export async function handleSlashCommand(interaction) {
     }
     if (command === "invite") {
         const applicationId = interaction.client.user.id;
-        const serverInstallUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId;
+        const installUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId;
         const userInstallUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId + "&integration_type=1&scope=applications.commands";
         await interaction.reply({
             content: `**Instalar Molly**
 
-**Enlace de instalación de Molly:** ${serverInstallUrl}
+**Enlace general de instalación:** ${installUrl}\nElige la instalación en un servidor para añadir el bot y sus funciones administrativas. Requiere permiso para administrar ese servidor.
 Requiere permiso para administrar ese servidor y habilita las funciones comunitarias y administrativas según los permisos concedidos.
 
 **Añadir a mi cuenta:** ${userInstallUrl}
