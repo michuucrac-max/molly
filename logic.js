@@ -1450,8 +1450,15 @@ export async function handleCommand(
     }
 
     if (normalized === "invite" || normalized === "invitar") {
-        const installUrl = "https://discord.com/oauth2/authorize?client_id=" + message.client.user.id;
-        await message.reply("**Instalar Molly**\nElige en Discord si quieres añadir Molly a un servidor o a tu cuenta:\n" + installUrl);
+        const applicationId = message.client.user.id;
+        const serverInstallUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId;
+        const userInstallUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId + "&integration_type=1&scope=applications.commands";
+        await message.reply(
+            "**Instalar Molly**\\n" +
+            "**Añadir a un servidor:** " + serverInstallUrl + "\\n\\n" +
+            "**Añadir a mi cuenta:** " + userInstallUrl + "\\n" +
+            "La instalación en tu cuenta habilita los comandos sociales compatibles, como /hug, /kiss y /pat, en tus servidores aunque Molly no esté invitada allí. Solo tú podrás usar esa instalación; no añade el bot al servidor ni activa sus funciones administrativas."
+        );
         return;
     }
 
@@ -1673,16 +1680,17 @@ export async function handleSlashCommand(interaction) {
         return true;
     }
     if (command === "invite") {
-        const installUrl = "https://discord.com/oauth2/authorize?client_id=" + interaction.client.user.id;
+        const applicationId = interaction.client.user.id;
+        const serverInstallUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId;
+        const userInstallUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId + "&integration_type=1&scope=applications.commands";
         await interaction.reply({
             content: `**Instalar Molly**
-Usá este único enlace y elegí en Discord cómo querés instalar Molly:
 
-${installUrl}
+**Añadir a un servidor:** ${serverInstallUrl}
+Requiere permiso para administrar ese servidor y habilita las funciones comunitarias y administrativas según los permisos concedidos.
 
-**Añadir a un servidor:** requiere permiso para administrar el servidor y habilita las funciones comunitarias y de administración según los permisos concedidos.
-
-**Añadir a mi cuenta:** autoriza los comandos personales compatibles para usarlos en tus mensajes directos. Esta opción no añade un bot ni crea un rol dentro de un servidor.`,
+**Añadir a mi cuenta:** ${userInstallUrl}
+Esta opción habilita tus comandos sociales compatibles en todos tus servidores, incluso cuando Molly no está invitada allí. Solo tú podrás usar esa instalación; no añade el bot al servidor ni activa funciones administrativas.`,
             ephemeral: interaction.context !== 1
         });
         return true;
