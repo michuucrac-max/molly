@@ -843,69 +843,73 @@ html body > header.molly-site-header:hover {
 }
 
 
-/* Diseño minimalista global: superficies planas, navegación no fija y menos movimiento. */
-html body > header.molly-site-header,
-html body > header.molly-site-header:hover {
-  position: static !important;
-  top: auto !important;
-  left: auto !important;
-  right: auto !important;
-  align-self: auto !important;
-  z-index: 1000 !important;
-}
-html body main {
-  gap: clamp(14px, 1.8vw, 20px) !important;
-}
-html body main :is(
-  section, article, aside, .card, .panel, .tile, .feature, .stat-card,
-  .category-card, .server-card, .info-card, .molly-page-info, .molly-info-card,
-  .settings-group, .profile-editor, .post, .command, .mini, .section,
-  .section-card, .widget, .chart-wrap, .guild-card, .server-tile,
-  .overview-card, .directory-card, .status-panel, .race-panel,
-  .connection-card, .race-slot, .race-roll-results
-) {
-  background-color: var(--panel, rgba(20, 17, 27, .82)) !important;
-  background-image: none !important;
-  border: 1px solid var(--line, rgba(255,255,255,.12)) !important;
-  border-radius: 12px !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-}
-html body main :is(.mini, .command, .race-slot, .race-roll-results) {
-  background-color: var(--panel2, var(--panel, rgba(20,17,27,.88))) !important;
-}
-html body main :is(.feature, .tile, .category-card, .server-card, .info-card):hover {
-  transform: none !important;
-  box-shadow: none !important;
-}
-html body main :is(.molly-enter, .reveal),
-html body main :is(.molly-enter.molly-enter-visible, .reveal.visible) {
-  opacity: 1 !important;
-  transform: none !important;
-  transition: none !important;
-  animation: none !important;
-  will-change: auto !important;
-}
-@media (max-width: 760px) {
-  html body main :is(section, article, .card, .panel, .tile, .feature, .section) {
-    border-radius: 10px !important;
-  }
+/* Presentación editorial: navegación normal y contenido sin tarjetas pesadas. */
+html,
+html body {
+  overflow-x: clip !important;
 }
 
-/* Mantener las superficies estables también al pasar el cursor. */
+html body > header,
+html body > header.molly-site-header {
+  position: static !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  z-index: 1000 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  transform: none !important;
+  contain: none !important;
+}
+
 html body main :is(
   section, article, aside, .card, .panel, .tile, .feature, .stat-card,
   .category-card, .server-card, .info-card, .molly-page-info, .molly-info-card,
   .settings-group, .profile-editor, .post, .command, .mini, .section,
   .section-card, .widget, .chart-wrap, .guild-card, .server-tile,
   .overview-card, .directory-card, .status-panel, .race-panel,
-  .connection-card, .race-slot, .race-roll-results
-):is(:hover, :focus, :active) {
-  background-color: var(--panel, rgba(20, 17, 27, .82)) !important;
+  .connection-card, .race-slot, .race-roll-results, .form-section, .faq-item
+) {
+  background: transparent !important;
+  background-color: transparent !important;
   background-image: none !important;
-  border-color: var(--line, rgba(255,255,255,.12)) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html body main :is(
+  .card, .panel, .tile, .feature, .stat-card, .category-card,
+  .server-card, .info-card, .molly-page-info, .molly-info-card,
+  .settings-group, .profile-editor, .post, .command, .mini,
+  .section-card, .widget, .guild-card, .server-tile, .overview-card,
+  .directory-card, .status-panel, .race-panel, .connection-card,
+  .race-slot, .race-roll-results, .form-section, .faq-item
+) {
+  padding-block: clamp(12px, 1.5vw, 18px) !important;
+  border-bottom: 1px solid rgba(220, 225, 255, .09) !important;
+}
+
+html body main :is(h1, h2, h3, h4) {
+  letter-spacing: -.035em;
+  text-shadow: none !important;
+}
+
+html body main h1 {
+  font-size: clamp(1.9rem, 4.8vw, 3.5rem);
+}
+
+html body main p {
+  line-height: 1.7;
+}
+
+html body main :is(.card, .panel, .feature, .tile, .server-card):is(:hover, :focus, :active) {
+  background: transparent !important;
+  border-color: rgba(220, 225, 255, .09) !important;
+  box-shadow: none !important;
   transform: none !important;
   filter: none !important;
 }
