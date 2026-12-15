@@ -87,6 +87,11 @@ function applyInteractionPlaceholders(template, guild, channel, member, target) 
     return String(template ?? "").replace(/\{([a-z][a-z0-9_]*)\}/gi,(match,key)=>lookup[String(key).toLowerCase()] ?? match);
 }
 
+function listCloseRow(ownerId){
+ return new ActionRowBuilder().addComponents(
+  new ButtonBuilder().setCustomId("molly_list_close:"+ownerId).setLabel("Cerrar").setStyle(ButtonStyle.Secondary)
+ );
+}
 const HELP_PAGES = [
  {title:"Primeros pasos",description:"**/help** — Abre esta guía interactiva. Cambia de sección con el menú o con las flechas y cierra la guía cuando termines.\n**/dashboard** — Abre el panel privado del servidor. Desde allí puedes entrar a comunidad, seguridad, roles, niveles, tickets, economía, servidor y herramientas.\n**/configure [section]** — Atajo para abrir una sección concreta del dashboard, por ejemplo **/configure welcome**, **/configure roles** o **/configure tools**.\n**/invite** — Genera el enlace para instalar Molly.\n**/ping** — Consulta la latencia de Discord.\n\n**Instalación y contexto:** las herramientas de administración necesitan que Molly esté instalada en el servidor. Las interacciones sociales y TTS admiten sus contextos personales compatibles. Los permisos de Discord y la jerarquía de roles siguen aplicándose aunque un comando aparezca en el menú."},
  {title:"Configuración del servidor",description:"Elige primero el servidor correcto y abre el dashboard. Los ajustes se guardan por servidor cuando el módulo lo permite.\n\n**/configure welcome** y **/configure goodbye** — Canales, mensajes y modalidad pública o privada.\n**/configure community** — Herramientas de comunidad, invitaciones, alianzas y formularios.\n**/configure security** — Centro de seguridad, verificación y protección.\n**/configure progress** — XP, niveles, anuncios y recompensas.\n**/configure roles** — Gestión de roles del servidor.\n**/configure support** — Tickets, formularios y soporte.\n**/configure economy** — Ajustes del mercado y la economía.\n**/configure server** — Ficha pública y bump del directorio.\n**/configure tools** — Embeds, contadores, conteo y utilidades.\n**/configure entertainment** — Mensajes anónimos, respuestas automáticas y museo.\n\nEl dashboard usa menús, botones y selectores para evitar tener que recordar IDs cuando Discord ofrece un selector visual."},
@@ -1427,7 +1432,7 @@ export async function handleCommand(
     if (normalized === "top" || normalized === "leaderboard") {
         if (!message.guild) return;
         const rows = getGuildLeaderboard(message.guild.id, 10);
-        await message.reply({ embeds: [new EmbedBuilder().setColor(0xE8A8D8).setTitle("🏆 Clasificación XP").setDescription(rows.length ? rows.map((x,i) => "**" + (i+1) + ".** <@" + x.userId + "> · Nivel **" + x.level + "** (" + x.xp + "/100 XP)").join("\n") : "Todavía no hay datos de XP.")] });
+        await message.reply({ embeds: [new EmbedBuilder().setColor(0xE8A8D8).setTitle("🏆 Clasificación XP").setDescription(rows.length ? rows.map((x,i) => "**" + (i+1) + ".** <@" + x.userId + "> · Nivel **" + x.level + "** (" + x.xp + "/100 XP)").join("\n") : "Todavía no hay datos de XP.")], components:[listCloseRow(message.author.id)] });
         return;
     }
 
@@ -1891,6 +1896,17 @@ export async function handleButton(
         if (!target) { await interaction.reply({ content: "No pude recuperar ese usuario.", ephemeral: true }); return; }
         const data = ensureProfile(targetId);
         await interaction.update(profilePagePayload(target, data, interaction.guildId || "", safePage, ownerId));
+        return;
+    }
+
+    if (interaction.isButton() && interaction.customId.startsWith("molly_list_close:")) {
+        const ownerId = interaction.customId.split(":")[1];
+        if (interaction.user.id !== ownerId) {
+            await interaction.reply({ content: "Solo quien abrió esta lista puede cerrarla.", ephemeral: true });
+            return;
+        }
+        await interaction.deferUpdate();
+        await interaction.message.delete().catch(() => interaction.editReply({ content: "Lista cerrada.", embeds: [], components: [] }).catch(() => {}));
         return;
     }
 
