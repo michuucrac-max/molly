@@ -775,7 +775,7 @@ html body :is(button, a, [role="button"], summary, .btn, .button):is(:hover, :ac
 /* Star twinkling is driven by steady opacity changes, not scale changes. */
 @media (prefers-reduced-motion: reduce) {
   html body > header.molly-site-header {
-    position: static !important;
+    position: sticky !important;
   }
   #molly-cosmic-sky,
   html body::before {
