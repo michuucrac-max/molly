@@ -119,7 +119,7 @@ body:has(.command) code {
 }
 
 /* Flatten the diary modal's paper and page cards as well. */
-#mmolly-diary-card,
+#molly-diary-card,
 #molly-diary-paper,
 .diary-page-sheet {
  background: transparent !important;
