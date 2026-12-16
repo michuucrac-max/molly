@@ -10,9 +10,29 @@ function readLocal() {
     return data && typeof data === "object" ? data : { guilds: {} };
   } catch { return { guilds: {} }; }
 }
-let library = isDatabaseReady() ? await getStoredJson("saved-embeds.json", null) : null;
-if (!library || typeof library !== "object") library = readLocal();
+let library = readLocal();
 library.guilds ||= {};
+
+/**
+ * Module imports happen before Discord's ClientReady database initialization.
+ * Hydrate the embed library after PostgreSQL becomes available so saved
+ * templates survive restarts on hosts with ephemeral local disks.
+ */
+export async function initializeEmbedStorage() {
+  if (!isDatabaseReady()) return false;
+  const stored = await getStoredJson("saved-embeds.json", null);
+  if (stored && typeof stored === "object" && !Array.isArray(stored)) {
+    library = stored;
+    library.guilds = library.guilds && typeof library.guilds === "object" && !Array.isArray(library.guilds)
+      ? library.guilds
+      : {};
+    return true;
+  }
+  // Migrate any local templates into PostgreSQL on the first boot after DB setup.
+  library.guilds ||= {};
+  await setStoredJson("saved-embeds.json", structuredClone(library));
+  return true;
+}
 const pendingWrites = [];
 function read() { return library; }
 export async function flushEmbedStorage() { await Promise.all(pendingWrites); }
@@ -44,6 +64,9 @@ export function getSavedEmbeds(guildId) {
   return Array.isArray(data.guilds?.[guildId]) ? data.guilds[guildId] : [];
 }
 export function getSavedEmbed(guildId, id) {
+  return getSavedEmbeds(guildId).find(item => String(item.id) === String(id)) || null;
+}
+export function getSavedEmbed(guildId, id) {
   return getSavedEmbeds(guildId).find(item => item.id === id) || null;
 }
 export function saveEmbedTemplate(guildId, name, draft) {
@@ -61,9 +84,17 @@ export function saveEmbedTemplate(guildId, name, draft) {
     color: String(draft.color || "E8A8D8").replace(/^#/, "").slice(0, 6),
     author: String(draft.author || "").slice(0, 256),
     authorIcon: String(draft.authorIcon || "").slice(0, 1000),
+    authorUrl: String(draft.authorUrl || "").slice(0, 1000),
     image: String(draft.image || "").slice(0, 1000),
     thumbnail: String(draft.thumbnail || "").slice(0, 1000),
     footer: String(draft.footer || "").slice(0, 2048),
+    footerIcon: String(draft.footerIcon || "").slice(0, 1000),
+    timestamp: draft.timestamp && Number.isFinite(Date.parse(draft.timestamp)) ? new Date(draft.timestamp).toISOString() : null,
+    fields: Array.isArray(draft.fields) ? draft.fields.slice(0, 25).map(field => ({
+      name: String(field.name || "Campo").slice(0, 256),
+      value: String(field.value || " ").slice(0, 1024),
+      inline: field.inline === true
+    })) : [],
     buttons: Array.isArray(draft.buttons) ? draft.buttons.slice(0, 5).map((button, index) => ({
       id: String(button.id || index).slice(0, 32),
       label: String(button.label || "Botón").slice(0, 80),
