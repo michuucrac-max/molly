@@ -51,6 +51,7 @@ No hace falta memorizar un comando diferente para cada ajuste. Las funciones de 
 - `/mod`: reúne las acciones de moderación, protección y consulta de expedientes; sus opciones requieren los permisos adecuados.
 - `/verification setup`, `/verification status` y `/verification disable`: accesos directos para activar, revisar o pausar CAPTCHA. La configuración avanzada y todos sus roles siguen disponibles en **Dashboard → Seguridad → CAPTCHA y verificación**.
 - `/automod`: abre directamente los controles centrales de AutoMod y protección automática dentro de Seguridad. Usa `/mod automod` para llegar al mismo panel desde las herramientas de moderación.
+- `/report`: permite que cualquier miembro envíe un reporte privado al equipo. El servidor debe tener configurado el canal de registros mediante `/mod modlog`; cada miembro tiene un intervalo mínimo de 60 segundos entre reportes.
 - `/purge` y `/purgeall`: limpian mensajes con los permisos y límites correspondientes.
 - `/giveaway start` y `/giveaway end`: crean un sorteo o finalizan uno activo directamente, sin tener que abrir el menú del dashboard.
 - `/counter create`, `/counter list`, `/counter label`, `/counter edit` y `/counter delete`: administran los canales de contadores del servidor.

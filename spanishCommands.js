@@ -1,7 +1,7 @@
 // Localización de comandos Slash de Molly al español.
 // Las claves internas se restauran en cada interacción para no modificar los controladores.
 const COMMAND_NAMES_ES = {
- help:"ayuda", dashboard:"panel", embed:"crear-embed", autoreact:"autorreaccion", tts:"tts",
+ help:"ayuda", dashboard:"panel", embed:"crear-embed", autoreact:"autorreaccion", report:"reportar", tts:"tts",
  verification:"verificacion", "bump-reminder":"recordatorio-bump", register:"registrar",
  bump:"destacar-servidor", profile:"perfil", "profile-customize":"personalizar-perfil",
  voice:"voz", invite:"invitar", leaderboard:"clasificacion", ping:"latencia",
@@ -117,6 +117,8 @@ const CHOICE_NAMES_ES = {
 };
 
 const ROOT_DESCRIPTIONS_ES = {
+  report:"Envía un reporte privado al equipo de moderación.",
+  auction:"Consulta o administra las subastas de objetos de este servidor.",
   apply:"Crea y administra los formularios del servidor: canales, modalidad, preguntas, publicación y revisión.",
   configure:"Abre el editor unificado para cambiar los ajustes de comunidad, seguridad, niveles, tickets, economía y otras funciones del servidor.",
   help:"Muestra la guía de Molly con explicaciones y ejemplos de los comandos disponibles.",

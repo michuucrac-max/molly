@@ -44,8 +44,14 @@ const cmd=new SlashCommandBuilder().setName("mod")
 .addSubcommand(s=>s.setName("case").setDescription("Consulta los detalles de un caso de moderación.").addIntegerOption(o=>o.setName("number").setDescription("Número del caso que quieres consultar.").setMinValue(1).setRequired(true)))
 .addSubcommand(s=>s.setName("panel").setDescription("Abre el panel interactivo de herramientas de moderación."))
 .addSubcommand(s=>s.setName("automod").setDescription("Abre los filtros automáticos, la protección anti-raid y sus ajustes."));
+const reportCommand = new SlashCommandBuilder().setName("report")
+ .setDescription("Envía un reporte privado al equipo de moderación.")
+ .addUserOption(o=>o.setName("user").setDescription("Miembro relacionado con el reporte; opcional."))
+ .addStringOption(o=>o.setName("reason").setDescription("Describe brevemente lo ocurrido.").setMinLength(8).setMaxLength(1000).setRequired(true));
+
 export const moderationSlashCommands=[
  cmd.toJSON(),
+ reportCommand.toJSON(),
  new SlashCommandBuilder().setName("automod")
   .setDescription("Abre los controles de AutoMod y protección automática del servidor.")
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
@@ -408,9 +414,41 @@ export async function executeModerationDashboardAction(guild, actorId, action, i
 export async function handleModerationSlash(i){
  const standalonePurge=i.isChatInputCommand()&&["purge","purgeall"].includes(i.commandName);
  const standaloneAutoMod=i.isChatInputCommand()&&i.commandName==="automod";
- if(!i.isChatInputCommand()||(i.commandName!=="mod"&&!standalonePurge&&!standaloneAutoMod))return false;
+ const standaloneReport=i.isChatInputCommand()&&i.commandName==="report";
+ if(!i.isChatInputCommand()||(i.commandName!=="mod"&&!standalonePurge&&!standaloneAutoMod&&!standaloneReport))return false;
  if(!i.guild){await i.reply({content:"Este comando solo funciona dentro de un servidor.",flags: MessageFlags.Ephemeral});return true;}
  await ensureModerationStore();
+ if(standaloneReport){
+  const d=dataFor(i.guild.id);
+  const reply=content=>i.reply({content,flags:MessageFlags.Ephemeral});
+  const body=String(i.options.getString("reason",true)||"").trim();
+  const related=i.options.getUser("user");
+  if(body.length<8){await reply("Describe lo ocurrido con al menos 8 caracteres.");return true;}
+  d.reportCooldowns ||= {};
+  const now=Date.now(),last=Number(d.reportCooldowns[i.user.id])||0;
+  if(now-last<60000){await reply("Ya enviaste un reporte hace poco. Espera un minuto antes de enviar otro.");return true;}
+  if(!d.logChannelId){await reply("El equipo de moderación todavía no ha configurado su canal de registros. Puedes avisar directamente a un moderador.");return true;}
+  const channel=await i.guild.channels.fetch(d.logChannelId).catch(()=>null);
+  if(!channel?.isTextBased()||typeof channel.send!=="function"){await reply("El canal de registros configurado ya no está disponible. Avisa a un moderador.");return true;}
+  const embed=new EmbedBuilder().setColor(0xE8A8D8).setTitle("Nuevo reporte de la comunidad")
+   .setDescription(body.slice(0,1000))
+   .addFields(
+    {name:"Miembro relacionado",value:related?"<@"+related.id+">":"No especificado",inline:true},
+    {name:"Reporte enviado por",value:"<@"+i.user.id+">",inline:true}
+   ).setTimestamp();
+  try{
+   await channel.send({embeds:[embed],allowedMentions:{parse:[]}});
+  }catch(error){
+   console.error("[MOLLY][REPORT] No se pudo enviar el reporte:",error);
+   await reply("No se pudo entregar el reporte al canal de moderación. Inténtalo más tarde.");
+   return true;
+  }
+  d.reportCooldowns[i.user.id]=now;
+  for(const [userId,at] of Object.entries(d.reportCooldowns))if(now-Number(at)>86400000)delete d.reportCooldowns[userId];
+  await save();
+  await reply("Tu reporte se envió de forma privada al equipo de moderación.");
+  return true;
+ }
  const sub=standalonePurge?i.commandName:standaloneAutoMod?"automod":i.options.getSubcommand(),permission=requiredPerm[sub];
  if(!permission||!has(i,permission)){await i.reply({content:"No tienes el permiso de Discord necesario para esta acción.",flags: MessageFlags.Ephemeral});return true;}
  const d=dataFor(i.guild.id);

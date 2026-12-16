@@ -3051,7 +3051,7 @@ export async function registerDashboard(client) {
     const coreStandaloneCommandNames = new Set([
       "dashboard","help","ping","invite","embed","voice","rank","leaderboard","rankup","bump","register","profile","social","afk-embed","purge","mod",
       "balance","inventory","daily","shop","buy","sell","bank","work","missions","collection","use","upgrade","boost",
-      "wordgame","mine","archery","fish","gather","coin-leaderboard","craft","crime","prank","courier","vault","museum",
+      "wordgame","mine","archery","fish","gather","coin-leaderboard","craft","auction","report","crime","prank","courier","vault","museum",
       "race","profile-customize","molly-customize","anonymous","suggestion","invites","apply","server-info","roles",
       "security","alliances","interactionrole","automod","counter","counting","purgeall","upload-file","placeholders"
     ]);
@@ -3261,7 +3261,7 @@ export async function handleAutoModerationAction(execution) {
     { name: "Canal", value: execution.channelId ? "<#" + execution.channelId + ">" : "No disponible", inline: true }
   ];
   const embed = new EmbedBuilder().setColor(0xE8A8D8).setTitle("🛡️ AutoMod de Discord · Acción detectada")
-    .setDescription("Discord carried out an action from a native AutoMod rule.")
+    .setDescription("Discord ha ejecutado una acción de una regla nativa de AutoMod.")
     .addFields(fields).setTimestamp();
   if (execution.messageId && execution.channelId) embed.addFields({ name: "Mensaje", value: "[Abrir mensaje](https://discord.com/channels/" + guild.id + "/" + execution.channelId + "/" + execution.messageId + ")" });
   await channel.send({ embeds: [embed], allowedMentions: { parse: [] } }).catch(error => console.error("[MOLLY] No se pudo enviar el registro de AutoMod:", error.message));
@@ -4934,7 +4934,7 @@ export async function handleDashboardInteraction(interaction) {
   if(interaction.isChannelSelectMenu()&&interaction.customId==="molly_dash_autoreact_channels"){
     pendingAutoReactionSetup.set(interaction.guild.id+":"+interaction.user.id,{channelIds:interaction.values});
     const menu=new StringSelectMenuBuilder().setCustomId("molly_dash_autoreact_mode").setPlaceholder("¿Qué mensajes deben activar la reacción?").addOptions([{label:"Todos los mensajes",value:"all",description:"Texto, imágenes, archivos y mensajes mixtos"},{label:"Mensajes con imágenes",value:"images",description:"Detecta imágenes aunque también tengan texto"},{label:"Mensajes con archivos",value:"files",description:"Cualquier archivo adjunto"}]);
-    await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Tipo de mensaje").setDescription("Choose when Molly should react.")],components:[new ActionRowBuilder().addComponents(menu)]});return true;
+    await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Tipo de mensaje").setDescription("Elige cuándo debe reaccionar Molly.")],components:[new ActionRowBuilder().addComponents(menu)]});return true;
   }
   if(interaction.isStringSelectMenu()&&interaction.customId==="molly_dash_autoreact_mode"){
     const key=interaction.guild.id+":"+interaction.user.id,pending=pendingAutoReactionSetup.get(key);if(!pending){await interaction.reply({content:"La configuración expiró. Vuelve a iniciar la regla.",ephemeral:true});return true;}
@@ -5627,7 +5627,7 @@ export async function handleDashboardInteraction(interaction) {
       const guildId=interaction.guild.id, options=(config.interactionRoles?.[guildId]||[]).slice(0,25).map((item,index)=>({label:(item.emoji+" · "+item.roleId).slice(0,100),value:String(index),description:"Canal "+item.channelId+" · mensaje "+item.messageId}));
       if(!options.length){await interaction.reply({content:"Todavía no hay elementos guardados para seleccionar.",ephemeral:true});return true;}
       const menu=new StringSelectMenuBuilder().setCustomId("molly_dash_pick:interactionremove").setPlaceholder("Elegí una regla").addOptions(options);
-      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 Molly • Eliminar interaction role").setDescription("Select a rule.")],components:[new ActionRowBuilder().addComponents(menu)]});return true;
+      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 Molly • Eliminar interaction role").setDescription("Selecciona una regla.")],components:[new ActionRowBuilder().addComponents(menu)]});return true;
     }
     const actionForms={
       rewards:[{key:"level",label:"nivel requerido",maxLength:5,prompt:"Escribe el nivel requerido (1 a 10000)."},{key:"role",label:"ID del rol",maxLength:20,prompt:"Escribe el ID del rol que se entregará."}],
