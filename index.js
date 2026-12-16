@@ -942,7 +942,7 @@ client.on(
         }
         const isDashboardComponent =
             (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() || interaction.isModalSubmit()) &&
-            (customId.startsWith("molly_dash_") || (interaction.isButton() && customId.startsWith("molly:embed:")));
+            (customId.startsWith("molly_dash_") || customId.startsWith("molly_security_view:") || (interaction.isButton() && customId.startsWith("molly:embed:")));
         const dashboardEntryCommands = new Set([
             "dashboard", "set", "giveaway", "community", "community-test",
             "security", "security-config", "tag-role", "roles", "rankup",
