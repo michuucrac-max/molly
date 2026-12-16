@@ -121,7 +121,7 @@ const ROOT_DESCRIPTIONS_ES = {
   configure:"Abre el editor unificado para cambiar los ajustes de comunidad, seguridad, niveles, tickets, economía y otras funciones del servidor.",
   help:"Muestra la guía de Molly con explicaciones y ejemplos de los comandos disponibles.",
   dashboard:"Abre el panel privado para configurar las funciones de Molly en este servidor.",
-  embed:"Crea un embed nuevo o edita uno de Molly usando el ID de su mensaje.",
+  embed:"Abre el editor interactivo para crear, previsualizar, guardar plantillas, publicar o actualizar embeds.",
   mod:"Reúne las acciones manuales, la protección automática, los expedientes y los registros de moderación.",
   role:"Abre todos los ajustes de roles: etiquetas, actividad, reacciones, asignaciones, autoroles y roles permanentes.",
   autoreact:"Configura emojis que Molly añadirá al detectar palabras o frases en los mensajes.",
