@@ -782,7 +782,7 @@ const OPTION_EMOJIS = {
 };
 function withDescriptionEmoji(description, emoji = "✨") {
   const value = String(description || "").trim();
-  if (/^\\p{Extended_Pictographic}/u.test(value)) return value.slice(0, 100);
+  if (/^\p{Extended_Pictographic}/u.test(value)) return value.slice(0, 100);
   return (emoji + " " + value).slice(0, 100);
 }
 
