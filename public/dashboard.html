@@ -31,6 +31,55 @@ footer{border-top-color:#ffffff12}
 </style>
 
 <link rel="stylesheet" href="/seasonal.css?v=0.43.93">
+<style id="molly-server-picker-refresh">
+/* Selector de servidores · renovación visual */
+#server-picker{
+  width:min(100%,760px)!important;max-width:760px!important;
+  margin:38px auto 64px!important;padding:clamp(18px,4vw,34px)!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+#server-picker .page-head{text-align:center;margin:0 auto 26px!important}
+#server-picker .eyebrow{letter-spacing:.19em;font-size:.7rem;color:#c7a8e8}
+#server-picker h2{font-size:clamp(1.65rem,4vw,2.35rem);letter-spacing:-.055em;margin:9px 0 8px}
+#server-picker .page-head .muted{max-width:510px;margin:0 auto;font-size:.94rem}
+#guild-sync-status{display:block;width:max-content;max-width:100%;margin:0 auto 14px!important;padding:6px 11px;border:1px solid #b99add24;border-radius:999px;background:#21162d;color:#c8bad5!important;font-size:.76rem}
+#server-picker .server-list{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ gap:10px!important;width:100%!important;max-width:680px!important;
+ margin:0 auto!important;text-align:left!important
+}
+#server-picker .server-card{
+ position:relative;width:100%!important;max-width:680px!important;min-height:72px!important;
+ padding:13px 16px!important;gap:14px!important;align-self:center!important;
+ border:1px solid #b99add20!important;border-radius:15px!important;
+ background:linear-gradient(105deg,rgba(45,29,62,.96),rgba(31,22,43,.96))!important;
+ box-shadow:0 7px 20px rgba(5,2,12,.16)!important;
+ transition:border-color .18s ease,background .18s ease,transform .18s ease,box-shadow .18s ease!important;
+}
+#server-picker .server-card::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 4px 4px 0;background:#a98acb;opacity:.5;transition:opacity .18s,background .18s}
+#server-picker .server-card:hover,#server-picker .server-card:focus-visible{
+ transform:translateY(-2px)!important;border-color:#b99add75!important;
+ background:linear-gradient(105deg,rgba(60,39,81,.98),rgba(38,27,53,.98))!important;
+ box-shadow:0 12px 26px rgba(5,2,12,.25),0 0 0 3px rgba(185,154,221,.07)!important;outline:none
+}
+#server-picker .server-card:hover::before,#server-picker .server-card:focus-visible::before{opacity:1;background:#d0b4f0}
+#server-picker .server-card img{width:46px!important;height:46px!important;flex:0 0 46px;border-radius:13px!important;border:1px solid #ffffff1c;box-shadow:0 3px 12px #08040f55}
+#server-picker .server-info strong{font-size:.96rem;letter-spacing:-.015em}
+#server-picker .server-info small{margin-top:5px;font-size:.75rem;color:#b8a9c5}
+#server-picker .server-action{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #b99add2b;border-radius:9px;background:#ffffff08;color:#d7c2ee;font-size:.75rem}
+#server-picker .server-action::after{content:"→";font-size:.95rem;transition:transform .18s}
+#server-picker .server-card:hover .server-action::after{transform:translateX(3px)}
+#server-picker .message{max-width:680px;margin:12px auto 0}
+@media(max-width:560px){
+ #server-picker{margin:20px auto 40px!important;padding:12px 2px!important}
+ #server-picker .page-head{margin-bottom:20px!important}
+ #server-picker .server-card{min-height:68px!important;padding:11px 12px!important;gap:11px!important}
+ #server-picker .server-card img{width:42px!important;height:42px!important;flex-basis:42px}
+ #server-picker .server-info strong{font-size:.9rem}
+ #server-picker .server-info small{font-size:.69rem}
+ #server-picker .server-action{padding:6px 7px;font-size:.69rem}
+}
+</style>
 </head>
 <body>
 <header><div class="top"><a class="brand" href="/">♡ MOLLY</a><div class="nav"><a class="icon-link" href="/" aria-label="Inicio" title="Inicio">🏠</a><a class="icon-link" href="/terms" aria-label="Términos" title="Términos">📜</a><details class="account hidden" id="account"><summary><img id="avatar" alt=""><span id="username"></span><span aria-hidden="true">⌄</span></summary><div class="profile-menu"><button id="logout" type="button">↪ Cerrar sesión</button></div></details></div></div></header>
