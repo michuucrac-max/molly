@@ -363,47 +363,13 @@ export async function updateVirtualHouse(userId,changes={}){
 function rollCondition(u){const lucky=Number(u?.boosts?.luckUntil||0)>Date.now();const r=Math.random();return r<(lucky ? 0.22 : 0.08)?"blessed":r<0.16?"cursed":"normal";}
 // Arte servido por el propio sitio de Molly: evita hosts externos que pueden
 // caducar, bloquear hotlinking o devolver formatos que Discord no muestra.
-const ECONOMY_ASSET_BASE=String(process.env.PUBLIC_BASE_URL||"https://molly.go.altare.global").trim().replace(/\/+$/,"")+"/assets/";
-const economyAsset=file=>ECONOMY_ASSET_BASE+file;
-const ECONOMY_ART={
- market:{thumbnail:economyAsset("autumn.webp"),banner:economyAsset("autumn.webp")},
- work:{thumbnail:economyAsset("spring.webp"),banner:economyAsset("spring.webp")},
- home:{thumbnail:economyAsset("summer.webp"),banner:economyAsset("summer.webp")},
- fishing:{thumbnail:economyAsset("winter.webp"),banner:economyAsset("winter.webp")},
- mining:{thumbnail:economyAsset("molly-space-background.webp"),banner:economyAsset("molly-space-background.webp")},
- crafting:{thumbnail:economyAsset("molly-banner.webp"),banner:economyAsset("molly-banner.webp")},
- space:{thumbnail:economyAsset("molly-space-background.webp"),banner:economyAsset("molly-space-background.webp")}
-};
-function economyArtFor(title,description,context=""){
- const categoryArt={
-  all:ECONOMY_ART.market,
-  tools:ECONOMY_ART.mining,
-  consumables:ECONOMY_ART.market,
-  cosmetics:ECONOMY_ART.space,
-  materials:ECONOMY_ART.mining,
-  collectibles:ECONOMY_ART.mining,
-  crates:ECONOMY_ART.market,
-  housing:ECONOMY_ART.home,
-  avatar:ECONOMY_ART.space
- };
- if(Object.prototype.hasOwnProperty.call(categoryArt,context))return categoryArt[context];
- const value=(String(title||"")+" "+String(description||"")).toLocaleLowerCase("es");
- if(/casa|vivienda|hogar|habitaci[oó]n|espacio virtual|tu espacio/.test(value))return ECONOMY_ART.home;
- if(/trabajo|turno|empleo|laboral|jornada/.test(value))return ECONOMY_ART.work;
- if(/pesca|pesc|pez|peces|oc[eé]ano|marino/.test(value))return ECONOMY_ART.fishing;
- if(/miner[ií]a|mineral|cristal|gema|mina|piedra|herramienta|colecci[oó]n/.test(value))return ECONOMY_ART.mining;
- if(/recetario|fabricaci[oó]n|artesan[ií]a|confecci[oó]n|materiales/.test(value))return ECONOMY_ART.crafting;
- if(/tienda|compra|venta|mercado|banco|saldo|bolsa|inventario|vendedor|consumible/.test(value))return ECONOMY_ART.market;
- return ECONOMY_ART.space;
-}
-function embed(title,description,artContext=""){
- const art=economyArtFor(title,description,artContext);
+// Los embeds de economía son deliberadamente textuales. No dependen de
+// archivos antiguos, rutas /assets ni imágenes externas que puedan dejar de existir.
+function embed(title,description){
  return new EmbedBuilder()
   .setColor(0xE8A8D8)
   .setTitle(title)
   .setDescription(description)
-  .setThumbnail(art.thumbnail)
-  .setImage(art.banner)
   .setFooter({text:"Molly • Economía"})
   .setTimestamp();
 }
