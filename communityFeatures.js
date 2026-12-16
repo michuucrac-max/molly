@@ -3040,6 +3040,8 @@ export const automationSlashCommands = [
 const DASHBOARD_ROUTED_COMMANDS = new Set([
   "dashboard", "set", "giveaway", "security-config", "tag-role", "roles",
   "rankup", "alliances", "interactionrole", "automation", "community", "community-test", "security",
+  "mod", "automod", "tickets", "apply", "invites", "counter", "counting",
+  "verification", "autoreact", "experience", "server", "tools", "economy-dashboard",
   ...standaloneSettingSlashCommands
     .map(command => String(command.name || "").toLowerCase())
     .filter(name => name && name !== "afk-embed")
@@ -4280,6 +4282,57 @@ export async function handleDashboardInteraction(interaction) {
     componentId.startsWith("molly:embed:") ||
     (interaction.isButton() && componentId.startsWith("molly_giveaway_join:"));
   if (!isDashboardCommand && !isDashboardComponent) return false;
+
+  // Los comandos agrupadores abren las mismas secciones y subpaneles del
+  // dashboard principal. Las acciones explícitas (por ejemplo /mod ban o
+  // /counter create) mantienen su ejecución habitual.
+  if (interaction.isChatInputCommand()) {
+    const subcommand = interaction.options.getSubcommand(false);
+    const groupedRoutes = {
+      "experience": ["xp", "rankup"],
+      "server": ["server", "welcome"],
+      "tools": ["tools", "welcome"],
+      "economy-dashboard": ["economy", "welcome"],
+      "tickets": ["tickets", "panel"],
+      "apply": ["community", "apply"],
+      "counter": ["tools", "welcome"],
+      "counting": ["tools", "welcome"],
+      "automod": ["security", "automod_dashboard"]
+    };
+    let route = groupedRoutes[commandName] || null;
+    if (commandName === "mod" && subcommand === "panel") route = ["security", "security_center"];
+    if (commandName === "rankup" && subcommand === "panel") route = ["xp", "rankup"];
+    if (commandName === "automation" && subcommand === "panel") route = ["general", "revival"];
+    if (commandName === "invites" && ["panel", "configure"].includes(subcommand)) route = ["community", "invites"];
+    if (commandName === "verification" && subcommand === "panel") route = ["security", "captcha_dashboard"];
+    if (commandName === "autoreact" && subcommand === "panel") route = ["tools", "welcome"];
+    if (commandName === "community" && subcommand === "panel") route = ["community", "welcome"];
+    if (commandName === "giveaway" && !subcommand) route = ["community", "giveaway"];
+    if (route) {
+      if (!interaction.guild) {
+        await interaction.reply({ content: "Este panel solo está disponible dentro de un servidor.", ephemeral: true });
+        return true;
+      }
+      const rolePanel = ["tag-role", "interactionrole"].includes(commandName);
+      const hasPanelAccess = rolePanel ? canManageRoleSettings(interaction) : isAdmin(interaction.member);
+      if (!hasPanelAccess) {
+        await interaction.reply({
+          content: rolePanel ? "Necesitas Gestionar roles para abrir este panel." : "Necesitas Gestionar servidor para abrir este panel.",
+          ephemeral: true
+        });
+        return true;
+      }
+      try { await refreshCommunityConfig(); }
+      catch (error) { console.error("[MOLLY][DASHBOARD] No se pudo sincronizar la configuración:", error.message); }
+      const [category, target] = route;
+      await interaction.reply({
+        embeds: [dashboardEmbed(category, interaction.guild.id)],
+        components: dashboardRows(interaction.guild.id, category, target),
+        ephemeral: true
+      });
+      return true;
+    }
+  }
 
   if (isDashboardCommand && interaction.guildId) {
     try { await refreshCommunityConfig(); }
