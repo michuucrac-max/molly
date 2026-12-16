@@ -56,9 +56,10 @@ export const engagementSlashCommands=[
   .setName("apply")
   .setDescription("Abre el panel interactivo para administrar todos los formularios.")
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
- new SlashCommandBuilder().setName("invites").setDescription("Configure invite tracking and view join and leave statistics.")
-  .addSubcommand(s=>s.setName("configure").setDescription("Choose the log channel, customise messages and enable or pause tracking.").addChannelOption(o=>o.setName("channel").setDescription("Log channel; leave empty to keep the current one.").addChannelTypes(ChannelType.GuildText).setRequired(false)).addStringOption(o=>o.setName("join_message").setDescription("Join message; placeholders are supported.").setMaxLength(1500).setRequired(false)).addStringOption(o=>o.setName("leave_message").setDescription("Leave message; placeholders are supported.").setMaxLength(1500).setRequired(false)).addBooleanOption(o=>o.setName("enable").setDescription("Enable invite tracking.").setRequired(false)))
-  .addSubcommand(s=>s.setName("status").setDescription("View joins, leaves and statistics attributed to each invite."))
+ new SlashCommandBuilder().setName("invites").setDescription("Abre el panel del dashboard para configurar invitaciones y revisar estadísticas.")
+  .addSubcommand(s=>s.setName("configure").setDescription("Abre el panel visual para elegir canal, mensajes de entrada y salida, y activar el seguimiento."))
+  .addSubcommand(s=>s.setName("panel").setDescription("Abre el panel visual de configuración de invitaciones."))
+  .addSubcommand(s=>s.setName("status").setDescription("Consulta entradas, salidas y estadísticas atribuidas a cada invitación."))
 ].map(x=>x.toJSON());
 
 export async function cleanupEngagementData(client){
