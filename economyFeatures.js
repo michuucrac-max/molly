@@ -564,7 +564,45 @@ export async function handleEconomySlash(i){
   }
   return true;
  }
- if(i.commandName==="house"){\n  const u=user(g,i.user.id),sub=i.options.getSubcommand(),base=String(process.env.PUBLIC_BASE_URL||"https://molly.go.altare.global").replace(/\\/$/,"");\n  if(sub==="catalog"){const lines=Object.entries(HOUSE_CATALOG).map(([id,h])=>h.emoji+" **"+h.name+"** — **"+fmt(h.price)+" Bolts**\\n"+h.description);await i.reply({embeds:[embed("🏡 Catálogo de viviendas",lines.join("\\n\\n"))],ephemeral});}\n  else if(sub==="buy"){const type=i.options.getString("type"),home=HOUSE_CATALOG[type];if(u.house)await i.reply({content:"🏡 Ya tienes una vivienda. Puedes ampliarla y decorarla desde su enlace.",ephemeral});else if(!home)await i.reply({content:"🏡 Elige una vivienda del catálogo.",ephemeral});else if(u.coins<home.price)await i.reply({content:"🪙 Necesitas "+fmt(home.price-u.coins)+" Bolts más para comprarla.",ephemeral});else{u.coins-=home.price;u.house={type,name:home.name,createdAt:Date.now(),visibility:"private",visitors:[],layout:[],avatar:"fox",avatarAccessories:[],accent:"#E8A8D8",wall:"#33263D",floor:"wood"};await save();await i.reply({embeds:[embed("🏡 ¡Tu casa ya es tuya!",home.emoji+" **"+home.name+"** está lista.\\n\\nDecórala con muebles de `/shop` en la categoría Vivienda y ábrela con `/house view`.")],ephemeral});}}\n  else if(sub==="view"){const home=getVirtualHouse(i.user.id);await i.reply({embeds:[embed("🏡 Tu espacio",home?"**"+home.name+"**\\n"+base+"/house/"+i.user.id+"\\n\\n"+(home.visibility==="public"?"🌐 Casa pública":"🔒 Solo personas invitadas"):"Aún no tienes una casa. Usa `/house catalog` para ver las viviendas disponibles.")],ephemeral});}\n  else if(sub==="invite"){const home=u.house,target=i.options.getUser("user",true);if(!home)await i.reply({content:"🏡 Primero compra una vivienda con /house buy.",ephemeral});else if(target.bot||target.id===i.user.id)await i.reply({content:"👥 Elige a otra persona para invitar.",ephemeral});else{home.visitors=Array.isArray(home.visitors)?home.visitors:[];if(home.visitors.includes(target.id))await i.reply({content:"👥 Esa persona ya puede visitar tu casa.",ephemeral});else if(home.visitors.length>=50)await i.reply({content:"👥 Tu lista de invitados está llena.",ephemeral});else{home.visitors.push(target.id);await save();await i.reply({embeds:[embed("💌 Invitación enviada","Invitaste a **"+userDisplayNameEconomy(target)+"** a conocer tu casa.\\n"+base+"/house/"+i.user.id)],ephemeral});}}}\n  else if(sub==="privacy"){if(!u.house)await i.reply({content:"🏡 Primero compra una vivienda con /house buy.",ephemeral});else{u.house.visibility=i.options.getString("visibility")==="public"?"public":"private";await save();await i.reply({content:u.house.visibility==="public"?"🌐 Tu casa ahora es pública.":"🔒 Tu casa ahora requiere invitación.",ephemeral});}}\n  return true;\n }\n if(i.commandName==="work"){
+ if(i.commandName==="house"){
+  const u=user(g,i.user.id),sub=i.options.getSubcommand(),rawBase=String(process.env.PUBLIC_BASE_URL||"https://molly.go.altare.global"),base=rawBase.endsWith("/")?rawBase.slice(0,-1):rawBase;
+  if(sub==="catalog"){
+   const lines=Object.entries(HOUSE_CATALOG).map(([id,h])=>h.emoji+" **"+h.name+"** — **"+fmt(h.price)+" Bolts**\n"+h.description);
+   await i.reply({embeds:[embed("🏡 Catálogo de viviendas",lines.join("\n\n"))],ephemeral});
+  }else if(sub==="buy"){
+   const type=i.options.getString("type"),home=HOUSE_CATALOG[type];
+   if(u.house)await i.reply({content:"🏡 Ya tienes una vivienda. Puedes ampliarla y decorarla desde su enlace.",ephemeral});
+   else if(!home)await i.reply({content:"🏡 Elige una vivienda del catálogo.",ephemeral});
+   else if(u.coins<home.price)await i.reply({content:"🪙 Necesitas "+fmt(home.price-u.coins)+" Bolts más para comprarla.",ephemeral});
+   else{
+    u.coins-=home.price;
+    u.house={type,name:home.name,createdAt:Date.now(),visibility:"private",visitors:[],layout:[],avatar:"fox",avatarAccessories:[],accent:"#E8A8D8",wall:"#33263D",floor:"wood"};
+    await save();
+    await i.reply({embeds:[embed("🏡 ¡Tu casa ya es tuya!",home.emoji+" **"+home.name+"** está lista.\n\nDecórala con /shop en la categoría Vivienda y ábrela con /house view.")],ephemeral});
+   }
+  }else if(sub==="view"){
+   const home=getVirtualHouse(i.user.id);
+   await i.reply({embeds:[embed("🏡 Tu espacio",home?"**"+home.name+"**\n"+base+"/house/"+i.user.id+"\n\n"+(home.visibility==="public"?"🌐 Casa pública":"🔒 Solo personas invitadas"):"Aún no tienes una casa. Usa /house catalog para ver las viviendas disponibles.")],ephemeral});
+  }else if(sub==="invite"){
+   const target=i.options.getUser("user",true);
+   if(!u.house)await i.reply({content:"🏡 Primero compra una vivienda con /house buy.",ephemeral});
+   else if(target.bot||target.id===i.user.id)await i.reply({content:"👥 Elige a otra persona para invitar.",ephemeral});
+   else{
+    u.house.visitors=Array.isArray(u.house.visitors)?u.house.visitors:[];
+    if(u.house.visitors.includes(target.id))await i.reply({content:"👥 Esa persona ya puede visitar tu casa.",ephemeral});
+    else if(u.house.visitors.length>=50)await i.reply({content:"👥 Tu lista de invitados está llena.",ephemeral});
+    else{
+     u.house.visitors.push(target.id);await save();
+     await i.reply({embeds:[embed("💌 Invitación enviada","Invitaste a **"+(target.globalName||target.username)+"** a conocer tu casa.\n"+base+"/house/"+i.user.id)],ephemeral});
+    }
+   }
+  }else if(sub==="privacy"){
+   if(!u.house)await i.reply({content:"🏡 Primero compra una vivienda con /house buy.",ephemeral});
+   else{u.house.visibility=i.options.getString("visibility")==="public"?"public":"private";await save();await i.reply({content:u.house.visibility==="public"?"🌐 Tu casa ahora es pública.":"🔒 Tu casa ahora requiere invitación.",ephemeral});}
+  }
+  return true;
+ }
+ if(i.commandName==="work"){
   const u=user(g,i.user.id),sub=i.options.getSubcommand(),now=Date.now();
   if(u.job&&now-Number(u.job.lastShiftAt||u.job.hiredAt||now)>=72*60*60*1000){u.job=null;u.jobExpired=true;}
   if(sub==="list")await i.reply({...workCategoryMenu(i.user.id),ephemeral});
