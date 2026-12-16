@@ -321,8 +321,21 @@ function userCanManageGuild(guildInfo) {
   } catch { return false; }
 }
 async function authorizeGuild(client, session, guildId) {
-  if (!snowflake(guildId) || !(session.managedGuildIds || []).includes(String(guildId))) return null;
-  return client.guilds.cache.get(String(guildId)) || null;
+  const id = String(guildId || "");
+  const userId = String(session?.user?.id || "");
+  if (!snowflake(id) || !snowflake(userId) || !(session?.managedGuildIds || []).includes(id)) return null;
+  const guild = client?.guilds?.cache?.get(id);
+  if (!guild) return null;
+  // OAuth2 permissions are a snapshot. Refresh the member for each protected request.
+  const member = await guild.members.fetch({ user: userId, force: true }).catch(() => null);
+  if (!member || String(member.id) !== userId) return null;
+  const canManage = String(guild.ownerId) === userId ||
+    member.permissions.has(PermissionFlagsBits.Administrator) ||
+    member.permissions.has(PermissionFlagsBits.ManageGuild) ||
+    member.permissions.has(PermissionFlagsBits.ManageRoles) ||
+    member.permissions.has(PermissionFlagsBits.ManageMessages) ||
+    member.permissions.has(PermissionFlagsBits.ModerateMembers);
+  return canManage ? guild : null;
 }
 async function authorizeGuildMember(client, session, guildId) {
   if (!snowflake(String(guildId)) || !snowflake(String(session?.user?.id || ""))) return null;

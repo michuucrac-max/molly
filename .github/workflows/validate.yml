@@ -15,6 +15,8 @@ jobs:
       - name: Validate release metadata
         run: |
           node -e 'const fs=require("node:fs");const pkg=JSON.parse(fs.readFileSync("package.json","utf8"));const releases=JSON.parse(fs.readFileSync("release-notes.json","utf8"));if(!releases[pkg.version]){console.error("Missing release-notes.json entry for package version "+pkg.version);process.exit(1)}console.log("Release metadata OK: "+pkg.version)'
+      - name: Validate dashboard routes and portal theme
+        run: npm run check:dashboard
       - name: Check JavaScript files
         run: |
           for file in *.js; do

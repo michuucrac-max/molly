@@ -60,9 +60,21 @@ Usa la URL pooled de tu proveedor PostgreSQL cuando corresponda y sigue sus requ
 
 ## 5. Acceso y permisos del dashboard
 
-El dashboard muestra servidores donde Molly está instalada y la cuenta autenticada tiene permisos de administración compatibles. Las rutas de escritura vuelven a comprobar los permisos del miembro en Discord. Tener User Install no concede permisos de administración de un servidor.
+El dashboard de administración está publicado en `/dashboard`; no existe una ruta independiente `/panel`. La documentación pública y los enlaces de navegación usan la ruta canónica.
+
+El dashboard muestra los servidores que Discord autorizó para la cuenta autenticada y en los que Molly está instalada. Para cada operación protegida, el servidor consulta de nuevo al miembro en Discord y comprueba que siga siendo propietario o conserve un permiso compatible (Administrador, Gestionar servidor, Gestionar roles, Gestionar mensajes o Moderar miembros). Por ello, retirar los permisos o expulsar a la cuenta del servidor revoca el acceso a las operaciones en el siguiente intento. Tener User Install no concede permisos de administración de un servidor.
+
+Las escrituras requieren el token CSRF de la sesión. Los canales y roles enviados por el navegador se vuelven a resolver dentro del servidor seleccionado; la interfaz nunca debe considerarse una fuente de autorización. Si un servidor recién administrable no aparece, vuelve a autorizar Discord para actualizar la lista OAuth2.
 
 El registro y la edición de una ficha pública de Molly Servers requieren cumplir las condiciones indicadas por la propia web y mantener una invitación válida.
+
+## 5 bis. Funciones disponibles desde la web
+
+El dashboard web comparte los datos de configuración de Molly y expone paneles para el resumen, eventos de comunidad, plantillas de embeds y botones, formularios, tickets, moderación/AutoMod, CAPTCHA, Honeypot, roles por actividad, autorreacciones, alianzas y la ficha pública de Molly Servers. No todos los módulos tienen una pantalla web equivalente: el dashboard de Discord sigue siendo la ruta principal para los controles específicos de cada módulo.
+
+El selector de servidor requiere que Molly esté instalada para ejecutar acciones. Los formularios públicos pueden responderse desde la web cuando el administrador habilita el modo web o ambos modos. Los cambios muestran el resultado o el error que entrega la API y se guardan en el almacenamiento correspondiente del bot.
+
+El tema visual de las páginas públicas se centraliza en `public/molly-minimal.css`; el campo de constelaciones animadas se carga mediante `public/cosmic-sky.js`. El perfil conserva su estilo independiente. La animación se desactiva cuando el sistema solicita movimiento reducido.
 
 ## 6. Bumps
 

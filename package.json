@@ -1,13 +1,14 @@
 {
   "name": "molly",
-  "version": "0.43.79",
+  "version": "0.43.80",
   "description": "Molly — bot de Discord con herramientas de administración y comunidad",
   "main": "index.js",
   "type": "module",
   "scripts": {
     "start": "node index.js",
     "dev": "nodemon index.js",
-    "migrate:neon": "node migrate-render-to-neon.js"
+    "migrate:neon": "node migrate-render-to-neon.js",
+    "check:dashboard": "node scripts/validate-dashboard.mjs"
   },
   "author": "nachi",
   "license": "MIT",

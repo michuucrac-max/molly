@@ -931,5 +931,9 @@
   "0.43.79": {
     "title": "Economía interactiva y espacios personales",
     "description": "• Los turnos de trabajo ahora alternan entre preguntas propias del oficio, formación de palabras con letras y secuencias de símbolos para memorizar y repetir.\n• Se añaden cuatro empleos de exploración, primas según el riesgo ficticio, incidencias de turno, combos y una consulta del empleo actual con /work o m;work.\n• La economía incorpora viviendas virtuales comprables, mobiliario, decoración, avatares, visitas públicas o por invitación y enlaces individuales para cada casa.\n• Los perfiles recuperan la personalización de avatar, banner, fondo, transparencia, paleta, color y distribución.\n• Las interacciones de beso permiten corresponder o rechazar; los botones y estadísticas reciben etiquetas e imágenes propias.\n• La web recupera fondos y partículas estacionales, paneles y botones con estilo; la portada no incluye secciones Social ni Radio Molly.\n• La presencia puede mostrar Transmitiendo mediante MOLLY_STREAM_URL con un enlace HTTPS compatible de Twitch o YouTube."
+  },
+  "0.43.80": {
+    "title": "Paneles unificados y web minimalista",
+    "description": "• Los accesos agrupados de administración conservan la navegación del dashboard de Discord y abren los controles específicos de cada módulo.\n• El dashboard web vuelve a mostrar los errores reales de las operaciones para facilitar el diagnóstico de guardado y publicación.\n• Las rutas de administración web revalidan la membresía y los permisos actuales en Discord, además de comprobar la sesión y el token CSRF.\n• Se centraliza el tema público en negro minimalista, con superficies discretas y constelaciones animadas; el perfil conserva su estilo independiente.\n• Se corrigen enlaces antiguos al dashboard y se actualizan la guía de usuario y la documentación del portal."
   }
 }

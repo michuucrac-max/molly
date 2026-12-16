@@ -1,6 +1,25 @@
 (() => {
   "use strict";
 
+  // Keep the profile page's established visual treatment; style other public pages consistently.
+  const preserveProfileTheme = location.pathname === "/my-profile" || location.pathname.startsWith("/profile/");
+  if (!preserveProfileTheme) {
+    if (!document.querySelector('link[data-molly-minimal-theme]')) {
+      const theme = document.createElement("link");
+      theme.rel = "stylesheet";
+      theme.href = "/molly-minimal.css?v=0.43.80";
+      theme.dataset.mollyMinimalTheme = "true";
+      document.head.append(theme);
+    }
+    if (!document.getElementById("molly-cosmic-sky-script")) {
+      const sky = document.createElement("script");
+      sky.id = "molly-cosmic-sky-script";
+      sky.src = "/cosmic-sky.js?v=0.43.80";
+      sky.async = true;
+      document.head.append(sky);
+    }
+  }
+
   const styleId = "molly-global-nav-css";
   if (!document.getElementById(styleId)) {
     const style = document.createElement("style");
