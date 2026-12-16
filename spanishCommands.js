@@ -733,6 +733,59 @@ const COMMAND_LABELS_ES = {
   clap:"aplaudir", happy:"expresar alegría", confused:"expresar confusión", scared:"expresar miedo",
   sleep:"dormir"
 };
+const ROOT_COMMAND_EMOJIS = {
+ help:"📖",dashboard:"⚙️",embed:"🧩",autoreact:"✨",tts:"🔊",verification:"🛡️",
+ "bump-reminder":"🔔",register:"🌐",bump:"📣",profile:"👤","profile-customize":"🎨",
+ voice:"🎙️",invite:"🔗",leaderboard:"🏆",ping:"📡",placeholders:"🧷","upload-file":"📎",
+ "security-config":"🛡️","tag-role":"🏷️",rankup:"📈",interactionrole:"🎭",giveaway:"🎁",
+ community:"🏘️",security:"🛡️",experience:"⭐",server:"🖥️",tools:"🧰","economy-dashboard":"🪙",
+ social:"💬",automation:"⚙️",prefix:"🔤","server-info":"🗂️",automod:"🛡️",apply:"📝",
+ invites:"✉️",market:"🌙",bank:"🏦",craft:"🧵",missions:"📜",collection:"🏅",upgrade:"🔧",
+ boost:"✨",work:"💼",crime:"🗝️",prank:"🎭",courier:"📦",vault:"🧩",museum:"🏛️",
+ mine:"⛏️",fish:"🎣",gather:"🌿",shop:"🛍️",buy:"🪙",sell:"💰",daily:"🎁",
+ balance:"🪙",inventory:"🎒",wordgame:"🔤",archery:"🏹","coin-leaderboard":"🏆",
+ roll:"🎲",interactions:"💞",wedding:"💍",race:"🌌",mod:"🔨",purge:"🧹",
+ purgeall:"🧹",counter:"🔢",counting:"🔢",tickets:"🎟️",roles:"🏷️"
+};
+const SUBCOMMAND_EMOJIS = {
+ create:"➕",edit:"✏️",delete:"🗑️",remove:"➖",add:"➕",configure:"⚙️",setup:"🛠️",
+ status:"📊",list:"📋",start:"▶️",stop:"⏹️",settings:"⚙️",end:"🏁",view:"👀",
+ open:"📂",set:"📝",disable:"⛔",enable:"✅",join:"🔗",leave:"🚪",warn:"⚠️",
+ warnings:"📜",timeout:"⏳",untimeout:"🔓",kick:"👢",ban:"🔨",unban:"↩️",
+ slowmode:"🐢",lock:"🔒",unlock:"🔓",nick:"🏷️",case:"📁",panel:"🧩",
+ apply:"📝",resign:"🚪",shift:"🧩",propose:"💍",accept:"✅",decline:"🚫",
+ language:"🌐",voice:"🔊",test:"🧪",channel:"📍",market:"🌙",rod:"🎣",
+ pickaxe:"⛏️",fishing:"🐟",luck:"🍀",speak:"🗣️",archery:"🏹",wordgame:"🔤",
+ equip:"✨",info:"ℹ️",publish:"📣",balance:"🪙",inventory:"🎒",shop:"🛍️",
+ buy:"🪙",sell:"💰",daily:"🎁",mine:"⛏️",fish:"🎣",gather:"🌿",bank:"🏦",
+ craft:"🧵",missions:"📜",recipes:"📖",make:"🛠️",deposit:"📥",withdraw:"📤",
+ claim:"🎁",collection:"🏅",use:"🧪",catalog:"📚",privacy:"🔒"
+};
+const OPTION_EMOJIS = {
+ user:"👤",user_id:"🆔",usuario:"👤",role:"🏷️",rol:"🏷️",reason:"📝",channel:"📍",
+ channel_id:"🆔",channel_type:"🗂️",message:"💬",message_id:"🆔",amount:"🪙",
+ number:"🔢",minutes:"⏱️",duration_minutes:"⏳",seconds:"⏱️",days:"📅",
+ type:"🗂️",label:"🏷️",category:"📚",prize:"🎁",winners:"🏆",blocked_words:"🚫",
+ timeout:"⏳",max_messages:"🔢",history_days:"📜",honeypot_channel:"🪤",
+ honeypot_action:"🛡️",anti_spam:"🛡️",temporary_role:"⏳",final_role:"🏷️",
+ remove_role:"➖",style:"🎨",start_number:"🔢",embed_title:"📝",
+ embed_description:"📄",multiplier:"✖️",area:"🗺️",side:"🎲",enable:"✅",
+ enabled:"⚙️",file:"📎",permissions:"🔐",form:"📝",phrase:"💬",response:"↩️",
+ idea:"💡",job:"💼",item:"🎁",event:"🎉",join_message:"👋",leave_message:"🚪",
+ response_channel:"📍",new_prefix:"🔤",links:"🔗",mentions:"👥",spam:"🚫",
+ slot:"🔢",word:"🔤",title:"📝",description:"📄",nickname:"🏷️",level:"📈",
+ value:"🔢",count:"🔢",recipient:"👤",sides:"🎲",emoji:"😀",duration:"⏳",
+ target:"🎯",role_id:"🆔",recipe:"📖",period:"📅",text:"📝",text_channel:"💬",
+ voice_channel:"🔊",language:"🌐",speed:"⚡",volume:"🔊",bot_id:"🤖",
+ catalog:"📚",collection:"🏅",luck:"🍀",pickaxe:"⛏️",rod:"🎣",market:"🌙",
+ fishing:"🐟",archery:"🏹",bow:"🏹",shift:"🧩",resign:"🚪"
+};
+function withDescriptionEmoji(description, emoji = "✨") {
+  const value = String(description || "").trim();
+  if (/^\\p{Extended_Pictographic}/u.test(value)) return value.slice(0, 100);
+  return (emoji + " " + value).slice(0, 100);
+}
+
 function localizedDescription(name, kind, context = {}) {
   const original = String(name || "");
   const command = String(context.command || "");
@@ -763,13 +816,13 @@ function localizeOptions(options = [], command = "", parents = []) {
   for (const option of options) {
     const originalName = String(option.name || "");
     if (option.type === 1 || option.type === 2) {
-      option.description = localizedDescription(originalName, "subcommand", { command, parents });
+      option.description = withDescriptionEmoji(localizedDescription(originalName, "subcommand", { command, parents }), SUBCOMMAND_EMOJIS[originalName] || "🔹");
       option.name = originalName;
       if (Array.isArray(option.options)) {
         localizeOptions(option.options, command, [...parents, originalName]);
       }
     } else {
-      option.description = localizedDescription(originalName, "option", { command, parents });
+      option.description = withDescriptionEmoji(localizedDescription(originalName, "option", { command, parents }), OPTION_EMOJIS[originalName] || "🔹");
       option.name = OPTION_NAMES_ES[originalName] || originalName;
     }
     if (Array.isArray(option.choices)) {
@@ -785,7 +838,7 @@ export function localizeSlashCommand(command) {
   // Los nombres Slash se conservan en inglés; las descripciones y los campos visibles se localizan al español.
   const originalName = String(localized.name || "");
   localized.name = originalName;
-  localized.description = String(ROOT_DESCRIPTIONS_ES[originalName] || localizedDescription(originalName, "command")).slice(0, 100);
+  localized.description = withDescriptionEmoji(ROOT_DESCRIPTIONS_ES[originalName] || localizedDescription(originalName, "command"), ROOT_COMMAND_EMOJIS[originalName] || "✨");
   if (Array.isArray(localized.options)) localizeOptions(localized.options, originalName);
   return localized;
 }
