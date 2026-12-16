@@ -374,7 +374,7 @@ const ECONOMY_ART={
 function economyArtFor(title,description,context=""){
  const categoryArt={
   all:ECONOMY_ART.market,
-  tools:ECONOMY_ART.crafting,
+  tools:ECONOMY_ART.mining,
   consumables:ECONOMY_ART.market,
   cosmetics:ECONOMY_ART.space,
   materials:ECONOMY_ART.mining,
