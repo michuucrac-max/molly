@@ -416,6 +416,9 @@ export function ticketDashboardRows(guildId, target = "panel", mode = "dashboard
     new ButtonBuilder().setCustomId("molly_ticket_dash_builder:panel").setLabel("🎨 Diseñar panel").setStyle(ButtonStyle.Primary),
     new ButtonBuilder().setCustomId("molly_ticket_dash_builder:ticket").setLabel("🎟️ Diseñar ticket").setStyle(ButtonStyle.Primary)
   ));
+  rows.push(new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId("molly_dashboard_return:tickets:panel").setLabel("Volver al dashboard").setStyle(ButtonStyle.Secondary)
+  ));
   return rows;
 }
 async function publishTicketPanel(interaction) {
