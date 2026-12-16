@@ -31,9 +31,9 @@ button:disabled{opacity:.55;cursor:wait}
 .room-panel h2,.editor h2{font-size:1.12rem;margin:0 0 4px}
 .room-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0}
 .room{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:10px;border:1px solid #ffffff24;border-radius:14px;background:var(--wall,#33263d)}
-.room.floor-wood{background-color:#49372f;background-image:linear-gradient(90deg,#ffffff08 1px,transparent 1px),linear-gradient(#ffffff08 1px,transparent 1px);background-size:20% 20%}
-.room.floor-stone{background-color:#363847;background-image:linear-gradient(90deg,#ffffff0b 1px,transparent 1px),linear-gradient(#ffffff0b 1px,transparent 1px);background-size:20% 20%}
-.room.floor-night{background-color:#171d35;background-image:radial-gradient(#ffffff40 1px,transparent 1px);background-size:23px 23px}
+.room.floor-wood{background-color:var(--wall,#49372f);background-image:linear-gradient(90deg,#ffffff08 1px,transparent 1px),linear-gradient(#ffffff08 1px,transparent 1px);background-size:20% 20%}
+.room.floor-stone{background-color:var(--wall,#363847);background-image:linear-gradient(90deg,#ffffff0b 1px,transparent 1px),linear-gradient(#ffffff0b 1px,transparent 1px);background-size:20% 20%}
+.room.floor-night{background-color:var(--wall,#171d35);background-image:radial-gradient(#ffffff40 1px,transparent 1px);background-size:23px 23px}
 .slot{aspect-ratio:1;min-width:0;padding:5px;display:grid;place-items:center;align-content:center;gap:2px;background:#100d17a8;border:1px solid #ffffff22;border-radius:10px;font-size:clamp(1.2rem,4vw,2rem);overflow:hidden}
 .slot span{font-size:.63rem;line-height:1.15;color:#eee3f2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slot.empty{opacity:.52}
@@ -213,5 +213,6 @@ async function load(){
 }
 load();
 </script>
+<script defer src="/seasonal.js?v=0.43.90"></script>
 </body>
 </html>
