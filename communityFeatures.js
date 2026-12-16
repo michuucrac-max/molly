@@ -4281,11 +4281,15 @@ export async function handleDashboardInteraction(interaction) {
   if (!isDashboardCommand && !isDashboardComponent) return false;
 
   if (interaction.isButton() && componentId.startsWith("molly_dashboard_return:")) {
-    if (!interaction.guild || !isAdmin(interaction.member)) {
-      await interaction.reply({ content: "Necesitas Gestionar servidor para volver a la configuración del servidor.", ephemeral: true });
+    const [, categoryRaw, targetRaw] = componentId.split(":");
+    const roleCategory = categoryRaw === "roles";
+    if (!interaction.guild || (roleCategory ? !canManageRoleSettings(interaction) : !isAdmin(interaction.member))) {
+      await interaction.reply({
+        content: roleCategory ? "Necesitas Gestionar roles para volver a esta sección." : "Necesitas Gestionar servidor para volver a la configuración del servidor.",
+        ephemeral: true
+      });
       return true;
     }
-    const [, categoryRaw, targetRaw] = componentId.split(":");
     const category = ["general","community","security","roles","xp","entertainment","tickets","server","tools","economy"].includes(categoryRaw) ? categoryRaw : "general";
     const allowedTargets = {
       general:["revival","prefix"],
