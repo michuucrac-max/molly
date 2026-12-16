@@ -2916,6 +2916,9 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
     if(target==="welcome_dm"){
       return [...categorySelect,targetRow,...eventEditorRows(guildId,"welcomeDm")];
     }
+    if (category === "community" && target === "alliances") {
+      return [...categorySelect, targetRow, ...allianceDashboardRows(guildId)];
+    }
     if (target === "apply" || target === "invites") {
       const saved = getSavedEmbeds(guildId);
       const selectedId = guildSettings("guildEvents", guildId)[target + "EmbedTemplateId"] || "";
@@ -4516,7 +4519,11 @@ export async function handleDashboardInteraction(interaction) {
       return true;
     }
     if (command === "alliances") {
-      await interaction.reply({embeds:[allianceDashboardEmbed(interaction.guild.id)],components:allianceDashboardRows(interaction.guild.id),ephemeral:true});
+      await interaction.reply({
+        embeds:[dashboardEmbed("community",interaction.guild.id)],
+        components:dashboardRows(interaction.guild.id,"community","alliances"),
+        ephemeral:true
+      });
       return true;
     }
     if (command === "interactionrole") {
@@ -5580,9 +5587,13 @@ export async function handleDashboardInteraction(interaction) {
       return true;
     }
     if (command === "autoreact") {
-      const menu=new StringSelectMenuBuilder().setCustomId("molly_dash_autoreact_action").setPlaceholder("Selecciona qué quieres hacer")
-        .addOptions([{label:"Añadir regla por canal y tipo de mensaje",value:"add",description:"Todo, imágenes o archivos"},{label:"Eliminar regla",value:"remove",description:"Quitar una regla guardada"},{label:"Ver reglas",value:"list",description:"Consultar las reglas activas"}]);
-      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Autorreacciones").setDescription("Choose which channels Molly should react in and which messages she should recognise. Existing keyword rules will continue to work.")],components:[new ActionRowBuilder().addComponents(menu)]});
+      const menu=new StringSelectMenuBuilder().setCustomId("molly_dash_autoreact_action").setPlaceholder("Selecciona qué quieres configurar")
+        .addOptions([{label:"Añadir regla",value:"add",description:"Elige canal y tipo de mensaje"},{label:"Eliminar regla",value:"remove",description:"Quita una regla guardada"},{label:"Ver reglas",value:"list",description:"Consulta las reglas activas"}]);
+      const toolsRows=dashboardRows(interaction.guild.id,"tools","welcome");
+      await interaction.update({
+        embeds:[dashboardEmbed("tools",interaction.guild.id)],
+        components:[toolsRows[0],new ActionRowBuilder().addComponents(menu)]
+      });
       return true;
     }
     if(command==="alliances"){
