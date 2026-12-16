@@ -573,8 +573,7 @@ const OPTION_DESCRIPTIONS_ES = {
   modlog:"Canal donde se publicarán los registros de moderación.",
   status:"Estado que quieres consultar.",
   period:"Período diario o semanal que quieres seleccionar.",
-  category:"Categoría de objetos que quieres mostrar."
-
+  category:"Categoría de objetos que quieres mostrar.",
   cantidad:"Cantidad de mensajes que quieres eliminar o de elementos que quieres procesar.",
   idioma:"Idioma que utilizará el lector de voz para pronunciar los mensajes.",
   visibility:"Elige si tu vivienda será pública o si solo podrán visitarla personas invitadas.",
