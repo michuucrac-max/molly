@@ -1622,10 +1622,17 @@ export function mountWebPortal(app, client) {
       webVerificationChallenges.set(key, challenge);
       return res.json({ ok: true, style: challenge.style, readyAt: challenge.readyAt, expiresAt: challenge.expiresAt, waitSeconds: settings.webWaitSeconds });
     }
-    const symbols = ["●", "◆", "▲", "■", "★", "✦"];
-    const sequence = Array.from({ length: 4 }, () => symbols[crypto.randomInt(0, symbols.length)]);
+    const words = ["CASA", "MESA", "NUBE", "FLOR", "PATO", "RUTA"];
+    const sequence = [...words[crypto.randomInt(0, words.length)]];
+    const uniqueLetters = [...new Set(sequence)];
+    const decoys = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").filter(letter => !uniqueLetters.includes(letter));
+    while (uniqueLetters.length < 6) uniqueLetters.push(decoys.splice(crypto.randomInt(0, decoys.length), 1)[0]);
+    for (let index = uniqueLetters.length - 1; index > 0; index--) {
+      const swap = crypto.randomInt(0, index + 1);
+      [uniqueLetters[index], uniqueLetters[swap]] = [uniqueLetters[swap], uniqueLetters[index]];
+    }
     webVerificationChallenges.set(key, { guildId: guild.id, userId: req.mollySession.user.id, style: "web_sequence", sequence, expiresAt, attemptsLeft: settings.maxAttempts });
-    return res.json({ ok: true, style: "web_sequence", sequence, choices: symbols, expiresAt, displayMs: 3000 });
+    return res.json({ ok: true, style: "web_sequence", sequence, choices: uniqueLetters, expiresAt, displayMs: 3500 });
   });
   app.post("/api/verification/:guildId/complete", requireSession, async (req,res) => {
     if (!requireCsrf(req,res,req.mollySession)) return;
@@ -1640,7 +1647,7 @@ export function mountWebPortal(app, client) {
       if (!Array.isArray(answer) || answer.length !== challenge.sequence.length || answer.some((value,index) => value !== challenge.sequence[index])) {
         challenge.attemptsLeft -= 1;
         if (challenge.attemptsLeft <= 0) webVerificationChallenges.delete(key);
-        return res.status(400).json({ error: "La secuencia no coincide.", attemptsLeft: Math.max(0, challenge.attemptsLeft) });
+        return res.status(400).json({ error: "La palabra no coincide.", attemptsLeft: Math.max(0, challenge.attemptsLeft) });
       }
     }
     webVerificationChallenges.delete(key);

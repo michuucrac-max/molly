@@ -557,6 +557,34 @@ client.on(
             catch (error) { console.error("[MOLLY][AUTOMOD] Error procesando mensaje:", error); }
         }
 
+        // Cierre común de respuestas para comandos de texto con prefijo.
+        if (!message.author.bot && !message.webhookId) {
+            const prefixForExit = message.guild ? getGuildPrefix(message.guild.id) : "m;";
+            if (prefixForExit && message.content.startsWith(prefixForExit)) {
+                const prefixParts = message.content.slice(prefixForExit.length).trim().split(/\s+/);
+                const prefixCommand = normalizePrefixCommandName(prefixParts.shift()?.toLowerCase() || "");
+                const socialCommands = new Set(interactionSlashCommands.map(command => String(command.name || "").toLowerCase()));
+                if (prefixCommand && !socialCommands.has(prefixCommand)) {
+                    const originalReply = message.reply.bind(message);
+                    message.reply = (payload, ...replyArgs) => {
+                        if (payload && typeof payload === "object" && typeof payload.toJSON === "function") return originalReply(payload, ...replyArgs);
+                        const options = typeof payload === "string" ? { content: payload } : Array.isArray(payload) ? { embeds: payload } : payload && typeof payload === "object" ? { ...payload } : { content: String(payload ?? "") };
+                        const rows = Array.isArray(options.components) ? [...options.components] : [];
+                        const exitId = "molly_prefix_exit:" + message.author.id;
+                        const hasExit = rows.some(row => (row.components || []).some(component => component.customId === exitId || component.data?.custom_id === exitId || component.custom_id === exitId));
+                        if (!hasExit) {
+                            const button = new ButtonBuilder().setCustomId(exitId).setLabel("Salir").setStyle(ButtonStyle.Secondary);
+                            const compatibleRow = rows.find(row => typeof row.addComponents === "function" && Array.isArray(row.components) && row.components.length < 5 && row.components.every(component => (component.data?.type ?? component.type) === 2));
+                            if (compatibleRow) compatibleRow.addComponents(button);
+                            else if (rows.length < 5) rows.push(new ActionRowBuilder().addComponents(button));
+                        }
+                        if (rows.length) options.components = rows;
+                        return originalReply(options, ...replyArgs);
+                    };
+                }
+            }
+        }
+
         // El TTS personal se procesa antes que las automatizaciones que pueden finalizar el evento.
         try {
             if (await handleTtsMessage(message, message.guild ? getGuildPrefix(message.guild.id) : "m;")) return;
@@ -841,6 +869,18 @@ client.on(
     async interaction => {
 
         try {
+            if (interaction.isButton() && interaction.customId?.startsWith("molly_prefix_exit:")) {
+                const ownerId = interaction.customId.slice("molly_prefix_exit:".length);
+                if (interaction.user.id !== ownerId) {
+                    await interaction.reply({ content: "Solo quien ejecutó este comando puede cerrar esta respuesta.", ephemeral: true });
+                    return;
+                }
+                await interaction.deferUpdate().catch(() => {});
+                await interaction.message.delete().catch(async () => {
+                    await interaction.message.edit({ content: "Respuesta cerrada.", embeds: [], components: [] }).catch(() => {});
+                });
+                return;
+            }
             if (interaction.isChatInputCommand() || interaction.isAutocomplete()) normalizeSpanishCommandInteraction(interaction);
             if (interaction.isChatInputCommand()) recordCommandExecution(interaction.guildId || null, interaction.commandName, "slash");
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_mod") { await openModerationPanel(interaction); return; }

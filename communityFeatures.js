@@ -2529,9 +2529,6 @@ export async function createDashboardSavedEmbed(interaction, prefix = null) {
     { key: "description", prompt: "Descripción: escribe el contenido del embed. Escribe limpiar para dejarlo vacío.", max: 1900 },
     { key: "color", prompt: "Color: escribe un hexadecimal de seis caracteres (por ejemplo #E8A8D8) o limpiar para usar el color predeterminado.", max: 7 },
     { key: "author", prompt: "Autor: escribe el nombre del autor o limpiar para omitirlo.", max: 256 },
-    { key: "authorIcon", prompt: "Icono del autor: escribe una URL HTTPS o limpiar para omitirla.", max: 1000 },
-    { key: "image", prompt: "Imagen: escribe una URL HTTPS o limpiar para omitirla.", max: 1000 },
-    { key: "thumbnail", prompt: "Miniatura: escribe una URL HTTPS o {user.image} para mostrar el avatar de la persona del evento; escribe limpiar para omitirla.", max: 1000 },
     { key: "footer", prompt: "Pie: escribe el texto del pie o limpiar para omitirlo.", max: 1900 }
   ];
   const values = {};
@@ -2543,7 +2540,7 @@ export async function createDashboardSavedEmbed(interaction, prefix = null) {
     }
     values[field.key] = value;
   }
-  if (!values.title.trim() && !values.description.trim() && !values.author.trim() && !values.image.trim() && !values.thumbnail.trim() && !values.footer.trim()) {
+  if (!values.title.trim() && !values.description.trim() && !values.author.trim() && !values.footer.trim()) {
     await interaction.followUp({ content: "El embed necesita al menos un título, una descripción u otro elemento visible.", ephemeral: true }).catch(() => {});
     return null;
   }
@@ -2552,24 +2549,15 @@ export async function createDashboardSavedEmbed(interaction, prefix = null) {
     await interaction.followUp({ content: "El color debe tener seis caracteres hexadecimales, por ejemplo #E8A8D8.", ephemeral: true }).catch(() => {});
     return null;
   }
-  for (const key of ["image", "thumbnail", "authorIcon"]) {
-    if (!values[key] || (key === "thumbnail" && values[key].trim().toLowerCase() === "{user.image}")) continue;
-    let valid = false;
-    try { valid = new URL(values[key]).protocol === "https:"; } catch {}
-    if (!valid) {
-      await interaction.followUp({ content: "Las URL de imágenes e iconos deben comenzar con https://. En Miniatura también puedes usar {user.image}.", ephemeral: true }).catch(() => {});
-      return null;
-    }
-  }
   const settings = guildSettings("guildEvents", guildId);
-  for (const key of ["title", "description", "color", "author", "authorIcon", "image", "thumbnail", "footer"]) {
+  for (const key of ["title", "description", "color", "author", "footer"]) {
     settings[prefix + "Embed" + key[0].toUpperCase() + key.slice(1)] = values[key];
   }
   delete settings[prefix + "EmbedTemplateId"];
   saveConfig();
   await flushCommunityStorage();
   await interaction.editReply({ embeds: eventEditorEmbed(guildId, prefix), components: eventEditorRows(guildId, prefix) }).catch(() => {});
-  await interaction.followUp({ content: "Embed de " + names[prefix] + " actualizado. Se utilizará automáticamente en ese evento y no ocupa espacio en la biblioteca de embeds.", ephemeral: true }).catch(() => {});
+  await interaction.followUp({ content: "Embed de " + names[prefix] + " actualizado. Se guardó sin imágenes ni miniaturas.", ephemeral: true }).catch(() => {});
   return values;
 }
 function eventFieldDefinitions(prefix) {
@@ -2976,7 +2964,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
               {label:"Operación matemática",value:"math",description:"Resolver una suma enviada por MD",default:style==="math"},
               {label:"Desafío con botones",value:"buttons",description:"Elegir el símbolo correcto con botones en Discord",default:style==="buttons"},
               {label:"Web · Esperar unos segundos",value:"web_wait",description:"Iniciar sesión y completar una espera de seguridad",default:style==="web_wait"},
-              {label:"Web · Secuencia de botones",value:"web_sequence",description:"Repetir una secuencia en la página de Molly",default:style==="web_sequence"}
+              {label:"Web · Palabra con botones",value:"web_sequence",description:"Memorizar una palabra y formarla pulsando letras en la página de Molly",default:style==="web_sequence"}
             ])
         );
         const editRow = new ActionRowBuilder().addComponents(
@@ -3290,21 +3278,14 @@ function buildManualCommunityEmbed(settings, prefix, guild, channel, member, rol
   const description = settings[prefix + "EmbedDescription"] || "";
   const footer = settings[prefix + "EmbedFooter"] || "";
   const author = settings[prefix + "EmbedAuthor"] || "";
-  const authorIcon = settings[prefix + "EmbedAuthorIcon"] || "";
-  const image = settings[prefix + "EmbedImage"] || "";
-  const thumbnail = settings[prefix + "EmbedThumbnail"] || "";
-  if (!(title || description || footer || author || image || thumbnail)) return null;
+  if (!(title || description || footer || author)) return null;
   const rawColor = String(settings[prefix + "EmbedColor"] || "E8A8D8").replace(/^#/, "");
   const color = /^[0-9a-f]{6}$/i.test(rawColor) ? parseInt(rawColor, 16) : 0xE8A8D8;
   const fill = value => fillEventText(value, guild, channel, member, roleId);
   const embed = new EmbedBuilder().setColor(color);
-  if (author) embed.setAuthor({ name: fill(author).slice(0, 256), ...(authorIcon && /^https:\/\//i.test(authorIcon) ? { iconURL: authorIcon } : {}) });
+  if (author) embed.setAuthor({ name: fill(author).slice(0, 256) });
   if (title) embed.setTitle(fill(title).slice(0, 256));
   if (description) embed.setDescription(fill(description).slice(0, 4096));
-  const resolvedThumbnail = fill(thumbnail);
-  if (resolvedThumbnail && /^https:\/\//i.test(resolvedThumbnail)) embed.setThumbnail(resolvedThumbnail);
-  else embed.setThumbnail("https://molly.go.altare.global/assets/molly-avatar.webp");
-  if (image && /^https:\/\//i.test(image)) embed.setImage(image);
   if (footer) embed.setFooter({ text: fill(footer).slice(0, 2048) });
   return embed;
 }
@@ -3312,12 +3293,9 @@ function buildSavedCommunityEmbed(template, guild, channel, member, roleId = nul
   const rawColor = String(template?.color || "E8A8D8").replace(/^#/, "");
   const color = /^[0-9a-f]{6}$/i.test(rawColor) ? Number.parseInt(rawColor, 16) : 0xE8A8D8;
   const embed = new EmbedBuilder().setColor(color);
-  if (template?.author) embed.setAuthor({ name: fillEventText(template.author, guild, channel, member, roleId).slice(0, 256), ...(template.authorIcon && /^https:\/\//i.test(template.authorIcon) ? { iconURL: template.authorIcon } : {}) });
+  if (template?.author) embed.setAuthor({ name: fillEventText(template.author, guild, channel, member, roleId).slice(0, 256) });
   if (template?.title) embed.setTitle(fillEventText(template.title, guild, channel, member, roleId).slice(0, 256));
   if (template?.description) embed.setDescription(fillEventText(template.description, guild, channel, member, roleId).slice(0, 4096));
-  if (template?.image) embed.setImage(template.image);
-  if (template?.thumbnail) embed.setThumbnail(template.thumbnail);
-  else embed.setThumbnail("https://molly.go.altare.global/assets/molly-avatar.webp");
   if (template?.footer) embed.setFooter({ text: fillEventText(template.footer, guild, channel, member, roleId).slice(0, 2048) });
   return embed;
 }
@@ -4032,7 +4010,7 @@ export async function handleVerificationInteraction(interaction) {
         math:"Pulsa el botón para resolver una operación enviada por mensaje privado.",
         buttons:"Pulsa el botón para elegir el símbolo correcto en Discord.",
         web_wait:"Inicia sesión con Discord y completa la espera de seguridad en la página de Molly.",
-        web_sequence:"Inicia sesión con Discord y repetí la secuencia de botones en la página de Molly."
+        web_sequence:"Inicia sesión con Discord, memoriza una palabra breve y fórmala con los botones en la página de Molly."
       };
       const panel = new EmbedBuilder().setColor(0xE8A8D8)
         .setTitle("🔐 Verificación de Molly")

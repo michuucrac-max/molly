@@ -266,6 +266,10 @@ const ROOT_DESCRIPTIONS_ES = {
   house:"Administra tu vivienda virtual: consulta el catálogo, compra una casa y configura quién puede visitarla.",};
 
 const SUBCOMMAND_DESCRIPTIONS_ES = {
+  "auction.list":"Consulta las subastas activas de este servidor y sus pujas actuales.",
+  "auction.create":"Publica objetos de tu inventario con un precio inicial y una duración.",
+  "auction.bid":"Realiza una puja en Bolts o mejora tu oferta actual.",
+  "auction.cancel":"Cancela una subasta propia que todavía no tenga pujas.",
   "rankup.enable":"Activa la obtención de experiencia y las subidas de nivel en este servidor.",
   "rankup.disable":"Pausa la obtención de experiencia sin borrar los niveles ni las recompensas guardadas.",
   "rankup.status":"Muestra si los niveles están activos y resume su configuración actual.",
