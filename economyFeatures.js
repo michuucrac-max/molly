@@ -361,8 +361,6 @@ export async function updateVirtualHouse(userId,changes={}){
  await save();return getVirtualHouse(userId);
 }
 function rollCondition(u){const lucky=Number(u?.boosts?.luckUntil||0)>Date.now();const r=Math.random();return r<(lucky ? 0.22 : 0.08)?"blessed":r<0.16?"cursed":"normal";}
-// Arte servido por el propio sitio de Molly: evita hosts externos que pueden
-// caducar, bloquear hotlinking o devolver formatos que Discord no muestra.
 // Los embeds de economía son deliberadamente textuales. No dependen de
 // archivos antiguos, rutas /assets ni imágenes externas que puedan dejar de existir.
 function embed(title,description){
