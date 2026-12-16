@@ -41,7 +41,7 @@ assert.ok(workWords.length > 0, "Every profession must have playable word puzzle
 assert.ok(workWords.every(word => word.length > 0 && [...word].length <= 5), "Work words must fit Discord's five-button row limit.");
 assert.ok(economy.includes("s.jobId=jobId"), "Work sessions must retain the job that created them.");
 assert.ok(economy.includes("u.job.id!==s.jobId"), "Work sessions must be cancelled when the user's active job changes.");
-const bank = economy.match(/const jobChallenges=\{([\s\S]*?)\n \};/);
+const bank = economy.match(/const jobChallenges=\{([\s\S]*?)\n\};/);
 assert.ok(bank, "Job challenge bank must exist.");
 const keys = [...bank[1].matchAll(/^  ([a-z][a-z0-9_]*):\[/gm)].map(match => match[1]);
 assert.equal(keys.length, new Set(keys).size, "Job challenge bank must not contain duplicate object keys.");
