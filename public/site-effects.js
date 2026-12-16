@@ -1,18 +1,17 @@
 (function(){
   const root=document.documentElement;
   function initializeSiteEffects(){
-    root.dataset.atmosphere="astral";
-    root.dataset.animation="cosmic";
-    root.dataset.buttonAnimation="none";
-    root.dataset.background="cosmic";
-    root.dataset.particles="none";
+    root.dataset.atmosphere="seasonal";
+    root.dataset.animation="seasonal";
+    root.dataset.buttonAnimation="glow";
+    root.dataset.background="seasonal";
+    root.dataset.particles="seasonal";
     root.dataset.rgb="false";
     root.dataset.optimization="false";
     root.dataset.theme="dark";
     root.dataset.layout="default";
     root.dataset.visualStyle="default";
     root.style.colorScheme="dark";
-    document.getElementById("molly-season-particles")?.remove();
     organizePageInformation();
     installGlobalUiSystem();
     installEntranceAnimations();
