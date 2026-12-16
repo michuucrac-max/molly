@@ -335,16 +335,58 @@ export async function updateVirtualHouse(userId,changes={}){
  await save();return getVirtualHouse(userId);
 }
 function rollCondition(u){const lucky=Number(u?.boosts?.luckUntil||0)>Date.now();const r=Math.random();return r<(lucky ? 0.22 : 0.08)?"blessed":r<0.16?"cursed":"normal";}
+// Fotografías externas de Unsplash. La miniatura (cuadrada) y la portada
+// (horizontal) son recursos separados y se eligen según el contenido del embed.
+const ECONOMY_ART={
+ market:{
+  thumbnail:"https://images.unsplash.com/photo-1761207299529-b88dbc8aa01a?auto=format&fit=crop&crop=center&w=420&h=420&q=82",
+  banner:"https://images.unsplash.com/photo-1609780447631-05b93e5a88ea?auto=format&fit=crop&crop=center&w=1400&h=700&q=86"
+ },
+ work:{
+  thumbnail:"https://images.unsplash.com/photo-1535341000823-01aa350a4fbb?auto=format&fit=crop&crop=center&w=420&h=420&q=82",
+  banner:"https://images.unsplash.com/photo-1535341000823-01aa350a4fbb?auto=format&fit=crop&crop=center&w=1400&h=700&q=86"
+ },
+ home:{
+  thumbnail:"https://images.unsplash.com/photo-1774578342072-c69d386df1e0?auto=format&fit=crop&crop=center&w=420&h=420&q=82",
+  banner:"https://images.unsplash.com/photo-1774578342072-c69d386df1e0?auto=format&fit=crop&crop=center&w=1400&h=700&q=86"
+ },
+ fishing:{
+  thumbnail:"https://images.unsplash.com/photo-1657952097610-c684335e9957?auto=format&fit=crop&crop=center&w=420&h=420&q=82",
+  banner:"https://images.unsplash.com/photo-1680529642520-5897a7e9707b?auto=format&fit=crop&crop=center&w=1400&h=700&q=86"
+ },
+ mining:{
+  thumbnail:"https://images.unsplash.com/photo-1687017896948-316a27a12919?auto=format&fit=crop&crop=center&w=420&h=420&q=82",
+  banner:"https://images.unsplash.com/photo-1760651691848-e401abe6191b?auto=format&fit=crop&crop=center&w=1400&h=700&q=86"
+ },
+ crafting:{
+  thumbnail:"https://images.unsplash.com/photo-1723856040381-30fb0a8ce7fc?auto=format&fit=crop&crop=center&w=420&h=420&q=82",
+  banner:"https://images.unsplash.com/photo-1723856040381-30fb0a8ce7fc?auto=format&fit=crop&crop=center&w=1400&h=700&q=86"
+ },
+ space:{
+  thumbnail:"https://images.unsplash.com/photo-1747277832101-bdba36d527b0?auto=format&fit=crop&crop=center&w=420&h=420&q=82",
+  banner:"https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&crop=center&w=1400&h=700&q=86"
+ }
+};
+function economyArtFor(title,description){
+ const value=(String(title||"")+" "+String(description||"")).toLocaleLowerCase("es");
+ if(/casa|vivienda|hogar|habitaci[oó]n|espacio virtual/.test(value))return ECONOMY_ART.home;
+ if(/trabajo|turno|empleo|laboral|jornada/.test(value))return ECONOMY_ART.work;
+ if(/pesca|pesc|pez|peces|oc[eé]ano|marino/.test(value))return ECONOMY_ART.fishing;
+ if(/miner[ií]a|mineral|cristal|gema|mina|piedra/.test(value))return ECONOMY_ART.mining;
+ if(/recetario|fabricaci[oó]n|artesan[ií]a|confecci[oó]n|materiales/.test(value))return ECONOMY_ART.crafting;
+ if(/tienda|compra|venta|mercado|banco|saldo|bolsa|inventario|vendedor|colecci[oó]n|consumible/.test(value))return ECONOMY_ART.market;
+ return ECONOMY_ART.space;
+}
 function embed(title,description){
- const value=String(title||"").toLowerCase();
- const image=value.includes("trabajo")||value.includes("turno")||value.includes("empleo")?"/assets/molly-companion.webp"
-  :value.includes("casa")||value.includes("vivienda")||value.includes("espacio")?"/assets/molly-space-background.webp"
-  :value.includes("tienda")||value.includes("compra")||value.includes("venta")||value.includes("mercado")?"/assets/molly-banner.webp"
-  :value.includes("minería")||value.includes("pesca")||value.includes("actividad")||value.includes("misión")?"/assets/molly-space-background.webp"
-  :"/assets/molly-avatar.webp";
- const result=new EmbedBuilder().setColor(0xE8A8D8).setTitle(title).setDescription(description).setThumbnail("https://molly.go.altare.global"+image).setFooter({text:"Molly • Economía"}).setTimestamp();
- if(value.includes("casa")||value.includes("vivienda")||value.includes("espacio"))result.setImage("https://molly.go.altare.global/assets/molly-space-background.webp");
- return result;
+ const art=economyArtFor(title,description);
+ return new EmbedBuilder()
+  .setColor(0xE8A8D8)
+  .setTitle(title)
+  .setDescription(description)
+  .setThumbnail(art.thumbnail)
+  .setImage(art.banner)
+  .setFooter({text:"Molly • Economía"})
+  .setTimestamp();
 }
 function row(uid,action,opts){return new ActionRowBuilder().addComponents(opts.map(([v,label])=>new ButtonBuilder().setCustomId("econ:"+uid+":"+action+":"+v).setLabel(label).setStyle(ButtonStyle.Primary)));}
 function inventoryText(u){const a=stacks(u);return a.length?a.map(s=>items[s.id].emoji+" **"+items[s.id].name+"** ×"+s.amount+conditionName(s.condition)+" · "+fmt(price(items[s.id].sell,s.condition))+" Bolts\nID: `"+itemDisplayId(s.id)+"`").join("\n").slice(0,3900):"Tu inventario está vacío.";}
