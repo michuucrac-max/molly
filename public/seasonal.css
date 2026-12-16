@@ -1,46 +1,51 @@
 :root{
- --molly-block-bg:rgba(35,23,51,.84);
- --molly-block-border:rgba(229,205,255,.15);
- --molly-block-shadow:0 14px 36px rgba(5,2,14,.24);
+ --molly-block-bg:rgba(31,22,43,.82);
+ --molly-block-border:rgba(242,222,255,.22);
+ --molly-block-shadow:0 16px 42px rgba(5,2,14,.34);
+ --molly-season-accent:#e8a8d8;
+ --molly-season-background:url("/assets/winter.webp");
 }
-html,body{width:100%;max-width:100%;overflow-x:clip!important}
-html{min-height:100%;background-color:#10091e!important;background-image:linear-gradient(180deg,rgba(11,7,19,.28),rgba(11,7,19,.50)),url("/assets/molly-observatory-background.svg")!important;background-position:center center!important;background-size:cover!important;background-attachment:fixed!important;background-repeat:no-repeat!important}
+html,body{width:100%;max-width:100%;min-height:100%;overflow-x:clip!important}
+html{
+ background-color:#10091e!important;
+ background-image:linear-gradient(180deg,rgba(10,7,18,.36),rgba(10,7,18,.62)),var(--molly-season-background)!important;
+ background-position:center center!important;background-size:cover!important;background-attachment:fixed!important;background-repeat:no-repeat!important
+}
 body{position:relative;isolation:isolate;min-height:100vh;background:transparent!important}
-body>header.molly-site-header{position:static;top:auto;z-index:1000!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(9,6,16,.10),rgba(9,6,16,.36))}
+#molly-seasonal-particles{position:fixed;inset:0;z-index:0;pointer-events:none;contain:strict}
+body>header,body>main,body>footer,main,.wrap,.site-shell{position:relative;z-index:1}
+body>header.molly-site-header{position:static!important;top:auto!important;z-index:1000!important}
 main{min-width:0;max-width:100%;background:transparent!important}
 main>*{min-width:0;max-width:100%}
 main :is(article,.panel,.card,.section,.section-card,.feature,.tile,.settings-group,.profile-editor,.post,.category-card,.stat-card,.server-card,.info-card,.notice,.callout,.warning,.success,.chart-wrap,.closing-card,.race-panel,.form-section,.guild-card,.server-tile,.overview-card,.stat){
- background:var(--molly-block-bg)!important;border-color:var(--molly-block-border)!important;box-shadow:var(--molly-block-shadow)!important;backdrop-filter:blur(12px);
+ background:var(--molly-block-bg)!important;
+ border:1px solid var(--molly-block-border)!important;
+ box-shadow:var(--molly-block-shadow)!important;
+ backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px);
+ border-radius:16px
 }
-.molly-page-info,.molly-info-card{background:var(--molly-block-bg)!important;border-color:var(--molly-block-border)!important;box-shadow:var(--molly-block-shadow)!important;backdrop-filter:blur(12px)}
-#molly-cosmic-meteors{position:fixed;inset:0;z-index:2;overflow:hidden;pointer-events:none;contain:strict}
-.molly-cosmic-meteor{
- position:absolute;left:var(--meteor-x);top:var(--meteor-y);width:112px;height:2px;border-radius:50%;opacity:0;
- transform:translate3d(-150px,-130px,0) rotate(36deg);transform-origin:left center;
- background:linear-gradient(90deg,transparent 0%,rgba(206,190,255,.18) 48%,rgba(255,255,255,.9) 100%);
- filter:drop-shadow(0 0 5px rgba(205,185,255,.65));
- animation:molly-meteor-flight var(--meteor-duration) ease-in var(--meteor-delay) infinite;
+.molly-page-info,.molly-info-card{
+ background:var(--molly-block-bg)!important;border-color:var(--molly-block-border)!important;
+ box-shadow:var(--molly-block-shadow)!important;backdrop-filter:blur(11px);-webkit-backdrop-filter:blur(11px)
 }
-@keyframes molly-meteor-flight{
- 0%,4%{opacity:0;transform:translate3d(-150px,-130px,0) rotate(36deg)}
- 8%{opacity:.72}
- 22%{opacity:0;transform:translate3d(320px,285px,0) rotate(36deg)}
- 100%{opacity:0;transform:translate3d(320px,285px,0) rotate(36deg)}
+button,.btn,.button,input[type=button],input[type=submit]{
+ border:1px solid color-mix(in srgb,var(--molly-season-accent) 45%,#ffffff28);
+ border-radius:12px;
+ background:linear-gradient(135deg,color-mix(in srgb,var(--molly-season-accent) 26%,#271a36),rgba(32,22,45,.92));
+ color:#fff5ff;box-shadow:0 7px 20px #05020d35;
+ transition:transform .17s ease,border-color .17s ease,background .17s ease,box-shadow .17s ease
 }
-.molly-enter{opacity:0;transform:translateY(14px) scale(.995);transition:opacity .55s ease var(--molly-enter-delay,0ms),transform .62s cubic-bezier(.2,.75,.25,1) var(--molly-enter-delay,0ms)}
-.molly-enter.molly-enter-visible{opacity:1;transform:translateY(0) scale(1)}
-@media(prefers-reduced-motion:reduce){#molly-cosmic-meteors{display:none!important}.molly-enter,.molly-enter.molly-enter-visible{opacity:1;transform:none;transition:none}}
-
-
-/* Superficies más limpias para páginas que usan el fondo estacional. */
-body>header.molly-site-header { position:static!important; top:auto!important; }
-main :is(article,.panel,.card,.section,.section-card,.feature,.tile,.settings-group,
-.profile-editor,.post,.category-card,.stat-card,.server-card,.info-card,.notice,
-.callout,.warning,.success,.chart-wrap,.closing-card,.race-panel,.form-section,
-.guild-card,.server-tile,.overview-card,.stat) {
-  background-image:none!important;
-  box-shadow:none!important;
-  backdrop-filter:none!important;
-  border-radius:12px!important;
+button:not(:disabled):hover,.btn:not(:disabled):hover,.button:not([aria-disabled=true]):hover,input[type=button]:hover,input[type=submit]:hover{
+ transform:translateY(-2px);border-color:var(--molly-season-accent);
+ background:linear-gradient(135deg,color-mix(in srgb,var(--molly-season-accent) 38%,#332040),rgba(45,29,61,.97));
+ box-shadow:0 0 0 3px color-mix(in srgb,var(--molly-season-accent) 15%,transparent),0 10px 26px #05020d45
 }
-.molly-enter,.molly-enter.molly-enter-visible { opacity:1!important;transform:none!important;transition:none!important; }
+button:disabled,.btn:disabled{opacity:.55;cursor:not-allowed}
+input,textarea,select{accent-color:var(--molly-season-accent)}
+.molly-enter{opacity:1;transform:none;transition:none}
+@media(max-width:760px){html{background-attachment:scroll!important}main{min-width:0}main>*{max-width:100%}}
+@media(prefers-reduced-motion:reduce){
+ #molly-seasonal-particles{display:none!important}
+ *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
