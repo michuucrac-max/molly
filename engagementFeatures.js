@@ -203,9 +203,9 @@ function applicationMenuPayload(guildId, notice="") {
   new ButtonBuilder().setCustomId("molly_apply_menu_settings").setLabel("Ajustes").setStyle(ButtonStyle.Secondary).setDisabled(!forms.length)
  ));
  rows.push(new ActionRowBuilder().addComponents(
-  new ButtonBuilder().setCustomId("molly_apply_menu_delete").setLabel("Eliminar formulario seleccionado").setStyle(ButtonStyle.Danger).setDisabled(!forms.length)
+  new ButtonBuilder().setCustomId("molly_apply_menu_delete").setLabel("Eliminar formulario seleccionado").setStyle(ButtonStyle.Danger).setDisabled(!forms.length),
+  new ButtonBuilder().setCustomId("molly_dashboard_return:community:apply").setLabel("Volver a Comunidad").setStyle(ButtonStyle.Secondary)
  ));
- rows.push(new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dashboard_return:community:apply").setLabel("Volver a Comunidad").setStyle(ButtonStyle.Secondary)));
  const active=forms.find(x=>x.id===d.activeApplicationId)||d.application;
  const expirationHours=active?normalizeFormExpirationHours(active.expirationHours):DEFAULT_FORM_EXPIRATION_HOURS;const expirationLabel=expirationHours%24===0?(expirationHours/24)+" días":expirationHours+" hora(s)";const description=active?"**Formulario seleccionado:** "+safe(active.title,180)+"\nID: `"+active.id+"`\nPreguntas: "+active.questions.length+" · Respuestas: "+active.submissions.length+"\nEstado: "+(active.enabled?"Publicado":"Borrador")+"\nCaducidad automática: "+expirationLabel:"Todavía no hay formularios. Creá uno para empezar.";
  return {embeds:[em("Gestor de formularios · Molly",(notice?notice+"\n\n":"")+description+"\n\nElegí un formulario en el menú y después seleccioná la acción que querés realizar. Podés administrar hasta 20 formularios por servidor. Los formularios se eliminan al cumplirse el plazo desde su creación; el valor inicial es de 10 días.")],components:rows};
@@ -447,13 +447,8 @@ export function getEngagementProfile(guildId,userId){
 }
 
 export function engagementDashboardRows(guildId,target){
- const d=guildData(guildId),app=d.application,inv=d.invites;
- if(target==="apply")return [
-  new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_engage_dash_apply_channel").setPlaceholder("Selecciona el canal de postulaciones").setChannelTypes(ChannelType.GuildText)),
-  new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_engage_dash_apply_response_channel").setPlaceholder("Canal privado para recibir respuestas").setChannelTypes(ChannelType.GuildText)),
-  new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_engage_dash_apply_edit").setLabel("✏️ Editar formulario").setStyle(ButtonStyle.Primary),new ButtonBuilder().setCustomId("molly_engage_dash_apply_publish").setLabel("📢 Publicar formulario").setStyle(ButtonStyle.Success),new ButtonBuilder().setCustomId("molly_engage_dash_apply_review").setLabel("📨 Revisar respuestas").setStyle(ButtonStyle.Secondary)),
-  new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dashboard_return:community:apply").setLabel("Volver a Comunidad").setStyle(ButtonStyle.Secondary))
- ];
+ const d=guildData(guildId),inv=d.invites;
+ if(target==="apply")return applicationMenuPayload(guildId).components;
  if(target==="invites")return [
   new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_engage_dash_invites_channel").setPlaceholder("Selecciona el canal de invitaciones").setChannelTypes(ChannelType.GuildText)),
   new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_engage_dash_invites_edit").setLabel("✏️ Editar mensajes").setStyle(ButtonStyle.Primary),new ButtonBuilder().setCustomId("molly_engage_dash_invites_toggle").setLabel(inv.enabled?"🔕 Desactivar":"🔔 Activar").setStyle(inv.enabled?ButtonStyle.Danger:ButtonStyle.Success)),
