@@ -35,7 +35,7 @@ assert.ok(catalogBank, "Job catalogue must exist.");
 const jobKeys = [...catalogBank[1].matchAll(/^\s*([a-z][a-z0-9_]*):\{/gm)].map(match => match[1]);
 assert.deepEqual(new Set(sequenceKeys), new Set(jobKeys), "Every current and legacy profession must have its own sequence set.");
 assert.deepEqual(new Set(wordKeys), new Set(jobKeys), "Every current and legacy profession must have its own word set.");
-const wordEntries = [...wordsBank[1].matchAll(/^\\s*[a-z][a-z0-9_]*:\\[([^\\]]+)\\]/gm)];
+const wordEntries = [...wordsBank[1].matchAll(/^\s*[a-z][a-z0-9_]*:\[([^\]]+)\]/gm)];
 const workWords = wordEntries.flatMap(match => match[1].split(",").map(value => value.trim().replace(/^["']|["']$/g, "")));
 assert.ok(workWords.length > 0, "Every profession must have playable word puzzles.");
 assert.ok(workWords.every(word => word.length > 0 && [...word].length <= 5), "Work words must fit Discord's five-button row limit.");
