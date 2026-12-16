@@ -321,7 +321,7 @@ export function getVirtualHouse(userId){
 }
 export async function updateVirtualHouse(userId,changes={}){
  const u=user("dm",String(userId));if(!u.house)return null;const h=u.house;
- if(changes.name!==undefined)h.name=String(changes.name).replace(/[\\u0000-\\u001f]/g," ").trim().slice(0,50)||HOUSE_CATALOG[h.type]?.name||"Mi casa";
+ if(changes.name!==undefined)h.name=String(changes.name).replace(/[\u0000-\u001f]/g," ").trim().slice(0,50)||HOUSE_CATALOG[h.type]?.name||"Mi casa";
  if(changes.visibility!==undefined)h.visibility=changes.visibility==="public"?"public":"private";
  if(changes.accent!==undefined&&/^#[0-9a-f]{6}$/i.test(String(changes.accent)))h.accent=String(changes.accent).toUpperCase();
  if(changes.wall!==undefined&&/^#[0-9a-f]{6}$/i.test(String(changes.wall)))h.wall=String(changes.wall).toUpperCase();
@@ -925,7 +925,7 @@ export async function handleEconomyComponent(i){
 export function getGlobalEconomyProfile(userId) {
  const u=state.globalUsers?.[String(userId)];
  if(!u)return null;
- return {coins:Number(u.coins)||0,bank:Number(u.bank)||0,totalCoins:(Number(u.coins)||0)+(Number(u.bank)||0),items:stacks(u).reduce((sum,item)=>sum+item.amount,0),jobs:Number(u.stats?.jobs)||0,mined:Number(u.stats?.mined)||0,fished:Number(u.stats?.fished)||0,gathered:Number(u.stats?.gathered)||0,adventures:Number(u.stats?.crimes)||0,archery:Number(u.stats?.archery)||0,job:u.job?{id:u.job.id,name:({maid:"Maid",blacksmith:"Herrero",baker:"Panadero",gardener:"Jardinero",courier:"Mensajero",barista:"Barista",librarian:"Bibliotecario",tailor:"Sastre",florist:"Florista"})[u.job.id]||u.job.id,emoji:({maid:"🧹",blacksmith:"🔨",baker:"🥐",gardener:"🌱",courier:"📦",barista:"☕",librarian:"📚",tailor:"🧵",florist:"💐"})[u.job.id]||"💼",shifts:Number(u.job.shifts)||0,combo:Number(u.job.combo)||0,lastShiftAt:Number(u.job.lastShiftAt)||0}:null,dailyClaims:Number(u.stats?.dailyClaims)||0,sold:Number(u.stats?.sold)||0};
+ return {coins:Number(u.coins)||0,bank:Number(u.bank)||0,totalCoins:(Number(u.coins)||0)+(Number(u.bank)||0),items:stacks(u).reduce((sum,item)=>sum+item.amount,0),jobs:Number(u.stats?.jobs)||0,mined:Number(u.stats?.mined)||0,fished:Number(u.stats?.fished)||0,gathered:Number(u.stats?.gathered)||0,adventures:Number(u.stats?.crimes)||0,archery:Number(u.stats?.archery)||0,job:u.job?{id:u.job.id,name:JOB_CATALOG[u.job.id]?.name||u.job.id,emoji:JOB_CATALOG[u.job.id]?.emoji||"💼",risk:JOB_CATALOG[u.job.id]?.risk||"Bajo",pay:Number(JOB_CATALOG[u.job.id]?.pay)||0,riskEvents:Number(u.job.riskEvents)||0,shifts:Number(u.job.shifts)||0,combo:Number(u.job.combo)||0,lastShiftAt:Number(u.job.lastShiftAt)||0}:null,dailyClaims:Number(u.stats?.dailyClaims)||0,sold:Number(u.stats?.sold)||0};
 }
 export function getGlobalEconomyRank(userId) {
  const wallets=Object.values(state.globalUsers||{});
