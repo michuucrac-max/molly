@@ -1,10 +1,22 @@
 # Molly
 
-**Versión actual: 0.43.77**
+**Versión actual: 0.43.79**
 
-**Novedades 0.43.77:** CAPTCHA y sus roles permanecen en Seguridad; los demás sistemas de roles se agrupan en Roles. Se recuperan comandos directos para seguridad, alianzas, roles por reacción, AutoMod, contadores y conteo, y se corrige la ejecución directa de sorteos. Los filtros heredados de AutoMod que seguían activos se migran una sola vez al motor central, sin sobrescribir una configuración central que ya esté activa.
+**Novedades 0.43.79:** Economía con trabajos interactivos, viviendas virtuales decorables, personalización recuperada de perfiles, nuevas respuestas de interacciones y presencia de transmisión configurable. La web vuelve a mostrar fondos y partículas estacionales, bloques y botones, sin Social ni Radio Molly en la portada.
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz, las descripciones, las opciones visibles y la documentación están en español. Los identificadores de todos los comandos y subcomandos se mantienen en inglés. Los comandos personales están disponibles con prefijo (por defecto `m;`); Las interacciones se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con `/tts info`, `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`, o con `m;tts` y sus subcomandos. Se conservan los comandos con prefijo como compatibilidad. Se conservan alias anteriores en español para mantener compatibilidad, pero los nombres principales documentados son los ingleses.
+
+
+## Economía, trabajos y viviendas
+
+La economía es global por usuario: los Bolts, el banco, los objetos, los empleos y la vivienda acompañan a la cuenta entre servidores. Los niveles y la experiencia siguen siendo específicos de cada servidor.
+
+- Empleo: `/work list`, `/work apply`, `/work status`, `/work shift` y `/work resign`. Con prefijo: `m;work`, `m;work list`, `m;work apply PUESTO`, `m;work shift` y `m;work resign`. Los turnos pueden incluir preguntas, formación de palabras o secuencias para memorizar.
+- Vivienda: `/house catalog`, `/house buy`, `/house view`, `/house invite` y `/house privacy`. Con prefijo: `m;house catalog`, `m;house buy cottage|apartment|observatory`, `m;house view`, `m;house invite @usuario` y `m;house public/private`.
+- Decoración y avatar: compra mobiliario y accesorios desde `/shop`, en las categorías Vivienda y Avatares. Abre tu casa mediante el enlace personal que genera `/house view` para editar distribución, colores, suelo, privacidad y avatar.
+- Perfil: el editor del perfil permite restaurar avatar, banner, fondo, transparencia, color, paleta y distribución. Cada usuario solo puede editar su propio perfil y su propia casa.
+
+La presencia de transmisión utiliza la variable existente `MOLLY_STREAM_URL`. Discord requiere una URL HTTPS compatible de Twitch o YouTube para mostrar el tipo de actividad Transmitiendo.
 
 ## Comandos personales
 
