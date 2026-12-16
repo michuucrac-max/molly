@@ -404,7 +404,8 @@ function buildInteractionStatsEmbed(target){
  const description=rows.length?rows.map(row=>"**"+row.label+"** — "+row.uses+" enviadas · "+row.receivedUses+" recibidas · "+row.gifCount+" GIF disponibles").join("\n").slice(0,3900):"Todavía no se han registrado interacciones ni GIF.";
  return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interacciones · "+userDisplayName(target))
   .addFields({name:"Enviadas",value:String(totalGiven),inline:true},{name:"Recibidas",value:String(totalReceived),inline:true},{name:"GIF enviados",value:String(p.gifs?.sent||0),inline:true},{name:"GIF recibidos",value:String(p.gifs?.received||0),inline:true},{name:"Catálogo de acciones",value:description})
-  .setFooter({text:"Molly · Estadísticas sociales"});
+  .setThumbnail("https://molly.go.altare.global/assets/molly-avatar.webp")
+  .setFooter({text:"Molly · Estadísticas de interacciones"});
 }
 export async function handleInteractionViewPrefix(message,args=[]){
  const mentioned=message.mentions?.users?.first?.();
@@ -523,7 +524,7 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
  }
  return false;
 }
-function buttons(action,senderId,targetId){const controls=[new ButtonBuilder().setCustomId("molly_interact:"+action+":"+senderId+":"+targetId).setLabel(action==="kiss"?"💞 Corresponder":"✨ Responder").setStyle(ButtonStyle.Primary)];if(action==="kiss")controls.push(new ButtonBuilder().setCustomId("molly_interact_decline:"+senderId+":"+targetId).setLabel("🚫 No corresponder").setStyle(ButtonStyle.Secondary));return new ActionRowBuilder().addComponents(controls);}
+function buttons(action,senderId,targetId){const icons={hug:"🤗",pat:"🫳",kiss:"💋",cry:"🥺",carry:"🫂",blush:"😊",wave:"👋",dance:"💃"};const actionLabel=ACTION_DEFINITIONS[action]?.[0]||"Responder";const controls=[new ButtonBuilder().setCustomId("molly_interact:"+action+":"+senderId+":"+targetId).setLabel(action==="kiss"?"💞 Corresponder":(icons[action]||"✨")+" "+String(actionLabel).slice(0,75)).setStyle(ButtonStyle.Primary)];if(action==="kiss")controls.push(new ButtonBuilder().setCustomId("molly_interact_decline:"+senderId+":"+targetId).setLabel("🚫 No corresponder").setStyle(ButtonStyle.Secondary));return new ActionRowBuilder().addComponents(controls);}
 export async function handleInteractionFeatures(i){
  if(!i.isChatInputCommand())return false;
  const actionName=i.commandName;
@@ -605,7 +606,7 @@ export async function handleInteractionFeatureButton(i){
  }
  if(i.customId.startsWith("molly_interact:")){
   const [,action,originalId,targetId]=i.customId.split(":");
-  if(i.user.id!==targetId){await i.reply({content:"Este botón es para la persona que recibió la interacción.",ephemeral: i.context !== 1});return true;}
+  if(i.user.id!==targetId){await i.reply({content:"✨ Este botón es para la persona que recibió la interacción.",ephemeral: i.context !== 1});return true;}
   const urls=await getActionGifUrls(i.client,action);
   if(!urls.length){await i.reply({content:"No hay GIF disponibles para esta acción. Molly revisó el historial de la biblioteca.",ephemeral: i.context !== 1});return true;}
   // Acknowledge before converting the media so Discord does not expire the button interaction.
@@ -624,7 +625,7 @@ export async function handleInteractionFeatureButton(i){
  }
  if(i.customId.startsWith("molly_wedding:")){
   const [,action,id]=i.customId.split(":"),proposal=data.marriages[id];
-  if(!proposal||proposal.status!=="pending"){await i.reply({content:"Esta propuesta ya no está disponible.",ephemeral: i.context !== 1});return true;}
+  if(!proposal||proposal.status!=="pending"){await i.reply({content:"💍 Esta propuesta ya no está disponible.",ephemeral: i.context !== 1});return true;}
   if(i.user.id!==proposal.b){await i.reply({content:"Solo la persona destinataria puede responder.",ephemeral: i.context !== 1});return true;}
   proposal.status=action==="accept"?"married":"declined";proposal.respondedAt=Date.now();await save();
   await i.update({content:action==="accept"?"💍 ¡Boda confirmada! **"+await fetchDisplayName(i.client,proposal.a)+"** y **"+userDisplayName(i.user)+"** ahora figuran como pareja.":"La propuesta de boda fue rechazada.",components:[],allowedMentions:{parse:[]}});return true;
