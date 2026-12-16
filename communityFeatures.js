@@ -4288,19 +4288,22 @@ export async function handleDashboardInteraction(interaction) {
       "economy-dashboard": ["economy", "welcome"],
       "tickets": ["tickets", "panel"],
       "apply": ["community", "apply"],
-      "counter": ["tools", "welcome"],
-      "counting": ["tools", "welcome"],
       "automod": ["security", "automod_dashboard"]
     };
     let route = groupedRoutes[commandName] || null;
     if (commandName === "mod" && subcommand === "panel") route = ["security", "security_center"];
     if (commandName === "rankup" && subcommand === "panel") route = ["xp", "rankup"];
-    if (commandName === "automation" && subcommand === "panel") route = ["general", "revival"];
+    if (commandName === "automation") {
+      if (subcommand === "panel" || subcommand === "revival") route = ["general", "revival"];
+      if (subcommand === "bump") route = ["server", "bump"];
+    }
     if (commandName === "invites" && ["panel", "configure"].includes(subcommand)) route = ["community", "invites"];
     if (commandName === "verification" && subcommand === "panel") route = ["security", "captcha_dashboard"];
     if (commandName === "autoreact" && subcommand === "panel") route = ["tools", "welcome"];
     if (commandName === "community" && subcommand === "panel") route = ["community", "welcome"];
-    if (commandName === "giveaway" && !subcommand) route = ["community", "giveaway"];
+    if (commandName === "giveaway" && subcommand === "panel") route = ["community", "giveaway"];
+    if (commandName === "counter" && subcommand === "panel") route = ["tools", "welcome"];
+    if (commandName === "counting" && subcommand === "panel") route = ["tools", "welcome"];
     if (route) {
       if (!interaction.guild) {
         await interaction.reply({ content: "Este panel solo está disponible dentro de un servidor.", ephemeral: true });
