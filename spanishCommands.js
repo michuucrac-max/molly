@@ -888,7 +888,8 @@ export function normalizePrefixCommandName(value) {
 
 const JOB_NAMES_ES = {
   doncella:"maid", herrero:"blacksmith", panadero:"baker", jardinero:"gardener",
-  mensajero:"courier", barista:"barista", bibliotecario:"librarian", sastre:"tailor", florista:"florist"
+  mensajero:"courier", barista:"barista", bibliotecario:"librarian", sastre:"tailor", florista:"florist",
+  observador:"observatory", cartografo:"anomaly_mapper", "cartógrafo":"anomaly_mapper", restaurador:"relic_restorer", vigilante:"storm_listener"
 };
 const MINING_AREAS_ES = {superficie:"surface", cavernas:"cavern", nucleo:"core"};
 const FISHING_AREAS_ES = {rio:"river", lago:"lake", abismo:"deep"};
