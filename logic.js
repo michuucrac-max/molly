@@ -108,7 +108,7 @@ const HELP_PAGES = [
 function buildHelpEmbed(page = 0) {
  const index=Math.max(0,Math.min(HELP_PAGES.length-1,Number(page)||0));
  const current=HELP_PAGES[index];
- return new EmbedBuilder().setTitle("Molly · "+current.title).setDescription("Una guía de Molly para descubrir las herramientas, configuraciones y atajos disponibles.\n\n"+current.description).setColor(0xE8A8D8).setFooter({text:"Molly · Guía de comandos • Página "+(index+1)+" de "+HELP_PAGES.length});
+ return new EmbedBuilder().setTitle("Molly · "+current.title).setDescription("Una guía de Molly para descubrir las herramientas, configuraciones y atajos disponibles.\n\n"+current.description).setColor(0xE8A8D8).setThumbnail("https://molly.go.altare.global/assets/molly-banner.webp").setFooter({text:"Molly · Guía de comandos • Página "+(index+1)+" de "+HELP_PAGES.length});
 }
 function helpRows(userId,page=0) {
  const current=Math.max(0,Math.min(HELP_PAGES.length-1,Number(page)||0));
