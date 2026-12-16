@@ -335,8 +335,12 @@ export async function updateVirtualHouse(userId,changes={}){
  await save();return getVirtualHouse(userId);
 }
 function rollCondition(u){const lucky=Number(u?.boosts?.luckUntil||0)>Date.now();const r=Math.random();return r<(lucky ? 0.22 : 0.08)?"blessed":r<0.16?"cursed":"normal";}
-// Fotografías externas de Unsplash. La miniatura (cuadrada) y la portada
-// (horizontal) son recursos separados y se eligen según el contenido del embed.
+// Fotografías externas de Unsplash. Miniatura cuadrada y portada horizontal
+// usan tamaños/cultivos distintos; nunca se recicla el retrato antiguo de Molly.
+// Créditos y páginas originales: Alexander Schimmeck, Kevin Bhagat, Franco Debartolo,
+// Clay Banks, Karl Callwood, Albert Hyseni, Alejandro Piñero Amerio, Naomi Goff
+// y Bryan Goff. Todas las fotos seleccionadas indican uso gratuito bajo Unsplash License.
+// https://unsplash.com/license
 const ECONOMY_ART={
  market:{
   thumbnail:"https://images.unsplash.com/photo-1761207299529-b88dbc8aa01a?auto=format&fit=crop&crop=center&w=420&h=420&q=82",
@@ -367,18 +371,30 @@ const ECONOMY_ART={
   banner:"https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&crop=center&w=1400&h=700&q=86"
  }
 };
-function economyArtFor(title,description){
+function economyArtFor(title,description,context=""){
+ const categoryArt={
+  all:ECONOMY_ART.market,
+  tools:ECONOMY_ART.crafting,
+  consumables:ECONOMY_ART.market,
+  cosmetics:ECONOMY_ART.space,
+  materials:ECONOMY_ART.mining,
+  collectibles:ECONOMY_ART.mining,
+  crates:ECONOMY_ART.market,
+  housing:ECONOMY_ART.home,
+  avatar:ECONOMY_ART.space
+ };
+ if(Object.prototype.hasOwnProperty.call(categoryArt,context))return categoryArt[context];
  const value=(String(title||"")+" "+String(description||"")).toLocaleLowerCase("es");
  if(/casa|vivienda|hogar|habitaci[oó]n|espacio virtual|tu espacio/.test(value))return ECONOMY_ART.home;
  if(/trabajo|turno|empleo|laboral|jornada/.test(value))return ECONOMY_ART.work;
  if(/pesca|pesc|pez|peces|oc[eé]ano|marino/.test(value))return ECONOMY_ART.fishing;
  if(/miner[ií]a|mineral|cristal|gema|mina|piedra|herramienta|colecci[oó]n/.test(value))return ECONOMY_ART.mining;
  if(/recetario|fabricaci[oó]n|artesan[ií]a|confecci[oó]n|materiales/.test(value))return ECONOMY_ART.crafting;
- if(/tienda|compra|venta|mercado|banco|saldo|bolsa|inventario|vendedor|colecci[oó]n|consumible/.test(value))return ECONOMY_ART.market;
+ if(/tienda|compra|venta|mercado|banco|saldo|bolsa|inventario|vendedor|consumible/.test(value))return ECONOMY_ART.market;
  return ECONOMY_ART.space;
 }
-function embed(title,description){
- const art=economyArtFor(title,description);
+function embed(title,description,artContext=""){
+ const art=economyArtFor(title,description,artContext);
  return new EmbedBuilder()
   .setColor(0xE8A8D8)
   .setTitle(title)
@@ -397,7 +413,7 @@ function shopEmbedFor(category="all"){
  const lines=listed.map(([id,item])=>item.emoji+" **"+item.name+"** — **"+fmt(item.price)+" Bolts** · "+item.rarity+"\nID: `"+itemDisplayId(id)+"` · "+String(item.description||"").slice(0,180));
  let description=lines.join("\n\n")||"No hay artículos disponibles en esta categoría.";
  if(listed.length>25)description+="\n\nSelecciona una categoría para ver artículos adicionales en el menú.";
- return {embed:embed("🏪 Tienda de Molly · "+ITEM_CATEGORY_LABELS[selected],description.slice(0,3900)),listed,category:selected};
+ return {embed:embed("🏪 Tienda de Molly · "+ITEM_CATEGORY_LABELS[selected],description.slice(0,3900),selected),listed,category:selected};
 }
 function economyCloseRow(userId){
  return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ:"+userId+":close:x").setLabel("Cerrar").setStyle(ButtonStyle.Secondary));
