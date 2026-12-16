@@ -4,16 +4,31 @@
  --molly-block-shadow:0 16px 42px rgba(5,2,14,.34);
  --molly-season-accent:#e8a8d8;
  --molly-season-background:url("/assets/winter.webp");
+ --molly-season-image:var(--molly-season-background);
+ --molly-season-tint:rgba(160,190,255,.08);
+}
+html[data-season="winter"]{--molly-season-tint:rgba(180,215,255,.12)}
+html[data-season="spring"]{--molly-season-tint:rgba(255,170,220,.10)}
+html[data-season="summer"]{--molly-season-tint:rgba(255,210,120,.10)}
+html[data-season="autumn"]{--molly-season-tint:rgba(220,135,75,.12)
 }
 html,body{width:100%;max-width:100%;min-height:100%;overflow-x:clip!important}
 html{
- background-color:#10091e!important;
- background-image:linear-gradient(180deg,rgba(10,7,18,.36),rgba(10,7,18,.62)),var(--molly-season-background)!important;
- background-position:center center!important;background-size:cover!important;background-attachment:fixed!important;background-repeat:no-repeat!important
+ background-color:#10091e!important;background-image:none!important;
+ background-attachment:fixed!important;
 }
 body{position:relative;isolation:isolate;min-height:100vh;background:transparent!important}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(9,6,16,.10),rgba(9,6,16,.36))}
+body::before{
+ content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+ background-image:linear-gradient(180deg,rgba(12,8,20,.72),rgba(12,8,20,.82)),radial-gradient(ellipse at 12% 8%,var(--molly-season-tint),transparent 42%),var(--molly-season-image);
+ background-position:center,center,center;background-size:cover,cover,cover;background-repeat:no-repeat;
+ transition:background-image .5s ease;
+}
 #molly-seasonal-particles{position:fixed;inset:0;z-index:0;pointer-events:none;contain:strict}
+#molly-season-particles{position:fixed;inset:0;z-index:20;pointer-events:none;overflow:hidden;contain:strict}
+.molly-season-particle{position:absolute;top:-12vh;left:var(--x);font-size:var(--size);opacity:0;animation:molly-season-fall var(--duration) linear var(--delay) infinite;will-change:transform,opacity;filter:drop-shadow(0 2px 5px #0002)}
+@keyframes molly-season-fall{0%{transform:translate3d(0,-5vh,0) rotate(0deg);opacity:0}10%{opacity:var(--alpha)}90%{opacity:var(--alpha)}100%{transform:translate3d(var(--drift),115vh,0) rotate(var(--spin));opacity:0}}
+html[data-animation="none"] #molly-season-particles{display:none!important}
 body>header,body>main,body>footer,main,.wrap,.site-shell{position:relative;z-index:1}
 body>header.molly-site-header{position:static!important;top:auto!important;z-index:1000!important}
 main{min-width:0;max-width:100%;background:transparent!important}
