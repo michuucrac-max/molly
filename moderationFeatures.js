@@ -163,7 +163,8 @@ function securityViewRow(guildId,userId,view){
    {label:"Acciones manuales",value:"actions",description:"Advertencias, sanciones, canales y roles",default:view==="actions"},
    {label:"Protección automática",value:"automod",description:"Filtros, spam, enlaces y anti-raid",default:view==="automod"},
    {label:"Registros y expedientes",value:"logs",description:"Canal de logs y casos",default:view==="logs"},
-   {label:"Alternar protección al staff",value:"toggle_no_staff_protection",description:"Activa o desactiva la protección para miembros del staff"}
+   {label:"Alternar protección al staff",value:"toggle_no_staff_protection",description:"Activa o desactiva la protección para miembros del staff"},
+   {label:"Volver al dashboard principal",value:"main_dashboard",description:"Regresa a la sección Seguridad del panel principal"}
   ]));
 }
 function securityPanelRows(guildId,userId,view="actions",auto=null){
