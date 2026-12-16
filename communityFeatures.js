@@ -2370,7 +2370,7 @@ function dashboardEmbed(section = "general", guildId = null) {
   const description=translateDashboardText(rawDescription+dashboardDirectCommandSummary(guildId,commandCatalog[section]||[]),locale);
   const cleanDashboardText = value => String(value ?? "").replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/[ \t]{2,}/g, " ").trim();
   const embed = new EmbedBuilder().setAuthor({ name: "MOLLY CONTROL CENTER" })
-    .setTitle(cleanDashboardText(title)).setDescription(cleanDashboardText(description)).setColor(common.color)
+    .setTitle(cleanDashboardText(title)).setDescription(cleanDashboardText(description)).setThumbnail("https://molly.go.altare.global/assets/molly-avatar.webp").setColor(common.color)
     .setFooter({ text: cleanDashboardText(translateDashboardText("Molly · Panel privado · Usa los selectores para navegar",locale)) }).setTimestamp();
   if (section === "general") {
     const translateLabel = value => cleanDashboardText(translateDashboardText(value,locale));
