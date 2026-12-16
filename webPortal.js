@@ -1036,13 +1036,25 @@ export function mountWebPortal(app, client) {
       for (const item of allowed) {
         const guildId = String(item.id);
         const guild = client.guilds.cache.get(guildId);
-        if (!guild) continue;
-        const icon=guild.iconURL({size:128,extension:"png"})||(item.icon?"https://cdn.discordapp.com/icons/"+guildId+"/"+item.icon+".png?size=128":null);
-        const banner=guild.bannerURL?.({size:1024,extension:"png"})||null;
+        const installed = Boolean(guild);
+        const icon = (guild?.iconURL?.({size:128,extension:"png"})) ||
+          (item.icon ? "https://cdn.discordapp.com/icons/"+guildId+"/"+item.icon+".png?size=128" : null);
+        const banner = guild?.bannerURL?.({size:1024,extension:"png"}) || null;
+        const inviteParams = new URLSearchParams({
+          client_id: String(clientId || ""),
+          scope: "bot applications.commands",
+          permissions: "0",
+          guild_id: guildId,
+          disable_guild_select: "true"
+        });
         guilds.push({
-          id:guildId,name:String(guild.name||item.name||("Server · "+guildId.slice(-4))),
+          id:guildId,
+          name:String(guild?.name||item.name||("Servidor · "+guildId.slice(-4))),
           icon:icon||"https://cdn.discordapp.com/embed/avatars/"+(Number(guildId.slice(-1))%6)+".png",
-          banner,memberCount:Number.isFinite(guild.memberCount)?guild.memberCount:0,installed:true,inviteUrl:null,
+          banner,
+          memberCount:installed && Number.isFinite(guild.memberCount)?guild.memberCount:0,
+          installed,
+          inviteUrl:installed?null:"https://discord.com/oauth2/authorize?"+inviteParams.toString(),
           registered:Boolean(directory.servers?.[guildId]?.verifiedAt),
           registeredByYou:Boolean(directory.servers?.[guildId]?.verifiedAt&&String(directory.servers[guildId].registeredBy||directory.servers[guildId].ownerId||"")===userId)
         });
@@ -1052,9 +1064,9 @@ export function mountWebPortal(app, client) {
         guilds,
         diagnostics: {
           discordAuthorizedCount: allowed.length,
-          botAvailableCount: guilds.length,
+          botAvailableCount: guilds.filter(g => g.installed).length,
           botGuildCacheCount: client.guilds.cache.size,
-          unavailableCount: allowed.length-guilds.length
+          unavailableCount: 0
         }
       });
     } catch (error) {
