@@ -335,7 +335,17 @@ export async function updateVirtualHouse(userId,changes={}){
  await save();return getVirtualHouse(userId);
 }
 function rollCondition(u){const lucky=Number(u?.boosts?.luckUntil||0)>Date.now();const r=Math.random();return r<(lucky ? 0.22 : 0.08)?"blessed":r<0.16?"cursed":"normal";}
-function embed(title,description){return new EmbedBuilder().setColor(0xE8A8D8).setTitle(title).setDescription(description).setFooter({text:"Molly • Economía"}).setTimestamp();}
+function embed(title,description){
+ const value=String(title||"").toLowerCase();
+ const image=value.includes("trabajo")||value.includes("turno")||value.includes("empleo")?"/assets/molly-companion.webp"
+  :value.includes("casa")||value.includes("vivienda")||value.includes("espacio")?"/assets/molly-space-background.webp"
+  :value.includes("tienda")||value.includes("compra")||value.includes("venta")||value.includes("mercado")?"/assets/molly-banner.webp"
+  :value.includes("minería")||value.includes("pesca")||value.includes("actividad")||value.includes("misión")?"/assets/molly-observatory-background.svg"
+  :"/assets/molly-avatar.webp";
+ const result=new EmbedBuilder().setColor(0xE8A8D8).setTitle(title).setDescription(description).setThumbnail("https://molly.go.altare.global"+image).setFooter({text:"Molly • Economía"}).setTimestamp();
+ if(value.includes("casa")||value.includes("vivienda")||value.includes("espacio"))result.setImage("https://molly.go.altare.global/assets/molly-space-background.webp");
+ return result;
+}
 function row(uid,action,opts){return new ActionRowBuilder().addComponents(opts.map(([v,label])=>new ButtonBuilder().setCustomId("econ:"+uid+":"+action+":"+v).setLabel(label).setStyle(ButtonStyle.Primary)));}
 function inventoryText(u){const a=stacks(u);return a.length?a.map(s=>items[s.id].emoji+" **"+items[s.id].name+"** ×"+s.amount+conditionName(s.condition)+" · "+fmt(price(items[s.id].sell,s.condition))+" Bolts\nID: `"+itemDisplayId(s.id)+"`").join("\n").slice(0,3900):"Tu inventario está vacío.";}
 
@@ -495,57 +505,57 @@ function chooseReward(session,u){
 }
 
 export const economySlashCommands=[
- new SlashCommandBuilder().setName("balance").setDescription("View your global Bolts balance."),
- new SlashCommandBuilder().setName("inventory").setDescription("View the items in your global inventory."),
- new SlashCommandBuilder().setName("wordgame").setDescription("Complete a word challenge."),
- new SlashCommandBuilder().setName("mine").setDescription("Start a mining expedition.").addStringOption(o=>o.setName("area").setDescription("Choose a mine.").setRequired(false).addChoices({name:"Galería superficial",value:"surface"},{name:"Cavernas plateadas",value:"cavern"},{name:"Núcleo antiguo",value:"core"})),
- new SlashCommandBuilder().setName("archery").setDescription("Take part in rune target challenges."),
- new SlashCommandBuilder().setName("fish").setDescription("Start a fishing session.").addStringOption(o=>o.setName("area").setDescription("Choose a fishing spot.").setRequired(false).addChoices({name:"Río de los Sauces",value:"river"},{name:"Lago Espejo",value:"lake"},{name:"Abismo Lunar",value:"deep"})),
- new SlashCommandBuilder().setName("gather").setDescription("Gather resources in the forest."),
- new SlashCommandBuilder().setName("shop").setDescription("Explore the available items.").addStringOption(o=>o.setName("category").setDescription("Filter by category.").setRequired(false).addChoices({name:"All items",value:"all"},{name:"Tools",value:"tools"},{name:"Consumables",value:"consumables"},{name:"Personalisation",value:"cosmetics"},{name:"Materials",value:"materials"},{name:"Collectibles",value:"collectibles"},{name:"Boxes",value:"crates"},{name:"Vivienda",value:"housing"},{name:"Avatares",value:"avatar"})),
- new SlashCommandBuilder().setName("buy").setDescription("Buy an item.").addStringOption(o=>o.setName("item").setDescription("Numeric item ID.").setRequired(true).addChoices(...Object.entries(items).filter(([,v])=>v.price>0).map(([k,v])=>({name:("ID "+itemDisplayId(k)+" · "+v.name).slice(0,100),value:itemDisplayId(k)})))),
- new SlashCommandBuilder().setName("sell").setDescription("Sell an item from your inventory."),
- new SlashCommandBuilder().setName("daily").setDescription("Claim the daily reward."),
- new SlashCommandBuilder().setName("coin-leaderboard").setDescription("View the economy leaderboard."),
- new SlashCommandBuilder().setName("market").setDescription("Configure the night market announcement channel.")
+ new SlashCommandBuilder().setName("balance").setDescription("🪙 Consulta tu saldo global de Bolts."),
+ new SlashCommandBuilder().setName("inventory").setDescription("🎒 Consulta los objetos de tu inventario global."),
+ new SlashCommandBuilder().setName("wordgame").setDescription("🔤 Resuelve un desafío de palabras."),
+ new SlashCommandBuilder().setName("mine").setDescription("⛏️ Explora una galería y consigue minerales.").addStringOption(o=>o.setName("area").setDescription("Elige una zona minera.").setRequired(false).addChoices({name:"Galería superficial",value:"surface"},{name:"Cavernas plateadas",value:"cavern"},{name:"Núcleo antiguo",value:"core"})),
+ new SlashCommandBuilder().setName("archery").setDescription("🏹 Resuelve desafíos de dianas rúnicas."),
+ new SlashCommandBuilder().setName("fish").setDescription("🎣 Explora aguas y encuentra peces raros.").addStringOption(o=>o.setName("area").setDescription("Elige una zona de pesca.").setRequired(false).addChoices({name:"Río de los Sauces",value:"river"},{name:"Lago Espejo",value:"lake"},{name:"Abismo Lunar",value:"deep"})),
+ new SlashCommandBuilder().setName("gather").setDescription("🌿 Reúne recursos y hallazgos del bosque."),
+ new SlashCommandBuilder().setName("shop").setDescription("🛍️ Explora objetos, muebles y accesorios.").addStringOption(o=>o.setName("category").setDescription("Filtra los artículos por categoría.").setRequired(false).addChoices({name:"All items",value:"all"},{name:"Tools",value:"tools"},{name:"Consumables",value:"consumables"},{name:"Personalisation",value:"cosmetics"},{name:"Materials",value:"materials"},{name:"Collectibles",value:"collectibles"},{name:"Boxes",value:"crates"},{name:"Vivienda",value:"housing"},{name:"Avatares",value:"avatar"})),
+ new SlashCommandBuilder().setName("buy").setDescription("🪙 Compra un artículo con Bolts.").addStringOption(o=>o.setName("item").setDescription("ID numérico del artículo.").setRequired(true).addChoices(...Object.entries(items).filter(([,v])=>v.price>0).map(([k,v])=>({name:("ID "+itemDisplayId(k)+" · "+v.name).slice(0,100),value:itemDisplayId(k)})))),
+ new SlashCommandBuilder().setName("sell").setDescription("💰 Vende objetos de tu inventario."),
+ new SlashCommandBuilder().setName("daily").setDescription("🎁 Reclama tu recompensa diaria."),
+ new SlashCommandBuilder().setName("coin-leaderboard").setDescription("🏆 Consulta la clasificación económica."),
+ new SlashCommandBuilder().setName("market").setDescription("🌙 Configura el canal del mercado nocturno.")
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-  .addSubcommand(s=>s.setName("channel").setDescription("Configure the market channel.").addChannelOption(o=>o.setName("channel").setDescription("Announcement channel.").setRequired(true))),
- new SlashCommandBuilder().setName("bank").setDescription("Manage your global Bolts bank.")
-  .addSubcommand(s=>s.setName("balance").setDescription("View wallet and bank balance."))
-  .addSubcommand(s=>s.setName("deposit").setDescription("Deposit Bolts.").addIntegerOption(o=>o.setName("amount").setDescription("Amount to deposit.").setMinValue(1).setMaxValue(BANK_LIMIT).setRequired(true)))
-  .addSubcommand(s=>s.setName("withdraw").setDescription("Withdraw Bolts.").addIntegerOption(o=>o.setName("amount").setDescription("Amount to withdraw.").setMinValue(1).setMaxValue(BANK_LIMIT).setRequired(true))),
- new SlashCommandBuilder().setName("craft").setDescription("Craft special items from materials.")
-  .addSubcommand(s=>s.setName("recipes").setDescription("View available recipes."))
-  .addSubcommand(s=>s.setName("make").setDescription("Craft an item.").addStringOption(o=>o.setName("recipe").setDescription("Choose a recipe.").setRequired(true).addChoices({name:"Moon lantern",value:"moon_lantern"},{name:"Kitsune mask",value:"fox_mask"},{name:"Lunar profile frame",value:"lunar_profile_frame"}))),
- new SlashCommandBuilder().setName("missions").setDescription("View daily and weekly missions.")
-  .addSubcommand(s=>s.setName("view").setDescription("View mission progress."))
-  .addSubcommand(s=>s.setName("claim").setDescription("Claim a completed mission.").addStringOption(o=>o.setName("period").setDescription("Daily or weekly.").setRequired(true).addChoices({name:"Daily",value:"daily"},{name:"Weekly",value:"weekly"}))),
- new SlashCommandBuilder().setName("collection").setDescription("View your collectible sets."),
- new SlashCommandBuilder().setName("use").setDescription("Use an object, drink a consumable or open a crate.")
-  .addStringOption(o=>o.setName("item").setDescription("Select an item by numeric ID.").setRequired(true).addChoices(
+  .addSubcommand(s=>s.setName("channel").setDescription("Configura el canal de anuncios.").addChannelOption(o=>o.setName("channel").setDescription("Canal donde se publicarán los avisos.").setRequired(true))),
+ new SlashCommandBuilder().setName("bank").setDescription("🏦 Consulta y administra tu banco global.")
+  .addSubcommand(s=>s.setName("balance").setDescription("Consulta tu billetera y banco."))
+  .addSubcommand(s=>s.setName("deposit").setDescription("Deposita Bolts.").addIntegerOption(o=>o.setName("amount").setDescription("Amount to deposit.").setMinValue(1).setMaxValue(BANK_LIMIT).setRequired(true)))
+  .addSubcommand(s=>s.setName("withdraw").setDescription("Retira Bolts.").addIntegerOption(o=>o.setName("amount").setDescription("Amount to withdraw.").setMinValue(1).setMaxValue(BANK_LIMIT).setRequired(true))),
+ new SlashCommandBuilder().setName("craft").setDescription("🧵 Fabrica objetos especiales con materiales.")
+  .addSubcommand(s=>s.setName("recipes").setDescription("Consulta las recetas disponibles."))
+  .addSubcommand(s=>s.setName("make").setDescription("Fabrica el objeto elegido.").addStringOption(o=>o.setName("recipe").setDescription("Elige una receta.").setRequired(true).addChoices({name:"Moon lantern",value:"moon_lantern"},{name:"Kitsune mask",value:"fox_mask"},{name:"Lunar profile frame",value:"lunar_profile_frame"}))),
+ new SlashCommandBuilder().setName("missions").setDescription("📜 Consulta misiones diarias y semanales.")
+  .addSubcommand(s=>s.setName("view").setDescription("Revisa el progreso de tus misiones."))
+  .addSubcommand(s=>s.setName("claim").setDescription("🎁 Reclama una misión completada.").addStringOption(o=>o.setName("period").setDescription("Elige el periodo de la misión.").setRequired(true).addChoices({name:"Daily",value:"daily"},{name:"Weekly",value:"weekly"}))),
+ new SlashCommandBuilder().setName("collection").setDescription("🏅 Consulta tus colecciones."),
+ new SlashCommandBuilder().setName("use").setDescription("🎁 Usa consumibles u objetos y abre cajas.")
+  .addStringOption(o=>o.setName("item").setDescription("Selecciona un objeto por su ID numérico.").setRequired(true).addChoices(
    ...["mystery_crate","supply_crate","festival_bento","lucky_tea","expedition_pass"].map(id=>({name:("ID "+itemDisplayId(id)+" · "+items[id].name).slice(0,100),value:itemDisplayId(id)}))
   )),
- new SlashCommandBuilder().setName("upgrade").setDescription("Upgrade your tools.")
-  .addSubcommand(s=>s.setName("rod").setDescription("Upgrade your fishing rod."))
-  .addSubcommand(s=>s.setName("pickaxe").setDescription("Upgrade your mining pickaxe."))
-  .addSubcommand(s=>s.setName("bag").setDescription("Upgrade your explorer's bag."))
-  .addSubcommand(s=>s.setName("bow").setDescription("Upgrade your rune bow.")),
- new SlashCommandBuilder().setName("boost").setDescription("Activate a boost.")
-  .addSubcommand(s=>s.setName("luck").setDescription("Increase the chance of finding blessed items."))
-  .addSubcommand(s=>s.setName("fishing").setDescription("Attract rare fish for 30 minutes."))
-  .addSubcommand(s=>s.setName("archery").setDescription("Boost target challenges for 30 minutes.")),
- new SlashCommandBuilder().setName("work").setDescription("Manage your job.")
-  .addSubcommand(s=>s.setName("list").setDescription("View available jobs."))
-  .addSubcommand(s=>s.setName("apply").setDescription("Apply for a job.").addStringOption(o=>o.setName("job").setDescription("Job you want to apply for.").setRequired(true).addChoices({name:"Maid",value:"maid"},{name:"Herrero",value:"blacksmith"},{name:"Panadero",value:"baker"},{name:"Jardinero",value:"gardener"},{name:"Mensajero",value:"courier"},{name:"Barista",value:"barista"},{name:"Bibliotecario",value:"librarian"},{name:"Sastre",value:"tailor"},{name:"Florista",value:"florist"},{name:"Observador del observatorio",value:"observatory"},{name:"Cartógrafo de anomalías",value:"anomaly_mapper"},{name:"Restaurador de reliquias",value:"relic_restorer"},{name:"Vigilante de auroras",value:"storm_listener"})))
-  .addSubcommand(s=>s.setName("shift").setDescription("Complete a shift at your job."))
-  .addSubcommand(s=>s.setName("status").setDescription("View your current job and next shift."))
-  .addSubcommand(s=>s.setName("resign").setDescription("Resign from your current job.")),
- new SlashCommandBuilder().setName("house").setDescription("Manage your virtual home.")
-  .addSubcommand(s=>s.setName("view").setDescription("Get your virtual home link."))
-  .addSubcommand(s=>s.setName("catalog").setDescription("View homes you can buy."))
-  .addSubcommand(s=>s.setName("buy").setDescription("Buy your first virtual home.").addStringOption(o=>o.setName("type").setDescription("Choose a home.").setRequired(true).addChoices({name:"Casa del claro · 6,500 Bolts",value:"cottage"},{name:"Apartamento lunar · 14,500 Bolts",value:"apartment"},{name:"Observatorio astral · 32,000 Bolts",value:"observatory"})))
-  .addSubcommand(s=>s.setName("invite").setDescription("Invite a friend to your home.").addUserOption(o=>o.setName("user").setDescription("Friend to invite.").setRequired(true)))
-  .addSubcommand(s=>s.setName("privacy").setDescription("Choose who can visit your home.").addStringOption(o=>o.setName("visibility").setDescription("Public or invite-only.").setRequired(true).addChoices({name:"Public",value:"public"},{name:"Invite only",value:"private"}))),
+ new SlashCommandBuilder().setName("upgrade").setDescription("🧰 Mejora tus herramientas.")
+  .addSubcommand(s=>s.setName("rod").setDescription("Mejora tu caña de pescar."))
+  .addSubcommand(s=>s.setName("pickaxe").setDescription("Mejora tu pico de minería."))
+  .addSubcommand(s=>s.setName("bag").setDescription("Mejora tu bolsa de exploración."))
+  .addSubcommand(s=>s.setName("bow").setDescription("Mejora tu arco rúnico.")),
+ new SlashCommandBuilder().setName("boost").setDescription("✨ Activa una ventaja temporal.")
+  .addSubcommand(s=>s.setName("luck").setDescription("Aumenta la posibilidad de objetos benditos."))
+  .addSubcommand(s=>s.setName("fishing").setDescription("Atrae peces raros durante 30 minutos."))
+  .addSubcommand(s=>s.setName("archery").setDescription("Mejora los desafíos de dianas durante 30 minutos.")),
+ new SlashCommandBuilder().setName("work").setDescription("💼 Consulta y administra tu empleo.")
+  .addSubcommand(s=>s.setName("list").setDescription("Explora los trabajos y sus condiciones."))
+  .addSubcommand(s=>s.setName("apply").setDescription("Solicita el puesto elegido.").addStringOption(o=>o.setName("job").setDescription("Elige el empleo que quieres solicitar.").setRequired(true).addChoices({name:"Maid",value:"maid"},{name:"Herrero",value:"blacksmith"},{name:"Panadero",value:"baker"},{name:"Jardinero",value:"gardener"},{name:"Mensajero",value:"courier"},{name:"Barista",value:"barista"},{name:"Bibliotecario",value:"librarian"},{name:"Sastre",value:"tailor"},{name:"Florista",value:"florist"},{name:"Observador del observatorio",value:"observatory"},{name:"Cartógrafo de anomalías",value:"anomaly_mapper"},{name:"Restaurador de reliquias",value:"relic_restorer"},{name:"Vigilante de auroras",value:"storm_listener"})))
+  .addSubcommand(s=>s.setName("shift").setDescription("🧩 Inicia un turno interactivo."))
+  .addSubcommand(s=>s.setName("status").setDescription("Consulta tu empleo, pago y próximo turno."))
+  .addSubcommand(s=>s.setName("resign").setDescription("Renuncia a tu empleo actual.")),
+ new SlashCommandBuilder().setName("house").setDescription("🏡 Compra, visita y personaliza tu casa virtual.")
+  .addSubcommand(s=>s.setName("view").setDescription("🔗 Obtén el enlace para ver tu casa."))
+  .addSubcommand(s=>s.setName("catalog").setDescription("Consulta las viviendas disponibles."))
+  .addSubcommand(s=>s.setName("buy").setDescription("Compra tu primera vivienda con Bolts.").addStringOption(o=>o.setName("type").setDescription("Elige tu vivienda.").setRequired(true).addChoices({name:"Casa del claro · 6,500 Bolts",value:"cottage"},{name:"Apartamento lunar · 14,500 Bolts",value:"apartment"},{name:"Observatorio astral · 32,000 Bolts",value:"observatory"})))
+  .addSubcommand(s=>s.setName("invite").setDescription("💌 Invita a una amistad a visitar tu casa.").addUserOption(o=>o.setName("user").setDescription("Persona a la que quieres invitar.").setRequired(true)))
+  .addSubcommand(s=>s.setName("privacy").setDescription("Configura quién puede visitar tu casa.").addStringOption(o=>o.setName("visibility").setDescription("Elige pública o solo por invitación.").setRequired(true).addChoices({name:"Public",value:"public"},{name:"Invite only",value:"private"}))),
  ...["crime","prank","courier","vault","museum"].map(name=>new SlashCommandBuilder().setName(name).setDescription(({crime:"Emprender una misión",prank:"Preparar una travesura",courier:"Realizar un encargo misterioso",vault:"Resolver el acertijo de la bóveda",museum:"Investigar el misterio del museo"})[name]))
 ].map(x=>x.toJSON());
 
@@ -593,7 +603,8 @@ export async function handleEconomySlash(i){
     else if(u.house.visitors.length>=50)await i.reply({content:"👥 Tu lista de invitados está llena.",ephemeral});
     else{
      u.house.visitors.push(target.id);await save();
-     await i.reply({embeds:[embed("💌 Invitación enviada","Invitaste a **"+(target.globalName||target.username)+"** a conocer tu casa.\n"+base+"/house/"+i.user.id)],ephemeral});
+     const houseUrl=base+"/house/"+i.user.id;await target.send({content:"💌 Te invitaron a visitar **"+(u.house.name||"una casa de Molly")+"**. Puedes verla aquí: "+houseUrl}).catch(()=>null);
+     await i.reply({embeds:[embed("💌 Invitación enviada","Invitaste a **"+(target.globalName||target.username)+"** a conocer tu casa.\n"+houseUrl)],ephemeral});
     }
    }
   }else if(sub==="privacy"){
@@ -780,7 +791,7 @@ export async function handleEconomyPrefix(message,command,args=[]){
    const sub=(args[0]||"view").toLowerCase(),baseRaw=String(process.env.PUBLIC_BASE_URL||"https://molly.go.altare.global"),base=baseRaw.endsWith("/")?baseRaw.slice(0,-1):baseRaw;
    if(["catalog","catalogo","catálogo"].includes(sub))await send({embeds:[embed("🏡 Catálogo de viviendas",Object.entries(HOUSE_CATALOG).map(([key,h])=>h.emoji+" **"+h.name+"** — **"+fmt(h.price)+" Bolts**\n"+h.description+"\nID: "+key).join("\n\n"))]});
    else if(["buy","comprar"].includes(sub)){const type=(args[1]||"").toLowerCase(),home=HOUSE_CATALOG[type];if(u.house)await send("🏡 Ya tienes una vivienda. Usa "+activePrefix+"house view para abrirla.");else if(!home)await send("🏡 Elige un tipo: cottage, apartment u observatory. Revisa "+activePrefix+"house catalog.");else if(u.coins<home.price)await send("🪙 Necesitas "+fmt(home.price-u.coins)+" Bolts más para comprarla.");else{u.coins-=home.price;u.house={type,name:home.name,createdAt:Date.now(),visibility:"private",visitors:[],layout:[],avatar:"fox",avatarAccessories:[],accent:"#E8A8D8",wall:"#33263D",floor:"wood"};await save();await send({embeds:[embed("🏡 ¡Tu casa ya es tuya!",home.emoji+" **"+home.name+"**\nDecórala comprando muebles en "+activePrefix+"shop housing y abre "+base+"/house/"+uid)]});}}
-   else if(["invite","invitar"].includes(sub)){const target=String(args[1]||"").replace(/[<@!>]/g,"");if(!u.house)await send("🏡 Primero compra una casa con "+activePrefix+"house buy TIPO.");else if(!/^\d{17,20}$/.test(target)||target===uid)await send("👥 Menciona a una persona válida: "+activePrefix+"house invite @usuario.");else{u.house.visitors=Array.isArray(u.house.visitors)?u.house.visitors:[];if(u.house.visitors.includes(target))await send("👥 Esa persona ya puede visitar tu casa.");else if(u.house.visitors.length>=50)await send("👥 Tu lista de invitados está llena.");else{u.house.visitors.push(target);await save();await send({embeds:[embed("💌 Invitación enviada","Invitaste a <@"+target+"> a visitar tu casa.\n"+base+"/house/"+uid)]});}}}
+   else if(["invite","invitar"].includes(sub)){const target=String(args[1]||"").replace(/[<@!>]/g,"");if(!u.house)await send("🏡 Primero compra una casa con "+activePrefix+"house buy TIPO.");else if(!/^\d{17,20}$/.test(target)||target===uid)await send("👥 Menciona a una persona válida: "+activePrefix+"house invite @usuario.");else{u.house.visitors=Array.isArray(u.house.visitors)?u.house.visitors:[];if(u.house.visitors.includes(target))await send("👥 Esa persona ya puede visitar tu casa.");else if(u.house.visitors.length>=50)await send("👥 Tu lista de invitados está llena.");else{u.house.visitors.push(target);await save();const houseUrl=base+"/house/"+uid;await message.client.users.fetch(target).then(friend=>friend.send({content:"💌 Te invitaron a visitar una vivienda de Molly: "+houseUrl})).catch(()=>false);await send({embeds:[embed("💌 Invitación enviada","Invitaste a <@"+target+"> a visitar tu casa.\n"+houseUrl)]});}}}
    else if(["public","publica","pública","privada","private"].includes(sub)){if(!u.house)await send("🏡 Primero compra una vivienda.");else{u.house.visibility=["public","publica","pública"].includes(sub)?"public":"private";await save();await send(u.house.visibility==="public"?"🌐 Tu casa ahora es pública.":"🔒 Tu casa ahora requiere invitación.");}}
    else{const home=getVirtualHouse(uid);await send({embeds:[embed("🏡 Tu espacio virtual",home?"**"+home.name+"**\n"+base+"/house/"+uid+"\n"+(home.visibility==="public"?"🌐 Pública":"🔒 Por invitación")+"\n\nComandos: "+activePrefix+"house invite @usuario · "+activePrefix+"house public/private":"Todavía no tienes casa. Usa "+activePrefix+"house catalog y "+activePrefix+"house buy TIPO.")]});}
   }
