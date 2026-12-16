@@ -553,6 +553,26 @@ jobChallenges.storm_listener=[{question:"Una aurora ficticia muestra tres pulsos
 // Cada minijuego toma vocabulario y secuencias del empleo activo. Así una Maid
 // no recibe pruebas de reparto y cada puesto mantiene su propia temática.
 const WORK_WORDS_BY_JOB={
+ maid:["ASEO","ORDEN","PANO","JABON","MOPA","BALDE"],
+ gardener:["RIEGO","PODA","HOJAS","RAIZ","FLOR"],
+ plumber:["TUBO","FUGA","AGUA","JUNTA","LLAVE"],
+ blacksmith:["METAL","FORJA","CLAVO","PIEZA","YUNQUE"],
+ tailor:["TELA","HILO","BOTON","COSER","PUNTO"],
+ electrician:["CABLE","FASE","FUSIL","CARGA","TOMA"],
+ mechanic:["MOTOR","RUEDA","FRENO","TUERCA","PISTON"],
+ baker:["MASA","PAN","HORNO","MIGA","LEVAD"],
+ barista:["CAFE","TAZA","LECHE","GRANO","VASO"],
+ librarian:["LIBRO","FICHA","AUTOR","TOMO","LETRA"],
+ nurse_assistant:["TURNO","FICHA","APOYO","PULSO","CUIDA"],
+ courier:["RUTA","SELLO","ENVIO","GUIA","CARGA"],
+ florist:["RAMO","FLOR","TALLO","HOJAS","ROSA"],
+ firefighter:["AVISO","LLAMA","HUMO","SALIR","AGUA"],
+ security_guard:["RONDA","DATOS","AVISO","VIGIA","RELOJ"],
+ construction_worker:["PLANO","CASCO","OBRA","METRO","NIVEL"],
+ observatory:["LENTE","CIELO","ORBITA","ASTRO","MAPA"],
+ anomaly_mapper:["MAPA","SENAL","RUMBO","MARCA","PISTA"],
+ relic_restorer:["PIEZA","FICHA","MUSEO","MARCA","ARTE"],
+ storm_listener:["CLIMA","NUBE","RADAR","AVISO","RAYO"]
 };
 const WORK_SEQUENCE_OPTIONS_BY_CATEGORY={
  home:[{value:"broom",label:"🧹 Escoba"},{value:"cloth",label:"🧽 Paño"},{value:"soap",label:"🧴 Jabón"},{value:"bucket",label:"🪣 Cubeta"}],
