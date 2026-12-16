@@ -424,7 +424,7 @@ function applyForJob(u,id){
  if(u.job)return {ok:false,title:"Ya tienes un empleo",message:"Actualmente trabajas como **"+(JOB_CATALOG[u.job.id]?.name||u.job.id)+"**. Renuncia antes de solicitar otro."};
  if(now<(Number(u.jobReapplyAt)||0))return {ok:false,title:"Periodo de espera",message:"Podrás solicitar otro empleo <t:"+Math.ceil(u.jobReapplyAt/1000)+":R>."};
  u.job={id,hiredAt:now,lastShiftAt:now,shifts:0,combo:0};u.jobExpired=false;
- return {ok:true,title:"¡Contratación confirmada!",message:"Ahora trabajas como "+job.emoji+" **"+job.name+"**.\nPaga fija: **"+fmt(job.pay)+" Bolts** por turno · Riesgo: **"+job.risk+"**.\nCompleta turnos con m;trabajo turno."};
+ return {ok:true,title:"¡Contratación confirmada!",message:"Ahora trabajas como "+job.emoji+" **"+job.name+"**.\nPaga fija: **"+fmt(job.pay)+" Bolts** por turno · Riesgo: **"+job.risk+"**.\nCompleta turnos con m;work shift o /work shift."};
 }
 
 function cooldown(u,k){const base=k==="work"?2400000:(config.cooldowns[k]||600000),mods=getRaceModifiers(u.userId);const reduction=k==="work"?mods.cooldownReductionMs:(mods.cooldownReductionByActivity?.[k]||0);const ms=Math.max(60000,base-reduction);return Math.max(0,ms-(Date.now()-(u.cooldowns[k]||0)));}
@@ -556,7 +556,7 @@ export const economySlashCommands=[
   .addSubcommand(s=>s.setName("buy").setDescription("Compra tu primera vivienda con Bolts.").addStringOption(o=>o.setName("type").setDescription("Elige tu vivienda.").setRequired(true).addChoices({name:"Casa del claro · 6,500 Bolts",value:"cottage"},{name:"Apartamento lunar · 14,500 Bolts",value:"apartment"},{name:"Observatorio astral · 32,000 Bolts",value:"observatory"})))
   .addSubcommand(s=>s.setName("invite").setDescription("💌 Invita a una amistad a visitar tu casa.").addUserOption(o=>o.setName("user").setDescription("Persona a la que quieres invitar.").setRequired(true)))
   .addSubcommand(s=>s.setName("privacy").setDescription("Configura quién puede visitar tu casa.").addStringOption(o=>o.setName("visibility").setDescription("Elige pública o solo por invitación.").setRequired(true).addChoices({name:"Public",value:"public"},{name:"Invite only",value:"private"}))),
- ...["crime","prank","courier","vault","museum"].map(name=>new SlashCommandBuilder().setName(name).setDescription(({crime:"Emprender una misión",prank:"Preparar una travesura",courier:"Realizar un encargo misterioso",vault:"Resolver el acertijo de la bóveda",museum:"Investigar el misterio del museo"})[name]))
+ ...["crime","prank","courier","vault","museum"].map(name=>new SlashCommandBuilder().setName(name).setDescription(({crime:"🗝️ Emprender una misión misteriosa.",prank:"🎭 Preparar una travesura de festival.",courier:"📦 Realizar un encargo misterioso.",vault:"🧩 Resolver el acertijo de la bóveda.",museum:"🏛️ Investigar el misterio del museo."})[name]))
 ].map(x=>x.toJSON());
 
 export async function handleEconomySlash(i){
