@@ -98,7 +98,7 @@ import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServe
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-0.43.76-dark-controls";
+const BUILD_MARKER = "molly-economy-houses-streaming-2026-12-15";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set([...interactionSlashCommands, ...ttsSlashCommands].map(command => String(command.name).toLowerCase()).concat("afk-embed"));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -163,7 +163,13 @@ let statusConfig = await loadStatus();
 function startStatusRotation(client) {
 
     if (statusRotationInterval) clearInterval(statusRotationInterval);
-    const statuses = statusConfig.statuses;
+    const statuses = Array.isArray(statusConfig.statuses) ? [...statusConfig.statuses] : [];
+    const streamUrl = String(process.env.MOLLY_STREAM_URL || "").trim();
+    const supportedStreamUrl = /^https:\/\/(www\.)?(twitch\.tv|youtube\.com)\//i.test(streamUrl);
+    if (supportedStreamUrl) {
+        const liveStatus = { status: "online", type: "Streaming", text: "Molly · En directo", url: streamUrl };
+        statuses.splice(Math.min(3, statuses.length), 0, liveStatus);
+    }
 
     if (!statuses.length) {
         console.warn(
@@ -194,14 +200,14 @@ function startStatusRotation(client) {
         const activityType = status?.type ? (ActivityType[status.type] ?? ActivityType.Watching) : null;
         const activities = [];
         if (activityType === ActivityType.Streaming) {
-            const streamUrl = String(process.env.MOLLY_STREAM_URL || status.url || "").trim();
-            const supportedStreamUrl = /^https:\/\/(www\.)?(twitch\.tv|youtube\.com|youtu\.be)\//i.test(streamUrl);
+            const configuredStreamUrl = String(status.url || process.env.MOLLY_STREAM_URL || "").trim();
+            const supportedStreamUrl = /^https:\/\/(www\.)?(twitch\.tv|youtube\.com)\//i.test(configuredStreamUrl);
             if (supportedStreamUrl) {
-                activities.push({ name: text || "Radio Molly", type: ActivityType.Streaming, url: streamUrl });
+                activities.push({ name: text || "Molly · En directo", type: ActivityType.Streaming, url: configuredStreamUrl });
             } else {
-                activities.push({ name: text || "Radio Molly", type: ActivityType.Listening });
+                activities.push({ name: text || "Molly", type: ActivityType.Listening });
                 if (!streamUrlWarningShown) {
-                    console.warn("[MOLLY][STATUS] Para mostrar la actividad Transmitiendo, configura MOLLY_STREAM_URL con una URL de Twitch o YouTube.");
+                    console.warn("[MOLLY][STATUS] La actividad Transmitiendo requiere MOLLY_STREAM_URL con un enlace compatible de Twitch o YouTube.");
                     streamUrlWarningShown = true;
                 }
             }
