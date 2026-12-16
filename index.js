@@ -26,7 +26,7 @@ import { closeDatabase } from "./database.js";
 import { initializeCommandStats, recordCommandExecution, flushCommandStats } from "./commandStats.js";
 import { flushSocialStorage } from "./socialFeatures.js";
 import { flushLogicStorage } from "./logic.js";
-import { flushEmbedStorage } from "./embedStorage.js";
+import { initializeEmbedStorage, flushEmbedStorage } from "./embedStorage.js";
 import { flushEngagementStorage } from "./engagementFeatures.js";
 import { flushCommunityStorage } from "./communityFeatures.js";
 import { initializeDatabase, isDatabaseReady, getStoredJson, setStoredJson } from "./database.js";
@@ -453,6 +453,7 @@ client.once(
     Events.ClientReady,
     async readyClient => { // Initialize persistent PostgreSQL storage before starting feature services.
         await initializeDatabase();
+        await initializeEmbedStorage().catch(error => console.error("[MOLLY][EMBEDS] No se pudo recuperar la biblioteca de plantillas:", error.message));
         await initializeCommandStats().catch(error => console.error("[MOLLY][COMMAND-STATS] No se pudieron cargar los contadores:", error.message));
         // Reload the status catalogue after PostgreSQL is ready so the versioned cosmic catalogue replaces older stored rotations.
         statusConfig = await loadStatus();
