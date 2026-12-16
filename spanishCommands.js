@@ -262,8 +262,7 @@ const ROOT_DESCRIPTIONS_ES = {
   sleep:"Publica una animación para expresar que tienes sueño.",
   wedding:"Envía propuestas de boda y consulta o administra tu estado de pareja.",
   interactions:"Consulta cuántas interacciones has enviado o recibido y sus estadísticas.",
-  roll:"Lanza un dado y obtiene un resultado aleatorio con la cantidad de caras elegida."
-
+  roll:"Lanza un dado y obtiene un resultado aleatorio con la cantidad de caras elegida.",
   house:"Administra tu vivienda virtual: consulta el catálogo, compra una casa y configura quién puede visitarla.",};
 
 const SUBCOMMAND_DESCRIPTIONS_ES = {
