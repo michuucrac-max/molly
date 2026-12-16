@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-animation="seasonal" data-button-animation="glow" data-background="seasonal" data-particles="seasonal">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000000">
 <title>Molly · Dashboard</title>
@@ -29,8 +29,8 @@ footer{border-top-color:#ffffff12}
 #server-picker .server-card{width:100%;max-width:none;min-height:76px;align-self:stretch}
 #server-picker .message{margin-top:12px}
 </style>
-<link rel="stylesheet" href="/text-only.css?v=0.43.88">
-<link rel="stylesheet" href="/seasonal.css?v=0.43.90">
+
+<link rel="stylesheet" href="/seasonal.css?v=0.43.91">
 </head>
 <body>
 <header><div class="top"><a class="brand" href="/">♡ MOLLY</a><div class="nav"><a class="icon-link" href="/" aria-label="Inicio" title="Inicio">🏠</a><a class="icon-link" href="/terms" aria-label="Términos" title="Términos">📜</a><details class="account hidden" id="account"><summary><img id="avatar" alt=""><span id="username"></span><span aria-hidden="true">⌄</span></summary><div class="profile-menu"><button id="logout" type="button">↪ Cerrar sesión</button></div></details></div></div></header>
@@ -715,7 +715,7 @@ $("autoreact-save")?.addEventListener("click",saveAutoReactions);
 $("alliance-save")?.addEventListener("click",saveAlliances);
 boot();setInterval(()=>{if(document.visibilityState==="visible"&&!$("app").classList.contains("hidden")){loadGuilds({silent:true});if(selected&&!$("server-overview").classList.contains("hidden"))loadOverview();}},15000);
 </script><script defer src="/site-effects.js?v=0.43.49"></script>
-  <script src="/seasonal.js?v=0.43.90" defer></script>
+  <script src="/seasonal.js?v=0.43.91" defer></script>
 <script defer src="/global-nav.js?v=0.43.89"></script>
-<script defer src="/cosmic-sky.js?v=11"></script>
+
 </body></html>
