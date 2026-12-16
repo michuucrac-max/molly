@@ -18,10 +18,9 @@ assert.ok(community.includes('"profile","avatar","social"'), "Avatar must be ret
 assert.ok(avatar.includes('.setName("avatar")') && avatar.includes("displayAvatarURL"), "Avatar command must expose Discord profile imagery.");
 assert.ok(avatar.includes('.setName("user")'), "Avatar slash command must accept an optional target user.");
 assert.ok(avatar.includes('["avatar", "pfp"]'), "Prefix avatar command must support its documented name and alias.");
-assert.ok(!economy.includes("opendoodles.s3-us-west-1.amazonaws.com"), "Economy embeds must not rely on the third-party illustration host.");
-for (const file of ["autumn.webp","spring.webp","summer.webp","winter.webp","molly-space-background.webp","molly-banner.webp"]) {
-  assert.ok(fs.existsSync("public/assets/" + file), "Missing self-hosted economy artwork: " + file);
-}
+assert.ok(!economy.includes("ECONOMY_ASSET_BASE") && !economy.includes("ECONOMY_ART") && !economy.includes("economyArtFor"), "Economy must not use the obsolete assets artwork section.");
+assert.ok(!economy.includes('"/assets/') && !economy.includes("public/assets/"), "Economy embeds must not reference the legacy assets folder.");
+assert.ok(!economy.includes(".setThumbnail(art.") && !economy.includes(".setImage(art."), "Economy embeds must remain independent of legacy artwork files.");
 assert.ok(economy.includes("WORK_WORDS_BY_JOB"), "Work word puzzles must use vocabulary for the active job.");
 assert.ok(economy.includes("WORK_SEQUENCE_OPTIONS_BY_CATEGORY"), "Work sequence puzzles must have category fallbacks.");
 const sequenceBank = economy.match(/const WORK_SEQUENCE_OPTIONS_BY_JOB=\{([\s\S]*?)\n\};/);
@@ -45,4 +44,4 @@ const bank = economy.match(/const jobChallenges=\{([\s\S]*?)\n\};/);
 assert.ok(bank, "Job challenge bank must exist.");
 const keys = [...bank[1].matchAll(/^ ([a-z][a-z0-9_]*):\[/gm)].map(match => match[1]);
 assert.equal(keys.length, new Set(keys).size, "Job challenge bank must not contain duplicate object keys.");
-console.log("Avatar, prefix exits, TTS parsing, self-hosted artwork and job-specific work checks passed.");
+console.log("Avatar, prefix exits, TTS parsing, asset-free economy embeds and job-specific work checks passed.");
