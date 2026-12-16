@@ -166,7 +166,7 @@ function fillEditor(){
 function editSlot(slot){
  if(!isOwner)return;
  const existing=(house.layout||[]).find(x=>Number(x.slot)===slot);
- if(existing){house.layout=house.layout.filter(x=>Number(x.slot)!==slot);renderRoom();return;}
+ if(existing){house.layout=house.layout.filter(x=>Number(x.slot)!==slot);fillEditor();renderRoom();setNotice("Mueble retirado. Guarda los cambios para conservar la distribución.");return;}
  const id=$("furniture-input").value;
  if(!id){setNotice("Elige primero un mueble de tu inventario.");return;}
  const available=ownedCount(id)-(house.layout||[]).filter(x=>x.id===id).length;
