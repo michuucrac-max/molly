@@ -3305,6 +3305,7 @@ function buildManualCommunityEmbed(settings, prefix, guild, channel, member, rol
   if (description) embed.setDescription(fill(description).slice(0, 4096));
   const resolvedThumbnail = fill(thumbnail);
   if (resolvedThumbnail && /^https:\/\//i.test(resolvedThumbnail)) embed.setThumbnail(resolvedThumbnail);
+  else embed.setThumbnail("https://molly.go.altare.global/assets/molly-avatar.webp");
   if (image && /^https:\/\//i.test(image)) embed.setImage(image);
   if (footer) embed.setFooter({ text: fill(footer).slice(0, 2048) });
   return embed;
@@ -3318,6 +3319,7 @@ function buildSavedCommunityEmbed(template, guild, channel, member, roleId = nul
   if (template?.description) embed.setDescription(fillEventText(template.description, guild, channel, member, roleId).slice(0, 4096));
   if (template?.image) embed.setImage(template.image);
   if (template?.thumbnail) embed.setThumbnail(template.thumbnail);
+  else embed.setThumbnail("https://molly.go.altare.global/assets/molly-avatar.webp");
   if (template?.footer) embed.setFooter({ text: fillEventText(template.footer, guild, channel, member, roleId).slice(0, 2048) });
   return embed;
 }
