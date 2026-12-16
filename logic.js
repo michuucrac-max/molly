@@ -214,6 +214,9 @@ function embedBuilderRows(userId, selectedField = "title", draft = {}) {
             new ButtonBuilder().setCustomId("molly_embed:" + userId + ":preview").setLabel("Vista previa").setStyle(ButtonStyle.Secondary),
             new ButtonBuilder().setCustomId("molly_embed:" + userId + ":save").setLabel("Guardar plantilla").setStyle(ButtonStyle.Primary),
             new ButtonBuilder().setCustomId("molly_embed:" + userId + ":publish").setLabel(draft?.editMessageId ? "Publicar cambios" : "Publicar embed").setStyle(ButtonStyle.Success)
+        ),
+        new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId("molly_dashboard_return:tools:welcome").setLabel("Volver a Herramientas").setStyle(ButtonStyle.Secondary)
         )
     ];
 }
