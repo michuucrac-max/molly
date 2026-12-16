@@ -687,7 +687,7 @@ export const economySlashCommands=[
   .addSubcommand(s=>s.setName("withdraw").setDescription("Retira Bolts.").addIntegerOption(o=>o.setName("amount").setDescription("Cantidad de Bolts que quieres retirar.").setMinValue(1).setMaxValue(BANK_LIMIT).setRequired(true))),
  new SlashCommandBuilder().setName("craft").setDescription("🧵 Fabrica objetos especiales con materiales.")
   .addSubcommand(s=>s.setName("recipes").setDescription("Consulta las recetas disponibles."))
-  .addSubcommand(s=>s.setName("make").setDescription("Fabrica el objeto elegido.").addStringOption(o=>o.setName("recipe").setDescription("Elige una receta.").setRequired(true).addChoices({name:"Lámpara de mesa",value:"moon_lantern"},{name:"Máscara decorativa",value:"fox_mask"},{name:"Marco minimalista",value:"lunar_profile_frame"}))),
+  .addSubcommand(s=>s.setName("make").setDescription("Fabrica el objeto elegido.").addStringOption(o=>o.setName("recipe").setDescription("Elige una receta.").setRequired(true).addChoices({name:"Lámpara de mesa",value:"moon_lantern"},{name:"Máscara decorativa",value:"fox_mask"},{name:"Marco minimalista",value:"lunar_profile_frame"},{name:"Llave pequeña",value:"small_key"},{name:"Llave reforzada",value:"security_key"}))),
  new SlashCommandBuilder().setName("missions").setDescription("📜 Consulta misiones diarias y semanales.")
   .addSubcommand(s=>s.setName("view").setDescription("Revisa el progreso de tus misiones."))
   .addSubcommand(s=>s.setName("claim").setDescription("🎁 Reclama una misión completada.").addStringOption(o=>o.setName("period").setDescription("Elige el periodo de la misión.").setRequired(true).addChoices({name:"Daily",value:"daily"},{name:"Weekly",value:"weekly"}))),
