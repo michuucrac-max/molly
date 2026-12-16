@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#17121e">
 <meta name="description" content="Visita y decora una vivienda virtual de Molly.">
 <title>Casa virtual · Molly</title>
-<link rel="stylesheet" href="/seasonal.css?v=0.43.93">
+<link rel="stylesheet" href="/seasonal.css?v=0.43.94">
 <style>
 :root{color-scheme:dark;--accent:#e8a8d8;--panel:#211a2a;--panel2:#18131f;--line:#ffffff20;--muted:#b9aec4}
 *{box-sizing:border-box}
@@ -67,14 +67,14 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;margin:22px 0}
 <div id="content" hidden>
 <section class="panel hero">
  <div class="owner">
-  <div class="avatar" id="home-avatar" aria-label="Avatar de la casa"><span id="avatar-face">🦊</span><small id="avatar-accessory"></small></div>
-  <div><h1 id="home-name">Mi casa</h1><div class="muted" id="owner-name"></div><div class="muted" id="home-type"></div></div>
+  <div class="avatar" id="home-avatar" aria-label="Avatar de la casa"><span id="avatar-face">🧑</span><small id="avatar-accessory"></small></div>
+  <div><h1 id="home-name">Mi vivienda</h1><div class="muted" id="owner-name"></div><div class="muted" id="home-type"></div></div>
  </div>
  <div class="hero-actions"><button id="copy-link" type="button">🔗 Copiar enlace</button><a class="button" id="owner-profile" href="#">Ver perfil</a></div>
 </section>
 <div class="layout">
  <section class="panel room-panel">
-  <div><h2>🏠 Mi habitación</h2><div class="muted" id="room-description">Un lugar pequeño que puedes transformar.</div></div>
+  <div><h2>Sala de estar</h2><div class="muted" id="room-description">Un lugar pequeño que puedes transformar.</div></div>
   <div class="room-meta"><span id="room-floor">Suelo de madera</span><span id="room-privacy">🔒 Privada</span></div>
   <div class="room floor-wood" id="room" aria-label="Distribución de la casa"></div>
   <p class="room-caption muted" id="room-help">Cada espacio es un lugar para un objeto de tu colección.</p>
@@ -88,10 +88,10 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;margin:22px 0}
    <div class="field"><label for="wall-input">Color de las paredes</label><input id="wall-input" type="color" value="#33263D"></div>
   </div>
   <div class="form-grid">
-   <div class="field"><label for="floor-input">Suelo</label><select id="floor-input"><option value="wood">Madera</option><option value="stone">Piedra</option><option value="night">Noche estrellada</option></select></div>
+   <div class="field"><label for="floor-input">Suelo</label><select id="floor-input"><option value="wood">Madera</option><option value="stone">Piedra</option><option value="night">Baldosa</option></select></div>
    <div class="field"><label for="privacy-input">Acceso</label><select id="privacy-input"><option value="private">Solo invitados</option><option value="public">Pública</option></select></div>
   </div>
-  <div class="field"><label for="avatar-input">Avatar de la vivienda</label><select id="avatar-input"><option value="fox">🦊 Zorro</option><option value="cat">🐈 Gato</option><option value="owl">🦉 Búho</option><option value="star">🌟 Estrella</option></select></div>
+  <div class="field"><label for="avatar-input">Avatar de la vivienda</label><select id="avatar-input"><option value="person">🧑 Persona</option><option value="dog">🐶 Perro</option><option value="cat">🐈 Gato</option><option value="plant">🪴 Planta</option></select></div>
   <div class="field"><label for="accessory-input">Accesorios del avatar (usa Ctrl o ⌘ para varios)</label><select id="accessory-input" multiple></select></div>
   <div class="field"><label for="furniture-input">Mueble para colocar</label><select id="furniture-input"></select><div class="inventory-help">Compra decoración en la tienda de Molly. Los objetos colocados deben estar en tu inventario.</div></div>
   <button id="save-house" type="button">💾 Guardar cambios</button>
@@ -107,12 +107,12 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;margin:22px 0}
 const $=id=>document.getElementById(id);
 const userId=decodeURIComponent(location.pathname.split("/").filter(Boolean).pop()||"");
 let house=null,isOwner=false,csrf="";
-const avatarIcons={fox:"🦊",cat:"🐈",owl:"🦉",star:"🌟"};
+const avatarIcons={person:"🧑",dog:"🐶",cat:"🐈",plant:"🪴",fox:"🧑",owl:"🐶",star:"🪴"};
 const fallbackIcon={"small_sofa":"🛋️","moon_lamp":"🏮","star_window":"🌌","lunar_rug":"🌠","oak_bookshelf":"📚","tiny_tea_table":"🍵","glass_planter":"🪴","aurora_canvas":"🖼️"};
 const setNotice=message=>{$("feedback").textContent=message||"";};
 function showError(message){$("loading").hidden=true;$("error").hidden=false;$("error").textContent=message;}
 function updateAvatar(){
- $("avatar-face").textContent=avatarIcons[isOwner?$("avatar-input").value:house.avatar]||"🦊";
+ $("avatar-face").textContent=avatarIcons[isOwner?$("avatar-input").value:house.avatar]||"🧑";
  const active=isOwner?[...$("accessory-input").selectedOptions].map(x=>x.value):[];
  const labels=isOwner?active.map(id=>house.avatarItems?.find(x=>x.id===id)?.emoji||"").filter(Boolean):(house.avatarAccessoryDisplay||[]);
  $("avatar-accessory").textContent=labels.slice(0,2).join("");
@@ -145,7 +145,7 @@ function renderRoom(){
  $("room-help").textContent=isOwner?"Pulsa un espacio vacío para colocar el mueble elegido; pulsa uno ocupado para retirarlo.":"Estás visitando una vivienda. Puedes explorar su decoración.";
 }
 function fillEditor(){
- $("name-input").value=house.name||"Mi casa";
+ $("name-input").value=house.name||"Mi vivienda";
  $("accent-input").value=house.accent||"#E8A8D8";
  $("wall-input").value=house.wall||"#33263D";
  $("floor-input").value=house.floor||"wood";
@@ -200,7 +200,7 @@ async function load(){
   house=data.house;isOwner=Boolean(data.isOwner);
   $("loading").hidden=true;$("content").hidden=false;
   document.title=(house.name||"Casa virtual")+" · Molly";
-  $("home-name").textContent=house.name||"Mi casa";
+  $("home-name").textContent=house.name||"Mi vivienda";
   $("owner-name").textContent="De "+(data.owner?.name||"Propietario");
   $("owner-profile").href="/profile/"+encodeURIComponent(userId);
   $("home-type").textContent=house.emoji+" "+house.description;
@@ -213,6 +213,6 @@ async function load(){
 }
 load();
 </script>
-<script defer src="/seasonal.js?v=0.43.93"></script>
+<script defer src="/seasonal.js?v=0.43.94"></script>
 </body>
 </html>

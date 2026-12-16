@@ -20,7 +20,7 @@ const races=[
 {id:"phoenix",name:"Fénix",emoji:"🔥",rarity:"Legendario",weight:2.4,description:"Renace con cada aventura y atrae sucesos extraordinarios.",bonus:"+5 puntos porcentuales de probabilidad de evento"},
 {id:"reaper",name:"Segador",emoji:"🌑",rarity:"Legendario",weight:2,description:"Se mueve entre los límites de la aventura.",bonus:"8 minutos menos de enfriamiento de misiones"},
 {id:"celestial",name:"Celestial",emoji:"🌟",rarity:"Mítico",weight:1.5,description:"Una entidad de energía pura que mejora todas las actividades.",bonus:"+10% de recompensa en todas las actividades"},
-{id:"kitsune",name:"Kitsune",emoji:"🦊",rarity:"Mítico",weight:1.1,description:"Astuto y veloz; combina paga laboral y turnos más frecuentes.",bonus:"+22% de paga laboral y 8 minutos menos de enfriamiento"},
+{id:"kitsune",name:"Explorador",emoji:"🧭",rarity:"Mítico",weight:1.1,description:"Organizado y veloz; aprovecha mejor sus turnos de trabajo.",bonus:"+22% de paga laboral y 8 minutos menos de enfriamiento"},
 {id:"dragon",name:"Dragón",emoji:"🐉",rarity:"Etéreo",weight:0.55,description:"Fuerza ancestral que domina expediciones y trabajo.",bonus:"+28% en trabajo y +18% en minería"},
 {id:"voidborn",name:"Nacido del Vacío",emoji:"🌌",rarity:"Etéreo",weight:0.3,description:"Criatura de otro plano; sus eventos ofrecen mayores recompensas.",bonus:"+30% de recompensa en eventos y +10% en trabajo"},
 {id:"sharkman",name:"Sharkman",emoji:"🦈",rarity:"Poco común",weight:7.5,description:"Habitante de las profundidades con instinto natural para la pesca.",bonus:"2 minutos menos de enfriamiento de pesca y +10% de recompensa"}
