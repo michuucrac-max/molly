@@ -562,6 +562,26 @@ const WORK_SEQUENCE_OPTIONS_BY_CATEGORY={
  public:[{value:"notice",label:"📢 Aviso"},{value:"checklist",label:"📋 Lista"},{value:"team",label:"👥 Equipo"},{value:"report",label:"📝 Informe"}]
 };
 const WORK_SEQUENCE_OPTIONS_BY_JOB={
+ maid:[{value:"broom",label:"🧹 Escoba"},{value:"cloth",label:"🧽 Paño"},{value:"soap",label:"🧴 Jabón"},{value:"bucket",label:"🪣 Cubeta"}],
+ gardener:[{value:"seed",label:"🌱 Semilla"},{value:"water",label:"💧 Riego"},{value:"prune",label:"✂️ Poda"},{value:"flower",label:"🌼 Flor"}],
+ plumber:[{value:"pipe",label:"🔩 Tubería"},{value:"wrench",label:"🔧 Llave"},{value:"seal",label:"🧰 Junta"},{value:"check",label:"✅ Revisión"}],
+ blacksmith:[{value:"iron",label:"⚒️ Hierro"},{value:"anvil",label:"🔨 Yunque"},{value:"shape",label:"🛠️ Pieza"},{value:"inspect",label:"✅ Control"}],
+ tailor:[{value:"cloth",label:"🧵 Tela"},{value:"thread",label:"🪡 Hilo"},{value:"button",label:"🔘 Botón"},{value:"seam",label:"✅ Costura"}],
+ electrician:[{value:"cable",label:"🔌 Cable"},{value:"fuse",label:"⚡ Fusible"},{value:"checklist",label:"📋 Lista"},{value:"report",label:"📝 Informe"}],
+ mechanic:[{value:"wheel",label:"🛞 Rueda"},{value:"filter",label:"🧰 Filtro"},{value:"oil",label:"🛢️ Aceite"},{value:"inspect",label:"✅ Revisión"}],
+ baker:[{value:"recipe",label:"📖 Receta"},{value:"dough",label:"🥣 Masa"},{value:"oven",label:"♨️ Horno"},{value:"pack",label:"🥐 Pedido"}],
+ barista:[{value:"order",label:"📝 Pedido"},{value:"coffee",label:"☕ Café"},{value:"milk",label:"🥛 Leche"},{value:"serve",label:"✅ Servicio"}],
+ librarian:[{value:"book",label:"📚 Libro"},{value:"catalog",label:"🗂️ Catálogo"},{value:"shelf",label:"📖 Estante"},{value:"loan",label:"✅ Préstamo"}],
+ nurse_assistant:[{value:"hygiene",label:"🧼 Higiene"},{value:"inventory",label:"📦 Material"},{value:"record",label:"📝 Registro"},{value:"handoff",label:"✅ Relevo"}],
+ courier:[{value:"package",label:"📦 Paquete"},{value:"address",label:"📍 Dirección"},{value:"label",label:"🏷️ Etiqueta"},{value:"confirm",label:"✅ Entrega"}],
+ florist:[{value:"flower",label:"🌼 Flor"},{value:"stem",label:"🌿 Tallo"},{value:"ribbon",label:"🎀 Cinta"},{value:"bouquet",label:"💐 Ramo"}],
+ firefighter:[{value:"alarm",label:"📢 Aviso"},{value:"checklist",label:"📋 Lista"},{value:"equipment",label:"🧰 Equipo"},{value:"report",label:"📝 Informe"}],
+ security_guard:[{value:"access",label:"🚪 Acceso"},{value:"round",label:"🛡️ Ronda"},{value:"register",label:"📋 Registro"},{value:"report",label:"📝 Informe"}],
+ construction_worker:[{value:"plan",label:"📐 Plano"},{value:"measure",label:"📏 Medida"},{value:"material",label:"🧱 Material"},{value:"inspect",label:"✅ Revisión"}],
+ observatory:[{value:"lens",label:"🔭 Lente"},{value:"chart",label:"🌌 Carta celeste"},{value:"star",label:"⭐ Estrella"},{value:"record",label:"📝 Registro"}],
+ anomaly_mapper:[{value:"map",label:"🗺️ Mapa"},{value:"symbol",label:"🔹 Símbolo"},{value:"route",label:"🧭 Ruta"},{value:"record",label:"📝 Informe"}],
+ relic_restorer:[{value:"artifact",label:"🏺 Pieza"},{value:"brush",label:"🖌️ Brocha"},{value:"catalog",label:"📚 Ficha"},{value:"archive",label:"✅ Archivo"}],
+ storm_listener:[{value:"cloud",label:"☁️ Nube"},{value:"wind",label:"🌬️ Viento"},{value:"radar",label:"📡 Radar"},{value:"report",label:"📝 Informe"}]
 };
 function startWorkSession(g,uid,u){
  const jobId=String(u.job?.id||""),job=JOB_CATALOG[jobId];
