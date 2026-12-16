@@ -340,7 +340,7 @@ function embed(title,description){
  const image=value.includes("trabajo")||value.includes("turno")||value.includes("empleo")?"/assets/molly-companion.webp"
   :value.includes("casa")||value.includes("vivienda")||value.includes("espacio")?"/assets/molly-space-background.webp"
   :value.includes("tienda")||value.includes("compra")||value.includes("venta")||value.includes("mercado")?"/assets/molly-banner.webp"
-  :value.includes("minería")||value.includes("pesca")||value.includes("actividad")||value.includes("misión")?"/assets/molly-observatory-background.svg"
+  :value.includes("minería")||value.includes("pesca")||value.includes("actividad")||value.includes("misión")?"/assets/molly-space-background.webp"
   :"/assets/molly-avatar.webp";
  const result=new EmbedBuilder().setColor(0xE8A8D8).setTitle(title).setDescription(description).setThumbnail("https://molly.go.altare.global"+image).setFooter({text:"Molly • Economía"}).setTimestamp();
  if(value.includes("casa")||value.includes("vivienda")||value.includes("espacio"))result.setImage("https://molly.go.altare.global/assets/molly-space-background.webp");
