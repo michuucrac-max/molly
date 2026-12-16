@@ -4276,8 +4276,46 @@ export async function handleDashboardInteraction(interaction) {
     componentId.startsWith("molly_dash_") ||
     componentId.startsWith("molly_dashboard_") ||
     componentId.startsWith("molly:embed:") ||
+    componentId.startsWith("molly_security_view:") ||
     (interaction.isButton() && componentId.startsWith("molly_giveaway_join:"));
   if (!isDashboardCommand && !isDashboardComponent) return false;
+
+  if (interaction.isButton() && componentId.startsWith("molly_dashboard_return:")) {
+    if (!interaction.guild || !isAdmin(interaction.member)) {
+      await interaction.reply({ content: "Necesitas Gestionar servidor para volver a la configuración del servidor.", ephemeral: true });
+      return true;
+    }
+    const [, categoryRaw, targetRaw] = componentId.split(":");
+    const category = ["general","community","security","roles","xp","entertainment","tickets","server","tools","economy"].includes(categoryRaw) ? categoryRaw : "general";
+    const allowedTargets = {
+      general:["revival","prefix"],
+      community:["welcome","goodbye","boost","logs","alliances","apply","invites","giveaway"],
+      security:["security_center","captcha_dashboard","honeypot_dashboard","automod_dashboard"],
+      roles:["tagrole_role","self_roles","activity_roles","interaction_roles","bulk_roles"],
+      xp:["rankup","thoughts","multiplier"],
+      entertainment:["anonymous"],
+      tickets:["panel"],
+      server:["welcome","bump"],
+      tools:["welcome"],
+      economy:["welcome"]
+    };
+    const target = (allowedTargets[category] || []).includes(targetRaw) ? targetRaw : "welcome";
+    if (category === "roles" && !canManageRoleSettings(interaction)) {
+      await interaction.reply({ content: "Necesitas Gestionar roles para abrir esa sección.", ephemeral: true });
+      return true;
+    }
+    await refreshCommunityConfig().catch(error => console.error("[MOLLY][DASHBOARD] No se pudo actualizar la configuración:", error.message));
+    await interaction.update({ embeds: [dashboardEmbed(category, interaction.guild.id)], components: dashboardRows(interaction.guild.id, category, target) });
+    return true;
+  }
+  if (interaction.isStringSelectMenu() && componentId.startsWith("molly_security_view:") && interaction.values?.[0] === "main_dashboard") {
+    if (!interaction.guild || !isAdmin(interaction.member)) {
+      await interaction.reply({ content: "Necesitas Gestionar servidor para volver al dashboard.", ephemeral: true });
+      return true;
+    }
+    await interaction.update({ embeds: [dashboardEmbed("security", interaction.guild.id)], components: dashboardRows(interaction.guild.id, "security", "security_center") });
+    return true;
+  }
 
   // Los comandos agrupadores abren las mismas secciones y subpaneles del
   // dashboard principal. Las acciones explícitas (por ejemplo /mod ban o
