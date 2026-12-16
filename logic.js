@@ -2286,7 +2286,7 @@ export async function handleButton(
             }
             embedDrafts.delete(ownerId);
             await interaction.update({
-                content: draft.editMessageId ? "Embed actualizado correctamente en su mensaje original." : "Embed publicado correctamente en <#" + interaction.channelId + ">.",
+                content: draft.editMessageId ? "Embed actualizado correctamente en su mensaje original." : "Embed publicado correctamente en <#" + String(draft.targetChannelId || interaction.channelId) + ">.",
                 embeds: [],
                 components: []
             });
