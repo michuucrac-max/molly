@@ -23,7 +23,18 @@ for (const file of ["autumn.webp","spring.webp","summer.webp","winter.webp","mol
   assert.ok(fs.existsSync("public/assets/" + file), "Missing self-hosted economy artwork: " + file);
 }
 assert.ok(economy.includes("WORK_WORDS_BY_JOB"), "Work word puzzles must use vocabulary for the active job.");
-assert.ok(economy.includes("WORK_SEQUENCE_OPTIONS_BY_CATEGORY"), "Work sequence puzzles must use job-category items.");
+assert.ok(economy.includes("WORK_SEQUENCE_OPTIONS_BY_CATEGORY"), "Work sequence puzzles must have category fallbacks.");
+const sequenceBank = economy.match(/const WORK_SEQUENCE_OPTIONS_BY_JOB=\{([\s\S]*?)\n\};/);
+assert.ok(sequenceBank, "Per-job sequence bank must exist.");
+const sequenceKeys = [...sequenceBank[1].matchAll(/^\s*([a-z][a-z0-9_]*):\[/gm)].map(match => match[1]);
+const wordsBank = economy.match(/const WORK_WORDS_BY_JOB=\{([\s\S]*?)\n\};/);
+assert.ok(wordsBank, "Per-job word bank must exist.");
+const wordKeys = [...wordsBank[1].matchAll(/^\s*([a-z][a-z0-9_]*):\[/gm)].map(match => match[1]);
+const catalogBank = economy.match(/const JOB_CATALOG=\{([\s\S]*?)\n\};/);
+assert.ok(catalogBank, "Job catalogue must exist.");
+const jobKeys = [...catalogBank[1].matchAll(/^\s*([a-z][a-z0-9_]*):\{/gm)].map(match => match[1]);
+assert.deepEqual(new Set(sequenceKeys), new Set(jobKeys), "Every current and legacy profession must have its own sequence set.");
+assert.deepEqual(new Set(wordKeys), new Set(jobKeys), "Every current and legacy profession must have its own word set.");
 assert.ok(economy.includes("s.jobId=jobId"), "Work sessions must retain the job that created them.");
 assert.ok(economy.includes("u.job.id!==s.jobId"), "Work sessions must be cancelled when the user's active job changes.");
 const bank = economy.match(/const jobChallenges=\{([\s\S]*?)\n \};/);
