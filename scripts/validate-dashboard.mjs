@@ -31,6 +31,7 @@ for (const id of ["guilds-installed","guilds-missing","guilds-restricted","guild
 assert.ok(dashboard.includes("Actualizar lista desde Discord"), "El usuario debe poder renovar los permisos de Discord.");
 assert.ok(dashboard.includes("dashboard-tool-search") && dashboard.includes("recent-dashboard-tools"), "Falta el buscador global o accesos recientes.");
 assert.ok(dashboard.includes("molly_recent_guilds_v1"), "El selector debe recordar los servidores recientes.");
+assert.ok(dashboard.includes('group.key==="restricted"?group.items.filter(g=>!g.installed):group.items'), "El filtro «Sin Molly» no debe mezclar servidores donde el bot ya está instalado.");
 assert.ok(help.includes('href="/dashboard"'), "La documentación debe enlazar a la ruta web existente.");
 assert.ok(!help.includes('href="/panel"'), "La documentación no debe usar la antigua ruta /panel.");
 assert.ok(seasonalCss.includes("--molly-season-image"), "Debe existir la imagen de fondo estacional.");

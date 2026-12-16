@@ -460,12 +460,14 @@ function renderGuildPicker(){
  const summary=$("guild-summary");
  if(summary)summary.textContent=visibleGuilds.length+" servidores en tu cuenta · "+visibleGuilds.filter(g=>g.installed).length+" con Molly · "+visibleGuilds.filter(g=>!g.installed).length+" sin Molly · "+visibleGuilds.filter(g=>!g.canManage).length+" sin permisos de gestión";
  for(const group of groups){
-  const host=$(group.host),wrap=$(group.wrap),count=$(group.count);if(!host||!wrap)continue;host.replaceChildren();if(count)count.textContent=String(group.items.length);
-  const visible=filter==="all"||filter===group.key||(filter==="missing"&&group.key==="restricted"&&missingRestricted.length>0);
-  wrap.hidden=!visible||(!group.items.length&&filter!=="all"&&filter!=="missing"&&filter!=="restricted");
+  const host=$(group.host),wrap=$(group.wrap),count=$(group.count);if(!host||!wrap)continue;host.replaceChildren();
+  const displayItems=filter==="missing"&&group.key==="restricted"?group.items.filter(g=>!g.installed):group.items;
+  if(count)count.textContent=String(displayItems.length);
+  const visible=filter==="all"||filter===group.key||(filter==="missing"&&(group.key==="missing"||group.key==="restricted")&&(group.key!=="restricted"||displayItems.length>0));
+  wrap.hidden=!visible;
   if(!visible)continue;
-  if(group.items.length){for(const g of group.items)host.append(createGuildRow(g,group.key));}
-  else if(filter==="all"||filter===group.key||(filter==="missing"&&group.key==="missing")){const empty=document.createElement("p");empty.className="server-group-empty";empty.textContent=group.empty;host.append(empty);}
+  if(displayItems.length){for(const g of displayItems)host.append(createGuildRow(g,group.key));}
+  else {const empty=document.createElement("p");empty.className="server-group-empty";empty.textContent=group.empty;host.append(empty);}
  }
  const noResults=matches.length===0;
  if(noResults){const no=document.createElement("p");no.className="server-group-empty";no.textContent=query?"No encontramos servidores con ese nombre.":"No encontramos servidores en tu cuenta. Usa «Actualizar lista desde Discord» para volver a autorizar el acceso.";const host=$("guild-message");host.replaceChildren(no);}else $("guild-message").textContent="";
