@@ -20,8 +20,8 @@ html{
 body{position:relative;isolation:isolate;min-height:100vh;background:transparent!important}
 body::before{
  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
- background-image:linear-gradient(180deg,rgba(12,8,20,.72),rgba(12,8,20,.82)),radial-gradient(ellipse at 12% 8%,var(--molly-season-tint),transparent 42%),var(--molly-season-image);
- background-position:center,center,center;background-size:cover,cover,cover;background-repeat:no-repeat;
+ background-image:linear-gradient(180deg,rgba(12,8,20,.72),rgba(12,8,20,.82)),radial-gradient(ellipse at 12% 8%,var(--molly-season-tint),transparent 42%),var(--molly-season-image)!important;
+ background-position:center,center,center!important;background-size:cover,cover,cover!important;background-repeat:no-repeat!important;
  transition:background-image .5s ease;
 }
 #molly-seasonal-particles{position:fixed;inset:0;z-index:0;pointer-events:none;contain:strict}
