@@ -32,6 +32,7 @@ import { flushCommunityStorage } from "./communityFeatures.js";
 import { initializeDatabase, isDatabaseReady, getStoredJson, setStoredJson } from "./database.js";
 import { loadPrefixConfig, getGuildPrefix, handlePrefixSlash } from "./prefixConfig.js";
 import { handleSocialInteraction } from "./socialFeatures.js";
+import { handleAvatarCommand, handleAvatarPrefix } from "./avatarFeatures.js";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -98,7 +99,7 @@ import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServe
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-economy-houses-streaming-2026-12-15";
+const BUILD_MARKER = "molly-avatar-workfix-regressions-2026-12-16";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set([...interactionSlashCommands, ...ttsSlashCommands].map(command => String(command.name).toLowerCase()).concat("afk-embed"));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -567,11 +568,16 @@ client.on(
                 if (prefixCommand && !socialCommands.has(prefixCommand)) {
                     const originalReply = message.reply.bind(message);
                     message.reply = (payload, ...replyArgs) => {
-                        if (payload && typeof payload === "object" && typeof payload.toJSON === "function") return originalReply(payload, ...replyArgs);
-                        const options = typeof payload === "string" ? { content: payload } : Array.isArray(payload) ? { embeds: payload } : payload && typeof payload === "object" ? { ...payload } : { content: String(payload ?? "") };
+                        const embedPayload = payload instanceof EmbedBuilder ? { embeds: [payload.toJSON()] } : payload;
+                        if (embedPayload && typeof embedPayload === "object" && typeof embedPayload.toJSON === "function") return originalReply(embedPayload, ...replyArgs);
+                        const options = typeof embedPayload === "string" ? { content: embedPayload } : Array.isArray(embedPayload) ? { embeds: embedPayload } : embedPayload && typeof embedPayload === "object" ? { ...embedPayload } : { content: String(embedPayload ?? "") };
                         const rows = Array.isArray(options.components) ? [...options.components] : [];
                         const exitId = "molly_prefix_exit:" + message.author.id;
-                        const hasExit = rows.some(row => (row.components || []).some(component => component.customId === exitId || component.data?.custom_id === exitId || component.custom_id === exitId));
+                        const hasExit = rows.some(row => (row.components || []).some(component => {
+                            const customId = String(component.customId ?? component.data?.custom_id ?? component.custom_id ?? "").toLowerCase();
+                            const label = String(component.data?.label ?? component.label ?? "").replace(/^[^\p{L}\p{N}]+/u, "").trim().toLocaleLowerCase("es");
+                            return customId === exitId || /(?:^|[:_-])(close|exit|cerrar|salir|bagexit)(?:$|[:_-])/.test(customId) || ["cerrar","salir","close","exit"].some(action => label.startsWith(action));
+                        }));
                         if (!hasExit) {
                             const button = new ButtonBuilder().setCustomId(exitId).setLabel("Salir").setStyle(ButtonStyle.Secondary);
                             const compatibleRow = rows.find(row => typeof row.addComponents === "function" && Array.isArray(row.components) && row.components.length < 5 && row.components.every(component => (component.data?.type ?? component.type) === 2));
@@ -598,7 +604,7 @@ client.on(
         if (!message.author.bot && !message.webhookId) {
             const ttsPrefix = message.guild ? getGuildPrefix(message.guild.id) : "m;";
             if (message.content.startsWith(ttsPrefix)) {
-                const ttsParts = message.content.slice(ttsPrefix.length).trim().split(/\\s+/);
+                const ttsParts = message.content.slice(ttsPrefix.length).trim().split(/\s+/).filter(Boolean);
                 const ttsCommand = normalizePrefixCommandName(ttsParts.shift()?.toLowerCase());
                 if (ttsCommand === "tts") {
                     recordCommandExecution(message.guild?.id || null, ttsCommand, "prefix");
@@ -744,6 +750,7 @@ client.on(
         recordCommandExecution(message.guild?.id || null, commandName, "prefix");
         try {
             if (await handleTtsPrefix(message, commandName, args)) return;
+            if (await handleAvatarPrefix(message, commandName, args)) return;
             if (await handleMultiServerPrefix(message, commandName, args)) return;
             if (await handleServerToolsPrefix(message, commandName)) return;
             if (await handleInteractionPrefix(message, commandName, args)) return;
@@ -1008,6 +1015,7 @@ client.on(
                 ["tickets", handleTicketsInteraction],
                 ["prefix", handlePrefixSlash],
                 ["social", handleSocialInteraction],
+                ["avatar", handleAvatarCommand],
                 ["race", handleRaceSlash],
                 ["verification", handleVerificationInteraction],
                 ["autorreactions", handleAutoReactInteraction],
