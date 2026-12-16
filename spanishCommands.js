@@ -581,6 +581,8 @@ const OPTION_DESCRIPTIONS_ES = {
 };
 
 const OPTION_DESCRIPTION_OVERRIDES_ES = {
+  "embed.channel":"Canal de texto donde se publicará el embed nuevo o donde está el mensaje que quieres editar.",
+  "embed.message_id":"ID del mensaje de Molly que quieres editar. Déjalo vacío para crear un embed nuevo.",
   "embed.edit.message":"ID del mensaje de Molly cuyo embed quieres editar.",
   "embed.edit.title":"Nuevo título del embed. Déjalo vacío para conservar el actual.",
   "embed.edit.description":"Nueva descripción del embed. Déjala vacía para conservar la actual.",
