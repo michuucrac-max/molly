@@ -4701,12 +4701,12 @@ export async function handleDashboardInteraction(interaction) {
     }
     const action=interaction.values[0], guildId=interaction.guild.id;
     if (action === "add") {
-      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Crear rol por reacción").setDescription("Primero, selecciona el canal que contiene el mensaje.")],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_interaction_channel").setPlaceholder("Seleccioná un canal de texto").setChannelTypes(ChannelType.GuildText))]});
+      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Crear rol por reacción").setDescription("Primero, selecciona el canal que contiene el mensaje.")],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_interaction_channel").setPlaceholder("Seleccioná un canal de texto").setChannelTypes(ChannelType.GuildText)),new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dashboard_return:roles:interaction_roles").setLabel("Volver a Roles").setStyle(ButtonStyle.Secondary))]});
       return true;
     }
     const rules=config.interactionRoles?.[guildId]||[];
     if (action === "list") {
-      await interaction.reply({content:rules.length?rules.slice(0,20).map(rule=>"• <#"+rule.channelId+"> · mensaje "+rule.messageId+" · "+rule.emoji+" → <@&"+rule.roleId+">").join("\n"):"Todavía no hay reglas de roles por reacción.",ephemeral:true});
+      await interaction.reply({content:rules.length?rules.slice(0,20).map(rule=>"• <#"+rule.channelId+"> · mensaje "+rule.messageId+" · "+rule.emoji+" → <@&"+rule.roleId+">").join("\n"):"Todavía no hay reglas de roles por reacción.",components:[new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dashboard_return:roles:interaction_roles").setLabel("Volver a Roles").setStyle(ButtonStyle.Secondary))],ephemeral:true});
       return true;
     }
     if (action === "remove") {
@@ -4715,7 +4715,7 @@ export async function handleDashboardInteraction(interaction) {
         await interaction.reply({content:"Todavía no hay reglas para eliminar.",ephemeral:true});
         return true;
       }
-      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Eliminar rol por reacción").setDescription("Selecciona la regla que quieres eliminar.")],components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_pick:interactionremove").setPlaceholder("Seleccioná una regla").addOptions(options))]});
+      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Eliminar rol por reacción").setDescription("Selecciona la regla que quieres eliminar.")],components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_pick:interactionremove").setPlaceholder("Seleccioná una regla").addOptions(options)),new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dashboard_return:roles:interaction_roles").setLabel("Volver a Roles").setStyle(ButtonStyle.Secondary))]});
       return true;
     }
   }
