@@ -113,8 +113,8 @@ const setNotice=message=>{$("feedback").textContent=message||"";};
 function showError(message){$("loading").hidden=true;$("error").hidden=false;$("error").textContent=message;}
 function updateAvatar(){
  $("avatar-face").textContent=avatarIcons[isOwner?$("avatar-input").value:house.avatar]||"🦊";
- const active=isOwner?[...$("accessory-input").selectedOptions].map(x=>x.value):house.avatarAccessories||[];
- const labels=active.map(id=>house.avatarItems?.find(x=>x.id===id)?.emoji||"").filter(Boolean);
+ const active=isOwner?[...$("accessory-input").selectedOptions].map(x=>x.value):[];
+ const labels=isOwner?active.map(id=>house.avatarItems?.find(x=>x.id===id)?.emoji||"").filter(Boolean):(house.avatarAccessoryDisplay||[]);
  $("avatar-accessory").textContent=labels.slice(0,2).join("");
 }
 function ownedCount(id){return Number(house.furniture.find(x=>x.id===id)?.amount)||0;}
