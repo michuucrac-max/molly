@@ -263,7 +263,8 @@ const ROOT_DESCRIPTIONS_ES = {
   wedding:"Envía propuestas de boda y consulta o administra tu estado de pareja.",
   interactions:"Consulta cuántas interacciones has enviado o recibido y sus estadísticas.",
   roll:"Lanza un dado y obtiene un resultado aleatorio con la cantidad de caras elegida."
-};
+
+  house:"Administra tu vivienda virtual: consulta el catálogo, compra una casa y configura quién puede visitarla.",};
 
 const SUBCOMMAND_DESCRIPTIONS_ES = {
   "rankup.enable":"Activa la obtención de experiencia y las subidas de nivel en este servidor.",
@@ -454,6 +455,29 @@ const SUBCOMMAND_DESCRIPTIONS_ES = {
   "configure.entertainment":"Abre mensajes anónimos, respuestas automáticas, museo comunitario y sugerencias.",
   "automessage.edit":"Modifica una respuesta automática existente sin eliminar su regla ni crear otra.",
   "counter.edit":"Modifica la etiqueta, el dato contabilizado o el rol de un contador existente.",
+
+  automod:"Abre los filtros automáticos, el antispam y los controles de protección del servidor.",
+  balance:"Consulta los Bolts disponibles en tu cartera y el dinero guardado en el banco global.",
+  buy:"Compra el artículo indicado con tus Bolts y añade la compra a tu inventario.",
+  community:"Abre las herramientas de comunidad: bienvenida, despedida, boosts, invitaciones y alianzas.",
+  deposit:"Transfiere la cantidad indicada desde tu cartera al banco global.",
+  economy:"Abre los ajustes de economía y del mercado nocturno del servidor.",
+  entertainment:"Abre las herramientas de entretenimiento, como mensajes anónimos, museo y sugerencias.",
+  goodbye:"Configura el aviso que Molly enviará cuando un miembro abandone el servidor.",
+  info:"Muestra cómo utilizar el lector de voz y consulta sus opciones personales.",
+  invite:"Invita a la persona seleccionada a visitar tu vivienda virtual.",
+  label:"Cambia el texto que acompaña al valor de un canal contador.",
+  privacy:"Define si tu vivienda admite visitas públicas o solo personas invitadas.",
+  progress:"Abre los ajustes de experiencia, niveles y recompensas de este servidor.",
+  purge:"Elimina una cantidad de mensajes recientes del canal actual, con filtros opcionales.",
+  purgeall:"Elimina los mensajes accesibles del canal actual según los permisos de Molly.",
+  roles:"Abre las herramientas para configurar los roles de la comunidad.",
+  security:"Abre el centro de seguridad, CAPTCHA, AutoMod y protección del servidor.",
+  server:"Abre las herramientas de información y configuración pública del servidor.",
+  support:"Abre la configuración de soporte y los paneles de tickets.",
+  tools:"Abre los ajustes de embeds, contadores y herramientas del servidor.",
+  welcome:"Configura el mensaje que Molly enviará cuando alguien entre al servidor.",
+  withdraw:"Retira Bolts del banco global y los devuelve a tu cartera."
 };
 
 const OPTION_DESCRIPTIONS_ES = {
@@ -551,6 +575,11 @@ const OPTION_DESCRIPTIONS_ES = {
   status:"Estado que quieres consultar.",
   period:"Período diario o semanal que quieres seleccionar.",
   category:"Categoría de objetos que quieres mostrar."
+
+  cantidad:"Cantidad de mensajes que quieres eliminar o de elementos que quieres procesar.",
+  idioma:"Idioma que utilizará el lector de voz para pronunciar los mensajes.",
+  visibility:"Elige si tu vivienda será pública o si solo podrán visitarla personas invitadas.",
+  voz:"Tipo de voz que Molly utilizará al leer tus mensajes."
 };
 
 const OPTION_DESCRIPTION_OVERRIDES_ES = {
