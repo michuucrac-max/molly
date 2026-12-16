@@ -476,7 +476,16 @@ const SUBCOMMAND_DESCRIPTIONS_ES = {
   support:"Abre la configuración de soporte y los paneles de tickets.",
   tools:"Abre los ajustes de embeds, contadores y herramientas del servidor.",
   welcome:"Configura el mensaje que Molly enviará cuando alguien entre al servidor.",
-  withdraw:"Retira Bolts del banco global y los devuelve a tu cartera."
+  withdraw:"Retira Bolts del banco global y los devuelve a tu cartera.",
+  "rankup.panel":"Abre los ajustes visuales de XP, niveles, anuncios y recompensas del servidor.",
+  "automation.panel":"Abre el panel de automatizaciones para configurar Chat Revival y recordatorios de bump.",
+  "invites.panel":"Abre el panel visual de invitaciones y sus estadísticas.",
+  "verification.panel":"Abre el dashboard de CAPTCHA, canal de verificación y roles.",
+  "autoreact.panel":"Abre las herramientas del dashboard para administrar las autorreacciones.",
+  "community.panel":"Abre el dashboard principal en la sección Comunidad.",
+  "giveaway.panel":"Abre el panel visual para crear y administrar sorteos.",
+  "counter.panel":"Abre las herramientas visuales de contadores en el dashboard.",
+  "counting.panel":"Abre las herramientas visuales del juego de conteo en el dashboard.",
 };
 
 const OPTION_DESCRIPTIONS_ES = {
