@@ -1,8 +1,8 @@
 # Molly
 
-**Versión actual: 0.43.80**
+**Versión actual: 0.43.81**
 
-**Novedades 0.43.80:** Paneles administrativos de Discord y de la web con presentación visual más coherente, mensajes de error útiles, revalidación de permisos de servidor y tema web negro minimalista con constelaciones animadas. Se actualizan la guía pública y la documentación de despliegue.
+**Novedades 0.43.81:** Se restaura el fondo ilustrado por estación y sus partículas; se retira el diario de Molly. El dashboard muestra todos los servidores de la cuenta, separa permisos e instalación, permite actualizar la lista desde Discord e incorpora búsqueda global de herramientas y accesos recientes.
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz, las descripciones, las opciones visibles y la documentación están en español. Los identificadores de todos los comandos y subcomandos se mantienen en inglés. Los comandos personales están disponibles con prefijo (por defecto `m;`); Las interacciones se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con `/tts info`, `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`, o con `m;tts` y sus subcomandos. Se conservan los comandos con prefijo como compatibilidad. Se conservan alias anteriores en español para mantener compatibilidad, pero los nombres principales documentados son los ingleses.
 
@@ -15,7 +15,7 @@ El dashboard web (`/dashboard`) utiliza OAuth2 de Discord. Después de iniciar s
 
 Las operaciones de escritura requieren una sesión válida y token CSRF. El servidor comprueba de nuevo que la cuenta autenticada siga siendo miembro y conserve permisos de administración compatibles; los roles y canales se validan dentro del servidor seleccionado. La web muestra el error de la API cuando una acción no puede completarse, en lugar de ocultarlo con un mensaje genérico.
 
-El estilo público utiliza fondo negro, superficies discretas y constelaciones animadas. La página de perfil conserva su presentación propia. Las páginas con formularios de configuración mantienen estados de foco visibles y controles accesibles; los efectos respetan la preferencia de movimiento reducido del sistema.
+El sitio público conserva fondos ilustrados por estación (imágenes locales de invierno, primavera, verano y otoño) y partículas animadas. El diario de Molly y sus accesos ocultos fueron retirados. Las animaciones respetan la preferencia de movimiento reducido del sistema.
 
 ## Economía, trabajos y viviendas
 

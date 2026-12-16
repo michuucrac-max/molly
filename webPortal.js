@@ -320,6 +320,12 @@ function userCanManageGuild(guildInfo) {
     return guildInfo.owner === true || (permissions & 0x8n) === 0x8n || (permissions & 0x20n) === 0x20n || (permissions & 0x2000n) === 0x2000n || (permissions & 0x10000000n) === 0x10000000n || (permissions & 0x10000000000n) === 0x10000000000n;
   } catch { return false; }
 }
+function userCanInviteGuild(guildInfo) {
+  try {
+    const permissions = BigInt(guildInfo.permissions || "0");
+    return guildInfo.owner === true || (permissions & 0x8n) === 0x8n || (permissions & 0x20n) === 0x20n;
+  } catch { return false; }
+}
 async function authorizeGuild(client, session, guildId) {
   const id = String(guildId || "");
   const userId = String(session?.user?.id || "");
@@ -886,7 +892,7 @@ export function mountWebPortal(app, client) {
     const state = randomToken();
     const requestedServer = String(req.query.server || "");
     const requestedNext = String(req.query.next || "");
-    const next = requestedNext === "verify" && snowflake(requestedServer) ? "/verify?guild=" + requestedServer : ["servers","bots"].includes(requestedNext) ? "/" + requestedNext : snowflake(requestedServer) ? "/dashboard?server=" + requestedServer : "/dashboard";
+    const next = requestedNext === "verify" && snowflake(requestedServer) ? "/verify?guild=" + requestedServer : ["servers","bots","dashboard"].includes(requestedNext) ? "/" + requestedNext : snowflake(requestedServer) ? "/dashboard?server=" + requestedServer : "/dashboard";
     res.setHeader("Set-Cookie", [
       "molly_oauth_state=" + encodeURIComponent(state) + "; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=600" + (secureRequest(req) ? "; Secure" : ""),
       "molly_oauth_next=" + encodeURIComponent(next) + "; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=600" + (secureRequest(req) ? "; Secure" : "")
@@ -900,7 +906,7 @@ export function mountWebPortal(app, client) {
     const { code, state, error } = req.query;
     const expectedState = cookieValue(req, "molly_oauth_state");
     const savedNext = cookieValue(req, "molly_oauth_next");
-    const oauthNext = ["/servers","/bots"].includes(savedNext) ? savedNext : /^\/dashboard\?server=\d{17,20}$/.test(savedNext) || /^\/verify\?guild=\d{17,20}$/.test(savedNext) ? savedNext : "/dashboard";
+    const oauthNext = ["/servers","/bots","/dashboard"].includes(savedNext) ? savedNext : /^\/dashboard\?server=\d{17,20}$/.test(savedNext) || /^\/verify\?guild=\d{17,20}$/.test(savedNext) ? savedNext : "/dashboard";
     res.append("Set-Cookie", "molly_oauth_state=; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=0" + (secureRequest(req) ? "; Secure" : ""));
     res.append("Set-Cookie", "molly_oauth_next=; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=0" + (secureRequest(req) ? "; Secure" : ""));
     if (error || !code || !state || !expectedState || String(state) !== expectedState) {
@@ -974,7 +980,8 @@ export function mountWebPortal(app, client) {
       sessions[hash(rawSession)] = {
         user: publicUser(user),
         managedGuildIds: managedGuilds,
-        managedGuilds: guilds.filter(userCanManageGuild).map(g => ({ id: String(g.id), name: String(g.name || "Servidor sin nombre"), icon: g.icon || null, owner: g.owner === true })),
+        managedGuilds: guilds.filter(userCanManageGuild).map(g => ({ id: String(g.id), name: String(g.name || "Servidor sin nombre"), icon: g.icon || null, owner: g.owner === true, permissions: String(g.permissions || "0") })),
+        guilds: guilds.map(g => ({ id: String(g.id), name: String(g.name || "Servidor sin nombre"), icon: g.icon || null, owner: g.owner === true, permissions: String(g.permissions || "0") })),
         csrfToken: randomToken(),
         createdAt: Date.now(),
         expiresAt: Date.now() + SESSION_TTL
@@ -1037,20 +1044,23 @@ export function mountWebPortal(app, client) {
     try {
       const session = req.mollySession || {};
       const legacyIds = Array.isArray(session.managedGuildIds) ? session.managedGuildIds : [];
-      const metadata = Array.isArray(session.managedGuilds) ? session.managedGuilds : [];
+      const savedGuilds = Array.isArray(session.guilds) ? session.guilds : null;
+      const metadata = savedGuilds || (Array.isArray(session.managedGuilds) ? session.managedGuilds : []).map(item => ({ ...item, legacyAccess: true }));
       const byId = new Map(metadata.map(item => [String(item.id), item]));
-      for (const id of legacyIds) if (!byId.has(String(id))) byId.set(String(id), { id: String(id), name: "Servidor · " + String(id).slice(-4), icon: null, nameUnavailable: true });
-      const allowed = [...byId.values()].filter(item => snowflake(String(item.id)));
+      for (const id of legacyIds) if (!byId.has(String(id))) byId.set(String(id), { id: String(id), name: "Servidor · " + String(id).slice(-4), icon: null, nameUnavailable: true, legacyAccess: true });
+      const visibleGuilds = [...byId.values()].filter(item => snowflake(String(item.id)));
       if (!client?.guilds?.cache || !client.isReady?.()) {
         return res.status(503).json({ error: "Molly todavía está conectándose a Discord. Esperá unos segundos y recargá el dashboard." });
       }
       const guilds = [];
       const directory = await loadDirectory();
-      for (const item of allowed) {
+      for (const item of visibleGuilds) {
         const guildId = String(item.id);
         const guild = client.guilds.cache.get(guildId);
         const installed = Boolean(guild);
-        const icon = (guild?.iconURL?.({size:128,extension:"png"})) ||
+        const canManage = item.legacyAccess === true || userCanManageGuild(item);
+        const canInvite = userCanInviteGuild(item);
+        const icon = guild?.iconURL?.({size:128,extension:"png"}) ||
           (item.icon ? "https://cdn.discordapp.com/icons/"+guildId+"/"+item.icon+".png?size=128" : null);
         const banner = guild?.bannerURL?.({size:1024,extension:"png"}) || null;
         const inviteParams = new URLSearchParams({
@@ -1067,7 +1077,9 @@ export function mountWebPortal(app, client) {
           banner,
           memberCount:installed && Number.isFinite(guild.memberCount)?guild.memberCount:0,
           installed,
-          inviteUrl:installed?null:"https://discord.com/oauth2/authorize?"+inviteParams.toString(),
+          canManage,
+          canInvite,
+          inviteUrl:!installed && canInvite?"https://discord.com/oauth2/authorize?"+inviteParams.toString():null,
           registered:Boolean(directory.servers?.[guildId]?.verifiedAt),
           registeredByYou:Boolean(directory.servers?.[guildId]?.verifiedAt&&String(directory.servers[guildId].registeredBy||directory.servers[guildId].ownerId||"")===userId)
         });
@@ -1076,8 +1088,10 @@ export function mountWebPortal(app, client) {
       return res.json({
         guilds,
         diagnostics: {
-          discordAuthorizedCount: allowed.length,
+          discordMemberCount: visibleGuilds.length,
+          discordAuthorizedCount: guilds.filter(g => g.canManage).length,
           botAvailableCount: guilds.filter(g => g.installed).length,
+          inviteAvailableCount: guilds.filter(g => g.inviteUrl).length,
           botGuildCacheCount: client.guilds.cache.size,
           unavailableCount: 0
         }

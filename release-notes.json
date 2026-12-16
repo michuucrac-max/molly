@@ -935,5 +935,9 @@
   "0.43.80": {
     "title": "Paneles unificados y web minimalista",
     "description": "• Los accesos agrupados de administración conservan la navegación del dashboard de Discord y abren los controles específicos de cada módulo.\n• El dashboard web vuelve a mostrar los errores reales de las operaciones para facilitar el diagnóstico de guardado y publicación.\n• Las rutas de administración web revalidan la membresía y los permisos actuales en Discord, además de comprobar la sesión y el token CSRF.\n• Se centraliza el tema público en negro minimalista, con superficies discretas y constelaciones animadas; el perfil conserva su estilo independiente.\n• Se corrigen enlaces antiguos al dashboard y se actualizan la guía de usuario y la documentación del portal."
+  },
+  "0.43.81": {
+    "title": "Selección completa de servidores y renovación del dashboard",
+    "description": "• El dashboard muestra todos los servidores de la cuenta de Discord, no solo aquellos donde Molly ya está instalada.\n• Los servidores se separan en instalados, disponibles para invitar y visibles sin permisos de gestión; se distingue administrar de poder añadir bots.\n• Se añade actualización de permisos mediante OAuth, búsqueda de servidores, filtros, orden por uso reciente/nombre/miembros y un resumen de estado.\n• El dashboard incorpora un buscador global de herramientas y accesos recientes.\n• Se recuperan los fondos ilustrados estacionales y las partículas originales; se elimina completamente el diario y sus activaciones secretas.\n• Se reduce la frecuencia de sincronización automática del selector y se limita a la vista donde aporta información."
   }
 }

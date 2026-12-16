@@ -79,6 +79,47 @@ footer{border-top-color:#ffffff12}
  #server-picker .server-info small{font-size:.69rem}
  #server-picker .server-action{padding:6px 7px;font-size:.69rem}
 }
+<style id="molly-server-picker-refresh">
+#server-picker{width:min(100%,900px);max-width:900px;margin:28px auto 70px;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+.server-picker-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:0 0 20px;border-bottom:1px solid #ffffff24}
+.server-picker-head h2{font-size:clamp(1.8rem,4vw,2.45rem);letter-spacing:-.05em;margin:8px 0}
+.server-picker-head .muted{max-width:610px;margin:0;line-height:1.6}
+.refresh-guilds-link{flex:0 0 auto;padding:4px 0;color:var(--accent);font-size:.82rem;font-weight:750;text-decoration:underline;text-underline-offset:4px}
+.server-tools{display:grid;grid-template-columns:minmax(180px,1fr) minmax(170px,.45fr) minmax(160px,.4fr);gap:14px;margin:20px 0 12px}
+.server-tools input,.server-tools select{width:100%;min-width:0;padding:10px 2px;border:0;border-bottom:1px solid #ffffff35;border-radius:0;background:transparent;color:var(--ink);outline-offset:4px}
+.server-tools select{cursor:pointer}
+.guild-sync-status,.guild-summary{font-size:.79rem;color:var(--muted);margin:8px 0}
+.guild-summary{color:#eadcf2}
+.server-group{margin:28px 0 0}
+.server-group h3{display:flex;align-items:baseline;gap:10px;margin:0 0 4px;font-size:1rem;font-weight:800}
+.server-group h3 span{font-size:.76rem;color:var(--muted);font-weight:500}
+.server-list{display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%;max-width:none;margin:0;text-align:left}
+.server-row{display:flex;align-items:center;gap:13px;min-height:65px;width:100%;padding:10px 2px;border:0;border-bottom:1px solid #ffffff18;border-radius:0;background:transparent!important;box-shadow:none!important;color:var(--ink);text-align:left;text-decoration:none;transition:color .15s ease,opacity .15s ease}
+.server-row:hover,.server-row:focus-visible{background:transparent!important;border-color:#e5b6df55!important;box-shadow:none!important;outline:none}
+.server-row:focus-visible{outline:1px solid #e5b6df!important;outline-offset:3px}
+.server-row img{width:42px;height:42px;flex:0 0 42px;border-radius:50%;object-fit:cover;background:#ffffff10}
+.server-row-info{min-width:0;flex:1}
+.server-row-info strong{display:block;overflow-wrap:anywhere;font-size:.94rem;font-weight:760;line-height:1.3}
+.server-row-info small{display:block;margin-top:4px;color:var(--muted);font-size:.75rem;line-height:1.4}
+.server-row-action{flex:0 0 auto;color:var(--accent);font-size:.77rem;font-weight:750;white-space:nowrap}
+.server-row:not(a){opacity:.72}
+.server-row:not(a) .server-row-action{color:var(--muted)}
+.server-group-empty{padding:12px 2px;color:var(--muted);font-size:.82rem;border-bottom:1px solid #ffffff18}
+.feature-finder{margin:28px 0 22px;padding:18px 0 0;border-top:1px solid var(--line)}
+.feature-finder-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.feature-finder h3{margin:0 0 8px;font-size:1.05rem}
+.feature-finder p{margin:0;color:var(--muted);font-size:.82rem}
+#dashboard-tool-search{width:100%;padding:12px 2px;margin:10px 0 0;border:0;border-bottom:1px solid #ffffff35;border-radius:0;background:transparent;color:var(--ink)}
+#dashboard-tool-results{display:grid;gap:0;margin-top:8px}
+.feature-search-result,.recent-tool-link{display:flex;flex-direction:column;gap:3px;width:100%;padding:10px 2px;border:0;border-bottom:1px solid #ffffff16;border-radius:0;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.feature-search-result:hover,.recent-tool-link:hover{background:transparent;color:var(--accent)}
+.feature-search-result small,.recent-tool-link small{color:var(--muted);font-size:.75rem}
+#recent-dashboard-tools{margin-top:14px}
+#recent-dashboard-tools h4{margin:0 0 4px;color:var(--muted);font-size:.76rem;font-weight:700}
+#recent-dashboard-tool-list{display:flex;gap:8px 18px;flex-wrap:wrap}
+.recent-tool-link{width:auto;display:inline-flex;padding:5px 0;border:0;font-size:.8rem}
+#dashboard-tool-results[hidden],#guild-group-installed[hidden],#guild-group-missing[hidden],#guild-group-restricted[hidden]{display:none!important}
+@media(max-width:680px){.server-picker-head{align-items:flex-start;flex-direction:column}.server-tools{grid-template-columns:1fr 1fr}.server-tools input{grid-column:1/-1}.server-row{min-height:62px}.server-row img{width:38px;height:38px;flex-basis:38px}.server-row-action{font-size:.7rem}.feature-finder-head{display:block}}
 </style>
 </head>
 <body>
@@ -86,10 +127,22 @@ footer{border-top-color:#ffffff12}
 <main class="wrap">
 <section id="login" class="panel login"><div class="eyebrow">Tu comunidad, en un solo lugar</div><h1>Dashboard de Molly</h1><p id="login-note">Conectá tu cuenta de Discord para ver y administrar tus servidores.</p><button class="btn" id="login-button">Continuar con Discord</button><div id="login-message" class="message"></div></section>
 <section id="app" class="hidden">
-<section id="server-picker" class="panel" style="padding:28px">
-<div class="page-head"><div><div class="eyebrow">MOLLY DASHBOARD</div><h2>Elegí un servidor para explorar</h2><p class="muted">Cada servidor tiene su propio mapa. Elegí uno para abrir sus ajustes y herramientas.</p></div></div>
-<small id="guild-sync-status" class="muted">Cargando servidores…</small>
-<div id="guilds" class="server-list">Cargando…</div><div class="message" id="guild-message"></div>
+<section id="server-picker" aria-labelledby="server-picker-title">
+  <div class="server-picker-head">
+    <div><div class="eyebrow">MOLLY DASHBOARD</div><h2 id="server-picker-title">Tus servidores</h2><p class="muted">Aparecen todos los servidores de tu cuenta de Discord. Entra a los que ya tienen Molly o añádela donde tengas permiso.</p></div>
+    <a class="refresh-guilds-link" href="/auth/discord?next=dashboard">Actualizar lista desde Discord ↗</a>
+  </div>
+  <div class="server-tools">
+    <input id="guild-search" type="search" placeholder="Buscar un servidor…" autocomplete="off" aria-label="Buscar servidor">
+    <select id="guild-filter" aria-label="Filtrar servidores"><option value="all">Todos los servidores</option><option value="installed">Con Molly</option><option value="missing">Sin Molly</option><option value="restricted">Sin permisos de gestión</option></select>
+    <select id="guild-sort" aria-label="Ordenar servidores"><option value="recent">Usados recientemente</option><option value="name">Nombre A–Z</option><option value="members">Más miembros</option></select>
+  </div>
+  <p id="guild-sync-status" class="guild-sync-status">Consultando tu cuenta de Discord…</p>
+  <p id="guild-summary" class="guild-summary" aria-live="polite"></p>
+  <section class="server-group" id="guild-group-installed"><h3>Con Molly <span id="guild-count-installed">0</span></h3><div id="guilds-installed" class="server-list"></div></section>
+  <section class="server-group" id="guild-group-missing"><h3>Por añadir <span id="guild-count-missing">0</span></h3><div id="guilds-missing" class="server-list"></div></section>
+  <section class="server-group" id="guild-group-restricted"><h3>Otros servidores <span id="guild-count-restricted">0</span></h3><div id="guilds-restricted" class="server-list"></div></section>
+  <div class="message" id="guild-message" aria-live="polite"></div>
 </section>
 <div class="layout hidden" id="configuration-layout">
 <div class="content">
@@ -98,7 +151,12 @@ footer{border-top-color:#ffffff12}
 <div class="user-summary"><img id="overview-user-avatar" alt=""><div><strong id="overview-user-name">Tu cuenta</strong><small id="overview-user-role">Rol más alto: —</small><small id="overview-user-level">Nivel 0 · 0/100 XP</small></div></div>
 <div class="overview-grid"><div class="stat-card"><small>Miembros</small><strong id="stat-members">—</strong></div><div class="stat-card"><small>Canales</small><strong id="stat-channels">—</strong></div><div class="stat-card"><small>Roles</small><strong id="stat-roles">—</strong></div><div class="stat-card"><small>Boosts</small><strong id="stat-boosts">—</strong></div></div>
 <div class="chart-wrap"><div class="page-head"><div><h3>📊 Estadísticas del servidor</h3><p class="muted" id="stats-notice">Las estadísticas comienzan a registrarse cuando activás cada sistema.</p></div></div><div class="form-grid"><div class="field"><label for="chart-metric">Dato</label><select id="chart-metric"><option value="messages">Mensajes</option><option value="joins">Nuevos miembros</option><option value="leaves">Miembros que salieron</option><option value="bumps">Bumps</option></select></div><div class="field"><label for="chart-type">Tipo de gráfica</label><select id="chart-type"><option value="bar">Barras</option><option value="line">Líneas</option><option value="doughnut">Dona · resumen</option></select></div></div><canvas id="server-chart" width="900" height="280" aria-label="Gráfica de actividad del servidor"></canvas></div>
-<div class="category-grid" id="category-grid">
+<section class="feature-finder" aria-label="Buscador de herramientas">
+  <div class="feature-finder-head"><div><h3>Encuentra una herramienta</h3><p>Busca por función: bienvenida, roles, CAPTCHA, tickets, mensajes y más.</p></div></div>
+  <input id="dashboard-tool-search" type="search" placeholder="¿Qué quieres configurar?" autocomplete="off" aria-label="Buscar herramienta del dashboard">
+  <div id="dashboard-tool-results" hidden aria-live="polite"></div>
+  <div id="recent-dashboard-tools"><h4>Usaste recientemente</h4><div id="recent-dashboard-tool-list"></div></div>
+</section><div class="category-grid" id="category-grid">
 <button class="category-card" data-category="community"><span>🌷</span><strong>Comunidad</strong><small>Bienvenidas, despedidas, boosts y formularios</small></button>
 <button class="category-card" data-category="entertainment"><span>✦</span><strong>Entretenimiento</strong><small>Mensajes anónimos, respuestas automáticas, museo y sugerencias</small></button>
 <button class="category-card" data-category="security"><span>🛡️</span><strong>Seguridad</strong><small>Protegé el espacio con filtros, anti-raid y herramientas de moderación.</small></button>
@@ -363,8 +421,106 @@ function show(view){$("server-picker").classList.toggle("hidden",view!=="server-
 function back(view="server-picker"){show(view);if(view==="server-picker"){selected="";selectedName="";}}
 const PLACEHOLDERS=[["{server}","Nombre del servidor"],["{serverName}","Nombre del servidor"],["{serverId}","ID del servidor"],["{serverIcon}","URL del icono del servidor"],["{member}","Mención del miembro"],["{user}","Mención del usuario"],["{username}","Nombre de usuario"],["{globalName}","Nombre global de Discord"],["{displayName}","Nombre visible en el servidor"],["{userId}","ID del usuario"],["{avatar}","URL del avatar"],["{memberCount}","Cantidad de miembros"],["{channel}","Canal donde se publica"],["{channelId}","ID del canal"],["{role}","Mención del rol configurado"],["{date}","Fecha actual"],["{time}","Hora actual"],["{year}","Año actual"],["{month}","Mes actual"],["{timestamp}","Marca de tiempo Unix"],["{accountCreated}","Fecha de creación de la cuenta"],["{accountAgeDays}","Antigüedad de la cuenta en días"],["{joinedAt}","Fecha de entrada al servidor"],["{serverJoinAgeDays}","Antigüedad en el servidor en días"],["{serverCreatedAt}","Fecha de creación del servidor"],["{serverAgeDays}","Antigüedad del servidor en días"],["{level}","Nivel actual (rankup)"],["{xp}","Experiencia actual (rankup)"],["{nextLevel}","XP para el siguiente nivel"],["{alliance}","Nombre de la alianza"],["{allianceName}","Nombre de la alianza"],["{allianceLink}","Invitación de la alianza"],["{allianceInvite}","Invitación de la alianza"],["{allianceDescription}","Descripción de la alianza"],["{allianceWebsite}","Sitio web oficial"],["{allianceCategory}","Categoría o temática"],["{allianceLanguage}","Idioma"],["{allianceTags}","Etiquetas"],["{allianceOwner}","Mención del representante"],["{allianceOwnerName}","Nombre del representante"],["{allianceOwnerId}","ID del representante"],["{allianceMembers}","Cantidad aproximada de miembros"],["{allianceMemberCount}","Cantidad aproximada de miembros"],["{allianceRole}","Rol asociado a la alianza"],["{allianceSubmittedBy}","Usuario que envió la plantilla"],["{allianceServerId}","ID del servidor aliado"],["{allianceServerName}","Nombre del servidor que recibe la solicitud"],["{allianceChannel}","Canal de publicación"],["{allianceStatus}","Estado de la alianza"],["{allianceCreatedAt}","Fecha y hora de recepción"],["{allianceDate}","Fecha de recepción"],["{author}","Autor de la interacción"],["{target}","Usuario objetivo"],["{targetName}","Nombre del usuario objetivo"]];
 function renderPlaceholders(id){const host=$(id);if(!host)return;host.replaceChildren();for(const [token,description] of PLACEHOLDERS){const item=document.createElement("div");item.className="placeholder-item";const copy=document.createElement("div");const code=document.createElement("code");code.textContent=token;const small=document.createElement("small");small.textContent=description;copy.append(code,small);const button=document.createElement("button");button.type="button";button.textContent="Copiar";button.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(token);button.textContent="¡Copiado!";setTimeout(()=>button.textContent="Copiar",1200);}catch{button.textContent=token;}});item.append(copy,button);host.append(item);}}
-function enterGuild(g){if(!g?.installed)return;selected=g.id;selectedName=g.name;const formLink=$("form-link-card");if(formLink)formLink.href="/apply/"+g.id;document.querySelectorAll(".server-card").forEach(x=>x.classList.toggle("active",x.dataset.guild===g.id));show("server-overview");loadOverview();}
-async function loadGuilds({silent=false}={}){const list=$("guilds"),sync=$("guild-sync-status");if(!silent)list.textContent="Cargando servidores…";try{const d=await api("/api/dashboard/guilds");list.replaceChildren();window.__mollyGuilds=d.guilds||[];for(const g of d.guilds||[]){const el=document.createElement("button");el.type="button";el.className="server-card"+(g.installed?"":" server-card-invite");el.dataset.guild=g.id;if(g.installed){el.addEventListener("click",()=>enterGuild(g));}else{el.addEventListener("click",()=>{if(g.inviteUrl)window.location.assign(g.inviteUrl);});}const img=document.createElement("img");img.src=g.icon||("https://cdn.discordapp.com/embed/avatars/"+(Number(g.id.slice(-1))%6)+".png");img.alt="";const info=document.createElement("span");info.className="server-info";const name=document.createElement("strong");name.textContent=g.name;name.title=g.name;const small=document.createElement("small");small.textContent=g.installed?((g.memberCount||0)+" miembros · Molly está instalada"):"Tienes permisos para administrar · Añade Molly a este servidor";info.append(name,small);const action=document.createElement("span");action.className="server-action";action.textContent=g.installed?"Abrir":"Añadir Molly ↗";el.append(img,info,action);list.append(el);}if(!(d.guilds||[]).length)list.textContent="No encontramos servidores donde tengas permisos de administración. Volvé a conectar Discord para actualizar los permisos.";if(sync){const authorized=Number(d.diagnostics?.discordAuthorizedCount)||0;const available=(d.guilds||[]).filter(g=>g.installed).length;const toAdd=(d.guilds||[]).length-available;const cacheCount=Number(d.diagnostics?.botGuildCacheCount)||0;sync.textContent=(d.guilds||[]).length+" servidor(es) que puedes administrar · "+available+" con Molly"+(toAdd?" · "+toAdd+" para añadir":"")+" · "+new Date().toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit"});}}catch(e){if(!silent||!list.children.length)list.textContent=e.message||friendly;if(sync)sync.textContent="No se pudo sincronizar. Recargá la página para volver a intentarlo.";}}
+const RECENT_GUILD_KEY="molly_recent_guilds_v1";
+let visibleGuilds=[];
+function readRecentGuilds(){try{const value=JSON.parse(localStorage.getItem(RECENT_GUILD_KEY)||"[]");return Array.isArray(value)?value.filter(x=>typeof x==="string"):[]}catch{return[]}}
+function rememberGuild(id){const recent=[String(id),...readRecentGuilds().filter(value=>value!==String(id))].slice(0,12);try{localStorage.setItem(RECENT_GUILD_KEY,JSON.stringify(recent))}catch{}}
+function enterGuild(g){if(!g?.installed||!g.canManage)return;rememberGuild(g.id);selected=g.id;selectedName=g.name;const formLink=$("form-link-card");if(formLink)formLink.href="/apply/"+g.id;show("server-overview");loadOverview();}
+function createGuildRow(g,group){
+ const active=g.installed&&g.canManage, invite=!g.installed&&g.canInvite&&g.inviteUrl;
+ const row=document.createElement(active||invite?"a":"div");row.className="server-row";row.dataset.guild=g.id;
+ if(active){row.href="/dashboard?server="+encodeURIComponent(g.id);row.addEventListener("click",event=>{event.preventDefault();enterGuild(g);});}
+ else if(invite){row.href=g.inviteUrl;row.rel="noopener noreferrer";row.title="Abrir Discord para añadir Molly";}
+ else {row.setAttribute("role","group");row.setAttribute("aria-label",g.name+" · sin acceso de gestión");}
+ const img=document.createElement("img");img.src=g.icon||"https://cdn.discordapp.com/embed/avatars/0.png";img.alt="";img.loading="lazy";img.onerror=()=>{img.onerror=null;img.src="https://cdn.discordapp.com/embed/avatars/0.png";};
+ const info=document.createElement("span");info.className="server-row-info";
+ const name=document.createElement("strong");name.textContent=g.name;
+ const detail=document.createElement("small");
+ if(active)detail.textContent=(Number(g.memberCount)||0).toLocaleString("es-CO")+" miembros · Molly instalada";
+ else if(invite)detail.textContent="Estás en este servidor · puedes añadir Molly desde Discord";
+ else if(g.installed)detail.textContent="Molly está instalada · tu cuenta no tiene permisos para administrar este servidor";
+ else if(g.canManage)detail.textContent="Puedes administrar el servidor, pero Discord no permite añadir bots con tus permisos actuales";
+ else detail.textContent="Estás en este servidor · necesitas Administrador o Gestionar servidor para añadir bots";
+ info.append(name,detail);
+ const action=document.createElement("span");action.className="server-row-action";action.textContent=active?"Abrir dashboard ↗":invite?"Añadir Molly ↗":"Sin acceso";
+ row.append(img,info,action);return row;
+}
+function renderGuildPicker(){
+ const query=String($("guild-search")?.value||"").trim().toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const filter=$("guild-filter")?.value||"all",sort=$("guild-sort")?.value||"recent";
+ const matches=visibleGuilds.filter(g=>String(g.name||"").toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g,"").includes(query));
+ const recentOrder=new Map(readRecentGuilds().map((id,index)=>[id,index]));
+ matches.sort((a,b)=>sort==="name"?a.name.localeCompare(b.name,"es"):sort==="members"?(Number(b.memberCount||0)-Number(a.memberCount||0)||a.name.localeCompare(b.name,"es")):((recentOrder.get(a.id)??999)-(recentOrder.get(b.id)??999)||a.name.localeCompare(b.name,"es")));
+ const groups=[
+  {key:"installed",host:"guilds-installed",wrap:"guild-group-installed",count:"guild-count-installed",items:matches.filter(g=>g.installed&&g.canManage),empty:"Todavía no hay servidores con Molly que puedas administrar."},
+  {key:"missing",host:"guilds-missing",wrap:"guild-group-missing",count:"guild-count-missing",items:matches.filter(g=>!g.installed&&g.canInvite),empty:"No hay servidores pendientes donde puedas añadir a Molly."},
+  {key:"restricted",host:"guilds-restricted",wrap:"guild-group-restricted",count:"guild-count-restricted",items:matches.filter(g=>!(g.installed&&g.canManage)&&!(!g.installed&&g.canInvite)),empty:"No hay otros servidores para mostrar."}
+ ];
+ const missingRestricted=groups[2].items.filter(g=>!g.installed);
+ const summary=$("guild-summary");
+ if(summary)summary.textContent=visibleGuilds.length+" servidores en tu cuenta · "+visibleGuilds.filter(g=>g.installed).length+" con Molly · "+visibleGuilds.filter(g=>!g.installed).length+" sin Molly · "+visibleGuilds.filter(g=>!g.canManage).length+" sin permisos de gestión";
+ for(const group of groups){
+  const host=$(group.host),wrap=$(group.wrap),count=$(group.count);if(!host||!wrap)continue;host.replaceChildren();if(count)count.textContent=String(group.items.length);
+  const visible=filter==="all"||filter===group.key||(filter==="missing"&&group.key==="restricted"&&missingRestricted.length>0);
+  wrap.hidden=!visible||(!group.items.length&&filter!=="all"&&filter!=="missing"&&filter!=="restricted");
+  if(!visible)continue;
+  if(group.items.length){for(const g of group.items)host.append(createGuildRow(g,group.key));}
+  else if(filter==="all"||filter===group.key||(filter==="missing"&&group.key==="missing")){const empty=document.createElement("p");empty.className="server-group-empty";empty.textContent=group.empty;host.append(empty);}
+ }
+ const noResults=matches.length===0;
+ if(noResults){const no=document.createElement("p");no.className="server-group-empty";no.textContent=query?"No encontramos servidores con ese nombre.":"No encontramos servidores en tu cuenta. Usa «Actualizar lista desde Discord» para volver a autorizar el acceso.";const host=$("guild-message");host.replaceChildren(no);}else $("guild-message").textContent="";
+}
+async function loadGuilds({silent=false}={}){
+ const sync=$("guild-sync-status");if(!silent&&sync)sync.textContent="Sincronizando tu lista de Discord…";
+ try{
+  const d=await api("/api/dashboard/guilds");visibleGuilds=d.guilds||[];window.__mollyGuilds=visibleGuilds;renderGuildPicker();
+  if(sync){const total=visibleGuilds.length,installed=visibleGuilds.filter(g=>g.installed).length,invitable=visibleGuilds.filter(g=>!g.installed&&g.canInvite).length;sync.textContent="Lista sincronizada · "+total+" servidores · "+installed+" con Molly · "+invitable+" disponibles para añadir · "+new Date().toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit"});}
+ }catch(e){if(sync)sync.textContent=e.message||friendly;if(!silent||!visibleGuilds.length){const host=$("guild-message");if(host)host.textContent=e.message||friendly;}}
+}
+
+const RECENT_TOOL_KEY="molly_recent_dashboard_tools_v1";
+function readRecentDashboardTools(){try{const value=JSON.parse(localStorage.getItem(RECENT_TOOL_KEY)||"[]");return Array.isArray(value)?value.filter(x=>x&&["category","view"].includes(x.type)&&typeof x.id==="string"):[]}catch{return[]}}
+function rememberDashboardTool(type,id){
+ const recent=[{type,id:String(id)},...readRecentDashboardTools().filter(item=>item.type!==type||item.id!==String(id))].slice(0,6);
+ try{localStorage.setItem(RECENT_TOOL_KEY,JSON.stringify(recent))}catch{}
+ renderRecentDashboardTools();
+}
+function dashboardToolControls(){return [...document.querySelectorAll("[data-category],.category-page [data-view]")];}
+function openDashboardTool(type,id){
+ if(type==="category"){rememberDashboardTool(type,id);show("category-"+id);}
+ else if(type==="view")go(id);
+}
+function renderRecentDashboardTools(){
+ const host=$("recent-dashboard-tool-list");if(!host)return;host.replaceChildren();
+ const controls=dashboardToolControls();
+ for(const item of readRecentDashboardTools()){
+  const source=controls.find(control=>item.type==="category"?control.dataset.category===item.id:control.dataset.view===item.id);
+  if(!source)continue;
+  const link=document.createElement("button");link.type="button";link.className="recent-tool-link";
+  const title=document.createElement("span");title.textContent=(source.querySelector("strong,h3")?.textContent||source.textContent||item.id).trim();
+  link.append(title);link.addEventListener("click",()=>openDashboardTool(item.type,item.id));host.append(link);
+ }
+ const section=$("recent-dashboard-tools");if(section)section.hidden=!host.children.length;
+}
+function renderDashboardToolSearch(){
+ const input=$("dashboard-tool-search"),host=$("dashboard-tool-results");if(!input||!host)return;
+ const query=String(input.value||"").trim().toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ host.replaceChildren();if(!query){host.hidden=true;return;}host.hidden=false;
+ const candidates=dashboardToolControls().filter(control=>{
+  const label=(control.textContent||"").toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  return label.includes(query);
+ }).slice(0,12);
+ if(!candidates.length){const empty=document.createElement("p");empty.className="server-group-empty";empty.textContent="No encontramos una herramienta con ese nombre.";host.append(empty);return;}
+ for(const control of candidates){
+  const type=control.dataset.category?"category":"view",id=control.dataset.category||control.dataset.view;
+  const title=(control.querySelector("strong,h3")?.textContent||control.textContent||id).trim();
+  const result=document.createElement("button");result.type="button";result.className="feature-search-result";
+  const strong=document.createElement("strong");strong.textContent=title;
+  const small=document.createElement("small");small.textContent=type==="category"?"Abrir categoría":"Abrir herramienta";
+  result.append(strong,small);result.addEventListener("click",()=>{input.value="";renderDashboardToolSearch();openDashboardTool(type,id);});host.append(result);
+ }
+}
+
 let overviewData=null;
 function drawServerChart(){
  const canvas=$("server-chart"),ctx=canvas.getContext("2d");if(!ctx)return;
@@ -738,10 +894,14 @@ $("honeypot-save")?.addEventListener("click",saveHoneypot);
 async function loadActivityRoles(){const d=await api("/api/dashboard/"+selected+"/activity-roles"),rule=(d.rules||[])[0]||{};$("activity-required-role").value=rule.requiredRoleId||"";$("activity-message-threshold").value=rule.messageThreshold||25;$("activity-add-role").value=rule.addRoleId||"";$("activity-remove-role").value=rule.removeRoleId||"";msg("activity-roles-message",rule.enabled===false?"La regla está desactivada.":"Configuración cargada.");}
 async function saveActivityRoles(disable=false){const addRoleId=disable?"":$("activity-add-role").value.trim();const rules=disable?[]:[{id:"web-dashboard",enabled:true,requiredRoleId:$("activity-required-role").value.trim(),messageThreshold:Number($("activity-message-threshold").value),addRoleId,removeRoleId:$("activity-remove-role").value.trim()}];if(!disable&&!addRoleId){msg("activity-roles-message","Indica el ID del rol que se asignará.",true);return;}try{await api("/api/dashboard/"+selected+"/activity-roles",{method:"PUT",body:JSON.stringify({rules})});msg("activity-roles-message",disable?"Regla desactivada.":"✓ Regla guardada.");}catch(e){msg("activity-roles-message",e.message||friendly,true);}}
 $("captcha-save")?.addEventListener("click",saveVerification);$("captcha-publish")?.addEventListener("click",publishVerification);$("activity-roles-save")?.addEventListener("click",()=>saveActivityRoles(false));$("activity-roles-disable")?.addEventListener("click",()=>saveActivityRoles(true));
-async function go(view){if(!selected){return;}show(view);try{if(view==="embeds")await openEmbeds();if(view==="community"){await loadEmbeds();}if(view==="entertainment"){await loadEntertainment();}if(view==="autoreactions")await loadAutoReactions();if(view==="alliances")await loadAlliances();if(view==="forms"){await loadForms();}if(view==="tickets")await loadTickets();if(view==="moderation")await loadModeration();if(view==="verification")await loadVerification();if(view==="honeypot")await loadHoneypot();if(view==="activity-roles")await loadActivityRoles();if(view==="bump"){await loadReminder();await loadBump();}if(view==="profile")await loadProfile();}catch(e){const target=view==="forms"?"form-message":view==="embeds"?"embed-message":view==="tickets"?"ticket-message":view==="moderation"?"moderation-message":view==="verification"?"captcha-message":view==="honeypot"?"honeypot-message":view==="activity-roles"?"activity-roles-message":view==="bump"?"bump-message":"guild-message";msg(target,e.message||friendly,true);}}
+async function go(view){if(!selected){return;}rememberDashboardTool("view",view);show(view);try{if(view==="embeds")await openEmbeds();if(view==="community"){await loadEmbeds();}if(view==="entertainment"){await loadEntertainment();}if(view==="autoreactions")await loadAutoReactions();if(view==="alliances")await loadAlliances();if(view==="forms"){await loadForms();}if(view==="tickets")await loadTickets();if(view==="moderation")await loadModeration();if(view==="verification")await loadVerification();if(view==="honeypot")await loadHoneypot();if(view==="activity-roles")await loadActivityRoles();if(view==="bump"){await loadReminder();await loadBump();}if(view==="profile")await loadProfile();}catch(e){const target=view==="forms"?"form-message":view==="embeds"?"embed-message":view==="tickets"?"ticket-message":view==="moderation"?"moderation-message":view==="verification"?"captcha-message":view==="honeypot"?"honeypot-message":view==="activity-roles"?"activity-roles-message":view==="bump"?"bump-message":"guild-message";msg(target,e.message||friendly,true);}}
 async function boot(){try{const me=await api("/api/auth/me");if(!me.authenticated){$("login").classList.remove("hidden");$("app").classList.add("hidden");$("account").classList.add("hidden");$("login-button").hidden=false;$("login-note").textContent="Iniciá sesión con Discord para ver tus servidores y herramientas.";return;}csrf=me.csrfToken;$("login-button").hidden=true;$("login").classList.add("hidden");$("app").classList.remove("hidden");$("account").classList.remove("hidden");$("avatar").src=me.user.avatar?"https://cdn.discordapp.com/avatars/"+me.user.id+"/"+me.user.avatar+".png?size=64":"https://cdn.discordapp.com/embed/avatars/0.png";$("username").textContent=me.user.globalName||me.user.username;await loadGuilds();const requestedServer=new URLSearchParams(location.search).get("server");if(requestedServer){const server=(window.__mollyGuilds||[]).find(g=>g.id===requestedServer);if(server?.installed){enterGuild(server);await go("profile");}}else{show("server-picker");}}catch(e){$("login-note").textContent="Oops, parece que hubo algunos fallos al iniciar. Intentá de nuevo.";msg("login-message","Si continúa, volvé a conectar Discord.",true);}}
 $("login-button")?.addEventListener("click",()=>{location.href="/auth/discord";});$("logout")?.addEventListener("click",async()=>{const button=$("logout");if(button)button.disabled=true;try{await api("/api/auth/logout",{method:"POST",body:"{}"});csrf="";location.replace("/dashboard?logout=success");}catch(e){msg("guild-message",e.message||friendly,true);if(button)button.disabled=false;}});
-document.querySelectorAll("[data-category]").forEach(x=>x.addEventListener("click",()=>show("category-"+x.dataset.category)));document.querySelectorAll("[data-view]").forEach(x=>x.addEventListener("click",()=>go(x.dataset.view)));document.querySelectorAll("[data-back]").forEach(x=>x.addEventListener("click",()=>back(x.dataset.back||"home")));document.querySelectorAll("[data-event]").forEach(x=>x.addEventListener("click",()=>openEvent(x.dataset.event)));
+document.querySelectorAll("[data-category]").forEach(x=>x.addEventListener("click",()=>{rememberDashboardTool("category",x.dataset.category);show("category-"+x.dataset.category);}));
+ document.querySelectorAll("[data-view]").forEach(x=>x.addEventListener("click",()=>go(x.dataset.view)));
+ $("guild-search")?.addEventListener("input",renderGuildPicker);$("guild-filter")?.addEventListener("change",renderGuildPicker);$("guild-sort")?.addEventListener("change",renderGuildPicker);
+ $("dashboard-tool-search")?.addEventListener("input",renderDashboardToolSearch);
+ renderRecentDashboardTools();document.querySelectorAll("[data-back]").forEach(x=>x.addEventListener("click",()=>back(x.dataset.back||"home")));document.querySelectorAll("[data-event]").forEach(x=>x.addEventListener("click",()=>openEvent(x.dataset.event)));
 $("form-list").addEventListener("change",async()=>{activeFormId=$("form-list").value;await loadSelectedForm();});$("form-new").addEventListener("click",async()=>{const button=$("form-new");button.disabled=true;try{const result=await api("/api/dashboard/"+selected+"/forms",{method:"POST",body:"{}"});activeFormId=result.form.id;await loadForms();msg("form-message","Nuevo formulario creado. Ya podés agregar sus preguntas.");}catch(e){msg("form-message",e.message||friendly,true);}finally{button.disabled=false;}});$("form-title").addEventListener("input",renderFormPreview);$("form-description").addEventListener("input",renderFormPreview);$("form-add-question").addEventListener("click",()=>{if(formQuestions.length>=40){msg("form-message","Cada formulario admite hasta 40 preguntas.",true);return;}formQuestions.push("");renderFormQuestions();});$("form-save").addEventListener("click",()=>saveForms(false));$("form-publish").addEventListener("click",()=>saveForms(true));$("form-delete").addEventListener("click",async()=>{if(!activeFormId||!confirm("¿Eliminar este formulario, sus respuestas y su enlace web? Esta acción no se puede deshacer."))return;const button=$("form-delete");button.disabled=true;try{await api("/api/dashboard/"+selected+"/forms/"+activeFormId,{method:"DELETE",body:"{}"});activeFormId=null;await loadForms();msg("form-message","Formulario eliminado de Discord, la web y la base de datos.");}catch(e){msg("form-message",e.message||friendly,true);}finally{button.disabled=false;}});
 $("save-embed").addEventListener("click",async()=>{try{const d=await api("/api/dashboard/"+selected+"/embeds",{method:"POST",body:JSON.stringify({name:$("embed-name").value,title:$("embed-title").value,description:$("embed-description").value,color:$("embed-color").value,image:$("embed-image").value.trim(),thumbnail:$("embed-thumbnail").value.trim(),footer:$("embed-footer").value,buttons:embedButtons})});await loadEmbeds();$("embed-list").value=d.embed.id;msg("embed-message","✓ Plantilla guardada.");}catch(e){msg("embed-message",e.message||friendly,true);}});
 $("embed-list").addEventListener("change",()=>{const item=embeds.find(x=>x.id===$("embed-list").value);if(!item)return;$("embed-name").value=item.name||"";$("embed-title").value=item.title||"";$("embed-description").value=item.description||"";$("embed-color").value="#"+String(item.color||"E8A8D8").replace(/^#/,"");$("embed-image").value=item.image||"";$("embed-thumbnail").value=item.thumbnail||"";$("embed-footer").value=item.footer||"";embedButtons=Array.isArray(item.buttons)?structuredClone(item.buttons):[];renderPreview();renderEmbedButtons();});
@@ -762,9 +922,9 @@ $("server-banner").addEventListener("input",updateServerBannerPreview);$("save-p
 $("autoreact-add")?.addEventListener("click",()=>{const channelIds=[...$("autoreact-channels").selectedOptions].map(x=>x.value),mode=$("autoreact-mode").value,emoji=$("autoreact-emoji").value.trim();if(!channelIds.length||!emoji){msg("autoreact-message","Selecciona al menos un canal y escribe un emoji.",true);return;}if(autoReactionRules.length>=25){msg("autoreact-message","Puedes configurar hasta 25 reglas.",true);return;}autoReactionRules.push({channelIds,mode,emoji,enabled:true});$("autoreact-emoji").value="";renderAutoReactionRules();msg("autoreact-message","Regla añadida al borrador. Presiona Guardar cambios para aplicarla.");});
 $("autoreact-save")?.addEventListener("click",saveAutoReactions);
 $("alliance-save")?.addEventListener("click",saveAlliances);
-boot();setInterval(()=>{if(document.visibilityState==="visible"&&!$("app").classList.contains("hidden")){loadGuilds({silent:true});if(selected&&!$("server-overview").classList.contains("hidden"))loadOverview();}},15000);
+boot();setInterval(()=>{if(document.visibilityState!=="visible"||$("app").classList.contains("hidden"))return;if(!$("server-picker").classList.contains("hidden"))loadGuilds({silent:true});else if(selected&&!$("server-overview").classList.contains("hidden"))loadOverview();},60000);
 </script><script defer src="/site-effects.js?v=0.43.92"></script>
   <script src="/seasonal.js?v=0.43.93" defer></script>
-<script defer src="/global-nav.js?v=0.43.80"></script>
+<script defer src="/global-nav.js?v=0.43.81"></script>
 
 </body></html>

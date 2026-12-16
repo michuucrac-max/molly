@@ -1,25 +1,6 @@
 (() => {
   "use strict";
 
-  // Keep the profile page's established visual treatment; style other public pages consistently.
-  const preserveProfileTheme = location.pathname === "/my-profile" || location.pathname.startsWith("/profile/");
-  if (!preserveProfileTheme) {
-    if (!document.querySelector('link[data-molly-minimal-theme]')) {
-      const theme = document.createElement("link");
-      theme.rel = "stylesheet";
-      theme.href = "/molly-minimal.css?v=0.43.80";
-      theme.dataset.mollyMinimalTheme = "true";
-      document.head.append(theme);
-    }
-    if (!document.getElementById("molly-cosmic-sky-script")) {
-      const sky = document.createElement("script");
-      sky.id = "molly-cosmic-sky-script";
-      sky.src = "/cosmic-sky.js?v=0.43.80";
-      sky.async = true;
-      document.head.append(sky);
-    }
-  }
-
   const styleId = "molly-global-nav-css";
   if (!document.getElementById(styleId)) {
     const style = document.createElement("style");
@@ -147,29 +128,6 @@
     menu.querySelectorAll("a").forEach(link => link.addEventListener("click", closeDropdowns));
   });
 
-  const recordDiarySecretClick = (source, threshold) => {
-    const unlockedKey = "molly_diary_" + source + "_unlocked";
-    const countKey = "molly_diary_" + source + "_clicks";
-    try {
-      if (localStorage.getItem(unlockedKey) === "1") return false;
-      const clicks = (Number(localStorage.getItem(countKey)) || 0) + 1;
-      localStorage.setItem(countKey, String(clicks));
-      if (clicks < threshold) return false;
-      localStorage.setItem(unlockedKey, "1");
-      window.dispatchEvent(new CustomEvent("molly:diary-unlock", { detail: { source } }));
-      return true;
-    } catch {
-      return false;
-    }
-  };
-
-  const privacyDiaryLink = header.querySelector('.molly-global-links a[href="/privacy"]');
-  privacyDiaryLink?.addEventListener("click", event => {
-    if (!recordDiarySecretClick("privacy", 12)) return;
-    event.preventDefault();
-    if (location.pathname !== "/") location.assign("/?molly-diary=privacy");
-  });
-
   const trigger = document.getElementById("molly-profile-trigger");
   const menu = document.getElementById("molly-profile-menu");
   const closeMenu = () => {
@@ -179,8 +137,6 @@
   };
   if (trigger && menu) {
     trigger.addEventListener("click", () => {
-      const discovered = recordDiarySecretClick("profile", 5);
-      if (discovered && location.pathname !== "/") location.assign("/?molly-diary=profile");
       const open = menu.hidden;
       menu.hidden = !open;
       trigger.setAttribute("aria-expanded", String(open));

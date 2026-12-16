@@ -74,7 +74,7 @@ El dashboard web comparte los datos de configuración de Molly y expone paneles 
 
 El selector de servidor requiere que Molly esté instalada para ejecutar acciones. Los formularios públicos pueden responderse desde la web cuando el administrador habilita el modo web o ambos modos. Los cambios muestran el resultado o el error que entrega la API y se guardan en el almacenamiento correspondiente del bot.
 
-El tema visual de las páginas públicas se centraliza en `public/molly-minimal.css`; el campo de constelaciones animadas se carga mediante `public/cosmic-sky.js`. El perfil conserva su estilo independiente. La animación se desactiva cuando el sistema solicita movimiento reducido.
+Las páginas públicas conservan `public/seasonal.css` y `public/seasonal.js`: cargan una imagen local por estación y partículas animadas. El perfil mantiene su estilo independiente; el diario de Molly ya no forma parte del sitio. Los efectos respetan la preferencia de movimiento reducido.
 
 ## 6. Bumps
 
@@ -89,3 +89,10 @@ Después de actualizar el repositorio, comprueba que Altare ejecuta la rama `mai
 - La documentación pública corresponde a la versión desplegada.
 
 No marques un despliegue como correcto hasta comprobar el estado real del servicio y el flujo de autorización en Discord.
+
+
+### Lista de servidores del dashboard
+
+El inicio de sesión de Discord solicita `identify` y `guilds`. La sesión conserva la lista completa de servidores a los que pertenece la cuenta junto con los permisos OAuth. El endpoint `/api/dashboard/guilds` distingue los servidores donde Molly está instalada, los que admiten una invitación y aquellos donde el usuario no tiene permisos de gestión. La administración sigue protegida por la validación de permisos en vivo de cada ruta. El enlace `/auth/discord?next=dashboard` vuelve a autorizar OAuth y actualiza la lista.
+
+El selector web usa filas de texto en lugar de tarjetas o botones grandes. Incluye búsqueda, filtros, orden por actividad reciente/nombre/miembros y un buscador de herramientas con historial de accesos recientes.
