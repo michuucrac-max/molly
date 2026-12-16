@@ -264,15 +264,16 @@ export async function backfillInteractionLibrary(channel){
  await saveCatalog();
  return {scanned,added};
 }
-const marriage=new SlashCommandBuilder().setName("wedding").setDescription("Administra las bodas de la comunidad.")
+const marriage=new SlashCommandBuilder().setName("wedding").setDescription("💍 Administra las bodas de la comunidad.")
  .setIntegrationTypes(0, 1).setContexts(0, 1, 2)
- .addSubcommand(s=>s.setName("proponer").setDescription("Envía una propuesta de boda.").addUserOption(o=>o.setName("usuario").setDescription("Persona a quien quieres proponerle matrimonio.").setRequired(true)))
- .addSubcommand(s=>s.setName("aceptar").setDescription("Acepta una propuesta pendiente."))
- .addSubcommand(s=>s.setName("rechazar").setDescription("Rechaza una propuesta pendiente."))
- .addSubcommand(s=>s.setName("estado").setDescription("Consulta tu estado de pareja."));
+ .addSubcommand(s=>s.setName("proponer").setDescription("💍 Envía una propuesta de boda.").addUserOption(o=>o.setName("usuario").setDescription("Persona a quien quieres proponerle matrimonio.").setRequired(true)))
+ .addSubcommand(s=>s.setName("aceptar").setDescription("✅ Acepta una propuesta pendiente."))
+ .addSubcommand(s=>s.setName("rechazar").setDescription("🚫 Rechaza una propuesta pendiente."))
+ .addSubcommand(s=>s.setName("estado").setDescription("💞 Consulta tu estado de pareja."));
 const SELF_ACTIONS = new Set(["cry","sleep","happy","confused"]);
+const ACTION_COMMAND_EMOJIS={hug:"🤗",pat:"🫳",kiss:"💋",cry:"🥺",carry:"🫂",blush:"😊",wave:"👋",dance:"💃",smile:"😊",cheer:"🎉",laugh:"😄",wink:"😉",cuddle:"🫶",highfive:"🙌",handhold:"🤝",nuzzle:"🐾"};
 const ACTION_COMMAND_DESCRIPTIONS = Object.fromEntries(Object.entries(ACTION_DEFINITIONS).map(([action, [label]]) => [
- action, "Acción social: " + label.toLowerCase() + " bajo las estrellas."
+ action, (ACTION_COMMAND_EMOJIS[action]||"✨") + " " + label + " a otra persona."
 ]));
 const actionSlashCommands = Object.entries(ACTION_DEFINITIONS).map(([action]) => {
  const builder = new SlashCommandBuilder()
@@ -280,16 +281,16 @@ const actionSlashCommands = Object.entries(ACTION_DEFINITIONS).map(([action]) =>
   .setDescription(ACTION_COMMAND_DESCRIPTIONS[action] || "Envía una interacción a otra persona.")
   .setIntegrationTypes(0, 1).setContexts(0, 1, 2);
  if (!SELF_ACTIONS.has(action)) {
-  builder.addUserOption(option => option.setName("usuario").setDescription("Persona destinataria.").setRequired(true));
+  builder.addUserOption(option => option.setName("usuario").setDescription("👤 Persona destinataria.").setRequired(true));
  }
  return builder.toJSON();
 });
 const interactionsCommand = new SlashCommandBuilder()
- .setName("interactions").setDescription("Consulta las estadísticas de interacciones de una persona.")
+ .setName("interactions").setDescription("📊 Consulta las estadísticas de interacciones de una persona.")
  .setIntegrationTypes(0, 1).setContexts(0, 1, 2)
- .addUserOption(option=>option.setName("usuario").setDescription("Persona cuyas estadísticas quieres consultar.").setRequired(false));
+ .addUserOption(option=>option.setName("usuario").setDescription("👤 Persona cuyas estadísticas quieres consultar.").setRequired(false));
 const rollCommand = new SlashCommandBuilder()
- .setName("roll").setDescription("Lanza un dado con la cantidad de caras indicada.")
+ .setName("roll").setDescription("🎲 Lanza un dado con la cantidad de caras indicada.")
  .setIntegrationTypes(0, 1).setContexts(0, 1, 2)
  .addIntegerOption(option=>option.setName("caras").setDescription("Cantidad de caras, entre 2 y 1.000.").setMinValue(2).setMaxValue(1000).setRequired(false));
 export const interactionSlashCommands=[...actionSlashCommands,interactionsCommand.toJSON(),marriage.toJSON(),rollCommand.toJSON()];
