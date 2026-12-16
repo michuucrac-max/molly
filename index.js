@@ -943,9 +943,33 @@ client.on(
         const isDashboardComponent =
             (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() || interaction.isModalSubmit()) &&
             (customId.startsWith("molly_dash_") || (interaction.isButton() && customId.startsWith("molly:embed:")));
-        const isDashboardCommand =
-            (interaction.isChatInputCommand() && ["dashboard", "set", "giveaway"].includes(interaction.commandName) &&
-             !(interaction.commandName === "community" && interaction.options.getSubcommand(false)));
+        const dashboardRootCommands = new Set([
+            "dashboard", "set", "giveaway", "community", "community-test",
+            "security", "security-config", "tag-role", "roles", "rankup",
+            "alliances", "interactionrole", "automation", "mod", "automod",
+            "tickets", "apply", "invites", "counter", "counting", "verification",
+            "autoreact", "experience", "server", "tools", "economy-dashboard"
+        ]);
+        const dashboardPanelSubcommands = {
+            mod: ["panel"],
+            rankup: ["panel"],
+            automation: ["panel"],
+            invites: ["panel", "configure"],
+            verification: ["panel"],
+            autoreact: ["panel"],
+            community: ["panel"],
+            counter: ["panel"],
+            counting: ["panel"]
+        };
+        const slashSubcommand = interaction.isChatInputCommand()
+            ? interaction.options.getSubcommand(false)
+            : null;
+        const isDashboardCommand = interaction.isChatInputCommand() && (
+            dashboardRootCommands.has(interaction.commandName) &&
+            (!dashboardPanelSubcommands[interaction.commandName] ||
+                dashboardPanelSubcommands[interaction.commandName].includes(slashSubcommand) ||
+                ["dashboard", "set", "giveaway", "community-test", "security", "security-config", "tag-role", "roles", "rankup", "alliances", "interactionrole", "automation", "mod", "automod", "tickets", "apply", "invites", "counter", "counting", "verification", "autoreact", "experience", "server", "tools", "economy-dashboard"].includes(interaction.commandName))
+        );
 
         if (isDashboardComponent || isDashboardCommand) {
             if (await runInteractionHandler("dashboard", handleDashboardInteraction)) return;
