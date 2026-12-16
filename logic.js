@@ -14,7 +14,7 @@ import {
 import fs from "fs";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 
-import { saveEmbedTemplate, flushEmbedStorage } from "./embedStorage.js";
+import { saveEmbedTemplate, getSavedEmbeds, flushEmbedStorage } from "./embedStorage.js";
 import { getSocialProfile, isFollowing } from "./socialFeatures.js";
 import { getGlobalEconomyProfile } from "./economyFeatures.js";
 import { getRaceProfile } from "./raceFeatures.js";
@@ -177,18 +177,18 @@ export async function openEmbedBuilderFromDashboard(interaction, options = {}) {
         return true;
     }
     await interaction.deferUpdate().catch(() => {});
-    const draft = { title: "", description: "", color: "E8A8D8", author: "", authorIcon: "", footer: "", thumbnail: "", image: "", buttons: [], guildId: interaction.guildId, eventPrefix: options.eventPrefix || null, selectedField: "title" };
+    const draft = { title: "", description: "", color: "E8A8D8", author: "", authorIcon: "", authorUrl: "", footer: "", footerIcon: "", thumbnail: "", image: "", fields: [], timestamp: null, buttons: [], guildId: interaction.guildId, eventPrefix: options.eventPrefix || null, selectedField: "title" };
     embedDrafts.set(interaction.user.id, draft);
     await interaction.editReply({
         content: "Configura tu embed desde el menú. Selecciona un campo, pulsa **Editar campo** y escribe el valor en el chat. Cuando termines, elige **Guardar plantilla** o **Publicar embed**.",
         embeds: [buildDraftEmbed(draft)],
-        components: embedBuilderRows(interaction.user.id, draft.selectedField)
+        components: embedBuilderRows(interaction.user.id, draft.selectedField, draft)
     }).catch(async () => {
         await interaction.followUp({ content: "No pude abrir el creador de embeds. Vuelve a intentarlo.", ephemeral: true }).catch(() => {});
     });
     return true;
 }
-function embedBuilderRows(userId, selectedField = "title") {
+function embedBuilderRows(userId, selectedField = "title", draft = {}) {
     const fields = [
         ["title","Título","Texto principal del encabezado"],
         ["description","Descripción","Contenido del embed"],
@@ -209,9 +209,10 @@ function embedBuilderRows(userId, selectedField = "title") {
             new ButtonBuilder().setCustomId("molly_embed:" + userId + ":linkbutton").setLabel("Añadir botón").setStyle(ButtonStyle.Secondary)
         ),
         new ActionRowBuilder().addComponents(
+            new ButtonBuilder().setCustomId("molly_embed:" + userId + ":load").setLabel("Cargar plantilla").setStyle(ButtonStyle.Secondary),
             new ButtonBuilder().setCustomId("molly_embed:" + userId + ":preview").setLabel("Vista previa").setStyle(ButtonStyle.Secondary),
             new ButtonBuilder().setCustomId("molly_embed:" + userId + ":save").setLabel("Guardar plantilla").setStyle(ButtonStyle.Primary),
-            new ButtonBuilder().setCustomId("molly_embed:" + userId + ":publish").setLabel(draft.editMessageId ? "Publicar cambios" : "Publicar embed").setStyle(ButtonStyle.Success)
+            new ButtonBuilder().setCustomId("molly_embed:" + userId + ":publish").setLabel(draft?.editMessageId ? "Publicar cambios" : "Publicar embed").setStyle(ButtonStyle.Success)
         )
     ];
 }
@@ -1824,7 +1825,7 @@ Esta opción habilita tus comandos sociales compatibles en todos tus servidores,
                 ? "Editando el embed publicado. Los cambios se aplicarán al mismo mensaje cuando pulses **Publicar cambios**. Los botones de enlace existentes se conservarán."
                 : "Crea tu embed desde el menú. Puedes previsualizarlo, guardar una plantilla o publicarlo en este canal.",
             embeds: [buildDraftEmbed(draft)],
-            components: embedBuilderRows(interaction.user.id, draft.selectedField),
+            components: embedBuilderRows(interaction.user.id, draft.selectedField, draft),
             ephemeral: true
         });
         return true;
@@ -2101,8 +2102,44 @@ export async function handleButton(
         await interaction.reply({
             content: "Editor del embed publicado. Puedes cambiar sus campos y pulsar **Publicar cambios** para actualizar el mismo mensaje. Los botones de enlace existentes se conservarán.",
             embeds: [buildDraftEmbed(draft)],
-            components: embedBuilderRows(interaction.user.id, draft.selectedField),
+            components: embedBuilderRows(interaction.user.id, draft.selectedField, draft),
             ephemeral: true
+        });
+        return true;
+    }
+
+    if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_embed_template:")) {
+        const ownerId = interaction.customId.split(":")[1];
+        if (interaction.user.id !== ownerId) {
+            await interaction.reply({ content: "Este selector pertenece a otra persona.", ephemeral: true });
+            return true;
+        }
+        const draft = embedDrafts.get(ownerId);
+        if (!draft) {
+            await interaction.reply({ content: "La sesión del editor venció. Ejecuta /embed para abrirlo de nuevo.", ephemeral: true });
+            return true;
+        }
+        const template = getSavedEmbeds(draft.guildId || interaction.guildId)
+            .find(item => String(item.id) === String(interaction.values?.[0] || ""));
+        if (!template) {
+            await interaction.reply({ content: "No encontré esa plantilla. Vuelve a abrir el selector e inténtalo otra vez.", ephemeral: true });
+            return true;
+        }
+        const loadedDraft = {
+            ...draft,
+            ...template,
+            guildId: draft.guildId || interaction.guildId,
+            eventPrefix: draft.eventPrefix || null,
+            selectedField: "title",
+            // Loading a template must not detach an edit from its original message.
+            editMessageId: draft.editMessageId || null,
+            editChannelId: draft.editChannelId || null
+        };
+        embedDrafts.set(ownerId, loadedDraft);
+        await interaction.update({
+            content: "Plantilla **" + String(template.name || "sin nombre").slice(0, 80) + "** cargada. Puedes modificarla antes de publicar.",
+            embeds: [buildDraftEmbed(loadedDraft)],
+            components: embedBuilderRows(ownerId, loadedDraft.selectedField, loadedDraft)
         });
         return true;
     }
@@ -2115,7 +2152,7 @@ export async function handleButton(
         const allowed = ["title","description","color","author","authorIcon","thumbnail","image","footer"];
         if (!allowed.includes(interaction.values[0])) { await interaction.reply({ content: "Ese campo no está disponible.", ephemeral: true }); return true; }
         draft.selectedField = interaction.values[0];
-        await interaction.update({ embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId, draft.selectedField) });
+        await interaction.update({ embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId, draft.selectedField, draft) });
         return true;
     }
     if (interaction.isButton() && interaction.customId.startsWith("molly_embed:")) {
@@ -2137,7 +2174,7 @@ export async function handleButton(
                 if (!value) draft[field] = "";
                 else { try { const url = new URL(value); if (url.protocol !== "https:") throw new Error(); draft[field] = url.toString(); } catch { await interaction.followUp({ content: "La URL debe ser HTTPS válida.", ephemeral: true }); return true; } }
             } else draft[field] = value;
-            await interaction.editReply({ content: "Campo actualizado. Puedes elegir otro campo, guardar la plantilla o publicar.", embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId, field) }).catch(() => {});
+            await interaction.editReply({ content: "Campo actualizado. Puedes elegir otro campo, guardar la plantilla o publicar.", embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId, field, draft) }).catch(() => {});
             return true;
         }
         if (action === "save") {
@@ -2147,7 +2184,33 @@ export async function handleButton(
             const saved = saveEmbedTemplate(draft.guildId || interaction.guildId, name.trim() || draft.title.slice(0,80) || "Embed de Molly", draft);
             if (!saved) { await interaction.followUp({ content: "No pude guardar la plantilla. Comprueba el almacenamiento o el límite de 50 plantillas.", ephemeral: true }); return true; }
             await flushEmbedStorage();
-            await interaction.editReply({ content: "Plantilla **" + saved.name + "** guardada correctamente en la biblioteca de este servidor.", embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId, draft.selectedField) }).catch(() => {});
+            await interaction.editReply({ content: "Plantilla **" + saved.name + "** guardada correctamente en la biblioteca de este servidor.", embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId, draft.selectedField, draft) }).catch(() => {});
+            return true;
+        }
+        if (action === "load") {
+            const templates = getSavedEmbeds(draft.guildId || interaction.guildId)
+                .slice()
+                .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0))
+                .slice(0, 25);
+            if (!templates.length) {
+                await interaction.reply({ content: "Todavía no hay plantillas guardadas en este servidor. Completa un embed y pulsa **Guardar plantilla** para crear la primera.", ephemeral: true });
+                return true;
+            }
+            const selector = new ActionRowBuilder().addComponents(
+                new StringSelectMenuBuilder()
+                    .setCustomId("molly_embed_template:" + ownerId)
+                    .setPlaceholder("Selecciona una plantilla guardada")
+                    .addOptions(templates.map(template => ({
+                        label: String(template.name || "Plantilla").slice(0, 100),
+                        value: String(template.id),
+                        description: String(template.title || template.description || "Plantilla de embed").slice(0, 100)
+                    })))
+            );
+            await interaction.update({
+                content: "Selecciona una plantilla para cargarla en el editor. Se conservará el mensaje original si estás editando uno.",
+                embeds: [],
+                components: [selector]
+            });
             return true;
         }
         if (action === "linkbutton") {
@@ -2158,7 +2221,7 @@ export async function handleButton(
             if (urlValue === null) return true;
             try { const url = new URL(urlValue); if (url.protocol !== "https:") throw new Error(); draft.buttons.push({ label: label.slice(0,80), url: url.toString(), action: "url" }); }
             catch { await interaction.followUp({ content: "El enlace debe ser una URL HTTPS válida.", ephemeral: true }); return true; }
-            await interaction.editReply({ content: "Botón agregado. Puedes seguir editando, guardar la plantilla o publicar.", embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId, draft.selectedField) }).catch(() => {});
+            await interaction.editReply({ content: "Botón agregado. Puedes seguir editando, guardar la plantilla o publicar.", embeds: [buildDraftEmbed(draft)], components: embedBuilderRows(ownerId, draft.selectedField, draft) }).catch(() => {});
             return true;
         }
         if (action === "preview") { await interaction.reply({ embeds: [buildDraftEmbed(draft)], ephemeral: true }); return true; }
