@@ -8,7 +8,8 @@ import {
     ActionRowBuilder,
     ButtonBuilder,
     ButtonStyle,
-    StringSelectMenuBuilder
+    StringSelectMenuBuilder,
+    PermissionFlagsBits
 } from "discord.js";
 
 import fs from "fs";
@@ -177,7 +178,7 @@ export async function openEmbedBuilderFromDashboard(interaction, options = {}) {
         return true;
     }
     await interaction.deferUpdate().catch(() => {});
-    const draft = { title: "", description: "", color: "E8A8D8", author: "", authorIcon: "", authorUrl: "", footer: "", footerIcon: "", thumbnail: "", image: "", fields: [], timestamp: null, buttons: [], guildId: interaction.guildId, eventPrefix: options.eventPrefix || null, selectedField: "title" };
+    const draft = { title: "", description: "", color: "E8A8D8", author: "", authorIcon: "", authorUrl: "", footer: "", footerIcon: "", thumbnail: "", image: "", fields: [], timestamp: null, buttons: [], guildId: interaction.guildId, targetChannelId: interaction.channelId, eventPrefix: options.eventPrefix || null, selectedField: "title" };
     embedDrafts.set(interaction.user.id, draft);
     await interaction.editReply({
         content: "Configura tu embed desde el menú. Selecciona un campo, pulsa **Editar campo** y escribe el valor en el chat. Cuando termines, elige **Guardar plantilla** o **Publicar embed**.",
@@ -1808,6 +1809,7 @@ Esta opción habilita tus comandos sociales compatibles en todos tus servidores,
                 timestamp: source.timestamp || null,
                 buttons,
                 guildId: interaction.guildId,
+                targetChannelId: targetChannel.id,
                 editMessageId: targetMessage.id,
                 editChannelId: targetMessage.channelId,
                 selectedField: "title"
@@ -1816,7 +1818,7 @@ Esta opción habilita tus comandos sociales compatibles en todos tus servidores,
             draft = {
                 title: "", description: "", color: "E8A8D8", author: "", authorIcon: "", authorUrl: "",
                 thumbnail: "", image: "", footer: "", footerIcon: "", fields: [], timestamp: null,
-                buttons: [], guildId: interaction.guildId, eventPrefix: null, selectedField: "title"
+                buttons: [], guildId: interaction.guildId, targetChannelId: targetChannel.id, eventPrefix: null, selectedField: "title"
             };
         }
         embedDrafts.set(interaction.user.id, draft);
@@ -2132,6 +2134,7 @@ export async function handleButton(
             eventPrefix: draft.eventPrefix || null,
             selectedField: "title",
             // Loading a template must not detach an edit from its original message.
+            targetChannelId: draft.targetChannelId || draft.editChannelId || interaction.channelId,
             editMessageId: draft.editMessageId || null,
             editChannelId: draft.editChannelId || null
         };
@@ -2243,21 +2246,35 @@ export async function handleButton(
             };
             const payload = { embeds: [buildDraftEmbed(publishedDraft)], components: publishedEmbedComponents(draft) };
             try {
+                if (String(draft.guildId) !== String(interaction.guildId) || !interaction.guild) {
+                    throw new Error("El embed pertenece a otro servidor.");
+                }
+                const targetChannelId = String(draft.editChannelId || draft.targetChannelId || interaction.channelId || "");
+                const targetChannel = await interaction.client.channels.fetch(targetChannelId).catch(() => null);
+                if (!targetChannel?.isTextBased?.() || !targetChannel.messages?.fetch || typeof targetChannel.send !== "function") {
+                    throw new Error("No encuentro un canal de texto válido para publicar el embed.");
+                }
+                if (String(targetChannel.guildId || targetChannel.guild?.id || "") !== String(interaction.guildId)) {
+                    throw new Error("Solo puedes publicar embeds en canales del servidor actual.");
+                }
+                const botMember = interaction.guild.members.me || await interaction.guild.members.fetchMe().catch(() => null);
+                const botPermissions = botMember ? targetChannel.permissionsFor(botMember) : null;
+                if (!botPermissions?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks])) {
+                    throw new Error("Molly necesita Ver canal, Enviar mensajes e Insertar enlaces en <#" + targetChannel.id + ">.");
+                }
+                const actor = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+                const actorPermissions = actor ? targetChannel.permissionsFor(actor) : null;
+                if (!actorPermissions?.has(PermissionFlagsBits.ManageMessages) && !actorPermissions?.has(PermissionFlagsBits.Administrator)) {
+                    throw new Error("Necesitas Administrar mensajes en <#" + targetChannel.id + "> para publicar o editar embeds allí.");
+                }
                 if (draft.editMessageId) {
-                    if (String(draft.guildId) !== String(interaction.guildId)) {
-                        throw new Error("El embed pertenece a otro servidor.");
-                    }
-                    const targetChannel = await interaction.client.channels.fetch(String(draft.editChannelId)).catch(() => null);
-                    if (!targetChannel?.isTextBased?.() || !targetChannel.messages?.fetch) {
-                        throw new Error("No encuentro el canal donde está publicado el embed.");
-                    }
                     const targetMessage = await targetChannel.messages.fetch(String(draft.editMessageId)).catch(() => null);
                     if (!targetMessage || targetMessage.author?.id !== interaction.client.user?.id || !targetMessage.embeds?.length) {
                         throw new Error("El mensaje ya no existe o no es un embed administrado por Molly.");
                     }
                     await targetMessage.edit(payload);
                 } else {
-                    await interaction.channel.send(payload);
+                    await targetChannel.send(payload);
                 }
             } catch (error) {
                 console.error("[MOLLY][EMBED] No se pudo publicar o actualizar el embed:", error.message);
