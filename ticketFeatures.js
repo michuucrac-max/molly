@@ -106,6 +106,9 @@ function makeEmbed(saved, title, description) {
     .setColor(Number.parseInt(String(saved?.color || "E8A8D8").replace(/^#/, ""), 16) || 0xE8A8D8)
     .setTitle(String(saved?.title || title).slice(0, 256))
     .setDescription(String(saved?.description || description).slice(0, 4096));
+  const savedThumbnail=String(saved?.thumbnail||"").trim();
+  if(savedThumbnail&&/^https?:\/\//i.test(savedThumbnail))embed.setThumbnail(savedThumbnail);
+  else embed.setThumbnail("https://molly.go.altare.global/assets/molly-banner.webp");
   if (saved?.image && /^https?:\/\//i.test(saved.image)) embed.setImage(saved.image);
   return embed;
 }
