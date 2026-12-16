@@ -598,7 +598,12 @@ export async function handleInteractionFeatureButton(i){
   await i.message.delete().catch(()=>i.editReply({content:"Lista cerrada.",embeds:[],components:[]}).catch(()=>{}));
   return true;
  }
- if(i.customId.startsWith("molly_interact_decline:")){\n  const [,senderId,targetId]=i.customId.split(":");\n  if(i.user.id!==targetId){await i.reply({content:"🚫 Este botón solo puede usarlo la persona que recibió el beso.",ephemeral:i.context!==1});return true;}\n  await i.update({content:"🚫 **"+userDisplayName(i.user)+"** decidió no corresponder el beso de **"+await fetchDisplayName(i.client,senderId)+"**.",embeds:[],components:[],allowedMentions:{parse:[]}});return true;\n }\n if(i.customId.startsWith("molly_interact:")){
+ if(i.customId.startsWith("molly_interact_decline:")){
+  const [,senderId,targetId]=i.customId.split(":");
+  if(i.user.id!==targetId){await i.reply({content:"🚫 Este botón solo puede usarlo la persona que recibió el beso.",ephemeral:i.context!==1});return true;}
+  await i.update({content:"🚫 **"+userDisplayName(i.user)+"** decidió no corresponder el beso de **"+await fetchDisplayName(i.client,senderId)+"**.",embeds:[],components:[],allowedMentions:{parse:[]}});return true;
+ }
+ if(i.customId.startsWith("molly_interact:")){
   const [,action,originalId,targetId]=i.customId.split(":");
   if(i.user.id!==targetId){await i.reply({content:"Este botón es para la persona que recibió la interacción.",ephemeral: i.context !== 1});return true;}
   const urls=await getActionGifUrls(i.client,action);
