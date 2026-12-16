@@ -66,9 +66,6 @@ export function getSavedEmbeds(guildId) {
 export function getSavedEmbed(guildId, id) {
   return getSavedEmbeds(guildId).find(item => String(item.id) === String(id)) || null;
 }
-export function getSavedEmbed(guildId, id) {
-  return getSavedEmbeds(guildId).find(item => item.id === id) || null;
-}
 export function saveEmbedTemplate(guildId, name, draft) {
   if (!guildId || !name?.trim()) return null;
   const data = read();
