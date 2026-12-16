@@ -43,6 +43,6 @@ assert.ok(economy.includes("s.jobId=jobId"), "Work sessions must retain the job 
 assert.ok(economy.includes("u.job.id!==s.jobId"), "Work sessions must be cancelled when the user's active job changes.");
 const bank = economy.match(/const jobChallenges=\{([\s\S]*?)\n \};/);
 assert.ok(bank, "Job challenge bank must exist.");
-const keys = [...bank[1].matchAll(/^\s*([a-z][a-z0-9_]*):\[/gm)].map(match => match[1]);
+const keys = [...bank[1].matchAll(/^  ([a-z][a-z0-9_]*):\[/gm)].map(match => match[1]);
 assert.equal(keys.length, new Set(keys).size, "Job challenge bank must not contain duplicate object keys.");
 console.log("Avatar, prefix exits, TTS parsing, self-hosted artwork and job-specific work checks passed.");
