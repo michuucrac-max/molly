@@ -58,7 +58,18 @@ const defaultItems={
  enchanted_wood:{name:"Madera encantada",emoji:"🪵",price:130,sell:65,rarity:"Poco común",category:"materials",description:"Madera ligera con una tenue esencia mágica."},
  moon_lantern:{name:"Farol de luna",emoji:"🏮",price:0,sell:620,rarity:"Épico",category:"collectibles",description:"Un farol artesanal que guarda el brillo de la luna."},
  fox_mask:{name:"Máscara kitsune",emoji:"🦊",price:0,sell:850,rarity:"Épico",category:"collectibles",description:"Una máscara tradicional inspirada en los espíritus zorro."},
- lunar_profile_frame:{name:"Marco de noche lunar",emoji:"🌙",price:0,sell:1100,rarity:"Legendario",category:"cosmetics",description:"Un marco de perfil de edición legendaria."}
+ lunar_profile_frame:{name:"Marco de noche lunar",emoji:"🌙",price:0,sell:1100,rarity:"Legendario",category:"cosmetics",description:"Un marco de perfil de edición legendaria."},
+ small_sofa:{name:"Sofá de nube",emoji:"🛋️",price:1250,sell:260,rarity:"Poco común",category:"housing",description:"Un sofá cómodo para recibir visitas en tu casa virtual."},
+ moon_lamp:{name:"Lámpara lunar",emoji:"🏮",price:840,sell:170,rarity:"Poco común",category:"housing",description:"Una lámpara suave que ilumina una esquina de la habitación."},
+ star_window:{name:"Ventana estelar",emoji:"🌌",price:1850,sell:370,rarity:"Raro",category:"housing",description:"Una ventana decorativa con vista a un cielo nocturno."},
+ lunar_rug:{name:"Alfombra de constelaciones",emoji:"🌠",price:980,sell:190,rarity:"Poco común",category:"housing",description:"Una alfombra tejida con pequeños patrones celestes."},
+ oak_bookshelf:{name:"Estantería de roble",emoji:"📚",price:1150,sell:230,rarity:"Poco común",category:"housing",description:"Una estantería para dar vida a tu rincón de lectura."},
+ tiny_tea_table:{name:"Mesa de té",emoji:"🍵",price:760,sell:150,rarity:"Común",category:"housing",description:"Una mesa pequeña para compartir una tarde tranquila."},
+ glass_planter:{name:"Jardín de cristal",emoji:"🪴",price:1420,sell:280,rarity:"Raro",category:"housing",description:"Un pequeño jardín interior de hojas luminosas."},
+ aurora_canvas:{name:"Cuadro de aurora",emoji:"🖼️",price:1600,sell:320,rarity:"Raro",category:"housing",description:"Una obra de pared con colores de aurora."},
+ avatar_fox_ears:{name:"Orejas de zorro",emoji:"🦊",price:1250,sell:250,rarity:"Poco común",category:"avatar",description:"Un accesorio para el avatar de tu casa virtual."},
+ avatar_star_crown:{name:"Corona de estrellas",emoji:"👑",price:2400,sell:480,rarity:"Épico",category:"avatar",description:"Una corona pequeña para tu avatar personal."},
+ avatar_lunar_cape:{name:"Capa de luna",emoji:"🌙",price:1950,sell:390,rarity:"Raro",category:"avatar",description:"Una capa virtual con reflejos plateados."}
 };
 function readLocal(file,fallback){try{return {...fallback,...JSON.parse(fs.readFileSync(file,"utf8"))};}catch{return structuredClone(fallback);}}
 async function loadDocument(key,file,fallback){
@@ -145,7 +156,7 @@ for(const [id,item] of Object.entries(items)){
 if(numericItemIdsChanged)await persistDocument("economy-items.json",ITEMS_PATH,items);
 async function saveConfig(){await persistDocument("economy-config.json",CONFIG_PATH,config);}
 function guild(g){state.guilds[g]||={users:{},marketChannelId:null,market:null,lastMarketCheck:0};return state.guilds[g];}
-function user(g,u){state.globalUsers ||= {};state.globalUsers[u]||={coins:350,inventory:{},cooldowns:{},dailyAt:0,stats:{jobs:0,mined:0,fished:0,gathered:0,crimes:0,sold:0,dailyClaims:0}};const x=state.globalUsers[u];x.userId=String(u);x.jobReapplyAt=Number(x.jobReapplyAt)||0;x.discordIdentity||=null;x.coins=Number.isFinite(Number(x.coins))?Number(x.coins):350;x.inventory||={};x.cooldowns||={};x.dailyAt=Number(x.dailyAt)||0;x.stats||={};x.stats.jobs??=0;x.stats.mined??=0;x.stats.fished??=0;x.stats.gathered??=0;x.stats.archery??=0;x.stats.crimes??=0;x.stats.sold??=0;x.stats.dailyClaims??=0;x.job??=null;x.jobExpired??=false;x.upgrades||={};x.upgrades.rodLevel??=0;x.upgrades.bowLevel??=0;x.boosts||={};x.bank=Math.max(0,Math.min(BANK_LIMIT,Number(x.bank)||0));x.bankHistory=Array.isArray(x.bankHistory)?x.bankHistory:[];x.missions||={};x.collections||={claimed:[]};x.collections.claimed||=[];x.stats.crafted??=0;x.stats.missionClaims??=0;refreshMissionPeriods(x);return x;}
+function user(g,u){state.globalUsers ||= {};state.globalUsers[u]||={coins:350,inventory:{},cooldowns:{},dailyAt:0,stats:{jobs:0,mined:0,fished:0,gathered:0,crimes:0,sold:0,dailyClaims:0}};const x=state.globalUsers[u];x.userId=String(u);x.jobReapplyAt=Number(x.jobReapplyAt)||0;x.discordIdentity||=null;x.coins=Number.isFinite(Number(x.coins))?Number(x.coins):350;x.inventory||={};x.cooldowns||={};x.dailyAt=Number(x.dailyAt)||0;x.stats||={};x.stats.jobs??=0;x.stats.mined??=0;x.stats.fished??=0;x.stats.gathered??=0;x.stats.archery??=0;x.stats.crimes??=0;x.stats.sold??=0;x.stats.dailyClaims??=0;x.job??=null;x.jobExpired??=false;x.upgrades||={};x.upgrades.rodLevel??=0;x.upgrades.bowLevel??=0;x.boosts||={};x.bank=Math.max(0,Math.min(BANK_LIMIT,Number(x.bank)||0));x.bankHistory=Array.isArray(x.bankHistory)?x.bankHistory:[];x.missions||={};x.collections||={claimed:[]};x.collections.claimed||=[];x.stats.crafted??=0;x.stats.missionClaims??=0;x.house??=null;refreshMissionPeriods(x);return x;}
 const fmt=n=>Number(n).toLocaleString("es-CO");
 
 const BANK_LIMIT=1000000000;
@@ -154,14 +165,16 @@ const CRAFTING_RECIPES={
  fox_mask:{output:"fox_mask",materials:{silk_thread:2,blue_flower:1,moonstone:1},cost:700},
  lunar_profile_frame:{output:"lunar_profile_frame",materials:{starlight_shard:3,ancient_gem:1,silver_ore:2},cost:1600}
 };
-const ITEM_CATEGORY_LABELS={all:"Todos",tools:"Herramientas",consumables:"Consumibles",cosmetics:"Personalización",materials:"Materiales",collectibles:"Coleccionables",crates:"Cajas"};
+const ITEM_CATEGORY_LABELS={all:"Todos",tools:"Herramientas",consumables:"Consumibles",cosmetics:"Personalización",materials:"Materiales",collectibles:"Coleccionables",crates:"Cajas",housing:"Vivienda",avatar:"Avatares"};
 const ITEM_CATEGORY_MAP={
  tools:["rusty_pickaxe","willow_rod","canvas_bag","astral_bow","rod_upgrade_kit","pickaxe_upgrade_kit","bag_upgrade_kit","bow_upgrade_kit"],
  consumables:["lucky_bait","glow_bait","focus_charm","festival_bento","lucky_tea","expedition_pass"],
  cosmetics:["sakura_hairpin","starry_background","lunar_profile_frame"],
  materials:["copper_ore","silver_ore","gold_ore","crystal_shard","iron_ingot","forest_herb","silk_thread","starlight_shard","moon_dust","enchanted_wood","rune_fragment"],
  collectibles:["lucky_charm","ancient_gem","target_medal","moonstone","river_fish","river_trout","golden_koi","silver_salmon","crystal_carp","moon_jelly","star_whale","sealed_letter","starlight_relic","cracked_crown","blue_flower","honey_bread","parcel","moon_lantern","fox_mask"],
- crates:["mystery_crate","supply_crate"]
+ crates:["mystery_crate","supply_crate"],
+ housing:["small_sofa","moon_lamp","star_window","lunar_rug","oak_bookshelf","tiny_tea_table","glass_planter","aurora_canvas"],
+ avatar:["avatar_fox_ears","avatar_star_crown","avatar_lunar_cape"]
 };
 function normalizeItemQuery(value){
  return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
@@ -295,6 +308,32 @@ function merchantComment(id,condition){if(condition==="blessed")return "«¡Qué
 function add(u,id,c="normal"){u.inventory[id]||=[];const s=u.inventory[id].find(x=>x.condition===c);if(s)s.amount++;else u.inventory[id].push({amount:1,condition:c});}
 function take(u,id,c){const a=u.inventory[id]||[],s=a.find(x=>x.condition===c&&x.amount>0);if(!s)return false;s.amount--;u.inventory[id]=a.filter(x=>x.amount>0);if(!u.inventory[id].length)delete u.inventory[id];return true;}
 function stacks(u){return Object.entries(u.inventory).flatMap(([id,a])=>a.map(s=>({id,...s})).filter(s=>s.amount>0));}
+const HOUSE_CATALOG={
+ cottage:{name:"Casa del claro",emoji:"🏡",price:6500,description:"Una casa acogedora con un pequeño jardín y espacio para comenzar."},
+ apartment:{name:"Apartamento lunar",emoji:"🏙️",price:14500,description:"Un apartamento luminoso con una sala amplia y ventanas panorámicas."},
+ observatory:{name:"Observatorio astral",emoji:"🔭",price:32000,description:"Una vivienda especial con una sala de observación y espacio adicional."}
+};
+function houseOwnedFurniture(u){return stacks(u).filter(s=>economyItemCategory(s.id)==="housing").map(s=>({id:s.id,name:items[s.id].name,emoji:items[s.id].emoji,amount:s.amount}));}
+export function getVirtualHouse(userId){
+ const u=state.globalUsers?.[String(userId)];if(!u?.house)return null;
+ const h=u.house,definition=HOUSE_CATALOG[h.type]||HOUSE_CATALOG.cottage;
+ return {ownerId:String(userId),type:h.type,name:String(h.name||definition.name).slice(0,50),emoji:definition.emoji,description:definition.description,createdAt:Number(h.createdAt)||0,visibility:h.visibility==="public"?"public":"private",visitors:[...new Set((h.visitors||[]).map(String))].slice(0,50),accent:/^#[0-9a-f]{6}$/i.test(h.accent||"")?h.accent:"#E8A8D8",wall:/^#[0-9a-f]{6}$/i.test(h.wall||"")?h.wall:"#33263D",floor:["wood","stone","night"].includes(h.floor)?h.floor:"wood",avatar:["fox","cat","owl","star"].includes(h.avatar)?h.avatar:"fox",avatarAccessories:(h.avatarAccessories||[]).filter(id=>economyItemCategory(id)==="avatar"&&count(u,id)>0),layout:(h.layout||[]).filter(x=>x&&Number.isInteger(x.slot)&&x.slot>=0&&x.slot<25&&economyItemCategory(x.id)==="housing").slice(0,25),furniture:houseOwnedFurniture(u),catalog:HOUSE_CATALOG};
+}
+export async function updateVirtualHouse(userId,changes={}){
+ const u=user("dm",String(userId));if(!u.house)return null;const h=u.house;
+ if(changes.name!==undefined)h.name=String(changes.name).replace(/[\\u0000-\\u001f]/g," ").trim().slice(0,50)||HOUSE_CATALOG[h.type]?.name||"Mi casa";
+ if(changes.visibility!==undefined)h.visibility=changes.visibility==="public"?"public":"private";
+ if(changes.accent!==undefined&&/^#[0-9a-f]{6}$/i.test(String(changes.accent)))h.accent=String(changes.accent).toUpperCase();
+ if(changes.wall!==undefined&&/^#[0-9a-f]{6}$/i.test(String(changes.wall)))h.wall=String(changes.wall).toUpperCase();
+ if(changes.floor!==undefined&&["wood","stone","night"].includes(changes.floor))h.floor=changes.floor;
+ if(changes.avatar!==undefined&&["fox","cat","owl","star"].includes(changes.avatar))h.avatar=changes.avatar;
+ if(Array.isArray(changes.layout)){
+  const owned=Object.fromEntries(houseOwnedFurniture(u).map(x=>[x.id,x.amount])),used={},seen=new Set(),next=[];
+  for(const raw of changes.layout.slice(0,25)){const id=String(raw?.id||""),slot=Number(raw?.slot);if(!Number.isInteger(slot)||slot<0||slot>=25||seen.has(slot)||!owned[id]||economyItemCategory(id)!=="housing")continue;used[id]=(used[id]||0)+1;if(used[id]>owned[id])continue;seen.add(slot);next.push({id,slot});}h.layout=next;
+ }
+ if(Array.isArray(changes.avatarAccessories))h.avatarAccessories=[...new Set(changes.avatarAccessories.filter(id=>economyItemCategory(String(id))==="avatar"&&count(u,String(id))>0))].slice(0,3);
+ await save();return getVirtualHouse(userId);
+}
 function rollCondition(u){const lucky=Number(u?.boosts?.luckUntil||0)>Date.now();const r=Math.random();return r<(lucky ? 0.22 : 0.08)?"blessed":r<0.16?"cursed":"normal";}
 function embed(title,description){return new EmbedBuilder().setColor(0xE8A8D8).setTitle(title).setDescription(description).setFooter({text:"Molly • Economía"}).setTimestamp();}
 function row(uid,action,opts){return new ActionRowBuilder().addComponents(opts.map(([v,label])=>new ButtonBuilder().setCustomId("econ:"+uid+":"+action+":"+v).setLabel(label).setStyle(ButtonStyle.Primary)));}
