@@ -482,7 +482,7 @@ export function mountWebPortal(app, client) {
       }
       const owner = await client.users.fetch(userId).catch(() => null);
       return res.json({
-        house: { ...house, visitors: isOwner ? house.visitors : [], furniture: isOwner ? (house.furniture || []) : (house.furniture || []).filter(item => (house.layout || []).some(slot => slot.id === item.id)), avatarItems: isOwner ? (house.avatarItems || []) : [], avatarAccessories: isOwner ? house.avatarAccessories : [], avatarAccessoryDisplay: house.avatarAccessoryDisplay || [] },
+        house: { ...house, visitors: isOwner ? house.visitors : [], furniture: isOwner ? (house.furniture || []) : (house.furniture || []).map(item => ({ ...item, amount: (house.layout || []).filter(slot => slot.id === item.id).length })).filter(item => item.amount > 0), avatarItems: isOwner ? (house.avatarItems || []) : [], avatarAccessories: isOwner ? house.avatarAccessories : [], avatarAccessoryDisplay: house.avatarAccessoryDisplay || [] },
         owner: { id: userId, name: owner?.globalName || owner?.username || "Propietario", avatarUrl: owner ? avatarUrl(owner) : "" },
         isOwner, isInvited, authenticated: Boolean(viewerId)
       });
