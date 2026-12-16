@@ -405,7 +405,7 @@ const JOB_CATALOG={
  relic_restorer:{name:"Restaurador de muebles",emoji:"🪑",category:"crafts",description:"Limpieza, reparación y conservación de muebles y objetos.",pay:225,risk:"Medio"},
  storm_listener:{name:"Operador de emergencias",emoji:"📞",category:"public",description:"Recepción de avisos, registro de incidencias y coordinación de comunicaciones.",pay:315,risk:"Alto"}
 };
-const JOB_CATEGORY_ALIASES={hogar:"home",naturaleza:"home",oficios:"crafts",artesania:"crafts","artesanía":"crafts",servicios:"service",cultura:"service",comercio:"logistics",entregas:"logistics",logistica:"logistics","logística":"logistics",exploracion:"exploration","exploración":"exploration",astral:"exploration"};
+const JOB_CATEGORY_ALIASES={hogar:"home",naturaleza:"home",oficios:"crafts",artesania:"crafts","artesanía":"crafts",servicios:"service",cultura:"service",comercio:"logistics",entregas:"logistics",logistica:"logistics","logística":"logistics",exploracion:"public","exploración":"public",astral:"public"};
 function normalizeJobCategory(value){const key=String(value||"").trim().toLowerCase();return JOB_CATEGORY_ALIASES[key]||key;}
 function workCategoryMenu(userId,category=null){
  const selected=normalizeJobCategory(category),categories=Object.entries(JOB_CATEGORIES);
