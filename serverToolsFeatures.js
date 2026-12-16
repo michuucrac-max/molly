@@ -36,6 +36,7 @@ function countersDashboardRows(guildId,userId,c){
   new ButtonBuilder().setCustomId("molly_st_counter:refresh:"+guildId+":"+userId).setLabel("Actualizar cifras").setStyle(ButtonStyle.Secondary)
  )];
  if(c.counters.length)rows.push(new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_st_counter:unlink:"+guildId+":"+userId).setPlaceholder("Selecciona un contador para desvincularlo").setChannelTypes(ChannelType.GuildText,ChannelType.GuildVoice,ChannelType.GuildForum).setMinValues(1).setMaxValues(1)));
+ rows.push(new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dashboard_return:tools:welcome").setLabel("Volver al dashboard").setStyle(ButtonStyle.Secondary)));
  return rows;
 }
 function countingDashboardEmbed(guild,c){
@@ -47,7 +48,8 @@ function countingDashboardRows(guildId,userId){
   new ActionRowBuilder().addComponents(
    new ButtonBuilder().setCustomId("molly_st_counting:start:"+guildId+":"+userId).setLabel("Cambiar número inicial").setStyle(ButtonStyle.Primary),
    new ButtonBuilder().setCustomId("molly_st_counting:disable:"+guildId+":"+userId).setLabel("Desactivar juego").setStyle(ButtonStyle.Danger)
-  )
+  ),
+  new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dashboard_return:tools:welcome").setLabel("Volver al dashboard").setStyle(ButtonStyle.Secondary))
  ];
 }
 export async function openServerToolsDashboardPanel(interaction,mode="counters"){
