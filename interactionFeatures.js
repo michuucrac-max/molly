@@ -494,8 +494,8 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
    data.marriages[id]={id,a:me,b:target.id,status:"pending",createdAt:Date.now(),guildId:message.guildId||null};
    await save();
    const row=new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("molly_wedding:accept:"+id).setLabel("Aceptar").setStyle(ButtonStyle.Success),
-    new ButtonBuilder().setCustomId("molly_wedding:decline:"+id).setLabel("Rechazar").setStyle(ButtonStyle.Secondary)
+    new ButtonBuilder().setCustomId("molly_wedding:accept:"+id).setLabel("💍 Aceptar").setStyle(ButtonStyle.Success),
+    new ButtonBuilder().setCustomId("molly_wedding:decline:"+id).setLabel("🚫 Rechazar").setStyle(ButtonStyle.Secondary)
    );
    await message.reply({content:"💍 **"+userDisplayName(message.author)+"** envió una propuesta a **"+userDisplayName(target)+"**. Solo esa persona puede responder.",components:[row],allowedMentions:{parse:[]}});
    return true;
@@ -523,7 +523,7 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
  }
  return false;
 }
-function buttons(action,senderId,targetId){return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_interact:"+action+":"+senderId+":"+targetId).setLabel("Responder").setStyle(ButtonStyle.Primary));}
+function buttons(action,senderId,targetId){const controls=[new ButtonBuilder().setCustomId("molly_interact:"+action+":"+senderId+":"+targetId).setLabel(action==="kiss"?"💞 Corresponder":"✨ Responder").setStyle(ButtonStyle.Primary)];if(action==="kiss")controls.push(new ButtonBuilder().setCustomId("molly_interact_decline:"+senderId+":"+targetId).setLabel("🚫 No corresponder").setStyle(ButtonStyle.Secondary));return new ActionRowBuilder().addComponents(controls);}
 export async function handleInteractionFeatures(i){
  if(!i.isChatInputCommand())return false;
  const actionName=i.commandName;
@@ -534,7 +534,7 @@ export async function handleInteractionFeatures(i){
   const target=selfAction?i.user:i.options.getUser("usuario",true);
   if(!selfAction&&(target.bot||target.id===i.user.id)){await i.reply({content:"Menciona a otra persona; no puedes enviarte una interacción a ti mismo ni a un bot.",ephemeral: i.context !== 1});return true;}
   const config=catalog.actions?.[action],urls=(config?.links||[]).filter(validUrl);
-  if(!urls.length){await i.reply({content:"Esta acción todavía no tiene una animación disponible en la biblioteca de GIF.",ephemeral: i.context !== 1});return true;}
+  if(!urls.length){await i.reply({content:"🎞️ Esta acción todavía no tiene una animación disponible en la biblioteca de GIF.",ephemeral: i.context !== 1});return true;}
   // MP4/WebM conversion can take longer than Discord's initial response window.
   // Acknowledge immediately, then edit the deferred response with the finished embed.
   await i.deferReply();
@@ -598,7 +598,7 @@ export async function handleInteractionFeatureButton(i){
   await i.message.delete().catch(()=>i.editReply({content:"Lista cerrada.",embeds:[],components:[]}).catch(()=>{}));
   return true;
  }
- if(i.customId.startsWith("molly_interact:")){
+ if(i.customId.startsWith("molly_interact_decline:")){\n  const [,senderId,targetId]=i.customId.split(":");\n  if(i.user.id!==targetId){await i.reply({content:"🚫 Este botón solo puede usarlo la persona que recibió el beso.",ephemeral:i.context!==1});return true;}\n  await i.update({content:"🚫 **"+userDisplayName(i.user)+"** decidió no corresponder el beso de **"+await fetchDisplayName(i.client,senderId)+"**.",embeds:[],components:[],allowedMentions:{parse:[]}});return true;\n }\n if(i.customId.startsWith("molly_interact:")){
   const [,action,originalId,targetId]=i.customId.split(":");
   if(i.user.id!==targetId){await i.reply({content:"Este botón es para la persona que recibió la interacción.",ephemeral: i.context !== 1});return true;}
   const urls=await getActionGifUrls(i.client,action);
