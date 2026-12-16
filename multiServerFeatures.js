@@ -182,6 +182,7 @@ const isAdmin = interaction => Boolean(
 );
 const makeEmbed = (title, description) => new EmbedBuilder()
   .setColor(0xE8A8D8).setTitle(title).setDescription(description)
+  .setThumbnail("https://molly.go.altare.global/assets/molly-avatar.webp")
   .setFooter({ text: "Molly • Comunidad multi-servidor" });
 const clip = (value, max = 1800) => String(value || "").slice(0, max);
 
