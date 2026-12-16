@@ -2242,7 +2242,9 @@ export function mountWebPortal(app, client) {
     const guild = client.guilds.cache.get(guildId);
     if (!item?.verifiedAt || !guild) return res.status(404).json({ error: "Este servidor no tiene una ficha pública disponible." });
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
-    return res.json({ id: guild.id, name: guild.name, icon: guild.iconURL({ size: 256 }) || "https://cdn.discordapp.com/embed/avatars/" + (Number(guild.id.slice(-1)) % 6) + ".png", discordBanner: guild.bannerURL?.({ size: 1024, extension: "png" }) || null, memberCount: guild.memberCount, description: item.description || "", invite: item.invite || "", website: item.website || "", banner: item.banner || item.bannerUrl || item.bannerURL || "", bannerType: mediaKind(item.banner || item.bannerUrl || item.bannerURL || ""), tags: item.tags || [], category: item.category || "community", language: item.language || "es", bumpCount: Math.max(0,Number(item.bumpCount)||0), lastBumpAt: item.lastBumpAt || null, verifiedAt: item.verifiedAt || null });
+    const thumbnail = guild.iconURL({ size: 256 }) || "https://cdn.discordapp.com/embed/avatars/" + (Number(guild.id.slice(-1)) % 6) + ".png";
+    const banner = item.banner || item.bannerUrl || item.bannerURL || guild.bannerURL?.({ size: 1024, extension: "png" }) || "";
+    return res.json({ id: guild.id, name: guild.name, thumbnail, icon: thumbnail, discordBanner: guild.bannerURL?.({ size: 1024, extension: "png" }) || null, memberCount: guild.memberCount, description: item.description || "", invite: item.invite || "", website: item.website || "", banner, bannerType: mediaKind(banner), tags: item.tags || [], category: item.category || "community", language: item.language || "es", bumpCount: Math.max(0,Number(item.bumpCount)||0), lastBumpAt: item.lastBumpAt || null, verifiedAt: item.verifiedAt || null });
   });
 
   app.get("/api/servers", async (_req, res) => {
@@ -2251,10 +2253,14 @@ export function mountWebPortal(app, client) {
     const servers = Object.values(directory.servers).filter(item => item.verifiedAt && client.guilds.cache.has(item.guildId)).map(item => {
       const guild = client.guilds.cache.get(item.guildId);
       return {
-        id: guild.id, name: guild.name, icon: guild.iconURL({ size: 128 }) || "https://cdn.discordapp.com/embed/avatars/" + (Number(guild.id.slice(-1)) % 6) + ".png",
+        id: guild.id, name: guild.name,
+        thumbnail: guild.iconURL({ size: 128 }) || "https://cdn.discordapp.com/embed/avatars/" + (Number(guild.id.slice(-1)) % 6) + ".png",
+        icon: guild.iconURL({ size: 128 }) || "https://cdn.discordapp.com/embed/avatars/" + (Number(guild.id.slice(-1)) % 6) + ".png",
         memberCount: guild.memberCount, description: item.description,
         invite: item.invite, tags: item.tags, category: item.category || "community", language: item.language || "es", website: item.website,
-        banner: item.banner || item.bannerUrl || item.bannerURL || "", bannerType: mediaKind(item.banner || item.bannerUrl || item.bannerURL || ""), bumpCount: Math.max(0,Number(item.bumpCount)||0), lastBumpAt: item.lastBumpAt || null, verifiedAt: item.verifiedAt || null
+        banner: item.banner || item.bannerUrl || item.bannerURL || guild.bannerURL?.({ size: 1024, extension: "png" }) || "",
+        bannerType: mediaKind(item.banner || item.bannerUrl || item.bannerURL || guild.bannerURL?.({ size: 1024, extension: "png" }) || ""),
+        bumpCount: Math.max(0,Number(item.bumpCount)||0), lastBumpAt: item.lastBumpAt || null, verifiedAt: item.verifiedAt || null
       };
     });
     servers.sort((a, b) => Number(b.lastBumpAt || 0) - Number(a.lastBumpAt || 0));
@@ -2266,7 +2272,9 @@ export function mountWebPortal(app, client) {
     const directory = await loadBotDirectory();
     const bots = Object.values(directory.bots).filter(item => item?.verifiedAt).map(item => ({
       id: item.applicationId, name: item.name, description: item.description || "",
-      invite: item.invite || "", website: item.website || "", avatar: item.avatar || "", banner: item.banner || "",
+      invite: item.invite || "", website: item.website || "",
+      thumbnail: item.thumbnail || item.avatar || "", avatar: item.thumbnail || item.avatar || "",
+      banner: item.banner || "",
       registeredAt: item.verifiedAt
     }));
     bots.sort((a,b) => Number(b.registeredAt || 0) - Number(a.registeredAt || 0));
@@ -2282,13 +2290,15 @@ export function mountWebPortal(app, client) {
     const description = safeMultilineText(req.body?.description, 500);
     const invite = safeText(req.body?.invite, 250);
     const website = safeText(req.body?.website, 250);
-    const avatar = safeText(req.body?.avatar, 500);
+    // Miniatura cuadrada y banner panorámico: nunca se intercambian.
+    // avatar se acepta como alias para conservar publicaciones anteriores.
+    const thumbnail = safeText(req.body?.thumbnail ?? req.body?.avatar, 500);
     const banner = safeText(req.body?.banner, 500);
     if (!snowflake(applicationId)) return res.status(400).json({ error: "Ingresá un ID de aplicación de Discord válido." });
     if (!/^[a-f0-9]{64}$/.test(publicKey)) return res.status(400).json({ error: "La clave pública debe contener exactamente 64 caracteres hexadecimales." });
     if (!name) return res.status(400).json({ error: "El nombre del bot es obligatorio." });
     if (invite && !validHttps(invite)) return res.status(400).json({ error: "El enlace de invitación debe usar HTTPS." });
-    if (!validHttps(website) || !validHttps(avatar) || !validHttps(banner)) return res.status(400).json({ error: "Los enlaces deben utilizar HTTPS." });
+    if (!validHttps(website) || !validHttps(thumbnail) || !validHttps(banner)) return res.status(400).json({ error: "Los enlaces deben utilizar HTTPS." });
     const directory = await loadBotDirectory();
     const current = directory.bots[applicationId];
     if (current?.verifiedAt && String(current.registeredBy) !== userId) return res.status(409).json({ error: "Este bot ya está publicado por otra cuenta." });
@@ -2297,7 +2307,7 @@ export function mountWebPortal(app, client) {
     const userBot = Object.values(directory.bots).find(item => item?.verifiedAt && String(item.registeredBy) === userId && String(item.applicationId) !== applicationId);
     if (userBot) return res.status(409).json({ error: "Cada cuenta puede publicar un solo bot en Molly Bots." });
     directory.bots[applicationId] = {
-      ...(current || {}), applicationId, publicKey, name, description, invite, website, avatar, banner,
+      ...(current || {}), applicationId, publicKey, name, description, invite, website, thumbnail, avatar: thumbnail, banner,
       registeredBy: current?.registeredBy || userId, verifiedAt: current?.verifiedAt || Date.now()
     };
     await saveBotDirectory();
