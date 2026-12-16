@@ -369,10 +369,10 @@ const ECONOMY_ART={
 };
 function economyArtFor(title,description){
  const value=(String(title||"")+" "+String(description||"")).toLocaleLowerCase("es");
- if(/casa|vivienda|hogar|habitaci[oó]n|espacio virtual/.test(value))return ECONOMY_ART.home;
+ if(/casa|vivienda|hogar|habitaci[oó]n|espacio virtual|tu espacio/.test(value))return ECONOMY_ART.home;
  if(/trabajo|turno|empleo|laboral|jornada/.test(value))return ECONOMY_ART.work;
  if(/pesca|pesc|pez|peces|oc[eé]ano|marino/.test(value))return ECONOMY_ART.fishing;
- if(/miner[ií]a|mineral|cristal|gema|mina|piedra/.test(value))return ECONOMY_ART.mining;
+ if(/miner[ií]a|mineral|cristal|gema|mina|piedra|herramienta|colecci[oó]n/.test(value))return ECONOMY_ART.mining;
  if(/recetario|fabricaci[oó]n|artesan[ií]a|confecci[oó]n|materiales/.test(value))return ECONOMY_ART.crafting;
  if(/tienda|compra|venta|mercado|banco|saldo|bolsa|inventario|vendedor|colecci[oó]n|consumible/.test(value))return ECONOMY_ART.market;
  return ECONOMY_ART.space;
