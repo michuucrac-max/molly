@@ -16,8 +16,9 @@ for (const [pageName, page] of [["Molly Servers", serversPage], ["Molly Bots", b
   for (const asset of ["seasonal.css", "site-effects.js", "seasonal.js", "global-nav.js"]) {
     assert.ok(page.includes("/" + asset + "?v=" + pkg.version), pageName + " debe usar la versión actual para " + asset + ".");
   }
-  const staleAsset = page.match(/(?:href|src)="\/(?:seasonal\.css|site-effects\.js|seasonal\.js|global-nav\.js)\?v=(?![^"]*")([^"]+)"/);
-  assert.equal(staleAsset, null, pageName + " no debe conservar recursos de versiones anteriores.");
+  const assetRefs = [...page.matchAll(/(?:href|src)="\\/(?:seasonal\\.css|site-effects\\.js|seasonal\\.js|global-nav\\.js)\\?v=([^"]+)"/g)];
+  assert.equal(assetRefs.length, 4, pageName + " debe declarar los cuatro recursos visuales versionados.");
+  for (const assetRef of assetRefs) assert.equal(assetRef[1], pkg.version, pageName + " no debe conservar recursos de versiones anteriores.");
 }
 assert.ok(portal.includes("WEB_PUBLIC_DIR"), "El servidor debe servir los recursos desde web/public.");
 assert.ok(!fs.existsSync("public"), "La carpeta public/ antigua no debe permanecer en la raíz.");
