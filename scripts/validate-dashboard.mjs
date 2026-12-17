@@ -15,11 +15,11 @@ const botsPage = fs.readFileSync("web/public/bots.html", "utf8");
 const publicHtmlFiles = fs.readdirSync("web/public").filter(name => name.endsWith(".html"));
 for (const filename of publicHtmlFiles) {
   const html = fs.readFileSync("web/public/" + filename, "utf8");
-  const assetVersions = [...html.matchAll(/(?:src|href)="\\/[^"]+\\.(?:css|js)\\?v=([^"]+)"/g)].map(match => match[1]);
+  const assetVersions = [...html.matchAll(/(?:src|href)="[^"]+\.(?:css|js)\?v=([^"]+)"/g)].map(match => match[1]);
   assert.equal(new Set(assetVersions).size, Math.min(assetVersions.length, 1), filename + " no debe mezclar versiones distintas de CSS y JavaScript.");
 }
 for (const [pageName, page] of [["Molly Servers", serversPage], ["Molly Bots", botsPage]]) {
-  const pageVersions = [...page.matchAll(/(?:src|href)="\\/[^"]+\\.(?:css|js)\\?v=([^"]+)"/g)].map(match => match[1]);
+  const pageVersions = [...page.matchAll(/(?:src|href)="[^"]+\.(?:css|js)\?v=([^"]+)"/g)].map(match => match[1]);
   assert.ok(pageVersions.length > 0, pageName + " debe declarar recursos versionados.");
   assert.equal(new Set(pageVersions).size, 1, pageName + " no debe mezclar cachés de CSS y JavaScript de versiones distintas.");
   const assetVersion = pageVersions[0];
