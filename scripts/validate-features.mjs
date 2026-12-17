@@ -31,7 +31,7 @@ assert.ok(embedRows.includes('"action:add_button"') && embedRows.includes('"acti
 assert.ok(!embedRows.includes('setLabel("Añadir botón")') && !embedRows.includes('setLabel("Guardar plantilla")') && !embedRows.includes('setLabel("Cargar plantilla")'), "Button and template actions must not remain as separate editor buttons.");
 assert.ok(community.includes('"name":"embed","description":"Abre el creador interactivo de embeds en este canal.","default_member_permissions":"8192"}'), "The /embed Slash command must have no message ID or channel options.");
 assert.ok(!logic.includes('interaction.options.getString("message_id")') && !logic.includes('interaction.options.getChannel("channel")'), "The embed command must not read removed ID/channel options.");
-assert.ok(helpPage.includes("El comando abre el editor directamente en el canal actual"), "Public help must describe the direct /embed flow.");
+assert.ok(helpPage.includes("se registra sin opciones de ID o canal y abre el editor directamente en el canal actual"), "Public help must describe the direct /embed flow and its no-options schema.");
 assert.ok(helpPage.includes("<strong>Agregar botón</strong>") && helpPage.includes("<strong>Guardar plantilla</strong>") && helpPage.includes("<strong>Cargar plantilla</strong>"), "Public help must document the dropdown actions.");
 assert.ok(logic.includes("export async function handleEmbedModalSubmit()"), "Legacy modal dispatch must remain harmless while the editor uses chat input.");
 assert.ok(logic.includes("const value = await collectDashboardText("), "Editing embed fields must collect normal Discord channel messages so user/channel mentions autocomplete.");
