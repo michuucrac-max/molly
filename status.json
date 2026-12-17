@@ -1,5 +1,5 @@
 {
-  "version": 12,
+  "version": 13,
   "language": "es",
   "interval": 15000,
   "statuses": [
@@ -7,67 +7,7 @@
       "status": "online",
       "type": "Custom",
       "name": "custom",
-      "text": "SYS // Gateway conectado · eventos activos"
-    },
-    {
-      "status": "online",
-      "type": "Watching",
-      "text": "cola de interacciones y comandos"
-    },
-    {
-      "status": "online",
-      "type": "Custom",
-      "name": "custom",
-      "text": "DB // PostgreSQL · persistencia de datos"
-    },
-    {
-      "status": "online",
-      "type": "Listening",
-      "text": "heartbeat del WebSocket"
-    },
-    {
-      "status": "online",
-      "type": "Custom",
-      "name": "custom",
-      "text": "ROUTER // Slash · prefijo · contexto"
-    },
-    {
-      "status": "online",
-      "type": "Playing",
-      "text": "con eventos de Discord"
-    },
-    {
-      "status": "online",
-      "type": "Custom",
-      "name": "custom",
-      "text": "SECURITY // permisos · roles · jerarquía"
-    },
-    {
-      "status": "online",
-      "type": "Watching",
-      "text": "módulos de comunidad y moderación"
-    },
-    {
-      "status": "online",
-      "type": "Custom",
-      "name": "custom",
-      "text": "RUNTIME // Node.js 22 · discord.js 14"
-    },
-    {
-      "status": "online",
-      "type": "Listening",
-      "text": "eventos del Gateway y heartbeat"
-    },
-    {
-      "status": "online",
-      "type": "Custom",
-      "name": "custom",
-      "text": "HELP // /help · /dashboard · /invite"
-    },
-    {
-      "status": "online",
-      "type": "Watching",
-      "text": "{servers} servidores · {members} miembros"
+      "text": "💬 Usa /help para ver todos los comandos"
     }
   ]
 }

@@ -1,8 +1,8 @@
 # Molly
 
-**Versión actual: 0.44.9**
+**Versión actual: 0.44.10**
 
-**Novedades 0.44.9:** la presencia alterna entre estados técnicos y globos de texto personalizados de Discord mediante `ActivityType.Custom`. La rotación cambia cada 15 segundos y conserva la actividad Transmitiendo configurada con `MOLLY_STREAM_URL`.
+**Novedades 0.44.10:** la presencia queda reducida a un globo personalizado que invita a usar `/help` y una única actividad Transmitiendo tomada de `MOLLY_STREAM_URL` (YouTube). La rotación alterna entre ambas cada 15 segundos.
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz, las descripciones, las opciones visibles y la documentación están en español. Los identificadores de todos los comandos y subcomandos se mantienen en inglés. Los comandos personales están disponibles con el prefijo configurable del servidor (por defecto `m;`), con `molly <comando>` o mencionando al bot; Las interacciones se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con `/tts info`, `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`, o con `m;tts` y sus subcomandos. Se conservan los comandos con prefijo como compatibilidad. Se conservan alias anteriores en español para mantener compatibilidad, pero los nombres principales documentados son los ingleses.
 
@@ -142,7 +142,7 @@ Variables disponibles: `{user}`, `{username}`, `{reason}`, `{server}`, `{avatar}
 
 ## Presencia automática
 
-Molly rota su presencia cada 15 segundos entre actividades de Discord (Jugando, Escuchando y Mirando) y estados personalizados tipo globo de texto. Los globos usan `ActivityType.Custom` y publican el contenido en `state`; Discord oculta el campo `name` de esa actividad. Los mensajes alternan textos técnicos como `SYS // Gateway conectado`, `DB // PostgreSQL`, `ROUTER // Slash · prefijo · contexto` y accesos útiles como `/help`. Para que la actividad Transmitiendo aparezca como tal, configura `MOLLY_STREAM_URL` con una URL compatible de Twitch o YouTube; la rotación añade ese tramo sin sustituir los estados personalizados.
+Molly alterna cada 15 segundos entre dos únicas presencias: un globo personalizado `💬 Usa /help para ver todos los comandos` y la actividad **Transmitiendo** con el enlace de YouTube configurado en `MOLLY_STREAM_URL`. El globo utiliza `ActivityType.Custom` y envía el texto en `state`; Discord oculta el campo `name` de esa actividad. Si `MOLLY_STREAM_URL` no contiene una URL HTTPS admitida de YouTube o Twitch, la actividad Transmitiendo no se añade.
 
 ## Interfaz web
 

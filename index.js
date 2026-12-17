@@ -101,7 +101,7 @@ import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServe
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-custom-presence-0.44.9-2026-12-17";
+const BUILD_MARKER = "molly-help-bubble-youtube-stream-0.44.10-2026-12-17";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set([...interactionSlashCommands, ...ttsSlashCommands].map(command => String(command.name).toLowerCase()).concat("afk-embed"));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -137,12 +137,12 @@ async function loadStatus() {
     try {
         if (!fs.existsSync(STATUS_PATH)) {
             console.warn("[MOLLY] No existe status.json.");
-            return { version: 12, language: "es", interval: 15000, statuses: [] };
+            return { version: 13, language: "es", interval: 15000, statuses: [] };
         }
         const data = JSON.parse(fs.readFileSync(STATUS_PATH, "utf8"));
         if (!Array.isArray(data.statuses)) throw new Error("status.json no contiene una lista válida de estados.");
         const stored = isDatabaseReady() ? await getStoredJson("status.json", null) : null;
-        if (stored && Number(stored.version) >= 12 && stored.language === "es" && Array.isArray(stored.statuses)) {
+        if (stored && Number(stored.version) >= 13 && stored.language === "es" && Array.isArray(stored.statuses)) {
             return stored;
         }
         if (isDatabaseReady()) {
@@ -152,7 +152,7 @@ async function loadStatus() {
         return data;
     } catch (error) {
         console.error("[MOLLY] Error leyendo status.json:", error.message);
-        return { version: 12, language: "es", interval: 15000, statuses: [] };
+        return { version: 13, language: "es", interval: 15000, statuses: [] };
     }
 }
 

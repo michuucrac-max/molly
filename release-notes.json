@@ -1,4 +1,8 @@
 {
+  "0.44.10": {
+    "title": "Globo de ayuda y transmisión de YouTube",
+    "description": "• La rotación se reduce a un único globo personalizado: «💬 Usa /help para ver todos los comandos».\\n• Se conserva una sola actividad adicional: Transmitiendo, utilizando la URL definida en MOLLY_STREAM_URL.\\n• Ambas presencias se alternan cada 15 segundos.\\n• El catálogo sube a versión 13 para sustituir en PostgreSQL los estados anteriores y evitar que vuelvan a cargarse."
+  },
   "0.44.9": {
     "title": "Presencia técnica y globos de texto personalizados",
     "description": "• Se reemplazan los estados poéticos por mensajes técnicos y directos sobre Gateway, WebSocket, PostgreSQL, router de comandos, seguridad y runtime.\\n• Se incorporan actividades personalizadas de Discord con ActivityType.Custom: el texto se envía en state para mostrarse como globo de estado; name se mantiene como campo requerido por la actividad.\\n• La rotación pasa a 15 segundos. MOLLY_STREAM_URL conserva su función para intercalar el estado Transmitiendo.\\n• El catálogo de presencia sube a versión 12 para sustituir también los estados anteriores guardados en PostgreSQL."
