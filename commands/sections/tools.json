@@ -28,7 +28,11 @@
       "counter",
       "counting",
       "upload-file",
-      "placeholders"
+      "placeholders",
+      "tools",
+      "prefix",
+      "autoreact",
+      "set"
     ],
     "personalModules": []
   }
