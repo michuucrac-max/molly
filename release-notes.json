@@ -1,4 +1,8 @@
 {
+  "0.44.9": {
+    "title": "Presencia técnica y globos de texto personalizados",
+    "description": "• Se reemplazan los estados poéticos por mensajes técnicos y directos sobre Gateway, WebSocket, PostgreSQL, router de comandos, seguridad y runtime.\\n• Se incorporan actividades personalizadas de Discord con ActivityType.Custom: el texto se envía en state para mostrarse como globo de estado; name se mantiene como campo requerido por la actividad.\\n• La rotación pasa a 15 segundos. MOLLY_STREAM_URL conserva su función para intercalar el estado Transmitiendo.\\n• El catálogo de presencia sube a versión 12 para sustituir también los estados anteriores guardados en PostgreSQL."
+  },
   "0.44.8": {
     "title": "Prefijo directo, AFK sin salida y selección variada de GIF",
     "description": "• Se consolida el uso de «molly <comando>» y de la mención directa del bot para comandos personales.\\n• AFK, volver y las interacciones sociales quedan excluidos del botón automático «Salir».\\n• La selección de GIF evita las dos animaciones previas de la misma categoría cuando hay alternativas; con dos animaciones, alterna entre ambas.\\n• README, catálogo de comandos y manual web documentan los formatos de invocación."

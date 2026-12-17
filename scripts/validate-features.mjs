@@ -2,6 +2,7 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 
 const index = fs.readFileSync("index.js", "utf8");
+const statusConfig = JSON.parse(fs.readFileSync("status.json", "utf8"));
 const economy = fs.readFileSync("economyFeatures.js", "utf8");
 const community = fs.readFileSync("communityFeatures.js", "utf8");
 const avatar = fs.readFileSync("avatarFeatures.js", "utf8");
@@ -124,4 +125,12 @@ const bank = economy.match(/const jobChallenges=\{([\s\S]*?)\n\};/);
 assert.ok(bank, "Job challenge bank must exist.");
 const keys = [...bank[1].matchAll(/^ ([a-z][a-z0-9_]*):\[/gm)].map(match => match[1]);
 assert.equal(keys.length, new Set(keys).size, "Job challenge bank must not contain duplicate object keys.");
-console.log("Avatar, prefix exits, TTS parsing, chat-based embed editing, image-free configuration panels, dashboard routing/categories, asset-free economy embeds and job-specific work checks passed.");
+assert.equal(statusConfig.version, 12, "The new status catalogue version must replace older persisted rotations.");
+assert.equal(statusConfig.interval, 15000, "Presence rotation must run every 15 seconds.");
+assert.ok(statusConfig.statuses.some(status => status.type === "Custom" && status.text && status.name === "custom"), "The rotation must include Discord custom text bubbles.");
+assert.ok(statusConfig.statuses.some(status => status.type !== "Custom"), "The rotation must retain normal Discord activities.");
+assert.ok(index.includes("activityType === ActivityType.Custom") && index.includes("type: ActivityType.Custom") && index.includes("state: text"), "Custom presence must send its visible text through the Discord state property.");
+assert.ok(index.includes('Number(stored.version) >= 12'), "The DB loader must migrate old stored presence catalogues.");
+assert.ok(index.includes("MOLLY_STREAM_URL"), "Custom status support must preserve configured streaming presence.");
+
+console.log("Feature regressions and custom Discord presence checks passed.");

@@ -1,67 +1,73 @@
 {
-  "version": 11,
+  "version": 12,
   "language": "es",
-  "interval": 60000,
+  "interval": 15000,
   "statuses": [
     {
       "status": "online",
-      "type": "Watching",
-      "text": "las rutas que vuelven a aparecer"
-    },
-    {
-      "status": "idle",
-      "type": "Listening",
-      "text": "el eco de una voz distante"
+      "type": "Custom",
+      "name": "custom",
+      "text": "SYS // Gateway conectado · eventos activos"
     },
     {
       "status": "online",
       "type": "Watching",
-      "text": "las marcas que deja la marea"
+      "text": "cola de interacciones y comandos"
     },
     {
-      "status": "dnd",
+      "status": "online",
+      "type": "Custom",
+      "name": "custom",
+      "text": "DB // PostgreSQL · persistencia de datos"
+    },
+    {
+      "status": "online",
       "type": "Listening",
-      "text": "el silencio entre dos señales"
+      "text": "heartbeat del WebSocket"
+    },
+    {
+      "status": "online",
+      "type": "Custom",
+      "name": "custom",
+      "text": "ROUTER // Slash · prefijo · contexto"
+    },
+    {
+      "status": "online",
+      "type": "Playing",
+      "text": "con eventos de Discord"
+    },
+    {
+      "status": "online",
+      "type": "Custom",
+      "name": "custom",
+      "text": "SECURITY // permisos · roles · jerarquía"
     },
     {
       "status": "online",
       "type": "Watching",
-      "text": "los mapas que la noche revela"
+      "text": "módulos de comunidad y moderación"
     },
     {
-      "status": "idle",
+      "status": "online",
+      "type": "Custom",
+      "name": "custom",
+      "text": "RUNTIME // Node.js 22 · discord.js 14"
+    },
+    {
+      "status": "online",
       "type": "Listening",
-      "text": "una melodía sin nombre"
+      "text": "eventos del Gateway y heartbeat"
+    },
+    {
+      "status": "online",
+      "type": "Custom",
+      "name": "custom",
+      "text": "HELP // /help · /dashboard · /invite"
     },
     {
       "status": "online",
       "type": "Watching",
-      "text": "el cielo cambiar de forma"
-    },
-    {
-      "status": "dnd",
-      "type": "Watching",
-      "text": "las señales que regresan con la luna"
-    },
-    {
-      "status": "idle",
-      "type": "Listening",
-      "text": "el murmullo de páginas antiguas"
-    },
-    {
-      "status": "online",
-      "type": "Watching",
-      "text": "un horizonte que no figura en los mapas"
-    },
-    {
-      "status": "idle",
-      "type": "Listening",
-      "text": "el eco de pasos muy lejanos"
-    },
-    {
-      "status": "online",
-      "type": "Watching",
-      "text": "las huellas que el tiempo no borró"
+      "text": "{servers} servidores · {members} miembros"
     }
   ]
 }
