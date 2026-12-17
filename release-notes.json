@@ -1,4 +1,8 @@
 {
+  "0.43.98": {
+    "title": "Creador de embeds simplificado",
+    "description": "• /embed abre directamente el creador en el canal actual, sin solicitar un ID de mensaje ni un canal de destino.\\n• El menú desplegable reúne los campos del embed y las acciones Agregar botón, Guardar plantilla y Cargar plantilla.\\n• Los campos de texto siguen recogiéndose en el canal para conservar el autocompletado de menciones. Los embeds publicados se editan desde su propio botón de administración."
+  },
   "0.43.97": {
     "title": "Organización modular del repositorio",
     "description": "• Cada sección de comandos tiene su propio JSON; el registro central valida y carga las rutas del dashboard y los comandos independientes.\\n• El portal se agrupa en web/: servidor Express y OAuth2 en web/portal.js, interfaz y recursos en web/public/.\\n• Se añaden separadores de código y documentación para localizar cada módulo sin mezclar la lógica de sus controladores."

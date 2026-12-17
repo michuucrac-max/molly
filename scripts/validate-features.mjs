@@ -7,6 +7,7 @@ const community = fs.readFileSync("communityFeatures.js", "utf8");
 const avatar = fs.readFileSync("avatarFeatures.js", "utf8");
 const logic = fs.readFileSync("logic.js", "utf8");
 const socialSection = fs.readFileSync("commands/sections/social.json", "utf8");
+const helpPage = fs.readFileSync("web/public/help.html", "utf8");
 
 assert.ok(index.includes("payload instanceof EmbedBuilder"), "Prefix wrapper must normalize EmbedBuilder replies before adding controls.");
 assert.ok(index.includes("label.startsWith(action)"), "Prefix wrapper must recognize an existing Cerrar/Salir action and avoid duplicate exit buttons.");
@@ -23,6 +24,15 @@ assert.ok(avatar.includes('.setName("user")'), "Avatar slash command must accept
 assert.ok(avatar.includes('["avatar", "pfp"]'), "Prefix avatar command must support its documented name and alias.");
 assert.ok(!logic.includes("ModalBuilder") && !logic.includes("TextInputBuilder") && !logic.includes("molly_embed_modal:"), "Embed editor must not use modal text fields.");
 assert.ok(logic.includes("function embedBuilderRows(userId, selectedField = \"title\", draft = {})"), "Embed editor must keep its clickable select-menu and button layout.");
+const embedRowsStart = logic.indexOf("function embedBuilderRows(");
+const embedRowsEnd = logic.indexOf("const DEFAULT_AFK_EMBED", embedRowsStart);
+const embedRows = logic.slice(embedRowsStart, embedRowsEnd);
+assert.ok(embedRows.includes('"action:add_button"') && embedRows.includes('"action:save_template"') && embedRows.includes('"action:load_template"'), "Embed dropdown must contain button and template actions.");
+assert.ok(!embedRows.includes('setLabel("Añadir botón")') && !embedRows.includes('setLabel("Guardar plantilla")') && !embedRows.includes('setLabel("Cargar plantilla")'), "Button and template actions must not remain as separate editor buttons.");
+assert.ok(community.includes('"name":"embed","description":"Abre el creador interactivo de embeds en este canal.","default_member_permissions":"8192"}'), "The /embed Slash command must have no message ID or channel options.");
+assert.ok(!logic.includes('interaction.options.getString("message_id")') && !logic.includes('interaction.options.getChannel("channel")'), "The embed command must not read removed ID/channel options.");
+assert.ok(helpPage.includes("El comando abre el editor directamente en el canal actual"), "Public help must describe the direct /embed flow.");
+assert.ok(helpPage.includes("<strong>Agregar botón</strong>") && helpPage.includes("<strong>Guardar plantilla</strong>") && helpPage.includes("<strong>Cargar plantilla</strong>"), "Public help must document the dropdown actions.");
 assert.ok(logic.includes("export async function handleEmbedModalSubmit()"), "Legacy modal dispatch must remain harmless while the editor uses chat input.");
 assert.ok(logic.includes("const value = await collectDashboardText("), "Editing embed fields must collect normal Discord channel messages so user/channel mentions autocomplete.");
 assert.ok(logic.includes('collectDashboardText(interaction, "Escribe el nombre de la plantilla que quieres guardar."'), "Saving a template must use the prior chat-based flow.");
