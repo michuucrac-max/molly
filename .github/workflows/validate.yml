@@ -21,6 +21,8 @@ jobs:
         run: npm run check:commands
       - name: Check feature regressions
         run: npm run check:features
+      - name: Check interaction GIF variety
+        run: npm run check:interactions
       - name: Check JavaScript files
         run: |
           for file in *.js web/*.js commands/*.js; do

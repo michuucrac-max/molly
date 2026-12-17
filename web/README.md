@@ -17,3 +17,9 @@ La aplicación web está aislada en esta carpeta.
 - Los módulos del bot y sus controladores permanecen fuera de `web/`, por lo que editar la presentación web no modifica la lógica de Discord.
 
 Ejecuta `npm run check:dashboard` y `npm run check:commands` antes de publicar cambios.
+
+## Comandos y medios de interacción
+
+El bot admite el prefijo configurable (por defecto `m;`), la forma textual `molly <comando>` y la mención directa de Molly seguida del comando. AFK, volver y las interacciones sociales no reciben el botón automático `Salir`.
+
+La selección de GIF se realiza por categoría y evita reutilizar las dos animaciones más recientes mientras exista una alternativa. Si solo hay dos GIF, alterna; si solo hay uno, la repetición es necesaria. El mismo selector se usa desde prefijo, Slash y botones de respuesta.

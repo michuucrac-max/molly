@@ -1,4 +1,8 @@
 {
+  "0.44.8": {
+    "title": "Prefijo directo, AFK sin salida y selección variada de GIF",
+    "description": "• Se consolida el uso de «molly <comando>» y de la mención directa del bot para comandos personales.\\n• AFK, volver y las interacciones sociales quedan excluidos del botón automático «Salir».\\n• La selección de GIF evita las dos animaciones previas de la misma categoría cuando hay alternativas; con dos animaciones, alterna entre ambas.\\n• README, catálogo de comandos y manual web documentan los formatos de invocación."
+  },
   "0.44.7": {
     "title": "Invocación directa de Molly y respuestas sin botón de salida",
     "description": "• Se elimina el botón automático «Salir» de las respuestas de interacciones sociales y de los comandos AFK/volver.\\n• Además del prefijo configurable del servidor, los comandos personales aceptan «molly <comando>» y la mención directa del bot, por ejemplo «molly afk [motivo]», «molly hug @usuario» o «molly abrazar @usuario».\\n• Se actualizan README, guía de comandos y documentación de módulos con los formatos de invocación."

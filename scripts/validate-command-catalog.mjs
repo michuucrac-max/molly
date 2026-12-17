@@ -28,5 +28,10 @@ for (const section of COMMAND_SECTIONS) {
 }
 assert.ok(fs.existsSync("web/portal.js") && fs.existsSync("web/public/index.html"), "El portal debe estar aislado dentro de web/.");
 assert.ok(!fs.existsSync("webPortal.js") && !fs.existsSync("public"), "No deben quedar las ubicaciones antiguas del portal.");
-assert.equal(pkg.version, "0.44.6", "La estructura nueva debe estar registrada en la versión actual.");
+assert.equal(pkg.version, "0.44.8", "La estructura nueva debe estar registrada en la versión actual.");
+const router = fs.readFileSync("index.js", "utf8");
+assert.ok(router.includes("function resolveMollyPrefix(message)"), "Debe existir el resolver de prefijos de Molly.");
+assert.ok(router.includes('raw.match(/^molly\\s*/i)'), "Debe aceptar «molly <comando>».");
+assert.ok(router.includes('"afk", "back", "backafk", "volver"'), "AFK y volver deben excluirse del botón automático Salir.");
+assert.ok(router.includes('"interactions", "interaction", "interacciones"'), "Las estadísticas de interacción deben excluirse del botón automático Salir.");
 console.log("Catálogo JSON, controladores de sección y aislamiento del portal web validados para Molly " + pkg.version);

@@ -10,6 +10,7 @@ import os from "node:os";
 import ffmpegPath from "ffmpeg-static";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { registerInteraction, getProfile } from "./logic.js";
+import { pickNonRepeatingGif } from "./interactionGifPicker.js";
 
 const FILE=path.resolve("./interaction-data.json");
 const CATALOG=path.resolve("./interaction-links.json");
@@ -297,7 +298,6 @@ const rollCommand = new SlashCommandBuilder()
  .setIntegrationTypes(0, 1).setContexts(0, 1, 2)
  .addIntegerOption(option=>option.setName("caras").setDescription("Cantidad de caras, entre 2 y 1.000.").setMinValue(2).setMaxValue(1000).setRequired(false));
 export const interactionSlashCommands=[...actionSlashCommands,interactionsCommand.toJSON(),marriage.toJSON(),rollCommand.toJSON()];
-function pick(list){return list[Math.floor(Math.random()*list.length)];}
 function validUrl(value){try{const u=new URL(value);return u.protocol==="https:";}catch{return false;}}
 function mediaExtension(rawUrl){
  try{return new URL(rawUrl).pathname.split(".").pop().toLowerCase();}catch{return "";}
@@ -459,7 +459,7 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
    await message.reply("Esta acción todavía no tiene una animación disponible en la biblioteca de GIF. Molly revisó el historial; puedes añadir un GIF a esta categoría del canal de la biblioteca.").catch(()=>{});
    return true;
   }
-  const selectedUrl = pick(urls);
+  const selectedUrl = pickNonRepeatingGif(action, urls);
   const media = await prepareInteractionMedia(selectedUrl).catch(error=>{
    console.warn("[MOLLY][GIF] No se pudo convertir la animación; se publicará el enlace original:",error.message);
    return null;
@@ -543,7 +543,7 @@ export async function handleInteractionFeatures(i){
   // MP4/WebM conversion can take longer than Discord's initial response window.
   // Acknowledge immediately, then edit the deferred response with the finished embed.
   await i.deferReply();
-  const media=await prepareInteractionMedia(pick(urls)).catch(error=>{console.error("[MOLLY][GIF] No se pudo preparar la animación:",error.message);return null;});
+  const media=await prepareInteractionMedia(pickNonRepeatingGif(action, urls)).catch(error=>{console.error("[MOLLY][GIF] No se pudo preparar la animación:",error.message);return null;});
   if(!media){await i.editReply({content:"No pude preparar esta animación para mostrarla en el observatorio. Inténtalo con otro GIF."});return true;}
   registerInteraction(i.user.id,action,target.id,{countGif:true});
   const sender=profile(i.user.id),receiver=profile(target.id);
@@ -615,7 +615,7 @@ export async function handleInteractionFeatureButton(i){
   if(!urls.length){await i.reply({content:"No hay GIF disponibles para esta acción. Molly revisó el historial de la biblioteca.",ephemeral: i.context !== 1});return true;}
   // Acknowledge before converting the media so Discord does not expire the button interaction.
   await i.deferReply();
-  const media=await prepareInteractionMedia(pick(urls)).catch(error=>{console.error("[MOLLY][GIF] No se pudo preparar la respuesta:",error.message);return null;});
+  const media=await prepareInteractionMedia(pickNonRepeatingGif(action, urls)).catch(error=>{console.error("[MOLLY][GIF] No se pudo preparar la respuesta:",error.message);return null;});
   if(!media){await i.editReply({content:"No pude preparar esta animación para mostrarla dentro del embed."});return true;}
   registerInteraction(i.user.id,action,originalId,{countGif:true});
   const sender=profile(i.user.id),target=profile(originalId);

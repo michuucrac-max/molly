@@ -22,3 +22,11 @@ Esta carpeta contiene la organización editable de los comandos. Cada sección t
 Los JSON organizan el catálogo y el enrutamiento; no contienen código ejecutable. La lógica de cada función permanece en los controladores JavaScript indicados en `controllers`. Por ejemplo, las reglas de economía se implementan en `economyFeatures.js`, mientras que su sección y sus comandos directos están descritos en `sections/economy.json`. Así un cambio de organización no obliga a editar los módulos de otras funciones.
 
 Para añadir una sección nueva, crea su JSON, regístralo en `manifest.json` y asocia los controladores correspondientes. La validación detendrá el arranque si falta un archivo, un controlador o hay nombres duplicados.
+
+## Invocación de comandos personales
+
+Además del prefijo configurable del servidor (por defecto `m;`), el router acepta `molly <comando>` y una mención a Molly seguida del comando. Ejemplos: `m;afk`, `molly afk`, mención + `afk`, `molly hug @usuario` y `molly abrazar @usuario`. Las respuestas AFK, de regreso y de interacciones sociales quedan excluidas del botón automático `Salir`.
+
+## Selección de animaciones
+
+El selector de GIF mantiene un historial reciente por categoría: evita las dos animaciones anteriores cuando hay tres o más alternativas y alterna cuando solo hay dos. Las categorías con una sola animación necesariamente reutilizan esa animación. La selección se comparte entre interacciones por prefijo, Slash y respuestas a botones.

@@ -1,8 +1,8 @@
 # Molly
 
-**Versión actual: 0.44.7**
+**Versión actual: 0.44.8**
 
-**Novedades 0.44.7:** los comandos sociales y AFK ya no reciben el botón automático «Salir». También puedes invocar comandos escribiendo `molly` o mencionando al bot.
+**Novedades 0.44.8:** los comandos sociales y AFK aceptan `molly <comando>` y la mención directa del bot sin el botón automático «Salir». El selector de GIF evita repetir las dos animaciones anteriores de una misma acción cuando hay alternativas.
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz, las descripciones, las opciones visibles y la documentación están en español. Los identificadores de todos los comandos y subcomandos se mantienen en inglés. Los comandos personales están disponibles con el prefijo configurable del servidor (por defecto `m;`), con `molly <comando>` o mencionando al bot; Las interacciones se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con `/tts info`, `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`, o con `m;tts` y sus subcomandos. Se conservan los comandos con prefijo como compatibilidad. Se conservan alias anteriores en español para mantener compatibilidad, pero los nombres principales documentados son los ingleses.
 
@@ -32,7 +32,8 @@ La presencia de transmisión utiliza la variable existente `MOLLY_STREAM_URL`. D
 
 - TTS personal: ejecuta `/tts info` o `m;tts` para abrir la guía. Comandos Slash: `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`; con prefijo: `m;tts enable`, `m;tts disable`, `m;tts language es-CO`, `m;tts voice female`, `m;tts voice male`, `m;tts voice deep`, `m;tts voice young_male`, `m;tts voice young_female`, `m;tts status` y `m;tts test`. Molly reproduce el audio en memoria directamente en el canal de voz, sin adjuntos de texto. Niño y niña son presets de tono juvenil sobre voces neuronales existentes, no modelos infantiles independientes.
 - Interacciones: `/hello`, `/hug`, `/kiss`, `/pat`, `/cry`, `/carry`, `/blush` y las demás acciones del catálogo. También funcionan con el prefijo del servidor (`m;hug`, `m;kiss`), con el alias textual `molly hug` o `molly abrazar`, y mencionando al bot antes del comando (`@Molly hug`). Las acciones dirigidas a otra persona aceptan una mención o una respuesta a su mensaje.
-- Estado AFK: `m;afk [motivo]`, `molly afk [motivo]` o `@Molly afk [motivo]`. Para volver, usa `m;back`, `molly back` o menciona a Molly y escribe `back`. Las respuestas de interacciones y AFK no añaden el botón automático «Salir».
+- Estado AFK: `m;afk [motivo]`, `molly afk [motivo]` o menciona a Molly y escribe `afk [motivo]`. Para volver, usa `m;back`, `molly back` o la mención seguida de `back`. Estas respuestas no añaden el botón automático «Salir».
+- GIF de interacciones: Molly evita repetir los dos últimos GIF de la misma categoría mientras haya animaciones alternativas. Con dos GIF disponibles, alterna entre ellos; con uno solo, la repetición es inevitable.
 
 ## Administración en Discord
 
