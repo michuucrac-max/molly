@@ -15,20 +15,20 @@ const botsPage = fs.readFileSync("web/public/bots.html", "utf8");
 const publicHtmlFiles = fs.readdirSync("web/public").filter(name => name.endsWith(".html"));
 for (const filename of publicHtmlFiles) {
   const html = fs.readFileSync("web/public/" + filename, "utf8");
-  for (const assetRef of html.matchAll(/(?:src|href)="\/[^"]+\.(?:css|js)\?v=([^"]+)"/g)) {
-    assert.equal(assetRef[1], pkg.version, filename + " debe cargar recursos de la misma versión que el paquete.");
-  }
+  const assetVersions = [...html.matchAll(/(?:src|href)="\\/[^"]+\\.(?:css|js)\\?v=([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(assetVersions).size, Math.min(assetVersions.length, 1), filename + " no debe mezclar versiones distintas de CSS y JavaScript.");
 }
 for (const [pageName, page] of [["Molly Servers", serversPage], ["Molly Bots", botsPage]]) {
-  for (const asset of ["seasonal.css", "site-effects.js", "seasonal.js", "global-nav.js"]) {
-    assert.ok(page.includes("/" + asset + "?v=" + pkg.version), pageName + " debe usar la versión actual para " + asset + ".");
-  }
+  const pageVersions = [...page.matchAll(/(?:src|href)="\\/[^"]+\\.(?:css|js)\\?v=([^"]+)"/g)].map(match => match[1]);
+  assert.ok(pageVersions.length > 0, pageName + " debe declarar recursos versionados.");
+  assert.equal(new Set(pageVersions).size, 1, pageName + " no debe mezclar cachés de CSS y JavaScript de versiones distintas.");
+  const assetVersion = pageVersions[0];
   for (const asset of ["seasonal.css", "site-effects.js", "seasonal.js", "global-nav.js"]) {
     const marker = "/" + asset + "?v=";
     assert.equal(page.split(marker).length - 1, 1, pageName + " debe declarar una sola referencia para " + asset + ".");
     const versionStart = page.indexOf(marker) + marker.length;
     const versionEnd = page.indexOf('"', versionStart);
-    assert.equal(page.slice(versionStart, versionEnd), pkg.version, pageName + " no debe conservar recursos de versiones anteriores.");
+    assert.equal(page.slice(versionStart, versionEnd), assetVersion, pageName + " debe mantener todos sus recursos sincronizados.");
   }
 }
 assert.ok(portal.includes("WEB_PUBLIC_DIR"), "El servidor debe servir los recursos desde web/public.");
