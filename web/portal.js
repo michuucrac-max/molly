@@ -323,7 +323,9 @@ function avatarUrl(user) {
 function userCanManageGuild(guildInfo) {
   try {
     const permissions = BigInt(guildInfo.permissions || "0");
-    return guildInfo.owner === true || (permissions & 0x8n) === 0x8n || (permissions & 0x20n) === 0x20n || (permissions & 0x2000n) === 0x2000n || (permissions & 0x10000000n) === 0x10000000n || (permissions & 0x10000000000n) === 0x10000000000n;
+    return guildInfo.owner === true ||
+      (permissions & 0x8n) === 0x8n ||
+      (permissions & 0x20n) === 0x20n;
   } catch { return false; }
 }
 function userCanInviteGuild(guildInfo) {
@@ -343,10 +345,7 @@ async function authorizeGuild(client, session, guildId) {
   if (!member || String(member.id) !== userId) return null;
   const canManage = String(guild.ownerId) === userId ||
     member.permissions.has(PermissionFlagsBits.Administrator) ||
-    member.permissions.has(PermissionFlagsBits.ManageGuild) ||
-    member.permissions.has(PermissionFlagsBits.ManageRoles) ||
-    member.permissions.has(PermissionFlagsBits.ManageMessages) ||
-    member.permissions.has(PermissionFlagsBits.ModerateMembers);
+    member.permissions.has(PermissionFlagsBits.ManageGuild);
   return canManage ? guild : null;
 }
 async function authorizeGuildMember(client, session, guildId) {
@@ -361,11 +360,10 @@ async function authorizeGuildMember(client, session, guildId) {
   }
 }
 async function authorizeFormGuild(client, session, guildId) {
-  if (!snowflake(guildId) || !session?.user?.id) return null;
-  const guild=client.guilds.cache.get(String(guildId));
-  if(!guild)return null;
-  const member=await guild.members.fetch(String(session.user.id)).catch(()=>null);
-  return member&&canManageApplications(member)?guild:null;
+  const guild = await authorizeGuild(client, session, guildId);
+  if (!guild) return null;
+  const member = await guild.members.fetch(String(session.user.id)).catch(() => null);
+  return member && canManageApplications(member) ? guild : null;
 }
 function validInvite(value) {
   try {
@@ -1052,12 +1050,13 @@ export function mountWebPortal(app, client) {
     const userId = req.mollySession?.user?.id || null;
     try {
       const session = req.mollySession || {};
-      const legacyIds = Array.isArray(session.managedGuildIds) ? session.managedGuildIds : [];
       const savedGuilds = Array.isArray(session.guilds) ? session.guilds : null;
-      const metadata = savedGuilds || (Array.isArray(session.managedGuilds) ? session.managedGuilds : []).map(item => ({ ...item, legacyAccess: true }));
+      const metadata = savedGuilds || (Array.isArray(session.managedGuilds) ? session.managedGuilds : []);
       const byId = new Map(metadata.map(item => [String(item.id), item]));
-      for (const id of legacyIds) if (!byId.has(String(id))) byId.set(String(id), { id: String(id), name: "Servidor · " + String(id).slice(-4), icon: null, nameUnavailable: true, legacyAccess: true });
-      const visibleGuilds = [...byId.values()].filter(item => snowflake(String(item.id)));
+      // Fail closed: only return servers where OAuth confirms ownership, Administrator or Manage Server.
+      const visibleGuilds = [...byId.values()].filter(item =>
+        snowflake(String(item.id)) && userCanManageGuild(item)
+      );
       if (!client?.guilds?.cache || !client.isReady?.()) {
         return res.status(503).json({ error: "Molly todavía está conectándose a Discord. Esperá unos segundos y recargá el dashboard." });
       }
@@ -1067,7 +1066,7 @@ export function mountWebPortal(app, client) {
         const guildId = String(item.id);
         const guild = client.guilds.cache.get(guildId);
         const installed = Boolean(guild);
-        const canManage = item.legacyAccess === true || userCanManageGuild(item);
+        const canManage = userCanManageGuild(item);
         const canInvite = userCanInviteGuild(item);
         const icon = guild?.iconURL?.({size:128,extension:"png"}) ||
           (item.icon ? "https://cdn.discordapp.com/icons/"+guildId+"/"+item.icon+".png?size=128" : null);
