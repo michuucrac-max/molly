@@ -20,14 +20,8 @@ header{background:#1a1026;border-bottom:0!important}
 .btn{box-shadow:none!important}
 footer{border-top-color:#ffffff12}
 
-/* Selector de servidores: jerarquía vertical, sin paneles flex que separen el título. */
+/* Paneles de configuración: contenido en flujo vertical. */
 .panel{display:block}
-#server-picker{width:min(100%,880px);max-width:880px;margin:0 auto}
-#server-picker .page-head{display:block;margin:0 0 12px}
-#guild-sync-status{display:block;margin:6px 0 0}
-#server-picker .server-list{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;max-width:100%;margin:16px auto 0;text-align:left}
-#server-picker .server-row{width:100%;max-width:none;min-height:76px;align-self:stretch}
-#server-picker .message{margin-top:12px}
 </style>
 
 <link rel="stylesheet" href="/seasonal.css?v=0.44.2">
@@ -442,6 +436,14 @@ function renderGuildPicker(){
  ];
  const summary=$("guild-summary");
  if(summary)summary.textContent=matches.length+" servidores que puedes administrar · "+matches.filter(g=>g.installed).length+" con Molly · "+matches.filter(g=>!g.installed).length+" por añadir";
+ const noResults=matches.length===0;
+ if(noResults){
+  for(const group of groups){const host=$(group.host),wrap=$(group.wrap);if(host)host.replaceChildren();if(wrap)wrap.hidden=true;}
+  const no=document.createElement("p");no.className="server-group-empty";
+  no.textContent=query?"No encontramos servidores administrables con ese nombre.":"No encontramos servidores que puedas administrar. Comprueba que tengas Administrador o Gestionar servidor en Discord.";
+  const host=$("guild-message");if(host)host.replaceChildren(no);
+  return;
+ }
  for(const group of groups){
   const host=$(group.host),wrap=$(group.wrap),count=$(group.count);if(!host||!wrap)continue;host.replaceChildren();
   if(count)count.textContent=String(group.items.length);
@@ -451,9 +453,7 @@ function renderGuildPicker(){
   if(group.items.length){for(const g of group.items){const row=createGuildRow(g);if(row)host.append(row);}}
   else{const empty=document.createElement("p");empty.className="server-group-empty";empty.textContent=group.empty;host.append(empty);}
  }
- const noResults=matches.length===0;
- if(noResults){const no=document.createElement("p");no.className="server-group-empty";no.textContent=query?"No encontramos servidores administrables con ese nombre.":"No encontramos servidores que puedas administrar. Comprueba que tengas Administrador o Gestionar servidor en Discord.";const host=$("guild-message");host.replaceChildren(no);}
- else $("guild-message").textContent="";
+ $("guild-message").textContent="";
 }
 async function loadGuilds({silent=false}={}){
  const sync=$("guild-sync-status");if(!silent&&sync)sync.textContent="Sincronizando tus servidores administrables…";
