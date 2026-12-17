@@ -15,7 +15,8 @@
     "standalone": [
       "rank",
       "leaderboard",
-      "rankup"
+      "rankup",
+      "experience"
     ],
     "personalModules": []
   }
