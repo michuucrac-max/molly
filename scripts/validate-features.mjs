@@ -35,6 +35,8 @@ assert.ok(helpPage.includes("El comando abre el editor directamente en el canal 
 assert.ok(helpPage.includes("<strong>Agregar botón</strong>") && helpPage.includes("<strong>Guardar plantilla</strong>") && helpPage.includes("<strong>Cargar plantilla</strong>"), "Public help must document the dropdown actions.");
 assert.ok(logic.includes("export async function handleEmbedModalSubmit()"), "Legacy modal dispatch must remain harmless while the editor uses chat input.");
 assert.ok(logic.includes("const value = await collectDashboardText("), "Editing embed fields must collect normal Discord channel messages so user/channel mentions autocomplete.");
+assert.ok(logic.includes('if (command === "embed") {\n        return await openEmbedBuilderFromDashboard(interaction);\n    }'), "The /embed Slash handler must open the editor directly.");
+assert.ok(logic.includes("sin pedir ID ni canal") && logic.includes("agregar botones de enlace"), "The private /help guide must describe the new embed command and menu.");
 assert.ok(logic.includes('collectDashboardText(interaction, "Escribe el nombre de la plantilla que quieres guardar."'), "Saving a template must use the prior chat-based flow.");
 assert.ok(logic.includes('collectDashboardText(interaction, "Escribe el texto del botón."'), "Adding an embed link button must use the prior chat-based flow.");
 assert.ok(logic.includes('"authorUrl"') && logic.includes('"footerIcon"'), "Embed editor must expose author and footer links/icons.");
