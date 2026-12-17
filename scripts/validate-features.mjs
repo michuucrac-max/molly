@@ -64,7 +64,10 @@ assert.ok(community.includes("fitDashboardRows(dashboardRowsBase"), "All dashboa
 assert.ok(community.includes("const components=row?.components||[]"), "Dashboard row merging must safely handle the first row.");
 assert.ok(community.includes('["commands","commands2","commands3"].includes(category)'), "The dashboard must expose three editable command catalog pages.");
 assert.ok(community.includes('["commands","commands2","commands3","tools"].includes(category)'), "All command catalog pages must display usage counts.");
-assert.ok(moderation.indexOf('.addStringOption(o=>o.setName("reason")') < moderation.indexOf('.addUserOption(o=>o.setName("user")'), "Required /report reason option must precede optional user.");
+const reportStart = moderation.indexOf("const reportCommand");
+const reportEnd = moderation.indexOf("export const moderationSlashCommands", reportStart);
+const reportDefinition = moderation.slice(reportStart, reportEnd);
+assert.ok(reportDefinition.indexOf('.addStringOption(o=>o.setName("reason")') < reportDefinition.indexOf('.addUserOption(o=>o.setName("user")'), "Required /report reason option must precede optional user.");
 
 assert.ok(index.includes('interaction.commandName === "embed"') && index.includes("openEmbedBuilderFromDashboard(interaction)"), "The /embed command must have a direct canonical dispatch.");
 
