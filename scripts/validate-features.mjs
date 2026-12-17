@@ -5,6 +5,7 @@ const index = fs.readFileSync("index.js", "utf8");
 const economy = fs.readFileSync("economyFeatures.js", "utf8");
 const community = fs.readFileSync("communityFeatures.js", "utf8");
 const avatar = fs.readFileSync("avatarFeatures.js", "utf8");
+const moderation = fs.readFileSync("moderationFeatures.js", "utf8");
 const logic = fs.readFileSync("logic.js", "utf8");
 const socialSection = fs.readFileSync("commands/sections/social.json", "utf8");
 const helpPage = fs.readFileSync("web/public/help.html", "utf8");
@@ -56,6 +57,15 @@ assert.ok(community.includes('publishedEmbedCommand.options') && community.inclu
 assert.ok(community.includes('"security": ["security", "security_center"]'), "The /security entry must open the security dashboard.");
 assert.ok(community.includes('"setwelcome": ["community", "welcome"]') && community.includes('"setbye": ["community", "goodbye"]') && community.includes('"setboost": ["community", "boost"]'), "Community shortcuts must open their matching dashboard sections.");
 assert.ok(index.includes("isDashboardEntryCommand(interaction)"), "Dashboard panel shortcuts must be routed before feature action handlers.");
+assert.ok(!index.includes("!isDashboardEntryCommand(interaction) && interaction.commandName !== \"embed\""), "Per-server command toggles must also apply to standalone panel commands.");
+assert.ok(community.includes("function findSlashOptionOrderIssues(commands)"), "Slash schemas must be validated before any Discord sync request.");
+assert.ok(community.includes("missingStandaloneDefinitions"), "The startup sync must reject standalone entries without a Slash definition.");
+assert.ok(community.includes("fitDashboardRows(dashboardRowsBase"), "All dashboard screens must pass through the Discord five-row limit normalizer.");
+assert.ok(community.includes("const components=row?.components||[]"), "Dashboard row merging must safely handle the first row.");
+assert.ok(community.includes('["commands","commands2","commands3"].includes(category)'), "The dashboard must expose three editable command catalog pages.");
+assert.ok(community.includes('["commands","commands2","commands3","tools"].includes(category)'), "All command catalog pages must display usage counts.");
+assert.ok(moderation.indexOf('.addStringOption(o=>o.setName("reason")') < moderation.indexOf('.addUserOption(o=>o.setName("user")'), "Required /report reason option must precede optional user.");
+
 assert.ok(index.includes('interaction.commandName === "embed"') && index.includes("openEmbedBuilderFromDashboard(interaction)"), "The /embed command must have a direct canonical dispatch.");
 
 for (const category of ['"community"','"security"','"roles"','"xp"','"tickets"','"server"','"tools"','"economy"']) {
