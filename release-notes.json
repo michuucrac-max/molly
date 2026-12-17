@@ -1,4 +1,8 @@
 {
+  "0.44.7": {
+    "title": "Invocación directa de Molly y respuestas sin botón de salida",
+    "description": "• Se elimina el botón automático «Salir» de las respuestas de interacciones sociales y de los comandos AFK/volver.\\n• Además del prefijo configurable del servidor, los comandos personales aceptan «molly <comando>» y la mención directa del bot, por ejemplo «molly afk [motivo]», «molly hug @usuario» o «molly abrazar @usuario».\\n• Se actualizan README, guía de comandos y documentación de módulos con los formatos de invocación."
+  },
   "0.44.6": {
     "title": "Administración privada de embeds publicados",
     "description": "• Las publicaciones dejan de mostrar botones administrativos de edición y eliminación; solo conservan los botones de enlace configurados.\\n• El panel privado /embed incorpora Editar embed existente y Eliminar embed existente en su menú desplegable; ambas acciones localizan la publicación por ID de mensaje.\\n• Se registra la relación servidor/canal/mensaje para localizar publicaciones nuevas y se añade búsqueda compatible con embeds anteriores."
