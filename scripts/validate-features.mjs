@@ -48,6 +48,16 @@ assert.ok(index.includes('["embed-modal", handleEmbedModalSubmit]'), "Legacy mod
 assert.ok(!index.includes("dashboardEntryCommands"), "Grouped dashboard commands must not be intercepted before their feature handlers.");
 assert.ok(community.includes("DASHBOARD_ROUTED_COMMANDS"), "Grouped configuration commands must keep the dashboard route registry.");
 assert.ok(community.includes("coreStandaloneCommandNames"), "Frequently used commands must remain individually available.");
+for (const shortcut of ["setwelcome","setbye","setboost"]) {
+  assert.ok(community.includes('["' + shortcut + '"'), "Community shortcut must have a standalone Slash definition: " + shortcut);
+}
+assert.ok(community.includes('requiredCommunityShortcuts = ["setwelcome", "setbye", "setboost"]'), "Discord guild command sync must verify all three community shortcuts.");
+assert.ok(community.includes('publishedEmbedCommand.options') && community.includes('=== "embed"'), "Discord guild command sync must reject any stale /embed schema with options.");
+assert.ok(community.includes('"security": ["security", "security_center"]'), "The /security entry must open the security dashboard.");
+assert.ok(community.includes('"setwelcome": ["community", "welcome"]') && community.includes('"setbye": ["community", "goodbye"]') && community.includes('"setboost": ["community", "boost"]'), "Community shortcuts must open their matching dashboard sections.");
+assert.ok(index.includes("isDashboardEntryCommand(interaction)"), "Dashboard panel shortcuts must be routed before feature action handlers.");
+assert.ok(index.includes('interaction.commandName === "embed"') && index.includes("openEmbedBuilderFromDashboard(interaction)"), "The /embed command must have a direct canonical dispatch.");
+
 for (const category of ['"community"','"security"','"roles"','"xp"','"tickets"','"server"','"tools"','"economy"']) {
   assert.ok(community.includes(category), "Discord dashboard category must remain registered: " + category);
 }
