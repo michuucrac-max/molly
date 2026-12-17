@@ -14,8 +14,7 @@
       "tools",
       "counter",
       "counting",
-      "autoreact",
-      "set"
+      "autoreact"
     ],
     "standalone": [
       "dashboard",
@@ -31,8 +30,7 @@
       "placeholders",
       "tools",
       "prefix",
-      "autoreact",
-      "set"
+      "autoreact"
     ],
     "personalModules": []
   }

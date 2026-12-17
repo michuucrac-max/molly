@@ -12,6 +12,13 @@ const seasonalCss = fs.readFileSync("web/public/seasonal.css", "utf8");
 const seasonalJs = fs.readFileSync("web/public/seasonal.js", "utf8");
 const serversPage = fs.readFileSync("web/public/servers.html", "utf8");
 const botsPage = fs.readFileSync("web/public/bots.html", "utf8");
+const publicHtmlFiles = fs.readdirSync("web/public").filter(name => name.endsWith(".html"));
+for (const filename of publicHtmlFiles) {
+  const html = fs.readFileSync("web/public/" + filename, "utf8");
+  for (const assetRef of html.matchAll(/(?:src|href)="\/[^"]+\.(?:css|js)\?v=([^"]+)"/g)) {
+    assert.equal(assetRef[1], pkg.version, filename + " debe cargar recursos de la misma versión que el paquete.");
+  }
+}
 for (const [pageName, page] of [["Molly Servers", serversPage], ["Molly Bots", botsPage]]) {
   for (const asset of ["seasonal.css", "site-effects.js", "seasonal.js", "global-nav.js"]) {
     assert.ok(page.includes("/" + asset + "?v=" + pkg.version), pageName + " debe usar la versión actual para " + asset + ".");

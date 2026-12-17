@@ -1,4 +1,8 @@
 {
+  "0.44.5": {
+    "title": "Sincronización de comandos y recursos del portal",
+    "description": "• Se elimina del catálogo activo el comando obsoleto /set, que no tenía definición Slash y bloqueaba la sincronización completa de comandos en Discord.\\n• Se unifican los identificadores de caché de los recursos CSS y JavaScript de las páginas públicas para evitar que se mezclen versiones anteriores y nuevas."
+  },
   "0.44.4": {
     "title": "Recursos visuales sincronizados en Molly Servers y Molly Bots",
     "description": "• Molly Servers y Molly Bots ahora solicitan la hoja de estilos estacionales con la misma versión que el HTML y los scripts de la página.\\n• Se agrega una validación para impedir que los directorios publiquen referencias a recursos de una versión anterior."

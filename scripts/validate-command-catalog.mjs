@@ -16,9 +16,10 @@ for (const command of ["setwelcome","setbye","setboost"]) {
   assert.ok(DASHBOARD_ROUTED_COMMANDS.has(command), "Debe existir una ruta de dashboard para /" + command + ".");
   assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "Debe existir el comando independiente /" + command + ".");
 }
-for (const command of ["help","embed","roles","report","rankup","work","shop","avatar","setwelcome","setbye","setboost","community","giveaway","automessage","verification","security-config","tag-role","experience","tickets","server","bump-reminder","tools","prefix","autoreact","set","economy-dashboard","auction","house"]) {
+for (const command of ["help","embed","roles","report","rankup","work","shop","avatar","setwelcome","setbye","setboost","community","giveaway","automessage","verification","security-config","tag-role","experience","tickets","server","bump-reminder","tools","prefix","autoreact","economy-dashboard","auction","house"]) {
   assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "Debe conservarse el comando directo " + command);
 }
+assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has("set") && !DASHBOARD_ROUTED_COMMANDS.has("set"), "El comando retirado /set no debe figurar en los catálogos activos.");
 assert.ok(PERSONAL_COMMAND_MODULES.includes("tts") && PERSONAL_COMMAND_MODULES.includes("interactions"), "Las funciones personales deben seguir registradas.");
 for (const section of COMMAND_SECTIONS) {
   assert.ok(section.title && section.description, "Cada sección debe incluir información legible.");
@@ -27,5 +28,5 @@ for (const section of COMMAND_SECTIONS) {
 }
 assert.ok(fs.existsSync("web/portal.js") && fs.existsSync("web/public/index.html"), "El portal debe estar aislado dentro de web/.");
 assert.ok(!fs.existsSync("webPortal.js") && !fs.existsSync("public"), "No deben quedar las ubicaciones antiguas del portal.");
-assert.equal(pkg.version, "0.44.4", "La estructura nueva debe estar registrada en la versión actual.");
+assert.equal(pkg.version, "0.44.5", "La estructura nueva debe estar registrada en la versión actual.");
 console.log("Catálogo JSON, controladores de sección y aislamiento del portal web validados para Molly " + pkg.version);
