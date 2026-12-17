@@ -17,7 +17,10 @@
       "alliances",
       "automation",
       "apply",
-      "invites"
+      "invites",
+      "setwelcome",
+      "setbye",
+      "setboost"
     ],
     "standalone": [
       "bump",
@@ -27,7 +30,10 @@
       "apply",
       "anonymous",
       "suggestion",
-      "server-info"
+      "server-info",
+      "setwelcome",
+      "setbye",
+      "setboost"
     ],
     "personalModules": []
   }
