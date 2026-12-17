@@ -122,7 +122,7 @@ let botModalPreviousOverflow="",botModalPreviousFocus=null;
 function createBotModalMedia(url){
  if(!url)return null;
  let parsed;try{parsed=new URL(url);if(parsed.protocol!=="https:")return null;}catch{return null;}
- const video=/\\.(mp4|webm|mov|m4v)$/i.test(parsed.pathname);
+ const video=/\.(mp4|webm|mov|m4v)$/i.test(parsed.pathname);
  const media=document.createElement(video?"video":"img");media.src=url;media.alt="";
  if(video){media.muted=true;media.autoplay=true;media.loop=true;media.playsInline=true;media.preload="metadata";}
  media.addEventListener("error",()=>media.remove(),{once:true});return media;
