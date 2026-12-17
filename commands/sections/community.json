@@ -33,7 +33,11 @@
       "server-info",
       "setwelcome",
       "setbye",
-      "setboost"
+      "setboost",
+      "community",
+      "giveaway",
+      "automation",
+      "automessage"
     ],
     "personalModules": []
   }
