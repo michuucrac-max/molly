@@ -70,6 +70,7 @@ import {
     handleCommunityMessage,
     handleBumpMessage,
     handleDashboardInteraction,
+    isDashboardEntryCommand,
     handleAutoReactInteraction,
     handleVerificationInteraction,
     handleGuildMemberAdd,
@@ -100,7 +101,7 @@ import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServe
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-embed-menu-0.43.98-2026-12-17";
+const BUILD_MARKER = "molly-embed-sync-and-panel-routes-0.43.99-2026-12-17";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set([...interactionSlashCommands, ...ttsSlashCommands].map(command => String(command.name).toLowerCase()).concat("afk-embed"));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -968,7 +969,8 @@ client.on(
             }
         };
 
-        if (interaction.isChatInputCommand() && interaction.guildId && !["dashboard","set"].includes(interaction.commandName) &&
+        if (interaction.isChatInputCommand() && interaction.guildId &&
+            !isDashboardEntryCommand(interaction) && interaction.commandName !== "embed" &&
             !GLOBAL_INTERACTION_COMMAND_NAMES.has(interaction.commandName) &&
             !isSlashCommandEnabled(interaction.guildId, interaction.commandName)) {
             await interaction.reply({ content: "⚙️ Este comando está desactivado en este servidor. Un administrador puede revisar su disponibilidad desde el dashboard web.", ephemeral: true });
@@ -976,6 +978,12 @@ client.on(
         }
         if (interaction.isChatInputCommand() && interaction.guild) {
             try { recordEngagement(interaction.guild.id, interaction.user.id, "command"); } catch {}
+        }
+
+        // /embed siempre abre el editor canónico sin parámetros ni rutas intermedias.
+        if (interaction.isChatInputCommand() && interaction.commandName === "embed") {
+            await openEmbedBuilderFromDashboard(interaction);
+            return;
         }
 
         const customId = String(interaction.customId || "");
@@ -995,9 +1003,7 @@ client.on(
         // Los accesos generales abren el dashboard al principio. Los comandos
         // agrupados y las acciones con subcomandos pasan primero por su controlador
         // funcional y solo después llegan al enrutador de categorías del dashboard.
-        const isDashboardCommand = interaction.isChatInputCommand() &&
-            ["dashboard", "set", "giveaway"].includes(interaction.commandName) &&
-            !(interaction.commandName === "community" && interaction.options.getSubcommand(false));
+        const isDashboardCommand = isDashboardEntryCommand(interaction);
 
         if (isDashboardComponent || isDashboardCommand) {
             if (await runInteractionHandler("dashboard", handleDashboardInteraction)) return;
