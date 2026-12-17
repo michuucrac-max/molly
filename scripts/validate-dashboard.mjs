@@ -45,6 +45,8 @@ const guildPermissionHelper = portal.slice(portal.indexOf("function userCanManag
 assert.ok(guildPermissionHelper.includes("guildInfo.owner === true") && guildPermissionHelper.includes("0x8n") && guildPermissionHelper.includes("0x20n"), "Solo propietario, Administrador o Gestionar servidor deben aparecer en la lista.");
 assert.ok(!guildPermissionHelper.includes("0x2000n") && !guildPermissionHelper.includes("0x10000000n") && !guildPermissionHelper.includes("0x10000000000n"), "Permisos parciales no deben dar acceso al selector del dashboard.");
 assert.ok(portal.includes("snowflake(String(item.id)) && userCanManageGuild(item)") && !portal.includes("legacyAccess"), "La API debe filtrar permisos parciales también en sesiones antiguas.");
+const guildDiscoveryRoute = portal.slice(portal.indexOf('app.get("/api/dashboard/guilds"'), portal.indexOf('app.get("/api/dashboard/:guildId/overview"'));
+assert.ok(guildDiscoveryRoute.includes("guild.members.fetch({ user: userId, force: true })") && guildDiscoveryRoute.includes("currentManageable.push(...batch.filter(Boolean))"), "Los servidores instalados deben revalidar en Discord los permisos actuales del usuario.");
 assert.ok(help.includes('href="/dashboard"'), "La documentación debe enlazar a la ruta web existente.");
 assert.ok(!help.includes('href="/panel"'), "La documentación no debe usar la antigua ruta /panel.");
 assert.ok(seasonalCss.includes("--molly-season-image"), "Debe existir la imagen de fondo estacional.");
