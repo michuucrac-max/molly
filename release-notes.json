@@ -1,4 +1,8 @@
 {
+  "0.43.99": {
+    "title": "Sincronización de embeds y accesos de Comunidad",
+    "description": "• /embed se publica sin opciones de ID o canal y el proceso de sincronización verifica el esquema real de cada servidor.\\n• Los accesos a paneles prioritarios se enrutan antes de los controladores de acciones, y las entradas de panel no se bloquean por la disponibilidad individual de comandos.\\n• /setwelcome, /setbye y /setboost quedan disponibles como comandos independientes para abrir sus ajustes correspondientes de Comunidad."
+  },
   "0.43.98": {
     "title": "Creador de embeds simplificado",
     "description": "• /embed abre directamente el creador en el canal actual, sin solicitar un ID de mensaje ni un canal de destino.\\n• El menú desplegable reúne los campos del embed y las acciones Agregar botón, Guardar plantilla y Cargar plantilla.\\n• Los campos de texto siguen recogiéndose en el canal para conservar el autocompletado de menciones. Los embeds publicados se editan desde su propio botón de administración."
