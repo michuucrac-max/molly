@@ -36,7 +36,9 @@
       "prank",
       "courier",
       "vault",
-      "museum"
+      "museum",
+      "economy-dashboard",
+      "house"
     ],
     "personalModules": []
   }
