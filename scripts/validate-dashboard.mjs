@@ -40,7 +40,7 @@ const styleOpenCount = dashboard.split("<style").length - 1;
 const styleCloseCount = dashboard.split("</style>").length - 1;
 assert.equal(styleOpenCount, styleCloseCount, "Los bloques CSS del dashboard deben estar correctamente cerrados.");
 assert.equal((dashboard.match(/<style id="molly-server-picker-refresh">/g) || []).length, 1, "El selector debe tener un solo bloque de estilos.");
-assert.ok(dashboard.includes(".server-row{") && !dashboard.includes("#server-picker .server-card{"), "El CSS del selector debe apuntar a las filas que realmente genera.");
+assert.ok(dashboard.includes(".server-row{") && !dashboard.includes(".server-card"), "El CSS del selector debe usar las filas reales sin reglas antiguas.");
 const guildPermissionHelper = portal.slice(portal.indexOf("function userCanManageGuild("), portal.indexOf("function userCanInviteGuild("));
 assert.ok(guildPermissionHelper.includes("guildInfo.owner === true") && guildPermissionHelper.includes("0x8n") && guildPermissionHelper.includes("0x20n"), "Solo propietario, Administrador o Gestionar servidor deben aparecer en la lista.");
 assert.ok(!guildPermissionHelper.includes("0x2000n") && !guildPermissionHelper.includes("0x10000000n") && !guildPermissionHelper.includes("0x10000000000n"), "Permisos parciales no deben dar acceso al selector del dashboard.");
