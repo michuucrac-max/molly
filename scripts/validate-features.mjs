@@ -19,18 +19,25 @@ assert.ok(community.includes('"profile","avatar","social"'), "Avatar must be ret
 assert.ok(avatar.includes('.setName("avatar")') && avatar.includes("displayAvatarURL"), "Avatar command must expose Discord profile imagery.");
 assert.ok(avatar.includes('.setName("user")'), "Avatar slash command must accept an optional target user.");
 assert.ok(avatar.includes('["avatar", "pfp"]'), "Prefix avatar command must support its documented name and alias.");
-assert.ok(logic.includes("ModalBuilder") && logic.includes("TextInputBuilder") && logic.includes("TextInputStyle"), "Embed editor must use Discord modal components.");
-assert.ok(logic.includes("function makeEmbedModal(userId, field, draft = {})"), "Embed editor must provide a shared modal factory.");
-assert.ok(logic.includes('startsWith("molly_embed_modal:")'), "Embed modal submissions must have a dedicated handler.");
-assert.ok(logic.includes("await interaction.showModal(makeEmbedModal(ownerId,field,draft))"), "Editing an embed field must open a modal rather than collecting chat messages.");
-assert.ok(logic.includes('await interaction.showModal(makeEmbedModal(ownerId,"save",draft))'), "Saving a template must use a modal.");
-assert.ok(logic.includes('await interaction.showModal(makeEmbedModal(ownerId,"linkbutton",draft))'), "Adding an embed button must use a modal.");
+assert.ok(!logic.includes("ModalBuilder") && !logic.includes("TextInputBuilder") && !logic.includes("molly_embed_modal:"), "Embed editor must not use modal text fields.");
+assert.ok(logic.includes("function embedBuilderRows(userId, selectedField = \"title\", draft = {})"), "Embed editor must keep its clickable select-menu and button layout.");
+assert.ok(logic.includes("export async function handleEmbedModalSubmit()"), "Legacy modal dispatch must remain harmless while the editor uses chat input.");
+assert.ok(logic.includes("const value = await collectDashboardText("), "Editing embed fields must collect normal Discord channel messages so user/channel mentions autocomplete.");
+assert.ok(logic.includes('collectDashboardText(interaction, "Escribe el nombre de la plantilla que quieres guardar."'), "Saving a template must use the prior chat-based flow.");
+assert.ok(logic.includes('collectDashboardText(interaction, "Escribe el texto del botón."'), "Adding an embed link button must use the prior chat-based flow.");
 assert.ok(logic.includes('"authorUrl"') && logic.includes('"footerIcon"'), "Embed editor must expose author and footer links/icons.");
 const embedButtonController = logic.slice(logic.indexOf('if (interaction.isButton() && interaction.customId.startsWith("molly_embed:"))'));
 const embedButtonControllerEnd = embedButtonController.indexOf("\n    }\n\n    return false;");
 assert.ok(embedButtonControllerEnd > 0, "Embed button controller boundary must be detectable.");
-assert.ok(!embedButtonController.slice(0, embedButtonControllerEnd).includes("collectDashboardText"), "Embed editor must not depend on bot message-deletion permissions to collect field values.");
-assert.ok(index.includes('["embed-modal", handleEmbedModalSubmit]'), "Modal submissions must be routed to the embed modal controller.");
+assert.ok(embedButtonController.slice(0, embedButtonControllerEnd).includes("collectDashboardText"), "Embed editor must retain its chat-based text collection path.");
+assert.ok(index.includes('["embed-modal", handleEmbedModalSubmit]'), "Legacy modal handler must remain safely routed.");
+assert.ok(!index.includes("dashboardEntryCommands"), "Grouped dashboard commands must not be intercepted before their feature handlers.");
+assert.ok(community.includes("DASHBOARD_ROUTED_COMMANDS"), "Grouped configuration commands must keep the dashboard route registry.");
+assert.ok(community.includes("coreStandaloneCommandNames"), "Frequently used commands must remain individually available.");
+for (const category of ['"community"','"security"','"roles"','"xp"','"tickets"','"server"','"tools"','"economy"']) {
+  assert.ok(community.includes(category), "Discord dashboard category must remain registered: " + category);
+}
+assert.ok(community.includes('"avatar"') && community.includes('"report"'), "New standalone avatar and report commands must be retained.");
 
 assert.ok(!economy.includes("ECONOMY_ASSET_BASE") && !economy.includes("ECONOMY_ART") && !economy.includes("economyArtFor"), "Economy must not use the obsolete assets artwork section.");
 assert.ok(!economy.includes('"/assets/') && !economy.includes("public/assets/"), "Economy embeds must not reference the legacy assets folder.");
@@ -58,4 +65,4 @@ const bank = economy.match(/const jobChallenges=\{([\s\S]*?)\n\};/);
 assert.ok(bank, "Job challenge bank must exist.");
 const keys = [...bank[1].matchAll(/^ ([a-z][a-z0-9_]*):\[/gm)].map(match => match[1]);
 assert.equal(keys.length, new Set(keys).size, "Job challenge bank must not contain duplicate object keys.");
-console.log("Avatar, prefix exits, TTS parsing, modal-based embed editing, asset-free economy embeds and job-specific work checks passed.");
+console.log("Avatar, prefix exits, TTS parsing, chat-based embed editing, dashboard routing/categories, asset-free economy embeds and job-specific work checks passed.");
