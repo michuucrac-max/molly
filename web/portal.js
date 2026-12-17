@@ -1062,7 +1062,20 @@ export function mountWebPortal(app, client) {
       }
       const guilds = [];
       const directory = await loadDirectory();
-      for (const item of visibleGuilds) {
+      const currentManageable = [];
+      for (let offset = 0; offset < visibleGuilds.length; offset += 5) {
+        const batch = await Promise.all(visibleGuilds.slice(offset, offset + 5).map(async item => {
+          const guild = client.guilds.cache.get(String(item.id));
+          if (!guild) return item;
+          const member = await guild.members.fetch({ user: userId, force: true }).catch(() => null);
+          const canManage = String(guild.ownerId) === String(userId) ||
+            Boolean(member?.permissions?.has(PermissionFlagsBits.Administrator) ||
+              member?.permissions?.has(PermissionFlagsBits.ManageGuild));
+          return canManage ? item : null;
+        }));
+        currentManageable.push(...batch.filter(Boolean));
+      }
+      for (const item of currentManageable) {
         const guildId = String(item.id);
         const guild = client.guilds.cache.get(guildId);
         const installed = Boolean(guild);
@@ -1096,7 +1109,7 @@ export function mountWebPortal(app, client) {
       return res.json({
         guilds,
         diagnostics: {
-          discordMemberCount: visibleGuilds.length,
+          discordMemberCount: currentManageable.length,
           discordAuthorizedCount: guilds.filter(g => g.canManage).length,
           botAvailableCount: guilds.filter(g => g.installed).length,
           inviteAvailableCount: guilds.filter(g => g.inviteUrl).length,
