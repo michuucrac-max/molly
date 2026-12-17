@@ -49,8 +49,8 @@ const cmd=new SlashCommandBuilder().setName("mod")
 .addSubcommand(s=>s.setName("automod").setDescription("Abre los filtros automáticos, la protección anti-raid y sus ajustes."));
 const reportCommand = new SlashCommandBuilder().setName("report")
  .setDescription("Envía un reporte privado al equipo de moderación.")
- .addUserOption(o=>o.setName("user").setDescription("Miembro relacionado con el reporte; opcional."))
- .addStringOption(o=>o.setName("reason").setDescription("Describe brevemente lo ocurrido.").setMinLength(8).setMaxLength(1000).setRequired(true));
+ .addStringOption(o=>o.setName("reason").setDescription("Describe brevemente lo ocurrido.").setMinLength(8).setMaxLength(1000).setRequired(true))
+ .addUserOption(o=>o.setName("user").setDescription("Miembro relacionado con el reporte; opcional.").setRequired(false));
 
 export const moderationSlashCommands=[
  cmd.toJSON(),
