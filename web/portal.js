@@ -48,7 +48,7 @@ const socialUpdateRate = new Map();
 
 function isVerifiedDeveloperProfile(userId) {
   try {
-    const config = JSON.parse(readFileSync(new URL("./developers.json", import.meta.url), "utf8"));
+    const config = JSON.parse(readFileSync(new URL("../developers.json", import.meta.url), "utf8"));
     return (config.developers || []).find(item => String(item.id) === String(userId) && item.verified === true) || null;
   } catch { return false; }
 }
@@ -230,7 +230,7 @@ async function getDeveloperMetrics(client) {
   for (const guild of Object.values(moderation?.guilds || {})) {
     automodActions += Math.max(0, Number(guild.automodActionsTotal) || (Array.isArray(guild.cases) ? guild.cases : []).filter(entry => /automod|anti-raid|automática/i.test(String(entry.action || ""))).length);
   }
-  const config = JSON.parse(readFileSync(new URL("./developers.json", import.meta.url), "utf8"));
+  const config = JSON.parse(readFileSync(new URL("../developers.json", import.meta.url), "utf8"));
   const guildCount = client.isReady() ? client.guilds.cache.size : 0;
   const memberCount = client.isReady() ? client.guilds.cache.reduce((sum, guild) => sum + (Number(guild.memberCount) || 0), 0) : 0;
   const enabledAutoModGuilds = client.isReady() ? [...client.guilds.cache.values()].filter(guild => {
@@ -247,7 +247,7 @@ async function getDeveloperMetrics(client) {
 
 function isMollyDeveloper(userId) {
   try {
-    const data = JSON.parse(readFileSync(new URL("./developers.json", import.meta.url), "utf8"));
+    const data = JSON.parse(readFileSync(new URL("../developers.json", import.meta.url), "utf8"));
     return Array.isArray(data.developers) && data.developers.some(item => String(item.id) === String(userId) && item.verified === true);
   } catch { return false; }
 }
@@ -404,7 +404,7 @@ export function mountWebPortal(app, client) {
     if (!isMollyDeveloper(developerId)) return res.status(403).json({ error: "Acceso reservado al equipo de desarrollo." });
     try {
       const metrics = await getDeveloperMetrics(client);
-      const config = JSON.parse(readFileSync(new URL("./developers.json", import.meta.url), "utf8"));
+      const config = JSON.parse(readFileSync(new URL("../developers.json", import.meta.url), "utf8"));
       const developer = (config.developers || []).find(item => String(item.id) === developerId && item.verified === true);
       metrics.automodBadgeTarget = Number(developer?.automodBadgeTarget) > 0 ? Number(developer.automodBadgeTarget) : null;
       res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
