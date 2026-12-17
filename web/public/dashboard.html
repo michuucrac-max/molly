@@ -24,7 +24,7 @@ footer{border-top-color:#ffffff12}
 .panel{display:block}
 </style>
 
-<link rel="stylesheet" href="/seasonal.css?v=0.44.2">
+<link rel="stylesheet" href="/seasonal.css?v=0.44.3">
 <style id="molly-server-picker-refresh">
 #server-picker{
   width:min(100%,900px);max-width:900px;
@@ -104,6 +104,16 @@ footer{border-top-color:#ffffff12}
   .nav{gap:5px}
   .icon-link{width:36px;height:36px}
 }
+#login.hidden,#app.hidden{display:none!important}
+#login-button[hidden]{display:none!important}
+.guild-empty-state{
+ display:grid;justify-items:center;gap:14px;width:min(100%,720px);margin:18px auto 8px;
+ padding:clamp(18px,4vw,26px);border:1px solid #ffffff1c;border-radius:16px;
+ background:#241632;color:var(--ink);text-align:center;
+}
+.guild-empty-state .server-group-empty{width:100%;padding:0;border:0;margin:0;line-height:1.6}
+.guild-empty-action{display:inline-flex;justify-self:center;max-width:100%;text-align:center;white-space:normal}
+@media(max-width:460px){.guild-empty-state{padding:17px 13px}.guild-empty-action{width:100%}}
 </style>
 </head>
 <body>
@@ -439,9 +449,16 @@ function renderGuildPicker(){
  const noResults=matches.length===0;
  if(noResults){
   for(const group of groups){const host=$(group.host),wrap=$(group.wrap);if(host)host.replaceChildren();if(wrap)wrap.hidden=true;}
+  const state=document.createElement("div");state.className="guild-empty-state";
   const no=document.createElement("p");no.className="server-group-empty";
   no.textContent=query?"No encontramos servidores administrables con ese nombre.":"No encontramos servidores que puedas administrar. Comprueba que tengas Administrador o Gestionar servidor en Discord.";
-  const host=$("guild-message");if(host)host.replaceChildren(no);
+  state.append(no);
+  if(!query){
+   const reconnect=document.createElement("a");reconnect.className="btn secondary guild-empty-action";
+   reconnect.href="/auth/discord?next=dashboard";reconnect.textContent="Actualizar permisos de Discord";
+   state.append(reconnect);
+  }
+  const host=$("guild-message");if(host)host.replaceChildren(state);
   return;
  }
  for(const group of groups){
@@ -880,8 +897,35 @@ async function loadActivityRoles(){const d=await api("/api/dashboard/"+selected+
 async function saveActivityRoles(disable=false){const addRoleId=disable?"":$("activity-add-role").value.trim();const rules=disable?[]:[{id:"web-dashboard",enabled:true,requiredRoleId:$("activity-required-role").value.trim(),messageThreshold:Number($("activity-message-threshold").value),addRoleId,removeRoleId:$("activity-remove-role").value.trim()}];if(!disable&&!addRoleId){msg("activity-roles-message","Indica el ID del rol que se asignará.",true);return;}try{await api("/api/dashboard/"+selected+"/activity-roles",{method:"PUT",body:JSON.stringify({rules})});msg("activity-roles-message",disable?"Regla desactivada.":"✓ Regla guardada.");}catch(e){msg("activity-roles-message",e.message||friendly,true);}}
 $("captcha-save")?.addEventListener("click",saveVerification);$("captcha-publish")?.addEventListener("click",publishVerification);$("activity-roles-save")?.addEventListener("click",()=>saveActivityRoles(false));$("activity-roles-disable")?.addEventListener("click",()=>saveActivityRoles(true));
 async function go(view){if(!selected){return;}rememberDashboardTool("view",view);show(view);try{if(view==="embeds")await openEmbeds();if(view==="community"){await loadEmbeds();}if(view==="entertainment"){await loadEntertainment();}if(view==="autoreactions")await loadAutoReactions();if(view==="alliances")await loadAlliances();if(view==="forms"){await loadForms();}if(view==="tickets")await loadTickets();if(view==="moderation")await loadModeration();if(view==="verification")await loadVerification();if(view==="honeypot")await loadHoneypot();if(view==="activity-roles")await loadActivityRoles();if(view==="bump"){await loadReminder();await loadBump();}if(view==="profile")await loadProfile();}catch(e){const target=view==="forms"?"form-message":view==="embeds"?"embed-message":view==="tickets"?"ticket-message":view==="moderation"?"moderation-message":view==="verification"?"captcha-message":view==="honeypot"?"honeypot-message":view==="activity-roles"?"activity-roles-message":view==="bump"?"bump-message":"guild-message";msg(target,e.message||friendly,true);}}
-async function boot(){try{const me=await api("/api/auth/me");if(!me.authenticated){$("login").classList.remove("hidden");$("app").classList.add("hidden");$("account").classList.add("hidden");$("login-button").hidden=false;$("login-note").textContent="Iniciá sesión con Discord para ver tus servidores y herramientas.";return;}csrf=me.csrfToken;$("login-button").hidden=true;$("login").classList.add("hidden");$("app").classList.remove("hidden");$("account").classList.remove("hidden");$("avatar").src=me.user.avatar?"https://cdn.discordapp.com/avatars/"+me.user.id+"/"+me.user.avatar+".png?size=64":"https://cdn.discordapp.com/embed/avatars/0.png";$("username").textContent=me.user.globalName||me.user.username;await loadGuilds();const requestedServer=new URLSearchParams(location.search).get("server");if(requestedServer){const server=(window.__mollyGuilds||[]).find(g=>g.id===requestedServer);if(server?.installed){enterGuild(server);await go("profile");}}else{show("server-picker");}}catch(e){$("login-note").textContent="Oops, parece que hubo algunos fallos al iniciar. Intentá de nuevo.";msg("login-message","Si continúa, volvé a conectar Discord.",true);}}
-$("login-button")?.addEventListener("click",()=>{location.href="/auth/discord";});$("logout")?.addEventListener("click",async()=>{const button=$("logout");if(button)button.disabled=true;try{await api("/api/auth/logout",{method:"POST",body:"{}"});csrf="";location.replace("/dashboard?logout=success");}catch(e){msg("guild-message",e.message||friendly,true);if(button)button.disabled=false;}});
+async function boot(){
+ try{
+  const me=await api("/api/auth/me");
+  const login=$("login"),app=$("app"),loginButton=$("login-button"),account=$("account");
+  if(!me.authenticated){
+   login.classList.remove("hidden");loginButton.hidden=false;
+   app.classList.add("hidden");account.classList.add("hidden");
+   return;
+  }
+  csrf=me.csrfToken||"";
+  loginButton.hidden=true;login.classList.add("hidden");
+  app.classList.remove("hidden");account.classList.remove("hidden");
+  $("avatar").src=me.user.avatar?"https://cdn.discordapp.com/avatars/"+me.user.id+"/"+me.user.avatar+".png?size=64":"https://cdn.discordapp.com/embed/avatars/0.png";
+  $("username").textContent=me.user.globalName||me.user.username;
+  await loadGuilds();
+  const requestedServer=new URLSearchParams(location.search).get("server");
+  if(requestedServer){
+   const server=(window.__mollyGuilds||[]).find(g=>g.id===requestedServer);
+   if(server?.installed){enterGuild(server);await go("profile");}
+   else{show("server-picker");window.scrollTo(0,0);}
+  }else{show("server-picker");window.scrollTo(0,0);}
+ }catch(e){
+  $("login").classList.remove("hidden");$("login-button").hidden=false;
+  $("app").classList.add("hidden");
+  $("login-note").textContent="Oops, parece que hubo algunos fallos al iniciar. Intentá de nuevo.";
+  msg("login-message","Si continúa, volvé a conectar Discord.",true);
+ }
+}
+$("login-button")?.addEventListener("click",()=>{location.href="/auth/discord?next=dashboard";});$("logout")?.addEventListener("click",async()=>{const button=$("logout");if(button)button.disabled=true;try{await api("/api/auth/logout",{method:"POST",body:"{}"});csrf="";location.replace("/dashboard?logout=success");}catch(e){msg("guild-message",e.message||friendly,true);if(button)button.disabled=false;}});
 document.querySelectorAll("[data-category]").forEach(x=>x.addEventListener("click",()=>{rememberDashboardTool("category",x.dataset.category);show("category-"+x.dataset.category);}));
  document.querySelectorAll("[data-view]").forEach(x=>x.addEventListener("click",()=>go(x.dataset.view)));
  $("guild-search")?.addEventListener("input",renderGuildPicker);$("guild-filter")?.addEventListener("change",renderGuildPicker);$("guild-sort")?.addEventListener("change",renderGuildPicker);
