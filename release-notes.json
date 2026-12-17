@@ -1,4 +1,8 @@
 {
+  "0.44.3": {
+    "title": "Inicio de sesión y ventanas de detalle adaptables",
+    "description": "• El dashboard ordena el estado del inicio de sesión y coloca la acción de volver a autorizar Discord dentro del aviso de servidores vacíos.\\n• El modal de Molly Servers se adapta a la altura de la pantalla, conserva el scroll y muestra una barra vertical cuando hay textos largos.\\n• Molly Bots añade una ventana de detalles para descripciones completas, con desplazamiento vertical visible y diseño adaptable."
+  },
   "0.44.2": {
     "title": "Selector de servidores y correcciones visuales del dashboard",
     "description": "• El dashboard solo muestra servidores propios o donde la cuenta tenga Administrador o Gestionar servidor; los permisos parciales ya no aparecen como opciones.\\n• La API vuelve a comprobar los permisos actuales del miembro para cada servidor instalado y filtra sesiones OAuth antiguas.\\n• Se corrige el HTML/CSS duplicado del selector, se unifican sus estilos con las filas reales y se mejora el ajuste en pantallas pequeñas."
