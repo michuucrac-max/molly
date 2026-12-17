@@ -1,4 +1,8 @@
 {
+  "0.44.4": {
+    "title": "Recursos visuales sincronizados en Molly Servers y Molly Bots",
+    "description": "• Molly Servers y Molly Bots ahora solicitan la hoja de estilos estacionales con la misma versión que el HTML y los scripts de la página.\\n• Se agrega una validación para impedir que los directorios publiquen referencias a recursos de una versión anterior."
+  },
   "0.44.3": {
     "title": "Inicio de sesión y ventanas de detalle adaptables",
     "description": "• El dashboard ordena el estado del inicio de sesión y coloca la acción de volver a autorizar Discord dentro del aviso de servidores vacíos.\\n• El modal de Molly Servers se adapta a la altura de la pantalla, conserva el scroll y muestra una barra vertical cuando hay textos largos.\\n• Molly Bots añade una ventana de detalles para descripciones completas, con desplazamiento vertical visible y diseño adaptable."
