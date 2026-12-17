@@ -1,7 +1,7 @@
 {
   "0.44.2": {
     "title": "Selector de servidores y correcciones visuales del dashboard",
-    "description": "• El dashboard solo muestra servidores propios o donde la cuenta tenga Administrador o Gestionar servidor; los permisos parciales ya no aparecen como opciones.\\n• La API y las rutas protegidas vuelven a comprobar los permisos reales, también para sesiones antiguas.\\n• Se corrige el HTML/CSS duplicado del selector, se unifican sus estilos con las filas reales y se mejora el ajuste en pantallas pequeñas."
+    "description": "• El dashboard solo muestra servidores propios o donde la cuenta tenga Administrador o Gestionar servidor; los permisos parciales ya no aparecen como opciones.\\n• La API vuelve a comprobar los permisos actuales del miembro para cada servidor instalado y filtra sesiones OAuth antiguas.\\n• Se corrige el HTML/CSS duplicado del selector, se unifican sus estilos con las filas reales y se mejora el ajuste en pantallas pequeñas."
   },
   "0.44.1": {
     "title": "Paneles de administración sin imágenes decorativas",
