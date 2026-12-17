@@ -1,4 +1,8 @@
 {
+  "0.44.2": {
+    "title": "Selector de servidores y correcciones visuales del dashboard",
+    "description": "• El dashboard solo muestra servidores propios o donde la cuenta tenga Administrador o Gestionar servidor; los permisos parciales ya no aparecen como opciones.\\n• La API y las rutas protegidas vuelven a comprobar los permisos reales, también para sesiones antiguas.\\n• Se corrige el HTML/CSS duplicado del selector, se unifican sus estilos con las filas reales y se mejora el ajuste en pantallas pequeñas."
+  },
   "0.44.1": {
     "title": "Paneles de administración sin imágenes decorativas",
     "description": "• Se eliminan miniaturas y banners automáticos del dashboard principal, Seguridad, Comunidad, herramientas, panel multi-servidor y guía de comandos.\\n• El panel de tickets deja de añadir imágenes guardadas o de marca, y su editor ya no ofrece un campo de imagen.\\n• Se mantienen las imágenes de perfiles y el contenido visual de embeds creados de forma independiente."
