@@ -39,7 +39,7 @@ assert.ok(community.includes("coreStandaloneCommandNames"), "Frequently used com
 for (const category of ['"community"','"security"','"roles"','"xp"','"tickets"','"server"','"tools"','"economy"']) {
   assert.ok(community.includes(category), "Discord dashboard category must remain registered: " + category);
 }
-assert.ok(community.includes('"avatar"') && community.includes('"report"'), "New standalone avatar and report commands must be retained.");
+assert.ok(socialSection.includes('"avatar"') && fs.readFileSync("commands/sections/security.json", "utf8").includes('"report"'), "New standalone avatar and report commands must be retained in their section JSON files.");
 
 assert.ok(!economy.includes("ECONOMY_ASSET_BASE") && !economy.includes("ECONOMY_ART") && !economy.includes("economyArtFor"), "Economy must not use the obsolete assets artwork section.");
 assert.ok(!economy.includes('"/assets/') && !economy.includes("public/assets/"), "Economy embeds must not reference the legacy assets folder.");
