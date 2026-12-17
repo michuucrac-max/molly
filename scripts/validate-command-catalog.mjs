@@ -27,5 +27,5 @@ for (const section of COMMAND_SECTIONS) {
 }
 assert.ok(fs.existsSync("web/portal.js") && fs.existsSync("web/public/index.html"), "El portal debe estar aislado dentro de web/.");
 assert.ok(!fs.existsSync("webPortal.js") && !fs.existsSync("public"), "No deben quedar las ubicaciones antiguas del portal.");
-assert.equal(pkg.version, "0.44.1", "La estructura nueva debe estar registrada en la versión actual.");
+assert.equal(pkg.version, "0.44.2", "La estructura nueva debe estar registrada en la versión actual.");
 console.log("Catálogo JSON, controladores de sección y aislamiento del portal web validados para Molly " + pkg.version);
