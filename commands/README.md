@@ -15,8 +15,9 @@ Esta carpeta contiene la organización editable de los comandos. Cada sección t
 2. Para que un comando abra un panel agrupado, añádelo a `commands.dashboardRoutes`.
 3. Para conservarlo como comando individual, añádelo a `commands.standalone`.
 4. Los módulos personales se documentan en `commands.personalModules`.
-5. Mantén los nombres en minúsculas y no repitas el mismo comando en otra sección.
-6. Reinicia Molly para que vuelva a cargar el catálogo.
+5. Los comandos independientes de una misma sección también pueden abrir un panel específico. Por ejemplo, `/setwelcome`, `/setbye` y `/setboost` están registrados en `sections/community.json` y abren sus ajustes de Comunidad.
+6. Mantén los nombres en minúsculas y no repitas el mismo comando dentro de una misma lista.
+7. Reinicia Molly para que vuelva a cargar el catálogo y sincronice los comandos Slash de Discord.
 
 Los JSON organizan el catálogo y el enrutamiento; no contienen código ejecutable. La lógica de cada función permanece en los controladores JavaScript indicados en `controllers`. Por ejemplo, las reglas de economía se implementan en `economyFeatures.js`, mientras que su sección y sus comandos directos están descritos en `sections/economy.json`. Así un cambio de organización no obliga a editar los módulos de otras funciones.
 
