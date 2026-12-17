@@ -22,7 +22,9 @@
       "report",
       "purge",
       "purgeall",
-      "mod"
+      "mod",
+      "verification",
+      "security-config"
     ],
     "personalModules": []
   }
