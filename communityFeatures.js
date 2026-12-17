@@ -2660,7 +2660,6 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       securityGroup = groupsByTarget[target] || null;
     }
   }
-  if (["commands","commands2","commands3"].includes(category) && target === "welcome") target = groups[category]?.[0]?.[0] || "profile";
   const groups = {
     general: [["dashboard","/dashboard"]],
     server: [["register","/register"],["bump","/bump"],["bump-reminder","m;bump-reminder"]],
@@ -2692,6 +2691,9 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       ["craft","/craft"],["auction","/auction"],["house","/house"],["crime","/crime"],["prank","/prank"],["courier","/courier"]
     ]
   };
+  if (["commands","commands2","commands3"].includes(category) && target === "welcome") {
+    target = groups[category]?.[0]?.[0] || "profile";
+  }
   // Navegación histórica por selector, visible desde cada sección del panel.
   const categorySelect = [new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder().setCustomId("molly_dash_category")
@@ -2718,7 +2720,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
        .addOptions((groups[category] || groups.general).map(([value,label]) => {
          const commandEntries = new Set(["register","bump","bump-reminder","rankup","leaderboard","daily","rank","tip","apply","invites"]);
          const prefixEntries = new Set(["daily","rank","tip","bump-reminder"]);
-         const isCommandList = ["commands","commands2","tools"].includes(category) || commandEntries.has(value);
+         const isCommandList = ["commands","commands2","commands3","tools"].includes(category) || commandEntries.has(value);
          const usage = getCommandUsage(guildId, value);
          const baseDescription = dashboardOptionHelp(value) ||
            (isCommandList ? "Comando disponible para esta función del servidor." : "Selecciona para consultar y configurar esta función.");
@@ -3023,7 +3025,7 @@ function dashboardRowIds(row){
  return (row.components||[]).map(component=>String(component.data?.custom_id||component.customId||"")).join(" ");
 }
 function isButtonOnlyDashboardRow(row){
- const components=row.components||[];
+ const components=row?.components||[];
  return components.length>0&&components.every(component=>Number(component.data?.type??component.type)===2);
 }
 function fitDashboardRows(inputRows,category,target){
