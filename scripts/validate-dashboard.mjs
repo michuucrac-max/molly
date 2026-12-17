@@ -36,8 +36,8 @@ assert.ok(dashboard.includes("molly_recent_guilds_v1"), "El selector debe record
 assert.ok(!dashboard.includes("guilds-restricted") && !dashboard.includes("guild-group-restricted"), "El selector no debe mostrar servidores sin permisos de administración.");
 assert.ok(dashboard.includes('visibleGuilds=(d.guilds||[]).filter(g=>g?.canManage===true)'), "El cliente debe filtrar cualquier servidor no administrable recibido por API.");
 assert.ok(dashboard.includes('Todos los que administras') && dashboard.includes('Puedes administrar este servidor'), "El selector debe describir solo servidores que el usuario puede administrar.");
-const styleOpenCount = (dashboard.match(/<style\\b/gi) || []).length;
-const styleCloseCount = (dashboard.match(/<\\/style>/gi) || []).length;
+const styleOpenCount = dashboard.split("<style").length - 1;
+const styleCloseCount = dashboard.split("</style>").length - 1;
 assert.equal(styleOpenCount, styleCloseCount, "Los bloques CSS del dashboard deben estar correctamente cerrados.");
 assert.equal((dashboard.match(/<style id="molly-server-picker-refresh">/g) || []).length, 1, "El selector debe tener un solo bloque de estilos.");
 assert.ok(dashboard.includes(".server-row{") && !dashboard.includes("#server-picker .server-card{"), "El CSS del selector debe apuntar a las filas que realmente genera.");
