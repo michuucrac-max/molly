@@ -27,7 +27,7 @@ assert.ok(logic.includes('await interaction.showModal(makeEmbedModal(ownerId,"sa
 assert.ok(logic.includes('await interaction.showModal(makeEmbedModal(ownerId,"linkbutton",draft))'), "Adding an embed button must use a modal.");
 assert.ok(logic.includes('"authorUrl"') && logic.includes('"footerIcon"'), "Embed editor must expose author and footer links/icons.");
 const embedButtonController = logic.slice(logic.indexOf('if (interaction.isButton() && interaction.customId.startsWith("molly_embed:"))'));
-const embedButtonControllerEnd = embedButtonController.indexOf("\\n    }\\n\\n    return false;");
+const embedButtonControllerEnd = embedButtonController.indexOf("\n    }\n\n    return false;");
 assert.ok(embedButtonControllerEnd > 0, "Embed button controller boundary must be detectable.");
 assert.ok(!embedButtonController.slice(0, embedButtonControllerEnd).includes("collectDashboardText"), "Embed editor must not depend on bot message-deletion permissions to collect field values.");
 assert.ok(index.includes('["embed-modal", handleEmbedModalSubmit]'), "Modal submissions must be routed to the embed modal controller.");
