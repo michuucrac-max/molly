@@ -5,6 +5,7 @@ const index = fs.readFileSync("index.js", "utf8");
 const economy = fs.readFileSync("economyFeatures.js", "utf8");
 const community = fs.readFileSync("communityFeatures.js", "utf8");
 const avatar = fs.readFileSync("avatarFeatures.js", "utf8");
+const logic = fs.readFileSync("logic.js", "utf8");
 
 assert.ok(index.includes("payload instanceof EmbedBuilder"), "Prefix wrapper must normalize EmbedBuilder replies before adding controls.");
 assert.ok(index.includes("label.startsWith(action)"), "Prefix wrapper must recognize an existing Cerrar/Salir action and avoid duplicate exit buttons.");
@@ -18,6 +19,19 @@ assert.ok(community.includes('"profile","avatar","social"'), "Avatar must be ret
 assert.ok(avatar.includes('.setName("avatar")') && avatar.includes("displayAvatarURL"), "Avatar command must expose Discord profile imagery.");
 assert.ok(avatar.includes('.setName("user")'), "Avatar slash command must accept an optional target user.");
 assert.ok(avatar.includes('["avatar", "pfp"]'), "Prefix avatar command must support its documented name and alias.");
+assert.ok(logic.includes("ModalBuilder") && logic.includes("TextInputBuilder") && logic.includes("TextInputStyle"), "Embed editor must use Discord modal components.");
+assert.ok(logic.includes("function makeEmbedModal(userId, field, draft = {})"), "Embed editor must provide a shared modal factory.");
+assert.ok(logic.includes('startsWith("molly_embed_modal:")'), "Embed modal submissions must have a dedicated handler.");
+assert.ok(logic.includes("await interaction.showModal(makeEmbedModal(ownerId,field,draft))"), "Editing an embed field must open a modal rather than collecting chat messages.");
+assert.ok(logic.includes('await interaction.showModal(makeEmbedModal(ownerId,"save",draft))'), "Saving a template must use a modal.");
+assert.ok(logic.includes('await interaction.showModal(makeEmbedModal(ownerId,"linkbutton",draft))'), "Adding an embed button must use a modal.");
+assert.ok(logic.includes('"authorUrl"') && logic.includes('"footerIcon"'), "Embed editor must expose author and footer links/icons.");
+const embedButtonController = logic.slice(logic.indexOf('if (interaction.isButton() && interaction.customId.startsWith("molly_embed:"))'));
+const embedButtonControllerEnd = embedButtonController.indexOf("\\n    }\\n\\n    return false;");
+assert.ok(embedButtonControllerEnd > 0, "Embed button controller boundary must be detectable.");
+assert.ok(!embedButtonController.slice(0, embedButtonControllerEnd).includes("collectDashboardText"), "Embed editor must not depend on bot message-deletion permissions to collect field values.");
+assert.ok(index.includes('["embed-modal", handleEmbedModalSubmit]'), "Modal submissions must be routed to the embed modal controller.");
+
 assert.ok(!economy.includes("ECONOMY_ASSET_BASE") && !economy.includes("ECONOMY_ART") && !economy.includes("economyArtFor"), "Economy must not use the obsolete assets artwork section.");
 assert.ok(!economy.includes('"/assets/') && !economy.includes("public/assets/"), "Economy embeds must not reference the legacy assets folder.");
 assert.ok(!economy.includes(".setThumbnail(art.") && !economy.includes(".setImage(art."), "Economy embeds must remain independent of legacy artwork files.");
@@ -44,4 +58,4 @@ const bank = economy.match(/const jobChallenges=\{([\s\S]*?)\n\};/);
 assert.ok(bank, "Job challenge bank must exist.");
 const keys = [...bank[1].matchAll(/^ ([a-z][a-z0-9_]*):\[/gm)].map(match => match[1]);
 assert.equal(keys.length, new Set(keys).size, "Job challenge bank must not contain duplicate object keys.");
-console.log("Avatar, prefix exits, TTS parsing, asset-free economy embeds and job-specific work checks passed.");
+console.log("Avatar, prefix exits, TTS parsing, modal-based embed editing, asset-free economy embeds and job-specific work checks passed.");
