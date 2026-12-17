@@ -2660,7 +2660,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       securityGroup = groupsByTarget[target] || null;
     }
   }
-  if ((category === "commands" || category === "commands2") && target === "welcome") target = "profile";
+  if (["commands","commands2","commands3"].includes(category) && target === "welcome") target = groups[category]?.[0]?.[0] || "profile";
   const groups = {
     general: [["dashboard","/dashboard"]],
     server: [["register","/register"],["bump","/bump"],["bump-reminder","m;bump-reminder"]],
@@ -2669,11 +2669,27 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
     security: [["security_center","Acciones administrativas y seguridad"]],
     tools: [["autoreact","Autorreacciones"],["placeholders","Placeholders"],["upload-file","/upload-file"],["voice","/voice"]],
     commands: [
-      ["voice","/voice"],["bump","/bump"],["register","/register"],["community","/community test"],
-      ["tag-role","/tag-role"],["rankup","/rankup"],["interactionrole","/interactionrole"],["giveaway","/giveaway"]
+      ["community","/community"],["setwelcome","/setwelcome"],["setbye","/setbye"],["setboost","/setboost"],
+      ["apply","/apply"],["giveaway","/giveaway"],["invites","/invites"],["alliances","/alliances"],["automessage","/automessage"],
+      ["security","/security"],["security-config","/security-config"],["automod","/automod"],["verification","/verification"],
+      ["mod","/mod"],["report","/report"],["purge","/purge"],["roles","/roles"],["interactionrole","/interactionrole"],
+      ["tag-role","/tag-role"],["rank","/rank"],["leaderboard","/leaderboard"],["rankup","/rankup"],["experience","/experience"],
+      ["tickets","/tickets"],["embed","/embed"]
     ],
     commands2: [
-      ["market","/market channel"]
+      ["autoreact","/autoreact"],["counter","/counter"],["counting","/counting"],["tools","/tools"],["server","/server"],
+      ["register","/register"],["bump","/bump"],["bump-reminder","/bump-reminder"],["automation","/automation"],
+      ["economy-dashboard","/economy-dashboard"],["prefix","/prefix"],["voice","/voice"],["upload-file","/upload-file"],
+      ["placeholders","/placeholders"],["help","/help"],["ping","/ping"],["invite","/invite"],["profile","/profile"],
+      ["avatar","/avatar"],["social","/social"],["race","/race"],["profile-customize","/profile-customize"],
+      ["set","/set"],["server-info","/server-info"],["dashboard","/dashboard"]
+    ],
+    commands3: [
+      ["balance","/balance"],["inventory","/inventory"],["daily","/daily"],["shop","/shop"],["buy","/buy"],
+      ["sell","/sell"],["bank","/bank"],["work","/work"],["missions","/missions"],["collection","/collection"],
+      ["use","/use"],["upgrade","/upgrade"],["boost","/boost"],["wordgame","/wordgame"],["mine","/mine"],
+      ["archery","/archery"],["fish","/fish"],["gather","/gather"],["coin-leaderboard","/coin-leaderboard"],
+      ["craft","/craft"],["auction","/auction"],["house","/house"],["crime","/crime"],["prank","/prank"],["courier","/courier"]
     ]
   };
   // Navegación histórica por selector, visible desde cada sección del panel.
@@ -2690,7 +2706,10 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
         {label:"Tickets y soporte",value:"tickets",description:"Paneles, categorías, registros y solicitudes"},
         {label:"Servidor y visibilidad",value:"server",description:"Molly Servers, registro y bumps"},
         {label:"Herramientas",value:"tools",description:"Embeds, contadores, autorreacciones y utilidades"},
-        {label:"Economía",value:"economy",description:"Mercado, Bolts y actividades"}
+        {label:"Economía",value:"economy",description:"Mercado, Bolts y actividades"},
+        {label:"Comandos frecuentes",value:"commands",description:"Activar o desactivar los comandos más utilizados"},
+        {label:"Más comandos",value:"commands2",description:"Utilidades y accesos independientes"},
+        {label:"Economía · comandos",value:"commands3",description:"Actividades, tienda, banco y vivienda"}
       ])
   )];
 
@@ -2701,17 +2720,20 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
          const prefixEntries = new Set(["daily","rank","tip","bump-reminder"]);
          const isCommandList = ["commands","commands2","tools"].includes(category) || commandEntries.has(value);
          const usage = getCommandUsage(guildId, value);
-         const description = dashboardOptionHelp(value) ||
+         const baseDescription = dashboardOptionHelp(value) ||
            (isCommandList ? "Comando disponible para esta función del servidor." : "Selecciona para consultar y configurar esta función.");
          const commandLabel = prefixEntries.has(value) ? "m;" + value : "/" + value;
+         const description = isCommandList
+           ? (baseDescription + " · Usos: " + usage.guild.toLocaleString("es-CO") + " aquí / " + usage.total.toLocaleString("es-CO") + " globales")
+           : baseDescription;
          return { label: (isCommandList ? commandLabel : label).slice(0, 100), value, description: description.slice(0, 100) };
        }))
   );
   const toggles = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("molly_dash_toggle:revival").setLabel(`Chat Revival: ${config.chatRevival.enabled ? "ON" : "OFF"}`).setStyle(config.chatRevival.enabled ? ButtonStyle.Success : ButtonStyle.Danger),
       );
-  if (category === "commands" || category === "commands2") {
-    const commandName = target || "profile";
+  if (["commands","commands2","commands3"].includes(category)) {
+    const commandName = target || groups[category]?.[0]?.[0] || "profile";
     const enabled = config.commandSettings?.[guildId]?.[commandName] !== false;
     const toggle = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("molly_dash_command_toggle:" + category + ":" + commandName)
@@ -2719,7 +2741,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
         .setStyle(enabled ? ButtonStyle.Danger : ButtonStyle.Success)
         .setDisabled(["dashboard","help","ping","invite"].includes(commandName))
     );
-    return [...categorySelect, toggle];
+    return [...categorySelect, commandSelect, toggle];
   }
   if (category === "general") {
     const targetRow=new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_general_target")
@@ -2997,8 +3019,49 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
   }
   return [...categorySelect, toggles];
 }
+function dashboardRowIds(row){
+ return (row.components||[]).map(component=>String(component.data?.custom_id||component.customId||"")).join(" ");
+}
+function isButtonOnlyDashboardRow(row){
+ const components=row.components||[];
+ return components.length>0&&components.every(component=>Number(component.data?.type??component.type)===2);
+}
+function fitDashboardRows(inputRows,category,target){
+ const rows=[];
+ for(const row of Array.isArray(inputRows)?inputRows:[]){
+  const previous=rows[rows.length-1];
+  if(isButtonOnlyDashboardRow(row)&&isButtonOnlyDashboardRow(previous)&&previous.components.length+(row.components||[]).length<=5){
+   previous.addComponents(...row.components);
+  }else rows.push(row);
+ }
+ // En el editor de roles CAPTCHA, el selector de tipo específico sustituye
+ // al selector genérico de destino y deja sitio para el selector de rol y su botón.
+ if(rows.length>5&&category==="security"&&String(target).includes("verification_roles")&&
+    rows.some(row=>dashboardRowIds(row).includes("molly_dash_verification_role_kind"))){
+  const redundant=rows.findIndex(row=>dashboardRowIds(row).includes("molly_dash_channel_target"));
+  if(redundant>=0)rows.splice(redundant,1);
+ }
+ if(rows.length>5){
+  const priority=row=>{
+   const ids=dashboardRowIds(row);
+   if(ids.includes("molly_dash_category"))return 1000;
+   if(ids.includes("molly_dash_commands:"))return 980;
+   if(ids.includes("molly_dash_channel_target"))return 950;
+   if(ids.includes("molly_dash_security_subtarget")||ids.includes("molly_dash_verification_role_kind"))return 930;
+   if(ids.includes("channel")||ids.includes("role"))return 900;
+   if(isButtonOnlyDashboardRow(row))return 800;
+   return 700;
+  };
+  const selected=new Set(rows.map((row,index)=>({row,index,priority:priority(row)}))
+   .sort((a,b)=>b.priority-a.priority||a.index-b.index).slice(0,5).map(item=>item.index));
+  const removed=rows.map((row,index)=>({row,index})).filter(item=>!selected.has(item.index));
+  console.warn("[MOLLY][DASHBOARD] Se redujeron filas para cumplir el límite de Discord (5): "+category+"/"+target+" · "+removed.map(item=>dashboardRowIds(item.row)||"fila sin ID").join(", "));
+  return rows.filter((row,index)=>selected.has(index));
+ }
+ return rows;
+}
 function dashboardRows(guildId=null,category="general",target="welcome"){
- const locale=dashboardLocale(guildId),rows=dashboardRowsBase(guildId,category,target);
+ const locale=dashboardLocale(guildId),rows=fitDashboardRows(dashboardRowsBase(guildId,category,target),category,target);
  for(const row of rows)for(const component of row.components||[]){
   const data=component.data||{};
   for(const key of ["label","placeholder","description"])if(typeof data[key]==="string")data[key]=translateDashboardText(data[key],locale);
@@ -5629,7 +5692,7 @@ export async function handleDashboardInteraction(interaction) {
       return true;
     }
     const category=interaction.values[0];
-    const allowed=new Set(["general","community","security","roles","xp","entertainment","tickets","server","tools","economy"]);
+    const allowed=new Set(["general","community","security","roles","xp","entertainment","tickets","server","tools","economy","commands","commands2","commands3"]);
     if(!allowed.has(category)){
       await interaction.reply({content:"Selecciona una sección válida del dashboard.",ephemeral:true});
       return true;
@@ -5645,7 +5708,7 @@ export async function handleDashboardInteraction(interaction) {
 
   if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_commands:")) {
     const command=interaction.values[0], category=interaction.customId.split(":")[1];
-    if (category === "commands" || category === "commands2") {
+    if (["commands","commands2","commands3"].includes(category)) {
       const enabled = config.commandSettings?.[interaction.guild.id]?.[command] !== false;
        const usage = getCommandUsage(interaction.guild.id, command);
       const label = ["dashboard","help","ping","invite"].includes(command)
