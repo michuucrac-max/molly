@@ -16,7 +16,8 @@
     ],
     "standalone": [
       "roles",
-      "interactionrole"
+      "interactionrole",
+      "tag-role"
     ],
     "personalModules": []
   }
