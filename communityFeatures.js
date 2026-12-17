@@ -3135,6 +3135,29 @@ export function isDashboardEntryCommand(interaction) {
 }
 
 
+function findSlashOptionOrderIssues(commands) {
+  const issues = [];
+  const inspectOptions = (commandName, options, path) => {
+    let optionalOptionSeen = false;
+    for (let index = 0; index < (options || []).length; index++) {
+      const option = options[index];
+      const isSubcommand = option.type === 1 || option.type === 2;
+      if (!isSubcommand) {
+        const required = option.required === true;
+        if (!required) optionalOptionSeen = true;
+        else if (optionalOptionSeen) issues.push("/" + commandName + " " + path + "[" + index + "] (" + option.name + ")");
+      }
+      if (Array.isArray(option.options)) {
+        inspectOptions(commandName, option.options, path + "[" + index + "].options");
+      }
+    }
+  };
+  for (const command of commands || []) {
+    if (Array.isArray(command.options)) inspectOptions(String(command.name || "comando"), command.options, "options");
+  }
+  return issues;
+}
+
 export async function registerDashboard(client) {
   // Publicar todos los comandos como GLOBALS para que aparezcan en todos
   // los servidores donde esté instalada Molly (la propagación puede tardar).
@@ -3193,6 +3216,10 @@ export async function registerDashboard(client) {
         ]
       });
     }
+    const missingStandaloneDefinitions = [...coreStandaloneCommandNames].filter(name => !commandByName.has(name));
+    if (missingStandaloneDefinitions.length) {
+      throw new Error("[MOLLY][SLASH] Hay comandos marcados como independientes sin definición Slash: " + missingStandaloneDefinitions.join(", "));
+    }
     const activeCommands = [...commandByName.values()];
     const activeNames = activeCommands.map(command => String(command.name).toLowerCase());
     const duplicateCommandNames = [...new Set(activeNames.filter((name,index)=>activeNames.indexOf(name)!==index))];
@@ -3238,6 +3265,10 @@ export async function registerDashboard(client) {
         contexts: [0]
       }));
 
+    const optionOrderIssues = findSlashOptionOrderIssues([...globalCommands, ...guildCommands]);
+    if (optionOrderIssues.length) {
+      throw new Error("[MOLLY][SLASH] Opciones obligatorias después de opcionales: " + optionOrderIssues.join(", "));
+    }
     if (globalCommands.length > 100) {
       throw new Error("El catálogo personal supera el límite global de Discord: "+globalCommands.length+"/100.");
     }
