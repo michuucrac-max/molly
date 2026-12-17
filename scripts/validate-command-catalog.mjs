@@ -12,7 +12,11 @@ const requiredSections = ["community","security","roles","xp","tickets","server"
 assert.deepEqual(COMMAND_SECTIONS.map(section => section.id), requiredSections, "El manifiesto debe conservar el orden de secciones definido.");
 assert.ok(DASHBOARD_ROUTED_COMMANDS.has("dashboard") && DASHBOARD_ROUTED_COMMANDS.has("security"), "El catálogo debe incluir las rutas base del dashboard.");
 assert.ok(DASHBOARD_ROUTED_COMMANDS.has("community") && DASHBOARD_ROUTED_COMMANDS.has("economy-dashboard"), "El catálogo debe incluir las categorías principales.");
-for (const command of ["help","embed","roles","report","rankup","work","shop","avatar"]) {
+for (const command of ["setwelcome","setbye","setboost"]) {
+  assert.ok(DASHBOARD_ROUTED_COMMANDS.has(command), "Debe existir una ruta de dashboard para /" + command + ".");
+  assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "Debe existir el comando independiente /" + command + ".");
+}
+for (const command of ["help","embed","roles","report","rankup","work","shop","avatar","setwelcome","setbye","setboost"]) {
   assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "Debe conservarse el comando directo " + command);
 }
 assert.ok(PERSONAL_COMMAND_MODULES.includes("tts") && PERSONAL_COMMAND_MODULES.includes("interactions"), "Las funciones personales deben seguir registradas.");
@@ -23,5 +27,5 @@ for (const section of COMMAND_SECTIONS) {
 }
 assert.ok(fs.existsSync("web/portal.js") && fs.existsSync("web/public/index.html"), "El portal debe estar aislado dentro de web/.");
 assert.ok(!fs.existsSync("webPortal.js") && !fs.existsSync("public"), "No deben quedar las ubicaciones antiguas del portal.");
-assert.equal(pkg.version, "0.43.98", "La estructura nueva debe estar registrada en la versión actual.");
+assert.equal(pkg.version, "0.43.99", "La estructura nueva debe estar registrada en la versión actual.");
 console.log("Catálogo JSON, controladores de sección y aislamiento del portal web validados para Molly " + pkg.version);
