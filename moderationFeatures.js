@@ -1,3 +1,6 @@
+// ─────────────────────────────────────────────────────────────
+// MÓDULO · Moderación, sanciones, reportes y registros.
+// ─────────────────────────────────────────────────────────────
 import fs from "node:fs";
 import path from "node:path";
 import { SlashCommandBuilder, PermissionFlagsBits, MessageFlags, EmbedBuilder, ChannelType, ActionRowBuilder, ChannelSelectMenuBuilder, StringSelectMenuBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle } from "discord.js";

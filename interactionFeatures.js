@@ -1,3 +1,6 @@
+// ─────────────────────────────────────────────────────────────
+// MÓDULO · Interacciones personales y catálogo de acciones.
+// ─────────────────────────────────────────────────────────────
 import fs from "node:fs";
 const INTERACTION_LIBRARY_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
 import path from "node:path";

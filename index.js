@@ -2,7 +2,8 @@ import "./buttonStyle.js";
 import "dotenv/config";
 
 // =========================================================
-// 🐾 MOLLY • INDEX.JS
+// MOLLY · MAIN ENTRY POINT
+// Bootstrap, Discord events, command dispatch and web mount.
 // =========================================================
 
 import {
@@ -21,7 +22,7 @@ import {
 
 import express from "express";
 import { normalizeSpanishCommandInteraction, normalizePrefixCommandName, normalizePrefixArguments } from "./spanishCommands.js";
-import { mountWebPortal, recordServerBump, recordServerMetric, recordServerRegistration, recordWebsiteVisit, flushWebMetrics } from "./webPortal.js";
+import { mountWebPortal, recordServerBump, recordServerMetric, recordServerRegistration, recordWebsiteVisit, flushWebMetrics } from "./web/portal.js";
 import { closeDatabase } from "./database.js";
 import { initializeCommandStats, recordCommandExecution, flushCommandStats } from "./commandStats.js";
 import { flushSocialStorage } from "./socialFeatures.js";
@@ -99,7 +100,7 @@ import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServe
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-dashboard-0.43.79-chat-embed-flow-2026-12-17";
+const BUILD_MARKER = "molly-modular-0.43.97-commands-web-2026-12-17";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set([...interactionSlashCommands, ...ttsSlashCommands].map(command => String(command.name).toLowerCase()).concat("afk-embed"));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -283,7 +284,7 @@ app.use((req, _res, next) => {
 });
 
 // Public website assets. Express serves public/index.html at /.
-app.use(express.static(path.join(__dirname, "public"), {
+app.use(express.static(path.join(__dirname, "web", "public"), {
     etag: true,
     maxAge: "1h",
     setHeaders(res, filePath) {

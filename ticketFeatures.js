@@ -1,3 +1,6 @@
+// ─────────────────────────────────────────────────────────────
+// MÓDULO · Tickets, paneles y canales privados de soporte.
+// ─────────────────────────────────────────────────────────────
 import fs from "node:fs";
 import path from "node:path";
 import {

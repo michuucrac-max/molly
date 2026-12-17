@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "server",
+  "title": "Servidor",
+  "description": "Ficha pública, estado del servidor, directorio y acciones relacionadas con Molly Servers.",
+  "controllers": [
+    "multiServerFeatures.js",
+    "communityFeatures.js"
+  ],
+  "commands": {
+    "dashboardRoutes": [
+      "server",
+      "dashboard"
+    ],
+    "standalone": [],
+    "personalModules": []
+  }
+}

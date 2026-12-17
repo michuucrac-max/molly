@@ -11,29 +11,31 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - name: Validate release metadata
         run: |
           node -e 'const fs=require("node:fs");const pkg=JSON.parse(fs.readFileSync("package.json","utf8"));const releases=JSON.parse(fs.readFileSync("release-notes.json","utf8"));if(!releases[pkg.version]){console.error("Missing release-notes.json entry for package version "+pkg.version);process.exit(1)}console.log("Release metadata OK: "+pkg.version)'
       - name: Validate dashboard routes and portal theme
         run: npm run check:dashboard
+      - name: Validate command section JSON
+        run: npm run check:commands
       - name: Check feature regressions
         run: npm run check:features
       - name: Check JavaScript files
         run: |
-          for file in *.js; do
+          for file in *.js web/*.js commands/*.js; do
             echo "Checking $file"
             node --check "$file"
           done
       - name: Check public JavaScript files
         run: |
-          for file in public/*.js; do
+          for file in web/public/*.js; do
             echo "Checking $file"
             node --check "$file"
           done
       - name: Check inline JavaScript in public HTML
         run: |
-          node -e 'const fs=require("node:fs");const path=require("node:path");for(const name of fs.readdirSync("public").filter(name=>name.endsWith(".html"))){const html=fs.readFileSync(path.join("public",name),"utf8");const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)(?![^>]*\btype="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/gi)];scripts.forEach((match,index)=>fs.writeFileSync("/tmp/molly-"+name.replace(/[^a-z0-9]/gi,"-")+"-"+index+".js",match[1]));}'
+          node -e 'const fs=require("node:fs");const path=require("node:path");for(const name of fs.readdirSync("web/public").filter(name=>name.endsWith(".html"))){const html=fs.readFileSync(path.join("web/public",name),"utf8");const scripts=[...html.matchAll(/<script\b(?![^>]*\bsrc=)(?![^>]*\btype="application\/ld\+json")[^>]*>([\s\S]*?)<\/script>/gi)];scripts.forEach((match,index)=>fs.writeFileSync("/tmp/molly-"+name.replace(/[^a-z0-9]/gi,"-")+"-"+index+".js",match[1]));}'
           for file in /tmp/molly-*.js; do
             [ -f "$file" ] || continue
             echo "Checking $file"

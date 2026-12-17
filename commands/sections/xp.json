@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "xp",
+  "title": "Experiencia y niveles",
+  "description": "Experiencia por servidor, niveles, anuncios, recompensas y consultas de rango.",
+  "controllers": [
+    "communityFeatures.js",
+    "logic.js"
+  ],
+  "commands": {
+    "dashboardRoutes": [
+      "rankup",
+      "experience"
+    ],
+    "standalone": [
+      "rank",
+      "leaderboard",
+      "rankup"
+    ],
+    "personalModules": []
+  }
+}

@@ -6,6 +6,7 @@ const economy = fs.readFileSync("economyFeatures.js", "utf8");
 const community = fs.readFileSync("communityFeatures.js", "utf8");
 const avatar = fs.readFileSync("avatarFeatures.js", "utf8");
 const logic = fs.readFileSync("logic.js", "utf8");
+const socialSection = fs.readFileSync("commands/sections/social.json", "utf8");
 
 assert.ok(index.includes("payload instanceof EmbedBuilder"), "Prefix wrapper must normalize EmbedBuilder replies before adding controls.");
 assert.ok(index.includes("label.startsWith(action)"), "Prefix wrapper must recognize an existing Cerrar/Salir action and avoid duplicate exit buttons.");
@@ -15,7 +16,8 @@ assert.ok(index.includes("handleAvatarPrefix(message, commandName, args)"), "Ava
 assert.ok(index.includes('["avatar", handleAvatarCommand]'), "Avatar slash handler must be routed.");
 assert.ok(community.includes('import { avatarSlashCommands } from "./avatarFeatures.js";'), "Avatar slash definitions must be imported for registration.");
 assert.ok(community.includes("...avatarSlashCommands"), "Avatar slash command must be part of the published catalogue.");
-assert.ok(community.includes('"profile","avatar","social"'), "Avatar must be retained as a standalone command.");
+assert.ok(socialSection.includes('"profile"') && socialSection.includes('"avatar"') && socialSection.includes('"social"'), "Profile, avatar and social must remain independent commands in their section JSON.");
+assert.ok(community.includes('from "./commands/registry.js"'), "Dashboard routing must use the JSON command registry.");
 assert.ok(avatar.includes('.setName("avatar")') && avatar.includes("displayAvatarURL"), "Avatar command must expose Discord profile imagery.");
 assert.ok(avatar.includes('.setName("user")'), "Avatar slash command must accept an optional target user.");
 assert.ok(avatar.includes('["avatar", "pfp"]'), "Prefix avatar command must support its documented name and alias.");

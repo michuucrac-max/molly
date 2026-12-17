@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "social",
+  "title": "Social y perfiles",
+  "description": "Perfiles, avatar, conexiones sociales y sistema de razas.",
+  "controllers": [
+    "socialFeatures.js",
+    "raceFeatures.js",
+    "avatarFeatures.js"
+  ],
+  "commands": {
+    "dashboardRoutes": [],
+    "standalone": [
+      "profile",
+      "avatar",
+      "social",
+      "race",
+      "profile-customize",
+      "molly-customize"
+    ],
+    "personalModules": [
+      "profiles",
+      "avatar",
+      "social",
+      "race"
+    ]
+  }
+}

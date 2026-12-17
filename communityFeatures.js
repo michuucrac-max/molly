@@ -1,4 +1,9 @@
 import fs from "node:fs";
+import { DASHBOARD_ROUTED_COMMANDS as CONFIGURED_DASHBOARD_ROUTED_COMMANDS, CORE_STANDALONE_COMMAND_NAMES } from "./commands/registry.js";
+
+// ─────────────────────────────────────────────────────────────
+// ROUTING · Rutas agrupadas y comandos directos desde commands/sections/*.json
+// ─────────────────────────────────────────────────────────────
 import { economySlashCommands } from "./economyFeatures.js";
 import { raceSlashCommands } from "./raceFeatures.js";
 import { socialSlashCommands } from "./socialFeatures.js";
@@ -3015,15 +3020,12 @@ export const standaloneSettingSlashCommands = [
 export const automationSlashCommands = [
   new SlashCommandBuilder().setName("automation").setDescription("Abre el dashboard de automatizaciones de este servidor.")
     .addSubcommand(s=>s.setName("panel").setDescription("Abre el panel visual de Chat Revival y recordatorios de bump."))
-    .addSubcommand(s=>s.setName("revival").setDescription("Abre los ajustes visuales de Chat Revival."))
-    .addSubcommand(s=>s.setName("bump").setDescription("Abre los ajustes visuales de recordatorios de bump."))
-    .addSubcommand(s=>s.setName("status").setDescription("Consulta el estado de Chat Revival y recordatorios de bump."))
-].map(command=>command.toJSON());
-
-
-const DASHBOARD_ROUTED_COMMANDS = new Set([
-  "dashboard", "set", "giveaway", "security-config", "tag-role", "roles",
-  "rankup", "alliances", "interactionrole", "automation", "community", "community-test", "security",
+    .addSubcommand(s=>sconst DASHBOARD_ROUTED_COMMANDS = new Set([
+  ...CONFIGURED_DASHBOARD_ROUTED_COMMANDS,
+  ...standaloneSettingSlashCommands
+    .map(command => String(command.name || "").toLowerCase())
+    .filter(name => name && name !== "afk-embed")
+]);mmunity", "community-test", "security",
   "mod", "automod", "tickets", "apply", "invites", "counter", "counting",
   "verification", "autoreact", "experience", "server", "tools", "economy-dashboard",
   ...standaloneSettingSlashCommands
@@ -3049,13 +3051,7 @@ export async function registerDashboard(client) {
     const allCommands = [...commands, ...standaloneSettingSlashCommands, ...avatarSlashCommands, { name: "community-test", description: "Envía una vista previa de un evento de comunidad.", default_member_permissions: "32", options: [{ type: 3, name: "event", description: "Evento que quieres probar.", required: true, choices: [{name:"Bienvenida",value:"welcome"},{name:"Despedida",value:"goodbye"},{name:"Boost",value:"boost"},{name:"Bienvenida privada",value:"welcomeDm"},{name:"Registros",value:"logs"}] }] }, ticketsSlashCommand, ...prefixSlashCommands, ...economySlashCommands, ...raceSlashCommands, ...socialSlashCommands, ...serverToolSlashCommands, ...moderationSlashCommands, ...purgeSlashCommands, ...interactionSlashCommands, ...engagementSlashCommands, ...automationSlashCommands, ...multiServerSlashCommands, ...communityAutomationSlashCommands];
     // Accesos directos de uso frecuente: no deben convertirse en subcomandos de /configure ni retirarse del catálogo.
     // TTS se publica por separado como comando global desde ttsSlashCommands.
-    const coreStandaloneCommandNames = new Set([
-      "dashboard","help","ping","invite","embed","voice","rank","leaderboard","rankup","bump","register","profile","avatar","social","afk-embed","purge","mod",
-      "balance","inventory","daily","shop","buy","sell","bank","work","missions","collection","use","upgrade","boost",
-      "wordgame","mine","archery","fish","gather","coin-leaderboard","craft","auction","report","crime","prank","courier","vault","museum",
-      "race","profile-customize","molly-customize","anonymous","suggestion","invites","apply","server-info","roles",
-      "security","alliances","interactionrole","automod","counter","counting","purgeall","upload-file","placeholders"
-    ]);
+    const coreStandaloneCommandNames = new Set(CORE_STANDALONE_COMMAND_NAMES);
     const retiredCommands = new Set(["configure","market","prefix","automessage","counter","counting","configurar","setwelcome","setgoodbye","setboost","recordatorio","imageurl","tagrole","community-setup","serverstatus","community-test","role","alliances","roles","bag","openbox","crime","economy","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","alliance","automation","security","experience","server","tools","economy-dashboard","security-config","tag-role","interactionrole","tickets","automod","purge","purgeall","set","panel","help","ping","profile","profile-customize","placeholders","upload-file","invite","social","balance","inventory","wordgame","mine","archery","fish","gather","shop","buy","sell","daily","coin-leaderboard","bank","craft","missions","collection","use","upgrade","boost","work","prank","courier","vault","museum","interactions","wedding","roll","hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep","tts","afk-embed","bump-reminder"]);
     // Los módulos funcionales se agregan después del catálogo histórico y, por tanto,
     // su definición es la canónica cuando un nombre aparece más de una vez.

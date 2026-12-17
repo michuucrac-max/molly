@@ -1,3 +1,6 @@
+// ─────────────────────────────────────────────────────────────
+// MÓDULO · Herramientas generales y comandos de utilidad.
+// ─────────────────────────────────────────────────────────────
 import fs from "node:fs";
 import path from "node:path";
 import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, ChannelType, ActionRowBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle, ChannelSelectMenuBuilder } from "discord.js";

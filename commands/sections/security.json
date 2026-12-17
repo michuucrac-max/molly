@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "security",
+  "title": "Seguridad",
+  "description": "Verificación, CAPTCHA, AutoMod, Honeypot, protección y herramientas de moderación.",
+  "controllers": [
+    "communityFeatures.js",
+    "automodFeatures.js",
+    "moderationFeatures.js"
+  ],
+  "commands": {
+    "dashboardRoutes": [
+      "security-config",
+      "security",
+      "automod",
+      "mod",
+      "verification"
+    ],
+    "standalone": [
+      "security",
+      "automod",
+      "report",
+      "purge",
+      "purgeall",
+      "mod"
+    ],
+    "personalModules": []
+  }
+}

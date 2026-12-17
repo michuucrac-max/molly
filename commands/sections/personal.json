@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "personal",
+  "title": "Funciones personales",
+  "description": "Lectura de voz personal e interacciones globales de miembros.",
+  "controllers": [
+    "interactionFeatures.js",
+    "ttsFeatures.js"
+  ],
+  "commands": {
+    "dashboardRoutes": [],
+    "standalone": [],
+    "personalModules": [
+      "tts",
+      "interactions"
+    ]
+  }
+}

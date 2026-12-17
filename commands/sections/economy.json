@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "id": "economy",
+  "title": "Economía",
+  "description": "Saldo global, tienda, banco, trabajos, misiones, objetos, mercado y viviendas.",
+  "controllers": [
+    "economyFeatures.js"
+  ],
+  "commands": {
+    "dashboardRoutes": [
+      "economy-dashboard"
+    ],
+    "standalone": [
+      "balance",
+      "inventory",
+      "daily",
+      "shop",
+      "buy",
+      "sell",
+      "bank",
+      "work",
+      "missions",
+      "collection",
+      "use",
+      "upgrade",
+      "boost",
+      "wordgame",
+      "mine",
+      "archery",
+      "fish",
+      "gather",
+      "coin-leaderboard",
+      "craft",
+      "auction",
+      "crime",
+      "prank",
+      "courier",
+      "vault",
+      "museum"
+    ],
+    "personalModules": []
+  }
+}

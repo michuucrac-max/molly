@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "language": "es",
+  "description": "Catálogo modular de rutas del dashboard y comandos independientes de Molly.",
+  "sections": [
+    {
+      "id": "community",
+      "file": "community.json",
+      "scope": "dashboard"
+    },
+    {
+      "id": "security",
+      "file": "security.json",
+      "scope": "dashboard"
+    },
+    {
+      "id": "roles",
+      "file": "roles.json",
+      "scope": "dashboard"
+    },
+    {
+      "id": "xp",
+      "file": "xp.json",
+      "scope": "dashboard"
+    },
+    {
+      "id": "tickets",
+      "file": "tickets.json",
+      "scope": "dashboard"
+    },
+    {
+      "id": "server",
+      "file": "server.json",
+      "scope": "dashboard"
+    },
+    {
+      "id": "tools",
+      "file": "tools.json",
+      "scope": "dashboard"
+    },
+    {
+      "id": "economy",
+      "file": "economy.json",
+      "scope": "dashboard"
+    },
+    {
+      "id": "social",
+      "file": "social.json",
+      "scope": "standalone"
+    },
+    {
+      "id": "personal",
+      "file": "personal.json",
+      "scope": "personal"
+    }
+  ]
+}

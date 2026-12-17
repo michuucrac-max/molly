@@ -1,3 +1,6 @@
+// ─────────────────────────────────────────────────────────────
+// MÓDULO · AutoMod, filtros y protección automática.
+// ─────────────────────────────────────────────────────────────
 import fs from "node:fs";
 import path from "node:path";
 import { AuditLogEvent, PermissionFlagsBits, UserFlags } from "discord.js";

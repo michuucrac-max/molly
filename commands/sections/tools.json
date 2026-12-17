@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "tools",
+  "title": "Herramientas",
+  "description": "Embeds, contadores, autorreacciones, prefijos, utilidades y herramientas generales.",
+  "controllers": [
+    "serverToolsFeatures.js",
+    "logic.js",
+    "prefixConfig.js",
+    "embedStorage.js"
+  ],
+  "commands": {
+    "dashboardRoutes": [
+      "tools",
+      "counter",
+      "counting",
+      "autoreact",
+      "set"
+    ],
+    "standalone": [
+      "dashboard",
+      "help",
+      "ping",
+      "invite",
+      "embed",
+      "voice",
+      "afk-embed",
+      "counter",
+      "counting",
+      "upload-file",
+      "placeholders"
+    ],
+    "personalModules": []
+  }
+}

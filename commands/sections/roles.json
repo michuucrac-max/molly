@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "roles",
+  "title": "Roles",
+  "description": "Autorroles, roles por etiqueta, actividad, reacción, asignación manual y roles persistentes.",
+  "controllers": [
+    "communityFeatures.js",
+    "multiServerFeatures.js",
+    "logic.js"
+  ],
+  "commands": {
+    "dashboardRoutes": [
+      "roles",
+      "tag-role",
+      "interactionrole"
+    ],
+    "standalone": [
+      "roles",
+      "interactionrole"
+    ],
+    "personalModules": []
+  }
+}

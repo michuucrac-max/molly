@@ -1,3 +1,6 @@
+// ─────────────────────────────────────────────────────────────
+// MÓDULO · Núcleo de comandos, perfiles, AFK y creador de embeds.
+// ─────────────────────────────────────────────────────────────
 import { joinVoiceChannel, getVoiceConnection } from "@discordjs/voice";
 // =========================================================
 // 📦 IMPORTACIONES

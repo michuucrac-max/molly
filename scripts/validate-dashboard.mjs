@@ -3,14 +3,16 @@ import assert from "node:assert/strict";
 
 const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
 const releases = JSON.parse(fs.readFileSync("release-notes.json", "utf8"));
-const portal = fs.readFileSync("webPortal.js", "utf8");
-const dashboard = fs.readFileSync("public/dashboard.html", "utf8");
-const help = fs.readFileSync("public/help.html", "utf8");
-const nav = fs.readFileSync("public/global-nav.js", "utf8");
-const home = fs.readFileSync("public/index.html", "utf8");
-const seasonalCss = fs.readFileSync("public/seasonal.css", "utf8");
-const seasonalJs = fs.readFileSync("public/seasonal.js", "utf8");
-const serversPage = fs.readFileSync("public/servers.html", "utf8");
+const portal = fs.readFileSync("web/portal.js", "utf8");
+const dashboard = fs.readFileSync("web/public/dashboard.html", "utf8");
+const help = fs.readFileSync("web/public/help.html", "utf8");
+const nav = fs.readFileSync("web/public/global-nav.js", "utf8");
+const home = fs.readFileSync("web/public/index.html", "utf8");
+const seasonalCss = fs.readFileSync("web/public/seasonal.css", "utf8");
+const seasonalJs = fs.readFileSync("web/public/seasonal.js", "utf8");
+const serversPage = fs.readFileSync("web/public/servers.html", "utf8");
+assert.ok(portal.includes("WEB_PUBLIC_DIR"), "El servidor debe servir los recursos desde web/public.");
+assert.ok(!fs.existsSync("public"), "La carpeta public/ antigua no debe permanecer en la raíz.");
 
 assert.ok(releases[pkg.version], "La versión del paquete debe tener una entrada de novedades.");
 for (const suffix of ["overview","moderation","settings","embeds","tickets","community","entertainment","verification","honeypot","activity-roles","roles","channels","autoreactions","alliances","forms"]) {

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "tickets",
+  "title": "Tickets",
+  "description": "Paneles, canales privados, solicitudes y seguimiento de soporte.",
+  "controllers": [
+    "ticketFeatures.js",
+    "engagementFeatures.js"
+  ],
+  "commands": {
+    "dashboardRoutes": [
+      "tickets"
+    ],
+    "standalone": [],
+    "personalModules": []
+  }
+}

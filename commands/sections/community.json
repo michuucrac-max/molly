@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "id": "community",
+  "title": "Comunidad",
+  "description": "Bienvenida, despedida, boosts, automatizaciones, formularios, sorteos, alianzas e invitaciones.",
+  "controllers": [
+    "communityFeatures.js",
+    "communityAutomationFeatures.js",
+    "multiServerFeatures.js",
+    "engagementFeatures.js"
+  ],
+  "commands": {
+    "dashboardRoutes": [
+      "community",
+      "community-test",
+      "giveaway",
+      "alliances",
+      "automation",
+      "apply",
+      "invites"
+    ],
+    "standalone": [
+      "bump",
+      "register",
+      "alliances",
+      "invites",
+      "apply",
+      "anonymous",
+      "suggestion",
+      "server-info"
+    ],
+    "personalModules": []
+  }
+}

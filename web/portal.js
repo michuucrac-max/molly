@@ -1,20 +1,26 @@
 import crypto from "node:crypto";
 import { readFileSync } from "node:fs";
-import { getProfile } from "./logic.js";
-import { getGlobalEconomyProfile, getGlobalEconomyRank, getVirtualHouse, updateVirtualHouse } from "./economyFeatures.js";
-import { getRaceProfile, setActiveRace, getRaceCatalog, getRaceMutations, createWebRaceRoll, chooseWebRaceResults, replaceWebRaceSlots, rejectWebRaceRoll } from "./raceFeatures.js";
-import { getSocialProfile, getSocialUpdates, getSocialFeed, getSocialSuggestions, getSocialConnections, getSocialFollowActivity, updateSocialProfile, updateSocialIdentity, getSocialIdentity, isFollowing, toggleFollow, publishSocialUpdate, editSocialUpdate, deleteSocialUpdate, flushSocialStorage, refreshSocialStorage } from "./socialFeatures.js";
-import { getEngagementProfile } from "./engagementFeatures.js";
-import { getWebMultiServerSettings, updateWebMultiServerSettings } from "./multiServerFeatures.js";
-import { getCommandUsageSummary } from "./commandStats.js";
+import { fileURLToPath } from "node:url";
+import { getProfile } from "../logic.js";
+import { getGlobalEconomyProfile, getGlobalEconomyRank, getVirtualHouse, updateVirtualHouse } from "../economyFeatures.js";
+import { getRaceProfile, setActiveRace, getRaceCatalog, getRaceMutations, createWebRaceRoll, chooseWebRaceResults, replaceWebRaceSlots, rejectWebRaceRoll } from "../raceFeatures.js";
+import { getSocialProfile, getSocialUpdates, getSocialFeed, getSocialSuggestions, getSocialConnections, getSocialFollowActivity, updateSocialProfile, updateSocialIdentity, getSocialIdentity, isFollowing, toggleFollow, publishSocialUpdate, editSocialUpdate, deleteSocialUpdate, flushSocialStorage, refreshSocialStorage } from "../socialFeatures.js";
+import { getEngagementProfile } from "../engagementFeatures.js";
+import { getWebMultiServerSettings, updateWebMultiServerSettings } from "../multiServerFeatures.js";
+import { getCommandUsageSummary } from "../commandStats.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
-import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
-import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, publishWebVerificationPanel, completeWebVerification, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "./communityFeatures.js";
-import { getSavedEmbeds, saveEmbedTemplate } from "./embedStorage.js";
-import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "./ticketFeatures.js";
-import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "./automodFeatures.js";
-import { getModerationDashboardSettings, updateModerationLogChannel, executeModerationDashboardAction } from "./moderationFeatures.js";
-import { getWebApplicationForm, getWebApplicationSettings, listWebApplicationForms, createWebApplicationForm, updateWebApplicationForm, publishWebApplicationPanel, flushEngagementStorage, submitWebApplication, notifyApplicationResponse, deleteApplicationForm, canManageApplications, canManageApplicationForm } from "./engagementFeatures.js";
+import { getStoredJson, setStoredJson, isDatabaseReady } from "../database.js";
+import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, publishWebVerificationPanel, completeWebVerification, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "../communityFeatures.js";
+import { getSavedEmbeds, saveEmbedTemplate } from "../embedStorage.js";
+import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "../ticketFeatures.js";
+import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "../automodFeatures.js";
+import { getModerationDashboardSettings, updateModerationLogChannel, executeModerationDashboardAction } from "../moderationFeatures.js";
+import { getWebApplicationForm, getWebApplicationSettings, listWebApplicationForms, createWebApplicationForm, updateWebApplicationForm, publishWebApplicationPanel, flushEngagementStorage, submitWebApplication, notifyApplicationResponse, deleteApplicationForm, canManageApplications, canManageApplicationForm } from "../engagementFeatures.js";
+
+// ─────────────────────────────────────────────────────────────
+// WEB FILES · El portal sirve desde web/public, sin depender del cwd.
+// ─────────────────────────────────────────────────────────────
+const WEB_PUBLIC_DIR = fileURLToPath(new URL("./public/", import.meta.url));
 
 const SESSION_KEY = "molly-web-sessions.json";
 const DIRECTORY_KEY = "molly-server-directory.json";
@@ -484,7 +490,7 @@ export function mountWebPortal(app, client) {
   app.get("/house/:userId", (req, res) => {
     if (!snowflake(String(req.params.userId))) return res.status(404).send("Vivienda no encontrada.");
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
-    return res.sendFile("house.html", { root: "public" });
+    return res.sendFile("house.html", { root: WEB_PUBLIC_DIR });
   });
   app.get("/api/houses/:userId", async (req, res) => {
     const userId = String(req.params.userId);
@@ -538,7 +544,7 @@ export function mountWebPortal(app, client) {
   app.get("/profile/:userId", (req, res) => {
     if (!snowflake(String(req.params.userId))) return res.status(404).send("Perfil no encontrado.");
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
-    res.sendFile("profile.html", { root: "public" });
+    res.sendFile("profile.html", { root: WEB_PUBLIC_DIR });
   });
   app.get("/api/profiles/:userId", async (req, res) => {
     const userId = String(req.params.userId);
@@ -821,11 +827,11 @@ export function mountWebPortal(app, client) {
   });
   app.get("/apply/:guildId/:formId",(req,res)=>{
     if(!snowflake(String(req.params.guildId))||!getWebApplicationForm(String(req.params.guildId),String(req.params.formId)))return res.status(404).send("Este formulario ya no está disponible.");
-    res.setHeader("Cache-Control","no-store, no-cache, must-revalidate, private");res.sendFile("apply.html",{root:"public"});
+    res.setHeader("Cache-Control","no-store, no-cache, must-revalidate, private");res.sendFile("apply.html",{ root: WEB_PUBLIC_DIR });
   });
   app.get("/apply/:guildId",(req,res)=>{
     if(!snowflake(String(req.params.guildId)))return res.status(404).send("Cuestionario no encontrado.");
-    res.setHeader("Cache-Control","no-store, no-cache, must-revalidate, private");res.sendFile("apply.html",{root:"public"});
+    res.setHeader("Cache-Control","no-store, no-cache, must-revalidate, private");res.sendFile("apply.html",{ root: WEB_PUBLIC_DIR });
   });
   app.get("/api/public-forms/:guildId",(req,res)=>{
     if(!snowflake(String(req.params.guildId)))return res.status(404).json({error:"Este cuestionario no está disponible."});
@@ -861,23 +867,26 @@ export function mountWebPortal(app, client) {
   app.get("/verify", (_req, res) => {
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
     res.setHeader("Pragma", "no-cache");
-    res.sendFile("verify.html", { root: "public" });
+    res.sendFile("verify.html", { root: WEB_PUBLIC_DIR });
   });
+  // ─────────────────────────────────────────────────────────
+  // PUBLIC PAGES · Páginas HTML, documentación y dashboard.
+  // ─────────────────────────────────────────────────────────
   app.get("/dashboard", (_req, res) => {
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
     res.setHeader("Pragma", "no-cache");
-    res.sendFile("dashboard.html", { root: "public" });
+    res.sendFile("dashboard.html", { root: WEB_PUBLIC_DIR });
   });
   app.get("/preferences", (_req, res) => res.redirect(301, "/"));
-  app.get("/help", (_req, res) => { res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private"); res.setHeader("Pragma", "no-cache"); res.sendFile("help.html", { root: "public" }); });
-  app.get("/info", (_req, res) => { res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private"); res.setHeader("Pragma", "no-cache"); res.sendFile("help.html", { root: "public" }); });
-  app.get("/terms", (_req, res) => res.sendFile("terms.html", { root: "public" }));
-  app.get("/privacy", (_req, res) => res.sendFile("privacy.html", { root: "public" }));
-  app.get("/donate", (_req, res) => res.sendFile("donate.html", { root: "public" }));
-  app.get("/servers", (_req, res) => { res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private"); res.sendFile("servers.html", { root: "public" }); });
-  app.get("/bots", (_req, res) => { res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private"); res.sendFile("bots.html", { root: "public" }); });
+  app.get("/help", (_req, res) => { res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private"); res.setHeader("Pragma", "no-cache"); res.sendFile("help.html", { root: WEB_PUBLIC_DIR }); });
+  app.get("/info", (_req, res) => { res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private"); res.setHeader("Pragma", "no-cache"); res.sendFile("help.html", { root: WEB_PUBLIC_DIR }); });
+  app.get("/terms", (_req, res) => res.sendFile("terms.html", { root: WEB_PUBLIC_DIR }));
+  app.get("/privacy", (_req, res) => res.sendFile("privacy.html", { root: WEB_PUBLIC_DIR }));
+  app.get("/donate", (_req, res) => res.sendFile("donate.html", { root: WEB_PUBLIC_DIR }));
+  app.get("/servers", (_req, res) => { res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private"); res.sendFile("servers.html", { root: WEB_PUBLIC_DIR }); });
+  app.get("/bots", (_req, res) => { res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private"); res.sendFile("bots.html", { root: WEB_PUBLIC_DIR }); });
   app.get("/servers/:guildId", (req, res) => { if (!snowflake(String(req.params.guildId))) return res.redirect("/servers"); res.redirect(302, "/servers"); });
-  app.get("/fanarts", (_req, res) => res.sendFile("fanarts.html", { root: "public" }));
+  app.get("/fanarts", (_req, res) => res.sendFile("fanarts.html", { root: WEB_PUBLIC_DIR }));
   const clientId = process.env.DISCORD_CLIENT_ID;
   const clientSecret = process.env.DISCORD_CLIENT_SECRET;
   const redirectUri = process.env.DISCORD_REDIRECT_URL;

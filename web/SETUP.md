@@ -74,7 +74,7 @@ El dashboard web comparte los datos de configuración de Molly y expone paneles 
 
 El selector de servidor requiere que Molly esté instalada para ejecutar acciones. Los formularios públicos pueden responderse desde la web cuando el administrador habilita el modo web o ambos modos. Los cambios muestran el resultado o el error que entrega la API y se guardan en el almacenamiento correspondiente del bot.
 
-Las páginas públicas conservan `public/seasonal.css` y `public/seasonal.js`: cargan una imagen local por estación y partículas animadas. El perfil mantiene su estilo independiente; el diario de Molly ya no forma parte del sitio. Los efectos respetan la preferencia de movimiento reducido.
+Las páginas públicas conservan `web/public/seasonal.css` y `web/public/seasonal.js`: cargan una imagen local por estación y partículas animadas. El perfil mantiene su estilo independiente; el diario de Molly ya no forma parte del sitio. Los efectos respetan la preferencia de movimiento reducido.
 
 ## 6. Bumps
 
@@ -96,3 +96,14 @@ No marques un despliegue como correcto hasta comprobar el estado real del servic
 El inicio de sesión de Discord solicita `identify` y `guilds`. La sesión conserva la lista completa de servidores a los que pertenece la cuenta junto con los permisos OAuth. El endpoint `/api/dashboard/guilds` distingue los servidores donde Molly está instalada, los que admiten una invitación y aquellos donde el usuario no tiene permisos de gestión. La administración sigue protegida por la validación de permisos en vivo de cada ruta. El enlace `/auth/discord?next=dashboard` vuelve a autorizar OAuth y actualiza la lista.
 
 El selector web usa filas de texto en lugar de tarjetas o botones grandes. Incluye búsqueda, filtros, orden por actividad reciente/nombre/miembros y un buscador de herramientas con historial de accesos recientes.
+
+
+## 8. Organización del código web
+
+El portal se encuentra dentro de `web/`:
+
+- `web/portal.js`: servidor Express, OAuth2, sesiones, rutas API y páginas.
+- `web/public/`: HTML, CSS, JavaScript del navegador, imágenes e iconos.
+- `web/README.md`: mapa breve de los archivos y reglas de edición.
+
+El punto de entrada general sigue siendo `index.js`, que importa `web/portal.js`. Las rutas públicas conservan sus direcciones actuales; solo cambió la ubicación física de los archivos. No vuelvas a crear una carpeta `public/` en la raíz.

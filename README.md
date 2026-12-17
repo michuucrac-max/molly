@@ -1,8 +1,8 @@
 # Molly
 
-**Versión actual: 0.43.96**
+**Versión actual: 0.43.97**
 
-**Novedades 0.43.96:** Se recupera el creador de embeds por botones y menús, con escritura en el canal para autocompletar menciones de usuarios y canales. Se restaura el orden estable de los controladores y las rutas del dashboard por categorías; se conservan los comandos frecuentes independientes y las decoraciones actuales.
+**Novedades 0.43.97:** El catálogo de comandos se separa por secciones JSON y se carga con validación al iniciar. El portal web queda agrupado en `web/`, con su servidor y sus archivos públicos aislados. Se añaden separadores de código y documentación de la nueva organización.
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz, las descripciones, las opciones visibles y la documentación están en español. Los identificadores de todos los comandos y subcomandos se mantienen en inglés. Los comandos personales están disponibles con prefijo (por defecto `m;`); Las interacciones se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con `/tts info`, `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`, o con `m;tts` y sus subcomandos. Se conservan los comandos con prefijo como compatibilidad. Se conservan alias anteriores en español para mantener compatibilidad, pero los nombres principales documentados son los ingleses.
 
@@ -156,6 +156,16 @@ El sitio mantiene una presentación centrada en el texto y en el contenido, sin 
 - Repositorio: https://github.com/michuucrac-max/molly
 
 El manual web se organiza por función. Cuando se añade una novedad, se actualizan directamente las instrucciones, los requisitos y los ejemplos de la sección correspondiente, sin mantener un historial de versiones dentro del manual.
+
+## Organización del repositorio
+
+El proyecto separa ahora tres responsabilidades para que editar una parte no implique modificar las demás:
+
+- **Comandos:** `commands/manifest.json` define el orden de las secciones y `commands/sections/*.json` mantiene las rutas del dashboard y los comandos independientes de Comunidad, Seguridad, Roles, Experiencia, Tickets, Servidor, Herramientas, Economía, Social y funciones personales. `commands/registry.js` carga y valida ese catálogo al iniciar.
+- **Web:** `web/portal.js` contiene el servidor Express, OAuth2 y las rutas de la API. `web/public/` contiene únicamente la interfaz, HTML, CSS, JavaScript e imágenes. La guía técnica está en `web/SETUP.md`.
+- **Lógica del bot:** los controladores JavaScript de cada función permanecen separados en la raíz (por ejemplo, `economyFeatures.js`, `moderationFeatures.js` y `ticketFeatures.js`). Los JSON no contienen código ejecutable: organizan las secciones y el enrutamiento sin sustituir los controladores.
+
+Para reorganizar un comando, edita el JSON de su sección y reinicia Molly. Para cambiar cómo funciona, modifica el controlador indicado en ese JSON. Para diseñar la web, trabaja dentro de `web/public/`; para cambiar su API o autenticación, utiliza `web/portal.js`. La validación de GitHub Actions comprueba el catálogo, los controladores y las rutas antes de aceptar cambios.
 
 ## Configuración y desarrollo
 

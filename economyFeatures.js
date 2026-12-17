@@ -1,3 +1,6 @@
+// ─────────────────────────────────────────────────────────────
+// MÓDULO · Economía global, tienda, trabajos y viviendas.
+// ─────────────────────────────────────────────────────────────
 import fs from "node:fs";
 import path from "node:path";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
