@@ -109,10 +109,6 @@ function makeEmbed(saved, title, description) {
     .setColor(Number.parseInt(String(saved?.color || "E8A8D8").replace(/^#/, ""), 16) || 0xE8A8D8)
     .setTitle(String(saved?.title || title).slice(0, 256))
     .setDescription(String(saved?.description || description).slice(0, 4096));
-  const savedThumbnail=String(saved?.thumbnail||"").trim();
-  if(savedThumbnail&&/^https?:\/\//i.test(savedThumbnail))embed.setThumbnail(savedThumbnail);
-  else embed.setThumbnail("https://molly.go.altare.global/assets/molly-banner.webp");
-  if (saved?.image && /^https?:\/\//i.test(saved.image)) embed.setImage(saved.image);
   return embed;
 }
 function panelEmbed(guildId, cfg, guild = null) {
@@ -519,14 +515,11 @@ export async function handleTicketsInteraction(interaction) {
         {key:"title",label:"título",maxLength:256,prompt:"Escribe el título del embed (o «limpiar»). Actual: "+(current?.title||"vacío")},
         {key:"description",label:"descripción",maxLength:1900,prompt:"Escribe la descripción del embed (o «limpiar»). Actual: "+(current?.description||"vacía")},
         {key:"color",label:"color",maxLength:7,prompt:"Escribe el color hexadecimal, por ejemplo #E8A8D8. Actual: "+(current?.color||"E8A8D8")},
-        {key:"image",label:"imagen",maxLength:500,prompt:"Escribe la URL HTTPS de la imagen (o «limpiar»). Actual: "+(current?.image||"vacía")}
       ]);
       if(!values){await interaction.editReply({embeds:[ticketDashboardEmbed(interaction.guild.id)],components:ticketDashboardRows(interaction.guild.id,target+"_embed",mode)}).catch(()=>{});return true;}
       const color=String(values.color||"E8A8D8").trim().replace(/^#/,"")||"E8A8D8";
       if(!/^[0-9a-fA-F]{6}$/.test(color)){await interaction.followUp({content:"El color debe ser hexadecimal de seis caracteres.",ephemeral:true}).catch(()=>{});return true;}
-      const image=String(values.image||"").trim();
-      if(image){try{if(new URL(image).protocol!=="https:")throw new Error();}catch{await interaction.followUp({content:"La imagen debe tener una URL HTTPS válida.",ephemeral:true}).catch(()=>{});return true;}}
-      const cfg=cfgFor(interaction.guild.id),value={title:String(values.title||"").trim(),description:String(values.description||"").trim(),color,image};
+      const cfg=cfgFor(interaction.guild.id),value={title:String(values.title||"").trim(),description:String(values.description||"").trim(),color};
       if(target==="panel")cfg.panelCustomEmbed=value;else cfg.ticketCustomEmbed=value;
       await save();
       await interaction.editReply({embeds:[ticketDashboardEmbed(interaction.guild.id)],components:ticketDashboardRows(interaction.guild.id,target+"_embed",mode)}).catch(()=>{});
