@@ -989,16 +989,14 @@ client.on(
         }
         const isDashboardComponent =
             (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() || interaction.isModalSubmit()) &&
-            (customId.startsWith("molly_dash_") || customId.startsWith("molly_security_view:") || (interaction.isButton() && customId.startsWith("molly:embed:")));
-        const dashboardEntryCommands = new Set([
-            "dashboard", "set", "giveaway", "community", "community-test",
-            "security", "security-config", "tag-role", "roles", "rankup",
-            "alliances", "interactionrole", "automation", "mod", "automod",
-            "tickets", "apply", "invites", "counter", "counting", "verification",
-            "autoreact", "experience", "server", "tools", "economy-dashboard"
-        ]);
+            (customId.startsWith("molly_dash_") || customId.startsWith("molly_dashboard_") ||
+             customId.startsWith("molly_security_view:") || (interaction.isButton() && customId.startsWith("molly:embed:")));
+        // Los accesos generales abren el dashboard al principio. Los comandos
+        // agrupados y las acciones con subcomandos pasan primero por su controlador
+        // funcional y solo después llegan al enrutador de categorías del dashboard.
         const isDashboardCommand = interaction.isChatInputCommand() &&
-            dashboardEntryCommands.has(interaction.commandName);
+            ["dashboard", "set", "giveaway"].includes(interaction.commandName) &&
+            !(interaction.commandName === "community" && interaction.options.getSubcommand(false));
 
         if (isDashboardComponent || isDashboardCommand) {
             if (await runInteractionHandler("dashboard", handleDashboardInteraction)) return;
