@@ -536,6 +536,21 @@ client.once(
 
 
 // =========================================================
+// Acepta el prefijo configurable, la invocación literal «molly» y la mención del bot.
+function resolveMollyPrefix(message) {
+    const raw = String(message.content || "");
+    const configured = message.guild ? getGuildPrefix(message.guild.id) : "m;";
+    if (configured && raw.startsWith(configured)) return { prefix: configured, content: raw.slice(configured.length), kind: "configured" };
+    const botId = message.client.user?.id;
+    if (botId) {
+        const mention = raw.match(new RegExp("^<@!?" + botId + ">\\s*", "i"));
+        if (mention) return { prefix: mention[0], content: raw.slice(mention[0].length), kind: "mention" };
+    }
+    const literal = raw.match(/^molly\s*/i);
+    if (literal) return { prefix: literal[0], content: raw.slice(literal[0].length), kind: "molly" };
+    return null;
+}
+
 // 💬 MENSAJES CON PREFIJO
 // =========================================================
 
@@ -562,11 +577,12 @@ client.on(
 
         // Cierre común de respuestas para comandos de texto con prefijo.
         if (!message.author.bot && !message.webhookId) {
-            const prefixForExit = message.guild ? getGuildPrefix(message.guild.id) : "m;";
-            if (prefixForExit && message.content.startsWith(prefixForExit)) {
-                const prefixParts = message.content.slice(prefixForExit.length).trim().split(/\s+/);
+            const prefixInput = resolveMollyPrefix(message);
+            if (prefixInput) {
+                const prefixParts = prefixInput.content.trim().split(/\s+/);
                 const prefixCommand = normalizePrefixCommandName(prefixParts.shift()?.toLowerCase() || "");
                 const socialCommands = new Set(interactionSlashCommands.map(command => String(command.name || "").toLowerCase()));
+                for (const name of ["afk", "back", "backafk", "volver", "interactions", "interaction", "interacciones"]) socialCommands.add(name);
                 if (prefixCommand && !socialCommands.has(prefixCommand)) {
                     const originalReply = message.reply.bind(message);
                     message.reply = (payload, ...replyArgs) => {
@@ -655,8 +671,8 @@ client.on(
             } catch (error) { console.error("[MOLLY] Error otorgando XP:", error); }
         }
         if (!message.author.bot && message.guild) {
-            const activePrefix = getGuildPrefix(message.guild.id);
-            const prefixParts = message.content.startsWith(activePrefix) ? message.content.slice(activePrefix.length).trim().split(/\s+/) : [];
+            const prefixInput = resolveMollyPrefix(message);
+            const prefixParts = prefixInput ? prefixInput.content.trim().split(/\s+/) : [];
             const prefixCommand = normalizePrefixCommandName(prefixParts[0]?.toLowerCase() || "");
             if (prefixCommand) recordCommandExecution(message.guild.id, prefixCommand, "prefix");
 
@@ -728,14 +744,15 @@ client.on(
         // Ignorar otros bots para los comandos con prefijo.
         if (message.author.bot) return;
 
-        const PREFIX = message.guild ? getGuildPrefix(message.guild.id) : "m;";
-        if (!message.content.startsWith(PREFIX)) return;
+        const prefixInput = resolveMollyPrefix(message);
+        if (!prefixInput) return;
+        const PREFIX = prefixInput.prefix;
 
         // =====================================================
         // ✂️ SEPARAR COMANDO Y ARGUMENTOS
         // =====================================================
 
-        const content = message.content.slice(PREFIX.length).trim();
+        const content = prefixInput.content.trim();
 
         if (!content) return;
 
