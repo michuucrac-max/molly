@@ -12,7 +12,10 @@
       "server",
       "dashboard"
     ],
-    "standalone": [],
+    "standalone": [
+      "server",
+      "bump-reminder"
+    ],
     "personalModules": []
   }
 }
