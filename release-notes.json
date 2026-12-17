@@ -1,4 +1,8 @@
 {
+  "0.44.6": {
+    "title": "Administración privada de embeds publicados",
+    "description": "• Las publicaciones dejan de mostrar botones administrativos de edición y eliminación; solo conservan los botones de enlace configurados.\\n• El panel privado /embed incorpora Editar embed existente y Eliminar embed existente en su menú desplegable; ambas acciones localizan la publicación por ID de mensaje.\\n• Se registra la relación servidor/canal/mensaje para localizar publicaciones nuevas y se añade búsqueda compatible con embeds anteriores."
+  },
   "0.44.5": {
     "title": "Sincronización de comandos y recursos del portal",
     "description": "• Se elimina del catálogo activo el comando obsoleto /set, que no tenía definición Slash y bloqueaba la sincronización completa de comandos en Discord.\\n• Se unifican los identificadores de caché de los recursos CSS y JavaScript de las páginas públicas para evitar que se mezclen versiones anteriores y nuevas."

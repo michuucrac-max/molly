@@ -12,6 +12,7 @@ function readLocal() {
 }
 let library = readLocal();
 library.guilds ||= {};
+library.published ||= {};
 
 /**
  * Module imports happen before Discord's ClientReady database initialization.
@@ -25,6 +26,9 @@ export async function initializeEmbedStorage() {
     library = stored;
     library.guilds = library.guilds && typeof library.guilds === "object" && !Array.isArray(library.guilds)
       ? library.guilds
+      : {};
+    library.published = library.published && typeof library.published === "object" && !Array.isArray(library.published)
+      ? library.published
       : {};
     return true;
   }
@@ -65,6 +69,36 @@ export function getSavedEmbeds(guildId) {
 }
 export function getSavedEmbed(guildId, id) {
   return getSavedEmbeds(guildId).find(item => String(item.id) === String(id)) || null;
+}
+
+export function getPublishedEmbeds(guildId) {
+  const records = library.published && library.published[String(guildId)];
+  return Array.isArray(records) ? records : [];
+}
+
+export function getPublishedEmbed(guildId, messageId) {
+  return getPublishedEmbeds(guildId).find(item => String(item.messageId) === String(messageId)) || null;
+}
+
+export function savePublishedEmbed(guildId, channelId, messageId) {
+  const guild = String(guildId || "");
+  const channel = String(channelId || "");
+  const message = String(messageId || "");
+  if (!/^\d{17,20}$/.test(guild) || !/^\d{17,20}$/.test(channel) || !/^\d{17,20}$/.test(message)) return false;
+  library.published ||= {};
+  const records = Array.isArray(library.published[guild]) ? library.published[guild] : [];
+  const record = { guildId: guild, channelId: channel, messageId: message, updatedAt: Date.now() };
+  library.published[guild] = [record, ...records.filter(item => String(item.messageId) !== message)].slice(0, 500);
+  return write(library);
+}
+
+export function removePublishedEmbed(guildId, messageId) {
+  const guild = String(guildId || "");
+  const message = String(messageId || "");
+  if (!guild || !message || !Array.isArray(library.published && library.published[guild])) return false;
+  const before = library.published[guild].length;
+  library.published[guild] = library.published[guild].filter(item => String(item.messageId) !== message);
+  return before !== library.published[guild].length ? write(library) : false;
 }
 export function saveEmbedTemplate(guildId, name, draft) {
   if (!guildId || !name?.trim()) return null;

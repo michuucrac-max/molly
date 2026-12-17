@@ -18,7 +18,7 @@ import {
 import fs from "fs";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 
-import { saveEmbedTemplate, getSavedEmbeds, flushEmbedStorage } from "./embedStorage.js";
+import { saveEmbedTemplate, getSavedEmbeds, getPublishedEmbed, savePublishedEmbed, removePublishedEmbed, flushEmbedStorage } from "./embedStorage.js";
 import { getSocialProfile, isFollowing } from "./socialFeatures.js";
 import { getGlobalEconomyProfile } from "./economyFeatures.js";
 import { getRaceProfile } from "./raceFeatures.js";
@@ -103,7 +103,7 @@ const HELP_PAGES = [
  {title:"Roles y asignaciones",description:"**/configure roles** — Abre la sección interactiva completa de roles. Incluye rol por etiqueta del servidor, roles por actividad, roles por reacción, asignaciones en lote, autorroles y roles permanentes.\n**Roles por reacción** — Vincula un canal, un mensaje, un emoji y un rol; los miembros podrán obtenerlo mediante la reacción configurada.\n**Roles por actividad** — Define umbrales y roles que se otorgan o retiran al alcanzar la actividad configurada.\n**Autoroles** — Selecciona roles que Molly asigna automáticamente al entrar un miembro.\n**Roles permanentes** — Guarda roles seleccionados cuando un miembro sale y los restaura cuando vuelve.\n\nPara operaciones rápidas con prefijo usa **m;roles add @rol [@usuario]** o **m;roles remove @rol1 @rol2 [@usuario]**. Si omites el usuario, la acción se aplica a los miembros que Molly pueda gestionar.\n\nMolly respeta los roles administrados, el rol más alto del bot y tu propia jerarquía. La verificación CAPTCHA tiene su configuración de roles separada en **/verification setup**."},
  {title:"Experiencia y niveles",description:"**/experience** — Abre la categoría Experiencia del dashboard.\n**/rankup panel** — Abre el panel visual de niveles, canal de anuncios y recompensas.\n**/rank** — Consulta tu nivel y XP en el servidor actual. Puedes indicar **user** para revisar a otra persona.\n**/leaderboard** — Muestra la clasificación de experiencia del servidor.\n**/rankup status** — Consulta si la obtención de XP está activa. **/rankup enable** y **/rankup disable** cambian su estado sin borrar niveles, XP ni recompensas.\n\nLos niveles y XP son independientes por servidor y usuario. Los anuncios, recompensas y multiplicadores se administran desde el panel de Experiencia."},
  {title:"Moderación y protección",description:"**/security** o **/automod** — Abren la categoría Seguridad del dashboard.\n**/mod panel** — Abre el centro visual de moderación, expedientes y registros.\n**/mod warn**, **/mod warnings**, **/mod clear-warnings**, **/mod timeout**, **/mod untimeout**, **/mod kick**, **/mod ban** y **/mod unban** — Ejecutan acciones concretas sobre miembros.\n**/mod purge** y **/mod purgeall** — Limpian mensajes según la opción seleccionada y los permisos disponibles.\n**/mod slowmode**, **/mod lock**, **/mod unlock**, **/mod nick** y **/mod reset-nick** — Administran canales y apodos.\n**/mod modlog** y **/mod case** — Configuran registros y consultan expedientes.\n**/verification panel** — Abre el panel visual de CAPTCHA, canal y roles de entrada; **/verification setup**, **/verification disable** y **/verification status** siguen disponibles como acciones concretas.\n\nLa protección automática, Honeypot y las opciones anti-raid se administran desde Seguridad. Las acciones requieren permisos específicos, jerarquía adecuada y acceso a los canales."},
- {title:"Embeds y herramientas",description:"**/tools** — Abre la categoría Herramientas del dashboard.\n**/embed** — Abre directamente el editor en el canal actual, sin pedir ID ni canal. El menú desplegable permite editar campos, agregar botones de enlace y guardar o cargar plantillas; la vista previa y la publicación se mantienen como botones. Para modificar un embed publicado, pulsa **Editar embed** debajo del mensaje.\n**/autoreact panel** — Abre las reglas visuales de autorreacción. **/autoreact add**, **/autoreact remove** y **/autoreact list** siguen disponibles para gestionar reglas concretas.\n**/counter panel** y **/counting panel** — Abren los paneles visuales de contadores y del juego de conteo. Las acciones directas **/counter create/edit/label/list/delete** y **/counting configure/status** siguen disponibles.\n**/afk-embed** — Abre tu editor personal del embed AFK.\n**m;placeholders** — Consulta las variables de los mensajes y embeds compatibles.\n**/server-info** — Muestra información general y estadísticas del servidor.\n\nMolly necesita permisos para ver el canal, enviar mensajes e insertar enlaces. Para editar un mensaje, también debe poder gestionarlo."},
+ {title:"Embeds y herramientas",description:"**/tools** — Abre la categoría Herramientas del dashboard.\n**/embed** — Abre un panel privado sin opciones de canal ni ID. El menú permite crear un embed, editar una publicación existente o eliminarla escribiendo su ID; también reúne los campos, botones de enlace y plantillas.\n**/autoreact panel** — Abre las reglas visuales de autorreacción. **/autoreact add**, **/autoreact remove** y **/autoreact list** siguen disponibles para gestionar reglas concretas.\n**/counter panel** y **/counting panel** — Abren los paneles visuales de contadores y del juego de conteo. Las acciones directas **/counter create/edit/label/list/delete** y **/counting configure/status** siguen disponibles.\n**/afk-embed** — Abre tu editor personal del embed AFK.\n**m;placeholders** — Consulta las variables de los mensajes y embeds compatibles.\n**/server-info** — Muestra información general y estadísticas del servidor.\n\nMolly necesita permisos para ver el canal, enviar mensajes e insertar enlaces. Para editar un mensaje, también debe poder gestionarlo."},
  {title:"Tickets y formularios",description:"**/tickets** — Abre el editor visual de soporte. Desde allí eliges canal del panel, categoría, registros, roles de soporte, formato de nombres, embeds y tipos de ticket; también puedes publicar o actualizar el panel.\n**/apply** — Abre el gestor de formularios dentro de Comunidad. Selecciona un formulario y usa los botones para crearlo, editar preguntas, configurar, publicar, revisar respuestas o eliminarlo tras confirmar.\n\nCada formulario tiene sus propias preguntas, canales y modalidad. El servidor puede mantener varios formularios; al eliminar uno, Molly retira su panel y deja de aceptar respuestas.\n\nLos controles requieren permisos de administración o permisos de staff admitidos por el módulo. Si Molly no puede abrir un canal privado, revisa Ver canal, Administrar canales y los permisos específicos del rol de soporte."},
  {title:"Economía y actividades",description:"La economía es global por usuario: tu saldo, inventario, empleo, artículos y enfriamientos te acompañan entre servidores.\n\n**Con prefijo:** **m;balance**, **m;inventory**, **m;daily**, **m;shop**, **m;buy [id]** y **m;sell** — Consulta tu cartera, administra artículos y reclama recompensas.\n**Actividades:** **m;mine**, **m;fish**, **m;gather** y **m;archery** — Reúne recursos y recompensas.\n**Progreso:** **m;work**, **m;craft**, **m;missions**, **m;collection**, **m;use**, **m;upgrade** y **m;boost** — Gestiona empleos, recetas, misiones, colecciones, objetos y mejoras.\n\nEl prefijo por defecto es **m;**. Los objetos usan identificadores para comprar, vender o utilizar el elemento correcto. El catálogo y sus precios pueden cambiar según la configuración vigente."},
  {title:"Social, perfiles y juegos",description:"**/profile** — Consulta tu perfil o el de otra persona, con estadísticas compatibles.\n**/social** — Abre el acceso a Molly Social. Desde la web puedes personalizar biografía, estado, color y elementos visuales del perfil.\n**Interacciones** — Los comandos individuales como **/hug**, **/kiss**, **/pat**, **/cuddle**, **/wave**, **/dance** y **/highfive** envían una acción animada a otra persona cuando el contexto lo permite.\n**Acciones personales** — **/cry**, **/sleep**, **/happy** y **/confused** expresan un estado sin destinatario.\n**/race** — Permite descubrir, consultar, coleccionar y equipar razas.\n**/interactions** — Consulta las estadísticas de acciones enviadas y recibidas.\n**/wedding proponer**, **/wedding aceptar**, **/wedding rechazar** y **/wedding estado** — Gestionan propuestas y el estado de pareja.\n**/roll** — Lanza un dado con la cantidad de caras indicada.\n\nLas interacciones personales son los comandos Slash globales de Molly; algunas acciones requieren una instalación o contexto de Discord compatible. Las estadísticas sociales se reflejan en los perfiles."},
@@ -154,12 +154,6 @@ function buildDraftEmbed(draft) {
     }
     return embed;
 }
-function managedEmbedActionRow() {
-    return new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId("molly_embed_manage:edit").setLabel("Editar embed").setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder().setCustomId("molly_embed_manage:delete").setLabel("Eliminar embed").setStyle(ButtonStyle.Danger)
-    );
-}
 function publishedEmbedComponents(draft) {
     const rows = [];
     const linkButtons = (Array.isArray(draft.buttons) ? draft.buttons : [])
@@ -172,8 +166,104 @@ function publishedEmbedComponents(draft) {
             )
         ));
     }
-    rows.push(managedEmbedActionRow());
     return rows;
+}
+
+function embedDraftFromPublishedMessage(targetMessage, guildId) {
+    const source = targetMessage.embeds[0].toJSON();
+    const rawColor = Number(source.color);
+    const color = Number.isFinite(rawColor) ? rawColor.toString(16).padStart(6, "0").toUpperCase() : "E8A8D8";
+    const buttons = (targetMessage.components || []).flatMap(row => row.components || [])
+        .filter(component => Number(component.style) === ButtonStyle.Link && component.url)
+        .map(component => ({ label: component.label || "Abrir enlace", url: component.url, action: "url" }))
+        .slice(0, 20);
+    return {
+        title: source.title || "",
+        description: source.description || "",
+        color,
+        author: source.author?.name || "",
+        authorIcon: source.author?.icon_url || "",
+        authorUrl: source.author?.url || "",
+        thumbnail: source.thumbnail?.url || "",
+        image: source.image?.url || "",
+        footer: source.footer?.text || "",
+        footerIcon: source.footer?.icon_url || "",
+        fields: Array.isArray(source.fields) ? source.fields.map(field => ({ name: field.name, value: field.value, inline: field.inline === true })) : [],
+        timestamp: source.timestamp || null,
+        buttons,
+        guildId: String(guildId),
+        targetChannelId: targetMessage.channelId,
+        editMessageId: targetMessage.id,
+        editChannelId: targetMessage.channelId,
+        selectedField: "title"
+    };
+}
+
+async function findManagedEmbedMessage(interaction, rawInput) {
+    const guild = interaction.guild;
+    if (!guild) return null;
+    const input = String(rawInput || "").trim();
+    const linkMatch = input.match(/discord(?:app)?\.com\/channels\/(\d{17,20})\/(\d{17,20})\/(\d{17,20})/i);
+    const pairMatch = input.match(/^(\d{17,20})\s+(\d{17,20})$/);
+    let channelId = "";
+    let messageId = "";
+    if (linkMatch) {
+        if (linkMatch[1] !== guild.id) return null;
+        channelId = linkMatch[2];
+        messageId = linkMatch[3];
+    } else if (pairMatch) {
+        channelId = pairMatch[1];
+        messageId = pairMatch[2];
+    } else if (/^\d{17,20}$/.test(input)) {
+        messageId = input;
+    } else {
+        return null;
+    }
+
+    const known = getPublishedEmbed(guild.id, messageId);
+    const candidateChannelIds = [...new Set([channelId, known?.channelId].filter(Boolean))];
+    for (const candidateId of candidateChannelIds) {
+        const channel = await guild.channels.fetch(candidateId).catch(() => null);
+        if (!channel || String(channel.guildId || channel.guild?.id || "") !== String(guild.id) || typeof channel.messages?.fetch !== "function") continue;
+        const message = await channel.messages.fetch(messageId).catch(() => null);
+        if (message?.author?.id === interaction.client.user?.id && message.embeds?.length) {
+            savePublishedEmbed(guild.id, channel.id, message.id);
+            return message;
+        }
+    }
+
+    // Compatibility for pre-registry publications: search text-based channels by ID.
+    if (!channelId && !known?.channelId) {
+        const fetchedChannels = await guild.channels.fetch().catch(() => guild.channels.cache);
+        const channels = [...(fetchedChannels?.values?.() || guild.channels.cache.values())]
+            .filter(channel => String(channel.guildId || channel.guild?.id || "") === String(guild.id) &&
+                channel.isTextBased?.() && typeof channel.messages?.fetch === "function")
+            .slice(0, 200);
+        for (let offset = 0; offset < channels.length; offset += 4) {
+            const batch = channels.slice(offset, offset + 4);
+            const messages = await Promise.all(batch.map(channel => channel.messages.fetch(messageId).catch(() => null)));
+            const index = messages.findIndex(message => message?.author?.id === interaction.client.user?.id && message.embeds?.length);
+            if (index >= 0) {
+                const found = messages[index];
+                savePublishedEmbed(guild.id, batch[index].id, found.id);
+                return found;
+            }
+        }
+    }
+    return null;
+}
+
+async function canManagePublishedEmbed(interaction, targetMessage) {
+    const channel = targetMessage.channel;
+    const guild = interaction.guild;
+    if (!channel || !guild || String(channel.guildId || channel.guild?.id || "") !== String(guild.id)) return false;
+    const actor = await guild.members.fetch(interaction.user.id).catch(() => null);
+    const actorPermissions = actor ? channel.permissionsFor(actor) : null;
+    if (!actorPermissions?.has(PermissionFlagsBits.ManageMessages) &&
+        !actorPermissions?.has(PermissionFlagsBits.Administrator)) return false;
+    const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
+    const botPermissions = botMember ? channel.permissionsFor(botMember) : null;
+    return Boolean(botPermissions?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory]));
 }
 export async function openEmbedBuilderFromDashboard(interaction, options = {}) {
     if (!interaction.guild || !interaction.memberPermissions?.has("ManageMessages")) {
@@ -196,7 +286,7 @@ export async function openEmbedBuilderFromDashboard(interaction, options = {}) {
     };
     embedDrafts.set(interaction.user.id, draft);
     await interaction.editReply({
-        content: "Crea tu embed desde este panel. El menú reúne los campos y las acciones de plantilla y botones. Al seleccionar un campo, Molly te pedirá el texto en este canal para que puedas usar el autocompletado de @usuarios y #canales. El destino inicial será este mismo canal.",
+        content: "Crea, edita o elimina embeds desde este panel privado. Para administrar una publicación existente, selecciona la acción correspondiente en el menú y escribe el ID del mensaje.",
         embeds: [buildDraftEmbed(draft)],
         components: embedBuilderRows(interaction.user.id, draft.selectedField, draft)
     }).catch(async () => {
@@ -218,7 +308,9 @@ function embedBuilderRows(userId, selectedField = "title", draft = {}) {
         ["footerIcon", "Icono del pie", "URL HTTPS opcional"],
         ["action:add_button", "Agregar botón", "Añade un botón con un enlace HTTPS"],
         ["action:save_template", "Guardar plantilla", "Guarda este diseño en la biblioteca del servidor"],
-        ["action:load_template", "Cargar plantilla", "Abre las plantillas guardadas del servidor"]
+        ["action:load_template", "Cargar plantilla", "Abre las plantillas guardadas del servidor"],
+        ["action:edit_existing", "Editar embed existente", "Abre una publicación de Molly por su ID"],
+        ["action:delete_existing", "Eliminar embed existente", "Elimina una publicación de Molly por su ID"]
     ];
 
     return [
@@ -2014,6 +2106,8 @@ export async function handleButton(
             await interaction.deferReply({ ephemeral: true });
             try {
                 await targetMessage.delete();
+                removePublishedEmbed(interaction.guildId, targetMessage.id);
+                await flushEmbedStorage();
                 await interaction.editReply("Embed eliminado correctamente.");
             } catch (error) {
                 console.error("[MOLLY][EMBED] No se pudo eliminar el embed:", error.message);
@@ -2026,32 +2120,7 @@ export async function handleButton(
             return true;
         }
 
-        const source = targetMessage.embeds[0].toJSON();
-        const rawColor = Number(source.color);
-        const color = Number.isFinite(rawColor) ? rawColor.toString(16).padStart(6, "0").toUpperCase() : "E8A8D8";
-        const buttons = (targetMessage.components || []).flatMap(row => row.components || [])
-            .filter(component => Number(component.style) === ButtonStyle.Link && component.url)
-            .map(component => ({ label: component.label || "Abrir enlace", url: component.url, action: "url" }))
-            .slice(0, 20);
-        const draft = {
-            title: source.title || "",
-            description: source.description || "",
-            color,
-            author: source.author?.name || "",
-            authorIcon: source.author?.icon_url || "",
-            authorUrl: source.author?.url || "",
-            thumbnail: source.thumbnail?.url || "",
-            image: source.image?.url || "",
-            footer: source.footer?.text || "",
-            footerIcon: source.footer?.icon_url || "",
-            fields: Array.isArray(source.fields) ? source.fields.map(field => ({ name: field.name, value: field.value, inline: field.inline === true })) : [],
-            timestamp: source.timestamp || null,
-            buttons,
-            guildId: interaction.guildId,
-            editMessageId: targetMessage.id,
-            editChannelId: targetMessage.channelId,
-            selectedField: "title"
-        };
+        const draft = embedDraftFromPublishedMessage(targetMessage, interaction.guildId);
         embedDrafts.set(interaction.user.id, draft);
         await interaction.reply({
             content: "Editor del embed publicado. Puedes cambiar sus campos y pulsar **Publicar cambios** para actualizar el mismo mensaje. Los botones de enlace existentes se conservarán.",
@@ -2112,6 +2181,69 @@ export async function handleButton(
         }
 
         const selected = String(interaction.values?.[0] || "");
+
+        if (selected === "action:edit_existing" || selected === "action:delete_existing") {
+            const messageInput = await collectDashboardText(
+                interaction,
+                "Escribe el ID del mensaje que contiene el embed de Molly. También puedes pegar el enlace del mensaje.",
+                300
+            );
+            if (messageInput === null) return true;
+            const targetMessage = await findManagedEmbedMessage(interaction, messageInput);
+            if (!targetMessage) {
+                await interaction.followUp({
+                    content: "No encontré un embed publicado por Molly con ese ID en este servidor. Comprueba que el mensaje siga disponible y que Molly pueda ver su canal.",
+                    ephemeral: true
+                }).catch(() => {});
+                await interaction.editReply({
+                    content: "No se encontró la publicación. Puedes intentarlo otra vez desde el menú.",
+                    embeds: [buildDraftEmbed(draft)],
+                    components: embedBuilderRows(ownerId, draft.selectedField, draft)
+                }).catch(() => {});
+                return true;
+            }
+            if (!await canManagePublishedEmbed(interaction, targetMessage)) {
+                await interaction.followUp({
+                    content: "Necesitas Administrar mensajes en el canal de ese embed, y Molly debe poder ver el historial.",
+                    ephemeral: true
+                }).catch(() => {});
+                await interaction.editReply({
+                    content: "No se pudo administrar esa publicación por falta de permisos.",
+                    embeds: [buildDraftEmbed(draft)],
+                    components: embedBuilderRows(ownerId, draft.selectedField, draft)
+                }).catch(() => {});
+                return true;
+            }
+            if (selected === "action:delete_existing") {
+                try {
+                    await targetMessage.delete();
+                    removePublishedEmbed(interaction.guildId, targetMessage.id);
+                    await flushEmbedStorage();
+                    await interaction.editReply({
+                        content: "Embed eliminado correctamente. Puedes seguir administrando otras publicaciones.",
+                        embeds: [buildDraftEmbed(draft)],
+                        components: embedBuilderRows(ownerId, draft.selectedField, draft)
+                    });
+                } catch (error) {
+                    console.error("[MOLLY][EMBED] No se pudo eliminar el embed desde el dashboard:", error.message);
+                    await interaction.followUp({ content: "No pude eliminar el embed. Comprueba que Molly todavía tenga acceso al mensaje.", ephemeral: true }).catch(() => {});
+                    await interaction.editReply({
+                        content: "No se pudo eliminar la publicación. El borrador sigue disponible.",
+                        embeds: [buildDraftEmbed(draft)],
+                        components: embedBuilderRows(ownerId, draft.selectedField, draft)
+                    }).catch(() => {});
+                }
+                return true;
+            }
+            const loadedDraft = embedDraftFromPublishedMessage(targetMessage, interaction.guildId);
+            embedDrafts.set(ownerId, loadedDraft);
+            await interaction.editReply({
+                content: "Embed existente cargado. Modifica los campos desde el menú y pulsa **Publicar cambios** para actualizar el mismo mensaje.",
+                embeds: [buildDraftEmbed(loadedDraft)],
+                components: embedBuilderRows(ownerId, loadedDraft.selectedField, loadedDraft)
+            });
+            return true;
+        }
 
         if (selected === "action:add_button") {
             if (draft.buttons.length >= 5) {
@@ -2393,6 +2525,7 @@ export async function handleButton(
                 footer: applyInteractionPlaceholders(draft.footer, interaction.guild, interaction.channel, interaction.user, null)
             };
             const payload = { embeds: [buildDraftEmbed(publishedDraft)], components: publishedEmbedComponents(draft) };
+            let publishedMessage = null;
             try {
                 if (String(draft.guildId) !== String(interaction.guildId) || !interaction.guild) {
                     throw new Error("El embed pertenece a otro servidor.");
@@ -2420,9 +2553,13 @@ export async function handleButton(
                     if (!targetMessage || targetMessage.author?.id !== interaction.client.user?.id || !targetMessage.embeds?.length) {
                         throw new Error("El mensaje ya no existe o no es un embed administrado por Molly.");
                     }
-                    await targetMessage.edit(payload);
+                    publishedMessage = await targetMessage.edit(payload);
                 } else {
-                    await targetChannel.send(payload);
+                    publishedMessage = await targetChannel.send(payload);
+                }
+                if (publishedMessage?.id) {
+                    savePublishedEmbed(interaction.guildId, targetChannel.id, publishedMessage.id);
+                    await flushEmbedStorage();
                 }
             } catch (error) {
                 console.error("[MOLLY][EMBED] No se pudo publicar o actualizar el embed:", error.message);
