@@ -3020,14 +3020,17 @@ export const standaloneSettingSlashCommands = [
 export const automationSlashCommands = [
   new SlashCommandBuilder().setName("automation").setDescription("Abre el dashboard de automatizaciones de este servidor.")
     .addSubcommand(s=>s.setName("panel").setDescription("Abre el panel visual de Chat Revival y recordatorios de bump."))
-    .addSubcommand(s=>sconst DASHBOARD_ROUTED_COMMANDS = new Set([
+    .addSubcommand(s=>s.setName("revival").setDescription("Abre los ajustes visuales de Chat Revival."))
+    .addSubcommand(s=>s.setName("bump").setDescription("Abre los ajustes visuales de recordatorios de bump."))
+    .addSubcommand(s=>s.setName("status").setDescription("Consulta el estado de Chat Revival y recordatorios de bump."))
+].map(command=>command.toJSON());
+
+
+// ─────────────────────────────────────────────────────────────
+// ROUTING · Las rutas del dashboard y comandos directos viven en commands/.
+// ─────────────────────────────────────────────────────────────
+const DASHBOARD_ROUTED_COMMANDS = new Set([
   ...CONFIGURED_DASHBOARD_ROUTED_COMMANDS,
-  ...standaloneSettingSlashCommands
-    .map(command => String(command.name || "").toLowerCase())
-    .filter(name => name && name !== "afk-embed")
-]);mmunity", "community-test", "security",
-  "mod", "automod", "tickets", "apply", "invites", "counter", "counting",
-  "verification", "autoreact", "experience", "server", "tools", "economy-dashboard",
   ...standaloneSettingSlashCommands
     .map(command => String(command.name || "").toLowerCase())
     .filter(name => name && name !== "afk-embed")
