@@ -1,8 +1,8 @@
 # Molly
 
-**Versión actual: 0.43.98**
+**Versión actual: 0.43.99**
 
-**Novedades 0.43.98:** `/embed` abre directamente el creador sin pedir ID de mensaje ni canal. El menú desplegable concentra la edición de campos, la creación de botones y la gestión de plantillas.
+**Novedades 0.43.99:** `/embed` se sincroniza sin opciones de ID o canal y se valida su esquema publicado. Los accesos a paneles se enrutan antes que los controladores de acciones. `/setwelcome`, `/setbye` y `/setboost` abren directamente sus ajustes de Comunidad.
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz, las descripciones, las opciones visibles y la documentación están en español. Los identificadores de todos los comandos y subcomandos se mantienen en inglés. Los comandos personales están disponibles con prefijo (por defecto `m;`); Las interacciones se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con `/tts info`, `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`, o con `m;tts` y sus subcomandos. Se conservan los comandos con prefijo como compatibilidad. Se conservan alias anteriores en español para mantener compatibilidad, pero los nombres principales documentados son los ingleses.
 
@@ -56,7 +56,7 @@ No hace falta memorizar un comando diferente para cada ajuste. Las funciones de 
 - `/giveaway start` y `/giveaway end`: crean un sorteo o finalizan uno activo directamente, sin tener que abrir el menú del dashboard.
 - `/counter create`, `/counter list`, `/counter label`, `/counter edit` y `/counter delete`: administran los canales de contadores del servidor.
 - `/counting configure` y `/counting status`: configuran o consultan el canal del juego de conteo.
-- `/embed`: abre directamente el creador en el canal actual, sin pedir ID ni canal. Para editar un embed publicado por Molly, utiliza su botón **Editar embed**.
+- `/embed`: abre directamente el creador en el canal actual, sin pedir ID ni canal. El comando se publica sin opciones; Molly verifica el esquema de Discord al sincronizar los comandos. Para editar un embed publicado por Molly, utiliza su botón **Editar embed**.
 - `/placeholders`: consulta las variables que puedes utilizar en mensajes y embeds.
 - `/upload-file`: guarda un adjunto de Discord y devuelve su enlace público.
 - `/autoreact`: administra reglas de autorreacción.
@@ -101,7 +101,7 @@ Los roles de CAPTCHA permanecen dentro del propio módulo de Seguridad; no se mu
 
 ## Comunidad, herramientas y soporte
 
-La sección **Comunidad** reúne bienvenida pública o privada, despedida, anuncios de boost (con un rol personalizable que se asigna a quien impulsa el servidor), registros, sorteos, alianzas, invitaciones y formularios. El selector de categorías del dashboard permite entrar y volver entre Comunidad, Seguridad, Roles, XP, Herramientas, Tickets, Servidor y Economía. `/apply` conserva su panel independiente para administrar varios formularios de un servidor. Los comandos Slash frecuentes, como `/embed`, `/apply`, `/roles`, `/security`, `/automod`, `/giveaway`, `/counter` y `/counting`, siguen siendo comandos independientes; el dashboard los resume con sus estadísticas de uso.
+La sección **Comunidad** reúne bienvenida pública o privada, despedida, anuncios de boost (con un rol personalizable que se asigna a quien impulsa el servidor), registros, sorteos, alianzas, invitaciones y formularios. Los accesos directos `/setwelcome`, `/setbye` y `/setboost` abren respectivamente la bienvenida, despedida y configuración de boost sin recorrer el menú de categorías. El selector de categorías del dashboard permite entrar y volver entre Comunidad, Seguridad, Roles, XP, Herramientas, Tickets, Servidor y Economía. `/apply` conserva su panel independiente para administrar varios formularios de un servidor. Los comandos Slash frecuentes, como `/embed`, `/apply`, `/roles`, `/security`, `/automod`, `/giveaway`, `/counter` y `/counting`, siguen siendo comandos independientes; el dashboard los resume con sus estadísticas de uso.
 
 En **Herramientas**, el dashboard permite abrir el creador de embeds, los contadores, el juego de conteo y las autorreacciones. `/embed` abre el creador directamente en el canal actual. El menú desplegable permite elegir un campo, agregar botones de enlace y guardar o cargar plantillas; la vista previa y la publicación permanecen como botones. Para editar un embed publicado, utiliza **Editar embed** debajo de ese mensaje.
 
