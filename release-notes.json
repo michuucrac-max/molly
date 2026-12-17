@@ -947,5 +947,9 @@
   "0.43.95": {
     "title": "Restauración del creador de embeds",
     "description": "El editor vuelve a usar formularios modales de Discord para cambiar campos y añadir botones, sin recopilar respuestas mediante mensajes normales del canal.\nSe mantienen la vista previa, la biblioteca de plantillas, la publicación en canales autorizados y la edición/eliminación de embeds publicados por Molly.\nSe conservan el dashboard y las decoraciones visuales actuales."
+  },
+  "0.43.96": {
+    "title": "Restauración del dashboard interactivo y el creador de embeds",
+    "description": "El creador de embeds recupera la edición por botones y menús; los valores se escriben en el canal para conservar el autocompletado de menciones @usuario y #canal.\nLos comandos con acciones específicas pasan primero por sus controladores; los comandos agrupados abren las categorías del dashboard cuando corresponde.\nSe mantienen las categorías de Discord, los comandos frecuentes independientes, las plantillas guardadas, la vista previa y la publicación.\nSe conservan las decoraciones actuales de la web y las funciones recientes de Molly."
   }
 }
