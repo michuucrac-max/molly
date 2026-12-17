@@ -3054,6 +3054,7 @@ const DASHBOARD_ENTRY_SUBCOMMANDS = Object.freeze({
   automation: ["panel", "revival", "bump"],
   invites: ["panel", "configure"],
   verification: ["panel"],
+  automod: ["panel"],
   autoreact: ["panel"],
   counter: ["panel"],
   counting: ["panel"],
