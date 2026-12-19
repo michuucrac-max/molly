@@ -135,4 +135,11 @@ assert.ok(index.includes('Number(stored.version) >= 13'), "The DB loader must mi
 assert.ok(index.includes("MOLLY_STREAM_URL") && index.includes('type: "Streaming"'), "The sole additional presence must be the configured streaming activity.");
 assert.ok(index.includes("Math.min(3, statuses.length)"), "The streaming activity must be appended after the sole custom status.");
 
+const verificationPage = fs.readFileSync("web/public/verify.html", "utf8");
+assert.ok(community.includes("function makeVerificationCode(guildId)") && community.includes("activeCodes.has(code)"), "Active private CAPTCHA codes must be unique within each guild.");
+assert.ok(community.includes("function sendTemporaryVerificationNotice") && community.includes("notice.delete().catch"), "Temporary CAPTCHA notices must be deleted automatically.");
+assert.ok(!community.includes("role.name + \"**.\"") && !community.includes("Ya tienes el rol \" + role"), "CAPTCHA success messages must not name or mention the granted role.");
+assert.ok(verificationPage.includes("¡Verificación completada! Ya tienes acceso al servidor.") && !verificationPage.includes("result.roleName"), "Web verification must not reveal the granted role name.");
+assert.ok(community.includes("await message.delete().catch(() => {});") && !community.includes('if (challenge.challengeStyle === "code" && !/^\\\\d{6}$/.test(submitted)) return;'), "All submitted answers must be removed before being evaluated, including malformed input.");
+
 console.log("Feature regressions and custom Discord presence checks passed.");
