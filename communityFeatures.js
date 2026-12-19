@@ -3986,8 +3986,22 @@ async function deleteVerificationPrompt(client, challenge) {
   } catch {}
 }
 
-function makeVerificationCode() {
-  return String(randomInt(100000, 1000000));
+function makeVerificationCode(guildId) {
+  const now = Date.now(), activeCodes = new Set();
+  for (const [key, challenge] of verificationChallenges) {
+    if (Number(challenge.expiresAt) <= now) { verificationChallenges.delete(key); continue; }
+    if (String(challenge.guildId) === String(guildId) && challenge.challengeStyle === "code" && challenge.code) activeCodes.add(String(challenge.code));
+  }
+  let code;
+  do { code = String(randomInt(100000, 1000000)); } while (activeCodes.has(code));
+  return code;
+}
+function sendTemporaryVerificationNotice(channel, payload, delay = 8000) {
+  return channel.send(payload).then(notice => {
+    const timer = setTimeout(() => notice.delete().catch(() => {}), delay);
+    timer.unref?.();
+    return notice;
+  }).catch(() => null);
 }
 
 async function handleVerificationMessage(message) {
@@ -4006,7 +4020,7 @@ async function handleVerificationMessage(message) {
   if (Date.now() > challenge.expiresAt) {
     verificationChallenges.delete(challengeKey);
     await deleteVerificationPrompt(message.client, challenge);
-    await message.channel.send({ content: `⌛ <@${message.author.id}>, tu código de verificación caducó. Pulsa **Verificarme** para generar otro.`, allowedMentions: { users: [message.author.id] } }).catch(() => {});
+    await sendTemporaryVerificationNotice(message.channel, { content: `⌛ <@${message.author.id}>, tu desafío de verificación caducó. Pulsa **Verificarme** para generar otro.`, allowedMentions: { users: [message.author.id] } });
     return;
   }
 
@@ -4015,9 +4029,9 @@ async function handleVerificationMessage(message) {
     if (challenge.attemptsLeft <= 0) {
       verificationChallenges.delete(challengeKey);
       await deleteVerificationPrompt(message.client, challenge);
-      await message.channel.send({ content: `❌ <@${message.author.id}>, agotaste los intentos. Pulsa **Verificarme** para comenzar de nuevo.`, allowedMentions: { users: [message.author.id] } }).catch(() => {});
+      await sendTemporaryVerificationNotice(message.channel, { content: `❌ <@${message.author.id}>, agotaste los intentos. Pulsa **Verificarme** para comenzar de nuevo.`, allowedMentions: { users: [message.author.id] } });
     } else {
-      await message.channel.send({ content: `❌ Código incorrecto. A <@${message.author.id}> le quedan ${challenge.attemptsLeft} intentos.`, allowedMentions: { users: [message.author.id] } }).catch(() => {});
+      await sendTemporaryVerificationNotice(message.channel, { content: `❌ Código incorrecto. A <@${message.author.id}> le quedan ${challenge.attemptsLeft} intentos.`, allowedMentions: { users: [message.author.id] } });
     }
     return;
   }
@@ -4035,11 +4049,10 @@ async function handleVerificationMessage(message) {
     if (!settings.temporaryRoleId && settings.finalRoleId) {
       await member.roles.add(settings.finalRoleId, "Rol posterior a la verificación");
     }
-    const confirmation = await message.channel.send({ content: `✅ <@${message.author.id}>, ¡verificación completada! Ya tienes el rol ${role}.`, allowedMentions: { users: [message.author.id], roles: [role.id] } });
-    setTimeout(() => confirmation.delete().catch(() => {}), 8000).unref?.();
+    await sendTemporaryVerificationNotice(message.channel, { content: `✅ <@${message.author.id}>, ¡verificación completada! Ya tienes acceso al servidor.`, allowedMentions: { users: [message.author.id] } });
   } catch (error) {
     console.error("[MOLLY] Error asignando el rol de verificación:", error);
-    await message.channel.send({ content: `⚠️ <@${message.author.id}>, el código era correcto, pero no pude asignarte el rol. Avísale a un moderador.`, allowedMentions: { users: [message.author.id] } }).catch(() => {});
+    await sendTemporaryVerificationNotice(message.channel, { content: `⚠️ <@${message.author.id}>, la respuesta era correcta, pero no pude completar la verificación. Avísale a un moderador.`, allowedMentions: { users: [message.author.id] } });
   }
 }
 
@@ -4060,8 +4073,8 @@ export async function completeWebVerification(client, guildId, userId) {
     const finalRole = await guild.roles.fetch(settings.finalRoleId).catch(() => null);
     if (finalRole && !finalRole.managed && finalRole.position < botMember.roles.highest.position) await member.roles.add(finalRole, "Rol posterior a la verificación web");
   }
-  await member.send("¡Listo! Completaste la verificación web de **" + guild.name + "** y Molly te asignó el rol **" + role.name + "**.").catch(() => {});
-  return { alreadyVerified: false, guildName: guild.name, roleName: role.name };
+  await member.send("¡Listo! Completaste la verificación de **" + guild.name + "** y ya tienes acceso al servidor.").catch(() => {});
+  return { alreadyVerified: false, guildName: guild.name };
 }
 
 export async function handleVerificationInteraction(interaction) {
@@ -4224,7 +4237,7 @@ export async function handleVerificationInteraction(interaction) {
       await member.roles.add(role, "Verificación CAPTCHA completada mediante botones");
       if (settings.removeOnVerifyRoleId && member.roles.cache.has(settings.removeOnVerifyRoleId)) await member.roles.remove(settings.removeOnVerifyRoleId, "Rol retirado al completar el CAPTCHA");
       if (!settings.temporaryRoleId && settings.finalRoleId) await member.roles.add(settings.finalRoleId, "Rol posterior a la verificación");
-      await interaction.update({ content: "Verificación completada. Ya tienes el rol " + role + ".", embeds: [], components: [] });
+      await interaction.update({ content: "Verificación completada. Ya tienes acceso al servidor.", embeds: [], components: [] });
     } catch (error) {
       console.error("[MOLLY] Error completando CAPTCHA con botones:", error);
       await interaction.update({ content: "La respuesta era correcta, pero Molly no pudo asignar el rol. Avísale a un moderador.", embeds: [], components: [] }).catch(() => {});
@@ -4281,7 +4294,7 @@ export async function handleVerificationInteraction(interaction) {
     return true;
   }
   const left = randomInt(2, 10), right = randomInt(2, 10);
-  const code = challengeStyle === "math" ? String(left + right) : makeVerificationCode();
+  const code = challengeStyle === "math" ? String(left + right) : makeVerificationCode(guild.id);
   const expiresSeconds = Math.max(60, Math.min(1800, Number(settings.expiresSeconds) || 300));
   const maxAttempts = Math.max(1, Math.min(10, Number(settings.maxAttempts) || 5));
   const expiresAt = Date.now() + expiresSeconds * 1000;
