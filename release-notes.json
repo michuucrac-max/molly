@@ -1007,5 +1007,9 @@
   "0.43.96": {
     "title": "Restauración del dashboard interactivo y el creador de embeds",
     "description": "El creador de embeds recupera la edición por botones y menús; los valores se escriben en el canal para conservar el autocompletado de menciones @usuario y #canal.\nLos comandos con acciones específicas pasan primero por sus controladores; los comandos agrupados abren las categorías del dashboard cuando corresponde.\nSe mantienen las categorías de Discord, los comandos frecuentes independientes, las plantillas guardadas, la vista previa y la publicación.\nSe conservan las decoraciones actuales de la web y las funciones recientes de Molly."
+  },
+  "0.44.11": {
+    "title": "Verificación CAPTCHA más segura y discreta",
+    "description": "• Los códigos privados activos ya no se repiten entre miembros del mismo servidor.\\n• Las respuestas introducidas durante un desafío se eliminan incluso si tienen un formato incorrecto; los avisos de error y confirmación desaparecen automáticamente.\\n• Molly confirma el acceso sin mencionar ni etiquetar el rol asignado, tanto en Discord como en la verificación web."
   }
 }
