@@ -4013,8 +4013,6 @@ async function handleVerificationMessage(message) {
 
   if (challenge.challengeStyle === "buttons") return;
   const submitted = message.content.trim();
-  if (challenge.challengeStyle === "code" && !/^\d{6}$/.test(submitted)) return;
-  if (challenge.challengeStyle === "math" && !/^\d{1,2}$/.test(submitted)) return;
 
   await message.delete().catch(() => {});
   if (Date.now() > challenge.expiresAt) {
