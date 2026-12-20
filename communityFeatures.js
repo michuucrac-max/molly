@@ -3653,7 +3653,7 @@ async function syncGuildInviteSnapshot(guild, { forJoin = false } = {}) {
     const previousUses = inviteSnapshotUses(previous);
     const delta = Math.max(0, record.uses - previousUses);
     if (delta > 0 && record.inviterId) {
-      if (forJoin) credits.push({ ...record, code: invite.code, remaining: delta });
+      if (forJoin) credits.push({ ...record, code: invite.code, remaining: delta, expiresAt: Date.now() + 60_000 });
       else addInviteCount(guildState, record.inviterId, delta);
       changed = true;
     }
@@ -3667,6 +3667,12 @@ async function syncGuildInviteSnapshot(guild, { forJoin = false } = {}) {
   if (forJoin) {
     const queue = pendingInviteCredits.get(guild.id) || [];
     if (credits.length) queue.push(...credits);
+    const now = Date.now();
+    for (let queueIndex = queue.length - 1; queueIndex >= 0; queueIndex--) {
+      if (Number(queue[queueIndex].expiresAt || 0) && Number(queue[queueIndex].expiresAt) <= now) {
+        queue.splice(queueIndex, 1);
+      }
+    }
     const index = queue.findIndex(item => item.remaining > 0);
     if (index >= 0) {
       const selected = queue[index];
@@ -3942,7 +3948,19 @@ export function startCommunityFeatures(client) {
   inviteDeleteHandler = invite => {
     if (!invite?.guild || !invite.code) return;
     const guildState = getGuildState(invite.guild.id);
-    delete guildState.inviteUseCounts[invite.code];
+    const record = makeInviteSnapshotRecord(invite);
+    const previousUses = inviteSnapshotUses(guildState.inviteUseCounts[invite.code]);
+    const finalDelta = guildState.inviteTrackingInitialized === true
+      ? Math.max(0, record.uses - previousUses)
+      : 0;
+    if (finalDelta > 0 && record.inviterId) {
+      const queue = pendingInviteCredits.get(invite.guild.id) || [];
+      queue.push({ ...record, code: invite.code, remaining: finalDelta, expiresAt: Date.now() + 60_000 });
+      pendingInviteCredits.set(invite.guild.id, queue);
+    }
+    // Keep the final snapshot: a one-use invite can disappear from Discord
+    // immediately after being consumed, before the member-join handler fetches it.
+    guildState.inviteUseCounts[invite.code] = record;
     saveState();
   };
   inviteGuildCreateHandler = guild => {
