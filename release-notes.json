@@ -1,4 +1,8 @@
 {
+  "0.44.21": {
+    "title": "Acceso directo al editor de embeds restaurado",
+    "description": "• /embed se procesa antes del filtro general de comandos desactivados por servidor, para que el acceso administrativo no dependa de una preferencia del dashboard.\\n• La comprobación admite Administrar mensajes, Administrador y propietario del servidor.\\n• Los errores al aplazar o renderizar el editor se registran y devuelven una respuesta controlada.\\n• La migración histórica sigue ejecutándose en segundo plano al iniciar Molly; el editor abre sin esperarla."
+  },
   "0.44.20": {
     "title": "Migración histórica al arranque y editor sin bloqueos",
     "description": "• La recuperación de embeds anteriores comienza automáticamente en segundo plano después de cargar PostgreSQL y la biblioteca persistente.\\n• /embed ya no ejecuta ni espera la búsqueda histórica; abre inmediatamente con las publicaciones disponibles.\\n• Se conserva el filtrado de publicaciones automáticas y la escritura grupal de los resultados.\\n• Esta sigue siendo la versión temporal de migración; el recuperador se retirará en la siguiente actualización sin borrar la biblioteca."
