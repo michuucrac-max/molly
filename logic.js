@@ -12,7 +12,8 @@ import {
     ButtonBuilder,
     ButtonStyle,
     StringSelectMenuBuilder,
-    PermissionFlagsBits
+    PermissionFlagsBits,
+    Routes
 } from "discord.js";
 
 import fs from "fs";
@@ -223,8 +224,9 @@ function embedDraftFromPublishedMessage(targetMessage, guildId) {
  * are written to saved-embeds.json together in a single storage snapshot.
  */
 async function backfillPublishedEmbedHistory(guild, interaction) {
+    const SEARCH_STRATEGY = "author-embed-search-v1";
     const migration = getPublishedEmbedMigration(guild.id) || {};
-    if (migration.attempted === true || migration.complete === true) {
+    if (migration.strategy === SEARCH_STRATEGY && migration.attempted === true) {
         return {
             complete: migration.complete === true,
             attempted: true,
@@ -238,146 +240,120 @@ async function backfillPublishedEmbedHistory(guild, interaction) {
 
     if (!guild?.id) throw new Error("No se pudo identificar el servidor para importar los embeds.");
     const botUserId = guild.client?.user?.id || interaction?.client?.user?.id;
-    if (!botUserId) throw new Error("No se pudo identificar la cuenta de Molly para importar los embeds.");
-
-    const fetched = await guild.channels.fetch().catch(() => null);
-    const cachedChannels = guild.channels?.cache?.values?.() || [];
-    const channelCandidates = [...(fetched?.values?.() || cachedChannels)];
-    // Algunas respuestas/cache parciales pueden contener entradas nulas.
-    // Descártarlas antes de leer guildId o cualquier otra propiedad del canal.
-    const channels = channelCandidates.filter(channel =>
-        channel && typeof channel === "object" &&
-        String(channel.guildId || channel.guild?.id || "") === String(guild.id) &&
-        channel.isTextBased?.() && typeof channel.messages?.fetch === "function"
-    );
-    const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
-    if (!botMember) {
-        const migrationState = {
-            ...migration,
-            attempted: true,
-            attemptedAt: Date.now(),
-            complete: false,
-            inaccessibleChannelIds: channels.map(channel => String(channel.id)),
-            failedChannels: []
-        };
-        if (!savePublishedEmbedsBatch(guild.id, [], migrationState)) {
-            throw new Error("No se pudo guardar el estado de la revisión histórica.");
-        }
-        await flushEmbedStorage();
-        return {
-            complete: false,
-            attempted: true,
-            imported: 0,
-            scannedMessages: 0,
-            pendingChannels: channels.length,
-            pages: 0
-        };
+    const rest = guild.client?.rest || interaction?.client?.rest;
+    if (!botUserId || !rest?.get) {
+        throw new Error("No se pudo acceder al buscador de mensajes de Discord.");
     }
 
-    const scannedChannelIds = new Set(
-        Array.isArray(migration.scannedChannelIds) ? migration.scannedChannelIds.map(String) : []
-    );
-    const cursorByChannel = migration.cursorByChannel && typeof migration.cursorByChannel === "object"
-        ? { ...migration.cursorByChannel }
-        : {};
     const imported = [];
-    const failures = [];
-    const inaccessibleIds = [];
+    const seenMessageIds = new Set();
     let scannedMessages = 0;
-    let scannedChannels = 0;
     let pages = 0;
+    let beforeId = null;
+    let complete = true;
+    let truncated = false;
+    let failure = null;
+    const PAGE_SIZE = 25;
+    const INDEX_RETRIES = 5;
 
-    for (const channel of channels) {
-        const channelId = String(channel.id);
-        if (scannedChannelIds.has(channelId)) continue;
+    try {
+        while (true) {
+            const query = new URLSearchParams();
+            query.set("author_id", String(botUserId));
+            query.set("has", "embed");
+            query.set("limit", String(PAGE_SIZE));
+            query.set("sort_by", "timestamp");
+            query.set("sort_order", "desc");
+            if (beforeId) query.set("max_id", beforeId);
 
-        const permissions = channel.permissionsFor(botMember);
-        if (!permissions?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory])) {
-            inaccessibleIds.push(channelId);
-            continue;
-        }
+            let result = null;
+            let indexed = false;
+            for (let attempt = 0; attempt < INDEX_RETRIES; attempt++) {
+                result = await rest.get(Routes.guildMessagesSearch(guild.id), { query });
+                if (Number(result?.code) !== 110000) {
+                    indexed = true;
+                    break;
+                }
+                const retrySeconds = Math.min(5, Math.max(1, Number(result.retry_after) || 1));
+                console.warn(
+                    "[MOLLY][EMBEDS] Discord todavía indexa el historial de " + guild.id +
+                    "; reintentando búsqueda (" + (attempt + 1) + "/" + INDEX_RETRIES + ")."
+                );
+                await new Promise(resolve => setTimeout(resolve, retrySeconds * 1000));
+            }
+            if (!indexed) {
+                throw new Error("Discord todavía no termina de indexar los mensajes del servidor.");
+            }
 
-        let before = String(cursorByChannel[channelId] || "") || null;
-        let channelComplete = false;
-        try {
-            while (true) {
-                const page = await channel.messages.fetch({
-                    limit: 100,
-                    ...(before ? { before } : {})
+            const groups = Array.isArray(result?.messages) ? result.messages : [];
+            const pageMessages = groups.flatMap(group => Array.isArray(group) ? group : (group ? [group] : []))
+                .filter(message => message && String(message.author?.id || "") === String(botUserId) &&
+                    Array.isArray(message.embeds) && message.embeds.length > 0);
+            pages++;
+            scannedMessages += pageMessages.length;
+            if (!pageMessages.length) break;
+
+            let oldestId = null;
+            for (const message of pageMessages) {
+                const messageId = String(message.id || "");
+                if (!/^\d{17,20}$/.test(messageId)) continue;
+                if (!oldestId || BigInt(messageId) < BigInt(oldestId)) oldestId = messageId;
+                if (seenMessageIds.has(messageId)) continue;
+                seenMessageIds.add(messageId);
+
+                const normalizedMessage = {
+                    id: messageId,
+                    channelId: String(message.channel_id || ""),
+                    author: { id: String(message.author?.id || "") },
+                    embeds: message.embeds,
+                    components: Array.isArray(message.components) ? message.components : [],
+                    createdTimestamp: Date.parse(message.timestamp || "") || null,
+                    editedTimestamp: message.edited_timestamp ? (Date.parse(message.edited_timestamp) || null) : null
+                };
+                if (!/^\d{17,20}$/.test(normalizedMessage.channelId)) continue;
+                const draft = embedDraftFromPublishedMessage(normalizedMessage, guild.id);
+                imported.push({
+                    channelId: normalizedMessage.channelId,
+                    messageId,
+                    title: draft.title || "Embed sin título · " + messageId.slice(-5),
+                    draft,
+                    importedFromHistory: true,
+                    createdAt: normalizedMessage.createdTimestamp,
+                    updatedAt: normalizedMessage.editedTimestamp || normalizedMessage.createdTimestamp || Date.now()
                 });
-                pages++;
-                scannedMessages += page?.size || 0;
-
-                if (!page?.size) {
-                    channelComplete = true;
-                    break;
-                }
-
-                for (const message of page.values()) {
-                    if (!message || message.author?.id !== botUserId || !message.embeds?.length) continue;
-                    const draft = embedDraftFromPublishedMessage(message, guild.id);
-                    imported.push({
-                        channelId,
-                        messageId: message.id,
-                        title: draft.title || "Embed sin título · " + message.id.slice(-5),
-                        draft,
-                        importedFromHistory: true,
-                        createdAt: message.createdTimestamp || null,
-                        updatedAt: message.editedTimestamp || message.createdTimestamp || Date.now()
-                    });
-                }
-
-                const oldest = page.last();
-                if (!oldest?.id || page.size < 100) {
-                    channelComplete = true;
-                    break;
-                }
-                before = String(oldest.id);
-                cursorByChannel[channelId] = before;
             }
 
-            if (channelComplete) {
-                scannedChannelIds.add(channelId);
-                delete cursorByChannel[channelId];
-                scannedChannels++;
+            // max_id es exclusivo. Avanzamos por el mensaje más antiguo de la
+            // página, sin descargar mensajes de otros autores.
+            if (!oldestId || oldestId === beforeId ||
+                (beforeId && BigInt(oldestId) >= BigInt(beforeId))) {
+                truncated = true;
+                complete = false;
+                break;
             }
-        } catch (error) {
-            failures.push({ channelId, reason: String(error.message || "error").slice(0, 160) });
-            console.warn(
-                "[MOLLY][EMBEDS] No se pudo importar el historial de #" + (channel.name || channel.id) + ":",
-                error.message
-            );
+            beforeId = oldestId;
+            // Aunque Discord devuelva páginas parciales por optimización,
+            // seguimos desde max_id para no saltarnos mensajes anteriores.
         }
-
-        if (pages > 0 && pages % 5 === 0) {
-            if (typeof interaction?.editReply === "function") {
-                await interaction.editReply({
-                    content: "Revisión única del historial: " + scannedMessages.toLocaleString("es-CO") +
-                        " mensajes revisados. Esta operación se guarda al terminar y no volverá a ejecutarse.",
-                    embeds: [],
-                    components: []
-                }).catch(() => {});
-            }
-        }
+    } catch (error) {
+        complete = false;
+        failure = String(error?.message || "error").slice(0, 240);
+        console.error("[MOLLY][EMBEDS] Error en búsqueda filtrada de embeds de Molly:", failure);
     }
 
-    const pendingChannels = channels.filter(channel => channel && !scannedChannelIds.has(String(channel.id))).length;
-    const complete = pendingChannels === 0 && inaccessibleIds.length === 0 && failures.length === 0;
     const migrationState = {
+        strategy: SEARCH_STRATEGY,
         attempted: true,
         attemptedAt: Date.now(),
-        scannedChannelIds: [...scannedChannelIds],
-        cursorByChannel,
         complete,
-        scannedAt: Date.now(),
         scannedMessages: Number(migration.scannedMessages || 0) + scannedMessages,
         importedCount: Number(migration.importedCount || 0) + imported.length,
-        inaccessibleChannelIds: inaccessibleIds,
-        failedChannels: failures.map(item => item.channelId)
+        searchPages: Number(migration.searchPages || 0) + pages,
+        failedReason: failure,
+        truncated,
+        scannedChannelIds: Array.isArray(migration.scannedChannelIds) ? migration.scannedChannelIds : []
     };
 
-    // The full set of imported embeds and the progress cursor are persisted in
-    // one JSON document update, not one PostgreSQL call per message.
     if (!savePublishedEmbedsBatch(guild.id, imported, migrationState)) {
         throw new Error("No se pudo guardar la biblioteca de embeds importados.");
     }
@@ -388,9 +364,10 @@ async function backfillPublishedEmbedHistory(guild, interaction) {
         attempted: true,
         imported: imported.length,
         scannedMessages,
-        pendingChannels,
-        inaccessibleChannels: inaccessibleIds.length,
-        pages
+        pendingChannels: 0,
+        pages,
+        truncated,
+        failure
     };
 }
 
