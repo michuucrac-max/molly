@@ -2315,6 +2315,91 @@ export async function handleButton(
         return true;
     }
 
+    if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_embed_catalog:")) {
+        const ownerId = interaction.customId.split(":")[1];
+        if (interaction.user.id !== ownerId) {
+            await interaction.reply({ content: "Esta biblioteca pertenece a otra persona.", ephemeral: true });
+            return true;
+        }
+        const current = embedDrafts.get(ownerId);
+        if (!current || !interaction.guild) {
+            await interaction.reply({ content: "La sesión venció. Ejecuta /embed para abrir la biblioteca otra vez.", ephemeral: true });
+            return true;
+        }
+        const selected = String(interaction.values?.[0] || "");
+        if (selected === "__new__") {
+            const freshDraft = {
+                title: "", description: "", url: "", color: "E8A8D8",
+                author: "", authorIcon: "", authorUrl: "", footer: "", footerIcon: "",
+                thumbnail: "", image: "", fields: [], timestamp: null, buttons: [],
+                guildId: interaction.guildId,
+                targetChannelId: current.targetChannelId || interaction.channelId,
+                mode: "create",
+                catalogPage: 0,
+                eventPrefix: current.eventPrefix || null,
+                selectedField: "title"
+            };
+            embedDrafts.set(ownerId, freshDraft);
+            await interaction.update({
+                content: "Nuevo embed. Completa los campos que necesites y publícalo; Molly lo guardará en la biblioteca con su título.",
+                embeds: [buildDraftEmbed(freshDraft)],
+                components: embedBuilderRows(ownerId, freshDraft.selectedField, freshDraft)
+            });
+            return true;
+        }
+
+        const record = getPublishedEmbed(interaction.guildId, selected);
+        if (!record) {
+            await interaction.reply({ content: "Ese embed ya no aparece en la biblioteca. Vuelve a abrir el selector.", ephemeral: true });
+            return true;
+        }
+        const channel = await interaction.guild.channels.fetch(String(record.channelId)).catch(() => null);
+        const message = channel?.messages?.fetch
+            ? await channel.messages.fetch(String(record.messageId)).catch(() => null)
+            : null;
+        if (!message || message.author?.id !== interaction.client.user?.id || !message.embeds?.length) {
+            await interaction.reply({ content: "No pude recuperar esa publicación. Puede que el mensaje haya sido eliminado o que Molly ya no tenga acceso al canal.", ephemeral: true });
+            return true;
+        }
+        if (!await canManagePublishedEmbed(interaction, message)) {
+            await interaction.reply({ content: "Necesitas Administrar mensajes en el canal de ese embed, y Molly debe poder leer su historial.", ephemeral: true });
+            return true;
+        }
+        const loadedDraft = embedDraftFromPublishedMessage(message, interaction.guildId);
+        loadedDraft.mode = "edit";
+        loadedDraft.catalogPage = Number(current.catalogPage || 0);
+        loadedDraft.eventPrefix = current.eventPrefix || null;
+        embedDrafts.set(ownerId, loadedDraft);
+        savePublishedEmbed(interaction.guildId, message.channelId, message.id, loadedDraft);
+        await interaction.update({
+            content: "Embed **" + String(loadedDraft.title || record.title || "sin título").slice(0, 100) +
+                "** cargado desde la biblioteca. Esta es la publicación original; puedes cambiar solo los campos necesarios y actualizarla sin crear otra.",
+            embeds: [buildDraftEmbed(loadedDraft)],
+            components: embedBuilderRows(ownerId, loadedDraft.selectedField, loadedDraft)
+        });
+        return true;
+    }
+
+    if (interaction.isButton() && interaction.customId.startsWith("molly_embed_page:")) {
+        const [, ownerId, requestedPage] = interaction.customId.split(":");
+        if (interaction.user.id !== ownerId) {
+            await interaction.reply({ content: "Esta biblioteca pertenece a otra persona.", ephemeral: true });
+            return true;
+        }
+        const draft = embedDrafts.get(ownerId);
+        if (!draft) {
+            await interaction.reply({ content: "La sesión venció. Ejecuta /embed para abrir la biblioteca otra vez.", ephemeral: true });
+            return true;
+        }
+        draft.catalogPage = Math.max(0, Number(requestedPage) || 0);
+        await interaction.update({
+            content: "Biblioteca de embeds. Selecciona una publicación por su título.",
+            embeds: [buildDraftEmbed(draft)],
+            components: embedBuilderRows(ownerId, draft.selectedField, draft)
+        });
+        return true;
+    }
+
     if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_embed_template:")) {
         const ownerId = interaction.customId.split(":")[1];
         if (interaction.user.id !== ownerId) {
@@ -2338,6 +2423,7 @@ export async function handleButton(
             guildId: draft.guildId || interaction.guildId,
             eventPrefix: draft.eventPrefix || null,
             selectedField: "title",
+            catalogPage: Number(draft.catalogPage || 0),
             // Loading a template must not detach an edit from its original message.
             targetChannelId: draft.targetChannelId || draft.editChannelId || interaction.channelId,
             mode: draft.mode === "edit" ? "edit" : "create",
@@ -2367,56 +2453,18 @@ export async function handleButton(
 
         const selected = String(interaction.values?.[0] || "");
 
-        if (selected === "action:edit_existing" || selected === "action:delete_existing") {
-            const messageInput = await collectDashboardText(
-                interaction,
-                "Escribe el ID del mensaje que contiene el embed de Molly. También puedes pegar el enlace del mensaje.",
-                300
-            );
-            if (messageInput === null) return true;
-            const targetMessage = await findManagedEmbedMessage(interaction, messageInput);
-            if (!targetMessage) {
-                await interaction.followUp({
-                    content: "No encontré un embed publicado por Molly con ese ID en este servidor. Comprueba que el mensaje siga disponible y que Molly pueda ver su canal.",
-                    ephemeral: true
-                }).catch(() => {});
-                await interaction.editReply({
-                    content: "No se encontró la publicación. Puedes intentarlo otra vez desde el menú.",
-                    embeds: [buildDraftEmbed(draft)],
-                    components: embedBuilderRows(ownerId, draft.selectedField, draft)
-                }).catch(() => {});
+        if (selected === "action:delete_selected") {
+            if (draft.mode !== "edit" || !draft.editMessageId || !draft.editChannelId) {
+                await interaction.reply({ content: "Primero selecciona un embed existente en la barra superior para poder eliminarlo.", ephemeral: true });
                 return true;
             }
-            if (!await canManagePublishedEmbed(interaction, targetMessage)) {
-                await interaction.followUp({
-                    content: "Necesitas Administrar mensajes en el canal de ese embed, y Molly debe poder ver el historial.",
-                    ephemeral: true
-                }).catch(() => {});
-                await interaction.editReply({
-                    content: "No se pudo administrar esa publicación por falta de permisos.",
-                    embeds: [buildDraftEmbed(draft)],
-                    components: embedBuilderRows(ownerId, draft.selectedField, draft)
-                }).catch(() => {});
-                return true;
-            }
-            if (selected === "action:delete_existing") {
-                const deleteDraft = embedDraftFromPublishedMessage(targetMessage, interaction.guildId);
-                deleteDraft.mode = "delete";
-                embedDrafts.set(ownerId, deleteDraft);
-                await interaction.editReply({
-                    content: "Encontré este embed. Revisa la vista previa y confirma la eliminación; el mensaje original no se borrará hasta que pulses **Confirmar eliminación**.",
-                    embeds: [buildDraftEmbed(deleteDraft)],
-                    components: embedDeleteConfirmationRows(ownerId)
-                });
-                return true;
-            }
-            const loadedDraft = embedDraftFromPublishedMessage(targetMessage, interaction.guildId);
-            loadedDraft.mode = "edit";
-            embedDrafts.set(ownerId, loadedDraft);
-            await interaction.editReply({
-                content: "Embed existente cargado desde <#" + loadedDraft.editChannelId + ">. La vista previa muestra el contenido actual. Elige únicamente los campos que quieras cambiar; los demás se conservarán. **Publicar cambios** actualizará este mismo mensaje.",
-                embeds: [buildDraftEmbed(loadedDraft)],
-                components: embedBuilderRows(ownerId, loadedDraft.selectedField, loadedDraft)
+            const deleteDraft = { ...draft, mode: "delete" };
+            embedDrafts.set(ownerId, deleteDraft);
+            await interaction.update({
+                content: "Revisa la vista previa de **" + String(draft.title || "este embed").slice(0, 100) +
+                    "**. El mensaje original solo se eliminará cuando pulses **Confirmar eliminación**.",
+                embeds: [buildDraftEmbed(deleteDraft)],
+                components: embedDeleteConfirmationRows(ownerId)
             });
             return true;
         }
@@ -2810,7 +2858,7 @@ export async function handleButton(
                     publishedMessage = await targetChannel.send(payload);
                 }
                 if (publishedMessage?.id) {
-                    savePublishedEmbed(interaction.guildId, targetChannel.id, publishedMessage.id);
+                    savePublishedEmbed(interaction.guildId, targetChannel.id, publishedMessage.id, publishedDraft);
                     await flushEmbedStorage();
                 }
             } catch (error) {
