@@ -1,4 +1,8 @@
 {
+  "0.44.15": {
+    "title": "Importación histórica de embeds protegida",
+    "description": "• Se ignoran de forma segura las entradas nulas que Discord pueda devolver al enumerar canales o mensajes.\\n• La recuperación histórica deja de abortar antes de guardar la biblioteca y el cursor de progreso.\\n• Los embeds encontrados y el avance de la migración se siguen persistiendo juntos en un único lote."
+  },
   "0.44.14": {
     "title": "Biblioteca de embeds: importación por lotes",
     "description": "• Se corrige el selector de campos para permitir editar también el enlace del título.\\n• Las publicaciones se guardan con su título, borrador completo y referencia al mensaje original. Seleccionarlas no provoca una escritura extra en PostgreSQL.\\n• La importación histórica avanza en lotes reanudables de hasta 2.000 mensajes por apertura, con cursores por canal.\\n• Los embeds antiguos recuperados se guardan junto con el progreso de importación en una sola escritura agrupada.\\n• La eliminación antigua directa queda retirada; ahora se administra desde la biblioteca con confirmación."
