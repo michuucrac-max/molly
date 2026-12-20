@@ -1,8 +1,8 @@
 # Molly
 
-**Versión actual: 0.44.12**
+**Versión actual: 0.44.13**
 
-**Novedades 0.44.12:** el editor carga la vista previa real de los embeds existentes, conserva el mensaje original al guardar cambios y permite modificar campos individuales. La eliminación muestra una vista previa y requiere confirmación.
+**Novedades 0.44.13:** el creador guarda las publicaciones por título y ofrece un selector para abrirlas, en lugar de pedir IDs. También importa embeds anteriores desde el historial accesible de los canales y agrupa la escritura de la biblioteca en un solo guardado.
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz, las descripciones, las opciones visibles y la documentación están en español. Los identificadores de todos los comandos y subcomandos se mantienen en inglés. Los comandos personales están disponibles con el prefijo configurable del servidor (por defecto `m;`), con `molly <comando>` o mencionando al bot; Las interacciones se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con `/tts info`, `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`, o con `m;tts` y sus subcomandos. Se conservan los comandos con prefijo como compatibilidad. Se conservan alias anteriores en español para mantener compatibilidad, pero los nombres principales documentados son los ingleses.
 
@@ -58,7 +58,7 @@ No hace falta memorizar un comando diferente para cada ajuste. Las funciones de 
 - `/giveaway start` y `/giveaway end`: crean un sorteo o finalizan uno activo directamente, sin tener que abrir el menú del dashboard.
 - `/counter create`, `/counter list`, `/counter label`, `/counter edit` y `/counter delete`: administran los canales de contadores del servidor.
 - `/counting configure` y `/counting status`: configuran o consultan el canal del juego de conteo.
-- `/embed`: abre un panel privado sin opciones de ID o canal. El menú permite crear un embed, editar uno existente o eliminarlo introduciendo el ID del mensaje. La edición carga el contenido en el mismo panel y actualiza la publicación original.
+- `/embed`: abre una biblioteca privada de publicaciones, identificadas por el título del embed. Selecciona una entrada para editarla o eliminarla; también puedes crear un embed nuevo. No necesitas copiar ni introducir IDs de mensajes.
 - `/placeholders`: consulta las variables que puedes utilizar en mensajes y embeds.
 - `/upload-file`: guarda un adjunto de Discord y devuelve su enlace público.
 - `/autoreact`: administra reglas de autorreacción.
@@ -105,7 +105,7 @@ Los roles de CAPTCHA permanecen dentro del propio módulo de Seguridad; no se mu
 
 La sección **Comunidad** reúne bienvenida pública o privada, despedida, anuncios de boost (con un rol personalizable que se asigna a quien impulsa el servidor), registros, sorteos, alianzas, invitaciones y formularios. Los accesos directos `/setwelcome`, `/setbye` y `/setboost` abren respectivamente la bienvenida, despedida y configuración de boost sin recorrer el menú de categorías. El selector de categorías del dashboard permite entrar y volver entre Comunidad, Seguridad, Roles, XP, Herramientas, Tickets, Servidor y Economía. `/apply` conserva su panel independiente para administrar varios formularios de un servidor. Los comandos Slash frecuentes, como `/embed`, `/apply`, `/roles`, `/security`, `/automod`, `/giveaway`, `/counter` y `/counting`, siguen siendo comandos independientes. El selector de categorías incluye tres páginas de administración de comandos: frecuentes, utilidades y economía. Cada entrada muestra sus usos en el servidor y globales y permite activar o desactivar su uso en ese servidor.
 
-En **Herramientas**, `/embed` abre el creador privado. El menú desplegable reúne los campos, la edición y eliminación de publicaciones existentes por ID, los botones de enlace y las plantillas. La vista previa y la publicación permanecen como botones. Los embeds publicados solo muestran los botones de enlace configurados; no incluyen controles administrativos.
+En **Herramientas**, `/embed` abre el creador privado. La barra superior lista los embeds publicados por su título y permite seleccionarlos; también incluye la opción de crear uno nuevo. Al elegir una publicación se recupera el mensaje original. El menú secundario permite editar campos, agregar botones, cargar o guardar plantillas y eliminar el embed seleccionado. Las publicaciones se guardan en una biblioteca por servidor. Al abrir el editor por primera vez, Molly importa el historial de embeds antiguos que puede leer y guarda los resultados en bloque. Los embeds publicados solo muestran los botones de enlace configurados; no incluyen controles administrativos.
 
 Los tickets se administran desde **Dashboard → Tickets y soporte** o desde el dashboard web.
 
