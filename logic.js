@@ -1947,7 +1947,7 @@ export async function handleCommand(
                 { name: "{author}", value: "Autor de una interacción compatible", inline: true },
                 { name: "{target}", value: "Mención del usuario objetivo", inline: true },
                 { name: "{targetName}", value: "Nombre del usuario objetivo", inline: true },
-                { name: "Invitaciones", value: "{inviter} · Mención de quien creó el enlace\n{inviterName} · Nombre de quien invitó\n{inviterId} · ID del invitador\n{inviteCode} · Código utilizado\n{inviteUrl} / {inviteLink} · Enlace utilizado\n{inviteCount} · Total acumulado de entradas atribuidas", inline: false }
+                { name: "Invitaciones", value: "{inviter} · Mención de quien creó el enlace\n{inviterName} · Nombre del invitador\n{inviterUsername} / {inviterTag} · Usuario y etiqueta\n{inviterId} · ID del invitador\n{inviteCode} · Código utilizado\n{inviteUrl} / {inviteLink} / {invite} · Enlace utilizado\n{inviteCount} · Total acumulado (también {invitesCount}, {inviterInviteCount} y {inviteUses})", inline: false }
             )
             .setColor(0xE8A8D8)
             .setFooter({ text: "Molly • Ayuda de configuración" });
