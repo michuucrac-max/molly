@@ -1,4 +1,8 @@
 {
+  "0.44.16": {
+    "title": "Detector histórico de embeds de una sola ejecución",
+    "description": "• La detección de publicaciones anteriores se ejecuta una sola vez por servidor y no vuelve a recorrer el historial al abrir /embed.\\n• La primera pasada recorre las páginas disponibles hasta terminar, recupera las publicaciones de Molly y las indexa por título.\\n• La biblioteca y el estado de migración se guardan juntos en un único lote; las aperturas siguientes solo leen los datos almacenados.\\n• Las aperturas simultáneas comparten la misma importación en curso."
+  },
   "0.44.15": {
     "title": "Importación histórica de embeds protegida",
     "description": "• Se ignoran de forma segura las entradas nulas que Discord pueda devolver al enumerar canales o mensajes.\\n• La recuperación histórica deja de abortar antes de guardar la biblioteca y el cursor de progreso.\\n• Los embeds encontrados y el avance de la migración se siguen persistiendo juntos en un único lote."
