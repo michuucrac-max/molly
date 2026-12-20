@@ -1,4 +1,8 @@
 {
+  "0.44.19": {
+    "title": "Migración histórica: excluir publicaciones automáticas",
+    "description": "• La importación histórica omite bienvenidas, despedidas, boosts, avisos de invitaciones y mensajes operativos de moderación, tickets, verificación y sorteos, además de Bump y AFK.\\n• El clasificador analiza contenido, título, descripción, autor, pie y campos del embed.\\n• La nueva pasada única elimina del catálogo duplicados históricos ahora excluidos, sin borrar publicaciones guardadas manualmente.\\n• Los resultados y el estado se guardan en un único lote; el recuperador temporal se retirará en la siguiente actualización."
+  },
   "0.44.18": {
     "title": "Migración histórica sin Bump ni AFK",
     "description": "• La recuperación histórica descarta embeds de Bump/Disboard y mensajes de estado AFK/ausente.\\n• El filtro examina el contenido del mensaje y los títulos, descripciones, autores, pies y campos del embed antes de importarlo.\\n• Se registran los contadores de embeds excluidos y el resto se sigue guardando en un solo lote.\\n• Esta sigue siendo la última versión temporal del recuperador; se retirará en la siguiente actualización sin borrar la biblioteca guardada."
