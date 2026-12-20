@@ -55,15 +55,15 @@ assert.ok(historyImport.includes("if (exclusionReason)") && historyImport.includ
 assert.ok(embedStorage.includes("removeImportedMessageIds") && embedStorage.includes("existing?.importedFromHistory === true"), "The stricter migration must remove prior excluded historical records without deleting manual publications.");
 assert.ok(historyImport.includes('SEARCH_STRATEGY = "author-embed-search-filtered-v2"') && historyImport.includes("savePublishedEmbedsBatch(guild.id, imported, migrationState, excludedMessageIds)"), "The stricter one-time filter must clean prior duplicates in a single batch.");
 assert.ok(historyImport.includes("message.author?.id") && historyImport.includes("message.embeds.length"), "Search results must be rechecked for Molly's author ID and embed content.");
-assert.ok(historyImport.includes('migration.strategy === SEARCH_STRATEGY && migration.attempted === true'), "The filtered import must run only once for its new migration strategy, then skip later openings.");
+assert.ok(historyImport.includes('migration.strategy === SEARCH_STRATEGY && migration.attempted === true && migration.complete === true'), "A completed filtered migration must not run again; an incomplete one can retry on next startup.");
 assert.ok(historyImport.includes('query.set("max_id", beforeId)') && historyImport.includes("while (true)"), "Filtered search must paginate by message ID without scanning unrelated messages.");
-assert.ok(logic.includes("embedHistoryImportJobs") && logic.includes("runningImport"), "Concurrent /embed openings must share one historical import.");
+assert.ok(logic.includes("embedHistoryImportJobs.has(guildKey)") && logic.includes("embedHistoryImportJobs.set(guildKey, job)"), "Concurrent startup tasks must share one historical import per guild.");
 assert.ok(historyImport.includes("savePublishedEmbedsBatch(guild.id, imported, migrationState, excludedMessageIds)"), "Historical imports and removals must be persisted together in one batch with migration progress.");
 const embedOpenStart = logic.indexOf("export async function openEmbedBuilderFromDashboard");
 const embedOpenEnd = logic.indexOf("\\nfunction embedBuilderRows", embedOpenStart);
 const embedOpen = logic.slice(embedOpenStart, embedOpenEnd);
 assert.ok(!embedOpen.includes("backfillPublishedEmbedHistory") && !embedOpen.includes("await runningImport"), "Opening the embed editor must never wait for historical migration.");
-assert.ok(logic.includes("export function startPublishedEmbedsHistoryMigration(client)") && logic.includes("for (const guild of guilds)"), "Historical recovery must start automatically in the background at bot startup.");
+assert.ok(logic.includes("export function startPublishedEmbedsHistoryMigration(client)") && logic.includes("for (const guild of guilds)") && logic.includes("!isDatabaseReady()"), "Historical recovery must start automatically in the background at bot startup only after PostgreSQL is ready.");
 assert.ok(index.includes("startPublishedEmbedsHistoryMigration(readyClient)") && index.indexOf("startPublishedEmbedsHistoryMigration(readyClient)") > index.indexOf("await initializeEmbedStorage()"), "Startup migration must run only after the persisted embed library has been loaded.");
 assert.ok(logic.includes('mode: "edit"') && logic.includes('const editingExisting = draft.mode === "edit" || Boolean(draft.editMessageId)'), "Existing embed drafts must retain an explicit edit mode through publication.");
 assert.ok(logic.includes('if (editingExisting && (!draft.editMessageId || !draft.editChannelId))') && logic.includes("await targetMessage.edit(payload)"), "Editing an existing embed must fail safely rather than create a second message if its original reference is missing.");
