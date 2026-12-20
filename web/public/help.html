@@ -180,7 +180,7 @@ m;work apply baker</pre><p>La configuración administrativa de Discord se centra
 </section>
 
 <section id="embeds"><h2>9. Constructor de embeds y botones</h2>
-<p>El creador se abre con <code>/embed</code> o desde <strong>/dashboard → Herramientas</strong>. El comando Slash no tiene opciones: no solicita canal ni ID al ejecutarse. El panel es privado y reúne la creación, edición y eliminación. Para administrar una publicación existente, elige <strong>Editar embed existente</strong> o <strong>Eliminar embed existente</strong> en el menú desplegable y escribe el ID del mensaje. También puedes pegar el enlace del mensaje. Al editar, sus campos se cargan en el mismo panel y se actualiza el mensaje original; al eliminar, se retira esa publicación.</p>
+<p>El creador se abre con <code>/embed</code> o desde <strong>/dashboard → Herramientas</strong>. El comando Slash no tiene opciones: no solicita canal ni ID al ejecutarse. El panel es privado y reúne la creación, edición y eliminación. Para administrar una publicación existente, elige <strong>Editar embed existente</strong> o <strong>Eliminar embed existente</strong> en el menú desplegable y escribe el ID del mensaje. También puedes pegar el enlace del mensaje. Al editar, Molly carga la vista previa real y conserva el mensaje original: puedes cambiar solo los campos que necesites y dejar intactos los demás. Al eliminar, primero muestra la vista previa y pide confirmación antes de borrar el mensaje.</p>
 <h3>9.1 Crear y editar un embed</h3>
 <ol>
 <li>Abre <strong>/dashboard → Herramientas → Creador de embeds</strong> o ejecuta <code>/embed</code> en un servidor.</li>
@@ -190,9 +190,9 @@ m;work apply baker</pre><p>La configuración administrativa de Discord se centra
 <li>Pulsa <strong>Publicar embed</strong> para enviarlo al canal seleccionado por el comando o al canal desde el que abriste el creador.</li>
 </ol>
 <h3>9.2 Campos y botones</h3>
-<p>El editor admite título, descripción, color hexadecimal, autor, iconos, miniatura, imagen y pie de página. Puedes añadir hasta cinco botones de enlace HTTPS. Los valores de texto se recogen en mensajes normales del canal para conservar el autocompletado de menciones.</p>
+<p>El editor admite título, enlace del título, descripción, color hexadecimal, autor, iconos, miniatura, imagen y pie de página. Puedes añadir hasta cinco botones de enlace HTTPS. Los valores de texto se recogen en mensajes normales del canal para conservar el autocompletado de menciones.</p>
 <h3>9.3 Editar y eliminar un embed publicado</h3>
-<p>Los controles administrativos no se publican debajo del embed. Para editar o eliminar, abre el panel privado con <code>/embed</code>, selecciona la acción en el menú y proporciona el ID del mensaje. La búsqueda permite localizar también publicaciones anteriores que no estén todavía en el registro interno. Solo puedes administrar embeds escritos por Molly y necesitas <strong>Administrar mensajes</strong> en el canal correspondiente. Los botones de enlace que agregues al diseño sí permanecen visibles para los miembros.</p>
+<p>Los controles administrativos no se publican debajo del embed. Para editar o eliminar, abre el panel privado con <code>/embed</code>, selecciona la acción en el menú y proporciona el ID del mensaje. La búsqueda permite localizar también publicaciones anteriores que no estén todavía en el registro interno. Solo puedes administrar embeds escritos por Molly y necesitas <strong>Administrar mensajes</strong> en el canal correspondiente. La eliminación requiere una confirmación después de revisar la vista previa. Los botones de enlace que agregues al diseño sí permanecen visibles para los miembros.</p>
 <p>Para que Molly pueda limpiar las respuestas temporales del editor, necesita Ver canal, Enviar mensajes, Leer historial y Gestionar mensajes en el canal donde se abre.</p>
 <h3>9.4 Ejemplo de bienvenida</h3>
 <pre>Título: ¡Bienvenido a {server}!
