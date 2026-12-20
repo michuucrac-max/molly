@@ -434,7 +434,7 @@ export function startPublishedEmbedsHistoryMigration(client) {
     embedHistoryStartupStarted = true;
 
     const guilds = [...(client.guilds?.cache?.values?.() || [])]
-        .filter(guild => guild && /^\\d{17,20}$/.test(String(guild.id || "")));
+        .filter(guild => guild && /^\d{17,20}$/.test(String(guild.id || "")));
 
     void (async () => {
         let processed = 0;
@@ -609,14 +609,14 @@ function embedBuilderRows(userId, selectedField = "title", draft = {}) {
                 })))
         ),
         new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setCustomId("molly_embed_page:" + userId + ":" + Math.max(0, page - 1))
+            new ButtonBuilder().setCustomId("molly_embed_page:" + userId + ":previous:" + Math.max(0, page - 1))
                 .setLabel("Anterior").setStyle(ButtonStyle.Secondary).setDisabled(page === 0),
             new ButtonBuilder().setCustomId("molly_embed:" + userId + ":preview")
                 .setLabel("Vista previa").setStyle(ButtonStyle.Secondary),
             new ButtonBuilder().setCustomId("molly_embed:" + userId + ":publish")
                 .setLabel(draft?.mode === "edit" || draft?.editMessageId ? "Publicar cambios" : "Publicar embed")
                 .setStyle(ButtonStyle.Success),
-            new ButtonBuilder().setCustomId("molly_embed_page:" + userId + ":" + Math.min(pageCount - 1, page + 1))
+            new ButtonBuilder().setCustomId("molly_embed_page:" + userId + ":next:" + Math.min(pageCount - 1, page + 1))
                 .setLabel("Siguiente").setStyle(ButtonStyle.Secondary).setDisabled(page >= pageCount - 1)
         ),
         new ActionRowBuilder().addComponents(
@@ -2457,7 +2457,8 @@ export async function handleButton(
     }
 
     if (interaction.isButton() && interaction.customId.startsWith("molly_embed_page:")) {
-        const [, ownerId, requestedPage] = interaction.customId.split(":");
+        const [, ownerId, directionOrPage, legacyPage] = interaction.customId.split(":");
+        const requestedPage = legacyPage === undefined ? directionOrPage : legacyPage;
         if (interaction.user.id !== ownerId) {
             await interaction.reply({ content: "Esta biblioteca pertenece a otra persona.", ephemeral: true });
             return true;
