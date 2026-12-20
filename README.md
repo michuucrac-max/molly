@@ -1,8 +1,8 @@
 # Molly
 
-**Versión actual: 0.44.18**
+**Versión actual: 0.44.19**
 
-**Migración temporal 0.44.18:** Molly recupera una sola vez los embeds históricos publicados por ella mediante la búsqueda filtrada de Discord. Omite publicaciones de Bump y AFK, guarda los demás resultados por lotes y conserva la biblioteca. El recuperador histórico se retirará en la siguiente actualización.
+**Migración temporal 0.44.19:** Molly recupera una sola vez los embeds históricos publicados por ella. Omite bienvenidas, despedidas, boosts, invitaciones automáticas, avisos AFK/Bump y mensajes operativos de moderación, tickets, verificación y sorteos. También retira del catálogo las entradas históricas duplicadas que ahora se excluyen, sin tocar los embeds guardados manualmente. El recuperador se retirará en la siguiente actualización.
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz, las descripciones, las opciones visibles y la documentación están en español. Los identificadores de todos los comandos y subcomandos se mantienen en inglés. Los comandos personales están disponibles con el prefijo configurable del servidor (por defecto `m;`), con `molly <comando>` o mencionando al bot; Las interacciones se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con `/tts info`, `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`, o con `m;tts` y sus subcomandos. Se conservan los comandos con prefijo como compatibilidad. Se conservan alias anteriores en español para mantener compatibilidad, pero los nombres principales documentados son los ingleses.
 
