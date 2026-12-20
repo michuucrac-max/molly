@@ -18,7 +18,11 @@ import {
 import fs from "fs";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 
-import { saveEmbedTemplate, getSavedEmbeds, getPublishedEmbed, savePublishedEmbed, removePublishedEmbed, flushEmbedStorage } from "./embedStorage.js";
+import {
+    saveEmbedTemplate, getSavedEmbeds, getPublishedEmbed, getPublishedEmbeds,
+    getPublishedEmbedMigration, savePublishedEmbed, savePublishedEmbedsBatch,
+    removePublishedEmbed, flushEmbedStorage
+} from "./embedStorage.js";
 import { getSocialProfile, isFollowing } from "./socialFeatures.js";
 import { getGlobalEconomyProfile } from "./economyFeatures.js";
 import { getRaceProfile } from "./raceFeatures.js";
@@ -212,6 +216,108 @@ function embedDraftFromPublishedMessage(targetMessage, guildId) {
     };
 }
 
+/**
+ * One-time historical import for publications created before the title catalogue.
+ * Message history is read in Discord pages of 100, then all discovered entries
+ * are written to saved-embeds.json together in a single storage snapshot.
+ */
+async function backfillPublishedEmbedHistory(guild, interaction) {
+    const migration = getPublishedEmbedMigration(guild.id) || {};
+    if (migration.complete === true) return { complete: true, imported: 0, scannedMessages: 0, pendingChannels: 0 };
+
+    const fetched = await guild.channels.fetch().catch(() => null);
+    const channels = [...(fetched?.values?.() || guild.channels.cache.values())]
+        .filter(channel => String(channel.guildId || channel.guild?.id || "") === String(guild.id) &&
+            channel.isTextBased?.() && typeof channel.messages?.fetch === "function");
+    const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
+    if (!botMember) return { complete: false, imported: 0, scannedMessages: 0, pendingChannels: channels.length };
+
+    const scannedChannelIds = new Set(Array.isArray(migration.scannedChannelIds) ? migration.scannedChannelIds.map(String) : []);
+    const imported = [];
+    const failures = [];
+    let scannedMessages = 0;
+    let scannedChannels = 0;
+    let inaccessibleChannels = 0;
+
+    for (const channel of channels) {
+        if (scannedChannelIds.has(String(channel.id))) continue;
+        const permissions = channel.permissionsFor(botMember);
+        if (!permissions?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory])) {
+            inaccessibleChannels++;
+            continue;
+        }
+
+        let before;
+        try {
+            while (true) {
+                const page = await channel.messages.fetch({ limit: 100, ...(before ? { before } : {}) });
+                if (!page?.size) break;
+                scannedMessages += page.size;
+
+                for (const message of page.values()) {
+                    if (message.author?.id !== interaction.client.user?.id || !message.embeds?.length) continue;
+                    const draft = embedDraftFromPublishedMessage(message, guild.id);
+                    imported.push({
+                        channelId: channel.id,
+                        messageId: message.id,
+                        title: draft.title || "Embed sin título · " + message.id.slice(-5),
+                        draft,
+                        importedFromHistory: true,
+                        createdAt: message.createdTimestamp || null,
+                        updatedAt: message.editedTimestamp || message.createdTimestamp || Date.now()
+                    });
+                }
+
+                const oldest = page.last();
+                if (!oldest?.id || page.size < 100) break;
+                before = oldest.id;
+            }
+            scannedChannelIds.add(String(channel.id));
+            scannedChannels++;
+        } catch (error) {
+            failures.push({ channelId: channel.id, reason: String(error.message || "error").slice(0, 160) });
+            console.warn("[MOLLY][EMBEDS] No se pudo importar el historial de #" + (channel.name || channel.id) + ":", error.message);
+        }
+
+        if (interaction.editReply && scannedChannels > 0 && scannedChannels % 4 === 0) {
+            await interaction.editReply({
+                content: "Importando embeds anteriores: " + scannedMessages.toLocaleString("es-CO") +
+                    " mensajes revisados en " + scannedChannels + " canales. La biblioteca aparecerá al terminar.",
+                embeds: [],
+                components: []
+            }).catch(() => {});
+        }
+    }
+
+    const pendingChannels = channels.filter(channel =>
+        !scannedChannelIds.has(String(channel.id)) ||
+        failures.some(item => String(item.channelId) === String(channel.id))
+    ).length;
+    const complete = pendingChannels === 0 && inaccessibleChannels === 0 && failures.length === 0;
+    const migrationState = {
+        scannedChannelIds: [...scannedChannelIds],
+        complete,
+        scannedAt: Date.now(),
+        scannedMessages: Number(migration.scannedMessages || 0) + scannedMessages,
+        importedCount: Number(migration.importedCount || 0) + imported.length,
+        inaccessibleChannels,
+        failedChannels: failures.map(item => item.channelId)
+    };
+
+    if (!savePublishedEmbedsBatch(guild.id, imported, migrationState)) {
+        throw new Error("No se pudo guardar la biblioteca de embeds importados.");
+    }
+    await flushEmbedStorage();
+
+    return {
+        complete,
+        imported: imported.length,
+        scannedMessages,
+        pendingChannels,
+        inaccessibleChannels
+    };
+}
+
 async function findManagedEmbedMessage(interaction, rawInput) {
     const guild = interaction.guild;
     if (!guild) return null;
@@ -291,15 +397,29 @@ export async function openEmbedBuilderFromDashboard(interaction, options = {}) {
         await interaction.deferUpdate().catch(() => {});
     }
 
+    let importResult = { complete: true, imported: 0, scannedMessages: 0, pendingChannels: 0 };
+    try {
+        importResult = await backfillPublishedEmbedHistory(interaction.guild, interaction);
+    } catch (error) {
+        console.error("[MOLLY][EMBEDS] No se pudo completar la importación histórica:", error.message);
+        importResult = { complete: false, imported: 0, scannedMessages: 0, pendingChannels: 1 };
+    }
     const draft = {
         title: "", description: "", color: "E8A8D8", author: "", authorIcon: "", authorUrl: "",
         footer: "", footerIcon: "", thumbnail: "", image: "", fields: [], timestamp: null, buttons: [],
         guildId: interaction.guildId, targetChannelId: interaction.channelId,
-        mode: "create", eventPrefix: options.eventPrefix || null, selectedField: "title"
+        mode: "create", catalogPage: 0, eventPrefix: options.eventPrefix || null, selectedField: "title"
     };
+    const publishedCount = getPublishedEmbeds(interaction.guildId).length;
+    const importSummary = importResult.imported
+        ? " Se recuperaron " + importResult.imported + " embeds anteriores."
+        : "";
+    const partialSummary = !importResult.complete
+        ? " Algunos canales no pudieron revisarse; Molly continuará la importación en otra apertura."
+        : "";
     embedDrafts.set(interaction.user.id, draft);
     await interaction.editReply({
-        content: "Crea, edita o elimina embeds desde este panel privado. Para administrar una publicación existente, selecciona la acción correspondiente en el menú y escribe el ID del mensaje.",
+        content: "Biblioteca de embeds: " + publishedCount + " publicaciones disponibles. Selecciona una por su título en la barra superior o elige **Crear nuevo embed**." + importSummary + partialSummary,
         embeds: [buildDraftEmbed(draft)],
         components: embedBuilderRows(interaction.user.id, draft.selectedField, draft)
     }).catch(async () => {
