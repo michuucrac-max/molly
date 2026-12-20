@@ -112,6 +112,7 @@ export function saveEmbedTemplate(guildId, name, draft) {
     name: cleanName,
     title: String(draft.title || "").slice(0, 256),
     description: String(draft.description || "").slice(0, 4096),
+    url: String(draft.url || "").slice(0, 1000),
     color: String(draft.color || "E8A8D8").replace(/^#/, "").slice(0, 6),
     author: String(draft.author || "").slice(0, 256),
     authorIcon: String(draft.authorIcon || "").slice(0, 1000),
