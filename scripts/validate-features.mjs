@@ -37,6 +37,7 @@ const embedRowsEnd = logic.indexOf("function embedDeleteConfirmationRows(", embe
 const embedRows = logic.slice(embedRowsStart, embedRowsEnd);
 assert.ok(embedRows.includes('setCustomId("molly_embed_catalog:" + userId)') && embedRows.includes('"__new__"') && embedRows.includes("Selecciona un embed por su título"), "Embed editor must expose a title-based catalog selector and a new-embed choice.");
 assert.ok(embedRows.includes('"action:delete_selected"') && embedRows.includes("Anterior") && embedRows.includes("Siguiente"), "The catalog must support deleting the selected embed and pagination.");
+assert.ok(embedRows.includes('setCustomId("molly_embed_page:" + userId + ":previous:') && embedRows.includes('setCustomId("molly_embed_page:" + userId + ":next:') && logic.includes("const requestedPage = legacyPage === undefined ? directionOrPage : legacyPage;"), "Embed pagination buttons must have unique IDs and keep compatibility with old controls.");
 assert.ok(logic.includes('const allowed = ["title", "description", "url", "color"'), "The title URL must remain editable in the field selector.");
 assert.ok(!embedRows.includes("action:edit_existing") && !embedRows.includes("action:delete_existing"), "The editor must not ask users to locate old embeds by typing message IDs.");
 const publishedComponentsStart = logic.indexOf("function publishedEmbedComponents(");
@@ -64,6 +65,7 @@ const embedOpenEnd = logic.indexOf("\\nfunction embedBuilderRows", embedOpenStar
 const embedOpen = logic.slice(embedOpenStart, embedOpenEnd);
 assert.ok(!embedOpen.includes("backfillPublishedEmbedHistory") && !embedOpen.includes("await runningImport"), "Opening the embed editor must never wait for historical migration.");
 assert.ok(logic.includes("export function startPublishedEmbedsHistoryMigration(client)") && logic.includes("for (const guild of guilds)") && logic.includes("!isDatabaseReady()"), "Historical recovery must start automatically in the background at bot startup only after PostgreSQL is ready.");
+assert.ok(logic.includes(".filter(guild => guild && /^\\d{17,20}$/.test") && !logic.includes("/^\\\\d{17,20}$/"), "Historical recovery must accept real Discord guild IDs instead of filtering out every cached guild.");
 assert.ok(index.includes("startPublishedEmbedsHistoryMigration(readyClient)") && index.indexOf("startPublishedEmbedsHistoryMigration(readyClient)") > index.indexOf("await initializeEmbedStorage()"), "Startup migration must run only after the persisted embed library has been loaded.");
 const embedDirectStart = index.indexOf('interaction.commandName === "embed"');
 const embedPermissionGate = index.indexOf("!isSlashCommandEnabled(interaction.guildId, interaction.commandName)");
