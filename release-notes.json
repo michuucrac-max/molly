@@ -1048,4 +1048,4 @@
     "title": "Verificación CAPTCHA más segura y discreta",
     "description": "• Los códigos privados activos ya no se repiten entre miembros del mismo servidor.\\n• Las respuestas introducidas durante un desafío se eliminan incluso si tienen un formato incorrecto; los avisos de error y confirmación desaparecen automáticamente.\\n• Molly confirma el acceso sin mencionar ni etiquetar el rol asignado, tanto en Discord como en la verificación web."
   }
-}\n
+}
