@@ -13,6 +13,7 @@ function readLocal() {
 let library = readLocal();
 library.guilds ||= {};
 library.published ||= {};
+library.migrations ||= {};
 
 /**
  * Module imports happen before Discord's ClientReady database initialization.
@@ -29,6 +30,9 @@ export async function initializeEmbedStorage() {
       : {};
     library.published = library.published && typeof library.published === "object" && !Array.isArray(library.published)
       ? library.published
+      : {};
+    library.migrations = library.migrations && typeof library.migrations === "object" && !Array.isArray(library.migrations)
+      ? library.migrations
       : {};
     return true;
   }
@@ -73,23 +77,79 @@ export function getSavedEmbed(guildId, id) {
 
 export function getPublishedEmbeds(guildId) {
   const records = library.published && library.published[String(guildId)];
-  return Array.isArray(records) ? records : [];
+  if (!Array.isArray(records)) return [];
+  return records.slice().sort((a, b) =>
+    String(a.title || "").localeCompare(String(b.title || ""), "es", { sensitivity: "base" }) ||
+    Number(b.updatedAt || 0) - Number(a.updatedAt || 0)
+  );
 }
 
 export function getPublishedEmbed(guildId, messageId) {
   return getPublishedEmbeds(guildId).find(item => String(item.messageId) === String(messageId)) || null;
 }
 
-export function savePublishedEmbed(guildId, channelId, messageId) {
+export function getPublishedEmbedMigration(guildId) {
+  const migrations = library.migrations?.publishedEmbedHistory;
+  return migrations && typeof migrations[String(guildId)] === "object"
+    ? migrations[String(guildId)]
+    : null;
+}
+
+/**
+ * Merge a group of message snapshots and optional migration progress into one
+ * in-memory document write. The DB write-behind queue then persists one final
+ * JSON snapshot instead of issuing one query per imported embed.
+ */
+export function savePublishedEmbedsBatch(guildId, entries = [], migrationState = null) {
+  const guild = String(guildId || "");
+  if (!/^\d{17,20}$/.test(guild)) return false;
+  library.published ||= {};
+  const records = Array.isArray(library.published[guild]) ? library.published[guild] : [];
+  const byMessage = new Map(records.map(item => [String(item.messageId), item]));
+  for (const entry of Array.isArray(entries) ? entries : []) {
+    const channel = String(entry.channelId || "");
+    const message = String(entry.messageId || "");
+    if (!/^\d{17,20}$/.test(channel) || !/^\d{17,20}$/.test(message)) continue;
+    const previous = byMessage.get(message) || {};
+    const draft = entry.draft && typeof entry.draft === "object" ? structuredClone(entry.draft) : previous.draft || null;
+    const title = String(entry.title || draft?.title || previous.title || "").trim().slice(0, 256)
+      || "Embed sin título · " + message.slice(-5);
+    byMessage.set(message, {
+      ...previous,
+      guildId: guild,
+      channelId: channel,
+      messageId: message,
+      title,
+      draft,
+      importedFromHistory: entry.importedFromHistory === true || previous.importedFromHistory === true,
+      createdAt: Number(entry.createdAt || previous.createdAt || 0) || null,
+      updatedAt: Number(entry.updatedAt || Date.now())
+    });
+  }
+  library.published[guild] = [...byMessage.values()];
+  if (migrationState && typeof migrationState === "object") {
+    library.migrations ||= {};
+    library.migrations.publishedEmbedHistory ||= {};
+    library.migrations.publishedEmbedHistory[guild] = {
+      ...(library.migrations.publishedEmbedHistory[guild] || {}),
+      ...structuredClone(migrationState)
+    };
+  }
+  return write(library);
+}
+
+export function savePublishedEmbed(guildId, channelId, messageId, draft = null) {
   const guild = String(guildId || "");
   const channel = String(channelId || "");
   const message = String(messageId || "");
   if (!/^\d{17,20}$/.test(guild) || !/^\d{17,20}$/.test(channel) || !/^\d{17,20}$/.test(message)) return false;
-  library.published ||= {};
-  const records = Array.isArray(library.published[guild]) ? library.published[guild] : [];
-  const record = { guildId: guild, channelId: channel, messageId: message, updatedAt: Date.now() };
-  library.published[guild] = [record, ...records.filter(item => String(item.messageId) !== message)].slice(0, 500);
-  return write(library);
+  const snapshot = draft && typeof draft === "object" ? structuredClone(draft) : null;
+  return savePublishedEmbedsBatch(guild, [{
+    channelId: channel,
+    messageId: message,
+    title: snapshot?.title || "",
+    draft: snapshot
+  }]);
 }
 
 export function removePublishedEmbed(guildId, messageId) {
