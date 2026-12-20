@@ -185,4 +185,13 @@ assert.ok(!verificationSource.includes("role.name") && !verificationSource.inclu
 assert.ok(verificationPage.includes("¡Verificación completada! Ya tienes acceso al servidor.") && !verificationPage.includes("result.roleName"), "Web verification must not reveal the granted role name.");
 assert.ok(community.includes("await message.delete().catch(() => {});") && !community.includes('if (challenge.challengeStyle === "code" && !/^\\\\d{6}$/.test(submitted)) return;'), "All submitted answers must be removed before being evaluated, including malformed input.");
 
+assert.ok(community.includes('const DEFAULT_INVITE_MESSAGE = "{member} entró al servidor gracias a la invitación de {inviter}. {inviter} ha invitado a {inviteCount} personas en total."'), "Invite notifications must have the requested plain-text default message.");
+assert.ok(community.includes("async function syncGuildInviteSnapshot") && community.includes("inviteTrackingInitialized") && community.includes("inviteCounts"), "Invite tracking must seed historical active-link uses and persist per-inviter totals.");
+assert.ok(community.includes('client.on("inviteCreate"') && community.includes('client.on("inviteDelete"') && community.includes("guild.invites.fetch()"), "Invite tracking must maintain invite snapshots and detect use increments.");
+assert.ok(community.includes("async function sendInviteJoinNotice") && community.includes("allowedMentions: { parse: [], users: [member.id, attribution.inviterId] }"), "Invite notifications must send as plain text and limit mentions to the joining member and inviter.");
+assert.ok(community.includes('.setName("invites")') && community.includes('.setName("panel")') && community.includes('.setName("configure")') && community.includes('.setName("status")'), "Invite panel, configuration and status Slash subcommands must be registered.");
+assert.ok(community.includes('setCustomId("molly_dash_toggle:invites")') && community.includes("settings.invitesEnabled"), "Invite tracking must be explicitly enabled from its dashboard panel.");
+assert.ok(logic.includes("{inviter}") && logic.includes("{inviteUrl}") && logic.includes("{inviteCount}") && logic.includes("Invitaciones"), "Both prefix and Slash placeholder help must document invite variables.");
+assert.ok(helpPage.includes("Seguimiento de invitaciones") && helpPage.includes("{inviterInviteCount}"), "Public documentation must explain invite tracking and its placeholders.");
+
 console.log("Feature regressions and custom Discord presence checks passed.");
