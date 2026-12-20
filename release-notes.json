@@ -1,4 +1,8 @@
 {
+  "0.44.14": {
+    "title": "Biblioteca de embeds: importación por lotes",
+    "description": "• Se corrige el selector de campos para permitir editar también el enlace del título.\\n• Las publicaciones se guardan con su título, borrador completo y referencia al mensaje original. Seleccionarlas no provoca una escritura extra en PostgreSQL.\\n• La importación histórica avanza en lotes reanudables de hasta 2.000 mensajes por apertura, con cursores por canal.\\n• Los embeds antiguos recuperados se guardan junto con el progreso de importación en una sola escritura agrupada.\\n• La eliminación antigua directa queda retirada; ahora se administra desde la biblioteca con confirmación."
+  },
   "0.44.13": {
     "title": "Biblioteca de embeds por título",
     "description": "• Las publicaciones creadas por Molly se guardan en la biblioteca del servidor con su título, contenido editable y referencia al mensaje original.\\n• /embed incorpora una barra para seleccionar directamente una publicación por su título, además de la opción de crear un embed nuevo; ya no solicita IDs de mensajes.\\n• La primera apertura revisa el historial de los canales accesibles e importa publicaciones anteriores a esta versión. Los canales sin permisos quedan pendientes para un nuevo intento.\\n• La importación agrupa los registros y el progreso en una sola escritura de la biblioteca; PostgreSQL conserva su cola de escrituras JSON coalescidas."
