@@ -1,8 +1,8 @@
 # Molly
 
-**Versión actual: 0.44.16**
+**Versión actual: 0.44.17**
 
-**Novedades 0.44.16:** el detector histórico de embeds se ejecuta una sola vez por servidor, revisa el historial en esa pasada y guarda juntos los resultados y el estado de migración. Las siguientes aperturas de /embed cargan directamente la biblioteca guardada.
+**Migración temporal 0.44.17:** Molly recupera una sola vez los embeds históricos mediante la búsqueda de Discord filtrada por autor (solo mensajes publicados por Molly que contienen embeds). Los resultados se guardan juntos por lotes. Esta migración se retirará en la siguiente actualización; el editor conservará la biblioteca ya guardada.
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz, las descripciones, las opciones visibles y la documentación están en español. Los identificadores de todos los comandos y subcomandos se mantienen en inglés. Los comandos personales están disponibles con el prefijo configurable del servidor (por defecto `m;`), con `molly <comando>` o mencionando al bot; Las interacciones se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con `/tts info`, `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`, o con `m;tts` y sus subcomandos. Se conservan los comandos con prefijo como compatibilidad. Se conservan alias anteriores en español para mantener compatibilidad, pero los nombres principales documentados son los ingleses.
 
