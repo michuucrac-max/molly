@@ -59,6 +59,12 @@ assert.ok(historyImport.includes('migration.strategy === SEARCH_STRATEGY && migr
 assert.ok(historyImport.includes('query.set("max_id", beforeId)') && historyImport.includes("while (true)"), "Filtered search must paginate by message ID without scanning unrelated messages.");
 assert.ok(logic.includes("embedHistoryImportJobs") && logic.includes("runningImport"), "Concurrent /embed openings must share one historical import.");
 assert.ok(historyImport.includes("savePublishedEmbedsBatch(guild.id, imported, migrationState, excludedMessageIds)"), "Historical imports and removals must be persisted together in one batch with migration progress.");
+const embedOpenStart = logic.indexOf("export async function openEmbedBuilderFromDashboard");
+const embedOpenEnd = logic.indexOf("\\nfunction embedBuilderRows", embedOpenStart);
+const embedOpen = logic.slice(embedOpenStart, embedOpenEnd);
+assert.ok(!embedOpen.includes("backfillPublishedEmbedHistory") && !embedOpen.includes("await runningImport"), "Opening the embed editor must never wait for historical migration.");
+assert.ok(logic.includes("export function startPublishedEmbedsHistoryMigration(client)") && logic.includes("for (const guild of guilds)"), "Historical recovery must start automatically in the background at bot startup.");
+assert.ok(index.includes("startPublishedEmbedsHistoryMigration(readyClient)") && index.indexOf("startPublishedEmbedsHistoryMigration(readyClient)") > index.indexOf("await initializeEmbedStorage()"), "Startup migration must run only after the persisted embed library has been loaded.");
 assert.ok(logic.includes('mode: "edit"') && logic.includes('const editingExisting = draft.mode === "edit" || Boolean(draft.editMessageId)'), "Existing embed drafts must retain an explicit edit mode through publication.");
 assert.ok(logic.includes('if (editingExisting && (!draft.editMessageId || !draft.editChannelId))') && logic.includes("await targetMessage.edit(payload)"), "Editing an existing embed must fail safely rather than create a second message if its original reference is missing.");
 assert.ok(logic.includes("embedDeleteConfirmationRows(ownerId)") && logic.includes("Confirmar eliminación") && logic.includes('selected === "action:delete_selected"'), "Deleting a selected embed must show its preview and require explicit confirmation.");
