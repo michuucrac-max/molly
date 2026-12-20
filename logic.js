@@ -259,7 +259,7 @@ function getHistoricalEmbedExclusionReason(message) {
 async function backfillPublishedEmbedHistory(guild, interaction) {
     const SEARCH_STRATEGY = "author-embed-search-filtered-v2";
     const migration = getPublishedEmbedMigration(guild.id) || {};
-    if (migration.strategy === SEARCH_STRATEGY && migration.attempted === true) {
+    if (migration.strategy === SEARCH_STRATEGY && migration.attempted === true && migration.complete === true) {
         return {
             complete: migration.complete === true,
             attempted: true,
@@ -430,7 +430,7 @@ let embedHistoryStartupStarted = false;
  * /embed so the editor never waits for Discord's historical message search.
  */
 export function startPublishedEmbedsHistoryMigration(client) {
-    if (embedHistoryStartupStarted || !client?.isReady?.() || !client.user) return false;
+    if (embedHistoryStartupStarted || !client?.isReady?.() || !client.user || !isDatabaseReady()) return false;
     embedHistoryStartupStarted = true;
 
     const guilds = [...(client.guilds?.cache?.values?.() || [])]
