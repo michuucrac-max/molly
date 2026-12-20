@@ -1,4 +1,8 @@
 {
+  "0.44.20": {
+    "title": "Migración histórica al arranque y editor sin bloqueos",
+    "description": "• La recuperación de embeds anteriores comienza automáticamente en segundo plano después de cargar PostgreSQL y la biblioteca persistente.\\n• /embed ya no ejecuta ni espera la búsqueda histórica; abre inmediatamente con las publicaciones disponibles.\\n• Se conserva el filtrado de publicaciones automáticas y la escritura grupal de los resultados.\\n• Esta sigue siendo la versión temporal de migración; el recuperador se retirará en la siguiente actualización sin borrar la biblioteca."
+  },
   "0.44.19": {
     "title": "Migración histórica: excluir publicaciones automáticas",
     "description": "• La importación histórica omite bienvenidas, despedidas, boosts, avisos de invitaciones y mensajes operativos de moderación, tickets, verificación y sorteos, además de Bump y AFK.\\n• El clasificador analiza contenido, título, descripción, autor, pie y campos del embed.\\n• La nueva pasada única elimina del catálogo duplicados históricos ahora excluidos, sin borrar publicaciones guardadas manualmente.\\n• Los resultados y el estado se guardan en un único lote; el recuperador temporal se retirará en la siguiente actualización."
@@ -1044,4 +1048,4 @@
     "title": "Verificación CAPTCHA más segura y discreta",
     "description": "• Los códigos privados activos ya no se repiten entre miembros del mismo servidor.\\n• Las respuestas introducidas durante un desafío se eliminan incluso si tienen un formato incorrecto; los avisos de error y confirmación desaparecen automáticamente.\\n• Molly confirma el acceso sin mencionar ni etiquetar el rol asignado, tanto en Discord como en la verificación web."
   }
-}
+}\n
