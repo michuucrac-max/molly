@@ -73,6 +73,7 @@ async function loadCommunityDocument(name, file, fallback, legacyFile = null) {
   }
   return structuredClone(fallback);
 }
+const DEFAULT_INVITE_MESSAGE = "{member} entró al servidor gracias a la invitación de {inviter}. {inviter} ha invitado a {inviteCount} personas en total.";
 const DEFAULT_CONFIG = {
   chatRevival: { enabled: true, inactiveMinutes: 90, channelIds: {},
     message: "Mmmm, parece que este servidor está un poco tranquilo... ¡Necesitamos revivir el chat! {role}" },
@@ -96,6 +97,12 @@ config.rankRewards ||= {};
 config.giveaways ||= {};
 const verificationChallenges = new Map();
 const pendingAutoReactionSetup = new Map();
+const inviteGuildTaskQueues = new Map();
+const pendingInviteCredits = new Map();
+let inviteTrackingClient = null;
+let inviteCreateHandler = null;
+let inviteDeleteHandler = null;
+let inviteGuildCreateHandler = null;
 
 let state = await loadCommunityDocument("community-state.json", STATE_PATH, DEFAULT_STATE, LEGACY_STATE_PATH);
 let revivalInterval;
@@ -457,10 +464,17 @@ function getGuildState(guildId) {
       lastBumpChannelId: legacy.lastBumpChannelId ?? null,
       bumpReminderSentFor: legacy.bumpReminderSentFor ?? null,
       roleTransitions: legacy.roleTransitions ?? {},
-      honeypotBans: Number(legacy.honeypotBans) || 0
+      honeypotBans: Number(legacy.honeypotBans) || 0,
+      inviteCounts: {},
+      inviteUseCounts: {},
+      inviteTrackingInitialized: false
     };
   }
-  return state.guilds[guildId];
+  const guildState = state.guilds[guildId];
+  guildState.inviteCounts ||= {};
+  guildState.inviteUseCounts ||= {};
+  guildState.inviteTrackingInitialized = guildState.inviteTrackingInitialized === true;
+  return guildState;
 }
 export function applyCommunityPlaceholders(template, guild, channel, extra = {}) {
   const now = new Date();
@@ -2568,28 +2582,44 @@ export async function createDashboardSavedEmbed(interaction, prefix = null) {
 }
 function eventFieldDefinitions(prefix) {
   const base = prefix === "welcomeDm" ? "welcomeDm" : prefix;
-  return [{ value: "message", label: "Mensaje", key: base + "Message", max: 1900, hint: "Mensaje normal con placeholders y menciones." }];
+  const hint = prefix === "invites"
+    ? "mensaje normal con placeholders de invitación; no se envía como embed"
+    : "Mensaje normal con placeholders y menciones.";
+  return [{ value: "message", label: "Mensaje", key: base + "Message", max: 1900, hint }];
 }
 function eventEditorEmbed(guildId, prefix) {
   const settings = guildSettings("guildEvents", String(guildId));
-  const names = { welcome: "Bienvenida", welcomeDm: "Bienvenida privada", goodbye: "Despedida", goodbyeDm: "Despedida privada", boost: "Boost" };
-  const message = String(settings[prefix + "Message"] || "").trim();
+  const names = { welcome: "Bienvenida", welcomeDm: "Bienvenida privada", goodbye: "Despedida", goodbyeDm: "Despedida privada", boost: "Boost", invites: "Invitaciones" };
+  const message = String(settings[prefix + "Message"] || (prefix === "invites" ? DEFAULT_INVITE_MESSAGE : "")).trim();
   const title = String(settings[prefix + "EmbedTitle"] || "").trim();
   const description = String(settings[prefix + "EmbedDescription"] || "").trim();
+  const inviteChannelId = prefix === "invites" ? settings.invitesChannelId : settings[prefix + "ChannelId"];
+  const details = prefix === "invites"
+    ? [
+        "**Seguimiento:** " + (settings.invitesEnabled === true ? "Activado" : "Desactivado"),
+        "**Formato:** texto normal; no se publica como embed.",
+        "",
+        "**Mensaje predeterminado**",
+        message.slice(0, 900),
+        "",
+        "**Placeholders de invitación**",
+        "{inviter} · {inviterName} · {inviterId} · {inviteCode} · {inviteUrl} · {inviteCount}"
+      ]
+    : [
+        "**Mensaje**",
+        message ? message.slice(0, 700) : "Sin configurar; se utilizará el mensaje predeterminado.",
+        "",
+        "**Embed propio del evento**",
+        title || description ? [title ? "**" + title.slice(0, 180) + "**" : "", description.slice(0, 450)].filter(Boolean).join("\n") : "Todavía no has creado un embed para este evento.",
+        "",
+        "**Color:** #" + String(settings[prefix + "EmbedColor"] || "E8A8D8").replace(/^#/, "")
+      ];
   const embed = new EmbedBuilder().setColor(0xE8A8D8)
     .setTitle("Configuración de " + (names[prefix] || prefix))
-    .setDescription([
-      "**Mensaje**",
-      message ? message.slice(0, 700) : "Sin configurar; se utilizará el mensaje predeterminado.",
-      "",
-      "**Embed propio del evento**",
-      title || description ? [title ? "**" + title.slice(0, 180) + "**" : "", description.slice(0, 450)].filter(Boolean).join("\n") : "Todavía no has creado un embed para este evento.",
-      "",
-      "**Color:** #" + String(settings[prefix + "EmbedColor"] || "E8A8D8").replace(/^#/, "")
-    ].join("\n"))
-    .setFooter({ text: "Este embed se guarda únicamente en la configuración de este evento." });
+    .setDescription(details.join("\n"))
+    .setFooter({ text: prefix === "invites" ? "Molly · Seguimiento de invitaciones" : "Este embed se guarda únicamente en la configuración de este evento." });
   if (!["welcomeDm", "goodbyeDm"].includes(prefix)) {
-    embed.addFields({ name: "Canal de publicación", value: settings[prefix + "ChannelId"] ? "<#" + settings[prefix + "ChannelId"] + ">" : "Sin configurar", inline: true });
+    embed.addFields({ name: "Canal de publicación", value: inviteChannelId ? "<#" + inviteChannelId + ">" : "Sin configurar", inline: true });
   }
   if (prefix === "boost") {
     embed.addFields({ name: "Rol asignado al booster", value: settings.boostRoleId ? "<@&" + settings.boostRoleId + ">" : "Sin configurar", inline: true });
@@ -2607,6 +2637,15 @@ function eventEditorRows(guildId, prefix) {
       .setCustomId("molly_dash_event_editor_role:boost").setPlaceholder("Rol que Molly asignará a quien impulse el servidor")));
     rows.push(new ActionRowBuilder().addComponents(new ButtonBuilder()
       .setCustomId("molly_dash_event_editor_role_clear:boost").setLabel("Quitar rol de boost").setStyle(ButtonStyle.Secondary)));
+  }
+  if (prefix === "invites") {
+    const enabled = guildSettings("guildEvents", String(guildId)).invitesEnabled === true;
+    rows.push(new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("molly_dash_event_edit:invites:message").setLabel("Editar mensaje").setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId("molly_dash_toggle:invites").setLabel(enabled ? "Desactivar seguimiento" : "Activar seguimiento").setStyle(enabled ? ButtonStyle.Danger : ButtonStyle.Success),
+      new ButtonBuilder().setCustomId("molly_dash_event_back:invites").setLabel("Volver a Comunidad").setStyle(ButtonStyle.Secondary)
+    ));
+    return rows;
   }
   rows.push(new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("molly_dash_event_edit:" + prefix + ":message").setLabel("Editar mensaje").setStyle(ButtonStyle.Secondary),
@@ -2937,7 +2976,10 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
     if (category === "community" && target === "alliances") {
       return [...categorySelect, targetRow, ...allianceDashboardRows(guildId)];
     }
-    if (target === "apply" || target === "invites") {
+    if (target === "invites") {
+      return [...categorySelect, targetRow, ...eventEditorRows(guildId, "invites")];
+    }
+    if (target === "apply") {
       const saved = getSavedEmbeds(guildId);
       const selectedId = guildSettings("guildEvents", guildId)[target + "EmbedTemplateId"] || "";
       const options = [{label:"Quitar embed guardado",value:"none",description:"Enviar el contenido sin plantilla",default:!selectedId}];
@@ -3082,7 +3124,14 @@ export const standaloneSettingSlashCommands = [
   .setName(name)
   .setDescription(description)
   .setDefaultMemberPermissions(name === "afk-embed" ? null : PermissionFlagsBits.ManageGuild)
-  .toJSON());
+  .toJSON()).concat([
+    new SlashCommandBuilder().setName("invites").setDescription("Configura el seguimiento y consulta las estadísticas de invitaciones.")
+      .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+      .addSubcommand(s => s.setName("panel").setDescription("Abre el panel de seguimiento de invitaciones."))
+      .addSubcommand(s => s.setName("configure").setDescription("Configura el canal y el mensaje de invitación."))
+      .addSubcommand(s => s.setName("status").setDescription("Consulta las estadísticas acumuladas de invitaciones."))
+      .toJSON()
+  ]);
 
 
 export const automationSlashCommands = [
@@ -3554,6 +3603,141 @@ export async function sendCommunityEventTest(client, guildId, event, userId) {
   return "Vista previa enviada en #" + channel.name + ".";
 }
 
+
+function queueInviteGuildTask(guildId, task) {
+  const previous = inviteGuildTaskQueues.get(String(guildId)) || Promise.resolve();
+  const next = previous.catch(() => {}).then(task);
+  inviteGuildTaskQueues.set(String(guildId), next);
+  return next.finally(() => {
+    if (inviteGuildTaskQueues.get(String(guildId)) === next) inviteGuildTaskQueues.delete(String(guildId));
+  });
+}
+function makeInviteSnapshotRecord(invite) {
+  const inviter = invite?.inviter || null;
+  return {
+    uses: Math.max(0, Number(invite?.uses) || 0),
+    inviterId: String(inviter?.id || invite?.inviterId || ""),
+    inviterName: String(inviter?.globalName || inviter?.username || ""),
+    inviterUsername: String(inviter?.username || ""),
+    inviterTag: String(inviter?.tag || ""),
+    url: String(invite?.url || (invite?.code ? "https://discord.gg/" + invite.code : ""))
+  };
+}
+function inviteSnapshotUses(value) {
+  return Math.max(0, Number(typeof value === "object" && value !== null ? value.uses : value) || 0);
+}
+function addInviteCount(guildState, inviterId, amount = 1) {
+  if (!inviterId || !Number.isFinite(amount) || amount <= 0) return;
+  guildState.inviteCounts[inviterId] = Math.max(0, Number(guildState.inviteCounts[inviterId]) || 0) + amount;
+}
+async function syncGuildInviteSnapshot(guild, { forJoin = false } = {}) {
+  const invites = await guild.invites.fetch();
+  const guildState = getGuildState(guild.id);
+  const credits = [];
+  let changed = false;
+  if (guildState.inviteTrackingInitialized !== true) {
+    for (const invite of invites.values()) {
+      if (!invite?.code) continue;
+      const record = makeInviteSnapshotRecord(invite);
+      guildState.inviteUseCounts[invite.code] = record;
+      if (record.inviterId && record.uses > 0) addInviteCount(guildState, record.inviterId, record.uses);
+    }
+    guildState.inviteTrackingInitialized = true;
+    saveState();
+    return null;
+  }
+  for (const invite of invites.values()) {
+    if (!invite?.code) continue;
+    const record = makeInviteSnapshotRecord(invite);
+    const previous = guildState.inviteUseCounts[invite.code];
+    const previousUses = inviteSnapshotUses(previous);
+    const delta = Math.max(0, record.uses - previousUses);
+    if (delta > 0 && record.inviterId) {
+      if (forJoin) credits.push({ ...record, code: invite.code, remaining: delta });
+      else addInviteCount(guildState, record.inviterId, delta);
+      changed = true;
+    }
+    if (!previous || previousUses !== record.uses || previous?.inviterId !== record.inviterId ||
+        previous?.url !== record.url || previous?.inviterName !== record.inviterName) {
+      guildState.inviteUseCounts[invite.code] = record;
+      changed = true;
+    }
+  }
+  let attribution = null;
+  if (forJoin) {
+    const queue = pendingInviteCredits.get(guild.id) || [];
+    if (credits.length) queue.push(...credits);
+    const index = queue.findIndex(item => item.remaining > 0);
+    if (index >= 0) {
+      const selected = queue[index];
+      selected.remaining -= 1;
+      addInviteCount(guildState, selected.inviterId, 1);
+      attribution = {
+        code: selected.code,
+        inviterId: selected.inviterId,
+        inviterName: selected.inviterName,
+        inviterUsername: selected.inviterUsername,
+        inviterTag: selected.inviterTag,
+        inviteUrl: selected.url,
+        inviteCount: Math.max(0, Number(guildState.inviteCounts[selected.inviterId]) || 0)
+      };
+      if (selected.remaining <= 0) queue.splice(index, 1);
+      changed = true;
+    }
+    if (queue.length) pendingInviteCredits.set(guild.id, queue);
+    else pendingInviteCredits.delete(guild.id);
+  }
+  if (changed) saveState();
+  return attribution;
+}
+async function resolveMemberInvite(member) {
+  return queueInviteGuildTask(member.guild.id, async () => {
+    try {
+      return await syncGuildInviteSnapshot(member.guild, { forJoin: true });
+    } catch (error) {
+      if (!member.guild.__mollyInvitePermissionWarning) {
+        member.guild.__mollyInvitePermissionWarning = true;
+        console.warn("[MOLLY][INVITES] No se pudieron consultar invitaciones en " + member.guild.id + ". Comprueba que Molly tenga Gestionar servidor:", error.message);
+      }
+      return null;
+    }
+  });
+}
+async function sendInviteJoinNotice(member, attribution) {
+  if (!attribution?.inviterId) return;
+  const settings = guildSettings("guildEvents", member.guild.id);
+  if (settings.invitesEnabled !== true || !settings.invitesChannelId) return;
+  const channel = await member.guild.channels.fetch(String(settings.invitesChannelId)).catch(() => null);
+  if (!channel?.isTextBased() || channel.guildId !== member.guild.id) return;
+  const inviterMention = "<@" + attribution.inviterId + ">";
+  const content = applyPlaceholders(settings.invitesMessage || DEFAULT_INVITE_MESSAGE, member.guild, channel, {
+    member: "<@" + member.id + ">",
+    user: "<@" + member.id + ">",
+    author: member.user?.username || "",
+    username: member.user?.username || "",
+    userId: member.id,
+    memberObject: member,
+    inviter: inviterMention,
+    inviterName: attribution.inviterName || inviterMention,
+    inviterUsername: attribution.inviterUsername || attribution.inviterName || "",
+    inviterTag: attribution.inviterTag || "",
+    inviterId: attribution.inviterId,
+    invite: attribution.inviteUrl || "",
+    inviteCode: attribution.code || "",
+    inviteUrl: attribution.inviteUrl || "",
+    inviteLink: attribution.inviteUrl || "",
+    inviteCount: String(attribution.inviteCount),
+    invitesCount: String(attribution.inviteCount),
+    inviterInviteCount: String(attribution.inviteCount),
+    inviteUses: String(attribution.inviteCount)
+  }).trim().slice(0, 1900);
+  if (!content) return;
+  await channel.send({
+    content,
+    allowedMentions: { parse: [], users: [member.id, attribution.inviterId] }
+  }).catch(error => console.warn("[MOLLY][INVITES] No se pudo publicar el aviso de entrada:", error.message));
+}
+
 export async function handleGuildMemberAdd(member) {
 
   const verification = config.verification?.[member.guild.id];
@@ -3612,6 +3796,12 @@ export async function handleGuildMemberAdd(member) {
         console.warn(`[MOLLY] No se pudo enviar tampoco la bienvenida privada simple a ${member.id}:`, fallbackError.message);
       }
     }
+  }
+  try {
+    const inviteAttribution = await resolveMemberInvite(member);
+    if (inviteAttribution) await sendInviteJoinNotice(member, inviteAttribution);
+  } catch (error) {
+    console.warn("[MOLLY][INVITES] No se pudo procesar la invitación de entrada de " + member.id + ":", error.message);
   }
   await sendConfiguredLog(member.guild, "📥 Entró " + member.user.tag + " (" + member.id + ").");
 }
@@ -3725,10 +3915,47 @@ async function handleSecurityMessage(message) {
   return false;
 }
 
-export function stopCommunityFeatures() { if (revivalInterval) clearInterval(revivalInterval); revivalInterval = null; }
+export function stopCommunityFeatures() {
+  if (revivalInterval) clearInterval(revivalInterval);
+  revivalInterval = null;
+  if (inviteTrackingClient) {
+    if (inviteCreateHandler) inviteTrackingClient.off("inviteCreate", inviteCreateHandler);
+    if (inviteDeleteHandler) inviteTrackingClient.off("inviteDelete", inviteDeleteHandler);
+    if (inviteGuildCreateHandler) inviteTrackingClient.off("guildCreate", inviteGuildCreateHandler);
+  }
+  inviteTrackingClient = null;
+  inviteCreateHandler = null;
+  inviteDeleteHandler = null;
+  inviteGuildCreateHandler = null;
+}
 
 export function startCommunityFeatures(client) {
   if (revivalInterval) clearInterval(revivalInterval);
+  if (inviteTrackingClient) stopCommunityFeatures();
+  inviteTrackingClient = client;
+  inviteCreateHandler = invite => {
+    if (!invite?.guild || !invite.code) return;
+    const guildState = getGuildState(invite.guild.id);
+    guildState.inviteUseCounts[invite.code] = makeInviteSnapshotRecord(invite);
+    saveState();
+  };
+  inviteDeleteHandler = invite => {
+    if (!invite?.guild || !invite.code) return;
+    const guildState = getGuildState(invite.guild.id);
+    delete guildState.inviteUseCounts[invite.code];
+    saveState();
+  };
+  inviteGuildCreateHandler = guild => {
+    queueInviteGuildTask(guild.id, () => syncGuildInviteSnapshot(guild, { forJoin: false }))
+      .catch(error => console.warn("[MOLLY][INVITES] No se pudo inicializar el seguimiento en " + guild.id + ":", error.message));
+  };
+  client.on("inviteCreate", inviteCreateHandler);
+  client.on("inviteDelete", inviteDeleteHandler);
+  client.on("guildCreate", inviteGuildCreateHandler);
+  for (const guild of client.guilds.cache.values()) {
+    queueInviteGuildTask(guild.id, () => syncGuildInviteSnapshot(guild, { forJoin: false }))
+      .catch(error => console.warn("[MOLLY][INVITES] No se pudo recuperar el historial de invitaciones de " + guild.id + ":", error.message));
+  }
   revivalInterval = setInterval(async () => {
     for (const guildId of client.guilds.cache.keys()) {
       const guildState = getGuildState(guildId);
@@ -4456,6 +4683,36 @@ export async function handleDashboardInteraction(interaction) {
   // Los comandos agrupadores abren las mismas secciones y subpaneles del
   // dashboard principal. Las acciones explícitas (por ejemplo /mod ban o
   // /counter create) mantienen su ejecución habitual.
+  if (interaction.isChatInputCommand() && commandName === "invites" && interaction.options.getSubcommand(false) === "status") {
+    if (!interaction.guild) {
+      await interaction.reply({ content: "Las estadísticas de invitaciones solo están disponibles dentro de un servidor.", ephemeral: true });
+      return true;
+    }
+    if (!isAdmin(interaction.member)) {
+      await interaction.reply({ content: "Necesitas el permiso Gestionar servidor para consultar estas estadísticas.", ephemeral: true });
+      return true;
+    }
+    const inviteState = getGuildState(interaction.guild.id);
+    const totals = Object.entries(inviteState.inviteCounts || {})
+      .map(([userId, count]) => [userId, Math.max(0, Number(count) || 0)])
+      .filter(([, count]) => count > 0)
+      .sort((a, b) => b[1] - a[1]);
+    const total = totals.reduce((sum, [, count]) => sum + count, 0);
+    const top = totals.slice(0, 10).map(([userId, count], index) =>
+      (index + 1) + ". <@" + userId + "> — **" + count.toLocaleString("es-CO") + "**"
+    ).join("\n") || "Todavía no hay invitaciones atribuidas.";
+    const settings = guildSettings("guildEvents", interaction.guild.id);
+    const embed = new EmbedBuilder().setColor(0xE8A8D8).setTitle("Molly · Estadísticas de invitaciones")
+      .setDescription("**Entradas atribuidas:** " + total.toLocaleString("es-CO") +
+        "\n**Invitadores registrados:** " + totals.length +
+        "\n**Seguimiento de avisos:** " + (settings.invitesEnabled === true ? "Activado" : "Desactivado") +
+        "\n**Canal:** " + (settings.invitesChannelId ? "<#" + settings.invitesChannelId + ">" : "Sin configurar"))
+      .addFields({ name: "Invitadores con más entradas", value: top.slice(0, 1024), inline: false })
+      .setFooter({ text: "Los contadores se conservan por servidor." });
+    await interaction.reply({ embeds: [embed], ephemeral: true });
+    return true;
+  }
+
   if (interaction.isChatInputCommand()) {
     const subcommand = interaction.options.getSubcommand(false);
     const groupedRoutes = {
@@ -5314,7 +5571,7 @@ export async function handleDashboardInteraction(interaction) {
   }
   if (interaction.isChannelSelectMenu() && interaction.customId.startsWith("molly_dash_event_channel:")) {
     const prefix=interaction.customId.split(":")[1],channel=await interaction.guild.channels.fetch(interaction.values[0]).catch(()=>null);
-    if(!["welcome","goodbye","boost"].includes(prefix)||!channel||channel.type!==ChannelType.GuildText){await interaction.reply({content:"Selecciona un canal de texto válido para este evento.",ephemeral:true});return true;}
+    if(!["welcome","goodbye","boost","invites"].includes(prefix)||!channel||channel.type!==ChannelType.GuildText){await interaction.reply({content:"Selecciona un canal de texto válido para este evento.",ephemeral:true});return true;}
     guildSettings("guildEvents",interaction.guild.id)[prefix+"ChannelId"]=channel.id;saveConfig();
     await interaction.update({embeds:eventEditorEmbed(interaction.guild.id,prefix),components:eventEditorRows(interaction.guild.id,prefix)});return true;
   }
@@ -5909,6 +6166,33 @@ export async function handleDashboardInteraction(interaction) {
       config.rankup ||= {};
       config.rankup[interaction.guild.id] ||= {};
       config.rankup[interaction.guild.id].enabled = config.rankup[interaction.guild.id].enabled !== true;
+    }
+    if (feature === "invites") {
+      const settings = guildSettings("guildEvents", interaction.guild.id);
+      const enableNext = settings.invitesEnabled !== true;
+      if (enableNext) {
+        const channel = settings.invitesChannelId ? await interaction.guild.channels.fetch(String(settings.invitesChannelId)).catch(() => null) : null;
+        const bot = interaction.guild.members.me || await interaction.guild.members.fetchMe().catch(() => null);
+        const missing = [];
+        if (!channel || channel.type !== ChannelType.GuildText || channel.guildId !== interaction.guild.id) missing.push("selecciona un canal de texto");
+        if (!bot?.permissions.has(PermissionFlagsBits.ManageGuild)) missing.push("concede a Molly el permiso Gestionar servidor para consultar invitaciones");
+        const channelPermissions = channel?.permissionsFor?.(bot);
+        if (!channelPermissions?.has(PermissionFlagsBits.ViewChannel) || !channelPermissions?.has(PermissionFlagsBits.SendMessages)) {
+          missing.push("concede a Molly Ver canal y Enviar mensajes en el canal elegido");
+        }
+        if (missing.length) {
+          await interaction.reply({ content: "No se puede activar el seguimiento todavía: " + missing.join("; ") + ".", ephemeral: true });
+          return true;
+        }
+      }
+      settings.invitesEnabled = enableNext;
+      saveConfig();
+      await interaction.update({
+        embeds: eventEditorEmbed(interaction.guild.id, "invites"),
+        components: eventEditorRows(interaction.guild.id, "invites")
+      });
+      await interaction.followUp({ content: "Seguimiento de invitaciones " + (enableNext ? "activado" : "desactivado") + ".", ephemeral: true }).catch(() => {});
+      return true;
     }
     if (feature === "tagroleDisable") {
       delete config.serverTagRoles[interaction.guild.id];
