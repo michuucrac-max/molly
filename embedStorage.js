@@ -100,12 +100,19 @@ export function getPublishedEmbedMigration(guildId) {
  * in-memory document write. The DB write-behind queue then persists one final
  * JSON snapshot instead of issuing one query per imported embed.
  */
-export function savePublishedEmbedsBatch(guildId, entries = [], migrationState = null) {
+export function savePublishedEmbedsBatch(guildId, entries = [], migrationState = null, removeImportedMessageIds = []) {
   const guild = String(guildId || "");
   if (!/^\d{17,20}$/.test(guild)) return false;
   library.published ||= {};
   const records = Array.isArray(library.published[guild]) ? library.published[guild] : [];
   const byMessage = new Map(records.map(item => [String(item.messageId), item]));
+  // Remove only previous historical imports now classified as automatic noise.
+  // Manually saved/current publications remain untouched.
+  const excludedIds = new Set((Array.isArray(removeImportedMessageIds) ? removeImportedMessageIds : []).map(String));
+  for (const messageId of excludedIds) {
+    const existing = byMessage.get(messageId);
+    if (existing?.importedFromHistory === true) byMessage.delete(messageId);
+  }
   for (const entry of Array.isArray(entries) ? entries : []) {
     const channel = String(entry.channelId || "");
     const message = String(entry.messageId || "");
