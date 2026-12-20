@@ -149,8 +149,13 @@ function buildDraftEmbed(draft) {
         ...(draft.footerIcon ? { iconURL: draft.footerIcon } : {})
     });
     if (draft.timestamp && Number.isFinite(Date.parse(draft.timestamp))) embed.setTimestamp(new Date(draft.timestamp));
-    if (!draft.title && !draft.description && !draft.author && !draft.image && !draft.thumbnail && !draft.fields?.length) {
-        embed.setDescription("Selecciona un campo en el menú y pulsa Editar campo para comenzar.");
+    if (draft.url) embed.setURL(String(draft.url).slice(0, 1000));
+    const hasEmbedContent = Boolean(
+        draft.title || draft.description || draft.author || draft.authorIcon || draft.authorUrl ||
+        draft.image || draft.thumbnail || draft.footer || draft.footerIcon || draft.fields?.length || draft.timestamp
+    );
+    if (!hasEmbedContent) {
+        embed.setDescription("Selecciona un campo en el menú para comenzar.");
     }
     return embed;
 }
@@ -170,7 +175,13 @@ function publishedEmbedComponents(draft) {
 }
 
 function embedDraftFromPublishedMessage(targetMessage, guildId) {
-    const source = targetMessage.embeds[0].toJSON();
+    const originalEmbed = targetMessage.embeds?.[0];
+    const source = typeof originalEmbed?.toJSON === "function"
+        ? originalEmbed.toJSON()
+        : originalEmbed;
+    if (!source || typeof source !== "object") {
+        throw new Error("El mensaje no contiene un embed que se pueda editar.");
+    }
     const rawColor = Number(source.color);
     const color = Number.isFinite(rawColor) ? rawColor.toString(16).padStart(6, "0").toUpperCase() : "E8A8D8";
     const buttons = (targetMessage.components || []).flatMap(row => row.components || [])
@@ -180,6 +191,7 @@ function embedDraftFromPublishedMessage(targetMessage, guildId) {
     return {
         title: source.title || "",
         description: source.description || "",
+        url: source.url || "",
         color,
         author: source.author?.name || "",
         authorIcon: source.author?.icon_url || "",
@@ -193,8 +205,9 @@ function embedDraftFromPublishedMessage(targetMessage, guildId) {
         buttons,
         guildId: String(guildId),
         targetChannelId: targetMessage.channelId,
-        editMessageId: targetMessage.id,
-        editChannelId: targetMessage.channelId,
+        mode: "edit",
+        editMessageId: String(targetMessage.id),
+        editChannelId: String(targetMessage.channelId),
         selectedField: "title"
     };
 }
@@ -282,7 +295,7 @@ export async function openEmbedBuilderFromDashboard(interaction, options = {}) {
         title: "", description: "", color: "E8A8D8", author: "", authorIcon: "", authorUrl: "",
         footer: "", footerIcon: "", thumbnail: "", image: "", fields: [], timestamp: null, buttons: [],
         guildId: interaction.guildId, targetChannelId: interaction.channelId,
-        eventPrefix: options.eventPrefix || null, selectedField: "title"
+        mode: "create", eventPrefix: options.eventPrefix || null, selectedField: "title"
     };
     embedDrafts.set(interaction.user.id, draft);
     await interaction.editReply({
@@ -298,6 +311,7 @@ function embedBuilderRows(userId, selectedField = "title", draft = {}) {
     const fields = [
         ["title", "Título", "Texto principal del encabezado"],
         ["description", "Descripción", "Contenido del embed"],
+        ["url", "Enlace del título", "URL HTTPS opcional"],
         ["color", "Color", "Color hexadecimal"],
         ["author", "Autor", "Nombre del autor"],
         ["authorIcon", "Icono del autor", "URL HTTPS del icono"],
@@ -332,6 +346,19 @@ function embedBuilderRows(userId, selectedField = "title", draft = {}) {
     ];
 }
 
+
+function embedDeleteConfirmationRows(userId) {
+    return [new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+            .setCustomId("molly_embed_delete:" + userId + ":confirm")
+            .setLabel("Confirmar eliminación")
+            .setStyle(ButtonStyle.Danger),
+        new ButtonBuilder()
+            .setCustomId("molly_embed_delete:" + userId + ":cancel")
+            .setLabel("Cancelar")
+            .setStyle(ButtonStyle.Secondary)
+    )];
+}
 
 const DEFAULT_AFK_EMBED = Object.freeze({
     title: "[AFK] {username}",
@@ -2156,6 +2183,7 @@ export async function handleButton(
             selectedField: "title",
             // Loading a template must not detach an edit from its original message.
             targetChannelId: draft.targetChannelId || draft.editChannelId || interaction.channelId,
+            mode: draft.mode === "edit" ? "edit" : "create",
             editMessageId: draft.editMessageId || null,
             editChannelId: draft.editChannelId || null
         };
@@ -2215,30 +2243,21 @@ export async function handleButton(
                 return true;
             }
             if (selected === "action:delete_existing") {
-                try {
-                    await targetMessage.delete();
-                    removePublishedEmbed(interaction.guildId, targetMessage.id);
-                    await flushEmbedStorage();
-                    await interaction.editReply({
-                        content: "Embed eliminado correctamente. Puedes seguir administrando otras publicaciones.",
-                        embeds: [buildDraftEmbed(draft)],
-                        components: embedBuilderRows(ownerId, draft.selectedField, draft)
-                    });
-                } catch (error) {
-                    console.error("[MOLLY][EMBED] No se pudo eliminar el embed desde el dashboard:", error.message);
-                    await interaction.followUp({ content: "No pude eliminar el embed. Comprueba que Molly todavía tenga acceso al mensaje.", ephemeral: true }).catch(() => {});
-                    await interaction.editReply({
-                        content: "No se pudo eliminar la publicación. El borrador sigue disponible.",
-                        embeds: [buildDraftEmbed(draft)],
-                        components: embedBuilderRows(ownerId, draft.selectedField, draft)
-                    }).catch(() => {});
-                }
+                const deleteDraft = embedDraftFromPublishedMessage(targetMessage, interaction.guildId);
+                deleteDraft.mode = "delete";
+                embedDrafts.set(ownerId, deleteDraft);
+                await interaction.editReply({
+                    content: "Encontré este embed. Revisa la vista previa y confirma la eliminación; el mensaje original no se borrará hasta que pulses **Confirmar eliminación**.",
+                    embeds: [buildDraftEmbed(deleteDraft)],
+                    components: embedDeleteConfirmationRows(ownerId)
+                });
                 return true;
             }
             const loadedDraft = embedDraftFromPublishedMessage(targetMessage, interaction.guildId);
+            loadedDraft.mode = "edit";
             embedDrafts.set(ownerId, loadedDraft);
             await interaction.editReply({
-                content: "Embed existente cargado. Modifica los campos desde el menú y pulsa **Publicar cambios** para actualizar el mismo mensaje.",
+                content: "Embed existente cargado desde <#" + loadedDraft.editChannelId + ">. La vista previa muestra el contenido actual. Elige únicamente los campos que quieras cambiar; los demás se conservarán. **Publicar cambios** actualizará este mismo mensaje.",
                 embeds: [buildDraftEmbed(loadedDraft)],
                 components: embedBuilderRows(ownerId, loadedDraft.selectedField, loadedDraft)
             });
@@ -2331,14 +2350,14 @@ export async function handleButton(
 
         draft.selectedField = selected;
         const labels = {
-            title: "título", description: "descripción", color: "color hexadecimal",
+            title: "título", description: "descripción", url: "URL HTTPS del título", color: "color hexadecimal",
             author: "autor", authorIcon: "URL HTTPS del icono del autor",
             authorUrl: "URL HTTPS del enlace del autor", thumbnail: "URL HTTPS de la miniatura",
             image: "URL HTTPS de la imagen", footer: "pie de página",
             footerIcon: "URL HTTPS del icono del pie"
         };
         const limits = {
-            title: 256, description: 1900, color: 7, author: 256,
+            title: 256, description: 1900, url: 1000, color: 7, author: 256,
             authorIcon: 1000, authorUrl: 1000, thumbnail: 1000,
             image: 1000, footer: 1900, footerIcon: 1000
         };
@@ -2348,7 +2367,19 @@ export async function handleButton(
             limits[selected] || 1900
         );
         if (value === null) return true;
-        if (selected === "color") {
+        if (selected === "url") {
+            if (!value) draft.url = "";
+            else {
+                try {
+                    const url = new URL(value);
+                    if (url.protocol !== "https:") throw new Error();
+                    draft.url = url.toString();
+                } catch {
+                    await interaction.followUp({ content: "El enlace del título debe ser una URL HTTPS válida.", ephemeral: true });
+                    return true;
+                }
+            }
+        } else if (selected === "color") {
             const normalized = String(value || "").replace(/^#/, "");
             if (normalized && !/^[0-9a-fA-F]{6}$/.test(normalized)) {
                 await interaction.followUp({ content: "El color debe ser hexadecimal de seis caracteres.", ephemeral: true });
@@ -2378,6 +2409,63 @@ export async function handleButton(
         }).catch(() => {});
         return true;
     }
+    if (interaction.isButton() && interaction.customId.startsWith("molly_embed_delete:")) {
+        const [, ownerId, action] = interaction.customId.split(":");
+        if (interaction.user.id !== ownerId) {
+            await interaction.reply({ content: "Esta confirmación pertenece a otra persona.", ephemeral: true });
+            return true;
+        }
+        const draft = embedDrafts.get(ownerId);
+        if (!draft || draft.mode !== "delete" || !draft.editMessageId || !draft.editChannelId) {
+            await interaction.reply({ content: "La confirmación venció. Abre /embed e inténtalo de nuevo.", ephemeral: true });
+            return true;
+        }
+        if (action === "cancel") {
+            draft.mode = "edit";
+            embedDrafts.set(ownerId, draft);
+            await interaction.update({
+                content: "Eliminación cancelada. El embed sigue intacto.",
+                embeds: [buildDraftEmbed(draft)],
+                components: embedBuilderRows(ownerId, draft.selectedField, draft)
+            });
+            return true;
+        }
+        if (action !== "confirm") {
+            await interaction.reply({ content: "La acción de eliminación no es válida.", ephemeral: true });
+            return true;
+        }
+        await interaction.deferUpdate();
+        try {
+            if (!interaction.guild || String(draft.guildId) !== String(interaction.guildId)) {
+                throw new Error("El embed pertenece a otro servidor.");
+            }
+            const channel = await interaction.guild.channels.fetch(String(draft.editChannelId)).catch(() => null);
+            if (!channel || String(channel.guildId || channel.guild?.id || "") !== String(interaction.guildId)) {
+                throw new Error("No encuentro el canal del embed original.");
+            }
+            const targetMessage = await channel.messages.fetch(String(draft.editMessageId)).catch(() => null);
+            if (!targetMessage || targetMessage.author?.id !== interaction.client.user?.id || !targetMessage.embeds?.length) {
+                throw new Error("El mensaje ya no existe o no es un embed publicado por Molly.");
+            }
+            if (!await canManagePublishedEmbed(interaction, targetMessage)) {
+                throw new Error("Necesitas Administrar mensajes en ese canal y Molly debe poder consultar el historial.");
+            }
+            await targetMessage.delete();
+            removePublishedEmbed(interaction.guildId, targetMessage.id);
+            await flushEmbedStorage();
+            embedDrafts.delete(ownerId);
+            await interaction.editReply({ content: "Embed eliminado correctamente.", embeds: [], components: [] });
+        } catch (error) {
+            console.error("[MOLLY][EMBED] No se pudo confirmar la eliminación:", error.message);
+            await interaction.editReply({
+                content: "No pude eliminar el embed: " + String(error.message || "error desconocido").slice(0, 220),
+                embeds: [buildDraftEmbed(draft)],
+                components: embedDeleteConfirmationRows(ownerId)
+            }).catch(() => {});
+        }
+        return true;
+    }
+
     if (interaction.isButton() && interaction.customId.startsWith("molly_embed:")) {
         const [, ownerId, action] = interaction.customId.split(":");
         if (interaction.user.id !== ownerId) { await interaction.reply({ content: "Este creador no es tuyo.", ephemeral: true }); return true; }
@@ -2548,7 +2636,14 @@ export async function handleButton(
                 if (!actorPermissions?.has(PermissionFlagsBits.ManageMessages) && !actorPermissions?.has(PermissionFlagsBits.Administrator)) {
                     throw new Error("Necesitas Administrar mensajes en <#" + targetChannel.id + "> para publicar o editar embeds allí.");
                 }
-                if (draft.editMessageId) {
+                const editingExisting = draft.mode === "edit" || Boolean(draft.editMessageId);
+                if (editingExisting && (!draft.editMessageId || !draft.editChannelId)) {
+                    throw new Error("Se perdió la referencia del mensaje original. No se publicará un mensaje nuevo; vuelve a cargar el embed existente.");
+                }
+                if (editingExisting && String(targetChannel.id) !== String(draft.editChannelId)) {
+                    throw new Error("El canal de destino ya no coincide con el embed original.");
+                }
+                if (editingExisting) {
                     const targetMessage = await targetChannel.messages.fetch(String(draft.editMessageId)).catch(() => null);
                     if (!targetMessage || targetMessage.author?.id !== interaction.client.user?.id || !targetMessage.embeds?.length) {
                         throw new Error("El mensaje ya no existe o no es un embed administrado por Molly.");
@@ -2571,7 +2666,7 @@ export async function handleButton(
             }
             embedDrafts.delete(ownerId);
             await interaction.update({
-                content: draft.editMessageId ? "Embed actualizado correctamente en su mensaje original." : "Embed publicado correctamente en <#" + String(draft.targetChannelId || interaction.channelId) + ">.",
+                content: draft.mode === "edit" || draft.editMessageId ? "Embed actualizado correctamente en su mensaje original." : "Embed publicado correctamente en <#" + String(draft.targetChannelId || interaction.channelId) + ">.",
                 embeds: [],
                 components: []
             });
