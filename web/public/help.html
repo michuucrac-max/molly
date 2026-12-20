@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Manual de Molly: comandos, dashboard, comunidad, seguridad, economía, tickets, formularios y herramientas explicadas paso a paso.">
-<meta name="theme-color" content="#000000"><title>Manual completo de Molly · 0.44.10</title>
+<meta name="theme-color" content="#000000"><title>Manual completo de Molly · 0.44.13</title>
 <style>
 /* Mantiene el contenido del manual por encima del fondo estacional fijo. */
 .wrap{position:relative;z-index:1}
@@ -179,22 +179,24 @@ m;work apply baker</pre><p>La configuración administrativa de Discord se centra
 <p>CAPTCHA conserva su configuración dentro de <strong>Dashboard → Seguridad → CAPTCHA y verificación</strong>; también puedes usar <code>/verification setup</code> como acceso rápido. Allí se selecciona el rol de verificado y, cuando corresponda, los roles temporales, finales o que se retirarán al completar la verificación. Los roles genéricos de entrada pertenecen a Roles → Autorroles. Estos ajustes no sustituyen los roles de reacción, etiqueta, actividad, autorroles ni la gestión manual.</p>
 </section>
 
-<section id="embeds"><h2>9. Constructor de embeds y botones</h2>
-<p>El creador se abre con <code>/embed</code> o desde <strong>/dashboard → Herramientas</strong>. El comando Slash no tiene opciones: no solicita canal ni ID al ejecutarse. El panel es privado y reúne la creación, edición y eliminación. Para administrar una publicación existente, elige <strong>Editar embed existente</strong> o <strong>Eliminar embed existente</strong> en el menú desplegable y escribe el ID del mensaje. También puedes pegar el enlace del mensaje. Al editar, Molly carga la vista previa real y conserva el mensaje original: puedes cambiar solo los campos que necesites y dejar intactos los demás. Al eliminar, primero muestra la vista previa y pide confirmación antes de borrar el mensaje.</p>
-<h3>9.1 Crear y editar un embed</h3>
+<section id="embeds"><h2>9. Biblioteca de embeds y botones</h2>
+<p>El creador se abre con <code>/embed</code> o desde <strong>/dashboard → Herramientas</strong>. El comando Slash no tiene opciones. La parte superior del panel muestra una barra con los embeds guardados en este servidor, identificados por el título que aparece en la publicación. Selecciona uno para cargar su contenido y editar el mensaje original, o elige <strong>Crear nuevo embed</strong> para empezar desde cero. No necesitas escribir IDs ni enlaces de mensajes.</p>
+<h3>9.1 Seleccionar y editar una publicación</h3>
 <ol>
-<li>Abre <strong>/dashboard → Herramientas → Creador de embeds</strong> o ejecuta <code>/embed</code> en un servidor.</li>
-<li>Selecciona directamente el campo en el menú desplegable; Molly te pedirá el texto en el canal.</li>
-<li>Escribe la respuesta en el canal. Puedes usar menciones de miembros y canales, o escribir <code>limpiar</code> para vaciar el campo.</li>
-<li>Elige <strong>Agregar botón</strong>, <strong>Guardar plantilla</strong> o <strong>Cargar plantilla</strong> directamente desde el mismo menú. Usa <strong>Vista previa</strong> y <strong>Publicar embed</strong> para finalizar.</li>
-<li>Pulsa <strong>Publicar embed</strong> para enviarlo al canal seleccionado por el comando o al canal desde el que abriste el creador.</li>
+<li>Abre <code>/embed</code>. Molly importa automáticamente las publicaciones anteriores que pueda recuperar del historial de los canales accesibles.</li>
+<li>En la barra superior, selecciona el embed por su título. Si tienes muchas publicaciones, utiliza <strong>Anterior</strong> y <strong>Siguiente</strong> para cambiar de página.</li>
+<li>La vista previa mostrará el embed elegido. En el segundo menú selecciona únicamente el campo que deseas modificar; los demás se conservan.</li>
+<li>Utiliza <strong>Vista previa</strong> para revisar el resultado y <strong>Publicar cambios</strong> para actualizar el mismo mensaje original.</li>
+<li>Para eliminarlo, elige <strong>Eliminar embed seleccionado</strong>. Molly mostrará la vista previa y pedirá confirmación antes de borrarlo.</li>
 </ol>
-<h3>9.2 Campos y botones</h3>
-<p>El editor admite título, enlace del título, descripción, color hexadecimal, autor, iconos, miniatura, imagen y pie de página. Puedes añadir hasta cinco botones de enlace HTTPS. Los valores de texto se recogen en mensajes normales del canal para conservar el autocompletado de menciones.</p>
-<h3>9.3 Editar y eliminar un embed publicado</h3>
-<p>Los controles administrativos no se publican debajo del embed. Para editar o eliminar, abre el panel privado con <code>/embed</code>, selecciona la acción en el menú y proporciona el ID del mensaje. La búsqueda permite localizar también publicaciones anteriores que no estén todavía en el registro interno. Solo puedes administrar embeds escritos por Molly y necesitas <strong>Administrar mensajes</strong> en el canal correspondiente. La eliminación requiere una confirmación después de revisar la vista previa. Los botones de enlace que agregues al diseño sí permanecen visibles para los miembros.</p>
-<p>Para que Molly pueda limpiar las respuestas temporales del editor, necesita Ver canal, Enviar mensajes, Leer historial y Gestionar mensajes en el canal donde se abre.</p>
-<h3>9.4 Ejemplo de bienvenida</h3>
+<h3>9.2 Crear un embed nuevo</h3>
+<p>Elige <strong>Crear nuevo embed</strong> en la barra superior y completa los campos que necesites desde el menú secundario. Puedes usar menciones de miembros y canales; las respuestas se recogen en mensajes normales del canal para conservar el autocompletado. Al publicarlo, Molly lo guarda automáticamente en la biblioteca con el título que tenga el embed.</p>
+<h3>9.3 Campos, plantillas y botones</h3>
+<p>El editor admite título, enlace del título, descripción, color hexadecimal, autor, iconos, miniatura, imagen y pie de página. También permite agregar hasta cinco botones de enlace HTTPS, guardar el diseño como plantilla o cargar una plantilla existente. Los botones administrativos no se publican debajo del embed; solo permanecen visibles los enlaces configurados para los miembros.</p>
+<h3>9.4 Importación de publicaciones antiguas</h3>
+<p>La primera vez que se abre la biblioteca, Molly recorre el historial de los canales de texto donde dispone de permiso para ver el canal y leer el historial. Las publicaciones anteriores escritas por Molly se guardan junto con su título, vista previa editable, canal y referencia al mensaje original. Los canales privados o inaccesibles quedan pendientes hasta que Molly reciba los permisos necesarios y se vuelva a abrir el editor. Los registros importados se guardan juntos para evitar una escritura de base de datos por cada embed.</p>
+<p>Para que Molly pueda importar y editar publicaciones, necesita <strong>Ver canal</strong> y <strong>Leer historial</strong>; para publicar o modificar mensajes también necesita los permisos correspondientes en el canal.</p>
+<h3>9.5 Ejemplo de bienvenida</h3>
 <pre>Título: ¡Bienvenido a {server}!
 Descripción: Hola {member}, ya somos {memberCount}.
 Color: E8A8D8
