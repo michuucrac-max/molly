@@ -1946,7 +1946,8 @@ export async function handleCommand(
                 { name: "{userId}", value: "ID del usuario", inline: true },
                 { name: "{author}", value: "Autor de una interacción compatible", inline: true },
                 { name: "{target}", value: "Mención del usuario objetivo", inline: true },
-                { name: "{targetName}", value: "Nombre del usuario objetivo", inline: true }
+                { name: "{targetName}", value: "Nombre del usuario objetivo", inline: true },
+                { name: "Invitaciones", value: "{inviter} · Mención de quien creó el enlace\n{inviterName} · Nombre de quien invitó\n{inviterId} · ID del invitador\n{inviteCode} · Código utilizado\n{inviteUrl} / {inviteLink} · Enlace utilizado\n{inviteCount} · Total acumulado de entradas atribuidas", inline: false }
             )
             .setColor(0xE8A8D8)
             .setFooter({ text: "Molly • Ayuda de configuración" });
@@ -2047,7 +2048,8 @@ export async function handleSlashCommand(interaction) {
                 { name: "Generales", value: "`{server}` · Nombre del servidor\n`{memberCount}` · Cantidad de miembros\n`{channel}` · Canal de publicación\n`{date}` · Fecha actual\n`{time}` · Hora actual", inline: false },
                 { name: "Miembros · bienvenida y despedida", value: "`{member}` o `{user}` · Mención del miembro\n`{username}` · Nombre de usuario\n`{userId}` · ID del miembro\n`{avatar}` o `{user.image}` · URL del avatar del miembro (miniatura dinámica)\n`{role}` o `@(rol)` · Mención del rol configurado", inline: false },
                 { name: "XP y rangos", value: "`{level}` · Nivel alcanzado\n`{xp}` · XP actual\n`{nextLevel}` · XP restante o referencia al siguiente nivel", inline: false },
-                { name: "Tickets · embeds del ticket", value: "`{ticketNumber}` · Número del ticket\n`{ticketType}` · Tipo de solicitud\n`{ticketDescription}` · Descripción enviada por el usuario", inline: false }
+                { name: "Tickets · embeds del ticket", value: "`{ticketNumber}` · Número del ticket\n`{ticketType}` · Tipo de solicitud\n`{ticketDescription}` · Descripción enviada por el usuario", inline: false },
+                { name: "Invitaciones", value: "`{inviter}` · Mención de quien creó el enlace\n`{inviterName}` · Nombre del invitador\n`{inviterUsername}` / `{inviterTag}` · Cuenta del invitador\n`{inviterId}` · ID del invitador\n`{inviteCode}` · Código utilizado\n`{inviteUrl}` o `{inviteLink}` · Enlace utilizado\n`{inviteCount}` · Total acumulado de entradas atribuidas (también `{invitesCount}`, `{inviterInviteCount}` y `{inviteUses}`)", inline: false }
             ).setColor(0xE8A8D8).setFooter({ text: "Molly • Usa las variables solo en los sistemas compatibles" });
         await interaction.reply({ embeds: [embed], ephemeral: interaction.context !== 1 });
         return true;
