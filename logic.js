@@ -485,39 +485,68 @@ async function canManagePublishedEmbed(interaction, targetMessage) {
     return Boolean(botPermissions?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory]));
 }
 export async function openEmbedBuilderFromDashboard(interaction, options = {}) {
-    if (!interaction.guild || !interaction.memberPermissions?.has("ManageMessages")) {
-        await interaction.reply({ content: "Necesitas el permiso Administrar mensajes para crear y guardar embeds.", ephemeral: true });
+    if (!interaction.guild) {
+        const payload = { content: "El editor de embeds solo está disponible dentro de un servidor.", ephemeral: true };
+        if (interaction.deferred || interaction.replied) await interaction.followUp(payload).catch(() => {});
+        else await interaction.reply(payload).catch(() => {});
         return true;
     }
 
-    // La migración histórica se ejecuta en segundo plano al iniciar Molly.
-    // Abrir el editor nunca debe esperar a búsquedas del historial de Discord.
-    if (interaction.isChatInputCommand?.()) {
-        await interaction.deferReply({ ephemeral: true });
-    } else {
-        await interaction.deferUpdate().catch(() => {});
+    const permissions = interaction.memberPermissions;
+    const canManageEmbeds = Boolean(
+        permissions?.has(PermissionFlagsBits.ManageMessages) ||
+        permissions?.has(PermissionFlagsBits.Administrator) ||
+        interaction.guild.ownerId === interaction.user?.id
+    );
+    if (!canManageEmbeds) {
+        const payload = { content: "Necesitas el permiso Administrar mensajes para crear y guardar embeds.", ephemeral: true };
+        if (interaction.deferred || interaction.replied) await interaction.followUp(payload).catch(() => {});
+        else await interaction.reply(payload).catch(() => {});
+        return true;
     }
 
-    const draft = {
-        title: "", description: "", color: "E8A8D8", author: "", authorIcon: "", authorUrl: "",
-        footer: "", footerIcon: "", thumbnail: "", image: "", fields: [], timestamp: null, buttons: [],
-        guildId: interaction.guildId, targetChannelId: interaction.channelId,
-        mode: "create", catalogPage: 0, eventPrefix: options.eventPrefix || null, selectedField: "title"
-    };
-    const publishedCount = getPublishedEmbeds(interaction.guildId).length;
-    const historyImportRunning = embedHistoryImportJobs.has(String(interaction.guildId));
-    const historyNotice = historyImportRunning
-        ? " La recuperación de publicaciones anteriores sigue ejecutándose en segundo plano desde el arranque; vuelve a abrir el editor cuando termine para verlas."
-        : "";
-    embedDrafts.set(interaction.user.id, draft);
-    await interaction.editReply({
-        content: "Biblioteca de embeds: " + publishedCount + " publicaciones disponibles. Selecciona una por su título en la barra superior o elige **Crear nuevo embed**." + historyNotice,
-        embeds: [buildDraftEmbed(draft)],
-        components: embedBuilderRows(interaction.user.id, draft.selectedField, draft)
-    }).catch(async () => {
-        await interaction.followUp({ content: "No pude abrir el creador de embeds. Vuelve a intentarlo.", ephemeral: true }).catch(() => {});
-    });
-    return true;
+    try {
+        // El editor debe responder rápido, sin depender de la migración histórica.
+        if (!interaction.deferred && !interaction.replied) {
+            if (interaction.isChatInputCommand?.()) {
+                await interaction.deferReply({ ephemeral: true });
+            } else {
+                await interaction.deferUpdate();
+            }
+        }
+
+        const draft = {
+            title: "", description: "", color: "E8A8D8", author: "", authorIcon: "", authorUrl: "",
+            footer: "", footerIcon: "", thumbnail: "", image: "", fields: [], timestamp: null, buttons: [],
+            guildId: interaction.guild.id, targetChannelId: interaction.channelId,
+            mode: "create", catalogPage: 0, eventPrefix: options.eventPrefix || null, selectedField: "title"
+        };
+        const publishedCount = getPublishedEmbeds(interaction.guild.id).length;
+        const historyImportRunning = embedHistoryImportJobs.has(String(interaction.guild.id));
+        const historyNotice = historyImportRunning
+            ? " La recuperación de publicaciones anteriores sigue ejecutándose en segundo plano; puedes usar el editor mientras tanto."
+            : "";
+        embedDrafts.set(interaction.user.id, draft);
+        await interaction.editReply({
+            content: "Biblioteca de embeds: " + publishedCount + " publicaciones disponibles. Selecciona una por su título en la barra superior o elige **Crear nuevo embed**." + historyNotice,
+            embeds: [buildDraftEmbed(draft)],
+            components: embedBuilderRows(interaction.user.id, draft.selectedField, draft)
+        });
+        return true;
+    } catch (error) {
+        console.error("[MOLLY][EMBEDS] Falló la construcción o respuesta del editor:", error);
+        const payload = {
+            content: "No se pudo mostrar la biblioteca de embeds. El error quedó registrado para diagnóstico.",
+            embeds: [],
+            components: []
+        };
+        if (interaction.deferred || interaction.replied) {
+            await interaction.editReply(payload).catch(() => {});
+        } else {
+            await interaction.reply({ ...payload, ephemeral: true }).catch(() => {});
+        }
+        return true;
+    }
 }
 function embedBuilderRows(userId, selectedField = "title", draft = {}) {
     const fields = [
