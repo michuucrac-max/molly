@@ -3631,7 +3631,7 @@ function addInviteCount(guildState, inviterId, amount = 1) {
   guildState.inviteCounts[inviterId] = Math.max(0, Number(guildState.inviteCounts[inviterId]) || 0) + amount;
 }
 async function syncGuildInviteSnapshot(guild, { forJoin = false } = {}) {
-  const invites = await guild.invites.fetch();
+  const invites = await guild.invites.fetch({ cache: false });
   const guildState = getGuildState(guild.id);
   const credits = [];
   let changed = false;
@@ -6176,7 +6176,7 @@ export async function handleDashboardInteraction(interaction) {
         const missing = [];
         if (!channel || channel.type !== ChannelType.GuildText || channel.guildId !== interaction.guild.id) missing.push("selecciona un canal de texto");
         if (!bot?.permissions.has(PermissionFlagsBits.ManageGuild)) missing.push("concede a Molly el permiso Gestionar servidor para consultar invitaciones");
-        const channelPermissions = channel?.permissionsFor?.(bot);
+        const channelPermissions = bot ? channel?.permissionsFor?.(bot) : null;
         if (!channelPermissions?.has(PermissionFlagsBits.ViewChannel) || !channelPermissions?.has(PermissionFlagsBits.SendMessages)) {
           missing.push("concede a Molly Ver canal y Enviar mensajes en el canal elegido");
         }
