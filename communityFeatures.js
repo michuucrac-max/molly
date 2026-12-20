@@ -3658,8 +3658,9 @@ async function syncGuildInviteSnapshot(guild, { forJoin = false } = {}) {
       else addInviteCount(guildState, record.inviterId, delta);
       changed = true;
     }
-    if (!previous || previousUses !== record.uses || previous?.inviterId !== record.inviterId ||
-        previous?.url !== record.url || previous?.inviterName !== record.inviterName) {
+    if (!previous || previousUses !== record.uses || Number(previous?.maxUses) !== record.maxUses ||
+        previous?.inviterId !== record.inviterId || previous?.url !== record.url ||
+        previous?.inviterName !== record.inviterName) {
       guildState.inviteUseCounts[invite.code] = record;
       changed = true;
     }
@@ -3969,7 +3970,7 @@ export function startCommunityFeatures(client) {
     // A max-use invite is deleted as soon as its final use is consumed. When
     // Discord omits its updated uses, infer one credit from the last snapshot.
     const finalUseReachedLimit = Number(record.maxUses) > 0 &&
-      previousUses + 1 >= Number(record.maxUses);
+      previousUses < Number(record.maxUses) && previousUses + 1 >= Number(record.maxUses);
     const finalDelta = guildState.inviteTrackingInitialized === true
       ? Math.max(actualDelta, finalUseReachedLimit ? 1 : 0)
       : 0;
