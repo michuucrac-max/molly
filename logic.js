@@ -421,6 +421,57 @@ async function backfillPublishedEmbedHistory(guild, interaction) {
     };
 }
 
+
+let embedHistoryStartupStarted = false;
+
+/**
+ * Run the temporary historical embed migration after the Discord client and
+ * PostgreSQL-backed library are ready. This is deliberately detached from
+ * /embed so the editor never waits for Discord's historical message search.
+ */
+export function startPublishedEmbedsHistoryMigration(client) {
+    if (embedHistoryStartupStarted || !client?.isReady?.() || !client.user) return false;
+    embedHistoryStartupStarted = true;
+
+    const guilds = [...(client.guilds?.cache?.values?.() || [])]
+        .filter(guild => guild && /^\\d{17,20}$/.test(String(guild.id || "")));
+
+    void (async () => {
+        let processed = 0;
+        for (const guild of guilds) {
+            const guildKey = String(guild.id);
+            if (embedHistoryImportJobs.has(guildKey)) continue;
+
+            const job = backfillPublishedEmbedHistory(guild, null);
+            embedHistoryImportJobs.set(guildKey, job);
+            try {
+                const result = await job;
+                processed++;
+                if (result.skipped) {
+                    console.info("[MOLLY][EMBEDS] Historial ya migrado en " + guild.name + "; se conserva la biblioteca existente.");
+                } else {
+                    const excluded = Object.values(result.excludedCounts || {}).reduce((sum, count) => sum + Number(count || 0), 0);
+                    console.info(
+                        "[MOLLY][EMBEDS] Migración de arranque en " + guild.name + ": " +
+                        result.imported + " embeds guardados, " + excluded + " automáticos excluidos, " +
+                        result.pages + " páginas."
+                    );
+                }
+            } catch (error) {
+                console.error("[MOLLY][EMBEDS] Falló la migración de arranque en " + guild.name + ":", error.message);
+            } finally {
+                if (embedHistoryImportJobs.get(guildKey) === job) embedHistoryImportJobs.delete(guildKey);
+            }
+        }
+        console.info("[MOLLY][EMBEDS] Revisión histórica de arranque finalizada en " + processed + " servidores.");
+    })().catch(error => {
+        console.error("[MOLLY][EMBEDS] Error general en la migración de arranque:", error.message);
+    });
+
+    console.info("[MOLLY][EMBEDS] Migración histórica iniciada en segundo plano para " + guilds.length + " servidores.");
+    return true;
+}
+
 async function canManagePublishedEmbed(interaction, targetMessage) {
     const channel = targetMessage.channel;
     const guild = interaction.guild;
@@ -439,32 +490,14 @@ export async function openEmbedBuilderFromDashboard(interaction, options = {}) {
         return true;
     }
 
-    // El comando Slash abre una respuesta privada; los accesos del dashboard actualizan su panel.
+    // La migración histórica se ejecuta en segundo plano al iniciar Molly.
+    // Abrir el editor nunca debe esperar a búsquedas del historial de Discord.
     if (interaction.isChatInputCommand?.()) {
         await interaction.deferReply({ ephemeral: true });
     } else {
         await interaction.deferUpdate().catch(() => {});
     }
 
-    let importResult = { complete: true, attempted: true, imported: 0, scannedMessages: 0, pendingChannels: 0 };
-    try {
-        const guildKey = String(interaction.guild.id);
-        const runningImport = embedHistoryImportJobs.get(guildKey);
-        if (runningImport) {
-            importResult = await runningImport;
-        } else {
-            const job = backfillPublishedEmbedHistory(interaction.guild, interaction);
-            embedHistoryImportJobs.set(guildKey, job);
-            try {
-                importResult = await job;
-            } finally {
-                if (embedHistoryImportJobs.get(guildKey) === job) embedHistoryImportJobs.delete(guildKey);
-            }
-        }
-    } catch (error) {
-        console.error("[MOLLY][EMBEDS] No se pudo completar la importación histórica:", error.message);
-        importResult = { complete: false, imported: 0, scannedMessages: 0, pendingChannels: 1 };
-    }
     const draft = {
         title: "", description: "", color: "E8A8D8", author: "", authorIcon: "", authorUrl: "",
         footer: "", footerIcon: "", thumbnail: "", image: "", fields: [], timestamp: null, buttons: [],
@@ -472,17 +505,13 @@ export async function openEmbedBuilderFromDashboard(interaction, options = {}) {
         mode: "create", catalogPage: 0, eventPrefix: options.eventPrefix || null, selectedField: "title"
     };
     const publishedCount = getPublishedEmbeds(interaction.guildId).length;
-    const importSummary = importResult.skipped
-        ? " El historial anterior ya se revisó; Molly no volverá a escanearlo."
-        : importResult.imported
-            ? " Se recuperaron " + importResult.imported + " embeds anteriores."
-            : "";
-    const partialSummary = !importResult.complete
-        ? " Algunos canales no pudieron revisarse durante la única pasada histórica; la biblioteca conserva todo lo que se pudo recuperar."
+    const historyImportRunning = embedHistoryImportJobs.has(String(interaction.guildId));
+    const historyNotice = historyImportRunning
+        ? " La recuperación de publicaciones anteriores sigue ejecutándose en segundo plano desde el arranque; vuelve a abrir el editor cuando termine para verlas."
         : "";
     embedDrafts.set(interaction.user.id, draft);
     await interaction.editReply({
-        content: "Biblioteca de embeds: " + publishedCount + " publicaciones disponibles. Selecciona una por su título en la barra superior o elige **Crear nuevo embed**." + importSummary + partialSummary,
+        content: "Biblioteca de embeds: " + publishedCount + " publicaciones disponibles. Selecciona una por su título en la barra superior o elige **Crear nuevo embed**." + historyNotice,
         embeds: [buildDraftEmbed(draft)],
         components: embedBuilderRows(interaction.user.id, draft.selectedField, draft)
     }).catch(async () => {
