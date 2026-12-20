@@ -46,6 +46,11 @@ assert.ok(publishedComponentsStart >= 0 && publishedComponentsEnd > publishedCom
 assert.ok(!publishedComponents.includes("molly_embed_manage:"), "Published embeds must not expose edit/delete administration buttons.");
 assert.ok(logic.includes('customId.startsWith("molly_embed_catalog:")') && logic.includes("getPublishedEmbed(interaction.guildId, selected)"), "The title selector must load the selected persisted publication.");
 assert.ok(logic.includes("async function backfillPublishedEmbedHistory") && logic.includes("messages.fetch({") && logic.includes("PAGE_BUDGET = 20") && logic.includes("cursorByChannel"), "The editor must import historical bot embeds in bounded, resumable pages.");
+const historyImportStart = logic.indexOf("async function backfillPublishedEmbedHistory");
+const historyImportEnd = logic.indexOf("async function canManagePublishedEmbed", historyImportStart);
+const historyImport = logic.slice(historyImportStart, historyImportEnd);
+assert.ok(historyImport.includes('channel && typeof channel === "object"') && historyImport.includes("if (!message || message.author?.id !== botUserId"), "Historical import must ignore null channel and message entries before reading their properties.");
+assert.ok(historyImport.includes("channels.filter(channel => channel &&"), "Pending-channel calculation must also tolerate null cache entries.");
 assert.ok(logic.includes("savePublishedEmbedsBatch(guild.id, imported, migrationState)"), "Historical imports must be saved as one batch with migration progress.");
 assert.ok(logic.includes('mode: "edit"') && logic.includes('const editingExisting = draft.mode === "edit" || Boolean(draft.editMessageId)'), "Existing embed drafts must retain an explicit edit mode through publication.");
 assert.ok(logic.includes('if (editingExisting && (!draft.editMessageId || !draft.editChannelId))') && logic.includes("await targetMessage.edit(payload)"), "Editing an existing embed must fail safely rather than create a second message if its original reference is missing.");
