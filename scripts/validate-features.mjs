@@ -50,6 +50,9 @@ const historyImportStart = logic.indexOf("async function backfillPublishedEmbedH
 const historyImportEnd = logic.indexOf("async function canManagePublishedEmbed", historyImportStart);
 const historyImport = logic.slice(historyImportStart, historyImportEnd);
 assert.ok(historyImport.includes('query.set("author_id", String(botUserId))') && historyImport.includes('query.set("has", "embed")'), "Historical import must ask Discord for only Molly-authored messages containing embeds.");
+assert.ok(logic.includes("function getHistoricalEmbedExclusionReason(message)") && logic.includes("bumpPattern.test(searchable)") && logic.includes("afkPattern.test(searchable)"), "Historical migration must exclude Bump and AFK embeds before import.");
+assert.ok(historyImport.includes('exclusionReason === "bump"') && historyImport.includes('exclusionReason === "afk"'), "Bump and AFK publications must be skipped rather than saved.");
+assert.ok(historyImport.includes("excludedBumpCount") && historyImport.includes("excludedAfkCount"), "Historical migration must track skipped Bump and AFK entries.");
 assert.ok(historyImport.includes("message.author?.id") && historyImport.includes("message.embeds.length"), "Search results must be rechecked for Molly's author ID and embed content.");
 assert.ok(historyImport.includes('migration.strategy === SEARCH_STRATEGY && migration.attempted === true'), "The filtered import must run only once for its new migration strategy, then skip later openings.");
 assert.ok(historyImport.includes('query.set("max_id", beforeId)') && historyImport.includes("while (true)"), "Filtered search must paginate by message ID without scanning unrelated messages.");
