@@ -1055,5 +1055,9 @@
   "0.44.11": {
     "title": "Verificación CAPTCHA más segura y discreta",
     "description": "• Los códigos privados activos ya no se repiten entre miembros del mismo servidor.\\n• Las respuestas introducidas durante un desafío se eliminan incluso si tienen un formato incorrecto; los avisos de error y confirmación desaparecen automáticamente.\\n• Molly confirma el acceso sin mencionar ni etiquetar el rol asignado, tanto en Discord como en la verificación web."
+  },
+  "0.44.23": {
+    "title": "Seguimiento de invitaciones con contador acumulado",
+    "description": "• /invites ahora dispone de panel, configuración y estadísticas; permite elegir el canal, editar el mensaje y activar o pausar el seguimiento.\\n• Se añade un aviso predeterminado en texto normal: identifica al miembro que entró, a quien lo invitó y el total acumulado de invitaciones atribuidas.\\n• Los contadores se conservan por servidor y recuperan los usos disponibles de enlaces activos; se procesan incrementos durante la ejecución y al reiniciar.\\n• /placeholders y m;placeholders documentan las variables de invitador, enlace y contador."
   }
 }
