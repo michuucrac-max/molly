@@ -58,7 +58,7 @@ assert.ok(historyImport.includes("message.author?.id") && historyImport.includes
 assert.ok(historyImport.includes('migration.strategy === SEARCH_STRATEGY && migration.attempted === true'), "The filtered import must run only once for its new migration strategy, then skip later openings.");
 assert.ok(historyImport.includes('query.set("max_id", beforeId)') && historyImport.includes("while (true)"), "Filtered search must paginate by message ID without scanning unrelated messages.");
 assert.ok(logic.includes("embedHistoryImportJobs") && logic.includes("runningImport"), "Concurrent /embed openings must share one historical import.");
-assert.ok(logic.includes("savePublishedEmbedsBatch(guild.id, imported, migrationState)"), "Historical imports must be saved as one batch with migration progress.");
+assert.ok(historyImport.includes("savePublishedEmbedsBatch(guild.id, imported, migrationState, excludedMessageIds)"), "Historical imports and removals must be persisted together in one batch with migration progress.");
 assert.ok(logic.includes('mode: "edit"') && logic.includes('const editingExisting = draft.mode === "edit" || Boolean(draft.editMessageId)'), "Existing embed drafts must retain an explicit edit mode through publication.");
 assert.ok(logic.includes('if (editingExisting && (!draft.editMessageId || !draft.editChannelId))') && logic.includes("await targetMessage.edit(payload)"), "Editing an existing embed must fail safely rather than create a second message if its original reference is missing.");
 assert.ok(logic.includes("embedDeleteConfirmationRows(ownerId)") && logic.includes("Confirmar eliminación") && logic.includes('selected === "action:delete_selected"'), "Deleting a selected embed must show its preview and require explicit confirmation.");
