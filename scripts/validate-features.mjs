@@ -143,7 +143,11 @@ assert.ok(index.includes("Math.min(3, statuses.length)"), "The streaming activit
 const verificationPage = fs.readFileSync("web/public/verify.html", "utf8");
 assert.ok(community.includes("function makeVerificationCode(guildId)") && community.includes("activeCodes.has(code)"), "Active private CAPTCHA codes must be unique within each guild.");
 assert.ok(community.includes("function sendTemporaryVerificationNotice") && community.includes("notice.delete().catch"), "Temporary CAPTCHA notices must be deleted automatically.");
-assert.ok(!community.includes("role.name + \"**.\"") && !community.includes("Ya tienes el rol \" + role"), "CAPTCHA success messages must not name or mention the granted role.");
+const verificationSourceStart = community.indexOf("async function handleVerificationMessage(message)");
+const verificationSourceEnd = community.indexOf("export async function handleVerificationInteraction(", verificationSourceStart);
+const verificationSource = community.slice(verificationSourceStart, verificationSourceEnd);
+assert.ok(verificationSourceStart >= 0 && verificationSourceEnd > verificationSourceStart, "CAPTCHA verification source range must be detectable.");
+assert.ok(!verificationSource.includes("role.name") && !verificationSource.includes("Ya tienes el rol **"), "CAPTCHA success messages must not name or mention the granted role.");
 assert.ok(verificationPage.includes("¡Verificación completada! Ya tienes acceso al servidor.") && !verificationPage.includes("result.roleName"), "Web verification must not reveal the granted role name.");
 assert.ok(community.includes("await message.delete().catch(() => {});") && !community.includes('if (challenge.challengeStyle === "code" && !/^\\\\d{6}$/.test(submitted)) return;'), "All submitted answers must be removed before being evaluated, including malformed input.");
 
