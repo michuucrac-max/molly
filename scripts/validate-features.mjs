@@ -62,7 +62,7 @@ assert.ok(community.includes('"name":"embed","description":"Abre el creador inte
 assert.ok(!logic.includes('interaction.options.getString("message_id")') && !logic.includes('interaction.options.getChannel("channel")'), "The embed command must not read removed ID/channel options.");
 assert.ok(helpPage.includes("El comando Slash no tiene opciones.") && helpPage.includes("No necesitas escribir IDs ni enlaces de mensajes."), "Public help must describe the direct /embed flow and its no-options schema.");
 assert.ok(helpPage.includes("barra superior") && helpPage.includes("Crear nuevo embed") && helpPage.includes("Eliminar embed seleccionado"), "Public help must document the title catalog and selected-embed actions.");
-assert.ok(helpPage.includes("Los controles administrativos no se publican debajo del embed"), "Public help must document the absence of published administration buttons.");
+assert.ok(helpPage.includes("Los botones administrativos no se publican debajo del embed"), "Public help must document the absence of published administration buttons.");
 assert.ok(logic.includes("export async function handleEmbedModalSubmit()"), "Legacy modal dispatch must remain harmless while the editor uses chat input.");
 assert.ok(logic.includes("const value = await collectDashboardText("), "Editing embed fields must collect normal Discord channel messages so user/channel mentions autocomplete.");
 assert.ok(logic.includes('if (command === "embed") {\n        return await openEmbedBuilderFromDashboard(interaction);\n    }'), "The /embed Slash handler must open the editor directly.");
