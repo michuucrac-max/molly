@@ -2932,7 +2932,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       );
       return [...categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), panelRow];
     }
-    if(target==="apply"||target==="invites")return [...categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),...engagementDashboardRows(guildId,target)];
+    if(target==="apply")return [...categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),...engagementDashboardRows(guildId,target)];
     if (category === "roles" && target === "interaction_roles") {
       const menu = new StringSelectMenuBuilder().setCustomId("molly_dash_interactionrole_action").setPlaceholder("Selecciona una acción")
         .addOptions([{label:"Crear regla",value:"add",description:"Vincular canal, mensaje, emoji y rol"},{label:"Eliminar regla",value:"remove",description:"Quitar una regla existente"},{label:"Ver reglas",value:"list",description:"Consultar las reglas configuradas"}]);
