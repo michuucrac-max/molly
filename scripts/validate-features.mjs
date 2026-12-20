@@ -192,6 +192,7 @@ assert.ok(community.includes('client.on("inviteCreate"') && community.includes('
 assert.ok(community.includes("async function sendInviteJoinNotice") && community.includes("allowedMentions: { parse: [], users: [member.id, attribution.inviterId] }"), "Invite notifications must send as plain text and limit mentions to the joining member and inviter.");
 assert.ok(community.includes('.setName("invites")') && community.includes('.setName("panel")') && community.includes('.setName("configure")') && community.includes('.setName("status")'), "Invite panel, configuration and status Slash subcommands must be registered.");
 assert.ok(community.includes('setCustomId("molly_dash_toggle:invites")') && community.includes("settings.invitesEnabled"), "Invite tracking must be explicitly enabled from its dashboard panel.");
+assert.ok(community.includes("syncGuildInviteSnapshot(interaction.guild, { forJoin: false })"), "Enabling invite notifications must initialize historical counters before the first attributed join.");
 assert.ok(logic.includes("{inviter}") && logic.includes("{inviteUrl}") && logic.includes("{inviteCount}") && logic.includes("Invitaciones"), "Both prefix and Slash placeholder help must document invite variables.");
 assert.ok(helpPage.includes("Seguimiento de invitaciones") && helpPage.includes("{inviterInviteCount}"), "Public documentation must explain invite tracking and its placeholders.");
 
