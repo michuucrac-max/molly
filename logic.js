@@ -223,6 +223,30 @@ function embedDraftFromPublishedMessage(targetMessage, guildId) {
  * Message history is read in Discord pages of 100, then all discovered entries
  * are written to saved-embeds.json together in a single storage snapshot.
  */
+function getHistoricalEmbedExclusionReason(message) {
+    const textParts = [String(message?.content || "")];
+    for (const rawEmbed of Array.isArray(message?.embeds) ? message.embeds : []) {
+        const embed = typeof rawEmbed?.toJSON === "function" ? rawEmbed.toJSON() : rawEmbed;
+        if (!embed || typeof embed !== "object") continue;
+        textParts.push(
+            embed.title,
+            embed.description,
+            embed.author?.name,
+            embed.footer?.text,
+            ...(Array.isArray(embed.fields) ? embed.fields.flatMap(field => [field?.name, field?.value]) : [])
+        );
+    }
+    const searchable = textParts.filter(Boolean).join("\n").normalize("NFKC").toLowerCase();
+
+    const bumpPattern = /\b(?:bump(?:ed|ing|s)?|disboard)\b|\b(?:subir|sube|subido|promocionar|promociona|promocionado)\s+(?:el\s+)?(?:servidor|server)\b|\b(?:recordatorio|reminder)\s+(?:de\s+)?(?:bump|subir)\b/i;
+    if (bumpPattern.test(searchable)) return "bump";
+
+    const afkPattern = /\bafk\b|away\s+from\s+keyboard|\b(?:ausente|ausencia)\b|\bse\s+ausent[oó]\b|\best[aá]\s+ausente\b/i;
+    if (afkPattern.test(searchable)) return "afk";
+
+    return null;
+}
+
 async function backfillPublishedEmbedHistory(guild, interaction) {
     const SEARCH_STRATEGY = "author-embed-search-v1";
     const migration = getPublishedEmbedMigration(guild.id) || {};
@@ -246,6 +270,8 @@ async function backfillPublishedEmbedHistory(guild, interaction) {
     }
 
     const imported = [];
+    let excludedBumpCount = 0;
+    let excludedAfkCount = 0;
     const seenMessageIds = new Set();
     let scannedMessages = 0;
     let pages = 0;
@@ -301,6 +327,16 @@ async function backfillPublishedEmbedHistory(guild, interaction) {
                 if (seenMessageIds.has(messageId)) continue;
                 seenMessageIds.add(messageId);
 
+                const exclusionReason = getHistoricalEmbedExclusionReason(message);
+                if (exclusionReason === "bump") {
+                    excludedBumpCount++;
+                    continue;
+                }
+                if (exclusionReason === "afk") {
+                    excludedAfkCount++;
+                    continue;
+                }
+
                 const normalizedMessage = {
                     id: messageId,
                     channelId: String(message.channel_id || ""),
@@ -348,6 +384,8 @@ async function backfillPublishedEmbedHistory(guild, interaction) {
         complete,
         scannedMessages: Number(migration.scannedMessages || 0) + scannedMessages,
         importedCount: Number(migration.importedCount || 0) + imported.length,
+        excludedBumpCount: Number(migration.excludedBumpCount || 0) + excludedBumpCount,
+        excludedAfkCount: Number(migration.excludedAfkCount || 0) + excludedAfkCount,
         searchPages: Number(migration.searchPages || 0) + pages,
         failedReason: failure,
         truncated,
@@ -363,6 +401,8 @@ async function backfillPublishedEmbedHistory(guild, interaction) {
         complete,
         attempted: true,
         imported: imported.length,
+        excludedBumpCount,
+        excludedAfkCount,
         scannedMessages,
         pendingChannels: 0,
         pages,
