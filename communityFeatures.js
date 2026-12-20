@@ -6223,6 +6223,18 @@ export async function handleDashboardInteraction(interaction) {
           await interaction.reply({ content: "No se puede activar el seguimiento todavía: " + missing.join("; ") + ".", ephemeral: true });
           return true;
         }
+        try {
+          await queueInviteGuildTask(interaction.guild.id, () =>
+            syncGuildInviteSnapshot(interaction.guild, { forJoin: false })
+          );
+        } catch (error) {
+          console.warn("[MOLLY][INVITES] No se pudo inicializar el contador en " + interaction.guild.id + ":", error.message);
+          await interaction.reply({
+            content: "No pude consultar las invitaciones de este servidor. Comprueba el permiso Gestionar servidor de Molly y vuelve a intentarlo.",
+            ephemeral: true
+          });
+          return true;
+        }
       }
       settings.invitesEnabled = enableNext;
       saveConfig();
