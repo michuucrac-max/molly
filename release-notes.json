@@ -1,4 +1,8 @@
 {
+  "0.44.18": {
+    "title": "Migración histórica sin Bump ni AFK",
+    "description": "• La recuperación histórica descarta embeds de Bump/Disboard y mensajes de estado AFK/ausente.\\n• El filtro examina el contenido del mensaje y los títulos, descripciones, autores, pies y campos del embed antes de importarlo.\\n• Se registran los contadores de embeds excluidos y el resto se sigue guardando en un solo lote.\\n• Esta sigue siendo la última versión temporal del recuperador; se retirará en la siguiente actualización sin borrar la biblioteca guardada."
+  },
   "0.44.17": {
     "title": "Migración temporal: búsqueda de embeds por autor",
     "description": "• El rescate histórico utiliza la búsqueda oficial de mensajes de Discord con filtros de autor (Molly) y contenido (mensajes con embeds); no descarga los mensajes de otros usuarios.\\n• Los servidores donde Molly nunca publicó embeds reciben una búsqueda vacía y terminan la migración rápidamente.\\n• Los resultados se guardan juntos en un único lote y la búsqueda se marca para ejecutarse una sola vez por servidor.\\n• Esta lógica de migración es temporal y se retirará en la siguiente actualización; la biblioteca persistente seguirá funcionando."
