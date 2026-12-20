@@ -223,42 +223,66 @@ function embedDraftFromPublishedMessage(targetMessage, guildId) {
  */
 async function backfillPublishedEmbedHistory(guild, interaction) {
     const migration = getPublishedEmbedMigration(guild.id) || {};
-    if (migration.complete === true) return { complete: true, imported: 0, scannedMessages: 0, pendingChannels: 0 };
+    if (migration.complete === true) {
+        return { complete: true, imported: 0, scannedMessages: 0, pendingChannels: 0, pages: 0 };
+    }
 
     const fetched = await guild.channels.fetch().catch(() => null);
     const channels = [...(fetched?.values?.() || guild.channels.cache.values())]
         .filter(channel => String(channel.guildId || channel.guild?.id || "") === String(guild.id) &&
             channel.isTextBased?.() && typeof channel.messages?.fetch === "function");
     const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
-    if (!botMember) return { complete: false, imported: 0, scannedMessages: 0, pendingChannels: channels.length };
+    if (!botMember) {
+        return { complete: false, imported: 0, scannedMessages: 0, pendingChannels: channels.length, pages: 0 };
+    }
 
-    const scannedChannelIds = new Set(Array.isArray(migration.scannedChannelIds) ? migration.scannedChannelIds.map(String) : []);
+    const scannedChannelIds = new Set(
+        Array.isArray(migration.scannedChannelIds) ? migration.scannedChannelIds.map(String) : []
+    );
+    const cursorByChannel = migration.cursorByChannel && typeof migration.cursorByChannel === "object"
+        ? { ...migration.cursorByChannel }
+        : {};
     const imported = [];
     const failures = [];
+    const inaccessibleIds = [];
     let scannedMessages = 0;
     let scannedChannels = 0;
-    let inaccessibleChannels = 0;
+    let pages = 0;
+    const PAGE_BUDGET = 20; // At most 2,000 messages per /embed opening.
+    let remainingPages = PAGE_BUDGET;
 
     for (const channel of channels) {
-        if (scannedChannelIds.has(String(channel.id))) continue;
+        const channelId = String(channel.id);
+        if (scannedChannelIds.has(channelId)) continue;
+
         const permissions = channel.permissionsFor(botMember);
         if (!permissions?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory])) {
-            inaccessibleChannels++;
+            inaccessibleIds.push(channelId);
             continue;
         }
 
-        let before;
+        let before = String(cursorByChannel[channelId] || "") || null;
+        let channelComplete = false;
         try {
-            while (true) {
-                const page = await channel.messages.fetch({ limit: 100, ...(before ? { before } : {}) });
-                if (!page?.size) break;
-                scannedMessages += page.size;
+            while (remainingPages > 0) {
+                const page = await channel.messages.fetch({
+                    limit: 100,
+                    ...(before ? { before } : {})
+                });
+                remainingPages--;
+                pages++;
+                scannedMessages += page?.size || 0;
+
+                if (!page?.size) {
+                    channelComplete = true;
+                    break;
+                }
 
                 for (const message of page.values()) {
                     if (message.author?.id !== interaction.client.user?.id || !message.embeds?.length) continue;
                     const draft = embedDraftFromPublishedMessage(message, guild.id);
                     imported.push({
-                        channelId: channel.id,
+                        channelId,
                         messageId: message.id,
                         title: draft.title || "Embed sin título · " + message.id.slice(-5),
                         draft,
@@ -269,41 +293,53 @@ async function backfillPublishedEmbedHistory(guild, interaction) {
                 }
 
                 const oldest = page.last();
-                if (!oldest?.id || page.size < 100) break;
-                before = oldest.id;
+                if (!oldest?.id || page.size < 100) {
+                    channelComplete = true;
+                    break;
+                }
+                before = String(oldest.id);
+                cursorByChannel[channelId] = before;
             }
-            scannedChannelIds.add(String(channel.id));
-            scannedChannels++;
+
+            if (channelComplete) {
+                scannedChannelIds.add(channelId);
+                delete cursorByChannel[channelId];
+                scannedChannels++;
+            }
         } catch (error) {
-            failures.push({ channelId: channel.id, reason: String(error.message || "error").slice(0, 160) });
-            console.warn("[MOLLY][EMBEDS] No se pudo importar el historial de #" + (channel.name || channel.id) + ":", error.message);
+            failures.push({ channelId, reason: String(error.message || "error").slice(0, 160) });
+            console.warn(
+                "[MOLLY][EMBEDS] No se pudo importar el historial de #" + (channel.name || channel.id) + ":",
+                error.message
+            );
         }
 
-        if (interaction.editReply && scannedChannels > 0 && scannedChannels % 4 === 0) {
+        if (remainingPages <= 0) break;
+        if (pages > 0 && pages % 5 === 0) {
             await interaction.editReply({
                 content: "Importando embeds anteriores: " + scannedMessages.toLocaleString("es-CO") +
-                    " mensajes revisados en " + scannedChannels + " canales. La biblioteca aparecerá al terminar.",
+                    " mensajes revisados. La importación continuará por lotes al volver a abrir el editor.",
                 embeds: [],
                 components: []
             }).catch(() => {});
         }
     }
 
-    const pendingChannels = channels.filter(channel =>
-        !scannedChannelIds.has(String(channel.id)) ||
-        failures.some(item => String(item.channelId) === String(channel.id))
-    ).length;
-    const complete = pendingChannels === 0 && inaccessibleChannels === 0 && failures.length === 0;
+    const pendingChannels = channels.filter(channel => !scannedChannelIds.has(String(channel.id))).length;
+    const complete = pendingChannels === 0 && inaccessibleIds.length === 0 && failures.length === 0;
     const migrationState = {
         scannedChannelIds: [...scannedChannelIds],
+        cursorByChannel,
         complete,
         scannedAt: Date.now(),
         scannedMessages: Number(migration.scannedMessages || 0) + scannedMessages,
         importedCount: Number(migration.importedCount || 0) + imported.length,
-        inaccessibleChannels,
+        inaccessibleChannelIds: inaccessibleIds,
         failedChannels: failures.map(item => item.channelId)
     };
 
+    // The full set of imported embeds and the progress cursor are persisted in
+    // one JSON document update, not one PostgreSQL call per message.
     if (!savePublishedEmbedsBatch(guild.id, imported, migrationState)) {
         throw new Error("No se pudo guardar la biblioteca de embeds importados.");
     }
@@ -314,7 +350,8 @@ async function backfillPublishedEmbedHistory(guild, interaction) {
         imported: imported.length,
         scannedMessages,
         pendingChannels,
-        inaccessibleChannels
+        inaccessibleChannels: inaccessibleIds.length,
+        pages
     };
 }
 
@@ -2217,50 +2254,6 @@ export async function handleButton(
         return true;
     }
 
-    if (interaction.isButton() && interaction.customId.startsWith("molly_embed_manage:")) {
-        const action = interaction.customId.split(":")[1];
-        const targetMessage = interaction.message;
-        if (!interaction.guild || !targetMessage) {
-            await interaction.reply({ content: "Esta acción solo está disponible en embeds publicados dentro de un servidor.", ephemeral: true });
-            return true;
-        }
-        if (!interaction.memberPermissions?.has("ManageMessages") && !interaction.memberPermissions?.has("Administrator")) {
-            await interaction.reply({ content: "Necesitas el permiso Administrar mensajes para modificar este embed.", ephemeral: true });
-            return true;
-        }
-        if (targetMessage.author?.id !== interaction.client.user?.id || !targetMessage.embeds?.length) {
-            await interaction.reply({ content: "Solo puedes administrar embeds publicados por Molly.", ephemeral: true });
-            return true;
-        }
-        if (action === "delete") {
-            await interaction.deferReply({ ephemeral: true });
-            try {
-                await targetMessage.delete();
-                removePublishedEmbed(interaction.guildId, targetMessage.id);
-                await flushEmbedStorage();
-                await interaction.editReply("Embed eliminado correctamente.");
-            } catch (error) {
-                console.error("[MOLLY][EMBED] No se pudo eliminar el embed:", error.message);
-                await interaction.editReply("No pude eliminar el embed. Comprueba que Molly todavía tenga acceso al mensaje.");
-            }
-            return true;
-        }
-        if (action !== "edit") {
-            await interaction.reply({ content: "La acción del embed no es válida.", ephemeral: true });
-            return true;
-        }
-
-        const draft = embedDraftFromPublishedMessage(targetMessage, interaction.guildId);
-        embedDrafts.set(interaction.user.id, draft);
-        await interaction.reply({
-            content: "Editor del embed publicado. Puedes cambiar sus campos y pulsar **Publicar cambios** para actualizar el mismo mensaje. Los botones de enlace existentes se conservarán.",
-            embeds: [buildDraftEmbed(draft)],
-            components: embedBuilderRows(interaction.user.id, draft.selectedField, draft),
-            ephemeral: true
-        });
-        return true;
-    }
-
     if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_embed_catalog:")) {
         const ownerId = interaction.customId.split(":")[1];
         if (interaction.user.id !== ownerId) {
@@ -2316,7 +2309,6 @@ export async function handleButton(
         loadedDraft.catalogPage = Number(current.catalogPage || 0);
         loadedDraft.eventPrefix = current.eventPrefix || null;
         embedDrafts.set(ownerId, loadedDraft);
-        savePublishedEmbed(interaction.guildId, message.channelId, message.id, loadedDraft);
         await interaction.update({
             content: "Embed **" + String(loadedDraft.title || record.title || "sin título").slice(0, 100) +
                 "** cargado desde la biblioteca. Esta es la publicación original; puedes cambiar solo los campos necesarios y actualizarla sin crear otra.",
@@ -2493,7 +2485,7 @@ export async function handleButton(
             return true;
         }
 
-        const allowed = ["title", "description", "color", "author", "authorIcon", "authorUrl", "thumbnail", "image", "footer", "footerIcon"];
+        const allowed = ["title", "description", "url", "color", "author", "authorIcon", "authorUrl", "thumbnail", "image", "footer", "footerIcon"];
         if (!allowed.includes(selected)) {
             await interaction.reply({ content: "Ese campo no está disponible.", ephemeral: true });
             return true;
