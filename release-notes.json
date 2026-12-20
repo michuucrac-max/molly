@@ -1,4 +1,8 @@
 {
+  "0.44.22": {
+    "title": "Biblioteca de embeds: paginación e importación histórica corregidas",
+    "description": "• Los botones Anterior y Siguiente tienen identificadores independientes incluso cuando la biblioteca solo contiene una página; el panel ya no es rechazado por Discord.\\n• Se corrige el filtro de IDs de servidores que impedía iniciar la recuperación histórica y descartaba todos los servidores en caché.\\n• La migración vuelve a ejecutarse en segundo plano tras cargar PostgreSQL y conserva las escrituras agrupadas y los filtros de avisos automáticos.\\n• Se añaden validaciones para detectar ambas regresiones."
+  },
   "0.44.21": {
     "title": "Acceso directo al editor de embeds restaurado",
     "description": "• /embed se procesa antes del filtro general de comandos desactivados por servidor, para que el acceso administrativo no dependa de una preferencia del dashboard.\\n• La comprobación admite Administrar mensajes, Administrador y propietario del servidor.\\n• Los errores al aplazar o renderizar el editor se registran y devuelven una respuesta controlada.\\n• La migración histórica sigue ejecutándose en segundo plano al iniciar Molly; el editor abre sin esperarla."
