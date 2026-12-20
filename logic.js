@@ -441,13 +441,44 @@ function embedBuilderRows(userId, selectedField = "title", draft = {}) {
         ["footer", "Pie de página", "Texto inferior del embed"],
         ["footerIcon", "Icono del pie", "URL HTTPS opcional"],
         ["action:add_button", "Agregar botón", "Añade un botón con un enlace HTTPS"],
-        ["action:save_template", "Guardar plantilla", "Guarda este diseño en la biblioteca del servidor"],
-        ["action:load_template", "Cargar plantilla", "Abre las plantillas guardadas del servidor"],
-        ["action:edit_existing", "Editar embed existente", "Abre una publicación de Molly por su ID"],
-        ["action:delete_existing", "Eliminar embed existente", "Elimina una publicación de Molly por su ID"]
+        ["action:save_template", "Guardar plantilla", "Guarda este diseño como plantilla"],
+        ["action:load_template", "Cargar plantilla", "Abre las plantillas guardadas"],
+        ["action:delete_selected", "Eliminar embed seleccionado", "Previsualiza y confirma la eliminación"]
     ];
 
+    const published = getPublishedEmbeds(draft.guildId || "");
+    const pageSize = 24;
+    const pageCount = Math.max(1, Math.ceil(published.length / pageSize));
+    const page = Math.max(0, Math.min(pageCount - 1, Number(draft.catalogPage) || 0));
+    const catalogOptions = [];
+    if (page === 0) {
+        catalogOptions.push({
+            label: "Crear nuevo embed",
+            value: "__new__",
+            description: "Comenzar un diseño desde cero",
+            default: !draft.editMessageId
+        });
+    }
+    for (const record of published.slice(page * pageSize, (page + 1) * pageSize)) {
+        const messageId = String(record.messageId || "");
+        const title = String(record.title || "Embed sin título · " + messageId.slice(-5)).slice(0, 100);
+        catalogOptions.push({
+            label: title || "Embed sin título",
+            value: messageId,
+            description: ("Canal " + String(record.channelId || "").slice(-5) + " · mensaje " + messageId.slice(-5)).slice(0, 100),
+            default: messageId === String(draft.editMessageId || "")
+        });
+    }
+
     return [
+        new ActionRowBuilder().addComponents(
+            new StringSelectMenuBuilder()
+                .setCustomId("molly_embed_catalog:" + userId)
+                .setPlaceholder(draft.editMessageId
+                    ? "Seleccionado: " + String(draft.title || "Embed sin título").slice(0, 70)
+                    : "Selecciona un embed por su título")
+                .addOptions(catalogOptions)
+        ),
         new ActionRowBuilder().addComponents(
             new StringSelectMenuBuilder()
                 .setCustomId("molly_embed_field:" + userId)
@@ -457,15 +488,21 @@ function embedBuilderRows(userId, selectedField = "title", draft = {}) {
                 })))
         ),
         new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setCustomId("molly_embed:" + userId + ":preview").setLabel("Vista previa").setStyle(ButtonStyle.Secondary),
-            new ButtonBuilder().setCustomId("molly_embed:" + userId + ":publish").setLabel(draft?.editMessageId ? "Publicar cambios" : "Publicar embed").setStyle(ButtonStyle.Success)
+            new ButtonBuilder().setCustomId("molly_embed_page:" + userId + ":" + Math.max(0, page - 1))
+                .setLabel("Anterior").setStyle(ButtonStyle.Secondary).setDisabled(page === 0),
+            new ButtonBuilder().setCustomId("molly_embed:" + userId + ":preview")
+                .setLabel("Vista previa").setStyle(ButtonStyle.Secondary),
+            new ButtonBuilder().setCustomId("molly_embed:" + userId + ":publish")
+                .setLabel(draft?.mode === "edit" || draft?.editMessageId ? "Publicar cambios" : "Publicar embed")
+                .setStyle(ButtonStyle.Success),
+            new ButtonBuilder().setCustomId("molly_embed_page:" + userId + ":" + Math.min(pageCount - 1, page + 1))
+                .setLabel("Siguiente").setStyle(ButtonStyle.Secondary).setDisabled(page >= pageCount - 1)
         ),
         new ActionRowBuilder().addComponents(
             new ButtonBuilder().setCustomId("molly_dashboard_return:tools:welcome").setLabel("Volver a Herramientas").setStyle(ButtonStyle.Secondary)
         )
     ];
 }
-
 
 function embedDeleteConfirmationRows(userId) {
     return [new ActionRowBuilder().addComponents(
