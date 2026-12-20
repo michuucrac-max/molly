@@ -1,8 +1,8 @@
 # Molly
 
-**Versión actual: 0.44.22**
+**Versión actual: 0.44.23**
 
-**Novedades 0.44.22:** Se corrige la duplicación de identificadores en los botones de paginación de /embed y el filtro que descartaba todos los servidores de la recuperación histórica. La importación vuelve a ejecutarse al iniciar, después de cargar PostgreSQL, mientras el editor abre sin esperarla.
+**Novedades 0.44.23:** /invites incorpora seguimiento real, un aviso predeterminado en texto normal, contador acumulado por invitador y placeholders propios. También se habilitan /invites panel, /invites configure y /invites status.
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz, las descripciones, las opciones visibles y la documentación están en español. Los identificadores de todos los comandos y subcomandos se mantienen en inglés. Los comandos personales están disponibles con el prefijo configurable del servidor (por defecto `m;`), con `molly <comando>` o mencionando al bot; Las interacciones se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con `/tts info`, `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`, o con `m;tts` y sus subcomandos. Se conservan los comandos con prefijo como compatibilidad. Se conservan alias anteriores en español para mantener compatibilidad, pero los nombres principales documentados son los ingleses.
 
@@ -66,7 +66,8 @@ No hace falta memorizar un comando diferente para cada ajuste. Las funciones de 
 - `/rankup`: activa, pausa o consulta el sistema de experiencia del servidor.
 - `/register` y `/bump`: registran la comunidad o aumentan su visibilidad en Molly Servers; son acciones distintas.
 - `/bump-reminder`: consulta cuándo corresponde el siguiente recordatorio.
-- `/invites configure` y `/invites status`: configuran el seguimiento y consultan sus estadísticas.
+- `/invites panel` y `/invites configure`: permiten elegir el canal, editar el mensaje normal y activar el seguimiento.
+- `/invites status`: consulta el total acumulado y los invitadores con más entradas.
 - `/community test`: publica una prueba de un evento comunitario.
 
 Los identificadores de comandos y subcomandos están en inglés. Las descripciones, los paneles y las respuestas visibles de Molly se muestran en español.
@@ -104,6 +105,8 @@ Los roles de CAPTCHA permanecen dentro del propio módulo de Seguridad; no se mu
 ## Comunidad, herramientas y soporte
 
 La sección **Comunidad** reúne bienvenida pública o privada, despedida, anuncios de boost (con un rol personalizable que se asigna a quien impulsa el servidor), registros, sorteos, alianzas, invitaciones y formularios. Los accesos directos `/setwelcome`, `/setbye` y `/setboost` abren respectivamente la bienvenida, despedida y configuración de boost sin recorrer el menú de categorías. El selector de categorías del dashboard permite entrar y volver entre Comunidad, Seguridad, Roles, XP, Herramientas, Tickets, Servidor y Economía. `/apply` conserva su panel independiente para administrar varios formularios de un servidor. Los comandos Slash frecuentes, como `/embed`, `/apply`, `/roles`, `/security`, `/automod`, `/giveaway`, `/counter` y `/counting`, siguen siendo comandos independientes. El selector de categorías incluye tres páginas de administración de comandos: frecuentes, utilidades y economía. Cada entrada muestra sus usos en el servidor y globales y permite activar o desactivar su uso en ese servidor.
+
+En **Invitaciones**, `/invites panel` o `/invites configure` abre el editor del seguimiento. Elige el canal, revisa o modifica el texto normal y activa el botón de seguimiento. Molly necesita el permiso **Gestionar servidor** para consultar los enlaces de invitación, además de **Ver canal** y **Enviar mensajes** en el canal elegido. El mensaje predeterminado es: `{member} entró al servidor gracias a la invitación de {inviter}. {inviter} ha invitado a {inviteCount} personas en total.` Los contadores se conservan por servidor; al inicializarse, Molly incorpora los usos que Discord todavía muestra para enlaces activos. Los enlaces eliminados antes de que Molly pudiera registrar sus usos no pueden recuperarse. `/invites status` muestra el total y el ranking de invitadores. Placeholders disponibles: `{inviter}`, `{inviterName}`, `{inviterUsername}`, `{inviterTag}`, `{inviterId}`, `{inviteCode}`, `{inviteUrl}`, `{inviteLink}` y `{inviteCount}` (también `{invitesCount}`, `{inviterInviteCount}` y `{inviteUses}`).
 
 En **Herramientas**, `/embed` abre el creador privado. La barra superior lista los embeds publicados por su título y permite seleccionarlos; también incluye la opción de crear uno nuevo. Al elegir una publicación se recupera el mensaje original. El menú secundario permite editar campos, agregar botones, cargar o guardar plantillas y eliminar el embed seleccionado. Las publicaciones se guardan en una biblioteca por servidor. Al abrir el editor por primera vez, Molly importa el historial de embeds antiguos que puede leer y guarda los resultados en bloque. Los embeds publicados solo muestran los botones de enlace configurados; no incluyen controles administrativos.
 
