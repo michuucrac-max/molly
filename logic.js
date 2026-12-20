@@ -318,60 +318,6 @@ async function backfillPublishedEmbedHistory(guild, interaction) {
     };
 }
 
-async function findManagedEmbedMessage(interaction, rawInput) {
-    const guild = interaction.guild;
-    if (!guild) return null;
-    const input = String(rawInput || "").trim();
-    const linkMatch = input.match(/discord(?:app)?\.com\/channels\/(\d{17,20})\/(\d{17,20})\/(\d{17,20})/i);
-    const pairMatch = input.match(/^(\d{17,20})\s+(\d{17,20})$/);
-    let channelId = "";
-    let messageId = "";
-    if (linkMatch) {
-        if (linkMatch[1] !== guild.id) return null;
-        channelId = linkMatch[2];
-        messageId = linkMatch[3];
-    } else if (pairMatch) {
-        channelId = pairMatch[1];
-        messageId = pairMatch[2];
-    } else if (/^\d{17,20}$/.test(input)) {
-        messageId = input;
-    } else {
-        return null;
-    }
-
-    const known = getPublishedEmbed(guild.id, messageId);
-    const candidateChannelIds = [...new Set([channelId, known?.channelId].filter(Boolean))];
-    for (const candidateId of candidateChannelIds) {
-        const channel = await guild.channels.fetch(candidateId).catch(() => null);
-        if (!channel || String(channel.guildId || channel.guild?.id || "") !== String(guild.id) || typeof channel.messages?.fetch !== "function") continue;
-        const message = await channel.messages.fetch(messageId).catch(() => null);
-        if (message?.author?.id === interaction.client.user?.id && message.embeds?.length) {
-            savePublishedEmbed(guild.id, channel.id, message.id);
-            return message;
-        }
-    }
-
-    // Compatibility for pre-registry publications: search text-based channels by ID.
-    if (!channelId && !known?.channelId) {
-        const fetchedChannels = await guild.channels.fetch().catch(() => guild.channels.cache);
-        const channels = [...(fetchedChannels?.values?.() || guild.channels.cache.values())]
-            .filter(channel => String(channel.guildId || channel.guild?.id || "") === String(guild.id) &&
-                channel.isTextBased?.() && typeof channel.messages?.fetch === "function")
-            .slice(0, 200);
-        for (let offset = 0; offset < channels.length; offset += 4) {
-            const batch = channels.slice(offset, offset + 4);
-            const messages = await Promise.all(batch.map(channel => channel.messages.fetch(messageId).catch(() => null)));
-            const index = messages.findIndex(message => message?.author?.id === interaction.client.user?.id && message.embeds?.length);
-            if (index >= 0) {
-                const found = messages[index];
-                savePublishedEmbed(guild.id, batch[index].id, found.id);
-                return found;
-            }
-        }
-    }
-    return null;
-}
-
 async function canManagePublishedEmbed(interaction, targetMessage) {
     const channel = targetMessage.channel;
     const guild = interaction.guild;
