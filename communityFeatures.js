@@ -3616,6 +3616,7 @@ function makeInviteSnapshotRecord(invite) {
   const inviter = invite?.inviter || null;
   return {
     uses: Math.max(0, Number(invite?.uses) || 0),
+    maxUses: Math.max(0, Number(invite?.maxUses) || 0),
     inviterId: String(inviter?.id || invite?.inviterId || ""),
     inviterName: String(inviter?.globalName || inviter?.username || ""),
     inviterUsername: String(inviter?.username || ""),
@@ -3948,18 +3949,37 @@ export function startCommunityFeatures(client) {
   inviteDeleteHandler = invite => {
     if (!invite?.guild || !invite.code) return;
     const guildState = getGuildState(invite.guild.id);
-    const record = makeInviteSnapshotRecord(invite);
-    const previousUses = inviteSnapshotUses(guildState.inviteUseCounts[invite.code]);
+    const previous = guildState.inviteUseCounts[invite.code] || {};
+    const incoming = makeInviteSnapshotRecord(invite);
+    // INVITE_DELETE gateway payloads can omit inviter, uses and maxUses.
+    // Preserve the last complete snapshot when Discord sends a partial object.
+    const record = {
+      ...previous,
+      ...incoming,
+      uses: invite.uses == null ? inviteSnapshotUses(previous) : incoming.uses,
+      maxUses: invite.maxUses == null ? Math.max(0, Number(previous.maxUses) || 0) : incoming.maxUses,
+      inviterId: incoming.inviterId || String(previous.inviterId || ""),
+      inviterName: incoming.inviterName || String(previous.inviterName || ""),
+      inviterUsername: incoming.inviterUsername || String(previous.inviterUsername || ""),
+      inviterTag: incoming.inviterTag || String(previous.inviterTag || ""),
+      url: incoming.url || String(previous.url || "")
+    };
+    const previousUses = inviteSnapshotUses(previous);
+    const actualDelta = Math.max(0, record.uses - previousUses);
+    // A max-use invite is deleted as soon as its final use is consumed. When
+    // Discord omits its updated uses, infer one credit from the last snapshot.
+    const finalUseReachedLimit = Number(record.maxUses) > 0 &&
+      previousUses + 1 >= Number(record.maxUses);
     const finalDelta = guildState.inviteTrackingInitialized === true
-      ? Math.max(0, record.uses - previousUses)
+      ? Math.max(actualDelta, finalUseReachedLimit ? 1 : 0)
       : 0;
     if (finalDelta > 0 && record.inviterId) {
       const queue = pendingInviteCredits.get(invite.guild.id) || [];
-      queue.push({ ...record, code: invite.code, remaining: finalDelta, expiresAt: Date.now() + 60_000 });
+      queue.push({ ...record, code: invite.code, remaining: finalDelta, expiresAt: Date.now() + 15_000 });
       pendingInviteCredits.set(invite.guild.id, queue);
     }
-    // Keep the final snapshot: a one-use invite can disappear from Discord
-    // immediately after being consumed, before the member-join handler fetches it.
+    // Keep metadata even after deletion so a nearby member-add event can
+    // still identify a consumed invite that disappeared at its use limit.
     guildState.inviteUseCounts[invite.code] = record;
     saveState();
   };
