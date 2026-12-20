@@ -238,17 +238,26 @@ function getHistoricalEmbedExclusionReason(message) {
     }
     const searchable = textParts.filter(Boolean).join("\n").normalize("NFKC").toLowerCase();
 
-    const bumpPattern = /\b(?:bump(?:ed|ing|s)?|disboard)\b|\b(?:subir|sube|subido|promocionar|promociona|promocionado)\s+(?:el\s+)?(?:servidor|server)\b|\b(?:recordatorio|reminder)\s+(?:de\s+)?(?:bump|subir)\b/i;
-    if (bumpPattern.test(searchable)) return "bump";
-
-    const afkPattern = /\bafk\b|away\s+from\s+keyboard|\b(?:ausente|ausencia)\b|\bse\s+ausent[oó]\b|\best[aá]\s+ausente\b/i;
-    if (afkPattern.test(searchable)) return "afk";
-
+    const rules = [
+        ["bump", /\b(?:bump(?:ed|ing|s)?|disboard)\b|\b(?:subir|sube|subido|promocionar|promociona|promocionado)\s+(?:el\s+)?(?:servidor|server)\b|\b(?:recordatorio|reminder)\s+(?:de\s+)?(?:bump|subir)\b/i],
+        ["afk", /\bafk\b|away\s+from\s+keyboard|\b(?:ausente|ausencia)\b|\bse\s+ausent[oó]\b|\best[aá]\s+ausente\b/i],
+        ["welcome", /\bwelcome\b|\bwelcoming\b|\bbienvenid[oa]s?\b|\bse\s+ha\s+unido\b|\bha\s+entrado\s+al\s+servidor\b|\bnew\s+member\b|\bmember\s+joined\b|\bjoined\s+the\s+server\b|ようこそ|欢迎/i],
+        ["farewell", /\bgoodbye\b|\bfarewell\b|\bdespedid[oa]s?\b|\bhasta\s+pronto\b|\bse\s+ha\s+marchado\b|\bdej[oó]\s+el\s+servidor\b|\bleft\s+the\s+server\b|\bmember\s+left\b/i],
+        ["boost", /\bboost(?:ed|ing|s)?\b|\bnitro\b|\bimpulso(?:s)?\b|\bmejor[oó]\s+el\s+servidor\b|\bserver\s+boost\b/i],
+        ["invite", /\bjoined\s+using\s+(?:an?\s+)?invite\b|\binvitad[oa]\s+por\b|\binvit[oó]\s+a\b|\binvitaci[oó]n\s+(?:utilizada|usada|de\s+entrada)\b|\binviter\b/i],
+        ["moderation", /\bmoderation\s+(?:log|case)\b|\bregistro\s+de\s+moderaci[oó]n\b|\bcaso\s+#?\d+\b|\b(?:advertencia|amonestaci[oó]n|baneado|expulsad[oa]|timeout\s+aplicado|member\s+banned|member\s+kicked|user\s+warned)\b/i],
+        ["ticket", /\b(?:ticket\s+(?:opened|closed|created|resolved)|(?:ticket|canal\s+de\s+soporte)\s+(?:abierto|cerrado|creado|resuelto))\b/i],
+        ["verification", /\b(?:captcha|verification\s+(?:required|complete|completed)|verificaci[oó]n\s+(?:requerida|completada)|verify\s+yourself)\b/i],
+        ["giveaway", /\b(?:giveaway|sorteo|ganador(?:es)?\s+del\s+sorteo|giveaway\s+winner)\b/i]
+    ];
+    for (const [reason, pattern] of rules) {
+        if (pattern.test(searchable)) return reason;
+    }
     return null;
 }
 
 async function backfillPublishedEmbedHistory(guild, interaction) {
-    const SEARCH_STRATEGY = "author-embed-search-v1";
+    const SEARCH_STRATEGY = "author-embed-search-filtered-v2";
     const migration = getPublishedEmbedMigration(guild.id) || {};
     if (migration.strategy === SEARCH_STRATEGY && migration.attempted === true) {
         return {
@@ -270,8 +279,8 @@ async function backfillPublishedEmbedHistory(guild, interaction) {
     }
 
     const imported = [];
-    let excludedBumpCount = 0;
-    let excludedAfkCount = 0;
+    const excludedCounts = {};
+    const excludedMessageIds = [];
     const seenMessageIds = new Set();
     let scannedMessages = 0;
     let pages = 0;
@@ -328,12 +337,9 @@ async function backfillPublishedEmbedHistory(guild, interaction) {
                 seenMessageIds.add(messageId);
 
                 const exclusionReason = getHistoricalEmbedExclusionReason(message);
-                if (exclusionReason === "bump") {
-                    excludedBumpCount++;
-                    continue;
-                }
-                if (exclusionReason === "afk") {
-                    excludedAfkCount++;
+                if (exclusionReason) {
+                    excludedCounts[exclusionReason] = (excludedCounts[exclusionReason] || 0) + 1;
+                    excludedMessageIds.push(messageId);
                     continue;
                 }
 
@@ -384,15 +390,20 @@ async function backfillPublishedEmbedHistory(guild, interaction) {
         complete,
         scannedMessages: Number(migration.scannedMessages || 0) + scannedMessages,
         importedCount: Number(migration.importedCount || 0) + imported.length,
-        excludedBumpCount: Number(migration.excludedBumpCount || 0) + excludedBumpCount,
-        excludedAfkCount: Number(migration.excludedAfkCount || 0) + excludedAfkCount,
+        excludedCounts: {
+            ...(migration.excludedCounts || {}),
+            ...Object.fromEntries(Object.entries(excludedCounts).map(([key, value]) => [
+                key,
+                Number(migration.excludedCounts?.[key] || 0) + value
+            ]))
+        },
         searchPages: Number(migration.searchPages || 0) + pages,
         failedReason: failure,
         truncated,
         scannedChannelIds: Array.isArray(migration.scannedChannelIds) ? migration.scannedChannelIds : []
     };
 
-    if (!savePublishedEmbedsBatch(guild.id, imported, migrationState)) {
+    if (!savePublishedEmbedsBatch(guild.id, imported, migrationState, excludedMessageIds)) {
         throw new Error("No se pudo guardar la biblioteca de embeds importados.");
     }
     await flushEmbedStorage();
@@ -401,8 +412,7 @@ async function backfillPublishedEmbedHistory(guild, interaction) {
         complete,
         attempted: true,
         imported: imported.length,
-        excludedBumpCount,
-        excludedAfkCount,
+        excludedCounts,
         scannedMessages,
         pendingChannels: 0,
         pages,
