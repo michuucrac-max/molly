@@ -996,6 +996,27 @@ client.on(
             }
         };
 
+        // /embed es un acceso directo administrativo independiente:
+        // no debe depender del interruptor por servidor del dashboard.
+        if (interaction.isChatInputCommand() && interaction.commandName === "embed") {
+            try {
+                await openEmbedBuilderFromDashboard(interaction);
+            } catch (error) {
+                console.error("[MOLLY][EMBEDS] No se pudo abrir /embed:", error);
+                const payload = {
+                    content: "No se pudo abrir el editor de embeds. El error quedó registrado para diagnóstico.",
+                    embeds: [],
+                    components: []
+                };
+                if (interaction.deferred || interaction.replied) {
+                    await interaction.editReply(payload).catch(() => {});
+                } else {
+                    await interaction.reply({ ...payload, ephemeral: true }).catch(() => {});
+                }
+            }
+            return;
+        }
+
         if (interaction.isChatInputCommand() && interaction.guildId &&
             !["dashboard","help","ping","invite"].includes(interaction.commandName) &&
             !GLOBAL_INTERACTION_COMMAND_NAMES.has(interaction.commandName) &&
@@ -1005,12 +1026,6 @@ client.on(
         }
         if (interaction.isChatInputCommand() && interaction.guild) {
             try { recordEngagement(interaction.guild.id, interaction.user.id, "command"); } catch {}
-        }
-
-        // /embed siempre abre el editor canónico sin parámetros ni rutas intermedias.
-        if (interaction.isChatInputCommand() && interaction.commandName === "embed") {
-            await openEmbedBuilderFromDashboard(interaction);
-            return;
         }
 
         const customId = String(interaction.customId || "");
