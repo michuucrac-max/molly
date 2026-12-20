@@ -227,10 +227,20 @@ async function backfillPublishedEmbedHistory(guild, interaction) {
         return { complete: true, imported: 0, scannedMessages: 0, pendingChannels: 0, pages: 0 };
     }
 
+    if (!guild?.id) throw new Error("No se pudo identificar el servidor para importar los embeds.");
+    const botUserId = guild.client?.user?.id || interaction?.client?.user?.id;
+    if (!botUserId) throw new Error("No se pudo identificar la cuenta de Molly para importar los embeds.");
+
     const fetched = await guild.channels.fetch().catch(() => null);
-    const channels = [...(fetched?.values?.() || guild.channels.cache.values())]
-        .filter(channel => String(channel.guildId || channel.guild?.id || "") === String(guild.id) &&
-            channel.isTextBased?.() && typeof channel.messages?.fetch === "function");
+    const cachedChannels = guild.channels?.cache?.values?.() || [];
+    const channelCandidates = [...(fetched?.values?.() || cachedChannels)];
+    // Algunas respuestas/cache parciales pueden contener entradas nulas.
+    // Descártarlas antes de leer guildId o cualquier otra propiedad del canal.
+    const channels = channelCandidates.filter(channel =>
+        channel && typeof channel === "object" &&
+        String(channel.guildId || channel.guild?.id || "") === String(guild.id) &&
+        channel.isTextBased?.() && typeof channel.messages?.fetch === "function"
+    );
     const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
     if (!botMember) {
         return { complete: false, imported: 0, scannedMessages: 0, pendingChannels: channels.length, pages: 0 };
@@ -279,7 +289,7 @@ async function backfillPublishedEmbedHistory(guild, interaction) {
                 }
 
                 for (const message of page.values()) {
-                    if (message.author?.id !== interaction.client.user?.id || !message.embeds?.length) continue;
+                    if (!message || message.author?.id !== botUserId || !message.embeds?.length) continue;
                     const draft = embedDraftFromPublishedMessage(message, guild.id);
                     imported.push({
                         channelId,
@@ -316,16 +326,18 @@ async function backfillPublishedEmbedHistory(guild, interaction) {
 
         if (remainingPages <= 0) break;
         if (pages > 0 && pages % 5 === 0) {
-            await interaction.editReply({
-                content: "Importando embeds anteriores: " + scannedMessages.toLocaleString("es-CO") +
-                    " mensajes revisados. La importación continuará por lotes al volver a abrir el editor.",
-                embeds: [],
-                components: []
-            }).catch(() => {});
+            if (typeof interaction?.editReply === "function") {
+                await interaction.editReply({
+                    content: "Importando embeds anteriores: " + scannedMessages.toLocaleString("es-CO") +
+                        " mensajes revisados. La importación continuará por lotes al volver a abrir el editor.",
+                    embeds: [],
+                    components: []
+                }).catch(() => {});
+            }
         }
     }
 
-    const pendingChannels = channels.filter(channel => !scannedChannelIds.has(String(channel.id))).length;
+    const pendingChannels = channels.filter(channel => channel && !scannedChannelIds.has(String(channel.id))).length;
     const complete = pendingChannels === 0 && inaccessibleIds.length === 0 && failures.length === 0;
     const migrationState = {
         scannedChannelIds: [...scannedChannelIds],
