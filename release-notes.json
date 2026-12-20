@@ -1,4 +1,8 @@
 {
+  "0.44.13": {
+    "title": "Biblioteca de embeds por título",
+    "description": "• Las publicaciones creadas por Molly se guardan en la biblioteca del servidor con su título, contenido editable y referencia al mensaje original.\\n• /embed incorpora una barra para seleccionar directamente una publicación por su título, además de la opción de crear un embed nuevo; ya no solicita IDs de mensajes.\\n• La primera apertura revisa el historial de los canales accesibles e importa publicaciones anteriores a esta versión. Los canales sin permisos quedan pendientes para un nuevo intento.\\n• La importación agrupa los registros y el progreso en una sola escritura de la biblioteca; PostgreSQL conserva su cola de escrituras JSON coalescidas."
+  },
   "0.44.12": {
     "title": "Edición segura de embeds existentes",
     "description": "• El editor recupera el contenido actual del mensaje y muestra su vista previa antes de realizar cambios.\\n• La edición conserva la referencia al canal y al mensaje original; si esa referencia no está disponible, Molly no crea accidentalmente una publicación nueva.\\n• Puedes modificar campos individuales sin volver a completar el embed, y se conserva el enlace del título.\\n• La eliminación muestra primero el embed encontrado y solo lo borra después de confirmar."
