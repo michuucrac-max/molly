@@ -1123,5 +1123,9 @@
   "0.44.38": {
     "title": "Prefijos e invocaciones de Bixie actualizados",
     "description": "• El prefijo predeterminado pasa de `m;` a `b;`; `b!` también se reconoce como prefijo alternativo.\n• Los comandos de texto también admiten las invocaciones `bix` y `bixie`, además de la mención directa del bot.\n• La forma anterior `m;` se retira como invocación global y los servidores que la tenían guardada se migran a `b;`.\n• La ayuda, la documentación y los ejemplos se actualizan con las nuevas formas de uso."
+  },
+  "0.44.41": {
+    "title": "Bixie: comandos renovados y portal actualizado",
+    "description": "• Se completa el registro de los comandos de perfil y personalización con nombres de Bixie.\n• Las descripciones Slash y las opciones de comunidad usan textos claros y naturales en español.\n• Se corrigen las comprobaciones de regresión del estado /help y de las autorreacciones a mensajes de bots.\n• Se actualiza la versión de caché de las páginas principales para solicitar los recursos actuales."
   }
 }
