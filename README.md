@@ -1,8 +1,8 @@
 # Molly
 
-**Versión actual: 0.44.23**
+**Versión actual: 0.44.24**
 
-**Novedades 0.44.23:** /invites incorpora seguimiento real, un aviso predeterminado en texto normal, contador acumulado por invitador y placeholders propios. También se habilitan /invites panel, /invites configure y /invites status.
+**Novedades 0.44.24:** se recupera el editor de identidad de Molly por servidor: apodo, avatar, banner y biografía, disponible desde `/botprofile`, el dashboard de Discord y el dashboard web.\n\n**Novedades 0.44.23:** /invites incorpora seguimiento real, un aviso predeterminado en texto normal, contador acumulado por invitador y placeholders propios. También se habilitan /invites panel, /invites configure y /invites status.
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz, las descripciones, las opciones visibles y la documentación están en español. Los identificadores de todos los comandos y subcomandos se mantienen en inglés. Los comandos personales están disponibles con el prefijo configurable del servidor (por defecto `m;`), con `molly <comando>` o mencionando al bot; Las interacciones se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con `/tts info`, `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`, o con `m;tts` y sus subcomandos. Se conservan los comandos con prefijo como compatibilidad. Se conservan alias anteriores en español para mantener compatibilidad, pero los nombres principales documentados son los ingleses.
 
@@ -11,7 +11,7 @@ Molly es un bot de Discord con herramientas de comunidad, seguridad y moderació
 
 Los comandos de configuración agrupados abren paneles privados dentro de Discord. El punto de entrada general es `/dashboard`; cada categoría conserva sus controles específicos y sus rutas de navegación. Los módulos de formularios, tickets, seguridad, moderación, roles, comunidad, niveles, herramientas y economía mantienen sus propios controladores y almacenamiento. Los accesos rápidos que sirven para acciones frecuentes siguen siendo comandos independientes.
 
-El dashboard web (`/dashboard`) utiliza OAuth2 de Discord. Después de iniciar sesión, selecciona un servidor que administres y en el que Molly esté instalada. Desde allí puedes consultar el resumen y configurar eventos, embeds, botones, formularios, tickets, moderación, CAPTCHA, Honeypot, roles por actividad, autorreacciones, alianzas y la ficha pública del servidor. Los formularios pueden publicarse para Discord, la web o ambos canales de respuesta.
+El dashboard web (`/dashboard`) utiliza OAuth2 de Discord. Después de iniciar sesión, selecciona un servidor que administres y en el que Molly esté instalada. Desde allí puedes consultar el resumen y configurar eventos, embeds, botones, formularios, tickets, moderación, CAPTCHA, Honeypot, roles por actividad, autorreacciones, alianzas y la ficha pública del servidor. Los formularios pueden publicarse para Discord, la web o ambos canales de respuesta. También encontrarás **Perfil de Molly**, separado de la ficha pública de Molly Servers, para cambiar el apodo del bot, su avatar, banner y biografía dentro del servidor seleccionado.
 
 Las operaciones de escritura requieren una sesión válida y token CSRF. El servidor comprueba de nuevo que la cuenta autenticada siga siendo miembro y conserve permisos de administración compatibles; los roles y canales se validan dentro del servidor seleccionado. La web muestra el error de la API cuando una acción no puede completarse, en lugar de ocultarlo con un mensaje genérico.
 
@@ -41,7 +41,7 @@ El punto de entrada para la configuración administrativa es **`/dashboard`**. A
 
 No hace falta memorizar un comando diferente para cada ajuste. Las funciones de configuración se administran desde el dashboard; los comandos independientes se conservan para acciones frecuentes, tareas directas y funciones que los miembros utilizan sin administrar el servidor.
 
-**Comandos directos de administración y herramientas**
+**Perfil de Molly por servidor**\n\n- `/botprofile panel`: abre el editor privado de la identidad de Molly en el servidor actual. Desde allí puedes cambiar el apodo y la biografía; también enlaza al dashboard web para cargar avatar y banner.\n- `/botprofile edit`: cambia el apodo (`nickname`), la biografía (`bio`) o adjunta un avatar y/o banner (`avatar`, `banner`).\n- `/botprofile reset`: restaura el nombre, avatar y banner globales de Molly y elimina la biografía local de ese servidor. Requiere Gestionar servidor.\n\n**Comandos directos de administración y herramientas**
 
 - `/dashboard`: abre el centro de configuración del servidor.
 - `/security`: abre directamente **Seguridad**, con CAPTCHA, Honeypot, AutoMod y el centro de protección.
