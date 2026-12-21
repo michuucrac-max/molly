@@ -131,7 +131,11 @@ function buildBirthdayEmbed(guild, channel, member, record, date, template) {
   if (description) embed.setDescription(description);
   if (author) embed.setAuthor({ name: author });
   if (footer) embed.setFooter({ text: footer });
-  if (template.thumbnail) embed.setThumbnail(template.thumbnail);
+  if (template.thumbnail) {
+    const avatarUrl = member?.user?.displayAvatarURL?.({ extension: "png", size: 512 }) || "";
+    const thumbnailUrl = String(template.thumbnail).replace(/\{user\}/gi, avatarUrl);
+    if (thumbnailUrl) embed.setThumbnail(thumbnailUrl);
+  }
   if (template.image) embed.setImage(template.image);
   return embed;
 }
@@ -333,8 +337,8 @@ export async function handleBirthdayInteraction(interaction) {
           await replyBirthdayPanelError(interaction, "El color debe ser hexadecimal de seis caracteres, por ejemplo **#E8A8D8**.");
           return true;
         }
-        if (["image","thumbnail"].includes(key) && clean.toLowerCase() !== "limpiar" && !validHttps(clean)) {
-          await replyBirthdayPanelError(interaction, "Las imágenes deben usar enlaces HTTPS válidos. Escribe **limpiar** para quitar una imagen.");
+        if (key === "image" && clean.toLowerCase() !== "limpiar" && !validHttps(clean)) {
+          await replyBirthdayPanelError(interaction, "La imagen principal debe usar un enlace HTTPS válido. Escribe **limpiar** para quitarla.");
           return true;
         }
         config.template ||= {};
@@ -389,7 +393,7 @@ export async function handleBirthdayInteraction(interaction) {
       const template = templateFor(config);
       await interaction.showModal(birthdayModal("molly_birthday_modal:images:" + guildId + ":" + ownerId, "Imágenes de cumpleaños", [
         { id: "image", label: "Imagen principal (HTTPS)", value: template.image, max: 500, placeholder: "https://... o limpiar" },
-        { id: "thumbnail", label: "Miniatura (HTTPS)", value: template.thumbnail, max: 500, placeholder: "https://... o limpiar" }
+        { id: "thumbnail", label: "Miniatura (HTTPS o {user})", value: template.thumbnail, max: 500, placeholder: "https://..., {user} o limpiar" }
       ]));
       return true;
     }
