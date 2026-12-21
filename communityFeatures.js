@@ -3132,15 +3132,13 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       );
       const editRow=new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId("molly_dash_edit_message:rankup")
-          .setLabel("Editar texto de respaldo").setStyle(ButtonStyle.Secondary)
-      );
-      const embedRow=new ActionRowBuilder().addComponents(
+          .setLabel("Editar texto de respaldo").setStyle(ButtonStyle.Secondary),
         new ButtonBuilder().setCustomId("molly_dashboard_open_event_embed:rankup")
-          .setLabel("Editar embed general de subida de nivel").setStyle(ButtonStyle.Primary),
+          .setLabel("Editar embed general").setStyle(ButtonStyle.Primary),
         new ButtonBuilder().setCustomId("molly_dash_rankup_level_embed")
-          .setLabel("Crear embed para un nivel concreto").setStyle(ButtonStyle.Success)
+          .setLabel("Crear embed por nivel").setStyle(ButtonStyle.Success)
       );
-      return [...categorySelect,targetRow,channelRow,toggleRow,editRow,embedRow];
+      return [...categorySelect,targetRow,channelRow,toggleRow,editRow];
     }
     const canEditMessage = ["welcome","goodbye","boost","rankup","thoughts","multiplier","trap_days","captcha_settings","activity_roles"].includes(target);
     const editRow = new ActionRowBuilder().addComponents(
