@@ -235,19 +235,34 @@ async function showEditModal(interaction) {
 }
 
 export const botProfileSlashCommands = [
-  new SlashCommandBuilder()
-    .setName("botprofile")
-    .setDescription("Personaliza cómo aparece Bixie dentro de este servidor.")
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addSubcommand(sub => sub.setName("panel").setDescription("Abre el editor del perfil de Bixie."))
-    .addSubcommand(sub => sub.setName("edit")
-      .setDescription("Cambia el apodo, la biografía, el avatar o el banner de Bixie.")
-      .addStringOption(option => option.setName("nickname").setDescription("Apodo de Bixie en este servidor (máximo 32 caracteres).").setMaxLength(32).setRequired(false))
-      .addStringOption(option => option.setName("bio").setDescription("Biografía visible en este servidor (máximo 190 caracteres).").setMaxLength(190).setRequired(false))
-      .addAttachmentOption(option => option.setName("avatar").setDescription("Imagen PNG, JPG, GIF o WebP para el avatar de Bixie.").setRequired(false))
-      .addAttachmentOption(option => option.setName("banner").setDescription("Imagen PNG, JPG, GIF o WebP para el banner de Bixie.").setRequired(false)))
-    .addSubcommand(sub => sub.setName("reset").setDescription("Restablece el apodo, biografía, avatar y banner de Bixie."))
-    .toJSON()
+  {
+    name: "botprofile",
+    description: "Personaliza cómo aparece Bixie dentro de este servidor.",
+    default_member_permissions: String(PermissionFlagsBits.ManageGuild),
+    options: [
+      {
+        type: 1,
+        name: "panel",
+        description: "Abre el editor del perfil de Bixie."
+      },
+      {
+        type: 1,
+        name: "edit",
+        description: "Cambia el apodo, la biografía, el avatar o el banner de Bixie.",
+        options: [
+          { type: 3, name: "nickname", description: "Apodo de Bixie en este servidor (máximo 32 caracteres).", required: false, max_length: 32 },
+          { type: 3, name: "bio", description: "Biografía visible en este servidor (máximo 190 caracteres).", required: false, max_length: 190 },
+          { type: 11, name: "avatar", description: "Imagen PNG, JPG, GIF o WebP para el avatar de Bixie.", required: false },
+          { type: 11, name: "banner", description: "Imagen PNG, JPG, GIF o WebP para el banner de Bixie.", required: false }
+        ]
+      },
+      {
+        type: 1,
+        name: "reset",
+        description: "Restablece el apodo, biografía, avatar y banner de Bixie."
+      }
+    ]
+  }
 ];
 
 export async function handleBotProfileSlash(interaction) {
