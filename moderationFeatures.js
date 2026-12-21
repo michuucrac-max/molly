@@ -45,7 +45,6 @@ const cmd=new SlashCommandBuilder().setName("mod")
 .addSubcommand(s=>s.setName("reset-nick").setDescription("Restaura el nombre original de un miembro.").addUserOption(o=>o.setName("user").setDescription("Miembro al que se aplica la acción.").setRequired(true)))
 .addSubcommand(s=>s.setName("modlog").setDescription("Selecciona el canal que recibirá los registros de moderación.").addChannelOption(o=>o.setName("channel").setDescription("Canal de texto para el registro.").addChannelTypes(ChannelType.GuildText).setRequired(true)))
 .addSubcommand(s=>s.setName("case").setDescription("Consulta los detalles de un caso de moderación.").addIntegerOption(o=>o.setName("number").setDescription("Número del caso que quieres consultar.").setMinValue(1).setRequired(true)))
-.addSubcommand(s=>s.setName("panel").setDescription("Abre el panel interactivo de herramientas de moderación."))
 .addSubcommand(s=>s.setName("automod").setDescription("Abre los filtros automáticos, la protección anti-raid y sus ajustes."));
 const reportCommand = new SlashCommandBuilder().setName("report")
  .setDescription("Envía un reporte privado al equipo de moderación.")
