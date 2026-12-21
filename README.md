@@ -1,8 +1,8 @@
 # Molly
 
-**Versión actual: 0.44.29**
+**Versión actual: 0.44.30**
 
-**Novedades 0.44.29:** cumpleaños privados con anuncios configurables por servidor; plantillas de embed independientes para bienvenida y subidas de nivel, incluidas plantillas exclusivas por nivel; nuevas variables y textos de ayuda; trabajos y actividades con más escenas y humor; la interacción de cabeza se presenta como **Pat**.
+**Novedades 0.44.30:** las felicitaciones de cumpleaños calculan automáticamente la edad que cumple cada persona y la muestran mediante `{age}` o `{age_line}`; el año de nacimiento continúa siendo opcional.
 
 
 **Novedades 0.44.27:** los turnos laborales y las actividades completadas pueden descubrir esencia de forma aleatoria: probabilidad del 8% y hallazgos de 1 a 3 puntos. La recompensa se integra con el perfil racial existente.
@@ -132,13 +132,13 @@ Los tickets se administran desde **Dashboard → Tickets y soporte** o desde el 
 
 Cada usuario puede registrar su fecha con `/birthday set day month year`. La fecha completa se guarda de forma privada; `/birthday show` la consulta en privado y `/birthday remove` la elimina. Por servidor, el equipo con permiso **Gestionar servidor** configura el canal y la zona horaria con `/birthday configure`, edita la plantilla con `/birthday template`, publica una prueba con `/birthday test` y consulta el estado con `/birthday status`. Las felicitaciones se envían una vez al día en la zona horaria del servidor.
 
-El embed predeterminado incluye un saludo, el nombre de la persona y el día y mes del cumpleaños. El año de nacimiento y la edad no se publican por defecto: cada persona puede autorizarlos mediante las opciones `share_birth_year` y `share_age` de `/birthday set`. Los administradores nunca necesitan consultar la fecha completa de los miembros para configurar el canal o el embed.
+El embed predeterminado incluye un saludo, el nombre de la persona, el día y mes del cumpleaños y la edad que cumple ese día. Molly calcula la edad automáticamente con el año de nacimiento registrado y el año del cumpleaños; `{age}` devuelve el número y `{age_line}` una frase lista para usar. Al registrar su fecha, la persona acepta que el anuncio indique cuántos años cumple. El año de nacimiento no se publica por defecto y solo se muestra si la persona activa `share_birth_year` en `/birthday set`. Los administradores nunca necesitan consultar la fecha completa de los miembros para configurar el canal o el embed.
 
 Los anuncios de subida de nivel también tienen plantillas aisladas: un embed general y un embed independiente para cada nivel exacto. Desde **Dashboard → Experiencia y niveles**, edita el embed general o crea una plantilla para un nivel concreto; la plantilla específica tiene prioridad al llegar a ese nivel. Los embeds de bienvenida, cumpleaños y XP permanecen separados entre sí.
 
 ### Variables de cumpleaños y rangos
 
-- Cumpleaños: `{birthday_date}`, `{day}`, `{month}`, `{month_name}`. `{age}` y `{age_line}` solo se reemplazan cuando la persona permite mostrar la edad. `{birth_date}` y `{birth_year}` solo se reemplazan cuando permite mostrar el año.
+- Cumpleaños: `{birthday_date}`, `{day}`, `{month}`, `{month_name}`. `{age}` calcula los años que cumple la persona y `{age_line}` ofrece la frase «Hoy cumple N años». `{birth_date}` y `{birth_year}` solo se reemplazan si la persona autoriza mostrar el año de nacimiento.
 - Subidas de nivel: `{member}`, `{username}`, `{userId}`, `{level}`, `{oldLevel}`, `{levelsGained}`, `{xp}` y `{nextLevel}`.
 - Los placeholders generales disponibles y los de invitaciones, tickets y eventos se consultan con `/placeholders`. Cada módulo documenta qué variables entiende; las variables de un sistema no son universales.
 
