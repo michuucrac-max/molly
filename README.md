@@ -218,11 +218,13 @@ Bixie utiliza Node.js 22 y una base de datos PostgreSQL externa. Los nombres de 
 - `DISCORD_REDIRECT_URL`
 - `PUBLIC_BASE_URL`
 - `WEB_SESSION_SECRET`
+- `DISCORD_REDIRECT_URL=https://bixie.go.altare.global/auth/discord/callback`
+- `PUBLIC_BASE_URL=https://bixie.go.altare.global`
 - `GITHUB_TOKEN`
 - `BIXIE_IMAGE_CHANNEL_ID`
 - `BIXIE_STREAM_URL` (opcional; URL de Twitch o YouTube para mostrar la actividad Transmitiendo).
 
-No publiques tokens, credenciales, cookies ni claves de entorno. Concede a Bixie solo los permisos requeridos por los módulos habilitados y comprueba la jerarquía de roles antes de activar funciones automáticas.
+Para diagnosticar el acceso web, revisa `/api/auth/status`, `/health` y `/ready` después del despliegue. El callback de Discord debe coincidir exactamente con `https://bixie.go.altare.global/auth/discord/callback` tanto en Altare como en el Developer Portal. No publiques tokens, credenciales, cookies ni claves de entorno. Concede a Bixie solo los permisos requeridos por los módulos habilitados y comprueba la jerarquía de roles antes de activar funciones automáticas.
 
 Para validar los archivos JavaScript, ejecuta `node --check` sobre los archivos del proyecto. GitHub Actions también valida la sintaxis de JavaScript, los scripts públicos y los scripts integrados en las páginas HTML.
 
