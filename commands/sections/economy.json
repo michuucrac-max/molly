@@ -8,7 +8,7 @@
   ],
   "commands": {
     "dashboardRoutes": [
-      "economy-dashboard"
+      "economy"
     ],
     "standalone": [
       "balance",
@@ -37,8 +37,8 @@
       "courier",
       "vault",
       "museum",
-      "economy-dashboard",
-      "house"
+      "house",
+      "economy"
     ],
     "personalModules": []
   }
