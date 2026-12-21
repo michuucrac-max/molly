@@ -2,12 +2,13 @@
   "schemaVersion": 1,
   "id": "community",
   "title": "Comunidad",
-  "description": "Bienvenida, despedida, boosts, automatizaciones, formularios, sorteos, alianzas e invitaciones.",
+  "description": "Bienvenida, despedida, cumpleaños, boosts, automatizaciones, formularios, sorteos, alianzas e invitaciones.",
   "controllers": [
     "communityFeatures.js",
     "communityAutomationFeatures.js",
     "multiServerFeatures.js",
-    "engagementFeatures.js"
+    "engagementFeatures.js",
+    "birthdayFeatures.js"
   ],
   "commands": {
     "dashboardRoutes": [
@@ -37,7 +38,8 @@
       "community",
       "giveaway",
       "automation",
-      "automessage"
+      "automessage",
+      "birthday"
     ],
     "personalModules": []
   }
