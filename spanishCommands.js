@@ -121,8 +121,8 @@ const ROOT_DESCRIPTIONS_ES = {
   auction:"Consulta o administra las subastas de objetos de este servidor.",
   apply:"Crea y administra los formularios del servidor: canales, modalidad, preguntas, publicación y revisión.",
   configure:"Abre el editor unificado para cambiar los ajustes de comunidad, seguridad, niveles, tickets, economía y otras funciones del servidor.",
-  help:"Muestra la guía de Bixie con explicaciones y ejemplos de los comandos disponibles.",
-  dashboard:"Abre el panel privado para configurar las funciones de Bixie en este servidor.",
+  help:"Consulta la guía de comandos y descubre cómo usar cada función.",
+  dashboard:"Abre el panel privado para configurar las funciones de este servidor.",
   embed:"Abre el editor interactivo para crear, previsualizar, guardar plantillas, publicar o actualizar embeds.",
   mod:"Reúne las acciones manuales, la protección automática, los expedientes y los registros de moderación.",
   role:"Abre todos los ajustes de roles: etiquetas, actividad, reacciones, asignaciones, autoroles y roles permanentes.",
@@ -211,7 +211,7 @@ const ROOT_DESCRIPTIONS_ES = {
   museum:"Explora el museo y consulta sus colecciones.",
   race:"Consulta tu raza, descubre otras y administra tu colección de razas.",
   "profile-customize":"Edita la biografía, el estado, el color, el avatar y el banner de tu perfil.",
-  "molly-customize":"Abre los controles para cambiar el nombre, avatar o banner de Bixie en este servidor.",
+  "molly-customize":"Personaliza el nombre, la descripción y la imagen que se muestran en este servidor.",
   mod:"Administra advertencias, sanciones, roles, canales y expedientes de moderación.",
   purge:"Elimina una cantidad de mensajes recientes del canal, opcionalmente filtrados por usuario.",
   purgeall:"Elimina el historial de mensajes del canal actual.",
@@ -824,10 +824,12 @@ const OPTION_EMOJIS = {
  catalog:"📚",collection:"🏅",luck:"🍀",pickaxe:"⛏️",rod:"🎣",market:"🌙",
  fishing:"🐟",archery:"🏹",bow:"🏹",shift:"🧩",resign:"🚪"
 };
-function withDescriptionEmoji(description, emoji = "✨") {
-  const value = String(description || "").trim();
-  if (/^\p{Extended_Pictographic}/u.test(value)) return value.slice(0, 100);
-  return (emoji + " " + value).slice(0, 100);
+function withDescriptionEmoji(description) {
+  const value = String(description || "").trim()
+    .replace(/^\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*\s*/u, "")
+    .replace(/\bMolly\b/gi, "Bixie")
+    .trim();
+  return (value || "Consulta esta opción.").slice(0, 100);
 }
 
 function localizedDescription(name, kind, context = {}) {
@@ -839,7 +841,7 @@ function localizedDescription(name, kind, context = {}) {
     const label = OPTION_NAMES_ES[original] || original.replace(/[-_]/g, " ");
     const description = OPTION_DESCRIPTION_OVERRIDES_ES[path]
       || OPTION_DESCRIPTIONS_ES[original]
-      || ("Dato que Bixie necesita para completar esta opción: " + label + ".");
+      || ("Indica " + label + " para completar la acción.");
     return String(description).slice(0, 100);
   }
   if (kind === "subcommand") {
@@ -849,11 +851,11 @@ function localizedDescription(name, kind, context = {}) {
     const description = SUBCOMMAND_DESCRIPTIONS_ES[path]
       || SUBCOMMAND_DESCRIPTIONS_ES[parentPath]
       || SUBCOMMAND_DESCRIPTIONS_ES[original]
-      || ("Ejecuta la opción «" + label + "» dentro de este comando.");
+      || ("Abre esta opción para " + label + ".");
     return String(description).slice(0, 100);
   }
   return ROOT_DESCRIPTIONS_ES[original]
-    || (COMMAND_LABELS_ES[original] ? "Usa Bixie para administrar " + COMMAND_LABELS_ES[original] + "." : "Ejecuta una función de Bixie.");
+    || (COMMAND_LABELS_ES[original] ? "Usa Bixie para administrar " + COMMAND_LABELS_ES[original] + "." : "Consulta o configura esta función.");
 }
 
 function localizeOptions(options = [], command = "", parents = []) {
