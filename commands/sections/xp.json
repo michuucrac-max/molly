@@ -9,9 +9,11 @@
   ],
   "commands": {
     "dashboardRoutes": [
+      "experience",
       "rankup"
     ],
     "standalone": [
+      "experience",
       "rank",
       "leaderboard",
       "rankup"
