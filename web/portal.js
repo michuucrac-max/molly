@@ -1401,6 +1401,78 @@ export function mountWebPortal(app, client) {
     return res.json({ ok: true, embed: saved, embeds: getSavedEmbeds(guild.id) });
   });
 
+  app.post("/api/dashboard/:guildId/embeds/publish", requireSession, async (req, res) => {
+    if (!requireCsrf(req, res, req.mollySession)) return;
+    const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
+    if (!guild) return res.status(403).json({ error: "Molly debe estar instalada y necesitás permisos de administración." });
+    const body = req.body || {};
+    const channelId = String(body.channelId || "");
+    if (!snowflake(channelId)) return res.status(400).json({ error: "Selecciona un canal de texto válido." });
+    const channel = await guild.channels.fetch(channelId).catch(() => null);
+    if (!channel?.isTextBased() || channel.type === ChannelType.GuildVoice || String(channel.guildId) !== String(guild.id)) {
+      return res.status(400).json({ error: "El canal debe ser un canal de texto de este servidor." });
+    }
+    const title = safeText(body.title, 256);
+    const description = safeMultilineText(body.description, 4096);
+    const color = String(body.color || "E8A8D8").replace(/^#/, "");
+    const image = safeText(body.image, 1000);
+    const thumbnail = safeText(body.thumbnail, 1000);
+    const footer = safeText(body.footer, 2048);
+    const rawButtons = Array.isArray(body.buttons) ? body.buttons : [];
+    if (!/^[0-9a-f]{6}$/i.test(color)) return res.status(400).json({ error: "El color debe ser hexadecimal de seis caracteres." });
+    if ([image, thumbnail].some(url => url && !validHttps(url))) return res.status(400).json({ error: "Las imágenes deben utilizar HTTPS." });
+    if (rawButtons.length > 5) return res.status(400).json({ error: "Cada embed admite hasta cinco botones." });
+    const bot = await guild.members.fetchMe();
+    const botPermissions = channel.permissionsFor(bot);
+    if (!botPermissions?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks])) {
+      return res.status(403).json({ error: "Molly necesita Ver canal, Enviar mensajes e Insertar enlaces en ese canal." });
+    }
+    const actor = await guild.members.fetch(req.mollySession.user.id).catch(() => null);
+    if (!actor || (!actor.permissions.has(PermissionFlagsBits.ManageMessages) && !actor.permissions.has(PermissionFlagsBits.Administrator) && guild.ownerId !== actor.id)) {
+      return res.status(403).json({ error: "Necesitas Administrar mensajes para publicar embeds." });
+    }
+    const embed = new EmbedBuilder().setColor(Number.parseInt(color, 16));
+    if (title) embed.setTitle(applyCommunityPlaceholders(title, guild, channel).slice(0, 256));
+    if (description) embed.setDescription(applyCommunityPlaceholders(description, guild, channel).slice(0, 4096));
+    if (image) embed.setImage(image);
+    if (thumbnail) embed.setThumbnail(thumbnail);
+    if (footer) embed.setFooter({ text: applyCommunityPlaceholders(footer, guild, channel).slice(0, 2048) });
+    if (!title && !description && !image && !thumbnail && !footer) {
+      return res.status(400).json({ error: "Agrega al menos un título, descripción, imagen o pie antes de publicar." });
+    }
+    const row = new ActionRowBuilder();
+    for (const item of rawButtons) {
+      const action = String(item?.action || "url");
+      const label = safeText(item?.label || "Abrir", 80);
+      if (!label) return res.status(400).json({ error: "Hay un botón sin texto." });
+      const button = new ButtonBuilder().setLabel(label);
+      if (action === "url") {
+        const url = safeText(item?.url, 1000);
+        if (!validHttps(url)) return res.status(400).json({ error: "Los botones de enlace necesitan una URL HTTPS válida." });
+        button.setStyle(ButtonStyle.Link).setURL(url);
+      } else if (action === "channel") {
+        const targetId = String(item?.channelId || "");
+        const target = snowflake(targetId) ? await guild.channels.fetch(targetId).catch(() => null) : null;
+        if (!target?.isTextBased() || target.type === ChannelType.GuildVoice || String(target.guildId) !== String(guild.id)) {
+          return res.status(400).json({ error: "Cada botón de canal debe apuntar a un canal de texto de este servidor." });
+        }
+        button.setStyle(ButtonStyle.Link).setURL("https://discord.com/channels/" + guild.id + "/" + target.id);
+      } else {
+        return res.status(400).json({ error: "Los botones interactivos necesitan una plantilla guardada. Para publicar sin guardar, utiliza botones de enlace o de canal." });
+      }
+      row.addComponents(button);
+    }
+    const payload = { embeds: [embed], allowedMentions: { parse: [] } };
+    if (rawButtons.length) payload.components = [row];
+    try {
+      const message = await channel.send(payload);
+      return res.json({ ok: true, channelId: channel.id, channelName: channel.name, messageId: message.id, saved: false, editable: false });
+    } catch (error) {
+      console.error("[MOLLY][DASHBOARD][EMBEDS][PUBLISH]", { guildId: guild.id, channelId: channel.id, message: error.message });
+      return res.status(502).json({ error: "Discord no permitió publicar el embed. Comprueba los permisos del canal." });
+    }
+  });
+
   app.post("/api/dashboard/:guildId/embeds/:embedId/send", requireSession, async (req, res) => {
     if (!requireCsrf(req, res, req.mollySession)) return;
     const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
