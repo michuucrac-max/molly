@@ -135,23 +135,26 @@ assert.ok(socialSection.includes('"avatar"') && fs.readFileSync("commands/sectio
 assert.ok(!economy.includes("ECONOMY_ASSET_BASE") && !economy.includes("ECONOMY_ART") && !economy.includes("economyArtFor"), "Economy must not use the obsolete assets artwork section.");
 assert.ok(!economy.includes('"/assets/') && !economy.includes("public/assets/"), "Economy embeds must not reference the legacy assets folder.");
 assert.ok(!economy.includes(".setThumbnail(art.") && !economy.includes(".setImage(art."), "Economy embeds must remain independent of legacy artwork files.");
-assert.ok(economy.includes("WORK_WORDS_BY_JOB"), "Work word puzzles must use vocabulary for the active job.");
-assert.ok(economy.includes("WORK_SEQUENCE_OPTIONS_BY_CATEGORY"), "Work sequence puzzles must have category fallbacks.");
-const sequenceBank = economy.match(/const WORK_SEQUENCE_OPTIONS_BY_JOB=\{([\s\S]*?)\n\};/);
-assert.ok(sequenceBank, "Per-job sequence bank must exist.");
-const sequenceKeys = [...sequenceBank[1].matchAll(/^\s*([a-z][a-z0-9_]*):\[/gm)].map(match => match[1]);
-const wordsBank = economy.match(/const WORK_WORDS_BY_JOB=\{([\s\S]*?)\n\};/);
-assert.ok(wordsBank, "Per-job word bank must exist.");
-const wordKeys = [...wordsBank[1].matchAll(/^\s*([a-z][a-z0-9_]*):\[/gm)].map(match => match[1]);
-const catalogBank = economy.match(/const JOB_CATALOG=\{([\s\S]*?)\n\};/);
-assert.ok(catalogBank, "Job catalogue must exist.");
-const jobKeys = [...catalogBank[1].matchAll(/^\s*([a-z][a-z0-9_]*):\{/gm)].map(match => match[1]);
-assert.deepEqual(new Set(sequenceKeys), new Set(jobKeys), "Every current and legacy profession must have its own sequence set.");
-assert.deepEqual(new Set(wordKeys), new Set(jobKeys), "Every current and legacy profession must have its own word set.");
-const wordEntries = [...wordsBank[1].matchAll(/^\s*[a-z][a-z0-9_]*:\[([^\]]+)\]/gm)];
-const workWords = wordEntries.flatMap(match => match[1].split(",").map(value => value.trim().replace(/^["']|["']$/g, "")));
-assert.ok(workWords.length > 0, "Every profession must have playable word puzzles.");
-assert.ok(workWords.every(word => word.length > 0 && [...word].length <= 5), "Work words must fit Discord's five-button row limit.");
+assert.ok(!economy.includes("WORK_WORDS_BY_JOB") && !economy.includes("WORK_SEQUENCE_OPTIONS_BY_JOB"), "Work shifts must no longer use long word or memory-sequence puzzles.");
+assert.ok(economy.includes('s.mode="quiz"') && economy.includes("Otra jornada… no viniste por amor al uniforme"), "Every work shift must use short A/B/C scenes from the employee's perspective.");
+assert.ok(economy.includes("if(q.tip===true)s.tipEarned=true") && economy.includes("tipPay=s.tipEarned?Math.round(fixedPay*0.18):0"), "Correct tip-plan choices must grant an extra 18% of the fixed shift pay.");
+assert.ok(economy.includes("tipsEarned") && economy.includes("¡Conseguiste una propina"), "The employee profile must accumulate and display earned tips.");
+const bank = economy.match(/const jobChallenges=\{([\s\S]*?)\n\};/);
+assert.ok(bank, "Job challenge bank must exist.");
+const entries = [...bank[1].matchAll(/^ ([a-z][a-z0-9_]*):\[\n([\s\S]*?)^ \],?$/gm)];
+const keys = entries.map(match => match[1]);
+assert.equal(keys.length, 20, "The challenge bank must cover all current and legacy job IDs.");
+assert.equal(keys.length, new Set(keys).size, "Job challenge bank must not contain duplicate object keys.");
+for (const [jobId, body] of entries) {
+  const questions = [...body.matchAll(/\{question:"([^"]+)",options:\[([^\]]+)\],correct:(\d+)(?:,tip:(?:true|false))?\}/g)];
+  assert.equal(questions.length, 3, jobId + " must have exactly three short shift questions.");
+  for (const [, question, options, correct] of questions) {
+    assert.ok(question.length <= 100, jobId + " question must stay short.");
+    assert.equal(options.split('","').length, 3, jobId + " questions must offer exactly A, B and C.");
+    assert.ok(Number(correct) >= 0 && Number(correct) < 3, jobId + " must have a valid correct option.");
+  }
+}
+assert.ok(entries.filter(([, body]) => body.includes("tip:true")).length >= 15, "Most service and trade jobs must include a distinct extra-tip plan.");
 assert.ok(economy.includes("s.jobId=jobId"), "Work sessions must retain the job that created them.");
 assert.ok(economy.includes("u.job.id!==s.jobId"), "Work sessions must be cancelled when the user's active job changes.");
 const bank = economy.match(/const jobChallenges=\{([\s\S]*?)\n\};/);
