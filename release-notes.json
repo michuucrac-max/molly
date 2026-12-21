@@ -1,4 +1,8 @@
 {
+  "0.44.40": {
+    "title": "Descripciones Slash y actualización del portal",
+    "description": "• Se revisan las descripciones de los comandos Slash para que sean claras, naturales y estén en español.\n• Se eliminan referencias visibles al nombre anterior y se evita repetir el nombre de Bixie en cada descripción.\n• Se renueva la versión de los recursos públicos para que los navegadores soliciten los archivos actualizados."
+  },
   "0.44.36": {
     "title": "Cambio completo de identidad: Bixie",
     "description": "• Bixie sustituye el nombre anterior en la interfaz, respuestas, documentación, páginas públicas y metadatos del sitio.\n• Las únicas invocaciones textuales son `bix` y `bixie`; la forma anterior `molly` deja de reconocerse.\n• Las variables de entorno de identidad pasan a `BIXIE_IMAGE_CHANNEL_ID`, `BIXIE_STREAM_URL` y `BIXIE_HOME_GUILD_ID`.\n• OAuth y el dominio público quedan preparados para `https://bixie.go.altare.global`.\n• Se mantiene estable el almacenamiento persistente y los identificadores internos de componentes para no perder la configuración ni desconectar controles ya publicados."
