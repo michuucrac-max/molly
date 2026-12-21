@@ -31,7 +31,8 @@ assert.ok(!fs.existsSync("webPortal.js") && !fs.existsSync("public"), "No deben 
 assert.match(pkg.version, /^\d+\.\d+\.\d+$/, "La versión actual debe seguir el formato semántico de tres partes.");
 const router = fs.readFileSync("index.js", "utf8");
 assert.ok(router.includes("function resolveMollyPrefix(message)"), "Debe existir el resolver de prefijos de Molly.");
-assert.ok(router.includes('raw.match(/^molly\\s*/i)'), "Debe aceptar «molly <comando>».");
+assert.ok(router.includes('raw.match(/^molly(?:\\s+|$)/i)'), "Debe aceptar «molly <comando>» con un límite de palabra.");
+assert.ok(router.indexOf("const literal = raw.match") < router.indexOf("const configured = message.guild ? getGuildPrefix"), "El alias molly debe tener prioridad sobre los prefijos configurados que pueden solaparse.");
 assert.ok(router.includes('"afk", "back", "backafk", "volver"'), "AFK y volver deben excluirse del botón automático Salir.");
 assert.ok(router.includes('"interactions", "interaction", "interacciones"'), "Las estadísticas de interacción deben excluirse del botón automático Salir.");
 console.log("Catálogo JSON, controladores de sección y aislamiento del portal web validados para Molly " + pkg.version);
