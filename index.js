@@ -57,7 +57,7 @@ import {
 } from "./logic.js";
 
 import { handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handleEconomyDashboardInteraction, startEconomyEvents, stopEconomyEvents } from "./economyFeatures.js";
-import { birthdaySlashCommands, handleBirthdaySlash, initializeBirthdayStorage, startBirthdayEvents, stopBirthdayEvents, flushBirthdayStorage } from "./birthdayFeatures.js";
+import { birthdaySlashCommands, handleBirthdaySlash, handleBirthdayInteraction, initializeBirthdayStorage, startBirthdayEvents, stopBirthdayEvents, flushBirthdayStorage } from "./birthdayFeatures.js";
 import { handleTtsMessage, handleTtsPrefix, handleTtsSlash, ttsSlashCommands, initializeTts, stopTts } from "./ttsFeatures.js";
 import { handleRaceSlash, handleRacePrefix, handleRaceInteraction, initializeRaceStorage } from "./raceFeatures.js";
 import { communityAutomationSlashCommands, handleCommunityAutomationSlash, handleCommunityAutomationMessage, initializeCommunityAutomationStorage } from "./communityAutomationFeatures.js";
@@ -1109,7 +1109,8 @@ client.on(
                 ["verification-components", handleVerificationInteraction],
                 ["tickets-components", handleTicketsInteraction],
                 ["race-components", handleRaceInteraction],
-                ["economy-components", handleEconomyComponent]
+                ["economy-components", handleEconomyComponent],
+                ["birthday-components", handleBirthdayInteraction]
             ];
             for (const [label, handler] of componentHandlers) {
                 if (await runInteractionHandler(label, handler)) return;
