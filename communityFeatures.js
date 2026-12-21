@@ -2670,7 +2670,7 @@ export async function createDashboardSavedEmbed(interaction, prefix = null) {
   }
   for (const key of ["authorIcon", "thumbnail", "image"]) {
     const value = values[key].trim();
-    if (value && !/^https:\\/\\//i.test(value)) {
+    if (value && !/^https:\/\//i.test(value)) {
       await interaction.followUp({ content: "El icono y las imágenes deben usar URL HTTPS válidas. No se guardaron los cambios.", ephemeral: true }).catch(() => {});
       return null;
     }
