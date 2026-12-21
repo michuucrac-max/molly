@@ -33,7 +33,8 @@ export const birthdaySlashCommands = [
       .addIntegerOption(option => option.setName("day").setDescription("Día de nacimiento.").setMinValue(1).setMaxValue(31).setRequired(true))
       .addIntegerOption(option => option.setName("month").setDescription("Mes de nacimiento (1–12).").setMinValue(1).setMaxValue(12).setRequired(true))
       .addIntegerOption(option => option.setName("year").setDescription("Año de nacimiento.").setMinValue(1900).setMaxValue(2200).setRequired(true))
-      .addBooleanOption(option => option.setName("share_age").setDescription("Permitir que el anuncio público muestre tu edad. Por defecto: no.")))
+      .addBooleanOption(option => option.setName("share_age").setDescription("Permitir que el anuncio público muestre tu edad. Por defecto: no."))
+      .addBooleanOption(option => option.setName("share_birth_year").setDescription("Permitir que el anuncio muestre tu año de nacimiento. Por defecto: no.")))
     .addSubcommand(sub => sub.setName("show").setDescription("Consulta tu fecha guardada en una respuesta privada."))
     .addSubcommand(sub => sub.setName("remove").setDescription("Elimina tu fecha de nacimiento guardada."))
     .addSubcommand(sub => sub.setName("configure").setDescription("Configura el canal y la zona horaria de cumpleaños.")
@@ -87,7 +88,10 @@ function isValidDate(day, month, year) {
   if (!Number.isInteger(day) || !Number.isInteger(month) || !Number.isInteger(year)) return false;
   if (year < 1900 || year > new Date().getFullYear()) return false;
   const value = new Date(Date.UTC(year, month - 1, day));
-  return value.getUTCFullYear() === year && value.getUTCMonth() === month - 1 && value.getUTCDate() === day;
+  const today = new Date();
+  const endOfToday = Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+  return value.getUTCFullYear() === year && value.getUTCMonth() === month - 1 &&
+    value.getUTCDate() === day && value.getTime() <= endOfToday;
 }
 function validTimezone(zone) {
   try { new Intl.DateTimeFormat("es-CO", { timeZone: zone }).format(new Date()); return true; }
@@ -138,7 +142,12 @@ function buildBirthdayEmbed(guild, channel, member, record, date, template) {
     month_name: monthName,
     birthday_date: dateLabel(Number(record?.day ?? date.day), Number(record?.month ?? date.month)),
     age: ageAllowed ? String(age) : "",
-    age_line: ageAllowed ? "Hoy cumple " + age + " años. 🎈" : ""
+    age_line: ageAllowed ? "Hoy cumple " + age + " años. 🎈" : "",
+    birth_year: record?.shareBirthYear === true ? String(record.year) : "",
+    birth_date: record?.shareBirthYear === true
+      ? new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+          .format(new Date(Date.UTC(Number(record.year), Number(record.month) - 1, Number(record.day))))
+      : ""
   };
   const colorText = String(template.color || DEFAULT_TEMPLATE.color).replace(/^#/, "");
   const color = /^[0-9a-f]{6}$/i.test(colorText) ? Number.parseInt(colorText, 16) : 0xE8A8D8;
@@ -182,14 +191,17 @@ export async function handleBirthdaySlash(interaction) {
     }
     const old = data.users[userId];
     const shareAgeOption = interaction.options.getBoolean("share_age");
+    const shareYearOption = interaction.options.getBoolean("share_birth_year");
     data.users[userId] = {
       day, month, year,
       shareAge: shareAgeOption === null ? Boolean(old?.shareAge) : shareAgeOption,
+      shareBirthYear: shareYearOption === null ? Boolean(old?.shareBirthYear) : shareYearOption,
       updatedAt: Date.now()
     };
     await save();
     await replyPrivate(interaction, "Tu fecha de nacimiento quedó guardada de forma privada. El año no se muestra en las felicitaciones. " +
-      (data.users[userId].shareAge ? "También autorizaste mostrar tu edad en los anuncios." : "La edad permanecerá oculta en los anuncios."));
+      (data.users[userId].shareAge ? "También autorizaste mostrar tu edad en los anuncios." : "La edad permanecerá oculta en los anuncios.") + " " +
+      (data.users[userId].shareBirthYear ? "También autorizaste mostrar el año de nacimiento." : "El año de nacimiento permanecerá oculto.");
     return true;
   }
   if (sub === "show") {
@@ -199,7 +211,8 @@ export async function handleBirthdaySlash(interaction) {
       const formatted = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
         .format(new Date(Date.UTC(record.year, record.month - 1, record.day)));
       await replyPrivate(interaction, "Tu fecha guardada es **" + formatted + "**. " +
-        (record.shareAge ? "Has permitido mostrar tu edad en los anuncios." : "La edad está oculta en los anuncios."));
+        (record.shareAge ? "Has permitido mostrar tu edad en los anuncios." : "La edad está oculta en los anuncios.") + " " +
+        (record.shareBirthYear ? "Has permitido mostrar el año de nacimiento." : "El año de nacimiento está oculto."));
     }
     return true;
   }
@@ -258,9 +271,12 @@ export async function handleBirthdaySlash(interaction) {
         return true;
       }
       config.template ||= {};
-      config.template[key] = !clean || clean.toLowerCase() === "limpiar"
-        ? (key === "color" ? DEFAULT_TEMPLATE.color : "")
-        : key === "color" ? clean.replace(/^#/, "").toUpperCase() : clean;
+      if (!clean || clean.toLowerCase() === "limpiar") {
+        if (key === "color") config.template[key] = DEFAULT_TEMPLATE.color;
+        else delete config.template[key];
+      } else {
+        config.template[key] = key === "color" ? clean.replace(/^#/, "").toUpperCase() : clean;
+      }
     }
     if (!changed) {
       await replyPrivate(interaction, "Indica al menos un campo para cambiar la plantilla. Usa /birthday template con el campo que quieras editar.");
@@ -275,7 +291,8 @@ export async function handleBirthdaySlash(interaction) {
     const template = templateFor(config);
     await replyPrivate(interaction, "**Celebraciones:** " + (config.channelId ? "activadas" : "sin canal") +
       "\n**Canal:** " + channel + "\n**Zona horaria:** " + (config.timeZone || "UTC") +
-      "\n**Plantilla:** " + (template.title || "Sin título"));
+      "\n**Plantilla:** " + (template.title || "Sin título") +
+      "\n**Privacidad:** el año y la edad solo aparecen si cada persona lo autoriza.");
     return true;
   }
   if (sub === "test") {
