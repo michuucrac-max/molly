@@ -57,8 +57,13 @@ Usa la URL pooled de tu proveedor PostgreSQL cuando corresponda y sigue sus requ
 - `/help`: documentación oficial.
 - `/auth/discord`: inicio de sesión OAuth2.
 - `/auth/discord/callback`: retorno de Discord.
+- `/api/auth/status`: diagnóstico público de OAuth: variables ausentes (solo nombres), coincidencia entre dominio y callback y estado de PostgreSQL. Nunca muestra secretos.
+- `/api/public-status`: versión, compilación, estado del bot y disponibilidad de la base de datos.
 - `/api/public-release`: novedades de la versión activa.
 - `/health`: estado, versión y conexión de los servicios.
+- `/ready`: confirma si Discord y PostgreSQL están listos para operar.
+
+Para una instalación de producción, `PUBLIC_BASE_URL` debe ser `https://bixie.go.altare.global` y `DISCORD_REDIRECT_URL` debe ser exactamente `https://bixie.go.altare.global/auth/discord/callback`. La misma URL de callback debe figurar en OAuth2 → Redirects del Developer Portal. `WEB_SESSION_SECRET` debe tener al menos 32 caracteres y `DATABASE_URL` debe permitir que PostgreSQL acepte conexiones desde la instancia.
 
 ## 5. Acceso y permisos del dashboard
 
