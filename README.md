@@ -1,6 +1,8 @@
 # Molly
 
-**Versión actual: 0.44.33**
+**Versión actual: 0.44.34**
+
+**Novedades 0.44.34:** los accesos de administración vuelven a usar nombres de categoría (`/community`, `/security`, `/experience`, `/roles panel`, `/tickets`, `/server`, `/tools` y `/economy`). Se retiran los accesos duplicados y se impide que los módulos antiguos vuelvan a publicarlos. La lista de Discord se sincroniza y verifica por registro global y por servidor.
 
 **Novedades 0.44.33:** la sincronización contrasta cada registro Slash global y de servidor con el catálogo vigente, elimina comandos obsoletos antes de publicar y comprueba que no queden nombres antiguos.
 
