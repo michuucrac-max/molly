@@ -10,21 +10,14 @@
   ],
   "commands": {
     "dashboardRoutes": [
-      "security-config",
-      "security",
-      "automod",
-      "mod",
-      "verification"
+      "security"
     ],
     "standalone": [
       "security",
-      "automod",
       "report",
       "purge",
       "purgeall",
-      "mod",
-      "verification",
-      "security-config"
+      "mod"
     ],
     "personalModules": []
   }
