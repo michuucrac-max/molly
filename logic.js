@@ -115,23 +115,23 @@ function listCloseRow(ownerId){
  );
 }
 const HELP_PAGES = [
- {title:"Primeros pasos",description:"**/help** — Abre esta guía interactiva. Cambia de sección con el menú o con las flechas.\n**/dashboard** — Abre el panel principal privado del servidor.\n**Comandos de categoría** — Cada área administrativa tiene su propio acceso: **/community panel**, **/security**, **/roles panel**, **/experience**, **/tickets**, **/server**, **/tools** y **/economy**. Cada uno abre la sección correspondiente del dashboard.\n**/invite** — Comparte el enlace de instalación de Molly.\n**/ping** — Consulta la latencia de Discord.\n\n**Instalación y contexto:** las herramientas de administración necesitan que Molly esté instalada en el servidor. Las interacciones sociales y TTS admiten sus contextos personales compatibles. Los permisos de Discord y la jerarquía de roles siguen aplicándose aunque un comando aparezca en el menú."},
- {title:"Configuración del servidor",description:"Elige el servidor correcto y abre directamente la categoría que deseas configurar:\n\n**Comunidad:** **/community panel** — bienvenida, despedida, boosts, cumpleaños, invitaciones, formularios y sorteos.\n**Seguridad:** **/security** — CAPTCHA, Honeypot, AutoMod y protección.\n**Roles:** **/roles panel** — asignaciones, autorroles, roles por etiqueta, actividad y reacciones.\n**Experiencia:** **/experience** — XP, rangos, anuncios, multiplicadores y recompensas.\n**Tickets:** **/tickets** — paneles, categorías, permisos y soporte.\n**Servidor:** **/server** — ficha pública, bumps e identidad de Molly en el servidor.\n**Herramientas:** **/tools** — embeds, contadores, conteo, autorreacciones, prefijo y utilidades.\n**Economía:** **/economy** — ajustes del mercado del servidor.\n\nLas acciones concretas siguen disponibles cuando cumplen una función distinta; los ajustes visuales se agrupan en las categorías anteriores."},
+ {title:"Primeros pasos",description:"**/help** — Abre esta guía interactiva. Cambia de sección con el menú o con las flechas.\n**/dashboard** — Abre el panel principal privado del servidor.\n**Comandos de categoría** — Cada área administrativa tiene su propio acceso: **/community panel**, **/security**, **/roles panel**, **/experience**, **/tickets**, **/server**, **/tools** y **/economy**. Cada uno abre la sección correspondiente del dashboard.\n**/invite** — Comparte el enlace de instalación de Bixie.\n**/ping** — Consulta la latencia de Discord.\n\n**Instalación y contexto:** las herramientas de administración necesitan que Bixie esté instalada en el servidor. Las interacciones sociales y TTS admiten sus contextos personales compatibles. Los permisos de Discord y la jerarquía de roles siguen aplicándose aunque un comando aparezca en el menú."},
+ {title:"Configuración del servidor",description:"Elige el servidor correcto y abre directamente la categoría que deseas configurar:\n\n**Comunidad:** **/community panel** — bienvenida, despedida, boosts, cumpleaños, invitaciones, formularios y sorteos.\n**Seguridad:** **/security** — CAPTCHA, Honeypot, AutoMod y protección.\n**Roles:** **/roles panel** — asignaciones, autorroles, roles por etiqueta, actividad y reacciones.\n**Experiencia:** **/experience** — XP, rangos, anuncios, multiplicadores y recompensas.\n**Tickets:** **/tickets** — paneles, categorías, permisos y soporte.\n**Servidor:** **/server** — ficha pública, bumps e identidad de Bixie en el servidor.\n**Herramientas:** **/tools** — embeds, contadores, conteo, autorreacciones, prefijo y utilidades.\n**Economía:** **/economy** — ajustes del mercado del servidor.\n\nLas acciones concretas siguen disponibles cuando cumplen una función distinta; los ajustes visuales se agrupan en las categorías anteriores."},
  {title:"Comunidad y eventos",description:"**/community panel** — Entrada única para configurar bienvenida, despedida, boosts, registros, invitaciones, formularios y sorteos.\n**/community test** — Envía una prueba de bienvenida, despedida, boost, bienvenida privada o registros. La prueba no sustituye la configuración real.\n**/birthday set date** — Guarda tu fecha de nacimiento en privado. Puedes escribirla como **25/12/2008**, **2008/12/25** o con los números y meses escritos en español. **/birthday show** la consulta por privado y **/birthday remove** la elimina. Los administradores usan **/birthday panel** para configurar canal, zona horaria, plantilla e imágenes.\n**/invites status** — Consulta el total y los invitadores con más entradas. Para cambiar canal y mensaje, abre **/community panel** y selecciona Invitaciones. Placeholders: **{inviter}**, **{inviterName}**, **{inviterUsername}**, **{inviterTag}**, **{inviterId}**, **{inviteCode}**, **{inviteUrl}**, **{inviteLink}**, **{invite}** y **{inviteCount}**.\n**/giveaway start** y **/giveaway end** — Crean y finalizan sorteos; sus ajustes están en Comunidad → Sorteos.\n\nLos anuncios de bienvenida, despedida y boosts, además de los registros, se administran desde la categoría Comunidad."},
- {title:"Roles y asignaciones",description:"**/roles panel** — Abre la categoría Roles. Incluye rol por etiqueta del servidor, roles por actividad, roles por reacción, asignaciones en lote, autorroles y roles permanentes.\n**/roles add** y **/roles remove** — Asignan o retiran roles de una persona o de los miembros que puedas gestionar. El usuario es opcional; si se omite, la acción se aplica al grupo administrable, con un límite por ejecución.\n\n**Roles por reacción** — Vincula un canal, un mensaje, un emoji y un rol; los miembros podrán obtenerlo mediante la reacción configurada.\n**Roles por actividad** — Define umbrales y roles que se otorgan o retiran al alcanzar la actividad configurada.\n**Autorroles** — Selecciona roles que Molly asigna automáticamente al entrar un miembro.\n**Roles permanentes** — Guarda roles seleccionados cuando un miembro sale y los restaura cuando vuelve.\n\nMolly respeta los roles administrados, el rol más alto del bot y tu propia jerarquía. Los roles de CAPTCHA se configuran por separado dentro de **/security**."},
+ {title:"Roles y asignaciones",description:"**/roles panel** — Abre la categoría Roles. Incluye rol por etiqueta del servidor, roles por actividad, roles por reacción, asignaciones en lote, autorroles y roles permanentes.\n**/roles add** y **/roles remove** — Asignan o retiran roles de una persona o de los miembros que puedas gestionar. El usuario es opcional; si se omite, la acción se aplica al grupo administrable, con un límite por ejecución.\n\n**Roles por reacción** — Vincula un canal, un mensaje, un emoji y un rol; los miembros podrán obtenerlo mediante la reacción configurada.\n**Roles por actividad** — Define umbrales y roles que se otorgan o retiran al alcanzar la actividad configurada.\n**Autorroles** — Selecciona roles que Bixie asigna automáticamente al entrar un miembro.\n**Roles permanentes** — Guarda roles seleccionados cuando un miembro sale y los restaura cuando vuelve.\n\nMolly respeta los roles administrados, el rol más alto del bot y tu propia jerarquía. Los roles de CAPTCHA se configuran por separado dentro de **/security**."},
  {title:"Experiencia y niveles",description:"**/experience** — Abre la categoría de experiencia y niveles, canal de anuncios, recompensas y multiplicadores.\n**/rank** — Consulta tu nivel y XP en el servidor actual. Puedes indicar **user** para revisar a otra persona.\n**/leaderboard** — Muestra la clasificación de experiencia del servidor.\n**/rankup status** — Consulta si la obtención de XP está activa. **/rankup enable** y **/rankup disable** cambian su estado sin borrar niveles, XP ni recompensas.\n\nLos niveles y XP son independientes por servidor y usuario. Los anuncios, recompensas y multiplicadores se administran desde **/experience**."},
  {title:"Moderación y protección",description:"**/security** — Abre la categoría Seguridad, que reúne CAPTCHA, Honeypot, AutoMod nativo y el centro de protección.\n**/mod warn**, **/mod warnings**, **/mod clear-warnings**, **/mod timeout**, **/mod untimeout**, **/mod kick**, **/mod ban** y **/mod unban** — Ejecutan acciones concretas sobre miembros.\n**/mod purge** y **/mod purgeall** — Limpian mensajes según la opción seleccionada y los permisos disponibles.\n**/mod slowmode**, **/mod lock**, **/mod unlock**, **/mod nick** y **/mod reset-nick** — Administran canales y apodos.\n**/mod modlog** y **/mod case** — Configuran registros y consultan expedientes.\n\nDentro de **/security** puedes configurar el desafío CAPTCHA, sus canales y roles, además de personalizar el embed y los mensajes de respuesta incorrecta, intentos agotados, vencimiento, éxito y error de asignación. Placeholders: **{mention}**, **{username}**, **{attempts}** y **{server}**.\n\nLa protección automática, Honeypot y las opciones anti-raid se administran desde Seguridad. Las acciones requieren permisos específicos, jerarquía adecuada y acceso a los canales."},
- {title:"Embeds y herramientas",description:"**/tools** — Abre la categoría Herramientas del servidor. Desde ella puedes configurar embeds, contadores, juego de conteo, autorreacciones, prefijo y utilidades.\n**/embed** — Abre un editor privado y una biblioteca de plantillas guardadas explícitamente. **Guardar plantilla** conserva el diseño; **Publicar embed** solo envía el mensaje y no lo guarda ni permite editarlo después desde Molly. Puedes cargar, modificar, guardar o eliminar una plantilla; eliminarla no borra mensajes publicados.\n**/afk-embed** — Abre el editor del embed AFK.\n**m;placeholders** — Consulta las variables de los mensajes y embeds compatibles.\n**/server-info** — Muestra información general y estadísticas del servidor.\n\nEl prefijo se cambia desde **/dashboard** → General → Prefijo del servidor. Molly necesita permisos para ver el canal, enviar mensajes e insertar enlaces. Para editar un mensaje, también debe poder gestionarlo."},
- {title:"Tickets y formularios",description:"**/tickets** — Abre la categoría de soporte. Desde allí eliges canal del panel, categoría, registros, roles de soporte, formato de nombres, embeds y tipos de ticket; también puedes publicar o actualizar el panel.\n**Formularios** — Abre **/community panel** y selecciona Formularios para crear, editar preguntas, configurar canales y modalidad, publicar, revisar respuestas o eliminar un formulario tras confirmar.\n\nCada formulario tiene sus propias preguntas, canales y modalidad. El servidor puede mantener varios formularios; al eliminar uno, Molly retira su panel y deja de aceptar respuestas.\n\nLos controles requieren permisos de administración o permisos de staff admitidos por el módulo. Si Molly no puede abrir un canal privado, revisa Ver canal, Administrar canales y los permisos específicos del rol de soporte."},
+ {title:"Embeds y herramientas",description:"**/tools** — Abre la categoría Herramientas del servidor. Desde ella puedes configurar embeds, contadores, juego de conteo, autorreacciones, prefijo y utilidades.\n**/embed** — Abre un editor privado y una biblioteca de plantillas guardadas explícitamente. **Guardar plantilla** conserva el diseño; **Publicar embed** solo envía el mensaje y no lo guarda ni permite editarlo después desde Bixie. Puedes cargar, modificar, guardar o eliminar una plantilla; eliminarla no borra mensajes publicados.\n**/afk-embed** — Abre el editor del embed AFK.\n**m;placeholders** — Consulta las variables de los mensajes y embeds compatibles.\n**/server-info** — Muestra información general y estadísticas del servidor.\n\nEl prefijo se cambia desde **/dashboard** → General → Prefijo del servidor. Bixie necesita permisos para ver el canal, enviar mensajes e insertar enlaces. Para editar un mensaje, también debe poder gestionarlo."},
+ {title:"Tickets y formularios",description:"**/tickets** — Abre la categoría de soporte. Desde allí eliges canal del panel, categoría, registros, roles de soporte, formato de nombres, embeds y tipos de ticket; también puedes publicar o actualizar el panel.\n**Formularios** — Abre **/community panel** y selecciona Formularios para crear, editar preguntas, configurar canales y modalidad, publicar, revisar respuestas o eliminar un formulario tras confirmar.\n\nCada formulario tiene sus propias preguntas, canales y modalidad. El servidor puede mantener varios formularios; al eliminar uno, Bixie retira su panel y deja de aceptar respuestas.\n\nLos controles requieren permisos de administración o permisos de staff admitidos por el módulo. Si Bixie no puede abrir un canal privado, revisa Ver canal, Administrar canales y los permisos específicos del rol de soporte."},
  {title:"Economía y actividades",description:"La economía es global por usuario: tu saldo, inventario, empleo, artículos y enfriamientos te acompañan entre servidores. Los ajustes del mercado del servidor se abren con **/economy**.\n\n**Con prefijo:** **m;balance**, **m;inventory**, **m;daily**, **m;shop**, **m;buy [id]** y **m;sell** — Consulta tu cartera, administra artículos y reclama recompensas.\n**Actividades:** **m;mine**, **m;fish**, **m;gather** y **m;archery** — Reúne recursos y recompensas.\n**Progreso:** **m;work**, **m;craft**, **m;missions**, **m;collection**, **m;use**, **m;upgrade** y **m;boost** — Gestiona empleos, recetas, misiones, colecciones, objetos y mejoras.\n\n**Empleos:** cada turno de **m;work shift** ofrece tres situaciones breves con opciones **A/B/C**, narradas desde la perspectiva del trabajador. Los puestos tienen escenas propias, humor y pequeñas molestias del oficio; no son listas de protocolos de trabajo real. En los empleos que admiten propinas, acertar el plan especial añade un **18 % del pago base**. Los combos por turno perfecto se mantienen y puedes consultar las propinas acumuladas con **m;work status**.\n\nEl prefijo por defecto es **m;**. Los objetos usan identificadores para comprar, vender o utilizar el elemento correcto. El catálogo y sus precios pueden cambiar según la configuración vigente."},
-{title:"Social, perfiles y juegos",description:"**/profile** — Consulta tu perfil o el de otra persona, con estadísticas compatibles.\n**/social** — Abre el acceso a Molly Social. Desde la web puedes personalizar biografía, estado, color y elementos visuales del perfil.\n**Interacciones** — Los comandos individuales como **/hug**, **/kiss**, **/pat**, **/cuddle**, **/wave**, **/dance** y **/highfive** envían una acción animada a otra persona cuando el contexto lo permite.\n**Acciones personales** — **/cry**, **/sleep**, **/happy** y **/confused** expresan un estado sin destinatario.\n**/race** — Permite descubrir, consultar, coleccionar y equipar razas.\n**/interactions** — Consulta las estadísticas de acciones enviadas y recibidas.\n**/wedding proponer @usuario** — Publica un embed en el que una persona declara su amor y propone matrimonio. La persona destinataria puede aceptar o rechazar desde los botones; Molly actualiza el anuncio con un embed y GIF distintos para cada resultado. **/wedding estado** muestra el estado de pareja con su propio embed.\n\n**Biblioteca GIF privada:** en el canal configurado en **MOLLY_IMAGE_CHANNEL_ID**, escribe **interactions** para abrir un catálogo paginado con todos los GIF guardados y sus enlaces. Para añadir animaciones de bodas, escribe una categoría y después envía los GIF: **wedding_propose**, **wedding_accept**, **wedding_decline** o **wedding_status**. Cada etapa conserva su propia colección.\n\nLas interacciones personales son los comandos Slash globales de Molly; algunas acciones requieren una instalación o contexto de Discord compatible. Las estadísticas sociales se reflejan en los perfiles."},
-{title:"Voz, TTS y prefijo",description:"**/voice join** — Conecta a Molly al canal de voz en el que estás, si cuenta con permisos para entrar.\n**/voice leave** — Desconecta a Molly del canal de voz.\n**/tts enable** y **/tts disable** — Activan o pausan tu lector personal.\n**/tts language** — Elige el idioma de lectura.\n**/tts voice** — Selecciona la voz disponible para tu configuración.\n**/tts status** — Consulta tus preferencias.\n**/tts test** — Envía una prueba de voz.\n**/tts info** — Muestra la guía del lector.\n\n**Comandos con prefijo:** **m;help**, **m;profile**, **m;placeholders**, **m;afk [reason]**, **m;back**, **m;roles add**, **m;roles remove** y **m;tts**. El prefijo del servidor se configura desde **/dashboard** → General → Prefijo del servidor. Todos los comandos que ya tengan versión con prefijo también aceptan **molly <comando>** o una mención a Molly antes del comando, con los mismos argumentos. Las acciones sociales pueden responder al mensaje de otra persona; los nombres se escriben en inglés.\n\nSi un comando no aparece, comprueba que Molly esté instalada, que estés en el contexto correcto y que el servidor no lo haya desactivado."}
+{title:"Social, perfiles y juegos",description:"**/profile** — Consulta tu perfil o el de otra persona, con estadísticas compatibles.\n**/social** — Abre el acceso a Bixie Social. Desde la web puedes personalizar biografía, estado, color y elementos visuales del perfil.\n**Interacciones** — Los comandos individuales como **/hug**, **/kiss**, **/pat**, **/cuddle**, **/wave**, **/dance** y **/highfive** envían una acción animada a otra persona cuando el contexto lo permite.\n**Acciones personales** — **/cry**, **/sleep**, **/happy** y **/confused** expresan un estado sin destinatario.\n**/race** — Permite descubrir, consultar, coleccionar y equipar razas.\n**/interactions** — Consulta las estadísticas de acciones enviadas y recibidas.\n**/wedding proponer @usuario** — Publica un embed en el que una persona declara su amor y propone matrimonio. La persona destinataria puede aceptar o rechazar desde los botones; Bixie actualiza el anuncio con un embed y GIF distintos para cada resultado. **/wedding estado** muestra el estado de pareja con su propio embed.\n\n**Biblioteca GIF privada:** en el canal configurado en **MOLLY_IMAGE_CHANNEL_ID**, escribe **interactions** para abrir un catálogo paginado con todos los GIF guardados y sus enlaces. Para añadir animaciones de bodas, escribe una categoría y después envía los GIF: **wedding_propose**, **wedding_accept**, **wedding_decline** o **wedding_status**. Cada etapa conserva su propia colección.\n\nLas interacciones personales son los comandos Slash globales de Bixie; algunas acciones requieren una instalación o contexto de Discord compatible. Las estadísticas sociales se reflejan en los perfiles."},
+{title:"Voz, TTS y prefijo",description:"**/voice join** — Conecta a Bixie al canal de voz en el que estás, si cuenta con permisos para entrar.\n**/voice leave** — Desconecta a Bixie del canal de voz.\n**/tts enable** y **/tts disable** — Activan o pausan tu lector personal.\n**/tts language** — Elige el idioma de lectura.\n**/tts voice** — Selecciona la voz disponible para tu configuración.\n**/tts status** — Consulta tus preferencias.\n**/tts test** — Envía una prueba de voz.\n**/tts info** — Muestra la guía del lector.\n\n**Comandos con prefijo:** **m;help**, **m;profile**, **m;placeholders**, **m;afk [reason]**, **m;back**, **m;roles add**, **m;roles remove** y **m;tts**. El prefijo del servidor se configura desde **/dashboard** → General → Prefijo del servidor. Todos los comandos que ya tengan versión con prefijo también aceptan **bix <comando>** o una mención a Bixie antes del comando, con los mismos argumentos. Las acciones sociales pueden responder al mensaje de otra persona; los nombres se escriben en inglés.\n\nSi un comando no aparece, comprueba que Bixie esté instalada, que estés en el contexto correcto y que el servidor no lo haya desactivado."}
 ];
 
 function buildHelpEmbed(page = 0) {
  const index=Math.max(0,Math.min(HELP_PAGES.length-1,Number(page)||0));
  const current=HELP_PAGES[index];
- return new EmbedBuilder().setTitle("Molly · "+current.title).setDescription("Una guía de Molly para descubrir las herramientas, configuraciones y atajos disponibles.\n\n"+current.description).setColor(0xE8A8D8).setFooter({text:"Molly · Guía de comandos • Página "+(index+1)+" de "+HELP_PAGES.length});
+ return new EmbedBuilder().setTitle("Bixie · "+current.title).setDescription("Una guía de Bixie para descubrir las herramientas, configuraciones y atajos disponibles.\n\n"+current.description).setColor(0xE8A8D8).setFooter({text:"Bixie · Guía de comandos • Página "+(index+1)+" de "+HELP_PAGES.length});
 }
 function helpRows(userId,page=0) {
  const current=Math.max(0,Math.min(HELP_PAGES.length-1,Number(page)||0));
@@ -239,7 +239,7 @@ export async function openEmbedBuilderFromDashboard(interaction, options = {}) {
         });
         return true;
     } catch (error) {
-        console.error("[MOLLY][EMBEDS] Falló la construcción o respuesta del editor:", error);
+        console.error("[BIXIE][EMBEDS] Falló la construcción o respuesta del editor:", error);
         const payload = {
             content: "No se pudo mostrar la biblioteca de embeds. El error quedó registrado para diagnóstico.",
             embeds: [],
@@ -474,7 +474,7 @@ function loadJSON(filePath, fallback = {}) {
     } catch (error) {
 
         console.error(
-            `[MOLLY] ❌ Error leyendo ${filePath}:`,
+            `[BIXIE] ❌ Error leyendo ${filePath}:`,
             error
         );
 
@@ -512,12 +512,12 @@ function saveJSON(filePath, data) {
             const previous = pendingStorageWrites.get(key) || Promise.resolve();
             const next = previous.catch(() => {}).then(() => setStoredJson(key, snapshot));
             pendingStorageWrites.set(key, next);
-            next.catch(error => console.error("[MOLLY][DB] Error guardando " + key + ":", error.message));
+            next.catch(error => console.error("[BIXIE][DB] Error guardando " + key + ":", error.message));
         }
         return true;
     } catch (error) {
         try { if (fs.existsSync(tempPath)) fs.unlinkSync(tempPath); } catch {}
-        console.error(`[MOLLY] ❌ Error guardando ${filePath}:`, error);
+        console.error(`[BIXIE] ❌ Error guardando ${filePath}:`, error);
         return false;
     }
 }
@@ -981,7 +981,7 @@ export function getGuildLeaderboard(guildId, limit = 10) {
 async function getGif(search, interactionName = "") {
     const token = process.env.GIF_TOKEN || process.env.GIPHY_API_KEY;
     if (!token) {
-        console.error("[MOLLY] Falta GIF_TOKEN; revisa la variable de entorno del hosting.");
+        console.error("[BIXIE] Falta GIF_TOKEN; revisa la variable de entorno del hosting.");
         return null;
     }
 
@@ -1028,7 +1028,7 @@ async function getGif(search, interactionName = "") {
             try {
                 response = await fetch(url, {
                     method: "GET",
-                    headers: { "User-Agent": "Molly Discord Bot/1.0" },
+                    headers: { "User-Agent": "Bixie Discord Bot/1.0" },
                     signal: controller.signal
                 });
             } finally {
@@ -1062,10 +1062,10 @@ async function getGif(search, interactionName = "") {
             }
         }
 
-        console.warn(`[MOLLY] GIPHY no devolvió un GIF etiquetado para la acción "${interactionName}".`);
+        console.warn(`[BIXIE] GIPHY no devolvió un GIF etiquetado para la acción "${interactionName}".`);
         return null;
     } catch (error) {
-        console.error("[MOLLY] Error obteniendo GIF de GIPHY:", error.message || error);
+        console.error("[BIXIE] Error obteniendo GIF de GIPHY:", error.message || error);
         return null;
     }
 }
@@ -1217,7 +1217,7 @@ function profilePageEmbed(user, data, guildId, page = 0) {
         .setThumbnail(social.avatarUrl || user.displayAvatarURL({ size: 512 }))
         .addFields(pages[index].fields)
         .setColor(parseInt(social.color || "E8A8D8", 16))
-        .setFooter({ text: "Molly • Categoría " + (index + 1) + " de " + pages.length });
+        .setFooter({ text: "Bixie • Categoría " + (index + 1) + " de " + pages.length });
     if (social.bannerUrl && !isVideoMediaUrl(social.bannerUrl)) embed.setImage(social.bannerUrl);
     return embed;
 }
@@ -1268,7 +1268,7 @@ async function profile(message, target) {
     deleteAfter(message, 300000);
 }
 
-// 🐾 MOLLY • MOTOR UNIVERSAL
+// 🐾 BIXIE • MOTOR UNIVERSAL
 // PARTE 3/3
 // =========================================================
 
@@ -1532,7 +1532,7 @@ export async function handleCommand(
         const member = message.member;
         if (member?.manageable) {
             const current = member.nickname || member.user.username;
-            if (!/^\[AFK\]\s*/i.test(current)) await member.setNickname("[AFK] " + current.slice(0, 26), "Activó el estado AFK de Molly").catch(() => {});
+            if (!/^\[AFK\]\s*/i.test(current)) await member.setNickname("[AFK] " + current.slice(0, 26), "Activó el estado AFK de Bixie").catch(() => {});
         }
         const afk = getAfkStatus(message.guild.id, message.author.id);
         const embed = buildAfkEmbed({ guild: message.guild, user: message.author, member, afk });
@@ -1571,7 +1571,7 @@ export async function handleCommand(
     }
     if (normalized === "ping" || normalized === "latencia") {
         const latency = Math.max(0, Number(message.client.ws?.ping) || 0);
-        await message.reply("🏓 Molly responde correctamente. Latencia de Discord: **" + Math.round(latency) + " ms**.");
+        await message.reply("🏓 Bixie responde correctamente. Latencia de Discord: **" + Math.round(latency) + " ms**.");
         return;
     }
 
@@ -1580,11 +1580,11 @@ export async function handleCommand(
         const installUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId;
         const userInstallUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId + "&integration_type=1&scope=applications.commands";
         await message.reply(
-            "**Instalar Molly**\n" +
+            "**Instalar Bixie**\n" +
             "**Enlace general de instalación:** " + installUrl + "\n" +
             "Elige la instalación en un servidor para añadir el bot y sus funciones administrativas. Requiere permiso para administrar ese servidor.\n\n" +
             "**Añadir a mi cuenta:** " + userInstallUrl + "\n" +
-            "Esta opción habilita tus comandos sociales compatibles en todos tus servidores, incluso cuando Molly no está invitada allí. Solo tú podrás usar esa instalación; no añade el bot al servidor ni activa funciones administrativas."
+            "Esta opción habilita tus comandos sociales compatibles en todos tus servidores, incluso cuando Bixie no está invitada allí. Solo tú podrás usar esa instalación; no añade el bot al servidor ni activa funciones administrativas."
         );
         return;
     }
@@ -1636,8 +1636,8 @@ export async function handleCommand(
 
     if (["placeholders", "placeholder", "variables"].includes(normalized)) {
         const embed = new EmbedBuilder()
-            .setTitle("🧩 Molly • Placeholders")
-            .setDescription("Puedes usar estas variables en mensajes automáticos y textos compatibles. Molly las reemplaza cuando envía el mensaje.")
+            .setTitle("🧩 Bixie • Placeholders")
+            .setDescription("Puedes usar estas variables en mensajes automáticos y textos compatibles. Bixie las reemplaza cuando envía el mensaje.")
             .addFields(
                 { name: "{server}", value: "Nombre del servidor", inline: true },
                 { name: "{memberCount}", value: "Cantidad de miembros", inline: true },
@@ -1656,17 +1656,17 @@ export async function handleCommand(
                 { name: "Invitaciones", value: "{inviter} · Mención de quien creó el enlace\n{inviterName} · Nombre del invitador\n{inviterUsername} / {inviterTag} · Usuario y etiqueta\n{inviterId} · ID del invitador\n{inviteCode} · Código utilizado\n{inviteUrl} / {inviteLink} / {invite} · Enlace utilizado\n{inviteCount} · Total acumulado (también {invitesCount}, {inviterInviteCount} y {inviteUses})", inline: false }
             )
             .setColor(0xE8A8D8)
-            .setFooter({ text: "Molly • Ayuda de configuración" });
+            .setFooter({ text: "Bixie • Ayuda de configuración" });
         await message.reply({ embeds: [embed] });
         return;
     }
 
     if (normalized === "social") {
         const row = new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setLabel("Open Molly Social").setStyle(ButtonStyle.Link).setURL("https://molly.go.altare.global/social")
+            new ButtonBuilder().setLabel("Open Bixie Social").setStyle(ButtonStyle.Link).setURL("https://bixie.go.altare.global/social")
         );
         await message.reply({
-            content: "Molly Social brings together your public profile, connections and interactions. Profile settings are managed on the web.",
+            content: "Bixie Social brings together your public profile, connections and interactions. Profile settings are managed on the web.",
             components: [row]
         });
         return;
@@ -1674,10 +1674,10 @@ export async function handleCommand(
 
     if (normalized === "profile-customize") {
         const row = new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setLabel("Edit my profile").setStyle(ButtonStyle.Link).setURL("https://molly.go.altare.global/social")
+            new ButtonBuilder().setLabel("Edit my profile").setStyle(ButtonStyle.Link).setURL("https://bixie.go.altare.global/social")
         );
         await message.reply({
-            content: "Your biography, status, accent colour, avatar and banner are edited in your Molly Social profile.",
+            content: "Your biography, status, accent colour, avatar and banner are edited in your Bixie Social profile.",
             components: [row]
         });
         return;
@@ -1748,7 +1748,7 @@ export async function handleSlashCommand(interaction) {
 
     if (command === "placeholders") {
         const embed = new EmbedBuilder()
-            .setTitle("🧩 Molly • Placeholders")
+            .setTitle("🧩 Bixie • Placeholders")
             .setDescription("Variables disponibles en los mensajes y embeds de los sistemas compatibles. No todas las variables se aplican en todos los sistemas.")
             .addFields(
                 { name: "Generales", value: "`{server}` · Nombre del servidor\n`{memberCount}` · Cantidad de miembros\n`{channel}` · Canal de publicación\n`{date}` · Fecha actual\n`{time}` · Hora actual", inline: false },
@@ -1757,7 +1757,7 @@ export async function handleSlashCommand(interaction) {
                 { name: "Tickets · embeds del ticket", value: "`{ticketNumber}` · Número del ticket\n`{ticketType}` · Tipo de solicitud\n`{ticketDescription}` · Descripción enviada por el usuario", inline: false },
                 { name: "Cumpleaños", value: "`{birthday_date}` · Día y mes\n`{day}`, `{month}`, `{month_name}` · Día y mes desglosados\n`{age}` · Años que cumple (cálculo automático)\n`{age_line}` · Frase «Hoy cumple N años». El año de nacimiento no se publica.", inline: false },
                 { name: "Invitaciones", value: "`{inviter}` · Mención de quien creó el enlace\n`{inviterName}` · Nombre del invitador\n`{inviterUsername}` / `{inviterTag}` · Cuenta del invitador\n`{inviterId}` · ID del invitador\n`{inviteCode}` · Código utilizado\n`{inviteUrl}` o `{inviteLink}` · Enlace utilizado\n`{inviteCount}` · Total acumulado de entradas atribuidas (también `{invitesCount}`, `{inviterInviteCount}` y `{inviteUses}`)", inline: false }
-            ).setColor(0xE8A8D8).setFooter({ text: "Molly • Usa las variables solo en los sistemas compatibles" });
+            ).setColor(0xE8A8D8).setFooter({ text: "Bixie • Usa las variables solo en los sistemas compatibles" });
         await interaction.reply({ embeds: [embed], ephemeral: interaction.context !== 1 });
         return true;
     }
@@ -1797,7 +1797,7 @@ export async function handleSlashCommand(interaction) {
             const connection = getVoiceConnection(interaction.guild.id);
             if (!connection) { await interaction.reply({ content: "No estoy conectada a ningún canal de voz.", ephemeral: true }); return true; }
             connection.destroy();
-            await interaction.reply({ content: "👋 Molly salió del canal de voz.", ephemeral: true });
+            await interaction.reply({ content: "👋 Bixie salió del canal de voz.", ephemeral: true });
             return true;
         }
         const guildMember = await interaction.guild.members.fetch(user.id);
@@ -1807,7 +1807,7 @@ export async function handleSlashCommand(interaction) {
         const permissions = memberChannel.permissionsFor(botMember);
         if (!permissions?.has(["Connect", "ViewChannel"])) { await interaction.reply({ content: "No tengo permiso para entrar a ese canal.", ephemeral: true }); return true; }
         joinVoiceChannel({ channelId: memberChannel.id, guildId: interaction.guild.id, adapterCreator: interaction.guild.voiceAdapterCreator, selfDeaf: true });
-        await interaction.reply({ content: "🔊 Molly se unió a **" + memberChannel.name + "**. Por ahora puedo permanecer conectada; no reproduce audio.", ephemeral: true });
+        await interaction.reply({ content: "🔊 Bixie se unió a **" + memberChannel.name + "**. Por ahora puedo permanecer conectada; no reproduce audio.", ephemeral: true });
         return true;
     }
     if (command === "invite") {
@@ -1815,13 +1815,13 @@ export async function handleSlashCommand(interaction) {
         const installUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId;
         const userInstallUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId + "&integration_type=1&scope=applications.commands";
         await interaction.reply({
-            content: `**Instalar Molly**
+            content: `**Instalar Bixie**
 
 **Enlace general de instalación:** ${installUrl}
 Elige la instalación en un servidor para añadir el bot y sus funciones administrativas. Requiere permiso para administrar ese servidor.
 
 **Añadir a mi cuenta:** ${userInstallUrl}
-Esta opción habilita tus comandos sociales compatibles en todos tus servidores, incluso cuando Molly no está invitada allí. Solo tú podrás usar esa instalación; no añade el bot al servidor ni activa funciones administrativas.`,
+Esta opción habilita tus comandos sociales compatibles en todos tus servidores, incluso cuando Bixie no está invitada allí. Solo tú podrás usar esa instalación; no añade el bot al servidor ni activa funciones administrativas.`,
             ephemeral: interaction.context !== 1
         });
         return true;
@@ -1843,7 +1843,7 @@ Esta opción habilita tus comandos sociales compatibles en todos tus servidores,
         if (!interaction.guild) { await interaction.reply({ content: "Este comando solo funciona en servidores.", ephemeral: true }); return true; }
         const rows = getGuildLeaderboard(interaction.guild.id, 10);
         const description = rows.length ? rows.map((item, index) => "**" + (index + 1) + ".** <@" + item.userId + "> — Nivel **" + item.level + "** · " + item.xp + " XP").join("\n") : "Todavía no hay experiencia registrada en este servidor.";
-        await interaction.reply({ embeds: [new EmbedBuilder().setTitle("🏆 Molly • Clasificación XP").setDescription(description).setColor(0xE8A8D8)], ephemeral: true });
+        await interaction.reply({ embeds: [new EmbedBuilder().setTitle("🏆 Bixie • Clasificación XP").setDescription(description).setColor(0xE8A8D8)], ephemeral: true });
         return true;
     }
     if (command === "ping") {
@@ -1859,22 +1859,22 @@ Esta opción habilita tus comandos sociales compatibles en todos tus servidores,
     if (command === "social") {
         const socialEmbed = new EmbedBuilder()
             .setColor(0xE8A8D8)
-            .setTitle("Molly · Social")
+            .setTitle("Bixie · Social")
             .setDescription([
-                "Tu espacio social de Molly reúne tu perfil público, tus conexiones y las interacciones con otras personas.",
+                "Tu espacio social de Bixie reúne tu perfil público, tus conexiones y las interacciones con otras personas.",
                 "",
                 "**Perfil**",
                 "• `/profile` — consultar tu perfil o el de otra persona.",
                 "• `/profile-customize` — editar biografía, estado, color, avatar y banner.",
                 "",
                 "**Interacciones**",
-                "Respondé al mensaje de otra persona con `m;hug`, `m;wave`, `m;pat` o `m;highfive`; Molly publicará el GIF como respuesta al mensaje original.",
+                "Respondé al mensaje de otra persona con `m;hug`, `m;wave`, `m;pat` o `m;highfive`; Bixie publicará el GIF como respuesta al mensaje original.",
                 "",
-                "Las funciones sociales también están disponibles en la web de Molly."
+                "Las funciones sociales también están disponibles en la web de Bixie."
             ].join("\n"))
-            .setFooter({text:"Molly · Social"});
+            .setFooter({text:"Bixie · Social"});
         const row = new ActionRowBuilder().addComponents(
-            new ButtonBuilder().setLabel("Abrir Social en la web").setStyle(ButtonStyle.Link).setURL("https://molly.go.altare.global/social")
+            new ButtonBuilder().setLabel("Abrir Social en la web").setStyle(ButtonStyle.Link).setURL("https://bixie.go.altare.global/social")
         );
         await interaction.reply({embeds:[socialEmbed],components:[row],ephemeral:interaction.context !== 1});
         return true;
@@ -1893,7 +1893,7 @@ Esta opción habilita tus comandos sociales compatibles en todos tus servidores,
 
         if (command === "security") {
         const guild = interaction.guild;
-        const embed = new EmbedBuilder().setTitle("🛡️ Molly • Seguridad")
+        const embed = new EmbedBuilder().setTitle("🛡️ Bixie • Seguridad")
             .setDescription(guild
                 ? `Nivel de verificación: **${guild.verificationLevel}**\nFiltro de contenido explícito: **${guild.explicitContentFilter}**\nNivel MFA del servidor: **${guild.mfaLevel}**\nPermiso Gestionar servidor: **${interaction.memberPermissions?.has("ManageGuild") ? "Sí" : "No"}**`
                 : "Este comando solo está disponible dentro de un servidor.")
@@ -1913,7 +1913,7 @@ Esta opción habilita tus comandos sociales compatibles en todos tus servidores,
         const status = !last ? "Todavía no hay un bump registrado." : remaining > 0
             ? `Último bump: <t:${Math.floor(last / 1000)}:R>\nRecordatorio estimado: <t:${Math.floor((last + wait) / 1000)}:R>`
             : `Último bump: <t:${Math.floor(last / 1000)}:R>\nYa debería estar disponible el siguiente bump.`;
-        await interaction.reply({ embeds: [new EmbedBuilder().setTitle("🔔 Molly • Bump").setDescription(status).setColor(0xE8A8D8)], ephemeral: true });
+        await interaction.reply({ embeds: [new EmbedBuilder().setTitle("🔔 Bixie • Bump").setDescription(status).setColor(0xE8A8D8)], ephemeral: true });
         return true;
     }
 
@@ -1945,7 +1945,7 @@ export async function handleButton(
         try {
             await interaction.message.delete();
         } catch (error) {
-            console.error("[MOLLY] No se pudo eliminar el mensaje del perfil:", error);
+            console.error("[BIXIE] No se pudo eliminar el mensaje del perfil:", error);
             await interaction.editReply({ content: "🚪 Perfil cerrado.", embeds: [], components: [] }).catch(() => {});
         }
         return;
@@ -2092,7 +2092,7 @@ export async function handleButton(
             }
             await flushLogicStorage();
             await interaction.editReply({
-                content: "Tu embed AFK quedó guardado globalmente. Molly lo usará cuando actives AFK en cualquier servidor.",
+                content: "Tu embed AFK quedó guardado globalmente. Bixie lo usará cuando actives AFK en cualquier servidor.",
                 embeds: [afkEmbedPreview(interaction, draft)],
                 components: afkEmbedBuilderRows(ownerId, draft.selectedField)
             });
@@ -2289,7 +2289,7 @@ export async function handleButton(
             if (name === null) return true;
             const saved = saveEmbedTemplate(
                 draft.guildId || interaction.guildId,
-                name.trim() || draft.templateName || draft.title.slice(0, 80) || "Embed de Molly",
+                name.trim() || draft.templateName || draft.title.slice(0, 80) || "Embed de Bixie",
                 draft
             );
             if (!saved) {
@@ -2328,7 +2328,7 @@ export async function handleButton(
                     })))
             );
             await interaction.update({
-                content: "Selecciona una plantilla guardada para cargar una copia en el editor. Los mensajes publicados no se guardan ni se pueden editar desde Molly.",
+                content: "Selecciona una plantilla guardada para cargar una copia en el editor. Los mensajes publicados no se guardan ni se pueden editar desde Bixie.",
                 embeds: [],
                 components: [selector]
             });
@@ -2516,7 +2516,7 @@ export async function handleButton(
             if (name === null) return true;
             const saved = saveEmbedTemplate(
                 draft.guildId || interaction.guildId,
-                name.trim() || draft.title.slice(0, 80) || "Embed de Molly",
+                name.trim() || draft.title.slice(0, 80) || "Embed de Bixie",
                 draft
             );
             if (!saved) {
@@ -2614,7 +2614,7 @@ export async function handleButton(
                 const botMember = interaction.guild.members.me || await interaction.guild.members.fetchMe().catch(() => null);
                 const botPermissions = botMember ? targetChannel.permissionsFor(botMember) : null;
                 if (!botPermissions?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks])) {
-                    throw new Error("Molly necesita Ver canal, Enviar mensajes e Insertar enlaces en <#" + targetChannel.id + ">.");
+                    throw new Error("Bixie necesita Ver canal, Enviar mensajes e Insertar enlaces en <#" + targetChannel.id + ">.");
                 }
                 const actor = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
                 const actorPermissions = actor ? targetChannel.permissionsFor(actor) : null;
@@ -2623,7 +2623,7 @@ export async function handleButton(
                 }
                 await targetChannel.send(payload);
             } catch (error) {
-                console.error("[MOLLY][EMBED] No se pudo publicar el embed:", error.message);
+                console.error("[BIXIE][EMBED] No se pudo publicar el embed:", error.message);
                 await interaction.reply({
                     content: "No pude publicar el embed: " + String(error.message || "error desconocido").slice(0, 250),
                     ephemeral: true
@@ -2632,7 +2632,7 @@ export async function handleButton(
             }
             embedDrafts.delete(ownerId);
             await interaction.update({
-                content: "Embed publicado en <#" + String(draft.targetChannelId || interaction.channelId) + ">. **No se guardó en la biblioteca y no podrás editar este mensaje desde Molly.** Usa «Guardar plantilla» antes de publicar para conservar una copia reutilizable.",
+                content: "Embed publicado en <#" + String(draft.targetChannelId || interaction.channelId) + ">. **No se guardó en la biblioteca y no podrás editar este mensaje desde Bixie.** Usa «Guardar plantilla» antes de publicar para conservar una copia reutilizable.",
                 embeds: [],
                 components: []
             });
@@ -2659,7 +2659,7 @@ const autoSaveInterval = setInterval(async () => {
     try {
         await flushLogicStorage();
     } catch (error) {
-        console.error("[MOLLY][DB] Error vaciando escrituras pendientes de perfiles:", error.message);
+        console.error("[BIXIE][DB] Error vaciando escrituras pendientes de perfiles:", error.message);
     }
 }, saveInterval);
 

@@ -7,4 +7,4 @@ Disallow: /auth/
 Disallow: /my-profile
 Disallow: /apply/
 
-Sitemap: https://molly.go.altare.global/sitemap.xml
+Sitemap: https://bixie.go.altare.global/sitemap.xml

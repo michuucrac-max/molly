@@ -1,6 +1,6 @@
-# Molly
+# Bixie
 
-**Versión actual: 0.44.34**
+**Versión actual: 0.44.35**
 
 **Novedades 0.44.34:** los accesos de administración vuelven a usar nombres de categoría (`/community`, `/security`, `/experience`, `/roles panel`, `/tickets`, `/server`, `/tools` y `/economy`). Se retiran los accesos duplicados y se impide que los módulos antiguos vuelvan a publicarlos. La lista de Discord se sincroniza y verifica por registro global y por servidor.
 
@@ -13,22 +13,22 @@
 
 **Novedades 0.44.25:** los embeds solo se guardan cuando se pulsa **Guardar plantilla**; publicarlos no crea una copia editable. Se eliminan los índices históricos de publicaciones y se incorporan editores para el panel y los mensajes de CAPTCHA.
 
-**Novedades 0.44.24:** se recupera el editor de identidad de Molly por servidor: apodo, avatar, banner y biografía, disponible desde `/botprofile`, el dashboard de Discord y el dashboard web.
+**Novedades 0.44.24:** se recupera el editor de identidad de Bixie por servidor: apodo, avatar, banner y biografía, disponible desde `/botprofile`, el dashboard de Discord y el dashboard web.
 
 **Novedades 0.44.23:** /invites incorpora seguimiento real, un aviso predeterminado en texto normal, contador acumulado por invitador y placeholders propios. También se habilitan /invites panel, /invites configure y /invites status.
 
-Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz, las descripciones, las opciones visibles y la documentación están en español. Los identificadores de todos los comandos y subcomandos se mantienen en inglés. Los comandos que ya disponen de versión con prefijo pueden ejecutarse con el prefijo configurable del servidor (por defecto `m;`), escribiendo `molly <comando>` o mencionando a Molly antes del comando; las tres formas comparten los mismos controladores y argumentos; Las interacciones se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con `/tts info`, `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`, o con `m;tts` y sus subcomandos. Se conservan los comandos con prefijo como compatibilidad. Se conservan alias anteriores en español para mantener compatibilidad, pero los nombres principales documentados son los ingleses.
+Bixie es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz, las descripciones, las opciones visibles y la documentación están en español. Los identificadores de todos los comandos y subcomandos se mantienen en inglés. El alias textual anterior `molly` continúa funcionando por compatibilidad; el nuevo alias es `bix`. Los comandos que ya disponen de versión con prefijo pueden ejecutarse con el prefijo configurable del servidor (por defecto `m;`), escribiendo `bix <comando>` o mencionando a Bixie antes del comando; las tres formas comparten los mismos controladores y argumentos; Las interacciones se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con `/tts info`, `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`, o con `m;tts` y sus subcomandos. Se conservan los comandos con prefijo como compatibilidad. Se conservan alias anteriores en español para mantener compatibilidad, pero los nombres principales documentados son los ingleses.
 
 
 ## Paneles unificados de Discord y web
 
 Los comandos de configuración agrupados abren paneles privados dentro de Discord. El punto de entrada general es `/dashboard`; cada categoría conserva sus controles específicos y sus rutas de navegación. Los módulos de formularios, tickets, seguridad, moderación, roles, comunidad, niveles, herramientas y economía mantienen sus propios controladores y almacenamiento. Los accesos rápidos que sirven para acciones frecuentes siguen siendo comandos independientes.
 
-El dashboard web (`/dashboard`) utiliza OAuth2 de Discord. Después de iniciar sesión, selecciona un servidor que administres y en el que Molly esté instalada. Desde allí puedes consultar el resumen y configurar eventos, embeds, botones, formularios, tickets, moderación, CAPTCHA, Honeypot, roles por actividad, autorreacciones, alianzas y la ficha pública del servidor. Los formularios pueden publicarse para Discord, la web o ambos canales de respuesta. También encontrarás **Perfil de Molly**, separado de la ficha pública de Molly Servers, para cambiar el apodo del bot, su avatar, banner y biografía dentro del servidor seleccionado.
+El dashboard web (`/dashboard`) utiliza OAuth2 de Discord. Después de iniciar sesión, selecciona un servidor que administres y en el que Bixie esté instalada. Desde allí puedes consultar el resumen y configurar eventos, embeds, botones, formularios, tickets, moderación, CAPTCHA, Honeypot, roles por actividad, autorreacciones, alianzas y la ficha pública del servidor. Los formularios pueden publicarse para Discord, la web o ambos canales de respuesta. También encontrarás **Perfil de Bixie**, separado de la ficha pública de Bixie Servers, para cambiar el apodo del bot, su avatar, banner y biografía dentro del servidor seleccionado.
 
 Las operaciones de escritura requieren una sesión válida y token CSRF. El servidor comprueba de nuevo que la cuenta autenticada siga siendo miembro y conserve permisos de administración compatibles; los roles y canales se validan dentro del servidor seleccionado. La web muestra el error de la API cuando una acción no puede completarse, en lugar de ocultarlo con un mensaje genérico.
 
-El sitio público conserva fondos ilustrados por estación (imágenes locales de invierno, primavera, verano y otoño) y partículas animadas. El diario de Molly y sus accesos ocultos fueron retirados. Las animaciones respetan la preferencia de movimiento reducido del sistema.
+El sitio público conserva fondos ilustrados por estación (imágenes locales de invierno, primavera, verano y otoño) y partículas animadas. El diario de Bixie y sus accesos ocultos fueron retirados. Las animaciones respetan la preferencia de movimiento reducido del sistema.
 
 ## Economía, trabajos y viviendas
 
@@ -43,10 +43,10 @@ La presencia de transmisión utiliza la variable existente `MOLLY_STREAM_URL`. D
 
 ## Comandos personales
 
-- TTS personal: ejecuta `/tts info` o `m;tts` para abrir la guía. Comandos Slash: `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`; con prefijo: `m;tts enable`, `m;tts disable`, `m;tts language es-CO`, `m;tts voice female`, `m;tts voice male`, `m;tts voice deep`, `m;tts voice young_male`, `m;tts voice young_female`, `m;tts status` y `m;tts test`. Molly reproduce el audio en memoria directamente en el canal de voz, sin adjuntos de texto. Niño y niña son presets de tono juvenil sobre voces neuronales existentes, no modelos infantiles independientes.
-- Interacciones: `/hello`, `/hug`, `/kiss`, `/pat`, `/cry`, `/carry`, `/blush` y las demás acciones del catálogo. También funcionan con el prefijo del servidor (`m;hug`, `m;kiss`), con el alias textual `molly hug` o `molly abrazar`, y mencionando al bot antes del comando (`@Molly hug`). Las acciones dirigidas a otra persona aceptan una mención o una respuesta a su mensaje.
-- Estado AFK: `m;afk [motivo]`, `molly afk [motivo]` o menciona a Molly y escribe `afk [motivo]`. Para volver, usa `m;back`, `molly back` o la mención seguida de `back`. Estas respuestas no añaden el botón automático «Salir».
-- GIF de interacciones: Molly evita repetir los dos últimos GIF de la misma categoría mientras haya animaciones alternativas. Con dos GIF disponibles, alterna entre ellos; con uno solo, la repetición es inevitable.
+- TTS personal: ejecuta `/tts info` o `m;tts` para abrir la guía. Comandos Slash: `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`; con prefijo: `m;tts enable`, `m;tts disable`, `m;tts language es-CO`, `m;tts voice female`, `m;tts voice male`, `m;tts voice deep`, `m;tts voice young_male`, `m;tts voice young_female`, `m;tts status` y `m;tts test`. Bixie reproduce el audio en memoria directamente en el canal de voz, sin adjuntos de texto. Niño y niña son presets de tono juvenil sobre voces neuronales existentes, no modelos infantiles independientes.
+- Interacciones: `/hello`, `/hug`, `/kiss`, `/pat`, `/cry`, `/carry`, `/blush` y las demás acciones del catálogo. También funcionan con el prefijo del servidor (`m;hug`, `m;kiss`), con el alias textual `bix hug` o `bix abrazar`, y mencionando al bot antes del comando (`@Bixie hug`). Las acciones dirigidas a otra persona aceptan una mención o una respuesta a su mensaje.
+- Estado AFK: `m;afk [motivo]`, `bix afk [motivo]` o menciona a Bixie y escribe `afk [motivo]`. Para volver, usa `m;back`, `bix back` o la mención seguida de `back`. Estas respuestas no añaden el botón automático «Salir».
+- GIF de interacciones: Bixie evita repetir los dos últimos GIF de la misma categoría mientras haya animaciones alternativas. Con dos GIF disponibles, alterna entre ellos; con uno solo, la repetición es inevitable.
 
 ## Administración en Discord
 
@@ -54,11 +54,11 @@ El punto de entrada para la configuración administrativa es **`/dashboard`**. A
 
 No hace falta memorizar un comando diferente para cada ajuste. Las funciones de configuración se administran desde el dashboard; los comandos independientes se conservan para acciones frecuentes, tareas directas y funciones que los miembros utilizan sin administrar el servidor.
 
-**Perfil de Molly por servidor**
+**Perfil de Bixie por servidor**
 
-- `/botprofile panel`: abre el editor privado de la identidad de Molly en el servidor actual. Desde allí puedes cambiar el apodo y la biografía; también enlaza al dashboard web para cargar avatar y banner.
+- `/botprofile panel`: abre el editor privado de la identidad de Bixie en el servidor actual. Desde allí puedes cambiar el apodo y la biografía; también enlaza al dashboard web para cargar avatar y banner.
 - `/botprofile edit`: cambia el apodo (`nickname`), la biografía (`bio`) o adjunta un avatar y/o banner (`avatar`, `banner`).
-- `/botprofile reset`: restaura el nombre, avatar y banner globales de Molly y elimina la biografía local de ese servidor. Requiere Gestionar servidor.
+- `/botprofile reset`: restaura el nombre, avatar y banner globales de Bixie y elimina la biografía local de ese servidor. Requiere Gestionar servidor.
 
 **Comandos de administración por categoría**
 
@@ -68,7 +68,7 @@ No hace falta memorizar un comando diferente para cada ajuste. Las funciones de 
 - `/roles panel`: abre Roles. `/roles add` y `/roles remove` siguen siendo acciones directas de asignación.
 - `/experience`: abre Experiencia y niveles. `/rankup enable`, `/rankup disable` y `/rankup status` controlan la obtención de XP.
 - `/tickets`: abre la categoría de tickets y soporte.
-- `/server`: abre la configuración de Molly Servers, bumps y perfil de Molly.
+- `/server`: abre la configuración de Bixie Servers, bumps y perfil de Bixie.
 - `/tools`: abre las herramientas del servidor: embeds, contadores, juego de conteo, autorreacciones, prefijo y utilidades.
 - `/economy`: abre los ajustes del mercado y la economía del servidor.
 - `/mod`: conserva las acciones de moderación y consulta de expedientes; sus opciones requieren los permisos adecuados.
@@ -76,12 +76,12 @@ No hace falta memorizar un comando diferente para cada ajuste. Las funciones de 
 - `/purge` y `/purgeall`: limpian mensajes con los permisos y límites correspondientes.
 - `/giveaway start` y `/giveaway end`: crean un sorteo o finalizan uno activo.
 - `/embed`, `/placeholders`, `/upload-file` y `/voice`: conservan sus funciones específicas.
-- `/register`, `/bump` y `/bump-reminder`: gestionan el directorio y los recordatorios de Molly Servers.
+- `/register`, `/bump` y `/bump-reminder`: gestionan el directorio y los recordatorios de Bixie Servers.
 - `/invites status`: consulta el seguimiento de invitaciones.
 - `/community test`: publica una prueba de un evento comunitario.
 - `/birthday set`, `/birthday show` y `/birthday remove` son opciones personales; `/birthday panel` administra la configuración del servidor.
 
-Los identificadores de comandos y subcomandos están en inglés. Las descripciones, los paneles y las respuestas visibles de Molly se muestran en español.
+Los identificadores de comandos y subcomandos están en inglés. Las descripciones, los paneles y las respuestas visibles de Bixie se muestran en español.
 
 ## Roles
 
@@ -90,7 +90,7 @@ La sección **Roles** agrupa las funciones de administración de roles del servi
 - **Roles por etiqueta:** asigna un rol a los miembros que tengan activa la etiqueta del servidor.
 - **Roles por actividad:** entrega o retira roles al alcanzar una cantidad de mensajes configurada. Estas reglas son independientes del sistema de XP.
 - **Roles por reacción:** vincula una reacción a un mensaje con un rol que los miembros pueden obtener o retirar.
-- **Autorroles y roles permanentes:** permite elegir hasta cinco roles que Molly asigna automáticamente cuando una persona entra, y roles que restaura cuando un miembro vuelve al servidor.
+- **Autorroles y roles permanentes:** permite elegir hasta cinco roles que Bixie asigna automáticamente cuando una persona entra, y roles que restaura cuando un miembro vuelve al servidor.
 - **Asignación manual:** administra los roles de una persona o de los miembros que el responsable puede gestionar.
 
 Los comandos manuales también están disponibles con prefijo:
@@ -98,7 +98,7 @@ Los comandos manuales también están disponibles con prefijo:
 - `m;roles add @rol [@usuario]`
 - `m;roles remove @rol1 @rol2 [@usuario]`
 
-Al omitir la persona, Molly aplica el cambio a los miembros que el responsable puede administrar. Las operaciones masivas tienen un límite de 1.000 miembros por ejecución. Se omiten los miembros que superen la jerarquía del responsable y los roles que Molly no pueda gestionar. No se modifican roles administrados por integraciones, el rol @everyone ni roles iguales o superiores al rol más alto de Molly.
+Al omitir la persona, Bixie aplica el cambio a los miembros que el responsable puede administrar. Las operaciones masivas tienen un límite de 1.000 miembros por ejecución. Se omiten los miembros que superen la jerarquía del responsable y los roles que Bixie no pueda gestionar. No se modifican roles administrados por integraciones, el rol @everyone ni roles iguales o superiores al rol más alto de Bixie.
 
 **CAPTCHA no forma parte de Roles.** Sus roles propios de verificación —verificado, temporal, definitivo y retirada al completar el proceso— se configuran exclusivamente en **Dashboard → Seguridad → CAPTCHA y verificación**. Los roles genéricos que se asignan al entrar pertenecen a **Roles → Autorroles**.
 
@@ -111,13 +111,13 @@ La sección **Seguridad**, disponible mediante `/security`, contiene las medidas
 - **AutoMod:** consulta y registro de acciones de protección automática, incluidas las reglas nativas configuradas en Discord.
 - **Centro de seguridad y moderación:** acciones manuales, protección automática, controles anti-raid, filtros y expedientes. Todo se administra desde el mismo panel `/security`; `/mod` conserva las acciones concretas de moderación.
 
-En Discord, ejecuta `/security` → CAPTCHA y verificación → **Editar embed y mensajes**. En la web, los mismos campos están en `/dashboard` → Seguridad → Verificación CAPTCHA. Los roles de CAPTCHA permanecen dentro del propio módulo de Seguridad; no se muestran en la sección Roles. Las respuestas de configuración son privadas y cada acción respeta los permisos y la jerarquía del servidor. Molly no puede moderar miembros ni administrar roles que estén por encima de su posición.
+En Discord, ejecuta `/security` → CAPTCHA y verificación → **Editar embed y mensajes**. En la web, los mismos campos están en `/dashboard` → Seguridad → Verificación CAPTCHA. Los roles de CAPTCHA permanecen dentro del propio módulo de Seguridad; no se muestran en la sección Roles. Las respuestas de configuración son privadas y cada acción respeta los permisos y la jerarquía del servidor. Bixie no puede moderar miembros ni administrar roles que estén por encima de su posición.
 
 ## Comunidad, herramientas y soporte
 
 La sección **Comunidad**, abierta con `/community panel`, reúne bienvenida pública o privada, despedida, anuncios de boost, cumpleaños, registros, sorteos, invitaciones y formularios. Los ajustes de Roles, Seguridad, Experiencia, Tickets, Servidor, Herramientas y Economía tienen sus propias entradas de categoría: `/roles panel`, `/security`, `/experience`, `/tickets`, `/server`, `/tools` y `/economy`. Las acciones operativas se mantienen como comandos separados cuando cumplen una función distinta, por ejemplo `/giveaway start`, `/invites status`, `/roles add` y `/mod ban`. Las páginas de administración de comandos muestran los usos en el servidor y globales y permiten activar o desactivar los comandos admitidos.
 
-En **Invitaciones**, abre `/community panel` y selecciona el apartado Invitaciones para elegir el canal, editar el texto normal y activar el seguimiento. Molly necesita el permiso **Gestionar servidor** para consultar los enlaces de invitación, además de **Ver canal** y **Enviar mensajes** en el canal elegido. El mensaje predeterminado es: `{member} entró al servidor gracias a la invitación de {inviter}. {inviter} ha invitado a {inviteCount} personas en total.` Los contadores se conservan por servidor; al inicializarse, Molly incorpora los usos que Discord todavía muestra para enlaces activos. Los enlaces eliminados antes de que Molly pudiera registrar sus usos no pueden recuperarse. `/invites status` muestra el total y el ranking de invitadores. Placeholders disponibles: `{inviter}`, `{inviterName}`, `{inviterUsername}`, `{inviterTag}`, `{inviterId}`, `{inviteCode}`, `{inviteUrl}`, `{inviteLink}` y `{inviteCount}` (también `{invitesCount}`, `{inviterInviteCount}` y `{inviteUses}`).
+En **Invitaciones**, abre `/community panel` y selecciona el apartado Invitaciones para elegir el canal, editar el texto normal y activar el seguimiento. Bixie necesita el permiso **Gestionar servidor** para consultar los enlaces de invitación, además de **Ver canal** y **Enviar mensajes** en el canal elegido. El mensaje predeterminado es: `{member} entró al servidor gracias a la invitación de {inviter}. {inviter} ha invitado a {inviteCount} personas en total.` Los contadores se conservan por servidor; al inicializarse, Bixie incorpora los usos que Discord todavía muestra para enlaces activos. Los enlaces eliminados antes de que Bixie pudiera registrar sus usos no pueden recuperarse. `/invites status` muestra el total y el ranking de invitadores. Placeholders disponibles: `{inviter}`, `{inviterName}`, `{inviterUsername}`, `{inviterTag}`, `{inviterId}`, `{inviteCode}`, `{inviteUrl}`, `{inviteLink}` y `{inviteCount}` (también `{invitesCount}`, `{inviterInviteCount}` y `{inviteUses}`).
 
 En **Herramientas**, abre `/tools` para configurar contadores, conteo, autorreacciones, prefijo y utilidades. `/embed` abre el creador privado. Una plantilla solo se conserva cuando pulsas **Guardar plantilla**; publicar un embed no crea una copia editable ni permite recuperarlo desde la biblioteca. El editor permite cargar, modificar o eliminar únicamente las plantillas guardadas.
 
@@ -128,7 +128,7 @@ Los tickets se administran desde **Dashboard → Tickets y soporte** o desde el 
 
 Cada usuario registra su fecha completa con `/birthday set date`; el campo acepta formatos como `25/12/2008`, `2008/12/25`, `25 de diciembre de 2008` o `veinticinco de diciembre de dos mil ocho`. También reconoce el día, el mes y el año escritos con palabras o números, y convierte el resultado al formato interno. La fecha completa se guarda en privado; `/birthday show` la consulta de forma privada y `/birthday remove` la elimina. El equipo con permiso **Gestionar servidor** abre `/birthday panel`, un panel privado desde el que selecciona el canal de anuncios, define la zona horaria, edita el texto y las imágenes del embed y publica una vista previa. Las felicitaciones se envían una vez al día según la zona horaria configurada.
 
-El embed predeterminado incluye un saludo, el nombre de la persona, el día y mes del cumpleaños y la edad que cumple ese día. Molly calcula la edad automáticamente con el año de nacimiento registrado y el año del cumpleaños; `{age}` devuelve el número y `{age_line}` una frase lista para usar. Al registrar su fecha, la persona acepta que el anuncio indique cuántos años cumple. El año de nacimiento permanece privado y no se publica en las felicitaciones. Los administradores nunca necesitan consultar las fechas personales para configurar el evento.
+El embed predeterminado incluye un saludo, el nombre de la persona, el día y mes del cumpleaños y la edad que cumple ese día. Bixie calcula la edad automáticamente con el año de nacimiento registrado y el año del cumpleaños; `{age}` devuelve el número y `{age_line}` una frase lista para usar. Al registrar su fecha, la persona acepta que el anuncio indique cuántos años cumple. El año de nacimiento permanece privado y no se publica en las felicitaciones. Los administradores nunca necesitan consultar las fechas personales para configurar el evento.
 
 Los anuncios de subida de nivel también tienen plantillas aisladas: un embed general y un embed independiente para cada nivel exacto. Desde **Dashboard → Experiencia y niveles**, edita el embed general o crea una plantilla para un nivel concreto; la plantilla específica tiene prioridad al llegar a ese nivel. Los embeds de bienvenida, cumpleaños y XP permanecen separados entre sí.
 
@@ -141,7 +141,7 @@ Los anuncios de subida de nivel también tienen plantillas aisladas: un embed ge
 
 ## Bodas y biblioteca de GIF
 
-El sistema de bodas ofrece cuatro eventos independientes. **/wedding proponer @usuario** publica un embed de declaración —por ejemplo, «A le ha declarado su amor a B y le ha propuesto matrimonio»— con botones para que solo la persona destinataria acepte o rechace. Al responder, Molly actualiza la publicación original con un embed y un GIF propios de la aceptación o el rechazo. **/wedding estado** muestra la situación de pareja mediante su propio embed. Los GIF se toman de la biblioteca privada, no de una API externa.
+El sistema de bodas ofrece cuatro eventos independientes. **/wedding proponer @usuario** publica un embed de declaración —por ejemplo, «A le ha declarado su amor a B y le ha propuesto matrimonio»— con botones para que solo la persona destinataria acepte o rechace. Al responder, Bixie actualiza la publicación original con un embed y un GIF propios de la aceptación o el rechazo. **/wedding estado** muestra la situación de pareja mediante su propio embed. Los GIF se toman de la biblioteca privada, no de una API externa.
 
 En el canal configurado mediante `MOLLY_IMAGE_CHANNEL_ID`, escribe **`interactions`** para recibir un catálogo paginado con las categorías, la cantidad de GIF y los enlaces a cada animación guardada. Para añadir GIF de bodas, escribe el identificador de una categoría y envía las animaciones en los mensajes siguientes: `wedding_propose`, `wedding_accept`, `wedding_decline` o `wedding_status`. Cada categoría conserva su propia colección. El catálogo incluye también las interacciones sociales normales, como `hug`, `kiss` y `pat`.
 
@@ -149,15 +149,15 @@ En el canal configurado mediante `MOLLY_IMAGE_CHANNEL_ID`, escribe **`interactio
 
 Los comandos personales de consulta usan prefijo; las acciones sociales también permanecen publicadas como comandos Slash globales. Usa `m;help`, `m;profile`, `m;avatar [@usuario]`, `m;profile-customize`, `m;top`, `m;ping`, `m;invite`, `m;placeholders`, `m;uploadfile` y `m;social`. El comando `/avatar` acepta el campo opcional `user`, muestra la imagen en tamaño completo y conserva los GIF animados. También están disponibles `m;anonymous TEXTO`, `m;suggestion TEXTO`, `m;server-info` y `m;bump-reminder` para enviar un mensaje anónimo, sugerencias al equipo, consultar información del servidor y ver cuándo corresponde el siguiente bump. El prefijo puede cambiarse por servidor desde `/dashboard` → General → Prefijo del servidor; todos los comandos con prefijo reconocen automáticamente el valor configurado en cada servidor. En mensajes directos se conserva `m;`.
 
-Las interacciones usan comandos principales en inglés y se publican tanto como Slash globales (`/hug`, `/kiss`, `/pat` y el resto del catálogo) como con el prefijo del servidor (`m;hug`, `m;kiss`, `m;pat`, `m;facepalm`, `m;happy`). También aceptan `molly <acción>` y la mención directa de Molly, por ejemplo `molly abrazar @usuario` o `@Molly hug @usuario`. También funcionan alias en español como `m;abrazar`, `m;besar`, `m;acariciar`, `m;sonreír` y `m;alegrarse`. Para una interacción dirigida a otra persona, responde a su mensaje con el comando o menciona a la persona; Molly publicará la interacción con su GIF. Si una categoría no tiene GIF cargados, Molly vuelve a revisar el historial del canal de biblioteca antes de responder. Las acciones personales `/cry`, `/sleep`, `/happy` y `/confused` (también `m;cry`, `m;sleep`, `m;happy` y `m;confused`) no requieren destinatario. Sus contadores registran la acción realizada por quien ejecuta el comando, sin duplicarla como una interacción recibida. Los resultados extensos y catálogos disponen de un botón `Cerrar` que solo puede usar quien abrió el mensaje.
+Las interacciones usan comandos principales en inglés y se publican tanto como Slash globales (`/hug`, `/kiss`, `/pat` y el resto del catálogo) como con el prefijo del servidor (`m;hug`, `m;kiss`, `m;pat`, `m;facepalm`, `m;happy`). También aceptan `molly <acción>` y la mención directa de Bixie, por ejemplo `bix abrazar @usuario` o `@Bixie hug @usuario`. También funcionan alias en español como `m;abrazar`, `m;besar`, `m;acariciar`, `m;sonreír` y `m;alegrarse`. Para una interacción dirigida a otra persona, responde a su mensaje con el comando o menciona a la persona; Bixie publicará la interacción con su GIF. Si una categoría no tiene GIF cargados, Bixie vuelve a revisar el historial del canal de biblioteca antes de responder. Las acciones personales `/cry`, `/sleep`, `/happy` y `/confused` (también `m;cry`, `m;sleep`, `m;happy` y `m;confused`) no requieren destinatario. Sus contadores registran la acción realizada por quien ejecuta el comando, sin duplicarla como una interacción recibida. Los resultados extensos y catálogos disponen de un botón `Cerrar` que solo puede usar quien abrió el mensaje.
 
-La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se puede cambiar mediante `MOLLY_IMAGE_CHANNEL_ID`. Molly conserva las animaciones registradas en PostgreSQL y en el respaldo local; también revisa el historial del canal al iniciar para recuperar GIF que ya se habían publicado.
+La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se puede cambiar mediante `MOLLY_IMAGE_CHANNEL_ID`. Bixie conserva las animaciones registradas en PostgreSQL y en el respaldo local; también revisa el historial del canal al iniciar para recuperar GIF que ya se habían publicado.
 
 ## Formularios y postulaciones
 
 Cada servidor puede gestionar hasta 20 formularios independientes desde `/community panel` → Formularios. El panel permite crear, seleccionar, configurar, editar, publicar, revisar y eliminar formularios; no se registra un comando independiente para abrir el gestor de formularios. Cada formulario puede incluir hasta 40 preguntas y tener su propio canal de publicación, canal privado de respuestas y modalidad Discord, web o ambas.
 
-La caducidad se configura entre 1 y 240 horas desde la creación del formulario. El valor predeterminado es 240 horas (10 días); las respuestas nuevas no reinician el plazo. Al vencer, Molly elimina el formulario y retira el panel publicado cuando está disponible. Las respuestas se conservan hasta 90 días, las sesiones incompletas 24 horas y los registros individuales de invitaciones 90 días.
+La caducidad se configura entre 1 y 240 horas desde la creación del formulario. El valor predeterminado es 240 horas (10 días); las respuestas nuevas no reinician el plazo. Al vencer, Bixie elimina el formulario y retira el panel publicado cuando está disponible. Las respuestas se conservan hasta 90 días, las sesiones incompletas 24 horas y los registros individuales de invitaciones 90 días.
 
 ## Economía
 
@@ -168,17 +168,17 @@ La experiencia y los niveles son independientes por servidor y usuario. Las suba
 
 ## TTS personal por usuario
 
-Cada persona gestiona sus propias preferencias, que se guardan globalmente en su cuenta y se aplican en todos los servidores. Molly utiliza una identidad visual y una comunicación centradas en funciones prácticas para comunidades de Discord. TTS se configura principalmente con `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`. Se conservan `m;tts` como alias compatibles. Puedes elegir idioma, voz femenina, masculina o grave. Cuando activas `/tts enable` y estás dentro de un canal de voz, Molly se conecta al canal y lee automáticamente tus mensajes de texto normales con el idioma y la voz que elegiste. No necesitas escribir `diga:`. Los comandos no se leen en voz alta. Cada persona controla su propia activación.
+Cada persona gestiona sus propias preferencias, que se guardan globalmente en su cuenta y se aplican en todos los servidores. Bixie utiliza una identidad visual y una comunicación centradas en funciones prácticas para comunidades de Discord. TTS se configura principalmente con `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`. Se conservan `m;tts` como alias compatibles. Puedes elegir idioma, voz femenina, masculina o grave. Cuando activas `/tts enable` y estás dentro de un canal de voz, Bixie se conecta al canal y lee automáticamente tus mensajes de texto normales con el idioma y la voz que elegiste. No necesitas escribir `diga:`. Los comandos no se leen en voz alta. Cada persona controla su propia activación.
 
 ## Personalización del embed AFK
 
-`m;afk-embed` abre el editor del embed AFK. Cada usuario guarda una sola plantilla global en su cuenta: título, descripción, color, autor, iconos, miniatura, imagen y pie de página. El diseño se reutiliza cuando esa persona activa AFK en cualquier servidor y cuando Molly avisa que está ausente. El estado AFK y su motivo siguen siendo independientes por servidor; cambiarlo en uno no altera los demás.
+`m;afk-embed` abre el editor del embed AFK. Cada usuario guarda una sola plantilla global en su cuenta: título, descripción, color, autor, iconos, miniatura, imagen y pie de página. El diseño se reutiliza cuando esa persona activa AFK en cualquier servidor y cuando Bixie avisa que está ausente. El estado AFK y su motivo siguen siendo independientes por servidor; cambiarlo en uno no altera los demás.
 
 Variables disponibles: `{user}`, `{username}`, `{reason}`, `{server}`, `{avatar}`, `{duration}`, `{date}` y `{time}`.
 
 ## Presencia automática
 
-Molly alterna cada 15 segundos entre dos únicas presencias: un globo personalizado `💬 Usa /help para ver todos los comandos` y la actividad **Transmitiendo** con el enlace de YouTube configurado en `MOLLY_STREAM_URL`. El globo utiliza `ActivityType.Custom` y envía el texto en `state`; Discord oculta el campo `name` de esa actividad. Si `MOLLY_STREAM_URL` no contiene una URL HTTPS admitida de YouTube o Twitch, la actividad Transmitiendo no se añade.
+Bixie alterna cada 15 segundos entre dos únicas presencias: un globo personalizado `💬 Usa /help para ver todos los comandos` y la actividad **Transmitiendo** con el enlace de YouTube configurado en `MOLLY_STREAM_URL`. El globo utiliza `ActivityType.Custom` y envía el texto en `state`; Discord oculta el campo `name` de esa actividad. Si `MOLLY_STREAM_URL` no contiene una URL HTTPS admitida de YouTube o Twitch, la actividad Transmitiendo no se añade.
 
 ## Interfaz web
 
@@ -186,11 +186,11 @@ El sitio mantiene una presentación centrada en el texto y en el contenido, sin 
 
 ## Dashboard web y documentación
 
-- Web: https://molly.go.altare.global/
-- Dashboard web: https://molly.go.altare.global/dashboard
-- Manual: https://molly.go.altare.global/help
-- Política de privacidad: https://molly.go.altare.global/privacy
-- Términos de servicio: https://molly.go.altare.global/terms
+- Web: https://bixie.go.altare.global/
+- Dashboard web: https://bixie.go.altare.global/dashboard
+- Manual: https://bixie.go.altare.global/help
+- Política de privacidad: https://bixie.go.altare.global/privacy
+- Términos de servicio: https://bixie.go.altare.global/terms
 - Repositorio: https://github.com/michuucrac-max/molly
 
 El manual web se organiza por función. Cuando se añade una novedad, se actualizan directamente las instrucciones, los requisitos y los ejemplos de la sección correspondiente, sin mantener un historial de versiones dentro del manual.
@@ -203,11 +203,11 @@ El proyecto separa ahora tres responsabilidades para que editar una parte no imp
 - **Web:** `web/portal.js` contiene el servidor Express, OAuth2 y las rutas de la API. `web/public/` contiene únicamente la interfaz, HTML, CSS, JavaScript e imágenes. La guía técnica está en `web/SETUP.md`.
 - **Lógica del bot:** los controladores JavaScript de cada función permanecen separados en la raíz (por ejemplo, `economyFeatures.js`, `moderationFeatures.js` y `ticketFeatures.js`). Los JSON no contienen código ejecutable: organizan las secciones y el enrutamiento sin sustituir los controladores.
 
-Para reorganizar un comando, edita el JSON de su sección y reinicia Molly. Para cambiar cómo funciona, modifica el controlador indicado en ese JSON. Para diseñar la web, trabaja dentro de `web/public/`; para cambiar su API o autenticación, utiliza `web/portal.js`. La validación de GitHub Actions comprueba el catálogo, los controladores y las rutas antes de aceptar cambios.
+Para reorganizar un comando, edita el JSON de su sección y reinicia Bixie. Para cambiar cómo funciona, modifica el controlador indicado en ese JSON. Para diseñar la web, trabaja dentro de `web/public/`; para cambiar su API o autenticación, utiliza `web/portal.js`. La validación de GitHub Actions comprueba el catálogo, los controladores y las rutas antes de aceptar cambios.
 
 ## Configuración y desarrollo
 
-Molly utiliza Node.js 22 y una base de datos PostgreSQL externa. Los nombres de variables de entorno utilizados por la instalación incluyen:
+Bixie utiliza Node.js 22 y una base de datos PostgreSQL externa. Los nombres de variables de entorno utilizados por la instalación incluyen:
 
 - `TOKEN`
 - `DATABASE_URL`
@@ -220,7 +220,7 @@ Molly utiliza Node.js 22 y una base de datos PostgreSQL externa. Los nombres de 
 - `MOLLY_IMAGE_CHANNEL_ID`
 - `MOLLY_STREAM_URL` (opcional; URL de Twitch o YouTube para mostrar la actividad Transmitiendo).
 
-No publiques tokens, credenciales, cookies ni claves de entorno. Concede a Molly solo los permisos requeridos por los módulos habilitados y comprueba la jerarquía de roles antes de activar funciones automáticas.
+No publiques tokens, credenciales, cookies ni claves de entorno. Concede a Bixie solo los permisos requeridos por los módulos habilitados y comprueba la jerarquía de roles antes de activar funciones automáticas.
 
 Para validar los archivos JavaScript, ejecuta `node --check` sobre los archivos del proyecto. GitHub Actions también valida la sintaxis de JavaScript, los scripts públicos y los scripts integrados en las páginas HTML.
 
@@ -228,4 +228,4 @@ Para validar los archivos JavaScript, ejecuta `node --check` sobre los archivos 
 
 ### TTS para canales de voz
 
-TTS no tiene canales ni ajustes globales del servidor. Cada usuario activa o desactiva su propia lectura con `/tts enable` y `/tts disable`, elige idioma con `/tts language`, voz con `/tts voice`, consulta sus ajustes con `/tts status` y reproduce una prueba con `/tts test`. Luego envía un mensaje de texto normal mientras está conectado a voz y Molly lo lee automáticamente. Se mantienen los alias `m;tts` por compatibilidad.
+TTS no tiene canales ni ajustes globales del servidor. Cada usuario activa o desactiva su propia lectura con `/tts enable` y `/tts disable`, elige idioma con `/tts language`, voz con `/tts voice`, consulta sus ajustes con `/tts status` y reproduce una prueba con `/tts test`. Luego envía un mensaje de texto normal mientras está conectado a voz y Bixie lo lee automáticamente. Se mantienen los alias `m;tts` por compatibilidad.

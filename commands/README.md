@@ -1,4 +1,4 @@
-# Catálogo de comandos de Molly
+# Catálogo de comandos de Bixie
 
 Esta carpeta contiene la organización editable de los comandos. Cada sección tiene su propio JSON en `sections/`; el manifiesto define el orden y el alcance de cada archivo.
 
@@ -17,7 +17,7 @@ Esta carpeta contiene la organización editable de los comandos. Cada sección t
 4. Los módulos personales se documentan en `commands.personalModules`.
 5. Los comandos independientes de una misma sección también pueden abrir un panel específico. Por ejemplo, `/setwelcome`, `/setbye` y `/setboost` están registrados en `sections/community.json` y abren sus ajustes de Comunidad.
 6. Mantén los nombres en minúsculas y no repitas el mismo comando dentro de una misma lista.
-7. Reinicia Molly para que vuelva a cargar el catálogo y sincronice los comandos Slash de Discord.
+7. Reinicia Bixie para que vuelva a cargar el catálogo y sincronice los comandos Slash de Discord.
 
 Los JSON organizan el catálogo y el enrutamiento; no contienen código ejecutable. La lógica de cada función permanece en los controladores JavaScript indicados en `controllers`. Por ejemplo, las reglas de economía se implementan en `economyFeatures.js`, mientras que su sección y sus comandos directos están descritos en `sections/economy.json`. Así un cambio de organización no obliga a editar los módulos de otras funciones.
 
@@ -25,7 +25,7 @@ Para añadir una sección nueva, crea su JSON, regístralo en `manifest.json` y 
 
 ## Invocación de comandos personales
 
-Además del prefijo configurable del servidor (por defecto `m;`), el router acepta `molly <comando>` y una mención a Molly seguida del comando. Ejemplos: `m;afk`, `molly afk`, mención + `afk`, `molly hug @usuario` y `molly abrazar @usuario`. Las respuestas AFK, de regreso y de interacciones sociales quedan excluidas del botón automático `Salir`.
+Además del prefijo configurable del servidor (por defecto `m;`), el router acepta `molly <comando>` y una mención a Bixie seguida del comando. Ejemplos: `m;afk`, `bix afk`, mención + `afk`, `bix hug @usuario` y `bix abrazar @usuario`. Las respuestas AFK, de regreso y de interacciones sociales quedan excluidas del botón automático `Salir`.
 
 ## Selección de animaciones
 

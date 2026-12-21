@@ -2,7 +2,7 @@ import "./buttonStyle.js";
 import "dotenv/config";
 
 // =========================================================
-// MOLLY · MAIN ENTRY POINT
+// BIXIE · MAIN ENTRY POINT
 // Bootstrap, Discord events, command dispatch and web mount.
 // =========================================================
 
@@ -103,7 +103,7 @@ import { handleBotProfileSlash, handleBotProfileInteraction } from "./botProfile
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-category-slash-commands-0.44.34-2026-12-21";
+const BUILD_MARKER = "bixie-brand-0.44.35-2026-12-21";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set([...interactionSlashCommands, ...ttsSlashCommands].map(command => String(command.name).toLowerCase()).concat("afk-embed"));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -116,7 +116,7 @@ let statusRotationInterval = null;
 // =========================================================
 
 if (!TOKEN) {
-    console.error("[MOLLY] ❌ Falta la variable de entorno TOKEN.");
+    console.error("[BIXIE] ❌ Falta la variable de entorno TOKEN.");
     process.exit(1);
 }
 
@@ -138,7 +138,7 @@ const STATUS_PATH = path.join(__dirname, "status.json");
 async function loadStatus() {
     try {
         if (!fs.existsSync(STATUS_PATH)) {
-            console.warn("[MOLLY] No existe status.json.");
+            console.warn("[BIXIE] No existe status.json.");
             return { version: 13, language: "es", interval: 15000, statuses: [] };
         }
         const data = JSON.parse(fs.readFileSync(STATUS_PATH, "utf8"));
@@ -149,11 +149,11 @@ async function loadStatus() {
         }
         if (isDatabaseReady()) {
             await setStoredJson("status.json", data);
-            console.log("[MOLLY][STATUS] Estados anteriores migrados al catálogo en español.");
+            console.log("[BIXIE][STATUS] Estados anteriores migrados al catálogo en español.");
         }
         return data;
     } catch (error) {
-        console.error("[MOLLY] Error leyendo status.json:", error.message);
+        console.error("[BIXIE] Error leyendo status.json:", error.message);
         return { version: 13, language: "es", interval: 15000, statuses: [] };
     }
 }
@@ -172,13 +172,13 @@ function startStatusRotation(client) {
     const streamUrl = String(process.env.MOLLY_STREAM_URL || "").trim();
     const supportedStreamUrl = /^https:\/\/(www\.)?(twitch\.tv|youtube\.com)\//i.test(streamUrl);
     if (supportedStreamUrl) {
-        const liveStatus = { status: "online", type: "Streaming", text: "Molly · En directo", url: streamUrl };
+        const liveStatus = { status: "online", type: "Streaming", text: "Bixie · En directo", url: streamUrl };
         statuses.splice(Math.min(3, statuses.length), 0, liveStatus);
     }
 
     if (!statuses.length) {
         console.warn(
-            "[MOLLY] ⚠️ No hay estados configurados."
+            "[BIXIE] ⚠️ No hay estados configurados."
         );
 
         return;
@@ -208,11 +208,11 @@ function startStatusRotation(client) {
             const configuredStreamUrl = String(status.url || process.env.MOLLY_STREAM_URL || "").trim();
             const supportedStreamUrl = /^https:\/\/(www\.)?(twitch\.tv|youtube\.com)\//i.test(configuredStreamUrl);
             if (supportedStreamUrl) {
-                activities.push({ name: text || "Molly · En directo", type: ActivityType.Streaming, url: configuredStreamUrl });
+                activities.push({ name: text || "Bixie · En directo", type: ActivityType.Streaming, url: configuredStreamUrl });
             } else {
-                activities.push({ name: text || "Molly", type: ActivityType.Listening });
+                activities.push({ name: text || "Bixie", type: ActivityType.Listening });
                 if (!streamUrlWarningShown) {
-                    console.warn("[MOLLY][STATUS] La actividad Transmitiendo requiere MOLLY_STREAM_URL con un enlace compatible de Twitch o YouTube.");
+                    console.warn("[BIXIE][STATUS] La actividad Transmitiendo requiere MOLLY_STREAM_URL con un enlace compatible de Twitch o YouTube.");
                     streamUrlWarningShown = true;
                 }
             }
@@ -229,7 +229,7 @@ function startStatusRotation(client) {
         try {
             client.user.setPresence({ status: presenceStatus, activities });
         } catch (error) {
-            console.warn("[MOLLY][STATUS] No se pudo actualizar la presencia:", error.message);
+            console.warn("[BIXIE][STATUS] No se pudo actualizar la presencia:", error.message);
             return;
         }
         currentIndex = (currentIndex + 1) % statuses.length;
@@ -289,7 +289,7 @@ app.use(express.json({ limit: "10mb" }));
 app.use((req, _res, next) => {
     const acceptsHtml = Boolean(req.accepts("html"));
     const isPage = req.method === "GET" && acceptsHtml && !req.path.startsWith("/api/") && !/\\.[a-z0-9]{2,8}$/i.test(req.path);
-    if (isPage) recordWebsiteVisit(req.path).catch(error => console.error("[MOLLY][WEB-METRICS]", error.message));
+    if (isPage) recordWebsiteVisit(req.path).catch(error => console.error("[BIXIE][WEB-METRICS]", error.message));
     next();
 });
 
@@ -322,7 +322,7 @@ async function getPublicCommands() {
             if (!name) continue;
             commandsByName.set(name, {
                 name: "/" + name,
-                description: String(command.descriptionLocalizations?.es || command.description || "Comando de Molly.")
+                description: String(command.descriptionLocalizations?.es || command.description || "Comando de Bixie.")
             });
         }
     };
@@ -335,7 +335,7 @@ async function getPublicCommands() {
         try {
             addCommands(await sampleGuild.commands.fetch());
         } catch (error) {
-            console.warn("[MOLLY][PUBLIC-COMMANDS] No se pudo consultar el catálogo administrativo:", error.message);
+            console.warn("[BIXIE][PUBLIC-COMMANDS] No se pudo consultar el catálogo administrativo:", error.message);
         }
     }
     publicCommandsCache = [...commandsByName.values()].sort((a, b) => a.name.localeCompare(b.name, "es"));
@@ -354,7 +354,7 @@ app.get("/api/public-status", async (req, res) => {
     if (ready) {
         try { commands = await getPublicCommands(); }
         catch (error) {
-            console.error("[MOLLY][PUBLIC-COMMANDS] No se pudo cargar el catálogo:", error.message);
+            console.error("[BIXIE][PUBLIC-COMMANDS] No se pudo cargar el catálogo:", error.message);
             commands = publicCommandsCache;
         }
     }
@@ -363,7 +363,7 @@ app.get("/api/public-status", async (req, res) => {
     const featuredCommand = candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : (commands[0] || null);
     res.set("Cache-Control", "no-store, public");
     res.status(online ? 200 : 503).json({
-        name: "Molly",
+        name: "Bixie",
         status: online ? "online" : "starting",
         latencyMs,
         guildCount: ready ? client.guilds.cache.size : 0,
@@ -388,11 +388,11 @@ app.get("/api/public-release", (_req, res) => {
         res.setHeader("Cache-Control", "no-store, public");
         res.json({
             version,
-            title: String(release.title || "Molly se ha actualizado"),
-            description: String(release.description || "Hay mejoras nuevas disponibles en Molly.")
+            title: String(release.title || "Bixie se ha actualizado"),
+            description: String(release.description || "Hay mejoras nuevas disponibles en Bixie.")
         });
     } catch (error) {
-        console.error("[MOLLY][RELEASE][PUBLIC]", error.message);
+        console.error("[BIXIE][RELEASE][PUBLIC]", error.message);
         res.status(503).json({ error: "Novedades no disponibles." });
     }
 });
@@ -403,7 +403,7 @@ app.get("/api/developers", async (_req, res) => {
         const configPath = path.join(__dirname, "developers.json");
         const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
         const developers = await Promise.all((config.developers || []).map(async developer => {
-            let name = "Desarrollador de Molly";
+            let name = "Desarrollador de Bixie";
             let avatar = null;
             if (client.isReady()) {
                 try {
@@ -419,7 +419,7 @@ app.get("/api/developers", async (_req, res) => {
         res.set("Cache-Control", "public, max-age=300");
         res.json({ developers });
     } catch (error) {
-        console.error("[MOLLY] Error cargando el equipo público:", error);
+        console.error("[BIXIE] Error cargando el equipo público:", error);
         res.status(500).json({ error: "No se pudo cargar el equipo." });
     }
 });
@@ -427,7 +427,7 @@ app.get("/api/developers", async (_req, res) => {
 // Liveness: always returns 200 while the HTTP process is responding.
 app.get("/health", (_req, res) => {
     res.status(200).json({
-        name: "Molly",
+        name: "Bixie",
         status: "alive",
         version: JSON.parse(fs.readFileSync(path.join(__dirname, "package.json"), "utf8")).version,
         build: BUILD_MARKER,
@@ -444,7 +444,7 @@ app.get("/ready", (_req, res) => {
     const ready = discordReady && databaseReady;
 
     res.status(ready ? 200 : 503).json({
-        name: "Molly",
+        name: "Bixie",
         status: ready ? "ready" : "starting",
         discord: discordReady,
         database: databaseReady
@@ -465,29 +465,29 @@ client.once(
     Events.ClientReady,
     async readyClient => { // Initialize persistent PostgreSQL storage before starting feature services.
         await initializeDatabase();
-        await initializeEmbedStorage().catch(error => console.error("[MOLLY][EMBEDS] No se pudo recuperar la biblioteca de plantillas:", error.message));
-        await initializeCommandStats().catch(error => console.error("[MOLLY][COMMAND-STATS] No se pudieron cargar los contadores:", error.message));
+        await initializeEmbedStorage().catch(error => console.error("[BIXIE][EMBEDS] No se pudo recuperar la biblioteca de plantillas:", error.message));
+        await initializeCommandStats().catch(error => console.error("[BIXIE][COMMAND-STATS] No se pudieron cargar los contadores:", error.message));
         // Reload the status catalogue after PostgreSQL is ready so the versioned cosmic catalogue replaces older stored rotations.
         statusConfig = await loadStatus();
-        await initializeRaceStorage().catch(error => console.error("[MOLLY][RACES] No se pudo inicializar el almacenamiento:", error.message));
-        await initializeCommunityAutomationStorage().catch(error => console.error("[MOLLY][COMMUNITY] No se pudo inicializar la automatización:", error.message));
+        await initializeRaceStorage().catch(error => console.error("[BIXIE][RACES] No se pudo inicializar el almacenamiento:", error.message));
+        await initializeCommunityAutomationStorage().catch(error => console.error("[BIXIE][COMMUNITY] No se pudo inicializar la automatización:", error.message));
         // Los comandos Slash se sincronizan una sola vez desde registerDashboard como comandos globales.
-        await initializeInteractionLibrary().catch(error => console.warn("[MOLLY][GIF] No se pudo cargar la biblioteca desde la base de datos:", error.message));
-        console.info("[MOLLY][GIF] Canal de biblioteca configurado:", MOLLY_IMAGE_CHANNEL_ID);
+        await initializeInteractionLibrary().catch(error => console.warn("[BIXIE][GIF] No se pudo cargar la biblioteca desde la base de datos:", error.message));
+        console.info("[BIXIE][GIF] Canal de biblioteca configurado:", MOLLY_IMAGE_CHANNEL_ID);
         try {
             const gifLibraryChannel = await readyClient.channels.fetch(MOLLY_IMAGE_CHANNEL_ID);
             const permissions = gifLibraryChannel?.permissionsFor?.(readyClient.user);
             const requiredPermissions = ["ViewChannel", "ReadMessageHistory", "SendMessages"];
             const missingPermissions = requiredPermissions.filter(permission => !permissions?.has(permission));
             if (missingPermissions.length) {
-                console.warn("[MOLLY][GIF] Faltan permisos en el canal de biblioteca:", missingPermissions.join(", "));
+                console.warn("[BIXIE][GIF] Faltan permisos en el canal de biblioteca:", missingPermissions.join(", "));
             } else {
-                console.info("[MOLLY][GIF] Permisos del canal verificados.");
+                console.info("[BIXIE][GIF] Permisos del canal verificados.");
             }
             const result = await backfillInteractionLibrary(gifLibraryChannel);
-            console.info("[MOLLY][GIF] Historial revisado:", result.scanned, "mensajes;", result.added, "GIF nuevos.");
+            console.info("[BIXIE][GIF] Historial revisado:", result.scanned, "mensajes;", result.added, "GIF nuevos.");
         } catch (error) {
-            console.warn("[MOLLY][GIF] No se pudo revisar el historial de la biblioteca:", error.message);
+            console.warn("[BIXIE][GIF] No se pudo revisar el historial de la biblioteca:", error.message);
         }
         // =====================================================
         // 💾 CARGAR PERFILES
@@ -499,7 +499,7 @@ client.once(
             await loadPrefixConfig(); } catch (error) {
 
             console.error(
-                "[MOLLY] ❌ Error inicializando perfiles:",
+                "[BIXIE] ❌ Error inicializando perfiles:",
                 error
             );
 
@@ -525,7 +525,7 @@ client.once(
         // Retirar las publicaciones antiguas de documentación y novedades de Discord.
         // La documentación y el historial de versiones permanecen exclusivamente en la web.
         await cleanupDiscordPublications(readyClient).catch(error =>
-            console.warn("[MOLLY][PUBLICATIONS] No se pudo completar la limpieza inicial:", error.message)
+            console.warn("[BIXIE][PUBLICATIONS] No se pudo completar la limpieza inicial:", error.message)
         );
 
         if (voiceXpInterval) clearInterval(voiceXpInterval);
@@ -536,7 +536,7 @@ client.once(
                         try {
                             const xp = grantVoiceXp(member);
                             if (xp?.leveledUp) await sendRankupMessage(guild, member, xp);
-                        } catch (error) { console.error("[MOLLY] Error otorgando XP de voz:", error); }
+                        } catch (error) { console.error("[BIXIE] Error otorgando XP de voz:", error); }
                     }
                 }
             }
@@ -557,7 +557,7 @@ function resolveMollyPrefix(message) {
         const mention = raw.match(new RegExp("^<@!?" + botId + ">\\s*", "i"));
         if (mention) return { prefix: mention[0], content: raw.slice(mention[0].length), kind: "mention" };
     }
-    const literal = raw.match(/^molly(?:\s+|$)/i);
+    const literal = raw.match(/^(?:bixie|bix|molly)(?:\s+|$)/i);
     if (literal) return { prefix: literal[0], content: raw.slice(literal[0].length), kind: "molly" };
     const configured = message.guild ? getGuildPrefix(message.guild.id) : "m;";
     if (configured && raw.startsWith(configured)) return { prefix: configured, content: raw.slice(configured.length), kind: "configured" };
@@ -573,19 +573,19 @@ client.on(
 
         if (!message.author.bot && message.channelId === MOLLY_IMAGE_CHANNEL_ID) {
             try { if (await handleInteractionCatalogText(message)) return; }
-            catch (error) { console.error("[MOLLY][GIF] Error mostrando el catálogo:", error); }
-            console.info("[MOLLY][GIF] Mensaje recibido en biblioteca:", {
+            catch (error) { console.error("[BIXIE][GIF] Error mostrando el catálogo:", error); }
+            console.info("[BIXIE][GIF] Mensaje recibido en biblioteca:", {
                 channelId: message.channelId,
                 contentLength: String(message.content || "").length,
                 attachments: message.attachments?.size || 0
             });
             try { if (await handleInteractionLibraryMessage(message)) return; }
-            catch (error) { console.error("[MOLLY][GIF] Error registrando GIF de la biblioteca:", error); await message.reply("No pude guardar esos GIF. Revisa los registros de Molly e inténtalo de nuevo.").catch(() => {}); return; }
+            catch (error) { console.error("[BIXIE][GIF] Error registrando GIF de la biblioteca:", error); await message.reply("No pude guardar esos GIF. Revisa los registros de Bixie e inténtalo de nuevo.").catch(() => {}); return; }
         }
 
         if (message.guild) {
             try { if (await handleAutoModerationMessage(message)) return; }
-            catch (error) { console.error("[MOLLY][AUTOMOD] Error procesando mensaje:", error); }
+            catch (error) { console.error("[BIXIE][AUTOMOD] Error procesando mensaje:", error); }
         }
 
         // Cierre común de respuestas para comandos de texto con prefijo.
@@ -627,7 +627,7 @@ client.on(
             const messagePrefixInput = resolveMollyPrefix(message);
             if (await handleTtsMessage(message, messagePrefixInput?.prefix || (message.guild ? getGuildPrefix(message.guild.id) : "m;"))) return;
         } catch (error) {
-            console.error("[MOLLY][TTS] Error procesando el mensaje:", error);
+            console.error("[BIXIE][TTS] Error procesando el mensaje:", error);
             await message.reply("No pude procesar tu mensaje de TTS. Inténtalo nuevamente.").catch(() => {});
             return;
         }
@@ -644,7 +644,7 @@ client.on(
                     try {
                         await handleTtsPrefix(message, ttsCommand, ttsArgs);
                     } catch (error) {
-                        console.error("[MOLLY][TTS] Error ejecutando los ajustes personales:", error);
+                        console.error("[BIXIE][TTS] Error ejecutando los ajustes personales:", error);
                         await message.reply("No pude actualizar tu configuración de TTS. Inténtalo nuevamente.").catch(() => {});
                     }
                     return;
@@ -655,7 +655,7 @@ client.on(
         // Registrar interacciones publicadas por otros bots antes de ignorar sus mensajes.
         if (message.author.bot) {
             try { recordExternalInteraction(message); }
-            catch (error) { console.error("[MOLLY] Error registrando interacción externa:", error); }
+            catch (error) { console.error("[BIXIE] Error registrando interacción externa:", error); }
         }
 
         // Funciones de comunidad: actividad y confirmaciones de bump.
@@ -670,19 +670,19 @@ client.on(
             if (communityMessageHandled) return;
             await handleBumpMessage(message, recordServerBump);
         } catch (error) {
-            console.error("[MOLLY] Error en funciones de comunidad:", error);
+            console.error("[BIXIE] Error en funciones de comunidad:", error);
         }
 
         if (!message.author.bot && message.guild) {
             try {
-                recordServerMetric(message.guild.id, "messages").catch(error => console.error("[MOLLY] Error registrando estadística de mensajes:", error));
+                recordServerMetric(message.guild.id, "messages").catch(error => console.error("[BIXIE] Error registrando estadística de mensajes:", error));
                 recordEngagement(message.guild.id, message.author.id, "message");
                 if (resolveMollyPrefix(message)) recordEngagement(message.guild.id, message.author.id, "command");
                 const xp = grantMessageXp(message);
                 if (xp?.leveledUp) {
                     await sendRankupMessage(message.guild, message.member || await message.guild.members.fetch(message.author.id), xp);
                 }
-            } catch (error) { console.error("[MOLLY] Error otorgando XP:", error); }
+            } catch (error) { console.error("[BIXIE] Error otorgando XP:", error); }
         }
         if (!message.author.bot && message.guild) {
             const prefixInput = resolveMollyPrefix(message);
@@ -691,7 +691,7 @@ client.on(
             if (prefixCommand) recordCommandExecution(message.guild.id, prefixCommand, "prefix");
 
             if (["mod","automod"].includes(prefixCommand)) {
-                await message.reply("La configuración de Molly se administra con **/ajustes-moderacion** o **/ajustes-seguridad**.").catch(()=>{});
+                await message.reply("La configuración de Bixie se administra con **/ajustes-moderacion** o **/ajustes-seguridad**.").catch(()=>{});
                 return;
             }
             if (prefixCommand === "bump-reminder" || prefixCommand === "recordatorio") {
@@ -709,11 +709,11 @@ client.on(
             if (prefixCommand === "bump") {
                 const result = await recordServerBump(message.guild.id, message.author.id, "discord");
                 if (result.ok) {
-                    await message.reply("🚀 **Bump #"+result.bumpCount+" registrado.** Tu servidor quedó destacado en **Molly Servers**. Próximo bump disponible en 2 horas.");
+                    await message.reply("🚀 **Bump #"+result.bumpCount+" registrado.** Tu servidor quedó destacado en **Bixie Servers**. Próximo bump disponible en 2 horas.");
                 } else if (result.remainingMs) {
                     await message.reply("⏳ Este servidor ya hizo bump. Podés volver a hacerlo en " + Math.ceil(result.remainingMs / 60000) + " minutos.");
                 } else if (result.error === "not_registered") {
-                    await message.reply("🌷 Primero registrá este servidor en https://molly.go.altare.global/servers y después usá el bump.");
+                    await message.reply("🌷 Primero registrá este servidor en https://bixie.go.altare.global/servers y después usá el bump.");
                 } else {
                     await message.reply("Ups, no pude registrar el bump. Intentá de nuevo en un momento.");
                 }
@@ -753,7 +753,7 @@ client.on(
             const economyArgs = normalizePrefixArguments(economyCommand, economyContent);
             if (["prefix","prefijo"].includes(economyCommand)) { await message.reply("⚙️ Para cambiar el prefijo usa **/prefijo**."); return; }
             try { if (await handleRacePrefix(message, economyCommand, economyArgs)) return; if (await handleEconomyPrefix(message, economyCommand, economyArgs)) return; }
-            catch (error) { console.error("[MOLLY] Error en economía con prefijo:", error); await message.reply("❌ No pude completar esa acción económica.").catch(() => {}); return; }
+            catch (error) { console.error("[BIXIE] Error en economía con prefijo:", error); await message.reply("❌ No pude completar esa acción económica.").catch(() => {}); return; }
         }
 
         // Ignorar otros bots para los comandos con prefijo.
@@ -789,7 +789,7 @@ client.on(
             if (await handleServerToolsPrefix(message, commandName)) return;
             if (await handleInteractionPrefix(message, commandName, args)) return;
         } catch (error) {
-            console.error("[MOLLY][PREFIX] Error ejecutando interacción o gestión de roles:", error);
+            console.error("[BIXIE][PREFIX] Error ejecutando interacción o gestión de roles:", error);
             await message.reply("No pude completar ese comando. Revisa los permisos e inténtalo de nuevo.").catch(() => {});
             return;
         }
@@ -812,7 +812,7 @@ client.on(
                 }
                 await handleCommand(message, commandName, args);
             } catch (error) {
-                console.error("[MOLLY][DM][PREFIX] Error ejecutando comando:", error);
+                console.error("[BIXIE][DM][PREFIX] Error ejecutando comando:", error);
                 await message.reply("No pude completar ese comando. Probá m;ayuda para ver las opciones disponibles.").catch(() => {});
             }
             return;
@@ -835,7 +835,7 @@ client.on(
         } catch (error) {
 
             console.error(
-                "[MOLLY] ❌ Error ejecutando comando:",
+                "[BIXIE] ❌ Error ejecutando comando:",
                 error
             );
 
@@ -847,17 +847,17 @@ client.on(
 
 client.on(Events.MessageReactionAdd, async (reaction, user) => {
     try { await handleInteractionRoleReaction(reaction, user, true); await handleMuseumReactionAdd(reaction, user); }
-    catch (error) { console.error("[MOLLY] Error asignando interaction role:", error); }
+    catch (error) { console.error("[BIXIE] Error asignando interaction role:", error); }
 });
 client.on(Events.MessageReactionRemove, async (reaction, user) => {
     try { await handleInteractionRoleReaction(reaction, user, false); await handleMuseumReactionRemove(reaction, user); }
-    catch (error) { console.error("[MOLLY] Error retirando interaction role:", error); }
+    catch (error) { console.error("[BIXIE] Error retirando interaction role:", error); }
 });
 
 client.on(Events.GuildMemberAdd, async member => {
-    recordServerMetric(member.guild.id, "joins").catch(error => console.error("[MOLLY] Error registrando entrada:", error));
+    recordServerMetric(member.guild.id, "joins").catch(error => console.error("[BIXIE] Error registrando entrada:", error));
     try { await handleAutoModerationMemberAdd(member); }
-    catch (error) { console.error("[MOLLY][ANTIRAID] Error al revisar entrada:", error); }
+    catch (error) { console.error("[BIXIE][ANTIRAID] Error al revisar entrada:", error); }
     // Cada módulo se ejecuta de forma independiente: un fallo en seguridad,
     // engagement o funciones multiservidor no debe impedir la bienvenida.
     const handlers = [
@@ -870,35 +870,35 @@ client.on(Events.GuildMemberAdd, async member => {
         try {
             await handler(member);
         } catch (error) {
-            console.error(`[MOLLY] Error en ${name} al entrar ${member.user?.tag || member.id} en ${member.guild.name} (${member.guild.id}):`, error);
+            console.error(`[BIXIE] Error en ${name} al entrar ${member.user?.tag || member.id} en ${member.guild.name} (${member.guild.id}):`, error);
         }
     }
 });
 client.on(Events.GuildMemberRemove, async member => {
-    recordServerMetric(member.guild.id, "leaves").catch(error => console.error("[MOLLY] Error registrando salida:", error));
+    recordServerMetric(member.guild.id, "leaves").catch(error => console.error("[BIXIE] Error registrando salida:", error));
     try { await handleAutoModerationMemberRemove(member); }
-    catch (error) { console.error("[MOLLY][ANTIRAID] Error revisando una posible ola de expulsiones:", error); }
+    catch (error) { console.error("[BIXIE][ANTIRAID] Error revisando una posible ola de expulsiones:", error); }
     try { await handleServerToolsMemberRemove(member); await handleGuildMemberRemove(member); await handleEngagementMemberRemove(member); await handleMultiServerMemberRemove(member); }
-    catch (error) { console.error("[MOLLY] Error en despedida:", error); }
+    catch (error) { console.error("[BIXIE] Error en despedida:", error); }
 });
 client.on(Events.GuildBanAdd, async ban => {
-    try { await handleServerToolsBanChange(ban.guild); } catch (error) { console.error("[MOLLY] Error actualizando contador de baneos:", error); }
-    try { await handleAutoModerationBanChange(ban.guild, ban.user.id, "ban"); } catch (error) { console.error("[MOLLY][ANTIRAID] Error revisando ola de baneos:", error); }
+    try { await handleServerToolsBanChange(ban.guild); } catch (error) { console.error("[BIXIE] Error actualizando contador de baneos:", error); }
+    try { await handleAutoModerationBanChange(ban.guild, ban.user.id, "ban"); } catch (error) { console.error("[BIXIE][ANTIRAID] Error revisando ola de baneos:", error); }
 });
 client.on(Events.AutoModerationActionExecution, async execution => {
     try { await handleAutoModerationAction(execution); }
-    catch (error) { console.error("[MOLLY] Error registrando una acción de AutoMod:", error); }
+    catch (error) { console.error("[BIXIE] Error registrando una acción de AutoMod:", error); }
 });
 
 client.on(Events.GuildBanRemove, async ban => {
-    try { await handleServerToolsBanChange(ban.guild); } catch (error) { console.error("[MOLLY] Error actualizando contador de baneos:", error); }
-    try { await handleAutoModerationBanChange(ban.guild, ban.user.id, "unban"); } catch (error) { console.error("[MOLLY][ANTIRAID] Error revisando ola de desbaneos:", error); }
+    try { await handleServerToolsBanChange(ban.guild); } catch (error) { console.error("[BIXIE] Error actualizando contador de baneos:", error); }
+    try { await handleAutoModerationBanChange(ban.guild, ban.user.id, "unban"); } catch (error) { console.error("[BIXIE][ANTIRAID] Error revisando ola de desbaneos:", error); }
 });
 client.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {
     try { await handleAutoModerationMemberUpdate(oldMember, newMember); }
-    catch (error) { console.error("[MOLLY][ANTIRAID] Error revisando una ola de timeouts:", error); }
+    catch (error) { console.error("[BIXIE][ANTIRAID] Error revisando una ola de timeouts:", error); }
     try { await handleServerToolsMemberUpdate(oldMember, newMember); await handleGuildMemberUpdate(oldMember, newMember); }
-    catch (error) { console.error("[MOLLY] Error en roles de etiqueta/boost:", error); }
+    catch (error) { console.error("[BIXIE] Error en roles de etiqueta/boost:", error); }
 });
 
 // =========================================================
@@ -935,14 +935,14 @@ client.on(
                 }
                 const canManage = interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) || interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) || interaction.guild.ownerId === interaction.user.id;
                 if (!canManage) {
-                    await interaction.reply({ content: "Necesitás el permiso **Administrar servidor** para añadirlo a Molly Servers.", ephemeral: true });
+                    await interaction.reply({ content: "Necesitás el permiso **Administrar servidor** para añadirlo a Bixie Servers.", ephemeral: true });
                     return;
                 }
                 const result = await recordServerRegistration(interaction.guild.id, interaction.user.id);
                 if (result.ok) {
-                    await interaction.reply({ content: result.alreadyRegistered ? "Este servidor ya estaba registrado en **Molly Servers**. Abrí el dashboard web de Molly para personalizar su ficha." : "🌷 ¡Servidor añadido a **Molly Servers**! Abrí el dashboard web de Molly para completar su información y personalizar la página.", ephemeral: true });
+                    await interaction.reply({ content: result.alreadyRegistered ? "Este servidor ya estaba registrado en **Bixie Servers**. Abrí el dashboard web de Bixie para personalizar su ficha." : "🌷 ¡Servidor añadido a **Bixie Servers**! Abrí el dashboard web de Bixie para completar su información y personalizar la página.", ephemeral: true });
                 } else {
-                    const message = result.error === "bot_not_in_server" ? "Molly no está disponible en este servidor." : result.error === "database_unavailable" ? "El directorio no está disponible temporalmente. Intentá más tarde." : "No se pudo registrar el servidor. Intentá de nuevo.";
+                    const message = result.error === "bot_not_in_server" ? "Bixie no está disponible en este servidor." : result.error === "database_unavailable" ? "El directorio no está disponible temporalmente. Intentá más tarde." : "No se pudo registrar el servidor. Intentá de nuevo.";
                     await interaction.reply({ content: message, ephemeral: true });
                 }
                 return;
@@ -970,18 +970,18 @@ client.on(
                 }
                 const result = await recordServerBump(interaction.guild.id, interaction.user.id, "discord");
                 if (result.ok) {
-                    await interaction.reply({ content: "🚀 **Bump #"+result.bumpCount+" registrado.** Tu servidor quedó destacado en **Molly Servers**. Próximo bump disponible en 2 horas.", ephemeral: false });
+                    await interaction.reply({ content: "🚀 **Bump #"+result.bumpCount+" registrado.** Tu servidor quedó destacado en **Bixie Servers**. Próximo bump disponible en 2 horas.", ephemeral: false });
                 } else if (result.remainingMs) {
                     await interaction.reply({ content: "⏳ Este servidor ya hizo bump. Podés volver a hacerlo en " + Math.ceil(result.remainingMs / 60000) + " minutos.", ephemeral: false });
                 } else if (result.error === "not_registered") {
-                    await interaction.reply({ content: "🌷 Primero registrá este servidor en https://molly.go.altare.global/servers y después usá el bump.", ephemeral: false });
+                    await interaction.reply({ content: "🌷 Primero registrá este servidor en https://bixie.go.altare.global/servers y después usá el bump.", ephemeral: false });
                 } else {
                     await interaction.reply({ content: "Ups, no pudimos registrar el bump. Intentá de nuevo en un momento.", ephemeral: true });
                 }
                 return;
             }
         } catch (error) {
-            console.error("[MOLLY] Error en comando bump/recordatorio:", error);
+            console.error("[BIXIE] Error en comando bump/recordatorio:", error);
             if (!interaction.replied && !interaction.deferred) await interaction.reply({ content: "Ups, parece que hubo algunos fallos. Intentá de nuevo.", ephemeral: true }).catch(() => {});
             return;
         }
@@ -994,7 +994,7 @@ client.on(
                 return false;
             } catch (error) {
                 handlerErrors.push({ label, error });
-                console.error(`[MOLLY][INTERACTION][${label}] Error procesando ${interaction.isChatInputCommand() ? "/" + interaction.commandName : "componente"}:`, error);
+                console.error(`[BIXIE][INTERACTION][${label}] Error procesando ${interaction.isChatInputCommand() ? "/" + interaction.commandName : "componente"}:`, error);
                 // Si el módulo ya respondió o aplazó la interacción, no se debe
                 // permitir que otro módulo intente responderla por segunda vez.
                 return Boolean(interaction.replied || interaction.deferred);
@@ -1007,7 +1007,7 @@ client.on(
             try {
                 await openEmbedBuilderFromDashboard(interaction);
             } catch (error) {
-                console.error("[MOLLY][EMBEDS] No se pudo abrir /embed:", error);
+                console.error("[BIXIE][EMBEDS] No se pudo abrir /embed:", error);
                 const payload = {
                     content: "No se pudo abrir el editor de embeds. El error quedó registrado para diagnóstico.",
                     embeds: [],
@@ -1147,7 +1147,7 @@ async function gracefulShutdown(signal) {
     stopTts();
 
     try { client.destroy(); } catch (error) {
-        console.error("[MOLLY] Error cerrando Discord:", error);
+        console.error("[BIXIE] Error cerrando Discord:", error);
     }
 
     const flushTasks = [
@@ -1169,7 +1169,7 @@ async function gracefulShutdown(signal) {
 
     for (let i = 0; i < results.length; i++) {
         if (results[i].status === "rejected") {
-            console.error(`[MOLLY] ❌ Error guardando ${flushTasks[i][0]}:`, results[i].reason);
+            console.error(`[BIXIE] ❌ Error guardando ${flushTasks[i][0]}:`, results[i].reason);
         }
     }
 
@@ -1180,7 +1180,7 @@ async function gracefulShutdown(signal) {
 
     try {
         await closeDatabase(); } catch (error) {
-        console.error("[MOLLY] Error cerrando PostgreSQL:", error);
+        console.error("[BIXIE] Error cerrando PostgreSQL:", error);
     }
 
     process.exit(results.some(result => result.status === "rejected") ? 1 : 0);

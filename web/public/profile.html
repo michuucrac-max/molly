@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="es" data-animation="seasonal" data-button-animation="glow" data-background="seasonal" data-particles="seasonal">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Perfil · Molly</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Perfil · Bixie</title>
 <style>
 :root{color-scheme:dark;--accent:#e8a8d8;--bg:#120d1b;--panel:#21172d;--muted:#b8a9c4}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#35203f 0,var(--bg) 62%);color:#fff5ff;font:16px/1.55 system-ui,sans-serif;padding:28px 16px}
@@ -149,7 +149,7 @@ body[data-profile-transparent="true"] #profile-editor .editor-group,body[data-pr
 <p class="muted" id="wallet-rank">Puesto global: —</p>
 </section>
 <section class="section race-panel" id="race-card" hidden>
- <div class="race-heading"><div><span class="race-kicker">MOLLY · COLECCIÓN PERSONAL</span><h2>🧬 Tu universo de razas</h2><p class="muted">Explorá nuevas formas, descubrí rarezas y guardá hasta tres favoritas en tu colección.</p></div><button class="btn secondary" id="race-catalog-open" type="button">📖 Catálogo</button></div>
+ <div class="race-heading"><div><span class="race-kicker">BIXIE · COLECCIÓN PERSONAL</span><h2>🧬 Tu universo de razas</h2><p class="muted">Explorá nuevas formas, descubrí rarezas y guardá hasta tres favoritas en tu colección.</p></div><button class="btn secondary" id="race-catalog-open" type="button">📖 Catálogo</button></div>
  <div class="race-stage"><div class="race-wheel" id="race-wheel"><span>🧬</span></div><div class="race-stage-copy"><strong id="race-wheel-title">Todo empieza con una elección</strong><p id="race-wheel-status">Cada giro abre una posibilidad. Cuesta 2 de esencia y podés elegir entre 1 y 5 giros.</p><div class="race-essence-pill" id="race-essence">✨ 0 de esencia</div></div></div>
  <div class="race-controls"><label for="race-roll-count">Cantidad de giros<select id="race-roll-count"><option value="1">1 giro · 2 esencia</option><option value="2">2 giros · 4 esencia</option><option value="3">3 giros · 6 esencia</option><option value="4">4 giros · 8 esencia</option><option value="5">5 giros · 10 esencia</option></select></label><button class="btn race-roll-btn" id="race-roll-button" type="button">✨ Girar razas</button></div>
  <div id="race-roll-results" class="race-roll-results" hidden><h3>¡Estas son las nuevas luces de tu colección!</h3><p class="muted">Elegí hasta tres razas para tu colección. Las repetidas se convierten en esencia.</p><div id="race-roll-options" class="race-results-grid"></div><div class="race-result-actions"><button class="btn" id="race-save-selection" type="button">Guardar selección</button><button class="btn secondary" id="race-reject-selection" type="button">Rechazar todos</button></div></div>
@@ -158,8 +158,8 @@ body[data-profile-transparent="true"] #profile-editor .editor-group,body[data-pr
  <p class="race-feedback" id="race-feedback" role="status" aria-live="polite"></p>
 </section>
 <section class="section" id="profile-details" hidden>
-<h2>📊 Información de Discord y Molly</h2>
-<p class="muted">Datos compartidos con el comando /profile de Molly.</p>
+<h2>📊 Información de Discord y Bixie</h2>
+<p class="muted">Datos compartidos con el comando /profile de Bixie.</p>
 <div class="profile-data-grid" id="profile-data-grid"></div>
 <div class="profile-data-columns">
 <div><h3>📤 Interacciones realizadas</h3><div id="profile-given" class="profile-data-list"></div></div>
@@ -168,7 +168,7 @@ body[data-profile-transparent="true"] #profile-editor .editor-group,body[data-pr
 <div><h3>🐾 Mascotas</h3><div id="profile-pets" class="profile-data-list"></div></div>
 </div>
 </section>
-<section class="section" id="composer-section" hidden><h2>Compartir una novedad</h2><form id="composer"><textarea id="update-text" maxlength="280" placeholder="Tell your followers what's new…"></textarea><div class="update-compose-tools"><input id="update-images" class="update-images-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple aria-label="Seleccionar imágenes"><label class="add-image-button" for="update-images" title="Añadir imágenes" aria-label="Añadir imágenes">+</label><span class="muted" id="update-files-label">Hasta 5 imágenes · 3 MB en total</span></div><button class="btn" id="publish" type="submit">Publicar novedad</button><div class="muted">Tus seguidores recibirán un mensaje privado de Molly. Máximo 3 publicaciones por hora.</div></form></section>
+<section class="section" id="composer-section" hidden><h2>Compartir una novedad</h2><form id="composer"><textarea id="update-text" maxlength="280" placeholder="Tell your followers what's new…"></textarea><div class="update-compose-tools"><input id="update-images" class="update-images-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple aria-label="Seleccionar imágenes"><label class="add-image-button" for="update-images" title="Añadir imágenes" aria-label="Añadir imágenes">+</label><span class="muted" id="update-files-label">Hasta 5 imágenes · 3 MB en total</span></div><button class="btn" id="publish" type="submit">Publicar novedad</button><div class="muted">Tus seguidores recibirán un mensaje privado de Bixie. Máximo 3 publicaciones por hora.</div></form></section>
 <section class="section" id="updates-section" hidden><h2>♡ Novedades</h2><div id="updates"></div></section>
 </main>
 <div class="connections-modal" id="connections-modal" role="dialog" aria-modal="true" aria-labelledby="connections-title"><section class="connections-card"><div class="connections-head"><h2 id="connections-title">Seguidores</h2><button class="btn secondary" id="connections-close" type="button">Cerrar</button></div><div class="muted" id="connections-count"></div><div class="connections-list" id="connections-list"><p class="muted">Cargando…</p></div></section></div>
@@ -176,7 +176,7 @@ body[data-profile-transparent="true"] #profile-editor .editor-group,body[data-pr
 <dialog id="race-catalog-modal" class="race-catalog-modal"><div class="race-catalog-inner"><div class="race-catalog-head"><div><span class="race-kicker">ENCICLOPEDIA</span><h2>📖 Catálogo de razas</h2></div><button id="race-catalog-close" class="btn secondary" type="button">Cerrar</button></div><p class="muted">Probabilidades aproximadas de cada raza por giro. Las mutaciones son independientes.</p><div id="race-catalog-list" class="race-catalog-list"></div></div></dialog>
 <dialog id="developer-metrics-modal" class="developer-metrics-modal" aria-labelledby="developer-metrics-title">
  <div class="developer-metrics-inner">
-  <div class="developer-metrics-head"><div><span class="race-kicker">ACCESO PRIVADO · EQUIPO MOLLY</span><h2 id="developer-metrics-title">🛠️ Centro de desarrolladores</h2></div><button id="developer-metrics-close" class="btn secondary" type="button">Cerrar</button></div>
+  <div class="developer-metrics-head"><div><span class="race-kicker">ACCESO PRIVADO · EQUIPO BIXIE</span><h2 id="developer-metrics-title">🛠️ Centro de desarrolladores</h2></div><button id="developer-metrics-close" class="btn secondary" type="button">Cerrar</button></div>
   <p class="developer-muted" id="developer-metrics-status" role="status">Cargando estadísticas…</p>
   <div class="developer-metrics-grid" id="developer-metrics-grid"></div>
   <section class="developer-metric"><strong>🛡️ Progreso de insignia AutoMod</strong><div id="developer-automod-progress-copy" class="developer-muted">Calculando…</div><div class="developer-progress"><span id="developer-automod-progress-bar"></span></div></section>
@@ -285,7 +285,7 @@ function setupRaceUI(){
    $("race-essence").textContent="✨ "+Number(result.essence||0)+" de esencia";
    $("race-roll-results").hidden=true;$("race-replace-panel").hidden=true;
    $("race-wheel-title").textContent="¡La ruleta está girando!";
-   $("race-wheel-status").textContent="Molly está buscando tus nuevas razas…";
+   $("race-wheel-status").textContent="Bixie está buscando tus nuevas razas…";
    const wheel=$("race-wheel");wheel.classList.remove("spinning");void wheel.offsetWidth;wheel.classList.add("spinning");
    window.setTimeout(()=>{wheel.classList.remove("spinning");$("race-wheel-title").textContent="¡Estos son tus resultados!";$("race-wheel-status").textContent="Selecciona las razas que quieras conservar.";showRaceResults(raceRollResults);},2300);
   }catch(error){raceFeedback(error.message);}
@@ -323,7 +323,7 @@ function setupRaceUI(){
  });
 }
 function showError(message){$("loading").hidden=true;$("error").hidden=false;$("error").textContent=message;}
-function renderOfficialBadges(badges){const root=$("profile-badges");root.replaceChildren();const definitions={verified:["☑","Verificado","verified"],developer:["🛠","Desarrollador","developer"],security:["🛡","Seguridad","security"],"molly-worker":["🌸","Trabajador de Molly","worker"],moderator:["⚖","Moderador","moderator"]};for(const key of ["verified","developer","security","molly-worker","moderator"]){if(!badges.includes(key))continue;const item=definitions[key];const badge=document.createElement("span");badge.className="profile-badge "+item[2];badge.textContent=item[0];badge.title=item[1];badge.dataset.tooltip=item[1];badge.setAttribute("role","img");badge.setAttribute("aria-label",item[1]);badge.tabIndex=0;root.append(badge);}root.hidden=!root.childElementCount;}
+function renderOfficialBadges(badges){const root=$("profile-badges");root.replaceChildren();const definitions={verified:["☑","Verificado","verified"],developer:["🛠","Desarrollador","developer"],security:["🛡","Seguridad","security"],"molly-worker":["🌸","Trabajador de Bixie","worker"],moderator:["⚖","Moderador","moderator"]};for(const key of ["verified","developer","security","molly-worker","moderator"]){if(!badges.includes(key))continue;const item=definitions[key];const badge=document.createElement("span");badge.className="profile-badge "+item[2];badge.textContent=item[0];badge.title=item[1];badge.dataset.tooltip=item[1];badge.setAttribute("role","img");badge.setAttribute("aria-label",item[1]);badge.tabIndex=0;root.append(badge);}root.hidden=!root.childElementCount;}
 function renderProfileDetails(stats={},engagement={}){
 const grid=$("profile-data-grid");grid.replaceChildren();
 const interactions=stats.interactions||{},given=interactions.given||[],received=interactions.received||[],activity=stats.activity||{},gifs=stats.gifs||{};
@@ -360,7 +360,7 @@ function renderUpdates(items,isOwner=true){
 async function load(){try{
 const [data,me]=await Promise.all([fetch("/api/profiles/"+encodeURIComponent(userId),{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||"No se pudo cargar el perfil.");return d;}),fetch("/api/auth/me",{cache:"no-store"}).then(r=>r.json()).catch(()=>({}))]);
 csrf=me.csrfToken||"";setupRaceUI();$("loading").hidden=true;$("profile").hidden=false;$("updates-section").hidden=false;
-document.title=(data.user.globalName||data.user.username)+" · Molly";applyProfileAppearance(data.profile);
+document.title=(data.user.globalName||data.user.username)+" · Bixie";applyProfileAppearance(data.profile);
 renderProfileAvatar(data.profile.avatarUrl||data.user.avatarUrl);$("name").textContent=data.user.globalName||data.user.username;renderOfficialBadges(data.user.badges||[]);$("handle").textContent="@"+data.user.username;$("status").textContent=data.profile.status||"Disponible";$("bio").textContent=data.profile.bio||"Este perfil todavía no tiene biografía.";$("followers").textContent=data.profile.followers;$("following").textContent=data.profile.following;
 window.__mollyEconomy=data.economy||{};renderRaceProfile(data.races||{},data.isOwner,csrf);renderProfileDetails(data.profileStats||{},data.engagement||{});if(data.economy){$("economy-card").hidden=false;$("wallet-coins").textContent=Number(data.economy.coins||0).toLocaleString("es-CO")+" monedas";$("wallet-items").textContent=Number(data.economy.items||0).toLocaleString("es-CO")+" objetos · "+Number(data.economy.jobs||0).toLocaleString("es-CO")+" trabajos completados";$("wallet-job").textContent=data.economy.job?"💼 Empleo actual: "+data.economy.job.emoji+" "+data.economy.job.name+" · "+data.economy.job.shifts+" turnos · combo "+Number(data.economy.job.combo||0):"💼 Sin empleo activo";const rank=Number(data.economy.rank||0),rankedUsers=Number(data.economy.rankedUsers||0);$("wallet-rank").textContent=rank?"Puesto #"+rank+" de "+rankedUsers+" en el top global":"Sin puesto global disponible";}
 renderProfileBanner(data.profile.bannerUrl||"");

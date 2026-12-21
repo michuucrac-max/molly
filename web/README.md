@@ -1,4 +1,4 @@
-# Portal web de Molly
+# Portal web de Bixie
 
 La aplicación web está aislada en esta carpeta.
 
@@ -20,6 +20,6 @@ Ejecuta `npm run check:dashboard` y `npm run check:commands` antes de publicar c
 
 ## Comandos y medios de interacción
 
-El bot admite el prefijo configurable (por defecto `m;`), la forma textual `molly <comando>` y la mención directa de Molly seguida del comando. AFK, volver y las interacciones sociales no reciben el botón automático `Salir`.
+El bot admite el prefijo configurable (por defecto `m;`), la forma textual `molly <comando>` y la mención directa de Bixie seguida del comando. AFK, volver y las interacciones sociales no reciben el botón automático `Salir`.
 
 La selección de GIF se realiza por categoría y evita reutilizar las dos animaciones más recientes mientras exista una alternativa. Si solo hay dos GIF, alterna; si solo hay uno, la repetición es necesaria. El mismo selector se usa desde prefijo, Slash y botones de respuesta.

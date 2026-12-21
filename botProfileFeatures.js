@@ -54,7 +54,7 @@ async function saveStore() {
     fs.renameSync(temporaryPath, STORAGE_PATH);
   } catch (error) {
     try { if (fs.existsSync(temporaryPath)) fs.unlinkSync(temporaryPath); } catch {}
-    console.error("[MOLLY][BOT-PROFILE] No se pudo guardar la copia local:", error.message);
+    console.error("[BIXIE][BOT-PROFILE] No se pudo guardar la copia local:", error.message);
     if (!isDatabaseReady()) throw error;
   }
 }
@@ -111,7 +111,7 @@ export async function getGuildBotProfile(guild) {
   return {
     guildId: String(guild.id),
     guildName: String(guild.name || "Servidor"),
-    botUsername: String(guild.client?.user?.globalName || guild.client?.user?.username || "Molly"),
+    botUsername: String(guild.client?.user?.globalName || guild.client?.user?.username || "Bixie"),
     nickname: String(member.nickname || ""),
     bio: record.bio,
     avatarUrl: member.displayAvatarURL({ extension: "png", size: 512 }),
@@ -142,7 +142,7 @@ export async function updateGuildBotProfile(guild, patch = {}) {
     options[key] = patch[key] === null ? null : validateImageBuffer(patch[key], key === "avatar" ? "avatar" : "banner");
   }
   if (!Object.keys(options).length) throw new Error("No hay cambios para aplicar.");
-  options.reason = "Perfil de Molly personalizado para este servidor";
+  options.reason = "Perfil de Bixie personalizado para este servidor";
   const member = await guild.members.editMe(options);
   if (nextBio !== undefined) {
     const store = await getStore();
@@ -173,26 +173,26 @@ function canManageProfile(interaction) {
 
 function requireGuild(interaction) {
   if (!interaction.guild || !interaction.guildId) throw new Error("Usa este comando dentro de un servidor.");
-  if (!canManageProfile(interaction)) throw new Error("Necesitas el permiso Gestionar servidor para cambiar el perfil de Molly.");
+  if (!canManageProfile(interaction)) throw new Error("Necesitas el permiso Gestionar servidor para cambiar el perfil de Bixie.");
 }
 
 function errorText(error) {
   const message = String(error?.message || "");
   if (/50013|Missing Permissions|Missing Access/i.test(message)) {
-    return "Discord rechazó el cambio. Comprueba que Molly tenga permiso para cambiar su apodo y que el archivo sea válido.";
+    return "Discord rechazó el cambio. Comprueba que Bixie tenga permiso para cambiar su apodo y que el archivo sea válido.";
   }
-  return message.slice(0, 500) || "No se pudo actualizar el perfil de Molly.";
+  return message.slice(0, 500) || "No se pudo actualizar el perfil de Bixie.";
 }
 
 async function panelPayload(guild) {
   const profile = await getGuildBotProfile(guild);
   const embed = new EmbedBuilder()
     .setColor(0xE8A8D8)
-    .setTitle("Perfil de Molly · " + profile.guildName)
-    .setDescription("Esta identidad solo se muestra en este servidor. El perfil global de Molly no cambia.")
+    .setTitle("Perfil de Bixie · " + profile.guildName)
+    .setDescription("Esta identidad solo se muestra en este servidor. El perfil global de Bixie no cambia.")
     .setThumbnail(profile.avatarUrl)
     .addFields(
-      { name: "Apodo", value: profile.nickname || "Nombre original de Molly", inline: true },
+      { name: "Apodo", value: profile.nickname || "Nombre original de Bixie", inline: true },
       { name: "Avatar", value: profile.avatarIsCustom ? "Personalizado en este servidor" : "Avatar global", inline: true },
       { name: "Biografía", value: profile.bio || "Sin biografía personalizada", inline: false },
       { name: "Banner", value: profile.bannerIsCustom ? "Personalizado en este servidor" : "Sin banner específico", inline: true }
@@ -201,7 +201,7 @@ async function panelPayload(guild) {
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("molly_botprofile:edit:" + guild.id).setLabel("Editar nombre y biografía").setStyle(ButtonStyle.Primary),
     new ButtonBuilder().setCustomId("molly_botprofile:reset:" + guild.id).setLabel("Restablecer perfil").setStyle(ButtonStyle.Danger),
-    new ButtonBuilder().setLabel("Abrir dashboard web").setStyle(ButtonStyle.Link).setURL("https://molly.go.altare.global/dashboard?server=" + guild.id + "&view=bot-profile")
+    new ButtonBuilder().setLabel("Abrir dashboard web").setStyle(ButtonStyle.Link).setURL("https://bixie.go.altare.global/dashboard?server=" + guild.id + "&view=bot-profile")
   );
   return { embeds: [embed], components: [row] };
 }
@@ -210,7 +210,7 @@ async function showEditModal(interaction) {
   const profile = await getGuildBotProfile(interaction.guild);
   const nickname = new TextInputBuilder()
     .setCustomId("nickname")
-    .setLabel("Apodo de Molly en este servidor")
+    .setLabel("Apodo de Bixie en este servidor")
     .setStyle(TextInputStyle.Short)
     .setMaxLength(32)
     .setRequired(false)
@@ -218,7 +218,7 @@ async function showEditModal(interaction) {
   if (profile.nickname) nickname.setValue(profile.nickname);
   const bio = new TextInputBuilder()
     .setCustomId("bio")
-    .setLabel("Biografía de Molly · máximo 190 caracteres")
+    .setLabel("Biografía de Bixie · máximo 190 caracteres")
     .setStyle(TextInputStyle.Paragraph)
     .setMaxLength(190)
     .setRequired(false)
@@ -226,7 +226,7 @@ async function showEditModal(interaction) {
   if (profile.bio) bio.setValue(profile.bio);
   const modal = new ModalBuilder()
     .setCustomId("molly_botprofile:save:" + interaction.guild.id)
-    .setTitle("Editar perfil de Molly")
+    .setTitle("Editar perfil de Bixie")
     .addComponents(
       new ActionRowBuilder().addComponents(nickname),
       new ActionRowBuilder().addComponents(bio)
@@ -237,16 +237,16 @@ async function showEditModal(interaction) {
 export const botProfileSlashCommands = [
   new SlashCommandBuilder()
     .setName("botprofile")
-    .setDescription("Personaliza cómo aparece Molly dentro de este servidor.")
+    .setDescription("Personaliza cómo aparece Bixie dentro de este servidor.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addSubcommand(sub => sub.setName("panel").setDescription("Abre el editor del perfil de Molly."))
+    .addSubcommand(sub => sub.setName("panel").setDescription("Abre el editor del perfil de Bixie."))
     .addSubcommand(sub => sub.setName("edit")
-      .setDescription("Cambia el apodo, la biografía, el avatar o el banner de Molly.")
-      .addStringOption(option => option.setName("nickname").setDescription("Apodo de Molly en este servidor (máximo 32 caracteres).").setMaxLength(32).setRequired(false))
+      .setDescription("Cambia el apodo, la biografía, el avatar o el banner de Bixie.")
+      .addStringOption(option => option.setName("nickname").setDescription("Apodo de Bixie en este servidor (máximo 32 caracteres).").setMaxLength(32).setRequired(false))
       .addStringOption(option => option.setName("bio").setDescription("Biografía visible en este servidor (máximo 190 caracteres).").setMaxLength(190).setRequired(false))
-      .addAttachmentOption(option => option.setName("avatar").setDescription("Imagen PNG, JPG, GIF o WebP para el avatar de Molly.").setRequired(false))
-      .addAttachmentOption(option => option.setName("banner").setDescription("Imagen PNG, JPG, GIF o WebP para el banner de Molly.").setRequired(false)))
-    .addSubcommand(sub => sub.setName("reset").setDescription("Restablece el apodo, biografía, avatar y banner de Molly."))
+      .addAttachmentOption(option => option.setName("avatar").setDescription("Imagen PNG, JPG, GIF o WebP para el avatar de Bixie.").setRequired(false))
+      .addAttachmentOption(option => option.setName("banner").setDescription("Imagen PNG, JPG, GIF o WebP para el banner de Bixie.").setRequired(false)))
+    .addSubcommand(sub => sub.setName("reset").setDescription("Restablece el apodo, biografía, avatar y banner de Bixie."))
     .toJSON()
 ];
 
@@ -262,7 +262,7 @@ export async function handleBotProfileSlash(interaction) {
     if (subcommand === "reset") {
       await interaction.deferReply({ ephemeral: true });
       await resetGuildBotProfile(interaction.guild);
-      await interaction.editReply({ content: "Perfil de Molly restablecido en este servidor." });
+      await interaction.editReply({ content: "Perfil de Bixie restablecido en este servidor." });
       return true;
     }
     if (subcommand === "edit") {
@@ -281,7 +281,7 @@ export async function handleBotProfileSlash(interaction) {
       }
       await interaction.deferReply({ ephemeral: true });
       await updateGuildBotProfile(interaction.guild, patch);
-      await interaction.editReply({ content: "Perfil de Molly actualizado en este servidor. Usa /botprofile panel para revisar los cambios." });
+      await interaction.editReply({ content: "Perfil de Bixie actualizado en este servidor. Usa /botprofile panel para revisar los cambios." });
       return true;
     }
     await interaction.reply({ content: "Subcomando no reconocido.", ephemeral: true });

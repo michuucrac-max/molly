@@ -1,17 +1,17 @@
-# Configuración del portal web de Molly
+# Configuración del portal web de Bixie
 
 El portal utiliza OAuth2 oficial de Discord. No compartas el Client Secret, el token del bot, la URL de la base de datos ni el secreto de sesión en mensajes, capturas o repositorios.
 
 ## 1. Aplicación de Discord y OAuth2
 
-En Discord Developer Portal, abre la aplicación de Molly.
+En Discord Developer Portal, abre la aplicación de Bixie.
 
 En OAuth2 → Redirects agrega la URL exacta:
 
-`https://molly.go.altare.global/auth/discord/callback`
+`https://bixie.go.altare.global/auth/discord/callback`
 
 En las variables de entorno configura:
-- `DISCORD_CLIENT_ID`: Application ID de Molly.
+- `DISCORD_CLIENT_ID`: Application ID de Bixie.
 - `DISCORD_CLIENT_SECRET`: Client Secret de OAuth2.
 - `DISCORD_REDIRECT_URL`: la URL de callback anterior.
 - `WEB_SESSION_SECRET`: secreto aleatorio, privado y largo.
@@ -19,28 +19,28 @@ En las variables de entorno configura:
 
 El portal utiliza los scopes OAuth2 necesarios para identificar al usuario y consultar los servidores a los que tiene acceso. No publiques credenciales ni copies valores secretos en este documento.
 
-## 2. Instalación de Molly en Discord
+## 2. Instalación de Bixie en Discord
 
 El botón de instalación de la web y el comando `/invite` usan el mismo enlace de Discord. En Discord Developer Portal → Installation:
 1. Activa **Guild Install** y **User Install**.
 2. Selecciona **Discord Provided Link** como Install Link.
 3. Para User Install configura el scope `applications.commands`.
-4. Para Guild Install configura `applications.commands` y `bot`, y selecciona los permisos que realmente necesite Molly.
+4. Para Guild Install configura `applications.commands` y `bot`, y selecciona los permisos que realmente necesite Bixie.
 
-Guild Install añade el bot a un servidor y Discord crea su rol de integración. El administrador puede ajustar sus permisos y posición. User Install autoriza comandos personales compatibles en los mensajes directos de la cuenta; no añade Molly a un servidor ni crea un rol de miembro. Los comandos que dependen de canales, roles o permisos del servidor requieren Guild Install.
+Guild Install añade el bot a un servidor y Discord crea su rol de integración. El administrador puede ajustar sus permisos y posición. User Install autoriza comandos personales compatibles en los mensajes directos de la cuenta; no añade Bixie a un servidor ni crea un rol de miembro. Los comandos que dependen de canales, roles o permisos del servidor requieren Guild Install.
 
 ## 3. Variables de entorno y base de datos
 
-Molly se ejecuta en Altare con Node.js 22 y utiliza PostgreSQL externo. Configura las variables en el panel del servicio o en el archivo de entorno privado del servidor:
+Bixie se ejecuta en Altare con Node.js 22 y utiliza PostgreSQL externo. Configura las variables en el panel del servicio o en el archivo de entorno privado del servidor:
 
 | Variable | Uso |
 | --- | --- |
 | `TOKEN` | Token del bot de Discord. |
 | `DISCORD_CLIENT_ID` | Application ID de Discord. |
 | `DISCORD_CLIENT_SECRET` | Client Secret OAuth2. |
-| `DISCORD_REDIRECT_URL` | Callback OAuth2 exacto. |
+| `DISCORD_REDIRECT_URL` | Callback OAuth2 exacto; debe coincidir con la URL registrada en Discord Developer Portal. |
 | `DATABASE_URL` | URL de conexión PostgreSQL externa. |
-| `PUBLIC_BASE_URL` | URL pública del portal: `https://molly.go.altare.global`. |
+| `PUBLIC_BASE_URL` | URL pública del portal: `https://bixie.go.altare.global`. |
 | `WEB_SESSION_SECRET` | Secreto privado para las sesiones web. |
 | `GITHUB_TOKEN` | Token de GitHub, si el flujo de la aplicación lo requiere. |
 | `MOLLY_IMAGE_CHANNEL_ID` | ID del canal de Discord que contiene la biblioteca de GIF. |
@@ -49,9 +49,9 @@ Usa la URL pooled de tu proveedor PostgreSQL cuando corresponda y sigue sus requ
 
 ## 4. Rutas principales
 
-- `/`: sitio público de Molly.
+- `/`: sitio público de Bixie.
 - `/dashboard`: panel web y selección de servidores autorizados.
-- `/servers`: directorio público Molly Servers.
+- `/servers`: directorio público Bixie Servers.
 - `/help`: documentación oficial.
 - `/auth/discord`: inicio de sesión OAuth2.
 - `/auth/discord/callback`: retorno de Discord.
@@ -62,23 +62,23 @@ Usa la URL pooled de tu proveedor PostgreSQL cuando corresponda y sigue sus requ
 
 El dashboard de administración está publicado en `/dashboard`; no existe una ruta independiente `/panel`. La documentación pública y los enlaces de navegación usan la ruta canónica.
 
-El dashboard muestra los servidores que Discord autorizó para la cuenta autenticada y en los que Molly está instalada. Para cada operación protegida, el servidor consulta de nuevo al miembro en Discord y comprueba que siga siendo propietario o conserve un permiso compatible (Administrador, Gestionar servidor, Gestionar roles, Gestionar mensajes o Moderar miembros). Por ello, retirar los permisos o expulsar a la cuenta del servidor revoca el acceso a las operaciones en el siguiente intento. Tener User Install no concede permisos de administración de un servidor.
+El dashboard muestra los servidores que Discord autorizó para la cuenta autenticada y en los que Bixie está instalada. Para cada operación protegida, el servidor consulta de nuevo al miembro en Discord y comprueba que siga siendo propietario o conserve un permiso compatible (Administrador, Gestionar servidor, Gestionar roles, Gestionar mensajes o Moderar miembros). Por ello, retirar los permisos o expulsar a la cuenta del servidor revoca el acceso a las operaciones en el siguiente intento. Tener User Install no concede permisos de administración de un servidor.
 
 Las escrituras requieren el token CSRF de la sesión. Los canales y roles enviados por el navegador se vuelven a resolver dentro del servidor seleccionado; la interfaz nunca debe considerarse una fuente de autorización. Si un servidor recién administrable no aparece, vuelve a autorizar Discord para actualizar la lista OAuth2.
 
-El registro y la edición de una ficha pública de Molly Servers requieren cumplir las condiciones indicadas por la propia web y mantener una invitación válida.
+El registro y la edición de una ficha pública de Bixie Servers requieren cumplir las condiciones indicadas por la propia web y mantener una invitación válida.
 
 ## 5 bis. Funciones disponibles desde la web
 
-El dashboard web comparte los datos de configuración de Molly y expone paneles para el resumen, eventos de comunidad, plantillas de embeds y botones, formularios, tickets, moderación/AutoMod, CAPTCHA, Honeypot, roles por actividad, autorreacciones, alianzas y la ficha pública de Molly Servers. No todos los módulos tienen una pantalla web equivalente: el dashboard de Discord sigue siendo la ruta principal para los controles específicos de cada módulo.
+El dashboard web comparte los datos de configuración de Bixie y expone paneles para el resumen, eventos de comunidad, plantillas de embeds y botones, formularios, tickets, moderación/AutoMod, CAPTCHA, Honeypot, roles por actividad, autorreacciones, alianzas y la ficha pública de Bixie Servers. No todos los módulos tienen una pantalla web equivalente: el dashboard de Discord sigue siendo la ruta principal para los controles específicos de cada módulo.
 
-El selector de servidor requiere que Molly esté instalada para ejecutar acciones. Los formularios públicos pueden responderse desde la web cuando el administrador habilita el modo web o ambos modos. Los cambios muestran el resultado o el error que entrega la API y se guardan en el almacenamiento correspondiente del bot.
+El selector de servidor requiere que Bixie esté instalada para ejecutar acciones. Los formularios públicos pueden responderse desde la web cuando el administrador habilita el modo web o ambos modos. Los cambios muestran el resultado o el error que entrega la API y se guardan en el almacenamiento correspondiente del bot.
 
-Las páginas públicas conservan `web/public/seasonal.css` y `web/public/seasonal.js`: cargan una imagen local por estación y partículas animadas. El perfil mantiene su estilo independiente; el diario de Molly ya no forma parte del sitio. Los efectos respetan la preferencia de movimiento reducido.
+Las páginas públicas conservan `web/public/seasonal.css` y `web/public/seasonal.js`: cargan una imagen local por estación y partículas animadas. El perfil mantiene su estilo independiente; el diario de Bixie ya no forma parte del sitio. Los efectos respetan la preferencia de movimiento reducido.
 
 ## 6. Bumps
 
-Los bumps desde la web y desde Discord comparten el sistema de enfriamiento configurado por Molly. Primero hay que registrar y publicar el servidor en Molly Servers. Las confirmaciones de servicios externos solo actualizan el recordatorio cuando corresponda; no sustituyen el bump propio del directorio.
+Los bumps desde la web y desde Discord comparten el sistema de enfriamiento configurado por Bixie. Primero hay que registrar y publicar el servidor en Bixie Servers. Las confirmaciones de servicios externos solo actualizan el recordatorio cuando corresponda; no sustituyen el bump propio del directorio.
 
 ## 7. Despliegue y comprobación
 
@@ -93,7 +93,7 @@ No marques un despliegue como correcto hasta comprobar el estado real del servic
 
 ### Lista de servidores del dashboard
 
-El inicio de sesión de Discord solicita `identify` y `guilds`. La sesión conserva la lista completa de servidores a los que pertenece la cuenta junto con los permisos OAuth. El endpoint `/api/dashboard/guilds` distingue los servidores donde Molly está instalada, los que admiten una invitación y aquellos donde el usuario no tiene permisos de gestión. La administración sigue protegida por la validación de permisos en vivo de cada ruta. El enlace `/auth/discord?next=dashboard` vuelve a autorizar OAuth y actualiza la lista.
+El inicio de sesión de Discord solicita `identify` y `guilds`. La sesión conserva la lista completa de servidores a los que pertenece la cuenta junto con los permisos OAuth. El endpoint `/api/dashboard/guilds` distingue los servidores donde Bixie está instalada, los que admiten una invitación y aquellos donde el usuario no tiene permisos de gestión. La administración sigue protegida por la validación de permisos en vivo de cada ruta. El enlace `/auth/discord?next=dashboard` vuelve a autorizar OAuth y actualiza la lista.
 
 El selector web usa filas de texto en lugar de tarjetas o botones grandes. Incluye búsqueda, filtros, orden por actividad reciente/nombre/miembros y un buscador de herramientas con historial de accesos recientes.
 

@@ -1,7 +1,7 @@
 {
-  "name": "molly",
-  "version": "0.44.34",
-  "description": "Molly — bot de Discord con herramientas de administración y comunidad",
+  "name": "bixie",
+  "version": "0.44.35",
+  "description": "Bixie — bot de Discord para comunidad, seguridad y administración",
   "main": "index.js",
   "type": "module",
   "scripts": {
