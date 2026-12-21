@@ -25,6 +25,7 @@ const tickets = fs.readFileSync("ticketFeatures.js", "utf8");
 const embedStorage = fs.readFileSync("embedStorage.js", "utf8");
 const database = fs.readFileSync("database.js", "utf8");
 const socialSection = fs.readFileSync("commands/sections/social.json", "utf8");
+const socialFeatures = fs.readFileSync("socialFeatures.js", "utf8");
 const helpPage = fs.readFileSync("web/public/help.html", "utf8");
 
 assert.ok(index.includes("payload instanceof EmbedBuilder"), "Prefix wrapper must normalize EmbedBuilder replies before adding controls.");
