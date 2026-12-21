@@ -199,9 +199,9 @@ export async function handleBirthdaySlash(interaction) {
       updatedAt: Date.now()
     };
     await save();
-    await replyPrivate(interaction, "Tu fecha de nacimiento quedó guardada de forma privada. El año no se muestra en las felicitaciones. " +
+    await replyPrivate(interaction, "Tu fecha de nacimiento quedó guardada de forma privada. El año no se muestra por defecto en las felicitaciones. " +
       (data.users[userId].shareAge ? "También autorizaste mostrar tu edad en los anuncios." : "La edad permanecerá oculta en los anuncios.") + " " +
-      (data.users[userId].shareBirthYear ? "También autorizaste mostrar el año de nacimiento." : "El año de nacimiento permanecerá oculto.");
+      (data.users[userId].shareBirthYear ? "También autorizaste mostrar el año de nacimiento." : "El año de nacimiento permanecerá oculto."));
     return true;
   }
   if (sub === "show") {
