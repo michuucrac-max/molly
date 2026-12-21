@@ -12,11 +12,11 @@ const requiredSections = ["community","security","roles","xp","tickets","server"
 assert.deepEqual(COMMAND_SECTIONS.map(section => section.id), requiredSections, "El manifiesto debe conservar el orden de secciones definido.");
 assert.ok(DASHBOARD_ROUTED_COMMANDS.has("dashboard") && DASHBOARD_ROUTED_COMMANDS.has("security"), "El catálogo debe incluir las rutas base del dashboard.");
 assert.ok(DASHBOARD_ROUTED_COMMANDS.has("community") && DASHBOARD_ROUTED_COMMANDS.has("economy-dashboard"), "El catálogo debe incluir las categorías principales.");
-for (const command of ["setwelcome","setbye","setboost"]) {
-  assert.ok(DASHBOARD_ROUTED_COMMANDS.has(command), "Debe existir una ruta de dashboard para /" + command + ".");
-  assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "Debe existir el comando independiente /" + command + ".");
+for (const command of ["setwelcome","setbye","setboost","experience"]) {
+  assert.ok(!DASHBOARD_ROUTED_COMMANDS.has(command), "El atajo duplicado /" + command + " debe retirarse del catálogo.");
+  assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has(command), "El atajo duplicado /" + command + " no debe publicarse.");
 }
-for (const command of ["help","embed","roles","report","rankup","work","shop","avatar","setwelcome","setbye","setboost","community","giveaway","automessage","verification","security-config","tag-role","experience","tickets","server","bump-reminder","botprofile","tools","prefix","autoreact","economy-dashboard","auction","house","birthday"]) {
+for (const command of ["help","embed","roles","report","rankup","work","shop","avatar","community","giveaway","automessage","verification","security-config","tag-role","tickets","server","bump-reminder","botprofile","tools","prefix","autoreact","economy-dashboard","auction","house","birthday","invites"]) {
   assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "Debe conservarse el comando directo " + command);
 }
 assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has("set") && !DASHBOARD_ROUTED_COMMANDS.has("set"), "El comando retirado /set no debe figurar en los catálogos activos.");
