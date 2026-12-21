@@ -3721,7 +3721,7 @@ async function sendGuildEvent(channel, settings, prefix, fallback, guild, member
     await channel.send({embeds:[manualEmbed],allowedMentions:{users:allowedUsers,roles:roleId?[roleId]:[]}}).catch(()=>{});
   }else{
     const template=settings[prefix+"Message"]||fallback;
-    await channel.send({content:fillEventText(template,guild,channel,member,roleId),allowedMentions:{parse:["users","roles"],users:allowedUsers,roles:roleId?[roleId]:[]}}).catch(()=>{});
+    await channel.send({content:fillEventText(template,guild,channel,member,roleId),allowedMentions:{users:allowedUsers,roles:roleId?[roleId]:[]}}).catch(()=>{});
   }
 }
 function fillEventText(template, guild, channel, member, roleId = null, extra = {}) {
@@ -3748,7 +3748,7 @@ export async function sendCommunityEventTest(client, guildId, event, userId) {
     const content = fillEventText(settings[prefix + "Message"] || fallback, guild, null, member).slice(0, 1900);
     const payload = {
       content,
-      allowedMentions: isWelcome ? { parse: ["users"], users: [member.id] } : { parse: [] }
+      allowedMentions: isWelcome ? { users: [member.id] } : { parse: [] }
     };
     const embed = buildManualCommunityEmbed(settings, prefix, guild, null, member);
     if (embed) payload.embeds = [embed];
