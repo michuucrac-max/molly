@@ -1,4 +1,8 @@
 {
+  "0.44.31": {
+    "title": "Panel administrativo y registro flexible de cumpleaños",
+    "description": "• /birthday panel abre un panel privado para administradores: canal de anuncios, zona horaria, plantilla, imágenes y vista previa.\\n• /birthday set date permite introducir la fecha como DD/MM/AAAA, AAAA/MM/DD, con el mes escrito o con día, mes y año en palabras.\\n• Molly interpreta los números en español y convierte la fecha al formato numérico antes de guardarla de forma privada.\\n• /birthday show y /birthday remove permanecen como herramientas personales; la edad se calcula automáticamente y el año de nacimiento no se publica."
+  },
   "0.44.30": {
     "title": "Edad automática en las celebraciones de cumpleaños",
     "description": "• /birthday set guarda la fecha de cada persona de forma privada y Molly anuncia públicamente cuántos años cumple cuando llega el día.\\n• El embed predeterminado utiliza {age}; también está disponible {age_line} para insertar una frase con la edad calculada automáticamente.\\n• El año de nacimiento continúa oculto y solo se muestra cuando la persona activa share_birth_year.\\n• /birthday show y /birthday remove siguen siendo opciones personales; la configuración del canal, la zona horaria y la plantilla permanece en manos del equipo del servidor."
