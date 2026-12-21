@@ -52,7 +52,6 @@ import {
     buildAfkEmbed,
     handleEmbedModalSubmit,
     openEmbedBuilderFromDashboard,
-    startPublishedEmbedsHistoryMigration,
     recordExternalInteraction,
     stopLogicBackgroundTasks
 } from "./logic.js";
@@ -466,8 +465,6 @@ client.once(
     async readyClient => { // Initialize persistent PostgreSQL storage before starting feature services.
         await initializeDatabase();
         await initializeEmbedStorage().catch(error => console.error("[MOLLY][EMBEDS] No se pudo recuperar la biblioteca de plantillas:", error.message));
-        // Recover legacy publications after PostgreSQL hydration, without blocking /embed.
-        startPublishedEmbedsHistoryMigration(readyClient);
         await initializeCommandStats().catch(error => console.error("[MOLLY][COMMAND-STATS] No se pudieron cargar los contadores:", error.message));
         // Reload the status catalogue after PostgreSQL is ready so the versioned cosmic catalogue replaces older stored rotations.
         statusConfig = await loadStatus();
