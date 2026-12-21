@@ -11,7 +11,7 @@ import { decodeBotProfileImageData, getGuildBotProfile, updateGuildBotProfile, r
 import { getCommandUsageSummary } from "../commandStats.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "../database.js";
-import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, publishWebVerificationPanel, completeWebVerification, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "../communityFeatures.js";
+import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, publishWebVerificationPanel, completeWebVerification, formatVerificationMessage, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "../communityFeatures.js";
 import { getSavedEmbeds, saveEmbedTemplate } from "../embedStorage.js";
 import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "../ticketFeatures.js";
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "../automodFeatures.js";
@@ -1654,6 +1654,32 @@ export function mountWebPortal(app, client) {
     if(body.enabled!==undefined)patch.enabled=Boolean(body.enabled);
     if(body.challengeStyle!==undefined)patch.challengeStyle=String(body.challengeStyle);
     for(const key of ["expiresSeconds","maxAttempts","temporaryMinutes","webWaitSeconds"])if(body[key]!==undefined)patch[key]=Number(body[key]);
+    const verificationTextFields={
+      verificationPanelTitle:256,
+      verificationPanelDescription:4096,
+      verificationWrongMessage:1900,
+      verificationAttemptsExhaustedMessage:1900,
+      verificationExpiredMessage:1900,
+      verificationSuccessMessage:1900,
+      verificationSystemErrorMessage:1900
+    };
+    for(const [key,max] of Object.entries(verificationTextFields)){
+      if(body[key]===undefined)continue;
+      const value=String(body[key]??"");
+      if(value.length>max)return res.status(400).json({error:"El campo "+key+" supera el límite de "+max+" caracteres."});
+      patch[key]=safeMultilineText(value,max);
+    }
+    if(body.verificationPanelColor!==undefined){
+      const color=String(body.verificationPanelColor||"").replace(/^#/,"");
+      if(!/^[0-9a-f]{6}$/i.test(color))return res.status(400).json({error:"El color del embed debe tener seis caracteres hexadecimales."});
+      patch.verificationPanelColor=color.toUpperCase();
+    }
+    if(body.joinRoleIds!==undefined){
+      if(!Array.isArray(body.joinRoleIds)||body.joinRoleIds.length>5||body.joinRoleIds.some(id=>!snowflake(String(id))))return res.status(400).json({error:"Selecciona hasta cinco roles automáticos válidos."});
+      const roleIds=[...new Set(body.joinRoleIds.map(String))];
+      for(const id of roleIds){const role=await guild.roles.fetch(id).catch(()=>null);const bot=guild.members.me;if(!role||role.managed||role.id===guild.id||!bot||role.position>=bot.roles.highest.position)return res.status(400).json({error:"Uno de los roles automáticos no existe o está por encima del rol de Molly."});}
+      patch.joinRoleIds=roleIds;
+    }
     for(const key of ["channelId","roleId","temporaryRoleId","finalRoleId","removeOnVerifyRoleId"]){
       if(body[key]===undefined)continue;
       const id=String(body[key]||"");
@@ -1718,19 +1744,31 @@ export function mountWebPortal(app, client) {
     if (!guild) return res.status(403).json({ error: "Necesitás ser miembro de este servidor y Molly debe estar instalada." });
     const key = guild.id + ":" + req.mollySession.user.id, challenge = webVerificationChallenges.get(key);
     if (!challenge || challenge.guildId !== guild.id || challenge.userId !== req.mollySession.user.id) return res.status(409).json({ error: "No hay un desafío activo. Iniciá la verificación nuevamente." });
-    if (Date.now() > challenge.expiresAt) { webVerificationChallenges.delete(key); return res.status(410).json({ error: "El desafío venció. Iniciá uno nuevo." }); }
+    const verificationSettings=getWebVerificationSettings(guild.id);
+    const username=String(req.mollySession.user.globalName||req.mollySession.user.username||"");
+    const messageValues={mention:username,username,server:guild.name,attempts:0};
+    if (Date.now() > challenge.expiresAt) { webVerificationChallenges.delete(key); return res.status(410).json({ error: formatVerificationMessage(verificationSettings,"verificationExpiredMessage",messageValues) }); }
     if (challenge.style === "web_wait" && Date.now() < challenge.readyAt) return res.status(425).json({ error: "Todavía falta completar la espera.", remainingMs: challenge.readyAt - Date.now() });
     if (challenge.style === "web_sequence") {
       const answer = req.body?.sequence;
       if (!Array.isArray(answer) || answer.length !== challenge.sequence.length || answer.some((value,index) => value !== challenge.sequence[index])) {
         challenge.attemptsLeft -= 1;
-        if (challenge.attemptsLeft <= 0) webVerificationChallenges.delete(key);
-        return res.status(400).json({ error: "La palabra no coincide.", attemptsLeft: Math.max(0, challenge.attemptsLeft) });
+        const attemptsLeft=Math.max(0,challenge.attemptsLeft);
+        if (attemptsLeft <= 0) {
+          webVerificationChallenges.delete(key);
+          return res.status(400).json({ error: formatVerificationMessage(verificationSettings,"verificationAttemptsExhaustedMessage",messageValues), attemptsLeft });
+        }
+        return res.status(400).json({ error: formatVerificationMessage(verificationSettings,"verificationWrongMessage",{...messageValues,attempts:attemptsLeft}), attemptsLeft });
       }
     }
     webVerificationChallenges.delete(key);
-    try { return res.json({ ok: true, ...await completeWebVerification(client, guild.id, req.mollySession.user.id) }); }
-    catch (error) { console.error("[MOLLY][WEB_VERIFICATION]", { guildId: guild.id, userId: req.mollySession.user.id, message: error.message }); return res.status(400).json({ error: error.message || "No se pudo completar la verificación." }); }
+    try {
+      const result=await completeWebVerification(client,guild.id,req.mollySession.user.id);
+      return res.json({ok:true,...result,message:result.successMessage||formatVerificationMessage(verificationSettings,"verificationSuccessMessage",messageValues)});
+    } catch (error) {
+      console.error("[MOLLY][WEB_VERIFICATION]", { guildId: guild.id, userId: req.mollySession.user.id, message: error.message });
+      return res.status(400).json({error:formatVerificationMessage(verificationSettings,"verificationSystemErrorMessage",messageValues)});
+    }
   });
   app.get("/api/dashboard/:guildId/honeypot", requireSession, async (req,res)=>{
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
