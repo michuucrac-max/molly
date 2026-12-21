@@ -266,35 +266,109 @@ export async function updateWebGuildEventSettings(guildId, patch = {}) {
   await flushCommunityStorage();
   return getWebGuildEventSettings(id);
 }
+const DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS = Object.freeze({
+  code: "Pulsa el botón para recibir un código privado y escríbelo en este canal.",
+  math: "Pulsa el botón para recibir una operación matemática y responde en este canal.",
+  buttons: "Pulsa el botón y resuelve el desafío seleccionando la opción correcta.",
+  web_wait: "Pulsa Verificarme, inicia sesión con Discord y completa la espera de seguridad en la página de Molly.",
+  web_sequence: "Pulsa Verificarme, inicia sesión con Discord y repite la secuencia de botones en la página de Molly."
+});
+const DEFAULT_VERIFICATION_MESSAGES = Object.freeze({
+  verificationWrongMessage: "❌ Código incorrecto. A {mention} le quedan {attempts} intentos.",
+  verificationAttemptsExhaustedMessage: "❌ {mention}, agotaste los intentos. Pulsa **Verificarme** para comenzar de nuevo.",
+  verificationExpiredMessage: "⌛ {mention}, tu desafío de verificación caducó. Pulsa **Verificarme** para generar otro.",
+  verificationSuccessMessage: "✅ {mention}, ¡verificación completada! Ya tienes acceso al servidor.",
+  verificationSystemErrorMessage: "⚠️ {mention}, la respuesta era correcta, pero no pude completar la verificación. Avísale a un moderador."
+});
+
+export function formatVerificationMessage(settings = {}, key, values = {}) {
+  let template = String(settings?.[key] || DEFAULT_VERIFICATION_MESSAGES[key] || "");
+  if (key === "verificationWrongMessage" && !settings?.[key] && settings?.challengeStyle === "buttons") {
+    template = "Esa no era la opción correcta. Te quedan {attempts} intentos.";
+  }
+  return template.replace(/\{([a-z][a-z0-9_]*)\}/gi, (match, name) => {
+    const value = values[String(name).toLowerCase()];
+    return value === undefined || value === null ? match : String(value);
+  }).slice(0, 1900);
+}
+
+function buildVerificationPanelEmbed(settings = {}) {
+  const style = ["code","math","buttons","web_wait","web_sequence"].includes(settings.challengeStyle)
+    ? settings.challengeStyle
+    : "code";
+  const title = String(settings.verificationPanelTitle || "🔐 Verificación de Molly").slice(0, 256);
+  const description = String(settings.verificationPanelDescription || DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS[style]).slice(0, 4096);
+  const color = String(settings.verificationPanelColor || "E8A8D8").replace(/^#/, "");
+  const numericColor = /^[0-9a-f]{6}$/i.test(color) ? Number.parseInt(color, 16) : 0xE8A8D8;
+  return new EmbedBuilder().setColor(numericColor).setTitle(title).setDescription(description || DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS[style]);
+}
+
 export function getWebVerificationSettings(guildId) {
   const v = config.verification?.[String(guildId)] || {};
   const styles = ["code", "math", "buttons", "web_wait", "web_sequence"];
-  return { enabled: v.enabled === true, channelId: v.channelId || "", roleId: v.roleId || "", temporaryRoleId: v.temporaryRoleId || "", finalRoleId: v.finalRoleId || "", removeOnVerifyRoleId: v.removeOnVerifyRoleId || "", temporaryMinutes: Number(v.temporaryMinutes) || 60, challengeStyle: styles.includes(v.challengeStyle) ? v.challengeStyle : "code", expiresSeconds: Math.max(60, Number(v.expiresSeconds) || 300), maxAttempts: Math.max(1, Number(v.maxAttempts) || 5), webWaitSeconds: Math.max(5, Math.min(60, Number(v.webWaitSeconds) || 10)) };
+  const challengeStyle = styles.includes(v.challengeStyle) ? v.challengeStyle : "code";
+  const panelColor = String(v.verificationPanelColor || "E8A8D8").replace(/^#/, "");
+  return {
+    enabled: v.enabled === true,
+    channelId: v.channelId || "",
+    roleId: v.roleId || "",
+    temporaryRoleId: v.temporaryRoleId || "",
+    finalRoleId: v.finalRoleId || "",
+    removeOnVerifyRoleId: v.removeOnVerifyRoleId || "",
+    temporaryMinutes: Number(v.temporaryMinutes) || 60,
+    challengeStyle,
+    expiresSeconds: Math.max(60, Number(v.expiresSeconds) || 300),
+    maxAttempts: Math.max(1, Number(v.maxAttempts) || 5),
+    webWaitSeconds: Math.max(5, Math.min(60, Number(v.webWaitSeconds) || 10)),
+    verificationPanelTitle: String(v.verificationPanelTitle || "🔐 Verificación de Molly").slice(0, 256),
+    verificationPanelDescription: String(v.verificationPanelDescription || DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS[challengeStyle]).slice(0, 4096),
+    verificationPanelColor: /^[0-9a-f]{6}$/i.test(panelColor) ? panelColor.toUpperCase() : "E8A8D8",
+    ...Object.fromEntries(Object.keys(DEFAULT_VERIFICATION_MESSAGES).map(key => [
+      key,
+      String(v[key] || (key === "verificationWrongMessage" && challengeStyle === "buttons"
+        ? "Esa no era la opción correcta. Te quedan {attempts} intentos."
+        : DEFAULT_VERIFICATION_MESSAGES[key])).slice(0, 1900)
+    ]))
+  };
 }
+
 export async function updateWebVerificationSettings(guildId, patch = {}) {
   const id = String(guildId), current = config.verification?.[id] || {}, next = { ...current };
-  for (const key of ["enabled", "channelId", "roleId", "temporaryRoleId", "finalRoleId", "removeOnVerifyRoleId", "temporaryMinutes", "challengeStyle", "expiresSeconds", "maxAttempts", "webWaitSeconds"]) if (patch[key] !== undefined) next[key] = patch[key];
-  if (!["code", "math", "buttons", "web_wait", "web_sequence"].includes(next.challengeStyle)) throw new Error("Selecciona un método CAPTCHA válido.");
+  const numericKeys = ["expiresSeconds", "maxAttempts", "temporaryMinutes", "webWaitSeconds"];
+  for (const key of ["enabled", "channelId", "roleId", "temporaryRoleId", "finalRoleId", "removeOnVerifyRoleId", "challengeStyle", ...numericKeys]) {
+    if (patch[key] !== undefined) next[key] = patch[key];
+  }
+  for (const key of ["verificationPanelTitle","verificationPanelDescription","verificationWrongMessage","verificationAttemptsExhaustedMessage","verificationExpiredMessage","verificationSuccessMessage","verificationSystemErrorMessage"]) {
+    if (patch[key] !== undefined) next[key] = String(patch[key] || "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").slice(0, key === "verificationPanelTitle" ? 256 : key === "verificationPanelDescription" ? 4096 : 1900);
+  }
+  if (patch.verificationPanelColor !== undefined) {
+    const color = String(patch.verificationPanelColor || "").replace(/^#/, "");
+    if (!/^[0-9a-f]{6}$/i.test(color)) throw new Error("El color del embed debe ser hexadecimal de seis caracteres.");
+    next.verificationPanelColor = color.toUpperCase();
+  }
+  if (!["code", "math", "buttons", "web_wait", "web_sequence"].includes(next.challengeStyle || "code")) throw new Error("Selecciona un método CAPTCHA válido.");
   if (!Number.isInteger(Number(next.webWaitSeconds ?? 10)) || Number(next.webWaitSeconds ?? 10) < 5 || Number(next.webWaitSeconds ?? 10) > 60) throw new Error("La espera web debe estar entre 5 y 60 segundos.");
-  if (!Number.isInteger(Number(next.expiresSeconds)) || Number(next.expiresSeconds) < 60 || Number(next.expiresSeconds) > 1800) throw new Error("La vigencia debe estar entre 60 y 1800 segundos.");
-  if (!Number.isInteger(Number(next.maxAttempts)) || Number(next.maxAttempts) < 1 || Number(next.maxAttempts) > 10) throw new Error("Los intentos deben estar entre 1 y 10.");
-  if (!Number.isInteger(Number(next.temporaryMinutes)) || Number(next.temporaryMinutes) < 1 || Number(next.temporaryMinutes) > 43200) throw new Error("La duración del rol temporal debe estar entre 1 y 43200 minutos.");
-  config.verification ||= {}; config.verification[id] = next;
-  
-  saveConfig(); await flushCommunityStorage(); return getWebVerificationSettings(id);
+  if (!Number.isInteger(Number(next.expiresSeconds ?? 300)) || Number(next.expiresSeconds ?? 300) < 60 || Number(next.expiresSeconds ?? 300) > 1800) throw new Error("La vigencia debe estar entre 60 y 1800 segundos.");
+  if (!Number.isInteger(Number(next.maxAttempts ?? 5)) || Number(next.maxAttempts ?? 5) < 1 || Number(next.maxAttempts ?? 5) > 10) throw new Error("Los intentos deben estar entre 1 y 10.");
+  if (!Number.isInteger(Number(next.temporaryMinutes ?? 60)) || Number(next.temporaryMinutes ?? 60) < 1 || Number(next.temporaryMinutes ?? 60) > 43200) throw new Error("La duración del rol temporal debe estar entre 1 y 43200 minutos.");
+  config.verification ||= {};
+  config.verification[id] = next;
+  saveConfig();
+  await flushCommunityStorage();
+  return getWebVerificationSettings(id);
 }
+
 export async function publishWebVerificationPanel(guild) {
-  const settings = config.verification?.[guild.id];
-  if (!settings?.enabled || !settings.channelId || !settings.roleId) throw new Error("Guarda y activa el CAPTCHA con un canal y un rol antes de publicar el panel.");
+  const settings = getWebVerificationSettings(guild.id);
+  if (!settings.enabled || !settings.channelId || !settings.roleId) throw new Error("Guarda y activa el CAPTCHA con un canal y un rol antes de publicar el panel.");
   const channel = await guild.channels.fetch(settings.channelId).catch(() => null);
   if (!channel?.isTextBased() || channel.guildId !== guild.id) throw new Error("El canal de verificación no está disponible.");
   const webMode = ["web_wait", "web_sequence"].includes(settings.challengeStyle);
-  const descriptions = { code: "Pulsa el botón para recibir un código privado y escríbelo en este canal.", math: "Pulsa el botón para recibir una operación matemática y responde en este canal.", buttons: "Pulsa el botón y resuelve el desafío seleccionando la opción correcta.", web_wait: "Pulsa Verificarme, inicia sesión con Discord y completa la espera de seguridad en la página de Molly.", web_sequence: "Pulsa Verificarme, inicia sesión con Discord y repite la secuencia de botones en la página de Molly." };
-  const embed = new EmbedBuilder().setColor(0xE8A8D8).setTitle("Verificación de Molly").setDescription(descriptions[settings.challengeStyle] || descriptions.code);
   const row = new ActionRowBuilder().addComponents(webMode
     ? new ButtonBuilder().setLabel("Verificarme").setStyle(ButtonStyle.Link).setURL((process.env.PUBLIC_BASE_URL || "https://molly.go.altare.global").replace(/\/$/, "") + "/verify?guild=" + guild.id)
     : new ButtonBuilder().setCustomId("molly_verify_start").setLabel("Verificarme").setStyle(ButtonStyle.Success));
-  await channel.send({ embeds: [embed], components: [row] }); return { channelId: channel.id, channelName: channel.name };
+  await channel.send({ embeds: [buildVerificationPanelEmbed(settings)], components: [row] });
+  return { channelId: channel.id, channelName: channel.name };
 }
 
 export function getWebHoneypotSettings(guildId) {
