@@ -2571,7 +2571,7 @@ const DASHBOARD_OPTION_DESCRIPTIONS = {
   race:"Participa en las carreras y consulta tu progreso.",
   "server-info":"Consulta información general y estadísticas del servidor.",
   "profile-customize":"Personaliza la presentación de tu perfil.",
-  "molly-customize":"Configura las opciones personales de Bixie."
+  "bixie-customize":"Personaliza el nombre, la descripción y la imagen del bot en este servidor."
 };
 function dashboardOptionHelp(value) {
   return DASHBOARD_OPTION_DESCRIPTIONS[String(value||"").split(":").pop()] || "";
@@ -2874,7 +2874,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       ["upload-file","/upload-file"],["placeholders","/placeholders"],["help","/help"],
       ["ping","/ping"],["invite","/invite"],["profile","/profile"],["avatar","/avatar"],
       ["social","/social"],["race","/race"],["profile-customize","/profile-customize"],
-      ["molly-customize","/molly-customize"]
+      ["bixie-customize","/bixie-customize"]
     ],
     commands3: [
       ["balance","/balance"],["inventory","/inventory"],["daily","/daily"],["shop","/shop"],["buy","/buy"],
