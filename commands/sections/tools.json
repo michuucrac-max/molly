@@ -11,10 +11,7 @@
   ],
   "commands": {
     "dashboardRoutes": [
-      "tools",
-      "counter",
-      "counting",
-      "autoreact"
+      "tools"
     ],
     "standalone": [
       "dashboard",
@@ -24,13 +21,9 @@
       "embed",
       "voice",
       "afk-embed",
-      "counter",
-      "counting",
       "upload-file",
       "placeholders",
-      "tools",
-      "prefix",
-      "autoreact"
+      "tools"
     ],
     "personalModules": []
   }
