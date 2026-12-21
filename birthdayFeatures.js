@@ -29,7 +29,7 @@ export const birthdaySlashCommands = [
   new SlashCommandBuilder()
     .setName("birthday")
     .setDescription("Registra tu cumpleaños y configura las celebraciones del servidor.")
-    .addSubcommand(sub => sub.setName("set").setDescription("Guarda tu fecha de nacimiento de forma privada.")
+    .addSubcommand(sub => sub.setName("set").setDescription("Guarda tu fecha en privado para anunciar cuántos años cumples.")
       .addIntegerOption(option => option.setName("day").setDescription("Día de nacimiento.").setMinValue(1).setMaxValue(31).setRequired(true))
       .addIntegerOption(option => option.setName("month").setDescription("Mes de nacimiento (1–12).").setMinValue(1).setMaxValue(12).setRequired(true))
       .addIntegerOption(option => option.setName("year").setDescription("Año de nacimiento.").setMinValue(1900).setMaxValue(new Date().getFullYear()).setRequired(true))
