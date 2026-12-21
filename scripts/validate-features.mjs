@@ -143,8 +143,9 @@ assert.ok(index.includes('["embed-modal", handleEmbedModalSubmit]'), "Legacy mod
 assert.ok(!index.includes("dashboardEntryCommands"), "Grouped dashboard commands must not be intercepted before their feature handlers.");
 assert.ok(community.includes("DASHBOARD_ROUTED_COMMANDS"), "Grouped configuration commands must keep the dashboard route registry.");
 assert.ok(community.includes("coreStandaloneCommandNames"), "Frequently used commands must remain individually available.");
+assert.ok(community.includes('removedDuplicateCommands = ["setwelcome","setbye","setboost","experience"]'), "The command sync must actively remove the retired duplicate shortcuts.");
 for (const shortcut of ["setwelcome","setbye","setboost","experience"]) {
-  assert.ok(!community.includes('["' + shortcut + '"'), "Duplicate panel shortcut must be removed: " + shortcut);
+  assert.ok(!community.includes('"'+shortcut+'": ["community"') && !community.includes('"'+shortcut+'": ["xp"'), "Duplicate panel route must be removed: " + shortcut);
 }
 assert.ok(community.includes('removedDuplicateCommands = ["setwelcome","setbye","setboost","experience"]'), "Discord guild command sync must reject obsolete duplicate shortcuts.");
 assert.ok(community.includes('publishedEmbedCommand.options') && community.includes('=== "embed"'), "Discord guild command sync must reject any stale /embed schema with options.");
