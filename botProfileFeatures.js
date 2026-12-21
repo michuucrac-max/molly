@@ -2,7 +2,6 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   ActionRowBuilder,
-  AttachmentBuilder,
   ButtonBuilder,
   ButtonStyle,
   EmbedBuilder,
@@ -112,11 +111,12 @@ export async function getGuildBotProfile(guild) {
   return {
     guildId: String(guild.id),
     guildName: String(guild.name || "Servidor"),
+    botUsername: String(guild.client?.user?.globalName || guild.client?.user?.username || "Molly"),
     nickname: String(member.nickname || ""),
     bio: record.bio,
     avatarUrl: member.displayAvatarURL({ extension: "png", size: 512 }),
     avatarIsCustom: Boolean(member.avatar),
-    bannerUrl: member.bannerURL({ extension: "png", size: 1024 }) || "",
+    bannerUrl: member.displayBannerURL({ extension: "png", size: 1024 }) || "",
     bannerIsCustom: Boolean(member.banner),
     updatedAt: record.updatedAt
   };
