@@ -35,10 +35,10 @@ assert.ok(portal.includes("WEB_PUBLIC_DIR"), "El servidor debe servir los recurs
 assert.ok(!fs.existsSync("public"), "La carpeta public/ antigua no debe permanecer en la raíz.");
 
 assert.ok(releases[pkg.version], "La versión del paquete debe tener una entrada de novedades.");
-for (const suffix of ["overview","moderation","settings","embeds","tickets","community","entertainment","verification","honeypot","activity-roles","roles","channels","autoreactions","alliances","forms"]) {
+for (const suffix of ["overview","moderation","settings","embeds","tickets","community","entertainment","verification","honeypot","activity-roles","roles","channels","autoreactions","alliances","forms","bot-profile"]) {
   assert.ok(portal.includes("/api/dashboard/:guildId/" + suffix), "Falta la ruta web de dashboard: " + suffix);
 }
-for (const name of ["community/test","verification/publish","moderation/actions","embeds/:embedId/send"]) {
+for (const name of ["community/test","verification/publish","moderation/actions","embeds/:embedId/send","bot-profile/reset"]) {
   assert.ok(portal.includes("/api/dashboard/:guildId/" + name), "Falta la acción web: " + name);
 }
 assert.ok(dashboard.includes('headers["x-csrf-token"]'), "El cliente web debe enviar el token CSRF.");
@@ -52,6 +52,10 @@ assert.ok(portal.includes('["servers","bots","dashboard"].includes(requestedNext
 for (const id of ["guilds-installed","guilds-missing","guild-search","guild-filter","guild-sort"]) assert.ok(dashboard.includes(id), "Falta control del selector: "+id);
 assert.ok(dashboard.includes("Actualizar lista desde Discord"), "El usuario debe poder renovar los permisos de Discord.");
 assert.ok(dashboard.includes("dashboard-tool-search") && dashboard.includes("recent-dashboard-tools"), "Falta el buscador global o accesos recientes.");
+assert.ok(dashboard.includes('id="bot-profile"') && dashboard.includes('id="bot-profile-avatar"') && dashboard.includes('id="bot-profile-banner"') && dashboard.includes('id="bot-profile-save"'), "El dashboard web debe exponer el editor de identidad de Molly por servidor.");
+assert.ok(dashboard.includes('data-view="bot-profile"') && dashboard.includes('get("view")==="bot-profile"'), "La categoría Servidor y el enlace directo deben abrir el editor de perfil local.");
+assert.ok(portal.includes("decodeBotProfileImageData") && portal.includes("resetGuildBotProfile"), "La API de perfil debe validar imágenes y permitir restablecer la identidad local.");
+assert.ok(portal.includes('app.put("/api/dashboard/:guildId/bot-profile"') && portal.includes('app.post("/api/dashboard/:guildId/bot-profile/reset"'), "La API debe exponer operaciones protegidas para guardar y restablecer el perfil.");
 assert.ok(dashboard.includes("molly_recent_guilds_v1"), "El selector debe recordar los servidores recientes.");
 assert.ok(!dashboard.includes("guilds-restricted") && !dashboard.includes("guild-group-restricted"), "El selector no debe mostrar servidores sin permisos de administración.");
 assert.ok(dashboard.includes('visibleGuilds=(d.guilds||[]).filter(g=>g?.canManage===true)'), "El cliente debe filtrar cualquier servidor no administrable recibido por API.");
