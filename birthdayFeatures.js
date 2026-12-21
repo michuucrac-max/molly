@@ -34,7 +34,7 @@ export const birthdaySlashCommands = [
     .addSubcommand(sub => sub.setName("show").setDescription("Consulta tu fecha guardada de forma privada."))
     .addSubcommand(sub => sub.setName("remove").setDescription("Elimina tu fecha de nacimiento guardada."))
     .addSubcommand(sub => sub.setName("panel").setDescription("Abre el panel administrativo de celebraciones de cumpleaños."))
-];
+].map(command => command.toJSON());
 
 function persistSnapshot() {
   fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
