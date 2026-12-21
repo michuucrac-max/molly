@@ -145,7 +145,7 @@ const entries = [...bank[1].matchAll(/^ ([a-z][a-z0-9_]*):\[\n([\s\S]*?)^ \],?$/
 const keys = entries.map(match => match[1]);
 assert.equal(keys.length, 20, "The challenge bank must cover all current and legacy job IDs.");
 assert.equal(keys.length, new Set(keys).size, "Job challenge bank must not contain duplicate object keys.");
-for (const [jobId, body] of entries) {
+for (const [, jobId, body] of entries) {
   const questions = [...body.matchAll(/\{question:"([^"]+)",options:\[([^\]]+)\],correct:(\d+)(?:,tip:(?:true|false))?\}/g)];
   assert.equal(questions.length, 3, jobId + " must have exactly three short shift questions.");
   for (const [, question, options, correct] of questions) {
@@ -154,7 +154,7 @@ for (const [jobId, body] of entries) {
     assert.ok(Number(correct) >= 0 && Number(correct) < 3, jobId + " must have a valid correct option.");
   }
 }
-assert.ok(entries.filter(([, body]) => body.includes("tip:true")).length >= 15, "Most service and trade jobs must include a distinct extra-tip plan.");
+assert.ok(entries.filter(([, , body]) => body.includes("tip:true")).length >= 15, "Most service and trade jobs must include a distinct extra-tip plan.");
 assert.ok(economy.includes("s.jobId=jobId"), "Work sessions must retain the job that created them.");
 assert.ok(economy.includes("u.job.id!==s.jobId"), "Work sessions must be cancelled when the user's active job changes.");
 assert.equal(statusConfig.version, 13, "The new status catalogue version must replace older persisted rotations.");
