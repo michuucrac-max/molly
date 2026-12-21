@@ -1,4 +1,8 @@
 {
+  "0.44.30": {
+    "title": "Edad automática en las celebraciones de cumpleaños",
+    "description": "• /birthday set guarda la fecha de cada persona de forma privada y Molly anuncia públicamente cuántos años cumple cuando llega el día.\\n• El embed predeterminado utiliza {age}; también está disponible {age_line} para insertar una frase con la edad calculada automáticamente.\\n• El año de nacimiento continúa oculto y solo se muestra cuando la persona activa share_birth_year.\\n• /birthday show y /birthday remove siguen siendo opciones personales; la configuración del canal, la zona horaria y la plantilla permanece en manos del equipo del servidor."
+  },
   "0.44.29": {
     "title": "Cumpleaños, plantillas de embed por nivel y textos renovados",
     "description": "• /birthday permite registrar la fecha completa por privado, configurar un canal y una zona horaria por servidor y personalizar el embed de felicitación.\\n• La edad y el año de nacimiento se ocultan por defecto y solo aparecen cuando la persona los autoriza expresamente.\\n• El sistema de niveles admite un embed general y una plantilla independiente para cada nivel concreto; las plantillas de bienvenida y XP permanecen separadas.\\n• Los editores de eventos incorporan icono del autor, miniatura e imagen, además de título, descripción, color, autor y pie.\\n• Se amplían los placeholders, la documentación y las escenas de trabajos y actividades. La acción de cabeza se muestra como Pat."
