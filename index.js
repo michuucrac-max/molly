@@ -1036,7 +1036,7 @@ client.on(
         const customId = String(interaction.customId || "");
         if (interaction.isButton() && customId.startsWith("molly_dashboard_open_event_embed:")) {
             const eventPrefix = customId.split(":")[1];
-            if (!["welcome","welcomeDm","goodbye","boost","rankup"].includes(eventPrefix) && !/^rankupLevel_\\d{1,5}$/.test(eventPrefix)) {
+            if (!["welcome","welcomeDm","goodbye","boost","rankup"].includes(eventPrefix) && !/^rankupLevel_\d{1,5}$/.test(eventPrefix)) {
                 await interaction.reply({ content: "El evento seleccionado no es válido.", ephemeral: true });
                 return;
             }
