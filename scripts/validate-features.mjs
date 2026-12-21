@@ -59,6 +59,14 @@ assert.ok(avatar.includes('["avatar", "pfp"]'), "Prefix avatar command must supp
 assert.ok(!logic.includes("ModalBuilder") && !logic.includes("TextInputBuilder") && !logic.includes("molly_embed_modal:"), "Embed editor must not use modal text fields.");
 assert.ok(community.includes('new StringSelectMenuBuilder()') && community.includes('setCustomId("molly_dash_event_embed_field:" + prefix)'), "Community event embeds must expose a dropdown to choose one field.");
 assert.ok(community.includes('validPrefixes = ["welcome", "welcomeDm", "goodbye", "goodbyeDm", "boost"]'), "The partial event embed editor must support public/private welcome, public/private goodbye and boost.");
+const communityMessageHandlerStart = community.indexOf("export async function handleCommunityMessage(message) {");
+const communityMessageHandlerEnd = community.indexOf("\\nexport async function handleBumpMessage", communityMessageHandlerStart);
+const communityMessageHandler = community.slice(communityMessageHandlerStart, communityMessageHandlerEnd);
+assert.ok(communityMessageHandler.includes("if (!message.guild) return;") && communityMessageHandler.includes("const isBotMessage = Boolean(message.author?.bot);"), "Community messages from bots must reach the autoreaction handler.");
+assert.ok(communityMessageHandler.includes("if (!isBotMessage) {") && communityMessageHandler.includes("handleSecurityMessage(message)") && communityMessageHandler.includes("processActivityRoleRules(message)"), "Security and activity systems must remain restricted to human messages while autoreactions support bots.");
+assert.ok(communityMessageHandler.includes("const rules = config.autoReactions?.[message.guild.id] || [];") && communityMessageHandler.includes("const mediaRules = config.autoReactionSettings?.[message.guild.id] || [];"), "Both keyword and media autoreactions must process bot messages.");
+assert.ok(communityMessageHandler.includes("if (!isBotMessage) {\\n    const guildState = getGuildState(message.guild.id);"), "Bot messages must not count as human chat activity.");
+
 assert.ok(community.includes('const storageKey = prefix + "Embed" + fieldKey[0].toUpperCase() + fieldKey.slice(1);') && community.includes('settings[storageKey] = fieldKey === "color"'), "Editing an event embed must write only the selected field and preserve the rest.");
 assert.ok(community.includes('interaction.customId.startsWith("molly_dash_event_embed_field:")') && community.includes("editDashboardEventEmbedField(interaction, prefix, fieldKey)"), "The event embed dropdown must route its selected field to the partial editor.");
 assert.ok(community.includes('setLabel("Editar embed")') && community.includes('setLabel("Editar mensaje")'), "Event dashboards must keep message editing separate from embed field editing.");
