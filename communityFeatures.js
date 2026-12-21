@@ -2830,22 +2830,20 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
   }
   const groups = {
     general: [["dashboard","/dashboard"]],
-    server: [["server","/server"],["register","/register"],["bump","/bump"],["bump-reminder","m;bump-reminder"],["botprofile","/botprofile"],["server-info","/server-info"]],
-    xp: [["experience","/experience"],["rankup","/rankup"],["rankupdisable","Desactivar sistema de niveles"],["rewards","Añadir rol de recompensa"],["rewardremove","Eliminar rol de recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador de XP"],["recover","Importar niveles anteriores"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["tip","m;tip"]],
-    community: [["community","/community"],["giveaway","/giveaway"],["invites","/invites"],["automessage","/automessage"],["anonymous","/anonymous"],["suggestion","/suggestion"],["birthday","/birthday"]],
-    security: [["security","/security"],["mod","/mod"],["report","/report"],["purge","/purge"],["purgeall","/purgeall"]],
-    roles: [["roles","/roles panel"]],
-    tickets: [["tickets","/tickets"]],
-    tools: [["tools","/tools"],["embed","/embed"],["placeholders","/placeholders"],["upload-file","/upload-file"],["voice","/voice"]],
+    server: [["register","/register"],["bump","/bump"],["bump-reminder","m;bump-reminder"]],
+    xp: [["rankup","/rankup status"],["rankupdisable","Desactivar sistema de niveles"],["rewards","Añadir rol de recompensa"],["rewardremove","Eliminar rol de recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador de XP"],["recover","Importar niveles anteriores"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["tip","m;tip"]],
+    community: [["forms","Formularios"],["invites","/invites status"],["giveaway","/giveaway start"],["birthday","/birthday panel"]],
+    security: [["security_center","Acciones administrativas y seguridad"]],
+    tools: [["autoreact","Autorreacciones"],["placeholders","/placeholders"],["upload-file","/upload-file"],["voice","/voice"]],
     commands: [
-      ["community","/community"],["security","/security"],["roles","/roles panel"],["experience","/experience"],
+      ["community","/community panel"],["security","/security"],["roles","/roles panel"],["experience","/experience"],
       ["tickets","/tickets"],["server","/server"],["tools","/tools"],["economy","/economy"],["dashboard","/dashboard"]
     ],
     commands2: [
       ["mod","/mod"],["report","/report"],["purge","/purge"],["purgeall","/purgeall"],
-      ["giveaway","/giveaway"],["invites","/invites"],["automessage","/automessage"],
-      ["anonymous","/anonymous"],["suggestion","/suggestion"],["birthday","/birthday"],
-      ["register","/register"],["bump","/bump"],["bump-reminder","/bump-reminder"],
+      ["giveaway","/giveaway start"],["invites","/invites status"],["automessage","/automessage"],
+      ["anonymous","/anonymous"],["suggestion","/suggestion"],["birthday","/birthday panel"],
+      ["register","/register"],["bump","/bump"],["bump-reminder","m;bump-reminder"],
       ["botprofile","/botprofile"],["server-info","/server-info"],["voice","/voice"],
       ["upload-file","/upload-file"],["placeholders","/placeholders"],["help","/help"],
       ["ping","/ping"],["invite","/invite"],["profile","/profile"],["avatar","/avatar"],
@@ -2888,13 +2886,13 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
   const commandSelect = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder().setCustomId("molly_dash_commands:"+category).setPlaceholder("Funciones disponibles")
        .addOptions((groups[category] || groups.general).map(([value,label]) => {
-         const commandEntries = new Set(["register","bump","bump-reminder","rankup","leaderboard","daily","rank","tip","apply","invites"]);
+         const commandEntries = new Set(["register","bump","bump-reminder","rankup","leaderboard","daily","rank","tip","invites","giveaway","birthday","automessage"]);
          const prefixEntries = new Set(["daily","rank","tip","bump-reminder"]);
          const isCommandList = ["commands","commands2","commands3","tools"].includes(category) || commandEntries.has(value);
          const usage = getCommandUsage(guildId, value);
          const baseDescription = dashboardOptionHelp(value) ||
            (isCommandList ? "Comando disponible para esta función del servidor." : "Selecciona para consultar y configurar esta función.");
-         const commandLabel = String(label || "").startsWith("/") ? label : (prefixEntries.has(value) ? "m;" + value : "/" + value);
+         const commandLabel = String(label || "").startsWith("/") ? label : (prefixEntries.has(value) ? "m;" + value : label);
          const description = isCommandList
            ? (baseDescription + " · Usos: " + usage.guild.toLocaleString("es-CO") + " aquí / " + usage.total.toLocaleString("es-CO") + " globales")
            : baseDescription;
