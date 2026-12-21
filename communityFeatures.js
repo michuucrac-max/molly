@@ -3683,7 +3683,10 @@ function buildManualCommunityEmbed(settings, prefix, guild, channel, member, rol
   const color = /^[0-9a-f]{6}$/i.test(rawColor) ? parseInt(rawColor, 16) : 0xE8A8D8;
   const fill = value => fillEventText(value, guild, channel, member, roleId, extra);
   const embed = new EmbedBuilder().setColor(color);
-  if (author) embed.setAuthor({ name: fill(author).slice(0, 256), ...(authorIcon ? { iconURL: fillEventThumbnail(authorIcon, guild, channel, member, roleId, extra).slice(0, 500) } : {}) });
+  if (author || authorIcon) {
+    const authorName = author ? fill(author).slice(0, 256) : (member?.user?.globalName || member?.user?.username || member?.username || "Usuario");
+    embed.setAuthor({ name: authorName, ...(authorIcon ? { iconURL: fillEventThumbnail(authorIcon, guild, channel, member, roleId, extra).slice(0, 500) } : {}) });
+  }
   if (title) embed.setTitle(fill(title).slice(0, 256));
   if (description) embed.setDescription(fill(description).slice(0, 4096));
   if (footer) embed.setFooter({ text: fill(footer).slice(0, 2048) });
@@ -3695,7 +3698,12 @@ function buildSavedCommunityEmbed(template, guild, channel, member, roleId = nul
   const rawColor = String(template?.color || "E8A8D8").replace(/^#/, "");
   const color = /^[0-9a-f]{6}$/i.test(rawColor) ? Number.parseInt(rawColor, 16) : 0xE8A8D8;
   const embed = new EmbedBuilder().setColor(color);
-  if (template?.author) embed.setAuthor({ name: fillEventText(template.author, guild, channel, member, roleId).slice(0, 256), ...(template?.authorIcon ? { iconURL: fillEventThumbnail(template.authorIcon, guild, channel, member, roleId).slice(0, 500) } : {}) });
+  if (template?.author || template?.authorIcon) {
+    const authorName = template?.author
+      ? fillEventText(template.author, guild, channel, member, roleId).slice(0, 256)
+      : (member?.user?.globalName || member?.user?.username || member?.username || "Usuario");
+    embed.setAuthor({ name: authorName, ...(template?.authorIcon ? { iconURL: fillEventThumbnail(template.authorIcon, guild, channel, member, roleId).slice(0, 500) } : {}) });
+  }
   if (template?.title) embed.setTitle(fillEventText(template.title, guild, channel, member, roleId).slice(0, 256));
   if (template?.description) embed.setDescription(fillEventText(template.description, guild, channel, member, roleId).slice(0, 4096));
   if (template?.footer) embed.setFooter({ text: fillEventText(template.footer, guild, channel, member, roleId).slice(0, 2048) });
