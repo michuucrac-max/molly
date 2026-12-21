@@ -13,16 +13,13 @@ import {
     ButtonStyle,
     StringSelectMenuBuilder,
     PermissionFlagsBits,
-    Routes
 } from "discord.js";
 
 import fs from "fs";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 
 import {
-    saveEmbedTemplate, getSavedEmbeds, getPublishedEmbed, getPublishedEmbeds,
-    getPublishedEmbedMigration, savePublishedEmbed, savePublishedEmbedsBatch,
-    removePublishedEmbed, flushEmbedStorage
+    saveEmbedTemplate, getSavedEmbeds, getSavedEmbed, removeSavedEmbed, flushEmbedStorage
 } from "./embedStorage.js";
 import { getSocialProfile, isFollowing } from "./socialFeatures.js";
 import { getGlobalEconomyProfile } from "./economyFeatures.js";
@@ -39,7 +36,6 @@ const EXTERNAL_INTERACTIONS_PATH = "./external-interactions.json";
 const PROFILE_PATH = "./profile.json";
 const UTILITY_PATH = "./utility.json";
 const embedDrafts = new Map();
-const embedHistoryImportJobs = new Map();
 const afkEmbedDrafts = new Map();
 const imageUrlCooldowns = new Map();
 const IMAGE_URL_MAX_BYTES = 20 * 1024 * 1024;
@@ -180,310 +176,6 @@ function publishedEmbedComponents(draft) {
     return rows;
 }
 
-function embedDraftFromPublishedMessage(targetMessage, guildId) {
-    const originalEmbed = targetMessage.embeds?.[0];
-    const source = typeof originalEmbed?.toJSON === "function"
-        ? originalEmbed.toJSON()
-        : originalEmbed;
-    if (!source || typeof source !== "object") {
-        throw new Error("El mensaje no contiene un embed que se pueda editar.");
-    }
-    const rawColor = Number(source.color);
-    const color = Number.isFinite(rawColor) ? rawColor.toString(16).padStart(6, "0").toUpperCase() : "E8A8D8";
-    const buttons = (targetMessage.components || []).flatMap(row => row.components || [])
-        .filter(component => Number(component.style) === ButtonStyle.Link && component.url)
-        .map(component => ({ label: component.label || "Abrir enlace", url: component.url, action: "url" }))
-        .slice(0, 20);
-    return {
-        title: source.title || "",
-        description: source.description || "",
-        url: source.url || "",
-        color,
-        author: source.author?.name || "",
-        authorIcon: source.author?.icon_url || "",
-        authorUrl: source.author?.url || "",
-        thumbnail: source.thumbnail?.url || "",
-        image: source.image?.url || "",
-        footer: source.footer?.text || "",
-        footerIcon: source.footer?.icon_url || "",
-        fields: Array.isArray(source.fields) ? source.fields.map(field => ({ name: field.name, value: field.value, inline: field.inline === true })) : [],
-        timestamp: source.timestamp || null,
-        buttons,
-        guildId: String(guildId),
-        targetChannelId: targetMessage.channelId,
-        mode: "edit",
-        editMessageId: String(targetMessage.id),
-        editChannelId: String(targetMessage.channelId),
-        selectedField: "title"
-    };
-}
-
-/**
- * One-time historical import for publications created before the title catalogue.
- * Message history is read in Discord pages of 100, then all discovered entries
- * are written to saved-embeds.json together in a single storage snapshot.
- */
-function getHistoricalEmbedExclusionReason(message) {
-    const textParts = [String(message?.content || "")];
-    for (const rawEmbed of Array.isArray(message?.embeds) ? message.embeds : []) {
-        const embed = typeof rawEmbed?.toJSON === "function" ? rawEmbed.toJSON() : rawEmbed;
-        if (!embed || typeof embed !== "object") continue;
-        textParts.push(
-            embed.title,
-            embed.description,
-            embed.author?.name,
-            embed.footer?.text,
-            ...(Array.isArray(embed.fields) ? embed.fields.flatMap(field => [field?.name, field?.value]) : [])
-        );
-    }
-    const searchable = textParts.filter(Boolean).join("\n").normalize("NFKC").toLowerCase();
-
-    const rules = [
-        ["bump", /\b(?:bump(?:ed|ing|s)?|disboard)\b|\b(?:subir|sube|subido|promocionar|promociona|promocionado)\s+(?:el\s+)?(?:servidor|server)\b|\b(?:recordatorio|reminder)\s+(?:de\s+)?(?:bump|subir)\b/i],
-        ["afk", /\bafk\b|away\s+from\s+keyboard|\b(?:ausente|ausencia)\b|\bse\s+ausent[oó]\b|\best[aá]\s+ausente\b/i],
-        ["welcome", /\bwelcome\b|\bwelcoming\b|\bbienvenid[oa]s?\b|\bse\s+ha\s+unido\b|\bha\s+entrado\s+al\s+servidor\b|\bnew\s+member\b|\bmember\s+joined\b|\bjoined\s+the\s+server\b|ようこそ|欢迎/i],
-        ["farewell", /\bgoodbye\b|\bfarewell\b|\bdespedid[oa]s?\b|\bhasta\s+pronto\b|\bse\s+ha\s+marchado\b|\bdej[oó]\s+el\s+servidor\b|\bleft\s+the\s+server\b|\bmember\s+left\b/i],
-        ["boost", /\bboost(?:ed|ing|s)?\b|\bnitro\b|\bimpulso(?:s)?\b|\bmejor[oó]\s+el\s+servidor\b|\bserver\s+boost\b/i],
-        ["invite", /\bjoined\s+using\s+(?:an?\s+)?invite\b|\binvitad[oa]\s+por\b|\binvit[oó]\s+a\b|\binvitaci[oó]n\s+(?:utilizada|usada|de\s+entrada)\b|\binviter\b/i],
-        ["moderation", /\bmoderation\s+(?:log|case)\b|\bregistro\s+de\s+moderaci[oó]n\b|\bcaso\s+#?\d+\b|\b(?:advertencia|amonestaci[oó]n|baneado|expulsad[oa]|timeout\s+aplicado|member\s+banned|member\s+kicked|user\s+warned)\b/i],
-        ["ticket", /\b(?:ticket\s+(?:opened|closed|created|resolved)|(?:ticket|canal\s+de\s+soporte)\s+(?:abierto|cerrado|creado|resuelto))\b/i],
-        ["verification", /\b(?:captcha|verification\s+(?:required|complete|completed)|verificaci[oó]n\s+(?:requerida|completada)|verify\s+yourself)\b/i],
-        ["giveaway", /\b(?:giveaway|sorteo|ganador(?:es)?\s+del\s+sorteo|giveaway\s+winner)\b/i]
-    ];
-    for (const [reason, pattern] of rules) {
-        if (pattern.test(searchable)) return reason;
-    }
-    return null;
-}
-
-async function backfillPublishedEmbedHistory(guild, interaction) {
-    const SEARCH_STRATEGY = "author-embed-search-filtered-v2";
-    const migration = getPublishedEmbedMigration(guild.id) || {};
-    if (migration.strategy === SEARCH_STRATEGY && migration.attempted === true && migration.complete === true) {
-        return {
-            complete: migration.complete === true,
-            attempted: true,
-            skipped: true,
-            imported: 0,
-            scannedMessages: 0,
-            pendingChannels: 0,
-            pages: 0
-        };
-    }
-
-    if (!guild?.id) throw new Error("No se pudo identificar el servidor para importar los embeds.");
-    const botUserId = guild.client?.user?.id || interaction?.client?.user?.id;
-    const rest = guild.client?.rest || interaction?.client?.rest;
-    if (!botUserId || !rest?.get) {
-        throw new Error("No se pudo acceder al buscador de mensajes de Discord.");
-    }
-
-    const imported = [];
-    const excludedCounts = {};
-    const excludedMessageIds = [];
-    const seenMessageIds = new Set();
-    let scannedMessages = 0;
-    let pages = 0;
-    let beforeId = null;
-    let complete = true;
-    let truncated = false;
-    let failure = null;
-    const PAGE_SIZE = 25;
-    const INDEX_RETRIES = 5;
-
-    try {
-        while (true) {
-            const query = new URLSearchParams();
-            query.set("author_id", String(botUserId));
-            query.set("has", "embed");
-            query.set("limit", String(PAGE_SIZE));
-            query.set("sort_by", "timestamp");
-            query.set("sort_order", "desc");
-            if (beforeId) query.set("max_id", beforeId);
-
-            let result = null;
-            let indexed = false;
-            for (let attempt = 0; attempt < INDEX_RETRIES; attempt++) {
-                result = await rest.get(Routes.guildMessagesSearch(guild.id), { query });
-                if (Number(result?.code) !== 110000) {
-                    indexed = true;
-                    break;
-                }
-                const retrySeconds = Math.min(5, Math.max(1, Number(result.retry_after) || 1));
-                console.warn(
-                    "[MOLLY][EMBEDS] Discord todavía indexa el historial de " + guild.id +
-                    "; reintentando búsqueda (" + (attempt + 1) + "/" + INDEX_RETRIES + ")."
-                );
-                await new Promise(resolve => setTimeout(resolve, retrySeconds * 1000));
-            }
-            if (!indexed) {
-                throw new Error("Discord todavía no termina de indexar los mensajes del servidor.");
-            }
-
-            const groups = Array.isArray(result?.messages) ? result.messages : [];
-            const pageMessages = groups.flatMap(group => Array.isArray(group) ? group : (group ? [group] : []))
-                .filter(message => message && String(message.author?.id || "") === String(botUserId) &&
-                    Array.isArray(message.embeds) && message.embeds.length > 0);
-            pages++;
-            scannedMessages += pageMessages.length;
-            if (!pageMessages.length) break;
-
-            let oldestId = null;
-            for (const message of pageMessages) {
-                const messageId = String(message.id || "");
-                if (!/^\d{17,20}$/.test(messageId)) continue;
-                if (!oldestId || BigInt(messageId) < BigInt(oldestId)) oldestId = messageId;
-                if (seenMessageIds.has(messageId)) continue;
-                seenMessageIds.add(messageId);
-
-                const exclusionReason = getHistoricalEmbedExclusionReason(message);
-                if (exclusionReason) {
-                    excludedCounts[exclusionReason] = (excludedCounts[exclusionReason] || 0) + 1;
-                    excludedMessageIds.push(messageId);
-                    continue;
-                }
-
-                const normalizedMessage = {
-                    id: messageId,
-                    channelId: String(message.channel_id || ""),
-                    author: { id: String(message.author?.id || "") },
-                    embeds: message.embeds,
-                    components: Array.isArray(message.components) ? message.components : [],
-                    createdTimestamp: Date.parse(message.timestamp || "") || null,
-                    editedTimestamp: message.edited_timestamp ? (Date.parse(message.edited_timestamp) || null) : null
-                };
-                if (!/^\d{17,20}$/.test(normalizedMessage.channelId)) continue;
-                const draft = embedDraftFromPublishedMessage(normalizedMessage, guild.id);
-                imported.push({
-                    channelId: normalizedMessage.channelId,
-                    messageId,
-                    title: draft.title || "Embed sin título · " + messageId.slice(-5),
-                    draft,
-                    importedFromHistory: true,
-                    createdAt: normalizedMessage.createdTimestamp,
-                    updatedAt: normalizedMessage.editedTimestamp || normalizedMessage.createdTimestamp || Date.now()
-                });
-            }
-
-            // max_id es exclusivo. Avanzamos por el mensaje más antiguo de la
-            // página, sin descargar mensajes de otros autores.
-            if (!oldestId || oldestId === beforeId ||
-                (beforeId && BigInt(oldestId) >= BigInt(beforeId))) {
-                truncated = true;
-                complete = false;
-                break;
-            }
-            beforeId = oldestId;
-            // Aunque Discord devuelva páginas parciales por optimización,
-            // seguimos desde max_id para no saltarnos mensajes anteriores.
-        }
-    } catch (error) {
-        complete = false;
-        failure = String(error?.message || "error").slice(0, 240);
-        console.error("[MOLLY][EMBEDS] Error en búsqueda filtrada de embeds de Molly:", failure);
-    }
-
-    const migrationState = {
-        strategy: SEARCH_STRATEGY,
-        attempted: true,
-        attemptedAt: Date.now(),
-        complete,
-        scannedMessages: Number(migration.scannedMessages || 0) + scannedMessages,
-        importedCount: Number(migration.importedCount || 0) + imported.length,
-        excludedCounts: {
-            ...(migration.excludedCounts || {}),
-            ...Object.fromEntries(Object.entries(excludedCounts).map(([key, value]) => [
-                key,
-                Number(migration.excludedCounts?.[key] || 0) + value
-            ]))
-        },
-        searchPages: Number(migration.searchPages || 0) + pages,
-        failedReason: failure,
-        truncated,
-        scannedChannelIds: Array.isArray(migration.scannedChannelIds) ? migration.scannedChannelIds : []
-    };
-
-    if (!savePublishedEmbedsBatch(guild.id, imported, migrationState, excludedMessageIds)) {
-        throw new Error("No se pudo guardar la biblioteca de embeds importados.");
-    }
-    await flushEmbedStorage();
-
-    return {
-        complete,
-        attempted: true,
-        imported: imported.length,
-        excludedCounts,
-        scannedMessages,
-        pendingChannels: 0,
-        pages,
-        truncated,
-        failure
-    };
-}
-
-
-let embedHistoryStartupStarted = false;
-
-/**
- * Run the temporary historical embed migration after the Discord client and
- * PostgreSQL-backed library are ready. This is deliberately detached from
- * /embed so the editor never waits for Discord's historical message search.
- */
-export function startPublishedEmbedsHistoryMigration(client) {
-    if (embedHistoryStartupStarted || !client?.isReady?.() || !client.user || !isDatabaseReady()) return false;
-    embedHistoryStartupStarted = true;
-
-    const guilds = [...(client.guilds?.cache?.values?.() || [])]
-        .filter(guild => guild && /^\d{17,20}$/.test(String(guild.id || "")));
-
-    void (async () => {
-        let processed = 0;
-        for (const guild of guilds) {
-            const guildKey = String(guild.id);
-            if (embedHistoryImportJobs.has(guildKey)) continue;
-
-            const job = backfillPublishedEmbedHistory(guild, null);
-            embedHistoryImportJobs.set(guildKey, job);
-            try {
-                const result = await job;
-                processed++;
-                if (result.skipped) {
-                    console.info("[MOLLY][EMBEDS] Historial ya migrado en " + guild.name + "; se conserva la biblioteca existente.");
-                } else {
-                    const excluded = Object.values(result.excludedCounts || {}).reduce((sum, count) => sum + Number(count || 0), 0);
-                    console.info(
-                        "[MOLLY][EMBEDS] Migración de arranque en " + guild.name + ": " +
-                        result.imported + " embeds guardados, " + excluded + " automáticos excluidos, " +
-                        result.pages + " páginas."
-                    );
-                }
-            } catch (error) {
-                console.error("[MOLLY][EMBEDS] Falló la migración de arranque en " + guild.name + ":", error.message);
-            } finally {
-                if (embedHistoryImportJobs.get(guildKey) === job) embedHistoryImportJobs.delete(guildKey);
-            }
-        }
-        console.info("[MOLLY][EMBEDS] Revisión histórica de arranque finalizada en " + processed + " servidores.");
-    })().catch(error => {
-        console.error("[MOLLY][EMBEDS] Error general en la migración de arranque:", error.message);
-    });
-
-    console.info("[MOLLY][EMBEDS] Migración histórica iniciada en segundo plano para " + guilds.length + " servidores.");
-    return true;
-}
-
-async function canManagePublishedEmbed(interaction, targetMessage) {
-    const channel = targetMessage.channel;
-    const guild = interaction.guild;
-    if (!channel || !guild || String(channel.guildId || channel.guild?.id || "") !== String(guild.id)) return false;
-    const actor = await guild.members.fetch(interaction.user.id).catch(() => null);
-    const actorPermissions = actor ? channel.permissionsFor(actor) : null;
-    if (!actorPermissions?.has(PermissionFlagsBits.ManageMessages) &&
-        !actorPermissions?.has(PermissionFlagsBits.Administrator)) return false;
-    const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
-    const botPermissions = botMember ? channel.permissionsFor(botMember) : null;
-    return Boolean(botPermissions?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory]));
-}
 export async function openEmbedBuilderFromDashboard(interaction, options = {}) {
     if (!interaction.guild) {
         const payload = { content: "El editor de embeds solo está disponible dentro de un servidor.", ephemeral: true };
@@ -521,14 +213,10 @@ export async function openEmbedBuilderFromDashboard(interaction, options = {}) {
             guildId: interaction.guild.id, targetChannelId: interaction.channelId,
             mode: "create", catalogPage: 0, eventPrefix: options.eventPrefix || null, selectedField: "title"
         };
-        const publishedCount = getPublishedEmbeds(interaction.guild.id).length;
-        const historyImportRunning = embedHistoryImportJobs.has(String(interaction.guild.id));
-        const historyNotice = historyImportRunning
-            ? " La recuperación de publicaciones anteriores sigue ejecutándose en segundo plano; puedes usar el editor mientras tanto."
-            : "";
+        const templateCount = getSavedEmbeds(interaction.guild.id).length;
         embedDrafts.set(interaction.user.id, draft);
         await interaction.editReply({
-            content: "Biblioteca de embeds: " + publishedCount + " publicaciones disponibles. Selecciona una por su título en la barra superior o elige **Crear nuevo embed**." + historyNotice,
+            content: "Biblioteca de plantillas: " + templateCount + " diseños guardados en este servidor. Puedes cargar uno o crear un embed nuevo. Publicar no lo guarda ni permite editar el mensaje después.",
             embeds: [buildDraftEmbed(draft)],
             components: embedBuilderRows(interaction.user.id, draft.selectedField, draft)
         });
@@ -562,14 +250,16 @@ function embedBuilderRows(userId, selectedField = "title", draft = {}) {
         ["footer", "Pie de página", "Texto inferior del embed"],
         ["footerIcon", "Icono del pie", "URL HTTPS opcional"],
         ["action:add_button", "Agregar botón", "Añade un botón con un enlace HTTPS"],
-        ["action:save_template", "Guardar plantilla", "Guarda este diseño como plantilla"],
-        ["action:load_template", "Cargar plantilla", "Abre las plantillas guardadas"],
-        ["action:delete_selected", "Eliminar embed seleccionado", "Previsualiza y confirma la eliminación"]
+        ["action:save_template", "Guardar plantilla", "Guarda este diseño de forma explícita"],
+        ["action:load_template", "Cargar plantilla", "Abre la lista de plantillas guardadas"],
+        ["action:delete_selected", "Eliminar plantilla cargada", "Elimina una plantilla guardada; no afecta a mensajes publicados"]
     ];
 
-    const published = getPublishedEmbeds(draft.guildId || "");
+    const templates = getSavedEmbeds(draft.guildId || "")
+        .slice()
+        .sort((a, b) => Number(b.updatedAt || 0) - Number(a.updatedAt || 0));
     const pageSize = 24;
-    const pageCount = Math.max(1, Math.ceil(published.length / pageSize));
+    const pageCount = Math.max(1, Math.ceil(templates.length / pageSize));
     const page = Math.max(0, Math.min(pageCount - 1, Number(draft.catalogPage) || 0));
     const catalogOptions = [];
     if (page === 0) {
@@ -577,17 +267,15 @@ function embedBuilderRows(userId, selectedField = "title", draft = {}) {
             label: "Crear nuevo embed",
             value: "__new__",
             description: "Comenzar un diseño desde cero",
-            default: !draft.editMessageId
+            default: !draft.templateId
         });
     }
-    for (const record of published.slice(page * pageSize, (page + 1) * pageSize)) {
-        const messageId = String(record.messageId || "");
-        const title = String(record.title || "Embed sin título · " + messageId.slice(-5)).slice(0, 100);
+    for (const template of templates.slice(page * pageSize, (page + 1) * pageSize)) {
         catalogOptions.push({
-            label: title || "Embed sin título",
-            value: messageId,
-            description: ("Canal " + String(record.channelId || "").slice(-5) + " · mensaje " + messageId.slice(-5)).slice(0, 100),
-            default: messageId === String(draft.editMessageId || "")
+            label: String(template.name || "Plantilla").slice(0, 100),
+            value: String(template.id),
+            description: String(template.title || template.description || "Plantilla guardada").slice(0, 100),
+            default: String(template.id) === String(draft.templateId || "")
         });
     }
 
@@ -595,9 +283,9 @@ function embedBuilderRows(userId, selectedField = "title", draft = {}) {
         new ActionRowBuilder().addComponents(
             new StringSelectMenuBuilder()
                 .setCustomId("molly_embed_catalog:" + userId)
-                .setPlaceholder(draft.editMessageId
-                    ? "Seleccionado: " + String(draft.title || "Embed sin título").slice(0, 70)
-                    : "Selecciona un embed por su título")
+                .setPlaceholder(draft.templateName
+                    ? "Plantilla: " + String(draft.templateName).slice(0, 70)
+                    : "Crear o cargar una plantilla guardada")
                 .addOptions(catalogOptions)
         ),
         new ActionRowBuilder().addComponents(
@@ -614,7 +302,7 @@ function embedBuilderRows(userId, selectedField = "title", draft = {}) {
             new ButtonBuilder().setCustomId("molly_embed:" + userId + ":preview")
                 .setLabel("Vista previa").setStyle(ButtonStyle.Secondary),
             new ButtonBuilder().setCustomId("molly_embed:" + userId + ":publish")
-                .setLabel(draft?.mode === "edit" || draft?.editMessageId ? "Publicar cambios" : "Publicar embed")
+                .setLabel("Publicar embed")
                 .setStyle(ButtonStyle.Success),
             new ButtonBuilder().setCustomId("molly_embed_page:" + userId + ":next:" + Math.min(pageCount - 1, page + 1))
                 .setLabel("Siguiente").setStyle(ButtonStyle.Secondary).setDisabled(page >= pageCount - 1)
@@ -629,7 +317,7 @@ function embedDeleteConfirmationRows(userId) {
     return [new ActionRowBuilder().addComponents(
         new ButtonBuilder()
             .setCustomId("molly_embed_delete:" + userId + ":confirm")
-            .setLabel("Confirmar eliminación")
+            .setLabel("Confirmar eliminación de plantilla")
             .setStyle(ButtonStyle.Danger),
         new ButtonBuilder()
             .setCustomId("molly_embed_delete:" + userId + ":cancel")
@@ -2413,45 +2101,42 @@ export async function handleButton(
                 thumbnail: "", image: "", fields: [], timestamp: null, buttons: [],
                 guildId: interaction.guildId,
                 targetChannelId: current.targetChannelId || interaction.channelId,
-                mode: "create",
-                catalogPage: 0,
+                templateId: null, templateName: null,
+                mode: "create", catalogPage: 0,
                 eventPrefix: current.eventPrefix || null,
                 selectedField: "title"
             };
             embedDrafts.set(ownerId, freshDraft);
             await interaction.update({
-                content: "Nuevo embed. Completa los campos que necesites y publícalo; Molly lo guardará en la biblioteca con su título.",
+                content: "Nuevo embed sin guardar. Pulsa **Guardar plantilla** para conservarlo; publicarlo no lo guardará y no podrás editar ese mensaje después.",
                 embeds: [buildDraftEmbed(freshDraft)],
                 components: embedBuilderRows(ownerId, freshDraft.selectedField, freshDraft)
             });
             return true;
         }
 
-        const record = getPublishedEmbed(interaction.guildId, selected);
-        if (!record) {
-            await interaction.reply({ content: "Ese embed ya no aparece en la biblioteca. Vuelve a abrir el selector.", ephemeral: true });
+        const template = getSavedEmbed(interaction.guildId, selected);
+        if (!template) {
+            await interaction.reply({ content: "Esa plantilla ya no existe. Actualiza el catálogo e inténtalo de nuevo.", ephemeral: true });
             return true;
         }
-        const channel = await interaction.guild.channels.fetch(String(record.channelId)).catch(() => null);
-        const message = channel?.messages?.fetch
-            ? await channel.messages.fetch(String(record.messageId)).catch(() => null)
-            : null;
-        if (!message || message.author?.id !== interaction.client.user?.id || !message.embeds?.length) {
-            await interaction.reply({ content: "No pude recuperar esa publicación. Puede que el mensaje haya sido eliminado o que Molly ya no tenga acceso al canal.", ephemeral: true });
-            return true;
-        }
-        if (!await canManagePublishedEmbed(interaction, message)) {
-            await interaction.reply({ content: "Necesitas Administrar mensajes en el canal de ese embed, y Molly debe poder leer su historial.", ephemeral: true });
-            return true;
-        }
-        const loadedDraft = embedDraftFromPublishedMessage(message, interaction.guildId);
-        loadedDraft.mode = "edit";
-        loadedDraft.catalogPage = Number(current.catalogPage || 0);
-        loadedDraft.eventPrefix = current.eventPrefix || null;
+        const loadedDraft = {
+            ...current,
+            ...template,
+            guildId: interaction.guildId,
+            targetChannelId: current.targetChannelId || interaction.channelId,
+            templateId: String(template.id),
+            templateName: String(template.name || ""),
+            mode: "create",
+            editMessageId: null,
+            editChannelId: null,
+            eventPrefix: current.eventPrefix || null,
+            selectedField: "title",
+            catalogPage: Number(current.catalogPage || 0)
+        };
         embedDrafts.set(ownerId, loadedDraft);
         await interaction.update({
-            content: "Embed **" + String(loadedDraft.title || record.title || "sin título").slice(0, 100) +
-                "** cargado desde la biblioteca. Esta es la publicación original; puedes cambiar solo los campos necesarios y actualizarla sin crear otra.",
+            content: "Plantilla **" + String(template.name || "sin nombre").slice(0, 80) + "** cargada. Puedes modificarla y guardar los cambios explícitamente o publicarla sin guardarlos.",
             embeds: [buildDraftEmbed(loadedDraft)],
             components: embedBuilderRows(ownerId, loadedDraft.selectedField, loadedDraft)
         });
@@ -2472,7 +2157,7 @@ export async function handleButton(
         }
         draft.catalogPage = Math.max(0, Number(requestedPage) || 0);
         await interaction.update({
-            content: "Biblioteca de embeds. Selecciona una publicación por su título.",
+            content: "Biblioteca de plantillas guardadas. Selecciona un diseño o crea uno nuevo.",
             embeds: [buildDraftEmbed(draft)],
             components: embedBuilderRows(ownerId, draft.selectedField, draft)
         });
@@ -2505,9 +2190,11 @@ export async function handleButton(
             catalogPage: Number(draft.catalogPage || 0),
             // Loading a template must not detach an edit from its original message.
             targetChannelId: draft.targetChannelId || draft.editChannelId || interaction.channelId,
-            mode: draft.mode === "edit" ? "edit" : "create",
-            editMessageId: draft.editMessageId || null,
-            editChannelId: draft.editChannelId || null
+            templateId: String(template.id),
+            templateName: String(template.name || ""),
+            mode: "create",
+            editMessageId: null,
+            editChannelId: null
         };
         embedDrafts.set(ownerId, loadedDraft);
         await interaction.update({
@@ -2533,15 +2220,15 @@ export async function handleButton(
         const selected = String(interaction.values?.[0] || "");
 
         if (selected === "action:delete_selected") {
-            if (draft.mode !== "edit" || !draft.editMessageId || !draft.editChannelId) {
-                await interaction.reply({ content: "Primero selecciona un embed existente en la barra superior para poder eliminarlo.", ephemeral: true });
+            if (!draft.templateId) {
+                await interaction.reply({ content: "Primero carga una plantilla guardada desde el selector superior para poder eliminarla.", ephemeral: true });
                 return true;
             }
-            const deleteDraft = { ...draft, mode: "delete" };
+            const deleteDraft = { ...draft, mode: "delete_template" };
             embedDrafts.set(ownerId, deleteDraft);
             await interaction.update({
-                content: "Revisa la vista previa de **" + String(draft.title || "este embed").slice(0, 100) +
-                    "**. El mensaje original solo se eliminará cuando pulses **Confirmar eliminación**.",
+                content: "Vas a eliminar la plantilla **" + String(draft.templateName || "seleccionada").slice(0, 80) +
+                    "**. Esto no elimina ningún mensaje que ya se haya publicado en Discord.",
                 embeds: [buildDraftEmbed(deleteDraft)],
                 components: embedDeleteConfirmationRows(ownerId)
             });
@@ -2566,7 +2253,7 @@ export async function handleButton(
                 return true;
             }
             await interaction.editReply({
-                content: "Botón agregado. Puedes seguir editando o publicar el embed.",
+                content: "Botón agregado. Puedes seguir editando, guardar la plantilla o publicar sin guardar.",
                 embeds: [buildDraftEmbed(draft)],
                 components: embedBuilderRows(ownerId, draft.selectedField, draft)
             }).catch(() => {});
@@ -2583,16 +2270,19 @@ export async function handleButton(
             if (name === null) return true;
             const saved = saveEmbedTemplate(
                 draft.guildId || interaction.guildId,
-                name.trim() || draft.title.slice(0, 80) || "Embed de Molly",
+                name.trim() || draft.templateName || draft.title.slice(0, 80) || "Embed de Molly",
                 draft
             );
             if (!saved) {
                 await interaction.followUp({ content: "No pude guardar la plantilla. Comprueba el almacenamiento o el límite de 50 plantillas.", ephemeral: true });
                 return true;
             }
+            draft.templateId = String(saved.id);
+            draft.templateName = String(saved.name);
+            draft.mode = "create";
             await flushEmbedStorage();
             await interaction.editReply({
-                content: "Plantilla **" + saved.name + "** guardada correctamente en la biblioteca de este servidor.",
+                content: "Plantilla **" + saved.name + "** guardada correctamente en la biblioteca de este servidor. Solo se guarda mediante esta acción explícita.",
                 embeds: [buildDraftEmbed(draft)],
                 components: embedBuilderRows(ownerId, draft.selectedField, draft)
             }).catch(() => {});
@@ -2619,7 +2309,7 @@ export async function handleButton(
                     })))
             );
             await interaction.update({
-                content: "Selecciona una plantilla para cargarla en el editor. Se conservará el mensaje original si estás editando uno.",
+                content: "Selecciona una plantilla guardada para cargar una copia en el editor. Los mensajes publicados no se guardan ni se pueden editar desde Molly.",
                 embeds: [],
                 components: [selector]
             });
@@ -2687,7 +2377,7 @@ export async function handleButton(
         }
 
         await interaction.editReply({
-            content: "Campo actualizado. Elige otro campo o una acción en el menú, o utiliza la vista previa y publica cuando esté listo.",
+            content: "Campo actualizado. Elige otro campo, guarda la plantilla si quieres conservarla o publica sin guardar.",
             embeds: [buildDraftEmbed(draft)],
             components: embedBuilderRows(ownerId, selected, draft)
         }).catch(() => {});
@@ -2700,15 +2390,15 @@ export async function handleButton(
             return true;
         }
         const draft = embedDrafts.get(ownerId);
-        if (!draft || draft.mode !== "delete" || !draft.editMessageId || !draft.editChannelId) {
+        if (!draft || draft.mode !== "delete_template" || !draft.templateId) {
             await interaction.reply({ content: "La confirmación venció. Abre /embed e inténtalo de nuevo.", ephemeral: true });
             return true;
         }
         if (action === "cancel") {
-            draft.mode = "edit";
+            draft.mode = "create";
             embedDrafts.set(ownerId, draft);
             await interaction.update({
-                content: "Eliminación cancelada. El embed sigue intacto.",
+                content: "Eliminación cancelada. La plantilla sigue guardada.",
                 embeds: [buildDraftEmbed(draft)],
                 components: embedBuilderRows(ownerId, draft.selectedField, draft)
             });
@@ -2719,34 +2409,27 @@ export async function handleButton(
             return true;
         }
         await interaction.deferUpdate();
-        try {
-            if (!interaction.guild || String(draft.guildId) !== String(interaction.guildId)) {
-                throw new Error("El embed pertenece a otro servidor.");
-            }
-            const channel = await interaction.guild.channels.fetch(String(draft.editChannelId)).catch(() => null);
-            if (!channel || String(channel.guildId || channel.guild?.id || "") !== String(interaction.guildId)) {
-                throw new Error("No encuentro el canal del embed original.");
-            }
-            const targetMessage = await channel.messages.fetch(String(draft.editMessageId)).catch(() => null);
-            if (!targetMessage || targetMessage.author?.id !== interaction.client.user?.id || !targetMessage.embeds?.length) {
-                throw new Error("El mensaje ya no existe o no es un embed publicado por Molly.");
-            }
-            if (!await canManagePublishedEmbed(interaction, targetMessage)) {
-                throw new Error("Necesitas Administrar mensajes en ese canal y Molly debe poder consultar el historial.");
-            }
-            await targetMessage.delete();
-            removePublishedEmbed(interaction.guildId, targetMessage.id);
-            await flushEmbedStorage();
-            embedDrafts.delete(ownerId);
-            await interaction.editReply({ content: "Embed eliminado correctamente.", embeds: [], components: [] });
-        } catch (error) {
-            console.error("[MOLLY][EMBED] No se pudo confirmar la eliminación:", error.message);
-            await interaction.editReply({
-                content: "No pude eliminar el embed: " + String(error.message || "error desconocido").slice(0, 220),
-                embeds: [buildDraftEmbed(draft)],
-                components: embedDeleteConfirmationRows(ownerId)
-            }).catch(() => {});
+        const removed = removeSavedEmbed(draft.guildId || interaction.guildId, draft.templateId);
+        if (!removed) {
+            await interaction.editReply({ content: "No encontré esa plantilla o ya fue eliminada.", embeds: [], components: [] });
+            return true;
         }
+        await flushEmbedStorage();
+        const freshDraft = {
+            title: "", description: "", url: "", color: "E8A8D8",
+            author: "", authorIcon: "", authorUrl: "", footer: "", footerIcon: "",
+            thumbnail: "", image: "", fields: [], timestamp: null, buttons: [],
+            guildId: interaction.guildId,
+            targetChannelId: draft.targetChannelId || interaction.channelId,
+            templateId: null, templateName: null, mode: "create",
+            eventPrefix: draft.eventPrefix || null, selectedField: "title", catalogPage: 0
+        };
+        embedDrafts.set(ownerId, freshDraft);
+        await interaction.editReply({
+            content: "Plantilla eliminada. Los mensajes publicados en Discord no se modificaron.",
+            embeds: [buildDraftEmbed(freshDraft)],
+            components: embedBuilderRows(ownerId, freshDraft.selectedField, freshDraft)
+        });
         return true;
     }
 
@@ -2798,7 +2481,7 @@ export async function handleButton(
                 draft[field] = value;
             }
             await interaction.editReply({
-                content: "Campo actualizado. Puedes elegir otro campo, guardar la plantilla o publicar.",
+                content: "Campo actualizado. Puedes elegir otro campo, guardar la plantilla o publicar sin guardar.",
                 embeds: [buildDraftEmbed(draft)],
                 components: embedBuilderRows(ownerId, field, draft)
             }).catch(() => {});
@@ -2886,7 +2569,7 @@ export async function handleButton(
                 return true;
             }
             if (!interaction.memberPermissions?.has("ManageMessages") && !interaction.memberPermissions?.has("Administrator")) {
-                await interaction.reply({ content: "Necesitas Administrar mensajes para publicar o actualizar este embed.", ephemeral: true });
+                await interaction.reply({ content: "Necesitas Administrar mensajes para publicar este embed.", ephemeral: true });
                 return true;
             }
             const publishedDraft = {
@@ -2897,14 +2580,13 @@ export async function handleButton(
                 footer: applyInteractionPlaceholders(draft.footer, interaction.guild, interaction.channel, interaction.user, null)
             };
             const payload = { embeds: [buildDraftEmbed(publishedDraft)], components: publishedEmbedComponents(draft) };
-            let publishedMessage = null;
             try {
                 if (String(draft.guildId) !== String(interaction.guildId) || !interaction.guild) {
                     throw new Error("El embed pertenece a otro servidor.");
                 }
-                const targetChannelId = String(draft.editChannelId || draft.targetChannelId || interaction.channelId || "");
+                const targetChannelId = String(draft.targetChannelId || interaction.channelId || "");
                 const targetChannel = await interaction.client.channels.fetch(targetChannelId).catch(() => null);
-                if (!targetChannel?.isTextBased?.() || !targetChannel.messages?.fetch || typeof targetChannel.send !== "function") {
+                if (!targetChannel?.isTextBased?.() || typeof targetChannel.send !== "function") {
                     throw new Error("No encuentro un canal de texto válido para publicar el embed.");
                 }
                 if (String(targetChannel.guildId || targetChannel.guild?.id || "") !== String(interaction.guildId)) {
@@ -2918,39 +2600,20 @@ export async function handleButton(
                 const actor = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
                 const actorPermissions = actor ? targetChannel.permissionsFor(actor) : null;
                 if (!actorPermissions?.has(PermissionFlagsBits.ManageMessages) && !actorPermissions?.has(PermissionFlagsBits.Administrator)) {
-                    throw new Error("Necesitas Administrar mensajes en <#" + targetChannel.id + "> para publicar o editar embeds allí.");
+                    throw new Error("Necesitas Administrar mensajes en <#" + targetChannel.id + "> para publicar embeds allí.");
                 }
-                const editingExisting = draft.mode === "edit" || Boolean(draft.editMessageId);
-                if (editingExisting && (!draft.editMessageId || !draft.editChannelId)) {
-                    throw new Error("Se perdió la referencia del mensaje original. No se publicará un mensaje nuevo; vuelve a cargar el embed existente.");
-                }
-                if (editingExisting && String(targetChannel.id) !== String(draft.editChannelId)) {
-                    throw new Error("El canal de destino ya no coincide con el embed original.");
-                }
-                if (editingExisting) {
-                    const targetMessage = await targetChannel.messages.fetch(String(draft.editMessageId)).catch(() => null);
-                    if (!targetMessage || targetMessage.author?.id !== interaction.client.user?.id || !targetMessage.embeds?.length) {
-                        throw new Error("El mensaje ya no existe o no es un embed administrado por Molly.");
-                    }
-                    publishedMessage = await targetMessage.edit(payload);
-                } else {
-                    publishedMessage = await targetChannel.send(payload);
-                }
-                if (publishedMessage?.id) {
-                    savePublishedEmbed(interaction.guildId, targetChannel.id, publishedMessage.id, publishedDraft);
-                    await flushEmbedStorage();
-                }
+                await targetChannel.send(payload);
             } catch (error) {
-                console.error("[MOLLY][EMBED] No se pudo publicar o actualizar el embed:", error.message);
+                console.error("[MOLLY][EMBED] No se pudo publicar el embed:", error.message);
                 await interaction.reply({
-                    content: "No pude publicar o actualizar el embed: " + String(error.message || "error desconocido").slice(0, 250),
+                    content: "No pude publicar el embed: " + String(error.message || "error desconocido").slice(0, 250),
                     ephemeral: true
                 }).catch(() => {});
                 return true;
             }
             embedDrafts.delete(ownerId);
             await interaction.update({
-                content: draft.mode === "edit" || draft.editMessageId ? "Embed actualizado correctamente en su mensaje original." : "Embed publicado correctamente en <#" + String(draft.targetChannelId || interaction.channelId) + ">.",
+                content: "Embed publicado en <#" + String(draft.targetChannelId || interaction.channelId) + ">. **No se guardó en la biblioteca y no podrás editar este mensaje desde Molly.** Usa «Guardar plantilla» antes de publicar para conservar una copia reutilizable.",
                 embeds: [],
                 components: []
             });
