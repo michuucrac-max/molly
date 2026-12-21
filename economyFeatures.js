@@ -598,59 +598,6 @@ jobChallenges.observatory=[{question:"El mapa celeste muestra una constelación 
 jobChallenges.anomaly_mapper=[{question:"El mapa de la expedición cambia sus símbolos.",options:["Sigues las pistas y reconstruyes el patrón","Eliges una ruta al azar","Ignoras las marcas"],correct:0},{question:"Una puerta astral muestra cuatro luces.",options:["Repites la combinación indicada en el diario","Pulsas todas a la vez","Te inventas una clave"],correct:0},{question:"La ruta segura queda marcada en el mapa.",options:["Registras las coordenadas ficticias y regresas","Borras el mapa","Dejas la misión incompleta"],correct:0}];
 jobChallenges.relic_restorer=[{question:"Una reliquia tiene una etiqueta ilegible.",options:["La comparas con el inventario histórico","La renombras sin revisar","La guardas sin registrar"],correct:0},{question:"Dos piezas parecen pertenecer al mismo conjunto.",options:["Compruebas sus marcas antes de unirlas","Las pegas de inmediato","Las intercambias"],correct:0},{question:"La ficha de conservación está completa.",options:["Archivas el trabajo y actualizas el catálogo","Ocultas la ficha","La entregas vacía"],correct:0}];
 jobChallenges.storm_listener=[{question:"Una aurora ficticia muestra tres pulsos de luz.",options:["Anotas el orden y comparas el patrón","Ignoras el fenómeno","Cambias el registro"],correct:0},{question:"El cielo presenta una señal irregular.",options:["Esperas otra lectura y confirmas el dato","Das la alerta sin comprobar","Cierras el panel"],correct:0},{question:"El mapa indica que el fenómeno terminó.",options:["Guardas el informe y cobras la misión","Borras el informe","Dejas el turno abierto"],correct:0}];
-// Cada minijuego toma vocabulario y secuencias del empleo activo. Así una Maid
-// no recibe pruebas de reparto y cada puesto mantiene su propia temática.
-const WORK_WORDS_BY_JOB={
- maid:["ASEO","ORDEN","PANO","JABON","MOPA","BALDE"],
- gardener:["RIEGO","PODA","HOJAS","RAIZ","FLOR"],
- plumber:["TUBO","FUGA","AGUA","JUNTA","LLAVE"],
- blacksmith:["METAL","FORJA","CLAVO","PIEZA","ACERO"],
- tailor:["TELA","HILO","BOTON","COSER","PUNTO"],
- electrician:["CABLE","FASE","FUSIL","CARGA","TOMA"],
- mechanic:["MOTOR","RUEDA","FRENO","TORNO","PINON"],
- baker:["MASA","PAN","HORNO","MIGA","LEVAD"],
- barista:["CAFE","TAZA","LECHE","GRANO","VASO"],
- librarian:["LIBRO","FICHA","AUTOR","TOMO","LETRA"],
- nurse_assistant:["TURNO","FICHA","APOYO","PULSO","CUIDA"],
- courier:["RUTA","SELLO","ENVIO","GUIA","CARGA"],
- florist:["RAMO","FLOR","TALLO","HOJAS","ROSA"],
- firefighter:["AVISO","LLAMA","HUMO","SALIR","AGUA"],
- security_guard:["RONDA","DATOS","AVISO","VIGIA","RELOJ"],
- construction_worker:["PLANO","CASCO","OBRA","METRO","NIVEL"],
- observatory:["LENTE","CIELO","ASTRO","ASTRO","MAPA"],
- anomaly_mapper:["MAPA","SENAL","RUMBO","MARCA","PISTA"],
- relic_restorer:["PIEZA","FICHA","MUSEO","MARCA","ARTE"],
- storm_listener:["CLIMA","NUBE","RADAR","AVISO","RAYO"]
-};
-const WORK_SEQUENCE_OPTIONS_BY_CATEGORY={
- home:[{value:"broom",label:"🧹 Escoba"},{value:"cloth",label:"🧽 Paño"},{value:"soap",label:"🧴 Jabón"},{value:"bucket",label:"🪣 Cubeta"}],
- crafts:[{value:"tool",label:"🔧 Herramienta"},{value:"material",label:"🧵 Material"},{value:"measure",label:"📏 Medida"},{value:"finish",label:"✅ Acabado"}],
- service:[{value:"order",label:"📝 Pedido"},{value:"prepare",label:"🥣 Preparación"},{value:"check",label:"🔎 Revisión"},{value:"deliver",label:"✅ Entrega"}],
- logistics:[{value:"package",label:"📦 Paquete"},{value:"address",label:"📍 Dirección"},{value:"label",label:"🏷️ Etiqueta"},{value:"confirm",label:"✅ Confirmación"}],
- public:[{value:"notice",label:"📢 Aviso"},{value:"checklist",label:"📋 Lista"},{value:"team",label:"👥 Equipo"},{value:"report",label:"📝 Informe"}]
-};
-const WORK_SEQUENCE_OPTIONS_BY_JOB={
- maid:[{value:"broom",label:"🧹 Escoba"},{value:"cloth",label:"🧽 Paño"},{value:"soap",label:"🧴 Jabón"},{value:"bucket",label:"🪣 Cubeta"}],
- gardener:[{value:"seed",label:"🌱 Semilla"},{value:"water",label:"💧 Riego"},{value:"prune",label:"✂️ Poda"},{value:"flower",label:"🌼 Flor"}],
- plumber:[{value:"pipe",label:"🔩 Tubería"},{value:"wrench",label:"🔧 Llave"},{value:"seal",label:"🧰 Junta"},{value:"check",label:"✅ Revisión"}],
- blacksmith:[{value:"iron",label:"⚒️ Hierro"},{value:"anvil",label:"🔨 Yunque"},{value:"shape",label:"🛠️ Pieza"},{value:"inspect",label:"✅ Control"}],
- tailor:[{value:"cloth",label:"🧵 Tela"},{value:"thread",label:"🪡 Hilo"},{value:"button",label:"🔘 Botón"},{value:"seam",label:"✅ Costura"}],
- electrician:[{value:"cable",label:"🔌 Cable"},{value:"fuse",label:"⚡ Fusible"},{value:"checklist",label:"📋 Lista"},{value:"report",label:"📝 Informe"}],
- mechanic:[{value:"wheel",label:"🛞 Rueda"},{value:"filter",label:"🧰 Filtro"},{value:"oil",label:"🛢️ Aceite"},{value:"inspect",label:"✅ Revisión"}],
- baker:[{value:"recipe",label:"📖 Receta"},{value:"dough",label:"🥣 Masa"},{value:"oven",label:"♨️ Horno"},{value:"pack",label:"🥐 Pedido"}],
- barista:[{value:"order",label:"📝 Pedido"},{value:"coffee",label:"☕ Café"},{value:"milk",label:"🥛 Leche"},{value:"serve",label:"✅ Servicio"}],
- librarian:[{value:"book",label:"📚 Libro"},{value:"catalog",label:"🗂️ Catálogo"},{value:"shelf",label:"📖 Estante"},{value:"loan",label:"✅ Préstamo"}],
- nurse_assistant:[{value:"hygiene",label:"🧼 Higiene"},{value:"inventory",label:"📦 Material"},{value:"record",label:"📝 Registro"},{value:"handoff",label:"✅ Relevo"}],
- courier:[{value:"package",label:"📦 Paquete"},{value:"address",label:"📍 Dirección"},{value:"label",label:"🏷️ Etiqueta"},{value:"confirm",label:"✅ Entrega"}],
- florist:[{value:"flower",label:"🌼 Flor"},{value:"stem",label:"🌿 Tallo"},{value:"ribbon",label:"🎀 Cinta"},{value:"bouquet",label:"💐 Ramo"}],
- firefighter:[{value:"alarm",label:"📢 Aviso"},{value:"checklist",label:"📋 Lista"},{value:"equipment",label:"🧰 Equipo"},{value:"report",label:"📝 Informe"}],
- security_guard:[{value:"access",label:"🚪 Acceso"},{value:"round",label:"🛡️ Ronda"},{value:"register",label:"📋 Registro"},{value:"report",label:"📝 Informe"}],
- construction_worker:[{value:"plan",label:"📐 Plano"},{value:"measure",label:"📏 Medida"},{value:"material",label:"🧱 Material"},{value:"inspect",label:"✅ Revisión"}],
- observatory:[{value:"lens",label:"🔭 Lente"},{value:"chart",label:"🌌 Carta celeste"},{value:"star",label:"⭐ Estrella"},{value:"record",label:"📝 Registro"}],
- anomaly_mapper:[{value:"map",label:"🗺️ Mapa"},{value:"symbol",label:"🔹 Símbolo"},{value:"route",label:"🧭 Ruta"},{value:"record",label:"📝 Informe"}],
- relic_restorer:[{value:"artifact",label:"🏺 Pieza"},{value:"brush",label:"🖌️ Brocha"},{value:"catalog",label:"📚 Ficha"},{value:"archive",label:"✅ Archivo"}],
- storm_listener:[{value:"cloud",label:"☁️ Nube"},{value:"wind",label:"🌬️ Viento"},{value:"radar",label:"📡 Radar"},{value:"report",label:"📝 Informe"}]
-};
 function startWorkSession(g,uid,u){
  const jobId=String(u.job?.id||""),job=JOB_CATALOG[jobId];
  if(!job)return null;
