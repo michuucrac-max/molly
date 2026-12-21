@@ -102,7 +102,7 @@ import { handleBotProfileSlash, handleBotProfileInteraction } from "./botProfile
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-random-essence-drops-0.44.27-2026-12-21";
+const BUILD_MARKER = "molly-universal-text-command-prefix-0.44.28-2026-12-21";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set([...interactionSlashCommands, ...ttsSlashCommands].map(command => String(command.name).toLowerCase()).concat("afk-embed"));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -547,15 +547,17 @@ client.once(
 // Acepta el prefijo configurable, la invocación literal «molly» y la mención del bot.
 function resolveMollyPrefix(message) {
     const raw = String(message.content || "");
-    const configured = message.guild ? getGuildPrefix(message.guild.id) : "m;";
-    if (configured && raw.startsWith(configured)) return { prefix: configured, content: raw.slice(configured.length), kind: "configured" };
+    // Las formas explícitas tienen prioridad para evitar conflictos con prefijos
+    // personalizados cortos, por ejemplo "m", que también coinciden con "molly".
     const botId = message.client.user?.id;
     if (botId) {
         const mention = raw.match(new RegExp("^<@!?" + botId + ">\\s*", "i"));
         if (mention) return { prefix: mention[0], content: raw.slice(mention[0].length), kind: "mention" };
     }
-    const literal = raw.match(/^molly\s*/i);
+    const literal = raw.match(/^molly(?:\s+|$)/i);
     if (literal) return { prefix: literal[0], content: raw.slice(literal[0].length), kind: "molly" };
+    const configured = message.guild ? getGuildPrefix(message.guild.id) : "m;";
+    if (configured && raw.startsWith(configured)) return { prefix: configured, content: raw.slice(configured.length), kind: "configured" };
     return null;
 }
 
@@ -619,7 +621,8 @@ client.on(
 
         // El TTS personal se procesa antes que las automatizaciones que pueden finalizar el evento.
         try {
-            if (await handleTtsMessage(message, message.guild ? getGuildPrefix(message.guild.id) : "m;")) return;
+            const messagePrefixInput = resolveMollyPrefix(message);
+            if (await handleTtsMessage(message, messagePrefixInput?.prefix || (message.guild ? getGuildPrefix(message.guild.id) : "m;"))) return;
         } catch (error) {
             console.error("[MOLLY][TTS] Error procesando el mensaje:", error);
             await message.reply("No pude procesar tu mensaje de TTS. Inténtalo nuevamente.").catch(() => {});
@@ -628,9 +631,9 @@ client.on(
 
         // Resolver TTS por prefijo antes de las automatizaciones generales del servidor.
         if (!message.author.bot && !message.webhookId) {
-            const ttsPrefix = message.guild ? getGuildPrefix(message.guild.id) : "m;";
-            if (message.content.startsWith(ttsPrefix)) {
-                const ttsParts = message.content.slice(ttsPrefix.length).trim().split(/\s+/).filter(Boolean);
+            const ttsPrefixInput = resolveMollyPrefix(message);
+            if (ttsPrefixInput) {
+                const ttsParts = ttsPrefixInput.content.trim().split(/\s+/).filter(Boolean);
                 const ttsCommand = normalizePrefixCommandName(ttsParts.shift()?.toLowerCase());
                 if (ttsCommand === "tts") {
                     recordCommandExecution(message.guild?.id || null, ttsCommand, "prefix");
@@ -671,7 +674,7 @@ client.on(
             try {
                 recordServerMetric(message.guild.id, "messages").catch(error => console.error("[MOLLY] Error registrando estadística de mensajes:", error));
                 recordEngagement(message.guild.id, message.author.id, "message");
-                if (message.content.startsWith(getGuildPrefix(message.guild.id))) recordEngagement(message.guild.id, message.author.id, "command");
+                if (resolveMollyPrefix(message)) recordEngagement(message.guild.id, message.author.id, "command");
                 const xp = grantMessageXp(message);
                 if (xp?.leveledUp) {
                     await sendRankupMessage(message.guild, message.member || await message.guild.members.fetch(message.author.id), xp);
@@ -740,8 +743,9 @@ client.on(
         }
 
         // Economía: comandos propios, separados del sistema de lógica general.
-        if (!message.author.bot && message.guild && message.content.startsWith(getGuildPrefix(message.guild.id))) {
-            const economyContent = message.content.slice(getGuildPrefix(message.guild.id).length).trim().split(/\s+/);
+        const economyPrefixInput = resolveMollyPrefix(message);
+        if (!message.author.bot && message.guild && economyPrefixInput) {
+            const economyContent = economyPrefixInput.content.trim().split(/\s+/).filter(Boolean);
             const economyCommand = normalizePrefixCommandName((economyContent.shift() || "").toLowerCase());
             const economyArgs = normalizePrefixArguments(economyCommand, economyContent);
             if (["prefix","prefijo"].includes(economyCommand)) { await message.reply("⚙️ Para cambiar el prefijo usa **/prefijo**."); return; }
