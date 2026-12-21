@@ -17,7 +17,7 @@ let checking = false;
 
 const DEFAULT_TEMPLATE = Object.freeze({
   title: "¡Feliz cumpleaños, {username}!",
-  description: "Hoy celebramos a {mention}. Que tu día venga con buenos momentos, sorpresas bonitas y mucha torta. 🎂\n\n{birthday_date}{age_line}",
+  description: "Hoy celebramos a {mention}. Que tu día venga con buenos momentos, sorpresas bonitas y mucha torta. 🎂\n\n¡Hoy cumples **{age} años**! 🎈\n\n{birthday_date}",
   color: "E8A8D8",
   author: "Molly · Celebraciones",
   footer: "Molly · Haz que cada cumpleaños cuente 🎉",
@@ -33,7 +33,6 @@ export const birthdaySlashCommands = [
       .addIntegerOption(option => option.setName("day").setDescription("Día de nacimiento.").setMinValue(1).setMaxValue(31).setRequired(true))
       .addIntegerOption(option => option.setName("month").setDescription("Mes de nacimiento (1–12).").setMinValue(1).setMaxValue(12).setRequired(true))
       .addIntegerOption(option => option.setName("year").setDescription("Año de nacimiento.").setMinValue(1900).setMaxValue(new Date().getFullYear()).setRequired(true))
-      .addBooleanOption(option => option.setName("share_age").setDescription("Permitir que el anuncio público muestre tu edad. Por defecto: no."))
       .addBooleanOption(option => option.setName("share_birth_year").setDescription("Permitir que el anuncio muestre tu año de nacimiento. Por defecto: no.")))
     .addSubcommand(sub => sub.setName("show").setDescription("Consulta tu fecha guardada en una respuesta privada."))
     .addSubcommand(sub => sub.setName("remove").setDescription("Elimina tu fecha de nacimiento guardada."))
@@ -122,8 +121,7 @@ function ageFor(record, year) {
   return Math.max(0, year - Number(record.year));
 }
 function buildBirthdayEmbed(guild, channel, member, record, date, template) {
-  const ageAllowed = record?.shareAge === true;
-  const age = ageAllowed ? ageFor(record, date.year) : "";
+  const age = ageFor(record, date.year);
   const monthName = new Intl.DateTimeFormat("es-CO", { month: "long", timeZone: "UTC" })
     .format(new Date(Date.UTC(2020, Number(record?.month || date.month) - 1, 1)));
   const values = {
@@ -141,8 +139,8 @@ function buildBirthdayEmbed(guild, channel, member, record, date, template) {
     month: String(record?.month ?? date.month),
     month_name: monthName,
     birthday_date: dateLabel(Number(record?.day ?? date.day), Number(record?.month ?? date.month)),
-    age: ageAllowed ? String(age) : "",
-    age_line: ageAllowed ? "Hoy cumple " + age + " años. 🎈" : "",
+    age: String(age),
+    age_line: "Hoy cumple " + age + " años. 🎈",
     birth_year: record?.shareBirthYear === true ? String(record.year) : "",
     birth_date: record?.shareBirthYear === true
       ? new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
@@ -190,18 +188,15 @@ export async function handleBirthdaySlash(interaction) {
       return true;
     }
     const old = data.users[userId];
-    const shareAgeOption = interaction.options.getBoolean("share_age");
     const shareYearOption = interaction.options.getBoolean("share_birth_year");
     data.users[userId] = {
       day, month, year,
-      shareAge: shareAgeOption === null ? Boolean(old?.shareAge) : shareAgeOption,
       shareBirthYear: shareYearOption === null ? Boolean(old?.shareBirthYear) : shareYearOption,
       updatedAt: Date.now()
     };
     await save();
-    await replyPrivate(interaction, "Tu fecha de nacimiento quedó guardada de forma privada. El año no se muestra por defecto en las felicitaciones. " +
-      (data.users[userId].shareAge ? "También autorizaste mostrar tu edad en los anuncios." : "La edad permanecerá oculta en los anuncios.") + " " +
-      (data.users[userId].shareBirthYear ? "También autorizaste mostrar el año de nacimiento." : "El año de nacimiento permanecerá oculto."));
+    await replyPrivate(interaction, "Tu fecha de nacimiento quedó guardada de forma privada. Cuando llegue tu cumpleaños, Molly anunciará públicamente cuántos años cumples en los servidores que tengan las celebraciones configuradas. " +
+      (data.users[userId].shareBirthYear ? "También se mostrará tu año de nacimiento." : "Tu año de nacimiento permanecerá oculto."));
     return true;
   }
   if (sub === "show") {
@@ -210,9 +205,8 @@ export async function handleBirthdaySlash(interaction) {
     else {
       const formatted = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
         .format(new Date(Date.UTC(record.year, record.month - 1, record.day)));
-      await replyPrivate(interaction, "Tu fecha guardada es **" + formatted + "**. " +
-        (record.shareAge ? "Has permitido mostrar tu edad en los anuncios." : "La edad está oculta en los anuncios.") + " " +
-        (record.shareBirthYear ? "Has permitido mostrar el año de nacimiento." : "El año de nacimiento está oculto."));
+      await replyPrivate(interaction, "Tu fecha guardada es **" + formatted + "**. Tu edad se calculará automáticamente y se mostrará en la felicitación pública. " +
+        (record.shareBirthYear ? "También se mostrará tu año de nacimiento." : "El año de nacimiento permanecerá oculto."));
     }
     return true;
   }
@@ -292,7 +286,7 @@ export async function handleBirthdaySlash(interaction) {
     await replyPrivate(interaction, "**Celebraciones:** " + (config.channelId ? "activadas" : "sin canal") +
       "\n**Canal:** " + channel + "\n**Zona horaria:** " + (config.timeZone || "UTC") +
       "\n**Plantilla:** " + (template.title || "Sin título") +
-      "\n**Privacidad:** el año y la edad solo aparecen si cada persona lo autoriza.");
+      "\n**Privacidad:** la edad se calcula y se muestra automáticamente; el año de nacimiento solo aparece con autorización individual.");
     return true;
   }
   if (sub === "test") {
@@ -306,7 +300,7 @@ export async function handleBirthdaySlash(interaction) {
       return true;
     }
     const now = localParts(new Date(), config.timeZone || "UTC");
-    const sample = { day: Number(now.day), month: Number(now.month), year: Number(now.year), shareAge: false };
+    const sample = { day: Number(now.day), month: Number(now.month), year: Number(now.year) - 18, shareBirthYear: false };
     const embed = buildBirthdayEmbed(interaction.guild, channel, interaction.member, sample, now, templateFor(config));
     await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
     await replyPrivate(interaction, "Vista previa publicada en " + channel + ". No registra ni anuncia tu fecha real.");
