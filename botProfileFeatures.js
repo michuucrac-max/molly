@@ -201,7 +201,7 @@ async function panelPayload(guild) {
   const row = new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("molly_botprofile:edit:" + guild.id).setLabel("Editar nombre y biografía").setStyle(ButtonStyle.Primary),
     new ButtonBuilder().setCustomId("molly_botprofile:reset:" + guild.id).setLabel("Restablecer perfil").setStyle(ButtonStyle.Danger),
-    new ButtonBuilder().setLabel("Abrir dashboard web").setStyle(ButtonStyle.Link).setURL("https://molly.go.altare.global/dashboard?server=" + guild.id)
+    new ButtonBuilder().setLabel("Abrir dashboard web").setStyle(ButtonStyle.Link).setURL("https://molly.go.altare.global/dashboard?server=" + guild.id + "&view=bot-profile)
   );
   return { embeds: [embed], components: [row] };
 }
