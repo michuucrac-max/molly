@@ -1063,5 +1063,9 @@
   "0.44.24": {
     "title": "Identidad de Molly personalizada por servidor",
     "description": "• Se incorpora /botprofile panel, /botprofile edit y /botprofile reset para cambiar el apodo, avatar, banner y biografía de Molly en un servidor concreto.\\n• El dashboard de Discord y el dashboard web incluyen el mismo editor por servidor.\\n• La identidad global de Molly y la ficha pública de Molly Servers permanecen independientes.\\n• Los cambios de perfil se aplican mediante Discord y la biografía se conserva en PostgreSQL."
+  },
+  "0.44.25": {
+    "title": "Guardado explícito de embeds y mensajes de CAPTCHA personalizables",
+    "description": "• Publicar un embed ya no crea una plantilla ni una copia editable; el usuario debe pulsar Guardar plantilla para conservar el diseño.\\n• La biblioteca muestra únicamente plantillas guardadas explícitamente; eliminarlas no borra mensajes publicados.\\n• Se retira el índice histórico de publicaciones importadas, incluidas las referencias que quedaban huérfanas cuando se borraba un mensaje. Los mensajes reales de Discord no se eliminan.\\n• El dashboard web permite publicar un borrador sin guardarlo, y los embeds publicados desde ese flujo no se pueden editar desde Molly.\\n• CAPTCHA permite personalizar el embed del panel (título, descripción y color) y los mensajes de respuesta incorrecta, intentos agotados, desafío vencido, éxito y error de asignación. Los valores actuales siguen siendo los predeterminados.\\n• Se documentan los cambios en README, /help y la guía web."
   }
 }
