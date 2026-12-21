@@ -4,176 +4,125 @@ import { randomUUID } from "node:crypto";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 
 const FILE = path.resolve("./saved-embeds.json");
+const STORAGE_KEY = "saved-embeds.json";
+
 function readLocal() {
   try {
     const data = JSON.parse(fs.readFileSync(FILE, "utf8"));
     return data && typeof data === "object" ? data : { guilds: {} };
-  } catch { return { guilds: {} }; }
+  } catch {
+    return { guilds: {} };
+  }
 }
+
 let library = readLocal();
 library.guilds ||= {};
-library.published ||= {};
 library.migrations ||= {};
-
-/**
- * Module imports happen before Discord's ClientReady database initialization.
- * Hydrate the embed library after PostgreSQL becomes available so saved
- * templates survive restarts on hosts with ephemeral local disks.
- */
-export async function initializeEmbedStorage() {
-  if (!isDatabaseReady()) return false;
-  const stored = await getStoredJson("saved-embeds.json", null);
-  if (stored && typeof stored === "object" && !Array.isArray(stored)) {
-    library = stored;
-    library.guilds = library.guilds && typeof library.guilds === "object" && !Array.isArray(library.guilds)
-      ? library.guilds
-      : {};
-    library.published = library.published && typeof library.published === "object" && !Array.isArray(library.published)
-      ? library.published
-      : {};
-    library.migrations = library.migrations && typeof library.migrations === "object" && !Array.isArray(library.migrations)
-      ? library.migrations
-      : {};
-    return true;
-  }
-  // Migrate any local templates into PostgreSQL on the first boot after DB setup.
-  library.guilds ||= {};
-  await setStoredJson("saved-embeds.json", structuredClone(library));
-  return true;
-}
 const pendingWrites = [];
-function read() { return library; }
-export async function flushEmbedStorage() { await Promise.all(pendingWrites); }
-function write(data) {
-  const temp = FILE + ".tmp";
+
+function normalizeLibrary(value) {
+  const data = value && typeof value === "object" && !Array.isArray(value)
+    ? value
+    : { guilds: {} };
+  data.guilds = data.guilds && typeof data.guilds === "object" && !Array.isArray(data.guilds)
+    ? data.guilds
+    : {};
+  data.migrations = data.migrations && typeof data.migrations === "object" && !Array.isArray(data.migrations)
+    ? data.migrations
+    : {};
+  // Published Discord messages are intentionally not part of the template library.
+  // Remove the large snapshots imported by the previous publication-history feature.
+  const legacyPublishedCount = data.published && typeof data.published === "object"
+    ? Object.values(data.published).reduce((sum, records) => sum + (Array.isArray(records) ? records.length : 0), 0)
+    : 0;
+  const hadPublishedMap = Object.hasOwn(data, "published");
+  delete data.published;
+  const hadHistoryMigration = Object.hasOwn(data.migrations, "publishedEmbedHistory");
+  delete data.migrations.publishedEmbedHistory;
+  return { data, cleaned: legacyPublishedCount > 0 || hadPublishedMap || hadHistoryMigration, legacyPublishedCount };
+}
+
+function writeLocal(data) {
+  const temporary = FILE + ".tmp";
   try {
-    fs.writeFileSync(temp, JSON.stringify(data, null, 2), "utf8");
-    fs.renameSync(temp, FILE);
-    library = data;
-    if (isDatabaseReady()) {
-      const snapshot = structuredClone(data);
-      const pending = setStoredJson("saved-embeds.json", snapshot)
-        .catch(error => console.error("[MOLLY][DB] Error guardando saved-embeds.json:", error.message));
-      pendingWrites.push(pending);
-      pending.finally(() => {
-        const index = pendingWrites.indexOf(pending);
-        if (index >= 0) pendingWrites.splice(index, 1);
-      });
-    }
+    fs.writeFileSync(temporary, JSON.stringify(data, null, 2), "utf8");
+    fs.renameSync(temporary, FILE);
     return true;
   } catch (error) {
-    try { if (fs.existsSync(temp)) fs.unlinkSync(temp); } catch {}
-    console.error("[MOLLY] Error guardando la biblioteca de embeds:", error);
+    try { if (fs.existsSync(temporary)) fs.unlinkSync(temporary); } catch {}
+    console.error("[MOLLY] Error guardando la biblioteca local de plantillas:", error.message);
     return false;
   }
 }
+
+/**
+ * Hydrate explicit user-saved templates after PostgreSQL is ready.
+ * Old automatically indexed publications are purged once so deleted Discord
+ * messages cannot leave orphaned entries or large snapshots in the database.
+ */
+export async function initializeEmbedStorage() {
+  if (!isDatabaseReady()) return false;
+  const stored = await getStoredJson(STORAGE_KEY, null);
+  const normalized = normalizeLibrary(stored && typeof stored === "object" ? stored : readLocal());
+  library = normalized.data;
+  if (!stored || normalized.cleaned) {
+    await setStoredJson(STORAGE_KEY, structuredClone(library));
+    writeLocal(library);
+    if (normalized.legacyPublishedCount > 0) {
+      console.info("[MOLLY][EMBEDS] Se retiraron " + normalized.legacyPublishedCount + " referencias antiguas de publicaciones; solo se conservan plantillas guardadas explícitamente.");
+    }
+  }
+  return true;
+}
+
+function read() { return library; }
+
+export async function flushEmbedStorage() {
+  await Promise.all(pendingWrites);
+}
+
+function write(data) {
+  if (!writeLocal(data)) return false;
+  library = data;
+  if (isDatabaseReady()) {
+    const snapshot = structuredClone(data);
+    const pending = setStoredJson(STORAGE_KEY, snapshot)
+      .catch(error => console.error("[MOLLY][DB] Error guardando saved-embeds.json:", error.message));
+    pendingWrites.push(pending);
+    pending.finally(() => {
+      const index = pendingWrites.indexOf(pending);
+      if (index >= 0) pendingWrites.splice(index, 1);
+    });
+  }
+  return true;
+}
+
 export function getSavedEmbeds(guildId) {
   const data = read();
-  return Array.isArray(data.guilds?.[guildId]) ? data.guilds[guildId] : [];
+  return Array.isArray(data.guilds?.[String(guildId)]) ? data.guilds[String(guildId)] : [];
 }
+
 export function getSavedEmbed(guildId, id) {
   return getSavedEmbeds(guildId).find(item => String(item.id) === String(id)) || null;
 }
 
-export function getPublishedEmbeds(guildId) {
-  const records = library.published && library.published[String(guildId)];
-  if (!Array.isArray(records)) return [];
-  return records.slice().sort((a, b) =>
-    String(a.title || "").localeCompare(String(b.title || ""), "es", { sensitivity: "base" }) ||
-    Number(b.updatedAt || 0) - Number(a.updatedAt || 0)
-  );
-}
-
-export function getPublishedEmbed(guildId, messageId) {
-  return getPublishedEmbeds(guildId).find(item => String(item.messageId) === String(messageId)) || null;
-}
-
-export function getPublishedEmbedMigration(guildId) {
-  const migrations = library.migrations?.publishedEmbedHistory;
-  return migrations && typeof migrations[String(guildId)] === "object"
-    ? migrations[String(guildId)]
-    : null;
-}
-
-/**
- * Merge a group of message snapshots and optional migration progress into one
- * in-memory document write. The DB write-behind queue then persists one final
- * JSON snapshot instead of issuing one query per imported embed.
- */
-export function savePublishedEmbedsBatch(guildId, entries = [], migrationState = null, removeImportedMessageIds = []) {
+export function removeSavedEmbed(guildId, id) {
   const guild = String(guildId || "");
-  if (!/^\d{17,20}$/.test(guild)) return false;
-  library.published ||= {};
-  const records = Array.isArray(library.published[guild]) ? library.published[guild] : [];
-  const byMessage = new Map(records.map(item => [String(item.messageId), item]));
-  // Remove only previous historical imports now classified as automatic noise.
-  // Manually saved/current publications remain untouched.
-  const excludedIds = new Set((Array.isArray(removeImportedMessageIds) ? removeImportedMessageIds : []).map(String));
-  for (const messageId of excludedIds) {
-    const existing = byMessage.get(messageId);
-    if (existing?.importedFromHistory === true) byMessage.delete(messageId);
-  }
-  for (const entry of Array.isArray(entries) ? entries : []) {
-    const channel = String(entry.channelId || "");
-    const message = String(entry.messageId || "");
-    if (!/^\d{17,20}$/.test(channel) || !/^\d{17,20}$/.test(message)) continue;
-    const previous = byMessage.get(message) || {};
-    const draft = entry.draft && typeof entry.draft === "object" ? structuredClone(entry.draft) : previous.draft || null;
-    const title = String(entry.title || draft?.title || previous.title || "").trim().slice(0, 256)
-      || "Embed sin título · " + message.slice(-5);
-    byMessage.set(message, {
-      ...previous,
-      guildId: guild,
-      channelId: channel,
-      messageId: message,
-      title,
-      draft,
-      importedFromHistory: entry.importedFromHistory === true || previous.importedFromHistory === true,
-      createdAt: Number(entry.createdAt || previous.createdAt || 0) || null,
-      updatedAt: Number(entry.updatedAt || Date.now())
-    });
-  }
-  library.published[guild] = [...byMessage.values()];
-  if (migrationState && typeof migrationState === "object") {
-    library.migrations ||= {};
-    library.migrations.publishedEmbedHistory ||= {};
-    library.migrations.publishedEmbedHistory[guild] = {
-      ...(library.migrations.publishedEmbedHistory[guild] || {}),
-      ...structuredClone(migrationState)
-    };
-  }
-  return write(library);
+  const templateId = String(id || "");
+  if (!guild || !templateId || !Array.isArray(library.guilds?.[guild])) return false;
+  const before = library.guilds[guild].length;
+  library.guilds[guild] = library.guilds[guild].filter(item => String(item.id) !== templateId);
+  return before !== library.guilds[guild].length ? write(library) : false;
 }
 
-export function savePublishedEmbed(guildId, channelId, messageId, draft = null) {
-  const guild = String(guildId || "");
-  const channel = String(channelId || "");
-  const message = String(messageId || "");
-  if (!/^\d{17,20}$/.test(guild) || !/^\d{17,20}$/.test(channel) || !/^\d{17,20}$/.test(message)) return false;
-  const snapshot = draft && typeof draft === "object" ? structuredClone(draft) : null;
-  return savePublishedEmbedsBatch(guild, [{
-    channelId: channel,
-    messageId: message,
-    title: snapshot?.title || "",
-    draft: snapshot
-  }]);
-}
-
-export function removePublishedEmbed(guildId, messageId) {
-  const guild = String(guildId || "");
-  const message = String(messageId || "");
-  if (!guild || !message || !Array.isArray(library.published && library.published[guild])) return false;
-  const before = library.published[guild].length;
-  library.published[guild] = library.published[guild].filter(item => String(item.messageId) !== message);
-  return before !== library.published[guild].length ? write(library) : false;
-}
 export function saveEmbedTemplate(guildId, name, draft) {
-  if (!guildId || !name?.trim()) return null;
+  const guild = String(guildId || "");
+  if (!guild || !name?.trim()) return null;
   const data = read();
   data.guilds ||= {};
-  const list = data.guilds[guildId] ||= [];
+  const list = data.guilds[guild] ||= [];
   const cleanName = name.trim().slice(0, 80);
-  const existing = list.find(item => item.name.toLowerCase() === cleanName.toLowerCase());
+  const existing = list.find(item => String(item.name || "").toLowerCase() === cleanName.toLowerCase());
   const item = {
     id: existing?.id || randomUUID().replaceAll("-", "").slice(0, 16),
     name: cleanName,
