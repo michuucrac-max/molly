@@ -93,6 +93,8 @@ const birthdayDateCases = [
   ["veinticinco doce dos mil ocho", { day: 25, month: 12, year: 2008 }],
   ["dos mil ocho doce veinticinco", { day: 25, month: 12, year: 2008 }],
   ["1 de enero de veinte veintiseis", { day: 1, month: 1, year: 2026 }],
+  ["1 de enero de veinte veinti seis", { day: 1, month: 1, year: 2026 }],
+  ["1 de enero de diecinueve noventa y ocho", { day: 1, month: 1, year: 1998 }],
   ["1 de enero de dos mil veinti seis", { day: 1, month: 1, year: 2026 }],
   ["1 de enero de dos mil veinticuatro", { day: 1, month: 1, year: 2024 }]
 ];
