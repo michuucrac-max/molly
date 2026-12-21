@@ -105,6 +105,10 @@ assert.ok(birthday.includes("shareBirthYear") && birthday.includes("birth_date")
 assert.ok(birthday.includes("DEFAULT_TEMPLATE") && birthday.includes("America/Bogota") && birthday.includes("validTimezone") && birthday.includes("checkBirthdays"), "Birthday must provide a default embed, IANA timezone support and a scheduled publisher.");
 assert.ok(!birthday.includes('data.users[userId].year') || birthday.includes("shareBirthYear === true"), "Birth year must not be placed into public placeholders without permission.");
 assert.ok(birthday.includes("{age} años") && birthday.includes("year: Number(now.year) - 18"), "The default birthday embed and test preview must demonstrate the calculated age.");
+assert.ok(interactions.includes("WEDDING_GIF_CATEGORIES") && interactions.includes("wedding_propose") && interactions.includes("wedding_accept") && interactions.includes("wedding_decline") && interactions.includes("wedding_status"), "Each wedding stage must have its own private GIF library category.");
+assert.ok(interactions.includes("buildWeddingEventEmbed") && interactions.includes("weddingEventPayload") && interactions.includes("respondToWeddingProposal"), "Wedding proposals, acceptances, rejections and status must render event-specific embeds.");
+assert.ok(interactions.includes("buildInteractionCatalogPages") && interactions.includes('"interactions","view interactions","ver interacciones"'), "Typing interactions in the private GIF channel must show every category and its saved GIF links.");
+assert.ok(interactions.includes("molly_interactions_catalog:") && interactions.includes("interactionCatalogRows"), "The private GIF catalogue must support pagination and owner-only controls.");
 assert.ok(community.includes('molly_dashboard_open_event_embed:rankup') && community.includes('molly_dash_rankup_level_embed') && community.includes('rankupLevel_'), "Rankup dashboard must support a general embed and unique per-level templates.");
 assert.ok(community.includes('buildManualCommunityEmbed(eventSettings, specificPrefix') && community.includes('buildManualCommunityEmbed(eventSettings, "rankup"'), "Rank-up announcements must prioritize the matching level template, then the general template.");
 assert.ok(community.includes('settings[prefix + "EmbedAuthorIcon"]') && community.includes('settings[prefix + "EmbedThumbnail"]') && community.includes('settings[prefix + "EmbedImage"]'), "Event embed editors must support author icon, thumbnail and image.");
@@ -139,13 +143,18 @@ assert.ok(index.includes('["embed-modal", handleEmbedModalSubmit]'), "Legacy mod
 assert.ok(!index.includes("dashboardEntryCommands"), "Grouped dashboard commands must not be intercepted before their feature handlers.");
 assert.ok(community.includes("DASHBOARD_ROUTED_COMMANDS"), "Grouped configuration commands must keep the dashboard route registry.");
 assert.ok(community.includes("coreStandaloneCommandNames"), "Frequently used commands must remain individually available.");
-for (const shortcut of ["setwelcome","setbye","setboost"]) {
-  assert.ok(community.includes('["' + shortcut + '"'), "Community shortcut must have a standalone Slash definition: " + shortcut);
+for (const shortcut of ["setwelcome","setbye","setboost","experience"]) {
+  assert.ok(!community.includes('["' + shortcut + '"'), "Duplicate panel shortcut must be removed: " + shortcut);
 }
-assert.ok(community.includes('requiredCommunityShortcuts = ["setwelcome", "setbye", "setboost"]'), "Discord guild command sync must verify all three community shortcuts.");
+assert.ok(community.includes('removedDuplicateCommands = ["setwelcome","setbye","setboost","experience"]'), "Discord guild command sync must reject obsolete duplicate shortcuts.");
 assert.ok(community.includes('publishedEmbedCommand.options') && community.includes('=== "embed"'), "Discord guild command sync must reject any stale /embed schema with options.");
 assert.ok(community.includes('"security": ["security", "security_center"]'), "The /security entry must open the security dashboard.");
-assert.ok(community.includes('"setwelcome": ["community", "welcome"]') && community.includes('"setbye": ["community", "goodbye"]') && community.includes('"setboost": ["community", "boost"]'), "Community shortcuts must open their matching dashboard sections.");
+assert.ok(community.includes('community: ["panel"]') && community.includes('DASHBOARD_ENTRY_SUBCOMMANDS'), "The community panel remains the canonical community configuration entry.");
+assert.ok(!community.includes('setName("panel").setDescription("Abre el panel visual de Chat Revival y recordatorios de bump.")'), "Automation must not expose two subcommands that open the same revival panel.");
+assert.ok(!community.includes('setName("panel").setDescription("Abre el panel visual de configuración de invitaciones.")'), "Invites must not expose a duplicate configuration panel subcommand.");
+assert.ok(!community.includes('setName("panel").setDescription("Abre el panel visual para elegir canal, mensajes de entrada y salida, y activar el seguimiento.")'), "Invites must not expose the same editor under configure and panel.");
+assert.ok(!moderation.includes('setName("panel").setDescription("Abre el panel interactivo de herramientas de moderación.")'), "Mod must not duplicate the /security main panel.");
+assert.ok(!serverTools.includes('setName("panel").setDescription("Open the interactive counter dashboard.")') && !serverTools.includes('setName("panel").setDescription("Open the interactive counting dashboard.")'), "Counter and counting must use the main tools dashboard instead of duplicate panels.");
 assert.ok(index.includes("isDashboardEntryCommand(interaction)"), "Dashboard panel shortcuts must be routed before feature action handlers.");
 assert.ok(!index.includes("!isDashboardEntryCommand(interaction) && interaction.commandName !== \"embed\""), "Per-server command toggles must also apply to standalone panel commands.");
 assert.ok(community.includes("function findSlashOptionOrderIssues(commands)"), "Slash schemas must be validated before any Discord sync request.");
