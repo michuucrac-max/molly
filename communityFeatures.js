@@ -3298,6 +3298,37 @@ export function isDashboardEntryCommand(interaction) {
 }
 
 
+async function syncSlashCommandScope(rest, route, expectedCommands, scopeLabel) {
+  const expectedNames = new Set(
+    (expectedCommands || []).map(command => String(command?.name || "").trim().toLowerCase()).filter(Boolean)
+  );
+  const registeredBefore = await rest.get(route);
+  const obsolete = registeredBefore.filter(command =>
+    !expectedNames.has(String(command?.name || "").trim().toLowerCase())
+  );
+
+  // Discord puede conservar comandos de versiones anteriores en el alcance global
+  // o en un servidor. Se eliminan explícitamente antes de publicar el catálogo actual.
+  for (const command of obsolete) {
+    await rest.delete(route + "/" + command.id);
+  }
+
+  await rest.put(route, { body: expectedCommands });
+  const published = await rest.get(route);
+  const publishedNames = new Set(published.map(command => String(command?.name || "").trim().toLowerCase()));
+  const missing = [...expectedNames].filter(name => !publishedNames.has(name));
+  const unexpected = [...publishedNames].filter(name => !expectedNames.has(name));
+  if (missing.length || unexpected.length) {
+    throw new Error(
+      "[MOLLY][SLASH] Catálogo incorrecto en " + scopeLabel +
+      ". Faltan: " + (missing.join(", ") || "ninguno") +
+      "; sobran: " + (unexpected.join(", ") || "ninguno") + "."
+    );
+  }
+
+  return { published, removed: obsolete.map(command => String(command?.name || "").toLowerCase()) };
+}
+
 function findSlashOptionOrderIssues(commands) {
   const issues = [];
   const inspectOptions = (commandName, options, path) => {
@@ -3436,8 +3467,9 @@ export async function registerDashboard(client) {
       throw new Error("El catálogo personal supera el límite global de Discord: "+globalCommands.length+"/100.");
     }
     const globalRoute = Routes.applicationCommands(client.user.id);
-    await rest.put(globalRoute, { body: globalCommands });
-    const publishedGlobal = await rest.get(globalRoute);
+    const globalSync = await syncSlashCommandScope(rest, globalRoute, globalCommands, "el registro global");
+    const publishedGlobal = globalSync.published;
+    const removedRemoteCommands = [...globalSync.removed];
     const expectedGlobalNames = new Set(globalCommands.map(command => command.name));
     const publishedGlobalNames = new Set(publishedGlobal.map(command => command.name));
     const requiredInteractionNames = new Set(interactionSlashCommands.map(command => String(command.name).toLowerCase()));
@@ -3468,8 +3500,9 @@ export async function registerDashboard(client) {
     // Publica el catálogo de administración en cada servidor donde está Molly.
     for (const guildId of connectedGuildIds) {
       const guildRoute = Routes.applicationGuildCommands(client.user.id, guildId);
-      await rest.put(guildRoute, { body: guildCommands });
-      const publishedGuild = await rest.get(guildRoute);
+      const guildSync = await syncSlashCommandScope(rest, guildRoute, guildCommands, "el servidor " + guildId);
+      const publishedGuild = guildSync.published;
+      removedRemoteCommands.push(...guildSync.removed);
       const publishedEmbedCommand = publishedGuild.find(command => String(command.name).toLowerCase() === "embed");
       if (!publishedEmbedCommand) {
         throw new Error("No se publicó /embed en el servidor " + guildId + ".");
@@ -3496,7 +3529,8 @@ export async function registerDashboard(client) {
         throw new Error("Verificación incorrecta en el servidor "+guildId+". Faltan: "+missingGuild.join(", ")+"; sobran: "+unexpectedGuild.join(", "));
       }
     }
-    console.log("[MOLLY][SLASH] Verificados "+globalCommands.length+" comandos globales ("+interactionSlashCommands.length+" de interacciones con instalación de servidor/usuario y contextos GUILD/BOT_DM/PRIVATE_CHANNEL, además de "+ttsSlashCommands.length+" de TTS solo en servidor) y "+guildCommands.length+" comandos administrativos por servidor en "+connectedGuildIds.length+" servidores.");
+    const removedNames = [...new Set(removedRemoteCommands)].filter(Boolean);
+    console.log("[MOLLY][SLASH] Verificados "+globalCommands.length+" comandos globales ("+interactionSlashCommands.length+" de interacciones con instalación de servidor/usuario y contextos GUILD/BOT_DM/PRIVATE_CHANNEL, además de "+ttsSlashCommands.length+" de TTS solo en servidor) y "+guildCommands.length+" comandos administrativos por servidor en "+connectedGuildIds.length+" servidores. Comandos obsoletos retirados: "+(removedNames.join(", ") || "ninguno")+".");
   } catch (error) {
     console.error("[MOLLY] No se pudieron sincronizar los comandos slash:", error);
   }
