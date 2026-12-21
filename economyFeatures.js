@@ -641,7 +641,11 @@ function startWorkSession(g,uid,u){
  const jobId=String(u.job?.id||""),job=JOB_CATALOG[jobId];
  if(!job)return null;
  const pools={maid:["sealed_letter","blue_flower","honey_bread"],blacksmith:["iron_ingot","silver_ore"],baker:["honey_bread","sealed_letter"],gardener:["blue_flower","forest_herb"],courier:["sealed_letter","parcel"],barista:["honey_bread","river_fish"],librarian:["sealed_letter","starlight_relic"],tailor:["parcel","blue_flower"],florist:["blue_flower","forest_herb"],plumber:["iron_ingot","copper_ore"],electrician:["iron_ingot","crystal_shard"],mechanic:["iron_ingot","silver_ore"],nurse_assistant:["sealed_letter","honey_bread"],firefighter:["iron_ingot","sealed_letter"],security_guard:["sealed_letter","parcel"],construction_worker:["iron_ingot","copper_ore"],observatory:["moonstone","starlight_shard","sealed_letter"],anomaly_mapper:["ancient_gem","moonstone","rune_fragment"],relic_restorer:["ancient_gem","starlight_relic","crystal_shard"],storm_listener:["starlight_shard","moonstone","star_whale"]};
- const openers=JOB_SHIFT_OPENERS[jobId]||[];\n const sceneOpener=openers.length?openers[Math.floor(Math.random()*openers.length)]:"Hoy hay una pequeña sorpresa esperando al otro lado del mostrador.";\n const intro="Otra jornada… no viniste por amor al uniforme, viniste por los Bolts. Resuelve tres situaciones cortas desde tu lado del trabajo. Elige A, B o C; una de ellas puede darte una propina extra.\n\n"+sceneOpener;
+ const openers = JOB_SHIFT_OPENERS[jobId] || [];
+ const sceneOpener = openers.length
+   ? openers[Math.floor(Math.random() * openers.length)]
+   : "Hoy hay una pequeña sorpresa esperando al otro lado del mostrador.";
+ const intro = "Otra jornada… no viniste por amor al uniforme, viniste por los Bolts. Resuelve tres situaciones cortas desde tu lado del trabajo. Elige A, B o C; una de ellas puede darte una propina extra.\n\n" + sceneOpener;
  const s=start(g,uid,"work","Tu turno · "+job.emoji+" "+job.name,intro,pools[jobId]||pools.maid,jobChallenges[jobId]||jobChallenges.maid);
  s.jobId=jobId;
  s.mode="quiz";
