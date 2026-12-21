@@ -2767,11 +2767,18 @@ function eventEditorRows(guildId, prefix) {
     ));
     return rows;
   }
-  rows.push(new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("molly_dash_event_edit:" + prefix + ":message").setLabel("Editar mensaje").setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId("molly_dashboard_open_event_embed:" + prefix).setLabel("Crear / editar embed").setStyle(ButtonStyle.Primary),
-    new ButtonBuilder().setCustomId("molly_dash_event_back:" + prefix).setLabel(isRankupPrefix ? "Volver a Experiencia" : "Volver a Comunidad").setStyle(ButtonStyle.Secondary)
-  ));
+  if (isRankupPrefix) {
+    rows.push(new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("molly_dashboard_open_event_embed:" + prefix).setLabel("Editar este embed").setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId("molly_dash_event_back:" + prefix).setLabel("Volver a Experiencia").setStyle(ButtonStyle.Secondary)
+    ));
+  } else {
+    rows.push(new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("molly_dash_event_edit:" + prefix + ":message").setLabel("Editar mensaje").setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId("molly_dashboard_open_event_embed:" + prefix).setLabel("Crear / editar embed").setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId("molly_dash_event_back:" + prefix).setLabel("Volver a Comunidad").setStyle(ButtonStyle.Secondary)
+    ));
+  }
   return rows;
 }
 
