@@ -1173,6 +1173,8 @@ export function mountWebPortal(app, client) {
     const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
     if (!guild) return res.status(403).json({ error: "Necesitas permisos de administración y Molly debe estar instalada en este servidor." });
     const body = req.body || {};
+    const imagePayloadSize = String(body.avatarData || "").length + String(body.bannerData || "").length;
+    if (imagePayloadSize > 9_000_000) return res.status(400).json({ error: "El tamaño combinado de avatar y banner es demasiado grande. Reduce las imágenes e inténtalo de nuevo." });
     const patch = {};
     if (body.nickname !== undefined) {
       if (typeof body.nickname !== "string" || body.nickname.length > 32) return res.status(400).json({ error: "El apodo debe tener como máximo 32 caracteres." });
