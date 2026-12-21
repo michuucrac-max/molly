@@ -2848,7 +2848,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       ["upload-file","/upload-file"],["placeholders","/placeholders"],["help","/help"],
       ["ping","/ping"],["invite","/invite"],["profile","/profile"],["avatar","/avatar"],
       ["social","/social"],["race","/race"],["profile-customize","/profile-customize"],
-      ["molly-customize","/molly-customize"],["prefix","m; prefix"]
+      ["molly-customize","/molly-customize"]
     ],
     commands3: [
       ["balance","/balance"],["inventory","/inventory"],["daily","/daily"],["shop","/shop"],["buy","/buy"],
@@ -2892,7 +2892,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
          const usage = getCommandUsage(guildId, value);
          const baseDescription = dashboardOptionHelp(value) ||
            (isCommandList ? "Comando disponible para esta función del servidor." : "Selecciona para consultar y configurar esta función.");
-         const commandLabel = prefixEntries.has(value) ? "m;" + value : "/" + value;
+         const commandLabel = String(label || "").startsWith("/") ? label : (prefixEntries.has(value) ? "m;" + value : "/" + value);
          const description = isCommandList
            ? (baseDescription + " · Usos: " + usage.guild.toLocaleString("es-CO") + " aquí / " + usage.total.toLocaleString("es-CO") + " globales")
            : baseDescription;
@@ -3518,7 +3518,7 @@ export async function registerDashboard(client) {
       if (Array.isArray(publishedEmbedCommand.options) && publishedEmbedCommand.options.length > 0) {
         throw new Error("Discord conserva una definición antigua de /embed con opciones. Se esperaba un comando sin ID ni canal en el servidor " + guildId + ".");
       }
-      const removedDuplicateCommands = ["setwelcome","setbye","setboost","setgoodbye","community-test","apply","alliances","automation","security-config","verification","tag-role","interactionrole","automod","counter","counting","autoreact","prefix","economy-dashboard","market","configure","set"];
+      const removedDuplicateCommands = ["setwelcome","setbye","setboost","setgoodbye","community-test","apply","alliances","automation","security-config","verification","tag-role","interactionrole","automod","counter","counting","autoreact","prefix","economy-dashboard","market","configure","set","welcome-settings","goodbye-settings","private-welcome-settings","boost-settings","logs-settings","roles-settings","reaction-roles","activity-roles","tag-roles","self-roles","security-settings","captcha-settings","honeypot-settings","automod-settings","moderation-settings","levels-settings","community-settings","giveaway-settings","tools-settings","tickets-settings","server-settings","economy-settings","revival-settings","bump-settings"];
       const stillPublishedDuplicates = removedDuplicateCommands.filter(name =>
         publishedGuild.some(command => String(command.name).toLowerCase() === name)
       );
