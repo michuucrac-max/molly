@@ -1,6 +1,9 @@
 # Molly
 
-**Versión actual: 0.44.28**
+**Versión actual: 0.44.29**
+
+**Novedades 0.44.29:** cumpleaños privados con anuncios configurables por servidor; plantillas de embed independientes para bienvenida y subidas de nivel, incluidas plantillas exclusivas por nivel; nuevas variables y textos de ayuda; trabajos y actividades con más escenas y humor; la interacción de cabeza se presenta como **Pat**.
+
 
 **Novedades 0.44.27:** los turnos laborales y las actividades completadas pueden descubrir esencia de forma aleatoria: probabilidad del 8% y hallazgos de 1 a 3 puntos. La recompensa se integra con el perfil racial existente.
 
@@ -27,7 +30,7 @@ El sitio público conserva fondos ilustrados por estación (imágenes locales de
 
 La economía es global por usuario: los Bolts, el banco, los objetos, los empleos y la vivienda acompañan a la cuenta entre servidores. Los niveles y la experiencia siguen siendo específicos de cada servidor.
 
-- Empleo: `/work list`, `/work apply`, `/work status`, `/work shift` y `/work resign`. Con prefijo: `m;work`, `m;work list`, `m;work apply PUESTO`, `m;work shift` y `m;work resign`. Cada turno es un minijuego de tres preguntas cortas A/B/C, narradas desde el punto de vista del trabajador. Las situaciones son propias de cada oficio, con humor, pequeñas molestias del día a día y opciones para conseguir propina extra. Cuando el empleo admite propinas, acertar el plan especial añade un 18 % del pago base; los bonos de combo se mantienen.
+- Empleo: `/work list`, `/work apply`, `/work status`, `/work shift` y `/work resign`. Con prefijo: `m;work`, `m;work list`, `m;work apply PUESTO`, `m;work shift` y `m;work resign`. Cada turno es un minijuego de tres preguntas cortas A/B/C, narradas desde el punto de vista del trabajador. Los comienzos de turno y las situaciones tienen detalles aleatorios propios de cada oficio, personajes secundarios peculiares, contratiempos simpáticos y opciones para conseguir propina extra. Cuando el empleo admite propinas, acertar el plan especial añade un 18 % del pago base; los bonos de combo se mantienen.
 - Vivienda: `/house catalog`, `/house buy`, `/house view`, `/house invite` y `/house privacy`. Con prefijo: `m;house catalog`, `m;house buy cottage|apartment|observatory (casa pequeña, apartamento o ático)`, `m;house view`, `m;house invite @usuario` y `m;house public/private`.
 - Decoración y avatar: compra mobiliario y accesorios desde `/shop`, en las categorías Vivienda y Avatares. Abre tu casa mediante el enlace personal que genera `/house view` para editar distribución, colores, suelo, privacidad y avatar.
 - Perfil: el editor del perfil permite restaurar avatar, banner, fondo, transparencia, color, paleta y distribución. Cada usuario solo puede editar su propio perfil y su propia casa.
@@ -116,13 +119,29 @@ En Discord, entra en `/dashboard` → Seguridad → CAPTCHA y verificación → 
 
 ## Comunidad, herramientas y soporte
 
-La sección **Comunidad** reúne bienvenida pública o privada, despedida, anuncios de boost (con un rol personalizable que se asigna a quien impulsa el servidor), registros, sorteos, alianzas, invitaciones y formularios. Los accesos directos `/setwelcome`, `/setbye` y `/setboost` abren respectivamente la bienvenida, despedida y configuración de boost sin recorrer el menú de categorías. El selector de categorías del dashboard permite entrar y volver entre Comunidad, Seguridad, Roles, XP, Herramientas, Tickets, Servidor y Economía. `/apply` conserva su panel independiente para administrar varios formularios de un servidor. Los comandos Slash frecuentes, como `/embed`, `/apply`, `/roles`, `/security`, `/automod`, `/giveaway`, `/counter` y `/counting`, siguen siendo comandos independientes. El selector de categorías incluye tres páginas de administración de comandos: frecuentes, utilidades y economía. Cada entrada muestra sus usos en el servidor y globales y permite activar o desactivar su uso en ese servidor.
+La sección **Comunidad** reúne bienvenida pública o privada, despedida, anuncios de boost (con un rol personalizable que se asigna a quien impulsa el servidor), celebraciones de cumpleaños, registros, sorteos, alianzas, invitaciones y formularios. Los accesos directos `/setwelcome`, `/setbye` y `/setboost` abren respectivamente la bienvenida, despedida y configuración de boost sin recorrer el menú de categorías. El selector de categorías del dashboard permite entrar y volver entre Comunidad, Seguridad, Roles, XP, Herramientas, Tickets, Servidor y Economía. `/apply` conserva su panel independiente para administrar varios formularios de un servidor. Los comandos Slash frecuentes, como `/embed`, `/apply`, `/roles`, `/security`, `/automod`, `/giveaway`, `/counter` y `/counting`, siguen siendo comandos independientes. El selector de categorías incluye tres páginas de administración de comandos: frecuentes, utilidades y economía. Cada entrada muestra sus usos en el servidor y globales y permite activar o desactivar su uso en ese servidor.
 
 En **Invitaciones**, `/invites panel` o `/invites configure` abre el editor del seguimiento. Elige el canal, revisa o modifica el texto normal y activa el botón de seguimiento. Molly necesita el permiso **Gestionar servidor** para consultar los enlaces de invitación, además de **Ver canal** y **Enviar mensajes** en el canal elegido. El mensaje predeterminado es: `{member} entró al servidor gracias a la invitación de {inviter}. {inviter} ha invitado a {inviteCount} personas en total.` Los contadores se conservan por servidor; al inicializarse, Molly incorpora los usos que Discord todavía muestra para enlaces activos. Los enlaces eliminados antes de que Molly pudiera registrar sus usos no pueden recuperarse. `/invites status` muestra el total y el ranking de invitadores. Placeholders disponibles: `{inviter}`, `{inviterName}`, `{inviterUsername}`, `{inviterTag}`, `{inviterId}`, `{inviteCode}`, `{inviteUrl}`, `{inviteLink}` y `{inviteCount}` (también `{invitesCount}`, `{inviterInviteCount}` y `{inviteUses}`).
 
 En **Herramientas**, `/embed` abre el creador privado. La barra superior lista los embeds publicados por su título y permite seleccionarlos; también incluye la opción de crear uno nuevo. Al elegir una publicación se recupera el mensaje original. El menú secundario permite editar campos, agregar botones, cargar o guardar plantillas y eliminar el embed seleccionado. Las publicaciones se guardan en una biblioteca por servidor. Al abrir el editor por primera vez, Molly importa el historial de embeds antiguos que puede leer y guarda los resultados en bloque. Los embeds publicados solo muestran los botones de enlace configurados; no incluyen controles administrativos.
 
 Los tickets se administran desde **Dashboard → Tickets y soporte** o desde el dashboard web.
+
+
+## Cumpleaños y embeds por evento
+
+Cada usuario puede registrar su fecha con `/birthday set day month year`. La fecha completa se guarda de forma privada; `/birthday show` la consulta en privado y `/birthday remove` la elimina. Por servidor, el equipo con permiso **Gestionar servidor** configura el canal y la zona horaria con `/birthday configure`, edita la plantilla con `/birthday template`, publica una prueba con `/birthday test` y consulta el estado con `/birthday status`. Las felicitaciones se envían una vez al día en la zona horaria del servidor.
+
+El embed predeterminado incluye un saludo, el nombre de la persona y el día y mes del cumpleaños. El año de nacimiento y la edad no se publican por defecto: cada persona puede autorizarlos mediante las opciones `share_birth_year` y `share_age` de `/birthday set`. Los administradores nunca necesitan consultar la fecha completa de los miembros para configurar el canal o el embed.
+
+Los anuncios de subida de nivel también tienen plantillas aisladas: un embed general y un embed independiente para cada nivel exacto. Desde **Dashboard → Experiencia y niveles**, edita el embed general o crea una plantilla para un nivel concreto; la plantilla específica tiene prioridad al llegar a ese nivel. Los embeds de bienvenida, cumpleaños y XP permanecen separados entre sí.
+
+### Variables de cumpleaños y rangos
+
+- Cumpleaños: `{birthday_date}`, `{day}`, `{month}`, `{month_name}`. `{age}` y `{age_line}` solo se reemplazan cuando la persona permite mostrar la edad. `{birth_date}` y `{birth_year}` solo se reemplazan cuando permite mostrar el año.
+- Subidas de nivel: `{member}`, `{username}`, `{userId}`, `{level}`, `{oldLevel}`, `{levelsGained}`, `{xp}` y `{nextLevel}`.
+- Los placeholders generales disponibles y los de invitaciones, tickets y eventos se consultan con `/placeholders`. Cada módulo documenta qué variables entiende; las variables de un sistema no son universales.
+
 
 ## Comandos personales y Social
 
