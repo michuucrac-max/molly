@@ -1517,7 +1517,10 @@ export function mountWebPortal(app, client) {
     if (saved.title) embed.setTitle(applyCommunityPlaceholders(saved.title, guild, channel).slice(0, 256));
     if (saved.description) embed.setDescription(applyCommunityPlaceholders(saved.description, guild, channel).slice(0, 4096));
     if (saved.image) embed.setImage(saved.image);
-    if (saved.thumbnail) {\n      const actor = await guild.members.fetch(String(req.mollySession.user.id)).catch(() => null);\n      embed.setThumbnail(fillUserAvatarUrl(saved.thumbnail, actor));\n    }
+    if (saved.thumbnail) {
+      const actor = await guild.members.fetch(String(req.mollySession.user.id)).catch(() => null);
+      embed.setThumbnail(fillUserAvatarUrl(saved.thumbnail, actor));
+    }
     if (saved.footer) embed.setFooter({ text: applyCommunityPlaceholders(saved.footer, guild, channel).slice(0, 2048) });
     const rows = [];
     if (Array.isArray(saved.buttons) && saved.buttons.length) {
