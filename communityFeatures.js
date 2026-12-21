@@ -3665,6 +3665,11 @@ async function sendConfiguredLog(guild, content) {
   const channel = await guild.channels.fetch(settings.logChannelId).catch(() => null);
   if (channel?.isTextBased()) await channel.send({ content }).catch(() => {});
 }
+function fillEventThumbnail(template, guild, channel, member, roleId = null, extra = {}) {
+  const avatarUrl = member?.user?.displayAvatarURL?.({ extension: "png", size: 512 }) || "";
+  const source = String(template || "").replace(/\\{user\\}/gi, avatarUrl);
+  return fillEventText(source, guild, channel, member, roleId, extra);
+}
 function buildManualCommunityEmbed(settings, prefix, guild, channel, member, roleId = null, extra = {}) {
   const title = settings[prefix + "EmbedTitle"] || "";
   const description = settings[prefix + "EmbedDescription"] || "";
@@ -3682,7 +3687,7 @@ function buildManualCommunityEmbed(settings, prefix, guild, channel, member, rol
   if (title) embed.setTitle(fill(title).slice(0, 256));
   if (description) embed.setDescription(fill(description).slice(0, 4096));
   if (footer) embed.setFooter({ text: fill(footer).slice(0, 2048) });
-  if (thumbnail) embed.setThumbnail(fill(thumbnail));
+  if (thumbnail) embed.setThumbnail(fillEventThumbnail(thumbnail, guild, channel, member, roleId, extra));
   if (image) embed.setImage(fill(image));
   return embed;
 }
@@ -3694,7 +3699,7 @@ function buildSavedCommunityEmbed(template, guild, channel, member, roleId = nul
   if (template?.title) embed.setTitle(fillEventText(template.title, guild, channel, member, roleId).slice(0, 256));
   if (template?.description) embed.setDescription(fillEventText(template.description, guild, channel, member, roleId).slice(0, 4096));
   if (template?.footer) embed.setFooter({ text: fillEventText(template.footer, guild, channel, member, roleId).slice(0, 2048) });
-  if (template?.thumbnail) embed.setThumbnail(template.thumbnail);
+  if (template?.thumbnail) embed.setThumbnail(fillEventThumbnail(template.thumbnail, guild, channel, member, roleId));
   if (template?.image) embed.setImage(template.image);
   return embed;
 }
