@@ -143,11 +143,14 @@ assert.ok(index.includes('["embed-modal", handleEmbedModalSubmit]'), "Legacy mod
 assert.ok(!index.includes("dashboardEntryCommands"), "Grouped dashboard commands must not be intercepted before their feature handlers.");
 assert.ok(community.includes("DASHBOARD_ROUTED_COMMANDS"), "Grouped configuration commands must keep the dashboard route registry.");
 assert.ok(community.includes("coreStandaloneCommandNames"), "Frequently used commands must remain individually available.");
-assert.ok(community.includes('removedDuplicateCommands = ["setwelcome","setbye","setboost","experience"]'), "The command sync must actively remove the retired duplicate shortcuts.");
-for (const shortcut of ["setwelcome","setbye","setboost","experience"]) {
-  assert.ok(!community.includes('"'+shortcut+'": ["community"') && !community.includes('"'+shortcut+'": ["xp"'), "Duplicate panel route must be removed: " + shortcut);
+assert.ok(community.includes('const retiredCommands = new Set([') && community.includes('if (name && !retiredCommands.has(name)) commandByName.set(name, command);'), "The canonical retired-command filter must block legacy roots even when another module still defines them.");
+assert.ok(community.includes("const removedDuplicateCommands = [") && community.includes('"economy-dashboard"') && community.includes('"counter"') && community.includes('"security-config"'), "Guild sync must explicitly reject old dashboard shortcut names.");
+for (const shortcut of ["setwelcome","setbye","setboost","apply","alliances","automation","security-config","verification","tag-role","interactionrole","automod","counter","counting","autoreact","prefix","economy-dashboard","configure","set"]) {
+  assert.ok(community.includes('"'+shortcut+'"'), "The retired-command registry must include /" + shortcut + ".");
 }
-assert.ok(community.includes('removedDuplicateCommands = ["setwelcome","setbye","setboost","experience"]'), "Discord guild command sync must reject obsolete duplicate shortcuts.");
+assert.ok(community.includes('"dashboard", "security", "experience", "tickets", "server", "tools", "economy"'), "Dashboard entry routing must use category names.");
+assert.ok(community.includes('community: ["panel"]') && community.includes('roles: ["panel"]'), "Community and Roles category commands must open their unified category panels.");
+assert.ok(community.includes('security: ["security", "security_center"]') && community.includes('experience: ["xp", "rankup"]') && community.includes('tickets: ["tickets", "panel"]'), "Security, Experience and Tickets category commands must resolve to their own dashboards.");
 assert.ok(community.includes("async function syncSlashCommandScope"), "Every Discord command scope must be reconciled against the canonical catalogue.");
 assert.ok(community.includes('await rest.delete(route + "/" + command.id)'), "The sync must explicitly delete stale Discord command registrations before publishing.");
 assert.ok(community.includes('syncSlashCommandScope(rest, globalRoute, globalCommands, "el registro global")'), "The global Discord command registry must be cleaned and verified.");
@@ -161,6 +164,19 @@ assert.ok(!community.includes('setName("panel").setDescription("Abre el panel vi
 assert.ok(!community.includes('setName("panel").setDescription("Abre el panel visual para elegir canal, mensajes de entrada y salida, y activar el seguimiento.")'), "Invites must not expose the same editor under configure and panel.");
 assert.ok(!moderation.includes('setName("panel").setDescription("Abre el panel interactivo de herramientas de moderación.")'), "Mod must not duplicate the /security main panel.");
 assert.ok(!serverTools.includes('setName("panel").setDescription("Open the interactive counter dashboard.")') && !serverTools.includes('setName("panel").setDescription("Open the interactive counting dashboard.")'), "Counter and counting must use the main tools dashboard instead of duplicate panels.");
+assert.ok(!moderation.includes('.setName("automod")') && !moderation.includes('setName("automod").setDescription'), "AutoMod must be opened through /security, not a standalone duplicate root.");
+assert.ok(!multiServer.includes('.setName("configure")'), "The former /configure category shortcut must not be registered.");
+assert.ok(multiServer.includes('.setName("panel").setDescription("Abre la categoría Roles del dashboard.")'), "The Roles category keeps its /roles panel entry.");
+const dashboardGroupsStart = community.indexOf("  const groups = {", community.indexOf("function dashboardRowsBase"));
+const dashboardGroupsEnd = community.indexOf('\n  };\n  if (["commands","commands2","commands3"].includes(category)', dashboardGroupsStart);
+assert.ok(dashboardGroupsStart >= 0 && dashboardGroupsEnd > dashboardGroupsStart, "Dashboard command groups must be detectable.");
+const dashboardGroups = community.slice(dashboardGroupsStart, dashboardGroupsEnd);
+for (const shortcut of ["apply","alliances","security-config","verification","tag-role","interactionrole","automod","counter","counting","autoreact","automation","economy-dashboard","prefix","set"]) {
+  assert.ok(!dashboardGroups.includes('["'+shortcut+'",'), "Dashboard command menus must not show retired /" + shortcut + ".");
+}
+for (const category of ["community","security","roles","experience","tickets","server","tools","economy"]) {
+  assert.ok(dashboardGroups.includes('["'+category+'",'), "Dashboard command menus must show /" + category + " as a category entry.");
+}
 assert.ok(index.includes("isDashboardEntryCommand(interaction)"), "Dashboard panel shortcuts must be routed before feature action handlers.");
 assert.ok(!index.includes("!isDashboardEntryCommand(interaction) && interaction.commandName !== \"embed\""), "Per-server command toggles must also apply to standalone panel commands.");
 assert.ok(community.includes("function findSlashOptionOrderIssues(commands)"), "Slash schemas must be validated before any Discord sync request.");
