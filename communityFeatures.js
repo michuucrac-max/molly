@@ -2834,7 +2834,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
     security: [["security_center","Acciones administrativas y seguridad"]],
     tools: [["autoreact","Autorreacciones"],["placeholders","Placeholders"],["upload-file","/upload-file"],["voice","/voice"]],
     commands: [
-      ["community","/community"],["setwelcome","/setwelcome"],["setbye","/setbye"],["setboost","/setboost"],
+      ["community","/community"],
       ["apply","/apply"],["giveaway","/giveaway"],["invites","/invites"],["alliances","/alliances"],["automessage","/automessage"],
       ["security","/security"],["security-config","/security-config"],["automod","/automod"],["verification","/verification"],
       ["mod","/mod"],["report","/report"],["purge","/purge"],["roles","/roles"],["interactionrole","/interactionrole"],
@@ -3249,22 +3249,15 @@ function dashboardRows(guildId=null,category="general",target="welcome"){
 
 
 export const standaloneSettingSlashCommands = [
-  ["afk-embed","Editar el embed que Molly publica cuando un miembro activa AFK."],
-  ["setwelcome","Abre los ajustes de bienvenida de este servidor."],
-  ["setbye","Abre los ajustes de despedida de este servidor."],
-  ["setboost","Abre los ajustes de anuncios de boost de este servidor."]
-].map(([name,description]) => new SlashCommandBuilder()
-  .setName(name)
-  .setDescription(description)
-  .setDefaultMemberPermissions(name === "afk-embed" ? null : PermissionFlagsBits.ManageGuild)
-  .toJSON()).concat([
-    new SlashCommandBuilder().setName("invites").setDescription("Configura el seguimiento y consulta las estadísticas de invitaciones.")
-      .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-      .addSubcommand(s => s.setName("panel").setDescription("Abre el panel de seguimiento de invitaciones."))
-      .addSubcommand(s => s.setName("configure").setDescription("Configura el canal y el mensaje de invitación."))
-      .addSubcommand(s => s.setName("status").setDescription("Consulta las estadísticas acumuladas de invitaciones."))
-      .toJSON()
-  ]);
+  new SlashCommandBuilder()
+    .setName("afk-embed")
+    .setDescription("Editar el embed que Molly publica cuando un miembro activa AFK.")
+    .toJSON(),
+  new SlashCommandBuilder().setName("invites").setDescription("Consulta las estadísticas acumuladas de invitaciones.")
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addSubcommand(s => s.setName("status").setDescription("Consulta las entradas, salidas y estadísticas atribuidas a cada invitación."))
+    .toJSON()
+];
 
 
 export const automationSlashCommands = [
@@ -3289,22 +3282,15 @@ const DASHBOARD_ROUTED_COMMANDS = new Set([
 // Identifica entradas de paneles que deben resolverse antes de handlers de acciones.
 // Los subcomandos de ejecución (ban, enable, create, start, etc.) siguen su flujo propio.
 const DASHBOARD_ENTRY_COMMANDS = new Set([
-  "dashboard", "set", "security", "experience", "server", "tools",
-  "economy-dashboard", "apply", "alliances", "interactionrole",
-  "setwelcome", "setbye", "setboost"
+  "dashboard", "set", "security", "server", "tools",
+  "economy-dashboard", "apply", "alliances", "interactionrole"
 ]);
 const DASHBOARD_ENTRY_SUBCOMMANDS = Object.freeze({
   community: ["panel"],
-  giveaway: ["panel"],
   rankup: ["panel"],
-  mod: ["panel"],
-  automation: ["panel", "revival", "bump"],
-  invites: ["panel", "configure"],
+  automation: ["revival", "bump"],
   verification: ["panel"],
   automod: ["panel"],
-  autoreact: ["panel"],
-  counter: ["panel"],
-  counting: ["panel"],
   roles: ["setup"]
 });
 export function isDashboardEntryCommand(interaction) {
@@ -3358,7 +3344,7 @@ export async function registerDashboard(client) {
     // Accesos directos de uso frecuente: no deben convertirse en subcomandos de /configure ni retirarse del catálogo.
     // TTS se publica por separado como comando global desde ttsSlashCommands.
     const coreStandaloneCommandNames = new Set(CORE_STANDALONE_COMMAND_NAMES);
-    const retiredCommands = new Set(["configure","market","prefix","automessage","counter","counting","configurar","setgoodbye","recordatorio","imageurl","tagrole","community-setup","serverstatus","community-test","role","alliances","roles","bag","openbox","crime","economy","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","alliance","automation","security","experience","server","tools","economy-dashboard","security-config","tag-role","interactionrole","tickets","automod","purge","purgeall","set","panel","help","ping","profile","profile-customize","placeholders","upload-file","invite","social","balance","inventory","wordgame","mine","archery","fish","gather","shop","buy","sell","daily","coin-leaderboard","bank","craft","missions","collection","use","upgrade","boost","work","prank","courier","vault","museum","interactions","wedding","roll","hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep","tts","afk-embed","bump-reminder"]);
+    const retiredCommands = new Set(["configure","market","prefix","automessage","counter","counting","configurar","setgoodbye","recordatorio","imageurl","tagrole","community-setup","serverstatus","community-test","role","alliances","roles","bag","openbox","crime","economy","economy-top","updates","subscribe","unsubscribe","update-subscribe","update-unsubscribe","alliance","automation","security","experience","server","tools","economy-dashboard","security-config","tag-role","interactionrole","tickets","automod","purge","purgeall","set","panel","help","ping","profile","profile-customize","placeholders","upload-file","invite","social","balance","inventory","wordgame","mine","archery","fish","gather","shop","buy","sell","daily","coin-leaderboard","bank","craft","missions","collection","use","upgrade","boost","work","prank","courier","vault","museum","interactions","wedding","roll","hug","kiss","pat","cuddle","slap","handhold","bite","poke","wave","dance","blush","cry","smile","bonk","cheer","laugh","wink","nom","love","boop","comfort","celebrate","salute","welcome","thank","highfive","spin","carry","feed","shrug","facepalm","stare","handshake","fistbump","nuzzle","pout","nod","clap","happy","confused","scared","sleep","tts","setwelcome","setbye","setboost","experience","afk-embed","bump-reminder"]);
     // Los módulos funcionales se agregan después del catálogo histórico y, por tanto,
     // su definición es la canónica cuando un nombre aparece más de una vez.
     const commandByName = new Map();
@@ -3373,7 +3359,7 @@ export async function registerDashboard(client) {
       const name = String(command?.name || "").toLowerCase();
       if (name) commandByName.set(name, command);
     }
-    // /community queda reservado para probar eventos; los formularios viven en /apply.
+    // /community ofrece el panel único de Comunidad y las pruebas; /apply sigue siendo el acceso directo a formularios.
     const communityCommand = commandByName.get("community");
     if (communityCommand) {
       commandByName.set("community", {
@@ -3496,12 +3482,12 @@ export async function registerDashboard(client) {
       if (Array.isArray(publishedEmbedCommand.options) && publishedEmbedCommand.options.length > 0) {
         throw new Error("Discord conserva una definición antigua de /embed con opciones. Se esperaba un comando sin ID ni canal en el servidor " + guildId + ".");
       }
-      const requiredCommunityShortcuts = ["setwelcome", "setbye", "setboost"];
-      const missingCommunityShortcuts = requiredCommunityShortcuts.filter(name =>
-        !publishedGuild.some(command => String(command.name).toLowerCase() === name)
+      const removedDuplicateCommands = ["setwelcome","setbye","setboost","experience"];
+      const stillPublishedDuplicates = removedDuplicateCommands.filter(name =>
+        publishedGuild.some(command => String(command.name).toLowerCase() === name)
       );
-      if (missingCommunityShortcuts.length) {
-        throw new Error("Faltan accesos directos de Comunidad en el servidor " + guildId + ": " + missingCommunityShortcuts.join(", "));
+      if (stillPublishedDuplicates.length) {
+        throw new Error("Discord todavía publica atajos duplicados que deben retirarse en el servidor " + guildId + ": " + stillPublishedDuplicates.join(", "));
       }
       const expectedGuildNames = new Set(guildCommands.map(command => command.name));
       const publishedGuildNames = new Set(publishedGuild.map(command => command.name));
@@ -4889,10 +4875,6 @@ export async function handleDashboardInteraction(interaction) {
     const subcommand = interaction.options.getSubcommand(false);
     const groupedRoutes = {
       "security": ["security", "security_center"],
-      "setwelcome": ["community", "welcome"],
-      "setbye": ["community", "goodbye"],
-      "setboost": ["community", "boost"],
-      "experience": ["xp", "rankup"],
       "server": ["server", "welcome"],
       "tools": ["tools", "welcome"],
       "economy-dashboard": ["economy", "welcome"],
@@ -4901,19 +4883,13 @@ export async function handleDashboardInteraction(interaction) {
       "automod": ["security", "automod_dashboard"]
     };
     let route = groupedRoutes[commandName] || null;
-    if (commandName === "mod" && subcommand === "panel") route = ["security", "security_center"];
     if (commandName === "rankup" && subcommand === "panel") route = ["xp", "rankup"];
     if (commandName === "automation") {
-      if (subcommand === "panel" || subcommand === "revival") route = ["general", "revival"];
+      if (subcommand === "revival") route = ["general", "revival"];
       if (subcommand === "bump") route = ["server", "bump"];
     }
-    if (commandName === "invites" && ["panel", "configure"].includes(subcommand)) route = ["community", "invites"];
     if (commandName === "verification" && subcommand === "panel") route = ["security", "captcha_dashboard"];
-    if (commandName === "autoreact" && subcommand === "panel") route = ["tools", "welcome"];
     if (commandName === "community" && subcommand === "panel") route = ["community", "welcome"];
-    if (commandName === "giveaway" && subcommand === "panel") route = ["community", "giveaway"];
-    if (commandName === "counter" && subcommand === "panel") route = ["tools", "welcome"];
-    if (commandName === "counting" && subcommand === "panel") route = ["tools", "welcome"];
     if (route) {
       if (!interaction.guild) {
         await interaction.reply({ content: "Este panel solo está disponible dentro de un servidor.", ephemeral: true });
