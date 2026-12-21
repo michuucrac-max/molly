@@ -326,7 +326,6 @@ export function getWebVerificationSettings(guildId) {
   const styles = ["code", "math", "buttons", "web_wait", "web_sequence"];
   const challengeStyle = styles.includes(v.challengeStyle) ? v.challengeStyle : "code";
   const panelColor = String(v.verificationPanelColor || "E8A8D8").replace(/^#/, "");
-  const messageSettings = { ...v, challengeStyle };
   return {
     enabled: v.enabled === true,
     channelId: v.channelId || "",
