@@ -2632,61 +2632,70 @@ export async function createDashboardHoneypotEmbed(interaction) {
 }
 
 export async function createDashboardSavedEmbed(interaction, prefix = null) {
-  const guildId = interaction.guild.id;
-  const isRankupPrefix = prefix === "rankup" || /^rankupLevel_\d{1,5}$/.test(String(prefix || ""));
-  if (!["welcome", "welcomeDm", "goodbye", "goodbyeDm", "boost"].includes(prefix) && !isRankupPrefix) {
+  const guildId = interaction.guild?.id;
+  const isRankupPrefix = prefix === "rankup" || /^rankupLevel_\\d{1,5}$/.test(String(prefix || ""));
+  if (!guildId || (!["welcome", "welcomeDm", "goodbye", "goodbyeDm", "boost"].includes(prefix) && !isRankupPrefix)) {
     await interaction.reply({ content: "Selecciona un evento válido para editar su embed.", ephemeral: true }).catch(() => {});
     return null;
   }
+  if (!isAdmin(interaction.member)) {
+    await interaction.reply({ content: "Necesitas el permiso Administrar servidor para editar estos embeds.", ephemeral: true }).catch(() => {});
+    return null;
+  }
   await interaction.deferUpdate().catch(() => {});
-  const levelMatch = String(prefix).match(/^rankupLevel_(\d+)$/);
-  const names = { welcome: "bienvenida", welcomeDm: "bienvenida privada", goodbye: "despedida", goodbyeDm: "despedida privada", boost: "boost", rankup: "subida de nivel general" };
-  const eventName = levelMatch ? "subida al nivel " + levelMatch[1] : names[prefix];
-  const fields = [
-    { key: "title", prompt: "Título: escribe el título del embed. Escribe limpiar para dejarlo vacío.", max: 256 },
-    { key: "description", prompt: "Descripción: escribe el contenido del embed. Escribe limpiar para dejarlo vacío.", max: 3500 },
-    { key: "color", prompt: "Color: escribe un hexadecimal de seis caracteres (por ejemplo #E8A8D8) o limpiar para usar el color predeterminado.", max: 7 },
-    { key: "author", prompt: "Autor: escribe el nombre del autor o limpiar para omitirlo.", max: 256 },
-    { key: "authorIcon", prompt: "Icono del autor: pega una URL HTTPS o escribe limpiar para quitarlo.", max: 500 },
-    { key: "footer", prompt: "Pie: escribe el texto del pie o limpiar para omitirlo.", max: 1900 },
-    { key: "thumbnail", prompt: "Miniatura: pega una URL HTTPS o escribe limpiar para quitarla.", max: 500 },
-    { key: "image", prompt: "Imagen principal: pega una URL HTTPS o escribe limpiar para quitarla.", max: 500 }
-  ];
-  const values = {};
-  for (const field of fields) {
-    const value = await collectDashboardText(interaction, field.prompt, field.max);
-    if (value === null) {
-      await interaction.editReply({ embeds: eventEditorEmbed(guildId, prefix), components: eventEditorRows(guildId, prefix) }).catch(() => {});
-      return null;
-    }
-    values[field.key] = value;
+  await interaction.editReply({ embeds: eventEditorEmbed(guildId, prefix), components: eventEditorRows(guildId, prefix) }).catch(() => {});
+  return true;
+}
+
+async function editDashboardEventEmbedField(interaction, prefix, fieldKey) {
+  const guildId = interaction.guild?.id;
+  const isRankupPrefix = prefix === "rankup" || /^rankupLevel_\\d{1,5}$/.test(String(prefix || ""));
+  const validPrefixes = ["welcome", "welcomeDm", "goodbye", "goodbyeDm", "boost"];
+  const fields = {
+    title: { label: "Título", prompt: "Escribe el nuevo título del embed. Escribe limpiar para quitarlo.", max: 256 },
+    description: { label: "Descripción", prompt: "Escribe la nueva descripción del embed. Escribe limpiar para quitarla.", max: 4096 },
+    color: { label: "Color", prompt: "Escribe un hexadecimal de seis caracteres (por ejemplo #E8A8D8) o limpiar para volver al color predeterminado.", max: 7 },
+    author: { label: "Autor", prompt: "Escribe el nombre del autor o limpiar para quitarlo.", max: 256 },
+    authorIcon: { label: "Icono del autor", prompt: "Pega una URL HTTPS para el icono del autor o escribe limpiar para quitarlo.", max: 500 },
+    footer: { label: "Pie", prompt: "Escribe el texto del pie o limpiar para quitarlo.", max: 2048 },
+    thumbnail: { label: "Miniatura", prompt: "Pega una URL HTTPS para la miniatura o escribe limpiar para quitarla.", max: 500 },
+    image: { label: "Imagen principal", prompt: "Pega una URL HTTPS para la imagen principal o escribe limpiar para quitarla.", max: 500 }
+  };
+  if (!guildId || (!validPrefixes.includes(prefix) && !isRankupPrefix) || !fields[fieldKey]) {
+    await interaction.reply({ content: "El evento o campo seleccionado no es válido.", ephemeral: true }).catch(() => {});
+    return true;
   }
-  if (!["title", "description", "author", "footer", "image", "thumbnail"].some(key => values[key].trim())) {
-    await interaction.followUp({ content: "El embed necesita al menos un título, una descripción, autor, pie o imagen.", ephemeral: true }).catch(() => {});
-    return null;
+  if (!isAdmin(interaction.member)) {
+    await interaction.reply({ content: "Necesitas el permiso Administrar servidor para editar estos embeds.", ephemeral: true }).catch(() => {});
+    return true;
   }
-  const color = String(values.color || "").replace(/^#/, "") || "E8A8D8";
-  if (!/^[0-9a-f]{6}$/i.test(color)) {
-    await interaction.followUp({ content: "El color debe tener seis caracteres hexadecimales, por ejemplo #E8A8D8.", ephemeral: true }).catch(() => {});
-    return null;
+  await interaction.deferUpdate().catch(() => {});
+  const field = fields[fieldKey];
+  const value = await collectDashboardText(interaction, field.prompt, field.max);
+  if (value === null) {
+    await interaction.editReply({ embeds: eventEditorEmbed(guildId, prefix), components: eventEditorRows(guildId, prefix) }).catch(() => {});
+    return true;
   }
-  for (const key of ["authorIcon", "thumbnail", "image"]) {
-    const value = values[key].trim();
-    if (value && !/^https:\/\//i.test(value)) {
-      await interaction.followUp({ content: "El icono y las imágenes deben usar URL HTTPS válidas. No se guardaron los cambios.", ephemeral: true }).catch(() => {});
-      return null;
-    }
+  const normalized = String(value).trim();
+  if (fieldKey === "color" && normalized && !/^#?[0-9a-f]{6}$/i.test(normalized)) {
+    await interaction.followUp({ content: "El color debe tener seis caracteres hexadecimales, por ejemplo #E8A8D8. No se modificó ningún campo.", ephemeral: true }).catch(() => {});
+    await interaction.editReply({ embeds: eventEditorEmbed(guildId, prefix), components: eventEditorRows(guildId, prefix) }).catch(() => {});
+    return true;
+  }
+  if (["authorIcon", "thumbnail", "image"].includes(fieldKey) && normalized && !/^https:\\/\\//i.test(normalized)) {
+    await interaction.followUp({ content: "La URL debe comenzar con HTTPS. No se modificó ningún campo.", ephemeral: true }).catch(() => {});
+    await interaction.editReply({ embeds: eventEditorEmbed(guildId, prefix), components: eventEditorRows(guildId, prefix) }).catch(() => {});
+    return true;
   }
   const settings = guildSettings("guildEvents", guildId);
-  for (const key of ["title", "description", "color", "author", "authorIcon", "footer", "thumbnail", "image"]) {
-    settings[prefix + "Embed" + key[0].toUpperCase() + key.slice(1)] = values[key];
-  }
-  delete settings[prefix + "EmbedTemplateId"];
+  const storageKey = prefix + "Embed" + fieldKey[0].toUpperCase() + fieldKey.slice(1);
+  settings[storageKey] = fieldKey === "color" ? normalized.replace(/^#/, "").toUpperCase() : normalized;
   saveConfig();
   await flushCommunityStorage();
   await interaction.editReply({ embeds: eventEditorEmbed(guildId, prefix), components: eventEditorRows(guildId, prefix) }).catch(() => {});
-  await interaction.followUp({ content: "Embed de " + eventName + " actualizado. Esta plantilla solo afecta a ese evento o nivel.", ephemeral: true }).catch(() => {});
-  return values;
+  const eventNames = { welcome: "bienvenida", welcomeDm: "bienvenida privada", goodbye: "despedida", goodbyeDm: "despedida privada", boost: "boost", rankup: "subida de nivel" };
+  await interaction.followUp({ content: "Campo **" + field.label + "** actualizado en el embed de " + (eventNames[prefix] || "nivel") + ". Los demás campos permanecen intactos.", ephemeral: true }).catch(() => {});
+  return true;
 }
 function eventFieldDefinitions(prefix) {
   const base = prefix === "welcomeDm" ? "welcomeDm" : prefix;
@@ -2760,6 +2769,23 @@ function eventEditorRows(guildId, prefix) {
     rows.push(new ActionRowBuilder().addComponents(new ButtonBuilder()
       .setCustomId("molly_dash_event_editor_role_clear:boost").setLabel("Quitar rol de boost").setStyle(ButtonStyle.Secondary)));
   }
+  if (prefix !== "invites") {
+    rows.push(new ActionRowBuilder().addComponents(
+      new StringSelectMenuBuilder()
+        .setCustomId("molly_dash_event_embed_field:" + prefix)
+        .setPlaceholder("Selecciona qué parte del embed quieres editar")
+        .addOptions([
+          { label: "Título", value: "title", description: "Editar únicamente el título" },
+          { label: "Descripción", value: "description", description: "Editar únicamente la descripción" },
+          { label: "Color", value: "color", description: "Cambiar el color del embed" },
+          { label: "Autor", value: "author", description: "Editar el nombre del autor" },
+          { label: "Icono del autor", value: "authorIcon", description: "Cambiar o quitar el icono" },
+          { label: "Pie", value: "footer", description: "Editar el texto del pie" },
+          { label: "Miniatura", value: "thumbnail", description: "Cambiar o quitar la miniatura" },
+          { label: "Imagen principal", value: "image", description: "Cambiar o quitar la imagen principal" }
+        ])
+    ));
+  }
   if (prefix === "invites") {
     const enabled = guildSettings("guildEvents", String(guildId)).invitesEnabled === true;
     rows.push(new ActionRowBuilder().addComponents(
@@ -2777,7 +2803,7 @@ function eventEditorRows(guildId, prefix) {
   } else {
     rows.push(new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("molly_dash_event_edit:" + prefix + ":message").setLabel("Editar mensaje").setStyle(ButtonStyle.Secondary),
-      new ButtonBuilder().setCustomId("molly_dashboard_open_event_embed:" + prefix).setLabel("Crear / editar embed").setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId("molly_dashboard_open_event_embed:" + prefix).setLabel("Editar embed").setStyle(ButtonStyle.Primary),
       new ButtonBuilder().setCustomId("molly_dash_event_back:" + prefix).setLabel("Volver a Comunidad").setStyle(ButtonStyle.Secondary)
     ));
   }
@@ -5833,6 +5859,12 @@ export async function handleDashboardInteraction(interaction) {
     return true;
   }
 
+  if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_event_embed_field:")) {
+    const prefix = interaction.customId.split(":")[1];
+    const fieldKey = interaction.values?.[0];
+    await editDashboardEventEmbedField(interaction, prefix, fieldKey);
+    return true;
+  }
   if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_event_template:")) {
     const prefix=interaction.customId.split(":")[1],value=interaction.values[0];
     if(!["welcome","welcomeDm","goodbye","goodbyeDm","boost"].includes(prefix)){await interaction.reply({content:"Evento no válido.",ephemeral:true});return true;}
