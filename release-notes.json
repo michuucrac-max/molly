@@ -1,13 +1,17 @@
 {
+  "0.44.29": {
+    "title": "Cumpleaños, plantillas de embed por nivel y textos renovados",
+    "description": "• /birthday permite registrar la fecha completa por privado, configurar un canal y una zona horaria por servidor y personalizar el embed de felicitación.\\n• La edad y el año de nacimiento se ocultan por defecto y solo aparecen cuando la persona los autoriza expresamente.\\n• El sistema de niveles admite un embed general y una plantilla independiente para cada nivel concreto; las plantillas de bienvenida y XP permanecen separadas.\\n• Los editores de eventos incorporan icono del autor, miniatura e imagen, además de título, descripción, color, autor y pie.\\n• Se amplían los placeholders, la documentación y las escenas de trabajos y actividades. La acción de cabeza se muestra como Pat."
+  },
   "0.44.28": {
     "title": "Prefijo molly para todos los comandos de texto existentes",
     "description": "• Todos los comandos que ya tienen controlador de prefijo aceptan también la forma molly <comando> y la mención directa a Molly.\\n• Economía y razas comparten el mismo enrutamiento con el prefijo personalizado, el alias molly y las menciones.\\n• TTS reconoce estas formas como comandos y evita leerlas en voz alta.\\n• El prefijo configurable por servidor se conserva y sigue funcionando."
   },
-"0.44.27": {
+  "0.44.27": {
     "title": "Hallazgos aleatorios de esencia en trabajos y actividades",
     "description": "• Los turnos laborales y las actividades completadas pueden otorgar esencia con una probabilidad baja del 8%.\\n• Cada hallazgo concede aleatoriamente entre 1 y 3 puntos de esencia.\\n• La recompensa se guarda en el perfil racial existente y no modifica los giros, las razas ni sus bonificaciones."
   },
-"0.44.22": {
+  "0.44.22": {
     "title": "Biblioteca de embeds: paginación e importación histórica corregidas",
     "description": "• Los botones Anterior y Siguiente tienen identificadores independientes incluso cuando la biblioteca solo contiene una página; el panel ya no es rechazado por Discord.\\n• Se corrige el filtro de IDs de servidores que impedía iniciar la recuperación histórica y descartaba todos los servidores en caché.\\n• La migración vuelve a ejecutarse en segundo plano tras cargar PostgreSQL y conserva las escrituras agrupadas y los filtros de avisos automáticos.\\n• Se añaden validaciones para detectar ambas regresiones."
   },
