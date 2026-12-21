@@ -66,6 +66,14 @@ const ACTION_DEFINITIONS = {
  sleep:["Dormir",["sleep","sleeps","dormir","siesta"]]
 };
 
+const WEDDING_GIF_CATEGORIES = {
+ wedding_propose:["Propuesta de boda",["wedding_propose","wedding propose","propuesta de boda","proponer boda","propose wedding"]],
+ wedding_accept:["Boda aceptada",["wedding_accept","wedding accept","boda aceptada","aceptar boda","accept wedding"]],
+ wedding_decline:["Propuesta rechazada",["wedding_decline","wedding decline","propuesta rechazada","rechazar boda","decline wedding"]],
+ wedding_status:["Estado de pareja",["wedding_status","wedding status","estado de pareja","pareja casada","marriage status"]]
+};
+const GIF_LIBRARY_DEFINITIONS = { ...ACTION_DEFINITIONS, ...WEDDING_GIF_CATEGORIES };
+
 const ACTION_VERBS = {
  hug:"abraza a", kiss:"le da un beso a", pat:"le da una caricia en la cabeza a", cuddle:"se acurruca con",
  slap:"le da una bofetada de broma a", handhold:"toma de la mano a", bite:"le da un mordisquito a",
@@ -78,7 +86,7 @@ const ACTION_VERBS = {
  nuzzle:"roza la nariz con", pout:"hace un puchero junto a", nod:"asiente a", clap:"aplaude con",
  happy:"está feliz", confused:"está confundido", scared:"está asustado", sleep:"se va a dormir"
 };
-for (const [key,[label]] of Object.entries(ACTION_DEFINITIONS)) {
+for (const [key,[label]] of Object.entries(GIF_LIBRARY_DEFINITIONS)) {
  const entry=catalog.actions[key] ||= {label,links:[]};
  entry.label = label;
  entry.links=Array.isArray(entry.links)?entry.links:[];
@@ -94,11 +102,15 @@ for (const [key,[label]] of Object.entries(ACTION_DEFINITIONS)) {
  const oldBoop=catalog.actions.boop;
  if(oldBoop&&Array.isArray(oldBoop.links))poke.links=[...new Set([...poke.links,...oldBoop.links])];
  delete catalog.actions.boop;
+  const proposal=catalog.actions.wedding_propose ||= {label:"Propuesta de boda",links:[]};
+  const oldWedding=catalog.actions.wedding;
+  if(oldWedding&&Array.isArray(oldWedding.links))proposal.links=[...new Set([...proposal.links,...oldWedding.links])];
+  delete catalog.actions.wedding;
 }
 // La lista de acciones debe salir de las definiciones, no del catálogo cargado al arrancar.
 // El catálogo persistente se carga después de iniciar PostgreSQL; calcularla antes dejaba []
 // cuando el archivo local estaba vacío y por eso nunca se reconocían los nombres al guardar GIF.
-const actionNames=Object.keys(ACTION_DEFINITIONS);
+const actionNames=Object.keys(GIF_LIBRARY_DEFINITIONS);
 export async function initializeInteractionLibrary(){
  const local=read(CATALOG,{});
  const stored=isDatabaseReady()?await getStoredJson("interaction-links.json",null).catch(()=>null):null;
@@ -121,8 +133,12 @@ export async function initializeInteractionLibrary(){
  const oldBoop=catalog.actions.boop;
  if(oldBoop&&Array.isArray(oldBoop.links))poke.links=[...new Set([...poke.links,...oldBoop.links])];
  delete catalog.actions.boop;
+  const proposal=catalog.actions.wedding_propose ||= {label:"Propuesta de boda",links:[]};
+  const oldWedding=catalog.actions.wedding;
+  if(oldWedding&&Array.isArray(oldWedding.links))proposal.links=[...new Set([...proposal.links,...oldWedding.links])];
+  delete catalog.actions.wedding;
 }
- for(const [key,[label]] of Object.entries(ACTION_DEFINITIONS)){
+ for(const [key,[label]] of Object.entries(GIF_LIBRARY_DEFINITIONS)){
   const entry=catalog.actions[key]||{};
   const localLinks=Array.isArray(local.actions?.[key]?.links)?local.actions[key].links:[];
   const remoteLinks=Array.isArray(remote.actions?.[key]?.links)?remote.actions[key].links:[];
@@ -188,8 +204,8 @@ async function ingestInteractionLibraryMessage(message,{confirm=false}={}){
   if(confirm)await message.reply("Primero escribe el nombre de una categoría, por ejemplo **hug**, **kiss** o **pat**. Después envía sus GIF.").catch(()=>{});
   return {handled:true,added:0};
  }
- const entry=catalog.actions[action]||{label:ACTION_DEFINITIONS[action]?.[0]||action,links:[]};
- entry.label=ACTION_DEFINITIONS[action]?.[0]||entry.label||action;
+ const entry=catalog.actions[action]||{label:GIF_LIBRARY_DEFINITIONS[action]?.[0]||action,links:[]};
+ entry.label=GIF_LIBRARY_DEFINITIONS[action]?.[0]||entry.label||action;
  entry.links=Array.isArray(entry.links)?entry.links:[];
  const known=new Set(entry.links.map(value=>{try{const u=new URL(String(value));return u.origin+u.pathname;}catch{return String(value).split("?")[0];}}));
  let added=0;
@@ -208,21 +224,51 @@ async function ingestInteractionLibraryMessage(message,{confirm=false}={}){
   : "ℹ️ Ese GIF ya estaba guardado en **"+(entry.label||action)+"**; no creé un duplicado.").catch(()=>{});
  return {handled:true,added};
 }
+function buildInteractionCatalogPages(){
+ const sections=[];
+ for(const [key,[fallbackLabel]] of Object.entries(GIF_LIBRARY_DEFINITIONS)){
+  const label=catalog.actions?.[key]?.label||fallbackLabel||key;
+  const links=(catalog.actions?.[key]?.links||[]).filter(validUrl);
+  if(!links.length){sections.push("**"+label+"** · 0 GIF\n_Sin animaciones registradas._");continue;}
+  let chunk="",part=1;
+  for(let index=0;index<links.length;index++){
+   const link="["+(index+1)+"]("+links[index]+")";
+   const next=(chunk?chunk+" · ":"")+link;
+   if(next.length>850&&chunk){
+    sections.push("**"+label+"** · "+links.length+" GIF"+(part>1?" · continuación "+part:"")+"\n"+chunk);
+    part++;chunk=link;
+   }else chunk=next;
+  }
+  if(chunk)sections.push("**"+label+"** · "+links.length+" GIF"+(part>1?" · continuación "+part:"")+"\n"+chunk);
+ }
+ const pages=[];let description="";
+ for(const section of sections){
+  const candidate=description?(description+"\n\n"+section):section;
+  if(candidate.length>3700&&description){pages.push(description);description=section;}
+  else description=candidate;
+ }
+ if(description)pages.push(description);
+ return pages.length?pages:["No hay categorías de interacción registradas."];
+}
+function buildInteractionCatalogEmbed(page,pages){
+ return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Biblioteca GIF · Interacciones")
+  .setDescription(pages[page]||pages[0])
+  .setFooter({text:"Catálogo de GIF · Página "+(page+1)+" de "+pages.length+" · Enlaces a las animaciones guardadas"});
+}
+function interactionCatalogRows(ownerId,page,total){
+ return [new ActionRowBuilder().addComponents(
+  new ButtonBuilder().setCustomId("molly_interactions_catalog:prev:"+ownerId+":"+page).setLabel("Anterior").setStyle(ButtonStyle.Secondary).setDisabled(page<=0),
+  new ButtonBuilder().setCustomId("molly_interactions_catalog:next:"+ownerId+":"+page).setLabel("Siguiente").setStyle(ButtonStyle.Primary).setDisabled(page>=total-1),
+  new ButtonBuilder().setCustomId("molly_interactions_catalog:close:"+ownerId+":"+page).setLabel("Cerrar").setStyle(ButtonStyle.Secondary)
+ )];
+}
 export async function handleInteractionCatalogText(message){
  if(!message||message.author?.bot||message.channelId!==INTERACTION_LIBRARY_CHANNEL_ID)return false;
- if(String(message.content||"").trim().toLowerCase()!=="view interactions")return false;
- const rows=Object.entries(ACTION_DEFINITIONS).map(([key,[label]])=>{
-  const links=(catalog.actions?.[key]?.links||[]).filter(validUrl);
-  return {label,count:links.length};
- });
- const total=rows.reduce((sum,row)=>sum+row.count,0);
- const listing=rows.map(row=>"**"+row.label+"** — "+row.count+" GIF").join("\n");
- const embed=new EmbedBuilder().setColor(0xE8A8D8)
-  .setTitle("Biblioteca GIF · Interacciones")
-  .setDescription(listing||"No hay interacciones configuradas.")
-  .addFields({name:"Interacciones",value:String(rows.length),inline:true},{name:"GIF registrados",value:String(total),inline:true})
-  .setFooter({text:"Molly · Catálogo de este canal"});
- await message.reply({embeds:[embed],components:[interactionCloseRow(message.author.id)],allowedMentions:{repliedUser:false}}).catch(error=>console.warn("[MOLLY][GIF] No se pudo mostrar el catálogo:",error.message));
+ const query=String(message.content||"").trim().toLocaleLowerCase("es");
+ if(!["interactions","view interactions","ver interacciones"].includes(query))return false;
+ const pages=buildInteractionCatalogPages();
+ await message.reply({embeds:[buildInteractionCatalogEmbed(0,pages)],components:interactionCatalogRows(message.author.id,0,pages.length),allowedMentions:{repliedUser:false}})
+  .catch(error=>console.warn("[MOLLY][GIF] No se pudo mostrar el catálogo:",error.message));
  return true;
 }
 export async function handleInteractionLibraryMessage(message){
@@ -360,7 +406,7 @@ function interactionCloseRow(ownerId){
   new ButtonBuilder().setCustomId("molly_interactions_close:"+ownerId).setLabel("Cerrar").setStyle(ButtonStyle.Secondary)
  );
 }
-const actionAliases=Object.fromEntries(Object.entries(ACTION_DEFINITIONS).map(([key,[,aliases]])=>[key,[...aliases]]));
+const actionAliases=Object.fromEntries(Object.entries(GIF_LIBRARY_DEFINITIONS).map(([key,[,aliases]])=>[key,[...aliases]]));
 const SPANISH_ACTION_COMMANDS = {
  hug:"abrazar",kiss:"besar",pat:"acariciar",cuddle:"acurrucar",slap:"bofetada",handhold:"tomar-mano",
  bite:"morder",poke:"tocar",hello:"saludar",dance:"bailar",blush:"sonrojarse",cry:"llorar",
