@@ -1,7 +1,7 @@
 {
   "0.44.34": {
     "title": "Comandos de dashboard organizados por categorías",
-    "description": "• Se recuperan los comandos de categoría como entradas del dashboard: /community panel, /security, /roles panel, /experience, /tickets, /server, /tools y /economy.\\n• Se retira /configure y se eliminan del catálogo los antiguos accesos duplicados a formularios, alianzas, CAPTCHA, AutoMod, contadores, autorreacciones y ajustes individuales.\\n• La lista de comandos independientes ya no puede anular el registro de comandos retirados. Cada registro global y de servidor se compara con el catálogo canónico, se limpia y se verifica después de sincronizar.\\n• La ayuda interactiva, el README y el manual web se actualizan para documentar únicamente los accesos vigentes."
+    "description": "• Se recuperan los comandos de categoría como entradas del dashboard: /community panel, /security, /roles panel, /experience, /tickets, /server, /tools y /economy.\n• Se retira /configure y se eliminan del catálogo los antiguos accesos duplicados a formularios, alianzas, CAPTCHA, AutoMod, contadores, autorreacciones y ajustes individuales.\n• La lista de comandos independientes ya no puede anular el registro de comandos retirados. Cada registro global y de servidor se compara con el catálogo canónico, se limpia y se verifica después de sincronizar.\n• La ayuda interactiva, el README y el manual web se actualizan para documentar únicamente los accesos vigentes."
   },
   "0.44.33": {
     "title": "Limpieza completa de comandos Slash obsoletos",
