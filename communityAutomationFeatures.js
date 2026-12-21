@@ -22,15 +22,15 @@ function clean(value,max=1800){return String(value||"").trim().slice(0,max);}
 function normalize(value){return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("es").trim();}
 
 export const communityAutomationSlashCommands=[
- new SlashCommandBuilder().setName("automessage").setDescription("Configure automatic replies by channel.").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-  .addSubcommand(s=>s.setName("add").setDescription("Create a phrase-based reply.").addChannelOption(o=>o.setName("channel").setDescription("Channel where the phrase will be detected.").addChannelTypes(0).setRequired(true)).addStringOption(o=>o.setName("phrase").setDescription("Phrase or word for Bixie to detect.").setMaxLength(100).setRequired(true)).addStringOption(o=>o.setName("response").setDescription("Custom reply; supports {user}, {server} and {role}.").setMaxLength(1600).setRequired(true)).addRoleOption(o=>o.setName("role").setDescription("Role Bixie will mention.").setRequired(false)))
-  .addSubcommand(s=>s.setName("edit").setDescription("Edit an existing automatic reply without deleting its rule.")
-    .addChannelOption(o=>o.setName("channel").setDescription("Channel where the rule is configured.").addChannelTypes(0).setRequired(true))
-    .addStringOption(o=>o.setName("phrase").setDescription("Current phrase that triggers the reply.").setMaxLength(100).setRequired(true))
-    .addStringOption(o=>o.setName("response").setDescription("New reply; supports {user}, {server} and {role}.").setMaxLength(1600).setRequired(true))
-    .addRoleOption(o=>o.setName("role").setDescription("Role Bixie will mention; omit to remove the current mention.")))
-  .addSubcommand(s=>s.setName("remove").setDescription("Remove a reply.").addStringOption(o=>o.setName("phrase").setDescription("Configured phrase.").setMaxLength(100).setRequired(true)))
-  .addSubcommand(s=>s.setName("list").setDescription("View configured replies."))
+ new SlashCommandBuilder().setName("automessage").setDescription("Configura respuestas automáticas en los canales que elijas.").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+  .addSubcommand(s=>s.setName("add").setDescription("Crea una respuesta para una palabra o frase.").addChannelOption(o=>o.setName("channel").setDescription("Canal donde se buscará la frase.").addChannelTypes(0).setRequired(true)).addStringOption(o=>o.setName("phrase").setDescription("Palabra o frase que activará la respuesta.").setMaxLength(100).setRequired(true)).addStringOption(o=>o.setName("response").setDescription("Texto de la respuesta. Puedes usar {user}, {server} y {role}.").setMaxLength(1600).setRequired(true)).addRoleOption(o=>o.setName("role").setDescription("Rol que se mencionará en la respuesta.").setRequired(false)))
+  .addSubcommand(s=>s.setName("edit").setDescription("Modifica una respuesta automática sin borrar la regla.")
+    .addChannelOption(o=>o.setName("channel").setDescription("Canal donde está configurada la regla.").addChannelTypes(0).setRequired(true))
+    .addStringOption(o=>o.setName("phrase").setDescription("Frase que activa actualmente la respuesta.").setMaxLength(100).setRequired(true))
+    .addStringOption(o=>o.setName("response").setDescription("Nuevo texto de respuesta. Admite {user}, {server} y {role}.").setMaxLength(1600).setRequired(true))
+    .addRoleOption(o=>o.setName("role").setDescription("Rol que se mencionará. Déjalo vacío para quitar la mención actual.")))
+  .addSubcommand(s=>s.setName("remove").setDescription("Elimina una respuesta automática.").addStringOption(o=>o.setName("phrase").setDescription("Frase de la regla que quieres eliminar.").setMaxLength(100).setRequired(true)))
+  .addSubcommand(s=>s.setName("list").setDescription("Muestra las respuestas automáticas de este servidor."))
 ].map(x=>x.toJSON());
 
 export async function handleCommunityAutomationSlash(i){
