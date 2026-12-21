@@ -309,20 +309,6 @@ function panelPayload(guildId, page = "anonymous") {
 // =============================================================
 
 export const multiServerSlashCommands = [
-  new SlashCommandBuilder().setName("configure")
-    .setDescription("Abre los ajustes agrupados de Molly para este servidor.")
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-    .addSubcommand(s=>s.setName("welcome").setDescription("Configura la bienvenida pública, privada o ambas."))
-    .addSubcommand(s=>s.setName("goodbye").setDescription("Configura la despedida pública, privada o ambas."))
-    .addSubcommand(s=>s.setName("community").setDescription("Abre mensajes de comunidad, invitaciones, alianzas y formularios."))
-    .addSubcommand(s=>s.setName("security").setDescription("Abre seguridad, verificación y moderación."))
-    .addSubcommand(s=>s.setName("progress").setDescription("Configura experiencia, rangos y recompensas del servidor."))
-    .addSubcommand(s=>s.setName("roles").setDescription("Abre todos los ajustes de roles y asignaciones."))
-    .addSubcommand(s=>s.setName("support").setDescription("Configura tickets, solicitudes y formularios de soporte."))
-    .addSubcommand(s=>s.setName("economy").setDescription("Abre la configuración del mercado y la economía."))
-    .addSubcommand(s=>s.setName("server").setDescription("Configura la ficha pública, los registros y los bumps."))
-    .addSubcommand(s=>s.setName("tools").setDescription("Abre embeds, contadores, conteo y utilidades."))
-    .addSubcommand(s=>s.setName("entertainment").setDescription("Configura mensajes anónimos, respuestas automáticas y el museo.")),
   new SlashCommandBuilder().setName("roles")
     .setDescription("Administra los roles del servidor o abre su panel de configuración.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
@@ -331,7 +317,7 @@ export const multiServerSlashCommands = [
       .addUserOption(o => o.setName("user").setDescription("Persona destinataria; déjalo vacío para aplicarlo a los miembros que puedas gestionar.").setRequired(false)))
     .addSubcommand(sub => sub.setName("remove").setDescription("Elige uno o varios roles para retirarlos.")
       .addUserOption(o => o.setName("user").setDescription("Persona destinataria; déjalo vacío para aplicarlo a los miembros que puedas gestionar.").setRequired(false)))
-    .addSubcommand(sub => sub.setName("setup").setDescription("Abre la sección Roles del dashboard principal.")),
+    .addSubcommand(sub => sub.setName("panel").setDescription("Abre la categoría Roles del dashboard.")),
   new SlashCommandBuilder().setName("anonymous")
     .setDescription("Publica un mensaje anónimo en el canal configurado de este servidor.")
     .addStringOption(option => option.setName("message").setDescription("Texto que se publicará sin mostrar tu identidad.").setMaxLength(1800).setRequired(true)),
