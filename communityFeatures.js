@@ -5,6 +5,7 @@ import { DASHBOARD_ROUTED_COMMANDS as CONFIGURED_DASHBOARD_ROUTED_COMMANDS, CORE
 // ROUTING · Rutas agrupadas y comandos directos desde commands/sections/*.json
 // ─────────────────────────────────────────────────────────────
 import { economySlashCommands } from "./economyFeatures.js";
+import { birthdaySlashCommands } from "./birthdayFeatures.js";
 import { raceSlashCommands } from "./raceFeatures.js";
 import { socialSlashCommands } from "./socialFeatures.js";
 import { avatarSlashCommands } from "./avatarFeatures.js";
@@ -2507,7 +2508,7 @@ const DASHBOARD_OPTION_DESCRIPTIONS = {
   apply:"Administra formularios: crear, editar, publicar, revisar respuestas o eliminar.",
   invites:"Configura el seguimiento de invitaciones y consulta las estadísticas de entradas y salidas.",
   giveaway:"Crea un sorteo con premio, duración y ganadores, o finaliza uno activo.",
-  rankup:"Configura el canal, el mensaje, las recompensas y la activación del sistema de niveles.",
+  rankup:"Configura el canal, el anuncio general, los embeds exclusivos por nivel, las recompensas y la activación del sistema de niveles.",
   thoughts:"Configura el canal y los consejos que Molly comparte con la comunidad.",
   multiplier:"Configura un multiplicador de experiencia temporal.",
   verification_roles:"Configura los roles de verificación: rol verificado, temporal, final y el que se retira al completar CAPTCHA.",
@@ -2630,18 +2631,24 @@ export async function createDashboardHoneypotEmbed(interaction) {
 
 export async function createDashboardSavedEmbed(interaction, prefix = null) {
   const guildId = interaction.guild.id;
-  if (!["welcome", "welcomeDm", "goodbye", "goodbyeDm", "boost"].includes(prefix)) {
-    await interaction.reply({ content: "Selecciona una acción de comunidad válida.", ephemeral: true }).catch(() => {});
+  const isRankupPrefix = prefix === "rankup" || /^rankupLevel_\\d{1,5}$/.test(String(prefix || ""));
+  if (!["welcome", "welcomeDm", "goodbye", "goodbyeDm", "boost"].includes(prefix) && !isRankupPrefix) {
+    await interaction.reply({ content: "Selecciona un evento válido para editar su embed.", ephemeral: true }).catch(() => {});
     return null;
   }
   await interaction.deferUpdate().catch(() => {});
-  const names = { welcome: "bienvenida", welcomeDm: "bienvenida privada", goodbye: "despedida", goodbyeDm: "despedida privada", boost: "boost" };
+  const levelMatch = String(prefix).match(/^rankupLevel_(\\d+)$/);
+  const names = { welcome: "bienvenida", welcomeDm: "bienvenida privada", goodbye: "despedida", goodbyeDm: "despedida privada", boost: "boost", rankup: "subida de nivel general" };
+  const eventName = levelMatch ? "subida al nivel " + levelMatch[1] : names[prefix];
   const fields = [
     { key: "title", prompt: "Título: escribe el título del embed. Escribe limpiar para dejarlo vacío.", max: 256 },
-    { key: "description", prompt: "Descripción: escribe el contenido del embed. Escribe limpiar para dejarlo vacío.", max: 1900 },
+    { key: "description", prompt: "Descripción: escribe el contenido del embed. Escribe limpiar para dejarlo vacío.", max: 3500 },
     { key: "color", prompt: "Color: escribe un hexadecimal de seis caracteres (por ejemplo #E8A8D8) o limpiar para usar el color predeterminado.", max: 7 },
     { key: "author", prompt: "Autor: escribe el nombre del autor o limpiar para omitirlo.", max: 256 },
-    { key: "footer", prompt: "Pie: escribe el texto del pie o limpiar para omitirlo.", max: 1900 }
+    { key: "authorIcon", prompt: "Icono del autor: pega una URL HTTPS o escribe limpiar para quitarlo.", max: 500 },
+    { key: "footer", prompt: "Pie: escribe el texto del pie o limpiar para omitirlo.", max: 1900 },
+    { key: "thumbnail", prompt: "Miniatura: pega una URL HTTPS o escribe limpiar para quitarla.", max: 500 },
+    { key: "image", prompt: "Imagen principal: pega una URL HTTPS o escribe limpiar para quitarla.", max: 500 }
   ];
   const values = {};
   for (const field of fields) {
@@ -2652,8 +2659,8 @@ export async function createDashboardSavedEmbed(interaction, prefix = null) {
     }
     values[field.key] = value;
   }
-  if (!values.title.trim() && !values.description.trim() && !values.author.trim() && !values.footer.trim()) {
-    await interaction.followUp({ content: "El embed necesita al menos un título, una descripción u otro elemento visible.", ephemeral: true }).catch(() => {});
+  if (!["title", "description", "author", "footer", "image", "thumbnail"].some(key => values[key].trim())) {
+    await interaction.followUp({ content: "El embed necesita al menos un título, una descripción, autor, pie o imagen.", ephemeral: true }).catch(() => {});
     return null;
   }
   const color = String(values.color || "").replace(/^#/, "") || "E8A8D8";
@@ -2661,15 +2668,22 @@ export async function createDashboardSavedEmbed(interaction, prefix = null) {
     await interaction.followUp({ content: "El color debe tener seis caracteres hexadecimales, por ejemplo #E8A8D8.", ephemeral: true }).catch(() => {});
     return null;
   }
+  for (const key of ["authorIcon", "thumbnail", "image"]) {
+    const value = values[key].trim();
+    if (value && !/^https:\\/\\//i.test(value)) {
+      await interaction.followUp({ content: "El icono y las imágenes deben usar URL HTTPS válidas. No se guardaron los cambios.", ephemeral: true }).catch(() => {});
+      return null;
+    }
+  }
   const settings = guildSettings("guildEvents", guildId);
-  for (const key of ["title", "description", "color", "author", "footer"]) {
+  for (const key of ["title", "description", "color", "author", "authorIcon", "footer", "thumbnail", "image"]) {
     settings[prefix + "Embed" + key[0].toUpperCase() + key.slice(1)] = values[key];
   }
   delete settings[prefix + "EmbedTemplateId"];
   saveConfig();
   await flushCommunityStorage();
   await interaction.editReply({ embeds: eventEditorEmbed(guildId, prefix), components: eventEditorRows(guildId, prefix) }).catch(() => {});
-  await interaction.followUp({ content: "Embed de " + names[prefix] + " actualizado. Se guardó sin imágenes ni miniaturas.", ephemeral: true }).catch(() => {});
+  await interaction.followUp({ content: "Embed de " + eventName + " actualizado. Esta plantilla solo afecta a ese evento o nivel.", ephemeral: true }).catch(() => {});
   return values;
 }
 function eventFieldDefinitions(prefix) {
@@ -2681,11 +2695,14 @@ function eventFieldDefinitions(prefix) {
 }
 function eventEditorEmbed(guildId, prefix) {
   const settings = guildSettings("guildEvents", String(guildId));
-  const names = { welcome: "Bienvenida", welcomeDm: "Bienvenida privada", goodbye: "Despedida", goodbyeDm: "Despedida privada", boost: "Boost", invites: "Invitaciones" };
+  const levelMatch = String(prefix).match(/^rankupLevel_(\\d+)$/);
+  const isRankupPrefix = prefix === "rankup" || Boolean(levelMatch);
+  const names = { welcome: "Bienvenida", welcomeDm: "Bienvenida privada", goodbye: "Despedida", goodbyeDm: "Despedida privada", boost: "Boost", invites: "Invitaciones", rankup: "Subida de nivel general" };
+  if (levelMatch) names[prefix] = "Subida al nivel " + levelMatch[1];
   const message = String(settings[prefix + "Message"] || (prefix === "invites" ? DEFAULT_INVITE_MESSAGE : "")).trim();
   const title = String(settings[prefix + "EmbedTitle"] || "").trim();
   const description = String(settings[prefix + "EmbedDescription"] || "").trim();
-  const inviteChannelId = prefix === "invites" ? settings.invitesChannelId : settings[prefix + "ChannelId"];
+  const inviteChannelId = prefix === "invites" ? settings.invitesChannelId : isRankupPrefix ? config.rankup?.[String(guildId)]?.channelId : settings[prefix + "ChannelId"];
   const details = prefix === "invites"
     ? [
         "**Seguimiento:** " + (settings.invitesEnabled === true ? "Activado" : "Desactivado"),
@@ -2706,6 +2723,16 @@ function eventEditorEmbed(guildId, prefix) {
         "",
         "**Color:** #" + String(settings[prefix + "EmbedColor"] || "E8A8D8").replace(/^#/, "")
       ];
+  if (isRankupPrefix) {
+    details.splice(0, details.length,
+      "**Canal de anuncios:** " + (inviteChannelId ? "<#" + inviteChannelId + ">" : "Sin configurar en Experiencia y niveles."),
+      "",
+      "**Plantilla:** " + (title || description ? "Embed personalizado guardado." : "Se usará la plantilla predeterminada o el embed general."),
+      "",
+      "**Variables:** {member}, {username}, {level}, {oldLevel}, {xp}, {nextLevel}, {levelsGained}",
+      levelMatch ? "Esta plantilla se utiliza únicamente al alcanzar el nivel " + levelMatch[1] + "." : "Esta plantilla se utiliza cuando no existe un embed más específico para el nivel alcanzado."
+    );
+  }
   const embed = new EmbedBuilder().setColor(0xE8A8D8)
     .setTitle("Configuración de " + (names[prefix] || prefix))
     .setDescription(details.join("\n"))
@@ -2720,7 +2747,8 @@ function eventEditorEmbed(guildId, prefix) {
 }
 function eventEditorRows(guildId, prefix) {
   const rows = [];
-  if (!["welcomeDm", "goodbyeDm"].includes(prefix)) {
+  const isRankupPrefix = prefix === "rankup" || /^rankupLevel_\\d{1,5}$/.test(String(prefix || ""));
+  if (!isRankupPrefix && !["welcomeDm", "goodbyeDm"].includes(prefix)) {
     rows.push(new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder()
       .setCustomId("molly_dash_event_channel:" + prefix).setPlaceholder("Canal donde se publicará el evento").setChannelTypes(ChannelType.GuildText)));
   }
@@ -2742,7 +2770,7 @@ function eventEditorRows(guildId, prefix) {
   rows.push(new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("molly_dash_event_edit:" + prefix + ":message").setLabel("Editar mensaje").setStyle(ButtonStyle.Secondary),
     new ButtonBuilder().setCustomId("molly_dashboard_open_event_embed:" + prefix).setLabel("Crear / editar embed").setStyle(ButtonStyle.Primary),
-    new ButtonBuilder().setCustomId("molly_dash_event_back:" + prefix).setLabel("Volver a Comunidad").setStyle(ButtonStyle.Secondary)
+    new ButtonBuilder().setCustomId("molly_dash_event_back:" + prefix).setLabel(isRankupPrefix ? "Volver a Experiencia" : "Volver a Comunidad").setStyle(ButtonStyle.Secondary)
   ));
   return rows;
 }
@@ -3097,9 +3125,15 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       );
       const editRow=new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId("molly_dash_edit_message:rankup")
-          .setLabel("Editar mensaje de subida de nivel").setStyle(ButtonStyle.Primary)
+          .setLabel("Editar texto de respaldo").setStyle(ButtonStyle.Secondary)
       );
-      return [...categorySelect,targetRow,channelRow,toggleRow,editRow];
+      const embedRow=new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("molly_dashboard_open_event_embed:rankup")
+          .setLabel("Editar embed general de subida de nivel").setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId("molly_dash_rankup_level_embed")
+          .setLabel("Crear embed para un nivel concreto").setStyle(ButtonStyle.Success)
+      );
+      return [...categorySelect,targetRow,channelRow,toggleRow,editRow,embedRow];
     }
     const canEditMessage = ["welcome","goodbye","boost","rankup","thoughts","multiplier","trap_days","captcha_settings","activity_roles"].includes(target);
     const editRow = new ActionRowBuilder().addComponents(
@@ -3315,7 +3349,7 @@ export async function registerDashboard(client) {
     const commands = [{"name":"help","description":"Open the interactive help guide with commands, examples and setup steps."},{"name":"dashboard","description":"Open the private panel to manage Molly in this server.","default_member_permissions":"32"},{"name":"embed","description":"Abre el creador interactivo de embeds en este canal.","default_member_permissions":"8192"},{"name":"autoreact","description":"Manage emojis Molly applies when it detects words or phrases.","default_member_permissions":"32","options":[{"type":1,"name":"add","description":"Save a word or phrase and the emoji Molly will add when it is detected.","options":[{"type":3,"name":"word","description":"Text to look for in the message.","required":true},{"type":3,"name":"emoji","description":"Emoji Molly should react with.","required":true}]},{"type":1,"name":"remove","description":"Delete the auto-reaction rule for a word or phrase.","options":[{"type":3,"name":"word","description":"Text to remove.","required":true}]},{"type":1,"name":"list","description":"View the active auto-reaction rules in this server."},{"type":1,"name":"panel","description":"Open the interactive dashboard for this feature."}]},{"name":"verification","description":"Configure CAPTCHA and the roles members receive when they verify.","default_member_permissions":"268435488","options":[{"type":1,"name":"setup","description":"Choose the channel, role and CAPTCHA options for new members.","options":[{"type":7,"name":"channel","description":"Public channel where members will complete verification.","required":true,"channel_types":[0]},{"type":8,"name":"role","description":"Role given to members who complete verification.","required":true},{"type":8,"name":"temporary_role","description":"Temporary role assigned when a member joins the server.","required":false},{"type":8,"name":"final_role","description":"Role given when the temporary period ends.","required":false},{"type":8,"name":"remove_role","description":"Role removed after CAPTCHA is completed.","required":false},{"type":4,"name":"duration_minutes","description":"Temporary role duration after joining, in minutes.","required":false,"min_value":1,"max_value":43200},{"type":3,"name":"style","description":"CAPTCHA challenge type.","required":false,"choices":[{"name":"Private code","value":"code"},{"name":"Math challenge","value":"math"},{"name":"Button challenge","value":"buttons"},{"name":"Web · Wait","value":"web_wait"},{"name":"Web · Button sequence","value":"web_sequence"}]}]},{"type":1,"name":"disable","description":"Disable CAPTCHA without deleting its saved settings."},{"type":1,"name":"status","description":"View the verification channel, roles and current status."},{"type":1,"name":"panel","description":"Open the interactive dashboard for this feature."}]},{"name":"bump-reminder","description":"View when the next bump reminder is due."},{"name":"register","description":"List this server in the public Molly Servers directory.","default_member_permissions":"32"},{"name":"bump","description":"Feature this server on Molly Servers; this is not the DISBOARD reminder."},{"name":"profile","description":"View your public profile or another person's profile and statistics.","options":[{"type":6,"name":"user","description":"User to view.","required":false}]},{"name":"voice","description":"Connect Molly to or disconnect it from your voice channel.","options":[{"type":1,"name":"join","description":"Connect Molly to your current voice channel."},{"type":1,"name":"leave","description":"Disconnect Molly from the server's voice channel."}]},{"name":"invite","description":"Generate an invite link with recommended or administrator permissions.","options":[{"type":3,"name":"permissions","description":"Choose the permissions included in the invite link.","required":false,"choices":[{"name":"Recommended","value":"basic"},{"name":"Administrator","value":"admin"}]}]},{"name":"leaderboard","description":"View the member leaderboard by experience and level."},{"name":"rank","description":"Consulta tu rango o el de otro miembro.","options":[{"type":6,"name":"user","description":"Miembro cuyo rango quieres consultar.","required":false}]},{"name":"ping","description":"Check Molly's latency."},{"name":"placeholders","description":"View placeholders for custom messages and supported embeds."},{"name":"upload-file","description":"Save an attachment and get a public Discord link.","options":[{"type":11,"name":"file","description":"Image, GIF, video or document. Do not attach private files.","required":true}]},{"name":"security-config","description":"Configure Honeypot and custom anti-spam; view the overall status with /security.","default_member_permissions":"32","options":[{"type":1,"name":"configure","description":"Set the honeypot channel, action and anti-spam filter limits.","options":[{"type":7,"name":"honeypot_channel","description":"Honeypot channel that should not be used normally.","required":false,"channel_types":[0]},{"type":3,"name":"honeypot_action","description":"Action Molly will take when activity is detected in that channel.","required":false,"choices":[{"name":"Ban immediately","value":"ban"},{"name":"Delete the message only","value":"delete"}]},{"type":4,"name":"history_days","description":"Days of messages to delete when banning (0–7).","required":false,"min_value":0,"max_value":7},{"type":5,"name":"anti_spam","description":"Enable or disable repeated-message detection.","required":false},{"type":4,"name":"max_messages","description":"Maximum messages allowed in a six-second window.","required":false,"min_value":3,"max_value":20},{"type":4,"name":"timeout_minutes","description":"Timeout duration applied by the anti-spam filter.","required":false,"min_value":1,"max_value":1440}]}]},{"name":"tag-role","description":"Configure the automatic role for members with a server tag.","default_member_permissions":"32","options":[{"type":1,"name":"set","description":"Set the role Molly assigns when a server tag is detected.","options":[{"type":8,"name":"role","description":"Role to assign.","required":true}]},{"type":1,"name":"disable","description":"Disable automatic role assignment."}]},{"name":"rankup","description":"Activa, desactiva o consulta el sistema de niveles de este servidor.","default_member_permissions":"32","options":[{"type":1,"name":"enable","description":"Activa la obtención de XP, niveles y recompensas."},{"type":1,"name":"disable","description":"Pausa el sistema sin borrar niveles ni recompensas."},{"type":1,"name":"status","description":"Consulta el estado del sistema de niveles."},{"type":1,"name":"panel","description":"Open the interactive levels dashboard."}]},{"name":"interactionrole","description":"Link message reactions to roles members can obtain.","default_member_permissions":"268435456"},{"name":"giveaway","description":"Create a community giveaway with buttons and manage its end.","default_member_permissions":"32","options":[{"type":1,"name":"start","description":"Start a giveaway.","options":[{"type":7,"name":"channel","description":"Channel where the giveaway will be posted.","required":true,"channel_types":[0]},{"type":3,"name":"prize","description":"A clear description of the giveaway prize.","required":true},{"type":4,"name":"duration_minutes","description":"Giveaway duration in minutes (1–10,080).","required":true,"min_value":1,"max_value":10080},{"type":4,"name":"winners","description":"Number of winners, if specified (1–10).","required":false,"min_value":1,"max_value":10}]},{"type":1,"name":"end","description":"End an active giveaway using the published message ID.","options":[{"type":3,"name":"message_id","description":"Giveaway message ID.","required":true}]},{"type":1,"name":"panel","description":"Open the interactive giveaway dashboard."}]},{"name":"alliances","description":"Abre la configuración del sistema de alianzas.","default_member_permissions":"32"},{"name":"community","description":"Open community controls and test community events.","default_member_permissions":"32","options":[{"type":1,"name":"test","description":"Send a test of a community event.","options":[{"type":3,"name":"event","description":"Event to test.","required":true,"choices":[{"name":"Welcome","value":"welcome"},{"name":"Goodbye","value":"goodbye"},{"name":"Boost","value":"boost"},{"name":"Private welcome","value":"welcomeDm"},{"name":"Logs","value":"logs"}]}]}]},{"name":"security","description":"Open the security centre, CAPTCHA, AutoMod, Honeypot and moderation.","default_member_permissions":"32"},{"name":"experience","description":"Configure XP, levels, announcements, rewards and activity.","default_member_permissions":"32"},{"name":"server","description":"Manage server listing, visibility, bumps and server details.","default_member_permissions":"32"},{"name":"tools","description":"Open embeds, counters, auto-reactions and tools.","default_member_permissions":"32"},{"name":"economy-dashboard","description":"Configure the market and economy tools.","default_member_permissions":"32"},{"name":"social","description":"Open your Social hub for profiles, connections and interactions."}];
     // Solo los comandos de acciones sociales se publican globalmente.
     // Todos los comandos administrativos, de comunidad y configuración quedan por servidor.
-    const allCommands = [...commands, ...standaloneSettingSlashCommands, ...avatarSlashCommands, { name: "community-test", description: "Envía una vista previa de un evento de comunidad.", default_member_permissions: "32", options: [{ type: 3, name: "event", description: "Evento que quieres probar.", required: true, choices: [{name:"Bienvenida",value:"welcome"},{name:"Despedida",value:"goodbye"},{name:"Boost",value:"boost"},{name:"Bienvenida privada",value:"welcomeDm"},{name:"Registros",value:"logs"}] }] }, ticketsSlashCommand, ...prefixSlashCommands, ...economySlashCommands, ...raceSlashCommands, ...socialSlashCommands, ...serverToolSlashCommands, ...moderationSlashCommands, ...purgeSlashCommands, ...interactionSlashCommands, ...engagementSlashCommands, ...automationSlashCommands, ...multiServerSlashCommands, ...communityAutomationSlashCommands, ...botProfileSlashCommands];
+    const allCommands = [...commands, ...standaloneSettingSlashCommands, ...avatarSlashCommands, { name: "community-test", description: "Envía una vista previa de un evento de comunidad.", default_member_permissions: "32", options: [{ type: 3, name: "event", description: "Evento que quieres probar.", required: true, choices: [{name:"Bienvenida",value:"welcome"},{name:"Despedida",value:"goodbye"},{name:"Boost",value:"boost"},{name:"Bienvenida privada",value:"welcomeDm"},{name:"Registros",value:"logs"}] }] }, ticketsSlashCommand, ...birthdaySlashCommands, ...prefixSlashCommands, ...economySlashCommands, ...raceSlashCommands, ...serverToolSlashCommands, ...moderationSlashCommands, ...purgeSlashCommands, ...interactionSlashCommands, ...engagementSlashCommands, ...automationSlashCommands, ...multiServerSlashCommands, ...communityAutomationSlashCommands, ...botProfileSlashCommands];
     // Accesos directos de uso frecuente: no deben convertirse en subcomandos de /configure ni retirarse del catálogo.
     // TTS se publica por separado como comando global desde ttsSlashCommands.
     const coreStandaloneCommandNames = new Set(CORE_STANDALONE_COMMAND_NAMES);
@@ -3559,30 +3593,37 @@ async function sendConfiguredLog(guild, content) {
   const channel = await guild.channels.fetch(settings.logChannelId).catch(() => null);
   if (channel?.isTextBased()) await channel.send({ content }).catch(() => {});
 }
-function buildManualCommunityEmbed(settings, prefix, guild, channel, member, roleId = null) {
+function buildManualCommunityEmbed(settings, prefix, guild, channel, member, roleId = null, extra = {}) {
   const title = settings[prefix + "EmbedTitle"] || "";
   const description = settings[prefix + "EmbedDescription"] || "";
   const footer = settings[prefix + "EmbedFooter"] || "";
   const author = settings[prefix + "EmbedAuthor"] || "";
-  if (!(title || description || footer || author)) return null;
+  const authorIcon = settings[prefix + "EmbedAuthorIcon"] || "";
+  const image = settings[prefix + "EmbedImage"] || "";
+  const thumbnail = settings[prefix + "EmbedThumbnail"] || "";
+  if (!(title || description || footer || author || authorIcon || image || thumbnail)) return null;
   const rawColor = String(settings[prefix + "EmbedColor"] || "E8A8D8").replace(/^#/, "");
   const color = /^[0-9a-f]{6}$/i.test(rawColor) ? parseInt(rawColor, 16) : 0xE8A8D8;
-  const fill = value => fillEventText(value, guild, channel, member, roleId);
+  const fill = value => fillEventText(value, guild, channel, member, roleId, extra);
   const embed = new EmbedBuilder().setColor(color);
-  if (author) embed.setAuthor({ name: fill(author).slice(0, 256) });
+  if (author) embed.setAuthor({ name: fill(author).slice(0, 256), ...(authorIcon ? { iconURL: fill(authorIcon).slice(0, 500) } : {}) });
   if (title) embed.setTitle(fill(title).slice(0, 256));
   if (description) embed.setDescription(fill(description).slice(0, 4096));
   if (footer) embed.setFooter({ text: fill(footer).slice(0, 2048) });
+  if (thumbnail) embed.setThumbnail(fill(thumbnail));
+  if (image) embed.setImage(fill(image));
   return embed;
 }
 function buildSavedCommunityEmbed(template, guild, channel, member, roleId = null) {
   const rawColor = String(template?.color || "E8A8D8").replace(/^#/, "");
   const color = /^[0-9a-f]{6}$/i.test(rawColor) ? Number.parseInt(rawColor, 16) : 0xE8A8D8;
   const embed = new EmbedBuilder().setColor(color);
-  if (template?.author) embed.setAuthor({ name: fillEventText(template.author, guild, channel, member, roleId).slice(0, 256) });
+  if (template?.author) embed.setAuthor({ name: fillEventText(template.author, guild, channel, member, roleId).slice(0, 256), ...(template?.authorIcon ? { iconURL: template.authorIcon } : {}) });
   if (template?.title) embed.setTitle(fillEventText(template.title, guild, channel, member, roleId).slice(0, 256));
   if (template?.description) embed.setDescription(fillEventText(template.description, guild, channel, member, roleId).slice(0, 4096));
   if (template?.footer) embed.setFooter({ text: fillEventText(template.footer, guild, channel, member, roleId).slice(0, 2048) });
+  if (template?.thumbnail) embed.setThumbnail(template.thumbnail);
+  if (template?.image) embed.setImage(template.image);
   return embed;
 }
 function buildSavedEmbedButtonRows(template, guildId) {
@@ -3611,7 +3652,7 @@ async function sendGuildEvent(channel, settings, prefix, fallback, guild, member
     await channel.send({content:fillEventText(template,guild,channel,member,roleId),allowedMentions:{parse:["users","roles"],users:allowedUsers,roles:roleId?[roleId]:[]}}).catch(()=>{});
   }
 }
-function fillEventText(template, guild, channel, member, roleId = null) {
+function fillEventText(template, guild, channel, member, roleId = null, extra = {}) {
   return applyPlaceholders(template, guild, channel, {
     member: member ? "<@" + member.id + ">" : "",
     user: member ? "<@" + member.id + ">" : "",
@@ -3619,7 +3660,8 @@ function fillEventText(template, guild, channel, member, roleId = null) {
     username: member?.user?.username || member?.username || "",
     userId: member?.id || "",
     memberObject: member || null,
-    role: roleId ? "<@&" + roleId + ">" : ""
+    role: roleId ? "<@&" + roleId + ">" : "",
+    ...extra
   });
 }
 
@@ -5634,8 +5676,24 @@ export async function handleDashboardInteraction(interaction) {
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dashboard_open_event_embed:")) {
     const prefix = interaction.customId.split(":")[1];
-    if (!["welcome", "welcomeDm", "goodbye", "goodbyeDm", "boost", "apply"].includes(prefix)) { await interaction.reply({ content: "Esta acción no admite un embed propio.", ephemeral: true }); return true; }
+    if (!["welcome", "welcomeDm", "goodbye", "goodbyeDm", "boost", "apply", "rankup"].includes(prefix) && !/^rankupLevel_\\d{1,5}$/.test(prefix)) { await interaction.reply({ content: "Esta acción no admite un embed propio.", ephemeral: true }); return true; }
     await createDashboardSavedEmbed(interaction, prefix);
+    return true;
+  }
+  if (interaction.isButton() && interaction.customId === "molly_dash_rankup_level_embed") {
+    if (!interaction.guild || !isAdmin(interaction.member)) {
+      await interaction.reply({ content: "Necesitas permisos de administración para configurar embeds de nivel.", ephemeral: true });
+      return true;
+    }
+    await interaction.deferUpdate().catch(() => {});
+    const rawLevel = await collectDashboardText(interaction, "Escribe el nivel exacto que tendrá su propio embed (1 a 10000).", 5);
+    const level = Number(String(rawLevel || "").trim());
+    if (!Number.isInteger(level) || level < 1 || level > 10000) {
+      await interaction.followUp({ content: "El nivel debe ser un número entero entre 1 y 10000.", ephemeral: true }).catch(() => {});
+      await interaction.editReply({ embeds: [dashboardEmbed("xp", interaction.guild.id)], components: dashboardRows(interaction.guild.id, "xp", "rankup") }).catch(() => {});
+      return true;
+    }
+    await createDashboardSavedEmbed(interaction, "rankupLevel_" + level);
     return true;
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_edit_message:") && !["welcome","goodbye","boost","welcome_dm"].includes(interaction.customId.split(":")[1])) {
@@ -5768,8 +5826,13 @@ export async function handleDashboardInteraction(interaction) {
     await interaction.update({embeds:eventEditorEmbed(interaction.guild.id,prefix),components:eventEditorRows(interaction.guild.id,prefix)});return true;
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_event_back:")) {
-    const prefix=interaction.customId.split(":")[1],target=prefix==="welcomeDm"?"welcome":prefix==="goodbyeDm"?"goodbye":prefix;
-    await interaction.update({embeds:[dashboardEmbed("community",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"community",target)});
+    const prefix=interaction.customId.split(":")[1];
+    if (prefix === "rankup" || /^rankupLevel_\\d{1,5}$/.test(prefix)) {
+      await interaction.update({embeds:[dashboardEmbed("xp",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"xp","rankup")});
+    } else {
+      const target=prefix==="welcomeDm"?"welcome":prefix==="goodbyeDm"?"goodbye":prefix;
+      await interaction.update({embeds:[dashboardEmbed("community",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"community",target)});
+    }
     return true;
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_event_edit:")) {
@@ -6453,25 +6516,50 @@ export function isRankupEnabled(guildId) { return config.rankup?.[String(guildId
 
 
 export async function sendRankupMessage(guild, member, xpResult) {
-  if(!xpResult?.leveledUp || !isRankupEnabled(guild.id))return;
-  const oldLevel=Number(xpResult.oldLevel ?? (xpResult.level-xpResult.levelsGained))||0;
-  const settings=config.rankup?.[guild.id];
-  const channel=settings?.channelId?await guild.channels.fetch(settings.channelId).catch(()=>null):null;
-  for(let level=oldLevel+1;level<=Number(xpResult.level);level++){
-    for(const reward of (config.rankRewards?.[guild.id]||[]).filter(x=>Number(x.level)===level)){
-      const role=await guild.roles.fetch(reward.roleId).catch(()=>null),bot=guild.members.me;
-      if(role&&!role.managed&&bot&&role.position<bot.roles.highest.position&&!member.roles.cache.has(role.id))await member.roles.add(role,"Recompensa por alcanzar nivel "+level).catch(()=>{});
+  if (!xpResult?.leveledUp || !isRankupEnabled(guild.id)) return;
+  const oldLevel = Number(xpResult.oldLevel ?? (xpResult.level - xpResult.levelsGained)) || 0;
+  const settings = config.rankup?.[guild.id] || {};
+  const channel = settings.channelId ? await guild.channels.fetch(settings.channelId).catch(() => null) : null;
+  const eventSettings = guildSettings("guildEvents", String(guild.id));
+  for (let level = oldLevel + 1; level <= Number(xpResult.level); level++) {
+    for (const reward of (config.rankRewards?.[guild.id] || []).filter(item => Number(item.level) === level)) {
+      const role = await guild.roles.fetch(reward.roleId).catch(() => null), bot = guild.members.me;
+      if (role && !role.managed && bot && role.position < bot.roles.highest.position && !member.roles.cache.has(role.id)) {
+        await member.roles.add(role, "Recompensa por alcanzar nivel " + level).catch(() => {});
+      }
     }
-    if(!channel?.isTextBased())continue;
-    const extra={member:"<@"+member.id+">",username:member.user.username,userId:member.id,level:String(level),xp:String(xpResult.xp),nextLevel:String(xpResult.next)};
-    const payload={allowedMentions:{users:[member.id]}};
-    if(settings.embedTitle||settings.embedDescription){
-      const embed=new EmbedBuilder().setColor(0xE8A8D8);
-      if(settings.embedTitle)embed.setTitle(applyPlaceholders(settings.embedTitle,guild,channel,extra).slice(0,256));
-      if(settings.embedDescription)embed.setDescription(applyPlaceholders(settings.embedDescription,guild,channel,extra).slice(0,4096));
-      payload.embeds=[embed];
-    }else payload.content=applyPlaceholders(settings.message,guild,channel,extra).slice(0,1900);
-    await channel.send(payload).catch(()=>{});
+    if (!channel?.isTextBased()) continue;
+    const extra = {
+      mention: "<@" + member.id + ">",
+      member: "<@" + member.id + ">",
+      user: "<@" + member.id + ">",
+      username: member.user.globalName || member.user.username,
+      userId: member.id,
+      oldLevel: String(level - 1),
+      level: String(level),
+      levelsGained: String(Math.max(1, Number(xpResult.levelsGained) || 1)),
+      xp: String(xpResult.xp),
+      nextLevel: String(xpResult.next)
+    };
+    const specificPrefix = "rankupLevel_" + level;
+    const specific = buildManualCommunityEmbed(eventSettings, specificPrefix, guild, channel, member, null, extra);
+    const general = specific || buildManualCommunityEmbed(eventSettings, "rankup", guild, channel, member, null, extra);
+    const payload = { allowedMentions: { parse: [], users: [member.id] } };
+    if (general) {
+      payload.embeds = [general];
+    } else if (settings.embedTitle || settings.embedDescription) {
+      const legacy = new EmbedBuilder().setColor(0xE8A8D8);
+      if (settings.embedTitle) legacy.setTitle(applyPlaceholders(settings.embedTitle, guild, channel, extra).slice(0, 256));
+      if (settings.embedDescription) legacy.setDescription(applyPlaceholders(settings.embedDescription, guild, channel, extra).slice(0, 4096));
+      payload.embeds = [legacy];
+    } else {
+      const defaultEmbed = new EmbedBuilder().setColor(0xE8A8D8)
+        .setTitle("¡Nuevo nivel desbloqueado!")
+        .setDescription(applyPlaceholders("{member} llegó al nivel **{level}** en **{server}**. ¡Sigue así!", guild, channel, extra) + " ✨")
+        .setFooter({ text: "Molly · Experiencia del servidor" });
+      payload.embeds = [defaultEmbed];
+    }
+    await channel.send(payload).catch(() => {});
   }
 }
 export async function handleInteractionRoleReaction(reaction,user,add) {
