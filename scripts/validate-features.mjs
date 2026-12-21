@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 const index = fs.readFileSync("index.js", "utf8");
 const statusConfig = JSON.parse(fs.readFileSync("status.json", "utf8"));
 const economy = fs.readFileSync("economyFeatures.js", "utf8");
+const races = fs.readFileSync("raceFeatures.js", "utf8");
 const community = fs.readFileSync("communityFeatures.js", "utf8");
 const portal = fs.readFileSync("web/portal.js", "utf8");
 const dashboard = fs.readFileSync("web/public/dashboard.html", "utf8");
@@ -155,6 +156,9 @@ for (const [, jobId, body] of entries) {
   }
 }
 assert.ok(entries.filter(([, , body]) => body.includes("tip:true")).length >= 15, "Most service and trade jobs must include a distinct extra-tip plan.");
+assert.ok(economy.includes('Math.random()<0.08') && economy.includes('1+Math.floor(Math.random()*3)') && economy.includes('awardRaceEssence(u.userId,essenceFound)'), "Successful jobs and activities must have a low 8% chance to grant 1–3 race essence.");
+assert.ok(races.includes("export async function awardRaceEssence(userId,amount)") && races.includes("p.essence+=value"), "Economy rewards must safely add essence to the existing race profile.");
+assert.ok(economy.includes("if([\"work\",\"mine\",\"fish\",\"gather\",\"archery\",\"crime\"].includes(s.type)"), "Essence drops must be limited to completed work and eligible activities.");
 assert.ok(economy.includes("s.jobId=jobId"), "Work sessions must retain the job that created them.");
 assert.ok(economy.includes("u.job.id!==s.jobId"), "Work sessions must be cancelled when the user's active job changes.");
 assert.equal(statusConfig.version, 13, "The new status catalogue version must replace older persisted rotations.");
