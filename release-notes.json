@@ -1115,5 +1115,9 @@
   "0.44.37": {
     "title": "Bixie sin el aviso histórico",
     "description": "• Se elimina el aviso permanente que explicaba el cambio de nombre de una etapa anterior.\n• La ventana de novedades deja de mostrar ese bloque fijado y presenta directamente las notas de cada versión.\n• Se actualizan los recursos de la web para evitar que el navegador reutilice el script anterior."
+  },
+  "0.44.38": {
+    "title": "Prefijos e invocaciones de Bixie actualizados",
+    "description": "• El prefijo predeterminado pasa de `m;` a `b;`; `b!` también se reconoce como prefijo alternativo.\n• Los comandos de texto también admiten las invocaciones `bix` y `bixie`, además de la mención directa del bot.\n• La forma anterior `m;` se retira como invocación global y los servidores que la tenían guardada se migran a `b;`.\n• La ayuda, la documentación y los ejemplos se actualizan con las nuevas formas de uso."
   }
 }

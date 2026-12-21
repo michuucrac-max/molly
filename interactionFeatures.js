@@ -561,7 +561,7 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
  if (["roll","dado"].includes(String(commandName || "").toLowerCase())) {
   const sides = Number(args[0] || 6);
   if (!Number.isInteger(sides) || sides < 2 || sides > 1000) {
-   await message.reply("Usa **m;dado** o **m;dado 20**. El dado debe tener entre 2 y 1.000 caras.");
+   await message.reply("Usa **b;dado** o **b;dado 20**. El dado debe tener entre 2 y 1.000 caras.");
    return true;
   }
   const result = Math.floor(Math.random() * sides) + 1;

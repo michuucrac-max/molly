@@ -20,6 +20,6 @@ Ejecuta `npm run check:dashboard` y `npm run check:commands` antes de publicar c
 
 ## Comandos y medios de interacción
 
-El bot admite el prefijo configurable (por defecto `m;`), las formas textuales `bix <comando>` y `bixie <comando>`; el alias anterior quedó retirado y la mención directa de Bixie seguida del comando. AFK, volver y las interacciones sociales no reciben el botón automático `Salir`.
+El bot admite el prefijo predeterminado `b;` y el alias rápido `b!`, además de las formas textuales `bix <comando>` y `bixie <comando>`; la invocación anterior `m;` quedó retirada y la mención directa de Bixie seguida del comando. AFK, volver y las interacciones sociales no reciben el botón automático `Salir`.
 
 La selección de GIF se realiza por categoría y evita reutilizar las dos animaciones más recientes mientras exista una alternativa. Si solo hay dos GIF, alterna; si solo hay uno, la repetición es necesaria. El mismo selector se usa desde prefijo, Slash y botones de respuesta.

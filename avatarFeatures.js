@@ -49,7 +49,7 @@ export async function handleAvatarPrefix(message, commandName, args = []) {
     const match = raw.match(/^(?:<@!?(\d{17,20})>|(\d{17,20}))$/);
     const userId = match?.[1] || match?.[2];
     if (!userId) {
-      await message.reply("Indica una mención o un ID de usuario válido. Usa m;avatar sin argumentos para ver tu propio avatar.");
+      await message.reply("Indica una mención o un ID de usuario válido. Usa b;avatar sin argumentos para ver tu propio avatar.");
       return true;
     }
     target = await message.client.users.fetch(userId).catch(() => null);

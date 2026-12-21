@@ -25,7 +25,7 @@ Para añadir una sección nueva, crea su JSON, regístralo en `manifest.json` y 
 
 ## Invocación de comandos personales
 
-Además del prefijo configurable del servidor (por defecto `m;`), el router acepta `bix <comando>` y una mención a Bixie seguida del comando. Ejemplos: `m;afk`, `bix afk`, mención + `afk`, `bix hug @usuario` y `bix abrazar @usuario`. Las respuestas AFK, de regreso y de interacciones sociales quedan excluidas del botón automático `Salir`.
+Además del prefijo configurable del servidor (por defecto `b;`; `b!` también se acepta), el router acepta `bix <comando>` o `bixie <comando>` y una mención a Bixie seguida del comando. Ejemplos: `b;afk`, `b!afk`, `bix afk`, `bixie afk`, mención + `afk`, `bix hug @usuario` y `bix abrazar @usuario`. Las respuestas AFK, de regreso y de interacciones sociales quedan excluidas del botón automático `Salir`.
 
 ## Selección de animaciones
 

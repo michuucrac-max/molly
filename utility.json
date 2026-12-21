@@ -8,8 +8,8 @@
             "type": "utility",
             "aliases": ["ayuda"],
             "enabled": true,
-            "title": "📖 Molly • Centro de Ayuda",
-            "description": "Aquí tienes los comandos disponibles de Molly.",
+            "title": "📖 Bixie • Centro de Ayuda",
+            "description": "Aquí tienes los comandos disponibles de Bixie.",
             "deleteAfter": 300000
         },
         "interactions": {

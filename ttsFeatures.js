@@ -514,8 +514,8 @@ function statusText(prefs) {
 }
 
 
-function buildTtsHelpEmbed(prefix = "m;") {
-  const p = String(prefix || "m;");
+function buildTtsHelpEmbed(prefix = "b;") {
+  const p = String(prefix || "b;");
   const description = [
     "Los kitsunes del observatorio leen el cielo y también pueden dar voz a tus mensajes cuando estás en un canal de voz.",
     "",
@@ -555,14 +555,14 @@ function notifyTtsFailure(message, error) {
   message.reply("No pude leer este mensaje después de varios intentos. Podés reenviarlo en un momento; la próxima lectura volverá a intentarlo automáticamente.").catch(() => {});
 }
 
-export async function handleTtsMessage(message, prefix = "m;") {
+export async function handleTtsMessage(message, prefix = "b;") {
   if (!message?.guild || message.author?.bot || message.webhookId || message.system) return false;
 
   const rawText = String(message.content || "").trim();
   if (!rawText) return false;
 
   // Los comandos siguen siendo comandos: nunca se leen como mensajes normales.
-  const activePrefix = String(prefix || "m;").toLowerCase();
+  const activePrefix = String(prefix || "b;").toLowerCase();
   if (activePrefix && rawText.toLowerCase().startsWith(activePrefix)) return false;
 
   const prefs = settings(message.author.id);
@@ -661,7 +661,7 @@ export async function handleTtsPrefix(message, command, args = []) {
   const action=normalize(args[0]||"info");
   const rawContent=String(message.content||"");
   const ttsPosition=rawContent.toLowerCase().lastIndexOf("tts");
-  const activePrefix=ttsPosition>=0?rawContent.slice(0,ttsPosition):"m;";
+  const activePrefix=ttsPosition>=0?rawContent.slice(0,ttsPosition):"b;";
   const prefs=settings(message.author.id);
   if(["info","help","ayuda"].includes(action)){
     await message.reply({embeds:[buildTtsHelpEmbed(activePrefix)]});
@@ -690,7 +690,7 @@ export async function handleTtsPrefix(message, command, args = []) {
       (requested==="de"&&option.value==="de-DE")||
       (requested==="colombia"&&option.value==="es-CO")||
       (requested==="argentina"&&option.value==="es-AR"));
-    if(!selected){await message.reply("Usa **m;tts idioma** seguido de un código: es-CO, es-AR, en-US, ja-JP, pt-BR, fr-FR o de-DE.");return true;}
+    if(!selected){await message.reply("Usa **b;tts idioma** seguido de un código: es-CO, es-AR, en-US, ja-JP, pt-BR, fr-FR o de-DE.");return true;}
     prefs.language=selected.value;await save();
     await message.reply("El idioma de tu TTS se guardó correctamente: **"+languageLabel(prefs.language)+"**.");
     return true;
@@ -702,7 +702,7 @@ export async function handleTtsPrefix(message, command, args = []) {
       requested==="deep"||requested==="grave"?"deep":
       ["nino","boy","young-male","child-boy"].includes(requested)?"young_male":
       ["nina","girl","young-female","child-girl"].includes(requested)?"young_female":null;
-    if(!voice){await message.reply("Usa **m;tts voz femenina**, **masculina**, **grave**, **niño** o **niña**.");return true;}
+    if(!voice){await message.reply("Usa **b;tts voz femenina**, **masculina**, **grave**, **niño** o **niña**.");return true;}
     prefs.voice=voice;await save();
     await message.reply("La voz de tu TTS se guardó correctamente: **"+voiceLabel(prefs.voice)+"**.");
     return true;

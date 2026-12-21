@@ -35,9 +35,15 @@ assert.ok(fs.existsSync("web/portal.js") && fs.existsSync("web/public/index.html
 assert.ok(!fs.existsSync("webPortal.js") && !fs.existsSync("public"), "No deben quedar las ubicaciones antiguas del portal.");
 assert.match(pkg.version, /^\d+\.\d+\.\d+$/, "La versión actual debe seguir el formato semántico de tres partes.");
 const router = fs.readFileSync("index.js", "utf8");
+const prefixConfig = fs.readFileSync("prefixConfig.js", "utf8");
 assert.ok(router.includes("function resolveBixiePrefix(message)"), "Debe existir el resolver de prefijos de Bixie.");
 assert.ok(router.includes('raw.match(/^(?:bixie|bix)(?:\\s+|$)/i)'), "Debe aceptar «bix» y «bixie» con límite de palabra.");
+assert.ok(router.includes('const prefixAlias = ["b;", "b!"].find(alias => raw.startsWith(alias));'), "Debe aceptar b; y b! como prefijos directos.");
+assert.ok(router.includes('const configured = message.guild ? getGuildPrefix(message.guild.id) : "b;"'), "Los mensajes directos deben usar b; por defecto.");
+assert.ok(!router.includes('raw.startsWith("m;")'), "No debe quedar m; como prefijo alternativo.");
 assert.ok(!router.includes('raw.match(/^(?:bixie|bix|molly)'), "No debe conservarse la invocación textual anterior.");
+assert.ok(prefixConfig.includes('const DEFAULT_PREFIX = "b;"') && prefixConfig.includes("entry.prefix = DEFAULT_PREFIX"), "El prefijo predeterminado debe ser b; y migrar la configuración antigua.");
+assert.ok(prefixConfig.includes('requested.toLowerCase() === "m;"'), "No debe permitirse volver a configurar m; como prefijo.");
 assert.ok(router.indexOf("const literal = raw.match") < router.indexOf("const configured = message.guild ? getGuildPrefix"), "Los alias Bixie deben tener prioridad sobre prefijos configurados que pueden solaparse.");
 assert.ok(router.includes('"afk", "back", "backafk", "volver"'), "AFK y volver deben excluirse del botón automático Salir.");
 assert.ok(router.includes('"interactions", "interaction", "interacciones"'), "Las estadísticas de interacción deben excluirse del botón automático Salir.");

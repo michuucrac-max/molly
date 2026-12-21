@@ -103,7 +103,7 @@ import { handleBotProfileSlash, handleBotProfileInteraction } from "./botProfile
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "bixie-remove-legacy-notice-0.44.37-2026-12-21";
+const BUILD_MARKER = "bixie-prefix-refresh-0.44.38-2026-12-21";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set([...interactionSlashCommands, ...ttsSlashCommands].map(command => String(command.name).toLowerCase()).concat("afk-embed"));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const BIXIE_IMAGE_CHANNEL_ID = String(process.env.BIXIE_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -551,7 +551,7 @@ client.once(
 function resolveBixiePrefix(message) {
     const raw = String(message.content || "");
     // Las formas explícitas tienen prioridad para evitar conflictos con prefijos
-    // personalizados cortos, por ejemplo "m", que también coinciden con "bixie".
+    // personalizados cortos, por ejemplo "b", que también coincide con "bixie".
     const botId = message.client.user?.id;
     if (botId) {
         const mention = raw.match(new RegExp("^<@!?" + botId + ">\\s*", "i"));
@@ -559,7 +559,9 @@ function resolveBixiePrefix(message) {
     }
     const literal = raw.match(/^(?:bixie|bix)(?:\s+|$)/i);
     if (literal) return { prefix: literal[0], content: raw.slice(literal[0].length), kind: "bixie" };
-    const configured = message.guild ? getGuildPrefix(message.guild.id) : "m;";
+    const prefixAlias = ["b;", "b!"].find(alias => raw.startsWith(alias));
+    if (prefixAlias) return { prefix: prefixAlias, content: raw.slice(prefixAlias.length), kind: "bixie-alias" };
+    const configured = message.guild ? getGuildPrefix(message.guild.id) : "b;";
     if (configured && raw.startsWith(configured)) return { prefix: configured, content: raw.slice(configured.length), kind: "configured" };
     return null;
 }
@@ -625,7 +627,7 @@ client.on(
         // El TTS personal se procesa antes que las automatizaciones que pueden finalizar el evento.
         try {
             const messagePrefixInput = resolveBixiePrefix(message);
-            if (await handleTtsMessage(message, messagePrefixInput?.prefix || (message.guild ? getGuildPrefix(message.guild.id) : "m;"))) return;
+            if (await handleTtsMessage(message, messagePrefixInput?.prefix || (message.guild ? getGuildPrefix(message.guild.id) : "b;"))) return;
         } catch (error) {
             console.error("[BIXIE][TTS] Error procesando el mensaje:", error);
             await message.reply("No pude procesar tu mensaje de TTS. Inténtalo nuevamente.").catch(() => {});
@@ -807,13 +809,13 @@ client.on(
                     "placeholders","placeholder","variables","social","profile-customize","afk-embed"
                 ]);
                 if (!dmSafeCommands.has(commandName)) {
-                    await message.reply("En mensajes directos están disponibles ayuda, perfil, actividades económicas y razas. Usa m;ayuda para empezar.");
+                    await message.reply("En mensajes directos están disponibles ayuda, perfil, actividades económicas y razas. Usa b;ayuda para empezar.");
                     return;
                 }
                 await handleCommand(message, commandName, args);
             } catch (error) {
                 console.error("[BIXIE][DM][PREFIX] Error ejecutando comando:", error);
-                await message.reply("No pude completar ese comando. Probá m;ayuda para ver las opciones disponibles.").catch(() => {});
+                await message.reply("No pude completar ese comando. Probá b;ayuda para ver las opciones disponibles.").catch(() => {});
             }
             return;
         }

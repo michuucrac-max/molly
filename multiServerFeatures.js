@@ -150,7 +150,7 @@ export async function updateWebMultiServerSettings(guildId, patch = {}) {
     data.autoReplies = next;
   }
   if (patch.museum && typeof patch.museum === "object") {
-    const value = patch.museum;
+    const value = patch.museub;
     if (value.enabled !== undefined) data.museum.enabled = value.enabled === true;
     if (value.sourceChannelId !== undefined) data.museum.sourceChannelId = String(value.sourceChannelId || "");
     if (value.outputChannelId !== undefined) data.museum.outputChannelId = String(value.outputChannelId || "");
@@ -246,7 +246,7 @@ function panelPayload(guildId, page = "anonymous") {
       ));
     }
   } else if (page === "museum") {
-    const museum = data.museum;
+    const museum = data.museub;
     description = "**Museo comunitario**\nCanal observado: " + (museum.sourceChannelId ? "<#" + museum.sourceChannelId + ">" : "Sin configurar") +
       "\nCanal de exposición: " + (museum.outputChannelId ? "<#" + museum.outputChannelId + ">" : "Sin configurar") +
       "\nReacción: " + museum.emoji + "\nEstado: **" + (museum.enabled ? "Activado" : "Desactivado") +
@@ -269,7 +269,7 @@ function panelPayload(guildId, page = "anonymous") {
     description = "**Autoroles y roles permanentes**\nAutoroles asignados al entrar: " + data.roles.autoRoleIds.length +
       "\nRoles permanentes: " + data.roles.persistentRoleIds.length +
       "\nRestauración automática: **" + (data.roles.persistentEnabled ? "Activada" : "Desactivada") + "**" +
-      "\n\nLos autoroles se asignan automáticamente cuando una persona entra al servidor (puedes elegir varios, hasta cinco). Los roles permanentes se guardan al salir y se restauran al volver a entrar. Para asignaciones manuales también puedes usar m;roles add o m;roles remove.";
+      "\n\nLos autoroles se asignan automáticamente cuando una persona entra al servidor (puedes elegir varios, hasta cinco). Los roles permanentes se guardan al salir y se restauran al volver a entrar. Para asignaciones manuales también puedes usar b;roles add o b;roles remove.";
     rows.push(new ActionRowBuilder().addComponents(
       new RoleSelectMenuBuilder().setCustomId("molly_tools_roles_auto")
         .setPlaceholder("Elegí hasta 5 autoroles").setMinValues(0).setMaxValues(5)
@@ -571,7 +571,7 @@ export async function handleMultiServerPrefix(message, commandName, args = []) {
     }
     const body=clip(args.join(" ").trim(),1800);
     if(!body){
-      await message.reply("Write a message after m;anonimo before sending it.").catch(()=>{});
+      await message.reply("Write a message after b;anonimo before sending it.").catch(()=>{});
       return true;
     }
     await channel.send({embeds:[makeEmbed("🕊️ Anonymous message",body)],allowedMentions:{parse:[]}});
@@ -587,7 +587,7 @@ export async function handleMultiServerPrefix(message, commandName, args = []) {
   }
   const idea=clip(args.join(" ").trim(),1800);
   if(!idea){
-    await message.reply("Write your idea after m;sugerencia before sending it.").catch(()=>{});
+    await message.reply("Write your idea after b;sugerencia before sending it.").catch(()=>{});
     return true;
   }
   const embed=makeEmbed("💡 New suggestion for Bixie",idea)
@@ -643,7 +643,7 @@ async function updateMuseumPost(reaction) {
   const guild = message.guild;
   if (!guild || message.author?.bot) return;
   const data = guildConfig(guild.id);
-  const museum = data.museum;
+  const museum = data.museub;
   if (!museum.enabled || !museum.sourceChannelId || !museum.outputChannelId) return;
   if (message.channelId !== museum.sourceChannelId || !reactionMatches(reaction, museum.emoji)) return;
 
@@ -841,7 +841,7 @@ export async function handleRolePrefix(message, args = []) {
   const action = ["add","añadir","agregar","give","dar"].includes(actionRaw) ? "add" :
     ["remove","quitar","retirar","take"].includes(actionRaw) ? "remove" : null;
   if (!action) {
-    await message.reply("Uso: **m;roles add @rol [@usuario]** o **m;roles remove @rol1 @rol2 [@usuario]**. Si omites la persona, se aplica a los miembros que puedes administrar.");
+    await message.reply("Uso: **b;roles add @rol [@usuario]** o **b;roles remove @rol1 @rol2 [@usuario]**. Si omites la persona, se aplica a los miembros que puedes administrar.");
     return true;
   }
 
@@ -853,7 +853,7 @@ export async function handleRolePrefix(message, args = []) {
 
   const roles = [...message.mentions.roles.values()];
   if (!roles.length) {
-    await message.reply("Menciona al menos un rol. Ejemplo: **m;roles add @Miembro**.");
+    await message.reply("Menciona al menos un rol. Ejemplo: **b;roles add @Miembro**.");
     return true;
   }
   if (action === "add" && roles.length > 1) {

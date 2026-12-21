@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.44.37";
+const VERSION="0.44.38";
 function releaseKey(data){return "bixie_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.44.37","title":"Bixie se actualizó","description":"Se eliminó el aviso histórico de transición de nombre. Las novedades muestran ahora directamente los cambios actuales del proyecto."};
+let latestData={"version":"0.44.38","title":"Bixie se actualizó","description":"Se actualizan las invocaciones de comandos: b;, b!, bix y bixie. El aviso histórico de cambio de nombre fue retirado."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
@@ -11,7 +11,7 @@ function show(data,force=false){
  backdrop.setAttribute("role","dialog");backdrop.setAttribute("aria-modal","true");
  backdrop.style.cssText="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:flex-start;justify-content:center;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;box-sizing:border-box;padding:16px;background:#08040bdc;backdrop-filter:blur(9px)";
  const card=document.createElement("section");card.style.cssText="width:min(520px,100%);max-height:calc(100dvh - 32px);min-height:0;display:block;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#d98fc4 #ffffff18;box-sizing:border-box;flex:0 0 auto;margin:auto;padding:clamp(18px,4vw,28px);border:1px solid var(--line,#ffffff30);border-radius:var(--molly-radius,24px);background:var(--panel,#21152f);color:var(--text,#fff5ff);box-shadow:0 28px 100px #0009;font:inherit";
- const eyebrow=document.createElement("div");eyebrow.textContent=window.MollyI18n?.translate?.("♡ BIXIE SE ACTUALIZÓ")||"♡ MOLLY SE ACTUALIZÓ";eyebrow.style.cssText="color:var(--accent,#ff9ed2);font-size:.76rem;font-weight:900;letter-spacing:.13em";
+ const eyebrow=document.createElement("div");eyebrow.textContent=window.MollyI18n?.translate?.("♡ BIXIE SE ACTUALIZÓ")||"♡ BIXIE SE ACTUALIZÓ";eyebrow.style.cssText="color:var(--accent,#ff9ed2);font-size:.76rem;font-weight:900;letter-spacing:.13em";
  const title=document.createElement("h2");title.textContent=window.MollyI18n?.translate?.(data.title||"Novedades de Bixie")||(data.title||"Novedades de Bixie");title.style.cssText="margin:12px 0 8px;font-size:1.8rem;line-height:1.25;overflow-wrap:anywhere";
  const version=document.createElement("div");version.textContent=(window.MollyI18n?.translate?.("Versión")||"Versión")+" "+data.version;version.style.cssText="display:inline-block;margin:4px 0 12px;padding:6px 10px;border:1px solid var(--line,#ffffff30);border-radius:999px;color:var(--accent2,#b99aff);font-size:.8rem;font-weight:800";
  const description=document.createElement("div");description.style.cssText="display:block;width:100%;height:auto;max-height:none;min-height:0;margin:8px 0 18px;padding:0 2px 8px 0;color:var(--muted,#d3c3dd);line-height:1.7;overflow:visible;overflow-wrap:anywhere;white-space:normal";

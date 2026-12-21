@@ -2,6 +2,7 @@ import fs from "node:fs";
 import assert from "node:assert/strict";
 
 const index = fs.readFileSync("index.js", "utf8");
+const prefixConfig = fs.readFileSync("prefixConfig.js", "utf8");
 const statusConfig = JSON.parse(fs.readFileSync("status.json", "utf8"));
 const economy = fs.readFileSync("economyFeatures.js", "utf8");
 const races = fs.readFileSync("raceFeatures.js", "utf8");
@@ -31,6 +32,10 @@ assert.ok(index.includes("label.startsWith(action)"), "Prefix wrapper must recog
 assert.ok(index.includes("split(/\\s+/).filter(Boolean)"), "TTS prefix arguments must split on actual whitespace.");
 assert.ok(!index.includes("split(/\\\\s+/)"), "TTS parser must not use a regex that matches a literal backslash-s.");
 assert.ok(index.includes('const literal = raw.match(/^(?:bixie|bix)(?:\\s+|$)/i);'), "The literal Bixie prefix must require a command boundary and be recognized.");
+assert.ok(index.includes('const prefixAlias = ["b;", "b!"].find(alias => raw.startsWith(alias));'), "Both b; and b! must be recognized as command prefixes.");
+assert.ok(index.includes('const configured = message.guild ? getGuildPrefix(message.guild.id) : "b;"'), "DM text commands must default to b;.");
+assert.ok(prefixConfig.includes('const DEFAULT_PREFIX = "b;"') && prefixConfig.includes("entry.prefix = DEFAULT_PREFIX"), "The default prefix must be b; and saved m; prefixes must be migrated.");
+assert.ok(prefixConfig.includes('requested.toLowerCase() === "m;"'), "The removed m; prefix must not be available as a custom setting.");
 assert.ok(!index.includes('raw.match(/^(?:bixie|bix|molly)'), "The previous literal command alias must be removed.");
 assert.ok(index.indexOf("const literal = raw.match") < index.indexOf("const configured = message.guild ? getGuildPrefix"), "The literal Bixie prefix must take priority over short custom prefixes.");
 assert.ok(index.includes("const messagePrefixInput = resolveBixiePrefix(message)") && index.includes("messagePrefixInput?.prefix"), "TTS message reading must ignore every supported command prefix.");
