@@ -2472,13 +2472,15 @@ function dashboardEmbed(section = "general", guildId = null) {
   const [rawTitle,rawDescription]=pages[section]||pages.general;
   const title=translateDashboardText(rawTitle,locale);
   const commandCatalog = {
-    general:["embed","rank","leaderboard","apply","invites","roles","interactionrole","mod","automod","giveaway","counter","counting","profile","balance","daily"],
-    community:["apply","invites","alliances","giveaway","community test"],
-    roles:["roles setup","roles add","roles remove","interactionrole"],
-    security:["security","automod","mod","verification"],
-    xp:["rank","leaderboard","rankup","daily"],
-    server:["register","bump","bump-reminder","botprofile"],
-    tools:["embed","autoreact","counter","counting","upload-file","placeholders","purgeall"]
+    general:["community","security","roles panel","experience","tickets","server","tools","economy"],
+    community:["community panel","community test","birthday panel","giveaway start","giveaway end","invites status"],
+    roles:["roles panel","roles add","roles remove"],
+    security:["security","mod","report","purge","purgeall"],
+    xp:["experience","rankup","rank","leaderboard"],
+    tickets:["tickets"],
+    server:["server","register","bump","bump-reminder","botprofile"],
+    tools:["tools","embed","upload-file","placeholders","voice"],
+    economy:["economy","work","shop","daily"]
   };
   const description=translateDashboardText(rawDescription+dashboardDirectCommandSummary(guildId,commandCatalog[section]||[]),locale);
   const cleanDashboardText = value => String(value ?? "").replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/[ \t]{2,}/g, " ").trim();
