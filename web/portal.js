@@ -7,6 +7,7 @@ import { getRaceProfile, setActiveRace, getRaceCatalog, getRaceMutations, create
 import { getSocialProfile, getSocialUpdates, getSocialFeed, getSocialSuggestions, getSocialConnections, getSocialFollowActivity, updateSocialProfile, updateSocialIdentity, getSocialIdentity, isFollowing, toggleFollow, publishSocialUpdate, editSocialUpdate, deleteSocialUpdate, flushSocialStorage, refreshSocialStorage } from "../socialFeatures.js";
 import { getEngagementProfile } from "../engagementFeatures.js";
 import { getWebMultiServerSettings, updateWebMultiServerSettings } from "../multiServerFeatures.js";
+import { decodeBotProfileImageData, getGuildBotProfile, updateGuildBotProfile, resetGuildBotProfile } from "../botProfileFeatures.js";
 import { getCommandUsageSummary } from "../commandStats.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "../database.js";
@@ -1151,6 +1152,60 @@ export function mountWebPortal(app, client) {
     } catch (error) {
       console.error("[MOLLY][DASHBOARD][OVERVIEW][ERROR]", { guildId: guild.id, message: error.message });
       return res.status(500).json({ error: "No se pudo cargar la información del servidor." });
+    }
+  });
+
+  app.get("/api/dashboard/:guildId/bot-profile", requireSession, async (req, res) => {
+    const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
+    if (!guild) return res.status(403).json({ error: "Necesitas permisos de administración y Molly debe estar instalada en este servidor." });
+    try {
+      const profile = await getGuildBotProfile(guild);
+      res.setHeader("Cache-Control", "no-store, private");
+      return res.json(profile);
+    } catch (error) {
+      console.error("[MOLLY][DASHBOARD][BOT-PROFILE][READ]", { guildId: guild.id, message: error.message });
+      return res.status(503).json({ error: "No se pudo consultar el perfil de Molly en Discord." });
+    }
+  });
+
+  app.put("/api/dashboard/:guildId/bot-profile", requireSession, async (req, res) => {
+    if (!requireCsrf(req, res, req.mollySession)) return;
+    const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
+    if (!guild) return res.status(403).json({ error: "Necesitas permisos de administración y Molly debe estar instalada en este servidor." });
+    const body = req.body || {};
+    const patch = {};
+    if (body.nickname !== undefined) {
+      if (typeof body.nickname !== "string" || body.nickname.length > 32) return res.status(400).json({ error: "El apodo debe tener como máximo 32 caracteres." });
+      patch.nickname = body.nickname;
+    }
+    if (body.bio !== undefined) {
+      if (typeof body.bio !== "string" || body.bio.length > 190) return res.status(400).json({ error: "La biografía debe tener como máximo 190 caracteres." });
+      patch.bio = body.bio;
+    }
+    try {
+      if (body.avatarData !== undefined) patch.avatar = decodeBotProfileImageData(body.avatarData, "avatar");
+      if (body.bannerData !== undefined) patch.banner = decodeBotProfileImageData(body.bannerData, "banner");
+      if (!Object.keys(patch).length) return res.status(400).json({ error: "No hay cambios para aplicar." });
+      await updateGuildBotProfile(guild, patch);
+      const profile = await getGuildBotProfile(guild);
+      return res.json({ ok: true, profile });
+    } catch (error) {
+      const message = String(error?.message || "No se pudo actualizar el perfil de Molly.");
+      console.warn("[MOLLY][DASHBOARD][BOT-PROFILE][UPDATE]", { guildId: guild.id, message });
+      return res.status(/formato|imagen|caracteres|límite|Selecciona/i.test(message) ? 400 : 502).json({ error: message.slice(0, 500) });
+    }
+  });
+
+  app.post("/api/dashboard/:guildId/bot-profile/reset", requireSession, async (req, res) => {
+    if (!requireCsrf(req, res, req.mollySession)) return;
+    const guild = await authorizeGuild(client, req.mollySession, req.params.guildId);
+    if (!guild) return res.status(403).json({ error: "Necesitas permisos de administración y Molly debe estar instalada en este servidor." });
+    try {
+      await resetGuildBotProfile(guild);
+      return res.json({ ok: true, profile: await getGuildBotProfile(guild) });
+    } catch (error) {
+      console.warn("[MOLLY][DASHBOARD][BOT-PROFILE][RESET]", { guildId: guild.id, message: error.message });
+      return res.status(502).json({ error: "Discord no permitió restablecer el perfil de Molly. Comprueba sus permisos e inténtalo de nuevo." });
     }
   });
 
