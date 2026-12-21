@@ -341,11 +341,11 @@ export function getWebVerificationSettings(guildId) {
     maxAttempts: Math.max(1, Number(v.maxAttempts) || 5),
     webWaitSeconds: Math.max(5, Math.min(60, Number(v.webWaitSeconds) || 10)),
     verificationPanelTitle: String(v.verificationPanelTitle || "🔐 Verificación de Molly").slice(0, 256),
-    verificationPanelDescription: String(v.verificationPanelDescription || DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS[challengeStyle]).slice(0, 4096),
+    verificationPanelDescription: String(v.verificationPanelDescription || "").slice(0, 4096),
     verificationPanelColor: /^[0-9a-f]{6}$/i.test(panelColor) ? panelColor.toUpperCase() : "E8A8D8",
     ...Object.fromEntries(Object.keys(DEFAULT_VERIFICATION_MESSAGES).map(key => [
       key,
-      String(v[key] || defaultVerificationMessage(messageSettings, key)).slice(0, 1900)
+      String(v[key] || "").slice(0, 1900)
     ]))
   };
 }
