@@ -7,7 +7,7 @@
       "status": "online",
       "type": "Custom",
       "name": "custom",
-      "text": "💬 Usa /help para ver todos los comandos"
+      "text": "/help"
     }
   ]
 }
