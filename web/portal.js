@@ -376,6 +376,13 @@ function validHttps(value) {
   if (!value) return true;
   try { return new URL(value).protocol === "https:"; } catch { return false; }
 }
+function validHttpsOrUserAvatar(value) {
+  return String(value || "").trim().toLowerCase() === "{user}" || validHttps(value);
+}
+function fillUserAvatarUrl(value, member) {
+  const avatarUrl = member?.user?.displayAvatarURL?.({ extension: "png", size: 512 }) || "";
+  return String(value || "").replace(/\{user\}/gi, avatarUrl);
+}
 
 const apiRequestWindows = new Map();
 function webApiRateLimit(req, res, next) {
@@ -1384,7 +1391,7 @@ export function mountWebPortal(app, client) {
     const rawButtons = Array.isArray(body.buttons) ? body.buttons : [];
     if (!name) return res.status(400).json({ error: "Poné un nombre para guardar el embed." });
     if (!/^[0-9a-fA-F]{6}$/.test(color)) return res.status(400).json({ error: "El color debe ser hexadecimal." });
-    if ([image, thumbnail].some(url => url && !validHttps(url))) return res.status(400).json({ error: "Las imágenes deben utilizar HTTPS." });
+    if ((image && !validHttps(image)) || (thumbnail && !validHttpsOrUserAvatar(thumbnail))) return res.status(400).json({ error: "La imagen debe usar HTTPS y la miniatura debe usar HTTPS o {user}." });
     if (rawButtons.length > 5) return res.status(400).json({ error: "Cada embed puede tener hasta 5 botones." });
     const buttons = [];
     for (const [index, item] of rawButtons.entries()) {
@@ -1441,7 +1448,7 @@ export function mountWebPortal(app, client) {
     const footer = safeText(body.footer, 2048);
     const rawButtons = Array.isArray(body.buttons) ? body.buttons : [];
     if (!/^[0-9a-f]{6}$/i.test(color)) return res.status(400).json({ error: "El color debe ser hexadecimal de seis caracteres." });
-    if ([image, thumbnail].some(url => url && !validHttps(url))) return res.status(400).json({ error: "Las imágenes deben utilizar HTTPS." });
+    if ((image && !validHttps(image)) || (thumbnail && !validHttpsOrUserAvatar(thumbnail))) return res.status(400).json({ error: "La imagen debe usar HTTPS y la miniatura debe usar HTTPS o {user}." });
     if (rawButtons.length > 5) return res.status(400).json({ error: "Cada embed admite hasta cinco botones." });
     const bot = await guild.members.fetchMe();
     const botPermissions = channel.permissionsFor(bot);
@@ -1456,7 +1463,7 @@ export function mountWebPortal(app, client) {
     if (title) embed.setTitle(applyCommunityPlaceholders(title, guild, channel).slice(0, 256));
     if (description) embed.setDescription(applyCommunityPlaceholders(description, guild, channel).slice(0, 4096));
     if (image) embed.setImage(image);
-    if (thumbnail) embed.setThumbnail(thumbnail);
+    if (thumbnail) embed.setThumbnail(fillUserAvatarUrl(thumbnail, actor));
     if (footer) embed.setFooter({ text: applyCommunityPlaceholders(footer, guild, channel).slice(0, 2048) });
     if (!title && !description && !image && !thumbnail && !footer) {
       return res.status(400).json({ error: "Agrega al menos un título, descripción, imagen o pie antes de publicar." });
@@ -1510,7 +1517,7 @@ export function mountWebPortal(app, client) {
     if (saved.title) embed.setTitle(applyCommunityPlaceholders(saved.title, guild, channel).slice(0, 256));
     if (saved.description) embed.setDescription(applyCommunityPlaceholders(saved.description, guild, channel).slice(0, 4096));
     if (saved.image) embed.setImage(saved.image);
-    if (saved.thumbnail) embed.setThumbnail(saved.thumbnail);
+    if (saved.thumbnail) {\n      const actor = await guild.members.fetch(String(req.mollySession.user.id)).catch(() => null);\n      embed.setThumbnail(fillUserAvatarUrl(saved.thumbnail, actor));\n    }
     if (saved.footer) embed.setFooter({ text: applyCommunityPlaceholders(saved.footer, guild, channel).slice(0, 2048) });
     const rows = [];
     if (Array.isArray(saved.buttons) && saved.buttons.length) {
@@ -1655,7 +1662,7 @@ export function mountWebPortal(app, client) {
     const imageKeys = ["welcomeEmbedImage","welcomeEmbedThumbnail","welcomeEmbedAuthorIcon","welcomeDmEmbedImage","welcomeDmEmbedThumbnail","welcomeDmEmbedAuthorIcon","goodbyeEmbedImage","goodbyeEmbedThumbnail","goodbyeEmbedAuthorIcon","goodbyeDmEmbedImage","goodbyeDmEmbedThumbnail","goodbyeDmEmbedAuthorIcon","boostEmbedImage","boostEmbedThumbnail","boostEmbedAuthorIcon"];
     for (const key of imageKeys) if (body[key] !== undefined) {
       const value = safeText(body[key], 1000);
-      if (value && !validHttps(value)) return res.status(400).json({ error: "Las imágenes deben tener un enlace HTTPS." });
+      const avatarField = /(?:Thumbnail|AuthorIcon)$/.test(key);\n      if (value && !(avatarField && validHttpsOrUserAvatar(value))) return res.status(400).json({ error: "Las imágenes deben tener un enlace HTTPS; miniatura e icono del autor también aceptan {user}." });
       patch[key] = value;
     }
     const colorKeys = ["welcomeEmbedColor","welcomeDmEmbedColor","goodbyeEmbedColor","goodbyeDmEmbedColor","boostEmbedColor"];
