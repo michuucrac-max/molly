@@ -1,5 +1,9 @@
 {
-  "0.44.22": {
+  "0.44.27": {
+    "title": "Hallazgos aleatorios de esencia en trabajos y actividades",
+    "description": "• Los turnos laborales y las actividades completadas pueden otorgar esencia con una probabilidad baja del 8%.\\n• Cada hallazgo concede aleatoriamente entre 1 y 3 puntos de esencia.\\n• La recompensa se guarda en el perfil racial existente y no modifica los giros, las razas ni sus bonificaciones."
+  },
+"0.44.22": {
     "title": "Biblioteca de embeds: paginación e importación histórica corregidas",
     "description": "• Los botones Anterior y Siguiente tienen identificadores independientes incluso cuando la biblioteca solo contiene una página; el panel ya no es rechazado por Discord.\\n• Se corrige el filtro de IDs de servidores que impedía iniciar la recuperación histórica y descartaba todos los servidores en caché.\\n• La migración vuelve a ejecutarse en segundo plano tras cargar PostgreSQL y conserva las escrituras agrupadas y los filtros de avisos automáticos.\\n• Se añaden validaciones para detectar ambas regresiones."
   },
