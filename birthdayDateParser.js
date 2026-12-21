@@ -37,8 +37,8 @@ function parseSpanishNumber(tokens, asYear = false) {
   const words = tokens.filter(Boolean).filter(word => !["de","del","el","la","dia","mes","ano","nacimiento","y"].includes(word));
   if (!words.length) return null;
   if (words.length === 1 && /^\d{1,4}$/.test(words[0])) return Number(words[0]);
-  if (asYear && words.length === 2 && ["diecinueve","veinte"].includes(words[0])) {
-    const tail = parseSpanishNumber([words[1]], false);
+  if (asYear && words.length >= 2 && ["diecinueve","veinte"].includes(words[0])) {
+    const tail = parseSpanishNumber(words.slice(1), false);
     if (Number.isInteger(tail) && tail >= 0 && tail <= 99) return (words[0] === "diecinueve" ? 1900 : 2000) + tail;
   }
   let total = 0, current = 0;
