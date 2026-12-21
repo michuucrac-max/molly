@@ -891,11 +891,32 @@ export function mountWebPortal(app, client) {
   const redirectUri = process.env.DISCORD_REDIRECT_URL;
   const sessionSecret = process.env.WEB_SESSION_SECRET;
   const oauthConfigured = Boolean(clientId && clientSecret && redirectUri && sessionSecret && sessionSecret.length >= 32);
+  const oauthRequiredVariables = ["DISCORD_CLIENT_ID", "DISCORD_CLIENT_SECRET", "DISCORD_REDIRECT_URL", "WEB_SESSION_SECRET"];
+  const oauthMissingVariables = oauthRequiredVariables.filter(key => !process.env[key] || (key === "WEB_SESSION_SECRET" && process.env[key].length < 32));
+  const publicBaseUrl = String(process.env.PUBLIC_BASE_URL || "").trim().replace(/\/+$/, "");
+  const oauthRedirectHost = (() => { try { return new URL(String(redirectUri || "")).host; } catch { return null; } })();
+  const publicBaseHost = (() => { try { return new URL(publicBaseUrl).host; } catch { return null; } })();
+  const oauthRedirectMatchesPublicBase = publicBaseUrl
+    ? String(redirectUri || "").replace(/\/+$/, "") === publicBaseUrl + "/auth/discord/callback"
+    : null;
+
+  // Public diagnostic: reports readiness and missing variable NAMES only, never secrets or values.
+  app.get("/api/auth/status", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+    return res.json({
+      oauthConfigured,
+      missingVariables: oauthMissingVariables,
+      databaseReady: isDatabaseReady(),
+      redirectHost: oauthRedirectHost,
+      publicBaseHost,
+      redirectMatchesPublicBase: oauthRedirectMatchesPublicBase
+    });
+  });
 
   app.get("/auth/discord", (req, res) => {
     if (!oauthConfigured) {
       console.error("[BIXIE][OAUTH][CONFIG] Faltan variables: " + ["DISCORD_CLIENT_ID","DISCORD_CLIENT_SECRET","DISCORD_REDIRECT_URL","WEB_SESSION_SECRET"].filter((key) => !process.env[key] || (key === "WEB_SESSION_SECRET" && process.env[key].length < 32)).join(", "));
-      return res.status(503).send("El inicio de sesión todavía no está configurado. Revisá las variables OAuth de Discord en Render.");
+      return res.status(503).send("El inicio de sesión todavía no está configurado. Revisá la configuración OAuth de Discord y la URL de retorno en Altare.");
     }
     const state = randomToken();
     const requestedServer = String(req.query.server || "");
@@ -982,7 +1003,7 @@ export function mountWebPortal(app, client) {
       }
       oauthStage = "database_session_save";
       const managedGuilds = guilds.filter(userCanManageGuild).map(g => String(g.id));
-      if (!isDatabaseReady()) throw new Error("La base de datos no está disponible para guardar tu sesión. Revisá DATABASE_URL en Render.");
+      if (!isDatabaseReady()) throw new Error("La base de datos no está disponible para guardar tu sesión. Revisá que DATABASE_URL esté configurada en Altare y que PostgreSQL esté disponible.");
       const rawSession = randomToken();
       const sessions = await loadSessions();
       sessions[hash(rawSession)] = {
