@@ -13,25 +13,18 @@
   "commands": {
     "dashboardRoutes": [
       "community",
-      "community-test",
       "giveaway",
-      "alliances",
-      "automation",
-      "apply",
       "invites"
     ],
     "standalone": [
       "bump",
       "register",
-      "alliances",
       "invites",
-      "apply",
       "anonymous",
       "suggestion",
       "server-info",
       "community",
       "giveaway",
-      "automation",
       "automessage",
       "birthday"
     ],
