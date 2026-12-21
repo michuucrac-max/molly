@@ -2633,7 +2633,7 @@ export async function createDashboardHoneypotEmbed(interaction) {
 
 export async function createDashboardSavedEmbed(interaction, prefix = null) {
   const guildId = interaction.guild?.id;
-  const isRankupPrefix = prefix === "rankup" || /^rankupLevel_\\d{1,5}$/.test(String(prefix || ""));
+  const isRankupPrefix = prefix === "rankup" || new RegExp("^rankupLevel_[0-9]{1,5}$").test(String(prefix || ""));
   if (!guildId || (!["welcome", "welcomeDm", "goodbye", "goodbyeDm", "boost"].includes(prefix) && !isRankupPrefix)) {
     await interaction.reply({ content: "Selecciona un evento válido para editar su embed.", ephemeral: true }).catch(() => {});
     return null;
@@ -2649,7 +2649,7 @@ export async function createDashboardSavedEmbed(interaction, prefix = null) {
 
 async function editDashboardEventEmbedField(interaction, prefix, fieldKey) {
   const guildId = interaction.guild?.id;
-  const isRankupPrefix = prefix === "rankup" || /^rankupLevel_\\d{1,5}$/.test(String(prefix || ""));
+  const isRankupPrefix = prefix === "rankup" || new RegExp("^rankupLevel_[0-9]{1,5}$").test(String(prefix || ""));
   const validPrefixes = ["welcome", "welcomeDm", "goodbye", "goodbyeDm", "boost"];
   const fields = {
     title: { label: "Título", prompt: "Escribe el nuevo título del embed. Escribe limpiar para quitarlo.", max: 256 },
@@ -2682,7 +2682,7 @@ async function editDashboardEventEmbedField(interaction, prefix, fieldKey) {
     await interaction.editReply({ embeds: eventEditorEmbed(guildId, prefix), components: eventEditorRows(guildId, prefix) }).catch(() => {});
     return true;
   }
-  if (["authorIcon", "thumbnail", "image"].includes(fieldKey) && normalized && !/^https:\\/\\//i.test(normalized)) {
+  if (["authorIcon", "thumbnail", "image"].includes(fieldKey) && normalized && !normalized.toLowerCase().startsWith("https://")) {
     await interaction.followUp({ content: "La URL debe comenzar con HTTPS. No se modificó ningún campo.", ephemeral: true }).catch(() => {});
     await interaction.editReply({ embeds: eventEditorEmbed(guildId, prefix), components: eventEditorRows(guildId, prefix) }).catch(() => {});
     return true;
@@ -2758,7 +2758,7 @@ function eventEditorEmbed(guildId, prefix) {
 }
 function eventEditorRows(guildId, prefix) {
   const rows = [];
-  const isRankupPrefix = prefix === "rankup" || /^rankupLevel_\d{1,5}$/.test(String(prefix || ""));
+  const isRankupPrefix = prefix === "rankup" || new RegExp("^rankupLevel_[0-9]{1,5}$").test(String(prefix || ""));
   if (!isRankupPrefix && !["welcomeDm", "goodbyeDm"].includes(prefix)) {
     rows.push(new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder()
       .setCustomId("molly_dash_event_channel:" + prefix).setPlaceholder("Canal donde se publicará el evento").setChannelTypes(ChannelType.GuildText)));
