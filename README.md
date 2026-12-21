@@ -1,6 +1,8 @@
 # Molly
 
-**Versión actual: 0.44.32**
+**Versión actual: 0.44.33**
+
+**Novedades 0.44.33:** la sincronización contrasta cada registro Slash global y de servidor con el catálogo vigente, elimina comandos obsoletos antes de publicar y comprueba que no queden nombres antiguos.
 
 **Novedades 0.44.32:** bodas con embeds y GIF independientes para propuesta, aceptación, rechazo y estado; el canal privado de animaciones muestra el catálogo completo al escribir `interactions`; se retiraron accesos Slash duplicados que abrían paneles idénticos y se centralizó la configuración comunitaria.
 
