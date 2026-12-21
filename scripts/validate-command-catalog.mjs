@@ -10,14 +10,16 @@ import {
 const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
 const requiredSections = ["community","security","roles","xp","tickets","server","tools","economy","social","personal"];
 assert.deepEqual(COMMAND_SECTIONS.map(section => section.id), requiredSections, "El manifiesto debe conservar el orden de secciones definido.");
-assert.ok(DASHBOARD_ROUTED_COMMANDS.has("dashboard") && DASHBOARD_ROUTED_COMMANDS.has("security"), "El catálogo debe incluir las rutas base del dashboard.");
-assert.ok(DASHBOARD_ROUTED_COMMANDS.has("community") && DASHBOARD_ROUTED_COMMANDS.has("economy-dashboard"), "El catálogo debe incluir las categorías principales.");
-for (const command of ["setwelcome","setbye","setboost","experience"]) {
-  assert.ok(!DASHBOARD_ROUTED_COMMANDS.has(command), "El atajo duplicado /" + command + " debe retirarse del catálogo.");
-  assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has(command), "El atajo duplicado /" + command + " no debe publicarse.");
+const dashboardCategories = ["community","security","roles","experience","tickets","server","tools","economy"];
+for (const command of ["dashboard", ...dashboardCategories]) {
+  assert.ok(DASHBOARD_ROUTED_COMMANDS.has(command), "El catálogo debe incluir la ruta de categoría /" + command + ".");
+  assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "La categoría /" + command + " debe ser un comando Slash independiente.");
 }
-for (const command of ["help","embed","roles","report","rankup","work","shop","avatar","community","giveaway","automessage","verification","security-config","tag-role","tickets","server","bump-reminder","botprofile","tools","prefix","autoreact","economy-dashboard","auction","house","birthday","invites"]) {
-  assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "Debe conservarse el comando directo " + command);
+for (const command of ["setwelcome","setbye","setboost","setgoodbye","welcome-settings","goodbye-settings","private-welcome-settings","boost-settings","logs-settings","roles-settings","reaction-roles","activity-roles","tag-roles","self-roles","security-settings","captcha-settings","honeypot-settings","automod-settings","moderation-settings","levels-settings","community-settings","giveaway-settings","tools-settings","tickets-settings","server-settings","economy-settings","revival-settings","bump-settings","apply","alliances","automation","security-config","verification","tag-role","interactionrole","automod","counter","counting","autoreact","prefix","economy-dashboard","market","configure","set"]) {
+  assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has(command), "El comando/atajo antiguo /" + command + " no debe publicarse.");
+}
+for (const command of ["help","embed","report","rankup","work","shop","avatar","giveaway","automessage","tickets","bump-reminder","botprofile","tools","economy","auction","house","birthday","invites","mod","purge","purgeall"]) {
+  assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "Debe conservarse el comando activo " + command);
 }
 assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has("set") && !DASHBOARD_ROUTED_COMMANDS.has("set"), "El comando retirado /set no debe figurar en los catálogos activos.");
 assert.ok(CORE_STANDALONE_COMMAND_NAMES.has("birthday"), "Birthday must remain a standalone command.");
