@@ -16,10 +16,12 @@ for (const command of ["setwelcome","setbye","setboost"]) {
   assert.ok(DASHBOARD_ROUTED_COMMANDS.has(command), "Debe existir una ruta de dashboard para /" + command + ".");
   assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "Debe existir el comando independiente /" + command + ".");
 }
-for (const command of ["help","embed","roles","report","rankup","work","shop","avatar","setwelcome","setbye","setboost","community","giveaway","automessage","verification","security-config","tag-role","experience","tickets","server","bump-reminder","botprofile","tools","prefix","autoreact","economy-dashboard","auction","house"]) {
+for (const command of ["help","embed","roles","report","rankup","work","shop","avatar","setwelcome","setbye","setboost","community","giveaway","automessage","verification","security-config","tag-role","experience","tickets","server","bump-reminder","botprofile","tools","prefix","autoreact","economy-dashboard","auction","house","birthday"]) {
   assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "Debe conservarse el comando directo " + command);
 }
 assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has("set") && !DASHBOARD_ROUTED_COMMANDS.has("set"), "El comando retirado /set no debe figurar en los catálogos activos.");
+assert.ok(CORE_STANDALONE_COMMAND_NAMES.has("birthday"), "Birthday must remain a standalone command.");
+assert.ok(COMMAND_SECTIONS.find(section => section.id === "community")?.controllers.includes("birthdayFeatures.js"), "Birthday feature controller must be in the community manifest.");
 assert.ok(PERSONAL_COMMAND_MODULES.includes("tts") && PERSONAL_COMMAND_MODULES.includes("interactions"), "Las funciones personales deben seguir registradas.");
 for (const section of COMMAND_SECTIONS) {
   assert.ok(section.title && section.description, "Cada sección debe incluir información legible.");
