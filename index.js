@@ -365,6 +365,10 @@ app.get("/api/public-status", async (req, res) => {
     res.status(online ? 200 : 503).json({
         name: "Bixie",
         status: online ? "online" : "starting",
+        version: JSON.parse(fs.readFileSync(path.join(__dirname, "package.json"), "utf8")).version,
+        build: BUILD_MARKER,
+        discordReady: ready,
+        databaseReady: isDatabaseReady(),
         latencyMs,
         guildCount: ready ? client.guilds.cache.size : 0,
         memberCount,
