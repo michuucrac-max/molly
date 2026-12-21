@@ -267,11 +267,11 @@ export async function updateWebGuildEventSettings(guildId, patch = {}) {
   return getWebGuildEventSettings(id);
 }
 const DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS = Object.freeze({
-  code: "Pulsa el botón para recibir un código privado y escríbelo en este canal.",
-  math: "Pulsa el botón para recibir una operación matemática y responde en este canal.",
-  buttons: "Pulsa el botón y resuelve el desafío seleccionando la opción correcta.",
-  web_wait: "Pulsa Verificarme, inicia sesión con Discord y completa la espera de seguridad en la página de Molly.",
-  web_sequence: "Pulsa Verificarme, inicia sesión con Discord y repite la secuencia de botones en la página de Molly."
+  code: "Pulsa el botón para recibir por privado un código de un solo uso y escríbelo en este canal.",
+  math: "Pulsa el botón para resolver una operación enviada por mensaje privado.",
+  buttons: "Pulsa el botón para elegir el símbolo correcto en Discord.",
+  web_wait: "Inicia sesión con Discord y completa la espera de seguridad en la página de Molly.",
+  web_sequence: "Inicia sesión con Discord, memoriza una palabra breve y fórmala con los botones en la página de Molly."
 });
 const DEFAULT_VERIFICATION_MESSAGES = Object.freeze({
   verificationWrongMessage: "❌ Código incorrecto. A {mention} le quedan {attempts} intentos.",
@@ -281,11 +281,29 @@ const DEFAULT_VERIFICATION_MESSAGES = Object.freeze({
   verificationSystemErrorMessage: "⚠️ {mention}, la respuesta era correcta, pero no pude completar la verificación. Avísale a un moderador."
 });
 
+function defaultVerificationMessage(settings = {}, key) {
+  const style = String(settings.challengeStyle || "code");
+  const discordButtonDefaults = {
+    verificationWrongMessage: "Esa no era la opción correcta. Te quedan {attempts} intentos.",
+    verificationAttemptsExhaustedMessage: "Se agotaron los intentos. Pulsa Verificarme para generar un nuevo desafío.",
+    verificationExpiredMessage: "El desafío caducó. Pulsa Verificarme para comenzar de nuevo.",
+    verificationSuccessMessage: "Verificación completada. Ya tienes acceso al servidor.",
+    verificationSystemErrorMessage: "La respuesta era correcta, pero Molly no pudo asignar el rol. Avísale a un moderador."
+  };
+  const webDefaults = {
+    verificationWrongMessage: "La palabra no coincide. Intentos restantes: {attempts}.",
+    verificationAttemptsExhaustedMessage: "Se agotaron los intentos. Podés iniciar un nuevo desafío.",
+    verificationExpiredMessage: "El desafío venció. Iniciá uno nuevo.",
+    verificationSuccessMessage: "¡Verificación completada! Ya tienes acceso al servidor. Podés volver a Discord.",
+    verificationSystemErrorMessage: "No se pudo completar la verificación. Avísale a un moderador."
+  };
+  if (style === "buttons" && Object.hasOwn(discordButtonDefaults, key)) return discordButtonDefaults[key];
+  if (["web_wait","web_sequence"].includes(style) && Object.hasOwn(webDefaults, key)) return webDefaults[key];
+  return DEFAULT_VERIFICATION_MESSAGES[key] || "";
+}
+
 export function formatVerificationMessage(settings = {}, key, values = {}) {
-  let template = String(settings?.[key] || DEFAULT_VERIFICATION_MESSAGES[key] || "");
-  if (key === "verificationWrongMessage" && !settings?.[key] && settings?.challengeStyle === "buttons") {
-    template = "Esa no era la opción correcta. Te quedan {attempts} intentos.";
-  }
+  const template = String(settings?.[key] || defaultVerificationMessage(settings, key));
   return template.replace(/\{([a-z][a-z0-9_]*)\}/gi, (match, name) => {
     const value = values[String(name).toLowerCase()];
     return value === undefined || value === null ? match : String(value);
@@ -308,6 +326,7 @@ export function getWebVerificationSettings(guildId) {
   const styles = ["code", "math", "buttons", "web_wait", "web_sequence"];
   const challengeStyle = styles.includes(v.challengeStyle) ? v.challengeStyle : "code";
   const panelColor = String(v.verificationPanelColor || "E8A8D8").replace(/^#/, "");
+  const messageSettings = { ...v, challengeStyle };
   return {
     enabled: v.enabled === true,
     channelId: v.channelId || "",
@@ -326,9 +345,7 @@ export function getWebVerificationSettings(guildId) {
     verificationPanelColor: /^[0-9a-f]{6}$/i.test(panelColor) ? panelColor.toUpperCase() : "E8A8D8",
     ...Object.fromEntries(Object.keys(DEFAULT_VERIFICATION_MESSAGES).map(key => [
       key,
-      String(v[key] || (key === "verificationWrongMessage" && challengeStyle === "buttons"
-        ? "Esa no era la opción correcta. Te quedan {attempts} intentos."
-        : DEFAULT_VERIFICATION_MESSAGES[key])).slice(0, 1900)
+      String(v[key] || defaultVerificationMessage(messageSettings, key)).slice(0, 1900)
     ]))
   };
 }
