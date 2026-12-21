@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
 const releases = JSON.parse(fs.readFileSync("release-notes.json", "utf8"));
 const portal = fs.readFileSync("web/portal.js", "utf8");
+const index = fs.readFileSync("index.js", "utf8");
 const dashboard = fs.readFileSync("web/public/dashboard.html", "utf8");
 const help = fs.readFileSync("web/public/help.html", "utf8");
 const nav = fs.readFileSync("web/public/global-nav.js", "utf8");
@@ -31,6 +32,7 @@ for (const [pageName, page] of [["Bixie Servers", serversPage], ["Bixie Bots", b
     assert.equal(page.slice(versionStart, versionEnd), assetVersion, pageName + " debe mantener todos sus recursos sincronizados.");
   }
 }
+assert.ok(index.includes("build: BUILD_MARKER") && index.includes("version: JSON.parse(fs.readFileSync(path.join(__dirname, "package.json"), "utf8")).version") && index.includes("databaseReady: isDatabaseReady()"), "El estado público debe mostrar compilación, versión y disponibilidad de PostgreSQL.");
 assert.ok(portal.includes("WEB_PUBLIC_DIR"), "El servidor debe servir los recursos desde web/public.");
 assert.ok(!fs.existsSync("public"), "La carpeta public/ antigua no debe permanecer en la raíz.");
 
@@ -44,6 +46,8 @@ for (const name of ["community/test","verification/publish","moderation/actions"
 assert.ok(dashboard.includes('headers["x-csrf-token"]'), "El cliente web debe enviar el token CSRF.");
 assert.ok(dashboard.includes("d.error||friendly"), "La interfaz debe conservar el error devuelto por la API.");
 assert.ok(portal.includes("guild.members.fetch({ user: userId, force: true })"), "El acceso del dashboard debe revalidar el miembro.");
+assert.ok(portal.includes('app.get("/api/auth/status"') && portal.includes("missingVariables: oauthMissingVariables") && portal.includes("redirectMatchesPublicBase") && portal.includes("databaseReady: isDatabaseReady()"), "OAuth debe exponer un diagnóstico público que no revele secretos.");
+assert.ok(dashboard.includes("database_session_save") && dashboard.includes("token_exchange") && dashboard.includes("state_error"), "El dashboard debe explicar los fallos de inicio de sesión por etapa.");
 assert.ok(portal.includes('scope: "identify guilds guilds.join"'), "OAuth debe permitir consultar los servidores del usuario.");
 assert.ok(portal.includes("guilds: guilds.map(g =>"), "La sesión debe conservar todos los servidores del usuario.");
 assert.ok(portal.includes("userCanInviteGuild(item)"), "La API debe distinguir permisos para invitar bots.");
