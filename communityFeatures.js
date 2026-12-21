@@ -4386,11 +4386,16 @@ async function processActivityRoleRules(message) {
 }
 
 export async function handleCommunityMessage(message) {
-  if (!message.guild || message.author.bot) return;
-  if (await handleSecurityMessage(message)) return true;
-  await handleVerificationMessage(message);
-  await processActivityRoleRules(message);
-  if (await handleAllianceSubmission(message)) return true;
+  if (!message.guild) return;
+  const isBotMessage = Boolean(message.author?.bot);
+  // Los mensajes de bots también reciben autorreacciones; los sistemas de
+  // seguridad, verificación, actividad y alianzas siguen limitados a personas.
+  if (!isBotMessage) {
+    if (await handleSecurityMessage(message)) return true;
+    await handleVerificationMessage(message);
+    await processActivityRoleRules(message);
+    if (await handleAllianceSubmission(message)) return true;
+  }
   const rules = config.autoReactions?.[message.guild.id] || [];
   for (const rule of rules) {
     if (rule.keyword && message.content.toLowerCase().includes(rule.keyword.toLowerCase())) {
@@ -4411,11 +4416,13 @@ export async function handleCommunityMessage(message) {
     try { await message.react(rule.emoji); }
     catch (error) { console.error("[BIXIE] No pude aplicar autorreacción por tipo de mensaje:", error.message); }
   }
-  const guildState = getGuildState(message.guild.id);
-  guildState.lastActivityAt = Date.now();
-  guildState.lastActivityChannelId = message.channel.id;
-  guildState.revivalSentForActivityAt = null;
-  saveState();
+  if (!isBotMessage) {
+    const guildState = getGuildState(message.guild.id);
+    guildState.lastActivityAt = Date.now();
+    guildState.lastActivityChannelId = message.channel.id;
+    guildState.revivalSentForActivityAt = null;
+    saveState();
+  }
 }
 
 export async function handleBumpMessage(message, registerBump = null) {
