@@ -927,9 +927,26 @@ async function saveActivityRoles(disable=false){const addRoleId=disable?"":$("ac
 $("captcha-save")?.addEventListener("click",saveVerification);$("captcha-publish")?.addEventListener("click",publishVerification);$("activity-roles-save")?.addEventListener("click",()=>saveActivityRoles(false));$("activity-roles-disable")?.addEventListener("click",()=>saveActivityRoles(true));
 async function go(view){if(!selected){return;}rememberDashboardTool("view",view);show(view);try{if(view==="embeds")await openEmbeds();if(view==="community"){await loadEmbeds();}if(view==="entertainment"){await loadEntertainment();}if(view==="autoreactions")await loadAutoReactions();if(view==="alliances")await loadAlliances();if(view==="forms"){await loadForms();}if(view==="tickets")await loadTickets();if(view==="moderation")await loadModeration();if(view==="verification")await loadVerification();if(view==="honeypot")await loadHoneypot();if(view==="activity-roles")await loadActivityRoles();if(view==="bump"){await loadReminder();await loadBump();}if(view==="profile")await loadProfile();if(view==="bot-profile")await loadBotProfile();}catch(e){const target=view==="bot-profile"?"bot-profile-message":view==="forms"?"form-message":view==="embeds"?"embed-message":view==="tickets"?"ticket-message":view==="moderation"?"moderation-message":view==="verification"?"captcha-message":view==="honeypot"?"honeypot-message":view==="activity-roles"?"activity-roles-message":view==="bump"?"bump-message":"guild-message";msg(target,e.message||friendly,true);}}
 async function boot(){
+ const query=new URLSearchParams(location.search);
+ const login=$("login"),app=$("app"),loginButton=$("login-button"),account=$("account");
+ const loginStatus=query.get("login")||"";
+ const loginStage=query.get("stage")||"";
+ const loginMessages={
+  state_error:"Discord no pudo validar la sesión de acceso. Comprueba que la URL de retorno coincida exactamente y vuelve a intentarlo.",
+  token_exchange:"Discord rechazó el intercambio de autorización. Revisa el Client ID, Client Secret y Redirect URI de la aplicación.",
+  discord_user_and_guilds:"Discord autorizó el acceso, pero no se pudieron consultar los datos de tu cuenta o tus servidores.",
+  database_session_save:"Discord autorizó el acceso, pero Bixie no pudo guardar tu sesión. Revisa DATABASE_URL y la conexión con PostgreSQL.",
+  guild_join:"No se pudo completar la incorporación al servidor oficial. Puedes continuar con el panel."
+ };
+ if(loginStatus==="error"||loginStatus==="state_error"){
+  login.classList.remove("hidden");
+  const message=loginStatus==="state_error"?loginMessages.state_error:(loginMessages[loginStage]||"No se pudo completar el inicio de sesión. Consulta el estado de OAuth y la conexión con la base de datos.");
+  $("login-note").textContent="No se pudo completar el inicio de sesión.";
+  msg("login-message",message,true);
+  query.delete("login");query.delete("stage");history.replaceState(null,"",location.pathname+(query.toString()?"?"+query.toString():""));
+ }
  try{
   const me=await api("/api/auth/me");
-  const login=$("login"),app=$("app"),loginButton=$("login-button"),account=$("account");
   if(!me.authenticated){
    login.classList.remove("hidden");loginButton.hidden=false;
    app.classList.add("hidden");account.classList.add("hidden");
@@ -950,8 +967,8 @@ async function boot(){
  }catch(e){
   $("login").classList.remove("hidden");$("login-button").hidden=false;
   $("app").classList.add("hidden");
-  $("login-note").textContent="Oops, parece que hubo algunos fallos al iniciar. Intentá de nuevo.";
-  msg("login-message","Si continúa, volvé a conectar Discord.",true);
+  $("login-note").textContent="No se pudo comprobar tu sesión.";
+  msg("login-message","El servidor no pudo recuperar la sesión. Comprueba /api/auth/status y /health; si la base de datos no está lista, el acceso no podrá guardarse.",true);
  }
 }
 $("login-button")?.addEventListener("click",()=>{location.href="/auth/discord?next=dashboard";});$("logout")?.addEventListener("click",async()=>{const button=$("logout");if(button)button.disabled=true;try{await api("/api/auth/logout",{method:"POST",body:"{}"});csrf="";location.replace("/dashboard?logout=success");}catch(e){msg("guild-message",e.message||friendly,true);if(button)button.disabled=false;}});
