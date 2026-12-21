@@ -5,6 +5,9 @@ const index = fs.readFileSync("index.js", "utf8");
 const statusConfig = JSON.parse(fs.readFileSync("status.json", "utf8"));
 const economy = fs.readFileSync("economyFeatures.js", "utf8");
 const community = fs.readFileSync("communityFeatures.js", "utf8");
+const portal = fs.readFileSync("web/portal.js", "utf8");
+const dashboard = fs.readFileSync("web/public/dashboard.html", "utf8");
+const verifyPage = fs.readFileSync("web/public/verify.html", "utf8");
 const avatar = fs.readFileSync("avatarFeatures.js", "utf8");
 const moderation = fs.readFileSync("moderationFeatures.js", "utf8");
 const logic = fs.readFileSync("logic.js", "utf8");
@@ -73,10 +76,16 @@ for (const key of ["verificationWrongMessage","verificationAttemptsExhaustedMess
 }
 assert.ok(community.includes('molly_dash_edit_message:captcha_messages') && community.includes("verificationPanelDescription"), "The Discord dashboard must expose the CAPTCHA embed and message editor.");
 assert.ok(portal.includes("formatVerificationMessage") && portal.includes('app.put("/api/dashboard/:guildId/verification"'), "The web API must save and use CAPTCHA text templates.");
+assert.ok(portal.includes('app.post("/api/dashboard/:guildId/embeds/publish"') && portal.includes("saved: false") && portal.includes("editable: false"), "The web API must publish current drafts without storing a template or editable message record.");
+assert.ok(dashboard.includes('id="send-embed"') && dashboard.includes("Publicar sin guardar") && dashboard.includes('/embeds/publish'), "The web dashboard must publish the current draft without requiring a saved template.");
+assert.ok(dashboard.includes('id="captcha-panel-title"') && dashboard.includes('id="captcha-panel-description"') && dashboard.includes('id="captcha-panel-color"'), "The web CAPTCHA dashboard must expose panel title, description and color.");
+for (const id of ["captcha-wrong-message","captcha-exhausted-message","captcha-expired-message","captcha-success-message","captcha-system-error-message"]) assert.ok(dashboard.includes('id="' + id + '"'), "The CAPTCHA dashboard must expose " + id);
+assert.ok(dashboard.includes("verificationAttemptsExhaustedMessage") && dashboard.includes("verificationSystemErrorMessage"), "The web CAPTCHA form must save the complete customizable message set.");
+assert.ok(verifyPage.includes("result.message") && verifyPage.includes("say(e.message)"), "The public verification page must show configured success and failure messages returned by the API.");
 assert.ok(logic.includes("export async function handleEmbedModalSubmit()"), "Legacy modal dispatch must remain harmless while the editor uses chat input.");
 assert.ok(logic.includes("const value = await collectDashboardText("), "Editing embed fields must collect normal Discord channel messages so user/channel mentions autocomplete.");
 assert.ok(logic.includes('if (command === "embed") {\n        return await openEmbedBuilderFromDashboard(interaction);\n    }'), "The /embed Slash handler must open the editor directly.");
-assert.ok(logic.includes("Biblioteca de embeds:") && logic.includes('customId.startsWith("molly_embed_catalog:")') && logic.includes('selected === "action:delete_selected"'), "The private embed dashboard must use the title catalog for edit and delete actions.");
+assert.ok(logic.includes("Biblioteca de plantillas:") && logic.includes('customId.startsWith("molly_embed_catalog:")') && logic.includes('selected === "action:delete_selected"'), "The private embed dashboard must use the saved-template catalog for save and delete actions.");
 assert.ok(logic.includes('collectDashboardText(interaction, "Escribe el nombre de la plantilla que quieres guardar."'), "Saving a template must use the prior chat-based flow.");
 assert.ok(logic.includes('collectDashboardText(interaction, "Escribe el texto del botón."'), "Adding an embed link button must use the prior chat-based flow.");
 assert.ok(logic.includes('"authorUrl"') && logic.includes('"footerIcon"'), "Embed editor must expose author and footer links/icons.");
