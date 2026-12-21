@@ -18,10 +18,7 @@
       "alliances",
       "automation",
       "apply",
-      "invites",
-      "setwelcome",
-      "setbye",
-      "setboost"
+      "invites"
     ],
     "standalone": [
       "bump",
@@ -32,9 +29,6 @@
       "anonymous",
       "suggestion",
       "server-info",
-      "setwelcome",
-      "setbye",
-      "setboost",
       "community",
       "giveaway",
       "automation",
