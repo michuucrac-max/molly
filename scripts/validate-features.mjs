@@ -262,7 +262,7 @@ assert.equal(statusConfig.version, 13, "The new status catalogue version must re
 assert.equal(statusConfig.interval, 15000, "Presence rotation must run every 15 seconds.");
 assert.equal(statusConfig.statuses.length, 1, "The file catalogue must contain only the /help custom bubble; streaming is added from BIXIE_STREAM_URL at runtime.");
 assert.equal(statusConfig.statuses[0].type, "Custom", "The only configured status must be the custom /help bubble.");
-assert.equal(statusConfig.statuses[0].text, "💬 Usa /help para ver todos los comandos", "The custom bubble must direct users to /help.");
+assert.equal(statusConfig.statuses[0].text, "/help", "The custom bubble must direct users to /help.");
 assert.ok(index.includes("activityType === ActivityType.Custom") && index.includes("type: ActivityType.Custom") && index.includes("state: text"), "Custom presence must send its visible text through the Discord state property.");
 assert.ok(index.includes('Number(stored.version) >= 13'), "The DB loader must migrate old stored presence catalogues.");
 assert.ok(index.includes("BIXIE_STREAM_URL") && index.includes('type: "Streaming"'), "The sole additional presence must be the configured streaming activity.");
