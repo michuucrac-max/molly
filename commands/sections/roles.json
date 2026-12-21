@@ -10,14 +10,10 @@
   ],
   "commands": {
     "dashboardRoutes": [
-      "roles",
-      "tag-role",
-      "interactionrole"
+      "roles"
     ],
     "standalone": [
-      "roles",
-      "interactionrole",
-      "tag-role"
+      "roles"
     ],
     "personalModules": []
   }
