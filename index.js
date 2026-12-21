@@ -93,6 +93,7 @@ import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoM
 import { handleServerToolsSlash, handleServerToolsPrefix, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
 import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove } from "./multiServerFeatures.js";
+import { handleBotProfileSlash, handleBotProfileInteraction } from "./botProfileFeatures.js";
 
 
 // =========================================================
@@ -1055,6 +1056,7 @@ client.on(
         // unrelated feature module must not prevent the command's own handler.
         if (interaction.isChatInputCommand()) {
             const slashHandlers = [
+                ["bot-profile", handleBotProfileSlash],
                 ["multiserver", handleMultiServerInteraction],
                 ["engagement", handleEngagementInteraction],
                 ["moderation", handleModerationSlash],
@@ -1091,6 +1093,7 @@ client.on(
                 ["moderation-components", handleModerationComponent],
                 ["server-tools-dashboard", handleServerToolsDashboardInteraction],
                 // Registra los botones, menús y modales del dashboard principal de comunidad.
+                ["bot-profile-components", handleBotProfileInteraction],
                 ["community-dashboard", handleDashboardInteraction],
                 ["multiserver-components", handleMultiServerInteraction],
                 ["engagement-components", handleEngagementInteraction],
