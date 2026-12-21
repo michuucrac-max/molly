@@ -642,6 +642,20 @@ export async function handleInteractionFeatures(i){
 }
 export async function handleInteractionFeatureButton(i){
  if(!i.isButton())return false;
+ if(i.customId.startsWith("molly_interactions_catalog:")){
+  const [,action,ownerId,pageText]=i.customId.split(":");
+  if(i.user.id!==ownerId){await i.reply({content:"Solo quien pidió el catálogo puede navegarlo o cerrarlo.",ephemeral:true});return true;}
+  if(action==="close"){
+   await i.deferUpdate();
+   await i.message.delete().catch(()=>i.editReply({content:"Catálogo cerrado.",embeds:[],components:[]}).catch(()=>{}));
+   return true;
+  }
+  const pages=buildInteractionCatalogPages();
+  const current=Math.max(0,Math.min(pages.length-1,Number(pageText)||0));
+  const next=action==="next"?Math.min(pages.length-1,current+1):Math.max(0,current-1);
+  await i.update({embeds:[buildInteractionCatalogEmbed(next,pages)],components:interactionCatalogRows(ownerId,next,pages.length)});
+  return true;
+ }
  if(i.customId.startsWith("molly_interactions_close:")){
   const ownerId=i.customId.split(":")[1];
   if(i.user.id!==ownerId){await i.reply({content:"Solo quien abrió esta lista puede cerrarla.",ephemeral:true});return true;}
