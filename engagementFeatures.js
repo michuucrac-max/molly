@@ -59,9 +59,7 @@ export const engagementSlashCommands=[
   .setName("apply")
   .setDescription("Abre el panel interactivo para administrar todos los formularios.")
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
- new SlashCommandBuilder().setName("invites").setDescription("Abre el panel del dashboard para configurar invitaciones y revisar estadísticas.")
-  .addSubcommand(s=>s.setName("configure").setDescription("Abre el panel visual para elegir canal, mensajes de entrada y salida, y activar el seguimiento."))
-  .addSubcommand(s=>s.setName("panel").setDescription("Abre el panel visual de configuración de invitaciones."))
+ new SlashCommandBuilder().setName("invites").setDescription("Consulta las estadísticas de invitaciones.")
   .addSubcommand(s=>s.setName("status").setDescription("Consulta entradas, salidas y estadísticas atribuidas a cada invitación."))
 ].map(x=>x.toJSON());
 
