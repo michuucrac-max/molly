@@ -57,6 +57,12 @@ assert.ok(avatar.includes('.setName("avatar")') && avatar.includes("displayAvata
 assert.ok(avatar.includes('.setName("user")'), "Avatar slash command must accept an optional target user.");
 assert.ok(avatar.includes('["avatar", "pfp"]'), "Prefix avatar command must support its documented name and alias.");
 assert.ok(!logic.includes("ModalBuilder") && !logic.includes("TextInputBuilder") && !logic.includes("molly_embed_modal:"), "Embed editor must not use modal text fields.");
+assert.ok(community.includes('new StringSelectMenuBuilder()') && community.includes('setCustomId("molly_dash_event_embed_field:" + prefix)'), "Community event embeds must expose a dropdown to choose one field.");
+assert.ok(community.includes('validPrefixes = ["welcome", "welcomeDm", "goodbye", "goodbyeDm", "boost"]'), "The partial event embed editor must support public/private welcome, public/private goodbye and boost.");
+assert.ok(community.includes('const storageKey = prefix + "Embed" + fieldKey[0].toUpperCase() + fieldKey.slice(1);') && community.includes('settings[storageKey] = fieldKey === "color"'), "Editing an event embed must write only the selected field and preserve the rest.");
+assert.ok(community.includes('interaction.customId.startsWith("molly_dash_event_embed_field:")') && community.includes("editDashboardEventEmbedField(interaction, prefix, fieldKey)"), "The event embed dropdown must route its selected field to the partial editor.");
+assert.ok(community.includes('setLabel("Editar embed")') && community.includes('setLabel("Editar mensaje")'), "Event dashboards must keep message editing separate from embed field editing.");
+
 assert.ok(logic.includes("function embedBuilderRows(userId, selectedField = \"title\", draft = {})"), "Embed editor must expose its template catalog and field controls.");
 const embedRowsStart = logic.indexOf("function embedBuilderRows(");
 const embedRowsEnd = logic.indexOf("function embedDeleteConfirmationRows(", embedRowsStart);
