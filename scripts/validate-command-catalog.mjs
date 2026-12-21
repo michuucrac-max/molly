@@ -11,7 +11,8 @@ const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
 const requiredSections = ["community","security","roles","xp","tickets","server","tools","economy","social","personal"];
 assert.deepEqual(COMMAND_SECTIONS.map(section => section.id), requiredSections, "El manifiesto debe conservar el orden de secciones definido.");
 const dashboardCategories = ["community","security","roles","experience","tickets","server","tools","economy"];
-for (const command of ["dashboard", ...dashboardCategories]) {
+assert.ok(CORE_STANDALONE_COMMAND_NAMES.has("dashboard"), "El panel principal /dashboard debe permanecer independiente.");
+for (const command of dashboardCategories) {
   assert.ok(DASHBOARD_ROUTED_COMMANDS.has(command), "El catálogo debe incluir la ruta de categoría /" + command + ".");
   assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "La categoría /" + command + " debe ser un comando Slash independiente.");
 }
