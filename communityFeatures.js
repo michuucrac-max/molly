@@ -4360,7 +4360,7 @@ async function handleVerificationMessage(message) {
   if (Date.now() > challenge.expiresAt) {
     verificationChallenges.delete(challengeKey);
     await deleteVerificationPrompt(message.client, challenge);
-    await sendTemporaryVerificationNotice(message.channel, { content: `⌛ <@${message.author.id}>, tu desafío de verificación caducó. Pulsa **Verificarme** para generar otro.`, allowedMentions: { users: [message.author.id] } });
+    await sendTemporaryVerificationNotice(message.channel, { content: formatVerificationMessage(settings, "verificationExpiredMessage", { mention: "<@" + message.author.id + ">", username: message.author.username, server: message.guild.name }), allowedMentions: { users: [message.author.id] } });
     return;
   }
 
@@ -4369,9 +4369,9 @@ async function handleVerificationMessage(message) {
     if (challenge.attemptsLeft <= 0) {
       verificationChallenges.delete(challengeKey);
       await deleteVerificationPrompt(message.client, challenge);
-      await sendTemporaryVerificationNotice(message.channel, { content: `❌ <@${message.author.id}>, agotaste los intentos. Pulsa **Verificarme** para comenzar de nuevo.`, allowedMentions: { users: [message.author.id] } });
+      await sendTemporaryVerificationNotice(message.channel, { content: formatVerificationMessage(settings, "verificationAttemptsExhaustedMessage", { mention: "<@" + message.author.id + ">", username: message.author.username, attempts: 0, server: message.guild.name }), allowedMentions: { users: [message.author.id] } });
     } else {
-      await sendTemporaryVerificationNotice(message.channel, { content: `❌ Código incorrecto. A <@${message.author.id}> le quedan ${challenge.attemptsLeft} intentos.`, allowedMentions: { users: [message.author.id] } });
+      await sendTemporaryVerificationNotice(message.channel, { content: formatVerificationMessage(settings, "verificationWrongMessage", { mention: "<@" + message.author.id + ">", username: message.author.username, attempts: challenge.attemptsLeft, server: message.guild.name }), allowedMentions: { users: [message.author.id] } });
     }
     return;
   }
@@ -4389,10 +4389,10 @@ async function handleVerificationMessage(message) {
     if (!settings.temporaryRoleId && settings.finalRoleId) {
       await member.roles.add(settings.finalRoleId, "Rol posterior a la verificación");
     }
-    await sendTemporaryVerificationNotice(message.channel, { content: `✅ <@${message.author.id}>, ¡verificación completada! Ya tienes acceso al servidor.`, allowedMentions: { users: [message.author.id] } });
+    await sendTemporaryVerificationNotice(message.channel, { content: formatVerificationMessage(settings, "verificationSuccessMessage", { mention: "<@" + message.author.id + ">", username: message.author.username, server: message.guild.name }), allowedMentions: { users: [message.author.id] } });
   } catch (error) {
     console.error("[MOLLY] Error asignando el rol de verificación:", error);
-    await sendTemporaryVerificationNotice(message.channel, { content: `⚠️ <@${message.author.id}>, la respuesta era correcta, pero no pude completar la verificación. Avísale a un moderador.`, allowedMentions: { users: [message.author.id] } });
+    await sendTemporaryVerificationNotice(message.channel, { content: formatVerificationMessage(settings, "verificationSystemErrorMessage", { mention: "<@" + message.author.id + ">", username: message.author.username, server: message.guild.name }), allowedMentions: { users: [message.author.id] } });
   }
 }
 
@@ -4413,8 +4413,9 @@ export async function completeWebVerification(client, guildId, userId) {
     const finalRole = await guild.roles.fetch(settings.finalRoleId).catch(() => null);
     if (finalRole && !finalRole.managed && finalRole.position < botMember.roles.highest.position) await member.roles.add(finalRole, "Rol posterior a la verificación web");
   }
-  await member.send("¡Listo! Completaste la verificación de **" + guild.name + "** y ya tienes acceso al servidor.").catch(() => {});
-  return { alreadyVerified: false, guildName: guild.name };
+  const successMessage = formatVerificationMessage(settings, "verificationSuccessMessage", { mention: member.user.globalName || member.user.username, username: member.user.globalName || member.user.username, server: guild.name });
+  await member.send(successMessage).catch(() => {});
+  return { alreadyVerified: false, guildName: guild.name, successMessage };
 }
 
 export async function handleVerificationInteraction(interaction) {
@@ -4501,16 +4502,7 @@ export async function handleVerificationInteraction(interaction) {
       await flushCommunityStorage();
 
       const webMode = ["web_wait","web_sequence"].includes(style);
-      const descriptions = {
-        code:"Pulsa el botón para recibir por privado un código de un solo uso y escríbelo en este canal.",
-        math:"Pulsa el botón para resolver una operación enviada por mensaje privado.",
-        buttons:"Pulsa el botón para elegir el símbolo correcto en Discord.",
-        web_wait:"Inicia sesión con Discord y completa la espera de seguridad en la página de Molly.",
-        web_sequence:"Inicia sesión con Discord, memoriza una palabra breve y fórmala con los botones en la página de Molly."
-      };
-      const panel = new EmbedBuilder().setColor(0xE8A8D8)
-        .setTitle("🔐 Verificación de Molly")
-        .setDescription(descriptions[style] || descriptions.code);
+      const panel = buildVerificationPanelEmbed(settings);
       const row = new ActionRowBuilder().addComponents(webMode
         ? new ButtonBuilder().setLabel("Verificarme").setStyle(ButtonStyle.Link)
             .setURL((process.env.PUBLIC_BASE_URL || "https://molly.go.altare.global").replace(/\/$/, "") + "/verify?guild=" + guild.id)
@@ -6071,8 +6063,7 @@ export async function handleDashboardInteraction(interaction) {
     }
     const style = settings.challengeStyle || "code";
     const webMode = ["web_wait","web_sequence"].includes(style);
-    const descriptions = {code:"Pulsa el botón para recibir por privado un código de un solo uso y escríbelo en este canal.",math:"Pulsa el botón para resolver una operación enviada por mensaje privado.",buttons:"Pulsa el botón para elegir el símbolo correcto en Discord.",web_wait:"Inicia sesión con Discord y completa la espera de seguridad en la página de Molly.",web_sequence:"Inicia sesión con Discord y repetí la secuencia de botones en la página de Molly."};
-    const panel = new EmbedBuilder().setColor(0xE8A8D8).setTitle("🔐 Verificación de Molly").setDescription(descriptions[style] || descriptions.code);
+    const panel = buildVerificationPanelEmbed(settings);
     const row = new ActionRowBuilder().addComponents(webMode
       ? new ButtonBuilder().setLabel("Verificarme").setStyle(ButtonStyle.Link).setURL((process.env.PUBLIC_BASE_URL || "https://molly.go.altare.global").replace(/\/$/, "") + "/verify?guild=" + interaction.guild.id)
       : new ButtonBuilder().setCustomId("molly_verify_start").setLabel("Verificarme").setStyle(ButtonStyle.Success).setEmoji("🔒"));
