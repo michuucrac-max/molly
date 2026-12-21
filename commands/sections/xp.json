@@ -9,14 +9,12 @@
   ],
   "commands": {
     "dashboardRoutes": [
-      "rankup",
-      "experience"
+      "rankup"
     ],
     "standalone": [
       "rank",
       "leaderboard",
-      "rankup",
-      "experience"
+      "rankup"
     ],
     "personalModules": []
   }
