@@ -1651,7 +1651,7 @@ export async function handleCommand(
                 { name: "{author}", value: "Autor de una interacción compatible", inline: true },
                 { name: "{target}", value: "Mención del usuario objetivo", inline: true },
                 { name: "{targetName}", value: "Nombre del usuario objetivo", inline: true },
-                { name: "Cumpleaños", value: "{birthday_date} · Día y mes; {day}, {month}, {month_name} · Componentes de fecha; {age} · Años que cumple; {age_line} · Frase con su edad; {birth_date} y {birth_year} · Año de nacimiento, solo con autorización.", inline: false },
+                { name: "Cumpleaños", value: "{birthday_date} · Día y mes; {day}, {month}, {month_name} · Componentes de fecha; {age} · Años que cumple; {age_line} · Frase con su edad. El año de nacimiento no se publica.", inline: false },
                 { name: "Invitaciones", value: "{inviter} · Mención de quien creó el enlace\n{inviterName} · Nombre del invitador\n{inviterUsername} / {inviterTag} · Usuario y etiqueta\n{inviterId} · ID del invitador\n{inviteCode} · Código utilizado\n{inviteUrl} / {inviteLink} / {invite} · Enlace utilizado\n{inviteCount} · Total acumulado (también {invitesCount}, {inviterInviteCount} y {inviteUses})", inline: false }
             )
             .setColor(0xE8A8D8)
@@ -1754,7 +1754,7 @@ export async function handleSlashCommand(interaction) {
                 { name: "Miembros · bienvenida y despedida", value: "`{member}` o `{user}` · Mención del miembro\n`{username}` · Nombre de usuario\n`{userId}` · ID del miembro\n`{avatar}` o `{user.image}` · URL del avatar del miembro (miniatura dinámica)\n`{role}` o `@(rol)` · Mención del rol configurado", inline: false },
                 { name: "XP y rangos", value: "`{level}` · Nivel alcanzado\n`{oldLevel}` · Nivel anterior\n`{levelsGained}` · Niveles obtenidos en la subida\n`{xp}` · XP actual\n`{nextLevel}` · XP restante o referencia al siguiente nivel", inline: false },
                 { name: "Tickets · embeds del ticket", value: "`{ticketNumber}` · Número del ticket\n`{ticketType}` · Tipo de solicitud\n`{ticketDescription}` · Descripción enviada por el usuario", inline: false },
-                { name: "Cumpleaños", value: "`{birthday_date}` · Día y mes\n`{day}`, `{month}`, `{month_name}` · Día y mes desglosados\n`{age}` · Años que cumple (cálculo automático)\n`{age_line}` · Frase «Hoy cumple N años»\n`{birth_date}`, `{birth_year}` · Fecha/año de nacimiento, solo con autorización explícita", inline: false },
+                { name: "Cumpleaños", value: "`{birthday_date}` · Día y mes\n`{day}`, `{month}`, `{month_name}` · Día y mes desglosados\n`{age}` · Años que cumple (cálculo automático)\n`{age_line}` · Frase «Hoy cumple N años». El año de nacimiento no se publica.", inline: false },
                 { name: "Invitaciones", value: "`{inviter}` · Mención de quien creó el enlace\n`{inviterName}` · Nombre del invitador\n`{inviterUsername}` / `{inviterTag}` · Cuenta del invitador\n`{inviterId}` · ID del invitador\n`{inviteCode}` · Código utilizado\n`{inviteUrl}` o `{inviteLink}` · Enlace utilizado\n`{inviteCount}` · Total acumulado de entradas atribuidas (también `{invitesCount}`, `{inviterInviteCount}` y `{inviteUses}`)", inline: false }
             ).setColor(0xE8A8D8).setFooter({ text: "Molly • Usa las variables solo en los sistemas compatibles" });
         await interaction.reply({ embeds: [embed], ephemeral: interaction.context !== 1 });
