@@ -1067,5 +1067,9 @@
   "0.44.25": {
     "title": "Guardado explícito de embeds y mensajes de CAPTCHA personalizables",
     "description": "• Publicar un embed ya no crea una plantilla ni una copia editable; el usuario debe pulsar Guardar plantilla para conservar el diseño.\\n• La biblioteca muestra únicamente plantillas guardadas explícitamente; eliminarlas no borra mensajes publicados.\\n• Se retira el índice histórico de publicaciones importadas, incluidas las referencias que quedaban huérfanas cuando se borraba un mensaje. Los mensajes reales de Discord no se eliminan.\\n• El dashboard web permite publicar un borrador sin guardarlo, y los embeds publicados desde ese flujo no se pueden editar desde Molly.\\n• CAPTCHA permite personalizar el embed del panel (título, descripción y color) y los mensajes de respuesta incorrecta, intentos agotados, desafío vencido, éxito y error de asignación. Los valores actuales siguen siendo los predeterminados.\\n• Se documentan los cambios en README, /help y la guía web."
+  },
+  "0.44.26": {
+    "title": "Empleos renovados: minijuegos breves y propinas",
+    "description": "• Los turnos ahora usan tres situaciones cortas con opciones A/B/C, desde la perspectiva del trabajador.\\n• Cada uno de los 16 empleos disponibles tiene preguntas propias, con humor y pequeñas situaciones del oficio; se conservan los cuatro IDs antiguos para compatibilidad.\\n• Los planes especiales de propina añaden un 18 % del pago base cuando se responde correctamente y el puesto admite propinas.\\n• Se mantienen los combos y se retiran las penalizaciones aleatorias por incidentes laborales.\\n• El estado del empleo muestra las propinas acumuladas y se actualizan las guías."
   }
 }
