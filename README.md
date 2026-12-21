@@ -1,8 +1,12 @@
 # Molly
 
-**Versión actual: 0.44.24**
+**Versión actual: 0.44.25**
 
-**Novedades 0.44.24:** se recupera el editor de identidad de Molly por servidor: apodo, avatar, banner y biografía, disponible desde `/botprofile`, el dashboard de Discord y el dashboard web.\n\n**Novedades 0.44.23:** /invites incorpora seguimiento real, un aviso predeterminado en texto normal, contador acumulado por invitador y placeholders propios. También se habilitan /invites panel, /invites configure y /invites status.
+**Novedades 0.44.25:** los embeds solo se guardan cuando se pulsa **Guardar plantilla**; publicarlos no crea una copia editable. Se eliminan los índices históricos de publicaciones y se incorporan editores para el panel y los mensajes de CAPTCHA.
+
+**Novedades 0.44.24:** se recupera el editor de identidad de Molly por servidor: apodo, avatar, banner y biografía, disponible desde `/botprofile`, el dashboard de Discord y el dashboard web.
+
+**Novedades 0.44.23:** /invites incorpora seguimiento real, un aviso predeterminado en texto normal, contador acumulado por invitador y placeholders propios. También se habilitan /invites panel, /invites configure y /invites status.
 
 Molly es un bot de Discord con herramientas de comunidad, seguridad y moderación, roles, perfiles, Social, economía, tickets y un dashboard web. La interfaz, las descripciones, las opciones visibles y la documentación están en español. Los identificadores de todos los comandos y subcomandos se mantienen en inglés. Los comandos personales están disponibles con el prefijo configurable del servidor (por defecto `m;`), con `molly <comando>` o mencionando al bot; Las interacciones se publican como comandos Slash globales con sus nombres principales en inglés (`/hug`, `/kiss`, `/pat`, etc.); TTS es personal por usuario y se configura con `/tts info`, `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`, o con `m;tts` y sus subcomandos. Se conservan los comandos con prefijo como compatibilidad. Se conservan alias anteriores en español para mantener compatibilidad, pero los nombres principales documentados son los ingleses.
 
@@ -41,7 +45,13 @@ El punto de entrada para la configuración administrativa es **`/dashboard`**. A
 
 No hace falta memorizar un comando diferente para cada ajuste. Las funciones de configuración se administran desde el dashboard; los comandos independientes se conservan para acciones frecuentes, tareas directas y funciones que los miembros utilizan sin administrar el servidor.
 
-**Perfil de Molly por servidor**\n\n- `/botprofile panel`: abre el editor privado de la identidad de Molly en el servidor actual. Desde allí puedes cambiar el apodo y la biografía; también enlaza al dashboard web para cargar avatar y banner.\n- `/botprofile edit`: cambia el apodo (`nickname`), la biografía (`bio`) o adjunta un avatar y/o banner (`avatar`, `banner`).\n- `/botprofile reset`: restaura el nombre, avatar y banner globales de Molly y elimina la biografía local de ese servidor. Requiere Gestionar servidor.\n\n**Comandos directos de administración y herramientas**
+**Perfil de Molly por servidor**
+
+- `/botprofile panel`: abre el editor privado de la identidad de Molly en el servidor actual. Desde allí puedes cambiar el apodo y la biografía; también enlaza al dashboard web para cargar avatar y banner.
+- `/botprofile edit`: cambia el apodo (`nickname`), la biografía (`bio`) o adjunta un avatar y/o banner (`avatar`, `banner`).
+- `/botprofile reset`: restaura el nombre, avatar y banner globales de Molly y elimina la biografía local de ese servidor. Requiere Gestionar servidor.
+
+**Comandos directos de administración y herramientas**
 
 - `/dashboard`: abre el centro de configuración del servidor.
 - `/security`: abre directamente **Seguridad**, con CAPTCHA, Honeypot, AutoMod y el centro de protección.
@@ -58,7 +68,7 @@ No hace falta memorizar un comando diferente para cada ajuste. Las funciones de 
 - `/giveaway start` y `/giveaway end`: crean un sorteo o finalizan uno activo directamente, sin tener que abrir el menú del dashboard.
 - `/counter create`, `/counter list`, `/counter label`, `/counter edit` y `/counter delete`: administran los canales de contadores del servidor.
 - `/counting configure` y `/counting status`: configuran o consultan el canal del juego de conteo.
-- `/embed`: abre una biblioteca privada de publicaciones, identificadas por el título del embed. Selecciona una entrada para editarla o eliminarla; también puedes crear un embed nuevo. No necesitas copiar ni introducir IDs de mensajes.
+- `/embed`: abre el creador privado y la biblioteca de **plantillas guardadas explícitamente**. Solo se conserva un diseño cuando pulsas **Guardar plantilla**; puedes cargarlo, editarlo y guardar cambios. **Publicar embed** envía el contenido a Discord sin guardarlo y no podrás editar esa publicación desde Molly. **Eliminar plantilla** borra solo el diseño guardado, no el mensaje publicado.
 - `/placeholders`: consulta las variables que puedes utilizar en mensajes y embeds.
 - `/upload-file`: guarda un adjunto de Discord y devuelve su enlace público.
 - `/autoreact`: administra reglas de autorreacción.
@@ -95,12 +105,12 @@ Al omitir la persona, Molly aplica el cambio a los miembros que el responsable p
 
 La sección **Seguridad** contiene las medidas de protección del servidor:
 
-- **CAPTCHA y verificación:** método de desafío, canal, vigencia, intentos, rol verificado, rol temporal, rol definitivo, rol que se retira al verificar y publicación del panel.
+- **CAPTCHA y verificación:** método de desafío, canal, vigencia, intentos, rol verificado, rol temporal, rol definitivo, rol que se retira al verificar y publicación del panel. El editor también permite personalizar el título, descripción y color del embed público, además de los mensajes de respuesta incorrecta, intentos agotados, desafío vencido, éxito y error al asignar roles. Los campos vacíos conservan los textos predeterminados. Placeholders disponibles: `{mention}`, `{username}`, `{attempts}` y `{server}`.
 - **Honeypot:** canal trampa, canal del aviso, acción aplicada y cantidad de historial que se elimina cuando corresponde.
 - **AutoMod:** consulta y registro de acciones de protección automática, incluidas las reglas nativas configuradas en Discord.
 - **Centro de seguridad y moderación:** acciones manuales, protección automática, controles anti-raid, filtros y expedientes. También puedes abrir la sección con `/security`, configurar filtros con `/automod` y administrar sanciones con `/mod`.
 
-Los roles de CAPTCHA permanecen dentro del propio módulo de Seguridad; no se muestran en la sección Roles. Las respuestas de configuración son privadas y cada acción respeta los permisos y la jerarquía del servidor. Molly no puede moderar miembros ni administrar roles que estén por encima de su posición.
+En Discord, entra en `/dashboard` → Seguridad → CAPTCHA y verificación → **Editar embed y mensajes**. En la web, los mismos campos están en `/dashboard` → Seguridad → Verificación CAPTCHA. Los roles de CAPTCHA permanecen dentro del propio módulo de Seguridad; no se muestran en la sección Roles. Las respuestas de configuración son privadas y cada acción respeta los permisos y la jerarquía del servidor. Molly no puede moderar miembros ni administrar roles que estén por encima de su posición.
 
 ## Comunidad, herramientas y soporte
 
