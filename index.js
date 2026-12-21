@@ -57,6 +57,7 @@ import {
 } from "./logic.js";
 
 import { handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handleEconomyDashboardInteraction, startEconomyEvents, stopEconomyEvents } from "./economyFeatures.js";
+import { birthdaySlashCommands, handleBirthdaySlash, initializeBirthdayStorage, startBirthdayEvents, stopBirthdayEvents, flushBirthdayStorage } from "./birthdayFeatures.js";
 import { handleTtsMessage, handleTtsPrefix, handleTtsSlash, ttsSlashCommands, initializeTts, stopTts } from "./ttsFeatures.js";
 import { handleRaceSlash, handleRacePrefix, handleRaceInteraction, initializeRaceStorage } from "./raceFeatures.js";
 import { communityAutomationSlashCommands, handleCommunityAutomationSlash, handleCommunityAutomationMessage, initializeCommunityAutomationStorage } from "./communityAutomationFeatures.js";
@@ -102,7 +103,7 @@ import { handleBotProfileSlash, handleBotProfileInteraction } from "./botProfile
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "molly-universal-text-command-prefix-0.44.28-2026-12-21";
+const BUILD_MARKER = "molly-birthday-rankup-embeds-0.44.29-2026-12-21";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set([...interactionSlashCommands, ...ttsSlashCommands].map(command => String(command.name).toLowerCase()).concat("afk-embed"));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -511,6 +512,8 @@ client.once(
         startStatusRotation(readyClient);
 
         await initializeTts(readyClient);
+        await initializeBirthdayStorage();
+        startBirthdayEvents(readyClient);
         await registerDashboard(readyClient);
         setXpSystemEnabledCallback(isRankupEnabled);
         setRankupCallback(sendRankupMessage);
@@ -1033,7 +1036,7 @@ client.on(
         const customId = String(interaction.customId || "");
         if (interaction.isButton() && customId.startsWith("molly_dashboard_open_event_embed:")) {
             const eventPrefix = customId.split(":")[1];
-            if (!["welcome","welcomeDm","goodbye","boost"].includes(eventPrefix)) {
+            if (!["welcome","welcomeDm","goodbye","boost","rankup"].includes(eventPrefix) && !/^rankupLevel_\\d{1,5}$/.test(eventPrefix)) {
                 await interaction.reply({ content: "El evento seleccionado no es válido.", ephemeral: true });
                 return;
             }
@@ -1071,6 +1074,7 @@ client.on(
                 ["autorreactions", handleAutoReactInteraction],
                 ["community-automation", handleCommunityAutomationSlash],
                 ["tts", handleTtsSlash],
+                ["birthday", handleBirthdaySlash],
                 ["interactions", handleInteractionFeatures],
                 ["community-dashboard", handleDashboardInteraction],
                 ["economy", handleEconomySlash],
@@ -1136,6 +1140,7 @@ async function gracefulShutdown(signal) {
     // Detener los servicios periódicos únicamente durante el apagado.
     stopLogicBackgroundTasks();
     stopEconomyEvents();
+    stopBirthdayEvents();
     stopCommunityFeatures();
     stopServerTools();
     stopTts();
@@ -1151,6 +1156,7 @@ async function gracefulShutdown(signal) {
         ["actividad de comunidad", flushEngagementStorage],
         ["configuración y estado de comunidad", flushCommunityStorage],
         ["tickets", flushTicketStorage],
+        ["cumpleaños", flushBirthdayStorage],
         ["contadores de comandos", flushCommandStats],
         ["métricas de la web y servidores", flushWebMetrics]
     ];
