@@ -171,9 +171,10 @@ const dashboardGroupsStart = community.indexOf("  const groups = {", community.i
 const dashboardGroupsEnd = community.indexOf('\n  };\n  if (["commands","commands2","commands3"].includes(category)', dashboardGroupsStart);
 assert.ok(dashboardGroupsStart >= 0 && dashboardGroupsEnd > dashboardGroupsStart, "Dashboard command groups must be detectable.");
 const dashboardGroups = community.slice(dashboardGroupsStart, dashboardGroupsEnd);
-for (const shortcut of ["apply","alliances","security-config","verification","tag-role","interactionrole","automod","counter","counting","autoreact","automation","economy-dashboard","prefix","set"]) {
+for (const shortcut of ["apply","alliances","security-config","verification","tag-role","interactionrole","automod","counter","counting","automation","economy-dashboard","prefix","set"]) {
   assert.ok(!dashboardGroups.includes('["'+shortcut+'",'), "Dashboard command menus must not show retired /" + shortcut + ".");
 }
+assert.ok(dashboardGroups.includes('["autoreact","Autorreacciones"]') && !dashboardGroups.includes('["autoreact","/autoreact"]'), "Autoreactions remains an internal tools panel, not a registered Slash command.");
 for (const category of ["community","security","roles","experience","tickets","server","tools","economy"]) {
   assert.ok(dashboardGroups.includes('["'+category+'",'), "Dashboard command menus must show /" + category + " as a category entry.");
 }
