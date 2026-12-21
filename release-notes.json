@@ -1127,5 +1127,9 @@
   "0.44.41": {
     "title": "Bixie: comandos renovados y portal actualizado",
     "description": "• Se completa el registro de los comandos de perfil y personalización con nombres de Bixie.\n• Las descripciones Slash y las opciones de comunidad usan textos claros y naturales en español.\n• Se corrigen las comprobaciones de regresión del estado /help y de las autorreacciones a mensajes de bots.\n• Se actualiza la versión de caché de las páginas principales para solicitar los recursos actuales."
+  },
+  "0.44.42": {
+    "title": "Recuperación del acceso web y diagnóstico de producción",
+    "description": "• Se añade un estado público y seguro para comprobar la configuración OAuth, el dominio de retorno y la conexión con PostgreSQL sin revelar secretos.\n• El dashboard muestra una explicación según la etapa en la que falle el inicio de sesión de Discord.\n• El estado público informa la versión y la compilación exactas que está ejecutando la instancia.\n• Se limpian las últimas etiquetas visibles que conservaban el nombre anterior."
   }
 }
