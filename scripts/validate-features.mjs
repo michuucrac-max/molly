@@ -6,6 +6,8 @@ const statusConfig = JSON.parse(fs.readFileSync("status.json", "utf8"));
 const economy = fs.readFileSync("economyFeatures.js", "utf8");
 const races = fs.readFileSync("raceFeatures.js", "utf8");
 const community = fs.readFileSync("communityFeatures.js", "utf8");
+const birthday = fs.readFileSync("birthdayFeatures.js", "utf8");
+const interactions = fs.readFileSync("interactionFeatures.js", "utf8");
 const portal = fs.readFileSync("web/portal.js", "utf8");
 const dashboard = fs.readFileSync("web/public/dashboard.html", "utf8");
 const verifyPage = fs.readFileSync("web/public/verify.html", "utf8");
@@ -76,6 +78,18 @@ assert.ok(!logic.includes("findManagedEmbedMessage") && !logic.includes("Escribe
 assert.ok(logic.includes("Biblioteca de plantillas:") && logic.includes("Guardar plantilla") && logic.includes("Publicar embed"), "The Discord editor must distinguish saving a template from publishing a message.");
 assert.ok(helpPage.includes("Guardar plantilla") && helpPage.includes("Publicar no guarda") && helpPage.includes("no podrá editarse desde Molly"), "Public help must describe explicit template saving and non-editable publications.");
 assert.ok(helpPage.includes("CAPTCHA") && helpPage.includes("{mention}") && helpPage.includes("mensajes de respuesta incorrecta"), "Public help must document configurable CAPTCHA messages and placeholders.");
+assert.ok(index.includes("initializeBirthdayStorage") && index.includes("startBirthdayEvents") && index.includes("stopBirthdayEvents"), "Birthday storage and daily announcements must initialize and stop with the bot lifecycle.");
+assert.ok(community.includes("...birthdaySlashCommands") && community.includes('import { birthdaySlashCommands } from "./birthdayFeatures.js";'), "Birthday Slash commands must be registered with the community catalog.");
+assert.ok(birthday.includes('.setName("birthday")') && birthday.includes('.setName("set")') && birthday.includes('.setName("configure")') && birthday.includes('.setName("template")'), "Birthday must expose private registration and per-server admin configuration.");
+assert.ok(birthday.includes("shareAge") && birthday.includes("shareBirthYear") && birthday.includes("birth_date") && birthday.includes("age_line"), "Birthday age and year placeholders must require a user's explicit sharing preferences.");
+assert.ok(birthday.includes("DEFAULT_TEMPLATE") && birthday.includes("America/Bogota") && birthday.includes("validTimezone") && birthday.includes("checkBirthdays"), "Birthday must provide a default embed, IANA timezone support and a scheduled publisher.");
+assert.ok(!birthday.includes('data.users[userId].year') || birthday.includes("shareBirthYear === true"), "Birth year must not be placed into public placeholders without permission.");
+assert.ok(community.includes('molly_dashboard_open_event_embed:rankup') && community.includes('molly_dash_rankup_level_embed') && community.includes('rankupLevel_'), "Rankup dashboard must support a general embed and unique per-level templates.");
+assert.ok(community.includes('buildManualCommunityEmbed(eventSettings, specificPrefix') && community.includes('buildManualCommunityEmbed(eventSettings, "rankup"'), "Rank-up announcements must prioritize the matching level template, then the general template.");
+assert.ok(community.includes('settings[prefix + "EmbedAuthorIcon"]') && community.includes('settings[prefix + "EmbedThumbnail"]') && community.includes('settings[prefix + "EmbedImage"]'), "Event embed editors must support author icon, thumbnail and image.");
+assert.ok(interactions.includes('pat:["Pat"') && !interactions.includes('pat:["Caricia en la cabeza"'), "The interaction label must be Pat rather than the longer head-pat label.");
+assert.ok(economy.includes("const JOB_SHIFT_OPENERS") && economy.includes("const ACTIVITY_OPENERS") && economy.includes("La diana tiene opinión propia"), "Jobs and activities must include varied playful narration.");
+assert.ok(economy.includes("mods=getRaceModifiers(u.userId)") && economy.includes("payMultiplier"), "Job and activity improvements must preserve existing race-based payout modifiers.");
 assert.ok(community.includes("DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS") && community.includes("DEFAULT_VERIFICATION_MESSAGES"), "CAPTCHA must retain the current panel design and messages as defaults.");
 assert.ok(community.includes("export function formatVerificationMessage") && community.includes("buildVerificationPanelEmbed(settings)"), "CAPTCHA must format customized messages and render the configured panel embed.");
 for (const key of ["verificationWrongMessage","verificationAttemptsExhaustedMessage","verificationExpiredMessage","verificationSuccessMessage","verificationSystemErrorMessage"]) {
