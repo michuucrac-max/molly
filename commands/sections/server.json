@@ -2,10 +2,11 @@
   "schemaVersion": 1,
   "id": "server",
   "title": "Servidor",
-  "description": "Ficha pública, estado del servidor, directorio y acciones relacionadas con Molly Servers.",
+  "description": "Identidad de Molly por servidor, ficha pública, estado, directorio y acciones relacionadas con Molly Servers.",
   "controllers": [
     "multiServerFeatures.js",
-    "communityFeatures.js"
+    "communityFeatures.js",
+    "botProfileFeatures.js"
   ],
   "commands": {
     "dashboardRoutes": [
@@ -14,7 +15,8 @@
     ],
     "standalone": [
       "server",
-      "bump-reminder"
+      "bump-reminder",
+      "botprofile"
     ],
     "personalModules": []
   }
