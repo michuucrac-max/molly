@@ -275,28 +275,110 @@ async function replyPrivate(interaction, content) {
   else await interaction.reply({ content, ephemeral: true }).catch(() => {});
 }
 
+function guildBirthdayConfig(guildId) {
+  data.guilds[guildId] ||= { channelId: "", timeZone: "UTC", template: {} };
+  const config = data.guilds[guildId];
+  config.template ||= {};
+  config.timeZone ||= "UTC";
+  return config;
+}
+function birthdayPanelEmbed(guild, config) {
+  const template = templateFor(config);
+  return new EmbedBuilder()
+    .setColor(0xE8A8D8)
+    .setTitle("Cumpleaños · Panel de administración")
+    .setDescription("Configura dónde y cómo Molly celebrará los cumpleaños. Cada persona registra su propia fecha mediante **/birthday set**; el panel no permite consultar ni modificar fechas personales.")
+    .addFields(
+      { name: "Canal de anuncios", value: config.channelId ? "<#" + config.channelId + ">" : "Sin configurar", inline: true },
+      { name: "Zona horaria", value: config.timeZone || "UTC", inline: true },
+      { name: "Plantilla", value: template.title || "Sin título", inline: false },
+      { name: "Edad", value: "Se calcula automáticamente y se muestra mediante {age}.", inline: false },
+      { name: "Año de nacimiento", value: "Permanece privado; no se publica en el anuncio predeterminado.", inline: false }
+    )
+    .setFooter({ text: guild.name + " · Solo el equipo administrador puede usar este panel" });
+}
+function birthdayPanelPayload(guild, userId, config) {
+  const channel = new ChannelSelectMenuBuilder()
+    .setCustomId("molly_birthday:channel:" + guild.id + ":" + userId)
+    .setChannelTypes(ChannelType.GuildText)
+    .setMinValues(1)
+    .setMaxValues(1)
+    .setPlaceholder(config.channelId ? "Cambiar canal de cumpleaños" : "Seleccionar canal de cumpleaños");
+  const channelRow = new ActionRowBuilder().addComponents(channel);
+  const buttons = new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId("molly_birthday:timezone:" + guild.id + ":" + userId).setLabel("Zona horaria").setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId("molly_birthday:template:" + guild.id + ":" + userId).setLabel("Editar plantilla").setStyle(ButtonStyle.Primary),
+    new ButtonBuilder().setCustomId("molly_birthday:images:" + guild.id + ":" + userId).setLabel("Imágenes").setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId("molly_birthday:test:" + guild.id + ":" + userId).setLabel("Publicar prueba").setStyle(ButtonStyle.Success),
+    new ButtonBuilder().setCustomId("molly_birthday:refresh:" + guild.id + ":" + userId).setLabel("Actualizar").setStyle(ButtonStyle.Secondary)
+  );
+  return { embeds: [birthdayPanelEmbed(guild, config)], components: [channelRow, buttons], ephemeral: true };
+}
+function birthdayModal(customId, title, fields) {
+  const modal = new ModalBuilder().setCustomId(customId).setTitle(title);
+  modal.addComponents(...fields.map(field => {
+    const input = new TextInputBuilder()
+      .setCustomId(field.id)
+      .setLabel(field.label)
+      .setStyle(field.paragraph ? TextInputStyle.Paragraph : TextInputStyle.Short)
+      .setRequired(field.required === true)
+      .setMaxLength(field.max || 100)
+      .setPlaceholder(field.placeholder || "");
+    if (field.value) input.setValue(String(field.value).slice(0, field.max || 100));
+    return new ActionRowBuilder().addComponents(input);
+  }));
+  return modal;
+}
+async function replyBirthdayPanelError(interaction, message) {
+  if (interaction.deferred || interaction.replied) await interaction.followUp({ content: message, ephemeral: true }).catch(() => {});
+  else await interaction.reply({ content: message, ephemeral: true }).catch(() => {});
+}
+async function refreshBirthdayPanel(interaction, userId, config) {
+  await interaction.update(birthdayPanelPayload(interaction.guild, userId, config));
+}
+async function publishBirthdayPreview(interaction, config) {
+  if (!config.channelId) {
+    await replyBirthdayPanelError(interaction, "Primero selecciona el canal donde se publicarán los cumpleaños.");
+    return;
+  }
+  const channel = await interaction.guild.channels.fetch(config.channelId).catch(() => null);
+  if (!channel?.isTextBased()) {
+    await replyBirthdayPanelError(interaction, "El canal configurado ya no está disponible. Selecciona otro desde el panel.");
+    return;
+  }
+  const now = localParts(new Date(), config.timeZone || "UTC");
+  const sample = { day: Number(now.day), month: Number(now.month), year: Number(now.year) - 18 };
+  const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => interaction.member);
+  const embed = buildBirthdayEmbed(interaction.guild, channel, member, sample, now, templateFor(config));
+  const sent = await channel.send({ embeds: [embed], allowedMentions: { parse: [] } }).catch(() => null);
+  if (!sent) {
+    await replyBirthdayPanelError(interaction, "No pude publicar la vista previa. Comprueba que Molly pueda ver el canal, enviar mensajes e insertar enlaces.");
+    return;
+  }
+  await replyBirthdayPanelError(interaction, "La vista previa se publicó en " + channel + ". No modifica ni anuncia tu fecha real.");
+}
+
 export async function handleBirthdaySlash(interaction) {
   if (!interaction.isChatInputCommand?.() || interaction.commandName !== "birthday") return false;
   const sub = interaction.options.getSubcommand();
   const userId = String(interaction.user.id);
   if (sub === "set") {
-    const day = interaction.options.getInteger("day");
-    const month = interaction.options.getInteger("month");
-    const year = interaction.options.getInteger("year");
-    if (!isValidDate(day, month, year)) {
-      await replyPrivate(interaction, "Esa fecha no existe o está fuera del intervalo admitido. Revisa el día, mes y año.");
+    const rawDate = interaction.options.getString("date", true);
+    const parsed = parseBirthdayDate(rawDate);
+    if (!parsed) {
+      await replyPrivate(interaction, "No pude reconocer esa fecha. Prueba con **25/12/2008**, **2008/12/25**, **25 de diciembre de 2008** o **veinticinco de diciembre de dos mil ocho**. También puedes escribir el día, mes y año con palabras.");
       return true;
     }
-    const old = data.users[userId];
-    const shareYearOption = interaction.options.getBoolean("share_birth_year");
     data.users[userId] = {
-      day, month, year,
-      shareBirthYear: shareYearOption === null ? Boolean(old?.shareBirthYear) : shareYearOption,
+      ...data.users[userId],
+      ...parsed,
+      shareBirthYear: data.users[userId]?.shareBirthYear === true,
       updatedAt: Date.now()
     };
     await save();
-    await replyPrivate(interaction, "Tu fecha de nacimiento quedó guardada de forma privada. Cuando llegue tu cumpleaños, Molly anunciará públicamente cuántos años cumples en los servidores que tengan las celebraciones configuradas. " +
-      (data.users[userId].shareBirthYear ? "También se mostrará tu año de nacimiento." : "Tu año de nacimiento permanecerá oculto."));
+    const formatted = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+      .format(new Date(Date.UTC(parsed.year, parsed.month - 1, parsed.day)));
+    await replyPrivate(interaction, "Tu fecha **" + formatted + "** quedó guardada de forma privada. Cuando llegue tu cumpleaños, Molly anunciará públicamente cuántos años cumples en los servidores que tengan las celebraciones activadas. El año de nacimiento no se mostrará.");
     return true;
   }
   if (sub === "show") {
@@ -305,8 +387,7 @@ export async function handleBirthdaySlash(interaction) {
     else {
       const formatted = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
         .format(new Date(Date.UTC(record.year, record.month - 1, record.day)));
-      await replyPrivate(interaction, "Tu fecha guardada es **" + formatted + "**. Tu edad se calculará automáticamente y se mostrará en la felicitación pública. " +
-        (record.shareBirthYear ? "También se mostrará tu año de nacimiento." : "El año de nacimiento permanecerá oculto."));
+      await replyPrivate(interaction, "Tu fecha guardada es **" + formatted + "**. Tu edad se calculará automáticamente y se mostrará en la felicitación pública.");
     }
     return true;
   }
@@ -320,91 +401,133 @@ export async function handleBirthdaySlash(interaction) {
     await replyPrivate(interaction, "Tu fecha de nacimiento se eliminó. Ya no se publicarán felicitaciones basadas en ese registro.");
     return true;
   }
-  if (!interaction.guild) {
-    await replyPrivate(interaction, "La configuración de cumpleaños necesita un servidor.");
+  if (sub === "panel") {
+    if (!interaction.guild) {
+      await replyPrivate(interaction, "El panel de cumpleaños solo está disponible dentro de un servidor.");
+      return true;
+    }
+    if (!isAdmin(interaction)) {
+      await replyPrivate(interaction, "Necesitas el permiso **Gestionar servidor** para abrir este panel.");
+      return true;
+    }
+    const config = guildBirthdayConfig(String(interaction.guild.id));
+    await interaction.reply(birthdayPanelPayload(interaction.guild, userId, config));
+    return true;
+  }
+  return false;
+}
+
+export async function handleBirthdayInteraction(interaction) {
+  const customId = String(interaction.customId || "");
+  const isPanel = customId.startsWith("molly_birthday:");
+  const isModal = customId.startsWith("molly_birthday_modal:");
+  if (!isPanel && !isModal) return false;
+  const parts = customId.split(":");
+  const action = parts[1] || "";
+  const guildId = parts[2] || "";
+  const ownerId = parts[3] || "";
+  if (!interaction.guild || String(interaction.guild.id) !== guildId) {
+    await replyBirthdayPanelError(interaction, "Este panel solo funciona en el servidor donde se abrió.");
+    return true;
+  }
+  if (interaction.user.id !== ownerId) {
+    await replyBirthdayPanelError(interaction, "Solo la persona que abrió el panel puede utilizar sus controles.");
     return true;
   }
   if (!isAdmin(interaction)) {
-    await replyPrivate(interaction, "Necesitas el permiso **Gestionar servidor** para configurar las celebraciones.");
+    await replyBirthdayPanelError(interaction, "Necesitas el permiso **Gestionar servidor** para modificar las celebraciones.");
     return true;
   }
-  const guildId = String(interaction.guild.id);
-  data.guilds[guildId] ||= { channelId: "", timeZone: "UTC", template: {} };
-  const config = data.guilds[guildId];
-  if (sub === "configure") {
-    const channel = interaction.options.getChannel("channel");
-    const timeZone = interaction.options.getString("timezone") || config.timeZone || "UTC";
-    if (!channel || channel.type !== ChannelType.GuildText || channel.guildId !== guildId) {
-      await replyPrivate(interaction, "Selecciona un canal de texto de este servidor.");
+  const config = guildBirthdayConfig(guildId);
+
+  if (isModal && interaction.isModalSubmit?.()) {
+    if (action === "timezone") {
+      const zone = interaction.fields.getTextInputValue("timezone").trim();
+      if (!validTimezone(zone)) {
+        await replyBirthdayPanelError(interaction, "La zona horaria no es válida. Usa un identificador IANA, como **America/Bogota**.");
+        return true;
+      }
+      config.timeZone = zone;
+    } else if (action === "template" || action === "images") {
+      const fields = action === "template"
+        ? ["title","description","color","author","footer"]
+        : ["image","thumbnail"];
+      for (const key of fields) {
+        const value = interaction.fields.getTextInputValue(key).trim();
+        if (!value) continue;
+        const clean = value;
+        if (key === "color" && clean.toLowerCase() !== "limpiar" && !/^(#)?[0-9a-f]{6}$/i.test(clean)) {
+          await replyBirthdayPanelError(interaction, "El color debe ser hexadecimal de seis caracteres, por ejemplo **#E8A8D8**.");
+          return true;
+        }
+        if (["image","thumbnail"].includes(key) && clean.toLowerCase() !== "limpiar" && !validHttps(clean)) {
+          await replyBirthdayPanelError(interaction, "Las imágenes deben usar enlaces HTTPS válidos. Escribe **limpiar** para quitar una imagen.");
+          return true;
+        }
+        config.template ||= {};
+        if (clean.toLowerCase() === "limpiar") {
+          if (key === "color") config.template.color = DEFAULT_TEMPLATE.color;
+          else delete config.template[key];
+        } else {
+          config.template[key] = key === "color" ? clean.replace(/^#/,"").toUpperCase() : clean;
+        }
+      }
+    } else {
+      await replyBirthdayPanelError(interaction, "La acción del panel no es válida.");
       return true;
     }
-    if (!validTimezone(timeZone)) {
-      await replyPrivate(interaction, "La zona horaria no es válida. Usa una zona IANA, por ejemplo **America/Bogota**.");
+    await save();
+    await interaction.update(birthdayPanelPayload(interaction.guild, ownerId, config));
+    return true;
+  }
+
+  if (interaction.isChannelSelectMenu?.() && action === "channel") {
+    const channelId = interaction.values?.[0];
+    const channel = channelId ? await interaction.guild.channels.fetch(channelId).catch(() => null) : null;
+    if (!channel || channel.type !== ChannelType.GuildText || channel.guildId !== guildId) {
+      await replyBirthdayPanelError(interaction, "Selecciona un canal de texto de este servidor.");
       return true;
     }
     config.channelId = channel.id;
-    config.timeZone = timeZone;
     await save();
-    await replyPrivate(interaction, "Celebraciones configuradas en " + channel + ". Zona horaria: **" + timeZone + "**. La publicación se realiza una vez al día.");
+    await refreshBirthdayPanel(interaction, ownerId, config);
     return true;
   }
-  if (sub === "template") {
-    const fields = ["title", "description", "color", "author", "footer", "image", "thumbnail"];
-    let changed = false;
-    for (const key of fields) {
-      const value = interaction.options.getString(key);
-      if (value === null) continue;
-      changed = true;
-      const clean = value.trim();
-      if (key === "color" && clean && clean.toLowerCase() !== "limpiar" && !/^(#)?[0-9a-f]{6}$/i.test(clean)) {
-        await replyPrivate(interaction, "El color debe ser hexadecimal de seis caracteres, por ejemplo **#E8A8D8**.");
-        return true;
-      }
-      if (["image", "thumbnail"].includes(key) && clean && clean.toLowerCase() !== "limpiar" && !validHttps(clean)) {
-        await replyPrivate(interaction, "Las imágenes deben usar enlaces HTTPS válidos.");
-        return true;
-      }
-      config.template ||= {};
-      if (!clean || clean.toLowerCase() === "limpiar") {
-        if (key === "color") config.template[key] = DEFAULT_TEMPLATE.color;
-        else delete config.template[key];
-      } else {
-        config.template[key] = key === "color" ? clean.replace(/^#/, "").toUpperCase() : clean;
-      }
-    }
-    if (!changed) {
-      await replyPrivate(interaction, "Indica al menos un campo para cambiar la plantilla. Usa /birthday template con el campo que quieras editar.");
+
+  if (interaction.isButton?.()) {
+    if (action === "timezone") {
+      await interaction.showModal(birthdayModal("molly_birthday_modal:timezone:" + guildId + ":" + ownerId, "Zona horaria", [
+        { id: "timezone", label: "Zona horaria IANA", value: config.timeZone || "UTC", max: 80, required: true, placeholder: "America/Bogota" }
+      ]));
       return true;
     }
-    await save();
-    await replyPrivate(interaction, "La plantilla de cumpleaños se guardó para este servidor. Los campos vacíos vuelven a su valor predeterminado.");
-    return true;
-  }
-  if (sub === "status") {
-    const channel = config.channelId ? "<#" + config.channelId + ">" : "Sin configurar";
-    const template = templateFor(config);
-    await replyPrivate(interaction, "**Celebraciones:** " + (config.channelId ? "activadas" : "sin canal") +
-      "\n**Canal:** " + channel + "\n**Zona horaria:** " + (config.timeZone || "UTC") +
-      "\n**Plantilla:** " + (template.title || "Sin título") +
-      "\n**Privacidad:** la edad se calcula y se muestra automáticamente; el año de nacimiento solo aparece con autorización individual.");
-    return true;
-  }
-  if (sub === "test") {
-    if (!config.channelId) {
-      await replyPrivate(interaction, "Primero configura el canal con /birthday configure.");
+    if (action === "template") {
+      const template = templateFor(config);
+      await interaction.showModal(birthdayModal("molly_birthday_modal:template:" + guildId + ":" + ownerId, "Editar plantilla", [
+        { id: "title", label: "Título", value: template.title, max: 256 },
+        { id: "description", label: "Descripción", value: template.description, max: 3500, paragraph: true },
+        { id: "color", label: "Color hexadecimal", value: template.color, max: 7 },
+        { id: "author", label: "Autor", value: template.author, max: 256 },
+        { id: "footer", label: "Pie del embed", value: template.footer, max: 2048 }
+      ]));
       return true;
     }
-    const channel = await interaction.guild.channels.fetch(config.channelId).catch(() => null);
-    if (!channel?.isTextBased()) {
-      await replyPrivate(interaction, "El canal configurado ya no está disponible.");
+    if (action === "images") {
+      const template = templateFor(config);
+      await interaction.showModal(birthdayModal("molly_birthday_modal:images:" + guildId + ":" + ownerId, "Imágenes de cumpleaños", [
+        { id: "image", label: "Imagen principal (HTTPS)", value: template.image, max: 500, placeholder: "https://... o limpiar" },
+        { id: "thumbnail", label: "Miniatura (HTTPS)", value: template.thumbnail, max: 500, placeholder: "https://... o limpiar" }
+      ]));
       return true;
     }
-    const now = localParts(new Date(), config.timeZone || "UTC");
-    const sample = { day: Number(now.day), month: Number(now.month), year: Number(now.year) - 18, shareBirthYear: false };
-    const embed = buildBirthdayEmbed(interaction.guild, channel, interaction.member, sample, now, templateFor(config));
-    await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
-    await replyPrivate(interaction, "Vista previa publicada en " + channel + ". No registra ni anuncia tu fecha real.");
-    return true;
+    if (action === "test") {
+      await publishBirthdayPreview(interaction, config);
+      return true;
+    }
+    if (action === "refresh") {
+      await interaction.update(birthdayPanelPayload(interaction.guild, ownerId, config));
+      return true;
+    }
   }
   return false;
 }
