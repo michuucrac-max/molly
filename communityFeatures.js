@@ -2656,9 +2656,9 @@ async function editDashboardEventEmbedField(interaction, prefix, fieldKey) {
     description: { label: "Descripción", prompt: "Escribe la nueva descripción del embed. Escribe limpiar para quitarla.", max: 4096 },
     color: { label: "Color", prompt: "Escribe un hexadecimal de seis caracteres (por ejemplo #E8A8D8) o limpiar para volver al color predeterminado.", max: 7 },
     author: { label: "Autor", prompt: "Escribe el nombre del autor o limpiar para quitarlo.", max: 256 },
-    authorIcon: { label: "Icono del autor", prompt: "Pega una URL HTTPS para el icono del autor o escribe limpiar para quitarlo.", max: 500 },
+    authorIcon: { label: "Icono del autor", prompt: "Pega una URL HTTPS, escribe {user} para usar el avatar del usuario o limpiar para quitarlo.", max: 500 },
     footer: { label: "Pie", prompt: "Escribe el texto del pie o limpiar para quitarlo.", max: 2048 },
-    thumbnail: { label: "Miniatura", prompt: "Pega una URL HTTPS para la miniatura o escribe limpiar para quitarla.", max: 500 },
+    thumbnail: { label: "Miniatura", prompt: "Pega una URL HTTPS, escribe {user} para usar el avatar del usuario o limpiar para quitarla.", max: 500 },
     image: { label: "Imagen principal", prompt: "Pega una URL HTTPS para la imagen principal o escribe limpiar para quitarla.", max: 500 }
   };
   if (!guildId || (!validPrefixes.includes(prefix) && !isRankupPrefix) || !fields[fieldKey]) {
@@ -2682,10 +2682,20 @@ async function editDashboardEventEmbedField(interaction, prefix, fieldKey) {
     await interaction.editReply({ embeds: eventEditorEmbed(guildId, prefix), components: eventEditorRows(guildId, prefix) }).catch(() => {});
     return true;
   }
-  if (["authorIcon", "thumbnail", "image"].includes(fieldKey) && normalized && !normalized.toLowerCase().startsWith("https://")) {
-    await interaction.followUp({ content: "La URL debe comenzar con HTTPS. No se modificó ningún campo.", ephemeral: true }).catch(() => {});
-    await interaction.editReply({ embeds: eventEditorEmbed(guildId, prefix), components: eventEditorRows(guildId, prefix) }).catch(() => {});
-    return true;
+  if (["authorIcon", "thumbnail", "image"].includes(fieldKey) && normalized) {
+    const isAvatarPlaceholder = ["authorIcon", "thumbnail"].includes(fieldKey) && /^\{user\}$/i.test(normalized);
+    let validHttps = false;
+    try { validHttps = new URL(normalized).protocol === "https:"; } catch {}
+    if (!isAvatarPlaceholder && !validHttps) {
+      await interaction.followUp({
+        content: ["authorIcon", "thumbnail"].includes(fieldKey)
+          ? "Usa una URL HTTPS válida o escribe {user} para mostrar el avatar del usuario. No se modificó ningún campo."
+          : "La imagen principal debe usar una URL HTTPS válida. No se modificó ningún campo.",
+        ephemeral: true
+      }).catch(() => {});
+      await interaction.editReply({ embeds: eventEditorEmbed(guildId, prefix), components: eventEditorRows(guildId, prefix) }).catch(() => {});
+      return true;
+    }
   }
   const settings = guildSettings("guildEvents", guildId);
   const storageKey = prefix + "Embed" + fieldKey[0].toUpperCase() + fieldKey.slice(1);
