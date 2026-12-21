@@ -180,8 +180,8 @@ export function getSocialFollowActivity(userId, limit = 30) {
 }
 
 export const socialSlashCommands = [
-  new SlashCommandBuilder().setName("profile-customize").setDescription("Edit your public profile biography, status, colour, avatar and banner."),
-  new SlashCommandBuilder().setName("molly-customize").setDescription("Open the controls to change Bixie’s name, avatar or banner in this server.")
+  new SlashCommandBuilder().setName("profile-customize").setDescription("Personaliza la biografía, el estado, el color y las imágenes de tu perfil."),
+  new SlashCommandBuilder().setName("molly-customize").setDescription("Personaliza el nombre, la descripción y la imagen que Bixie muestra en este servidor.")
 ];
 
 function socialEditModal(userId) {
