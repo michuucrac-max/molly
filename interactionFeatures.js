@@ -443,6 +443,97 @@ async function getActionGifUrls(client,action){
  return (catalog.actions?.[action]?.links||[]).filter(validUrl);
 }
 
+function weddingGifCategory(event){
+ return "wedding_"+event;
+}
+async function getWeddingMedia(client,event){
+ const category=weddingGifCategory(event);
+ let urls=await getActionGifUrls(client,category);
+ if(!urls.length&&event==="propose")urls=(catalog.actions?.wedding?.links||[]).filter(validUrl);
+ if(!urls.length)return {image:null,files:[],sourceUrl:null};
+ const sourceUrl=pickNonRepeatingGif(category,urls);
+ const media=await prepareInteractionMedia(sourceUrl).catch(error=>{
+  console.warn("[MOLLY][WEDDING] No se pudo preparar el GIF de "+category+":",error.message);
+  return null;
+ });
+ if(media)return {...media,sourceUrl};
+ return {image:/\.gif(?:$|[?#])/i.test(sourceUrl)?sourceUrl:null,files:[],sourceUrl};
+}
+function buildWeddingEventEmbed(event,proposal,names,media={}){
+ const first=names?.first||"Usuario";
+ const second=names?.second||"Usuario";
+ const embed=new EmbedBuilder().setColor(0xE8A8D8);
+ if(event==="propose"){
+  embed.setTitle("💍 Declaración de matrimonio")
+   .setDescription("**"+first+"** le ha declarado su amor a **"+second+"** y le ha propuesto matrimonio.\n\n**"+second+"**, ¿aceptas la propuesta?")
+   .addFields({name:"Quien propone",value:"<@"+proposal.a+">",inline:true},{name:"Persona destinataria",value:"<@"+proposal.b+">",inline:true});
+ }else if(event==="accept"){
+  embed.setTitle("💞 ¡La propuesta fue aceptada!")
+   .setDescription("**"+first+"** y **"+second+"** han aceptado unirse en matrimonio. Molly ya registra su unión como pareja.")
+   .addFields({name:"Pareja",value:"<@"+proposal.a+"> ♡ <@"+proposal.b+">",inline:false});
+ }else if(event==="decline"){
+  embed.setTitle("Propuesta de matrimonio rechazada")
+   .setDescription("**"+second+"** ha decidido rechazar la propuesta de **"+first+"**. No se ha registrado una boda.")
+   .addFields({name:"Propuesta",value:"<@"+proposal.a+"> → <@"+proposal.b+">",inline:false});
+ }else{
+  const status=proposal?.status||"single";
+  embed.setTitle("💍 Estado de pareja")
+   .setDescription(status==="married"
+    ? "**"+first+"** y **"+second+"** figuran como pareja en Molly."
+    : status==="pending"
+     ? "**"+first+"** ha enviado una propuesta a **"+second+"** que todavía está pendiente."
+     : "**"+first+"** no tiene una boda registrada en Molly.");
+  if(status==="married")embed.addFields({name:"Pareja registrada",value:"<@"+proposal.a+"> ♡ <@"+proposal.b+">",inline:false});
+ }
+ if(media.image)embed.setImage(media.image);
+ if(media.sourceUrl&&!media.image)embed.addFields({name:"Animación",value:"[Abrir GIF o vídeo]("+media.sourceUrl+")",inline:false});
+ embed.setFooter({text:"Molly · Bodas"});
+ if(proposal?.createdAt)embed.setTimestamp(new Date(proposal.respondedAt||proposal.createdAt));
+ return embed;
+}
+async function weddingEventPayload(client,event,proposal,names){
+ const media=await getWeddingMedia(client,event);
+ const embed=buildWeddingEventEmbed(event,proposal,names,media);
+ return {
+  embeds:[embed],
+  files:media.files||[],
+  allowedMentions:{parse:[],users:[proposal?.a,proposal?.b].filter(Boolean)}
+ };
+}
+function weddingProposalButtons(id){
+ return new ActionRowBuilder().addComponents(
+  new ButtonBuilder().setCustomId("molly_wedding:accept:"+id).setLabel("💍 Aceptar").setStyle(ButtonStyle.Success),
+  new ButtonBuilder().setCustomId("molly_wedding:decline:"+id).setLabel("Rechazar").setStyle(ButtonStyle.Secondary)
+ );
+}
+async function updateWeddingAnnouncement(client,proposal,event){
+ const payload=await weddingEventPayload(client,event,proposal,{
+  first:await fetchDisplayName(client,proposal.a),
+  second:await fetchDisplayName(client,proposal.b)
+ });
+ if(proposal.channelId&&proposal.messageId){
+  const channel=await client.channels.fetch(proposal.channelId).catch(()=>null);
+  const message=channel?.messages?.fetch?await channel.messages.fetch(proposal.messageId).catch(()=>null):null;
+  if(message){
+   await message.edit({...payload,components:[],attachments:[]}).catch(error=>console.warn("[MOLLY][WEDDING] No se pudo actualizar el anuncio:",error.message));
+   return true;
+  }
+ }
+ return false;
+}
+async function respondToWeddingProposal(client,proposal,status){
+ proposal.status=status;
+ proposal.respondedAt=Date.now();
+ await save();
+ const event=status==="married"?"accept":"decline";
+ return updateWeddingAnnouncement(client,proposal,event);
+}
+async function findWeddingForUser(userId,statuses=["married","pending"]){
+ return Object.values(data.marriages).find(item=>
+  statuses.includes(item.status)&&(item.a===userId||item.b===userId)
+ )||null;
+}
+
 function buildInteractionStatsEmbed(target){
  const p=getProfile(target.id),given=p.interactions?.given||{},received=p.interactions?.received||{};
  const totalGiven=Object.values(given).reduce((sum,n)=>sum+(Number(n)||0),0);
