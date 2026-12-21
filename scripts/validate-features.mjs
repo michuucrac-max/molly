@@ -157,7 +157,7 @@ assert.ok(community.includes('syncSlashCommandScope(rest, globalRoute, globalCom
 assert.ok(community.includes('syncSlashCommandScope(rest, guildRoute, guildCommands, "el servidor " + guildId)'), "Every connected server command registry must be cleaned and verified.");
 assert.ok(community.includes("const unexpected = [...publishedNames].filter(name => !expectedNames.has(name))"), "Command sync must verify that no obsolete names remain after publication.");
 assert.ok(community.includes('publishedEmbedCommand.options') && community.includes('=== "embed"'), "Discord guild command sync must reject any stale /embed schema with options.");
-assert.ok(community.includes('"security": ["security", "security_center"]'), "The /security entry must open the security dashboard.");
+assert.ok(community.includes('security: ["security", "security_center"]'), "The /security entry must open the security dashboard.");
 assert.ok(community.includes('community: ["panel"]') && community.includes('DASHBOARD_ENTRY_SUBCOMMANDS'), "The community panel remains the canonical community configuration entry.");
 assert.ok(!community.includes('setName("panel").setDescription("Abre el panel visual de Chat Revival y recordatorios de bump.")'), "Automation must not expose two subcommands that open the same revival panel.");
 assert.ok(!community.includes('setName("panel").setDescription("Abre el panel visual de configuración de invitaciones.")'), "Invites must not expose a duplicate configuration panel subcommand.");
