@@ -1,6 +1,6 @@
 # Molly
 
-**Versión actual: 0.44.25**
+**Versión actual: 0.44.26**
 
 **Novedades 0.44.25:** los embeds solo se guardan cuando se pulsa **Guardar plantilla**; publicarlos no crea una copia editable. Se eliminan los índices históricos de publicaciones y se incorporan editores para el panel y los mensajes de CAPTCHA.
 
@@ -25,7 +25,7 @@ El sitio público conserva fondos ilustrados por estación (imágenes locales de
 
 La economía es global por usuario: los Bolts, el banco, los objetos, los empleos y la vivienda acompañan a la cuenta entre servidores. Los niveles y la experiencia siguen siendo específicos de cada servidor.
 
-- Empleo: `/work list`, `/work apply`, `/work status`, `/work shift` y `/work resign`. Con prefijo: `m;work`, `m;work list`, `m;work apply PUESTO`, `m;work shift` y `m;work resign`. Los turnos pueden incluir preguntas, formación de palabras o secuencias para memorizar.
+- Empleo: `/work list`, `/work apply`, `/work status`, `/work shift` y `/work resign`. Con prefijo: `m;work`, `m;work list`, `m;work apply PUESTO`, `m;work shift` y `m;work resign`. Cada turno es un minijuego de tres preguntas cortas A/B/C, narradas desde el punto de vista del trabajador. Las situaciones son propias de cada oficio, con humor, pequeñas molestias del día a día y opciones para conseguir propina extra. Cuando el empleo admite propinas, acertar el plan especial añade un 18 % del pago base; los bonos de combo se mantienen.
 - Vivienda: `/house catalog`, `/house buy`, `/house view`, `/house invite` y `/house privacy`. Con prefijo: `m;house catalog`, `m;house buy cottage|apartment|observatory (casa pequeña, apartamento o ático)`, `m;house view`, `m;house invite @usuario` y `m;house public/private`.
 - Decoración y avatar: compra mobiliario y accesorios desde `/shop`, en las categorías Vivienda y Avatares. Abre tu casa mediante el enlace personal que genera `/house view` para editar distribución, colores, suelo, privacidad y avatar.
 - Perfil: el editor del perfil permite restaurar avatar, banner, fondo, transparencia, color, paleta y distribución. Cada usuario solo puede editar su propio perfil y su propia casa.
