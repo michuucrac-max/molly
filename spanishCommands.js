@@ -210,8 +210,8 @@ const ROOT_DESCRIPTIONS_ES = {
   vault:"Consulta y utiliza las funciones de tu bóveda.",
   museum:"Explora el museo y consulta sus colecciones.",
   race:"Consulta tu raza, descubre otras y administra tu colección de razas.",
-  "profile-customize":"Edita la biografía, el estado, el color, el avatar y el banner de tu perfil.",
-  "molly-customize":"Personaliza el nombre, la descripción y la imagen que se muestran en este servidor.",
+  "profile-customize":"Edita la biografía, el estado, el color y las imágenes de tu perfil público.",
+  "bixie-customize":"Personaliza el nombre, la descripción y la imagen del bot en este servidor.",
   mod:"Administra advertencias, sanciones, roles, canales y expedientes de moderación.",
   purge:"Elimina una cantidad de mensajes recientes del canal, opcionalmente filtrados por usuario.",
   purgeall:"Elimina el historial de mensajes del canal actual.",
@@ -855,7 +855,7 @@ function localizedDescription(name, kind, context = {}) {
     return String(description).slice(0, 100);
   }
   return ROOT_DESCRIPTIONS_ES[original]
-    || (COMMAND_LABELS_ES[original] ? "Usa Bixie para administrar " + COMMAND_LABELS_ES[original] + "." : "Consulta o configura esta función.");
+    || (COMMAND_LABELS_ES[original] ? "Abre las opciones para " + COMMAND_LABELS_ES[original] + "." : "Consulta esta función del servidor.");
 }
 
 function localizeOptions(options = [], command = "", parents = []) {
