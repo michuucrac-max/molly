@@ -1,4 +1,8 @@
 {
+  "0.44.33": {
+    "title": "Limpieza completa de comandos Slash obsoletos",
+    "description": "• Molly compara el catálogo vigente con los comandos registrados en Discord tanto a nivel global como en cada servidor.\\n• Los comandos que ya no forman parte del catálogo se eliminan explícitamente antes de publicar la versión actual.\\n• Después de sincronizar, Molly verifica que no falten comandos activos ni permanezcan registros antiguos."
+  },
   "0.44.32": {
     "title": "Bodas animadas, catálogo de GIF y paneles sin duplicados",
     "description": "• Cada etapa de /wedding se publica como embed con su GIF independiente: propuesta, aceptación, rechazo y estado de pareja. La respuesta actualiza el anuncio original.\\n• En el canal privado de GIF, escribir interactions muestra un catálogo paginado con todas las categorías y enlaces a sus animaciones.\\n• Se añaden las categorías wedding_propose, wedding_accept, wedding_decline y wedding_status a la biblioteca privada.\\n• /community panel queda como entrada única para los ajustes de bienvenida, despedida y boosts; se retiran /setwelcome, /setbye, /setboost y el acceso duplicado /experience.\\n• Se eliminan subcomandos que repetían la misma pantalla de configuración, manteniendo las acciones operativas y las consultas."
