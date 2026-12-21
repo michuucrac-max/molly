@@ -7,6 +7,8 @@ const economy = fs.readFileSync("economyFeatures.js", "utf8");
 const races = fs.readFileSync("raceFeatures.js", "utf8");
 const community = fs.readFileSync("communityFeatures.js", "utf8");
 const birthday = fs.readFileSync("birthdayFeatures.js", "utf8");
+const birthdayParser = fs.readFileSync("birthdayDateParser.js", "utf8");
+const { parseBirthdayDate } = await import("../birthdayDateParser.js");
 const interactions = fs.readFileSync("interactionFeatures.js", "utf8");
 const portal = fs.readFileSync("web/portal.js", "utf8");
 const dashboard = fs.readFileSync("web/public/dashboard.html", "utf8");
@@ -82,7 +84,20 @@ assert.ok(index.includes("initializeBirthdayStorage") && index.includes("startBi
 assert.ok(community.includes("...birthdaySlashCommands") && community.includes('import { birthdaySlashCommands } from "./birthdayFeatures.js";'), "Birthday Slash commands must be registered with the community catalog.");
 assert.ok(birthday.includes('.setName("birthday")') && birthday.includes('.setName("set")') && birthday.includes('.setName("panel")') && birthday.includes('.setName("date")') && !birthday.includes('.setName("configure")'), "Birthday must expose personal free-text registration and an interactive admin panel.");
 assert.ok(index.includes("handleBirthdayInteraction") && birthday.includes("export async function handleBirthdayInteraction"), "Birthday panel controls and modals must be routed through the main interaction handler.");
-assert.ok(birthday.includes("export function parseBirthdayDate") && birthday.includes("SPANISH_MONTHS") && birthday.includes("SPANISH_NUMBERS") && birthday.includes("validParsedBirthday"), "Birthday date parser must recognize Spanish written and numeric date components.");
+assert.ok(birthdayParser.includes("export function parseBirthdayDate") && birthdayParser.includes("SPANISH_MONTHS") && birthdayParser.includes("SPANISH_NUMBERS") && birthdayParser.includes("validParsedBirthday"), "Birthday date parser must recognize Spanish written and numeric date components.");
+const birthdayDateCases = [
+  ["25/12/2008", { day: 25, month: 12, year: 2008 }],
+  ["2008/12/25", { day: 25, month: 12, year: 2008 }],
+  ["25 de diciembre de 2008", { day: 25, month: 12, year: 2008 }],
+  ["veinticinco de diciembre de dos mil ocho", { day: 25, month: 12, year: 2008 }],
+  ["veinticinco doce dos mil ocho", { day: 25, month: 12, year: 2008 }],
+  ["dos mil ocho doce veinticinco", { day: 25, month: 12, year: 2008 }],
+  ["1 de enero de veinte veintiseis", { day: 1, month: 1, year: 2026 }],
+  ["1 de enero de dos mil veinti seis", { day: 1, month: 1, year: 2026 }],
+  ["1 de enero de dos mil veinticuatro", { day: 1, month: 1, year: 2024 }]
+];
+for (const [input, expected] of birthdayDateCases) assert.deepEqual(parseBirthdayDate(input), expected, "Birthday date parser must understand: " + input);
+assert.equal(parseBirthdayDate("31 de febrero de 2000"), null, "Birthday date parser must reject impossible calendar dates.");
 assert.ok(birthday.includes("ageFor(record, date.year)") && birthday.includes("age_line") && birthday.includes("Hoy cumple ") && !birthday.includes("shareAge"), "Birthday age must be calculated and available automatically, without an age opt-in.");
 assert.ok(birthday.includes("shareBirthYear") && birthday.includes("birth_date") && birthday.includes("birth_year"), "Birth-year placeholders must remain behind an explicit user preference.");
 assert.ok(birthday.includes("DEFAULT_TEMPLATE") && birthday.includes("America/Bogota") && birthday.includes("validTimezone") && birthday.includes("checkBirthdays"), "Birthday must provide a default embed, IANA timezone support and a scheduled publisher.");
