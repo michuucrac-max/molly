@@ -1662,7 +1662,9 @@ export function mountWebPortal(app, client) {
     const imageKeys = ["welcomeEmbedImage","welcomeEmbedThumbnail","welcomeEmbedAuthorIcon","welcomeDmEmbedImage","welcomeDmEmbedThumbnail","welcomeDmEmbedAuthorIcon","goodbyeEmbedImage","goodbyeEmbedThumbnail","goodbyeEmbedAuthorIcon","goodbyeDmEmbedImage","goodbyeDmEmbedThumbnail","goodbyeDmEmbedAuthorIcon","boostEmbedImage","boostEmbedThumbnail","boostEmbedAuthorIcon"];
     for (const key of imageKeys) if (body[key] !== undefined) {
       const value = safeText(body[key], 1000);
-      const avatarField = /(?:Thumbnail|AuthorIcon)$/.test(key);\n      if (value && !(avatarField && validHttpsOrUserAvatar(value))) return res.status(400).json({ error: "Las imágenes deben tener un enlace HTTPS; miniatura e icono del autor también aceptan {user}." });
+      const avatarField = /(?:Thumbnail|AuthorIcon)$/.test(key);
+      const validImage = avatarField ? validHttpsOrUserAvatar(value) : validHttps(value);
+      if (value && !validImage) return res.status(400).json({ error: "Las imágenes deben tener HTTPS; miniatura e icono del autor también aceptan {user}." });
       patch[key] = value;
     }
     const colorKeys = ["welcomeEmbedColor","welcomeDmEmbedColor","goodbyeEmbedColor","goodbyeDmEmbedColor","boostEmbedColor"];
