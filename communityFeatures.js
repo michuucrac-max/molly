@@ -4547,16 +4547,16 @@ export async function handleVerificationInteraction(interaction) {
     }
     if (Date.now() > challenge.expiresAt) {
       verificationChallenges.delete(challengeKey);
-      await interaction.reply({ content: "El desafío caducó. Pulsa Verificarme para comenzar de nuevo.", ephemeral: true });
+      await interaction.reply({ content: formatVerificationMessage(settings, "verificationExpiredMessage", { mention: "<@" + interaction.user.id + ">", username: interaction.user.globalName || interaction.user.username, server: guild.name }), allowedMentions: { users: [interaction.user.id] }, ephemeral: true });
       return true;
     }
     if (choice !== challenge.correctChoice) {
       challenge.attemptsLeft -= 1;
       if (challenge.attemptsLeft <= 0) {
         verificationChallenges.delete(challengeKey);
-        await interaction.update({ content: "Se agotaron los intentos. Pulsa Verificarme para generar un nuevo desafío.", embeds: [], components: [] });
+        await interaction.update({ content: formatVerificationMessage(settings, "verificationAttemptsExhaustedMessage", { mention: "<@" + interaction.user.id + ">", username: interaction.user.globalName || interaction.user.username, attempts: 0, server: guild.name }), allowedMentions: { users: [interaction.user.id] }, embeds: [], components: [] });
       } else {
-        await interaction.reply({ content: "Esa no era la opción correcta. Te quedan " + challenge.attemptsLeft + " intentos.", ephemeral: true });
+        await interaction.reply({ content: formatVerificationMessage(settings, "verificationWrongMessage", { mention: "<@" + interaction.user.id + ">", username: interaction.user.globalName || interaction.user.username, attempts: challenge.attemptsLeft, server: guild.name }), allowedMentions: { users: [interaction.user.id] }, ephemeral: true });
       }
       return true;
     }
@@ -4569,10 +4569,10 @@ export async function handleVerificationInteraction(interaction) {
       await member.roles.add(role, "Verificación CAPTCHA completada mediante botones");
       if (settings.removeOnVerifyRoleId && member.roles.cache.has(settings.removeOnVerifyRoleId)) await member.roles.remove(settings.removeOnVerifyRoleId, "Rol retirado al completar el CAPTCHA");
       if (!settings.temporaryRoleId && settings.finalRoleId) await member.roles.add(settings.finalRoleId, "Rol posterior a la verificación");
-      await interaction.update({ content: "Verificación completada. Ya tienes acceso al servidor.", embeds: [], components: [] });
+      await interaction.update({ content: formatVerificationMessage(settings, "verificationSuccessMessage", { mention: "<@" + interaction.user.id + ">", username: interaction.user.globalName || interaction.user.username, server: guild.name }), allowedMentions: { users: [interaction.user.id] }, embeds: [], components: [] });
     } catch (error) {
       console.error("[MOLLY] Error completando CAPTCHA con botones:", error);
-      await interaction.update({ content: "La respuesta era correcta, pero Molly no pudo asignar el rol. Avísale a un moderador.", embeds: [], components: [] }).catch(() => {});
+      await interaction.update({ content: formatVerificationMessage(settings, "verificationSystemErrorMessage", { mention: "<@" + interaction.user.id + ">", username: interaction.user.globalName || interaction.user.username, server: guild.name }), allowedMentions: { users: [interaction.user.id] }, embeds: [], components: [] }).catch(() => {});
     }
     return true;
   }
