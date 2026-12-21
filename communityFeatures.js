@@ -2582,7 +2582,7 @@ function dashboardOptionEmbed(section,guildId,target) {
 }
 
 export async function createDashboardHoneypotEmbed(interaction) {
-  if (!interaction.guild || !isAdmin(interaction.member)) {
+  if (!interaction.guild || !(interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) || interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) || interaction.guild.ownerId === interaction.user.id)) {
     await interaction.reply({ content: "Necesitas Gestionar servidor para editar el embed de Honeypot.", ephemeral: true }).catch(() => {});
     return true;
   }
@@ -2631,13 +2631,13 @@ export async function createDashboardHoneypotEmbed(interaction) {
 
 export async function createDashboardSavedEmbed(interaction, prefix = null) {
   const guildId = interaction.guild.id;
-  const isRankupPrefix = prefix === "rankup" || /^rankupLevel_\\d{1,5}$/.test(String(prefix || ""));
+  const isRankupPrefix = prefix === "rankup" || /^rankupLevel_\d{1,5}$/.test(String(prefix || ""));
   if (!["welcome", "welcomeDm", "goodbye", "goodbyeDm", "boost"].includes(prefix) && !isRankupPrefix) {
     await interaction.reply({ content: "Selecciona un evento válido para editar su embed.", ephemeral: true }).catch(() => {});
     return null;
   }
   await interaction.deferUpdate().catch(() => {});
-  const levelMatch = String(prefix).match(/^rankupLevel_(\\d+)$/);
+  const levelMatch = String(prefix).match(/^rankupLevel_(\d+)$/);
   const names = { welcome: "bienvenida", welcomeDm: "bienvenida privada", goodbye: "despedida", goodbyeDm: "despedida privada", boost: "boost", rankup: "subida de nivel general" };
   const eventName = levelMatch ? "subida al nivel " + levelMatch[1] : names[prefix];
   const fields = [
@@ -2695,7 +2695,7 @@ function eventFieldDefinitions(prefix) {
 }
 function eventEditorEmbed(guildId, prefix) {
   const settings = guildSettings("guildEvents", String(guildId));
-  const levelMatch = String(prefix).match(/^rankupLevel_(\\d+)$/);
+  const levelMatch = String(prefix).match(/^rankupLevel_(\d+)$/);
   const isRankupPrefix = prefix === "rankup" || Boolean(levelMatch);
   const names = { welcome: "Bienvenida", welcomeDm: "Bienvenida privada", goodbye: "Despedida", goodbyeDm: "Despedida privada", boost: "Boost", invites: "Invitaciones", rankup: "Subida de nivel general" };
   if (levelMatch) names[prefix] = "Subida al nivel " + levelMatch[1];
@@ -2747,7 +2747,7 @@ function eventEditorEmbed(guildId, prefix) {
 }
 function eventEditorRows(guildId, prefix) {
   const rows = [];
-  const isRankupPrefix = prefix === "rankup" || /^rankupLevel_\\d{1,5}$/.test(String(prefix || ""));
+  const isRankupPrefix = prefix === "rankup" || /^rankupLevel_\d{1,5}$/.test(String(prefix || ""));
   if (!isRankupPrefix && !["welcomeDm", "goodbyeDm"].includes(prefix)) {
     rows.push(new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder()
       .setCustomId("molly_dash_event_channel:" + prefix).setPlaceholder("Canal donde se publicará el evento").setChannelTypes(ChannelType.GuildText)));
@@ -5676,7 +5676,7 @@ export async function handleDashboardInteraction(interaction) {
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dashboard_open_event_embed:")) {
     const prefix = interaction.customId.split(":")[1];
-    if (!["welcome", "welcomeDm", "goodbye", "goodbyeDm", "boost", "apply", "rankup"].includes(prefix) && !/^rankupLevel_\\d{1,5}$/.test(prefix)) { await interaction.reply({ content: "Esta acción no admite un embed propio.", ephemeral: true }); return true; }
+    if (!["welcome", "welcomeDm", "goodbye", "goodbyeDm", "boost", "apply", "rankup"].includes(prefix) && !/^rankupLevel_\d{1,5}$/.test(prefix)) { await interaction.reply({ content: "Esta acción no admite un embed propio.", ephemeral: true }); return true; }
     await createDashboardSavedEmbed(interaction, prefix);
     return true;
   }
@@ -5827,7 +5827,7 @@ export async function handleDashboardInteraction(interaction) {
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_event_back:")) {
     const prefix=interaction.customId.split(":")[1];
-    if (prefix === "rankup" || /^rankupLevel_\\d{1,5}$/.test(prefix)) {
+    if (prefix === "rankup" || /^rankupLevel_\d{1,5}$/.test(prefix)) {
       await interaction.update({embeds:[dashboardEmbed("xp",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"xp","rankup")});
     } else {
       const target=prefix==="welcomeDm"?"welcome":prefix==="goodbyeDm"?"goodbye":prefix;
@@ -6552,6 +6552,8 @@ export async function sendRankupMessage(guild, member, xpResult) {
       if (settings.embedTitle) legacy.setTitle(applyPlaceholders(settings.embedTitle, guild, channel, extra).slice(0, 256));
       if (settings.embedDescription) legacy.setDescription(applyPlaceholders(settings.embedDescription, guild, channel, extra).slice(0, 4096));
       payload.embeds = [legacy];
+    } else if (settings.message) {
+      payload.content = applyPlaceholders(settings.message, guild, channel, extra).slice(0, 1900);
     } else {
       const defaultEmbed = new EmbedBuilder().setColor(0xE8A8D8)
         .setTitle("¡Nuevo nivel desbloqueado!")
