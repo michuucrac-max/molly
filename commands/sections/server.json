@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "server",
   "title": "Servidor",
-  "description": "Identidad de Molly por servidor, ficha pública, estado, directorio y acciones relacionadas con Molly Servers.",
+  "description": "Identidad de Bixie en cada servidor, ficha pública, estado y directorio de comunidades.",
   "controllers": [
     "multiServerFeatures.js",
     "communityFeatures.js",
