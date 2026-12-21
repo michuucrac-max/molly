@@ -38,7 +38,7 @@ assert.ok(releases[pkg.version], "La versión del paquete debe tener una entrada
 for (const suffix of ["overview","moderation","settings","embeds","tickets","community","entertainment","verification","honeypot","activity-roles","roles","channels","autoreactions","alliances","forms","bot-profile"]) {
   assert.ok(portal.includes("/api/dashboard/:guildId/" + suffix), "Falta la ruta web de dashboard: " + suffix);
 }
-for (const name of ["community/test","verification/publish","moderation/actions","embeds/:embedId/send","bot-profile/reset"]) {
+for (const name of ["community/test","verification/publish","moderation/actions","embeds/:embedId/send","embeds/publish","bot-profile/reset"]) {
   assert.ok(portal.includes("/api/dashboard/:guildId/" + name), "Falta la acción web: " + name);
 }
 assert.ok(dashboard.includes('headers["x-csrf-token"]'), "El cliente web debe enviar el token CSRF.");
@@ -54,6 +54,12 @@ assert.ok(dashboard.includes("Actualizar lista desde Discord"), "El usuario debe
 assert.ok(dashboard.includes("dashboard-tool-search") && dashboard.includes("recent-dashboard-tools"), "Falta el buscador global o accesos recientes.");
 assert.ok(dashboard.includes('id="bot-profile"') && dashboard.includes('id="bot-profile-avatar"') && dashboard.includes('id="bot-profile-banner"') && dashboard.includes('id="bot-profile-save"'), "El dashboard web debe exponer el editor de identidad de Molly por servidor.");
 assert.ok(dashboard.includes('data-view="bot-profile"') && dashboard.includes('get("view")==="bot-profile"'), "La categoría Servidor y el enlace directo deben abrir el editor de perfil local.");
+assert.ok(portal.includes('app.post("/api/dashboard/:guildId/embeds/publish"'), "The web dashboard must expose non-persistent direct embed publishing.");
+assert.ok(dashboard.includes("Publicar sin guardar") && dashboard.includes('/embeds/publish'), "The web embed editor must clearly separate publishing from template saving.");
+assert.ok(dashboard.includes('id="captcha-panel-title"') && dashboard.includes('id="captcha-panel-description"') && dashboard.includes('id="captcha-panel-color"'), "The CAPTCHA web editor must expose panel embed title, description and color.");
+for (const id of ["captcha-wrong-message","captcha-exhausted-message","captcha-expired-message","captcha-success-message","captcha-system-error-message"]) assert.ok(dashboard.includes('id="' + id + '"'), "The CAPTCHA web editor must expose " + id);
+assert.ok(dashboard.includes("verificationPanelTitle") && dashboard.includes("verificationSystemErrorMessage"), "The CAPTCHA form must load and save custom panel and result messages.");
+assert.ok(help.includes("Publicar no guarda una copia adicional") && help.includes("mensajes de respuesta incorrecta") && help.includes("{attempts}"), "The web help must explain explicit embed saves and CAPTCHA message placeholders.");
 assert.ok(portal.includes("decodeBotProfileImageData") && portal.includes("resetGuildBotProfile"), "La API de perfil debe validar imágenes y permitir restablecer la identidad local.");
 assert.ok(portal.includes('app.put("/api/dashboard/:guildId/bot-profile"') && portal.includes('app.post("/api/dashboard/:guildId/bot-profile/reset"'), "La API debe exponer operaciones protegidas para guardar y restablecer el perfil.");
 assert.ok(dashboard.includes("molly_recent_guilds_v1"), "El selector debe recordar los servidores recientes.");
