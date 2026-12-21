@@ -1,5 +1,9 @@
 {
-  "0.44.27": {
+  "0.44.28": {
+    "title": "Prefijo molly para todos los comandos de texto existentes",
+    "description": "• Todos los comandos que ya tienen controlador de prefijo aceptan también la forma molly <comando> y la mención directa a Molly.\\n• Economía y razas comparten el mismo enrutamiento con el prefijo personalizado, el alias molly y las menciones.\\n• TTS reconoce estas formas como comandos y evita leerlas en voz alta.\\n• El prefijo configurable por servidor se conserva y sigue funcionando."
+  },
+"0.44.27": {
     "title": "Hallazgos aleatorios de esencia en trabajos y actividades",
     "description": "• Los turnos laborales y las actividades completadas pueden otorgar esencia con una probabilidad baja del 8%.\\n• Cada hallazgo concede aleatoriamente entre 1 y 3 puntos de esencia.\\n• La recompensa se guarda en el perfil racial existente y no modifica los giros, las razas ni sus bonificaciones."
   },
