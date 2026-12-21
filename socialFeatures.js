@@ -181,7 +181,7 @@ export function getSocialFollowActivity(userId, limit = 30) {
 
 export const socialSlashCommands = [
   new SlashCommandBuilder().setName("profile-customize").setDescription("Personaliza la biografía, el estado, el color y las imágenes de tu perfil."),
-  new SlashCommandBuilder().setName("molly-customize").setDescription("Personaliza el nombre, la descripción y la imagen que Bixie muestra en este servidor.")
+  new SlashCommandBuilder().setName("bixie-customize").setDescription("Cambia el nombre, la descripción y la imagen con los que aparece el bot en este servidor.")
 ];
 
 function socialEditModal(userId) {
@@ -228,7 +228,7 @@ export async function handleSocialInteraction(interaction) {
       await interaction.showModal(socialEditModal(interaction.user.id));
       return true;
     }
-    if (interaction.commandName === "molly-customize") {
+    if (interaction.commandName === "bixie-customize") {
       if (!interaction.guild) {
         await interaction.reply({ content: "Este comando solo funciona dentro de un servidor.", ephemeral: interaction.context !== 1 });
         return true;
