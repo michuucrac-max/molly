@@ -26,6 +26,12 @@ assert.ok(index.includes("payload instanceof EmbedBuilder"), "Prefix wrapper mus
 assert.ok(index.includes("label.startsWith(action)"), "Prefix wrapper must recognize an existing Cerrar/Salir action and avoid duplicate exit buttons.");
 assert.ok(index.includes("split(/\\s+/).filter(Boolean)"), "TTS prefix arguments must split on actual whitespace.");
 assert.ok(!index.includes("split(/\\\\s+/)"), "TTS parser must not use a regex that matches a literal backslash-s.");
+assert.ok(index.includes('const literal = raw.match(/^molly(?:\\s+|$)/i);'), "The literal Molly prefix must require a command boundary and be recognized.");
+assert.ok(index.indexOf("const literal = raw.match") < index.indexOf("const configured = message.guild ? getGuildPrefix"), "The literal Molly prefix must take priority over short custom prefixes.");
+assert.ok(index.includes("const messagePrefixInput = resolveMollyPrefix(message)") && index.includes("messagePrefixInput?.prefix"), "TTS message reading must ignore every supported command prefix.");
+assert.ok(index.includes("const ttsPrefixInput = resolveMollyPrefix(message)"), "TTS prefix settings must accept the Molly alias and direct mentions.");
+assert.ok(index.includes("const economyPrefixInput = resolveMollyPrefix(message)") && index.includes("handleRacePrefix(message, economyCommand, economyArgs)") && index.includes("handleEconomyPrefix(message, economyCommand, economyArgs)"), "Race and economy prefix handlers must accept every resolver-supported prefix.");
+assert.ok(!index.includes("message.content.startsWith(getGuildPrefix(message.guild.id))"), "Command routing and engagement tracking must not be limited to the custom server prefix.");
 assert.ok(index.includes("handleAvatarPrefix(message, commandName, args)"), "Avatar prefix handler must be routed.");
 assert.ok(index.includes('["avatar", handleAvatarCommand]'), "Avatar slash handler must be routed.");
 assert.ok(community.includes('import { avatarSlashCommands } from "./avatarFeatures.js";'), "Avatar slash definitions must be imported for registration.");
