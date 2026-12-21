@@ -148,6 +148,11 @@ for (const shortcut of ["setwelcome","setbye","setboost","experience"]) {
   assert.ok(!community.includes('"'+shortcut+'": ["community"') && !community.includes('"'+shortcut+'": ["xp"'), "Duplicate panel route must be removed: " + shortcut);
 }
 assert.ok(community.includes('removedDuplicateCommands = ["setwelcome","setbye","setboost","experience"]'), "Discord guild command sync must reject obsolete duplicate shortcuts.");
+assert.ok(community.includes("async function syncSlashCommandScope"), "Every Discord command scope must be reconciled against the canonical catalogue.");
+assert.ok(community.includes('await rest.delete(route + "/" + command.id)'), "The sync must explicitly delete stale Discord command registrations before publishing.");
+assert.ok(community.includes('syncSlashCommandScope(rest, globalRoute, globalCommands, "el registro global")'), "The global Discord command registry must be cleaned and verified.");
+assert.ok(community.includes('syncSlashCommandScope(rest, guildRoute, guildCommands, "el servidor " + guildId)'), "Every connected server command registry must be cleaned and verified.");
+assert.ok(community.includes("const unexpected = [...publishedNames].filter(name => !expectedNames.has(name))"), "Command sync must verify that no obsolete names remain after publication.");
 assert.ok(community.includes('publishedEmbedCommand.options') && community.includes('=== "embed"'), "Discord guild command sync must reject any stale /embed schema with options.");
 assert.ok(community.includes('"security": ["security", "security_center"]'), "The /security entry must open the security dashboard.");
 assert.ok(community.includes('community: ["panel"]') && community.includes('DASHBOARD_ENTRY_SUBCOMMANDS'), "The community panel remains the canonical community configuration entry.");
