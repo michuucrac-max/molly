@@ -3509,9 +3509,13 @@ export async function registerDashboard(client) {
       throw new Error("Los comandos personales globales quedaron publicados y verificados, pero el catálogo administrativo supera el límite por servidor de Discord: "+guildCommands.length+"/100. Se requiere depurar el catálogo administrativo antes de sincronizarlo.");
     }
 
-    // Publica el catálogo de administración en cada servidor donde está Molly.
+    // Publica y verifica cada servidor de forma independiente: un servidor con Missing Access
+    // no debe impedir la limpieza de los demás registros que sí podemos administrar.
+    const synchronizedGuildIds = [];
+    const guildSyncFailures = [];
     for (const guildId of connectedGuildIds) {
-      const guildRoute = Routes.applicationGuildCommands(client.user.id, guildId);
+      try {
+        const guildRoute = Routes.applicationGuildCommands(client.user.id, guildId);
       const guildSync = await syncSlashCommandScope(rest, guildRoute, guildCommands, "el servidor " + guildId);
       const publishedGuild = guildSync.published;
       removedRemoteCommands.push(...guildSync.removed);
@@ -3540,9 +3544,19 @@ export async function registerDashboard(client) {
       if (missingGuild.length || unexpectedGuild.length) {
         throw new Error("Verificación incorrecta en el servidor "+guildId+". Faltan: "+missingGuild.join(", ")+"; sobran: "+unexpectedGuild.join(", "));
       }
+        synchronizedGuildIds.push(guildId);
+      } catch (error) {
+        const detail = "Servidor " + guildId + ": " + String(error?.message || error);
+        guildSyncFailures.push(detail);
+        console.error("[MOLLY][SLASH] No se pudo sincronizar este servidor; se continuará con los demás:", detail);
+      }
+    }
+    if (guildSyncFailures.length) {
+      throw new Error("No se pudieron verificar todos los catálogos por servidor. Sincronizados: " +
+        synchronizedGuildIds.length + "/" + connectedGuildIds.length + ". Errores: " + guildSyncFailures.join(" | "));
     }
     const removedNames = [...new Set(removedRemoteCommands)].filter(Boolean);
-    console.log("[MOLLY][SLASH] Verificados "+globalCommands.length+" comandos globales ("+interactionSlashCommands.length+" de interacciones con instalación de servidor/usuario y contextos GUILD/BOT_DM/PRIVATE_CHANNEL, además de "+ttsSlashCommands.length+" de TTS solo en servidor) y "+guildCommands.length+" comandos administrativos por servidor en "+connectedGuildIds.length+" servidores. Comandos obsoletos retirados: "+(removedNames.join(", ") || "ninguno")+".");
+    console.log("[MOLLY][SLASH] Verificados "+globalCommands.length+" comandos globales ("+interactionSlashCommands.length+" de interacciones con instalación de servidor/usuario y contextos GUILD/BOT_DM/PRIVATE_CHANNEL, además de "+ttsSlashCommands.length+" de TTS solo en servidor) y "+guildCommands.length+" comandos administrativos en "+synchronizedGuildIds.length+"/"+connectedGuildIds.length+" servidores. Comandos obsoletos retirados: "+(removedNames.join(", ") || "ninguno")+".");
   } catch (error) {
     console.error("[MOLLY] No se pudieron sincronizar los comandos slash:", error);
   }
