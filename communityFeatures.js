@@ -3117,12 +3117,10 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
             ])
         );
         const editRow = new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId("molly_dash_edit_message:captcha_settings").setLabel("Editar tiempos e intentos").setStyle(ButtonStyle.Primary)
-        );
-        const messagesRow = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId("molly_dash_edit_message:captcha_settings").setLabel("Editar tiempos e intentos").setStyle(ButtonStyle.Primary),
           new ButtonBuilder().setCustomId("molly_dash_edit_message:captcha_messages").setLabel("Editar embed y mensajes").setStyle(ButtonStyle.Secondary)
         );
-        return [...categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),styleRow,editRow,messagesRow];
+        return [...categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),styleRow,editRow];
       }
       if (target === "verification_temp_role" || target === "verification_final_role" || target === "verification_remove_role") {
         const roleTarget = target === "verification_temp_role" ? "verification_temp" : target === "verification_final_role" ? "verification_final" : "verification_remove";
