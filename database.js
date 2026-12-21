@@ -1,5 +1,5 @@
 // =========================================================
-// 🐾 MOLLY • POSTGRESQL STORAGE
+// 🐾 BIXIE • POSTGRESQL STORAGE
 // Persistent JSON document storage and safe legacy import.
 // Legacy files are retained until each feature is fully migrated.
 // =========================================================
@@ -36,7 +36,7 @@ function scheduleJsonWriteRetry() {
     jsonWriteRetryTimer = setTimeout(() => {
         jsonWriteRetryTimer = null;
         flushStoredJsonWrites().catch(error =>
-            console.error("[MOLLY][DB] Reintento de escritura pendiente fallido:", error.message)
+            console.error("[BIXIE][DB] Reintento de escritura pendiente fallido:", error.message)
         );
     }, 10_000);
     jsonWriteRetryTimer.unref?.();
@@ -47,7 +47,7 @@ function scheduleJsonWriteFlush() {
         jsonWriteMaxTimer = setTimeout(() => {
             jsonWriteMaxTimer = null;
             flushStoredJsonWrites().catch(error =>
-                console.error("[MOLLY][DB] No se pudieron vaciar las escrituras agrupadas:", error.message)
+                console.error("[BIXIE][DB] No se pudieron vaciar las escrituras agrupadas:", error.message)
             );
         }, JSON_WRITE_MAX_WAIT_MS);
         jsonWriteMaxTimer.unref?.();
@@ -56,7 +56,7 @@ function scheduleJsonWriteFlush() {
     jsonWriteTimer = setTimeout(() => {
         jsonWriteTimer = null;
         flushStoredJsonWrites().catch(error =>
-            console.error("[MOLLY][DB] No se pudieron vaciar las escrituras agrupadas:", error.message)
+            console.error("[BIXIE][DB] No se pudieron vaciar las escrituras agrupadas:", error.message)
         );
     }, JSON_WRITE_DEBOUNCE_MS);
     jsonWriteTimer.unref?.();
@@ -107,7 +107,7 @@ function normalizePostgresConnectionString(value) {
 export async function initializeDatabase() {
     const connectionString = process.env.DATABASE_URL;
     if (!connectionString) {
-        console.warn("[MOLLY][DB] DATABASE_URL no está configurada. Se mantiene el almacenamiento local.");
+        console.warn("[BIXIE][DB] DATABASE_URL no está configurada. Se mantiene el almacenamiento local.");
         return false;
     }
 
@@ -121,7 +121,7 @@ export async function initializeDatabase() {
         });
 
         pool.on("error", error => {
-            console.error("[MOLLY][DB] Error inesperado en el pool:", error.message);
+            console.error("[BIXIE][DB] Error inesperado en el pool:", error.message);
             ready = false;
         });
     }
@@ -150,7 +150,7 @@ export async function initializeDatabase() {
             const conversion = ["text", "character varying", "character"].includes(valueDataType)
                 ? "value::jsonb"
                 : "to_jsonb(value)";
-            console.warn(`[MOLLY][DB] Ajustando molly_json_store.value de ${valueDataType} a JSONB sin eliminar registros.`);
+            console.warn(`[BIXIE][DB] Ajustando molly_json_store.value de ${valueDataType} a JSONB sin eliminar registros.`);
             await pool.query(`ALTER TABLE molly_json_store ALTER COLUMN value TYPE JSONB USING ${conversion}`);
         }
 
@@ -167,7 +167,7 @@ export async function initializeDatabase() {
         return true;
     } catch (error) {
         ready = false;
-        console.error("[MOLLY][DB] No se pudo inicializar PostgreSQL:", error.message);
+        console.error("[BIXIE][DB] No se pudo inicializar PostgreSQL:", error.message);
         return false;
     }
 }
@@ -210,7 +210,7 @@ export async function importLegacyJsonFiles() {
             else skipped++;
         } catch (error) {
             errors++;
-            console.error(`[MOLLY][DB] No se pudo importar ${filename}:`, error.message);
+            console.error(`[BIXIE][DB] No se pudo importar ${filename}:`, error.message);
         }
     }
 
@@ -222,7 +222,7 @@ export async function importLegacyJsonFiles() {
             [migrationKey, JSON.stringify({ imported, skipped, errors, files: LEGACY_JSON_FILES })]
         );
     } else {
-        console.error("[MOLLY][DB] La importación queda pendiente para reintentar los archivos fallidos.");
+        console.error("[BIXIE][DB] La importación queda pendiente para reintentar los archivos fallidos.");
     }
 
     return { imported, skipped, errors, completed: errors === 0 };
@@ -335,7 +335,7 @@ export async function deleteStoredJson(key) {
 export async function closeDatabase() {
     if (!pool) return;
     try { await flushStoredJsonWrites(); }
-    catch (error) { console.error("[MOLLY][DB] Error al guardar la cola antes del cierre:", error.message); }
+    catch (error) { console.error("[BIXIE][DB] Error al guardar la cola antes del cierre:", error.message); }
     await pool.end();
     pool = null;
     ready = false;
@@ -347,5 +347,5 @@ export async function closeDatabase() {
 try {
     await initializeDatabase();
 } catch (error) {
-    console.error("[MOLLY][DB] Inicialización temprana fallida:", error.message);
+    console.error("[BIXIE][DB] Inicialización temprana fallida:", error.message);
 }

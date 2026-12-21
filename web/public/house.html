@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#17121e">
-<meta name="description" content="Visita y decora una vivienda virtual de Molly.">
-<title>Casa virtual · Molly</title>
+<meta name="description" content="Visita y decora una vivienda virtual de Bixie.">
+<title>Casa virtual · Bixie</title>
 <link rel="stylesheet" href="/seasonal.css?v=0.44.9">
 <style>
 :root{color-scheme:dark;--accent:#e8a8d8;--panel:#211a2a;--panel2:#18131f;--line:#ffffff20;--muted:#b9aec4}
@@ -61,7 +61,7 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;margin:22px 0}
 </head>
 <body>
 <main>
-<header><a class="brand" href="/">MOLLY</a><a href="/my-profile">Mi perfil</a></header>
+<header><a class="brand" href="/">BIXIE</a><a href="/my-profile">Mi perfil</a></header>
 <div id="loading" class="panel">🏡 Abriendo vivienda…</div>
 <div id="error" class="panel" hidden></div>
 <div id="content" hidden>
@@ -93,14 +93,14 @@ footer{text-align:center;color:var(--muted);font-size:.8rem;margin:22px 0}
   </div>
   <div class="field"><label for="avatar-input">Avatar de la vivienda</label><select id="avatar-input"><option value="person">🧑 Persona</option><option value="dog">🐶 Perro</option><option value="cat">🐈 Gato</option><option value="plant">🪴 Planta</option></select></div>
   <div class="field"><label for="accessory-input">Accesorios del avatar (usa Ctrl o ⌘ para varios)</label><select id="accessory-input" multiple></select></div>
-  <div class="field"><label for="furniture-input">Mueble para colocar</label><select id="furniture-input"></select><div class="inventory-help">Compra decoración en la tienda de Molly. Los objetos colocados deben estar en tu inventario.</div></div>
+  <div class="field"><label for="furniture-input">Mueble para colocar</label><select id="furniture-input"></select><div class="inventory-help">Compra decoración en la tienda de Bixie. Los objetos colocados deben estar en tu inventario.</div></div>
   <button id="save-house" type="button">💾 Guardar cambios</button>
   <div class="notice" id="feedback" role="status"></div>
   <div class="inventory-help">Para invitar a alguien, usa <strong>/house invite</strong> o <strong>m;house invite @usuario</strong> en Discord.</div>
  </section>
 </div>
 </div>
-<footer>Molly · Tu espacio permanece contigo en todos los servidores.</footer>
+<footer>Bixie · Tu espacio permanece contigo en todos los servidores.</footer>
 </main>
 <script>
 "use strict";
@@ -199,7 +199,7 @@ async function load(){
   const data=await response.json();if(!response.ok)throw Error(data.error||"No se pudo abrir la vivienda.");
   house=data.house;isOwner=Boolean(data.isOwner);
   $("loading").hidden=true;$("content").hidden=false;
-  document.title=(house.name||"Casa virtual")+" · Molly";
+  document.title=(house.name||"Casa virtual")+" · Bixie";
   $("home-name").textContent=house.name||"Mi vivienda";
   $("owner-name").textContent="De "+(data.owner?.name||"Propietario");
   $("owner-profile").href="/profile/"+encodeURIComponent(userId);

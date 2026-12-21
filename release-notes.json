@@ -1,7 +1,11 @@
 {
+  "0.44.36": {
+    "title": "Cambio completo de identidad: Bixie",
+    "description": "• Bixie sustituye el nombre anterior en la interfaz, respuestas, documentación, páginas públicas y metadatos del sitio.\n• Las únicas invocaciones textuales son `bix` y `bixie`; la forma anterior `molly` deja de reconocerse.\n• Las variables de entorno de identidad pasan a `BIXIE_IMAGE_CHANNEL_ID`, `BIXIE_STREAM_URL` y `BIXIE_HOME_GUILD_ID`.\n• OAuth y el dominio público quedan preparados para `https://bixie.go.altare.global`.\n• Se mantiene estable el almacenamiento persistente y los identificadores internos de componentes para no perder la configuración ni desconectar controles ya publicados."
+  },
   "0.44.35": {
     "title": "Bixie: nueva identidad y dominio",
-    "description": "• El bot y el portal adoptan la identidad Bixie, con Bix como apodo; los textos visibles, las guías y el perfil por servidor se actualizan.\n• Se incorpora el alias textual `bix` y también se reconoce `bixie`; el alias anterior `molly` sigue activo por compatibilidad.\n• Los enlaces públicos y la URL canónica pasan a https://bixie.go.altare.global.\n• Se conservan las claves internas de almacenamiento, los identificadores de componentes y las variables históricas MOLLY_* para no invalidar datos ni configuraciones existentes.\n• Para completar el cambio en producción hay que asignar el dominio en Altare y actualizar el callback OAuth2 autorizado en Discord Developer Portal."
+    "description": "• El bot y el portal presentan la identidad Bixie y el apodo Bix.\n• El dominio público y los enlaces principales pasan a https://bixie.go.altare.global.\n• Se actualizan los textos visibles, las guías y el perfil por servidor."
   },
   "0.44.34": {
     "title": "Comandos de dashboard organizados por categorías",

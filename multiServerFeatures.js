@@ -1,5 +1,5 @@
 // =============================================================
-// 🐾 MOLLY • MULTI-SERVER COMMUNITY FEATURES
+// 🐾 BIXIE • MULTI-SERVER COMMUNITY FEATURES
 // Each guild has an independent configuration and independent data.
 // This module contains anonymous messages, exact-match auto replies,
 // the community museum, automatic roles, persistent roles and suggestions.
@@ -27,7 +27,7 @@ const PROGRAMMER_IDS = ["1427297946151551148", "1508212371439751261"];
 // between servers. The file is created automatically on first use.
 const DATA_PATH = path.resolve("./multi-server-community.json");
 const DEFAULT_GUILD_CONFIG = {
-  anonymous: { enabled: false, channelId: null, title: "🕊️ Mensaje anónimo", footer: "Molly · Mensajes anónimos", cooldownSeconds: 30 },
+  anonymous: { enabled: false, channelId: null, title: "🕊️ Mensaje anónimo", footer: "Bixie · Mensajes anónimos", cooldownSeconds: 30 },
   autoReplies: [],
   museum: { enabled: false, sourceChannelId: null, outputChannelId: null, emoji: "⭐", posts: {} },
   roles: { autoRoleIds: [], persistentRoleIds: [], persistentEnabled: false },
@@ -64,7 +64,7 @@ async function saveStore() {
     fs.renameSync(temporaryPath, DATA_PATH);
   } catch (error) {
     try { if (fs.existsSync(temporaryPath)) fs.unlinkSync(temporaryPath); } catch {}
-    console.error("[MOLLY] No se pudo guardar multi-server-community.json:", error);
+    console.error("[BIXIE] No se pudo guardar multi-server-community.json:", error);
     throw error;
   }
 }
@@ -182,7 +182,7 @@ const isAdmin = interaction => Boolean(
 );
 const makeEmbed = (title, description) => new EmbedBuilder()
   .setColor(0xE8A8D8).setTitle(title).setDescription(description)
-  .setFooter({ text: "Molly • Comunidad multi-servidor" });
+  .setFooter({ text: "Bixie • Comunidad multi-servidor" });
 const clip = (value, max = 1800) => String(value || "").slice(0, max);
 
 // =============================================================
@@ -250,7 +250,7 @@ function panelPayload(guildId, page = "anonymous") {
     description = "**Museo comunitario**\nCanal observado: " + (museum.sourceChannelId ? "<#" + museum.sourceChannelId + ">" : "Sin configurar") +
       "\nCanal de exposición: " + (museum.outputChannelId ? "<#" + museum.outputChannelId + ">" : "Sin configurar") +
       "\nReacción: " + museum.emoji + "\nEstado: **" + (museum.enabled ? "Activado" : "Desactivado") +
-      "**\n\nCuando una publicación recibe la reacción elegida, Molly crea una ficha en el museo y actualiza el contador de estrellas.";
+      "**\n\nCuando una publicación recibe la reacción elegida, Bixie crea una ficha en el museo y actualiza el contador de estrellas.";
     rows.push(new ActionRowBuilder().addComponents(
       new ChannelSelectMenuBuilder().setCustomId("molly_tools_museum_source")
         .setPlaceholder("1 · Canal donde se publican los mensajes").setChannelTypes(ChannelType.GuildText)
@@ -284,9 +284,9 @@ function panelPayload(guildId, page = "anonymous") {
         .setStyle(data.roles.persistentEnabled ? ButtonStyle.Danger : ButtonStyle.Success)
     ));
   } else if (page === "suggestions") {
-    description = "**Sugerencias para el equipo de Molly**\nEstado: **" + (data.suggestions.enabled ? "Activado" : "Desactivado") +
+    description = "**Sugerencias para el equipo de Bixie**\nEstado: **" + (data.suggestions.enabled ? "Activado" : "Desactivado") +
       "**\nPausa por persona: **" + data.suggestions.cooldownSeconds + " segundos**" +
-      "\nDestino: mensajes privados del equipo de Molly.\n\nLas sugerencias no se publican en el servidor. Puedes pausar su recepción o cambiar el tiempo mínimo entre envíos.";
+      "\nDestino: mensajes privados del equipo de Bixie.\n\nLas sugerencias no se publican en el servidor. Puedes pausar su recepción o cambiar el tiempo mínimo entre envíos.";
     rows.push(new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("molly_tools_toggle:suggestions")
         .setLabel(data.suggestions.enabled ? "Desactivar sugerencias" : "Activar sugerencias")
@@ -298,7 +298,7 @@ function panelPayload(guildId, page = "anonymous") {
     description = "**Configuración de comunidad**\nSelecciona un módulo en el menú para editar los ajustes disponibles.";
   }
 
-  return { embeds: [makeEmbed("🐾 Molly • Configuración de comunidad", description)], components: rows };
+  return { embeds: [makeEmbed("🐾 Bixie • Configuración de comunidad", description)], components: rows };
 }
 
 
@@ -322,7 +322,7 @@ export const multiServerSlashCommands = [
     .setDescription("Publica un mensaje anónimo en el canal configurado de este servidor.")
     .addStringOption(option => option.setName("message").setDescription("Texto que se publicará sin mostrar tu identidad.").setMaxLength(1800).setRequired(true)),
   new SlashCommandBuilder().setName("suggestion")
-    .setDescription("Envía una idea privada al equipo de Molly; no se publica en tu servidor.")
+    .setDescription("Envía una idea privada al equipo de Bixie; no se publica en tu servidor.")
     .addStringOption(option => option.setName("idea").setDescription("Describe la mejora o el problema que quieres compartir con el equipo.").setMaxLength(1800).setRequired(true))
 ].map(command => command.toJSON());
 
@@ -345,7 +345,7 @@ async function fetchRoleTargets(guild, targetUserId = null) {
   if (!fetched) {
     return {
       members: null,
-      error: "No pude obtener la lista de miembros. Molly necesita acceso a la lista de miembros del servidor."
+      error: "No pude obtener la lista de miembros. Bixie necesita acceso a la lista de miembros del servidor."
     };
   }
 
@@ -408,7 +408,7 @@ async function handleRoleManagementCommand(interaction) {
   if (!botMember?.permissions.has(PermissionFlagsBits.ManageRoles) ||
       role.managed || role.id === guild.id || role.position >= botMember.roles.highest.position) {
     await interaction.reply({
-      content: "No puedo gestionar ese rol. Comprueba que Molly tenga Gestionar roles y que el rol esté por debajo de su rol más alto.",
+      content: "No puedo gestionar ese rol. Comprueba que Bixie tenga Gestionar roles y que el rol esté por debajo de su rol más alto.",
       ephemeral: true
     });
     return;
@@ -441,11 +441,11 @@ async function handleRoleManagementCommand(interaction) {
       continue;
     }
     try {
-      await member.roles.add(role, "Gestión de roles mediante Molly");
+      await member.roles.add(role, "Gestión de roles mediante Bixie");
       changed++;
     } catch (error) {
       failed++;
-      console.warn("[MOLLY] No se pudo asignar el rol " + role.id + " a " + member.id + " en " + guild.id + ":", error.message);
+      console.warn("[BIXIE] No se pudo asignar el rol " + role.id + " a " + member.id + " en " + guild.id + ":", error.message);
     }
   }
 
@@ -482,7 +482,7 @@ async function publishAnonymous(interaction) {
     return;
   }
   const embed = makeEmbed(data.anonymous.title || "🕊️ Mensaje anónimo", body)
-    .setFooter({ text: data.anonymous.footer || "Molly · Mensajes anónimos" });
+    .setFooter({ text: data.anonymous.footer || "Bixie · Mensajes anónimos" });
   await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
   anonymousCooldowns.set(cooldownKey, Date.now());
   await interaction.reply({ content: "✅ Tu mensaje anónimo fue publicado.", ephemeral: true });
@@ -514,7 +514,7 @@ async function sendSuggestion(interaction) {
     await interaction.reply({ content: "Escribí tu idea antes de enviarla.", ephemeral: true });
     return;
   }
-  const embed = makeEmbed("💡 Nueva sugerencia para Molly", idea)
+  const embed = makeEmbed("💡 Nueva sugerencia para Bixie", idea)
     .addFields(
       { name: "Servidor", value: clip(interaction.guild.name, 100), inline: true },
       { name: "Propuesta por", value: interaction.user.tag + " (" + interaction.user.id + ")", inline: false }
@@ -530,7 +530,7 @@ async function sendSuggestion(interaction) {
     return;
   }
   suggestionCooldowns.set(key, Date.now());
-  await interaction.reply({ content: "✅ Tu sugerencia fue enviada al equipo de Molly. ¡Gracias por ayudar a mejorar el bot!", ephemeral: true });
+  await interaction.reply({ content: "✅ Tu sugerencia fue enviada al equipo de Bixie. ¡Gracias por ayudar a mejorar el bot!", ephemeral: true });
 }
 
 // =============================================================
@@ -590,7 +590,7 @@ export async function handleMultiServerPrefix(message, commandName, args = []) {
     await message.reply("Write your idea after m;sugerencia before sending it.").catch(()=>{});
     return true;
   }
-  const embed=makeEmbed("💡 New suggestion for Molly",idea)
+  const embed=makeEmbed("💡 New suggestion for Bixie",idea)
     .addFields(
       {name:"Server",value:clip(guild.name,100),inline:true},
       {name:"Suggested by",value:user.tag+" ("+user.id+")",inline:false}
@@ -601,11 +601,11 @@ export async function handleMultiServerPrefix(message, commandName, args = []) {
     if(programmer&&await programmer.send({embeds:[embed]}).then(()=>true).catch(()=>false))delivered++;
   }
   if(!delivered){
-    await message.reply("I couldn't deliver your suggestion to Molly's team. Please try again later.").catch(()=>{});
+    await message.reply("I couldn't deliver your suggestion to Bixie's team. Please try again later.").catch(()=>{});
     return true;
   }
   suggestionCooldowns.set(key,Date.now());
-  await message.reply("Your suggestion was sent to Molly's team. Thanks for helping improve the bot!").catch(()=>{});
+  await message.reply("Your suggestion was sent to Bixie's team. Thanks for helping improve the bot!").catch(()=>{});
   return true;
 }
 
@@ -618,7 +618,7 @@ export async function handleMultiServerMessage(message) {
   await message.reply({
     content: clip(rule.response, 1800),
     allowedMentions: { parse: [] }
-  }).catch(error => console.error("[MOLLY] No se pudo enviar una respuesta automática:", error.message));
+  }).catch(error => console.error("[BIXIE] No se pudo enviar una respuesta automática:", error.message));
   // Continue the normal message pipeline so XP, AFK and other modules still run.
   return false;
 }
@@ -711,7 +711,7 @@ async function addConfiguredRoles(member, roleIds, reason) {
     const role = await member.guild.roles.fetch(roleId).catch(() => null);
     if (!role || role.managed || role.id === member.guild.id || role.position >= botMember.roles.highest.position) continue;
     if (!member.roles.cache.has(role.id)) await member.roles.add(role, reason).catch(error =>
-      console.warn("[MOLLY] No se pudo asignar el rol " + role.id + " en " + member.guild.id + ":", error.message)
+      console.warn("[BIXIE] No se pudo asignar el rol " + role.id + " en " + member.guild.id + ":", error.message)
     );
   }
 }
@@ -719,7 +719,7 @@ async function addConfiguredRoles(member, roleIds, reason) {
 export async function handleMultiServerMemberAdd(member) {
   const data = guildConfig(member.guild.id);
   const savedRoles = data.roles.persistentEnabled ? (data.persistentMembers[member.id] || []) : [];
-  await addConfiguredRoles(member, [...data.roles.autoRoleIds, ...savedRoles], "Autoroles y permroles de Molly");
+  await addConfiguredRoles(member, [...data.roles.autoRoleIds, ...savedRoles], "Autoroles y permroles de Bixie");
   // Keep the persistent role record after a rejoin, so another departure is safe.
   if (savedRoles.length) await saveStore();
 }
@@ -763,7 +763,7 @@ async function handleRoleRemovalSelection(interaction) {
   const isAdminUser = interaction.memberPermissions?.has(PermissionFlagsBits.Administrator);
 
   if (!botMember?.permissions.has(PermissionFlagsBits.ManageRoles)) {
-    await interaction.reply({ content: "Molly necesita el permiso Gestionar roles.", ephemeral: true });
+    await interaction.reply({ content: "Bixie necesita el permiso Gestionar roles.", ephemeral: true });
     return true;
   }
 
@@ -777,7 +777,7 @@ async function handleRoleRemovalSelection(interaction) {
 
   if (!roles.length) {
     await interaction.update({
-      content: "No hay roles seleccionados que Molly y tú puedan gestionar según la jerarquía del servidor.",
+      content: "No hay roles seleccionados que Bixie y tú puedan gestionar según la jerarquía del servidor.",
       components: []
     });
     return true;
@@ -803,12 +803,12 @@ async function handleRoleRemovalSelection(interaction) {
       continue;
     }
     try {
-      await member.roles.remove(removable, "Gestión múltiple de roles mediante Molly");
+      await member.roles.remove(removable, "Gestión múltiple de roles mediante Bixie");
       changed += removable.length;
       unchanged += roles.length - removable.length;
     } catch (error) {
       failed += removable.length;
-      console.warn("[MOLLY] No se pudieron quitar varios roles a " + member.id + " en " + interaction.guild.id + ":", error.message);
+      console.warn("[BIXIE] No se pudieron quitar varios roles a " + member.id + " en " + interaction.guild.id + ":", error.message);
     }
   }
 
@@ -868,7 +868,7 @@ export async function handleRolePrefix(message, args = []) {
   const isAdminUser = actorMember?.permissions?.has(PermissionFlagsBits.Administrator);
 
   if (!botMember?.permissions.has(PermissionFlagsBits.ManageRoles)) {
-    await message.reply("Molly necesita el permiso **Gestionar roles**.");
+    await message.reply("Bixie necesita el permiso **Gestionar roles**.");
     return true;
   }
 
@@ -878,7 +878,7 @@ export async function handleRolePrefix(message, args = []) {
     (isOwner || isAdminUser || role.position < (actorMember?.roles.highest.position || 0))
   );
   if (manageableRoles.length !== roles.length) {
-    await message.reply("Hay roles que Molly no puede gestionar por permisos, integración o jerarquía. No se realizó ningún cambio.");
+    await message.reply("Hay roles que Bixie no puede gestionar por permisos, integración o jerarquía. No se realizó ningún cambio.");
     return true;
   }
 
@@ -907,7 +907,7 @@ export async function handleRolePrefix(message, args = []) {
         changed++;
       } catch (error) {
         failed++;
-        console.warn("[MOLLY][PREFIX ROLES] No se pudo modificar " + role.id + " en " + member.id + ":", error.message);
+        console.warn("[BIXIE][PREFIX ROLES] No se pudo modificar " + role.id + " en " + member.id + ":", error.message);
       }
     }
   }
@@ -1062,7 +1062,7 @@ export async function handleMultiServerInteraction(interaction) {
     ]);
     if (!values) return true;
     data.anonymous.title = values.title.trim() || "🕊️ Mensaje anónimo";
-    data.anonymous.footer = values.footer.trim() || "Molly · Mensajes anónimos";
+    data.anonymous.footer = values.footer.trim() || "Bixie · Mensajes anónimos";
     await saveStore();
     await interaction.editReply(panelPayload(interaction.guild.id, "anonymous")).catch(() => {});
     await interaction.followUp({ content: "Presentación de los mensajes anónimos actualizada.", ephemeral: true }).catch(() => {});
@@ -1108,7 +1108,7 @@ export async function handleMultiServerInteraction(interaction) {
     }
     const values = await collectDashboardFields(interaction, [
       { key: "trigger", label: "disparador", maxLength: 100, prompt: "Escribe la nueva palabra o frase exacta que activará la respuesta." },
-      { key: "response", label: "respuesta", maxLength: 1800, prompt: "Escribe el nuevo mensaje que Molly publicará al detectar la frase." }
+      { key: "response", label: "respuesta", maxLength: 1800, prompt: "Escribe el nuevo mensaje que Bixie publicará al detectar la frase." }
     ]);
     if (!values) return true;
     const trigger = clip(values.trigger.trim(), 100);
@@ -1130,7 +1130,7 @@ export async function handleMultiServerInteraction(interaction) {
   if (interaction.isButton() && interaction.customId === "molly_tools_autoreply_add") {
     const values=await collectDashboardFields(interaction,[
       {key:"trigger",label:"disparador",maxLength:100,prompt:"Escribe el mensaje exacto que activará la respuesta automática."},
-      {key:"response",label:"respuesta",maxLength:1800,prompt:"Escribe la respuesta que Molly publicará. Puedes incluir menciones."}
+      {key:"response",label:"respuesta",maxLength:1800,prompt:"Escribe la respuesta que Bixie publicará. Puedes incluir menciones."}
     ]);
     if(!values)return true;
     const trigger=clip(values.trigger.trim(),100),response=clip(values.response.trim(),1800),normalized=normalizeTrigger(trigger);
@@ -1139,7 +1139,7 @@ export async function handleMultiServerInteraction(interaction) {
     }
     data.autoReplies.push({trigger,response,createdAt:Date.now()});await saveStore();
     await interaction.editReply(panelPayload(interaction.guild.id,"autoreply")).catch(()=>{});
-    await interaction.followUp({content:"Regla añadida. Molly solo responderá cuando el mensaje completo sea **"+trigger+"**.",ephemeral:true}).catch(()=>{});
+    await interaction.followUp({content:"Regla añadida. Bixie solo responderá cuando el mensaje completo sea **"+trigger+"**.",ephemeral:true}).catch(()=>{});
     return true;
   }
 

@@ -41,7 +41,7 @@ function settings(id){
   s.wavePolicyVersion=1;
   migrated=true;
  }
- if(migrated)save().catch(error=>console.warn("[MOLLY][AUTOMOD] No se pudo guardar la política de olas actualizada:",error.message));
+ if(migrated)save().catch(error=>console.warn("[BIXIE][AUTOMOD] No se pudo guardar la política de olas actualizada:",error.message));
  return s;
 }
 export function getAutoModerationDashboardSettings(guildId){return structuredClone(settings(String(guildId)));}
@@ -64,7 +64,7 @@ async function migrateLegacyServerToolsAutoMod(){
    if(fs.existsSync(legacyFile))legacy=JSON.parse(fs.readFileSync(legacyFile,"utf8"));
   }
  } catch(error) {
-  console.warn("[MOLLY][AUTOMOD] No se pudo leer la configuración heredada:",error.message);
+  console.warn("[BIXIE][AUTOMOD] No se pudo leer la configuración heredada:",error.message);
   return;
  }
  const guilds=legacy?.guilds;
@@ -99,7 +99,7 @@ async function migrateLegacyServerToolsAutoMod(){
  if(changed)await save();
 }
 await migrateLegacyServerToolsAutoMod().catch(error=>{
- console.error("[MOLLY][AUTOMOD] Error migrando los filtros heredados:",error);
+ console.error("[BIXIE][AUTOMOD] Error migrando los filtros heredados:",error);
 });
 
 const recent=new Map(),strikes=new Map(),cooldowns=new Map(),raidJoins=new Map(),activeRaids=new Map(),auditWindows=new Map(),noticeCooldowns=new Map();
@@ -142,7 +142,7 @@ async function applyStrike(message,reason,s){
  }
  const notice=await message.channel.send({content:"<@"+message.author.id+"> mensaje retirado por **"+reason+"**."+(timeoutApplied?" Se aplicó una pausa temporal por infracciones repetidas.":" Advertencia "+count+"/3."),allowedMentions:{users:[message.author.id]}}).catch(()=>null);
  if(notice)setTimeout(()=>notice.delete().catch(()=>{}),8000).unref?.();
- await recordAutomaticModeration(message.guild,message.author.id,timeoutApplied?"AutoMod · Timeout":"AutoMod · Mensaje retirado",reason+" · Infracción "+count+"/3"+(timeoutApplied?" · Timeout de "+s.timeoutMinutes+" minutos":""),message.client.user.id).catch(error=>console.error("[MOLLY][AUTOMOD] No se pudo registrar el caso:",error));
+ await recordAutomaticModeration(message.guild,message.author.id,timeoutApplied?"AutoMod · Timeout":"AutoMod · Mensaje retirado",reason+" · Infracción "+count+"/3"+(timeoutApplied?" · Timeout de "+s.timeoutMinutes+" minutos":""),message.client.user.id).catch(error=>console.error("[BIXIE][AUTOMOD] No se pudo registrar el caso:",error));
 
  return true;
 }
@@ -150,7 +150,7 @@ async function fetchBotAdder(guild,botId){
  try{
   const logs=await guild.fetchAuditLogs({type:AuditLogEvent.BotAdd,limit:10});
   return logs.entries.find(entry=>String(entry.target?.id)===String(botId)&&Date.now()-entry.createdTimestamp<45*24*60*60*1000)||null;
- }catch(error){console.warn("[MOLLY][SECURITY] No se pudo identificar quién añadió el bot:",error.message);return null;}
+ }catch(error){console.warn("[BIXIE][SECURITY] No se pudo identificar quién añadió el bot:",error.message);return null;}
 }
 async function deleteBotSpamMessages(entries){
  const unique=[...new Map(entries.map(item=>[item.message.id,item.message])).values()].slice(-100);
@@ -189,10 +189,10 @@ async function handleExternalBotMessage(message,s){
  let botSanction="mensajes eliminados";
  if(botAction==="ban"&&botMember?.bannable){
   const days=Math.max(0,Math.min(7,Number(s.botSpamDeleteDays)||0));
-  const banned=await guild.members.ban(botId,{deleteMessageSeconds:days*86400,reason:"Protección de Molly: spam automatizado confirmado ("+reason+")."}).then(()=>true).catch(()=>false);
+  const banned=await guild.members.ban(botId,{deleteMessageSeconds:days*86400,reason:"Protección de Bixie: spam automatizado confirmado ("+reason+")."}).then(()=>true).catch(()=>false);
   botSanction=banned?"bot baneado":"no se pudo banear el bot por permisos o jerarquía";
  }else if(botAction==="kick"&&botMember?.kickable){
-  const kicked=await botMember.kick("Protección de Molly: spam automatizado confirmado ("+reason+").").then(()=>true).catch(()=>false);
+  const kicked=await botMember.kick("Protección de Bixie: spam automatizado confirmado ("+reason+").").then(()=>true).catch(()=>false);
   botSanction=kicked?"bot expulsado":"no se pudo expulsar el bot";
  }else if(botAction==="ban")botSanction="mensajes retirados; no se pudo banear el bot por permisos o jerarquía";
  else if(botAction==="kick")botSanction="mensajes retirados; no se pudo expulsar el bot por permisos o jerarquía";
@@ -203,19 +203,19 @@ async function handleExternalBotMessage(message,s){
   const inviter=await guild.members.fetch(inviterId).catch(()=>null);
   const inviterAction=s.botSpamInviterAction||"alert";
   if(inviterId===String(guild.ownerId)||inviterId===String(message.client.user.id)){
-   inviterResult="responsable identificado; se protegió la cuenta propietaria o de Molly";
+   inviterResult="responsable identificado; se protegió la cuenta propietaria o de Bixie";
   }else if(inviterAction==="ban"&&inviter?.bannable){
-   const banned=await guild.members.ban(inviterId,{reason:"Protección de Molly: añadió el bot "+botId+" que después ejecutó spam automatizado confirmado."}).then(()=>true).catch(()=>false);
+   const banned=await guild.members.ban(inviterId,{reason:"Protección de Bixie: añadió el bot "+botId+" que después ejecutó spam automatizado confirmado."}).then(()=>true).catch(()=>false);
    inviterResult=banned?"persona que añadió el bot baneada":"no se pudo banear a la persona que añadió el bot";
    if(banned)await recordAutomaticModeration(guild,inviterId,"Seguridad · Responsable de bot spam baneado","Añadió el bot "+botId+" que generó "+reason+".",message.client.user.id).catch(()=>{});
   }else if(inviterAction==="timeout"&&inviter?.moderatable){
-   const timedOut=await inviter.timeout(Math.max(1,Math.min(40320,Number(s.botSpamInviterTimeoutMinutes)||60))*60000,"Protección de Molly: añadió un bot que ejecutó spam automatizado confirmado.").then(()=>true).catch(()=>false);
+   const timedOut=await inviter.timeout(Math.max(1,Math.min(40320,Number(s.botSpamInviterTimeoutMinutes)||60))*60000,"Protección de Bixie: añadió un bot que ejecutó spam automatizado confirmado.").then(()=>true).catch(()=>false);
    inviterResult=timedOut?"persona que añadió el bot en timeout":"no se pudo aplicar timeout al responsable";
    if(timedOut)await recordAutomaticModeration(guild,inviterId,"Seguridad · Responsable de bot spam en timeout","Añadió el bot "+botId+" que generó "+reason+".",message.client.user.id).catch(()=>{});
   }else inviterResult="persona que añadió el bot identificada: "+inviterId+" · solo alerta";
  }
  const detail="Bot: "+message.author.tag+" ("+botId+"). Motivo: "+reason+". Mensajes retirados: "+removed+". Resultado: "+botSanction+". Añadido por: "+(inviterId?"<@"+inviterId+"> ("+inviterId+")":"no identificado")+". Acción sobre quien lo añadió: "+inviterResult+".";
- await recordAutomaticModeration(guild,botId,"Seguridad · Bot externo detectado y limpiado",detail,message.client.user.id).catch(error=>console.error("[MOLLY][SECURITY] No se pudo guardar el caso de bot spam:",error.message));
+ await recordAutomaticModeration(guild,botId,"Seguridad · Bot externo detectado y limpiado",detail,message.client.user.id).catch(error=>console.error("[BIXIE][SECURITY] No se pudo guardar el caso de bot spam:",error.message));
  await sendSecurityAlert(guild,"Ataque de spam de bot externo",detail,"external-bot-spam");
  botRecentMessages.delete(key);
  return true;
@@ -238,7 +238,7 @@ async function sendSecurityAlert(guild,title,description,key){
   const data=await mod.getModerationDashboardSettings(guild.id);
   const channel=data.logChannelId?await guild.channels.fetch(data.logChannelId).catch(()=>null):null;
   if(channel?.isTextBased())await channel.send({embeds:[{color:0xE8A8D8,title,description,timestamp:new Date().toISOString()}],allowedMentions:{parse:[]}});
- }catch(error){console.warn("[MOLLY][SECURITY] No se pudo enviar alerta:",error.message);}
+ }catch(error){console.warn("[BIXIE][SECURITY] No se pudo enviar alerta:",error.message);}
 }
 export async function handleAutoModerationMemberAdd(member){
  if(!member?.guild)return false;
@@ -251,8 +251,8 @@ export async function handleAutoModerationMemberAdd(member){
   let action=s.botAdditionAction||"alert";
   if(!verified&&s.unverifiedBotAction==="kick"&&action==="alert")action="kick";
   let result="solo alerta";
-  if(action==="ban"&&member.bannable)result=await member.guild.members.ban(member.id,{reason:"Protección de Molly: bot externo no incluido en la lista permitida."}).then(()=>"bot baneado").catch(()=>"no se pudo banear");
-  else if(action==="kick"&&member.kickable)result=await member.kick("Protección de Molly: bot externo no incluido en la lista permitida.").then(()=>"bot expulsado").catch(()=>"no se pudo expulsar");
+  if(action==="ban"&&member.bannable)result=await member.guild.members.ban(member.id,{reason:"Protección de Bixie: bot externo no incluido en la lista permitida."}).then(()=>"bot baneado").catch(()=>"no se pudo banear");
+  else if(action==="kick"&&member.kickable)result=await member.kick("Protección de Bixie: bot externo no incluido en la lista permitida.").then(()=>"bot expulsado").catch(()=>"no se pudo expulsar");
   const detail="Se añadió el bot "+member.user.tag+" ("+member.id+"). Verificado por Discord: "+(verified?"sí":"no")+". Añadido por: "+(inviterId?"<@"+inviterId+"> ("+inviterId+")":"no identificado en auditoría")+". Política aplicada: "+result+".";
   await recordAutomaticModeration(member.guild,member.id,"Seguridad · Bot externo añadido",detail,member.client.user.id).catch(()=>{});
   await sendSecurityAlert(member.guild,"Bot externo añadido al servidor",detail,"external-bot-added");
@@ -264,7 +264,7 @@ export async function handleAutoModerationMemberAdd(member){
  if(joins.length>=s.raidThreshold&&(activeRaids.get(guildId)||0)<now){
   activeRaids.set(guildId,now+Math.max(windowMs*3,60000));
   await recordAutomaticModeration(member.guild,member.id,"Alerta anti-raid","Se detectaron "+joins.length+" entradas en "+s.raidWindowSeconds+" segundos.",member.client.user.id).catch(()=>{});
-  await sendSecurityAlert(member.guild,"Posible raid detectado","Se registraron "+joins.length+" entradas en "+s.raidWindowSeconds+" segundos. Molly está aplicando la política anti-raid configurada.","join-raid");
+  await sendSecurityAlert(member.guild,"Posible raid detectado","Se registraron "+joins.length+" entradas en "+s.raidWindowSeconds+" segundos. Bixie está aplicando la política anti-raid configurada.","join-raid");
  }
  if((activeRaids.get(guildId)||0)>now&&Date.now()-member.user.createdTimestamp<s.raidAccountAgeHours*3600000){
   const action=s.raidAction||"alert";
@@ -313,7 +313,7 @@ async function findModerationAuditEntry(guild,targetId,definition){
   processedAuditEntries.set(String(entry.id),{time:now});
   return entry;
  }catch(error){
-  console.warn("[MOLLY][SECURITY] No se pudo consultar la auditoría:",error.message);
+  console.warn("[BIXIE][SECURITY] No se pudo consultar la auditoría:",error.message);
   return null;
  }
 }
@@ -330,7 +330,7 @@ async function processModerationWave(guild,targetId,type){
  if(!entry)return false;
  const executorId=entry.executor?.id?String(entry.executor.id):null;
  if(!executorId){
-  await sendSecurityAlert(guild,"No se pudo identificar una acción de moderación","Molly encontró una acción de "+definition.label+" en la auditoría, pero Discord no indicó quién la ejecutó. No se aplicó ninguna sanción automática. Comprueba que Molly tenga el permiso Ver registro de auditoría.","wave-audit-"+type).catch(()=>{});
+  await sendSecurityAlert(guild,"No se pudo identificar una acción de moderación","Bixie encontró una acción de "+definition.label+" en la auditoría, pero Discord no indicó quién la ejecutó. No se aplicó ninguna sanción automática. Comprueba que Bixie tenga el permiso Ver registro de auditoría.","wave-audit-"+type).catch(()=>{});
   return false;
  }
  if(executorId===String(guild.client.user?.id||""))return true;
@@ -352,7 +352,7 @@ async function processModerationWave(guild,targetId,type){
  const executor=await guild.members.fetch(executorId).catch(()=>null);
  const action=s[definition.action]||"alert";
  const actorTimeoutMinutes=Math.max(1,Math.min(40320,Number(s.waveActorTimeoutMinutes)||60));
- const reason="Protección de Molly: ola de "+definition.label+" ("+events.length+" acciones en "+windowSeconds+" segundos).";
+ const reason="Protección de Bixie: ola de "+definition.label+" ("+events.length+" acciones en "+windowSeconds+" segundos).";
  let result="solo alerta; no se aplicó una sanción automática";
 
  if(executorId===String(guild.ownerId)){
@@ -362,26 +362,26 @@ async function processModerationWave(guild,targetId,type){
  }else if(action==="timeout_actor"){
   const botMember=guild.members.me||await guild.members.fetchMe().catch(()=>null);
   if(!botMember?.permissions.has(PermissionFlagsBits.ModerateMembers)){
-   result="no se pudo aplicar timeout: Molly necesita Moderar miembros";
+   result="no se pudo aplicar timeout: Bixie necesita Moderar miembros";
   }else if(!executor.moderatable){
    result="no se pudo aplicar timeout por jerarquía, propiedad o permisos del responsable";
   }else{
    const timedOut=await executor.timeout(actorTimeoutMinutes*60000,reason).then(()=>true).catch(error=>{
-    console.warn("[MOLLY][SECURITY] No se pudo aplicar timeout al responsable:",error.message);
+    console.warn("[BIXIE][SECURITY] No se pudo aplicar timeout al responsable:",error.message);
     return false;
    });
    result=timedOut?"responsable en timeout durante "+actorTimeoutMinutes+" minutos":"Discord rechazó el timeout por permisos o jerarquía";
   }
  }else if(action==="ban_actor"){
   const banned=executor.bannable?await guild.members.ban(executor.id,{reason}).then(()=>true).catch(error=>{
-   console.warn("[MOLLY][SECURITY] No se pudo banear al responsable:",error.message);
+   console.warn("[BIXIE][SECURITY] No se pudo banear al responsable:",error.message);
    return false;
   }):false;
   result=banned?"responsable baneado por la política configurada":"no se pudo banear al responsable por permisos o jerarquía";
  }
 
  const description="Se detectaron "+events.length+" acciones de "+definition.label+" en "+windowSeconds+" segundos. Responsable identificado por el registro de auditoría: <@"+executorId+">. Resultado: "+result+".";
- await recordAutomaticModeration(guild,String(executorId),"Seguridad · Ola de "+definition.label,description,guild.client.user.id).catch(error=>console.error("[MOLLY][SECURITY] No se pudo guardar el caso de ola:",error.message));
+ await recordAutomaticModeration(guild,String(executorId),"Seguridad · Ola de "+definition.label,description,guild.client.user.id).catch(error=>console.error("[BIXIE][SECURITY] No se pudo guardar el caso de ola:",error.message));
  await sendSecurityAlert(guild,definition.title,description,"moderation-wave-"+type);
  return true;
 }

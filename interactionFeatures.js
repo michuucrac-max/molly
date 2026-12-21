@@ -2,7 +2,7 @@
 // MÓDULO · Interacciones personales y catálogo de acciones.
 // ─────────────────────────────────────────────────────────────
 import fs from "node:fs";
-const INTERACTION_LIBRARY_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
+const INTERACTION_LIBRARY_CHANNEL_ID = String(process.env.BIXIE_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
 import path from "node:path";
 import { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, AttachmentBuilder } from "discord.js";
 import { spawn } from "node:child_process";
@@ -268,7 +268,7 @@ export async function handleInteractionCatalogText(message){
  if(!["interactions","view interactions","ver interacciones"].includes(query))return false;
  const pages=buildInteractionCatalogPages();
  await message.reply({embeds:[buildInteractionCatalogEmbed(0,pages)],components:interactionCatalogRows(message.author.id,0,pages.length),allowedMentions:{repliedUser:false}})
-  .catch(error=>console.warn("[MOLLY][GIF] No se pudo mostrar el catálogo:",error.message));
+  .catch(error=>console.warn("[BIXIE][GIF] No se pudo mostrar el catálogo:",error.message));
  return true;
 }
 export async function handleInteractionLibraryMessage(message){
@@ -278,15 +278,15 @@ export async function handleInteractionLibraryMessage(message){
   const content=String(message.content||"").trim();
   const hasAttachments=Boolean(message.attachments?.size);
   const response=!content&&!hasAttachments
-   ?"No puedo leer el texto de este mensaje. Activa **Message Content Intent** en Discord Developer Portal → Bot → Privileged Gateway Intents y reinicia Molly."
+   ?"No puedo leer el texto de este mensaje. Activa **Message Content Intent** en Discord Developer Portal → Bot → Privileged Gateway Intents y reinicia Bixie."
    :"No reconozco esa categoría. Escribe una categoría válida, por ejemplo **hug**, **kiss**, **pat** o **wave**. Después envía los GIF o animaciones MP4/WebM.";
-  await message.reply(response).catch(error=>console.warn("[MOLLY][GIF] No se pudo enviar el diagnóstico:",error.message));
+  await message.reply(response).catch(error=>console.warn("[BIXIE][GIF] No se pudo enviar el diagnóstico:",error.message));
   return true;
  }
  return false;
 }
 export async function backfillInteractionLibrary(channel){
- if(!INTERACTION_LIBRARY_CHANNEL_ID||!channel||channel.id!==INTERACTION_LIBRARY_CHANNEL_ID||!channel.messages?.fetch)throw new Error("Configura MOLLY_IMAGE_CHANNEL_ID y comprueba que Molly pueda leer el historial del canal de biblioteca.");
+ if(!INTERACTION_LIBRARY_CHANNEL_ID||!channel||channel.id!==INTERACTION_LIBRARY_CHANNEL_ID||!channel.messages?.fetch)throw new Error("Configura BIXIE_IMAGE_CHANNEL_ID y comprueba que Bixie pueda leer el historial del canal de biblioteca.");
  const pages=[];
  let before;
  while(true){
@@ -438,7 +438,7 @@ async function getActionGifUrls(client,action){
   const channel=await client.channels.fetch(INTERACTION_LIBRARY_CHANNEL_ID);
   if(channel)await backfillInteractionLibrary(channel);
  }catch(error){
-  console.warn("[MOLLY][GIF] No se pudo recuperar el historial de la biblioteca:",error.message);
+  console.warn("[BIXIE][GIF] No se pudo recuperar el historial de la biblioteca:",error.message);
  }
  return (catalog.actions?.[action]?.links||[]).filter(validUrl);
 }
@@ -453,7 +453,7 @@ async function getWeddingMedia(client,event){
  if(!urls.length)return {image:null,files:[],sourceUrl:null};
  const sourceUrl=pickNonRepeatingGif(category,urls);
  const media=await prepareInteractionMedia(sourceUrl).catch(error=>{
-  console.warn("[MOLLY][WEDDING] No se pudo preparar el GIF de "+category+":",error.message);
+  console.warn("[BIXIE][WEDDING] No se pudo preparar el GIF de "+category+":",error.message);
   return null;
  });
  if(media)return {...media,sourceUrl};
@@ -469,7 +469,7 @@ function buildWeddingEventEmbed(event,proposal,names,media={}){
    .addFields({name:"Quien propone",value:"<@"+proposal.a+">",inline:true},{name:"Persona destinataria",value:"<@"+proposal.b+">",inline:true});
  }else if(event==="accept"){
   embed.setTitle("💞 ¡La propuesta fue aceptada!")
-   .setDescription("**"+first+"** y **"+second+"** han aceptado unirse en matrimonio. Molly ya registra su unión como pareja.")
+   .setDescription("**"+first+"** y **"+second+"** han aceptado unirse en matrimonio. Bixie ya registra su unión como pareja.")
    .addFields({name:"Pareja",value:"<@"+proposal.a+"> ♡ <@"+proposal.b+">",inline:false});
  }else if(event==="decline"){
   embed.setTitle("Propuesta de matrimonio rechazada")
@@ -479,15 +479,15 @@ function buildWeddingEventEmbed(event,proposal,names,media={}){
   const status=proposal?.status||"single";
   embed.setTitle("💍 Estado de pareja")
    .setDescription(status==="married"
-    ? "**"+first+"** y **"+second+"** figuran como pareja en Molly."
+    ? "**"+first+"** y **"+second+"** figuran como pareja en Bixie."
     : status==="pending"
      ? "**"+first+"** ha enviado una propuesta a **"+second+"** que todavía está pendiente."
-     : "**"+first+"** no tiene una boda registrada en Molly.");
+     : "**"+first+"** no tiene una boda registrada en Bixie.");
   if(status==="married")embed.addFields({name:"Pareja registrada",value:"<@"+proposal.a+"> ♡ <@"+proposal.b+">",inline:false});
  }
  if(media.image)embed.setImage(media.image);
  if(media.sourceUrl&&!media.image)embed.addFields({name:"Animación",value:"[Abrir GIF o vídeo]("+media.sourceUrl+")",inline:false});
- embed.setFooter({text:"Molly · Bodas"});
+ embed.setFooter({text:"Bixie · Bodas"});
  if(proposal?.createdAt)embed.setTimestamp(new Date(proposal.respondedAt||proposal.createdAt));
  return embed;
 }
@@ -515,7 +515,7 @@ async function updateWeddingAnnouncement(client,proposal,event){
   const channel=await client.channels.fetch(proposal.channelId).catch(()=>null);
   const message=channel?.messages?.fetch?await channel.messages.fetch(proposal.messageId).catch(()=>null):null;
   if(message){
-   const edited=await message.edit({...payload,components:[],attachments:[]}).catch(error=>{console.warn("[MOLLY][WEDDING] No se pudo actualizar el anuncio:",error.message);return null;});
+   const edited=await message.edit({...payload,components:[],attachments:[]}).catch(error=>{console.warn("[BIXIE][WEDDING] No se pudo actualizar el anuncio:",error.message);return null;});
    return Boolean(edited);
   }
  }
@@ -546,7 +546,7 @@ function buildInteractionStatsEmbed(target){
  return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interacciones · "+userDisplayName(target))
   .addFields({name:"Enviadas",value:String(totalGiven),inline:true},{name:"Recibidas",value:String(totalReceived),inline:true},{name:"GIF enviados",value:String(p.gifs?.sent||0),inline:true},{name:"GIF recibidos",value:String(p.gifs?.received||0),inline:true},{name:"Catálogo de acciones",value:description})
   .setThumbnail("https://molly.go.altare.global/assets/molly-avatar.webp")
-  .setFooter({text:"Molly · Estadísticas de interacciones"});
+  .setFooter({text:"Bixie · Estadísticas de interacciones"});
 }
 export async function handleInteractionViewPrefix(message,args=[]){
  const mentioned=message.mentions?.users?.first?.();
@@ -593,12 +593,12 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
   }
   const urls = await getActionGifUrls(message.client,action);
   if (!urls.length) {
-   await message.reply("Esta acción todavía no tiene una animación disponible en la biblioteca de GIF. Molly revisó el historial; puedes añadir un GIF a esta categoría del canal de la biblioteca.").catch(()=>{});
+   await message.reply("Esta acción todavía no tiene una animación disponible en la biblioteca de GIF. Bixie revisó el historial; puedes añadir un GIF a esta categoría del canal de la biblioteca.").catch(()=>{});
    return true;
   }
   const selectedUrl = pickNonRepeatingGif(action, urls);
   const media = await prepareInteractionMedia(selectedUrl).catch(error=>{
-   console.warn("[MOLLY][GIF] No se pudo convertir la animación; se publicará el enlace original:",error.message);
+   console.warn("[BIXIE][GIF] No se pudo convertir la animación; se publicará el enlace original:",error.message);
    return null;
   });
   const directGif = /\.gif(?:$|[?#])/i.test(selectedUrl);
@@ -609,12 +609,12 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
    .setDescription(selfAction
     ? "**"+userDisplayName(message.author)+"** "+(ACTION_VERBS[action]||"realiza esta acción")+"."
     : "**"+userDisplayName(message.author)+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+userDisplayName(target)+"**.")
-   .setFooter({text:"Molly · Interacciones sociales"});
+   .setFooter({text:"Bixie · Interacciones sociales"});
   if(mediaForPost.image)embed.setImage(mediaForPost.image);
   interactionCountersEmbed(embed,userDisplayName(message.author),userDisplayName(target),action,sender,receiver,selfAction);
   const payload={...(mediaForPost.image?{}:{content:selectedUrl}),embeds:[embed],files:mediaForPost.files,allowedMentions:{parse:[]},...(selfAction?{}:{components:[buttons(action,message.author.id,target.id)]})};
   await (targetMessage || message).reply(payload).catch(async error=>{
-   console.error("[MOLLY][PREFIX] No se pudo publicar la interacción:",error.message);
+   console.error("[BIXIE][PREFIX] No se pudo publicar la interacción:",error.message);
    await message.reply("No pude publicar la interacción en ese mensaje.").catch(()=>{});
   });
   return true;
@@ -694,7 +694,7 @@ export async function handleInteractionFeatures(i){
   // MP4/WebM conversion can take longer than Discord's initial response window.
   // Acknowledge immediately, then edit the deferred response with the finished embed.
   await i.deferReply();
-  const media=await prepareInteractionMedia(pickNonRepeatingGif(action, urls)).catch(error=>{console.error("[MOLLY][GIF] No se pudo preparar la animación:",error.message);return null;});
+  const media=await prepareInteractionMedia(pickNonRepeatingGif(action, urls)).catch(error=>{console.error("[BIXIE][GIF] No se pudo preparar la animación:",error.message);return null;});
   if(!media){await i.editReply({content:"No pude preparar esta animación para mostrarla en el observatorio. Inténtalo con otro GIF."});return true;}
   registerInteraction(i.user.id,action,target.id,{countGif:true});
   const sender=profile(i.user.id),receiver=profile(target.id);
@@ -702,7 +702,7 @@ export async function handleInteractionFeatures(i){
    .setDescription(selfAction
     ?"**"+userDisplayName(i.user)+"** "+(ACTION_VERBS[action]||"realiza esta acción.")+"."
     :"**"+userDisplayName(i.user)+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+userDisplayName(target)+"**.")
-   .setFooter({text:"Molly · Interacciones sociales"});
+   .setFooter({text:"Bixie · Interacciones sociales"});
   interactionEmbed.setImage(media.image);
   interactionCountersEmbed(interactionEmbed,userDisplayName(i.user),userDisplayName(target),action,sender,receiver,selfAction);
   await i.editReply({embeds:[interactionEmbed],files:media.files,
@@ -804,16 +804,16 @@ export async function handleInteractionFeatureButton(i){
   const [,action,originalId,targetId]=i.customId.split(":");
   if(i.user.id!==targetId){await i.reply({content:"✨ Este botón es para la persona que recibió la interacción.",ephemeral: i.context !== 1});return true;}
   const urls=await getActionGifUrls(i.client,action);
-  if(!urls.length){await i.reply({content:"No hay GIF disponibles para esta acción. Molly revisó el historial de la biblioteca.",ephemeral: i.context !== 1});return true;}
+  if(!urls.length){await i.reply({content:"No hay GIF disponibles para esta acción. Bixie revisó el historial de la biblioteca.",ephemeral: i.context !== 1});return true;}
   // Acknowledge before converting the media so Discord does not expire the button interaction.
   await i.deferReply();
-  const media=await prepareInteractionMedia(pickNonRepeatingGif(action, urls)).catch(error=>{console.error("[MOLLY][GIF] No se pudo preparar la respuesta:",error.message);return null;});
+  const media=await prepareInteractionMedia(pickNonRepeatingGif(action, urls)).catch(error=>{console.error("[BIXIE][GIF] No se pudo preparar la respuesta:",error.message);return null;});
   if(!media){await i.editReply({content:"No pude preparar esta animación para mostrarla dentro del embed."});return true;}
   registerInteraction(i.user.id,action,originalId,{countGif:true});
   const sender=profile(i.user.id),target=profile(originalId);
   const replyEmbed=new EmbedBuilder().setColor(0xE8A8D8)
    .setDescription("**"+userDisplayName(i.user)+"** también "+(ACTION_VERBS[action]||"interactúa con")+" **"+await fetchDisplayName(i.client,originalId)+"**.")
-   .setFooter({text:"Molly · Interacciones de la comunidad"});
+   .setFooter({text:"Bixie · Interacciones de la comunidad"});
   replyEmbed.setImage(media.image);
   interactionCountersEmbed(replyEmbed,userDisplayName(i.user),await fetchDisplayName(i.client,originalId),action,sender,target);
   await i.editReply({embeds:[replyEmbed],files:media.files,allowedMentions:{parse:[]}});
@@ -830,7 +830,7 @@ export async function handleInteractionFeatureButton(i){
     const payload=await weddingEventPayload(i.client,status==="married"?"accept":"decline",proposal,{
      first:await fetchDisplayName(i.client,proposal.a),second:await fetchDisplayName(i.client,proposal.b)
     });
-    await i.message.edit({...payload,components:[],attachments:[]}).catch(error=>console.warn("[MOLLY][WEDDING] No se pudo publicar la respuesta:",error.message));
+    await i.message.edit({...payload,components:[],attachments:[]}).catch(error=>console.warn("[BIXIE][WEDDING] No se pudo publicar la respuesta:",error.message));
    }
    return true;
   }

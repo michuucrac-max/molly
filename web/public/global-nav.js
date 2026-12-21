@@ -59,7 +59,7 @@
   header.classList.add("molly-site-header");
   header.innerHTML = [
     '<nav class="molly-global-nav" aria-label="Navegación principal">',
-      '<a class="molly-global-brand" href="/" aria-label="Molly, página principal">♡ Molly</a>',
+      '<a class="molly-global-brand" href="/" aria-label="Bixie, página principal">♡ Bixie</a>',
       '<div class="molly-global-links">',
         '<a href="/" data-section="home">Inicio</a>',
         '<a href="/dashboard" data-section="dashboard">Dashboard</a>',

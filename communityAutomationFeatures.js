@@ -23,12 +23,12 @@ function normalize(value){return String(value||"").normalize("NFD").replace(/[\u
 
 export const communityAutomationSlashCommands=[
  new SlashCommandBuilder().setName("automessage").setDescription("Configure automatic replies by channel.").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-  .addSubcommand(s=>s.setName("add").setDescription("Create a phrase-based reply.").addChannelOption(o=>o.setName("channel").setDescription("Channel where the phrase will be detected.").addChannelTypes(0).setRequired(true)).addStringOption(o=>o.setName("phrase").setDescription("Phrase or word for Molly to detect.").setMaxLength(100).setRequired(true)).addStringOption(o=>o.setName("response").setDescription("Custom reply; supports {user}, {server} and {role}.").setMaxLength(1600).setRequired(true)).addRoleOption(o=>o.setName("role").setDescription("Role Molly will mention.").setRequired(false)))
+  .addSubcommand(s=>s.setName("add").setDescription("Create a phrase-based reply.").addChannelOption(o=>o.setName("channel").setDescription("Channel where the phrase will be detected.").addChannelTypes(0).setRequired(true)).addStringOption(o=>o.setName("phrase").setDescription("Phrase or word for Bixie to detect.").setMaxLength(100).setRequired(true)).addStringOption(o=>o.setName("response").setDescription("Custom reply; supports {user}, {server} and {role}.").setMaxLength(1600).setRequired(true)).addRoleOption(o=>o.setName("role").setDescription("Role Bixie will mention.").setRequired(false)))
   .addSubcommand(s=>s.setName("edit").setDescription("Edit an existing automatic reply without deleting its rule.")
     .addChannelOption(o=>o.setName("channel").setDescription("Channel where the rule is configured.").addChannelTypes(0).setRequired(true))
     .addStringOption(o=>o.setName("phrase").setDescription("Current phrase that triggers the reply.").setMaxLength(100).setRequired(true))
     .addStringOption(o=>o.setName("response").setDescription("New reply; supports {user}, {server} and {role}.").setMaxLength(1600).setRequired(true))
-    .addRoleOption(o=>o.setName("role").setDescription("Role Molly will mention; omit to remove the current mention.")))
+    .addRoleOption(o=>o.setName("role").setDescription("Role Bixie will mention; omit to remove the current mention.")))
   .addSubcommand(s=>s.setName("remove").setDescription("Remove a reply.").addStringOption(o=>o.setName("phrase").setDescription("Configured phrase.").setMaxLength(100).setRequired(true)))
   .addSubcommand(s=>s.setName("list").setDescription("View configured replies."))
 ].map(x=>x.toJSON());
@@ -72,6 +72,6 @@ export async function handleCommunityAutomationMessage(message){
  cooldowns.set(key,Date.now());
  const roleMention=rule.roleId?"<@&"+rule.roleId+">":"";
  const body=clean(rule.response.replace(/\{user\}/gi,"<@"+message.author.id+">").replace(/\{server\}/gi,message.guild.name).replace(/\{role\}/gi,roleMention),1900);
- await message.reply({content:body,allowedMentions:{parse:[],users:[],roles:rule.roleId?[rule.roleId]:[]}}).catch(error=>console.error("[MOLLY][AUTOMESSAGE]",error.message));
+ await message.reply({content:body,allowedMentions:{parse:[],users:[],roles:rule.roleId?[rule.roleId]:[]}}).catch(error=>console.error("[BIXIE][AUTOMESSAGE]",error.message));
  return false;
 }

@@ -1,6 +1,6 @@
 import { ButtonBuilder } from "discord.js";
 
-// Normaliza todos los botones de Molly para que siempre tengan emoji + texto.
+// Normaliza todos los botones de Bixie para que siempre tengan emoji + texto.
 // Se aplica de forma global a los botones construidos por cualquier módulo.
 const originalSetLabel = ButtonBuilder.prototype.setLabel;
 const originalSetEmoji = ButtonBuilder.prototype.setEmoji;

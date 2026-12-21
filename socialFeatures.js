@@ -30,7 +30,7 @@ function writeJson(file, data) {
   const previous = pendingWrites.get(key) || Promise.resolve();
   const next = previous.catch(() => {}).then(() => setStoredJson(key, snapshot));
   pendingWrites.set(key, next);
-  next.catch(error => console.error("[MOLLY][SOCIAL] No se pudo guardar " + key + " en PostgreSQL:", error.message));
+  next.catch(error => console.error("[BIXIE][SOCIAL] No se pudo guardar " + key + " en PostgreSQL:", error.message));
 }
 export async function flushSocialStorage() {
   await Promise.all([...pendingWrites.values()]);
@@ -181,7 +181,7 @@ export function getSocialFollowActivity(userId, limit = 30) {
 
 export const socialSlashCommands = [
   new SlashCommandBuilder().setName("profile-customize").setDescription("Edit your public profile biography, status, colour, avatar and banner."),
-  new SlashCommandBuilder().setName("molly-customize").setDescription("Open the controls to change Molly’s name, avatar or banner in this server.")
+  new SlashCommandBuilder().setName("molly-customize").setDescription("Open the controls to change Bixie’s name, avatar or banner in this server.")
 ];
 
 function socialEditModal(userId) {
@@ -202,7 +202,7 @@ function socialEditModal(userId) {
   return modal;
 }
 function guildEditModal(field) {
-  const labels = { nick: "Nombre de Molly en este servidor", avatar: "URL HTTPS del avatar", banner: "URL HTTPS del banner" };
+  const labels = { nick: "Nombre de Bixie en este servidor", avatar: "URL HTTPS del avatar", banner: "URL HTTPS del banner" };
   const modal = new ModalBuilder().setCustomId("molly_guild_profile_submit:" + field).setTitle(labels[field]);
   modal.addComponents(new ActionRowBuilder().addComponents(
     new TextInputBuilder().setCustomId("value").setLabel(field === "nick" ? "Nombre (vacío para restaurar)" : "URL HTTPS (vacío para quitar)").setStyle(TextInputStyle.Short).setRequired(false).setMaxLength(field === "nick" ? 32 : 500)
@@ -238,7 +238,7 @@ export async function handleSocialInteraction(interaction) {
         new ButtonBuilder().setCustomId("molly_guild_profile:avatar").setLabel("Cambiar avatar").setStyle(ButtonStyle.Secondary),
         new ButtonBuilder().setCustomId("molly_guild_profile:banner").setLabel("Cambiar banner").setStyle(ButtonStyle.Secondary)
       );
-      await interaction.reply({ content: "🐾 **Personalización de Molly en este servidor**\nLos cambios solo afectan a este servidor. Se aplican mediante las opciones de perfil de miembro que ofrece Discord.", components: [row], ephemeral: interaction.context !== 1 });
+      await interaction.reply({ content: "🐾 **Personalización de Bixie en este servidor**\nLos cambios solo afectan a este servidor. Se aplican mediante las opciones de perfil de miembro que ofrece Discord.", components: [row], ephemeral: interaction.context !== 1 });
       return true;
     }
   }
@@ -326,21 +326,21 @@ export async function handleSocialInteraction(interaction) {
     const canManageGuild = interaction.memberPermissions?.has("ManageGuild");
     const canManageNicknames = interaction.memberPermissions?.has("ManageNicknames");
     if (!interaction.guild || (field === "nick" ? (!canManageGuild && !canManageNicknames) : !canManageGuild)) {
-      await interaction.reply({ content: "No tenés permisos para modificar este elemento del perfil de Molly.", ephemeral: interaction.context !== 1 });
+      await interaction.reply({ content: "No tenés permisos para modificar este elemento del perfil de Bixie.", ephemeral: interaction.context !== 1 });
       return true;
     }
     const value = interaction.fields.getTextInputValue("value").trim();
     try {
       if (field === "nick") {
-        await interaction.guild.members.editMe({ nick: value || null, reason: "Personalización del perfil de Molly por servidor" });
+        await interaction.guild.members.editMe({ nick: value || null, reason: "Personalización del perfil de Bixie por servidor" });
       } else if (field === "avatar" || field === "banner") {
         const bytes = value ? await downloadGuildImage(value) : null;
-        await interaction.guild.members.editMe({ [field]: bytes, reason: "Personalización del perfil de Molly por servidor" });
+        await interaction.guild.members.editMe({ [field]: bytes, reason: "Personalización del perfil de Bixie por servidor" });
       } else {
         await interaction.reply({ content: "Opción de personalización desconocida.", ephemeral: interaction.context !== 1 });
         return true;
       }
-      await interaction.reply({ content: "✅ Perfil de Molly actualizado solo en **" + interaction.guild.name + "**.", ephemeral: interaction.context !== 1 });
+      await interaction.reply({ content: "✅ Perfil de Bixie actualizado solo en **" + interaction.guild.name + "**.", ephemeral: interaction.context !== 1 });
     } catch (error) {
       await interaction.reply({ content: "No pude aplicar el cambio: " + String(error.message || "Discord rechazó la solicitud").slice(0, 250), ephemeral: interaction.context !== 1 });
     }

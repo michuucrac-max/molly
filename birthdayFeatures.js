@@ -19,8 +19,8 @@ const DEFAULT_TEMPLATE = Object.freeze({
   title: "¡Feliz cumpleaños, {username}!",
   description: "Hoy celebramos a {mention}. Que tu día venga con buenos momentos, sorpresas bonitas y mucha torta. 🎂\n\n¡Hoy cumples **{age} años**! 🎈\n\n{birthday_date}",
   color: "E8A8D8",
-  author: "Molly · Celebraciones",
-  footer: "Molly · Haz que cada cumpleaños cuente 🎉",
+  author: "Bixie · Celebraciones",
+  footer: "Bixie · Haz que cada cumpleaños cuente 🎉",
   image: "",
   thumbnail: ""
 });
@@ -47,7 +47,7 @@ function save() {
   saveQueue = saveQueue.then(async () => {
     persistSnapshot();
     if (isDatabaseReady()) await setStoredJson("birthday-data.json", snapshot);
-  }).catch(error => console.error("[MOLLY][BIRTHDAY] No se pudieron guardar los datos:", error.message));
+  }).catch(error => console.error("[BIXIE][BIRTHDAY] No se pudieron guardar los datos:", error.message));
   return saveQueue;
 }
 export async function initializeBirthdayStorage() {
@@ -160,7 +160,7 @@ function birthdayPanelEmbed(guild, config) {
   return new EmbedBuilder()
     .setColor(0xE8A8D8)
     .setTitle("Cumpleaños · Panel de administración")
-    .setDescription("Configura dónde y cómo Molly celebrará los cumpleaños. Cada persona registra su propia fecha mediante **/birthday set**; el panel no permite consultar ni modificar fechas personales.")
+    .setDescription("Configura dónde y cómo Bixie celebrará los cumpleaños. Cada persona registra su propia fecha mediante **/birthday set**; el panel no permite consultar ni modificar fechas personales.")
     .addFields(
       { name: "Canal de anuncios", value: config.channelId ? "<#" + config.channelId + ">" : "Sin configurar", inline: true },
       { name: "Zona horaria", value: config.timeZone || "UTC", inline: true },
@@ -225,7 +225,7 @@ async function publishBirthdayPreview(interaction, config) {
   const embed = buildBirthdayEmbed(interaction.guild, channel, member, sample, now, templateFor(config));
   const sent = await channel.send({ embeds: [embed], allowedMentions: { parse: [] } }).catch(() => null);
   if (!sent) {
-    await replyBirthdayPanelError(interaction, "No pude publicar la vista previa. Comprueba que Molly pueda ver el canal, enviar mensajes e insertar enlaces.");
+    await replyBirthdayPanelError(interaction, "No pude publicar la vista previa. Comprueba que Bixie pueda ver el canal, enviar mensajes e insertar enlaces.");
     return;
   }
   await replyBirthdayPanelError(interaction, "La vista previa se publicó en " + channel + ". No modifica ni anuncia tu fecha real.");
@@ -251,7 +251,7 @@ export async function handleBirthdaySlash(interaction) {
     await save();
     const formatted = new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
       .format(new Date(Date.UTC(parsed.year, parsed.month - 1, parsed.day)));
-    await replyPrivate(interaction, "Tu fecha **" + formatted + "** quedó guardada de forma privada. Cuando llegue tu cumpleaños, Molly anunciará públicamente cuántos años cumples en los servidores que tengan las celebraciones activadas. El año de nacimiento no se mostrará.");
+    await replyPrivate(interaction, "Tu fecha **" + formatted + "** quedó guardada de forma privada. Cuando llegue tu cumpleaños, Bixie anunciará públicamente cuántos años cumples en los servidores que tengan las celebraciones activadas. El año de nacimiento no se mostrará.");
     return true;
   }
   if (sub === "show") {
@@ -435,7 +435,7 @@ async function checkBirthdays(client) {
         if (!channel?.isTextBased()) continue;
         const embed = buildBirthdayEmbed(guild, channel, member, record, parts, templateFor(config));
         const sent = await channel.send({ embeds: [embed], allowedMentions: { parse: [], users: [userId] } }).catch(error => {
-          console.warn("[MOLLY][BIRTHDAY] No se pudo publicar una felicitación en " + guildId + ":", error.message);
+          console.warn("[BIXIE][BIRTHDAY] No se pudo publicar una felicitación en " + guildId + ":", error.message);
           return null;
         });
         if (sent) {
@@ -454,9 +454,9 @@ async function checkBirthdays(client) {
 }
 export function startBirthdayEvents(client) {
   if (birthdayTimer) clearInterval(birthdayTimer);
-  checkBirthdays(client).catch(error => console.error("[MOLLY][BIRTHDAY] Error revisando fechas:", error));
+  checkBirthdays(client).catch(error => console.error("[BIXIE][BIRTHDAY] Error revisando fechas:", error));
   birthdayTimer = setInterval(() => {
-    checkBirthdays(client).catch(error => console.error("[MOLLY][BIRTHDAY] Error revisando fechas:", error));
+    checkBirthdays(client).catch(error => console.error("[BIXIE][BIRTHDAY] Error revisando fechas:", error));
   }, 60_000);
   birthdayTimer.unref?.();
 }

@@ -50,7 +50,7 @@ function writeLocal(data) {
     return true;
   } catch (error) {
     try { if (fs.existsSync(temporary)) fs.unlinkSync(temporary); } catch {}
-    console.error("[MOLLY] Error guardando la biblioteca local de plantillas:", error.message);
+    console.error("[BIXIE] Error guardando la biblioteca local de plantillas:", error.message);
     return false;
   }
 }
@@ -69,7 +69,7 @@ export async function initializeEmbedStorage() {
     await setStoredJson(STORAGE_KEY, structuredClone(library));
     writeLocal(library);
     if (normalized.legacyPublishedCount > 0) {
-      console.info("[MOLLY][EMBEDS] Se retiraron " + normalized.legacyPublishedCount + " referencias antiguas de publicaciones; solo se conservan plantillas guardadas explícitamente.");
+      console.info("[BIXIE][EMBEDS] Se retiraron " + normalized.legacyPublishedCount + " referencias antiguas de publicaciones; solo se conservan plantillas guardadas explícitamente.");
     }
   }
   return true;
@@ -87,7 +87,7 @@ function write(data) {
   if (isDatabaseReady()) {
     const snapshot = structuredClone(data);
     const pending = setStoredJson(STORAGE_KEY, snapshot)
-      .catch(error => console.error("[MOLLY][DB] Error guardando saved-embeds.json:", error.message));
+      .catch(error => console.error("[BIXIE][DB] Error guardando saved-embeds.json:", error.message));
     pendingWrites.push(pending);
     pending.finally(() => {
       const index = pendingWrites.indexOf(pending);

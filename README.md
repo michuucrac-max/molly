@@ -39,7 +39,7 @@ La economía es global por usuario: los Bolts, el banco, los objetos, los empleo
 - Decoración y avatar: compra mobiliario y accesorios desde `/shop`, en las categorías Vivienda y Avatares. Abre tu casa mediante el enlace personal que genera `/house view` para editar distribución, colores, suelo, privacidad y avatar.
 - Perfil: el editor del perfil permite restaurar avatar, banner, fondo, transparencia, color, paleta y distribución. Cada usuario solo puede editar su propio perfil y su propia casa.
 
-La presencia de transmisión utiliza la variable existente `MOLLY_STREAM_URL`. Discord requiere una URL HTTPS compatible de Twitch o YouTube para mostrar el tipo de actividad Transmitiendo.
+La presencia de transmisión utiliza la variable existente `BIXIE_STREAM_URL`. Discord requiere una URL HTTPS compatible de Twitch o YouTube para mostrar el tipo de actividad Transmitiendo.
 
 ## Comandos personales
 
@@ -143,7 +143,7 @@ Los anuncios de subida de nivel también tienen plantillas aisladas: un embed ge
 
 El sistema de bodas ofrece cuatro eventos independientes. **/wedding proponer @usuario** publica un embed de declaración —por ejemplo, «A le ha declarado su amor a B y le ha propuesto matrimonio»— con botones para que solo la persona destinataria acepte o rechace. Al responder, Bixie actualiza la publicación original con un embed y un GIF propios de la aceptación o el rechazo. **/wedding estado** muestra la situación de pareja mediante su propio embed. Los GIF se toman de la biblioteca privada, no de una API externa.
 
-En el canal configurado mediante `MOLLY_IMAGE_CHANNEL_ID`, escribe **`interactions`** para recibir un catálogo paginado con las categorías, la cantidad de GIF y los enlaces a cada animación guardada. Para añadir GIF de bodas, escribe el identificador de una categoría y envía las animaciones en los mensajes siguientes: `wedding_propose`, `wedding_accept`, `wedding_decline` o `wedding_status`. Cada categoría conserva su propia colección. El catálogo incluye también las interacciones sociales normales, como `hug`, `kiss` y `pat`.
+En el canal configurado mediante `BIXIE_IMAGE_CHANNEL_ID`, escribe **`interactions`** para recibir un catálogo paginado con las categorías, la cantidad de GIF y los enlaces a cada animación guardada. Para añadir GIF de bodas, escribe el identificador de una categoría y envía las animaciones en los mensajes siguientes: `wedding_propose`, `wedding_accept`, `wedding_decline` o `wedding_status`. Cada categoría conserva su propia colección. El catálogo incluye también las interacciones sociales normales, como `hug`, `kiss` y `pat`.
 
 ## Comandos personales y Social
 
@@ -151,7 +151,7 @@ Los comandos personales de consulta usan prefijo; las acciones sociales también
 
 Las interacciones usan comandos principales en inglés y se publican tanto como Slash globales (`/hug`, `/kiss`, `/pat` y el resto del catálogo) como con el prefijo del servidor (`m;hug`, `m;kiss`, `m;pat`, `m;facepalm`, `m;happy`). También aceptan `molly <acción>` y la mención directa de Bixie, por ejemplo `bix abrazar @usuario` o `@Bixie hug @usuario`. También funcionan alias en español como `m;abrazar`, `m;besar`, `m;acariciar`, `m;sonreír` y `m;alegrarse`. Para una interacción dirigida a otra persona, responde a su mensaje con el comando o menciona a la persona; Bixie publicará la interacción con su GIF. Si una categoría no tiene GIF cargados, Bixie vuelve a revisar el historial del canal de biblioteca antes de responder. Las acciones personales `/cry`, `/sleep`, `/happy` y `/confused` (también `m;cry`, `m;sleep`, `m;happy` y `m;confused`) no requieren destinatario. Sus contadores registran la acción realizada por quien ejecuta el comando, sin duplicarla como una interacción recibida. Los resultados extensos y catálogos disponen de un botón `Cerrar` que solo puede usar quien abrió el mensaje.
 
-La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se puede cambiar mediante `MOLLY_IMAGE_CHANNEL_ID`. Bixie conserva las animaciones registradas en PostgreSQL y en el respaldo local; también revisa el historial del canal al iniciar para recuperar GIF que ya se habían publicado.
+La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se puede cambiar mediante `BIXIE_IMAGE_CHANNEL_ID`. Bixie conserva las animaciones registradas en PostgreSQL y en el respaldo local; también revisa el historial del canal al iniciar para recuperar GIF que ya se habían publicado.
 
 ## Formularios y postulaciones
 
@@ -178,7 +178,7 @@ Variables disponibles: `{user}`, `{username}`, `{reason}`, `{server}`, `{avatar}
 
 ## Presencia automática
 
-Bixie alterna cada 15 segundos entre dos únicas presencias: un globo personalizado `💬 Usa /help para ver todos los comandos` y la actividad **Transmitiendo** con el enlace de YouTube configurado en `MOLLY_STREAM_URL`. El globo utiliza `ActivityType.Custom` y envía el texto en `state`; Discord oculta el campo `name` de esa actividad. Si `MOLLY_STREAM_URL` no contiene una URL HTTPS admitida de YouTube o Twitch, la actividad Transmitiendo no se añade.
+Bixie alterna cada 15 segundos entre dos únicas presencias: un globo personalizado `💬 Usa /help para ver todos los comandos` y la actividad **Transmitiendo** con el enlace de YouTube configurado en `BIXIE_STREAM_URL`. El globo utiliza `ActivityType.Custom` y envía el texto en `state`; Discord oculta el campo `name` de esa actividad. Si `BIXIE_STREAM_URL` no contiene una URL HTTPS admitida de YouTube o Twitch, la actividad Transmitiendo no se añade.
 
 ## Interfaz web
 
@@ -217,8 +217,8 @@ Bixie utiliza Node.js 22 y una base de datos PostgreSQL externa. Los nombres de 
 - `PUBLIC_BASE_URL`
 - `WEB_SESSION_SECRET`
 - `GITHUB_TOKEN`
-- `MOLLY_IMAGE_CHANNEL_ID`
-- `MOLLY_STREAM_URL` (opcional; URL de Twitch o YouTube para mostrar la actividad Transmitiendo).
+- `BIXIE_IMAGE_CHANNEL_ID`
+- `BIXIE_STREAM_URL` (opcional; URL de Twitch o YouTube para mostrar la actividad Transmitiendo).
 
 No publiques tokens, credenciales, cookies ni claves de entorno. Concede a Bixie solo los permisos requeridos por los módulos habilitados y comprueba la jerarquía de roles antes de activar funciones automáticas.
 

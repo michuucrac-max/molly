@@ -2,7 +2,7 @@ import { PermissionFlagsBits } from "discord.js";
 
 /**
  * Collect one administrator-supplied value in the same server channel as the
- * dashboard. The submitted message and Molly's prompt are deleted after use.
+ * dashboard. The submitted message and Bixie's prompt are deleted after use.
  * Returns null on cancel/timeout/error and an empty string when the field is cleared.
  */
 export async function collectDashboardText(interaction, prompt, maxLength = 1900) {
@@ -18,7 +18,7 @@ export async function collectDashboardText(interaction, prompt, maxLength = 1900
   const permissions = botMember ? channel.permissionsFor(botMember) : null;
   const required = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.ManageMessages];
   if (!permissions?.has(required)) {
-    await interaction.followUp({ content: "Para editar por chat, Molly necesita Ver canal, Enviar mensajes, Leer historial y Gestionar mensajes. Así podrá borrar tu respuesta después de guardarla.", ephemeral: true }).catch(() => {});
+    await interaction.followUp({ content: "Para editar por chat, Bixie necesita Ver canal, Enviar mensajes, Leer historial y Gestionar mensajes. Así podrá borrar tu respuesta después de guardarla.", ephemeral: true }).catch(() => {});
     return null;
   }
   const promptMessage = await channel.send({

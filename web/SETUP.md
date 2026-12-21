@@ -31,7 +31,7 @@ Guild Install añade el bot a un servidor y Discord crea su rol de integración.
 
 ## 3. Variables de entorno y base de datos
 
-Bixie se ejecuta en Altare con Node.js 22 y utiliza PostgreSQL externo. Configura las variables en el panel del servicio o en el archivo de entorno privado del servidor:
+Bixie se ejecuta en Altare con Node.js 22 y utiliza PostgreSQL externo. Configura las variables del entorno de producción en el panel del servicio; usa los nombres nuevos indicados en la tabla y actualiza `GITHUB_REPO` después de renombrar el repositorio.
 
 | Variable | Uso |
 | --- | --- |
@@ -43,7 +43,9 @@ Bixie se ejecuta en Altare con Node.js 22 y utiliza PostgreSQL externo. Configur
 | `PUBLIC_BASE_URL` | URL pública del portal: `https://bixie.go.altare.global`. |
 | `WEB_SESSION_SECRET` | Secreto privado para las sesiones web. |
 | `GITHUB_TOKEN` | Token de GitHub, si el flujo de la aplicación lo requiere. |
-| `MOLLY_IMAGE_CHANNEL_ID` | ID del canal de Discord que contiene la biblioteca de GIF. |
+| `BIXIE_IMAGE_CHANNEL_ID` | ID del canal de Discord que contiene la biblioteca de GIF. |
+| `BIXIE_STREAM_URL` | URL HTTPS opcional de Twitch o YouTube para la actividad Transmitiendo. |
+| `BIXIE_HOME_GUILD_ID` | ID del servidor oficial, si utilizas la incorporación OAuth a ese servidor. |
 
 Usa la URL pooled de tu proveedor PostgreSQL cuando corresponda y sigue sus requisitos de SSL. La base de datos es externa a Altare; no reemplaces `DATABASE_URL` por la URL pública de la web. No guardes secretos en archivos versionados ni los incluyas en capturas.
 

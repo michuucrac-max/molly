@@ -37,7 +37,7 @@ export async function initializeCommandStats() {
     let stored = null;
     if (isDatabaseReady()) {
       try { stored = await getStoredJson(STORE_KEY, null); }
-      catch (error) { console.warn("[MOLLY][COMMAND-STATS] No se pudieron leer los contadores de PostgreSQL:", error.message); }
+      catch (error) { console.warn("[BIXIE][COMMAND-STATS] No se pudieron leer los contadores de PostgreSQL:", error.message); }
     }
     if (!validStats(stored)) {
       try {
@@ -58,7 +58,7 @@ function persistSoon() {
   if (saveTimer) return;
   saveTimer = setTimeout(() => {
     saveTimer = null;
-    flushCommandStats().catch(error => console.error("[MOLLY][COMMAND-STATS] No se pudieron guardar los contadores:", error.message));
+    flushCommandStats().catch(error => console.error("[BIXIE][COMMAND-STATS] No se pudieron guardar los contadores:", error.message));
   }, 2500);
   saveTimer.unref?.();
 }
@@ -68,7 +68,7 @@ export function recordCommandExecution(guildId, commandName, source = "slash") {
   if (!name || !["slash", "prefix"].includes(source)) return false;
   if (!initialized) {
     initializeCommandStats().then(() => recordCommandExecution(guildId, name, source))
-      .catch(error => console.error("[MOLLY][COMMAND-STATS] No se pudo inicializar el registro:", error.message));
+      .catch(error => console.error("[BIXIE][COMMAND-STATS] No se pudo inicializar el registro:", error.message));
     return true;
   }
   const now = Date.now();

@@ -35,8 +35,9 @@ assert.ok(fs.existsSync("web/portal.js") && fs.existsSync("web/public/index.html
 assert.ok(!fs.existsSync("webPortal.js") && !fs.existsSync("public"), "No deben quedar las ubicaciones antiguas del portal.");
 assert.match(pkg.version, /^\d+\.\d+\.\d+$/, "La versión actual debe seguir el formato semántico de tres partes.");
 const router = fs.readFileSync("index.js", "utf8");
-assert.ok(router.includes("function resolveMollyPrefix(message)"), "Debe existir el resolver de prefijos de Molly.");
-assert.ok(router.includes('raw.match(/^(?:bixie|bix|molly)(?:\\s+|$)/i)'), "Debe aceptar «bix», «bixie» y el alias anterior «molly» con límite de palabra.");
+assert.ok(router.includes("function resolveBixiePrefix(message)"), "Debe existir el resolver de prefijos de Bixie.");
+assert.ok(router.includes('raw.match(/^(?:bixie|bix)(?:\\s+|$)/i)'), "Debe aceptar «bix» y «bixie» con límite de palabra.");
+assert.ok(!router.includes('raw.match(/^(?:bixie|bix|molly)'), "No debe conservarse la invocación textual anterior.");
 assert.ok(router.indexOf("const literal = raw.match") < router.indexOf("const configured = message.guild ? getGuildPrefix"), "Los alias Bixie deben tener prioridad sobre prefijos configurados que pueden solaparse.");
 assert.ok(router.includes('"afk", "back", "backafk", "volver"'), "AFK y volver deben excluirse del botón automático Salir.");
 assert.ok(router.includes('"interactions", "interaction", "interacciones"'), "Las estadísticas de interacción deben excluirse del botón automático Salir.");

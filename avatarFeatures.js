@@ -24,7 +24,7 @@ function avatarPayload(target) {
     .setTitle("Avatar de " + name)
     .setDescription("Imagen de perfil de Discord en tamaño completo.")
     .setImage(url)
-    .setFooter({ text: animated ? "Molly · Avatar animado" : "Molly · Avatar" });
+    .setFooter({ text: animated ? "Bixie · Avatar animado" : "Bixie · Avatar" });
   const link = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setLabel("Abrir avatar original")

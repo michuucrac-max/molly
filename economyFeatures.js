@@ -36,7 +36,7 @@ const defaultItems={
  forest_herb:{name:"Hierba luminosa",emoji:"🌿",price:0,sell:90,rarity:"Poco común",description:"Crece en rincones apartados."},
  iron_ingot:{name:"Lingote de hierro",emoji:"🔩",price:0,sell:125,rarity:"Poco común",description:"Un lingote trabajado."},
  sealed_letter:{name:"Carta sellada",emoji:"✉️",price:0,sell:210,rarity:"Raro",description:"Una carta misteriosa."},
- starlight_relic:{name:"Reliquia estelar",emoji:"✨",price:0,sell:900,rarity:"Legendario",description:"Recompensa única de Molly."},
+ starlight_relic:{name:"Reliquia estelar",emoji:"✨",price:0,sell:900,rarity:"Legendario",description:"Recompensa única de Bixie."},
  cracked_crown:{name:"Corona agrietada",emoji:"👑",price:0,sell:1250,rarity:"Legendario",description:"Un hallazgo extraordinario."},
  mystery_crate:{name:"Caja del bazar",emoji:"📦",price:480,sell:120,rarity:"Especial",description:"Una caja de contenido inesperado."},
  river_trout:{name:"Trucha arcoíris",emoji:"🐟",price:0,sell:125,rarity:"Poco común",description:"Una trucha ágil de aguas claras."},
@@ -133,7 +133,7 @@ config.cooldowns={...defaultConfig.cooldowns,...(config.cooldowns||{})};for(cons
 async function persistDocument(key,file,value){
  if(isDatabaseReady()){
   try { await setStoredJson(key,value); }
-  catch(error) { console.error("[MOLLY][ECONOMY] PostgreSQL no respondió; se conserva la copia local:",error.message); }
+  catch(error) { console.error("[BIXIE][ECONOMY] PostgreSQL no respondió; se conserva la copia local:",error.message); }
  }
  writeLocal(file,value);
 }
@@ -371,7 +371,7 @@ function embed(title,description){
   .setColor(0xE8A8D8)
   .setTitle(title)
   .setDescription(description)
-  .setFooter({text:"Molly • Economía"})
+  .setFooter({text:"Bixie • Economía"})
   .setTimestamp();
 }
 function row(uid,action,opts){return new ActionRowBuilder().addComponents(opts.map(([v,label])=>new ButtonBuilder().setCustomId("econ:"+uid+":"+action+":"+v).setLabel(label).setStyle(ButtonStyle.Primary)));}
@@ -383,7 +383,7 @@ function shopEmbedFor(category="all"){
  const lines=listed.map(([id,item])=>item.emoji+" **"+item.name+"** — **"+fmt(item.price)+" Bolts** · "+item.rarity+"\nID: `"+itemDisplayId(id)+"` · "+String(item.description||"").slice(0,180));
  let description=lines.join("\n\n")||"No hay artículos disponibles en esta categoría.";
  if(listed.length>25)description+="\n\nSelecciona una categoría para ver artículos adicionales en el menú.";
- return {embed:embed("🏪 Tienda de Molly · "+ITEM_CATEGORY_LABELS[selected],description.slice(0,3900),selected),listed,category:selected};
+ return {embed:embed("🏪 Tienda de Bixie · "+ITEM_CATEGORY_LABELS[selected],description.slice(0,3900),selected),listed,category:selected};
 }
 function economyCloseRow(userId){
  return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ:"+userId+":close:x").setLabel("Salir").setStyle(ButtonStyle.Secondary));
@@ -867,7 +867,7 @@ export async function handleEconomySlash(i){
     else if(u.house.visitors.length>=50)await i.reply({content:"👥 Tu lista de invitados está llena.",ephemeral});
     else{
      u.house.visitors.push(target.id);await save();
-     const houseUrl=base+"/house/"+i.user.id;await target.send({content:"💌 Te invitaron a visitar **"+(u.house.name||"una casa de Molly")+"**. Puedes verla aquí: "+houseUrl}).catch(()=>null);
+     const houseUrl=base+"/house/"+i.user.id;await target.send({content:"💌 Te invitaron a visitar **"+(u.house.name||"una casa de Bixie")+"**. Puedes verla aquí: "+houseUrl}).catch(()=>null);
      await i.reply({embeds:[embed("💌 Invitación enviada","Invitaste a **"+(target.globalName||target.username)+"** a conocer tu casa.\n"+houseUrl)],ephemeral});
     }
    }
@@ -900,7 +900,7 @@ export async function handleEconomySlash(i){
  const sub=i.options.getSubcommand(false)||i.commandName;
  const uid=i.user.id,u=user(g,uid);
  if(group==="bank"){
-  if(sub==="balance")await i.reply({embeds:[embed("🏦 Banco de Molly","**Billetera:** "+fmt(u.coins)+" Bolts\n**Banco:** "+fmt(u.bank)+" Bolts\n**Patrimonio:** "+fmt(u.coins+u.bank)+" Bolts.")],ephemeral});
+  if(sub==="balance")await i.reply({embeds:[embed("🏦 Banco de Bixie","**Billetera:** "+fmt(u.coins)+" Bolts\n**Banco:** "+fmt(u.bank)+" Bolts\n**Patrimonio:** "+fmt(u.coins+u.bank)+" Bolts.")],ephemeral});
   else{
    const amount=i.options.getInteger("amount");
    if(!Number.isSafeInteger(amount)||amount<1)await i.reply({content:"Indica una cantidad entera válida.",ephemeral});
@@ -915,7 +915,7 @@ export async function handleEconomySlash(i){
  if(group==="craft"){
   if(sub==="recipes"){
    const lines=Object.values(CRAFTING_RECIPES).map(r=>"**"+items[r.output].emoji+" "+items[r.output].name+"**\n"+Object.entries(r.materials).map(([id,n])=>n+" × "+items[id].name).join(" · ")+" · "+fmt(r.cost)+" Bolts");
-   await i.reply({embeds:[embed("🧵 Recetario de Molly",lines.join("\n\n"))],components:[economyCloseRow(uid)],ephemeral});
+   await i.reply({embeds:[embed("🧵 Recetario de Bixie",lines.join("\n\n"))],components:[economyCloseRow(uid)],ephemeral});
   }else{
    const recipe=CRAFTING_RECIPES[i.options.getString("recipe")];
    const missing=recipe?Object.entries(recipe.materials).filter(([id,n])=>(u.inventory[id]||[]).filter(s=>(s.condition||"normal")==="normal").reduce((sum,s)=>sum+(Number(s.amount)||0),0)<n):[];
@@ -938,7 +938,7 @@ export async function handleEconomySlash(i){
   await save();return true;
  }
  const n=group==="market"?"market":({info:"economy",daily:"coin-daily",leaderboard:"coin-leaderboard"}[sub]||sub);
- if(n==="economy")await i.reply({embeds:[embed("📖 Economía de Molly","**Comandos:** /saldo · /inventario · /trabajo listar · /trabajo solicitar · /trabajo turno · /minar · /pescar · /recolectar · /tienda · /comprar · /vender · /crime · /prank · /courier · /vault · /museum · /diario · /clasificacion-economia · /juego-palabras\n\n**Trabajos:** Maid, herrero, panadero, jardinero, mensajero, barista, bibliotecario, sastre y florista. Cada puesto tiene tareas propias; solo puedes tener uno activo.\n**Actividades:** minería por galerías, pesca por zonas, tiro con arco rúnico y recolección.\n**Herramientas:** pico, caña, bolsa y arco rúnico; todas admiten mejoras.\n**Eventos:** pueden aparecer sorpresas durante cada actividad. Configurá intentos y frecuencia desde el dashboard.\n**Condiciones:** objetos normales, benditos y malditos.")],components:[economyCloseRow(uid)],ephemeral});
+ if(n==="economy")await i.reply({embeds:[embed("📖 Economía de Bixie","**Comandos:** /saldo · /inventario · /trabajo listar · /trabajo solicitar · /trabajo turno · /minar · /pescar · /recolectar · /tienda · /comprar · /vender · /crime · /prank · /courier · /vault · /museum · /diario · /clasificacion-economia · /juego-palabras\n\n**Trabajos:** Maid, herrero, panadero, jardinero, mensajero, barista, bibliotecario, sastre y florista. Cada puesto tiene tareas propias; solo puedes tener uno activo.\n**Actividades:** minería por galerías, pesca por zonas, tiro con arco rúnico y recolección.\n**Herramientas:** pico, caña, bolsa y arco rúnico; todas admiten mejoras.\n**Eventos:** pueden aparecer sorpresas durante cada actividad. Configurá intentos y frecuencia desde el dashboard.\n**Condiciones:** objetos normales, benditos y malditos.")],components:[economyCloseRow(uid)],ephemeral});
  else if(n==="balance")await i.reply({embeds:[embed("🪙 Tu saldo","Billetera: **"+fmt(u.coins)+" Bolts** · Banco: **"+fmt(u.bank)+" Bolts** · Patrimonio: **"+fmt(u.coins+u.bank)+" Bolts**.")]});
  else if(n==="inventory")await i.reply({embeds:[embed("🎒 Tu bolsa",inventoryText(u))],components:[economyCloseRow(uid)]});
  else if(n==="wordgame"){const q=[{question:"¿Qué palabra se forma con L O M A?",options:["MALO","LOMA","AMOR"],correct:1},{question:"¿Cuál es un anagrama de ROMA?",options:["AMOR","MESA","LUNA"],correct:0}][Math.floor(Math.random()*2)];const ss=start(g,uid,"wordgame","🔤 Juego de palabras","Elegí la respuesta correcta.",[],[q]);await i.reply({embeds:[sessionEmbed(ss)],components:challengeRows(uid,ss)});}
@@ -978,9 +978,9 @@ export async function handleEconomyPrefix(message,command,args=[]){
  const rawReply=message.reply.bind(message);
  const send=payload=>{
   let outgoing=typeof payload==="string"
-   ? {embeds:[embed("🪙 Molly • Economía",payload.slice(0,3900))]}
+   ? {embeds:[embed("🪙 Bixie • Economía",payload.slice(0,3900))]}
    : payload&&typeof payload==="object"&&typeof payload.content==="string"&&!payload.embeds
-    ? (()=>{const {content,...rest}=payload;return {...rest,embeds:[embed("🪙 Molly • Economía",String(content).slice(0,3900))]};})()
+    ? (()=>{const {content,...rest}=payload;return {...rest,embeds:[embed("🪙 Bixie • Economía",String(content).slice(0,3900))]};})()
     : payload;
   const closeableCommands=new Set(["economy","economia","craft","fabricar","missions","misiones","collection","coleccion","inventory","inv","bag","shop","tienda","sell","vender","market","mercado","economy-top","topmoney","coin-leaderboard","work"]);
   if(closeableCommands.has(command)&&outgoing&&typeof outgoing==="object"){
@@ -1000,7 +1000,7 @@ export async function handleEconomyPrefix(message,command,args=[]){
   await save();await send({embeds:[embed("Subastas del servidor",result)]});return true;
  }
  if(["economy","economia"].includes(command))await send([
-  "📖 **Economía de Molly**",
+  "📖 **Economía de Bixie**",
   "**Saldo e inventario:** "+activePrefix+"saldo · "+activePrefix+"inventario.",
   "**Banco global:** "+activePrefix+"banco saldo · "+activePrefix+"banco depositar CANTIDAD · "+activePrefix+"banco retirar CANTIDAD.",
   "**Empleos:** "+activePrefix+"trabajo listar · "+activePrefix+"trabajo solicitar PUESTO · "+activePrefix+"trabajo turno · "+activePrefix+"trabajo renunciar.",
@@ -1013,7 +1013,7 @@ export async function handleEconomyPrefix(message,command,args=[]){
  else if(["balance","bal"].includes(command))await send({embeds:[embed("🪙 Tu saldo","Billetera: **"+fmt(u.coins)+" Bolts** · Banco: **"+fmt(u.bank)+" Bolts** · Patrimonio: **"+fmt(u.coins+u.bank)+" Bolts**.")]});
  else if(["bank","banco"].includes(command)){
   const sub=(args[0]||"saldo").toLowerCase(),amount=Math.floor(Number(args[1]));
-  if(["balance","saldo"].includes(sub))await send({embeds:[embed("🏦 Banco de Molly","Billetera: **"+fmt(u.coins)+" Bolts**\nBanco: **"+fmt(u.bank)+" Bolts**\nPatrimonio: **"+fmt(u.coins+u.bank)+" Bolts**.")]});
+  if(["balance","saldo"].includes(sub))await send({embeds:[embed("🏦 Banco de Bixie","Billetera: **"+fmt(u.coins)+" Bolts**\nBanco: **"+fmt(u.bank)+" Bolts**\nPatrimonio: **"+fmt(u.coins+u.bank)+" Bolts**.")]});
   else if(["deposit","depositar"].includes(sub)){
    if(!Number.isSafeInteger(amount)||amount<1||amount>u.coins||amount>BANK_LIMIT-u.bank)await send("Indica una cantidad válida que no supere tu billetera ni el límite del banco.");
    else{u.coins-=amount;u.bank+=amount;u.bankHistory.unshift({type:"deposit",amount,at:Date.now()});u.bankHistory=u.bankHistory.slice(0,20);await send("🏦 Guardaste **"+fmt(amount)+" Bolts**.");}
@@ -1061,7 +1061,7 @@ export async function handleEconomyPrefix(message,command,args=[]){
    const sub=(args[0]||"view").toLowerCase(),baseRaw=String(process.env.PUBLIC_BASE_URL||"https://molly.go.altare.global"),base=baseRaw.endsWith("/")?baseRaw.slice(0,-1):baseRaw;
    if(["catalog","catalogo","catálogo"].includes(sub))await send({embeds:[embed("🏡 Catálogo de viviendas",Object.entries(HOUSE_CATALOG).map(([key,h])=>h.emoji+" **"+h.name+"** — **"+fmt(h.price)+" Bolts**\n"+h.description+"\nID: "+key).join("\n\n"))]});
    else if(["buy","comprar"].includes(sub)){const type=(args[1]||"").toLowerCase(),home=HOUSE_CATALOG[type];if(u.house)await send("🏡 Ya tienes una vivienda. Usa "+activePrefix+"house view para abrirla.");else if(!home)await send("🏡 Elige un tipo: cottage, apartment u observatory. Revisa "+activePrefix+"house catalog.");else if(u.coins<home.price)await send("🪙 Necesitas "+fmt(home.price-u.coins)+" Bolts más para comprarla.");else{u.coins-=home.price;u.house={type,name:home.name,createdAt:Date.now(),visibility:"private",visitors:[],layout:[],avatar:"person",avatarAccessories:[],accent:"#E8A8D8",wall:"#33263D",floor:"wood"};await save();await send({embeds:[embed("🏡 ¡Tu casa ya es tuya!",home.emoji+" **"+home.name+"**\nDecórala comprando muebles en "+activePrefix+"shop housing y abre "+base+"/house/"+uid)]});}}
-   else if(["invite","invitar"].includes(sub)){const target=String(args[1]||"").replace(/[<@!>]/g,"");if(!u.house)await send("🏡 Primero compra una casa con "+activePrefix+"house buy TIPO.");else if(!/^\d{17,20}$/.test(target)||target===uid)await send("👥 Menciona a una persona válida: "+activePrefix+"house invite @usuario.");else{u.house.visitors=Array.isArray(u.house.visitors)?u.house.visitors:[];if(u.house.visitors.includes(target))await send("👥 Esa persona ya puede visitar tu casa.");else if(u.house.visitors.length>=50)await send("👥 Tu lista de invitados está llena.");else{u.house.visitors.push(target);await save();const houseUrl=base+"/house/"+uid;await message.client.users.fetch(target).then(friend=>friend.send({content:"💌 Te invitaron a visitar una vivienda de Molly: "+houseUrl})).catch(()=>false);await send({embeds:[embed("💌 Invitación enviada","Invitaste a <@"+target+"> a visitar tu casa.\n"+houseUrl)]});}}}
+   else if(["invite","invitar"].includes(sub)){const target=String(args[1]||"").replace(/[<@!>]/g,"");if(!u.house)await send("🏡 Primero compra una casa con "+activePrefix+"house buy TIPO.");else if(!/^\d{17,20}$/.test(target)||target===uid)await send("👥 Menciona a una persona válida: "+activePrefix+"house invite @usuario.");else{u.house.visitors=Array.isArray(u.house.visitors)?u.house.visitors:[];if(u.house.visitors.includes(target))await send("👥 Esa persona ya puede visitar tu casa.");else if(u.house.visitors.length>=50)await send("👥 Tu lista de invitados está llena.");else{u.house.visitors.push(target);await save();const houseUrl=base+"/house/"+uid;await message.client.users.fetch(target).then(friend=>friend.send({content:"💌 Te invitaron a visitar una vivienda de Bixie: "+houseUrl})).catch(()=>false);await send({embeds:[embed("💌 Invitación enviada","Invitaste a <@"+target+"> a visitar tu casa.\n"+houseUrl)]});}}}
    else if(["public","publica","pública","privada","private"].includes(sub)){if(!u.house)await send("🏡 Primero compra una vivienda.");else{u.house.visibility=["public","publica","pública"].includes(sub)?"public":"private";await save();await send(u.house.visibility==="public"?"🌐 Tu casa ahora es pública.":"🔒 Tu casa ahora requiere invitación.");}}
    else{const home=getVirtualHouse(uid);await send({embeds:[embed("🏡 Tu espacio virtual",home?"**"+home.name+"**\n"+base+"/house/"+uid+"\n"+(home.visibility==="public"?"🌐 Pública":"🔒 Por invitación")+"\n\nComandos: "+activePrefix+"house invite @usuario · "+activePrefix+"house public/private":"Todavía no tienes casa. Usa "+activePrefix+"house catalog y "+activePrefix+"house buy TIPO.")]});}
   }
@@ -1101,7 +1101,7 @@ export async function handleEconomyDashboardInteraction(i){
  const d=guild(i.guild.id);
  if(i.isStringSelectMenu()&&i.customId==="econ_dash_target"){
   const target=i.values[0];
-  const embed= new EmbedBuilder().setColor(0xE8A8D8).setTitle("🪙 Molly • Economía")
+  const embed= new EmbedBuilder().setColor(0xE8A8D8).setTitle("🪙 Bixie • Economía")
    .setDescription("**Mercado nocturno:** "+(config.market?.enabled?"Activado":"Desactivado")+"\n**Canal de anuncios:** "+(d.marketChannelId?"<#"+d.marketChannelId+">":"Sin configurar")+"\n**Horario:** puede aparecer entre las 20:00 y las 05:00 (hora de Colombia).");
   const rows=[economyDashboardCategoryRow()];
   rows.push(new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ_dash_game_settings").setLabel("Configurar intentos y eventos").setStyle(ButtonStyle.Primary)));
@@ -1114,7 +1114,7 @@ export async function handleEconomyDashboardInteraction(i){
   const ch=await i.guild.channels.fetch(i.values[0]).catch(()=>null);
   if(!ch?.isTextBased()||ch.type!==ChannelType.GuildText){await i.reply({content:"Selecciona un canal de texto válido.",ephemeral:true});return true;}
   d.marketChannelId=ch.id;await save();
-  await i.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🪙 Molly • Economía").setDescription("Canal del mercado nocturno: "+ch+"\nMercado: "+(config.market?.enabled?"Activado":"Desactivado"))],components:[economyDashboardCategoryRow(),new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ_dash_toggle_market").setLabel(config.market?.enabled?"Desactivar mercado":"Activar mercado").setStyle(config.market?.enabled?ButtonStyle.Danger:ButtonStyle.Success)),economyDashboardReturnRow()]});return true;
+  await i.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🪙 Bixie • Economía").setDescription("Canal del mercado nocturno: "+ch+"\nMercado: "+(config.market?.enabled?"Activado":"Desactivado"))],components:[economyDashboardCategoryRow(),new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ_dash_toggle_market").setLabel(config.market?.enabled?"Desactivar mercado":"Activar mercado").setStyle(config.market?.enabled?ButtonStyle.Danger:ButtonStyle.Success)),economyDashboardReturnRow()]});return true;
  }
  if(i.isButton()&&i.customId==="econ_dash_game_settings"){
   const current=config.guilds?.[i.guild.id]||{attempts:3,eventChance:0.18};
@@ -1130,7 +1130,7 @@ export async function handleEconomyDashboardInteraction(i){
  }
  if(i.isButton()&&i.customId==="econ_dash_toggle_market"){
   config.market ||= {...defaultConfig.market};config.market.enabled=!config.market.enabled;await saveConfig();
-  await i.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🪙 Molly • Economía").setDescription("Mercado nocturno: **"+(config.market.enabled?"Activado":"Desactivado")+"**\nCanal: "+(d.marketChannelId?"<#"+d.marketChannelId+">":"Sin configurar"))],components:[economyDashboardCategoryRow(),new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ_dash_toggle_market").setLabel(config.market.enabled?"Desactivar mercado":"Activar mercado").setStyle(config.market.enabled?ButtonStyle.Danger:ButtonStyle.Success)),economyDashboardReturnRow()]});return true;
+  await i.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🪙 Bixie • Economía").setDescription("Mercado nocturno: **"+(config.market.enabled?"Activado":"Desactivado")+"**\nCanal: "+(d.marketChannelId?"<#"+d.marketChannelId+">":"Sin configurar"))],components:[economyDashboardCategoryRow(),new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ_dash_toggle_market").setLabel(config.market.enabled?"Desactivar mercado":"Activar mercado").setStyle(config.market.enabled?ButtonStyle.Danger:ButtonStyle.Success)),economyDashboardReturnRow()]});return true;
  }
  return false;
 }

@@ -49,17 +49,17 @@ const languages = [
 
 const ttsCommand = new SlashCommandBuilder()
   .setName("tts")
-  .setDescription("Configura tu lector de voz personal de Molly.")
+  .setDescription("Configura tu lector de voz personal de Bixie.")
   .setIntegrationTypes(0)
   .setContexts(0)
   .addSubcommand(command => command.setName("info").setDescription("Consulta la guía de comandos y voces del observatorio."))
   .addSubcommand(command => command.setName("enable").setDescription("Activa tu TTS personal."))
   .addSubcommand(command => command.setName("disable").setDescription("Desactiva tu TTS personal."))
   .addSubcommand(command => command.setName("language").setDescription("Elige el idioma de tu voz.")
-    .addStringOption(option => option.setName("idioma").setDescription("Idioma que utilizará Molly.").setRequired(true)
+    .addStringOption(option => option.setName("idioma").setDescription("Idioma que utilizará Bixie.").setRequired(true)
       .addChoices(...languages.map(language => ({ name: language.name, value: language.value })))))
   .addSubcommand(command => command.setName("voice").setDescription("Elige el tipo de voz.")
-    .addStringOption(option => option.setName("voz").setDescription("Tipo de voz que utilizará Molly.").setRequired(true)
+    .addStringOption(option => option.setName("voz").setDescription("Tipo de voz que utilizará Bixie.").setRequired(true)
       .addChoices(
         { name: "Femenina", value: "female" },
         { name: "Masculina", value: "male" },
@@ -104,7 +104,7 @@ async function save() {
   const snapshot = structuredClone(store);
   if (isDatabaseReady()) {
     await setStoredJson(KEY, snapshot).catch(error => {
-      console.error("[MOLLY][TTS] No se pudo guardar la configuración en PostgreSQL:", error.message);
+      console.error("[BIXIE][TTS] No se pudo guardar la configuración en PostgreSQL:", error.message);
     });
   }
   const tmp = FILE + ".tmp";
@@ -116,7 +116,7 @@ const embed = (title, description) => new EmbedBuilder()
   .setColor(0xE8A8D8)
   .setTitle(title)
   .setDescription(description)
-  .setFooter({ text: "Molly · TTS personal" });
+  .setFooter({ text: "Bixie · TTS personal" });
 
 function cleanText(content) {
   return String(content || "")
@@ -154,7 +154,7 @@ function monitorVoiceConnection(connection, guildId) {
   monitoredConnections.add(connection);
 
   connection.on("error", error => {
-    console.warn("[MOLLY][TTS][VOICE] Error de conexión:", describeTtsError(error));
+    console.warn("[BIXIE][TTS][VOICE] Error de conexión:", describeTtsError(error));
   });
 
   connection.on("stateChange", (oldState, newState) => {
@@ -166,7 +166,7 @@ function monitorVoiceConnection(connection, guildId) {
       VoiceConnectionStatus.Destroyed
     ];
     if (visibleStates.includes(newState.status)) {
-      console.info("[MOLLY][TTS][VOICE] Estado:", oldState.status, "->", newState.status);
+      console.info("[BIXIE][TTS][VOICE] Estado:", oldState.status, "->", newState.status);
     }
   });
 
@@ -179,7 +179,7 @@ function monitorVoiceConnection(connection, guildId) {
 async function connect(client, guildId, voiceChannelId) {
   const id = String(guildId);
   const guild = client.guilds.cache.get(id);
-  if (!guild) throw new Error("Molly no está disponible en este servidor.");
+  if (!guild) throw new Error("Bixie no está disponible en este servidor.");
 
   const voice = await guild.channels.fetch(String(voiceChannelId)).catch(() => null);
   if (!voice || voice.type !== ChannelType.GuildVoice) {
@@ -191,7 +191,7 @@ async function connect(client, guildId, voiceChannelId) {
   if (!permissions?.has(PermissionFlagsBits.ViewChannel) ||
       !permissions?.has(PermissionFlagsBits.Connect) ||
       !permissions?.has(PermissionFlagsBits.Speak)) {
-    throw new Error("Molly necesita permisos para ver, conectar y hablar en ese canal.");
+    throw new Error("Bixie necesita permisos para ver, conectar y hablar en ese canal.");
   }
 
   const current = sessions.get(id);
@@ -201,7 +201,7 @@ async function connect(client, guildId, voiceChannelId) {
       await entersState(current.connection, VoiceConnectionStatus.Ready, 15000);
       return current;
     } catch (error) {
-      console.warn("[MOLLY][TTS][VOICE] La sesión existente dejó de estar lista; se renovará:", describeTtsError(error));
+      console.warn("[BIXIE][TTS][VOICE] La sesión existente dejó de estar lista; se renovará:", describeTtsError(error));
       try { current.connection.destroy(); } catch {}
       if (sessions.get(id) === current) sessions.delete(id);
     }
@@ -236,12 +236,12 @@ async function connect(client, guildId, voiceChannelId) {
       connection.subscribe(player);
       const session = { connection, player, voiceId: voice.id };
       sessions.set(id, session);
-      console.info("[MOLLY][TTS][VOICE] Conectada al canal de voz.");
+      console.info("[BIXIE][TTS][VOICE] Conectada al canal de voz.");
       return session;
     } catch (error) {
       lastError = error;
       console.warn(
-        "[MOLLY][TTS][VOICE] Intento de conexión " + attempt + "/2 fallido:",
+        "[BIXIE][TTS][VOICE] Intento de conexión " + attempt + "/2 fallido:",
         describeTtsError(error)
       );
       if (connection) {
@@ -295,7 +295,7 @@ async function getAudio(text, prefs) {
       if (audio.length < 100) throw new Error("El servicio de voz devolvió audio vacío.");
 
       console.info(
-        "[MOLLY][TTS][SYNTH] Audio generado en memoria:",
+        "[BIXIE][TTS][SYNTH] Audio generado en memoria:",
         chunkCount + " fragmentos,",
         audio.length + " bytes,",
         (Date.now() - startedAt) + " ms."
@@ -312,7 +312,7 @@ async function getAudio(text, prefs) {
         /audio vacío|audio vac[ií]o|no audio|no se recibi[oó] audio|connectionclosedbeforeaudio|closed before audio|aborted|timed out|timeout|websocket|econnreset|etimedout|socket hang up|network|429|502|503|temporar/i.test(details);
 
       console.warn(
-        "[MOLLY][TTS][SYNTH] Intento " + attempt + "/3 fallido:",
+        "[BIXIE][TTS][SYNTH] Intento " + attempt + "/3 fallido:",
         details
       );
 
@@ -358,7 +358,7 @@ function play(player, resource) {
     const onPlaying = () => {
       started = true;
       if (startTimer) clearTimeout(startTimer);
-      console.info("[MOLLY][TTS][PLAYBACK] La reproducción comenzó en el canal de voz.");
+      console.info("[BIXIE][TTS][PLAYBACK] La reproducción comenzó en el canal de voz.");
     };
 
     const onIdle = () => {
@@ -438,14 +438,14 @@ async function processQueue(client, guildId, queue) {
           } catch (error) {
             lastError = error;
             if (attempt >= 2 || !shouldRetrySpeech(error)) break;
-            console.warn("[MOLLY][TTS] Se reintentará el mismo mensaje (" + attempt + "/2):", describeTtsError(error));
+            console.warn("[BIXIE][TTS] Se reintentará el mismo mensaje (" + attempt + "/2):", describeTtsError(error));
             await delay(900);
           }
         }
         if (lastError) throw lastError;
         job.resolve?.();
       } catch (error) {
-        console.warn("[MOLLY][TTS] Mensaje no reproducido:", {
+        console.warn("[BIXIE][TTS] Mensaje no reproducido:", {
           guildId, channelId: job.voiceChannelId, userId: job.userId,
           messageId: job.messageId || null, error: describeTtsError(error)
         });
@@ -536,7 +536,7 @@ function buildTtsHelpEmbed(prefix = "m;") {
     "`" + p + "tts estado` · `" + p + "tts probar` · `" + p + "tts ayuda`",
     "",
     "**Cómo funciona**",
-    "Activa TTS, entra a un canal de voz y escribe normalmente. Molly leerá tus mensajes en ese canal. Los comandos no se leen y no se envían archivos de audio al chat.",
+    "Activa TTS, entra a un canal de voz y escribe normalmente. Bixie leerá tus mensajes en ese canal. Los comandos no se leen y no se envían archivos de audio al chat.",
     "",
     "**Sobre las voces juveniles**",
     "Niño y niña son presets de tono más agudo y ritmo ligeramente más rápido sobre las voces neuronales disponibles; no son modelos de voz infantil independientes."
@@ -584,7 +584,7 @@ export async function handleTtsMessage(message, prefix = "m;") {
     onFailure: error => notifyTtsFailure(message, error),
     prefs: { ...prefs }
   }).catch(error => {
-    console.warn("[MOLLY][TTS] No se pudo leer el mensaje en voz:", describeTtsError(error));
+    console.warn("[BIXIE][TTS] No se pudo leer el mensaje en voz:", describeTtsError(error));
   });
   return true;
 }
@@ -605,7 +605,7 @@ export async function handleTtsSlash(interaction) {
   if (action === "enable") {
     prefs.enabled = true;
     await save();
-    await interaction.reply({ content: "Tu TTS personal está activado. Entra a un canal de voz y Molly leerá tus mensajes directamente por voz, sin enviar archivos de audio a canales de texto.", ephemeral: true });
+    await interaction.reply({ content: "Tu TTS personal está activado. Entra a un canal de voz y Bixie leerá tus mensajes directamente por voz, sin enviar archivos de audio a canales de texto.", ephemeral: true });
     return true;
   }
   if (action === "disable") {
@@ -645,9 +645,9 @@ export async function handleTtsSlash(interaction) {
     await interaction.reply({ content: "Reproduciendo una prueba directamente en tu canal de voz: <#" + voiceChannelId + ">.", ephemeral: true });
     void enqueueSpeech(interaction.client, interaction.guild.id, {
       userId: interaction.user.id, voiceChannelId,
-      text: "Esta es una prueba de voz desde el Molly.", prefs: { ...prefs }
+      text: "Esta es una prueba de voz desde el Bixie.", prefs: { ...prefs }
     }).catch(error => {
-      console.warn("[MOLLY][TTS] Falló la prueba de voz:", describeTtsError(error));
+      console.warn("[BIXIE][TTS] Falló la prueba de voz:", describeTtsError(error));
       interaction.followUp({ content: "No pude reproducir la prueba: " + error.message, ephemeral: true }).catch(() => {});
     });
     return true;
@@ -669,7 +669,7 @@ export async function handleTtsPrefix(message, command, args = []) {
   }
   if(["enable","activar","on"].includes(action)){
     prefs.enabled=true;await save();
-    await message.reply("Tu TTS personal está activado. Entra a un canal de voz y Molly leerá tus mensajes directamente por voz, sin enviar archivos de audio a canales de texto.");
+    await message.reply("Tu TTS personal está activado. Entra a un canal de voz y Bixie leerá tus mensajes directamente por voz, sin enviar archivos de audio a canales de texto.");
     return true;
   }
   if(["disable","desactivar","off"].includes(action)){
@@ -712,16 +712,16 @@ export async function handleTtsPrefix(message, command, args = []) {
     return true;
   }
   if(["test","probar"].includes(action)){
-    if(!message.guild){await message.reply("Para probar el audio, usa Molly dentro de un servidor y entra a un canal de voz.");return true;}
+    if(!message.guild){await message.reply("Para probar el audio, usa Bixie dentro de un servidor y entra a un canal de voz.");return true;}
     if(!prefs.enabled){await message.reply("Primero activa tu TTS con **/tts enable**.");return true;}
     const member=message.member||await message.guild.members.fetch(message.author.id).catch(()=>null);
     const voiceChannelId=member?.voice?.channelId;
     if(!voiceChannelId){await message.reply("Entra a un canal de voz antes de probar el TTS.");return true;}
     await message.reply("Reproduciendo una prueba directamente en tu canal de voz: <#"+voiceChannelId+">.");
     void enqueueSpeech(message.client,message.guild.id,{
-      userId:message.author.id,voiceChannelId,text:"Esta es una prueba de voz desde el Molly.",prefs:{...prefs}
+      userId:message.author.id,voiceChannelId,text:"Esta es una prueba de voz desde el Bixie.",prefs:{...prefs}
     }).catch(error=>{
-      console.warn("[MOLLY][TTS] Falló la prueba de voz:",describeTtsError(error));
+      console.warn("[BIXIE][TTS] Falló la prueba de voz:",describeTtsError(error));
       message.reply("No pude reproducir la prueba: "+error.message).catch(()=>{});
     });
     return true;
@@ -735,14 +735,14 @@ export async function initializeTts() {
   // antes de que la conexión esté lista y no debe quedarse solo con el respaldo local.
   if (isDatabaseReady()) {
     const persisted = await getStoredJson(KEY, null).catch(error => {
-      console.warn("[MOLLY][TTS] No se pudieron cargar las preferencias de PostgreSQL:", error.message);
+      console.warn("[BIXIE][TTS] No se pudieron cargar las preferencias de PostgreSQL:", error.message);
       return null;
     });
     if (persisted && typeof persisted === "object" && persisted.users && typeof persisted.users === "object") {
       store.users = { ...(store.users || {}), ...persisted.users };
-      console.info("[MOLLY][TTS] Preferencias personales cargadas:", Object.keys(store.users).length);
+      console.info("[BIXIE][TTS] Preferencias personales cargadas:", Object.keys(store.users).length);
     } else {
-      console.info("[MOLLY][TTS] No había preferencias en PostgreSQL; se conserva el respaldo local.");
+      console.info("[BIXIE][TTS] No había preferencias en PostgreSQL; se conserva el respaldo local.");
     }
   }
   store.users ||= {};
@@ -751,7 +751,7 @@ export async function initializeTts() {
 
 export function stopTts() {
   for (const queue of queues.values()) {
-    for (const job of queue.items) job.reject?.(new Error("Molly se está reiniciando."));
+    for (const job of queue.items) job.reject?.(new Error("Bixie se está reiniciando."));
     queue.items.length = 0;
   }
   queues.clear();

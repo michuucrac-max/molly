@@ -103,10 +103,10 @@ import { handleBotProfileSlash, handleBotProfileInteraction } from "./botProfile
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "bixie-brand-0.44.35-2026-12-21";
+const BUILD_MARKER = "bixie-full-rename-0.44.36-2026-12-21";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set([...interactionSlashCommands, ...ttsSlashCommands].map(command => String(command.name).toLowerCase()).concat("afk-embed"));
 const GIF_TOKEN = process.env.GIF_TOKEN;
-const MOLLY_IMAGE_CHANNEL_ID = String(process.env.MOLLY_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
+const BIXIE_IMAGE_CHANNEL_ID = String(process.env.BIXIE_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
 let voiceXpInterval = null;
 let statusRotationInterval = null;
 
@@ -169,7 +169,7 @@ function startStatusRotation(client) {
 
     if (statusRotationInterval) clearInterval(statusRotationInterval);
     const statuses = Array.isArray(statusConfig.statuses) ? [...statusConfig.statuses] : [];
-    const streamUrl = String(process.env.MOLLY_STREAM_URL || "").trim();
+    const streamUrl = String(process.env.BIXIE_STREAM_URL || "").trim();
     const supportedStreamUrl = /^https:\/\/(www\.)?(twitch\.tv|youtube\.com)\//i.test(streamUrl);
     if (supportedStreamUrl) {
         const liveStatus = { status: "online", type: "Streaming", text: "Bixie · En directo", url: streamUrl };
@@ -205,14 +205,14 @@ function startStatusRotation(client) {
         const activityType = status?.type ? (ActivityType[status.type] ?? ActivityType.Watching) : null;
         const activities = [];
         if (activityType === ActivityType.Streaming) {
-            const configuredStreamUrl = String(status.url || process.env.MOLLY_STREAM_URL || "").trim();
+            const configuredStreamUrl = String(status.url || process.env.BIXIE_STREAM_URL || "").trim();
             const supportedStreamUrl = /^https:\/\/(www\.)?(twitch\.tv|youtube\.com)\//i.test(configuredStreamUrl);
             if (supportedStreamUrl) {
                 activities.push({ name: text || "Bixie · En directo", type: ActivityType.Streaming, url: configuredStreamUrl });
             } else {
                 activities.push({ name: text || "Bixie", type: ActivityType.Listening });
                 if (!streamUrlWarningShown) {
-                    console.warn("[BIXIE][STATUS] La actividad Transmitiendo requiere MOLLY_STREAM_URL con un enlace compatible de Twitch o YouTube.");
+                    console.warn("[BIXIE][STATUS] La actividad Transmitiendo requiere BIXIE_STREAM_URL con un enlace compatible de Twitch o YouTube.");
                     streamUrlWarningShown = true;
                 }
             }
@@ -414,7 +414,7 @@ app.get("/api/developers", async (_req, res) => {
                     // Keep the verified entry visible even if Discord lookup is temporarily unavailable.
                 }
             }
-            return { name, avatar, badges: Array.isArray(developer.badges) ? developer.badges.filter(badge => ["verified","developer","security","molly-worker"].includes(badge)) : ["verified","developer"] };
+            return { name, avatar, badges: Array.isArray(developer.badges) ? developer.badges.filter(badge => ["verified","developer","security","bixie-worker"].includes(badge)) : ["verified","developer"] };
         }));
         res.set("Cache-Control", "public, max-age=300");
         res.json({ developers });
@@ -473,9 +473,9 @@ client.once(
         await initializeCommunityAutomationStorage().catch(error => console.error("[BIXIE][COMMUNITY] No se pudo inicializar la automatización:", error.message));
         // Los comandos Slash se sincronizan una sola vez desde registerDashboard como comandos globales.
         await initializeInteractionLibrary().catch(error => console.warn("[BIXIE][GIF] No se pudo cargar la biblioteca desde la base de datos:", error.message));
-        console.info("[BIXIE][GIF] Canal de biblioteca configurado:", MOLLY_IMAGE_CHANNEL_ID);
+        console.info("[BIXIE][GIF] Canal de biblioteca configurado:", BIXIE_IMAGE_CHANNEL_ID);
         try {
-            const gifLibraryChannel = await readyClient.channels.fetch(MOLLY_IMAGE_CHANNEL_ID);
+            const gifLibraryChannel = await readyClient.channels.fetch(BIXIE_IMAGE_CHANNEL_ID);
             const permissions = gifLibraryChannel?.permissionsFor?.(readyClient.user);
             const requiredPermissions = ["ViewChannel", "ReadMessageHistory", "SendMessages"];
             const missingPermissions = requiredPermissions.filter(permission => !permissions?.has(permission));
@@ -547,18 +547,18 @@ client.once(
 
 
 // =========================================================
-// Acepta el prefijo configurable, la invocación literal «molly» y la mención del bot.
-function resolveMollyPrefix(message) {
+// Acepta el prefijo configurable, la invocaciones literales «bix» y «bixie» y la mención del bot.
+function resolveBixiePrefix(message) {
     const raw = String(message.content || "");
     // Las formas explícitas tienen prioridad para evitar conflictos con prefijos
-    // personalizados cortos, por ejemplo "m", que también coinciden con "molly".
+    // personalizados cortos, por ejemplo "m", que también coinciden con "bixie".
     const botId = message.client.user?.id;
     if (botId) {
         const mention = raw.match(new RegExp("^<@!?" + botId + ">\\s*", "i"));
         if (mention) return { prefix: mention[0], content: raw.slice(mention[0].length), kind: "mention" };
     }
-    const literal = raw.match(/^(?:bixie|bix|molly)(?:\s+|$)/i);
-    if (literal) return { prefix: literal[0], content: raw.slice(literal[0].length), kind: "molly" };
+    const literal = raw.match(/^(?:bixie|bix)(?:\s+|$)/i);
+    if (literal) return { prefix: literal[0], content: raw.slice(literal[0].length), kind: "bixie" };
     const configured = message.guild ? getGuildPrefix(message.guild.id) : "m;";
     if (configured && raw.startsWith(configured)) return { prefix: configured, content: raw.slice(configured.length), kind: "configured" };
     return null;
@@ -571,7 +571,7 @@ client.on(
     Events.MessageCreate,
     async message => {
 
-        if (!message.author.bot && message.channelId === MOLLY_IMAGE_CHANNEL_ID) {
+        if (!message.author.bot && message.channelId === BIXIE_IMAGE_CHANNEL_ID) {
             try { if (await handleInteractionCatalogText(message)) return; }
             catch (error) { console.error("[BIXIE][GIF] Error mostrando el catálogo:", error); }
             console.info("[BIXIE][GIF] Mensaje recibido en biblioteca:", {
@@ -590,7 +590,7 @@ client.on(
 
         // Cierre común de respuestas para comandos de texto con prefijo.
         if (!message.author.bot && !message.webhookId) {
-            const prefixInput = resolveMollyPrefix(message);
+            const prefixInput = resolveBixiePrefix(message);
             if (prefixInput) {
                 const prefixParts = prefixInput.content.trim().split(/\s+/);
                 const prefixCommand = normalizePrefixCommandName(prefixParts.shift()?.toLowerCase() || "");
@@ -624,7 +624,7 @@ client.on(
 
         // El TTS personal se procesa antes que las automatizaciones que pueden finalizar el evento.
         try {
-            const messagePrefixInput = resolveMollyPrefix(message);
+            const messagePrefixInput = resolveBixiePrefix(message);
             if (await handleTtsMessage(message, messagePrefixInput?.prefix || (message.guild ? getGuildPrefix(message.guild.id) : "m;"))) return;
         } catch (error) {
             console.error("[BIXIE][TTS] Error procesando el mensaje:", error);
@@ -634,7 +634,7 @@ client.on(
 
         // Resolver TTS por prefijo antes de las automatizaciones generales del servidor.
         if (!message.author.bot && !message.webhookId) {
-            const ttsPrefixInput = resolveMollyPrefix(message);
+            const ttsPrefixInput = resolveBixiePrefix(message);
             if (ttsPrefixInput) {
                 const ttsParts = ttsPrefixInput.content.trim().split(/\s+/).filter(Boolean);
                 const ttsCommand = normalizePrefixCommandName(ttsParts.shift()?.toLowerCase());
@@ -677,7 +677,7 @@ client.on(
             try {
                 recordServerMetric(message.guild.id, "messages").catch(error => console.error("[BIXIE] Error registrando estadística de mensajes:", error));
                 recordEngagement(message.guild.id, message.author.id, "message");
-                if (resolveMollyPrefix(message)) recordEngagement(message.guild.id, message.author.id, "command");
+                if (resolveBixiePrefix(message)) recordEngagement(message.guild.id, message.author.id, "command");
                 const xp = grantMessageXp(message);
                 if (xp?.leveledUp) {
                     await sendRankupMessage(message.guild, message.member || await message.guild.members.fetch(message.author.id), xp);
@@ -685,7 +685,7 @@ client.on(
             } catch (error) { console.error("[BIXIE] Error otorgando XP:", error); }
         }
         if (!message.author.bot && message.guild) {
-            const prefixInput = resolveMollyPrefix(message);
+            const prefixInput = resolveBixiePrefix(message);
             const prefixParts = prefixInput ? prefixInput.content.trim().split(/\s+/) : [];
             const prefixCommand = normalizePrefixCommandName(prefixParts[0]?.toLowerCase() || "");
             if (prefixCommand) recordCommandExecution(message.guild.id, prefixCommand, "prefix");
@@ -746,7 +746,7 @@ client.on(
         }
 
         // Economía: comandos propios, separados del sistema de lógica general.
-        const economyPrefixInput = resolveMollyPrefix(message);
+        const economyPrefixInput = resolveBixiePrefix(message);
         if (!message.author.bot && message.guild && economyPrefixInput) {
             const economyContent = economyPrefixInput.content.trim().split(/\s+/).filter(Boolean);
             const economyCommand = normalizePrefixCommandName((economyContent.shift() || "").toLowerCase());
@@ -759,7 +759,7 @@ client.on(
         // Ignorar otros bots para los comandos con prefijo.
         if (message.author.bot) return;
 
-        const prefixInput = resolveMollyPrefix(message);
+        const prefixInput = resolveBixiePrefix(message);
         if (!prefixInput) return;
         const PREFIX = prefixInput.prefix;
 
