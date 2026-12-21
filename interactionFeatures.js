@@ -515,8 +515,8 @@ async function updateWeddingAnnouncement(client,proposal,event){
   const channel=await client.channels.fetch(proposal.channelId).catch(()=>null);
   const message=channel?.messages?.fetch?await channel.messages.fetch(proposal.messageId).catch(()=>null):null;
   if(message){
-   await message.edit({...payload,components:[],attachments:[]}).catch(error=>console.warn("[MOLLY][WEDDING] No se pudo actualizar el anuncio:",error.message));
-   return true;
+   const edited=await message.edit({...payload,components:[],attachments:[]}).catch(error=>{console.warn("[MOLLY][WEDDING] No se pudo actualizar el anuncio:",error.message);return null;});
+   return Boolean(edited);
   }
  }
  return false;
@@ -820,11 +820,19 @@ export async function handleInteractionFeatureButton(i){
   return true;;
  }
  if(i.customId.startsWith("molly_wedding:")){
-  const [,action,id]=i.customId.split(":"),proposal=data.marriages[id];
-  if(!proposal||proposal.status!=="pending"){await i.reply({content:"💍 Esta propuesta ya no está disponible.",ephemeral: i.context !== 1});return true;}
-  if(i.user.id!==proposal.b){await i.reply({content:"Solo la persona destinataria puede responder.",ephemeral: i.context !== 1});return true;}
-  proposal.status=action==="accept"?"married":"declined";proposal.respondedAt=Date.now();await save();
-  await i.update({content:action==="accept"?"💍 ¡Boda confirmada! **"+await fetchDisplayName(i.client,proposal.a)+"** y **"+userDisplayName(i.user)+"** ahora figuran como pareja.":"La propuesta de boda fue rechazada.",components:[],allowedMentions:{parse:[]}});return true;
- }
+   const [,action,id]=i.customId.split(":"),proposal=data.marriages[id];
+   if(!proposal||proposal.status!=="pending"){await i.reply({content:"Esta propuesta ya no está disponible.",ephemeral:i.context!==1});return true;}
+   if(i.user.id!==proposal.b){await i.reply({content:"Solo la persona destinataria puede responder.",ephemeral:i.context!==1});return true;}
+   await i.deferUpdate();
+   const status=action==="accept"?"married":"declined";
+   const updated=await respondToWeddingProposal(i.client,proposal,status);
+   if(!updated){
+    const payload=await weddingEventPayload(i.client,status==="married"?"accept":"decline",proposal,{
+     first:await fetchDisplayName(i.client,proposal.a),second:await fetchDisplayName(i.client,proposal.b)
+    });
+    await i.message.edit({...payload,components:[],attachments:[]}).catch(error=>console.warn("[MOLLY][WEDDING] No se pudo publicar la respuesta:",error.message));
+   }
+   return true;
+  }
  return false;
 }
