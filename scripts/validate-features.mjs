@@ -155,6 +155,7 @@ assert.ok(community.includes("async function syncSlashCommandScope"), "Every Dis
 assert.ok(community.includes('await rest.delete(route + "/" + command.id)'), "The sync must explicitly delete stale Discord command registrations before publishing.");
 assert.ok(community.includes('syncSlashCommandScope(rest, globalRoute, globalCommands, "el registro global")'), "The global Discord command registry must be cleaned and verified.");
 assert.ok(community.includes('syncSlashCommandScope(rest, guildRoute, guildCommands, "el servidor " + guildId)'), "Every connected server command registry must be cleaned and verified.");
+assert.ok(community.includes("const guildSyncFailures = []") && community.includes("se continuará con los demás"), "A server returning Missing Access must not interrupt cleanup for other connected servers.");
 assert.ok(community.includes("const unexpected = [...publishedNames].filter(name => !expectedNames.has(name))"), "Command sync must verify that no obsolete names remain after publication.");
 assert.ok(community.includes('publishedEmbedCommand.options') && community.includes('=== "embed"'), "Discord guild command sync must reject any stale /embed schema with options.");
 assert.ok(community.includes('security: ["security", "security_center"]'), "The /security entry must open the security dashboard.");
