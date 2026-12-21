@@ -1,4 +1,8 @@
 {
+  "0.44.32": {
+    "title": "Bodas animadas, catálogo de GIF y paneles sin duplicados",
+    "description": "• Cada etapa de /wedding se publica como embed con su GIF independiente: propuesta, aceptación, rechazo y estado de pareja. La respuesta actualiza el anuncio original.\\n• En el canal privado de GIF, escribir interactions muestra un catálogo paginado con todas las categorías y enlaces a sus animaciones.\\n• Se añaden las categorías wedding_propose, wedding_accept, wedding_decline y wedding_status a la biblioteca privada.\\n• /community panel queda como entrada única para los ajustes de bienvenida, despedida y boosts; se retiran /setwelcome, /setbye, /setboost y el acceso duplicado /experience.\\n• Se eliminan subcomandos que repetían la misma pantalla de configuración, manteniendo las acciones operativas y las consultas."
+  },
   "0.44.31": {
     "title": "Panel administrativo y registro flexible de cumpleaños",
     "description": "• /birthday panel abre un panel privado para administradores: canal de anuncios, zona horaria, plantilla, imágenes y vista previa.\\n• /birthday set date permite introducir la fecha como DD/MM/AAAA, AAAA/MM/DD, con el mes escrito o con día, mes y año en palabras.\\n• Molly interpreta los números en español y convierte la fecha al formato numérico antes de guardarla de forma privada.\\n• /birthday show y /birthday remove permanecen como herramientas personales; la edad se calcula automáticamente y el año de nacimiento no se publica."
