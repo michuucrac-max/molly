@@ -8,6 +8,7 @@ node_modules/
 
 # Respaldo local de configuracion/estado fuera de PostgreSQL
 .molly-data/
+bot-profile-settings.json
 
 
 # Logs
