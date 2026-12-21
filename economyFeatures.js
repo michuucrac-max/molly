@@ -404,34 +404,34 @@ function sellComponentsFor(userId,u,filterId=null){
  rows.push(economyCloseRow(userId));return rows;
 }
 const JOB_CATEGORIES={
- home:{label:"Hogar y naturaleza",description:"Limpieza, jardinería y mantenimiento de espacios.",emoji:"🌿",jobs:["maid","gardener","plumber"]},
- crafts:{label:"Oficios técnicos",description:"Confección, reparación, electricidad y mecánica.",emoji:"🛠️",jobs:["blacksmith","tailor","electrician","mechanic"]},
- service:{label:"Atención y cultura",description:"Preparación de alimentos, atención al público y organización.",emoji:"☕",jobs:["baker","barista","librarian","nurse_assistant"]},
- logistics:{label:"Comercio y entregas",description:"Reparto, floristería y transporte de pedidos.",emoji:"📦",jobs:["courier","florist"]},
- public:{label:"Servicios y seguridad",description:"Prevención, respuesta coordinada y cuidado de espacios públicos.",emoji:"🚒",jobs:["firefighter","security_guard","construction_worker"]}
+ home:{label:"Hogar y naturaleza",description:"Turnos entre mansiones, jardines caprichosos y tuberías temperamentales.",emoji:"🌿",jobs:["maid","gardener","plumber"]},
+ crafts:{label:"Talleres y oficios",description:"Encargos extraños, herramientas con carácter y clientes indecisos.",emoji:"🛠️",jobs:["blacksmith","tailor","electrician","mechanic"]},
+ service:{label:"Atención y cultura",description:"Cafeterías, bibliotecas y turnos que se pagan con Bolts y paciencia.",emoji:"☕",jobs:["baker","barista","librarian","nurse_assistant"]},
+ logistics:{label:"Comercio y entregas",description:"Paquetes misteriosos, ramos delicados y rutas con sorpresas.",emoji:"📦",jobs:["courier","florist"]},
+ public:{label:"Servicios y equipo",description:"Simulacros, proyectos y situaciones curiosas que se resuelven en equipo.",emoji:"🚒",jobs:["firefighter","security_guard","construction_worker"]}
 };
 const JOB_CATALOG={
- maid:{name:"Personal de limpieza",emoji:"🧹",category:"home",description:"Limpieza, desinfección rutinaria y organización de espacios.",pay:140,risk:"Bajo"},
- gardener:{name:"Jardinero",emoji:"🌱",category:"home",description:"Cuidado de plantas, mantenimiento de jardines y riego.",pay:150,risk:"Bajo"},
- plumber:{name:"Fontanero",emoji:"🔧",category:"home",description:"Inspección de instalaciones, detección de fugas y mantenimiento de tuberías.",pay:205,risk:"Medio"},
- blacksmith:{name:"Herrero",emoji:"🔨",category:"crafts",description:"Fabricación y revisión de piezas metálicas en un taller.",pay:215,risk:"Alto"},
- tailor:{name:"Sastre",emoji:"🧵",category:"crafts",description:"Toma de medidas, patrones, confección y arreglos de prendas.",pay:185,risk:"Bajo"},
- electrician:{name:"Electricista",emoji:"⚡",category:"crafts",description:"Inspección y mantenimiento de instalaciones eléctricas con procedimientos de seguridad.",pay:255,risk:"Alto"},
- mechanic:{name:"Mecánico automotriz",emoji:"🚗",category:"crafts",description:"Diagnóstico, mantenimiento preventivo y revisión de vehículos.",pay:235,risk:"Medio"},
- baker:{name:"Panadero",emoji:"🥐",category:"service",description:"Preparación de masas, horneado y control de pedidos.",pay:165,risk:"Medio"},
- barista:{name:"Barista",emoji:"☕",category:"service",description:"Preparación de bebidas, atención al cliente y cuidado de la barra.",pay:170,risk:"Bajo"},
- librarian:{name:"Bibliotecario",emoji:"📚",category:"service",description:"Catalogación, préstamo y orientación a lectores.",pay:155,risk:"Bajo"},
- nurse_assistant:{name:"Auxiliar de enfermería",emoji:"🩺",category:"service",description:"Apoyo al personal sanitario, acompañamiento y organización de material clínico.",pay:245,risk:"Medio"},
- courier:{name:"Repartidor",emoji:"📮",category:"logistics",description:"Clasificación de paquetes, planificación de rutas y confirmación de entregas.",pay:195,risk:"Medio"},
- florist:{name:"Florista",emoji:"💐",category:"logistics",description:"Selección de flores, diseño de ramos y preparación de encargos.",pay:175,risk:"Bajo"},
- firefighter:{name:"Bombero",emoji:"🚒",category:"public",description:"Prevención, entrenamiento, coordinación de equipos y respuesta ante emergencias.",pay:310,risk:"Muy alto"},
- security_guard:{name:"Guardia de seguridad",emoji:"🛡️",category:"public",description:"Control de accesos, rondas preventivas y reporte de incidencias.",pay:205,risk:"Medio"},
- construction_worker:{name:"Obrero de construcción",emoji:"👷",category:"public",description:"Apoyo en obra, organización de materiales y cumplimiento de protocolos de seguridad.",pay:265,risk:"Alto"},
- // Compatibilidad con empleos antiguos: los IDs históricos conservan una ficha realista.
- observatory:{name:"Auxiliar de mantenimiento",emoji:"🧰",category:"crafts",description:"Inspección rutinaria de instalaciones y registro de incidencias.",pay:185,risk:"Medio"},
- anomaly_mapper:{name:"Técnico de inspección",emoji:"🦺",category:"public",description:"Inspección de espacios de trabajo, documentación y señalización de riesgos.",pay:285,risk:"Alto"},
- relic_restorer:{name:"Restaurador de muebles",emoji:"🪑",category:"crafts",description:"Limpieza, reparación y conservación de muebles y objetos.",pay:225,risk:"Medio"},
- storm_listener:{name:"Operador de emergencias",emoji:"📞",category:"public",description:"Recepción de avisos, registro de incidencias y coordinación de comunicaciones.",pay:315,risk:"Alto"}
+ maid:{name:"Maid de la mansión",emoji:"🧹",category:"home",description:"Lidio con habitaciones imposibles, mascotas con opiniones y una mopa que ya pide vacaciones.",pay:140,risk:"Caótico"},
+ gardener:{name:"Jardinero",emoji:"🌱",category:"home",description:"Persigo caracoles veloces, flores dramáticas y plantas que parecen cambiarse de sitio.",pay:150,risk:"Tranquilo"},
+ plumber:{name:"Fontanero",emoji:"🔧",category:"home",description:"Cada grifo tiene una historia y ninguno entiende el concepto de esperar hasta mañana.",pay:205,risk:"Movido"},
+ blacksmith:{name:"Herrero",emoji:"🔨",category:"crafts",description:"Fabrico encargos para caballeros indecisos, clientes diminutos y dragones impacientes.",pay:215,risk:"Caótico"},
+ tailor:{name:"Sastre",emoji:"🧵",category:"crafts",description:"Coso prendas que cambian de talla, botones fugitivos y pedidos de último minuto.",pay:185,risk:"Tranquilo"},
+ electrician:{name:"Electricista",emoji:"⚡",category:"crafts",description:"Los focos parpadean como si tuvieran una banda y tú solo querías cobrar el turno.",pay:255,risk:"Movido"},
+ mechanic:{name:"Mecánico automotriz",emoji:"🚗",category:"crafts",description:"Escucho motores gruñones, bocinas teatrales y vehículos que no quieren volver a arrancar.",pay:235,risk:"Movido"},
+ baker:{name:"Panadero",emoji:"🥐",category:"service",description:"La masa tiene más personalidad que algunos clientes y el horno siempre tiene prisa.",pay:165,risk:"Movido"},
+ barista:{name:"Barista",emoji:"☕",category:"service",description:"Preparo bebidas con nombres larguísimos y sobrevivo a la hora punta con café.",pay:170,risk:"Caótico"},
+ librarian:{name:"Bibliotecario",emoji:"📚",category:"service",description:"Ordeno libros rebeldes, busco títulos misteriosos y trato de no discutir con los estantes.",pay:155,risk:"Tranquilo"},
+ nurse_assistant:{name:"Auxiliar de enfermería",emoji:"🩺",category:"service",description:"Acompaño al equipo, organizo material y evito que el carrito se escape por el pasillo.",pay:245,risk:"Movido"},
+ courier:{name:"Repartidor",emoji:"📮",category:"logistics",description:"Persigo direcciones extrañas, paquetes misteriosos y mapas que parecen dibujados por gatos.",pay:195,risk:"Caótico"},
+ florist:{name:"Florista",emoji:"💐",category:"logistics",description:"Armo ramos para clientes indecisos y flores que se creen protagonistas de una película.",pay:175,risk:"Tranquilo"},
+ firefighter:{name:"Bombero de simulacros",emoji:"🚒",category:"public",description:"Participo en prácticas de equipo con alarmas inesperadas, señales confusas y mucho compañerismo.",pay:310,risk:"Movido"},
+ security_guard:{name:"Guardia de seguridad",emoji:"🛡️",category:"public",description:"Vigilo puertas, reviso situaciones curiosas y hago compañía a máquinas expendedoras nocturnas.",pay:205,risk:"Tranquilo"},
+ construction_worker:{name:"Ayudante de construcción",emoji:"👷",category:"public",description:"Armo proyectos enormes pieza por pieza mientras los planos intentan confundirme.",pay:265,risk:"Movido"},
+ // IDs antiguos conservados para que los empleos ya guardados sigan funcionando.
+ observatory:{name:"Auxiliar del observatorio",emoji:"🔭",category:"crafts",description:"Persigo constelaciones cambiantes y mapas celestes que nunca se quedan quietos.",pay:185,risk:"Tranquilo"},
+ anomaly_mapper:{name:"Cartógrafo de anomalías",emoji:"🧭",category:"public",description:"Exploro mapas imposibles, portales caprichosos y señales que aparecen con confeti.",pay:285,risk:"Caótico"},
+ relic_restorer:{name:"Restaurador de reliquias",emoji:"🪑",category:"crafts",description:"Restauro objetos antiguos que esconden notas, secretos y etiquetas misteriosas.",pay:225,risk:"Movido"},
+ storm_listener:{name:"Oyente de tormentas",emoji:"📞",category:"public",description:"Escucho reportes meteorológicos extraños y traduzco el humor cambiante del cielo.",pay:315,risk:"Movido"}
 };
 const JOB_CATEGORY_ALIASES={hogar:"home",naturaleza:"home",oficios:"crafts",artesania:"crafts","artesanía":"crafts",servicios:"service",cultura:"service",comercio:"logistics",entregas:"logistics",logistica:"logistics","logística":"logistics",exploracion:"public","exploración":"public",astral:"public"};
 function normalizeJobCategory(value){const key=String(value||"").trim().toLowerCase();return JOB_CATEGORY_ALIASES[key]||key;}
@@ -469,27 +469,108 @@ function start(g,uid,type,title,description,pool,challenge=null){const prepared=
 function sessionEmbed(s){if(s.mode==="word"){const blanks=Array.from(s.word||"").map((letter,index)=>index<(s.letterProgress||0)?letter:"＿").join(" ");return embed(s.title,s.description+"\n\n🔤 **Forma la palabra:** "+blanks+"\nPulsa las letras en el orden correcto.\n**Progreso:** "+(s.letterProgress||0)+"/"+s.word.length+" · **Intentos:** "+s.lives+(s.notice?"\n\n"+s.notice:""));}if(s.mode==="sequence"){const preview=s.phase==="memorize"?"\n\n👀 **Memoriza esta secuencia:**\n"+s.sequence.map(x=>x.label).join(" → ")+"\nPulsa «Ya la memoricé» cuando estés listo.":"\n\n🧠 **Repite la secuencia sin verla.**\n**Paso:** "+(s.step+1)+"/"+s.sequence.length+" · **Intentos:** "+s.lives+(s.notice?"\n"+s.notice:"");return embed(s.title,s.description+preview);}if(s.challenge){const q=s.challenge[s.step];return embed(s.title,s.description+"\n\n**"+q.question+"**\n"+q.options.map((v,k)=>String.fromCharCode(65+k)+") "+v).join("\n")+"\n\n**Pregunta "+(s.step+1)+"/"+s.challenge.length+"** · Aciertos: "+s.score+" · Intentos: "+s.lives);}return embed(s.title,s.description+"\n\n**Memorizá la secuencia:** "+s.sequence.map(x=>String(x).toUpperCase()).join(" → ")+"\n**Paso "+(s.step+1)+"/3** · Aciertos: "+s.score+" · Intentos: "+s.lives+"\nRepetí la secuencia con los botones.");}
 function challengeRows(uid,s){let controls;if(s.mode==="word")controls=row(uid,"letter",s.letterOptions.map((letter,index)=>[String(index),"🔤 "+letter]));else if(s.mode==="sequence"&&s.phase==="memorize")controls=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ:"+uid+":sequence:start").setLabel("👀 Ya la memoricé").setStyle(ButtonStyle.Success));else if(s.mode==="sequence")controls=row(uid,"sequence",s.sequenceOptions.map(option=>[option.value,option.label]));else{const q=s.challenge?.[s.step];controls=q?row(uid,"step",q.options.map((v,k)=>[String.fromCharCode(97+k),"🔹 "+v.slice(0,76)])):row(uid,"step",[["a","🔵 Azul"],["b","🟣 Violeta"]]);}return s.type==="work"?[controls,economyCloseRow(uid)]:[controls];}
 const jobChallenges={
- maid:[{question:"Terminas la limpieza de una sala. ¿Qué haces antes de darla por lista?",options:["Revisas que el área esté ordenada y señalizas si el suelo sigue húmedo","Guardas los productos sin cerrar sus envases","Dejas el equipo en medio del paso"],correct:0},{question:"Un producto de limpieza no tiene etiqueta legible.",options:["No lo utilizas y consultas el procedimiento del lugar","Lo mezclas con otro producto","Lo identificas por el olor"],correct:0},{question:"Encuentras un objeto olvidado.",options:["Lo entregas al responsable según el protocolo","Lo guardas para ti","Lo dejas en cualquier sitio"],correct:0}],
- gardener:[{question:"Una planta presenta hojas marchitas.",options:["Compruebas sus necesidades de agua y luz","Aumentas el riego sin revisar","La trasplantas de inmediato"],correct:0},{question:"Terminas de usar una zona de jardinería.",options:["Guardas las herramientas y dejas libre el paso","Dejas las herramientas en el suelo","Bloqueas el acceso sin avisar"],correct:0},{question:"Un cliente pregunta por una planta.",options:["Le explicas sus cuidados básicos según la ficha","Inventas una recomendación","Le entregas otra especie"],correct:0}],
- blacksmith:[{question:"Antes de comenzar una tarea en el taller.",options:["Revisas el equipo de protección y el estado del área","Retiras las protecciones para trabajar más rápido","Ignoras las señales del taller"],correct:0},{question:"Una pieza terminada presenta una imperfección.",options:["La apartas para revisión antes de entregarla","La ocultas con pintura","La envías sin informar"],correct:0},{question:"El área de trabajo queda desordenada.",options:["Organizas el puesto y sigues el procedimiento de cierre","Dejas restos en el suelo","Apilas piezas en una salida"],correct:0}],
- tailor:[{question:"Recibes un encargo con medidas específicas.",options:["Verificas la ficha antes de cortar la tela","Calculas las medidas de memoria","Cambias el diseño sin consultar"],correct:0},{question:"La prenda no coincide con el pedido.",options:["Compruebas la ficha y corriges el encargo","La entregas igualmente","Cambias la etiqueta"],correct:0},{question:"La prenda está terminada.",options:["Revisas costuras y acabado","La entregas sin comprobar","La guardas con otro pedido"],correct:0}],
- baker:[{question:"Recibes una receta nueva.",options:["Compruebas ingredientes, cantidades y alérgenos indicados","Improvisas cantidades","Omites la ficha"],correct:0},{question:"Un producto sale del horno.",options:["Sigues el control de enfriado y manipulación del local","Lo colocas junto a productos crudos","Lo empaquetas sin revisar"],correct:0},{question:"Hay un pedido con una alergia declarada.",options:["Verificas la información y sigues el protocolo de prevención de contaminación cruzada","Usas los mismos utensilios sin comprobar","Ignoras la nota"],correct:0}],
- courier:[{question:"La dirección de entrega está incompleta.",options:["Contactas con el centro de distribución para verificarla","Dejas el paquete al azar","Publicas los datos del destinatario"],correct:0},{question:"Una vía está cerrada.",options:["Consultas una ruta alternativa permitida","Ignoras las señales","Intentas atravesar el cierre"],correct:0},{question:"Entregas un paquete.",options:["Registras la entrega según el procedimiento","Lo marcas como entregado antes de llegar","Lo dejas sin confirmar"],correct:0}],
- barista:[{question:"Recibes un pedido con una modificación.",options:["Repites el pedido y verificas la comanda","Preparas la bebida habitual","Ignoras la modificación"],correct:0},{question:"Termina la hora punta.",options:["Limpias la barra y repones los suministros","Dejas los utensilios sucios","Cierras sin revisar"],correct:0},{question:"Un cliente informa de una alergia.",options:["Compruebas ingredientes y protocolo del establecimiento","Aseguras que no hay problema sin verificar","Cambias el pedido sin avisar"],correct:0}],
- librarian:[{question:"Devuelven un libro.",options:["Actualizas el préstamo y lo ubicas en su sección","Lo dejas en cualquier estante","Lo marcas como perdido"],correct:0},{question:"Una persona busca un libro por autor.",options:["Consultas el catálogo y la orientas","Le señalas cualquier estante","Le dices que vuelva"],correct:0},{question:"Hay libros fuera de lugar.",options:["Los ordenas según el sistema de clasificación","Los apilas sin revisar","Los retiras del catálogo"],correct:0}],
- florist:[{question:"Preparas un ramo para una celebración.",options:["Seleccionas flores frescas según el encargo","Usas flores marchitas","Entregas el ramo sin identificar"],correct:0},{question:"Un cliente pide flores de temporada.",options:["Compruebas disponibilidad y conservación","Eliges cualquier planta","Le das hojas sueltas"],correct:0},{question:"Hay pedidos listos para recoger.",options:["Etiquetas cada ramo con su destinatario","Los intercambias","Los dejas sin identificar"],correct:0}],
- plumber:[{question:"Un cliente informa de una fuga.",options:["Aseguras el área y solicitas la revisión correspondiente","Ignoras el aviso","Ocultas la humedad"],correct:0},{question:"La reparación requiere una intervención fuera de tu autorización.",options:["Detienes la tarea y contactas a personal cualificado","Improvisas una solución","Continúas sin informar"],correct:0},{question:"Termina el mantenimiento.",options:["Compruebas el registro y dejas el área señalizada si hace falta","Te marchas sin informar","Dejas herramientas en el paso"],correct:0}],
- electrician:[{question:"Antes de una inspección eléctrica.",options:["Sigues el protocolo del centro y verificas que el trabajo esté autorizado","Manipulas el equipo sin autorización","Ignoras las señales"],correct:0},{question:"Detectas un cable o equipo deteriorado.",options:["Aíslas el área según el procedimiento y avisas a personal responsable","Lo tocas para comprobarlo","Lo cubres sin reportarlo"],correct:0},{question:"Te piden una tarea para la que no tienes autorización.",options:["No intervienes y solicitas a un profesional autorizado","La realizas de todos modos","Pides a un compañero que la oculte"],correct:0}],
- mechanic:[{question:"Un vehículo ingresa al taller.",options:["Registras el motivo y realizas la inspección inicial prevista","Cambias piezas sin diagnóstico","Lo entregas sin revisar"],correct:0},{question:"Una pieza no corresponde al modelo.",options:["Verificas la referencia antes de instalarla","La fuerzas para que encaje","La guardas como si fuera correcta"],correct:0},{question:"Finaliza el servicio.",options:["Documentas la revisión y comunicas los pendientes","Borras el registro","Entregas el vehículo sin informar"],correct:0}],
- nurse_assistant:[{question:"Un paciente necesita orientación.",options:["Lo escuchas y avisas al profesional responsable cuando corresponde","Das indicaciones clínicas por tu cuenta","Ignoras la solicitud"],correct:0},{question:"Debes trasladar información del turno.",options:["Comunicas datos relevantes por el canal autorizado y proteges su privacidad","Compartes información en un chat público","Omites cambios importantes"],correct:0},{question:"El material de apoyo está desorganizado.",options:["Lo ordenas según el protocolo del centro","Mezclas material limpio y usado","Lo dejas en una zona de paso"],correct:0}],
- firefighter:[{question:"En una práctica de prevención, detectas una salida bloqueada.",options:["Informas y solicitas despejarla siguiendo el plan del lugar","La ignoras","La usas para almacenar equipo"],correct:0},{question:"Durante un ejercicio, recibes una instrucción que no entiendes.",options:["Solicitas aclaración al responsable antes de actuar","Improvisas","Te separas del equipo"],correct:0},{question:"Termina el entrenamiento.",options:["Se realiza el recuento y la revisión del equipo por personal responsable","Se abandona el área sin avisar","Se omiten los reportes"],correct:0}],
- security_guard:[{question:"Una persona intenta acceder a una zona restringida.",options:["Verificas la autorización y sigues el protocolo de acceso","La dejas pasar sin comprobar","Publicas sus datos"],correct:0},{question:"Detectas una incidencia en una ronda.",options:["La registras y avisas por el canal establecido","La ignoras","Alteras el registro"],correct:0},{question:"Un visitante solicita información privada.",options:["Proteges la información y lo diriges al personal autorizado","Compartes datos de otras personas","Le muestras registros"],correct:0}],
- construction_worker:[{question:"Antes de comenzar una jornada en obra.",options:["Revisas la señalización y las indicaciones de seguridad del equipo","Entras a una zona restringida","Ignoras la charla de seguridad"],correct:0},{question:"Un área está señalizada como restringida.",options:["Respetas el cierre y consultas al responsable","Entras para ahorrar tiempo","Retiras la señal"],correct:0},{question:"Encuentras materiales en una zona de paso.",options:["Informas y ayudas a mantener libre la circulación según el plan de obra","Los dejas allí","Bloqueas otra salida"],correct:0}],
- observatory:[{question:"La instalación presenta una incidencia.",options:["La registras y la comunicas al responsable","La ignoras","Modificas el registro"],correct:0},{question:"Una zona está cerrada por mantenimiento.",options:["Respetas la señalización","Entras para mirar","Retiras el aviso"],correct:0},{question:"Finaliza la inspección.",options:["Documentas los resultados","Borras las notas","Te marchas sin informar"],correct:0}],
- anomaly_mapper:[{question:"Encuentras una zona con señalización de riesgo.",options:["La documentas y avisas al responsable","La atraviesas sin autorización","Retiras la señal"],correct:0},{question:"El plano no coincide con el lugar.",options:["Registras la discrepancia y solicitas revisión","Cambias el plano sin verificar","Ignoras el dato"],correct:0},{question:"Termina la inspección.",options:["Entregas el informe al equipo","Publicas datos privados","Omites los hallazgos"],correct:0}],
- relic_restorer:[{question:"Un objeto presenta daños.",options:["Documentas su estado antes de intervenir","Lo limpias con cualquier producto","Ocultas el daño"],correct:0},{question:"No conoces el material de una pieza.",options:["Solicitas identificación antes de elegir un tratamiento","Pruebas químicos al azar","La descartas"],correct:0},{question:"Termina la restauración.",options:["Registras los materiales y cambios realizados","No dejas constancia","Cambias la etiqueta"],correct:0}],
- storm_listener:[{question:"Recibes un aviso de emergencia.",options:["Registras los datos y sigues el protocolo de comunicación","Difundes rumores","Ignoras el aviso"],correct:0},{question:"Hay varias llamadas pendientes.",options:["Priorizas según el protocolo y mantienes la calma","Cuelgas sin registrar","Compartes datos personales"],correct:0},{question:"Finaliza el turno.",options:["Entregas el registro al siguiente operador","Borras los avisos","Te marchas sin relevo"],correct:0}]
+ maid:[
+  {question:"El patrón pide limpiar una mesa que ya brilla. ¿Qué pienso?",options:["Otra vuelta… por los Bolts.","La mesa se limpia sola.","Declaro vacaciones a la mopa."],correct:0},
+  {question:"El gato se sienta sobre la ropa doblada. ¿Qué hago?",options:["Le preparo otra manta.","Lo nombro supervisor.","Le cobro alquiler."],correct:0},
+  {question:"Quiero una propina extra del patrón. ¿Qué hago?",options:["Me inclino tiernamente y agradezco.","Pongo cara de tragedia.","Persigo al patrón con la mopa."],correct:0,tip:true}
+ ],
+ gardener:[
+  {question:"Una flor se niega a abrir justo hoy. ¿Qué hago?",options:["Le pongo música suave.","La regaño bajito.","Le cambio el nombre."],correct:0},
+  {question:"Un caracol se llevó mi etiqueta. ¿Qué hago?",options:["Lo sigo y recupero la etiqueta.","Le doy las herramientas.","Me hago el que no vio nada."],correct:0},
+  {question:"Quiero una propina del cliente. ¿Qué hago?",options:["Le explico cómo cuidar su planta.","Le vendo el caracol.","Le pido que me riegue a mí."],correct:0,tip:true}
+ ],
+ plumber:[
+  {question:"El grifo gotea justo al ritmo de una canción. ¿Qué hago?",options:["Aviso y reviso el encargo.","Le pongo nombre artístico.","Me uno al concierto."],correct:0},
+  {question:"El cliente dice que la tubería hace ruidos raros.",options:["Registro el aviso y consulto al equipo.","Le respondo con otro ruido.","Finjo que no escuché."],correct:0},
+  {question:"Quiero que valoren mi turno con una propina.",options:["Dejo todo ordenado y explico el trabajo.","Me llevo la llave inglesa.","Pido aplausos obligatorios."],correct:0,tip:true}
+ ],
+ blacksmith:[
+  {question:"Un gnomo pide una espada a su medida. ¿Qué hago?",options:["Adapto el encargo a su tamaño.","Le ofrezco una cuchara.","Le digo que crezca."],correct:0},
+  {question:"El cliente cambia el diseño por tercera vez.",options:["Respiro y confirmo el nuevo pedido.","Cambio todo a escondidas.","Me escondo tras el yunque."],correct:0},
+  {question:"Quiero una propina por mi pieza. ¿Qué hago?",options:["La entrego pulida y agradezco.","Le cuento mi drama con el carbón.","Le cobro por mirarla."],correct:0,tip:true}
+ ],
+ tailor:[
+  {question:"El maniquí aparece con una bufanda nueva. ¿Qué hago?",options:["Reviso si forma parte del encargo.","Le pregunto dónde la compró.","Lo contrato como modelo."],correct:0},
+  {question:"El cliente cambia el color al final.",options:["Confirmo el cambio antes de seguir.","Uso el color que me gusta.","Cierro el taller."],correct:0},
+  {question:"Quiero una propina por el arreglo. ¿Qué hago?",options:["Muestro el detalle y agradezco.","Digo que la aguja fue difícil.","Me llevo los botones."],correct:0,tip:true}
+ ],
+ electrician:[
+  {question:"Un foco parpadea al ritmo de la música. ¿Qué hago?",options:["Aviso y espero la revisión autorizada.","Organizo un baile.","Lo declaro artista."],correct:0},
+  {question:"Me piden improvisar una tarea sin autorización.",options:["Pido que la revise el personal responsable.","Digo que sí a todo.","Hago como que no oí."],correct:0},
+  {question:"Quiero una propina por mi atención. ¿Qué hago?",options:["Explico el resultado con amabilidad.","Prometo luces de colores gratis.","Me quedo con el interruptor."],correct:0,tip:true}
+ ],
+ mechanic:[
+  {question:"Un coche toca la bocina cada vez que lo miras.",options:["Anoto el detalle y reviso el pedido.","Le devuelvo el saludo.","Le pongo una multa imaginaria."],correct:0},
+  {question:"El cliente no recuerda qué ruido escuchó.",options:["Le pido que lo describa con calma.","Adivino por su cara.","Cambio una pieza al azar."],correct:0},
+  {question:"Quiero una propina por mi turno. ¿Qué hago?",options:["Entrego todo ordenado y explico la revisión.","Le cuento un chiste larguísimo.","Le cobro por la bocina."],correct:0,tip:true}
+ ],
+ baker:[
+  {question:"La masa quedó con forma de nube. ¿Qué hago?",options:["La convierto en el pan especial del día.","La acuso de escaparse.","La guardo en un cajón."],correct:0},
+  {question:"Un pedido trae una nota con muchas estrellas.",options:["Confirmo el diseño antes de decorarlo.","Pongo estrellas por todas partes.","Ignoro la nota."],correct:0},
+  {question:"Quiero una propina por el pedido. ¿Qué hago?",options:["Cuido la presentación y doy las gracias.","Me guardo la cereza.","Pido que puntúen mi peinado."],correct:0,tip:true}
+ ],
+ barista:[
+  {question:"Alguien pide un café con espuma de estrella.",options:["Intento dibujar una estrella.","Le sirvo una nube sin avisar.","Le entrego una cuchara."],correct:0},
+  {question:"La fila crece y alguien cambia su pedido.",options:["Respiro y confirmo la comanda.","Adivino lo que quería.","Me escondo tras la cafetera."],correct:0},
+  {question:"Quiero una propina extra. ¿Qué hago?",options:["Hago una figura bonita y agradezco.","Le pongo espuma hasta la tapa.","Le cobro por sonreír."],correct:0,tip:true}
+ ],
+ librarian:[
+  {question:"Un libro vuelve con una nota misteriosa.",options:["La entrego en el mostrador.","La uso de marcapáginas.","La escondo en otro libro."],correct:0},
+  {question:"Alguien busca un libro que describe como azul y mágico.",options:["Busco pistas en el catálogo.","Le señalo cualquier estante.","Le digo que lo imagine."],correct:0},
+  {question:"Quiero una propina por ayudar a un lector.",options:["Le recomiendo algo que encaje con sus gustos.","Le escondo el libro favorito.","Le cobro por cada página."],correct:0,tip:true}
+ ],
+ nurse_assistant:[
+  {question:"El carrito de material chirría en cada curva.",options:["Aviso y lo organizo con el equipo.","Le pongo un cascabel.","Lo dejo en medio del pasillo."],correct:0},
+  {question:"Una persona pide consejo médico.",options:["La acompaño y aviso al profesional.","Improviso una respuesta clínica.","Cambio de tema."],correct:0},
+  {question:"Una familia agradece tu ayuda y ofrece dinero.",options:["Agradezco y sigo las normas del centro.","Acepto sin consultar.","Lo escondo en el carrito."],correct:0,tip:false}
+ ],
+ courier:[
+  {question:"El GPS te manda a una fuente en medio del parque.",options:["Verifico la dirección del paquete.","Dejo el paquete a un pato.","Sigo al primer ciclista."],correct:0},
+  {question:"Un perro amistoso quiere inspeccionar la caja.",options:["Confirmo la entrega con cuidado.","Le pido que firme.","Lo nombro repartidor."],correct:0},
+  {question:"Quiero una propina por mi entrega. ¿Qué hago?",options:["Aviso al llegar y entrego con amabilidad.","Dejo el paquete en cualquier puerta.","Pido una propina por adelantado."],correct:0,tip:true}
+ ],
+ florist:[
+  {question:"Una flor se cae justo al terminar el ramo.",options:["La acomodo y reviso el conjunto.","La nombro flor independiente.","La escondo bajo la cinta."],correct:0},
+  {question:"El cliente cambia el color del ramo.",options:["Confirmo el nuevo diseño.","Me quedo con el ramo.","Elijo por sorteo."],correct:0},
+  {question:"Quiero una propina por el ramo. ¿Qué hago?",options:["Añado una tarjeta cuidada y agradezco.","Le digo que las flores se ofenden.","Me llevo el jarrón."],correct:0,tip:true}
+ ],
+ firefighter:[
+  {question:"En el simulacro, la alarma suena como una canción.",options:["Confirmo la señal con el equipo.","Empiezo a bailar.","La desconecto por molesta."],correct:0},
+  {question:"El ejercicio cambia de plan a mitad del turno.",options:["Escucho la nueva indicación.","Sigo mi propio guion.","Me voy por café."],correct:0},
+  {question:"El equipo recibe un agradecimiento.",options:["Lo comparto con todo el equipo.","Me atribuyo todo el mérito.","Pido dinero por cada aplauso."],correct:0,tip:false}
+ ],
+ security_guard:[
+  {question:"Un maniquí aparece sentado en la entrada.",options:["Compruebo la situación antes de reportar.","Le pido su identificación.","Lo invito a la cafetería."],correct:0},
+  {question:"La máquina expendedora hace un ruido sospechoso.",options:["Aviso y sigo la ronda.","La interrogo.","Le doy mi tarjeta."],correct:0},
+  {question:"Alguien ofrece dinero para saltarse el registro.",options:["Rechazo la oferta y sigo las reglas.","Acepto y miro a otro lado.","Le pido que vuelva mañana."],correct:0,tip:false}
+ ],
+ construction_worker:[
+  {question:"El plano parece un laberinto. ¿Qué haces?",options:["Pido revisar la leyenda con el equipo.","Giro el plano al azar.","Lo uso de mantel."],correct:0},
+  {question:"Una pieza del proyecto parece de otro color.",options:["Confirmo el material antes de usarlo.","La pinto sin consultar.","La guardo en el bolsillo."],correct:0},
+  {question:"Quiero una propina por mi ayuda. ¿Qué hago?",options:["Dejo el área ordenada y agradezco.","Pongo mi nombre en cada ladrillo.","Pido pago por mirar el plano."],correct:0,tip:true}
+ ],
+ observatory:[
+  {question:"Dos estrellas parecen haberse cambiado de sitio.",options:["Compruebo el mapa celeste.","Les mando una queja.","Cambio el nombre de ambas."],correct:0},
+  {question:"El telescopio muestra una nube con forma de conejo.",options:["Registro el hallazgo y lo comparto.","La declaro planeta.","Cierro el observatorio."],correct:0},
+  {question:"Quiero reconocimiento por mi descubrimiento.",options:["Comparto el hallazgo y agradezco al equipo.","Me invento tres estrellas más.","Me quedo con el telescopio."],correct:0,tip:true}
+ ],
+ anomaly_mapper:[
+  {question:"Un portal deja caer confeti sobre el mapa.",options:["Marco la zona y aviso al equipo.","Me pongo a bailar.","Dibujo una salida falsa."],correct:0},
+  {question:"Las flechas del mapa cambian de dirección.",options:["Comparo las pistas antes de elegir.","Sigo la más brillante sin mirar.","Doy vuelta al mapa."],correct:0},
+  {question:"Quiero una recompensa extra por el mapa.",options:["Entrego el informe claro y agradezco.","Oculto una ruta.","Le cobro al portal."],correct:0,tip:true}
+ ],
+ relic_restorer:[
+  {question:"Una estatua antigua parece tener cosquillas.",options:["Documento el detalle y aviso al equipo.","Le hago cosquillas también.","La tapo con una sábana."],correct:0},
+  {question:"Encuentras una etiqueta con una fecha imposible.",options:["La comparo con el catálogo.","La cambio por la fecha de hoy.","La tiro."],correct:0},
+  {question:"Quiero una propina por mi restauración.",options:["Muestro el resultado y agradezco.","Le cuento que la brocha es famosa.","Me llevo la placa."],correct:0,tip:true}
+ ],
+ storm_listener:[
+  {question:"El reporte anuncia lluvia de estrellas… y palomitas.",options:["Confirmo el dato antes de registrarlo.","Pido mantequilla.","Abro un paraguas de palomitas."],correct:0},
+  {question:"Tres señales llegan al mismo tiempo.",options:["Las ordeno y aviso al equipo.","Elijo una al azar.","Apago el panel."],correct:0},
+  {question:"Quiero reconocimiento por mi turno.",options:["Entrego el reporte claro y doy las gracias.","Añado truenos inventados.","Me quedo con el radar."],correct:0,tip:true}
+ ]
 };
+
 const miningZones={surface:{label:"Mina superficial",pool:["copper_ore","crystal_shard","silver_ore"]},cavern:{label:"Mina de plata",pool:["silver_ore","gold_ore","crystal_shard"]},core:{label:"Galería profunda",pool:["gold_ore","ancient_gem","moonstone","crystal_shard"]}};
 const miningChallenges=[{question:"La galería se divide en vetas señaladas por minerales.",options:["Sigues la marca del mineral del mapa","Eliges una veta sin revisar","Abandonas la galería"],correct:0},{question:"Encuentras fragmentos de distintos colores.",options:["Clasificas cada mineral por su símbolo","Mezclas todos los fragmentos","Los dejas en el suelo"],correct:0},{question:"Una veta antigua revela un sello luminoso.",options:["Resuelves el patrón rúnico","Ignoras las runas","Reclamas al azar"],correct:0}];
 const miningBossChallenges=[{question:"El gólem de cristal protege la cámara.",options:["Resuelves el patrón de runas","Eliges símbolos al azar","Abandonas la cámara"],correct:0},{question:"Tres cristales se iluminan en orden.",options:["Repites el orden del mural","Pulsas todos a la vez","Ignoras la secuencia"],correct:0},{question:"El sello del guardián comienza a brillar.",options:["Seleccionas el símbolo de la pista","Cambias todos los símbolos","Te marchas"],correct:0}];
@@ -574,12 +655,11 @@ function startWorkSession(g,uid,u){
  const jobId=String(u.job?.id||""),job=JOB_CATALOG[jobId];
  if(!job)return null;
  const pools={maid:["sealed_letter","blue_flower","honey_bread"],blacksmith:["iron_ingot","silver_ore"],baker:["honey_bread","sealed_letter"],gardener:["blue_flower","forest_herb"],courier:["sealed_letter","parcel"],barista:["honey_bread","river_fish"],librarian:["sealed_letter","starlight_relic"],tailor:["parcel","blue_flower"],florist:["blue_flower","forest_herb"],plumber:["iron_ingot","copper_ore"],electrician:["iron_ingot","crystal_shard"],mechanic:["iron_ingot","silver_ore"],nurse_assistant:["sealed_letter","honey_bread"],firefighter:["iron_ingot","sealed_letter"],security_guard:["sealed_letter","parcel"],construction_worker:["iron_ingot","copper_ore"],observatory:["moonstone","starlight_shard","sealed_letter"],anomaly_mapper:["ancient_gem","moonstone","rune_fragment"],relic_restorer:["ancient_gem","starlight_relic","crystal_shard"],storm_listener:["starlight_shard","moonstone","star_whale"]};
- const s=start(g,uid,"work","🧰 Turno · "+job.emoji+" "+job.name,"Completa una tarea propia de tu puesto. Puedes formar una palabra, memorizar una secuencia de trabajo o resolver una situación laboral.",pools[jobId]||pools.maid,jobChallenges[jobId]||jobChallenges.maid);
+ const intro="Otra jornada… no viniste por amor al uniforme, viniste por los Bolts. Resuelve tres situaciones cortas desde tu lado del trabajo. Elige A, B o C; una de ellas puede darte una propina extra.";
+ const s=start(g,uid,"work","Tu turno · "+job.emoji+" "+job.name,intro,pools[jobId]||pools.maid,jobChallenges[jobId]||jobChallenges.maid);
  s.jobId=jobId;
- const mode=Math.random();
- if(mode<.34){const words=WORK_WORDS_BY_JOB[jobId]||WORK_WORDS_BY_JOB.maid;s.mode="word";s.challenge=null;s.word=words[Math.floor(Math.random()*words.length)];s.letterProgress=0;s.letterOptions=[...s.word].sort(()=>Math.random()-.5);s.notice="";}
- else if(mode<.67){const options=WORK_SEQUENCE_OPTIONS_BY_JOB[jobId]||WORK_SEQUENCE_OPTIONS_BY_CATEGORY[job.category]||WORK_SEQUENCE_OPTIONS_BY_CATEGORY.home;s.mode="sequence";s.challenge=null;s.phase="memorize";s.step=0;s.score=0;s.sequence=Array.from({length:5},()=>options[Math.floor(Math.random()*options.length)]);s.sequenceOptions=options;s.notice="";}
- else{s.mode="quiz";}
+ s.mode="quiz";
+ s.tipEarned=false;
  return s;
 }
 function reward(u,id){const c=rollCondition(u);add(u,id,c);return items[id].emoji+" **"+items[id].name+conditionName(c)+"**";}
