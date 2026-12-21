@@ -52,6 +52,7 @@ assert.ok(botProfile.includes("guild.members.editMe(options)") && botProfile.inc
 assert.ok(botProfile.includes("molly_dash_open_bot_profile") && botProfile.includes("molly_botprofile:save:"), "Discord dashboard buttons and the profile modal must route to the feature handler.");
 assert.ok(index.includes("handleBotProfileSlash") && index.includes("handleBotProfileInteraction"), "Both Slash commands and Discord dashboard interactions must reach the bot-profile handler.");
 assert.ok(socialSection.includes('"profile"') && socialSection.includes('"avatar"') && socialSection.includes('"social"'), "Profile, avatar and social must remain independent commands in their section JSON.");
+assert.ok(!socialSection.includes('"molly-customize"') && !socialFeatures.includes('.setName("molly-customize")') && socialFeatures.includes('.setName("bixie-customize")'), "The old Molly customization command must be replaced with the Bixie name.");
 assert.ok(community.includes("...socialSlashCommands") && socialSection.includes('"bixie-customize"') && !socialSection.includes('"molly-customize"'), "Social slash commands must be registered with the Bixie customization name.");
 assert.ok(community.includes('from "./commands/registry.js"'), "Dashboard routing must use the JSON command registry.");
 assert.ok(avatar.includes('.setName("avatar")') && avatar.includes("displayAvatarURL"), "Avatar command must expose Discord profile imagery.");
