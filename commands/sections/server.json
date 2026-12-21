@@ -10,8 +10,7 @@
   ],
   "commands": {
     "dashboardRoutes": [
-      "server",
-      "dashboard"
+      "server"
     ],
     "standalone": [
       "server",
