@@ -2838,7 +2838,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       ["apply","/apply"],["giveaway","/giveaway"],["invites","/invites"],["alliances","/alliances"],["automessage","/automessage"],
       ["security","/security"],["security-config","/security-config"],["automod","/automod"],["verification","/verification"],
       ["mod","/mod"],["report","/report"],["purge","/purge"],["roles","/roles"],["interactionrole","/interactionrole"],
-      ["tag-role","/tag-role"],["rank","/rank"],["leaderboard","/leaderboard"],["rankup","/rankup"],["experience","/experience"],
+      ["tag-role","/tag-role"],["rank","/rank"],["leaderboard","/leaderboard"],["rankup","/rankup"],
       ["tickets","/tickets"],["embed","/embed"]
     ],
     commands2: [
