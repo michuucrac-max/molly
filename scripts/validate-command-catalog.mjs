@@ -16,7 +16,7 @@ for (const command of ["setwelcome","setbye","setboost"]) {
   assert.ok(DASHBOARD_ROUTED_COMMANDS.has(command), "Debe existir una ruta de dashboard para /" + command + ".");
   assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "Debe existir el comando independiente /" + command + ".");
 }
-for (const command of ["help","embed","roles","report","rankup","work","shop","avatar","setwelcome","setbye","setboost","community","giveaway","automessage","verification","security-config","tag-role","experience","tickets","server","bump-reminder","tools","prefix","autoreact","economy-dashboard","auction","house"]) {
+for (const command of ["help","embed","roles","report","rankup","work","shop","avatar","setwelcome","setbye","setboost","community","giveaway","automessage","verification","security-config","tag-role","experience","tickets","server","bump-reminder","botprofile","tools","prefix","autoreact","economy-dashboard","auction","house"]) {
   assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "Debe conservarse el comando directo " + command);
 }
 assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has("set") && !DASHBOARD_ROUTED_COMMANDS.has("set"), "El comando retirado /set no debe figurar en los catálogos activos.");
