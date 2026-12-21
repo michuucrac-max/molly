@@ -3118,7 +3118,10 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
         const editRow = new ActionRowBuilder().addComponents(
           new ButtonBuilder().setCustomId("molly_dash_edit_message:captcha_settings").setLabel("Editar tiempos e intentos").setStyle(ButtonStyle.Primary)
         );
-        return [...categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),styleRow,editRow];
+        const messagesRow = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId("molly_dash_edit_message:captcha_messages").setLabel("Editar embed y mensajes").setStyle(ButtonStyle.Secondary)
+        );
+        return [...categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),styleRow,editRow,messagesRow];
       }
       if (target === "verification_temp_role" || target === "verification_final_role" || target === "verification_remove_role") {
         const roleTarget = target === "verification_temp_role" ? "verification_temp" : target === "verification_final_role" ? "verification_final" : "verification_remove";
@@ -5639,6 +5642,18 @@ export async function handleDashboardInteraction(interaction) {
     }else if(target==="captcha_settings"){
       const current=config.verification?.[interaction.guild.id]||{};
       fields=[{key:"seconds",label:"vigencia",maxLength:4,prompt:"Escribe la vigencia del CAPTCHA en segundos (60 a 1800). Actual: "+(current.expiresSeconds||300)},{key:"attempts",label:"intentos",maxLength:2,prompt:"Escribe los intentos permitidos (1 a 10). Actual: "+(current.maxAttempts||5)},{key:"webWait",label:"espera web",maxLength:2,prompt:"Escribe la espera web en segundos (5 a 60). Actual: "+(current.webWaitSeconds||10)}];
+    }else if(target==="captcha_messages"){
+      const current=config.verification?.[interaction.guild.id]||{};
+      fields=[
+        {key:"panelTitle",label:"título del panel",maxLength:256,prompt:"Título del embed público de verificación. Actual: "+(current.verificationPanelTitle||"🔐 Verificación de Molly")},
+        {key:"panelDescription",label:"descripción del panel",maxLength:1800,prompt:"Descripción del embed público. Escribe limpiar para restaurar la descripción predeterminada del método CAPTCHA."},
+        {key:"panelColor",label:"color del panel",maxLength:7,prompt:"Color hexadecimal de seis caracteres (por ejemplo E8A8D8). Actual: "+(current.verificationPanelColor||"E8A8D8")},
+        {key:"wrongMessage",label:"respuesta incorrecta",maxLength:1800,prompt:"Mensaje cuando el miembro responde incorrectamente. Placeholders: {mention}, {username}, {attempts}, {server}."},
+        {key:"exhaustedMessage",label:"intentos agotados",maxLength:1800,prompt:"Mensaje cuando se agotan los intentos. Placeholders: {mention}, {username}, {server}."},
+        {key:"expiredMessage",label:"desafío vencido",maxLength:1800,prompt:"Mensaje cuando el desafío vence. Placeholders: {mention}, {username}, {server}."},
+        {key:"successMessage",label:"verificación correcta",maxLength:1800,prompt:"Mensaje cuando la persona completa la verificación. Placeholders: {mention}, {username}, {server}."},
+        {key:"systemErrorMessage",label:"error de asignación",maxLength:1800,prompt:"Mensaje si la respuesta fue correcta pero Molly no pudo asignar los roles. Placeholders: {mention}, {username}, {server}."}
+      ];
     }else if(target==="rankup"){
       category="xp";const current=config.rankup?.[interaction.guild.id]||{};
       fields=[{key:"message",label:"mensaje",maxLength:1800,prompt:"Escribe el mensaje de rankup con placeholders."},{key:"title",label:"título",maxLength:256,prompt:"Escribe el título del embed (o «limpiar»)."},{key:"description",label:"descripción",maxLength:1900,prompt:"Escribe la descripción del embed (o «limpiar»)."}];
@@ -5658,8 +5673,23 @@ export async function handleDashboardInteraction(interaction) {
     else if(target==="trap_days"){const days=Number(values.days);if(!Number.isInteger(days)||days<0||days>7){await interaction.followUp({content:"Los días deben estar entre 0 y 7.",ephemeral:true}).catch(()=>{});return true;}guildSettings("security",guildId).banDeleteDays=days;}
     else if(target==="verification_duration"){const minutes=Number(values.minutes);if(!Number.isInteger(minutes)||minutes<1||minutes>43200){await interaction.followUp({content:"La duración debe estar entre 1 y 43200 minutos.",ephemeral:true}).catch(()=>{});return true;}config.verification||={};config.verification[guildId]||={enabled:false};config.verification[guildId].temporaryMinutes=minutes;}
     else if(target==="captcha_settings"){const seconds=Number(values.seconds),attempts=Number(values.attempts),webWait=Number(values.webWait);if(!Number.isInteger(seconds)||seconds<60||seconds>1800||!Number.isInteger(attempts)||attempts<1||attempts>10||!Number.isInteger(webWait)||webWait<5||webWait>60){await interaction.followUp({content:"La vigencia debe ser de 60 a 1800 segundos, los intentos de 1 a 10 y la espera web de 5 a 60 segundos.",ephemeral:true}).catch(()=>{});return true;}config.verification||={};config.verification[guildId]||={enabled:false};Object.assign(config.verification[guildId],{expiresSeconds:seconds,maxAttempts:attempts,webWaitSeconds:webWait});}
+    else if(target==="captcha_messages"){
+      const color=String(values.panelColor||"").trim().replace(/^#/,"");
+      if(color&&!/^[0-9a-f]{6}$/i.test(color)){await interaction.followUp({content:"El color del embed debe tener seis caracteres hexadecimales, por ejemplo E8A8D8.",ephemeral:true}).catch(()=>{});return true;}
+      config.verification||={};config.verification[guildId]||={enabled:false};
+      const current=config.verification[guildId];
+      const assign=(key,value)=>{const text=String(value||"").trim();if(text)current[key]=text;else delete current[key];};
+      assign("verificationPanelTitle",values.panelTitle);
+      assign("verificationPanelDescription",values.panelDescription);
+      assign("verificationPanelColor",color.toUpperCase());
+      assign("verificationWrongMessage",values.wrongMessage);
+      assign("verificationAttemptsExhaustedMessage",values.exhaustedMessage);
+      assign("verificationExpiredMessage",values.expiredMessage);
+      assign("verificationSuccessMessage",values.successMessage);
+      assign("verificationSystemErrorMessage",values.systemErrorMessage);
+    }
     else if(target==="rankup"){config.rankup||={};config.rankup[guildId]||={};Object.assign(config.rankup[guildId],{message:values.message.trim().slice(0,1800),embedTitle:values.title.trim().slice(0,256),embedDescription:values.description.trim().slice(0,3500)});}
-    saveConfig();await interaction.editReply({embeds:[dashboardEmbed(category,guildId)],components:dashboardRows(guildId,category,target)}).catch(()=>{});await interaction.followUp({content:"Configuración guardada correctamente.",ephemeral:true}).catch(()=>{});return true;
+    saveConfig();const returnTarget=target==="captcha_messages"?"captcha_settings":target;await interaction.editReply({embeds:[dashboardEmbed(category,guildId)],components:dashboardRows(guildId,category,returnTarget)}).catch(()=>{});await interaction.followUp({content:"Configuración guardada correctamente.",ephemeral:true}).catch(()=>{});return true;
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_event_private:")) {
     const event = interaction.customId.split(":")[1];
