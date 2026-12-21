@@ -362,11 +362,11 @@
   },
   "0.38.25": {
     "title": "Ventana de novedades: desplazamiento corregido",
-    "description": "• Se corrigió el aviso fijado «Mitty ahora es Molly»: ahora permanece dentro del área desplazable junto con las novedades.\n• Se eliminó el problema que sacaba el aviso del contenedor de scroll y podía dejar contenido fuera de la ventana.\n• La zona de novedades puede reducirse para adaptarse a la altura disponible y el botón «¡Entendido!» permanece visible."
+    "description": "• La ventana de novedades limita su altura y mantiene el contenido desplazable dentro del panel.\n• El índice de ayuda conserva su propio desplazamiento para navegar por las secciones sin mover toda la página."
   },
   "0.38.24": {
     "title": "Novedades desplazables e índice con barra propia",
-    "description": "• El aviso permanente «Mitty ahora es Molly» ahora está dentro del mismo panel desplazable que las novedades normales, así puedes recorrerlo junto con el resto del mensaje.\n• El índice de la página de ayuda ahora tiene su propia barra vertical para desplazarse por las secciones sin mover toda la página."
+    "description": "• La ventana de novedades limita su altura y mantiene el contenido desplazable dentro del panel.\n• El índice de ayuda conserva su propio desplazamiento para navegar por las secciones sin mover toda la página."
   },
   "0.38.23": {
     "title": "Navegación mejorada y novedades accesibles",
@@ -515,7 +515,7 @@
   },
   "0.38.22": {
     "title": "Molly: insignias, privacidad y una identidad permanente",
-    "description": "• Se agregaron insignias oficiales de Verificado, Desarrollador, Seguridad y Trabajador de Molly a las dos cuentas autorizadas.\n• Los perfiles y la sección del equipo ya no muestran identificadores de Discord.\n• Se aumentó la claridad y el volumen relativo de los sonidos de botones frente a la música ambiental.\n• Se mejoró el aviso de cookies y se publicaron la política de privacidad y cookies, con enlaces a los términos de servicio.\n• Se actualizó el README y se fijó en la ventana de novedades el anuncio permanente «Mitty ahora es Molly»."
+    "description": "• La ventana de novedades limita su altura y mantiene el contenido desplazable dentro del panel.\n• El índice de ayuda conserva su propio desplazamiento para navegar por las secciones sin mover toda la página."
   },
   "0.38.28": {
     "title": "Arranque sin publicaciones repetidas y perfiles multimedia",
@@ -1111,5 +1111,9 @@
   "0.44.26": {
     "title": "Empleos renovados: minijuegos breves y propinas",
     "description": "• Los turnos ahora usan tres situaciones cortas con opciones A/B/C, desde la perspectiva del trabajador.\n• Cada uno de los 16 empleos disponibles tiene preguntas propias, con humor y pequeñas situaciones del oficio; se conservan los cuatro IDs antiguos para compatibilidad.\n• Los planes especiales de propina añaden un 18 % del pago base cuando se responde correctamente y el puesto admite propinas.\n• Se mantienen los combos y se retiran las penalizaciones aleatorias por incidentes laborales.\n• El estado del empleo muestra las propinas acumuladas y se actualizan las guías."
+  },
+  "0.44.37": {
+    "title": "Bixie sin el aviso histórico",
+    "description": "• Se elimina el aviso permanente que explicaba el cambio de nombre de una etapa anterior.\n• La ventana de novedades deja de mostrar ese bloque fijado y presenta directamente las notas de cada versión.\n• Se actualizan los recursos de la web para evitar que el navegador reutilice el script anterior."
   }
 }
