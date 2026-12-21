@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "language": "es",
-  "description": "Catálogo modular de rutas del dashboard y comandos independientes de Molly.",
+  "description": "Catálogo modular de secciones del panel y comandos independientes de Bixie.",
   "sections": [
     {
       "id": "community",
