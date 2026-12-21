@@ -58,34 +58,26 @@ No hace falta memorizar un comando diferente para cada ajuste. Las funciones de 
 - `/botprofile edit`: cambia el apodo (`nickname`), la biografía (`bio`) o adjunta un avatar y/o banner (`avatar`, `banner`).
 - `/botprofile reset`: restaura el nombre, avatar y banner globales de Molly y elimina la biografía local de ese servidor. Requiere Gestionar servidor.
 
-**Comandos directos de administración y herramientas**
+**Comandos de administración por categoría**
 
-- `/dashboard`: abre el centro de configuración del servidor.
-- `/security`: abre directamente **Seguridad**, con CAPTCHA, Honeypot, AutoMod y el centro de protección.
-- `/roles setup`: abre directamente la sección Roles del dashboard.
-- `/roles add` y `/roles remove`: asignan o retiran roles de una persona o de los miembros que el moderador puede administrar. En `add`, selecciona el rol; en `remove`, selecciona hasta 25 roles. El campo de usuario es opcional: si se omite, la operación se aplica al grupo administrable, con un límite de 1.000 miembros por ejecución.
-- `/alliances`: abre el administrador de alianzas para configurar la recepción, publicación y revisión de comunidades aliadas.
-- `/interactionrole`: abre directamente Roles → Roles por reacción. Desde su menú puedes crear, consultar o retirar reglas.
-- `/apply`: abre el panel privado para crear, editar, publicar, revisar y eliminar formularios. Solo está disponible para responsables del servidor.
-- `/mod`: reúne las acciones de moderación, protección y consulta de expedientes; sus opciones requieren los permisos adecuados.
-- `/verification setup`, `/verification status` y `/verification disable`: accesos directos para activar, revisar o pausar CAPTCHA. La configuración avanzada y todos sus roles siguen disponibles en **Dashboard → Seguridad → CAPTCHA y verificación**.
-- `/automod`: abre directamente los controles centrales de AutoMod y protección automática dentro de Seguridad. Usa `/mod automod` para llegar al mismo panel desde las herramientas de moderación.
-- `/report`: permite que cualquier miembro envíe un reporte privado al equipo. El servidor debe tener configurado el canal de registros mediante `/mod modlog`; cada miembro tiene un intervalo mínimo de 60 segundos entre reportes.
+- `/dashboard`: abre el panel principal del servidor.
+- `/community panel`: abre Comunidad para bienvenida, despedida, boosts, cumpleaños, invitaciones, formularios y sorteos.
+- `/security`: abre Seguridad, con CAPTCHA, Honeypot, AutoMod y moderación.
+- `/roles panel`: abre Roles. `/roles add` y `/roles remove` siguen siendo acciones directas de asignación.
+- `/experience`: abre Experiencia y niveles. `/rankup enable`, `/rankup disable` y `/rankup status` controlan la obtención de XP.
+- `/tickets`: abre la categoría de tickets y soporte.
+- `/server`: abre la configuración de Molly Servers, bumps y perfil de Molly.
+- `/tools`: abre las herramientas del servidor: embeds, contadores, juego de conteo, autorreacciones, prefijo y utilidades.
+- `/economy`: abre los ajustes del mercado y la economía del servidor.
+- `/mod`: conserva las acciones de moderación y consulta de expedientes; sus opciones requieren los permisos adecuados.
+- `/report`: permite enviar un reporte privado al equipo.
 - `/purge` y `/purgeall`: limpian mensajes con los permisos y límites correspondientes.
-- `/giveaway start` y `/giveaway end`: crean un sorteo o finalizan uno activo directamente, sin tener que abrir el menú del dashboard.
-- `/counter create`, `/counter list`, `/counter label`, `/counter edit` y `/counter delete`: administran los canales de contadores del servidor.
-- `/counting configure` y `/counting status`: configuran o consultan el canal del juego de conteo.
-- `/embed`: abre el creador privado y la biblioteca de **plantillas guardadas explícitamente**. Solo se conserva un diseño cuando pulsas **Guardar plantilla**; puedes cargarlo, editarlo y guardar cambios. **Publicar embed** envía el contenido a Discord sin guardarlo y no podrás editar esa publicación desde Molly. **Eliminar plantilla** borra solo el diseño guardado, no el mensaje publicado.
-- `/placeholders`: consulta las variables que puedes utilizar en mensajes y embeds.
-- `/upload-file`: guarda un adjunto de Discord y devuelve su enlace público.
-- `/autoreact`: administra reglas de autorreacción.
-- `/voice`: conecta o desconecta a Molly del canal de voz.
-- `/rankup`: activa, pausa o consulta el sistema de experiencia del servidor.
-- `/register` y `/bump`: registran la comunidad o aumentan su visibilidad en Molly Servers; son acciones distintas.
-- `/bump-reminder`: consulta cuándo corresponde el siguiente recordatorio.
-- `/community panel`: abre la configuración comunitaria, incluidas las invitaciones.
-- `/invites status`: consulta el total acumulado y los invitadores con más entradas.
+- `/giveaway start` y `/giveaway end`: crean un sorteo o finalizan uno activo.
+- `/embed`, `/placeholders`, `/upload-file` y `/voice`: conservan sus funciones específicas.
+- `/register`, `/bump` y `/bump-reminder`: gestionan el directorio y los recordatorios de Molly Servers.
+- `/invites status`: consulta el seguimiento de invitaciones.
 - `/community test`: publica una prueba de un evento comunitario.
+- `/birthday set`, `/birthday show` y `/birthday remove` son opciones personales; `/birthday panel` administra la configuración del servidor.
 
 Los identificadores de comandos y subcomandos están en inglés. Las descripciones, los paneles y las respuestas visibles de Molly se muestran en español.
 
@@ -110,22 +102,22 @@ Al omitir la persona, Molly aplica el cambio a los miembros que el responsable p
 
 ## Seguridad y moderación
 
-La sección **Seguridad** contiene las medidas de protección del servidor:
+La sección **Seguridad**, disponible mediante `/security`, contiene las medidas de protección del servidor:
 
 - **CAPTCHA y verificación:** método de desafío, canal, vigencia, intentos, rol verificado, rol temporal, rol definitivo, rol que se retira al verificar y publicación del panel. El editor también permite personalizar el título, descripción y color del embed público, además de los mensajes de respuesta incorrecta, intentos agotados, desafío vencido, éxito y error al asignar roles. Los campos vacíos conservan los textos predeterminados. Placeholders disponibles: `{mention}`, `{username}`, `{attempts}` y `{server}`.
 - **Honeypot:** canal trampa, canal del aviso, acción aplicada y cantidad de historial que se elimina cuando corresponde.
 - **AutoMod:** consulta y registro de acciones de protección automática, incluidas las reglas nativas configuradas en Discord.
-- **Centro de seguridad y moderación:** acciones manuales, protección automática, controles anti-raid, filtros y expedientes. También puedes abrir la sección con `/security`, configurar filtros con `/automod` y administrar sanciones con `/mod`.
+- **Centro de seguridad y moderación:** acciones manuales, protección automática, controles anti-raid, filtros y expedientes. Todo se administra desde el mismo panel `/security`; `/mod` conserva las acciones concretas de moderación.
 
-En Discord, entra en `/dashboard` → Seguridad → CAPTCHA y verificación → **Editar embed y mensajes**. En la web, los mismos campos están en `/dashboard` → Seguridad → Verificación CAPTCHA. Los roles de CAPTCHA permanecen dentro del propio módulo de Seguridad; no se muestran en la sección Roles. Las respuestas de configuración son privadas y cada acción respeta los permisos y la jerarquía del servidor. Molly no puede moderar miembros ni administrar roles que estén por encima de su posición.
+En Discord, ejecuta `/security` → CAPTCHA y verificación → **Editar embed y mensajes**. En la web, los mismos campos están en `/dashboard` → Seguridad → Verificación CAPTCHA. Los roles de CAPTCHA permanecen dentro del propio módulo de Seguridad; no se muestran en la sección Roles. Las respuestas de configuración son privadas y cada acción respeta los permisos y la jerarquía del servidor. Molly no puede moderar miembros ni administrar roles que estén por encima de su posición.
 
 ## Comunidad, herramientas y soporte
 
-La sección **Comunidad** reúne bienvenida pública o privada, despedida, anuncios de boost (con un rol personalizable que se asigna a quien impulsa el servidor), celebraciones de cumpleaños, registros, sorteos, alianzas, invitaciones y formularios. `/community panel` es el acceso único para configurar estos eventos y seleccionar el apartado que necesitas; ya no hay comandos independientes `/setwelcome`, `/setbye` ni `/setboost` que abran paneles repetidos. El selector de categorías del dashboard permite entrar y volver entre Comunidad, Seguridad, Roles, XP, Herramientas, Tickets, Servidor y Economía. `/apply` conserva su panel independiente para administrar varios formularios de un servidor. Los comandos Slash operativos, como `/embed`, `/apply`, `/roles`, `/security`, `/automod`, `/giveaway`, `/counter` y `/counting`, siguen disponibles para sus acciones concretas. El selector de categorías incluye tres páginas de administración de comandos: frecuentes, utilidades y economía. Cada entrada muestra sus usos en el servidor y globales y permite activar o desactivar su uso en ese servidor.
+La sección **Comunidad**, abierta con `/community panel`, reúne bienvenida pública o privada, despedida, anuncios de boost, cumpleaños, registros, sorteos, invitaciones y formularios. Los ajustes de Roles, Seguridad, Experiencia, Tickets, Servidor, Herramientas y Economía tienen sus propias entradas de categoría: `/roles panel`, `/security`, `/experience`, `/tickets`, `/server`, `/tools` y `/economy`. Las acciones operativas se mantienen como comandos separados cuando cumplen una función distinta, por ejemplo `/giveaway start`, `/invites status`, `/roles add` y `/mod ban`. Las páginas de administración de comandos muestran los usos en el servidor y globales y permiten activar o desactivar los comandos admitidos.
 
 En **Invitaciones**, abre `/community panel` y selecciona el apartado Invitaciones para elegir el canal, editar el texto normal y activar el seguimiento. Molly necesita el permiso **Gestionar servidor** para consultar los enlaces de invitación, además de **Ver canal** y **Enviar mensajes** en el canal elegido. El mensaje predeterminado es: `{member} entró al servidor gracias a la invitación de {inviter}. {inviter} ha invitado a {inviteCount} personas en total.` Los contadores se conservan por servidor; al inicializarse, Molly incorpora los usos que Discord todavía muestra para enlaces activos. Los enlaces eliminados antes de que Molly pudiera registrar sus usos no pueden recuperarse. `/invites status` muestra el total y el ranking de invitadores. Placeholders disponibles: `{inviter}`, `{inviterName}`, `{inviterUsername}`, `{inviterTag}`, `{inviterId}`, `{inviteCode}`, `{inviteUrl}`, `{inviteLink}` y `{inviteCount}` (también `{invitesCount}`, `{inviterInviteCount}` y `{inviteUses}`).
 
-En **Herramientas**, `/embed` abre el creador privado. La barra superior lista los embeds publicados por su título y permite seleccionarlos; también incluye la opción de crear uno nuevo. Al elegir una publicación se recupera el mensaje original. El menú secundario permite editar campos, agregar botones, cargar o guardar plantillas y eliminar el embed seleccionado. Las publicaciones se guardan en una biblioteca por servidor. Al abrir el editor por primera vez, Molly importa el historial de embeds antiguos que puede leer y guarda los resultados en bloque. Los embeds publicados solo muestran los botones de enlace configurados; no incluyen controles administrativos.
+En **Herramientas**, abre `/tools` para configurar contadores, conteo, autorreacciones, prefijo y utilidades. `/embed` abre el creador privado. Una plantilla solo se conserva cuando pulsas **Guardar plantilla**; publicar un embed no crea una copia editable ni permite recuperarlo desde la biblioteca. El editor permite cargar, modificar o eliminar únicamente las plantillas guardadas.
 
 Los tickets se administran desde **Dashboard → Tickets y soporte** o desde el dashboard web.
 
@@ -153,7 +145,7 @@ En el canal configurado mediante `MOLLY_IMAGE_CHANNEL_ID`, escribe **`interactio
 
 ## Comandos personales y Social
 
-Los comandos personales de consulta usan prefijo; las acciones sociales también permanecen publicadas como comandos Slash globales. Usa `m;help`, `m;profile`, `m;avatar [@usuario]`, `m;profile-customize`, `m;top`, `m;ping`, `m;invite`, `m;placeholders`, `m;uploadfile` y `m;social`. El comando `/avatar` acepta el campo opcional `user`, muestra la imagen en tamaño completo y conserva los GIF animados. También están disponibles `m;anonymous TEXTO`, `m;suggestion TEXTO`, `m;server-info` y `m;bump-reminder` para enviar un mensaje anónimo, sugerencias al equipo, consultar información del servidor y ver cuándo corresponde el siguiente bump. El prefijo puede cambiarse por servidor desde `/prefix`; todos los comandos con prefijo reconocen automáticamente el valor configurado en cada servidor. En mensajes directos se conserva `m;`.
+Los comandos personales de consulta usan prefijo; las acciones sociales también permanecen publicadas como comandos Slash globales. Usa `m;help`, `m;profile`, `m;avatar [@usuario]`, `m;profile-customize`, `m;top`, `m;ping`, `m;invite`, `m;placeholders`, `m;uploadfile` y `m;social`. El comando `/avatar` acepta el campo opcional `user`, muestra la imagen en tamaño completo y conserva los GIF animados. También están disponibles `m;anonymous TEXTO`, `m;suggestion TEXTO`, `m;server-info` y `m;bump-reminder` para enviar un mensaje anónimo, sugerencias al equipo, consultar información del servidor y ver cuándo corresponde el siguiente bump. El prefijo puede cambiarse por servidor desde `/dashboard` → General → Prefijo del servidor; todos los comandos con prefijo reconocen automáticamente el valor configurado en cada servidor. En mensajes directos se conserva `m;`.
 
 Las interacciones usan comandos principales en inglés y se publican tanto como Slash globales (`/hug`, `/kiss`, `/pat` y el resto del catálogo) como con el prefijo del servidor (`m;hug`, `m;kiss`, `m;pat`, `m;facepalm`, `m;happy`). También aceptan `molly <acción>` y la mención directa de Molly, por ejemplo `molly abrazar @usuario` o `@Molly hug @usuario`. También funcionan alias en español como `m;abrazar`, `m;besar`, `m;acariciar`, `m;sonreír` y `m;alegrarse`. Para una interacción dirigida a otra persona, responde a su mensaje con el comando o menciona a la persona; Molly publicará la interacción con su GIF. Si una categoría no tiene GIF cargados, Molly vuelve a revisar el historial del canal de biblioteca antes de responder. Las acciones personales `/cry`, `/sleep`, `/happy` y `/confused` (también `m;cry`, `m;sleep`, `m;happy` y `m;confused`) no requieren destinatario. Sus contadores registran la acción realizada por quien ejecuta el comando, sin duplicarla como una interacción recibida. Los resultados extensos y catálogos disponen de un botón `Cerrar` que solo puede usar quien abrió el mensaje.
 
@@ -161,7 +153,7 @@ La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se pued
 
 ## Formularios y postulaciones
 
-Cada servidor puede gestionar hasta 20 formularios independientes desde un único comando: `/apply`. Este comando abre un dashboard privado con acciones para crear, seleccionar, configurar, editar, publicar, revisar y eliminar formularios; no hay subcomandos separados para cada acción. Cada formulario puede incluir hasta 40 preguntas y tener su propio canal de publicación, canal privado de respuestas y modalidad Discord, web o ambas.
+Cada servidor puede gestionar hasta 20 formularios independientes desde `/community panel` → Formularios. El panel permite crear, seleccionar, configurar, editar, publicar, revisar y eliminar formularios; no se registra un comando independiente para abrir el gestor de formularios. Cada formulario puede incluir hasta 40 preguntas y tener su propio canal de publicación, canal privado de respuestas y modalidad Discord, web o ambas.
 
 La caducidad se configura entre 1 y 240 horas desde la creación del formulario. El valor predeterminado es 240 horas (10 días); las respuestas nuevas no reinician el plazo. Al vencer, Molly elimina el formulario y retira el panel publicado cuando está disponible. Las respuestas se conservan hasta 90 días, las sesiones incompletas 24 horas y los registros individuales de invitaciones 90 días.
 
