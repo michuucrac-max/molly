@@ -185,7 +185,7 @@ function birthdayPanelPayload(guild, userId, config) {
     new ButtonBuilder().setCustomId("molly_birthday:test:" + guild.id + ":" + userId).setLabel("Publicar prueba").setStyle(ButtonStyle.Success),
     new ButtonBuilder().setCustomId("molly_birthday:refresh:" + guild.id + ":" + userId).setLabel("Actualizar").setStyle(ButtonStyle.Secondary)
   );
-  return { embeds: [birthdayPanelEmbed(guild, config)], components: [channelRow, buttons], ephemeral: true };
+  return { embeds: [birthdayPanelEmbed(guild, config)], components: [channelRow, buttons] };
 }
 function birthdayModal(customId, title, fields) {
   const modal = new ModalBuilder().setCustomId(customId).setTitle(title);
@@ -284,7 +284,7 @@ export async function handleBirthdaySlash(interaction) {
       return true;
     }
     const config = guildBirthdayConfig(String(interaction.guild.id));
-    await interaction.reply(birthdayPanelPayload(interaction.guild, userId, config));
+    await interaction.reply({ ...birthdayPanelPayload(interaction.guild, userId, config), ephemeral: true });
     return true;
   }
   return false;
