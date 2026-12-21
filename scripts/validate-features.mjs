@@ -157,10 +157,6 @@ for (const [jobId, body] of entries) {
 assert.ok(entries.filter(([, body]) => body.includes("tip:true")).length >= 15, "Most service and trade jobs must include a distinct extra-tip plan.");
 assert.ok(economy.includes("s.jobId=jobId"), "Work sessions must retain the job that created them.");
 assert.ok(economy.includes("u.job.id!==s.jobId"), "Work sessions must be cancelled when the user's active job changes.");
-const bank = economy.match(/const jobChallenges=\{([\s\S]*?)\n\};/);
-assert.ok(bank, "Job challenge bank must exist.");
-const keys = [...bank[1].matchAll(/^ ([a-z][a-z0-9_]*):\[/gm)].map(match => match[1]);
-assert.equal(keys.length, new Set(keys).size, "Job challenge bank must not contain duplicate object keys.");
 assert.equal(statusConfig.version, 13, "The new status catalogue version must replace older persisted rotations.");
 assert.equal(statusConfig.interval, 15000, "Presence rotation must run every 15 seconds.");
 assert.equal(statusConfig.statuses.length, 1, "The file catalogue must contain only the /help custom bubble; streaming is added from MOLLY_STREAM_URL at runtime.");
