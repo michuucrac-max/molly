@@ -3385,7 +3385,11 @@ export async function registerDashboard(client) {
     for (const rawCommand of allCommands) {
       const command = localizeSlashCommand(rawCommand);
       const name = String(command?.name || "").toLowerCase();
-      if (name && !retiredCommands.has(name)) commandByName.set(name, command);
+      // El manifiesto JSON es la lista blanca canónica. Un módulo antiguo no puede
+      // volver a publicar una raíz solo porque su definición siga en el código.
+      if (name && coreStandaloneCommandNames.has(name) && !retiredCommands.has(name)) {
+        commandByName.set(name, command);
+      }
     }
     // Restore the complete personal interaction catalog after the legacy retirement filter.
     for (const rawCommand of [...interactionSlashCommands]) {
