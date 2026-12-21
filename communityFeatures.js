@@ -2828,33 +2828,35 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
   }
   const groups = {
     general: [["dashboard","/dashboard"]],
-    server: [["register","/register"],["bump","/bump"],["bump-reminder","m;bump-reminder"]],
-    xp: [["rankup","/rankup"],["rankupdisable","Desactivar sistema de niveles"],["rewards","Añadir rol de recompensa"],["rewardremove","Eliminar rol de recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador de XP"],["recover","Importar niveles anteriores"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["tip","m;tip"]],
-    community: [["apply","/apply"],["invites","/community panel"]],
-    security: [["security_center","Acciones administrativas y seguridad"]],
-    tools: [["autoreact","Autorreacciones"],["placeholders","Placeholders"],["upload-file","/upload-file"],["voice","/voice"]],
+    server: [["server","/server"],["register","/register"],["bump","/bump"],["bump-reminder","m;bump-reminder"],["botprofile","/botprofile"],["server-info","/server-info"]],
+    xp: [["experience","/experience"],["rankup","/rankup"],["rankupdisable","Desactivar sistema de niveles"],["rewards","Añadir rol de recompensa"],["rewardremove","Eliminar rol de recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador de XP"],["recover","Importar niveles anteriores"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["tip","m;tip"]],
+    community: [["community","/community"],["giveaway","/giveaway"],["invites","/invites"],["automessage","/automessage"],["anonymous","/anonymous"],["suggestion","/suggestion"],["birthday","/birthday"]],
+    security: [["security","/security"],["mod","/mod"],["report","/report"],["purge","/purge"],["purgeall","/purgeall"]],
+    roles: [["roles","/roles panel"]],
+    tickets: [["tickets","/tickets"]],
+    tools: [["tools","/tools"],["embed","/embed"],["placeholders","/placeholders"],["upload-file","/upload-file"],["voice","/voice"]],
     commands: [
-      ["community","/community"],
-      ["apply","/apply"],["giveaway","/giveaway"],["invites","/invites"],["alliances","/alliances"],["automessage","/automessage"],
-      ["security","/security"],["security-config","/security-config"],["automod","/automod"],["verification","/verification"],
-      ["mod","/mod"],["report","/report"],["purge","/purge"],["roles","/roles"],["interactionrole","/interactionrole"],
-      ["tag-role","/tag-role"],["rank","/rank"],["leaderboard","/leaderboard"],["rankup","/rankup"],
-      ["tickets","/tickets"],["embed","/embed"]
+      ["community","/community"],["security","/security"],["roles","/roles panel"],["experience","/experience"],
+      ["tickets","/tickets"],["server","/server"],["tools","/tools"],["economy","/economy"],["dashboard","/dashboard"]
     ],
     commands2: [
-      ["autoreact","/autoreact"],["counter","/counter"],["counting","/counting"],["tools","/tools"],["server","/server"],
-      ["register","/register"],["bump","/bump"],["bump-reminder","/bump-reminder"],["automation","/automation"],
-      ["economy-dashboard","/economy-dashboard"],["prefix","/prefix"],["voice","/voice"],["upload-file","/upload-file"],
-      ["placeholders","/placeholders"],["help","/help"],["ping","/ping"],["invite","/invite"],["profile","/profile"],
-      ["avatar","/avatar"],["social","/social"],["race","/race"],["profile-customize","/profile-customize"],
-      ["set","/set"],["server-info","/server-info"],["dashboard","/dashboard"]
+      ["mod","/mod"],["report","/report"],["purge","/purge"],["purgeall","/purgeall"],
+      ["giveaway","/giveaway"],["invites","/invites"],["automessage","/automessage"],
+      ["anonymous","/anonymous"],["suggestion","/suggestion"],["birthday","/birthday"],
+      ["register","/register"],["bump","/bump"],["bump-reminder","/bump-reminder"],
+      ["botprofile","/botprofile"],["server-info","/server-info"],["voice","/voice"],
+      ["upload-file","/upload-file"],["placeholders","/placeholders"],["help","/help"],
+      ["ping","/ping"],["invite","/invite"],["profile","/profile"],["avatar","/avatar"],
+      ["social","/social"],["race","/race"],["profile-customize","/profile-customize"],
+      ["molly-customize","/molly-customize"],["prefix","m; prefix"]
     ],
     commands3: [
       ["balance","/balance"],["inventory","/inventory"],["daily","/daily"],["shop","/shop"],["buy","/buy"],
       ["sell","/sell"],["bank","/bank"],["work","/work"],["missions","/missions"],["collection","/collection"],
       ["use","/use"],["upgrade","/upgrade"],["boost","/boost"],["wordgame","/wordgame"],["mine","/mine"],
       ["archery","/archery"],["fish","/fish"],["gather","/gather"],["coin-leaderboard","/coin-leaderboard"],
-      ["craft","/craft"],["auction","/auction"],["house","/house"],["crime","/crime"],["prank","/prank"],["courier","/courier"]
+      ["craft","/craft"],["auction","/auction"],["house","/house"],["crime","/crime"],["prank","/prank"],
+      ["courier","/courier"],["vault","/vault"],["museum","/museum"]
     ]
   };
   if (["commands","commands2","commands3"].includes(category) && target === "welcome") {
