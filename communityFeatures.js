@@ -2830,7 +2830,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
     general: [["dashboard","/dashboard"]],
     server: [["register","/register"],["bump","/bump"],["bump-reminder","m;bump-reminder"]],
     xp: [["rankup","/rankup"],["rankupdisable","Desactivar sistema de niveles"],["rewards","Añadir rol de recompensa"],["rewardremove","Eliminar rol de recompensa"],["multiplier","/rankup multiplier"],["multiplierOff","Desactivar multiplicador de XP"],["recover","Importar niveles anteriores"],["leaderboard","/leaderboard"],["daily","m;daily"],["rank","m;rank"],["tip","m;tip"]],
-    community: [["apply","/apply"],["invites","/invites configure"]],
+    community: [["apply","/apply"],["invites","/community panel"]],
     security: [["security_center","Acciones administrativas y seguridad"]],
     tools: [["autoreact","Autorreacciones"],["placeholders","Placeholders"],["upload-file","/upload-file"],["voice","/voice"]],
     commands: [
