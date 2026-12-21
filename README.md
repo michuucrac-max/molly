@@ -1,8 +1,8 @@
 # Molly
 
-**Versión actual: 0.44.31**
+**Versión actual: 0.44.32**
 
-**Novedades 0.44.31:** `/birthday panel` reúne la configuración administrativa en un panel privado, y `/birthday set` acepta fechas numéricas o escritas en español. Molly interpreta el formato, guarda la fecha en privado y calcula la edad para el anuncio público; el año de nacimiento nunca se muestra.
+**Novedades 0.44.32:** bodas con embeds y GIF independientes para propuesta, aceptación, rechazo y estado; el canal privado de animaciones muestra el catálogo completo al escribir `interactions`; se retiraron accesos Slash duplicados que abrían paneles idénticos y se centralizó la configuración comunitaria.
 
 
 **Novedades 0.44.27:** los turnos laborales y las actividades completadas pueden descubrir esencia de forma aleatoria: probabilidad del 8% y hallazgos de 1 a 3 puntos. La recompensa se integra con el perfil racial existente.
@@ -81,7 +81,7 @@ No hace falta memorizar un comando diferente para cada ajuste. Las funciones de 
 - `/rankup`: activa, pausa o consulta el sistema de experiencia del servidor.
 - `/register` y `/bump`: registran la comunidad o aumentan su visibilidad en Molly Servers; son acciones distintas.
 - `/bump-reminder`: consulta cuándo corresponde el siguiente recordatorio.
-- `/invites panel` y `/invites configure`: permiten elegir el canal, editar el mensaje normal y activar el seguimiento.
+- `/community panel`: abre la configuración comunitaria, incluidas las invitaciones.
 - `/invites status`: consulta el total acumulado y los invitadores con más entradas.
 - `/community test`: publica una prueba de un evento comunitario.
 
@@ -119,9 +119,9 @@ En Discord, entra en `/dashboard` → Seguridad → CAPTCHA y verificación → 
 
 ## Comunidad, herramientas y soporte
 
-La sección **Comunidad** reúne bienvenida pública o privada, despedida, anuncios de boost (con un rol personalizable que se asigna a quien impulsa el servidor), celebraciones de cumpleaños, registros, sorteos, alianzas, invitaciones y formularios. Los accesos directos `/setwelcome`, `/setbye` y `/setboost` abren respectivamente la bienvenida, despedida y configuración de boost sin recorrer el menú de categorías. El selector de categorías del dashboard permite entrar y volver entre Comunidad, Seguridad, Roles, XP, Herramientas, Tickets, Servidor y Economía. `/apply` conserva su panel independiente para administrar varios formularios de un servidor. Los comandos Slash frecuentes, como `/embed`, `/apply`, `/roles`, `/security`, `/automod`, `/giveaway`, `/counter` y `/counting`, siguen siendo comandos independientes. El selector de categorías incluye tres páginas de administración de comandos: frecuentes, utilidades y economía. Cada entrada muestra sus usos en el servidor y globales y permite activar o desactivar su uso en ese servidor.
+La sección **Comunidad** reúne bienvenida pública o privada, despedida, anuncios de boost (con un rol personalizable que se asigna a quien impulsa el servidor), celebraciones de cumpleaños, registros, sorteos, alianzas, invitaciones y formularios. `/community panel` es el acceso único para configurar estos eventos y seleccionar el apartado que necesitas; ya no hay comandos independientes `/setwelcome`, `/setbye` ni `/setboost` que abran paneles repetidos. El selector de categorías del dashboard permite entrar y volver entre Comunidad, Seguridad, Roles, XP, Herramientas, Tickets, Servidor y Economía. `/apply` conserva su panel independiente para administrar varios formularios de un servidor. Los comandos Slash operativos, como `/embed`, `/apply`, `/roles`, `/security`, `/automod`, `/giveaway`, `/counter` y `/counting`, siguen disponibles para sus acciones concretas. El selector de categorías incluye tres páginas de administración de comandos: frecuentes, utilidades y economía. Cada entrada muestra sus usos en el servidor y globales y permite activar o desactivar su uso en ese servidor.
 
-En **Invitaciones**, `/invites panel` o `/invites configure` abre el editor del seguimiento. Elige el canal, revisa o modifica el texto normal y activa el botón de seguimiento. Molly necesita el permiso **Gestionar servidor** para consultar los enlaces de invitación, además de **Ver canal** y **Enviar mensajes** en el canal elegido. El mensaje predeterminado es: `{member} entró al servidor gracias a la invitación de {inviter}. {inviter} ha invitado a {inviteCount} personas en total.` Los contadores se conservan por servidor; al inicializarse, Molly incorpora los usos que Discord todavía muestra para enlaces activos. Los enlaces eliminados antes de que Molly pudiera registrar sus usos no pueden recuperarse. `/invites status` muestra el total y el ranking de invitadores. Placeholders disponibles: `{inviter}`, `{inviterName}`, `{inviterUsername}`, `{inviterTag}`, `{inviterId}`, `{inviteCode}`, `{inviteUrl}`, `{inviteLink}` y `{inviteCount}` (también `{invitesCount}`, `{inviterInviteCount}` y `{inviteUses}`).
+En **Invitaciones**, abre `/community panel` y selecciona el apartado Invitaciones para elegir el canal, editar el texto normal y activar el seguimiento. Molly necesita el permiso **Gestionar servidor** para consultar los enlaces de invitación, además de **Ver canal** y **Enviar mensajes** en el canal elegido. El mensaje predeterminado es: `{member} entró al servidor gracias a la invitación de {inviter}. {inviter} ha invitado a {inviteCount} personas en total.` Los contadores se conservan por servidor; al inicializarse, Molly incorpora los usos que Discord todavía muestra para enlaces activos. Los enlaces eliminados antes de que Molly pudiera registrar sus usos no pueden recuperarse. `/invites status` muestra el total y el ranking de invitadores. Placeholders disponibles: `{inviter}`, `{inviterName}`, `{inviterUsername}`, `{inviterTag}`, `{inviterId}`, `{inviteCode}`, `{inviteUrl}`, `{inviteLink}` y `{inviteCount}` (también `{invitesCount}`, `{inviterInviteCount}` y `{inviteUses}`).
 
 En **Herramientas**, `/embed` abre el creador privado. La barra superior lista los embeds publicados por su título y permite seleccionarlos; también incluye la opción de crear uno nuevo. Al elegir una publicación se recupera el mensaje original. El menú secundario permite editar campos, agregar botones, cargar o guardar plantillas y eliminar el embed seleccionado. Las publicaciones se guardan en una biblioteca por servidor. Al abrir el editor por primera vez, Molly importa el historial de embeds antiguos que puede leer y guarda los resultados en bloque. Los embeds publicados solo muestran los botones de enlace configurados; no incluyen controles administrativos.
 
@@ -142,6 +142,12 @@ Los anuncios de subida de nivel también tienen plantillas aisladas: un embed ge
 - Subidas de nivel: `{member}`, `{username}`, `{userId}`, `{level}`, `{oldLevel}`, `{levelsGained}`, `{xp}` y `{nextLevel}`.
 - Los placeholders generales disponibles y los de invitaciones, tickets y eventos se consultan con `/placeholders`. Cada módulo documenta qué variables entiende; las variables de un sistema no son universales.
 
+
+## Bodas y biblioteca de GIF
+
+El sistema de bodas ofrece cuatro eventos independientes. **/wedding proponer @usuario** publica un embed de declaración —por ejemplo, «A le ha declarado su amor a B y le ha propuesto matrimonio»— con botones para que solo la persona destinataria acepte o rechace. Al responder, Molly actualiza la publicación original con un embed y un GIF propios de la aceptación o el rechazo. **/wedding estado** muestra la situación de pareja mediante su propio embed. Los GIF se toman de la biblioteca privada, no de una API externa.
+
+En el canal configurado mediante `MOLLY_IMAGE_CHANNEL_ID`, escribe **`interactions`** para recibir un catálogo paginado con las categorías, la cantidad de GIF y los enlaces a cada animación guardada. Para añadir GIF de bodas, escribe el identificador de una categoría y envía las animaciones en los mensajes siguientes: `wedding_propose`, `wedding_accept`, `wedding_decline` o `wedding_status`. Cada categoría conserva su propia colección. El catálogo incluye también las interacciones sociales normales, como `hug`, `kiss` y `pat`.
 
 ## Comandos personales y Social
 
