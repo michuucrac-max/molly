@@ -32,7 +32,7 @@ for (const [pageName, page] of [["Bixie Servers", serversPage], ["Bixie Bots", b
     assert.equal(page.slice(versionStart, versionEnd), assetVersion, pageName + " debe mantener todos sus recursos sincronizados.");
   }
 }
-assert.ok(index.includes("build: BUILD_MARKER") && index.includes("version: JSON.parse(fs.readFileSync(path.join(__dirname, "package.json"), "utf8")).version") && index.includes("databaseReady: isDatabaseReady()"), "El estado público debe mostrar compilación, versión y disponibilidad de PostgreSQL.");
+assert.ok(index.includes("build: BUILD_MARKER") && index.includes('version: JSON.parse(fs.readFileSync(path.join(__dirname, "package.json"), "utf8")).version') && index.includes("databaseReady: isDatabaseReady()"), "El estado público debe mostrar compilación, versión y disponibilidad de PostgreSQL.");
 assert.ok(portal.includes("WEB_PUBLIC_DIR"), "El servidor debe servir los recursos desde web/public.");
 assert.ok(!fs.existsSync("public"), "La carpeta public/ antigua no debe permanecer en la raíz.");
 
