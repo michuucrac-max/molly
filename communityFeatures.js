@@ -315,6 +315,7 @@ export function getWebVerificationSettings(guildId) {
     temporaryRoleId: v.temporaryRoleId || "",
     finalRoleId: v.finalRoleId || "",
     removeOnVerifyRoleId: v.removeOnVerifyRoleId || "",
+    joinRoleIds: Array.isArray(v.joinRoleIds) ? v.joinRoleIds.map(String).slice(0, 5) : [],
     temporaryMinutes: Number(v.temporaryMinutes) || 60,
     challengeStyle,
     expiresSeconds: Math.max(60, Number(v.expiresSeconds) || 300),
@@ -335,7 +336,7 @@ export function getWebVerificationSettings(guildId) {
 export async function updateWebVerificationSettings(guildId, patch = {}) {
   const id = String(guildId), current = config.verification?.[id] || {}, next = { ...current };
   const numericKeys = ["expiresSeconds", "maxAttempts", "temporaryMinutes", "webWaitSeconds"];
-  for (const key of ["enabled", "channelId", "roleId", "temporaryRoleId", "finalRoleId", "removeOnVerifyRoleId", "challengeStyle", ...numericKeys]) {
+  for (const key of ["enabled", "channelId", "roleId", "temporaryRoleId", "finalRoleId", "removeOnVerifyRoleId", "joinRoleIds", "challengeStyle", ...numericKeys]) {
     if (patch[key] !== undefined) next[key] = patch[key];
   }
   for (const key of ["verificationPanelTitle","verificationPanelDescription","verificationWrongMessage","verificationAttemptsExhaustedMessage","verificationExpiredMessage","verificationSuccessMessage","verificationSystemErrorMessage"]) {
