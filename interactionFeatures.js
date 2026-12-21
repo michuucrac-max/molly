@@ -545,7 +545,7 @@ function buildInteractionStatsEmbed(target){
  const description=rows.length?rows.map(row=>"**"+row.label+"** — "+row.uses+" enviadas · "+row.receivedUses+" recibidas · "+row.gifCount+" GIF disponibles").join("\n").slice(0,3900):"Todavía no se han registrado interacciones ni GIF.";
  return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interacciones · "+userDisplayName(target))
   .addFields({name:"Enviadas",value:String(totalGiven),inline:true},{name:"Recibidas",value:String(totalReceived),inline:true},{name:"GIF enviados",value:String(p.gifs?.sent||0),inline:true},{name:"GIF recibidos",value:String(p.gifs?.received||0),inline:true},{name:"Catálogo de acciones",value:description})
-  .setThumbnail("https://molly.go.altare.global/assets/molly-avatar.webp")
+  .setThumbnail("https://bixie.go.altare.global/assets/molly-avatar.webp")
   .setFooter({text:"Bixie · Estadísticas de interacciones"});
 }
 export async function handleInteractionViewPrefix(message,args=[]){
