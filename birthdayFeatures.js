@@ -241,11 +241,8 @@ function buildBirthdayEmbed(guild, channel, member, record, date, template) {
     birthday_date: dateLabel(Number(record?.day ?? date.day), Number(record?.month ?? date.month)),
     age: String(age),
     age_line: "Hoy cumple " + age + " años. 🎈",
-    birth_year: record?.shareBirthYear === true ? String(record.year) : "",
-    birth_date: record?.shareBirthYear === true
-      ? new Intl.DateTimeFormat("es-CO", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
-          .format(new Date(Date.UTC(Number(record.year), Number(record.month) - 1, Number(record.day))))
-      : ""
+    birth_year: "",
+    birth_date: ""
   };
   const colorText = String(template.color || DEFAULT_TEMPLATE.color).replace(/^#/, "");
   const color = /^[0-9a-f]{6}$/i.test(colorText) ? Number.parseInt(colorText, 16) : 0xE8A8D8;
@@ -293,7 +290,7 @@ function birthdayPanelEmbed(guild, config) {
       { name: "Zona horaria", value: config.timeZone || "UTC", inline: true },
       { name: "Plantilla", value: template.title || "Sin título", inline: false },
       { name: "Edad", value: "Se calcula automáticamente y se muestra mediante {age}.", inline: false },
-      { name: "Año de nacimiento", value: "Permanece privado; no se publica en el anuncio predeterminado.", inline: false }
+      { name: "Año de nacimiento", value: "Siempre permanece privado y no se incluye en el anuncio.", inline: false }
     )
     .setFooter({ text: guild.name + " · Solo el equipo administrador puede usar este panel" });
 }
@@ -372,7 +369,7 @@ export async function handleBirthdaySlash(interaction) {
     data.users[userId] = {
       ...data.users[userId],
       ...parsed,
-      shareBirthYear: data.users[userId]?.shareBirthYear === true,
+      shareBirthYear: false,
       updatedAt: Date.now()
     };
     await save();
