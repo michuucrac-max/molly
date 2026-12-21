@@ -620,41 +620,55 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
   return true;
  }
  if(["wedding","boda"].includes(String(commandName||"").toLowerCase())){
-  const sub=String(args[0]||"status").toLowerCase(),me=message.author.id;
-  if(["propose","proponer"].includes(sub)){
-   let target=message.mentions?.users?.first?.()||null;
-   if(!target&&message.reference?.messageId){
-    const replied=await message.channel.messages.fetch(message.reference.messageId).catch(()=>null);
-    target=replied?.author||null;
+   const sub=String(args[0]||"status").toLowerCase(),me=message.author.id;
+   if(["propose","proponer"].includes(sub)){
+    let target=message.mentions?.users?.first?.()||null;
+    if(!target&&message.reference?.messageId){
+     const replied=await message.channel.messages.fetch(message.reference.messageId).catch(()=>null);
+     target=replied?.author||null;
+    }
+    if(!target||target.bot||target.id===me){await message.reply("Responde al mensaje de otra persona o menciónala para enviarle una propuesta.").catch(()=>{});return true;}
+    const existing=Object.values(data.marriages).find(x=>x.status==="married"&&(x.a===me||x.b===me||x.a===target.id||x.b===target.id));
+    if(existing){await message.reply("Una de las dos personas ya tiene una boda registrada.");return true;}
+    const pending=Object.values(data.marriages).find(x=>x.status==="pending"&&(x.a===me||x.b===me||x.a===target.id||x.b===target.id));
+    if(pending){await message.reply("Ya existe una propuesta pendiente que involucra a una de las dos personas.");return true;}
+    const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    const proposal={id,a:me,b:target.id,status:"pending",createdAt:Date.now(),guildId:message.guildId||null,channelId:message.channelId||null};
+    data.marriages[id]=proposal;await save();
+    const payload=await weddingEventPayload(message.client,"propose",proposal,{first:userDisplayName(message.author),second:userDisplayName(target)});
+    const sent=await message.reply({...payload,components:[weddingProposalButtons(id)]});
+    proposal.messageId=sent?.id||null;await save();
+    return true;
    }
-   if(!target||target.bot||target.id===me){await message.reply("Responde al mensaje de otra persona o menciónala para enviarle una propuesta.").catch(()=>{});return true;}
-   const existing=Object.values(data.marriages).find(x=>x.status==="married"&&(x.a===me||x.b===me||x.a===target.id||x.b===target.id));
-   if(existing){await message.reply("Una de las dos personas ya tiene una boda registrada.").catch(()=>{});return true;}
-   const pending=Object.values(data.marriages).find(x=>x.status==="pending"&&(x.a===me||x.b===me||x.a===target.id||x.b===target.id));
-   if(pending){await message.reply("Ya existe una propuesta pendiente que involucra a una de las dos personas.").catch(()=>{});return true;}
-   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-   data.marriages[id]={id,a:me,b:target.id,status:"pending",createdAt:Date.now(),guildId:message.guildId||null};
-   await save();
-   const row=new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("molly_wedding:accept:"+id).setLabel("💍 Aceptar").setStyle(ButtonStyle.Success),
-    new ButtonBuilder().setCustomId("molly_wedding:decline:"+id).setLabel("🚫 Rechazar").setStyle(ButtonStyle.Secondary)
-   );
-   await message.reply({content:"💍 **"+userDisplayName(message.author)+"** envió una propuesta a **"+userDisplayName(target)+"**. Solo esa persona puede responder.",components:[row],allowedMentions:{parse:[]}});
+   if(["accept","decline","aceptar","rechazar"].includes(sub)){
+    const pending=Object.values(data.marriages).find(x=>x.status==="pending"&&x.b===me);
+    if(!pending){await message.reply("No tienes propuestas pendientes.");return true;}
+    const status=["accept","aceptar"].includes(sub)?"married":"declined";
+    const updated=await respondToWeddingProposal(message.client,pending,status);
+    if(!updated){
+     const payload=await weddingEventPayload(message.client,status==="married"?"accept":"decline",pending,{
+      first:await fetchDisplayName(message.client,pending.a),second:await fetchDisplayName(message.client,pending.b)
+     });
+     await message.reply(payload);
+    }else{
+     await message.reply(status==="married"?"Tu aceptación quedó registrada en el anuncio de la propuesta.":"Tu respuesta quedó registrada en el anuncio de la propuesta.");
+    }
+    return true;
+   }
+   const married=Object.values(data.marriages).find(x=>x.status==="married"&&(x.a===me||x.b===me));
+   const pending=Object.values(data.marriages).find(x=>x.status==="pending"&&(x.a===me||x.b===me));
+   let record,names;
+   if(married){
+    const partner=married.a===me?married.b:married.a;
+    record=married;names={first:userDisplayName(message.author),second:await fetchDisplayName(message.client,partner)};
+   }else if(pending){
+    record=pending;names={first:await fetchDisplayName(message.client,pending.a),second:await fetchDisplayName(message.client,pending.b)};
+   }else{
+    record={a:me,b:me,status:"single",createdAt:Date.now()};names={first:userDisplayName(message.author),second:"Nadie"};
+   }
+   await message.reply(await weddingEventPayload(message.client,"status",record,names));
    return true;
   }
-  if(["accept","decline","aceptar","rechazar"].includes(sub)){
-   const pending=Object.values(data.marriages).find(x=>x.status==="pending"&&x.b===me);
-   if(!pending){await message.reply("No tienes propuestas pendientes.");return true;}
-   pending.status=["accept","aceptar"].includes(sub)?"married":"declined";
-   pending.respondedAt=Date.now();
-   await save();
-   await message.reply(pending.status==="married"?"💍 ¡Propuesta aceptada! Tu boda quedó registrada.":"La propuesta fue rechazada.");
-   return true;
-  }
-  const married=Object.values(data.marriages).find(x=>x.status==="married"&&(x.a===me||x.b===me));
-  await message.reply(married?"💍 Tu pareja registrada es **"+await fetchDisplayName(message.client,married.a===me?married.b:married.a)+"**.":"No tienes una boda registrada.");
-  return true;
- }
  if (["interactions","interaction","interacciones"].includes(String(commandName||"").toLowerCase())) {
   const mentioned=message.mentions?.users?.first?.();
   const id=mentioned?.id||String(args[0]||"").replace(/[<@!>]/g,"");
