@@ -76,17 +76,22 @@ export function parseBirthdayDate(input) {
     const after = tokens.slice(monthIndex + 1);
     const clean = list => list.filter(word => !["de","del","el","la","dia","mes","ano","nacimiento","y"].includes(word));
     const left = clean(before), right = clean(after);
+    // First try the complete day/year phrases around the written month.
+    // Partial splits are only fallbacks, otherwise "dos mil ocho" could be
+    // misread as day 8 of year 2000.
+    if (left.length && right.length) {
+      const direct = validParsedBirthday(parseSpanishNumber(left, false), month, parseSpanishNumber(right, true));
+      if (direct) return direct;
+      const reversed = validParsedBirthday(parseSpanishNumber(right, false), month, parseSpanishNumber(left, true));
+      if (reversed) return reversed;
+    }
     const candidates = [];
     for (let split = 1; split < left.length; split++) {
-      candidates.push([parseSpanishNumber(left.slice(split), true), parseSpanishNumber(left.slice(0, split), false)]);
+      candidates.push([parseSpanishNumber(left.slice(0, split), false), parseSpanishNumber(left.slice(split), true)]);
     }
     for (let split = 1; split < right.length; split++) {
       candidates.push([parseSpanishNumber(right.slice(0, split), false), parseSpanishNumber(right.slice(split), true)]);
       candidates.push([parseSpanishNumber(right.slice(split), false), parseSpanishNumber(right.slice(0, split), true)]);
-    }
-    if (left.length && right.length) {
-      candidates.push([parseSpanishNumber(left, false), parseSpanishNumber(right, true)]);
-      candidates.push([parseSpanishNumber(right, false), parseSpanishNumber(left, true)]);
     }
     for (const [day, year] of candidates) {
       const result = validParsedBirthday(day, month, year);
