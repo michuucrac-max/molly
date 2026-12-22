@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { createButtonWordChallenge } from "../verificationCaptcha.js";
+import { createWebButtonWordChallenge } from "../verificationCaptcha.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { getProfile } from "../logic.js";
@@ -46,7 +46,8 @@ let portalClient = null;
 const publicFormRate = new Map();
 const webVerificationChallenges = new Map();
 const webVerificationCooldowns = new Map();
-const WEB_VERIFICATION_DISPLAY_MS = 4500;
+const WEB_VERIFICATION_DISPLAY_MS = 5000;
+const MAX_ACTIVE_WEB_VERIFICATION_CHALLENGES = 4000;
 const WEB_VERIFICATION_FAILURE_COOLDOWN_MS = 15_000;
 const webVerificationCleanupTimer = setInterval(() => {
   const now = Date.now();
@@ -373,6 +374,18 @@ async function authorizeGuildMember(client, session, guildId) {
   } catch {
     return null;
   }
+}
+
+function canDashboardAssignRole(guild, actorMember, botMember, role) {
+  if (!guild || !actorMember || !botMember || !role ||
+      role.managed || role.id === guild.id ||
+      !botMember.permissions.has(PermissionFlagsBits.ManageRoles) ||
+      role.position >= botMember.roles.highest.position) return false;
+  const actorIsOwner = guild.ownerId === actorMember.id;
+  const actorIsAdministrator = actorMember.permissions.has(PermissionFlagsBits.Administrator);
+  if (actorIsOwner || actorIsAdministrator) return true;
+  return actorMember.permissions.has(PermissionFlagsBits.ManageRoles) &&
+    role.position < actorMember.roles.highest.position;
 }
 async function authorizeFormGuild(client, session, guildId) {
   const guild = await authorizeGuild(client, session, guildId);
@@ -1770,6 +1783,18 @@ export function mountWebPortal(app, client) {
     try { await refreshCommunityConfig(); }
     catch (error) { console.error("[BIXIE][DASHBOARD][VERIFICATION][SYNC]", error.message); return res.status(503).json({error:"No se pudo sincronizar la configuración con PostgreSQL. Inténtalo de nuevo."}); }
     const body=req.body||{},patch={};
+    const actorMember=await guild.members.fetch({user:req.mollySession.user.id,force:true}).catch(()=>null);
+    const botMember=guild.members.me||await guild.members.fetchMe().catch(()=>null);
+    if(!actorMember)return res.status(403).json({error:"No se pudo confirmar tu cuenta en este servidor."});
+    const roleFields=["roleId","temporaryRoleId","finalRoleId","removeOnVerifyRoleId"];
+    const roleSelectionSubmitted=body.joinRoleIds!==undefined||roleFields.some(key=>body[key]!==undefined);
+    if(roleSelectionSubmitted){
+      const actorCanManageRoles=guild.ownerId===actorMember.id||
+        actorMember.permissions.has(PermissionFlagsBits.Administrator)||
+        actorMember.permissions.has(PermissionFlagsBits.ManageRoles);
+      if(!actorCanManageRoles)return res.status(403).json({error:"Necesitas Gestionar roles para configurar los roles del CAPTCHA."});
+      if(!botMember?.permissions.has(PermissionFlagsBits.ManageRoles))return res.status(400).json({error:"Bixie necesita el permiso Gestionar roles."});
+    }
     if(body.enabled!==undefined)patch.enabled=Boolean(body.enabled);
     if(body.challengeStyle!==undefined)patch.challengeStyle=String(body.challengeStyle);
     for(const key of ["expiresSeconds","maxAttempts","temporaryMinutes","webWaitSeconds"])if(body[key]!==undefined)patch[key]=Number(body[key]);
@@ -1796,18 +1821,30 @@ export function mountWebPortal(app, client) {
     if(body.joinRoleIds!==undefined){
       if(!Array.isArray(body.joinRoleIds)||body.joinRoleIds.length>5||body.joinRoleIds.some(id=>!snowflake(String(id))))return res.status(400).json({error:"Selecciona hasta cinco roles automáticos válidos."});
       const roleIds=[...new Set(body.joinRoleIds.map(String))];
-      for(const id of roleIds){const role=await guild.roles.fetch(id).catch(()=>null);const bot=guild.members.me;if(!role||role.managed||role.id===guild.id||!bot||role.position>=bot.roles.highest.position)return res.status(400).json({error:"Uno de los roles automáticos no existe o está por encima del rol de Bixie."});}
+      for(const id of roleIds){
+        const role=await guild.roles.fetch(id).catch(()=>null);
+        if(!canDashboardAssignRole(guild,actorMember,botMember,role))return res.status(400).json({error:"Uno de los roles automáticos no existe o no puedes otorgarlo por permisos o jerarquía."});
+      }
       patch.joinRoleIds=roleIds;
     }
     for(const key of ["channelId","roleId","temporaryRoleId","finalRoleId","removeOnVerifyRoleId"]){
       if(body[key]===undefined)continue;
       const id=String(body[key]||"");
-      if(id&&!snowflake(id))return res.status(400).json({error:"Uno de los IDs de canal o rol no es válido."});
-      if(key==="channelId"&&id){const channel=await guild.channels.fetch(id).catch(()=>null);if(!channel?.isTextBased()||channel.type===ChannelType.GuildVoice)return res.status(400).json({error:"El canal de verificación debe ser un canal de texto de este servidor."});}
-      if(key!=="channelId"&&id){const role=await guild.roles.fetch(id).catch(()=>null);const bot=guild.members.me;if(!role||role.managed||role.id===guild.id||!bot||role.position>=bot.roles.highest.position)return res.status(400).json({error:"Uno de los roles no existe o está por encima del rol de Bixie."});}
+      if(id&&!snowflake(id))return res.status(400).json({error:"El ID seleccionado no es válido."});
+      if(key==="channelId"&&id){
+        const channel=await guild.channels.fetch(id).catch(()=>null);
+        if(!channel?.isTextBased()||channel.type===ChannelType.GuildVoice)return res.status(400).json({error:"El canal de verificación debe ser un canal de texto de este servidor."});
+      }
+      if(key!=="channelId"&&id){
+        const role=await guild.roles.fetch(id).catch(()=>null);
+        if(!canDashboardAssignRole(guild,actorMember,botMember,role))return res.status(400).json({error:"Uno de los roles no existe o no puedes otorgarlo por permisos o jerarquía."});
+      }
       patch[key]=id;
     }
-    if(patch.roleId&&[patch.temporaryRoleId,patch.finalRoleId,patch.removeOnVerifyRoleId].filter(Boolean).includes(patch.roleId))return res.status(400).json({error:"El rol verificado no puede ser el mismo que un rol temporal, final o que se retira."});
+    const nextVerificationSettings={...getWebVerificationSettings(guild.id),...patch};
+    const verificationRoleIds=["roleId","temporaryRoleId","finalRoleId","removeOnVerifyRoleId"]
+      .map(key=>String(nextVerificationSettings[key]||"")).filter(Boolean);
+    if(new Set(verificationRoleIds).size!==verificationRoleIds.length)return res.status(400).json({error:"Cada función del CAPTCHA necesita un rol distinto."});
     try{return res.json({ok:true,settings:await updateWebVerificationSettings(guild.id,patch)});}
     catch(error){return res.status(400).json({error:error.message||"No se pudo guardar la verificación."});}
   });
@@ -1877,7 +1914,9 @@ export function mountWebPortal(app, client) {
       return res.json({
         ok: true,
         style: "web_sequence",
-        sequence: existing.sequence,
+        challengeId: existing.challengeId,
+        imageData: existing.imageData,
+        sequenceLength: existing.sequence.length,
         choices: existing.choices,
         expiresAt: existing.expiresAt,
         displayMs: WEB_VERIFICATION_DISPLAY_MS,
@@ -1892,6 +1931,13 @@ export function mountWebPortal(app, client) {
         error: "Espera " + Math.ceil((cooldownUntil - now) / 1000) + " segundos antes de iniciar otro desafío.",
         retryAfterSeconds: Math.ceil((cooldownUntil - now) / 1000)
       });
+    }
+
+    for (const [activeKey, active] of webVerificationChallenges) {
+      if (Number(active?.expiresAt) <= now) webVerificationChallenges.delete(activeKey);
+    }
+    if (!webVerificationChallenges.has(key) && webVerificationChallenges.size >= MAX_ACTIVE_WEB_VERIFICATION_CHALLENGES) {
+      return res.status(503).json({error:"Hay demasiadas verificaciones activas en este momento. Inténtalo de nuevo más tarde."});
     }
 
     const expiresAt = now + settings.expiresSeconds * 1000;
@@ -1913,11 +1959,12 @@ export function mountWebPortal(app, client) {
       });
     }
 
-    const wordChallenge = createButtonWordChallenge();
+    const wordChallenge = createWebButtonWordChallenge();
     const challenge = {
       guildId: guild.id,
       userId: req.mollySession.user.id,
       style: "web_sequence",
+      challengeId: randomToken(),
       ...wordChallenge,
       readyAt: now + WEB_VERIFICATION_DISPLAY_MS,
       expiresAt,
@@ -1927,7 +1974,9 @@ export function mountWebPortal(app, client) {
     return res.json({
       ok: true,
       style: "web_sequence",
-      sequence: challenge.sequence,
+      challengeId: challenge.challengeId,
+      imageData: challenge.imageData,
+      sequenceLength: challenge.sequence.length,
       choices: challenge.choices,
       expiresAt,
       displayMs: WEB_VERIFICATION_DISPLAY_MS,
@@ -1948,6 +1997,10 @@ export function mountWebPortal(app, client) {
     if (challenge.style !== verificationSettings.challengeStyle) {
       webVerificationChallenges.delete(key);
       return res.status(409).json({ error: "El método de verificación cambió. Iniciá un desafío nuevo." });
+    }
+    if (challenge.style === "web_sequence" &&
+        (!challenge.challengeId || String(req.body?.challengeId || "") !== challenge.challengeId)) {
+      return res.status(409).json({error:"Este desafío ya no es válido. Retomá la verificación para generar uno nuevo."});
     }
     const username = String(req.mollySession.user.globalName || req.mollySession.user.username || "");
     const messageValues = { mention: username, username, server: guild.name, attempts: 0 };
@@ -1984,11 +2037,12 @@ export function mountWebPortal(app, client) {
           });
         }
 
-        const nextWord = createButtonWordChallenge();
+        const nextWord = createWebButtonWordChallenge();
         const displayMs = WEB_VERIFICATION_DISPLAY_MS;
         const nextChallenge = {
           ...challenge,
           ...nextWord,
+          challengeId: randomToken(),
           readyAt: Date.now() + displayMs,
           attemptsLeft
         };
@@ -2000,7 +2054,9 @@ export function mountWebPortal(app, client) {
           }),
           attemptsLeft,
           challenge: {
-            sequence: nextChallenge.sequence,
+            challengeId: nextChallenge.challengeId,
+            imageData: nextChallenge.imageData,
+            sequenceLength: nextChallenge.sequence.length,
             choices: nextChallenge.choices,
             displayMs
           }
@@ -2087,11 +2143,27 @@ export function mountWebPortal(app, client) {
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
     if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
     try{
-      const bot= guild.members.me || await guild.members.fetchMe().catch(()=>null);
+      const [actor,bot,roles]=await Promise.all([
+        guild.members.fetch({user:req.mollySession.user.id,force:true}).catch(()=>null),
+        guild.members.fetchMe().catch(()=>guild.members.me||null),
+        guild.roles.fetch()
+      ]);
+      if(!actor)return res.status(403).json({error:"No se pudo confirmar tu cuenta en este servidor."});
+      const actorCanManageRoles=guild.ownerId===actor.id||
+        actor.permissions.has(PermissionFlagsBits.Administrator)||
+        actor.permissions.has(PermissionFlagsBits.ManageRoles);
+      if(!actorCanManageRoles)return res.status(403).json({error:"Necesitas Gestionar roles para elegir roles que puedas otorgar."});
       if(!bot?.permissions.has(PermissionFlagsBits.ManageRoles))return res.status(400).json({error:"Bixie necesita el permiso Gestionar roles."});
-      const roles=await guild.roles.fetch();
-      return res.json({roles:[...roles.values()].filter(role=>role&&!role.managed&&role.id!==guild.id&&role.position<bot.roles.highest.position).sort((a,b)=>b.position-a.position).map(role=>({id:role.id,name:role.name}))});
-    }catch{return res.status(500).json({error:"No se pudieron cargar los roles del servidor."});}
+      const available=[...roles.values()]
+        .filter(role=>canDashboardAssignRole(guild,actor,bot,role))
+        .sort((a,b)=>b.position-a.position)
+        .map(role=>({id:role.id,name:role.name,position:role.position}));
+      res.setHeader("Cache-Control","no-store, private");
+      return res.json({roles:available});
+    }catch(error){
+      console.error("[BIXIE][DASHBOARD][ROLES]",{guildId:guild.id,message:error.message});
+      return res.status(500).json({error:"No se pudieron cargar los roles que puedes gestionar."});
+    }
   });
 
   app.get("/api/dashboard/:guildId/channels", requireSession, async (req,res)=>{

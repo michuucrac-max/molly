@@ -1,7 +1,7 @@
 <!doctype html><html lang="es" data-background="solid" data-particles="subtle"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171020"><title>Acceso a la comunidad · Bixie</title><style>
-:root{color-scheme:dark;--panel:#21182b;--line:#4b365b;--accent:#eea6d2;--muted:#c7b8d0}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top,#382342 0,#120d19 65%);font:16px system-ui;color:#fff5ff}main{width:min(100%,560px);padding:32px;border:1px solid var(--line);border-radius:24px;background:#21182bf2;box-shadow:0 24px 80px #0008}.brand{color:var(--accent);font-weight:700;letter-spacing:.12em;font-size:12px}h1{margin:10px 0;font-size:clamp(26px,6vw,36px)}p{color:var(--muted);line-height:1.6}.status{padding:14px;border:1px solid var(--line);border-radius:14px;margin:18px 0;min-height:54px}button,.login{border:0;border-radius:12px;padding:13px 18px;background:var(--accent);color:#241329;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.45;cursor:not-allowed}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.choices button{background:#3a2a47;color:#fff;border:1px solid #73527f;font-size:24px;min-height:58px}.choices button.selected{background:var(--accent);color:#241329}.hidden{display:none!important}</style>
+:root{color-scheme:dark;--panel:#21182b;--line:#4b365b;--accent:#eea6d2;--muted:#c7b8d0}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top,#382342 0,#120d19 65%);font:16px system-ui;color:#fff5ff}main{width:min(100%,560px);padding:32px;border:1px solid var(--line);border-radius:24px;background:#21182bf2;box-shadow:0 24px 80px #0008}.brand{color:var(--accent);font-weight:700;letter-spacing:.12em;font-size:12px}h1{margin:10px 0;font-size:clamp(26px,6vw,36px)}p{color:var(--muted);line-height:1.6}.status{padding:14px;border:1px solid var(--line);border-radius:14px;margin:18px 0;min-height:54px}button,.login{border:0;border-radius:12px;padding:13px 18px;background:var(--accent);color:#241329;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.45;cursor:not-allowed}.challenge-image{display:block;width:100%;max-width:520px;height:auto;margin:14px auto;border:1px solid var(--line);border-radius:14px;background:#241a30}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.choices button{background:#3a2a47;color:#fff;border:1px solid #73527f;font-size:24px;min-height:58px}.choices button.selected{background:var(--accent);color:#241329}.hidden{display:none!important}</style>
 <link rel="stylesheet" href="/seasonal.css?v=20261221-aquatic">
-</head><body><main><div class="brand">BIXIE · SEGURIDAD</div><h1>Acceso al servidor</h1><p id="intro">Seguí las señales para entrar a esta comunidad. Iniciá sesión con Discord y completá la verificación del servidor.</p><div id="status" class="status">Preparando tu acceso…</div><div id="actions"><a class="login hidden" id="login" href="#">Iniciar sesión con Discord</a><button id="start" class="hidden">Comenzar verificación</button><button id="finish" class="hidden" disabled>Completar verificación</button></div><div id="sequence" class="hidden"><p id="sequence-prompt"></p><div class="choices" id="choices"></div><button id="submit-sequence" disabled>Comprobar palabra</button></div></main>
+</head><body><main><div class="brand">BIXIE · SEGURIDAD</div><h1>Acceso al servidor</h1><p id="intro">Seguí las señales para entrar a esta comunidad. Iniciá sesión con Discord y completá la verificación del servidor.</p><div id="status" class="status">Preparando tu acceso…</div><div id="actions"><a class="login hidden" id="login" href="#">Iniciar sesión con Discord</a><button id="start" class="hidden">Comenzar verificación</button><button id="finish" class="hidden" disabled>Completar verificación</button></div><div id="sequence" class="hidden"><p id="sequence-prompt"></p><img id="sequence-image" class="challenge-image" alt="Desafío visual de letras"><div class="choices" id="choices"></div><button id="submit-sequence" disabled>Comprobar palabra</button></div></main>
 <script>
 const $ = id => document.getElementById(id);
 const guildId = new URLSearchParams(location.search).get("guild");
@@ -38,25 +38,29 @@ function renderSequenceChallenge(nextChallenge) {
   const host = $("choices");
   host.replaceChildren();
   $("submit-sequence").disabled = true;
-  $("sequence-prompt").textContent = "Memorizá la palabra: " + challenge.sequence.join(" ");
+  $("sequence-prompt").textContent = "Memorizá la secuencia de letras:";
+  $("sequence-image").src = nextChallenge.imageData || "";
+  $("sequence-image").alt = "Memorizá la secuencia de letras";
   show("sequence");
   if (revealTimer) clearTimeout(revealTimer);
 
   const displayMs = Math.max(1000, Number(challenge.displayMs) || 4500);
   revealTimer = setTimeout(() => {
     if (challenge !== nextChallenge) return;
-    $("sequence-prompt").textContent = "Formá la palabra pulsando las letras en el orden correcto.";
+    $("sequence-image").removeAttribute("src");
+    $("sequence-prompt").textContent = "Reconstruí la secuencia pulsando las letras en el orden correcto.";
     host.replaceChildren();
+    const sequenceLength=Number(nextChallenge.sequenceLength)||0;
     for (const letter of nextChallenge.choices) {
       const button = document.createElement("button");
       button.type = "button";
       button.textContent = letter;
       button.addEventListener("click", () => {
-        if (selected.length >= nextChallenge.sequence.length) return;
+        if (selected.length >= sequenceLength) return;
         selected.push(letter);
         button.classList.add("selected");
-        $("submit-sequence").disabled = selected.length !== nextChallenge.sequence.length;
-        say("Letras seleccionadas: " + selected.length + "/" + nextChallenge.sequence.length);
+        $("submit-sequence").disabled = selected.length !== sequenceLength;
+        say("Letras seleccionadas: " + selected.length + "/" + sequenceLength);
       });
       host.append(button);
     }
@@ -138,12 +142,16 @@ async function complete(sequence) {
   try {
     const result = await request("/api/verification/" + guildId + "/complete", {
       method: "POST",
-      body: JSON.stringify(sequence ? { sequence } : {})
+      body: JSON.stringify({
+        ...(Array.isArray(sequence) ? { sequence } : {}),
+        ...(challenge?.challengeId ? { challengeId: challenge.challengeId } : {})
+      })
     });
     if (revealTimer) clearTimeout(revealTimer);
     challenge = null;
     show("finish", false);
     show("sequence", false);
+    $("sequence-image").removeAttribute("src");
     say(result.alreadyVerified
       ? "Tu cuenta ya estaba verificada."
       : (result.message || "¡Verificación completada! Ya tienes acceso al servidor. Podés volver a Discord."));

@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   createButtonWordChallenge,
+  createWebButtonWordChallenge,
   applyButtonWordChallengeStep
 } from "../verificationCaptcha.js";
 
@@ -18,8 +19,8 @@ test("word challenge contains every answer letter and eight unique choices", () 
   const challenge = createButtonWordChallenge(deterministicRandom());
   assert.ok(challenge.sequence.length >= 6);
   assert.equal(challenge.word, challenge.sequence.join(""));
-  assert.equal(challenge.choices.length, 8);
-  assert.equal(new Set(challenge.choices).size, 8);
+  assert.ok(challenge.choices.length >= 10);
+  assert.equal(new Set(challenge.choices).size, challenge.choices.length);
   for (const letter of challenge.sequence) {
     assert.ok(challenge.choices.includes(letter));
   }
@@ -80,4 +81,23 @@ test("invalid button indexes never consume attempts", () => {
   const result = applyButtonWordChallengeStep(challenge, 99);
   assert.equal(result.status, "invalid");
   assert.equal(result.challenge.attemptsLeft, 4);
+});
+
+test("web challenge returns an image and keeps its answer out of plaintext markup", () => {
+  const challenge = createWebButtonWordChallenge(deterministicRandom());
+  assert.ok(challenge.sequenceLength >= 6);
+  assert.equal(challenge.sequenceLength, challenge.sequence.length);
+  assert.ok(challenge.imageData.startsWith("data:image/svg+xml;base64,"));
+  assert.ok(challenge.choices.length >= 10);
+  const svg = Buffer.from(challenge.imageData.split(",")[1], "base64").toString("utf8");
+  assert.match(svg, /^<svg\\b/);
+  assert.doesNotMatch(svg, /<text\\b/i);
+  assert.ok(!svg.includes(challenge.word), "the answer must not be embedded as plaintext");
+});
+
+test("web challenge image contains rendered glyph shapes", () => {
+  const challenge = createWebButtonWordChallenge(deterministicRandom());
+  const svg = Buffer.from(challenge.imageData.split(",")[1], "base64").toString("utf8");
+  assert.match(svg, /<rect/);
+  assert.doesNotMatch(svg, /undefined|null/);
 });
