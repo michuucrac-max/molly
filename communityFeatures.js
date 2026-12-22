@@ -3467,7 +3467,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
           .setPlaceholder("Selecciona qué asignación quieres configurar")
           .addOptions(roleTypes.map(item => ({...item,default:item.value===selectedRoleType})))
       );
-      const rows=[...categorySelect,...captchaTopRows,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),roleTypeRow];
+      const rows=[...categorySelect,...captchaTopRows,...(selectedRoleType?[]:[targetRow]),...(securitySubtargetRow ? [securitySubtargetRow] : []),roleTypeRow];
       if(selectedRoleType){
         const placeholders={
           verification:"Selecciona el rol principal de verificado",
@@ -3636,7 +3636,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
           new ButtonBuilder().setCustomId("molly_dash_publish_verification:"+selectedCaptchaVerifierId).setLabel("Crear / actualizar panel").setStyle(ButtonStyle.Primary),
           new ButtonBuilder().setCustomId("molly_dash_publish_verification_all").setLabel("Publicar todos").setStyle(ButtonStyle.Secondary)
         );
-        return [...categorySelect,...captchaTopRows,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),channelRow,actionRow];
+        return [...categorySelect,...captchaTopRows,...(securitySubtargetRow ? [securitySubtargetRow] : []),channelRow,actionRow];
       }
       if (target === "captcha_settings") {
         const current = getWebVerificationSettings(guildId,selectedCaptchaVerifierId);
@@ -3665,7 +3665,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
           new ButtonBuilder().setCustomId("molly_dash_toggle:verification:"+selectedCaptchaVerifierId).setLabel(current.enabled?"Desactivar verificador":"Activar verificador").setStyle(current.enabled?ButtonStyle.Danger:ButtonStyle.Success),
           new ButtonBuilder().setCustomId("molly_dash_publish_verification:"+selectedCaptchaVerifierId).setLabel("Crear / actualizar panel").setStyle(ButtonStyle.Primary)
         );
-        return [...categorySelect,...captchaTopRows,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),styleRow,settingFields,publishRow];
+        return [...categorySelect,...captchaTopRows,...(securitySubtargetRow ? [securitySubtargetRow] : []),styleRow,settingFields];
       }
       if (target === "captcha_messages") {
         const messages = new ActionRowBuilder().addComponents(
@@ -3684,7 +3684,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
         const publishRow = new ActionRowBuilder().addComponents(
           new ButtonBuilder().setCustomId("molly_dash_publish_verification:"+selectedCaptchaVerifierId).setLabel("Crear / actualizar panel").setStyle(ButtonStyle.Primary)
         );
-        return [...categorySelect,...captchaTopRows,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),messages,publishRow];
+        return [...categorySelect,...captchaTopRows,...(securitySubtargetRow ? [securitySubtargetRow] : []),messages];
       }
       if (target === "verification_temp_role" || target === "verification_final_role" || target === "verification_remove_role") {
         const roleTarget = target === "verification_temp_role" ? "verification_temp" : target === "verification_final_role" ? "verification_final" : "verification_remove";
@@ -3694,7 +3694,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       if(target==="verification_duration"){
         const current=getWebVerificationSettings(guildId,selectedCaptchaVerifierId);
         const editRow=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_edit_message:verification_duration:"+selectedCaptchaVerifierId).setLabel("Editar duración del rol temporal ("+current.temporaryMinutes+" min)").setStyle(ButtonStyle.Primary));
-        return [...categorySelect,...captchaTopRows,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),editRow];
+        return [...categorySelect,...captchaTopRows,...(securitySubtargetRow ? [securitySubtargetRow] : []),editRow];
       }
       if (target === "tagrole_role") {
         const roleRow = new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_role:tagrole").setPlaceholder("Selecciona el rol"));
