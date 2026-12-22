@@ -251,6 +251,15 @@ async function main() {
   if (archivedDocumentKeys.size !== documentKeys.size) {
     throw new Error("La cantidad de documentos originales no coincide con el manifiesto.");
   }
+  for (const document of manifest.documents || []) {
+    const recordId = "document:" + document.key;
+    const record = decodedByRecord.get(recordId);
+    if (!record) throw new Error("Falta el archivo original de " + document.key);
+    const encrypted = grouped.get(recordId)?.[0]?.headers.TYPE === "ENCRYPTED";
+    if (encrypted !== (document.sensitive === true)) {
+      throw new Error("El estado de cifrado del documento no coincide con el manifiesto: " + document.key);
+    }
+  }
 
   const userIds = new Set((manifest.users || []).map(item => item.id));
   const serverIds = new Set((manifest.servers || []).map(item => item.id));
