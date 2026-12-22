@@ -15,7 +15,7 @@ function deterministicRandom() {
   };
 }
 
-test("word challenge contains every answer letter and eight unique choices", () => {
+test("word challenge contains every answer letter and ten or more unique choices", () => {
   const challenge = createButtonWordChallenge(deterministicRandom());
   assert.ok(challenge.sequence.length >= 6);
   assert.equal(challenge.word, challenge.sequence.join(""));

@@ -8,6 +8,7 @@ import {
 } from "../commands/registry.js";
 
 const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+const communityFeatures = fs.readFileSync("communityFeatures.js", "utf8");
 const requiredSections = ["community","security","roles","xp","tickets","server","tools","economy","social","personal"];
 assert.deepEqual(COMMAND_SECTIONS.map(section => section.id), requiredSections, "El manifiesto debe conservar el orden de secciones definido.");
 const dashboardCategories = ["community","security","roles","experience","tickets","server","tools","economy"];
@@ -44,7 +45,6 @@ assert.ok(!fs.existsSync("webPortal.js") && !fs.existsSync("public"), "No deben 
 assert.match(pkg.version, /^\d+\.\d+\.\d+$/, "La versión actual debe seguir el formato semántico de tres partes.");
 const router = fs.readFileSync("index.js", "utf8");
 const prefixConfig = fs.readFileSync("prefixConfig.js", "utf8");
-const communityFeatures = fs.readFileSync("communityFeatures.js", "utf8");
 assert.ok(router.includes("function resolveBixiePrefix(message)"), "Debe existir el resolver de prefijos de Bixie.");
 assert.ok(router.includes('raw.match(/^(?:bixie|bix)(?:\\s+|$)/i)'), "Debe aceptar «bix» y «bixie» con límite de palabra.");
 assert.ok(router.includes('const prefixAlias = ["b;", "b!"].find(alias => raw.startsWith(alias));'), "Debe aceptar b; y b! como prefijos directos.");
