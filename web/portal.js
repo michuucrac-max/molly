@@ -13,7 +13,7 @@ import { decodeBotProfileImageData, getGuildBotProfile, updateGuildBotProfile, r
 import { getCommandUsageSummary } from "../commandStats.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "../database.js";
-import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, getWebVerificationProfiles, createWebVerificationProfile, deleteWebVerificationProfile, publishWebVerificationPanel, completeWebVerification, isWebVerificationCompleted, recordWebVerificationCompletion, getVerificationCooldownRemaining, setVerificationCooldown, clearVerificationCooldown, formatVerificationMessage, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "../communityFeatures.js";
+import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, getWebVerificationProfiles, createWebVerificationProfile, duplicateWebVerificationProfile, deleteWebVerificationProfile, publishWebVerificationPanel, completeWebVerification, isWebVerificationCompleted, recordWebVerificationCompletion, getVerificationCooldownRemaining, setVerificationCooldown, clearVerificationCooldown, formatVerificationMessage, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "../communityFeatures.js";
 import { getSavedEmbeds, saveEmbedTemplate } from "../embedStorage.js";
 import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "../ticketFeatures.js";
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "../automodFeatures.js";
@@ -1831,12 +1831,29 @@ export function mountWebPortal(app, client) {
     try{return res.status(201).json({ok:true,verifier:await createWebVerificationProfile(guild.id,req.body?.name)});}
     catch(error){return res.status(400).json({error:error.message||"No se pudo crear el verificador."});}
   });
+  app.post("/api/dashboard/:guildId/verifiers/:verifierId/duplicate",requireSession,async(req,res)=>{
+    if(!requireCsrf(req,res,req.mollySession))return;
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Molly debe estar instalada y necesitás permisos de administración."});
+    try{
+      const verifier=await duplicateWebVerificationProfile(guild.id,req.params.verifierId);
+      return res.status(201).json({ok:true,verifier});
+    }catch(error){return res.status(400).json({error:error.message||"No se pudo duplicar el verificador."});}
+  });
   app.delete("/api/dashboard/:guildId/verifiers/:verifierId",requireSession,async(req,res)=>{
     if(!requireCsrf(req,res,req.mollySession))return;
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
     if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
-    try{await deleteWebVerificationProfile(guild.id,req.params.verifierId);return res.json({ok:true});}
-    catch(error){return res.status(400).json({error:error.message||"No se pudo eliminar el verificador."});}
+    try{
+      const settings=getWebVerificationSettings(guild.id,req.params.verifierId);
+      if(settings.panelMessageId&&settings.panelChannelId){
+        const panelChannel=await guild.channels.fetch(settings.panelChannelId).catch(()=>null);
+        const panelMessage=panelChannel?.isTextBased()?await panelChannel.messages.fetch(settings.panelMessageId).catch(()=>null):null;
+        if(panelMessage)await panelMessage.delete();
+      }
+      await deleteWebVerificationProfile(guild.id,req.params.verifierId);
+      return res.json({ok:true});
+    }catch(error){return res.status(400).json({error:error.message||"No se pudo eliminar el verificador."});}
   });
 
   app.get("/api/dashboard/:guildId/verification", requireSession, async (req,res)=>{
