@@ -418,6 +418,11 @@ export async function updateWebVerificationSettings(guildId,patch={},verifierId=
   for(const key of ["name","enabled","channelId","roleId","rewardRoles","temporaryRoleId","finalRoleId","removeOnVerifyRoleId","removeOnVerifyRoleIds","joinRoleIds","challengeStyle",...numericKeys]){
     if(patch[key]!==undefined)next[key]=patch[key];
   }
+  if(next.removeOnVerifyRoleIds!==undefined){
+    if(!Array.isArray(next.removeOnVerifyRoleIds)||next.removeOnVerifyRoleIds.length>10)throw new Error("Configura hasta diez roles para retirar al verificar.");
+    next.removeOnVerifyRoleIds=[...new Set(next.removeOnVerifyRoleIds.map(String).filter(Boolean))];
+    next.removeOnVerifyRoleId=next.removeOnVerifyRoleIds[0]||"";
+  }
   if(next.rewardRoles!==undefined){
     if(!Array.isArray(next.rewardRoles)||next.rewardRoles.length>10)throw new Error("Configura hasta diez roles de recompensa.");
     next.rewardRoles=next.rewardRoles.map(item=>({
@@ -462,6 +467,7 @@ export async function updateWebVerificationSettings(guildId,patch={},verifierId=
     for(const key of ["temporaryRoleId","finalRoleId","removeOnVerifyRoleId"]){
       if(next[key]&&rewardIds.has(String(next[key])))throw new Error("Un rol de recompensa no puede duplicar una función de rol del CAPTCHA.");
     }
+    if((next.removeOnVerifyRoleIds||[]).some(roleId=>rewardIds.has(String(roleId))))throw new Error("Un rol para retirar no puede duplicar una recompensa del CAPTCHA.");
   }
   if(profileId==="default")config.verification[id]=next;
   else{
@@ -4774,11 +4780,14 @@ async function applyVerificationRoleRewards(guild,member,settings,verifierId="de
     prepared.push({role,durationMinutes,replacementRoleId:replacement?.id||null});
   }
 
-  const removeRole=settings.removeOnVerifyRoleId
-    ? await guild.roles.fetch(settings.removeOnVerifyRoleId).catch(()=>null)
-    : null;
-  if(settings.removeOnVerifyRoleId&&(!removeRole||removeRole.managed||removeRole.id===guild.id||removeRole.position>=botMember.roles.highest.position)){
-    throw new Error("Bixie no puede retirar el rol configurado para quitar al verificar.");
+  const removeRoleIds=Array.isArray(settings.removeOnVerifyRoleIds)&&settings.removeOnVerifyRoleIds.length
+    ? [...new Set(settings.removeOnVerifyRoleIds.map(String))]
+    : (settings.removeOnVerifyRoleId?[String(settings.removeOnVerifyRoleId)]:[]);
+  const removeRoles=[];
+  for(const roleId of removeRoleIds){
+    const role=await guild.roles.fetch(roleId).catch(()=>null);
+    if(!role||role.managed||role.id===guild.id||role.position>=botMember.roles.highest.position)throw new Error("Bixie no puede retirar uno de los roles configurados para quitar al verificar.");
+    removeRoles.push(role);
   }
   let finalRole=null;
   if(!settings.temporaryRoleId&&settings.finalRoleId){
@@ -4822,9 +4831,11 @@ async function applyVerificationRoleRewards(guild,member,settings,verifierId="de
       }
       granted.push({roleId:role.id,name:role.name,durationMinutes:reward.durationMinutes,alreadyHadRole});
     }
-    if(removeRole&&!granted.some(item=>item.roleId===removeRole.id)&&member.roles.cache.has(removeRole.id)){
-      await member.roles.remove(removeRole,"Rol retirado al completar el CAPTCHA");
-      removedByThisAttempt.push(removeRole.id);
+    for(const removeRole of removeRoles){
+      if(!granted.some(item=>item.roleId===removeRole.id)&&member.roles.cache.has(removeRole.id)){
+        await member.roles.remove(removeRole,"Rol retirado al completar el CAPTCHA");
+        removedByThisAttempt.push(removeRole.id);
+      }
     }
     if(finalRole&&!granted.some(item=>item.roleId===finalRole.id)&&!member.roles.cache.has(finalRole.id)){
       await member.roles.add(finalRole,"Rol posterior a la verificación CAPTCHA");
