@@ -538,3 +538,62 @@ body :is(.feature-icon,.status-extra-card,.command-item,.placeholder-item,.mini,
 @media(prefers-reduced-motion:reduce){
   .molly-underwater-creature,.molly-underwater-ship{display:none!important;animation:none!important}
 }
+
+
+/* MOLLY · paleta nocturna unificada con acentos astrales y profundidad marina */
+:root{
+  --bg:#10091e!important;
+  --panel:#1b1429!important;
+  --panel2:#251b38!important;
+  --ink:#f5efff!important;
+  --text:#f5efff!important;
+  --muted:#c5b8d8!important;
+  --accent:#c7a5ff!important;
+  --accent2:#e8a8d8!important;
+  --pink:#e8a8d8!important;
+  --purple:#b99aff!important;
+  --violet:#9272dc!important;
+  --line:rgba(202,177,242,.19)!important;
+  --glass:rgba(185,154,255,.055)!important;
+  --molly-season-accent:#c7a5ff!important;
+  --molly-block-bg:rgba(25,17,39,.82)!important;
+  --molly-block-border:rgba(202,177,242,.20)!important;
+}
+body{color:#f5efff!important;background:#10091e!important}
+body::before{
+  background-image:
+    linear-gradient(180deg,rgba(9,6,17,.60),rgba(10,7,19,.76)),
+    radial-gradient(ellipse at 14% 12%,rgba(150,112,220,.14),transparent 43%),
+    radial-gradient(ellipse at 88% 36%,rgba(62,124,157,.10),transparent 44%),
+    var(--molly-season-image)!important;
+  filter:saturate(.72);
+}
+body::after{
+  background-image:
+    linear-gradient(120deg,rgba(135,103,197,.10),rgba(67,126,160,.07)),
+    url("/assets/molly-observatory-background.svg");
+  filter:saturate(.62);
+}
+a{color:#d2b8ff!important}
+a:hover{color:#f0c5e4!important}
+button,.btn,.button,input[type=button],input[type=submit],.nav-cta{
+  border-color:rgba(199,165,255,.30)!important;
+  background:linear-gradient(125deg,rgba(131,92,187,.23),rgba(39,26,59,.88))!important;
+}
+button:not(:disabled):hover,.btn:not(:disabled):hover,.button:not([aria-disabled=true]):hover,input[type=button]:hover,input[type=submit]:hover,.nav-cta:hover{
+  border-color:rgba(221,190,255,.68)!important;
+  background:linear-gradient(125deg,rgba(151,110,211,.34),rgba(55,34,77,.96))!important;
+  box-shadow:0 0 0 2px rgba(199,165,255,.10)!important;
+}
+input,textarea,select{accent-color:#c7a5ff!important}
+input:focus,textarea:focus,select:focus{outline-color:rgba(199,165,255,.3)!important;border-color:#c7a5ff!important}
+.molly-global-brand,.molly-profile-menu .menu-caption,.eyebrow,.kicker{color:#d4b8ff!important}
+.molly-nav-menu,.molly-profile-menu,.molly-profile>.account .profile-menu{
+  background:rgba(24,16,38,.97)!important;border-color:rgba(202,177,242,.22)!important;
+}
+.gradient-text,.brand span{
+  background:linear-gradient(100deg,#c7a5ff 4%,#e8a8d8 92%)!important;
+  background-clip:text!important;-webkit-background-clip:text!important;color:transparent!important;
+}
+.feature-icon,.about-art{background:linear-gradient(135deg,rgba(148,111,209,.15),rgba(63,125,160,.12))!important}
+.feature:hover,.tile:hover,.category-card:hover,.server-card:hover,.info-card:hover{border-color:rgba(199,165,255,.42)!important}
