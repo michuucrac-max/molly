@@ -325,7 +325,7 @@ async function ensureChannel(guild, botUser, ownerId, key) {
     const extraIds = String(process.env.BIXIE_STORAGE_ACCESS_USER_IDS || "")
       .split(",").map(value => value.trim()).filter(Boolean);
     for (const id of extraIds) {
-      if (!/^\\d{17,20}$/.test(id) || id === ownerId || id === botUser.id) continue;
+      if (!/^\d{17,20}$/.test(id) || id === ownerId || id === botUser.id) continue;
       const member = await guild.members.fetch(id).catch(() => null);
       if (!member) {
         console.warn("[BIXIE][STORAGE-UPLOAD] Se omitió un usuario adicional que no pertenece al servidor.");
