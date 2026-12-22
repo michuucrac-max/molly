@@ -5040,6 +5040,7 @@ export async function completeWebVerification(client,guildId,userId,verifierId="
   if(!guild)throw new Error("Bixie ya no está disponible en este servidor.");
   const member=await guild.members.fetch(String(userId)).catch(()=>null);
   if(!member)throw new Error("No encontramos tu cuenta entre los miembros del servidor.");
+  if(settings.requiredRoleIds?.length&&!settings.requiredRoleIds.every(roleId=>member.roles.cache.has(roleId)))throw new Error("No cumples los roles requeridos para este verificador.");
   if(isVerifierCompleted(guild.id,member.id,verifierId))return {alreadyVerified:true,guildName:guild.name};
   if(String(verifierId||"default")==="default"&&settings.roleId&&member.roles.cache.has(settings.roleId)){
     recordVerifierCompleted(guild.id,member.id,"default",{roleIds:[settings.roleId]});
