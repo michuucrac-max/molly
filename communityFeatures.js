@@ -100,6 +100,9 @@ config.rankRewards ||= {};
 config.giveaways ||= {};
 const verificationChallenges = new Map();
 const verificationChallengeInFlight = new Set();
+function verificationChallengeKey(guildId, userId, verifierId = "default") {
+  return String(guildId) + ":" + String(userId) + ":" + String(verifierId || "default");
+}
 const pendingAutoReactionSetup = new Map();
 const roleTransitionInFlight = new Set();
 const inviteGuildTaskQueues = new Map();
@@ -752,10 +755,11 @@ function getGuildState(guildId) {
   guildState.inviteTrackingInitialized = guildState.inviteTrackingInitialized === true;
   return guildState;
 }
-export function getVerificationCooldownRemaining(guildId,userId){
+export function getVerificationCooldownRemaining(guildId,userId,verifierId="default"){
   const guildState=getGuildState(String(guildId));
-  const key=String(userId);
-  const expiresAt=Number(guildState.verificationCooldowns?.[key])||0;
+  const key=String(userId)+":"+String(verifierId||"default");
+  const legacyKey=String(userId);
+  const expiresAt=Number(guildState.verificationCooldowns?.[key] ?? (verifierId==="default"?guildState.verificationCooldowns?.[legacyKey]:0))||0;
   if(!expiresAt)return 0;
   const remaining=expiresAt-Date.now();
   if(remaining<=0){
@@ -765,7 +769,7 @@ export function getVerificationCooldownRemaining(guildId,userId){
   }
   return remaining;
 }
-export function setVerificationCooldown(guildId,userId,durationMs=60_000){
+export function setVerificationCooldown(guildId,userId,durationMs=60_000,verifierId="default"){
   const guildState=getGuildState(String(guildId));
   guildState.verificationCooldowns||={};
   const now=Date.now();
@@ -773,7 +777,7 @@ export function setVerificationCooldown(guildId,userId,durationMs=60_000){
     if(Number(value)<=now)delete guildState.verificationCooldowns[key];
   }
   const expiresAt=now+Math.max(1000,Math.min(30*60_000,Number(durationMs)||60_000));
-  guildState.verificationCooldowns[String(userId)]=expiresAt;
+  guildState.verificationCooldowns[String(userId)+":"+String(verifierId||"default")]=expiresAt;
   const entries=Object.entries(guildState.verificationCooldowns);
   if(entries.length>5000){
     entries.sort((a,b)=>Number(a[1])-Number(b[1]));
@@ -782,10 +786,13 @@ export function setVerificationCooldown(guildId,userId,durationMs=60_000){
   saveState();
   return expiresAt;
 }
-export function clearVerificationCooldown(guildId,userId){
+export function clearVerificationCooldown(guildId,userId,verifierId="default"){
   const guildState=getGuildState(String(guildId));
-  if(!guildState.verificationCooldowns?.[String(userId)])return false;
-  delete guildState.verificationCooldowns[String(userId)];
+  const key=String(userId)+":"+String(verifierId||"default");
+  const legacyKey=String(userId);
+  if(!guildState.verificationCooldowns?.[key] && !(verifierId==="default"&&guildState.verificationCooldowns?.[legacyKey]))return false;
+  delete guildState.verificationCooldowns[key];
+  if(verifierId==="default")delete guildState.verificationCooldowns[legacyKey];
   saveState();
   return true;
 }
@@ -2954,7 +2961,7 @@ function eventFieldDefinitions(prefix) {
   const hint = prefix === "invites"
     ? "mensaje normal con placeholders de invitación; no se envía como embed"
     : "Mensaje normal con placeholders y menciones.";
-  return [{ value: "message", label: "Mensaje", key: base + "Message", max: 1900, hint }];
+  return [{ value: "message", label: "Mensaje", key: base + "Message", max: 12000, hint: hint + " Puedes enviarlo en varios mensajes y terminar con «finalizar»." }];
 }
 function eventEditorEmbed(guildId, prefix) {
   const settings = guildSettings("guildEvents", String(guildId));
@@ -3982,14 +3989,30 @@ function buildSavedEmbedButtonRows(template, guildId) {
   }
   return [row];
 }
+function splitDiscordMessage(value, limit = 1900) {
+  let remaining = String(value || "");
+  const chunks = [];
+  while (remaining.length > limit) {
+    let cut = remaining.lastIndexOf("\n", limit);
+    if (cut < Math.floor(limit * 0.45)) cut = remaining.lastIndexOf(" ", limit);
+    if (cut < Math.floor(limit * 0.45)) cut = limit;
+    chunks.push(remaining.slice(0, cut).trimEnd());
+    remaining = remaining.slice(cut).trimStart();
+  }
+  if (remaining || !chunks.length) chunks.push(remaining);
+  return chunks;
+}
 async function sendGuildEvent(channel, settings, prefix, fallback, guild, member, allowedUsers = []) {
   const roleId=prefix==="boost" ? settings.boostRoleId : null;
   const manualEmbed = buildManualCommunityEmbed(settings, prefix, guild, channel, member, roleId);
-  if(manualEmbed){
-    await channel.send({embeds:[manualEmbed],allowedMentions:{users:allowedUsers,roles:roleId?[roleId]:[]}}).catch(()=>{});
-  }else{
-    const template=settings[prefix+"Message"]||fallback;
-    await channel.send({content:fillEventText(template,guild,channel,member,roleId),allowedMentions:{users:allowedUsers,roles:roleId?[roleId]:[]}}).catch(()=>{});
+  const template=settings[prefix+"Message"]||fallback;
+  const content=fillEventText(template,guild,channel,member,roleId);
+  const chunks=splitDiscordMessage(content);
+  for (let index=0; index<chunks.length; index++) {
+    const payload={allowedMentions:{users:allowedUsers,roles:roleId?[roleId]:[]}};
+    if(chunks[index])payload.content=chunks[index];
+    if(index===0&&manualEmbed)payload.embeds=[manualEmbed];
+    await channel.send(payload).catch(error=>console.warn("[BIXIE][COMMUNITY] No se pudo enviar una parte del mensaje de "+prefix+":",error.message));
   }
 }
 function fillEventText(template, guild, channel, member, roleId = null, extra = {}) {
@@ -4013,14 +4036,14 @@ export async function sendCommunityEventTest(client, guildId, event, userId) {
   const settings = guildSettings("guildEvents", guild.id);
 
   const sendPrivatePreview = async (prefix, fallback, isWelcome) => {
-    const content = fillEventText(settings[prefix + "Message"] || fallback, guild, null, member).slice(0, 1900);
-    const payload = {
-      content,
-      allowedMentions: isWelcome ? { users: [member.id] } : { parse: [] }
-    };
+    const content = fillEventText(settings[prefix + "Message"] || fallback, guild, null, member);
+    const chunks = splitDiscordMessage(content);
     const embed = buildManualCommunityEmbed(settings, prefix, guild, null, member);
-    if (embed) payload.embeds = [embed];
-    await member.user.send(payload);
+    for (let index=0; index<chunks.length; index++) {
+      const payload={content:chunks[index],allowedMentions:isWelcome?{users:[member.id]}:{parse:[]}};
+      if(index===0&&embed)payload.embeds=[embed];
+      await member.user.send(payload);
+    }
   };
 
   if (event === "welcomeDm") {
@@ -4265,20 +4288,22 @@ export async function handleGuildMemberAdd(member) {
   }
   if (["private","both"].includes(mode)) {
     const replace=value=>fillEventText(value,member.guild,null,member);
-    const content=replace(settings.welcomeDmMessage||"¡Hola {member}! 🌷 Bienvenido/a a {server}. Nos alegra tenerte acá.").slice(0,1900);
-    const payload={content,allowedMentions:{users:[member.id]}};
+    const content=replace(settings.welcomeDmMessage||"¡Hola {member}! 🌷 Bienvenido/a a {server}. Nos alegra tenerte acá.");
+    const chunks=splitDiscordMessage(content);
+    const manualEmbed=buildManualCommunityEmbed(settings,"welcomeDm",member.guild,null,member);
     try {
-      const manualEmbed = buildManualCommunityEmbed(settings, "welcomeDm", member.guild, null, member);
-      if(manualEmbed) payload.embeds=[manualEmbed];
-      await member.user.send(payload);
-    } catch (error) {
-      console.warn(`[BIXIE] Falló la bienvenida privada completa para ${member.user.tag} en ${member.guild.name} (${member.guild.id}):`, error.message);
-      // Mantener el mensaje de bienvenida aunque el embed, sus botones o su envío fallen.
-      try {
-        await member.user.send({ content, allowedMentions: { users: [member.id] } });
-      } catch (fallbackError) {
-        console.warn(`[BIXIE] No se pudo enviar tampoco la bienvenida privada simple a ${member.id}:`, fallbackError.message);
+      for(let index=0;index<chunks.length;index++){
+        const payload={content:chunks[index],allowedMentions:{users:[member.id]}};
+        if(index===0&&manualEmbed)payload.embeds=[manualEmbed];
+        try { await member.user.send(payload); }
+        catch(error) {
+          if(index===0&&manualEmbed){
+            await member.user.send({content:chunks[index],allowedMentions:{users:[member.id]}});
+          } else throw error;
+        }
       }
+    } catch (error) {
+      console.warn(`[BIXIE] Falló una parte de la bienvenida privada para ${member.user.tag} en ${member.guild.name} (${member.guild.id}):`, error.message);
     }
   }
   try {
@@ -4918,19 +4943,30 @@ async function applyVerificationRoleRewards(guild,member,settings,verifierId="de
   return granted;
 }
 async function handleVerificationMessage(message) {
-  const challengeKey=message.guild.id+":"+message.author.id;
-  const challenge=verificationChallenges.get(challengeKey);
-  if(!challenge||challenge.guildId!==message.guild.id||challenge.channelId!==message.channel.id)return;
+    const submitted = message.content.trim();
+  const candidates=[...verificationChallenges.entries()].filter(([,item]) =>
+    String(item.guildId)===String(message.guild.id) &&
+    String(item.userId)===String(message.author.id) &&
+    String(item.channelId)===String(message.channel.id) &&
+    item.challengeStyle!=="buttons"
+  );
+  const matching=candidates.find(([,item])=>String(item.code)===submitted);
+  const selected=matching||(candidates.length===1?candidates[0]:null);
+  if(!selected){
+    if(candidates.length>1){
+      await message.delete().catch(()=>{});
+      await sendTemporaryVerificationNotice(message.channel,{content:"Tienes varios CAPTCHA pendientes en este canal. Para evitar mezclar intentos, responde cada verificador en su propio canal o utiliza el código correspondiente." ,allowedMentions:{parse:[]}});
+    }
+    return;
+  }
+  const [challengeKey,challenge]=selected;
   const settings=getWebVerificationSettings(message.guild.id,challenge.verifierId||"default");
   if(!settings?.enabled||message.channel.id!==settings.channelId)return;
-
-  if (challenge.challengeStyle === "buttons") return;
-  const submitted = message.content.trim();
 
   await message.delete().catch(() => {});
   if (Date.now() > challenge.expiresAt) {
     verificationChallenges.delete(challengeKey);
-    setVerificationCooldown(message.guild.id,message.author.id,15_000);
+    setVerificationCooldown(message.guild.id,message.author.id,15_000,challenge.verifierId||"default");
     await deleteVerificationPrompt(message.client, challenge);
     await sendTemporaryVerificationNotice(message.channel, { content: formatVerificationMessage(settings, "verificationExpiredMessage", { mention: "<@" + message.author.id + ">", username: message.author.username, server: message.guild.name }), allowedMentions: { users: [message.author.id] } });
     return;
@@ -4940,7 +4976,7 @@ async function handleVerificationMessage(message) {
     challenge.attemptsLeft -= 1;
     if (challenge.attemptsLeft <= 0) {
       verificationChallenges.delete(challengeKey);
-      setVerificationCooldown(message.guild.id,message.author.id,60_000);
+      setVerificationCooldown(message.guild.id,message.author.id,60_000,challenge.verifierId||"default");
       await deleteVerificationPrompt(message.client, challenge);
       await sendTemporaryVerificationNotice(message.channel, { content: formatVerificationMessage(settings, "verificationAttemptsExhaustedMessage", { mention: "<@" + message.author.id + ">", username: message.author.username, attempts: 0, server: message.guild.name }), allowedMentions: { users: [message.author.id] } });
     } else {
@@ -5102,7 +5138,8 @@ export async function handleVerificationInteraction(interaction) {
   if (interaction.isButton() && interaction.customId.startsWith("molly_verify_choice:")) {
     const [, nonce, choiceRaw] = interaction.customId.split(":");
     const guild = interaction.guild;
-    const challengeKey = guild?.id + ":" + interaction.user.id;
+    const challengeEntry=[...verificationChallenges.entries()].find(([,item]) => String(item.guildId)===String(guild?.id) && String(item.userId)===String(interaction.user.id) && item.nonce===nonce);
+    const challengeKey=challengeEntry?.[0]||verificationChallengeKey(guild?.id,interaction.user.id,"default");
     if(verificationChallengeInFlight.has(challengeKey)){
       await interaction.reply({content:"Tu respuesta anterior todavía se está procesando. Espera un instante.",ephemeral:true});
       return true;
@@ -5146,7 +5183,7 @@ export async function handleVerificationInteraction(interaction) {
     if (result.status === "wrong" || result.status === "exhausted") {
       if (result.status === "exhausted") {
         verificationChallenges.delete(challengeKey);
-        setVerificationCooldown(guild.id,interaction.user.id,60_000);
+        setVerificationCooldown(guild.id,interaction.user.id,60_000,challenge.verifierId||"default");
         await interaction.update({
           content: formatVerificationMessage(settings, "verificationAttemptsExhaustedMessage", {
             mention: "<@" + interaction.user.id + ">",
@@ -5230,13 +5267,13 @@ export async function handleVerificationInteraction(interaction) {
     await interaction.reply({content:"Ya completaste este verificador.",ephemeral:true});
     return true;
   }
-  const challengeKey = guild.id + ":" + interaction.user.id;
+  const challengeKey = verificationChallengeKey(guild.id,interaction.user.id,verifierId);
   const existing = verificationChallenges.get(challengeKey);
   if (existing && Date.now() < existing.expiresAt) {
     await interaction.reply({ content: existing.challengeStyle === "buttons" ? "Ya tienes un CAPTCHA de palabra abierto. Continúa en la interacción privada que ya se mostró." : "Ya tenés una verificación pendiente. Revisá tus mensajes privados y escribí la respuesta en este canal.", ephemeral: true });
     return true;
   }
-  const cooldownRemaining=getVerificationCooldownRemaining(guild.id,member.id);
+  const cooldownRemaining=getVerificationCooldownRemaining(guild.id,member.id,verifierId);
   if(cooldownRemaining>0){
     await interaction.reply({content:"Espera "+Math.ceil(cooldownRemaining/1000)+" segundos antes de iniciar otro CAPTCHA.",ephemeral:true});
     return true;
@@ -5277,7 +5314,7 @@ export async function handleVerificationInteraction(interaction) {
       const current = verificationChallenges.get(challengeKey);
       if (current?.nonce === nonce && Date.now() >= current.expiresAt) {
         verificationChallenges.delete(challengeKey);
-        setVerificationCooldown(guild.id,interaction.user.id,15_000);
+        setVerificationCooldown(guild.id,interaction.user.id,15_000,verifierId);
         promptMessage?.edit({
           content: formatVerificationMessage(settings, "verificationExpiredMessage", {
             mention: "<@" + interaction.user.id + ">",
@@ -5317,7 +5354,7 @@ export async function handleVerificationInteraction(interaction) {
     return true;
   }
   verificationChallenges.set(challengeKey, {
-    code,guildId:guild.id,channelId:interaction.channelId,verifierId,
+    code,guildId:guild.id,userId:interaction.user.id,channelId:interaction.channelId,verifierId,
     dmChannelId:dm.id,dmMessageId:dmPrompt.id,expiresAt,attemptsLeft:maxAttempts,challengeStyle
   });
   await interaction.reply({ content: challengeStyle==="math"?"📩 Te mandé una operación por mensaje privado. Escribí el resultado en este canal antes de que venza el desafío.":"📩 Te mandé el código por mensaje privado. Escribí sus seis dígitos en este canal antes de que venza el desafío.", ephemeral: true });
@@ -5325,7 +5362,7 @@ export async function handleVerificationInteraction(interaction) {
     const current = verificationChallenges.get(challengeKey);
     if (current?.dmMessageId === dmPrompt.id && Date.now() >= current.expiresAt) {
       verificationChallenges.delete(challengeKey);
-      setVerificationCooldown(guild.id,interaction.user.id,15_000);
+      setVerificationCooldown(guild.id,interaction.user.id,15_000,verifierId);
       await deleteVerificationPrompt(interaction.client, current);
     }
   }, expiresSeconds * 1000 + 1000).unref?.();

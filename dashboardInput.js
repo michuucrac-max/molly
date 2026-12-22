@@ -21,13 +21,59 @@ export async function collectDashboardText(interaction, prompt, maxLength = 1900
     await interaction.followUp({ content: "Para editar por chat, Bixie necesita Ver canal, Enviar mensajes, Leer historial y Gestionar mensajes. Así podrá borrar tu respuesta después de guardarla.", ephemeral: true }).catch(() => {});
     return null;
   }
+  const longInput = Number(maxLength) > 1900;
+  const promptText = "<@" + interaction.user.id + "> " + prompt + "\n" +
+    (longInput
+      ? "Envía el texto en varios mensajes de hasta 2000 caracteres. Escribe **finalizar** cuando termines, **cancelar** para salir o **limpiar** para vaciar el campo."
+      : "Envía tu respuesta en este canal. Escribe **cancelar** para salir o **limpiar** para vaciar el campo.");
   const promptMessage = await channel.send({
-    content: "<@" + interaction.user.id + "> " + prompt + "\nEnvía tu respuesta en este canal. Escribe **cancelar** para salir o **limpiar** para vaciar el campo.",
+    content: promptText,
     allowedMentions: { users: [interaction.user.id] }
   }).catch(() => null);
   if (!promptMessage) {
     await interaction.followUp({ content: "No pude publicar la solicitud de texto en este canal.", ephemeral: true }).catch(() => {});
     return null;
+  }
+  if (longInput) {
+    const parts = [];
+    const userMessages = [];
+    let cancelled = false;
+    let cleared = false;
+    let tooLong = false;
+    const collector = channel.createMessageCollector({
+      filter: message => message.author.id === interaction.user.id && !message.author.bot,
+      time: 120000,
+      idle: 20000,
+      max: 11
+    });
+    collector.on("collect", message => {
+      userMessages.push(message);
+      const value = String(message.content || "").trim();
+      const command = value.toLocaleLowerCase("es");
+      if (command === "cancelar") { cancelled = true; collector.stop("cancelled"); return; }
+      if (command === "finalizar") { collector.stop("finished"); return; }
+      if (command === "limpiar" && parts.length === 0) { cleared = true; collector.stop("cleared"); return; }
+      const nextLength = parts.join("\n").length + (parts.length ? 1 : 0) + value.length;
+      if (nextLength > maxLength) { tooLong = true; collector.stop("limit"); return; }
+      parts.push(value);
+    });
+    await new Promise(resolve => collector.once("end", resolve));
+    await Promise.all(userMessages.map(message => message.delete().catch(() => {})));
+    await promptMessage.delete().catch(() => {});
+    if (cancelled) {
+      await interaction.followUp({ content: "Edición cancelada. No se modificó la configuración.", ephemeral: true }).catch(() => {});
+      return null;
+    }
+    if (tooLong) {
+      await interaction.followUp({ content: "El texto supera el límite de " + maxLength + " caracteres. No se guardaron cambios.", ephemeral: true }).catch(() => {});
+      return null;
+    }
+    if (cleared) return "";
+    if (!parts.length) {
+      await interaction.followUp({ content: "No recibí texto. No se modificó la configuración.", ephemeral: true }).catch(() => {});
+      return null;
+    }
+    return parts.join("\n");
   }
   try {
     const collected = await channel.awaitMessages({

@@ -1677,7 +1677,7 @@ export function mountWebPortal(app, client) {
       }
       patch.welcomeRoleId=id;
     }
-    for (const [key, max] of [["welcomeMessage", 1800], ["welcomeDmMessage", 1800], ["welcomeEmbedTitle", 256], ["welcomeEmbedDescription", 4096], ["welcomeEmbedImage", 1000]]) {
+    for (const [key, max] of [["welcomeMessage", 12000], ["welcomeDmMessage", 12000], ["welcomeEmbedTitle", 256], ["welcomeEmbedDescription", 4096], ["welcomeEmbedImage", 1000]]) {
       if (body[key] !== undefined) patch[key] = safeText(body[key], max);
     }
     if (body.welcomeEmbedColor !== undefined) {
@@ -1738,7 +1738,7 @@ export function mountWebPortal(app, client) {
       patch.goodbyeMode = body.goodbyeMode;
     }
     const textKeys = ["welcomeMessage","welcomeDmMessage","welcomeEmbedTitle","welcomeEmbedDescription","welcomeEmbedFooter","welcomeEmbedAuthor","welcomeDmEmbedTitle","welcomeDmEmbedDescription","welcomeDmEmbedFooter","welcomeDmEmbedAuthor","goodbyeMessage","goodbyeDmMessage","goodbyeEmbedTitle","goodbyeEmbedDescription","goodbyeEmbedFooter","goodbyeEmbedAuthor","goodbyeDmEmbedTitle","goodbyeDmEmbedDescription","goodbyeDmEmbedFooter","goodbyeDmEmbedAuthor","boostMessage","boostEmbedTitle","boostEmbedDescription","boostEmbedFooter","boostEmbedAuthor"];
-    for (const key of textKeys) if (body[key] !== undefined) { const max = key.toLowerCase().includes("description") ? 4096 : key.toLowerCase().includes("title") ? 256 : 1800; patch[key] = key.toLowerCase().includes("title") ? safeText(body[key], max) : safeMultilineText(body[key], max); }
+    for (const key of textKeys) if (body[key] !== undefined) { const lower=key.toLowerCase(); const max=lower.includes("description")?4096:lower.includes("title")?256:(["welcomemessage","welcomedmmessage"].includes(lower)?12000:1800); patch[key]=lower.includes("title")?safeText(body[key],max):safeMultilineText(body[key],max); }
     const imageKeys = ["welcomeEmbedImage","welcomeEmbedThumbnail","welcomeEmbedAuthorIcon","welcomeDmEmbedImage","welcomeDmEmbedThumbnail","welcomeDmEmbedAuthorIcon","goodbyeEmbedImage","goodbyeEmbedThumbnail","goodbyeEmbedAuthorIcon","goodbyeDmEmbedImage","goodbyeDmEmbedThumbnail","goodbyeDmEmbedAuthorIcon","boostEmbedImage","boostEmbedThumbnail","boostEmbedAuthorIcon"];
     for (const key of imageKeys) if (body[key] !== undefined) {
       const value = safeText(body[key], 1000);
