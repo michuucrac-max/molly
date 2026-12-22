@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" data-animation="seasonal" data-button-animation="glow" data-background="seasonal" data-particles="seasonal">
+<html lang="es" data-animation="seasonal" data-button-animation="glow" data-background="solid" data-particles="subtle">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -70,14 +70,7 @@
     .lead{font-size:1.08rem;line-height:1.85;color:#d1c1dc;max-width:610px}
     .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:29px}
     .hero-note{margin-top:22px;color:#b7a5c3;font-size:.83rem}
-.moon-phase-widget{display:flex;align-items:center;gap:13px;width:min(360px,100%);margin-top:18px;padding:13px 15px;border:1px solid #dec9ff2a;border-radius:18px;background:rgba(34,22,49,.78);box-shadow:0 12px 34px #05020c35;backdrop-filter:blur(12px)}
-.moon-phase-orb{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6d9,#cbb9ff 66%,#78649b);font-size:1.7rem;box-shadow:0 0 22px #d9c6ff32}
-.moon-phase-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
-.moon-phase-kicker{font-size:.62rem;font-weight:900;letter-spacing:.13em;color:#cbb7e8}
-.moon-phase-copy strong{font-size:.94rem;color:#fff5ff}
-.moon-phase-copy small{font-size:.73rem;color:#c4b2d2}
-@media(max-width:700px){.moon-phase-widget{margin-inline:auto}}
-    .showcase{position:relative;display:grid;place-items:center;min-height:300px}
+.showcase{position:relative;display:grid;place-items:center;min-height:300px}
     .orb{position:absolute;width:290px;height:290px;border-radius:50%;background:linear-gradient(135deg,#d66fc14a,#9473ec36);filter:blur(3px);animation:breathe 5s ease-in-out infinite}
     .bot-art{position:relative;width:min(340px,78vw);height:290px;object-fit:contain;object-position:center;border:0;border-radius:0;background:transparent;filter:drop-shadow(0 18px 28px #05030c66);animation:float 5s ease-in-out infinite}.showcase .orb{width:340px;height:340px;background:radial-gradient(circle,#ffacd54d,#b99aff22 68%,transparent 72%)}@media(max-width:700px){.hero-grid{grid-template-columns:1fr;gap:12px}.showcase{min-height:330px}.bot-art{height:250px;width:min(290px,76vw);object-fit:contain}}
     .float-tag{position:absolute;padding:12px 15px;border-radius:16px;background:#281b38e8;border:1px solid #ffffff24;box-shadow:var(--shadow);font-size:.86rem;font-weight:800;animation:float 4s ease-in-out infinite}
@@ -225,14 +218,6 @@
 </style>
 
 
-<style id="molly-home-observatory-background">
-html,html[data-background]{min-height:100%;background-color:#10091e!important;background-image:linear-gradient(180deg,rgba(11,7,19,.28),rgba(11,7,19,.50)),url("/assets/molly-observatory-background.svg")!important;background-position:center center,46% 50%!important;background-size:cover,108% 108%!important;background-attachment:fixed,fixed!important;background-repeat:no-repeat!important;animation:molly-observatory-drift 165s ease-in-out infinite!important}
-@keyframes molly-observatory-drift{0%,100%{background-position:center center,46% 50%}25%{background-position:center center,54% 47%}50%{background-position:center center,53% 55%}75%{background-position:center center,47% 53%}}
-body{min-height:100vh;background:transparent!important}
-@media(prefers-reduced-motion:reduce){html,html[data-background]{animation:none!important}}
-</style>
-
-
 <link rel="stylesheet" href="/seasonal.css?v=0.44.42">
 </head>
 <body>
@@ -248,12 +233,7 @@ body{min-height:100vh;background:transparent!important}
         <p class="lead">Soy Bixie, tu gatita favorita en Discord. Te acompaño con herramientas para cuidar, organizar y hacer crecer tu comunidad: moderación, seguridad, automatizaciones, economía y mucho más.</p>
         <div class="actions"><a class="btn primary" href="/dashboard">Abrir dashboard <span>↗</span></a><a class="btn secondary" id="molly-invite-button" href="#" hidden>Invitar a Bixie</a><a class="btn secondary" id="molly-user-install-button" href="#" hidden>Añadir a mi cuenta</a><a class="btn secondary" href="/help">Documentación</a><a class="btn secondary" href="/donate">Apoyar a Bixie ♡</a><a class="btn secondary" href="#funciones">Descubrir funciones</a></div>
         <div class="hero-note">Siempre lista para echarte una patita con las tareas de tu servidor.</div>
-<aside class="moon-phase-widget" id="moon-phase-widget" aria-label="Estado estimado de la Luna">
- <span class="moon-phase-orb" id="moon-phase-icon" aria-hidden="true">🌔</span>
- <span class="moon-phase-copy"><span class="moon-phase-kicker">ACTIVIDAD DE BIXIE</span><strong id="moon-phase-name">Preparada para tu comunidad</strong><small id="moon-phase-details">Iluminación aproximada</small><small id="moon-phase-age">Fase estimada para hoy</small></span>
-</aside>
-
-      </div>
+</div>
       <div class="showcase reveal">
         
         <img class="bot-art" src="https://cdn.discordapp.com/attachments/1577415001180737605/1584693384692371546/Gatito_chibi_morado_con_campanita.png?ex=6b2af439&is=6b29a2b9&hm=1e58ab2e66a4e80faf6a79eedc15a6f593c5ce2271b0cef87de005e71c44cc94&" alt="Bixie, tu gatita favorita" loading="eager" decoding="async">
@@ -375,7 +355,6 @@ body{min-height:100vh;background:transparent!important}
 </script>
 <div id="molly-cookie-backdrop" role="dialog" aria-modal="true" aria-labelledby="molly-cookie-title" hidden><section id="molly-cookie-card"><h2 id="molly-cookie-title">Aviso de cookies y almacenamiento</h2><p>Bixie utiliza cookies técnicas para mantener tu sesión e iniciar sesión con Discord. También guarda preferencias de apariencia y avisos en el almacenamiento local del navegador. </p><p style="margin-top:12px">Este aviso es informativo: «Entendido» solo lo cierra. Para conocer qué datos se utilizan, consulta los documentos oficiales.</p><p style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap"><a href="/terms">Términos de servicio</a><a href="/privacy#cookies">Política de cookies</a><a href="/privacy">Política de privacidad</a></p><div id="molly-cookie-actions"><button type="button" class="primary" id="molly-cookie-accept">Entendido</button></div></section></div>
 <script>(function(){const key="molly_cookie_notice_v2";const box=document.getElementById("molly-cookie-backdrop");if(!box)return;let seen=false;try{seen=localStorage.getItem(key)==="accepted";}catch(_){}if(!seen){box.hidden=false;box.style.removeProperty("display");}function closeNotice(event){if(event){event.preventDefault();event.stopPropagation();}try{localStorage.setItem(key,"accepted");}catch(_){}box.hidden=true;box.style.setProperty("display","none","important");box.setAttribute("aria-hidden","true");box.removeAttribute("aria-modal");}document.getElementById("molly-cookie-accept")?.addEventListener("click",closeNotice,true);document.getElementById("molly-cookie-essential")?.addEventListener("click",closeNotice,true);})();</script>
-<script defer src="/moon-phase.js?v=0.44.42"></script>
 <script defer src="/site-effects.js?v=20261221-cat"></script>
  <script defer src="/release-popup.js?v=0.44.42"></script>
 <script src="/seasonal.js?v=0.44.42" defer></script>
