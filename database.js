@@ -395,11 +395,20 @@ export async function flushStoredJsonWrites() {
     try {
         await writeTask;
         if (String(process.env.BIXIE_DISCORD_STORAGE_MODE || process.env.MOLLY_DISCORD_STORAGE_MODE || "shadow").toLowerCase() !== "off") {
-            for (const [key, entry] of batch) {
-                mirrorDiscordStoredJson(key, JSON.parse(entry.value)).catch(error =>
-                    console.error("[BIXIE][DB] Réplica Discord pendiente para " + key + ":", error.message)
-                );
-            }
+            const mirrorTasks = batch.map(([key, entry]) =>
+                mirrorDiscordStoredJson(key, JSON.parse(entry.value))
+            );
+            Promise.allSettled(mirrorTasks).then(results => {
+                const failed = results
+                    .map((result, index) => result.status === "rejected" ? batch[index][0] : null)
+                    .filter(Boolean);
+                if (failed.length) {
+                    console.error("[BIXIE][DB] Lote de réplica Discord pendiente:", {
+                        failedDocuments: failed.length,
+                        keys: failed
+                    });
+                }
+            });
         }
         for (const [, entry] of batch) for (const waiter of entry.waiters) waiter.resolve(true);
     } catch (error) {
