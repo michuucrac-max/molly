@@ -4792,7 +4792,7 @@ export async function handleVerificationInteraction(interaction) {
   const expiresSeconds = Math.max(60, Math.min(1800, Number(settings.expiresSeconds) || 300));
   const maxAttempts = Math.max(1, Math.min(10, Number(settings.maxAttempts) || 5));
   const expiresAt = Date.now() + expiresSeconds * 1000;
-  let db;
+  let dm;
   let dmPrompt;
   try {
     dm = await interaction.user.createDM();
