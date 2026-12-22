@@ -114,6 +114,13 @@
       shadow.setAttribute("aria-hidden", "true");
       shadow.style.setProperty("--ship-duration", random(105, 145) + "s");
       shadow.style.setProperty("--ship-delay", (-random(0, 100)) + "s");
+      const fishingLine = document.createElement("span");
+      fishingLine.className = "molly-ship-fishing-line";
+      fishingLine.setAttribute("aria-hidden", "true");
+      const lure = document.createElement("span");
+      lure.className = "molly-ship-lure";
+      fishingLine.append(lure);
+      shadow.append(fishingLine);
       host.append(shadow);
     }
     document.body.append(host);
