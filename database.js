@@ -1,7 +1,7 @@
 // =========================================================
-// 🐾 BIXIE • POSTGRESQL STORAGE
-// Persistent JSON document storage and safe legacy import.
-// Legacy files are retained until each feature is fully migrated.
+// 🐾 BIXIE • DISCORD-PRIMARY DOCUMENT STORAGE
+// Encrypted Discord JSON documents are authoritative by default.
+// PostgreSQL remains an optional secondary cache and migration fallback.
 // =========================================================
 
 import pg from "pg";
@@ -363,23 +363,17 @@ export async function getStoredJson(key, fallback = null) {
     const normalizedKey = String(key);
 
     if (storageBackend() === "discord") {
+        let discordReadFailed = false;
         if (isDiscordJsonStorageReady()) {
             try {
                 const remote = await readDiscordStoredJson(normalizedKey);
                 if (remote?.found) {
-                    if (ready && pool) {
-                        // Refresh only the compatibility cache; never use it to
-                        // override a value already found in Discord.
-                        const cache = await readPostgresStoredJson(normalizedKey).catch(() => ({ found: false }));
-                        if (!cache.found || JSON.stringify(cache.value) !== JSON.stringify(remote.value)) {
-                            queuePostgresSecondaryWrite(normalizedKey, JSON.stringify(remote.value));
-                        }
-                    }
                     return isTombstone(remote.value) ? fallback : remote.value;
                 }
                 if (remote?.deferred) deferredDiscordRecoveries.set(normalizedKey, fallback);
             } catch (error) {
-                console.warn("[BIXIE][DISCORD-DB] No se pudo leer el documento principal; se consultará el respaldo:", normalizedKey, error.message);
+                discordReadFailed = true;
+                console.warn("[BIXIE][DISCORD-DB] No se pudo leer el documento principal; se consultará el respaldo sin sobrescribirlo:", normalizedKey, error.message);
             }
         } else {
             deferredDiscordRecoveries.set(normalizedKey, fallback);
@@ -391,7 +385,7 @@ export async function getStoredJson(key, fallback = null) {
         });
         if (secondary.found) {
             if (isTombstone(secondary.value)) return fallback;
-            if (isDiscordJsonStorageReady()) scheduleDiscordBackfill(normalizedKey, secondary.value);
+            if (isDiscordJsonStorageReady() && !discordReadFailed) scheduleDiscordBackfill(normalizedKey, secondary.value);
             return secondary.value;
         }
         return fallback;
@@ -541,20 +535,18 @@ export async function flushStoredJsonWrites() {
     try {
         await writeTask;
         if (storageBackend() === "postgres" && discordMirrorEnabled()) {
-            const mirrorTasks = batch.map(([key, entry]) =>
+            const results = await Promise.allSettled(batch.map(([key, entry]) =>
                 mirrorDiscordStoredJson(key, JSON.parse(entry.value))
-            );
-            Promise.allSettled(mirrorTasks).then(results => {
-                const failed = results
-                    .map((result, index) => result.status === "rejected" ? batch[index][0] : null)
-                    .filter(Boolean);
-                if (failed.length) {
-                    console.error("[BIXIE][DB] Réplica secundaria de Discord pendiente:", {
-                        failedDocuments: failed.length,
-                        keys: failed
-                    });
-                }
-            });
+            ));
+            const failed = results
+                .map((result, index) => result.status === "rejected" ? batch[index][0] : null)
+                .filter(Boolean);
+            if (failed.length) {
+                console.error("[BIXIE][DB] Réplica secundaria de Discord pendiente:", {
+                    failedDocuments: failed.length,
+                    keys: failed
+                });
+            }
         }
         for (const [, entry] of batch) for (const waiter of entry.waiters) waiter.resolve(true);
     } catch (error) {
@@ -599,14 +591,25 @@ export async function deleteStoredJson(key) {
 }
 
 export async function closeDatabase() {
-    // Discord is primary: flush its durable queue before closing optional
-    // secondary services and before the client is destroyed by index.js.
-    try { await flushDiscordJsonStorage(); }
-    catch (error) { console.error("[BIXIE][DISCORD-DB] Error guardando la cola principal antes del cierre:", error.message); }
+    // PostgreSQL legacy mode writes through PG then mirrors to Discord. In
+    // Discord-primary mode the durable queue must be flushed before cache writes.
+    if (storageBackend() === "postgres") {
+        if (pool) {
+            try { await flushStoredJsonWrites(); }
+            catch (error) { console.error("[BIXIE][DB] Error al guardar PostgreSQL antes del cierre:", error.message); }
+        }
+        try { await flushDiscordJsonStorage(); }
+        catch (error) { console.error("[BIXIE][DB] Error al replicar a Discord antes del cierre:", error.message); }
+    } else {
+        try { await flushDiscordJsonStorage(); }
+        catch (error) { console.error("[BIXIE][DISCORD-DB] Error guardando la cola principal antes del cierre:", error.message); }
+        if (pool) {
+            try { await flushStoredJsonWrites(); }
+            catch (error) { console.error("[BIXIE][DB] Error al guardar la caché secundaria antes del cierre:", error.message); }
+        }
+    }
 
     if (pool) {
-        try { await flushStoredJsonWrites(); }
-        catch (error) { console.error("[BIXIE][DB] Error al guardar la caché secundaria antes del cierre:", error.message); }
         await pool.end();
         pool = null;
     }
