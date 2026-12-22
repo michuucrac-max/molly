@@ -4791,7 +4791,7 @@ export async function handleBumpMessage(message, registerBump = null) {
       : "";
     const sourceText = [message.content, ...message.embeds.map(embed => [embed.title, embed.description, ...(embed.fields || []).map(field => field.value)].filter(Boolean).join(" "))].join(" ");
     const actorId = String(message.interactionMetadata?.user?.id || message.interaction?.user?.id ||
-      (sourceText.match(/(?:bumped by|bump(?:\s+hecho)?\s+por|realizado por)\s*<@!?(\\d{17,20})>/i) || [])[1] || "");
+      (sourceText.match(/(?:bumped by|bump(?:\s+hecho)?\s+por|realizado por)\s*<@!?(\d{17,20})>/i) || [])[1] || "");
     const thankLine = actorId
       ? "¡Gracias, <@" + actorId + ">, por hacer el bump y apoyar a la comunidad!"
       : "¡Gracias a quien hizo el bump por apoyar y dar visibilidad a la comunidad!";
