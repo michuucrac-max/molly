@@ -4,7 +4,8 @@ import {
   ttsSlashCommands,
   handleTtsSlash,
   handleTtsPrefix,
-  handleTtsInteraction
+  handleTtsInteraction,
+  splitTtsText
 } from "../ttsFeatures.js";
 
 const USER_ID = "111111111111111111";
@@ -77,4 +78,32 @@ test("another user cannot edit somebody else's TTS panel", async () => {
   assert.equal(handled, true);
   assert.match(response.content, /solo puede editarlo/i);
   assert.equal(response.ephemeral, true);
+});
+
+
+test("long TTS text is split into ordered chunks without losing content", () => {
+  const source = ("Primera oración para probar el sistema. Segunda oración para mantener el contexto. ").repeat(70).trim();
+  const chunks = splitTtsText(source);
+  assert.ok(chunks.length > 1);
+  assert.ok(chunks.every(chunk => chunk.length <= 1200));
+  assert.equal(chunks.join(" "), source);
+});
+
+test("TTS chunking handles long words and empty messages safely", () => {
+  const source = "x".repeat(3000);
+  const chunks = splitTtsText(source);
+  assert.ok(chunks.length > 1);
+  assert.ok(chunks.every(chunk => chunk.length <= 1200));
+  assert.equal(chunks.join(""), source);
+  assert.deepEqual(splitTtsText("   "), []);
+});
+
+
+test("TTS chunks never exceed the configured limit at exact boundaries", () => {
+  for (const length of [1199, 1200, 1201, 2400, 3601]) {
+    const source = ("a".repeat(1198) + ". ").repeat(Math.ceil(length / 1200)).slice(0, length);
+    const chunks = splitTtsText(source);
+    assert.ok(chunks.every(chunk => chunk.length <= 1200));
+    assert.equal(chunks.join(" "), source.trim());
+  }
 });
