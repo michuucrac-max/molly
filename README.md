@@ -1,6 +1,8 @@
 # Bixie
 
-**Versión actual: 0.44.38**
+**Versión actual: 0.44.47**
+
+**Novedades 0.44.47:** TTS procesa mensajes largos en fragmentos secuenciales, conservando el contenido y reintentando solo la parte que falla. Seguridad admite hasta 21 verificadores CAPTCHA por servidor, con desafíos, métodos, canales, roles, cooldowns y paneles independientes.
 
 **Novedades 0.44.38:** los comandos de texto incorporan `b;`, `b!`, `bix` y `bixie`; `m;` y `molly` dejan de funcionar como invocaciones. Se migra el prefijo anterior guardado de cada servidor a `b;`.
 
