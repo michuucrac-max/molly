@@ -553,7 +553,7 @@ export async function updateWebVerificationSettings(guildId,patch={},verifierId=
     if(new Set(roleFunctionIds).size!==roleFunctionIds.length)throw new Error("Cada función del CAPTCHA necesita un rol distinto. No repitas roles de recompensa, temporales, finales o de retirada.");
     const replacements=[...replacementIds];
     if(replacements.some(roleId=>roleFunctionIds.includes(roleId)))throw new Error("Un rol de reemplazo no puede coincidir con otro rol de este verificador.");
-    if((next.joinRoleIds||[]).some(roleId=>roleFunctionIds.includes(String(roleId))))throw new Error("Los roles automáticos al entrar deben ser distintos de los roles que se entregan, sustituyen o retiran al verificar.");
+    if((next.joinRoleIds||[]).some(roleId=>[...roleFunctionIds,...replacementIds].includes(String(roleId))))throw new Error("Los roles automáticos al entrar deben ser distintos de los roles de recompensa, temporales, finales, de retirada o de reemplazo.");
   }
   if(profileId==="default")config.verification[id]=next;
   else{
