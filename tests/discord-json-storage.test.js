@@ -1,0 +1,81 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { PermissionFlagsBits, ChannelType } from "discord.js";
+
+process.env.BIXIE_STORAGE_SECRET = "test-secret-with-at-least-thirty-two-characters";
+process.env.BIXIE_STORAGE_GUILD_ID = "123456789012345678";
+process.env.MOLLY_DISCORD_STORAGE_MODE = "shadow";
+
+const { configureDiscordJsonStorage, mirrorDiscordStoredJson, readDiscordStoredJson } =
+  await import("../discordJsonStorage.js");
+
+test("Discord JSON runtime mirror encrypts, writes, reads and verifies a document", async () => {
+  const botId = "999999999999999999";
+  const guildId = process.env.BIXIE_STORAGE_GUILD_ID;
+  const storedMessages = new Map();
+  const files = new Map();
+  let sequence = 0;
+
+  const channel = {
+    id: "777777777777777777",
+    name: "storage-backups",
+    type: ChannelType.GuildText,
+    topic: "BIXIE_STORAGE_V1|backups|private storage",
+    permissionOverwrites: {
+      cache: new Map([[guildId, { deny: { has: permission => permission === PermissionFlagsBits.ViewChannel } }]])
+    },
+    permissionsFor: () => ({ has: () => true }),
+    messages: {
+      fetch: async ({ limit = 100 } = {}) => new Map([...storedMessages].slice(-limit).reverse())
+    },
+    send: async payload => {
+      const id = String(++sequence).padStart(18, "0");
+      const bytes = Buffer.from(payload.files[0].attachment);
+      const url = "https://discord.test/" + id;
+      files.set(url, bytes);
+      const message = {
+        id,
+        content: payload.content,
+        author: { id: botId },
+        createdTimestamp: sequence,
+        attachments: { first: () => ({ url, size: bytes.length, name: payload.files[0].name }) },
+        delete: async () => storedMessages.delete(id)
+      };
+      storedMessages.set(id, message);
+      return message;
+    }
+  };
+
+  const client = {
+    user: { id: botId },
+    isReady: () => true,
+    guilds: {
+      fetch: async () => ({
+        roles: { everyone: { id: guildId } },
+        channels: { fetch: async () => {}, cache: new Map([[channel.id, channel]]) }
+      })
+    }
+  };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async url => ({
+    ok: files.has(url),
+    status: files.has(url) ? 200 : 404,
+    arrayBuffer: async () => {
+      const bytes = files.get(url);
+      return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+    }
+  });
+
+  try {
+    configureDiscordJsonStorage(client);
+    const expected = { guilds: { "123456789012345678": { enabled: true } }, count: 7 };
+    await mirrorDiscordStoredJson("test-document.json", expected);
+    assert.equal(storedMessages.size, 1);
+    const restored = await readDiscordStoredJson("test-document.json");
+    assert.equal(restored.found, true);
+    assert.deepEqual(restored.value, expected);
+    assert.match([...storedMessages.values()][0].content, /^MOLLY_RUNTIME_JSON_V1\|/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
