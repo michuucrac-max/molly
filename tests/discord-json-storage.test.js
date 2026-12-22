@@ -16,6 +16,7 @@ test("Discord JSON runtime mirror encrypts, writes, reads and verifies a documen
   const files = new Map();
   let sequence = 0;
   let deletedMessages = 0;
+  let historyFetches = 0;
 
   const channel = {
     id: "777777777777777777",
@@ -27,7 +28,10 @@ test("Discord JSON runtime mirror encrypts, writes, reads and verifies a documen
     },
     permissionsFor: () => ({ has: () => true }),
     messages: {
-      fetch: async ({ limit = 100 } = {}) => new Map([...storedMessages].slice(-limit).reverse())
+      fetch: async ({ limit = 100 } = {}) => {
+        historyFetches++;
+        return new Map([...storedMessages].slice(-limit).reverse());
+      }
     },
     send: async payload => {
       const id = String(++sequence).padStart(18, "0");
@@ -95,6 +99,7 @@ test("Discord JSON runtime mirror encrypts, writes, reads and verifies a documen
     await Promise.all([updateOne, secondary, updateLatest]);
     assert.equal(storedMessages.size, 2, "one grouped flush stores each document once");
     assert.equal(deletedMessages, 0, "Bixie never deletes its own storage messages");
+    assert.equal(historyFetches, 1, "the storage index avoids rescanning channel history for each document");
     const latest = await readDiscordStoredJson("test-document.json");
     assert.deepEqual(latest.value, updated);
     const second = await readDiscordStoredJson("second-document.json");
