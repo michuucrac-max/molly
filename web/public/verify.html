@@ -135,7 +135,6 @@ $("start").addEventListener("click", async () => {
       body: "{}"
     });
     show("start", false);
-    show("finish", false);
     renderSequenceChallenge(challenge);
     say(challenge.style === "web_wait"
       ? "Memorizá la secuencia visual. Podés reconstruirla mientras termina la espera de seguridad."
@@ -165,7 +164,6 @@ async function complete(sequence) {
     if (revealTimer) clearTimeout(revealTimer);
     if (waitTimer) clearInterval(waitTimer);
     challenge = null;
-    show("finish", false);
     show("sequence", false);
     $("sequence-image").removeAttribute("src");
     say(result.alreadyVerified
@@ -196,8 +194,7 @@ async function complete(sequence) {
     if (error.status === 410 || error.status === 409) {
       if (revealTimer) clearTimeout(revealTimer);
       if (waitTimer) clearInterval(waitTimer);
-      show("finish", false);
-      show("sequence", false);
+        show("sequence", false);
       $("start").disabled = false;
       show("start");
     }
