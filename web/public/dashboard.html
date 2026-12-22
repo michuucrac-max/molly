@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es" data-animation="seasonal" data-button-animation="glow" data-background="seasonal" data-particles="seasonal">
+<html lang="es" data-animation="seasonal" data-button-animation="glow" data-background="solid" data-particles="subtle">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#000000">
 <title>Bixie · Dashboard</title>
@@ -24,7 +24,7 @@ footer{border-top-color:#ffffff12}
 .panel{display:block}
 </style>
 
-<link rel="stylesheet" href="/seasonal.css?v=0.44.24">
+<link rel="stylesheet" href="/seasonal.css?v=20261221-minimal">
 <style id="molly-server-picker-refresh">
 #server-picker{
   width:min(100%,900px);max-width:900px;
@@ -999,8 +999,8 @@ $("autoreact-add")?.addEventListener("click",()=>{const channelIds=[...$("autore
 $("autoreact-save")?.addEventListener("click",saveAutoReactions);
 $("alliance-save")?.addEventListener("click",saveAlliances);
 boot();setInterval(()=>{if(document.visibilityState!=="visible"||$("app").classList.contains("hidden"))return;if(!$("server-picker").classList.contains("hidden"))loadGuilds({silent:true});else if(selected&&!$("server-overview").classList.contains("hidden"))loadOverview();},60000);
-</script><script defer src="/site-effects.js?v=0.44.24"></script>
-  <script src="/seasonal.js?v=0.44.24" defer></script>
+</script><script defer src="/site-effects.js?v=20261221-minimal"></script>
+  <script src="/seasonal.js?v=20261221-subtle" defer></script>
 <script defer src="/global-nav.js?v=0.44.43"></script>
 
 </body></html>
