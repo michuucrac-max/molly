@@ -18,7 +18,7 @@ function sha256(value) {
 function safeRecordId(value) {
   return String(value)
     .normalize("NFKD")
-    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-zA-Z0-9._-]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 90) || "record";
