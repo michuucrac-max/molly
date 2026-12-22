@@ -59,102 +59,89 @@
   }
 })();
 
-// Bixie: sustituye acciones breves y reconocibles por iconos accesibles.
+
+// Bixie: tooltips e iconos unicos por accion.
 (function installBixieActionIcons(){
-  const rules = [
-    [/^(?:guardar|save)\b/, "💾"],
-    [/^(?:volver|regresar|back)\b/, "↩️"],
-    [/^cerrar sesion\b/, "🚪"],
-    [/^(?:cerrar|close|dismiss)\b/, "✕"],
-    [/^(?:eliminar|borrar|delete|remove)\b/, "🗑️"],
-    [/^(?:anadir|agregar|add|crear otro|new)\b/, "➕"],
-    [/^(?:actualizar|refrescar|refresh)\b/, "🔄"],
-    [/^(?:copiar|copy)\b/, "📋"],
-    [/^(?:publicar|publish)\b/, "📤"],
-    [/^(?:cancelar|cancel)\b/, "✖️"],
-    [/^(?:editar|edit)\b/, "✏️"],
-    [/^(?:probar|test)\b/, "🧪"],
-    [/^(?:restablecer|reset)\b/, "↺"],
-    [/^(?:enviar|send)\b/, "📨"],
-    [/^(?:seleccionar|select)\b/, "☑️"],
-    [/^(?:comenzar|iniciar|login|iniciar sesion|continuar con discord)\b/, "🔑"],
-    [/^completar verificacion\b/, "✅"],
-    [/^(?:comprobar|verificar)\b/, "🔎"],
-    [/^(?:ejecutar|run)\b/, "▶️"],
-    [/^(?:desactivar|disable)\b/, "⏻"],
-    [/^(?:rechazar|decline)\b/, "🚫"],
-    [/^(?:reintentar|retry)\b/, "🔁"],
-    [/^(?:descargar|download)\b/, "⬇️"],
-    [/^(?:subir|upload)\b/, "⬆️"],
-    [/^(?:mostrar|show)\b/, "👁️"],
-    [/^(?:registrar|register)\b/, "📝"],
-    [/^(?:invitar|invite)\b/, "➕"],
-    [/^construir ejemplo\b/, "🛠️"],
-    [/^reemplazar y guardar\b/, "🔁"]
+  const uniqueIcons={"add-embed-button":"➕","form-add-question":"❔","add-server":"🌐"};
+  const rules=[
+    [/^(?:guardar|save)\b/,"💾"],
+    [/^(?:volver|regresar|back)\b/,"↩️"],
+    [/^cerrar sesion\b/,"🚪"],
+    [/^(?:cerrar|close|dismiss)\b/,"✕"],
+    [/^(?:eliminar|borrar|delete|remove)\b/,"🗑️"],
+    [/^(?:anadir|agregar|add|crear otro|new)\b/,"🧩"],
+    [/^(?:actualizar|refrescar|refresh)\b/,"🔄"],
+    [/^(?:copiar|copy)\b/,"📋"],
+    [/^(?:publicar|publish)\b/,"📤"],
+    [/^(?:cancelar|cancel)\b/,"✖️"],
+    [/^(?:editar|edit)\b/,"✏️"],
+    [/^(?:probar|test)\b/,"🧪"],
+    [/^(?:restablecer|reset)\b/,"↺"],
+    [/^(?:enviar|send)\b/,"📨"],
+    [/^(?:seleccionar|select)\b/,"☑️"],
+    [/^(?:comenzar|iniciar|login|continuar con discord)\b/,"🔑"],
+    [/^completar verificacion\b/,"✅"],
+    [/^(?:comprobar|verificar)\b/,"🔎"],
+    [/^(?:ejecutar|run)\b/,"▶️"],
+    [/^(?:desactivar|disable)\b/,"⏻"],
+    [/^(?:rechazar|decline)\b/,"🚫"],
+    [/^(?:reintentar|retry)\b/,"🔁"],
+    [/^(?:descargar|download)\b/,"⬇️"],
+    [/^(?:subir|upload)\b/,"⬆️"],
+    [/^(?:mostrar|show)\b/,"👁️"],
+    [/^(?:registrar|register)\b/,"📝"],
+    [/^(?:invitar|invite)\b/,"👥"],
+    [/^construir ejemplo\b/,"🛠️"],
+    [/^reemplazar y guardar\b/,"🔁"]
   ];
-
-  function iconFor(label){
-    const normalized = label.normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/^[←↩↪＋+✕×✓✔️\s]+/u, "")
-      .toLowerCase()
-      .replace(/\s+/g, " ")
-      .trim();
-    if (!normalized || /^\p{Extended_Pictographic}/u.test(normalized)) return "";
-    const match = rules.find(([pattern]) => pattern.test(normalized));
-    return match ? match[1] : "";
+  function normalize(label){
+    return label.normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+      .replace(/^[←↩↪＋+✕×✓✔️\s]+/u,"").toLowerCase().replace(/\s+/g," ").trim();
   }
-
+  function iconFor(element,label){
+    if(uniqueIcons[element.id])return uniqueIcons[element.id];
+    const normalized=normalize(label);
+    if(!normalized||/^\p{Extended_Pictographic}/u.test(normalized))return "";
+    const match=rules.find(([pattern])=>pattern.test(normalized));
+    return match?match[1]:"";
+  }
+  function cleanPreviousIcon(element){
+    element.classList.remove("molly-icon-action");
+    element.removeAttribute("data-molly-icon");
+    element.removeAttribute("data-molly-tooltip");
+    if(element.dataset.mollyIconAddedAria==="true")element.removeAttribute("aria-label");
+    if(element.dataset.mollyIconAddedTitle==="true")element.removeAttribute("title");
+    delete element.dataset.mollyIconLabel;
+    delete element.dataset.mollyIcon;
+    delete element.dataset.mollyIconAddedAria;
+    delete element.dataset.mollyIconAddedTitle;
+  }
   function apply(){
-    document.querySelectorAll("button,[role='button'],a.btn,a.button").forEach(element => {
-      if (element.querySelector("svg,img") || element.children.length) return;
-      const label = (element.textContent || "").replace(/\s+/g, " ").trim();
-      const icon = iconFor(label);
-      if (!icon) {
-        if (element.classList.contains("molly-icon-action") && element.dataset.mollyIconLabel !== label) {
-          element.classList.remove("molly-icon-action");
-          element.removeAttribute("data-molly-icon");
-          if (element.dataset.mollyIconAddedAria === "true") element.removeAttribute("aria-label");
-          if (element.dataset.mollyIconAddedTitle === "true") element.removeAttribute("title");
-          delete element.dataset.mollyIconLabel;
-          delete element.dataset.mollyIconAddedAria;
-          delete element.dataset.mollyIconAddedTitle;
-        }
-        return;
-      }
-      if (element.dataset.mollyIconLabel === label && element.dataset.mollyIcon === icon) return;
-      element.dataset.mollyIconLabel = label;
-      element.dataset.mollyIcon = icon;
-      element.setAttribute("data-molly-icon", icon);
+    document.querySelectorAll("button,[role='button'],a.btn,a.button").forEach(element=>{
+      if(element.querySelector("svg,img")||element.children.length)return;
+      const label=(element.textContent||"").replace(/\s+/g," ").trim();
+      const icon=iconFor(element,label);
+      if(!icon){if(element.classList.contains("molly-icon-action"))cleanPreviousIcon(element);return;}
+      if(element.dataset.mollyIconLabel===label&&element.dataset.mollyIcon===icon)return;
+      element.dataset.mollyIconLabel=label;
+      element.dataset.mollyIcon=icon;
+      element.setAttribute("data-molly-icon",icon);
+      element.setAttribute("data-molly-tooltip",label);
       element.classList.add("molly-icon-action");
-      if (!element.hasAttribute("aria-label")) {
-        element.setAttribute("aria-label", label);
-        element.dataset.mollyIconAddedAria = "true";
-      }
-      if (!element.hasAttribute("title")) {
-        element.setAttribute("title", label);
-        element.dataset.mollyIconAddedTitle = "true";
-      }
+      if(!element.hasAttribute("aria-label")){element.setAttribute("aria-label",label);element.dataset.mollyIconAddedAria="true";}
+      if(!element.hasAttribute("title")){element.setAttribute("title",label);element.dataset.mollyIconAddedTitle="true";}
     });
   }
-
   function start(){
-    if (!document.body) return;
+    if(!document.body)return;
     apply();
-    const observer = new MutationObserver(() => {
-      if (start.pending) return;
-      start.pending = true;
-      requestAnimationFrame(() => {
-        start.pending = false;
-        apply();
-      });
+    const observer=new MutationObserver(()=>{
+      if(start.pending)return;
+      start.pending=true;
+      requestAnimationFrame(()=>{start.pending=false;apply();});
     });
-    observer.observe(document.body, {subtree:true,childList:true,characterData:true});
+    observer.observe(document.body,{subtree:true,childList:true,characterData:true});
   }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", start, {once:true});
-  } else {
-    start();
-  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});
+  else start();
 })();
