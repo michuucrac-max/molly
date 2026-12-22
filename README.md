@@ -153,7 +153,7 @@ Los comandos personales de consulta usan prefijo; las acciones sociales también
 
 Las interacciones usan comandos principales en inglés y se publican tanto como Slash globales (`/hug`, `/kiss`, `/pat` y el resto del catálogo) como con el prefijo del servidor (`b;hug`, `b;kiss`, `b;pat`, `b;facepalm`, `b;happy`). También aceptan `bix <acción> o bixie <acción>` y la mención directa de Bixie, por ejemplo `bix abrazar @usuario` o `@Bixie hug @usuario`. También funcionan alias en español como `b;abrazar`, `b;besar`, `b;acariciar`, `b;sonreír` y `b;alegrarse`. Para una interacción dirigida a otra persona, responde a su mensaje con el comando o menciona a la persona; Bixie publicará la interacción con su GIF. Si una categoría no tiene GIF cargados, Bixie vuelve a revisar el historial del canal de biblioteca antes de responder. Las acciones personales `/cry`, `/sleep`, `/happy` y `/confused` (también `b;cry`, `b;sleep`, `b;happy` y `b;confused`) no requieren destinatario. Sus contadores registran la acción realizada por quien ejecuta el comando, sin duplicarla como una interacción recibida. Los resultados extensos y catálogos disponen de un botón `Cerrar` que solo puede usar quien abrió el mensaje.
 
-La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se puede cambiar mediante `BIXIE_IMAGE_CHANNEL_ID`. Bixie conserva las animaciones registradas en PostgreSQL y en el respaldo local; también revisa el historial del canal al iniciar para recuperar GIF que ya se habían publicado.
+La biblioteca de GIF utiliza el canal `1579210470450143403` por defecto. Se puede cambiar mediante `BIXIE_IMAGE_CHANNEL_ID`. Bixie conserva el catálogo en su almacenamiento cifrado de Discord y en el respaldo local; también revisa el historial del canal al iniciar para recuperar GIF que ya se habían publicado.
 
 ## Formularios y postulaciones
 
@@ -170,7 +170,7 @@ La experiencia y los niveles son independientes por servidor y usuario. Las suba
 
 ## TTS personal por usuario
 
-Cada persona gestiona sus propias preferencias, que se guardan globalmente en su cuenta y se aplican en todos los servidores. TTS se configura con `/tts enable`, `/tts disable`, `/tts language`, `/tts voice`, `/tts status` y `/tts test`; también se conserva `b;tts` como alias compatible. El selector de idioma permite buscar por nombre o código regional y ofrece **22 variantes regionales del español** —incluidos Colombia (`es-CO`), México (`es-MX`), España (`es-ES`), Argentina (`es-AR`), Chile (`es-CL`) y muchas más—, además de **22 opciones regionales de otros idiomas**: inglés, japonés, portugués, francés, alemán, italiano, ruso, chino mandarín, coreano, árabe, hindi, neerlandés, polaco y turco. Cada idioma dispone de voz femenina y masculina; se mantienen también los presets de voz grave y tono juvenil. Por ejemplo, puedes usar `b;tts idioma es-CO`, `b;tts idioma es-MX`, `b;tts idioma en-GB` o `b;tts idioma pt-PT`. Cuando activas el TTS y estás dentro de un canal de voz, Bixie lee tus mensajes normales con el idioma y la voz seleccionados. Los comandos no se leen en voz alta y cada persona controla su propia activación.
+Cada persona gestiona sus propias preferencias globales con un único panel privado. Ejecuta `/tts` para abrirlo de forma efímera o `b;tts` para recibir el mismo panel por mensaje directo. Desde allí puedes activar o desactivar la lectura, elegir entre **22 variantes regionales de español** y **22 opciones regionales de otros idiomas**, seleccionar el tipo de voz y escuchar una prueba. Los ajustes avanzados permiten editar velocidad, tono y volumen en un rango de -50 a +50; también puedes restablecer la configuración. Las voces y el idioma se guardan en tu cuenta y se aplican en todos los servidores. Bixie lee los mensajes normales mientras estás conectado a voz; los comandos no se leen en voz alta.
 
 ## Personalización del embed AFK
 
@@ -209,10 +209,13 @@ Para reorganizar un comando, edita el JSON de su sección y reinicia Bixie. Para
 
 ## Configuración y desarrollo
 
-Bixie utiliza Node.js 22 y una base de datos PostgreSQL externa. Los nombres de variables de entorno utilizados por la instalación incluyen:
+Bixie utiliza Node.js 22 y **Discord como base de datos principal** para sus documentos JSON cifrados en el canal privado `#storage-backups`. PostgreSQL es opcional y se conserva como caché secundaria y fuente de migración/recuperación. La variable `BIXIE_STORAGE_BACKEND` usa `discord` por defecto. Bixie no elimina los mensajes existentes al actualizar documentos: edita el registro de la misma clave. Los nombres de variables de entorno utilizados por la instalación incluyen:
 
 - `TOKEN`
-- `DATABASE_URL`
+- `BIXIE_STORAGE_BACKEND=discord` (opcional; Discord es el valor predeterminado)
+- `BIXIE_STORAGE_SECRET` (clave de cifrado de almacenamiento Discord; mínimo 32 caracteres)
+- `BIXIE_STORAGE_GUILD_ID` (servidor donde se encuentra el canal privado `#storage-backups`)
+- `DATABASE_URL` (opcional; caché secundaria PostgreSQL y compatibilidad)
 - `DISCORD_CLIENT_ID`
 - `DISCORD_CLIENT_SECRET`
 - `DISCORD_REDIRECT_URL`
