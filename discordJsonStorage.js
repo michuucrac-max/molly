@@ -10,6 +10,7 @@ let client = null;
 let channelPromise = null;
 let mirrorQueue = Promise.resolve();
 const pending = new Map();
+let retryTimer = null;
 
 const sha256 = value => createHash("sha256").update(value).digest("hex");
 const keyOf = value => Buffer.from(String(value), "utf8").toString("base64url");
@@ -150,8 +151,15 @@ export function mirrorDiscordStoredJson(key, value) {
     console.info("[MOLLY][DISCORD-DB] Documento replicado:", normalizedKey);
   }).catch(error => {
     console.error("[MOLLY][DISCORD-DB] Réplica pendiente; PostgreSQL conserva la fuente primaria:", error.message);
-    // Keep the latest snapshot for the next write/retry attempt; never discard it silently.
+    // Keep the latest snapshot and retry with bounded delay; never discard it silently.
     pending.set(normalizedKey, structuredClone(value));
+    if (!retryTimer) {
+      retryTimer = setTimeout(() => {
+        retryTimer = null;
+        for (const [retryKey, retryValue] of pending) mirrorDiscordStoredJson(retryKey, retryValue);
+      }, 30_000);
+      retryTimer.unref?.();
+    }
   });
   return mirrorQueue;
 }
