@@ -108,8 +108,35 @@ function cleanText(content) {
     .replace(/https?:[^ ]+/gi, " enlace ")
     .replace(/[*_~|>#]/g, " ")
     .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 280);
+    .trim();
+}
+
+// Edge TTS funciona de forma más fiable con fragmentos moderados. Cada parte
+// se sintetiza y reproduce en secuencia, así el mensaje completo nunca se corta.
+export function splitTtsText(value, maxLength = 1200) {
+  const text = String(value || "").replace(/\s+/g, " ").trim();
+  const limit = Math.max(200, Math.min(1200, Number(maxLength) || 1200));
+  if (!text) return [];
+  const chunks = [];
+  let remaining = text;
+  while (remaining.length > limit) {
+    let cut = -1;
+    const sentenceBoundary = Math.max(
+      remaining.lastIndexOf(". ", limit),
+      remaining.lastIndexOf("! ", limit),
+      remaining.lastIndexOf("? ", limit),
+      remaining.lastIndexOf("; ", limit)
+    );
+    if (sentenceBoundary >= Math.floor(limit * 0.55)) cut = sentenceBoundary + 1;
+    if (cut < 0) {
+      const wordBoundary = remaining.lastIndexOf(" ", limit);
+      cut = wordBoundary >= Math.floor(limit * 0.5) ? wordBoundary : limit;
+    }
+    chunks.push(remaining.slice(0, cut).trim());
+    remaining = remaining.slice(cut).trim();
+  }
+  if (remaining) chunks.push(remaining);
+  return chunks;
 }
 
 
@@ -378,31 +405,37 @@ function play(player, resource) {
 
 async function speakText(client, guildId, voiceChannelId, text, prefs, userId) {
   const safeText = cleanText(text);
-  if (!safeText) return;
+  const parts = splitTtsText(safeText);
+  if (!parts.length) return;
 
-  // Sintetizar antes de conectar evita abrir una sesión de voz si el proveedor falla.
-  const audio = await getAudio(safeText, prefs);
-  if (userId && !settings(userId).enabled) return;
+  let session = null;
+  for (let index = 0; index < parts.length; index++) {
+    if (userId && !settings(userId).enabled) return;
 
-  const session = await connect(client, guildId, voiceChannelId);
-  if (userId && !settings(userId).enabled) return;
+    // Generar cada fragmento por separado evita el límite del WebSocket de Edge TTS.
+    const audio = await getAudio(parts[index], prefs);
+    if (userId && !settings(userId).enabled) return;
 
-  const resource = createAudioResource(Readable.from([audio]), {
-    inputType: StreamType.Arbitrary,
-    inlineVolume: true
-  });
-  resource.volume?.setVolume(0.85);
+    session ||= await connect(client, guildId, voiceChannelId);
+    if (userId && !settings(userId).enabled) return;
 
-  try {
-    await play(session.player, resource);
-  } catch (error) {
-    // Evita que un player o una conexión en estado incompleto bloquee la cola.
-    try { session.player.stop(true); } catch {}
-    try { session.connection.destroy(); } catch {}
-    if (sessions.get(String(guildId)) === session) sessions.delete(String(guildId));
-    throw new Error("Falló la reproducción en el canal de voz: " + describeTtsError(error), {
-      cause: error
+    const resource = createAudioResource(Readable.from([audio]), {
+      inputType: StreamType.Arbitrary,
+      inlineVolume: true
     });
+    resource.volume?.setVolume(0.85);
+
+    try {
+      await play(session.player, resource);
+    } catch (error) {
+      // Evita que un player o una conexión en estado incompleto bloquee la cola.
+      try { session.player.stop(true); } catch {}
+      try { session.connection.destroy(); } catch {}
+      if (sessions.get(String(guildId)) === session) sessions.delete(String(guildId));
+      throw new Error("Falló la reproducción del fragmento " + (index + 1) + "/" + parts.length + ": " + describeTtsError(error), {
+        cause: error
+      });
+    }
   }
 }
 
