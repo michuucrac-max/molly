@@ -203,8 +203,8 @@ function changedReleaseFields(databaseEntry, localEntry) {
 }
 
 function compareReleaseVersionInventories(databaseValue, localValue) {
-  const databaseKeys = new Set(Object.keys(databaseValue || {}).filter(key => /^v?\\d+\\.\\d+\\.\\d+(?:[-+][\\w.-]+)?$/.test(key)));
-  const localKeys = new Set(Object.keys(localValue || {}).filter(key => /^v?\\d+\\.\\d+\\.\\d+(?:[-+][\\w.-]+)?$/.test(key)));
+  const databaseKeys = new Set(Object.keys(databaseValue || {}).filter(key => /^v?\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(key)));
+  const localKeys = new Set(Object.keys(localValue || {}).filter(key => /^v?\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(key)));
   const localOnly = [...localKeys].filter(key => !databaseKeys.has(key)).sort(compareVersionStrings).reverse();
   const databaseOnly = [...databaseKeys].filter(key => !localKeys.has(key)).sort(compareVersionStrings).reverse();
   const shared = [...localKeys].filter(key => databaseKeys.has(key));
