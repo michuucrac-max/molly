@@ -19,6 +19,7 @@
     "storage:consolidate": "node scripts/prepare-reconciled-discord-storage.js",
     "storage:upload": "node scripts/upload-reconciled-discord-storage.js",
     "test:captcha": "node --test tests/verification-captcha.test.js",
+    "test:discord-storage": "node --test tests/discord-json-storage.test.js",
     "storage:discord:check": "node scripts/check-discord-storage.js",
     "test:turnstile": "node --test tests/verification-turnstile.test.js",
     "storage:discord:verify": "node scripts/verify-discord-storage-upload.js"
