@@ -543,12 +543,12 @@ export async function updateWebVerificationSettings(guildId,patch={},verifierId=
     for(const replacementId of replacementIds){
       if(rewardIds.has(replacementId))throw new Error("Un rol de reemplazo no puede ser otra recompensa del mismo verificador.");
     }
+    const removeRoleIds=[...new Set((next.removeOnVerifyRoleIds||[]).map(String).filter(Boolean))];
     const roleFunctionIds=[
       ...rewardIds,
       String(next.temporaryRoleId||""),
       String(next.finalRoleId||""),
-      ...(next.removeOnVerifyRoleIds||[]).map(String),
-      String(next.removeOnVerifyRoleId||"")
+      ...removeRoleIds
     ].filter(Boolean);
     if(new Set(roleFunctionIds).size!==roleFunctionIds.length)throw new Error("Cada función del CAPTCHA necesita un rol distinto. No repitas roles de recompensa, temporales, finales o de retirada.");
     const replacements=[...replacementIds];
@@ -5208,6 +5208,7 @@ export async function handleVerificationInteraction(interaction) {
     }
     if (Date.now() >= challenge.expiresAt) {
       verificationChallenges.delete(challengeKey);
+      setVerificationCooldown(guild.id,interaction.user.id,15_000,verifierId);
       await interaction.update({
         content: formatVerificationMessage(settings, "verificationExpiredMessage", {
           mention: "<@" + interaction.user.id + ">",
@@ -5405,7 +5406,7 @@ export async function handleVerificationInteraction(interaction) {
     return true;
   }
   verificationChallenges.set(challengeKey, {
-    code,guildId:guild.id,channelId:interaction.channelId,verifierId,
+    code,guildId:guild.id,userId:interaction.user.id,channelId:interaction.channelId,verifierId,
     dmChannelId:dm.id,dmMessageId:dmPrompt.id,expiresAt,attemptsLeft:maxAttempts,challengeStyle
   });
   await interaction.reply({ content: challengeStyle==="math"?"📩 Te mandé una operación por mensaje privado. Escribí el resultado en este canal antes de que venza el desafío.":"📩 Te mandé el código por mensaje privado. Escribí sus seis dígitos en este canal antes de que venza el desafío.", ephemeral: true });
