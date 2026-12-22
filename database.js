@@ -229,18 +229,25 @@ export async function importLegacyJsonFiles() {
     return { imported, skipped, errors, completed: errors === 0 };
 }
 
+export async function recoverDiscordStoredJson(key, fallback = null, { read = readDiscordStoredJson, persist = null } = {}) {
+    const normalizedKey = String(key);
+    try {
+        const remote = await read(normalizedKey);
+        if (!remote?.found) return fallback;
+        if (persist) await persist(remote.value);
+        console.warn("[BIXIE][DB] Documento recuperado desde el espejo cifrado de Discord:", normalizedKey);
+        return remote.value;
+    } catch (error) {
+        console.warn("[BIXIE][DB] No se pudo recuperar desde Discord; se usará el valor alternativo:", error.message);
+        return fallback;
+    }
+}
+
 export async function getStoredJson(key, fallback = null) {
     const normalizedKey = String(key);
+    const mirrorEnabled = String(process.env.BIXIE_DISCORD_STORAGE_MODE || process.env.MOLLY_DISCORD_STORAGE_MODE || "shadow").toLowerCase() !== "off";
     if (!ready || !pool) {
-        if (String(process.env.BIXIE_DISCORD_STORAGE_MODE || process.env.MOLLY_DISCORD_STORAGE_MODE || "shadow").toLowerCase() !== "off") {
-            try {
-                const remote = await readDiscordStoredJson(normalizedKey);
-                if (remote.found) return remote.value;
-            } catch (error) {
-                console.warn("[BIXIE][DB] PostgreSQL no disponible y Discord no pudo recuperar " + normalizedKey + ":", error.message);
-            }
-        }
-        return fallback;
+        return mirrorEnabled ? recoverDiscordStoredJson(normalizedKey, fallback) : fallback;
     }
     if (pendingJsonWrites.has(normalizedKey)) await flushStoredJsonWrites();
     const result = await pool.query(
@@ -248,23 +255,16 @@ export async function getStoredJson(key, fallback = null) {
         [normalizedKey]
     );
     if (result.rows[0]?.value !== undefined) return result.rows[0].value;
-    if (String(process.env.BIXIE_DISCORD_STORAGE_MODE || process.env.MOLLY_DISCORD_STORAGE_MODE || "shadow").toLowerCase() !== "off") {
-        try {
-            const remote = await readDiscordStoredJson(normalizedKey);
-            if (remote.found) {
-                const serialized = JSON.stringify(remote.value);
-                await pool.query(
-                    "INSERT INTO molly_json_store (store_key, value, updated_at) VALUES ($1, $2::jsonb, NOW()) ON CONFLICT (store_key) DO NOTHING",
-                    [normalizedKey, serialized]
-                );
-                console.warn("[BIXIE][DB] Documento recuperado desde el espejo cifrado de Discord:", normalizedKey);
-                return remote.value;
-            }
-        } catch (error) {
-            console.warn("[BIXIE][DB] No se pudo recuperar desde Discord; se usará el valor alternativo:", error.message);
+    if (!mirrorEnabled) return fallback;
+    return recoverDiscordStoredJson(normalizedKey, fallback, {
+        persist: async value => {
+            const serialized = JSON.stringify(value);
+            await pool.query(
+                "INSERT INTO molly_json_store (store_key, value, updated_at) VALUES ($1, $2::jsonb, NOW()) ON CONFLICT (store_key) DO NOTHING",
+                [normalizedKey, serialized]
+            );
         }
-    }
-    return fallback;
+    });
 }
 
 export function setStoredJson(key, value) {
