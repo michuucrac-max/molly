@@ -2279,7 +2279,7 @@ export function mountWebPortal(app, client) {
       if(!Number.isInteger(timeoutMinutes)||timeoutMinutes<1||timeoutMinutes>40320)return res.status(400).json({error:"El timeout debe estar entre 1 y 40320 minutos."});
       patch.timeoutMinutes=timeoutMinutes;
     }
-    for(const key of ["embedTitle","embedDescription","embedColor","embedAuthor","embedAuthorIcon","embedThumbnail","embedImage","embedFooter"])if(body[key]!==undefined)patch[key]=String(body[key]||"");
+    for(const key of ["noticeMode","noticeMessage","embedTitle","embedDescription","embedColor","embedAuthor","embedAuthorIcon","embedThumbnail","embedImage","embedFooter"])if(body[key]!==undefined)patch[key]=String(body[key]||"");
     for(const [bodyKey,patchKey] of [["channelId","channelId"],["noticeChannelId","noticeChannelId"]]){
       if(body[bodyKey]===undefined)continue;
       const id=String(body[bodyKey]||"");
@@ -2292,6 +2292,14 @@ export function mountWebPortal(app, client) {
       await refreshWebHoneypotNotice(guild);
       return res.json({ok:true,settings});
     }catch(error){return res.status(400).json({error:error.message||"No se pudo guardar Honeypot."});}
+  });
+  app.post("/api/dashboard/:guildId/honeypot/refresh", requireSession, async (req,res)=>{
+    if(!requireCsrf(req,res,req.mollySession))return;
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
+    if(!isDatabaseReady())return res.status(503).json({error:"La base de datos no está disponible."});
+    try{await refreshWebHoneypotNotice(guild);return res.json({ok:true});}
+    catch(error){return res.status(400).json({error:error.message||"No se pudo actualizar el aviso de Honeypot."});}
   });
   app.get("/api/dashboard/:guildId/activity-roles", requireSession, async (req,res)=>{
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
