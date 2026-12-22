@@ -12,6 +12,7 @@ const requiredSections = ["community","security","roles","xp","tickets","server"
 assert.deepEqual(COMMAND_SECTIONS.map(section => section.id), requiredSections, "El manifiesto debe conservar el orden de secciones definido.");
 const dashboardCategories = ["community","security","roles","experience","tickets","server","tools","economy"];
 assert.ok(CORE_STANDALONE_COMMAND_NAMES.has("dashboard"), "El panel principal /dashboard debe permanecer independiente.");
+assert.ok(DASHBOARD_ROUTED_COMMANDS.has("dashboard"), "El comando /dashboard debe estar conectado al controlador del panel principal.");
 for (const command of dashboardCategories) {
   assert.ok(DASHBOARD_ROUTED_COMMANDS.has(command), "El catálogo debe incluir la ruta de categoría /" + command + ".");
   assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "La categoría /" + command + " debe ser un comando Slash independiente.");
