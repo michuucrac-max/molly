@@ -725,6 +725,13 @@ export async function handleTtsPrefix(message, command, args = []) {
         await message.reply("Bixie no está conectada a ningún canal de voz en este servidor.");
         return true;
       }
+      const member = message.member || await message.guild.members.fetch(message.author.id).catch(() => null);
+      const activeVoiceId = session?.voiceId || connection.joinConfig.channelId;
+      const canManageVoice = member?.permissions?.has(PermissionFlagsBits.ManageGuild);
+      if (member?.voice?.channelId !== activeVoiceId && !canManageVoice) {
+        await message.reply("Solo alguien conectado al mismo canal de voz o con permiso de Gestionar servidor puede desconectar a Bixie.");
+        return true;
+      }
       try { session?.player?.stop(true); } catch {}
       try { connection.destroy(); } catch {}
       sessions.delete(message.guild.id);
