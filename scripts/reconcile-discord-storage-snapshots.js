@@ -121,7 +121,7 @@ function compareStructures(databaseValue, localValue) {
     if (examples.length < 25) examples.push({ kind, path: pathName || "$", detail });
   };
   function walk(db, local, pathName, parent = "", depth = 0) {
-    if (depth > 16 || examples.length >= 25) return;
+    if (depth > 16) return;
     const dbType = typeOf(db);
     const localType = typeOf(local);
     if (dbType !== localType) {
@@ -139,7 +139,7 @@ function compareStructures(databaseValue, localValue) {
       const idMap = common.length > 8 && common.filter(key => /^\d{15,20}$/.test(key)).length > common.length / 2;
       for (const key of common) {
         walk(db[key], local[key], pathName + "." + (idMap ? "*" : safeKey(key, parent)), key, depth + 1);
-        if (examples.length >= 25) break;
+
       }
       return;
     }
@@ -149,7 +149,7 @@ function compareStructures(databaseValue, localValue) {
       if (Math.max(db.length, local.length) > 40) return;
       for (let index = 0; index < Math.min(db.length, local.length); index++) {
         walk(db[index], local[index], pathName + "[" + index + "]", parent, depth + 1);
-        if (examples.length >= 25) break;
+
       }
       return;
     }
