@@ -80,6 +80,14 @@ const safeMultilineText = (value, max) => String(value ?? "")
   .slice(0, max);
 const hash = value => crypto.createHmac("sha256", process.env.WEB_SESSION_SECRET || "unconfigured").update(value).digest("hex");
 const randomToken = () => crypto.randomBytes(32).toString("base64url");
+function getTurnstileHostname(){
+  if(!process.env.TURNSTILE_SITE_KEY||!process.env.TURNSTILE_SECRET_KEY||!process.env.PUBLIC_BASE_URL)return null;
+  try{
+    const url=new URL(process.env.PUBLIC_BASE_URL);
+    return url.protocol==="https:"&&url.hostname?url.hostname:null;
+  }catch{return null;}
+}
+function isTurnstileConfigured(){return Boolean(getTurnstileHostname());}
 
 async function loadSessions() {
   if (!isDatabaseReady()) throw new Error("PostgreSQL no está disponible para recuperar la sesión.");
@@ -992,7 +1000,7 @@ export function mountWebPortal(app, client) {
     const { code, state, error } = req.query;
     const expectedState = cookieValue(req, "bixie_oauth_state");
     const savedNext = cookieValue(req, "bixie_oauth_next");
-    const oauthNext=["/servers","/bots","/dashboard"].includes(savedNext)?savedNext:/^\\/dashboard\\?server=\\d{17,20}$/.test(savedNext)||/^\\/verify\\?guild=\\d{17,20}(?:&verifier=[a-f0-9]{16})?$/.test(savedNext)?savedNext:"/dashboard"
+    const oauthNext=["/servers","/bots","/dashboard"].includes(savedNext)?savedNext:/^\/dashboard\?server=\d{17,20}$/.test(savedNext)||/^\/verify\?guild=\d{17,20}(?:&verifier=[a-f0-9]{16})?$/.test(savedNext)?savedNext:"/dashboard";
     res.append("Set-Cookie", "bixie_oauth_state=; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=0" + (secureRequest(req) ? "; Secure" : ""));
     res.append("Set-Cookie", "bixie_oauth_next=; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=0" + (secureRequest(req) ? "; Secure" : ""));
     if (error || !code || !state || !expectedState || String(state) !== expectedState) {
@@ -1837,7 +1845,7 @@ export function mountWebPortal(app, client) {
     if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
     try { await refreshCommunityConfig(); }
     catch (error) { console.error("[BIXIE][DASHBOARD][VERIFICATION][SYNC]", error.message); }
-    res.setHeader("Cache-Control","no-store, private");return res.json({...getWebVerificationSettings(guild.id,String(req.query.verifierId||"default")),turnstileAvailable:Boolean(process.env.TURNSTILE_SITE_KEY&&process.env.TURNSTILE_SECRET_KEY)});
+    res.setHeader("Cache-Control","no-store, private");return res.json({...getWebVerificationSettings(guild.id,String(req.query.verifierId||"default")),turnstileAvailable:isTurnstileConfigured()});
   });
   app.put("/api/dashboard/:guildId/verification", requireSession, async (req,res)=>{
     if(!requireCsrf(req,res,req.mollySession))return;
@@ -1861,7 +1869,7 @@ export function mountWebPortal(app, client) {
     }
     if(body.enabled!==undefined)patch.enabled=Boolean(body.enabled);
     if(body.challengeStyle!==undefined)patch.challengeStyle=String(body.challengeStyle);
-    if(patch.challengeStyle==="web_turnstile"&&(!process.env.TURNSTILE_SITE_KEY||!process.env.TURNSTILE_SECRET_KEY))return res.status(503).json({error:"Para activar Cloudflare Turnstile faltan TURNSTILE_SITE_KEY y TURNSTILE_SECRET_KEY en el entorno de Bixie."});
+    if(patch.challengeStyle==="web_turnstile"&&!isTurnstileConfigured())return res.status(503).json({error:"Para activar Cloudflare Turnstile faltan TURNSTILE_SITE_KEY y TURNSTILE_SECRET_KEY en el entorno de Bixie."});
     for(const key of ["expiresSeconds","maxAttempts","temporaryMinutes","webWaitSeconds"])if(body[key]!==undefined)patch[key]=Number(body[key]);
     if(body.name!==undefined)patch.name=String(body.name||"").trim().slice(0,64);
     const verificationTextFields={
@@ -2093,11 +2101,12 @@ export function mountWebPortal(app, client) {
 
     if(challenge.style==="web_turnstile"){
       try{
-        const publicUrl=new URL(process.env.PUBLIC_BASE_URL||"https://bixie.go.altare.global");
+        const expectedHostname=getTurnstileHostname();
+        if(!expectedHostname)throw Object.assign(new Error("Cloudflare Turnstile no está configurado correctamente en Altare."),{status:503});
         await verifyTurnstileToken({
           token:req.body?.turnstileToken,
           secret:process.env.TURNSTILE_SECRET_KEY,
-          expectedHostname:publicUrl.hostname,
+          expectedHostname,
           expectedAction:"bixie_verification",
           expectedCdata:challenge.challengeId,
           remoteIp:req.ip

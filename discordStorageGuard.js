@@ -67,7 +67,25 @@ export async function startDiscordStorageGuard(client) {
     return { active: false, reason: "channels-not-found" };
   }
 
-  const guardedIds = new Set(targets.map(channel => channel.id));
+  const guardedIds=new Set(targets.map(channel=>channel.id));
+  const reportPermissionState=(channel,reason)=>{
+    if(!guardedIds.has(channel?.id))return;
+    const permissions=channel.permissionsFor(client.user);
+    const missing=REQUIRED_PERMISSIONS.filter(permission=>!permissions?.has(permission));
+    if(missing.length){
+      console.error("[BIXIE][STORAGE-GUARD] La protección no puede garantizar la limpieza en #"+channel.name+".",{
+        reason,
+        missingPermissions:missing.map(value=>String(value))
+      });
+    }
+  };
+  client.on(Events.ChannelUpdate,(_oldChannel,newChannel)=>{
+    if(guardedIds.has(newChannel.id))reportPermissionState(newChannel,"channel-update");
+  });
+  client.on(Events.GuildRoleUpdate,()=>{
+    for(const channel of targets)reportPermissionState(channel,"role-permissions-update");
+  });
+
   client.on(Events.MessageCreate, async message => {
     if (!guardedIds.has(message.channelId) || message.author?.id === client.user.id) return;
     try {

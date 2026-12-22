@@ -4710,6 +4710,7 @@ async function applyVerificationRoleRewards(guild,member,settings,verifierId="de
   guildState.roleTransitions||={};
   const granted=[];
   const addedByThisAttempt=[];
+  const removedByThisAttempt=[];
   const transitionSnapshot=structuredClone(guildState.roleTransitions);
   try{
     for(const reward of prepared){
@@ -4720,8 +4721,8 @@ async function applyVerificationRoleRewards(guild,member,settings,verifierId="de
         addedByThisAttempt.push(role.id);
       }
       if(reward.durationMinutes>0){
-        const existingAssignment=Object.entries(guildState.roleTransitions).find(([,task])=>
-          String(task.memberId||"")===String(member.id)&&String(task.removeRoleId||"")===String(role.id)
+        const existingAssignment=Object.entries(guildState.roleTransitions).find(([key,task])=>
+          String(task.memberId||key)===String(member.id)&&String(task.removeRoleId||"")===String(role.id)
         );
         // Never schedule removal for a role the member already had independently.
         // If Bixie had already scheduled this same role, extend the existing expiry.
@@ -4743,6 +4744,7 @@ async function applyVerificationRoleRewards(guild,member,settings,verifierId="de
     }
     if(removeRole&&!granted.some(item=>item.roleId===removeRole.id)&&member.roles.cache.has(removeRole.id)){
       await member.roles.remove(removeRole,"Rol retirado al completar el CAPTCHA");
+      removedByThisAttempt.push(removeRole.id);
     }
     if(finalRole&&!granted.some(item=>item.roleId===finalRole.id)&&!member.roles.cache.has(finalRole.id)){
       await member.roles.add(finalRole,"Rol posterior a la verificación CAPTCHA");
@@ -4753,6 +4755,9 @@ async function applyVerificationRoleRewards(guild,member,settings,verifierId="de
     guildState.roleTransitions=transitionSnapshot;
     for(const roleId of addedByThisAttempt){
       await member.roles.remove(roleId,"Reversión de una recompensa CAPTCHA incompleta").catch(()=>{});
+    }
+    for(const roleId of removedByThisAttempt){
+      await member.roles.add(roleId,"Restauración de un rol tras una recompensa CAPTCHA incompleta").catch(()=>{});
     }
     saveState();
     throw error;
