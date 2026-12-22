@@ -731,3 +731,18 @@ body::after{
 @media(prefers-reduced-motion:reduce){
   .molly-underwater-creature,.molly-underwater-ship{display:none!important;animation:none!important}
 }
+
+.molly-ship-fishing-line{
+  position:absolute;left:63%;top:38%;width:1.5px;height:clamp(58px,8vw,104px);
+  background:linear-gradient(180deg,rgba(245,255,255,.95),rgba(201,246,242,.48));
+  transform-origin:top center;animation:bixie-fishing-line-sway 3.2s ease-in-out infinite;
+}
+.molly-ship-lure{
+  position:absolute;left:-3px;bottom:-5px;width:7px;height:7px;border-radius:50%;
+  background:#ffcf78;box-shadow:0 0 8px #fff0b0,0 0 17px rgba(255,201,104,.75);
+}
+@keyframes bixie-fishing-line-sway{
+  0%,100%{transform:rotate(-2deg)}
+  50%{transform:rotate(3deg)}
+}
+@media(prefers-reduced-motion:reduce){.molly-ship-fishing-line{animation:none!important}}
