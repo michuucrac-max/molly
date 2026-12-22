@@ -44,7 +44,14 @@
       ".molly-global-nav a:focus-visible,.molly-global-nav button:focus-visible{outline:1px dotted #e8eaf5!important;outline-offset:4px;background:transparent!important;box-shadow:none!important}",
       "@media(max-width:760px){.molly-global-nav{flex-wrap:wrap;justify-content:space-between;gap:7px;padding:8px 12px}.molly-global-brand{font-size:1.04rem}.molly-global-links{order:3;flex:1 0 100%;margin:0;justify-content:center;flex-wrap:wrap;gap:4px}.molly-global-links>a,.molly-nav-trigger{min-height:36px;padding:0 10px;font-size:.82rem}.molly-profile{margin-left:auto}}",
       "@media(max-width:420px){.molly-global-nav{padding:7px 9px}.molly-global-links{justify-content:flex-start}.molly-global-links>a,.molly-nav-trigger{padding:0 8px;font-size:.78rem}.molly-profile-trigger{padding:4px 7px}.molly-profile-trigger .name{display:none}}",
-      "@media(prefers-reduced-motion:reduce){.molly-global-nav *{transition:none!important;transform:none!important}}"
+      "@media(prefers-reduced-motion:reduce){.molly-global-nav *{transition:none!important;transform:none!important}}",
+      ".molly-global-nav{display:grid;grid-template-columns:minmax(120px,1fr) auto minmax(120px,1fr);align-items:center;gap:22px}",
+      ".molly-global-brand{grid-column:1;justify-self:start}",
+      ".molly-global-links{grid-column:2;justify-self:center;margin:0!important;gap:clamp(8px,1.4vw,20px)}",
+      ".molly-profile{grid-column:3;justify-self:end;margin-left:0}",
+      ".molly-global-links>a{padding:0 5px;font-size:.86rem}",
+      "@media(max-width:760px){.molly-global-nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px}.molly-global-brand{order:0}.molly-profile{order:1;margin-left:auto}.molly-global-links{order:2;flex:1 0 100%;margin:0;justify-content:center;flex-wrap:wrap;gap:4px}}",
+      "@media(max-width:420px){.molly-global-links{justify-content:center}.molly-global-links>a{padding:0 7px;font-size:.77rem}}"
     ].join("");
     document.head.append(style);
   }
@@ -61,11 +68,11 @@
     '<nav class="molly-global-nav" aria-label="Navegación principal">',
       '<a class="molly-global-brand" href="/" aria-label="Bixie, página principal">♡ Bixie</a>',
       '<div class="molly-global-links">',
-        '<a href="/" data-section="home">Inicio</a>',
-        '<a href="/dashboard" data-section="dashboard">Dashboard</a>',
-        '<a href="/servers" data-section="servers">Servidores</a>',
-        '<a href="/help" data-section="help">Documentación</a>',
-        '<a href="/privacy" data-section="privacy">Privacidad</a>',
+        '<a href="/" data-section="home" title="Inicio">Inicio</a>',
+        '<a href="/servers" data-section="servers" title="Directorio de servidores">Servidores</a>',
+        '<a href="/bots" data-section="bots" title="Directorio de bots">Bots</a>',
+        '<a href="/dashboard" data-section="dashboard" title="Configura Bixie">Dashboard</a>',
+        '<a href="/help" data-section="help" title="Manual y comandos">Documentación</a>',
       '</div>',
       '<div class="molly-profile">',
         '<button class="molly-profile-trigger" id="molly-profile-trigger" type="button" aria-expanded="false" aria-controls="molly-profile-menu">',
@@ -76,6 +83,7 @@
           '<div class="menu-caption">Mi espacio</div>',
           '<a href="/my-profile">♡ Mi perfil</a>',
           '<a href="/dashboard">⚙️ Mi dashboard</a>',
+          '<a href="/privacy">Política de privacidad</a>',
           '<div class="menu-divider"></div>',
           '<a href="/auth/discord" id="molly-profile-login">Iniciar sesión con Discord</a>',
           '<button type="button" id="molly-profile-logout" hidden>Cerrar sesión</button>',
