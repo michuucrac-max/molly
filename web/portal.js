@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { verifyTurnstileToken } from "../verificationTurnstile.js";
 import { createWebButtonWordChallenge } from "../verificationCaptcha.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -12,7 +13,7 @@ import { decodeBotProfileImageData, getGuildBotProfile, updateGuildBotProfile, r
 import { getCommandUsageSummary } from "../commandStats.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "../database.js";
-import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, publishWebVerificationPanel, completeWebVerification, formatVerificationMessage, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "../communityFeatures.js";
+import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, getWebVerificationProfiles, createWebVerificationProfile, deleteWebVerificationProfile, publishWebVerificationPanel, completeWebVerification, isWebVerificationCompleted, recordWebVerificationCompletion, getVerificationCooldownRemaining, setVerificationCooldown, clearVerificationCooldown, formatVerificationMessage, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "../communityFeatures.js";
 import { getSavedEmbeds, saveEmbedTemplate } from "../embedStorage.js";
 import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "../ticketFeatures.js";
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "../automodFeatures.js";
@@ -45,17 +46,16 @@ let directoryWrite = Promise.resolve();
 let portalClient = null;
 const publicFormRate = new Map();
 const webVerificationChallenges = new Map();
-const webVerificationCooldowns = new Map();
 const WEB_VERIFICATION_DISPLAY_MS = 5000;
 const MAX_ACTIVE_WEB_VERIFICATION_CHALLENGES = 4000;
 const WEB_VERIFICATION_FAILURE_COOLDOWN_MS = 15_000;
 const webVerificationCleanupTimer = setInterval(() => {
   const now = Date.now();
   for (const [key, challenge] of webVerificationChallenges) {
-    if (challenge.expiresAt <= now) webVerificationChallenges.delete(key);
-  }
-  for (const [key, cooldownUntil] of webVerificationCooldowns) {
-    if (cooldownUntil <= now) webVerificationCooldowns.delete(key);
+    if (challenge.expiresAt <= now) {
+      webVerificationChallenges.delete(key);
+      if (challenge.guildId && challenge.userId) setVerificationCooldown(challenge.guildId, challenge.userId, 15_000);
+    }
   }
 }, 60_000);
 webVerificationCleanupTimer.unref?.();
@@ -79,6 +79,14 @@ const safeMultilineText = (value, max) => String(value ?? "")
   .slice(0, max);
 const hash = value => crypto.createHmac("sha256", process.env.WEB_SESSION_SECRET || "unconfigured").update(value).digest("hex");
 const randomToken = () => crypto.randomBytes(32).toString("base64url");
+function getTurnstileHostname(){
+  if(!process.env.TURNSTILE_SITE_KEY||!process.env.TURNSTILE_SECRET_KEY||!process.env.PUBLIC_BASE_URL)return null;
+  try{
+    const url=new URL(process.env.PUBLIC_BASE_URL);
+    return url.protocol==="https:"&&url.hostname?url.hostname:null;
+  }catch{return null;}
+}
+function isTurnstileConfigured(){return Boolean(getTurnstileHostname());}
 
 async function loadSessions() {
   if (!isDatabaseReady()) throw new Error("PostgreSQL no está disponible para recuperar la sesión.");
@@ -386,6 +394,26 @@ function canDashboardAssignRole(guild, actorMember, botMember, role) {
   if (actorIsOwner || actorIsAdministrator) return true;
   return actorMember.permissions.has(PermissionFlagsBits.ManageRoles) &&
     role.position < actorMember.roles.highest.position;
+}
+async function validateDashboardRoleIds(guild, userId, values) {
+  const ids=[...new Set((Array.isArray(values)?values:[]).map(String).filter(Boolean))];
+  if(!ids.length)return {ok:true,ids};
+  const [actor,bot,roles]=await Promise.all([
+    guild.members.fetch({user:String(userId),force:true}).catch(()=>null),
+    guild.members.fetchMe().catch(()=>guild.members.me||null),
+    guild.roles.fetch()
+  ]);
+  if(!actor)return {ok:false,status:403,error:"No se pudo confirmar tu cuenta en este servidor."};
+  const actorCanManage=guild.ownerId===actor.id||
+    actor.permissions.has(PermissionFlagsBits.Administrator)||
+    actor.permissions.has(PermissionFlagsBits.ManageRoles);
+  if(!actorCanManage)return {ok:false,status:403,error:"Necesitas Gestionar roles para seleccionar roles que puedas otorgar."};
+  if(!bot?.permissions.has(PermissionFlagsBits.ManageRoles))return {ok:false,status:400,error:"Bixie necesita el permiso Gestionar roles."};
+  for(const id of ids){
+    const role=roles.get(id);
+    if(!canDashboardAssignRole(guild,actor,bot,role))return {ok:false,status:400,error:"Uno de los roles seleccionados no existe o no puedes otorgarlo por permisos o jerarquía."};
+  }
+  return {ok:true,ids};
 }
 async function authorizeFormGuild(client, session, guildId) {
   const guild = await authorizeGuild(client, session, guildId);
@@ -955,7 +983,9 @@ export function mountWebPortal(app, client) {
     const state = randomToken();
     const requestedServer = String(req.query.server || "");
     const requestedNext = String(req.query.next || "");
-    const next = requestedNext === "verify" && snowflake(requestedServer) ? "/verify?guild=" + requestedServer : ["servers","bots","dashboard"].includes(requestedNext) ? "/" + requestedNext : snowflake(requestedServer) ? "/dashboard?server=" + requestedServer : "/dashboard";
+    const requestedVerifier=String(req.query.verifier||"");
+    const verifierQuery=/^[a-f0-9]{16}$/.test(requestedVerifier)?"&verifier="+requestedVerifier:"";
+    const next=requestedNext==="verify"&&snowflake(requestedServer)?"/verify?guild="+requestedServer+verifierQuery:["servers","bots","dashboard"].includes(requestedNext)?"/"+requestedNext:snowflake(requestedServer)?"/dashboard?server="+requestedServer:"/dashboard";
     res.setHeader("Set-Cookie", [
       "bixie_oauth_state=" + encodeURIComponent(state) + "; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=600" + (secureRequest(req) ? "; Secure" : ""),
       "bixie_oauth_next=" + encodeURIComponent(next) + "; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=600" + (secureRequest(req) ? "; Secure" : "")
@@ -969,7 +999,7 @@ export function mountWebPortal(app, client) {
     const { code, state, error } = req.query;
     const expectedState = cookieValue(req, "bixie_oauth_state");
     const savedNext = cookieValue(req, "bixie_oauth_next");
-    const oauthNext = ["/servers","/bots","/dashboard"].includes(savedNext) ? savedNext : /^\/dashboard\?server=\d{17,20}$/.test(savedNext) || /^\/verify\?guild=\d{17,20}$/.test(savedNext) ? savedNext : "/dashboard";
+    const oauthNext=["/servers","/bots","/dashboard"].includes(savedNext)?savedNext:/^\/dashboard\?server=\d{17,20}$/.test(savedNext)||/^\/verify\?guild=\d{17,20}(?:&verifier=[a-f0-9]{16})?$/.test(savedNext)?savedNext:"/dashboard";
     res.append("Set-Cookie", "bixie_oauth_state=; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=0" + (secureRequest(req) ? "; Secure" : ""));
     res.append("Set-Cookie", "bixie_oauth_next=; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=0" + (secureRequest(req) ? "; Secure" : ""));
     if (error || !code || !state || !expectedState || String(state) !== expectedState) {
@@ -1296,7 +1326,12 @@ export function mountWebPortal(app, client) {
       for(const key of ["exemptChannels","exemptRoles"])if(a[key]!==undefined){
         if(!Array.isArray(a[key])||a[key].length>50||a[key].some(id=>!snowflake(String(id))))return res.status(400).json({error:"La lista "+key+" contiene IDs no válidos."});
         const list=[...new Set(a[key].map(String))];
-        for(const id of list){const item=key==="exemptChannels"?await guild.channels.fetch(id).catch(()=>null):await guild.roles.fetch(id).catch(()=>null);if(!item)return res.status(400).json({error:"Un canal o rol de excepción no pertenece a este servidor."});}
+        if(key==="exemptChannels"){
+          for(const id of list){const item=await guild.channels.fetch(id).catch(()=>null);if(!item)return res.status(400).json({error:"Un canal de excepción no pertenece a este servidor."});}
+        }else{
+          const validation=await validateDashboardRoleIds(guild,req.mollySession.user.id,list);
+          if(!validation.ok)return res.status(validation.status).json({error:validation.error});
+        }
         patch[key]=list;
       }
       if(a.allowedBotIds!==undefined){
@@ -1374,8 +1409,10 @@ export function mountWebPortal(app, client) {
       const channel = await guild.channels.fetch(channelId).catch(() => null);
       if (!channel || !channel.isTextBased() || channel.type === ChannelType.GuildVoice) return res.status(400).json({ error: "Elegí un canal de texto de este servidor." });
     }
-    if (roleId) {
-      if (!snowflake(roleId) || !await guild.roles.fetch(roleId).catch(() => null)) return res.status(400).json({ error: "El rol no pertenece a este servidor." });
+    if(roleId){
+      if(!snowflake(roleId))return res.status(400).json({error:"El rol no es válido."});
+      const validation=await validateDashboardRoleIds(guild,req.mollySession.user.id,[roleId]);
+      if(!validation.ok)return res.status(validation.status).json({error:validation.error});
     }
     const revival = body.chatRevival || {};
     const bump = body.bump || {};
@@ -1436,9 +1473,9 @@ export function mountWebPortal(app, client) {
         if (!validHttps(button.url)) return res.status(400).json({ error: "Los botones web necesitan una URL HTTPS válida." });
       } else if (action === "role") {
         button.roleId = String(item.roleId || "");
-        const role = snowflake(button.roleId) ? await guild.roles.fetch(button.roleId).catch(() => null) : null;
-        const botMember = guild.members.me;
-        if (!role || role.managed || role.id === guild.id || !botMember || role.position >= botMember.roles.highest.position) return res.status(400).json({ error: "El botón necesita un rol asignable que esté por debajo del rol de Bixie." });
+        if(!snowflake(button.roleId))return res.status(400).json({error:"El botón necesita un rol válido."});
+        const validation=await validateDashboardRoleIds(guild,req.mollySession.user.id,[button.roleId]);
+        if(!validation.ok)return res.status(validation.status).json({error:validation.error});
       } else if (action === "message" || action === "dm") {
         button.message = safeMultilineText(item.message, 1900);
         if (!button.message) return res.status(400).json({ error: "Escribí el mensaje que enviará este botón." });
@@ -1584,7 +1621,12 @@ export function mountWebPortal(app, client) {
       patch[key] = id;
     }
     if (body.categoryId !== undefined) { const id = String(body.categoryId || ""); if (id) { if (!snowflake(id)) return res.status(400).json({ error: "El ID de categoría no es válido." }); const ch = await guild.channels.fetch(id).catch(() => null); if (ch?.type !== ChannelType.GuildCategory) return res.status(400).json({ error: "Elegí una categoría de este servidor." }); } patch.categoryId = id; }
-    if (body.supportRoleIds !== undefined) { if (!Array.isArray(body.supportRoleIds) || body.supportRoleIds.length > 5) return res.status(400).json({ error: "Podés elegir hasta 5 roles de soporte." }); for (const id of body.supportRoleIds) if (!snowflake(String(id)) || !await guild.roles.fetch(String(id)).catch(() => null)) return res.status(400).json({ error: "Uno de los roles no pertenece a este servidor." }); patch.supportRoleIds = body.supportRoleIds; }
+    if (body.supportRoleIds !== undefined) {
+      if (!Array.isArray(body.supportRoleIds) || body.supportRoleIds.length > 5 || body.supportRoleIds.some(id=>!snowflake(String(id)))) return res.status(400).json({ error: "Podés elegir hasta 5 roles válidos de soporte." });
+      const validation=await validateDashboardRoleIds(guild,req.mollySession.user.id,body.supportRoleIds);
+      if(!validation.ok)return res.status(validation.status).json({error:validation.error});
+      patch.supportRoleIds=validation.ids;
+    }
     if (body.nameFormat !== undefined) { if (!["number", "username", "number_username", "ticket_de_username"].includes(body.nameFormat)) return res.status(400).json({ error: "El formato de nombre no es válido." }); patch.nameFormat = body.nameFormat; }
     for (const key of ["panelEmbedKey", "ticketEmbedKey"]) if (body[key] !== undefined) { const id = String(body[key] || ""); if (id && !getSavedEmbeds(guild.id).some(item => item.id === id)) return res.status(400).json({ error: "No encontré uno de los embeds seleccionados." }); patch[key] = id; }
     if (body.types !== undefined) { if (!body.types || typeof body.types !== "object" || Array.isArray(body.types)) return res.status(400).json({ error: "Los tipos de tickets no son válidos." }); patch.types = body.types; }
@@ -1628,8 +1670,12 @@ export function mountWebPortal(app, client) {
     }
     if (body.welcomeRoleId !== undefined) {
       const id = String(body.welcomeRoleId || "");
-      if (id && (!snowflake(id) || !await guild.roles.fetch(id).catch(() => null))) return res.status(400).json({ error: "El rol no pertenece a este servidor." });
-      patch.welcomeRoleId = id;
+      if(id){
+        if(!snowflake(id))return res.status(400).json({error:"El rol no es válido."});
+        const validation=await validateDashboardRoleIds(guild,req.mollySession.user.id,[id]);
+        if(!validation.ok)return res.status(validation.status).json({error:validation.error});
+      }
+      patch.welcomeRoleId=id;
     }
     for (const [key, max] of [["welcomeMessage", 1800], ["welcomeDmMessage", 1800], ["welcomeEmbedTitle", 256], ["welcomeEmbedDescription", 4096], ["welcomeEmbedImage", 1000]]) {
       if (body[key] !== undefined) patch[key] = safeText(body[key], max);
@@ -1676,8 +1722,12 @@ export function mountWebPortal(app, client) {
     for (const key of roleKeys) {
       if (body[key] === undefined) continue;
       const id = String(body[key] || "");
-      if (id && (!snowflake(id) || !await guild.roles.fetch(id).catch(() => null))) return res.status(400).json({ error: "Uno de los roles seleccionados no pertenece a este servidor." });
-      patch[key] = id;
+      if(id){
+        if(!snowflake(id))return res.status(400).json({error:"Uno de los roles seleccionados no es válido."});
+        const validation=await validateDashboardRoleIds(guild,req.mollySession.user.id,[id]);
+        if(!validation.ok)return res.status(validation.status).json({error:validation.error});
+      }
+      patch[key]=id;
     }
     if (body.welcomeMode !== undefined) {
       if (!["public", "private", "both"].includes(body.welcomeMode)) return res.status(400).json({ error: "Elegí una modalidad de bienvenida válida." });
@@ -1768,12 +1818,33 @@ export function mountWebPortal(app, client) {
     }
   });
 
+  app.get("/api/dashboard/:guildId/verifiers",requireSession,async(req,res)=>{
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
+    res.setHeader("Cache-Control","no-store, private");
+    return res.json({verifiers:getWebVerificationProfiles(guild.id)});
+  });
+  app.post("/api/dashboard/:guildId/verifiers",requireSession,async(req,res)=>{
+    if(!requireCsrf(req,res,req.mollySession))return;
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
+    try{return res.status(201).json({ok:true,verifier:await createWebVerificationProfile(guild.id,req.body?.name)});}
+    catch(error){return res.status(400).json({error:error.message||"No se pudo crear el verificador."});}
+  });
+  app.delete("/api/dashboard/:guildId/verifiers/:verifierId",requireSession,async(req,res)=>{
+    if(!requireCsrf(req,res,req.mollySession))return;
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
+    try{await deleteWebVerificationProfile(guild.id,req.params.verifierId);return res.json({ok:true});}
+    catch(error){return res.status(400).json({error:error.message||"No se pudo eliminar el verificador."});}
+  });
+
   app.get("/api/dashboard/:guildId/verification", requireSession, async (req,res)=>{
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
     if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
     try { await refreshCommunityConfig(); }
     catch (error) { console.error("[BIXIE][DASHBOARD][VERIFICATION][SYNC]", error.message); }
-    res.setHeader("Cache-Control","no-store, private");return res.json(getWebVerificationSettings(guild.id));
+    res.setHeader("Cache-Control","no-store, private");return res.json({...getWebVerificationSettings(guild.id,String(req.query.verifierId||"default")),turnstileAvailable:isTurnstileConfigured()});
   });
   app.put("/api/dashboard/:guildId/verification", requireSession, async (req,res)=>{
     if(!requireCsrf(req,res,req.mollySession))return;
@@ -1782,12 +1853,12 @@ export function mountWebPortal(app, client) {
     if(!isDatabaseReady())return res.status(503).json({error:"La base de datos no está disponible."});
     try { await refreshCommunityConfig(); }
     catch (error) { console.error("[BIXIE][DASHBOARD][VERIFICATION][SYNC]", error.message); return res.status(503).json({error:"No se pudo sincronizar la configuración con PostgreSQL. Inténtalo de nuevo."}); }
-    const body=req.body||{},patch={};
+    const body=req.body||{},patch={},verifierId=String(body.verifierId||"default");
     const actorMember=await guild.members.fetch({user:req.mollySession.user.id,force:true}).catch(()=>null);
     const botMember=guild.members.me||await guild.members.fetchMe().catch(()=>null);
     if(!actorMember)return res.status(403).json({error:"No se pudo confirmar tu cuenta en este servidor."});
     const roleFields=["roleId","temporaryRoleId","finalRoleId","removeOnVerifyRoleId"];
-    const roleSelectionSubmitted=body.joinRoleIds!==undefined||roleFields.some(key=>body[key]!==undefined);
+    const roleSelectionSubmitted=body.rewardRoles!==undefined||body.joinRoleIds!==undefined||roleFields.some(key=>body[key]!==undefined);
     if(roleSelectionSubmitted){
       const actorCanManageRoles=guild.ownerId===actorMember.id||
         actorMember.permissions.has(PermissionFlagsBits.Administrator)||
@@ -1797,7 +1868,9 @@ export function mountWebPortal(app, client) {
     }
     if(body.enabled!==undefined)patch.enabled=Boolean(body.enabled);
     if(body.challengeStyle!==undefined)patch.challengeStyle=String(body.challengeStyle);
+    if(patch.challengeStyle==="web_turnstile"&&!isTurnstileConfigured())return res.status(503).json({error:"Para activar Cloudflare Turnstile faltan TURNSTILE_SITE_KEY y TURNSTILE_SECRET_KEY en el entorno de Bixie."});
     for(const key of ["expiresSeconds","maxAttempts","temporaryMinutes","webWaitSeconds"])if(body[key]!==undefined)patch[key]=Number(body[key]);
+    if(body.name!==undefined)patch.name=String(body.name||"").trim().slice(0,64);
     const verificationTextFields={
       verificationPanelTitle:256,
       verificationPanelDescription:4096,
@@ -1817,6 +1890,21 @@ export function mountWebPortal(app, client) {
       const color=String(body.verificationPanelColor||"").replace(/^#/,"");
       if(!/^[0-9a-f]{6}$/i.test(color))return res.status(400).json({error:"El color del embed debe tener seis caracteres hexadecimales."});
       patch.verificationPanelColor=color.toUpperCase();
+    }
+    if(body.rewardRoles!==undefined){
+      if(!Array.isArray(body.rewardRoles)||body.rewardRoles.length>10)return res.status(400).json({error:"Selecciona hasta diez roles de recompensa."});
+      const rewards=body.rewardRoles.map(item=>({
+        roleId:String(item?.roleId||""),
+        durationMinutes:Number(item?.durationMinutes)||0,
+        replacementRoleId:String(item?.replacementRoleId||"")
+      }));
+      if(rewards.some(item=>!snowflake(item.roleId)||!Number.isInteger(item.durationMinutes)||item.durationMinutes<0||item.durationMinutes>43200||(item.replacementRoleId&&!snowflake(item.replacementRoleId))))return res.status(400).json({error:"Uno de los roles o períodos temporales no es válido."});
+      const targetIds=rewards.flatMap(item=>[item.roleId,item.replacementRoleId].filter(Boolean));
+      const validation=await validateDashboardRoleIds(guild,req.mollySession.user.id,targetIds);
+      if(!validation.ok)return res.status(validation.status).json({error:validation.error});
+      if(new Set(rewards.map(item=>item.roleId)).size!==rewards.length)return res.status(400).json({error:"No repitas un rol en las recompensas."});
+      patch.rewardRoles=rewards;
+      patch.roleId=rewards[0]?.roleId||"";
     }
     if(body.joinRoleIds!==undefined){
       if(!Array.isArray(body.joinRoleIds)||body.joinRoleIds.length>5||body.joinRoleIds.some(id=>!snowflake(String(id))))return res.status(400).json({error:"Selecciona hasta cinco roles automáticos válidos."});
@@ -1841,11 +1929,11 @@ export function mountWebPortal(app, client) {
       }
       patch[key]=id;
     }
-    const nextVerificationSettings={...getWebVerificationSettings(guild.id),...patch};
+    const nextVerificationSettings={...getWebVerificationSettings(guild.id,verifierId),...patch};
     const verificationRoleIds=["roleId","temporaryRoleId","finalRoleId","removeOnVerifyRoleId"]
       .map(key=>String(nextVerificationSettings[key]||"")).filter(Boolean);
     if(new Set(verificationRoleIds).size!==verificationRoleIds.length)return res.status(400).json({error:"Cada función del CAPTCHA necesita un rol distinto."});
-    try{return res.json({ok:true,settings:await updateWebVerificationSettings(guild.id,patch)});}
+    try{return res.json({ok:true,settings:await updateWebVerificationSettings(guild.id,patch,verifierId)});}
     catch(error){return res.status(400).json({error:error.message||"No se pudo guardar la verificación."});}
   });
   app.post("/api/dashboard/:guildId/verification/publish", requireSession, async (req,res)=>{
@@ -1854,35 +1942,39 @@ export function mountWebPortal(app, client) {
     if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
     try { await refreshCommunityConfig(); }
     catch (error) { console.error("[BIXIE][DASHBOARD][VERIFICATION][SYNC]", error.message); return res.status(503).json({error:"No se pudo sincronizar la configuración. Inténtalo de nuevo."}); }
-    try{return res.json({ok:true,...await publishWebVerificationPanel(guild)});}
+    try{return res.json({ok:true,...await publishWebVerificationPanel(guild,String(req.body?.verifierId||"default"))});}
     catch(error){return res.status(400).json({error:error.message||"No se pudo publicar el panel CAPTCHA."});}
   });
   app.get("/api/verification/:guildId", requireSession, async (req,res) => {
     const guild = await authorizeGuildMember(client, req.mollySession, req.params.guildId);
     if (!guild) return res.status(403).json({ error: "Necesitás ser miembro de este servidor y Bixie debe estar instalada." });
-    const settings = getWebVerificationSettings(guild.id);
-    if (!settings.enabled || !["web_wait", "web_sequence"].includes(settings.challengeStyle)) return res.status(404).json({ error: "La verificación web no está activa en este servidor." });
+    const verifierId=String(req.query.verifier||"default");
+    const settings=getWebVerificationSettings(guild.id,verifierId);
+    if(!settings.enabled||!["web_wait","web_sequence","web_turnstile"].includes(settings.challengeStyle))return res.status(404).json({error:"La verificación web no está activa en este servidor."});
+    if(settings.challengeStyle==="web_turnstile"&&!isTurnstileConfigured())return res.status(503).json({error:"La verificación web segura no está configurada todavía."});
     if (!settings.roleId) return res.status(409).json({ error: "El servidor todavía no configuró el rol de verificado." });
     const member = await guild.members.fetch(req.mollySession.user.id).catch(() => null);
     const key = guild.id + ":" + req.mollySession.user.id;
     let activeChallenge = webVerificationChallenges.get(key) || null;
     if (activeChallenge && activeChallenge.expiresAt <= Date.now()) {
       webVerificationChallenges.delete(key);
+      setVerificationCooldown(guild.id, req.mollySession.user.id, 15_000);
       activeChallenge = null;
     }
-    const cooldownUntil = webVerificationCooldowns.get(key) || 0;
+    const cooldownRemaining = getVerificationCooldownRemaining(guild.id, req.mollySession.user.id);
     res.setHeader("Cache-Control", "no-store, private");
     return res.json({
       ok: true,
       user: { id: req.mollySession.user.id, username: req.mollySession.user.globalName || req.mollySession.user.username },
       guild: { id: guild.id, name: guild.name, icon: guild.iconURL({ size: 128 }) },
-      style: settings.challengeStyle,
-      waitSeconds: settings.webWaitSeconds,
+      style:settings.challengeStyle,
+      turnstileSiteKey:settings.challengeStyle==="web_turnstile"?String(process.env.TURNSTILE_SITE_KEY||""):null,
+      waitSeconds:settings.webWaitSeconds,
       expiresSeconds: settings.expiresSeconds,
-      alreadyVerified: Boolean(member?.roles.cache.has(settings.roleId)),
-      challengeActive: Boolean(activeChallenge && activeChallenge.style === settings.challengeStyle),
+      alreadyVerified:Boolean(isWebVerificationCompleted(guild.id,req.mollySession.user.id,verifierId)||(verifierId==="default"&&Boolean(member?.roles.cache.has(settings.roleId)))),
+      challengeActive:Boolean(activeChallenge&&activeChallenge.style===settings.challengeStyle&&String(activeChallenge.verifierId||"default")===verifierId),
       challengeExpiresAt: activeChallenge?.expiresAt || null,
-      retryAfterSeconds: Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000)),
+      retryAfterSeconds: Math.max(0, Math.ceil(cooldownRemaining / 1000)),
       csrfToken: req.mollySession.csrfToken
     });
   });
@@ -1890,24 +1982,31 @@ export function mountWebPortal(app, client) {
     if (!requireCsrf(req,res,req.mollySession)) return;
     const guild = await authorizeGuildMember(client, req.mollySession, req.params.guildId);
     if (!guild) return res.status(403).json({ error: "Necesitás ser miembro de este servidor y Bixie debe estar instalada." });
-    const settings = getWebVerificationSettings(guild.id);
-    if (!settings.enabled || !["web_wait", "web_sequence"].includes(settings.challengeStyle)) return res.status(404).json({ error: "La verificación web no está activa en este servidor." });
+    const verifierId=String(req.body?.verifierId||"default");
+    const settings=getWebVerificationSettings(guild.id,verifierId);
+    if(!settings.enabled||!["web_wait","web_sequence","web_turnstile"].includes(settings.challengeStyle))return res.status(404).json({error:"La verificación web no está activa en este servidor."});
+    if(settings.challengeStyle==="web_turnstile"&&!isTurnstileConfigured())return res.status(503).json({error:"La verificación web segura no está configurada todavía."});
     const member = await guild.members.fetch(req.mollySession.user.id).catch(() => null);
     if (!member) return res.status(403).json({ error: "No encontramos tu membresía en este servidor." });
-    if (member.roles.cache.has(settings.roleId)) return res.status(409).json({ error: "already_verified" });
+    if(isWebVerificationCompleted(guild.id,req.mollySession.user.id,verifierId))return res.status(409).json({error:"already_verified"});
+    if(verifierId==="default"&&settings.roleId&&member.roles.cache.has(settings.roleId)){
+      recordWebVerificationCompletion(guild.id,req.mollySession.user.id,verifierId);
+      return res.status(409).json({error:"already_verified"});
+    }
 
     const key = guild.id + ":" + req.mollySession.user.id;
     const now = Date.now();
     const existing = webVerificationChallenges.get(key);
-    if (existing && existing.expiresAt > now && existing.style === settings.challengeStyle) {
+    if (existing && existing.expiresAt > now && existing.style === settings.challengeStyle && String(existing.verifierId||"default")===verifierId) {
       if (existing.style === "web_sequence") existing.readyAt = now + WEB_VERIFICATION_DISPLAY_MS;
       return res.json({
         ok: true,
         style: existing.style,
         challengeId: existing.challengeId,
-        imageData: existing.imageData,
-        sequenceLength: existing.sequence.length,
-        choices: existing.choices,
+        imageData:existing.imageData||null,
+        turnstileSiteKey:existing.style==="web_turnstile"?String(process.env.TURNSTILE_SITE_KEY||""):null,
+        sequenceLength:existing.sequence?.length||0,
+        choices:existing.choices||[],
         readyAt: existing.readyAt,
         expiresAt: existing.expiresAt,
         displayMs: WEB_VERIFICATION_DISPLAY_MS,
@@ -1917,11 +2016,11 @@ export function mountWebPortal(app, client) {
     }
     if (existing) webVerificationChallenges.delete(key);
 
-    const cooldownUntil = webVerificationCooldowns.get(key) || 0;
-    if (cooldownUntil > now) {
+    const cooldownRemaining = getVerificationCooldownRemaining(guild.id, req.mollySession.user.id);
+    if (cooldownRemaining > 0) {
       return res.status(429).json({
-        error: "Espera " + Math.ceil((cooldownUntil - now) / 1000) + " segundos antes de iniciar otro desafío.",
-        retryAfterSeconds: Math.ceil((cooldownUntil - now) / 1000)
+        error: "Espera " + Math.ceil(cooldownRemaining / 1000) + " segundos antes de iniciar otro desafío.",
+        retryAfterSeconds: Math.ceil(cooldownRemaining / 1000)
       });
     }
 
@@ -1932,16 +2031,18 @@ export function mountWebPortal(app, client) {
       return res.status(503).json({error:"Hay demasiadas verificaciones activas en este momento. Inténtalo de nuevo más tarde."});
     }
 
-    const expiresAt = now + settings.expiresSeconds * 1000;
-    const wordChallenge = createWebButtonWordChallenge();
-    const isWaitChallenge = settings.challengeStyle === "web_wait";
+    const expiresAt=now+settings.expiresSeconds*1000;
+    const isTurnstileChallenge=settings.challengeStyle==="web_turnstile";
+    const wordChallenge=isTurnstileChallenge?{}:createWebButtonWordChallenge();
+    const isWaitChallenge=settings.challengeStyle==="web_wait";
     const challenge = {
       guildId: guild.id,
       userId: req.mollySession.user.id,
-      style: settings.challengeStyle,
-      challengeId: randomToken(),
+      style:settings.challengeStyle,
+      verifierId,
+      challengeId:randomToken(),
       ...wordChallenge,
-      readyAt: now + (isWaitChallenge ? settings.webWaitSeconds * 1000 : WEB_VERIFICATION_DISPLAY_MS),
+      readyAt:isTurnstileChallenge?now:now+(isWaitChallenge?settings.webWaitSeconds*1000:WEB_VERIFICATION_DISPLAY_MS),
       expiresAt,
       attemptsLeft: settings.maxAttempts
     };
@@ -1950,9 +2051,10 @@ export function mountWebPortal(app, client) {
       ok: true,
       style: challenge.style,
       challengeId: challenge.challengeId,
-      imageData: challenge.imageData,
-      sequenceLength: challenge.sequence.length,
-      choices: challenge.choices,
+      imageData:challenge.imageData||null,
+      sequenceLength:challenge.sequence?.length||0,
+      choices:challenge.choices||[],
+      turnstileSiteKey:isTurnstileChallenge?String(process.env.TURNSTILE_SITE_KEY||""):null,
       readyAt: challenge.readyAt,
       expiresAt,
       displayMs: WEB_VERIFICATION_DISPLAY_MS,
@@ -1970,13 +2072,13 @@ export function mountWebPortal(app, client) {
       return res.status(409).json({ error: "No hay un desafío activo. Iniciá la verificación nuevamente." });
     }
 
-    const verificationSettings = getWebVerificationSettings(guild.id);
+    const verificationSettings=getWebVerificationSettings(guild.id,challenge.verifierId||"default");
     if (challenge.style !== verificationSettings.challengeStyle) {
       webVerificationChallenges.delete(key);
       return res.status(409).json({ error: "El método de verificación cambió. Iniciá un desafío nuevo." });
     }
-    if (["web_sequence", "web_wait"].includes(challenge.style) &&
-        (!challenge.challengeId || String(req.body?.challengeId || "") !== challenge.challengeId)) {
+    if(["web_sequence","web_wait","web_turnstile"].includes(challenge.style)&&
+        (!challenge.challengeId||String(req.body?.challengeId||"")!==challenge.challengeId)){
       return res.status(409).json({error:"Este desafío ya no es válido. Retomá la verificación para generar uno nuevo."});
     }
     const username = String(req.mollySession.user.globalName || req.mollySession.user.username || "");
@@ -1984,6 +2086,7 @@ export function mountWebPortal(app, client) {
     const now = Date.now();
     if (now >= challenge.expiresAt) {
       webVerificationChallenges.delete(key);
+      setVerificationCooldown(guild.id, req.mollySession.user.id, 15_000);
       return res.status(410).json({
         error: formatVerificationMessage(verificationSettings, "verificationExpiredMessage", messageValues)
       });
@@ -1997,8 +2100,33 @@ export function mountWebPortal(app, client) {
       });
     }
 
-    if (["web_wait", "web_sequence"].includes(challenge.style)) {
-      const answer = req.body?.sequence;
+    if(challenge.style==="web_turnstile"){
+      try{
+        const expectedHostname=getTurnstileHostname();
+        if(!expectedHostname)throw Object.assign(new Error("Cloudflare Turnstile no está configurado correctamente en Altare."),{status:503});
+        await verifyTurnstileToken({
+          token:req.body?.turnstileToken,
+          secret:process.env.TURNSTILE_SECRET_KEY,
+          expectedHostname,
+          expectedAction:"bixie_verification",
+          expectedCdata:challenge.challengeId,
+          remoteIp:req.ip
+        });
+      }catch(error){
+        if(Number(error.status)===400){
+          challenge.attemptsLeft=Math.max(0,Number(challenge.attemptsLeft)-1);
+          if(challenge.attemptsLeft<=0){
+            webVerificationChallenges.delete(key);
+            setVerificationCooldown(guild.id, req.mollySession.user.id, 60_000);
+          }
+        }
+        return res.status(Number(error.status)||502).json({
+          error:error.message||"No se pudo validar el CAPTCHA externo.",
+          ...(Number(error.status)===400?{attemptsLeft:challenge.attemptsLeft}:{} )
+        });
+      }
+    }else if(["web_wait","web_sequence"].includes(challenge.style)){
+      const answer=req.body?.sequence;
       const correct = Array.isArray(answer) &&
         answer.length === challenge.sequence.length &&
         answer.every((value, index) => value === challenge.sequence[index]);
@@ -2006,7 +2134,7 @@ export function mountWebPortal(app, client) {
         const attemptsLeft = Math.max(0, challenge.attemptsLeft - 1);
         if (attemptsLeft <= 0) {
           webVerificationChallenges.delete(key);
-          webVerificationCooldowns.set(key, Date.now() + WEB_VERIFICATION_FAILURE_COOLDOWN_MS);
+          setVerificationCooldown(guild.id, req.mollySession.user.id, 60_000);
           return res.status(400).json({
             error: formatVerificationMessage(verificationSettings, "verificationAttemptsExhaustedMessage", messageValues),
             attemptsLeft
@@ -2046,16 +2174,16 @@ export function mountWebPortal(app, client) {
     }
 
     webVerificationChallenges.delete(key);
-    webVerificationCooldowns.delete(key);
+    clearVerificationCooldown(guild.id, req.mollySession.user.id);
     try {
-      const result = await completeWebVerification(client, guild.id, req.mollySession.user.id);
+      const result=await completeWebVerification(client,guild.id,req.mollySession.user.id,challenge.verifierId||"default");
       return res.json({
         ok: true,
         ...result,
         message: result.successMessage || formatVerificationMessage(verificationSettings, "verificationSuccessMessage", messageValues)
       });
     } catch (error) {
-      webVerificationCooldowns.set(key, Date.now() + 3000);
+      setVerificationCooldown(guild.id, req.mollySession.user.id, 3000);
       console.error("[BIXIE][WEB_VERIFICATION]", {
         guildId: guild.id,
         userId: req.mollySession.user.id,
@@ -2105,14 +2233,15 @@ export function mountWebPortal(app, client) {
     if(!isDatabaseReady())return res.status(503).json({error:"La base de datos no está disponible."});
     const rules=Array.isArray(req.body?.rules)?req.body.rules:[];
     if(rules.length>20)return res.status(400).json({error:"Puedes configurar hasta 20 reglas."});
-    const bot=guild.members.me;
     for(const rule of rules){
-      const ids=[String(rule.requiredRoleId||""),String(rule.addRoleId||""),String(rule.removeRoleId||"")].filter(Boolean);
-      for(const id of ids){
-        if(!snowflake(id))return res.status(400).json({error:"Uno de los IDs de rol no es válido."});
-        const role=await guild.roles.fetch(id).catch(()=>null);
-        if(!role||role.managed||role.id===guild.id||(id!==String(rule.requiredRoleId||"")&&(!bot||role.position>=bot.roles.highest.position)))return res.status(400).json({error:"Uno de los roles no existe o Bixie no puede administrarlo por su jerarquía."});
+      const requiredId=String(rule.requiredRoleId||"");
+      if(requiredId){
+        if(!snowflake(requiredId)||!await guild.roles.fetch(requiredId).catch(()=>null))return res.status(400).json({error:"El rol inicial no pertenece a este servidor."});
       }
+      const grantIds=[String(rule.addRoleId||""),String(rule.removeRoleId||"")].filter(Boolean);
+      if(grantIds.some(id=>!snowflake(id)))return res.status(400).json({error:"Uno de los roles no es válido."});
+      const validation=await validateDashboardRoleIds(guild,req.mollySession.user.id,grantIds);
+      if(!validation.ok)return res.status(validation.status).json({error:validation.error});
     }
     try{return res.json({ok:true,...await updateWebActivityRoleRules(guild.id,rules)});}
     catch(error){return res.status(400).json({error:error.message||"No se pudieron guardar las reglas de actividad."});}

@@ -47,7 +47,8 @@ function assertPrivateChannel(channel, guild, botUserId) {
     PermissionFlagsBits.ViewChannel,
     PermissionFlagsBits.ReadMessageHistory,
     PermissionFlagsBits.SendMessages,
-    PermissionFlagsBits.AttachFiles
+    PermissionFlagsBits.AttachFiles,
+    PermissionFlagsBits.ManageMessages
   ];
   if (!everyone?.deny.has(PermissionFlagsBits.ViewChannel)) {
     throw new Error("#" + channel.name + " no deniega Ver canal a @everyone.");
@@ -76,7 +77,7 @@ async function verifyFileRecord(guild, record, botUserId) {
   assertPrivateChannel(channel, guild, botUserId);
 
   const message = await channel.messages.fetch(record.messageId).catch(() => null);
-  if (!message || message.guildId !== guild.id ||
+  if (!message || message.guildId !== guild.id || message.author?.id !== botUserId ||
       message.content.split("\n")[0] !== expectedFileMarker(record)) {
     throw new Error("No se encontró el mensaje o marcador de " + record.relativePath + " (parte " + record.part + ").");
   }
@@ -92,7 +93,7 @@ async function verifyFileRecord(guild, record, botUserId) {
   }
   return remote.bytes;
 }
-async function verifyIndexAttachment(guild, index) {
+async function verifyIndexAttachment(guild, index, botUserId) {
   const saved = index.indexMessage;
   if (!saved?.channelId || !saved.messageId || !saved.attachmentId || !saved.sha256) {
     throw new Error("El índice no contiene la referencia de STORAGE-INDEX.json.");
@@ -102,7 +103,7 @@ async function verifyIndexAttachment(guild, index) {
     throw new Error("No se encontró el canal privado que contiene STORAGE-INDEX.json.");
   }
   const message = await channel.messages.fetch(saved.messageId).catch(() => null);
-  if (!message || message.content !== INDEX_MARKER + "|" + saved.sha256) {
+  if (!message || message.author?.id !== botUserId || message.content !== INDEX_MARKER + "|" + saved.sha256) {
     throw new Error("No se encontró el marcador de STORAGE-INDEX.json.");
   }
   const attachment = message.attachments.get(saved.attachmentId);
@@ -161,7 +162,7 @@ async function main() {
     await Promise.all(workers);
     let indexBytes = 0;
     try {
-      indexBytes = await verifyIndexAttachment(guild, index);
+      indexBytes = await verifyIndexAttachment(guild, index, client.user.id);
     } catch (error) {
       failures.push(error.message);
     }
