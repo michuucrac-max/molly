@@ -5,7 +5,8 @@ import {
   handleTtsSlash,
   handleTtsPrefix,
   handleTtsInteraction,
-  splitTtsText
+  splitTtsText,
+  formatTtsSpeakerText
 } from "../ttsFeatures.js";
 
 const USER_ID = "111111111111111111";
