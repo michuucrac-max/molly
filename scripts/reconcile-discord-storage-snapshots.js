@@ -104,8 +104,10 @@ function typeOf(value) {
   return typeof value;
 }
 function safeKey(key, parent) {
-  if (DYNAMIC_FIELDS.has(parent) || /^\d{15,20}$/.test(String(key))) return "*";
-  return /^[a-zA-Z_$][a-zA-Z0-9_$.-]{0,60}$/.test(String(key)) ? String(key) : "[clave]";
+  const value = String(key);
+  if (/^v?\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(value)) return value;
+  if (DYNAMIC_FIELDS.has(parent) || /^\d{15,20}$/.test(value)) return "*";
+  return /^[a-zA-Z_$][a-zA-Z0-9_$.-]{0,60}$/.test(value) ? value : "[clave]";
 }
 function compareStructures(databaseValue, localValue) {
   const counts = {
@@ -163,31 +165,46 @@ function compareStructures(databaseValue, localValue) {
     examplesLimited: Object.values(counts).reduce((sum, count) => sum + count, 0) > examples.length
   };
 }
-function findReleaseVersions(value) {
-  const output = [];
-  const seen = new Set();
-  function walk(node, location = "", depth = 0) {
-    if (!node || typeof node !== "object" || depth > 10) return;
-    if (Array.isArray(node)) {
-      const versions = node.map(item => item && typeof item === "object"
-        ? (item.version ?? item.tag ?? item.name) : null)
-        .filter(item => typeof item === "string" && /^v?\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(item));
-      if (versions.length) {
-        const key = location + "|" + versions.join(",");
-        if (!seen.has(key)) {
-          seen.add(key);
-          output.push({ path: location || "$", count: versions.length, firstEntries: versions.slice(0, 8) });
-        }
-      }
-      node.slice(0, 100).forEach(item => walk(item, location + "[*]", depth + 1));
-    } else {
-      for (const [key, child] of Object.entries(node)) {
-        walk(child, location ? location + "." + safeKey(key, location.split(".").pop()) : safeKey(key, ""), depth + 1);
-      }
-    }
+function compareVersionStrings(a, b) {
+  const parse = value => value.replace(/^v/, "").split(/[.+-]/).slice(0, 3).map(part => Number(part) || 0);
+  const left = parse(a);
+  const right = parse(b);
+  for (let index = 0; index < 3; index++) {
+    if (left[index] !== right[index]) return left[index] - right[index];
   }
-  walk(value);
-  return output;
+  return a.localeCompare(b);
+}
+
+function releaseVersionInventory(value) {
+  const keys = value && typeof value === "object" && !Array.isArray(value)
+    ? Object.keys(value).filter(key => /^v?\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(key))
+    : [];
+  return {
+    count: keys.length,
+    highest: [...keys].sort(compareVersionStrings).at(-1) || null,
+    lowest: [...keys].sort(compareVersionStrings)[0] || null,
+    newestSample: [...keys].sort(compareVersionStrings).reverse().slice(0, 10),
+    oldestSample: [...keys].sort(compareVersionStrings).slice(0, 5)
+  };
+}
+
+function compareReleaseVersionInventories(databaseValue, localValue) {
+  const databaseKeys = new Set(Object.keys(databaseValue || {}).filter(key => /^v?\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(key)));
+  const localKeys = new Set(Object.keys(localValue || {}).filter(key => /^v?\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(key)));
+  const localOnly = [...localKeys].filter(key => !databaseKeys.has(key)).sort(compareVersionStrings).reverse();
+  const databaseOnly = [...databaseKeys].filter(key => !localKeys.has(key)).sort(compareVersionStrings).reverse();
+  const shared = [...localKeys].filter(key => databaseKeys.has(key));
+  const contentDifferent = shared.filter(key => canonicalJson(databaseValue[key]) !== canonicalJson(localValue[key]))
+    .sort(compareVersionStrings).reverse();
+  return {
+    localOnlyCount: localOnly.length,
+    databaseOnlyCount: databaseOnly.length,
+    sharedCount: shared.length,
+    sharedContentDifferentCount: contentDifferent.length,
+    localOnlySample: localOnly.slice(0, 15),
+    databaseOnlySample: databaseOnly.slice(0, 15),
+    sharedContentDifferentSample: contentDifferent.slice(0, 15)
+  };
 }
 
 async function main() {
@@ -244,8 +261,11 @@ async function main() {
     };
     if (snapshot.storeKey === "release-notes.json") {
       entry.releaseVersions = {
-        database: databasePresent ? findReleaseVersions(databaseValue) : [],
-        local: findReleaseVersions(snapshot.value)
+        database: databasePresent ? releaseVersionInventory(databaseValue) : null,
+        local: releaseVersionInventory(snapshot.value),
+        comparison: databasePresent
+          ? compareReleaseVersionInventories(databaseValue, snapshot.value)
+          : null
       };
     }
     return entry;
