@@ -1,4 +1,8 @@
 {
+  "0.44.47": {
+    "title": "TTS para mensajes largos y CAPTCHA multiinstancia",
+    "description": "• TTS deja de recortar los mensajes a 280 caracteres y procesa el texto completo en fragmentos de hasta 650 caracteres, priorizando los límites entre frases y palabras.\n• Los fragmentos se sintetizan y reproducen en orden; los reintentos afectan únicamente al fragmento que falla, sin repetir lo que ya se escuchó. El tiempo de reproducción se adapta a la duración estimada.\n• Seguridad permite mantener el verificador principal y crear hasta 20 verificadores adicionales, cada uno con canal, método, vigencia, intentos, mensajes, roles y panel publicado de forma independiente.\n• Se aíslan los desafíos y cooldowns de Discord y web por servidor, usuario y verificador. Los roles automáticos al entrar y las transiciones temporales también admiten perfiles adicionales.\n• El dashboard muestra el estado y publicación de cada perfil; duplicar crea una copia desactivada y sin publicar, y volver a publicar el mismo perfil actualiza su panel."
+  },
   "0.44.46": {
     "title": "Discord como base principal y panel personal de TTS",
     "description": "• Los documentos JSON cifrados de #storage-backups pasan a ser la fuente principal; PostgreSQL queda como caché secundaria y respaldo de compatibilidad.\n• La migración recupera documentos desde Discord, PostgreSQL o respaldos locales sin borrar mensajes ni sobrescribir documentos que ya existen en Discord.\n• La hidratación de módulos se realiza después de verificar el canal privado de almacenamiento, evitando que snapshots antiguos reemplacen datos recientes.\n• /tts abre un único panel privado y b;tts lo entrega por mensaje directo. Permite editar activación, idioma, voz, prueba, velocidad, tono y volumen."
