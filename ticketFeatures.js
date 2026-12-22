@@ -367,7 +367,7 @@ async function closeTicket(interaction, channelId) {
     );
     if (interaction.message) await interaction.message.edit({ components: [reopenRow] }).catch(() => {});
     await log(interaction.guild, cfg, new EmbedBuilder().setColor(0xE7A1A1).setTitle("🔒 Ticket cerrado")
-      .setDescription("Canal: <#" + channel.id + ">\\nAbierto por: <@" + record.userId + ">\\nCerrado por: <@" + interaction.user.id + ">")
+      .setDescription("Canal: <#" + channel.id + ">\nAbierto por: <@" + record.userId + ">\nCerrado por: <@" + interaction.user.id + ">")
       .addFields({ name: "Tipo", value: String(record.categoryLabel || record.category || "—"), inline: true },
         { name: "Duración", value: Math.max(1, Math.round((record.closedAt - record.openedAt) / 60000)) + " min", inline: true })
       .setTimestamp(new Date(record.closedAt)), transcript ? [transcript] : []);
@@ -422,7 +422,7 @@ async function reopenTicket(interaction, channelId) {
     );
     await interaction.update({ content: "🔓 Ticket reabierto por <@" + interaction.user.id + ">.", components: [row] });
     await log(interaction.guild, cfg, new EmbedBuilder().setColor(0x8ED6A8).setTitle("🔓 Ticket reabierto")
-      .setDescription("Canal: <#" + channel.id + ">\\nReabierto por: <@" + interaction.user.id + ">\\nUsuario: <@" + record.userId + ">")
+      .setDescription("Canal: <#" + channel.id + ">\nReabierto por: <@" + interaction.user.id + ">\nUsuario: <@" + record.userId + ">")
       .setTimestamp(new Date(record.reopenedAt)));
   } catch (error) {
     console.error("[BIXIE] Error reabriendo ticket:", error);
