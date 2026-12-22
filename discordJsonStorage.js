@@ -115,6 +115,10 @@ async function findRecords(channel, targetKey) {
 }
 
 export async function readDiscordStoredJson(key) {
+  // Database modules may request JSON during ES-module evaluation, before the
+  // Discord ClientReady event. Do not treat that expected startup window as
+  // a storage failure; callers can retry after configureDiscordJsonStorage().
+  if (!client?.isReady?.()) return { found: false, value: null, deferred: true };
   const channel = await resolveChannel();
   const records = await findRecords(channel, String(key));
   const latest = records[0];
