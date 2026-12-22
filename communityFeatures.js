@@ -607,6 +607,8 @@ export function getWebHoneypotSettings(guildId) {
     action: ["ban","timeout","delete"].includes(settings.trapAction) ? settings.trapAction : "ban",
     banDeleteDays: Math.max(0, Math.min(7, Number(settings.banDeleteDays) || 0)),
     timeoutMinutes: Math.max(1, Math.min(40320, Number(settings.trapTimeoutMinutes) || 60)),
+    noticeMode: settings.trapNoticeMode === "message" ? "message" : "embed",
+    noticeMessage: settings.trapNoticeMessage || "",
     embedTitle: settings.trapEmbedTitle || "",
     embedDescription: settings.trapEmbedDescription || "",
     embedColor: settings.trapEmbedColor || "E7A1A1",
@@ -625,12 +627,16 @@ export async function updateWebHoneypotSettings(guildId, patch = {}) {
   if (patch.action !== undefined) next.action = String(patch.action);
   if (patch.banDeleteDays !== undefined) next.banDeleteDays = Number(patch.banDeleteDays);
   if (patch.timeoutMinutes !== undefined) next.timeoutMinutes = Number(patch.timeoutMinutes);
+  if (patch.noticeMode !== undefined) next.noticeMode = String(patch.noticeMode);
+  if (patch.noticeMessage !== undefined) next.noticeMessage = String(patch.noticeMessage || "");
   for (const key of ["embedTitle","embedDescription","embedColor","embedAuthor","embedAuthorIcon","embedThumbnail","embedImage","embedFooter"]) {
     if (patch[key] !== undefined) next[key] = String(patch[key] || "");
   }
   if (next.channelId && !/^\d{17,20}$/.test(next.channelId)) throw new Error("El canal Honeypot no es válido.");
   if (next.noticeChannelId && !/^\d{17,20}$/.test(next.noticeChannelId)) throw new Error("El canal de publicación del aviso no es válido.");
   if (!["ban","timeout","delete"].includes(next.action)) throw new Error("Selecciona una acción válida para Honeypot.");
+  if (!["embed","message"].includes(next.noticeMode)) throw new Error("Selecciona un formato de aviso válido.");
+  if (next.noticeMessage.length > 1900) throw new Error("El mensaje Honeypot no puede superar 1900 caracteres.");
   if (!Number.isInteger(next.banDeleteDays) || next.banDeleteDays < 0 || next.banDeleteDays > 7) throw new Error("Los días de historial deben estar entre 0 y 7.");
   if (!Number.isInteger(next.timeoutMinutes) || next.timeoutMinutes < 1 || next.timeoutMinutes > 40320) throw new Error("El timeout debe estar entre 1 y 40320 minutos.");
   if (next.embedColor && !/^#?[0-9a-fA-F]{6}$/.test(next.embedColor)) throw new Error("El color del embed debe ser hexadecimal de seis caracteres.");
@@ -646,6 +652,8 @@ export async function updateWebHoneypotSettings(guildId, patch = {}) {
   config.security[id].trapAction = next.action;
   config.security[id].banDeleteDays = next.banDeleteDays;
   config.security[id].trapTimeoutMinutes = next.timeoutMinutes;
+  config.security[id].trapNoticeMode = next.noticeMode;
+  config.security[id].trapNoticeMessage = next.noticeMessage;
   for (const key of ["embedTitle","embedDescription","embedColor","embedAuthor","embedAuthorIcon","embedThumbnail","embedImage","embedFooter"]) config.security[id]["trap" + key[0].toUpperCase() + key.slice(1)] = next[key];
   
   saveConfig();
@@ -3898,19 +3906,26 @@ async function publishHoneypotNotice(guild, settings) {
     : action === "timeout"
       ? "Cualquier miembro sin permisos de moderación que escriba en el canal señuelo recibirá una restricción temporal."
       : "Los mensajes de miembros sin permisos de moderación enviados al canal señuelo serán eliminados automáticamente.";
-  const rawColor = String(settings.trapEmbedColor || "E7A1A1").replace(/^#/, "");
-  const color = /^[0-9a-f]{6}$/i.test(rawColor) ? Number.parseInt(rawColor, 16) : 0xE7A1A1;
-  const embed = new EmbedBuilder().setColor(color)
-    .setTitle(String(settings.trapEmbedTitle || "⚠️ Canal protegido por Honeypot").slice(0, 256))
-    .setDescription(String(settings.trapEmbedDescription || warning).slice(0, 4096))
-    .addFields(
-      { name: "Canal trampa", value: "<#" + settings.trapChannelId + ">", inline: true },
-      { name: "Usuarios baneados", value: String(Number(getGuildState(guild.id).honeypotBans) || 0), inline: true }
-    )
-    .setFooter({ text: String(settings.trapEmbedFooter || "Bixie • Seguridad del servidor").slice(0, 2048) });
-  if (settings.trapEmbedAuthor) embed.setAuthor({ name: String(settings.trapEmbedAuthor).slice(0, 256), ...(settings.trapEmbedAuthorIcon ? { iconURL: settings.trapEmbedAuthorIcon } : {}) });
-  if (settings.trapEmbedThumbnail) embed.setThumbnail(settings.trapEmbedThumbnail);
-  if (settings.trapEmbedImage) embed.setImage(settings.trapEmbedImage);
+  const mode = settings.trapNoticeMode === "message" ? "message" : "embed";
+  let payload;
+  if (mode === "message") {
+    payload = { content: String(settings.trapNoticeMessage || warning).slice(0, 1900), embeds: [] };
+  } else {
+    const rawColor = String(settings.trapEmbedColor || "E7A1A1").replace(/^#/, "");
+    const color = /^[0-9a-f]{6}$/i.test(rawColor) ? Number.parseInt(rawColor, 16) : 0xE7A1A1;
+    const embed = new EmbedBuilder().setColor(color)
+      .setTitle(String(settings.trapEmbedTitle || "⚠️ Canal protegido por Honeypot").slice(0, 256))
+      .setDescription(String(settings.trapEmbedDescription || warning).slice(0, 4096))
+      .addFields(
+        { name: "Canal trampa", value: "<#" + settings.trapChannelId + ">", inline: true },
+        { name: "Usuarios baneados", value: String(Number(getGuildState(guild.id).honeypotBans) || 0), inline: true }
+      )
+      .setFooter({ text: String(settings.trapEmbedFooter || "Bixie • Seguridad del servidor").slice(0, 2048) });
+    if (settings.trapEmbedAuthor) embed.setAuthor({ name: String(settings.trapEmbedAuthor).slice(0, 256), ...(settings.trapEmbedAuthorIcon ? { iconURL: settings.trapEmbedAuthorIcon } : {}) });
+    if (settings.trapEmbedThumbnail) embed.setThumbnail(settings.trapEmbedThumbnail);
+    if (settings.trapEmbedImage) embed.setImage(settings.trapEmbedImage);
+    payload = { content: null, embeds: [embed] };
+  }
   const previousChannelId = settings.trapNoticeChannelId || "";
   let notice = null;
   if (settings.trapNoticeMessageId && previousChannelId === channel.id) {
@@ -3920,8 +3935,8 @@ async function publishHoneypotNotice(guild, settings) {
     const previousNotice = previousChannel?.isTextBased() ? await previousChannel.messages.fetch(settings.trapNoticeMessageId).catch(() => null) : null;
     await previousNotice?.delete().catch(() => {});
   }
-  if (notice) await notice.edit({ embeds: [embed] }).catch(() => {});
-  else notice = await channel.send({ embeds: [embed] }).catch(error => { console.error("[BIXIE] No pude publicar el aviso Honeypot:", error.message); return null; });
+  if (notice) await notice.edit(payload).catch(error => console.error("[BIXIE] No pude editar el aviso Honeypot:", error.message));
+  else notice = await channel.send(payload).catch(error => { console.error("[BIXIE] No pude publicar el aviso Honeypot:", error.message); return null; });
   if (notice) {
     settings.trapNoticeChannelId = channel.id;
     settings.trapNoticeMessageId = notice.id;
