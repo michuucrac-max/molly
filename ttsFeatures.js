@@ -100,7 +100,7 @@ const embed = (title, description) => new EmbedBuilder()
   .setDescription(description)
   .setFooter({ text: "Bixie · TTS personal" });
 
-function cleanText(content) {
+export function cleanText(content) {
   return String(content || "")
     .replace(/<@!?[0-9]+>/g, " mención ")
     .replace(/<@&[0-9]+>/g, " rol ")
@@ -108,8 +108,90 @@ function cleanText(content) {
     .replace(/https?:[^ ]+/gi, " enlace ")
     .replace(/[*_~|>#]/g, " ")
     .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 280);
+    .trim();
+}
+
+export const MAX_TTS_SEGMENT_LENGTH = 650;
+
+function splitOversizedTtsSentence(sentence, maxLength) {
+  const pieces = [];
+  let current = "";
+
+  for (const word of String(sentence).split(/\s+/u).filter(Boolean)) {
+    if (word.length > maxLength) {
+      if (current) {
+        pieces.push(current);
+        current = "";
+      }
+
+      let fragment = "";
+      for (const character of Array.from(word)) {
+        if (fragment && fragment.length + character.length > maxLength) {
+          pieces.push(fragment);
+          fragment = "";
+        }
+        fragment += character;
+      }
+      if (fragment) current = fragment;
+      continue;
+    }
+
+    const candidate = current ? current + " " + word : word;
+    if (candidate.length <= maxLength) {
+      current = candidate;
+    } else {
+      if (current) pieces.push(current);
+      current = word;
+    }
+  }
+
+  if (current) pieces.push(current);
+  return pieces;
+}
+
+export function splitTtsText(content, maxLength = MAX_TTS_SEGMENT_LENGTH) {
+  const limit = Math.max(80, Math.floor(Number(maxLength) || MAX_TTS_SEGMENT_LENGTH));
+  const normalized = String(content || "").replace(/\s+/gu, " ").trim();
+  if (!normalized) return [];
+
+  const sentenceParts = typeof Intl.Segmenter === "function"
+    ? Array.from(new Intl.Segmenter("es", { granularity: "sentence" }).segment(normalized), item => item.segment.trim()).filter(Boolean)
+    : normalized.split(/(?<=[.!?…])\s+/u).map(part => part.trim()).filter(Boolean);
+
+  const chunks = [];
+  let current = "";
+
+  for (const sentence of sentenceParts.length ? sentenceParts : [normalized]) {
+    const pieces = splitOversizedTtsSentence(sentence, limit);
+
+    if (pieces.length > 1) {
+      if (current) {
+        chunks.push(current);
+        current = "";
+      }
+      chunks.push(...pieces.slice(0, -1));
+      current = pieces[pieces.length - 1];
+      continue;
+    }
+
+    const candidate = current ? current + " " + pieces[0] : pieces[0];
+    if (candidate.length <= limit) {
+      current = candidate;
+    } else {
+      if (current) chunks.push(current);
+      current = pieces[0];
+    }
+  }
+
+  if (current) chunks.push(current);
+  return chunks;
+}
+
+function getPlaybackTimeout(text, prefs) {
+  const rate = Math.max(-50, Math.min(50, clampProsody(prefs.rate)));
+  const charactersPerSecond = 14 * (1 + rate / 100);
+  const estimate = Math.ceil(Array.from(String(text || "")).length / charactersPerSecond * 1000) + 25_000;
+  return Math.min(180_000, Math.max(90_000, estimate));
 }
 
 
@@ -314,7 +396,7 @@ async function getAudio(text, prefs) {
   });
 }
 
-function play(player, resource) {
+function play(player, resource, text, prefs) {
   return new Promise((resolve, reject) => {
     let settled = false;
     let started = false;
@@ -365,8 +447,8 @@ function play(player, resource) {
     }, 15000);
 
     playbackTimer = setTimeout(() => {
-      fail(new Error("La reproducción de voz superó el límite de 90 segundos."));
-    }, 90000);
+      fail(new Error("La reproducción de voz superó el tiempo estimado para este fragmento."));
+    }, getPlaybackTimeout(text, prefs));
 
     try {
       player.play(resource);
@@ -378,31 +460,63 @@ function play(player, resource) {
 
 async function speakText(client, guildId, voiceChannelId, text, prefs, userId) {
   const safeText = cleanText(text);
-  if (!safeText) return;
+  const parts = splitTtsText(safeText);
+  if (!parts.length) return;
 
-  // Sintetizar antes de conectar evita abrir una sesión de voz si el proveedor falla.
-  const audio = await getAudio(safeText, prefs);
-  if (userId && !settings(userId).enabled) return;
+  let session = null;
+  for (let index = 0; index < parts.length; index++) {
+    if (userId && !settings(userId).enabled) return;
 
-  const session = await connect(client, guildId, voiceChannelId);
-  if (userId && !settings(userId).enabled) return;
+    let lastError = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      let stage = "synthesis";
+      try {
+        // Cada petición a Edge TTS recibe un fragmento acotado y completo.
+        const audio = await getAudio(parts[index], prefs);
+        if (userId && !settings(userId).enabled) return;
 
-  const resource = createAudioResource(Readable.from([audio]), {
-    inputType: StreamType.Arbitrary,
-    inlineVolume: true
-  });
-  resource.volume?.setVolume(0.85);
+        stage = "connection";
+        session = await connect(client, guildId, voiceChannelId);
+        if (userId && !settings(userId).enabled) return;
 
-  try {
-    await play(session.player, resource);
-  } catch (error) {
-    // Evita que un player o una conexión en estado incompleto bloquee la cola.
-    try { session.player.stop(true); } catch {}
-    try { session.connection.destroy(); } catch {}
-    if (sessions.get(String(guildId)) === session) sessions.delete(String(guildId));
-    throw new Error("Falló la reproducción en el canal de voz: " + describeTtsError(error), {
-      cause: error
-    });
+        const resource = createAudioResource(Readable.from([audio]), {
+          inputType: StreamType.Arbitrary,
+          inlineVolume: true
+        });
+        resource.volume?.setVolume(0.85);
+
+        stage = "playback";
+        await play(session.player, resource, parts[index], prefs);
+        lastError = null;
+        console.info("[BIXIE][TTS] Fragmento reproducido:", (index + 1) + "/" + parts.length);
+        break;
+      } catch (error) {
+        lastError = error;
+
+        // Si falla el reproductor, se renueva la sesión y se reintenta únicamente
+        // este fragmento; los fragmentos anteriores no se vuelven a leer.
+        if (stage === "playback" && session) {
+          try { session.player.stop(true); } catch {}
+          try { session.connection.destroy(); } catch {}
+          if (sessions.get(String(guildId)) === session) sessions.delete(String(guildId));
+          session = null;
+        }
+
+        if (attempt >= 2 || !shouldRetrySpeech(error)) break;
+        console.warn(
+          "[BIXIE][TTS] Se reintentará el fragmento " + (index + 1) + "/" + parts.length + " (" + attempt + "/2):",
+          describeTtsError(error)
+        );
+        await delay(900);
+      }
+    }
+
+    if (lastError) {
+      throw new Error(
+        "Falló el fragmento " + (index + 1) + "/" + parts.length + " de la lectura: " + describeTtsError(lastError),
+        { cause: lastError }
+      );
+    }
   }
 }
 
@@ -417,20 +531,9 @@ async function processQueue(client, guildId, queue) {
         continue;
       }
       try {
-        let lastError = null;
-        for (let attempt = 1; attempt <= 2; attempt++) {
-          try {
-            await speakText(client, guildId, job.voiceChannelId, job.text, job.prefs, job.userId);
-            lastError = null;
-            break;
-          } catch (error) {
-            lastError = error;
-            if (attempt >= 2 || !shouldRetrySpeech(error)) break;
-            console.warn("[BIXIE][TTS] Se reintentará el mismo mensaje (" + attempt + "/2):", describeTtsError(error));
-            await delay(900);
-          }
-        }
-        if (lastError) throw lastError;
+        // Los reintentos se gestionan por fragmento dentro de speakText para
+        // no repetir partes que ya se hayan reproducido correctamente.
+        await speakText(client, guildId, job.voiceChannelId, job.text, job.prefs, job.userId);
         job.resolve?.();
       } catch (error) {
         console.warn("[BIXIE][TTS] Mensaje no reproducido:", {
