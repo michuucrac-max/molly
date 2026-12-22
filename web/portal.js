@@ -2013,6 +2013,7 @@ export function mountWebPortal(app, client) {
     if(settings.challengeStyle==="web_turnstile"&&!isTurnstileConfigured())return res.status(503).json({error:"La verificación web segura no está configurada todavía."});
     if (!settings.roleId) return res.status(409).json({ error: "El servidor todavía no configuró el rol de verificado." });
     const member = await guild.members.fetch(req.mollySession.user.id).catch(() => null);
+    if(settings.requiredRoleIds?.length&&(!member||!settings.requiredRoleIds.every(roleId=>member.roles.cache.has(roleId))))return res.status(403).json({error:"Este verificador requiere roles específicos del servidor."});
     const key = guild.id + ":" + req.mollySession.user.id + ":" + verifierId;
     let activeChallenge = webVerificationChallenges.get(key) || null;
     if (activeChallenge && activeChallenge.expiresAt <= Date.now()) {
@@ -2047,6 +2048,7 @@ export function mountWebPortal(app, client) {
     if(settings.challengeStyle==="web_turnstile"&&!isTurnstileConfigured())return res.status(503).json({error:"La verificación web segura no está configurada todavía."});
     const member = await guild.members.fetch(req.mollySession.user.id).catch(() => null);
     if (!member) return res.status(403).json({ error: "No encontramos tu membresía en este servidor." });
+    if(settings.requiredRoleIds?.length&&!settings.requiredRoleIds.every(roleId=>member.roles.cache.has(roleId)))return res.status(403).json({error:"Este verificador requiere roles específicos del servidor."});
     if(isWebVerificationCompleted(guild.id,req.mollySession.user.id,verifierId))return res.status(409).json({error:"already_verified"});
     if(verifierId==="default"&&settings.roleId&&member.roles.cache.has(settings.roleId)){
       recordWebVerificationCompletion(guild.id,req.mollySession.user.id,verifierId);
