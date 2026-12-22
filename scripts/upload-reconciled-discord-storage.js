@@ -263,6 +263,9 @@ async function ensureChannel(guild, botUser, ownerId, key) {
     if (!me.permissions.has(PermissionFlagsBits.ManageChannels)) {
       throw new Error("Bixie necesita el permiso Administrar canales para crear #" + config.name + ".");
     }
+    // Cache every member target before resolving channel permission overwrites.
+    const ownerMember = await guild.members.fetch(ownerId);
+    if (!ownerMember) throw new Error("No se pudo localizar al propietario del servidor.");
     const overwrites = [
       {
         id: guild.roles.everyone.id,
@@ -288,13 +291,17 @@ async function ensureChannel(guild, botUser, ownerId, key) {
     const extraIds = String(process.env.BIXIE_STORAGE_ACCESS_USER_IDS || "")
       .split(",").map(value => value.trim()).filter(Boolean);
     for (const id of extraIds) {
-      if (/^\d{17,20}$/.test(id) && id !== ownerId && id !== botUser.id) {
-        overwrites.push({
-          id,
-          type: 1,
-          allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory]
-        });
+      if (!/^\d{17,20}$/.test(id) || id === ownerId || id === botUser.id) continue;
+      const member = await guild.members.fetch(id).catch(() => null);
+      if (!member) {
+        console.warn("[BIXIE][STORAGE-UPLOAD] Se omitió un usuario adicional que no pertenece al servidor.");
+        continue;
       }
+      overwrites.push({
+        id: member.id,
+        type: 1,
+        allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory]
+      });
     }
     channel = await guild.channels.create({
       name: config.name,
