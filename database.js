@@ -312,7 +312,8 @@ export async function getStoredJson(key, fallback = null) {
     if (!ready || !pool) {
         if (!mirrorEnabled) return fallback;
         return recoverDiscordStoredJson(normalizedKey, fallback, {
-            onDeferred: deferredKey => deferredDiscordRecoveries.set(deferredKey, fallback)
+            onDeferred: deferredKey => deferredDiscordRecoveries.set(deferredKey, fallback),
+            onFound: (deferredKey, value) => deferredDiscordRecoveries.set(deferredKey, value)
         });
     }
     if (pendingJsonWrites.has(normalizedKey)) await flushStoredJsonWrites();
