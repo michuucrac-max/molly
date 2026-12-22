@@ -59,7 +59,8 @@
     const addCreature = (kind, index) => {
       const item = document.createElement("span");
       item.className = "molly-underwater-creature molly-underwater-" + kind;
-      const depth = kind === "shark" ? random(80, 88)
+      const depth = kind === "surface-fish" ? random(9, 27)
+        : kind === "shark" ? random(80, 88)
         : kind === "jellyfish" || kind === "ray" ? random(87, 97)
         : random(83, 97);
       item.style.setProperty("--y", depth + "%");
@@ -110,11 +111,13 @@
 
     const bubbleCount = optimized ? 12 : mobile ? 20 : 34;
     const fishCount = optimized ? 2 : mobile ? 5 : 9;
+    const surfaceFishCount = optimized ? 2 : mobile ? 4 : 7;
     const sharkCount = optimized ? 0 : mobile ? 1 : 2;
     const jellyfishCount = optimized ? 1 : mobile ? 2 : 4;
     const rayCount = optimized ? 0 : mobile ? 1 : 2;
     for (let i = 0; i < bubbleCount; i++) addBubble();
     for (let i = 0; i < fishCount; i++) addCreature("fish", i);
+    for (let i = 0; i < surfaceFishCount; i++) addCreature("surface-fish", i);
     for (let i = 0; i < sharkCount; i++) addCreature("shark", i);
     for (let i = 0; i < jellyfishCount; i++) addCreature("jellyfish", i);
     for (let i = 0; i < rayCount; i++) addCreature("ray", i);
