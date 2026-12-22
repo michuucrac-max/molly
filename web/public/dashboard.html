@@ -305,7 +305,7 @@ footer{border-top-color:#ffffff12}
 <div class="field"><label for="captcha-system-error-message">Error al completar la verificación</label><textarea id="captcha-system-error-message" maxlength="1900"></textarea></div>
 </div>
 <div class="notice">Placeholders para los mensajes: <code>{mention}</code> (mención en Discord o nombre en la web), <code>{username}</code>, <code>{attempts}</code> y <code>{server}</code>. Los campos vacíos usan el mensaje original de Bixie. Los métodos «Web» abren una página de Bixie y requieren iniciar sesión con Discord. «Web · Cloudflare Turnstile» valida la respuesta con el servidor y requiere TURNSTILE_SITE_KEY y TURNSTILE_SECRET_KEY configuradas en Altare. Los métodos web antiguos se conservan por compatibilidad, pero una espera por sí sola no es un CAPTCHA. Los otros métodos se resuelven dentro de Discord. Los roles automáticos al entrar son independientes del rol de verificado y se pueden combinar.</div>
-<div class="actions"><button class="btn" id="captcha-save">Guardar configuración</button><button class="btn secondary" id="captcha-publish">Guardar y publicar panel</button></div><div id="captcha-message" class="message"></div>
+<div class="actions"><button class="btn" id="captcha-save">Guardar configuración</button><button class="btn secondary" id="captcha-publish">Guardar y publicar este panel</button><button class="btn secondary" id="captcha-publish-all">Publicar todos los verificadores activos</button></div><div id="captcha-message" class="message"></div>
 </section>
 <section id="honeypot" class="panel hidden">
 <button class="back" data-back="category-security">← Volver a Seguridad</button>
@@ -1091,6 +1091,16 @@ async function publishVerification(){
  try{const result=await api("/api/dashboard/"+selected+"/verification/publish",{method:"POST",body:JSON.stringify({verifierId:captchaVerifierId})});msg("captcha-message","Panel publicado en #"+(result.channelName||"el canal seleccionado")+".");}
  catch(e){msg("captcha-message",e.message||friendly,true);}
 }
+async function publishAllVerifications(){
+ if(!await saveVerification())return;
+ try{
+  const result=await api("/api/dashboard/"+selected+"/verifiers/publish-all",{method:"POST",body:"{}"});
+  const published=result.published||[],failed=result.failed||[];
+  const details=published.map(item=>item.name+" → #"+(item.channelName||"canal publicado"));
+  if(failed.length)details.push(...failed.map(item=>item.name+": "+item.error));
+  msg("captcha-message","Paneles publicados: "+published.length+" · Fallidos: "+failed.length+(details.length?"\n"+details.join("\n"):""));
+ }catch(e){msg("captcha-message",e.message||friendly,true);}
+}
 async function loadHoneypot(){await loadDashboardChannels();const d=await api("/api/dashboard/"+selected+"/honeypot");$("honeypot-channel").value=d.channelId||"";$("honeypot-notice-channel").value=d.noticeChannelId||"";$("honeypot-action").value=d.action||"ban";$("honeypot-days").value=d.banDeleteDays??0;msg("honeypot-message","Configuración cargada.");}
 async function saveHoneypot(){const body={channelId:$("honeypot-channel").value,noticeChannelId:$("honeypot-notice-channel").value,action:$("honeypot-action").value,banDeleteDays:Number($("honeypot-days").value)};try{await api("/api/dashboard/"+selected+"/honeypot",{method:"PUT",body:JSON.stringify(body)});msg("honeypot-message","✓ Honeypot guardado. El aviso se publicará en el canal seleccionado.");}catch(e){msg("honeypot-message",e.message||friendly,true);}}
 $("honeypot-save")?.addEventListener("click",saveHoneypot);
@@ -1108,7 +1118,7 @@ $("captcha-verifier-duplicate")?.addEventListener("click",async()=>{
 });
 $("captcha-verifier-delete")?.addEventListener("click",async()=>{if(captchaVerifierId==="default")return;try{await api("/api/dashboard/"+selected+"/verifiers/"+encodeURIComponent(captchaVerifierId),{method:"DELETE",body:"{}"});captchaVerifierId="default";await loadVerification();msg("captcha-message","Verificador eliminado.");}catch(e){msg("captcha-message",e.message||friendly,true);}});
 $("captcha-reward-add")?.addEventListener("click",()=>addCaptchaExtraReward({roleId:"",durationMinutes:0,replacementRoleId:""}));
-$("captcha-save")?.addEventListener("click",saveVerification);$("captcha-publish")?.addEventListener("click",publishVerification);$("activity-roles-save")?.addEventListener("click",()=>saveActivityRoles(false));$("activity-roles-disable")?.addEventListener("click",()=>saveActivityRoles(true));
+$("captcha-save")?.addEventListener("click",saveVerification);$("captcha-publish")?.addEventListener("click",publishVerification);$("captcha-publish-all")?.addEventListener("click",publishAllVerifications);$("activity-roles-save")?.addEventListener("click",()=>saveActivityRoles(false));$("activity-roles-disable")?.addEventListener("click",()=>saveActivityRoles(true));
 async function go(view){if(!selected){return;}rememberDashboardTool("view",view);show(view);try{if(view==="embeds")await openEmbeds();if(view==="community"){await loadEmbeds();}if(view==="entertainment"){await loadEntertainment();}if(view==="autoreactions")await loadAutoReactions();if(view==="alliances")await loadAlliances();if(view==="forms"){await loadForms();}if(view==="tickets")await loadTickets();if(view==="moderation")await loadModeration();if(view==="verification")await loadVerification();if(view==="honeypot")await loadHoneypot();if(view==="activity-roles")await loadActivityRoles();if(view==="bump"){await loadReminder();await loadBump();}if(view==="profile")await loadProfile();if(view==="bot-profile")await loadBotProfile();}catch(e){const target=view==="bot-profile"?"bot-profile-message":view==="forms"?"form-message":view==="embeds"?"embed-message":view==="tickets"?"ticket-message":view==="moderation"?"moderation-message":view==="verification"?"captcha-message":view==="honeypot"?"honeypot-message":view==="activity-roles"?"activity-roles-message":view==="bump"?"bump-message":"guild-message";msg(target,e.message||friendly,true);}}
 async function boot(){
  const query=new URLSearchParams(location.search);
