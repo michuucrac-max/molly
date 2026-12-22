@@ -470,9 +470,11 @@ const httpServer = app.listen(PORT, '0.0.0.0');
 client.once(
     Events.ClientReady,
     async readyClient => { // Initialize persistent PostgreSQL storage before starting feature services.
-        await initializeDatabase();
+        // Configure the ready Discord client before database initialization so
+        // PostgreSQL fallback reads can safely recover missing JSON documents.
         configureDiscordJsonStorage(readyClient);
         console.info("[BIXIE][DISCORD-DB] Estado del espejo runtime:", getDiscordJsonStorageStatus());
+        await initializeDatabase();
         await startDiscordStorageGuard(readyClient).catch(error => console.error("[BIXIE][STORAGE-GUARD] No se pudo activar la protección:", error.message));
         await initializeEmbedStorage().catch(error => console.error("[BIXIE][EMBEDS] No se pudo recuperar la biblioteca de plantillas:", error.message));
         await initializeCommandStats().catch(error => console.error("[BIXIE][COMMAND-STATS] No se pudieron cargar los contadores:", error.message));
