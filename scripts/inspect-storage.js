@@ -12,7 +12,11 @@ if (!connectionString) {
 }
 
 const root = process.cwd();
-const excludedRootFiles = new Set(["package.json", "developers.json", "release-notes.json"]);
+const excludedRootFiles = new Set(["package.json", "package-lock.json", "developers.json", "release-notes.json"]);
+const storageKeyAliases = new Map([
+  [".molly-data/command-usage.json", "molly-command-usage-v1"],
+  ["command-usage.json", "molly-command-usage-v1"]
+]);
 const filePattern = /[.]json(?:[.](?:bak|tmp))?$/i;
 const collectionFields = [
   "users", "globalUsers", "guilds", "servers", "bots", "items", "posts",
@@ -136,7 +140,10 @@ try {
   ].sort((a, b) => a.path.localeCompare(b.path));
 
   const databaseKeys = new Set(documents.map(item => item.key));
-  const localNames = new Set(localFiles.map(item => path.basename(item.path).replace(/[.]json(?:[.](?:bak|tmp))?$/i, ".json")));
+  const localNames = new Set(localFiles.map(item => {
+    const normalized = path.basename(item.path).replace(/[.]json(?:[.](?:bak|tmp))?$/i, ".json");
+    return storageKeyAliases.get(item.path) || storageKeyAliases.get(normalized) || normalized;
+  }));
   const report = {
     generatedAt: new Date().toISOString(),
     database: { name: db.database_name, currentSchema: db.schema_name },
@@ -148,7 +155,8 @@ try {
       localJsonFileCount: localFiles.length,
       localFilesWithoutMatchingDatabaseKey: localFiles.filter(file => {
         const normalized = path.basename(file.path).replace(/[.]json(?:[.](?:bak|tmp))?$/i, ".json");
-        return !databaseKeys.has(normalized) && !databaseKeys.has(normalized.replace(/[.]json$/i, ""));
+        const mappedKey = storageKeyAliases.get(file.path) || storageKeyAliases.get(normalized) || normalized;
+        return !databaseKeys.has(mappedKey) && !databaseKeys.has(normalized) && !databaseKeys.has(normalized.replace(/[.]json$/i, ""));
       }).map(file => file.path),
       databaseKeysWithoutSameNamedLocalFile: documents.filter(doc => !localNames.has(doc.key)).map(doc => doc.key)
     },
