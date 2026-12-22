@@ -9,6 +9,7 @@ const LEGACY_MARKER = "MOLLY_RUNTIME_JSON_V1";
 const MAX_HISTORY_PAGES = 100;
 let client = null;
 let channelPromise = null;
+let channelAvailable = false;
 const pending = new Map();
 const MIRROR_BATCH_INTERVAL_MS = 1_000;
 const MIRROR_MAX_WAIT_MS = 3_000;
@@ -95,20 +96,22 @@ async function resolveChannel() {
     const permissions = channel.permissionsFor(client.user);
     const required = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.SendMessages, PermissionFlagsBits.AttachFiles];
     if (required.some(permission => !permissions?.has(permission))) throw new Error("Faltan permisos en #storage-backups.");
+    channelAvailable = true;
     return channel;
   })();
-  try { return await channelPromise; } catch (error) { channelPromise = null; throw error; }
+  try { return await channelPromise; } catch (error) { channelPromise = null; channelAvailable = false; throw error; }
 }
 
 export function configureDiscordJsonStorage(discordClient) {
   client = discordClient;
   channelPromise = null;
+  channelAvailable = false;
   recordsIndex = null;
   recordsIndexPromise = null;
 }
 
 export function isDiscordJsonStorageReady() {
-  return Boolean(client?.isReady?.());
+  return Boolean(client?.isReady?.() && channelAvailable);
 }
 
 async function buildRecordsIndex(channel) {
