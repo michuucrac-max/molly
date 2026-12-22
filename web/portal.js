@@ -2170,7 +2170,7 @@ export function mountWebPortal(app, client) {
         const attemptsLeft = Math.max(0, challenge.attemptsLeft - 1);
         if (attemptsLeft <= 0) {
           webVerificationChallenges.delete(key);
-          setVerificationCooldown(guild.id, req.mollySession.user.id, 60_000);
+          setVerificationCooldown(guild.id, req.mollySession.user.id, 60_000, challenge.verifierId || "default");
           return res.status(400).json({
             error: formatVerificationMessage(verificationSettings, "verificationAttemptsExhaustedMessage", messageValues),
             attemptsLeft
@@ -2219,7 +2219,7 @@ export function mountWebPortal(app, client) {
         message: result.successMessage || formatVerificationMessage(verificationSettings, "verificationSuccessMessage", messageValues)
       });
     } catch (error) {
-      setVerificationCooldown(guild.id, req.mollySession.user.id, 3000);
+      setVerificationCooldown(guild.id, req.mollySession.user.id, 3000, challenge.verifierId || "default");
       console.error("[BIXIE][WEB_VERIFICATION]", {
         guildId: guild.id,
         userId: req.mollySession.user.id,
