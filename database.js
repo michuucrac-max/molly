@@ -88,6 +88,7 @@ const LEGACY_JSON_FILES = [
     "molly-community-automation.json",
     "moderation-data.json",
     "tickets-state.json",
+    "birthday-data.json",
     "community-engagement.json",
     "bot-profile-settings.json",
     "saved-embeds.json",
@@ -101,6 +102,7 @@ const LEGACY_JSON_FILES = [
 const LEGACY_LOCAL_PATHS = {
     "community-config.json": [".molly-data/community-config.json", "community-config.json"],
     "community-state.json": [".molly-data/community-state.json", "community-state.json"],
+    "birthday-data.json": [".molly-data/birthday-data.json", "birthday-data.json"],
     "molly-command-usage-v1": [".molly-data/command-usage.json"]
 };
 
