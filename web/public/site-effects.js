@@ -1,11 +1,11 @@
 (function(){
   const root=document.documentElement;
   function initializeSiteEffects(){
-    root.dataset.atmosphere="seasonal";
+    root.dataset.atmosphere="minimal";
     root.dataset.animation="seasonal";
     root.dataset.buttonAnimation="glow";
-    root.dataset.background="seasonal";
-    root.dataset.particles="seasonal";
+    root.dataset.background="solid";
+    root.dataset.particles="subtle";
     root.dataset.rgb="false";
     root.dataset.optimization="false";
     root.dataset.theme="dark";
