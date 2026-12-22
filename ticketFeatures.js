@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, ChannelSelectMenuBuilder, RoleSelectMenuBuilder,
-  ModalBuilder, PermissionFlagsBits, StringSelectMenuBuilder, TextInputBuilder, TextInputStyle, SlashCommandBuilder
+  ModalBuilder, PermissionFlagsBits, StringSelectMenuBuilder, TextInputBuilder, TextInputStyle, SlashCommandBuilder, AttachmentBuilder
 } from "discord.js";
 import { getSavedEmbed, getSavedEmbeds } from "./embedStorage.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
@@ -58,14 +58,20 @@ export const ticketsSlashCommand = new SlashCommandBuilder()
   .toJSON();
 
 async function save() {
+  const snapshot = structuredClone(data);
   try {
-    if (isDatabaseReady()) await setStoredJson("tickets-state.json", data);
     const temp = FILE + ".tmp";
-    fs.writeFileSync(temp, JSON.stringify(data, null, 2));
+    fs.writeFileSync(temp, JSON.stringify(snapshot, null, 2));
     fs.renameSync(temp, FILE);
+  } catch (error) {
+    console.error("[BIXIE] No se pudo escribir el respaldo local de tickets:", error);
+    return false;
+  }
+  try {
+    if (isDatabaseReady()) await setStoredJson("tickets-state.json", snapshot);
     return true;
   } catch (error) {
-    console.error("[BIXIE] Error guardando tickets:", error);
+    console.error("[BIXIE] El estado de tickets quedó en el respaldo local; la réplica de Discord se reintentará:", error);
     return false;
   }
 }
@@ -188,10 +194,20 @@ function panelRow(cfg) {
     .addOptions(options.length ? options : [{ label: "Otro", value: "otro", description: "Otra solicitud" }]));
 }
 function rolesOf(cfg) { return [...new Set(cfg.supportRoleIds || [])].slice(0, 5); }
-async function log(guild, cfg, embed) {
+async function log(guild, cfg, embed, files = []) {
   if (!cfg.logsChannelId) return;
   const ch = await guild.channels.fetch(cfg.logsChannelId).catch(() => null);
-  if (ch?.isTextBased()) await ch.send({ embeds: [embed] }).catch(e => console.error("[BIXIE] Error enviando log:", e));
+  if (!ch?.isTextBased()) return;
+  try {
+    await ch.send({ embeds: [embed], ...(files.length ? { files } : {}) });
+  } catch (error) {
+    if (files.length) {
+      console.warn("[BIXIE][TICKETS] No se pudo adjuntar el transcript; se enviará solo el registro:", error.message);
+      await ch.send({ embeds: [embed] }).catch(e => console.error("[BIXIE] Error enviando log:", e));
+    } else {
+      console.error("[BIXIE] Error enviando log:", error);
+    }
+  }
 }
 function ticketEmbed(guildId, cfg, key, user, description, number, date, guild) {
   const saved = cfg.ticketCustomEmbed || template(guildId, cfg.ticketEmbedKey), type = cfg.types[key] || DEFAULT_TYPES.otro;
@@ -276,6 +292,57 @@ async function openTicket(interaction, key, description) {
     await interaction.editReply("No pude crear tu ticket. Comprueba los permisos de Bixie.").catch(() => {});
   } finally { opening.delete(lock); }
 }
+async function buildTicketTranscript(channel, record) {
+  const messages = [];
+  let before;
+  for (let page = 0; page < 10; page++) {
+    const batch = await channel.messages.fetch({ limit: 100, ...(before ? { before } : {}) });
+    if (!batch.size) break;
+    const current = [...batch.values()];
+    messages.push(...current);
+    before = current.reduce((oldest, item) =>
+      !oldest || BigInt(item.id) < BigInt(oldest.id) ? item : oldest, null)?.id;
+    if (batch.size < 100 || !before) break;
+  }
+  messages.sort((a, b) => a.createdTimestamp - b.createdTimestamp);
+  const lines = [
+    "Bixie · Transcript de ticket",
+    "Canal: #" + channel.name + " (" + channel.id + ")",
+    "Número: " + String(record.number || "—"),
+    "Usuario: " + String(record.userId || "—"),
+    "Tipo: " + String(record.categoryLabel || record.category || "—"),
+    "Mensajes incluidos: " + messages.length,
+    ""
+  ];
+  let length = lines.join("\n").length;
+  for (const message of messages) {
+    const stamp = new Date(message.createdTimestamp || Date.now()).toISOString();
+    const author = message.author
+      ? (message.author.tag || message.author.username || "Usuario") + " (" + message.author.id + ")"
+      : "Usuario desconocido";
+    const parts = [stamp + " · " + author];
+    if (message.content) parts.push(String(message.content));
+    for (const attachment of message.attachments.values()) {
+      parts.push("Adjunto: " + String(attachment.name || "archivo") + " · " + attachment.url);
+    }
+    for (const item of message.embeds || []) {
+      const summary = [item.title, item.description].filter(Boolean).join(" — ");
+      if (summary) parts.push("Embed: " + summary);
+    }
+    const block = parts.join("\n") + "\n\n";
+    if (length + block.length > 1_500_000) {
+      lines.push("[Transcript recortado por alcanzar el límite de tamaño.]");
+      break;
+    }
+    lines.push(block);
+    length += block.length;
+  }
+  return new AttachmentBuilder(Buffer.from(lines.join("\n"), "utf8"), {
+    name: "ticket-" + String(record.number || channel.id) + "-transcript.txt",
+    description: "Transcript del ticket de Bixie"
+  });
+}
+
 async function closeTicket(interaction, channelId) {
   const channel = interaction.channel;
   if (!interaction.guild || !channel || channel.id !== channelId) { await interaction.reply({ content: "Este botón no corresponde a un ticket.", ephemeral: true }); return; }
@@ -286,24 +353,81 @@ async function closeTicket(interaction, channelId) {
   if (!allowed) { await interaction.reply({ content: "Solo quien abrió el ticket o el equipo autorizado puede cerrarlo.", ephemeral: true }); return; }
   await interaction.deferReply({ ephemeral: true });
   try {
+    let transcript = null;
+    try { transcript = await buildTicketTranscript(channel, record); }
+    catch (error) { console.warn("[BIXIE][TICKETS] No se pudo generar el transcript:", error.message); }
     await channel.permissionOverwrites.edit(record.userId, { ViewChannel: false, SendMessages: false });
     record.status = "closed"; record.closedAt = Date.now(); record.closedBy = interaction.user.id;
     if (cfg.open[record.userId] === channel.id) delete cfg.open[record.userId];
     await save();
     await channel.setName(("cerrado-" + channel.name).slice(0, 100), "Ticket cerrado").catch(() => {});
     await interaction.editReply("🔒 Ticket cerrado. El canal se conservará como registro.");
-    if (interaction.message) await interaction.message.edit({ components: [] }).catch(() => {});
+    const reopenRow = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("molly_ticket_reopen:" + channel.id).setLabel("Reabrir ticket").setStyle(ButtonStyle.Secondary)
+    );
+    if (interaction.message) await interaction.message.edit({ components: [reopenRow] }).catch(() => {});
     await log(interaction.guild, cfg, new EmbedBuilder().setColor(0xE7A1A1).setTitle("🔒 Ticket cerrado")
-      .setDescription("Canal: <#" + channel.id + ">\nAbierto por: <@" + record.userId + ">\nCerrado por: <@" + interaction.user.id + ">")
+      .setDescription("Canal: <#" + channel.id + ">\\nAbierto por: <@" + record.userId + ">\\nCerrado por: <@" + interaction.user.id + ">")
       .addFields({ name: "Tipo", value: String(record.categoryLabel || record.category || "—"), inline: true },
         { name: "Duración", value: Math.max(1, Math.round((record.closedAt - record.openedAt) / 60000)) + " min", inline: true })
-      .setTimestamp(new Date(record.closedAt)));
+      .setTimestamp(new Date(record.closedAt)), transcript ? [transcript] : []);
     const ratingRow = new ActionRowBuilder().addComponents([1,2,3,4,5].map(score =>
       new ButtonBuilder().setCustomId("molly_ticket_rating:" + channel.id + ":" + score).setLabel(["⭐","⭐⭐","⭐⭐⭐","⭐⭐⭐⭐","⭐⭐⭐⭐⭐"][score-1] + " " + score).setStyle(score >= 4 ? ButtonStyle.Success : ButtonStyle.Secondary)
     ));
     const requester = await interaction.client.users.fetch(record.userId).catch(() => null);
     await requester?.send({content:"¡Gracias por usar el sistema de tickets de Bixie! ¿Cómo fue la atención que recibiste? Elegí una puntuación del 1 al 5.",components:[ratingRow]}).catch(() => {});
   } catch (e) { console.error("[BIXIE] Error cerrando ticket:", e); await interaction.editReply("No pude cerrar el ticket. Revisa los permisos y vuelve a intentarlo.").catch(() => {}); }
+}
+
+async function reopenTicket(interaction, channelId) {
+  const channel = interaction.channel;
+  if (!interaction.guild || !channel || channel.id !== channelId) {
+    await interaction.reply({ content: "Este botón no corresponde a un ticket.", ephemeral: true });
+    return;
+  }
+  const cfg = cfgFor(interaction.guild.id), record = cfg.records[channel.id];
+  if (!record || record.status !== "closed") {
+    await interaction.reply({ content: "Este ticket no está cerrado o no tiene un registro válido.", ephemeral: true });
+    return;
+  }
+  const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+  const allowed = rolesOf(cfg).some(id => member?.roles.cache.has(id)) ||
+    interaction.memberPermissions?.has(PermissionFlagsBits.ManageChannels);
+  if (!allowed) {
+    await interaction.reply({ content: "Solo el equipo de soporte puede reabrir este ticket.", ephemeral: true });
+    return;
+  }
+  const existingId = cfg.open[record.userId];
+  if (existingId && existingId !== channel.id) {
+    const existing = await interaction.guild.channels.fetch(existingId).catch(() => null);
+    if (existing) {
+      await interaction.reply({ content: "La persona ya tiene otro ticket abierto: " + existing, ephemeral: true });
+      return;
+    }
+    delete cfg.open[record.userId];
+  }
+  try {
+    await channel.permissionOverwrites.edit(record.userId, {
+      ViewChannel: true, SendMessages: true, ReadMessageHistory: true, AttachFiles: true, EmbedLinks: true
+    });
+    record.status = "open";
+    record.reopenedAt = Date.now();
+    record.reopenedBy = interaction.user.id;
+    cfg.open[record.userId] = channel.id;
+    await save();
+    await channel.setName(channel.name.replace(/^cerrado-/, "").slice(0, 100), "Ticket reabierto").catch(() => {});
+    const row = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("molly_ticket_claim:" + channel.id).setLabel("🙋 Tomar ticket").setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId("molly_ticket_close:" + channel.id).setLabel("🔒 Cerrar ticket").setStyle(ButtonStyle.Danger)
+    );
+    await interaction.update({ content: "🔓 Ticket reabierto por <@" + interaction.user.id + ">.", components: [row] });
+    await log(interaction.guild, cfg, new EmbedBuilder().setColor(0x8ED6A8).setTitle("🔓 Ticket reabierto")
+      .setDescription("Canal: <#" + channel.id + ">\\nReabierto por: <@" + interaction.user.id + ">\\nUsuario: <@" + record.userId + ">")
+      .setTimestamp(new Date(record.reopenedAt)));
+  } catch (error) {
+    console.error("[BIXIE] Error reabriendo ticket:", error);
+    await interaction.reply({ content: "No pude reabrir el ticket. Comprueba los permisos de Bixie.", ephemeral: true }).catch(() => {});
+  }
 }
 
 const setupOptions = [
@@ -589,6 +713,9 @@ export async function handleTicketsInteraction(interaction) {
     await log(guild,cfg,new EmbedBuilder().setColor(0xE8A8D8).setTitle("⭐ Valoración de ticket").setDescription("Canal: <#"+channelId+">\nUsuario: <@"+interaction.user.id+">\nPuntuación: **"+score+"/5**"));
     await interaction.update({content:"¡Gracias por valorar la atención! Tu respuesta quedó registrada.",components:[]});
     return true;
+  }
+  if (interaction.isButton() && interaction.customId.startsWith("molly_ticket_reopen:")) {
+    await reopenTicket(interaction, interaction.customId.split(":")[1]); return true;
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_ticket_close:")) {
     await closeTicket(interaction, interaction.customId.split(":")[1]); return true;
