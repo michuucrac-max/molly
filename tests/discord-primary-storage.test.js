@@ -9,7 +9,8 @@ delete process.env.DATABASE_URL;
 
 const {
   configureDiscordJsonStorage,
-  readDiscordStoredJson
+  readDiscordStoredJson,
+  flushDiscordJsonStorage
 } = await import("../discordJsonStorage.js");
 const {
   getStoredJson,
@@ -113,11 +114,15 @@ test("Discord is the primary database and edits existing encrypted documents", a
     assert.equal(emptyProbe.found, false);
     assert.equal(isDatabaseReady(), true, "the protected Discord channel is now verified");
 
-    await setStoredJson("primary-test.json", { count: 1 });
+    const firstWrite = setStoredJson("primary-test.json", { count: 1 });
+    await flushDiscordJsonStorage();
+    await firstWrite;
     assert.equal(storedMessages.size, 1);
     assert.deepEqual(await getStoredJson("primary-test.json", null), { count: 1 });
 
-    await setStoredJson("primary-test.json", { count: 2 });
+    const secondWrite = setStoredJson("primary-test.json", { count: 2 });
+    await flushDiscordJsonStorage();
+    await secondWrite;
     assert.equal(storedMessages.size, 1, "updating a key edits its existing Discord message");
     assert.deepEqual(await getStoredJson("primary-test.json", null), { count: 2 });
     assert.equal(deletedMessages, 0, "the primary migration never deletes storage messages");
