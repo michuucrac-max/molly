@@ -100,6 +100,7 @@ config.rankRewards ||= {};
 config.giveaways ||= {};
 const verificationChallenges = new Map();
 const pendingAutoReactionSetup = new Map();
+const roleTransitionInFlight = new Set();
 const inviteGuildTaskQueues = new Map();
 const pendingInviteCredits = new Map();
 let inviteTrackingClient = null;
@@ -439,12 +440,23 @@ export async function updateWebVerificationSettings(guildId,patch={},verifierId=
   if(!Number.isInteger(Number(next.maxAttempts??5))||Number(next.maxAttempts??5)<1||Number(next.maxAttempts??5)>10)throw new Error("Los intentos deben estar entre 1 y 10.");
   if(!Number.isInteger(Number(next.temporaryMinutes??60))||Number(next.temporaryMinutes??60)<1||Number(next.temporaryMinutes??60)>43200)throw new Error("La duración del rol temporal debe estar entre 1 y 43200 minutos.");
   if(Array.isArray(next.rewardRoles)){
-    const seen=new Set();
+    if(next.rewardRoles.length>10)throw new Error("Configura hasta diez roles de recompensa.");
+    const rewardIds=new Set();
+    const replacementIds=new Set();
     for(const reward of next.rewardRoles){
-      if(!/^\d{17,20}$/.test(reward.roleId)||seen.has(reward.roleId))throw new Error("Los roles de recompensa deben ser válidos y no repetirse.");
-      seen.add(reward.roleId);
+      if(!/^\d{17,20}$/.test(reward.roleId)||rewardIds.has(reward.roleId))throw new Error("Los roles de recompensa deben ser válidos y no repetirse.");
+      rewardIds.add(reward.roleId);
       if(!Number.isInteger(reward.durationMinutes)||reward.durationMinutes<0||reward.durationMinutes>43200)throw new Error("La duración de cada rol debe estar entre 0 y 43200 minutos.");
-      if(reward.replacementRoleId&&(!/^\d{17,20}$/.test(reward.replacementRoleId)||reward.replacementRoleId===reward.roleId))throw new Error("El rol de reemplazo no es válido o coincide con el rol temporal.");
+      if(reward.replacementRoleId){
+        if(!/^\d{17,20}$/.test(reward.replacementRoleId)||reward.replacementRoleId===reward.roleId||replacementIds.has(reward.replacementRoleId))throw new Error("Los roles de reemplazo deben ser válidos y no repetirse.");
+        replacementIds.add(reward.replacementRoleId);
+      }
+    }
+    for(const replacementId of replacementIds){
+      if(rewardIds.has(replacementId))throw new Error("Un rol de reemplazo no puede ser otra recompensa del mismo verificador.");
+    }
+    for(const key of ["temporaryRoleId","finalRoleId","removeOnVerifyRoleId"]){
+      if(next[key]&&rewardIds.has(String(next[key])))throw new Error("Un rol de recompensa no puede duplicar una función de rol del CAPTCHA.");
     }
   }
   if(profileId==="default")config.verification[id]=next;
@@ -4218,15 +4230,17 @@ async function processRoleTransitions(client,guildId){
   const transitions=guildState.roleTransitions||{};
   for(const [transitionKey,task] of Object.entries(transitions)){
     if(Date.now()<Number(task.dueAt))continue;
+    const lockKey=String(guildId)+":"+String(transitionKey);
+    if(roleTransitionInFlight.has(lockKey))continue;
+    roleTransitionInFlight.add(lockKey);
     try{
       const guild=await client.guilds.fetch(guildId);
       const memberId=String(task.memberId||transitionKey);
       const member=await guild.members.fetch(memberId);
       const botMember=guild.members.me||await guild.members.fetchMe().catch(()=>null);
       const replacementRoleId=task.addRoleId||task.replacementRoleId||null;
-      let replacement=null;
       if(replacementRoleId){
-        replacement=await guild.roles.fetch(String(replacementRoleId)).catch(()=>null);
+        const replacement=await guild.roles.fetch(String(replacementRoleId)).catch(()=>null);
         if(!replacement||replacement.managed||replacement.id===guild.id||!botMember||
           !botMember.permissions.has(PermissionFlagsBits.ManageRoles)||
           replacement.position>=botMember.roles.highest.position){
@@ -4250,6 +4264,8 @@ async function processRoleTransitions(client,guildId){
         continue;
       }
       console.error("[BIXIE] No pude completar el cambio de rol temporal; se reintentará:",error.message);
+    }finally{
+      roleTransitionInFlight.delete(lockKey);
     }
   }
 }
