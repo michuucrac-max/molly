@@ -247,7 +247,7 @@ export async function recoverDeferredDiscordStoredJson() {
     }
 
     const entries = [...deferredDiscordRecoveries.entries()];
-    const summary = { queued: entries.length, attempted: 0, recovered: 0, missing: 0, deferred: 0, failed: 0, skipped: 0 };
+    const summary = { queued: entries.length, keys: entries.map(([key]) => key), attempted: 0, recovered: 0, missing: 0, deferred: 0, failed: 0, skipped: 0 };
 
     for (const [key, fallback] of entries) {
         if (pendingJsonWrites.has(key)) {
