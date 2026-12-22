@@ -173,7 +173,7 @@ footer{border-top-color:#ffffff12}
 <section id="home" class="panel empty"><div class="eyebrow">BIENVENIDO/A</div><h2 id="home-title">Elegí un servidor</h2><p class="muted" id="home-description">Desde acá podés recorrer las herramientas sin mezclar sus controles.</p></section>
 <section id="category-community" class="panel hidden category-page"><button class="back" data-back="server-overview">← Volver al servidor</button><h2>🌷 Comunidad</h2><div class="tiles"><button class="tile" data-view="community"><span class="emoji">👋</span><h3>Mensajes de comunidad</h3><p>Acompañá cada llegada, despedida y señal de actividad de tu comunidad.</p></button><button class="tile" data-view="forms"><span class="emoji">📝</span><h3>Creador de formularios</h3><p>Diseñá cuestionarios y elegí respuestas por DM o desde la web.</p></button><button class="tile" data-view="alliances"><span class="emoji">🤝</span><h3>Sistema de alianzas</h3><p>Recibí plantillas de otras comunidades y publica anuncios personalizados.</p></button></div><p class="muted">Creá y publicá formularios directamente desde este panel. También podés administrarlos con /postulaciones en Discord.</p></section>
 <section id="category-entertainment" class="panel hidden category-page"><button class="back" data-back="server-overview">← Volver al servidor</button><h2>✦ Entretenimiento</h2><div class="tiles"><button class="tile" data-view="entertainment"><span class="emoji">✦</span><h3>Mensajes, museo y respuestas</h3><p>Personalizá las publicaciones anónimas, automatizaciones exactas, el museo comunitario y las sugerencias.</p></button></div></section>
-<section id="category-security" class="panel hidden category-page"><button class="back" data-back="server-overview">← Volver al servidor</button><h2>🛡️ Seguridad y moderación</h2><p class="muted">Administración rápida de verificadores: crea, duplica, selecciona y elimina paneles desde aquí. Abre «Verificación CAPTCHA» para editar el método, los roles y los mensajes.</p>
+<section id="category-security" class="panel hidden category-page"><button class="back" data-back="server-overview">← Volver al servidor</button><h2>🛡️ Seguridad y moderación</h2><p class="muted">Configura las herramientas de protección y moderación de tu servidor.</p>
 
 <div class="tiles"><button class="tile" data-view="moderation"><span class="emoji">🛡️</span><h3>Centro de seguridad y moderación</h3><p>AutoMod, protección anti-raid, acciones administrativas y registros de moderación.</p></button><button class="tile" data-view="verification"><span class="emoji">🔐</span><h3>Verificación CAPTCHA</h3><p>Configura el método, los roles y los paneles de verificación.</p></button><button class="tile" data-view="honeypot"><span class="emoji">🍯</span><h3>Honeypot</h3><p>Configura el canal trampa, la acción automática y el historial eliminado.</p></button></div><p class="muted">Los roles que no se asignan mediante CAPTCHA están en la sección independiente Roles.</p></section>
 <section id="category-roles" class="panel hidden category-page"><button class="back" data-back="server-overview">← Volver al servidor</button><h2>🎭 Roles</h2><p class="muted">Administra los roles que no pertenecen al sistema de verificación CAPTCHA.</p><div class="tiles"><button class="tile" data-view="activity-roles"><span class="emoji">🎖️</span><h3>Roles por actividad</h3><p>Asigna un rol al alcanzar un objetivo de mensajes y, si corresponde, retira otro.</p></button></div><div class="notice"><strong>Accesos directos de Discord:</strong> usa <code>/set roles</code> para abrir la sección completa, <code>/set reacciones</code> para roles por reacción, <code>/set actividad</code> para roles por actividad, <code>/set etiquetas</code> para roles por etiqueta y <code>/set autorroles</code> para autorroles y roles permanentes. También puedes entrar desde <code>/panel → Roles</code>. Usa <code>/roles añadir</code> para asignar roles y <code>/roles quitar</code> para retirarlos. Deja el usuario sin seleccionar para aplicar la acción a todos los miembros que Bixie pueda administrar.</div></section>
@@ -337,7 +337,7 @@ footer{border-top-color:#ffffff12}
 <div class="preview" id="honeypot-live-preview"><h3 id="honeypot-preview-title">Vista previa del aviso Honeypot</h3><p id="honeypot-preview-description">Aquí aparecerá el contenido del aviso.</p></div>
 </div></details>
 <div class="notice">El contador de usuarios baneados se conserva entre reinicios. Cambiar el diseño actualiza el mismo mensaje de aviso cuando sigue disponible; no crea una publicación nueva cada vez.</div>
-<div class="actions"><button class="btn" id="honeypot-save">Guardar configuración</button><button class="btn secondary" id="honeypot-refresh">Actualizar aviso en Discord</button><button class="btn secondary" id="honeypot-reload">Recargar configuración</button></div><div id="honeypot-message" class="message"></div>
+<div class="actions"><button class="btn secondary" id="honeypot-use-default">Usar plantilla predeterminada</button><button class="btn" id="honeypot-save">Guardar configuración</button><button class="btn secondary" id="honeypot-refresh">Crear / actualizar embed</button><button class="btn secondary" id="honeypot-reload">Recargar configuración</button></div><div id="honeypot-message" class="message"></div>
 </section>
 <section id="activity-roles" class="panel hidden">
 <button class="back" data-back="category-roles">← Volver a Roles</button><div class="page-head"><div><h2>🎖️ Roles por actividad</h2><p class="muted">Cuenta los mensajes de cada miembro y realiza una transición de roles cuando alcance el objetivo configurado.</p></div></div>
@@ -1157,7 +1157,8 @@ async function loadHoneypot(){
  $("honeypot-embed-author").value=d.embedAuthor||"";
  $("honeypot-embed-author-icon").value=d.embedAuthorIcon||"";
  $("honeypot-embed-thumbnail").value=d.embedThumbnail||"";
- $("honeypot-embed-image").value=d.embedImage||"";
+ $("honeypot-embed-image").value=d.embedImage||"https://cdn.discordapp.com/attachments/1567006532531658794/1585057676994412644/Gatita_sonando_con_miel.png?ex=6b2c477f&is=6b2af5ff&hm=d679ac4411cd6bebf6e9652d5cf7aef75b362a59a23a665c40d0b4ac2828438b";
+ const bannerPreview=$("honeypot-banner-preview");if(bannerPreview)bannerPreview.src=d.embedImage||"https://cdn.discordapp.com/attachments/1567006532531658794/1585057676994412644/Gatita_sonando_con_miel.png?ex=6b2c477f&is=6b2af5ff&hm=d679ac4411cd6bebf6e9652d5cf7aef75b362a59a23a665c40d0b4ac2828438b";
  $("honeypot-embed-footer").value=d.embedFooter||"";
  updateHoneypotEditor();
  msg("honeypot-message","Configuración cargada.");
@@ -1202,9 +1203,27 @@ async function saveHoneypot(){
 async function refreshHoneypot(){
  try{
   await api("/api/dashboard/"+selected+"/honeypot/refresh",{method:"POST",body:"{}"});
-  msg("honeypot-message","Aviso de Honeypot actualizado en Discord.");
+  msg("honeypot-message","Embed de Honeypot creado o actualizado en Discord. Se reutilizó el aviso existente cuando estaba disponible.");
  }catch(e){msg("honeypot-message",e.message||friendly,true);}
 }
+const HONEYPOT_DEFAULT_BANNER_URL="https://cdn.discordapp.com/attachments/1567006532531658794/1585057676994412644/Gatita_sonando_con_miel.png?ex=6b2c477f&is=6b2af5ff&hm=d679ac4411cd6bebf6e9652d5cf7aef75b362a59a23a665c40d0b4ac2828438b";
+async function useDefaultHoneypotTemplate(){
+ $("honeypot-notice-mode").value="embed";
+ $("honeypot-notice-message").value="";
+ $("honeypot-embed-title").value="";
+ $("honeypot-embed-description").value="";
+ $("honeypot-embed-color").value="#E7A1A1";
+ $("honeypot-embed-author").value="";
+ $("honeypot-embed-author-icon").value="";
+ $("honeypot-embed-thumbnail").value="";
+ $("honeypot-embed-image").value=HONEYPOT_DEFAULT_BANNER_URL;
+ $("honeypot-embed-footer").value="";
+ const bannerPreview=$("honeypot-banner-preview");if(bannerPreview)bannerPreview.src=HONEYPOT_DEFAULT_BANNER_URL;
+ updateHoneypotEditor();
+ try{await saveHoneypot();await refreshHoneypot();msg("honeypot-message","Plantilla predeterminada restaurada y embed actualizado con el banner original.");}
+ catch(e){msg("honeypot-message",e.message||friendly,true);}
+}
+$("honeypot-use-default")?.addEventListener("click",useDefaultHoneypotTemplate);
 $("honeypot-save")?.addEventListener("click",saveHoneypot);
 $("honeypot-refresh")?.addEventListener("click",refreshHoneypot);
 $("honeypot-reload")?.addEventListener("click",()=>loadHoneypot().catch(e=>msg("honeypot-message",e.message||friendly,true)));
