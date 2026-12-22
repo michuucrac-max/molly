@@ -1,7 +1,7 @@
 <!doctype html><html lang="es" data-background="solid" data-particles="subtle"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#171020"><title>Acceso a la comunidad · Bixie</title><style>
-:root{color-scheme:dark;--panel:#21182b;--line:#4b365b;--accent:#eea6d2;--muted:#c7b8d0}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top,#382342 0,#120d19 65%);font:16px system-ui;color:#fff5ff}main{width:min(100%,560px);padding:32px;border:1px solid var(--line);border-radius:24px;background:#21182bf2;box-shadow:0 24px 80px #0008}.brand{color:var(--accent);font-weight:700;letter-spacing:.12em;font-size:12px}h1{margin:10px 0;font-size:clamp(26px,6vw,36px)}p{color:var(--muted);line-height:1.6}.status{padding:14px;border:1px solid var(--line);border-radius:14px;margin:18px 0;min-height:54px}button,.login{border:0;border-radius:12px;padding:13px 18px;background:var(--accent);color:#241329;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.45;cursor:not-allowed}.challenge-image{display:block;width:100%;max-width:520px;height:auto;margin:14px auto;border:1px solid var(--line);border-radius:14px;background:#241a30}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.choices button{background:#3a2a47;color:#fff;border:1px solid #73527f;font-size:24px;min-height:58px}.choices button.selected{background:var(--accent);color:#241329}.hidden{display:none!important}</style>
+:root{color-scheme:dark;--panel:#21182b;--line:#4b365b;--accent:#eea6d2;--muted:#c7b8d0}*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at top,#382342 0,#120d19 65%);font:16px system-ui;color:#fff5ff}main{width:min(100%,560px);padding:32px;border:1px solid var(--line);border-radius:24px;background:#21182bf2;box-shadow:0 24px 80px #0008}.brand{color:var(--accent);font-weight:700;letter-spacing:.12em;font-size:12px}h1{margin:10px 0;font-size:clamp(26px,6vw,36px)}p{color:var(--muted);line-height:1.6}.status{padding:14px;border:1px solid var(--line);border-radius:14px;margin:18px 0;min-height:54px}button,.login{border:0;border-radius:12px;padding:13px 18px;background:var(--accent);color:#241329;font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}button:disabled{opacity:.45;cursor:not-allowed}.challenge-image{display:block;width:100%;max-width:520px;height:auto;margin:14px auto;border:1px solid var(--line);border-radius:14px;background:#241a30}.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}.choices button{background:#3a2a47;color:#fff;border:1px solid #73527f;font-size:24px;min-height:58px}.choices button.selected{background:var(--accent);color:#241329}#turnstile-widget{margin:18px 0;min-height:65px}.hidden{display:none!important}</style>
 <link rel="stylesheet" href="/seasonal.css?v=0.44.43">
-</head><body><main><div class="brand">BIXIE · SEGURIDAD</div><h1>Acceso al servidor</h1><p id="intro">Seguí las señales para entrar a esta comunidad. Iniciá sesión con Discord y completá la verificación del servidor.</p><div id="status" class="status">Preparando tu acceso…</div><div id="actions"><a class="login hidden" id="login" href="#">Iniciar sesión con Discord</a><button id="start" class="hidden">Comenzar verificación</button></div><div id="sequence" class="hidden"><p id="sequence-prompt"></p><img id="sequence-image" class="challenge-image" alt="Desafío visual de letras"><div class="choices" id="choices"></div><button id="submit-sequence" disabled>Comprobar palabra</button></div></main>
+</head><body><main><div class="brand">BIXIE · SEGURIDAD</div><h1>Acceso al servidor</h1><p id="intro">Seguí las señales para entrar a esta comunidad. Iniciá sesión con Discord y completá la verificación del servidor.</p><div id="status" class="status">Preparando tu acceso…</div><div id="actions"><a class="login hidden" id="login" href="#">Iniciar sesión con Discord</a><button id="start" class="hidden">Comenzar verificación</button></div><div id="sequence" class="hidden"><p id="sequence-prompt"></p><img id="sequence-image" class="challenge-image" alt="Desafío visual de letras"><div class="choices" id="choices"></div><button id="submit-sequence" disabled>Comprobar palabra</button></div><div id="turnstile-block" class="hidden"><p>Completa la comprobación externa de seguridad. La respuesta se valida directamente con el servidor.</p><div id="turnstile-widget"></div><button id="submit-turnstile" disabled>Confirmar comprobación</button></div></main>
 <script>
 const $ = id => document.getElementById(id);
 const guildId = new URLSearchParams(location.search).get("guild");
@@ -11,6 +11,8 @@ let challenge = null;
 let selected = [];
 let revealTimer = null;
 let waitTimer = null;
+let turnstileWidgetId=null;
+let turnstileToken="";
 
 function say(text) { $("status").textContent = text; }
 function show(id, on = true) { $(id).classList.toggle("hidden", !on); }
@@ -95,6 +97,72 @@ function renderSequenceChallenge(nextChallenge) {
   }, displayMs);
 }
 
+function loadTurnstileScript(){
+ if(window.turnstile)return Promise.resolve();
+ return new Promise((resolve,reject)=>{
+  let script=document.getElementById("cloudflare-turnstile-script");
+  if(script){script.addEventListener("load",resolve,{once:true});script.addEventListener("error",()=>reject(new Error("No se pudo cargar el verificador externo.")),{once:true});return;}
+  script=document.createElement("script");script.id="cloudflare-turnstile-script";
+  script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  script.async=true;script.defer=true;
+  script.onload=resolve;script.onerror=()=>reject(new Error("No se pudo cargar el verificador externo."));
+  document.head.append(script);
+ });
+}
+function renderTurnstileChallenge(nextChallenge){
+ challenge=nextChallenge;turnstileToken="";
+ show("sequence",false);show("turnstile-block");show("start",false);
+ $("turnstile-widget").replaceChildren();$("submit-turnstile").disabled=true;
+ if(turnstileWidgetId!==null&&window.turnstile){try{window.turnstile.remove(turnstileWidgetId);}catch{}turnstileWidgetId=null;}
+ loadTurnstileScript().then(()=>{
+  if(challenge!==nextChallenge)return;
+  turnstileWidgetId=window.turnstile.render($("turnstile-widget"),{
+   sitekey:nextChallenge.turnstileSiteKey,
+   action:"bixie_verification",
+   cData:nextChallenge.challengeId,
+   callback(token){
+    turnstileToken=token;
+    $("submit-turnstile").disabled=false;
+    say("Comprobación lista. Pulsa «Confirmar comprobación» para validar tu acceso.");
+   },
+   "expired-callback"(){
+    turnstileToken="";$("submit-turnstile").disabled=true;
+    say("La comprobación caducó. Completa el nuevo desafío.");
+   },
+   "error-callback"(){
+    turnstileToken="";$("submit-turnstile").disabled=true;
+    say("No se pudo cargar la comprobación. Recarga el desafío e inténtalo de nuevo.");
+   }
+  });
+ }).catch(error=>say(error.message));
+}
+async function submitTurnstile(){
+ if(!challenge?.challengeId||!turnstileToken)return;
+ $("submit-turnstile").disabled=true;
+ try{
+  const result=await request("/api/verification/"+guildId+"/complete",{
+   method:"POST",
+   body:JSON.stringify({challengeId:challenge.challengeId,verifierId,turnstileToken})
+  });
+  challenge=null;turnstileToken="";
+  if(turnstileWidgetId!==null&&window.turnstile){try{window.turnstile.remove(turnstileWidgetId);}catch{}turnstileWidgetId=null;}
+  show("turnstile-block",false);
+  say(result.alreadyVerified?"Tu cuenta ya estaba verificada.":(result.message||"Verificación completada. Ya tienes acceso al servidor."));
+ }catch(error){
+  turnstileToken="";
+  if(error.data?.attemptsLeft!==undefined&&error.data.attemptsLeft<=0){
+   challenge=null;show("turnstile-block",false);show("start");
+   $("start").disabled=false;say(error.message);return;
+  }
+  if(error.status===410||error.status===409){
+   challenge=null;show("turnstile-block",false);show("start");
+   $("start").disabled=false;say(error.message);return;
+  }
+  if(turnstileWidgetId!==null&&window.turnstile){try{window.turnstile.reset(turnstileWidgetId);}catch{}}
+  $("submit-turnstile").disabled=true;
+  say(error.message+(error.data?.attemptsLeft!==undefined?" Intentos restantes: "+error.data.attemptsLeft+".":""));
+ }
+}
 async function init() {
   if (!/^\d{17,20}$/.test(guildId || "")) {
     say("El enlace de verificación no es válido.");
@@ -104,6 +172,7 @@ async function init() {
     const state = await request("/api/verification/" + guildId + "?verifier=" + encodeURIComponent(verifierId));
     csrf = state.csrfToken;
     $("intro").textContent = "Hola, " + state.user.username + ". Estás verificando tu acceso a " + state.guild.name + ".";
+    if(state.style==="web_turnstile"&&!state.turnstileSiteKey){say("La comprobación externa no está configurada en este servidor.");return;}
     if (state.alreadyVerified) {
       say("Tu cuenta ya está verificada en este servidor.");
       return;
@@ -135,9 +204,11 @@ $("start").addEventListener("click", async () => {
       method: "POST",
       body: JSON.stringify({ verifierId })
     });
-    show("start", false);
-    renderSequenceChallenge(challenge);
-    say(challenge.style === "web_wait"
+    show("start",false);
+    if(challenge.style==="web_turnstile")renderTurnstileChallenge(challenge);
+    else renderSequenceChallenge(challenge);
+    if(challenge.style==="web_turnstile")say("Completa la comprobación externa para verificar tu acceso.");
+    else say(challenge.style === "web_wait"
       ? "Memorizá la secuencia visual. Podés reconstruirla mientras termina la espera de seguridad."
       : "Memorizá la secuencia. Cuando desaparezca, reconstruíla con los botones.");
   } catch (error) {
@@ -205,6 +276,7 @@ async function complete(sequence) {
 }
 
 $("submit-sequence").addEventListener("click", () => complete(selected));
+$("submit-turnstile").addEventListener("click",submitTurnstile);
 init();
 </script><script defer src="/language-preferences.js?v=0.44.43"></script>
 

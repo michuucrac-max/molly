@@ -273,7 +273,8 @@ const DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS = Object.freeze({
   math: "Pulsa el botón para resolver una operación enviada por mensaje privado.",
   buttons: "Memoriza una palabra breve y reconstruye su secuencia letra por letra con botones privados en Discord.",
   web_wait: "Inicia sesión con Discord y completa la espera de seguridad en la página de Bixie.",
-  web_sequence: "Inicia sesión con Discord, memoriza una palabra breve y fórmala con los botones en la página de Bixie."
+  web_sequence: "Inicia sesión con Discord, memoriza una palabra breve y fórmala con los botones en la página de Bixie.",
+  web_turnstile: "Inicia sesión con Discord y completa la comprobación externa de seguridad para continuar."
 });
 const DEFAULT_VERIFICATION_MESSAGES = Object.freeze({
   verificationWrongMessage: "❌ Código incorrecto. A {mention} le quedan {attempts} intentos.",
@@ -300,7 +301,7 @@ function defaultVerificationMessage(settings = {}, key) {
     verificationSystemErrorMessage: "No se pudo completar la verificación. Avísale a un moderador."
   };
   if (style === "buttons" && Object.hasOwn(discordButtonDefaults, key)) return discordButtonDefaults[key];
-  if (["web_wait","web_sequence"].includes(style) && Object.hasOwn(webDefaults, key)) return webDefaults[key];
+  if (["web_wait","web_sequence","web_turnstile"].includes(style) && Object.hasOwn(webDefaults, key)) return webDefaults[key];
   return DEFAULT_VERIFICATION_MESSAGES[key] || "";
 }
 
@@ -313,7 +314,7 @@ export function formatVerificationMessage(settings = {}, key, values = {}) {
 }
 
 function buildVerificationPanelEmbed(settings = {}) {
-  const style = ["code","math","buttons","web_wait","web_sequence"].includes(settings.challengeStyle)
+  const style = ["code","math","buttons","web_wait","web_sequence","web_turnstile"].includes(settings.challengeStyle)
     ? settings.challengeStyle
     : "code";
   const title = String(settings.verificationPanelTitle || "🔐 Verificación de Bixie").slice(0, 256);
@@ -327,7 +328,7 @@ export function getWebVerificationSettings(guildId, verifierId = "default") {
   const root=config.verification?.[String(guildId)]||{};
   const id=String(verifierId||"default");
   const v=id==="default"?root:(Array.isArray(root.verifiers)?root.verifiers.find(item=>String(item.id)===id):null)||{};
-  const styles=["code","math","buttons","web_wait","web_sequence"];
+  const styles=["code","math","buttons","web_wait","web_sequence","web_turnstile"];
   const challengeStyle=styles.includes(v.challengeStyle)?v.challengeStyle:"code";
   const panelColor=String(v.verificationPanelColor||"E8A8D8").replace(/^#/,"");
   const rewardRoles=Array.isArray(v.rewardRoles)
@@ -432,7 +433,7 @@ export async function updateWebVerificationSettings(guildId,patch={},verifierId=
     if(!/^[0-9a-f]{6}$/i.test(color))throw new Error("El color del embed debe ser hexadecimal de seis caracteres.");
     next.verificationPanelColor=color.toUpperCase();
   }
-  if(!["code","math","buttons","web_wait","web_sequence"].includes(next.challengeStyle||"code"))throw new Error("Selecciona un método CAPTCHA válido.");
+  if(!["code","math","buttons","web_wait","web_sequence","web_turnstile"].includes(next.challengeStyle||"code"))throw new Error("Selecciona un método CAPTCHA válido.");
   if(!Number.isInteger(Number(next.webWaitSeconds??10))||Number(next.webWaitSeconds??10)<5||Number(next.webWaitSeconds??10)>60)throw new Error("La espera web debe estar entre 5 y 60 segundos.");
   if(!Number.isInteger(Number(next.expiresSeconds??300))||Number(next.expiresSeconds??300)<60||Number(next.expiresSeconds??300)>1800)throw new Error("La vigencia debe estar entre 60 y 1800 segundos.");
   if(!Number.isInteger(Number(next.maxAttempts??5))||Number(next.maxAttempts??5)<1||Number(next.maxAttempts??5)>10)throw new Error("Los intentos deben estar entre 1 y 10.");
@@ -462,7 +463,7 @@ export async function publishWebVerificationPanel(guild,verifierId="default") {
   if(!settings.enabled||!settings.channelId||(!settings.roleId&&!hasRewardRole))throw new Error("Guarda y activa el CAPTCHA con un canal y al menos un rol de recompensa antes de publicar el panel.");
   const channel = await guild.channels.fetch(settings.channelId).catch(() => null);
   if (!channel?.isTextBased() || channel.guildId !== guild.id) throw new Error("El canal de verificación no está disponible.");
-  const webMode = ["web_wait", "web_sequence"].includes(settings.challengeStyle);
+  const webMode = ["web_wait","web_sequence","web_turnstile"].includes(settings.challengeStyle);
   const row = new ActionRowBuilder().addComponents(webMode
     ? new ButtonBuilder().setLabel("Verificarme").setStyle(ButtonStyle.Link).setURL((process.env.PUBLIC_BASE_URL || "https://bixie.go.altare.global").replace(/\/$/, "") + "/verify?guild=" + guild.id + (String(verifierId||"default")==="default"?"":"&verifier="+encodeURIComponent(String(verifierId))))
     : new ButtonBuilder().setCustomId(String(verifierId||"default")==="default"?"molly_verify_start":"molly_verify_start:"+String(verifierId)).setLabel("Verificarme").setStyle(ButtonStyle.Success));
@@ -3279,7 +3280,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       }
       if (target === "captcha_settings") {
         const current = config.verification?.[guildId] || {};
-        const style = ["code","math","buttons","web_wait","web_sequence"].includes(current.challengeStyle) ? current.challengeStyle : "code";
+        const style = ["code","math","buttons","web_wait","web_sequence","web_turnstile"].includes(current.challengeStyle) ? current.challengeStyle : "code";
         const styleRow = new ActionRowBuilder().addComponents(
           new StringSelectMenuBuilder().setCustomId("molly_dash_captcha_style").setPlaceholder("Selecciona el método CAPTCHA")
             .addOptions([
@@ -3287,7 +3288,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
               {label:"Operación matemática",value:"math",description:"Resolver una suma enviada por MD",default:style==="math"},
               {label:"Desafío con botones",value:"buttons",description:"Elegir el símbolo correcto con botones en Discord",default:style==="buttons"},
               {label:"Web · Esperar unos segundos",value:"web_wait",description:"Iniciar sesión y completar una espera de seguridad",default:style==="web_wait"},
-              {label:"Web · Palabra con botones",value:"web_sequence",description:"Memorizar una palabra y formarla pulsando letras en la página de Bixie",default:style==="web_sequence"}
+              {label:"Web · Palabra con botones",value:"web_sequence",description:"Memorizar una palabra y formarla pulsando letras en la página de Bixie",default:style==="web_sequence"},{label:"Web · Cloudflare Turnstile",value:"web_turnstile",description:"Comprobación externa validada en el servidor",default:style==="web_turnstile"}
             ])
         );
         const editRow = new ActionRowBuilder().addComponents(
@@ -4718,7 +4719,7 @@ async function handleVerificationMessage(message) {
 
 export async function completeWebVerification(client,guildId,userId,verifierId="default"){
   const settings=getWebVerificationSettings(String(guildId),verifierId);
-  if(!settings?.enabled||!["web_wait","web_sequence"].includes(settings.challengeStyle))throw new Error("La verificación web no está activa en este servidor.");
+  if(!settings?.enabled||!["web_wait","web_sequence","web_turnstile"].includes(settings.challengeStyle))throw new Error("La verificación web no está activa en este servidor.");
   const guild=client.guilds.cache.get(String(guildId))||await client.guilds.fetch(String(guildId)).catch(()=>null);
   if(!guild)throw new Error("Bixie ya no está disponible en este servidor.");
   const member=await guild.members.fetch(String(userId)).catch(()=>null);
@@ -4817,7 +4818,7 @@ export async function handleVerificationInteraction(interaction) {
       saveConfig();
       await flushCommunityStorage();
 
-      const webMode = ["web_wait","web_sequence"].includes(style);
+      const webMode = ["web_wait","web_sequence","web_turnstile"].includes(style);
       const panel = buildVerificationPanelEmbed(settings);
       const row = new ActionRowBuilder().addComponents(webMode
         ? new ButtonBuilder().setLabel("Verificarme").setStyle(ButtonStyle.Link)
@@ -4843,7 +4844,7 @@ export async function handleVerificationInteraction(interaction) {
     const settings = config.verification[interaction.guild.id];
     await interaction.reply({
       content: settings?.enabled
-        ? `✅ Activada\nCanal: <#${settings.channelId}>\nRol verificado: <@&${settings.roleId}>\nRol temporal al entrar: ${settings.temporaryRoleId ? "<@&"+settings.temporaryRoleId+">" : "No configurado"}\nRol final al vencer: ${settings.finalRoleId ? "<@&"+settings.finalRoleId+">" : "No configurado"}\nRol que se quita al verificar: ${settings.removeOnVerifyRoleId ? "<@&"+settings.removeOnVerifyRoleId+">" : "No configurado"}\nDuración temporal: ${settings.temporaryMinutes || 60} minutos desde la entrada\nEstilo: ${({code:"Código privado",math:"Operación matemática",buttons:"Desafío con botones",web_wait:"Verificación web por espera",web_sequence:"Verificación web por secuencia"}[settings.challengeStyle]||"Código privado")}\nCaducidad CAPTCHA: ${Math.max(60,Number(settings.expiresSeconds)||300)} segundos\nIntentos: ${Math.max(1,Number(settings.maxAttempts)||5)}`
+        ? `✅ Activada\nCanal: <#${settings.channelId}>\nRol verificado: <@&${settings.roleId}>\nRol temporal al entrar: ${settings.temporaryRoleId ? "<@&"+settings.temporaryRoleId+">" : "No configurado"}\nRol final al vencer: ${settings.finalRoleId ? "<@&"+settings.finalRoleId+">" : "No configurado"}\nRol que se quita al verificar: ${settings.removeOnVerifyRoleId ? "<@&"+settings.removeOnVerifyRoleId+">" : "No configurado"}\nDuración temporal: ${settings.temporaryMinutes || 60} minutos desde la entrada\nEstilo: ${({code:"Código privado",math:"Operación matemática",buttons:"Desafío con botones",web_wait:"Verificación web por espera",web_sequence:"Verificación web por secuencia",web_turnstile:"Web · Cloudflare Turnstile"}[settings.challengeStyle]||"Código privado")}\nCaducidad CAPTCHA: ${Math.max(60,Number(settings.expiresSeconds)||300)} segundos\nIntentos: ${Math.max(1,Number(settings.maxAttempts)||5)}`
         : "La verificación no está configurada o está desactivada.",
       ephemeral: true
     });
@@ -4977,7 +4978,7 @@ export async function handleVerificationInteraction(interaction) {
     return true;
   }
   const challengeStyle = ["math", "buttons"].includes(settings.challengeStyle) ? settings.challengeStyle : "code";
-  if (["web_wait", "web_sequence"].includes(settings.challengeStyle)) {
+  if (["web_wait","web_sequence","web_turnstile"].includes(settings.challengeStyle)) {
     await interaction.reply({ content: "Este servidor utiliza la verificación web. Abre el botón **Verificarme** del panel y completa el proceso en la página de Bixie.", ephemeral: true });
     return true;
   }
@@ -6213,7 +6214,7 @@ export async function handleDashboardInteraction(interaction) {
       return true;
     }
     const style=interaction.values[0];
-    if (!["code","math","buttons","web_wait","web_sequence"].includes(style)) {
+    if (!["code","math","buttons","web_wait","web_sequence","web_turnstile"].includes(style)) {
       await interaction.reply({content:"Selecciona un método CAPTCHA válido.",ephemeral:true});
       return true;
     }
@@ -6221,7 +6222,7 @@ export async function handleDashboardInteraction(interaction) {
     config.verification[interaction.guild.id] ||= {enabled:false,expiresSeconds:300,maxAttempts:5};
     config.verification[interaction.guild.id].challengeStyle=style;
     saveConfig();
-    const labels={code:"Código privado",math:"Operación matemática",buttons:"Desafío con botones",web_wait:"Verificación web · espera",web_sequence:"Verificación web · secuencia"};
+    const labels={code:"Código privado",math:"Operación matemática",buttons:"Desafío con botones",web_wait:"Verificación web · espera antigua",web_sequence:"Verificación web · secuencia",web_turnstile:"Web · Cloudflare Turnstile"};
     await interaction.update({
       embeds:[dashboardEmbed("security",interaction.guild.id)],
       components:dashboardRows(interaction.guild.id,"security","captcha_settings")
@@ -6493,7 +6494,7 @@ export async function handleDashboardInteraction(interaction) {
       return true;
     }
     const style = settings.challengeStyle || "code";
-    const webMode = ["web_wait","web_sequence"].includes(style);
+    const webMode = ["web_wait","web_sequence","web_turnstile"].includes(style);
     const panel = buildVerificationPanelEmbed(settings);
     const row = new ActionRowBuilder().addComponents(webMode
       ? new ButtonBuilder().setLabel("Verificarme").setStyle(ButtonStyle.Link).setURL((process.env.PUBLIC_BASE_URL || "https://bixie.go.altare.global").replace(/\/$/, "") + "/verify?guild=" + interaction.guild.id)

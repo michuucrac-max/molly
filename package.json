@@ -19,7 +19,8 @@
     "storage:consolidate": "node scripts/prepare-reconciled-discord-storage.js",
     "storage:upload": "node scripts/upload-reconciled-discord-storage.js",
     "test:captcha": "node --test tests/verification-captcha.test.js",
-    "storage:discord:check": "node scripts/check-discord-storage.js"
+    "storage:discord:check": "node scripts/check-discord-storage.js",
+    "test:turnstile": "node --test tests/verification-turnstile.test.js"
   },
   "author": "nachi",
   "license": "MIT",

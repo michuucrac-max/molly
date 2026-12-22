@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { verifyTurnstileToken } from "../verificationTurnstile.js";
 import { createWebButtonWordChallenge } from "../verificationCaptcha.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -1834,7 +1835,7 @@ export function mountWebPortal(app, client) {
     if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
     try { await refreshCommunityConfig(); }
     catch (error) { console.error("[BIXIE][DASHBOARD][VERIFICATION][SYNC]", error.message); }
-    res.setHeader("Cache-Control","no-store, private");return res.json(getWebVerificationSettings(guild.id,String(req.query.verifierId||"default")));
+    res.setHeader("Cache-Control","no-store, private");return res.json({...getWebVerificationSettings(guild.id,String(req.query.verifierId||"default")),turnstileAvailable:Boolean(process.env.TURNSTILE_SITE_KEY&&process.env.TURNSTILE_SECRET_KEY)});
   });
   app.put("/api/dashboard/:guildId/verification", requireSession, async (req,res)=>{
     if(!requireCsrf(req,res,req.mollySession))return;
@@ -1858,6 +1859,7 @@ export function mountWebPortal(app, client) {
     }
     if(body.enabled!==undefined)patch.enabled=Boolean(body.enabled);
     if(body.challengeStyle!==undefined)patch.challengeStyle=String(body.challengeStyle);
+    if(patch.challengeStyle==="web_turnstile"&&(!process.env.TURNSTILE_SITE_KEY||!process.env.TURNSTILE_SECRET_KEY))return res.status(503).json({error:"Para activar Cloudflare Turnstile faltan TURNSTILE_SITE_KEY y TURNSTILE_SECRET_KEY en el entorno de Bixie."});
     for(const key of ["expiresSeconds","maxAttempts","temporaryMinutes","webWaitSeconds"])if(body[key]!==undefined)patch[key]=Number(body[key]);
     if(body.name!==undefined)patch.name=String(body.name||"").trim().slice(0,64);
     const verificationTextFields={
@@ -1918,7 +1920,7 @@ export function mountWebPortal(app, client) {
       }
       patch[key]=id;
     }
-    const nextVerificationSettings={...getWebVerificationSettings(guild.id),...patch};
+    const nextVerificationSettings={...getWebVerificationSettings(guild.id,verifierId),...patch};
     const verificationRoleIds=["roleId","temporaryRoleId","finalRoleId","removeOnVerifyRoleId"]
       .map(key=>String(nextVerificationSettings[key]||"")).filter(Boolean);
     if(new Set(verificationRoleIds).size!==verificationRoleIds.length)return res.status(400).json({error:"Cada función del CAPTCHA necesita un rol distinto."});
@@ -1939,7 +1941,8 @@ export function mountWebPortal(app, client) {
     if (!guild) return res.status(403).json({ error: "Necesitás ser miembro de este servidor y Bixie debe estar instalada." });
     const verifierId=String(req.query.verifier||"default");
     const settings=getWebVerificationSettings(guild.id,verifierId);
-    if (!settings.enabled || !["web_wait", "web_sequence"].includes(settings.challengeStyle)) return res.status(404).json({ error: "La verificación web no está activa en este servidor." });
+    if(!settings.enabled||!["web_wait","web_sequence","web_turnstile"].includes(settings.challengeStyle))return res.status(404).json({error:"La verificación web no está activa en este servidor."});
+    if(settings.challengeStyle==="web_turnstile"&&(!process.env.TURNSTILE_SITE_KEY||!process.env.TURNSTILE_SECRET_KEY))return res.status(503).json({error:"La verificación web segura no está configurada todavía."});
     if (!settings.roleId) return res.status(409).json({ error: "El servidor todavía no configuró el rol de verificado." });
     const member = await guild.members.fetch(req.mollySession.user.id).catch(() => null);
     const key = guild.id + ":" + req.mollySession.user.id;
@@ -1954,11 +1957,12 @@ export function mountWebPortal(app, client) {
       ok: true,
       user: { id: req.mollySession.user.id, username: req.mollySession.user.globalName || req.mollySession.user.username },
       guild: { id: guild.id, name: guild.name, icon: guild.iconURL({ size: 128 }) },
-      style: settings.challengeStyle,
-      waitSeconds: settings.webWaitSeconds,
+      style:settings.challengeStyle,
+      turnstileSiteKey:settings.challengeStyle==="web_turnstile"?String(process.env.TURNSTILE_SITE_KEY||""):null,
+      waitSeconds:settings.webWaitSeconds,
       expiresSeconds: settings.expiresSeconds,
       alreadyVerified: Boolean(member?.roles.cache.has(settings.roleId)),
-      challengeActive: Boolean(activeChallenge && activeChallenge.style === settings.challengeStyle),
+      challengeActive:Boolean(activeChallenge&&activeChallenge.style===settings.challengeStyle&&String(activeChallenge.verifierId||"default")===verifierId),
       challengeExpiresAt: activeChallenge?.expiresAt || null,
       retryAfterSeconds: Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000)),
       csrfToken: req.mollySession.csrfToken
@@ -1970,7 +1974,8 @@ export function mountWebPortal(app, client) {
     if (!guild) return res.status(403).json({ error: "Necesitás ser miembro de este servidor y Bixie debe estar instalada." });
     const verifierId=String(req.body?.verifierId||"default");
     const settings=getWebVerificationSettings(guild.id,verifierId);
-    if (!settings.enabled || !["web_wait", "web_sequence"].includes(settings.challengeStyle)) return res.status(404).json({ error: "La verificación web no está activa en este servidor." });
+    if(!settings.enabled||!["web_wait","web_sequence","web_turnstile"].includes(settings.challengeStyle))return res.status(404).json({error:"La verificación web no está activa en este servidor."});
+    if(settings.challengeStyle==="web_turnstile"&&(!process.env.TURNSTILE_SITE_KEY||!process.env.TURNSTILE_SECRET_KEY))return res.status(503).json({error:"La verificación web segura no está configurada todavía."});
     const member = await guild.members.fetch(req.mollySession.user.id).catch(() => null);
     if (!member) return res.status(403).json({ error: "No encontramos tu membresía en este servidor." });
     if (member.roles.cache.has(settings.roleId)) return res.status(409).json({ error: "already_verified" });
@@ -1984,9 +1989,10 @@ export function mountWebPortal(app, client) {
         ok: true,
         style: existing.style,
         challengeId: existing.challengeId,
-        imageData: existing.imageData,
-        sequenceLength: existing.sequence.length,
-        choices: existing.choices,
+        imageData:existing.imageData||null,
+        turnstileSiteKey:existing.style==="web_turnstile"?String(process.env.TURNSTILE_SITE_KEY||""):null,
+        sequenceLength:existing.sequence?.length||0,
+        choices:existing.choices||[],
         readyAt: existing.readyAt,
         expiresAt: existing.expiresAt,
         displayMs: WEB_VERIFICATION_DISPLAY_MS,
@@ -2011,9 +2017,10 @@ export function mountWebPortal(app, client) {
       return res.status(503).json({error:"Hay demasiadas verificaciones activas en este momento. Inténtalo de nuevo más tarde."});
     }
 
-    const expiresAt = now + settings.expiresSeconds * 1000;
-    const wordChallenge = createWebButtonWordChallenge();
-    const isWaitChallenge = settings.challengeStyle === "web_wait";
+    const expiresAt=now+settings.expiresSeconds*1000;
+    const isTurnstileChallenge=settings.challengeStyle==="web_turnstile";
+    const wordChallenge=isTurnstileChallenge?{}:createWebButtonWordChallenge();
+    const isWaitChallenge=settings.challengeStyle==="web_wait";
     const challenge = {
       guildId: guild.id,
       userId: req.mollySession.user.id,
@@ -2021,7 +2028,7 @@ export function mountWebPortal(app, client) {
       verifierId,
       challengeId:randomToken(),
       ...wordChallenge,
-      readyAt: now + (isWaitChallenge ? settings.webWaitSeconds * 1000 : WEB_VERIFICATION_DISPLAY_MS),
+      readyAt:isTurnstileChallenge?now:now+(isWaitChallenge?settings.webWaitSeconds*1000:WEB_VERIFICATION_DISPLAY_MS),
       expiresAt,
       attemptsLeft: settings.maxAttempts
     };
@@ -2030,9 +2037,10 @@ export function mountWebPortal(app, client) {
       ok: true,
       style: challenge.style,
       challengeId: challenge.challengeId,
-      imageData: challenge.imageData,
-      sequenceLength: challenge.sequence.length,
-      choices: challenge.choices,
+      imageData:challenge.imageData||null,
+      sequenceLength:challenge.sequence?.length||0,
+      choices:challenge.choices||[],
+      turnstileSiteKey:isTurnstileChallenge?String(process.env.TURNSTILE_SITE_KEY||""):null,
       readyAt: challenge.readyAt,
       expiresAt,
       displayMs: WEB_VERIFICATION_DISPLAY_MS,
@@ -2055,8 +2063,8 @@ export function mountWebPortal(app, client) {
       webVerificationChallenges.delete(key);
       return res.status(409).json({ error: "El método de verificación cambió. Iniciá un desafío nuevo." });
     }
-    if (["web_sequence", "web_wait"].includes(challenge.style) &&
-        (!challenge.challengeId || String(req.body?.challengeId || "") !== challenge.challengeId)) {
+    if(["web_sequence","web_wait","web_turnstile"].includes(challenge.style)&&
+        (!challenge.challengeId||String(req.body?.challengeId||"")!==challenge.challengeId)){
       return res.status(409).json({error:"Este desafío ya no es válido. Retomá la verificación para generar uno nuevo."});
     }
     const username = String(req.mollySession.user.globalName || req.mollySession.user.username || "");
@@ -2077,8 +2085,32 @@ export function mountWebPortal(app, client) {
       });
     }
 
-    if (["web_wait", "web_sequence"].includes(challenge.style)) {
-      const answer = req.body?.sequence;
+    if(challenge.style==="web_turnstile"){
+      try{
+        const publicUrl=new URL(process.env.PUBLIC_BASE_URL||"https://bixie.go.altare.global");
+        await verifyTurnstileToken({
+          token:req.body?.turnstileToken,
+          secret:process.env.TURNSTILE_SECRET_KEY,
+          expectedHostname:publicUrl.hostname,
+          expectedAction:"bixie_verification",
+          expectedCdata:challenge.challengeId,
+          remoteIp:req.ip
+        });
+      }catch(error){
+        if(Number(error.status)===400){
+          challenge.attemptsLeft=Math.max(0,Number(challenge.attemptsLeft)-1);
+          if(challenge.attemptsLeft<=0){
+            webVerificationChallenges.delete(key);
+            webVerificationCooldowns.set(key,Date.now()+WEB_VERIFICATION_FAILURE_COOLDOWN_MS);
+          }
+        }
+        return res.status(Number(error.status)||502).json({
+          error:error.message||"No se pudo validar el CAPTCHA externo.",
+          ...(Number(error.status)===400?{attemptsLeft:challenge.attemptsLeft}:{} )
+        });
+      }
+    }else if(["web_wait","web_sequence"].includes(challenge.style)){
+      const answer=req.body?.sequence;
       const correct = Array.isArray(answer) &&
         answer.length === challenge.sequence.length &&
         answer.every((value, index) => value === challenge.sequence[index]);
