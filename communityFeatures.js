@@ -604,15 +604,16 @@ export function getWebHoneypotSettings(guildId) {
   return {
     channelId: settings.trapChannelId || "",
     noticeChannelId: settings.trapNoticeDestinationId || "",
-    action: ["ban","delete"].includes(settings.trapAction) ? settings.trapAction : "ban",
+    action: ["ban","timeout","delete"].includes(settings.trapAction) ? settings.trapAction : "ban",
     banDeleteDays: Math.max(0, Math.min(7, Number(settings.banDeleteDays) || 0)),
+    timeoutMinutes: Math.max(1, Math.min(40320, Number(settings.trapTimeoutMinutes) || 60)),
     embedTitle: settings.trapEmbedTitle || "",
     embedDescription: settings.trapEmbedDescription || "",
     embedColor: settings.trapEmbedColor || "E7A1A1",
     embedAuthor: settings.trapEmbedAuthor || "",
     embedAuthorIcon: settings.trapEmbedAuthorIcon || "",
     embedThumbnail: settings.trapEmbedThumbnail || "",
-    embedImage: settings.trapEmbedImage || "",
+    embedImage: settings.trapEmbedImage || "https://cdn.discordapp.com/attachments/1567006532531658794/1585057676994412644/Gatita_sonando_con_miel.png?ex=6b2c477f&is=6b2af5ff&hm=d679ac4411cd6bebf6e9652d5cf7aef75b362a59a23a665c40d0b4ac2828438b",
     embedFooter: settings.trapEmbedFooter || ""
   };
 }
@@ -623,13 +624,15 @@ export async function updateWebHoneypotSettings(guildId, patch = {}) {
   if (patch.noticeChannelId !== undefined) next.noticeChannelId = String(patch.noticeChannelId || "");
   if (patch.action !== undefined) next.action = String(patch.action);
   if (patch.banDeleteDays !== undefined) next.banDeleteDays = Number(patch.banDeleteDays);
+  if (patch.timeoutMinutes !== undefined) next.timeoutMinutes = Number(patch.timeoutMinutes);
   for (const key of ["embedTitle","embedDescription","embedColor","embedAuthor","embedAuthorIcon","embedThumbnail","embedImage","embedFooter"]) {
     if (patch[key] !== undefined) next[key] = String(patch[key] || "");
   }
   if (next.channelId && !/^\d{17,20}$/.test(next.channelId)) throw new Error("El canal Honeypot no es válido.");
   if (next.noticeChannelId && !/^\d{17,20}$/.test(next.noticeChannelId)) throw new Error("El canal de publicación del aviso no es válido.");
-  if (!["ban","delete"].includes(next.action)) throw new Error("Selecciona una acción válida para Honeypot.");
+  if (!["ban","timeout","delete"].includes(next.action)) throw new Error("Selecciona una acción válida para Honeypot.");
   if (!Number.isInteger(next.banDeleteDays) || next.banDeleteDays < 0 || next.banDeleteDays > 7) throw new Error("Los días de historial deben estar entre 0 y 7.");
+  if (!Number.isInteger(next.timeoutMinutes) || next.timeoutMinutes < 1 || next.timeoutMinutes > 40320) throw new Error("El timeout debe estar entre 1 y 40320 minutos.");
   if (next.embedColor && !/^#?[0-9a-fA-F]{6}$/.test(next.embedColor)) throw new Error("El color del embed debe ser hexadecimal de seis caracteres.");
   for (const key of ["embedAuthorIcon","embedThumbnail","embedImage"]) {
     if (!next[key]) continue;
@@ -642,6 +645,7 @@ export async function updateWebHoneypotSettings(guildId, patch = {}) {
   config.security[id].trapNoticeDestinationId = next.noticeChannelId;
   config.security[id].trapAction = next.action;
   config.security[id].banDeleteDays = next.banDeleteDays;
+  config.security[id].trapTimeoutMinutes = next.timeoutMinutes;
   for (const key of ["embedTitle","embedDescription","embedColor","embedAuthor","embedAuthorIcon","embedThumbnail","embedImage","embedFooter"]) config.security[id]["trap" + key[0].toUpperCase() + key.slice(1)] = next[key];
   
   saveConfig();
@@ -3891,7 +3895,9 @@ async function publishHoneypotNotice(guild, settings) {
   const action = settings.trapAction || "ban";
   const warning = action === "ban"
     ? "Cualquier miembro sin permisos de moderación que escriba en el canal señuelo será baneado automáticamente."
-    : "Los mensajes de miembros sin permisos de moderación enviados al canal señuelo serán eliminados automáticamente.";
+    : action === "timeout"
+      ? "Cualquier miembro sin permisos de moderación que escriba en el canal señuelo recibirá una restricción temporal."
+      : "Los mensajes de miembros sin permisos de moderación enviados al canal señuelo serán eliminados automáticamente.";
   const rawColor = String(settings.trapEmbedColor || "E7A1A1").replace(/^#/, "");
   const color = /^[0-9a-f]{6}$/i.test(rawColor) ? Number.parseInt(rawColor, 16) : 0xE7A1A1;
   const embed = new EmbedBuilder().setColor(color)
@@ -4473,6 +4479,15 @@ async function handleSecurityMessage(message) {
         await refreshHoneypotNotice(message.guild, settings);
       }
       await sendConfiguredLog(message.guild, "🚨 Honeypot: " + message.author.tag + " (" + message.author.id + ") escribió en <#" + message.channel.id + ">. Mensaje eliminado: " + (deleted ? "sí" : "no") + ". Baneo: " + (banned ? "aplicado" : "fallido") + ". Total baneados: " + (Number(getGuildState(message.guild.id).honeypotBans) || 0) + ". Historial eliminado: " + deleteDays + " días.");
+    } else if (action === "timeout") {
+      const timeoutMinutes = Math.max(1, Math.min(40320, Number(settings.trapTimeoutMinutes) || 60));
+      const timedOut = authorMember
+        ? await authorMember.timeout(timeoutMinutes * 60_000, "Honeypot: mensaje enviado en el canal reservado").then(() => true).catch(error => {
+            console.error("[BIXIE] No pude aplicar el timeout del Honeypot:", error.message);
+            return false;
+          })
+        : false;
+      await sendConfiguredLog(message.guild, "🚨 Honeypot: " + message.author.tag + " (" + message.author.id + ") escribió en <#" + message.channel.id + ">. Mensaje eliminado: " + (deleted ? "sí" : "no") + ". Timeout: " + (timedOut ? "aplicado" : "fallido") + ". Duración: " + timeoutMinutes + " minutos.");
     } else {
       await sendConfiguredLog(message.guild, "🚨 Honeypot: " + message.author.tag + " (" + message.author.id + ") escribió en <#" + message.channel.id + ">. Mensaje eliminado: " + (deleted ? "sí" : "no") + ". Acción configurada: solo eliminar.");
     }
