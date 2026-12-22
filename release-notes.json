@@ -1135,5 +1135,9 @@
   "0.44.43": {
     "title": "CAPTCHA web reforzado y roles detectados automáticamente",
     "description": "• El CAPTCHA web presenta la secuencia como una imagen visual y mantiene la respuesta en el servidor, en lugar de enviarla como texto al navegador.\n• Cada intento usa un identificador propio y se limita la cantidad de desafíos activos.\n• Los campos de roles del CAPTCHA detectan las opciones reales del servidor y respetan los permisos y la jerarquía del usuario y de Bixie.\n• Se agregan pruebas automáticas para el generador de desafíos y la imagen del CAPTCHA."
+  },
+  "0.44.44": {
+    "title": "CAPTCHA web completo y espera de seguridad validada",
+    "description": "• El modo web con espera ahora también exige resolver el CAPTCHA visual; la pausa ya no permite completar la verificación sin responder.\n• La secuencia visual se puede reconstruir durante la espera y el botón de comprobación se habilita cuando termina el tiempo.\n• Los desafíos fallidos generan una nueva imagen, un nuevo identificador y reinician la espera cuando corresponde."
   }
 }

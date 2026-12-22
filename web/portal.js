@@ -1900,26 +1900,18 @@ export function mountWebPortal(app, client) {
     const now = Date.now();
     const existing = webVerificationChallenges.get(key);
     if (existing && existing.expiresAt > now && existing.style === settings.challengeStyle) {
-      if (existing.style === "web_wait") {
-        return res.json({
-          ok: true,
-          style: existing.style,
-          readyAt: existing.readyAt,
-          expiresAt: existing.expiresAt,
-          waitSeconds: settings.webWaitSeconds,
-          attemptsLeft: existing.attemptsLeft
-        });
-      }
-      existing.readyAt = now + WEB_VERIFICATION_DISPLAY_MS;
+      if (existing.style === "web_sequence") existing.readyAt = now + WEB_VERIFICATION_DISPLAY_MS;
       return res.json({
         ok: true,
-        style: "web_sequence",
+        style: existing.style,
         challengeId: existing.challengeId,
         imageData: existing.imageData,
         sequenceLength: existing.sequence.length,
         choices: existing.choices,
+        readyAt: existing.readyAt,
         expiresAt: existing.expiresAt,
         displayMs: WEB_VERIFICATION_DISPLAY_MS,
+        waitSeconds: existing.style === "web_wait" ? settings.webWaitSeconds : 0,
         attemptsLeft: existing.attemptsLeft
       });
     }
@@ -1941,45 +1933,30 @@ export function mountWebPortal(app, client) {
     }
 
     const expiresAt = now + settings.expiresSeconds * 1000;
-    if (settings.challengeStyle === "web_wait") {
-      const challenge = {
-        guildId: guild.id,
-        userId: req.mollySession.user.id,
-        style: "web_wait",
-        readyAt: now + settings.webWaitSeconds * 1000,
-        expiresAt
-      };
-      webVerificationChallenges.set(key, challenge);
-      return res.json({
-        ok: true,
-        style: challenge.style,
-        readyAt: challenge.readyAt,
-        expiresAt: challenge.expiresAt,
-        waitSeconds: settings.webWaitSeconds
-      });
-    }
-
     const wordChallenge = createWebButtonWordChallenge();
+    const isWaitChallenge = settings.challengeStyle === "web_wait";
     const challenge = {
       guildId: guild.id,
       userId: req.mollySession.user.id,
-      style: "web_sequence",
+      style: settings.challengeStyle,
       challengeId: randomToken(),
       ...wordChallenge,
-      readyAt: now + WEB_VERIFICATION_DISPLAY_MS,
+      readyAt: now + (isWaitChallenge ? settings.webWaitSeconds * 1000 : WEB_VERIFICATION_DISPLAY_MS),
       expiresAt,
       attemptsLeft: settings.maxAttempts
     };
     webVerificationChallenges.set(key, challenge);
     return res.json({
       ok: true,
-      style: "web_sequence",
+      style: challenge.style,
       challengeId: challenge.challengeId,
       imageData: challenge.imageData,
       sequenceLength: challenge.sequence.length,
       choices: challenge.choices,
+      readyAt: challenge.readyAt,
       expiresAt,
       displayMs: WEB_VERIFICATION_DISPLAY_MS,
+      waitSeconds: isWaitChallenge ? settings.webWaitSeconds : 0,
       attemptsLeft: challenge.attemptsLeft
     });
   });
@@ -1998,7 +1975,7 @@ export function mountWebPortal(app, client) {
       webVerificationChallenges.delete(key);
       return res.status(409).json({ error: "El método de verificación cambió. Iniciá un desafío nuevo." });
     }
-    if (challenge.style === "web_sequence" &&
+    if (["web_sequence", "web_wait"].includes(challenge.style) &&
         (!challenge.challengeId || String(req.body?.challengeId || "") !== challenge.challengeId)) {
       return res.status(409).json({error:"Este desafío ya no es válido. Retomá la verificación para generar uno nuevo."});
     }
@@ -2011,17 +1988,16 @@ export function mountWebPortal(app, client) {
         error: formatVerificationMessage(verificationSettings, "verificationExpiredMessage", messageValues)
       });
     }
-    if (challenge.style === "web_wait" && now < challenge.readyAt) {
-      return res.status(425).json({ error: "Todavía falta completar la espera.", remainingMs: challenge.readyAt - now });
-    }
-    if (challenge.style === "web_sequence" && now < challenge.readyAt) {
+    if (["web_wait", "web_sequence"].includes(challenge.style) && now < challenge.readyAt) {
       return res.status(425).json({
-        error: "Espera a que la palabra desaparezca antes de comprobar la respuesta.",
+        error: challenge.style === "web_wait"
+          ? "Todavía falta completar la espera de seguridad."
+          : "Espera a que la imagen desaparezca antes de comprobar la respuesta.",
         remainingMs: challenge.readyAt - now
       });
     }
 
-    if (challenge.style === "web_sequence") {
+    if (["web_wait", "web_sequence"].includes(challenge.style)) {
       const answer = req.body?.sequence;
       const correct = Array.isArray(answer) &&
         answer.length === challenge.sequence.length &&
@@ -2043,7 +2019,9 @@ export function mountWebPortal(app, client) {
           ...challenge,
           ...nextWord,
           challengeId: randomToken(),
-          readyAt: Date.now() + displayMs,
+          readyAt: Date.now() + (challenge.style === "web_wait"
+            ? verificationSettings.webWaitSeconds * 1000
+            : displayMs),
           attemptsLeft
         };
         webVerificationChallenges.set(key, nextChallenge);
@@ -2058,6 +2036,9 @@ export function mountWebPortal(app, client) {
             imageData: nextChallenge.imageData,
             sequenceLength: nextChallenge.sequence.length,
             choices: nextChallenge.choices,
+            readyAt: nextChallenge.readyAt,
+            waitSeconds: nextChallenge.style === "web_wait" ? verificationSettings.webWaitSeconds : 0,
+            style: nextChallenge.style,
             displayMs
           }
         });
