@@ -43,12 +43,24 @@ function loadLocalStore() {
     return { guilds: {} };
   }
 }
-// Load the PostgreSQL snapshot before registering handlers. The local JSON file
-// remains a rollback copy and a development fallback.
-const store = isDatabaseReady()
+// The local snapshot is a startup fallback; initializeMultiServerStorage()
+// reloads Discord's authoritative document once the client is ready.
+let store = isDatabaseReady()
   ? (await getStoredJson("multi-server-community.json", null) ?? loadLocalStore())
   : loadLocalStore();
 store.guilds ||= {};
+
+export async function initializeMultiServerStorage() {
+  if (!isDatabaseReady()) return false;
+  const stored = await getStoredJson("multi-server-community.json", null);
+  if (stored && typeof stored === "object" && !Array.isArray(stored) && stored.guilds) {
+    store = stored;
+    store.guilds ||= {};
+  } else {
+    await setStoredJson("multi-server-community.json", store);
+  }
+  return true;
+}
 
 // =============================================================
 // 💾 DATABASE HELPERS
@@ -56,7 +68,7 @@ store.guilds ||= {};
 
 // Atomic writes prevent a partial JSON file if the process stops mid-save.
 async function saveStore() {
-  // PostgreSQL is authoritative when connected. Preserve an atomic local mirror.
+  // Discord is authoritative. Preserve an atomic local recovery copy.
   if (isDatabaseReady()) await setStoredJson("multi-server-community.json", store);
   const temporaryPath = DATA_PATH + ".tmp";
   try {
