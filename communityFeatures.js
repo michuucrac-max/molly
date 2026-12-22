@@ -6565,7 +6565,9 @@ export async function handleDashboardInteraction(interaction) {
     return true;
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_edit_message:") && !["welcome","goodbye","boost","welcome_dm"].includes(interaction.customId.split(":")[1])) {
-    const target=interaction.customId.split(":")[1];
+    const editParts=interaction.customId.split(":");
+    const target=editParts[1];
+    const verifierId=editParts[2]||"default";
     let fields=[],category="security";
     if(target==="activity_roles"){
       category="roles";const current=config.activityRoleRules?.[interaction.guild.id]?.[0]||{};
@@ -6579,7 +6581,8 @@ export async function handleDashboardInteraction(interaction) {
     }else if(target==="trap_days"){
       const current=config.security?.[interaction.guild.id]||{};fields=[{key:"days",label:"días",maxLength:1,prompt:"Escribe los días de historial al banear (0 a 7). Actual: "+(current.banDeleteDays??0)}];
     }else if(target==="verification_duration"){
-      fields=[{key:"minutes",label:"duración",maxLength:5,prompt:"Escribe la duración del rol temporal en minutos (1 a 43200)."}];
+      const current=getWebVerificationSettings(interaction.guild.id,verifierId);
+      fields=[{key:"minutes",label:"duración",maxLength:5,prompt:"Escribe la duración del rol temporal en minutos (1 a 43200). Actual: "+current.temporaryMinutes}];
     }else if(target==="captcha_settings"){
       const current=config.verification?.[interaction.guild.id]||{};
       fields=[{key:"seconds",label:"vigencia",maxLength:4,prompt:"Escribe la vigencia del CAPTCHA en segundos (60 a 1800). Actual: "+(current.expiresSeconds||300)},{key:"attempts",label:"intentos",maxLength:2,prompt:"Escribe los intentos permitidos (1 a 10). Actual: "+(current.maxAttempts||5)},{key:"webWait",label:"espera web",maxLength:2,prompt:"Escribe la espera web en segundos (5 a 60). Actual: "+(current.webWaitSeconds||10)}];
@@ -6612,7 +6615,7 @@ export async function handleDashboardInteraction(interaction) {
     if(target==="multiplier"){const value=Number(values.value),minutes=Number(values.minutes);if(!Number.isInteger(value)||value<1||value>10||!Number.isInteger(minutes)||minutes<1||minutes>10080){await interaction.followUp({content:"El multiplicador debe ser 1–10 y la duración 1–10080 minutos.",ephemeral:true}).catch(()=>{});return true;}config.xpSettings||={};config.xpSettings[guildId]={multiplier:value,multiplierExpiresAt:Date.now()+minutes*60000};}
     else if(target==="thoughts"){const interval=Number(values.interval),enabled=values.enabled.trim().toLowerCase();if(!Number.isInteger(interval)||interval<30||interval>10080||!["true","false"].includes(enabled)){await interaction.followUp({content:"El intervalo debe ser 30–10080 y el estado true o false.",ephemeral:true}).catch(()=>{});return true;}config.thoughts||={};config.thoughts[guildId]||={channelId:null,lastSentAt:0};Object.assign(config.thoughts[guildId],{intervalMinutes:interval,enabled:enabled==="true"});}
     else if(target==="trap_days"){const days=Number(values.days);if(!Number.isInteger(days)||days<0||days>7){await interaction.followUp({content:"Los días deben estar entre 0 y 7.",ephemeral:true}).catch(()=>{});return true;}guildSettings("security",guildId).banDeleteDays=days;}
-    else if(target==="verification_duration"){const minutes=Number(values.minutes);if(!Number.isInteger(minutes)||minutes<1||minutes>43200){await interaction.followUp({content:"La duración debe estar entre 1 y 43200 minutos.",ephemeral:true}).catch(()=>{});return true;}config.verification||={};config.verification[guildId]||={enabled:false};config.verification[guildId].temporaryMinutes=minutes;}
+    else if(target==="verification_duration"){const minutes=Number(values.minutes);if(!Number.isInteger(minutes)||minutes<1||minutes>43200){await interaction.followUp({content:"La duración debe estar entre 1 y 43200 minutos.",ephemeral:true}).catch(()=>{});return true;}await updateWebVerificationSettings(guildId,{temporaryMinutes:minutes},verifierId);}
     else if(target==="captcha_settings"){const seconds=Number(values.seconds),attempts=Number(values.attempts),webWait=Number(values.webWait);if(!Number.isInteger(seconds)||seconds<60||seconds>1800||!Number.isInteger(attempts)||attempts<1||attempts>10||!Number.isInteger(webWait)||webWait<5||webWait>60){await interaction.followUp({content:"La vigencia debe ser de 60 a 1800 segundos, los intentos de 1 a 10 y la espera web de 5 a 60 segundos.",ephemeral:true}).catch(()=>{});return true;}config.verification||={};config.verification[guildId]||={enabled:false};Object.assign(config.verification[guildId],{expiresSeconds:seconds,maxAttempts:attempts,webWaitSeconds:webWait});}
     else if(target==="captcha_messages"){
       const color=String(values.panelColor||"").trim().replace(/^#/,"");
@@ -6630,7 +6633,7 @@ export async function handleDashboardInteraction(interaction) {
       assign("verificationSystemErrorMessage",values.systemErrorMessage);
     }
     else if(target==="rankup"){config.rankup||={};config.rankup[guildId]||={};Object.assign(config.rankup[guildId],{message:values.message.trim().slice(0,1800),embedTitle:values.title.trim().slice(0,256),embedDescription:values.description.trim().slice(0,4096)});}
-    saveConfig();const returnTarget=target==="captcha_messages"?"captcha_settings":target;await interaction.editReply({embeds:[dashboardEmbed(category,guildId)],components:dashboardRows(guildId,category,returnTarget)}).catch(()=>{});await interaction.followUp({content:"Configuración guardada correctamente.",ephemeral:true}).catch(()=>{});return true;
+    saveConfig();const returnTarget=target==="captcha_messages"?"captcha_settings":target==="verification_duration"?"captcha:"+verifierId+":verification_duration":target;await interaction.editReply({embeds:[dashboardEmbed(category,guildId)],components:dashboardRows(guildId,category,returnTarget)}).catch(()=>{});await interaction.followUp({content:"Configuración guardada correctamente.",ephemeral:true}).catch(()=>{});return true;
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_event_private:")) {
     const event = interaction.customId.split(":")[1];
@@ -7378,7 +7381,9 @@ export async function handleDashboardInteraction(interaction) {
     return true;
   }
   if (typeof interaction.customId === "string" && interaction.customId.startsWith("molly_dash_toggle:")) {
-    const feature = interaction.customId.split(":")[1];
+    const toggleParts=interaction.customId.split(":");
+    const feature = toggleParts[1];
+    const verifierId=toggleParts[2]||"default";
     if (feature === "revival") config.chatRevival.enabled = !config.chatRevival.enabled;
     if (feature === "bump") config.bump.enabled = !config.bump.enabled;
     if (feature === "rankup") {
@@ -7432,29 +7437,26 @@ export async function handleDashboardInteraction(interaction) {
       return true;
     }
     if (feature === "verification") {
-      const settings = config.verification?.[interaction.guild.id] || {};
-      const missing = [];
-      const channel = settings.channelId ? await interaction.guild.channels.fetch(String(settings.channelId)).catch(() => null) : null;
-      const role = settings.roleId ? await interaction.guild.roles.fetch(String(settings.roleId)).catch(() => null) : null;
-      if (!channel || channel.type !== ChannelType.GuildText || channel.guildId !== interaction.guild.id) missing.push("canal de verificación (elige un canal de texto en Seguridad → CAPTCHA y verificación → Canal de verificación)");
-      if (!role || role.managed || role.id === interaction.guild.id) missing.push("rol de verificado (elige un rol válido en Seguridad → CAPTCHA y verificación → Rol de verificado)");
-      const bot = interaction.guild.members.me;
-      if (role && bot && role.position >= bot.roles.highest.position) missing.push("jerarquía: el rol de Bixie debe estar por encima del rol de verificado");
-      if (missing.length) {
-        await interaction.reply({
-          content: "No se puede activar todavía. Revisa lo siguiente:\n• " + missing.join("\n• ") + "\n\nLos ajustes guardados se conservan; no necesitas volver a configurarlos si ya aparecen seleccionados.",
-          ephemeral: true
-        });
+      const settings=getWebVerificationSettings(interaction.guild.id,verifierId);
+      const missing=[];
+      const channel=settings.channelId?await interaction.guild.channels.fetch(String(settings.channelId)).catch(()=>null):null;
+      const rewardRoles=(settings.rewardRoles||[]).map(item=>item.roleId).filter(Boolean);
+      const primaryRole=rewardRoles[0]||settings.roleId;
+      const role=primaryRole?await interaction.guild.roles.fetch(String(primaryRole)).catch(()=>null):null;
+      if(!channel||channel.type!==ChannelType.GuildText||channel.guildId!==interaction.guild.id)missing.push("canal de verificación");
+      if(!role||role.managed||role.id===interaction.guild.id)missing.push("al menos un rol de recompensa válido");
+      const bot=interaction.guild.members.me||await interaction.guild.members.fetchMe().catch(()=>null);
+      if(role&&bot&&role.position>=bot.roles.highest.position)missing.push("jerarquía: el rol de Bixie debe estar por encima del rol de recompensa");
+      if(missing.length){
+        await interaction.reply({content:"No se puede activar todavía. Revisa: "+missing.join("; ")+". Los demás verificadores no se modificaron.",ephemeral:true});
         return true;
       }
-      settings.enabled = !settings.enabled;
-      config.verification ||= {};
-      config.verification[interaction.guild.id] = settings;
+      await updateWebVerificationSettings(interaction.guild.id,{enabled:!settings.enabled},verifierId);
     }
     saveConfig();
     if (feature === "verification") await flushCommunityStorage();
     const activeCategory = feature === "verification" ? "security" : feature === "bump" ? "server" : feature === "rankup" ? "xp" : "general";
-    const target = feature === "verification" ? "verification_channel" : feature === "bump" ? "bump" : feature === "rankup" ? "rankup" : "welcome";
+    const target = feature === "verification" ? "captcha:"+verifierId+":verification_channel" : feature === "bump" ? "bump" : feature === "rankup" ? "rankup" : "welcome";
     await interaction.update({ embeds: [dashboardEmbed(activeCategory, interaction.guild.id)], components: dashboardRows(interaction.guild.id, activeCategory, target) });
     return true;
   }
