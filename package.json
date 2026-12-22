@@ -15,7 +15,8 @@
     "check:interactions": "node scripts/validate-interaction-gifs.mjs",
     "storage:export": "node scripts/prepare-discord-storage-export.js",
     "storage:validate": "node scripts/validate-discord-storage-export.js",
-    "storage:reconcile": "node scripts/reconcile-discord-storage-snapshots.js"
+    "storage:reconcile": "node scripts/reconcile-discord-storage-snapshots.js",
+    "storage:consolidate": "node scripts/prepare-reconciled-discord-storage.js"
   },
   "author": "nachi",
   "license": "MIT",
