@@ -2,6 +2,7 @@ import "dotenv/config";
 import pg from "pg";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { createHash } from "node:crypto";
 
 const { Pool } = pg;
 const connectionString = process.env.DATABASE_URL;
@@ -12,7 +13,7 @@ if (!connectionString) {
 }
 
 const root = process.cwd();
-const excludedRootFiles = new Set(["package.json", "package-lock.json", "developers.json", "release-notes.json"]);
+const excludedRootFiles = new Set(["package.json", "package-lock.json", "developers.json"]);
 const storageKeyAliases = new Map([
   [".molly-data/command-usage.json", "molly-command-usage-v1"],
   ["command-usage.json", "molly-command-usage-v1"]
@@ -24,6 +25,28 @@ const collectionFields = [
   "autoReactionSettings", "rankRewards", "guildEvents", "guildLanguages",
   "security", "xpSettings", "giveaways", "channelIds", "activityRoleRules"
 ];
+
+function canonicalJson(value) {
+  if (Array.isArray(value)) return "[" + value.map(canonicalJson).join(",") + "]";
+  if (value && typeof value === "object") {
+    return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + canonicalJson(value[key])).join(",") + "}";
+  }
+  return JSON.stringify(value);
+}
+
+function sha256(value) {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+function collectionCountsFor(value) {
+  const counts = {};
+  if (!value || typeof value !== "object" || Array.isArray(value)) return counts;
+  for (const field of collectionFields) {
+    const collection = value[field];
+    if (collection && typeof collection === "object") counts[field] = String(Object.keys(collection).length);
+  }
+  return counts;
+}
 
 function quoteIdentifier(value) {
   return '"' + String(value).replaceAll('"', '""') + '"';
@@ -105,7 +128,7 @@ try {
       "ELSE NULL END AS " + quoteIdentifier(field + "_count")
     ).join(", ");
     const storeSql = [
-      "SELECT store_key,",
+      "SELECT store_key, value,",
       "jsonb_typeof(value) AS value_type,",
       "pg_column_size(value)::text AS jsonb_bytes,",
       "CASE WHEN jsonb_typeof(value) = 'object'",
@@ -129,6 +152,7 @@ try {
         jsonbBytes: row.jsonb_bytes,
         topLevelKeys: row.top_level_keys || [],
         collectionCounts,
+        contentHash: sha256(canonicalJson(row.value)),
         updatedAt: row.updated_at ? new Date(row.updated_at).toISOString() : null
       };
     });
@@ -138,6 +162,73 @@ try {
     ...await scanJsonFiles(root, "", false),
     ...await scanJsonFiles(path.join(root, ".molly-data"), ".molly-data", true)
   ].sort((a, b) => a.path.localeCompare(b.path));
+
+  const primaryFiles = localFiles.filter(file => !/[.](?:bak|tmp)$/i.test(file.path));
+  const backupFiles = localFiles.filter(file => /[.]bak$/i.test(file.path));
+  const databaseByKey = new Map();
+  for (const document of documents) databaseByKey.set(document.key, document);
+
+  const localComparisons = [];
+  for (const file of primaryFiles) {
+    const normalized = path.basename(file.path).replace(/[.]json$/i, ".json");
+    const dbKey = storageKeyAliases.get(file.path) || storageKeyAliases.get(normalized) || normalized;
+    const dbDocument = databaseByKey.get(dbKey) || databaseByKey.get(normalized);
+    let localValue = null;
+    let parseError = null;
+    try {
+      localValue = JSON.parse(await fs.readFile(path.resolve(root, file.path), "utf8"));
+    } catch (error) {
+      parseError = error.message;
+    }
+    const localHash = parseError ? null : sha256(canonicalJson(localValue));
+    localComparisons.push({
+      path: file.path,
+      databaseKey: dbDocument?.key || null,
+      status: parseError ? "invalid_json" : !dbDocument ? "no_database_document" : localHash === dbDocument.contentHash ? "exact_match" : "different_content",
+      localBytes: file.bytes,
+      localContentHash: localHash,
+      databaseContentHash: dbDocument?.contentHash || null,
+      localCollectionCounts: parseError ? null : collectionCountsFor(localValue),
+      databaseCollectionCounts: dbDocument?.collectionCounts || null,
+      localTopLevelKeys: !parseError && localValue && typeof localValue === "object" && !Array.isArray(localValue) ? Object.keys(localValue).sort().slice(0, 80) : []
+    });
+  }
+
+  const backupComparisons = [];
+  for (const file of backupFiles) {
+    const basePath = file.path.replace(/[.]bak$/i, "");
+    const normalized = path.basename(basePath).replace(/[.]json$/i, ".json");
+    const dbKey = storageKeyAliases.get(basePath) || storageKeyAliases.get(normalized) || normalized;
+    const dbDocument = databaseByKey.get(dbKey) || databaseByKey.get(normalized);
+    if (!dbDocument) {
+      backupComparisons.push({ path: file.path, databaseKey: null, status: "no_database_document" });
+      continue;
+    }
+    try {
+      const backupValue = JSON.parse(await fs.readFile(path.resolve(root, file.path), "utf8"));
+      const backupHash = sha256(canonicalJson(backupValue));
+      backupComparisons.push({
+        path: file.path,
+        databaseKey: dbDocument.key,
+        status: backupHash === dbDocument.contentHash ? "exact_match" : "different_content",
+        backupCollectionCounts: collectionCountsFor(backupValue),
+        databaseCollectionCounts: dbDocument.collectionCounts
+      });
+    } catch {
+      backupComparisons.push({ path: file.path, databaseKey: dbDocument.key, status: "invalid_json" });
+    }
+  }
+
+  const primaryMappedKeys = new Set(localComparisons.map(item => item.databaseKey).filter(Boolean));
+  const comparisonSummary = {
+    exactMatches: localComparisons.filter(item => item.status === "exact_match").length,
+    differentContent: localComparisons.filter(item => item.status === "different_content").length,
+    invalidJson: localComparisons.filter(item => item.status === "invalid_json").length,
+    localOnly: localComparisons.filter(item => item.status === "no_database_document").length,
+    databaseOnly: documents.filter(item => !primaryMappedKeys.has(item.key)).length,
+    backupExactMatches: backupComparisons.filter(item => item.status === "exact_match").length,
+    backupDifferentContent: backupComparisons.filter(item => item.status === "different_content").length
+  };
 
   const databaseKeys = new Set(documents.map(item => item.key));
   const localNames = new Set(localFiles.map(item => {
@@ -150,6 +241,8 @@ try {
     tables,
     jsonDocuments: documents,
     localJsonFiles: localFiles,
+    localJsonComparisons: localComparisons,
+    localBackupComparisons: backupComparisons,
     reconciliationHints: {
       databaseDocumentCount: documents.length,
       localJsonFileCount: localFiles.length,
@@ -158,12 +251,13 @@ try {
         const mappedKey = storageKeyAliases.get(file.path) || storageKeyAliases.get(normalized) || normalized;
         return !databaseKeys.has(mappedKey) && !databaseKeys.has(normalized) && !databaseKeys.has(normalized.replace(/[.]json$/i, ""));
       }).map(file => file.path),
-      databaseKeysWithoutSameNamedLocalFile: documents.filter(doc => !localNames.has(doc.key)).map(doc => doc.key)
+      databaseKeysWithoutSameNamedLocalFile: documents.filter(doc => !localNames.has(doc.key)).map(doc => doc.key),
+      semanticComparisonSummary: comparisonSummary
     },
     privacy: {
       dataValuesIncluded: false,
       connectionStringIncluded: false,
-      note: "Este informe contiene solo nombres de tablas/campos, cantidades, tamaños y fechas; no incluye valores de registros."
+      note: "El informe compara el contenido mediante huellas SHA-256 y conteos estructurales, sin imprimir valores privados ni claves de usuario."
     }
   };
 
