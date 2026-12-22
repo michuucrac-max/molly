@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { verifyTurnstileToken } from "../verificationTurnstile.js";
 import { createWebButtonWordChallenge } from "../verificationCaptcha.js";
+import { getVerificationChallengeKey } from "../verificationScope.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { getProfile } from "../logic.js";
@@ -54,7 +55,7 @@ const webVerificationCleanupTimer = setInterval(() => {
   for (const [key, challenge] of webVerificationChallenges) {
     if (challenge.expiresAt <= now) {
       webVerificationChallenges.delete(key);
-      if (challenge.guildId && challenge.userId) setVerificationCooldown(challenge.guildId, challenge.userId, 15_000);
+      if (challenge.guildId && challenge.userId) setVerificationCooldown(challenge.guildId, challenge.userId, 15_000, challenge.verifierId || "default");
     }
   }
 }, 60_000);
@@ -1845,7 +1846,13 @@ export function mountWebPortal(app, client) {
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
     if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
     try{
-      const settings=getWebVerificationSettings(guild.id,req.params.verifierId);
+      const verifierId=String(req.params.verifierId||"");
+      for(const [challengeKey,challenge] of webVerificationChallenges){
+        if(String(challenge.guildId)===String(guild.id)&&String(challenge.verifierId||"default")===verifierId){
+          webVerificationChallenges.delete(challengeKey);
+        }
+      }
+      const settings=getWebVerificationSettings(guild.id,verifierId);
       if(settings.panelMessageId&&settings.panelChannelId){
         const panelChannel=await guild.channels.fetch(settings.panelChannelId).catch(()=>null);
         const panelMessage=panelChannel?.isTextBased()?await panelChannel.messages.fetch(settings.panelMessageId).catch(()=>null):null;
@@ -1982,14 +1989,14 @@ export function mountWebPortal(app, client) {
     if(settings.challengeStyle==="web_turnstile"&&!isTurnstileConfigured())return res.status(503).json({error:"La verificación web segura no está configurada todavía."});
     if (!settings.roleId) return res.status(409).json({ error: "El servidor todavía no configuró el rol de verificado." });
     const member = await guild.members.fetch(req.mollySession.user.id).catch(() => null);
-    const key = guild.id + ":" + req.mollySession.user.id;
+    const key = getVerificationChallengeKey(guild.id, req.mollySession.user.id, verifierId);
     let activeChallenge = webVerificationChallenges.get(key) || null;
     if (activeChallenge && activeChallenge.expiresAt <= Date.now()) {
       webVerificationChallenges.delete(key);
-      setVerificationCooldown(guild.id, req.mollySession.user.id, 15_000);
+      setVerificationCooldown(guild.id, req.mollySession.user.id, 15_000, verifierId);
       activeChallenge = null;
     }
-    const cooldownRemaining = getVerificationCooldownRemaining(guild.id, req.mollySession.user.id);
+    const cooldownRemaining = getVerificationCooldownRemaining(guild.id, req.mollySession.user.id, verifierId);
     res.setHeader("Cache-Control", "no-store, private");
     return res.json({
       ok: true,
@@ -2022,7 +2029,7 @@ export function mountWebPortal(app, client) {
       return res.status(409).json({error:"already_verified"});
     }
 
-    const key = guild.id + ":" + req.mollySession.user.id;
+    const key = getVerificationChallengeKey(guild.id, req.mollySession.user.id, verifierId);
     const now = Date.now();
     const existing = webVerificationChallenges.get(key);
     if (existing && existing.expiresAt > now && existing.style === settings.challengeStyle && String(existing.verifierId||"default")===verifierId) {
@@ -2044,7 +2051,7 @@ export function mountWebPortal(app, client) {
     }
     if (existing) webVerificationChallenges.delete(key);
 
-    const cooldownRemaining = getVerificationCooldownRemaining(guild.id, req.mollySession.user.id);
+    const cooldownRemaining = getVerificationCooldownRemaining(guild.id, req.mollySession.user.id, verifierId);
     if (cooldownRemaining > 0) {
       return res.status(429).json({
         error: "Espera " + Math.ceil(cooldownRemaining / 1000) + " segundos antes de iniciar otro desafío.",
@@ -2094,10 +2101,12 @@ export function mountWebPortal(app, client) {
     if (!requireCsrf(req,res,req.mollySession)) return;
     const guild = await authorizeGuildMember(client, req.mollySession, req.params.guildId);
     if (!guild) return res.status(403).json({ error: "Necesitás ser miembro de este servidor y Bixie debe estar instalada." });
-    const key = guild.id + ":" + req.mollySession.user.id;
+    const verifierId=String(req.body?.verifierId||"default");
+    const key = getVerificationChallengeKey(guild.id, req.mollySession.user.id, verifierId);
     const challenge = webVerificationChallenges.get(key);
-    if (!challenge || challenge.guildId !== guild.id || challenge.userId !== req.mollySession.user.id) {
-      return res.status(409).json({ error: "No hay un desafío activo. Iniciá la verificación nuevamente." });
+    if (!challenge || challenge.guildId !== guild.id || challenge.userId !== req.mollySession.user.id ||
+        String(challenge.verifierId||"default")!==verifierId) {
+      return res.status(409).json({ error: "No hay un desafío activo para este verificador. Iniciá la verificación nuevamente." });
     }
 
     const verificationSettings=getWebVerificationSettings(guild.id,challenge.verifierId||"default");
@@ -2114,7 +2123,7 @@ export function mountWebPortal(app, client) {
     const now = Date.now();
     if (now >= challenge.expiresAt) {
       webVerificationChallenges.delete(key);
-      setVerificationCooldown(guild.id, req.mollySession.user.id, 15_000);
+      setVerificationCooldown(guild.id, req.mollySession.user.id, 15_000, challenge.verifierId || "default");
       return res.status(410).json({
         error: formatVerificationMessage(verificationSettings, "verificationExpiredMessage", messageValues)
       });
@@ -2145,7 +2154,7 @@ export function mountWebPortal(app, client) {
           challenge.attemptsLeft=Math.max(0,Number(challenge.attemptsLeft)-1);
           if(challenge.attemptsLeft<=0){
             webVerificationChallenges.delete(key);
-            setVerificationCooldown(guild.id, req.mollySession.user.id, 60_000);
+            setVerificationCooldown(guild.id, req.mollySession.user.id, 60_000, challenge.verifierId || "default");
           }
         }
         return res.status(Number(error.status)||502).json({
@@ -2162,7 +2171,7 @@ export function mountWebPortal(app, client) {
         const attemptsLeft = Math.max(0, challenge.attemptsLeft - 1);
         if (attemptsLeft <= 0) {
           webVerificationChallenges.delete(key);
-          setVerificationCooldown(guild.id, req.mollySession.user.id, 60_000);
+          setVerificationCooldown(guild.id, req.mollySession.user.id, 60_000, challenge.verifierId || "default");
           return res.status(400).json({
             error: formatVerificationMessage(verificationSettings, "verificationAttemptsExhaustedMessage", messageValues),
             attemptsLeft
@@ -2202,7 +2211,7 @@ export function mountWebPortal(app, client) {
     }
 
     webVerificationChallenges.delete(key);
-    clearVerificationCooldown(guild.id, req.mollySession.user.id);
+    clearVerificationCooldown(guild.id, req.mollySession.user.id, challenge.verifierId || "default");
     try {
       const result=await completeWebVerification(client,guild.id,req.mollySession.user.id,challenge.verifierId||"default");
       return res.json({
@@ -2211,7 +2220,7 @@ export function mountWebPortal(app, client) {
         message: result.successMessage || formatVerificationMessage(verificationSettings, "verificationSuccessMessage", messageValues)
       });
     } catch (error) {
-      setVerificationCooldown(guild.id, req.mollySession.user.id, 3000);
+      setVerificationCooldown(guild.id, req.mollySession.user.id, 3000, challenge.verifierId || "default");
       console.error("[BIXIE][WEB_VERIFICATION]", {
         guildId: guild.id,
         userId: req.mollySession.user.id,
