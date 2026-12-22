@@ -99,6 +99,7 @@ setCommunityXpConfig(config);
 config.rankRewards ||= {};
 config.giveaways ||= {};
 const verificationChallenges = new Map();
+const verificationChallengeInFlight = new Set();
 const pendingAutoReactionSetup = new Map();
 const roleTransitionInFlight = new Set();
 const inviteGuildTaskQueues = new Map();
@@ -662,8 +663,46 @@ function getGuildState(guildId) {
   guildState.inviteUseCounts ||= {};
   guildState.roleTransitions ||= {};
   guildState.verificationCompletions ||= {};
+  guildState.verificationCooldowns ||= {};
   guildState.inviteTrackingInitialized = guildState.inviteTrackingInitialized === true;
   return guildState;
+}
+export function getVerificationCooldownRemaining(guildId,userId){
+  const guildState=getGuildState(String(guildId));
+  const key=String(userId);
+  const expiresAt=Number(guildState.verificationCooldowns?.[key])||0;
+  if(!expiresAt)return 0;
+  const remaining=expiresAt-Date.now();
+  if(remaining<=0){
+    delete guildState.verificationCooldowns[key];
+    saveState();
+    return 0;
+  }
+  return remaining;
+}
+export function setVerificationCooldown(guildId,userId,durationMs=60_000){
+  const guildState=getGuildState(String(guildId));
+  guildState.verificationCooldowns||={};
+  const now=Date.now();
+  for(const [key,value] of Object.entries(guildState.verificationCooldowns)){
+    if(Number(value)<=now)delete guildState.verificationCooldowns[key];
+  }
+  const expiresAt=now+Math.max(1000,Math.min(30*60_000,Number(durationMs)||60_000));
+  guildState.verificationCooldowns[String(userId)]=expiresAt;
+  const entries=Object.entries(guildState.verificationCooldowns);
+  if(entries.length>5000){
+    entries.sort((a,b)=>Number(a[1])-Number(b[1]));
+    for(const [key] of entries.slice(0,entries.length-5000))delete guildState.verificationCooldowns[key];
+  }
+  saveState();
+  return expiresAt;
+}
+export function clearVerificationCooldown(guildId,userId){
+  const guildState=getGuildState(String(guildId));
+  if(!guildState.verificationCooldowns?.[String(userId)])return false;
+  delete guildState.verificationCooldowns[String(userId)];
+  saveState();
+  return true;
 }
 function isVerifierCompleted(guildId,userId,verifierId="default"){
   const guildState=getGuildState(String(guildId));
@@ -4801,6 +4840,7 @@ async function handleVerificationMessage(message) {
   await message.delete().catch(() => {});
   if (Date.now() > challenge.expiresAt) {
     verificationChallenges.delete(challengeKey);
+    setVerificationCooldown(message.guild.id,message.author.id,15_000);
     await deleteVerificationPrompt(message.client, challenge);
     await sendTemporaryVerificationNotice(message.channel, { content: formatVerificationMessage(settings, "verificationExpiredMessage", { mention: "<@" + message.author.id + ">", username: message.author.username, server: message.guild.name }), allowedMentions: { users: [message.author.id] } });
     return;
@@ -4810,6 +4850,7 @@ async function handleVerificationMessage(message) {
     challenge.attemptsLeft -= 1;
     if (challenge.attemptsLeft <= 0) {
       verificationChallenges.delete(challengeKey);
+      setVerificationCooldown(message.guild.id,message.author.id,60_000);
       await deleteVerificationPrompt(message.client, challenge);
       await sendTemporaryVerificationNotice(message.channel, { content: formatVerificationMessage(settings, "verificationAttemptsExhaustedMessage", { mention: "<@" + message.author.id + ">", username: message.author.username, attempts: 0, server: message.guild.name }), allowedMentions: { users: [message.author.id] } });
     } else {
@@ -4972,6 +5013,12 @@ export async function handleVerificationInteraction(interaction) {
     const [, nonce, choiceRaw] = interaction.customId.split(":");
     const guild = interaction.guild;
     const challengeKey = guild?.id + ":" + interaction.user.id;
+    if(verificationChallengeInFlight.has(challengeKey)){
+      await interaction.reply({content:"Tu respuesta anterior todavía se está procesando. Espera un instante.",ephemeral:true});
+      return true;
+    }
+    verificationChallengeInFlight.add(challengeKey);
+    try {
     const challenge=verificationChallenges.get(challengeKey);
     const choice=Number(choiceRaw);
     const settings=guild&&challenge?getWebVerificationSettings(guild.id,challenge.verifierId||"default"):null;
@@ -5009,6 +5056,7 @@ export async function handleVerificationInteraction(interaction) {
     if (result.status === "wrong" || result.status === "exhausted") {
       if (result.status === "exhausted") {
         verificationChallenges.delete(challengeKey);
+        setVerificationCooldown(guild.id,interaction.user.id,60_000);
         await interaction.update({
           content: formatVerificationMessage(settings, "verificationAttemptsExhaustedMessage", {
             mention: "<@" + interaction.user.id + ">",
@@ -5071,6 +5119,9 @@ export async function handleVerificationInteraction(interaction) {
       }).catch(() => {});
     }
     return true;
+    } finally {
+      verificationChallengeInFlight.delete(challengeKey);
+    }
   }
 
   if(!interaction.isButton())return false;
@@ -5093,6 +5144,11 @@ export async function handleVerificationInteraction(interaction) {
   const existing = verificationChallenges.get(challengeKey);
   if (existing && Date.now() < existing.expiresAt) {
     await interaction.reply({ content: existing.challengeStyle === "buttons" ? "Ya tienes un CAPTCHA de palabra abierto. Continúa en la interacción privada que ya se mostró." : "Ya tenés una verificación pendiente. Revisá tus mensajes privados y escribí la respuesta en este canal.", ephemeral: true });
+    return true;
+  }
+  const cooldownRemaining=getVerificationCooldownRemaining(guild.id,member.id);
+  if(cooldownRemaining>0){
+    await interaction.reply({content:"Espera "+Math.ceil(cooldownRemaining/1000)+" segundos antes de iniciar otro CAPTCHA.",ephemeral:true});
     return true;
   }
   const challengeStyle = ["math", "buttons"].includes(settings.challengeStyle) ? settings.challengeStyle : "code";
@@ -5131,6 +5187,7 @@ export async function handleVerificationInteraction(interaction) {
       const current = verificationChallenges.get(challengeKey);
       if (current?.nonce === nonce && Date.now() >= current.expiresAt) {
         verificationChallenges.delete(challengeKey);
+        setVerificationCooldown(guild.id,interaction.user.id,15_000);
         promptMessage?.edit({
           content: formatVerificationMessage(settings, "verificationExpiredMessage", {
             mention: "<@" + interaction.user.id + ">",
@@ -5178,6 +5235,7 @@ export async function handleVerificationInteraction(interaction) {
     const current = verificationChallenges.get(challengeKey);
     if (current?.dmMessageId === dmPrompt.id && Date.now() >= current.expiresAt) {
       verificationChallenges.delete(challengeKey);
+      setVerificationCooldown(guild.id,interaction.user.id,15_000);
       await deleteVerificationPrompt(interaction.client, current);
     }
   }, expiresSeconds * 1000 + 1000).unref?.();

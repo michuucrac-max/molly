@@ -13,7 +13,7 @@ import { decodeBotProfileImageData, getGuildBotProfile, updateGuildBotProfile, r
 import { getCommandUsageSummary } from "../commandStats.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "../database.js";
-import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, getWebVerificationProfiles, createWebVerificationProfile, deleteWebVerificationProfile, publishWebVerificationPanel, completeWebVerification, isWebVerificationCompleted, recordWebVerificationCompletion, formatVerificationMessage, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "../communityFeatures.js";
+import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, getWebVerificationProfiles, createWebVerificationProfile, deleteWebVerificationProfile, publishWebVerificationPanel, completeWebVerification, isWebVerificationCompleted, recordWebVerificationCompletion, getVerificationCooldownRemaining, setVerificationCooldown, clearVerificationCooldown, formatVerificationMessage, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "../communityFeatures.js";
 import { getSavedEmbeds, saveEmbedTemplate } from "../embedStorage.js";
 import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "../ticketFeatures.js";
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "../automodFeatures.js";
@@ -46,17 +46,16 @@ let directoryWrite = Promise.resolve();
 let portalClient = null;
 const publicFormRate = new Map();
 const webVerificationChallenges = new Map();
-const webVerificationCooldowns = new Map();
 const WEB_VERIFICATION_DISPLAY_MS = 5000;
 const MAX_ACTIVE_WEB_VERIFICATION_CHALLENGES = 4000;
 const WEB_VERIFICATION_FAILURE_COOLDOWN_MS = 15_000;
 const webVerificationCleanupTimer = setInterval(() => {
   const now = Date.now();
   for (const [key, challenge] of webVerificationChallenges) {
-    if (challenge.expiresAt <= now) webVerificationChallenges.delete(key);
-  }
-  for (const [key, cooldownUntil] of webVerificationCooldowns) {
-    if (cooldownUntil <= now) webVerificationCooldowns.delete(key);
+    if (challenge.expiresAt <= now) {
+      webVerificationChallenges.delete(key);
+      if (challenge.guildId && challenge.userId) setVerificationCooldown(challenge.guildId, challenge.userId, 15_000);
+    }
   }
 }, 60_000);
 webVerificationCleanupTimer.unref?.();
@@ -1959,9 +1958,10 @@ export function mountWebPortal(app, client) {
     let activeChallenge = webVerificationChallenges.get(key) || null;
     if (activeChallenge && activeChallenge.expiresAt <= Date.now()) {
       webVerificationChallenges.delete(key);
+      setVerificationCooldown(guild.id, req.mollySession.user.id, 15_000);
       activeChallenge = null;
     }
-    const cooldownUntil = webVerificationCooldowns.get(key) || 0;
+    const cooldownRemaining = getVerificationCooldownRemaining(guild.id, req.mollySession.user.id);
     res.setHeader("Cache-Control", "no-store, private");
     return res.json({
       ok: true,
@@ -1974,7 +1974,7 @@ export function mountWebPortal(app, client) {
       alreadyVerified:Boolean(isWebVerificationCompleted(guild.id,req.mollySession.user.id,verifierId)||(verifierId==="default"&&Boolean(member?.roles.cache.has(settings.roleId)))),
       challengeActive:Boolean(activeChallenge&&activeChallenge.style===settings.challengeStyle&&String(activeChallenge.verifierId||"default")===verifierId),
       challengeExpiresAt: activeChallenge?.expiresAt || null,
-      retryAfterSeconds: Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000)),
+      retryAfterSeconds: Math.max(0, Math.ceil(cooldownRemaining / 1000)),
       csrfToken: req.mollySession.csrfToken
     });
   });
@@ -2016,11 +2016,11 @@ export function mountWebPortal(app, client) {
     }
     if (existing) webVerificationChallenges.delete(key);
 
-    const cooldownUntil = webVerificationCooldowns.get(key) || 0;
-    if (cooldownUntil > now) {
+    const cooldownRemaining = getVerificationCooldownRemaining(guild.id, req.mollySession.user.id);
+    if (cooldownRemaining > 0) {
       return res.status(429).json({
-        error: "Espera " + Math.ceil((cooldownUntil - now) / 1000) + " segundos antes de iniciar otro desafío.",
-        retryAfterSeconds: Math.ceil((cooldownUntil - now) / 1000)
+        error: "Espera " + Math.ceil(cooldownRemaining / 1000) + " segundos antes de iniciar otro desafío.",
+        retryAfterSeconds: Math.ceil(cooldownRemaining / 1000)
       });
     }
 
@@ -2086,6 +2086,7 @@ export function mountWebPortal(app, client) {
     const now = Date.now();
     if (now >= challenge.expiresAt) {
       webVerificationChallenges.delete(key);
+      setVerificationCooldown(guild.id, req.mollySession.user.id, 15_000);
       return res.status(410).json({
         error: formatVerificationMessage(verificationSettings, "verificationExpiredMessage", messageValues)
       });
@@ -2116,7 +2117,7 @@ export function mountWebPortal(app, client) {
           challenge.attemptsLeft=Math.max(0,Number(challenge.attemptsLeft)-1);
           if(challenge.attemptsLeft<=0){
             webVerificationChallenges.delete(key);
-            webVerificationCooldowns.set(key,Date.now()+WEB_VERIFICATION_FAILURE_COOLDOWN_MS);
+            setVerificationCooldown(guild.id, req.mollySession.user.id, 60_000);
           }
         }
         return res.status(Number(error.status)||502).json({
@@ -2133,7 +2134,7 @@ export function mountWebPortal(app, client) {
         const attemptsLeft = Math.max(0, challenge.attemptsLeft - 1);
         if (attemptsLeft <= 0) {
           webVerificationChallenges.delete(key);
-          webVerificationCooldowns.set(key, Date.now() + WEB_VERIFICATION_FAILURE_COOLDOWN_MS);
+          setVerificationCooldown(guild.id, req.mollySession.user.id, 60_000);
           return res.status(400).json({
             error: formatVerificationMessage(verificationSettings, "verificationAttemptsExhaustedMessage", messageValues),
             attemptsLeft
@@ -2173,7 +2174,7 @@ export function mountWebPortal(app, client) {
     }
 
     webVerificationChallenges.delete(key);
-    webVerificationCooldowns.delete(key);
+    clearVerificationCooldown(guild.id, req.mollySession.user.id);
     try {
       const result=await completeWebVerification(client,guild.id,req.mollySession.user.id,challenge.verifierId||"default");
       return res.json({
@@ -2182,7 +2183,7 @@ export function mountWebPortal(app, client) {
         message: result.successMessage || formatVerificationMessage(verificationSettings, "verificationSuccessMessage", messageValues)
       });
     } catch (error) {
-      webVerificationCooldowns.set(key, Date.now() + 3000);
+      setVerificationCooldown(guild.id, req.mollySession.user.id, 3000);
       console.error("[BIXIE][WEB_VERIFICATION]", {
         guildId: guild.id,
         userId: req.mollySession.user.id,
