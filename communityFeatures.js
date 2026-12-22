@@ -444,7 +444,7 @@ export async function updateWebVerificationSettings(guildId,patch={},verifierId=
       if(!/^\d{17,20}$/.test(reward.roleId)||seen.has(reward.roleId))throw new Error("Los roles de recompensa deben ser válidos y no repetirse.");
       seen.add(reward.roleId);
       if(!Number.isInteger(reward.durationMinutes)||reward.durationMinutes<0||reward.durationMinutes>43200)throw new Error("La duración de cada rol debe estar entre 0 y 43200 minutos.");
-      if(reward.replacementRoleId&&!/^\d{17,20}$/.test(reward.replacementRoleId))throw new Error("El rol de reemplazo no es válido.");
+      if(reward.replacementRoleId&&(!/^\d{17,20}$/.test(reward.replacementRoleId)||reward.replacementRoleId===reward.roleId))throw new Error("El rol de reemplazo no es válido o coincide con el rol temporal.");
     }
   }
   if(profileId==="default")config.verification[id]=next;
@@ -648,9 +648,33 @@ function getGuildState(guildId) {
   const guildState = state.guilds[guildId];
   guildState.inviteCounts ||= {};
   guildState.inviteUseCounts ||= {};
+  guildState.roleTransitions ||= {};
+  guildState.verificationCompletions ||= {};
   guildState.inviteTrackingInitialized = guildState.inviteTrackingInitialized === true;
   return guildState;
 }
+function isVerifierCompleted(guildId,userId,verifierId="default"){
+  const guildState=getGuildState(String(guildId));
+  return Boolean(guildState.verificationCompletions?.[String(userId)]?.[String(verifierId||"default")]);
+}
+function recordVerifierCompleted(guildId,userId,verifierId="default",details={}){
+  const guildState=getGuildState(String(guildId));
+  guildState.verificationCompletions||={};
+  guildState.verificationCompletions[String(userId)]||={};
+  guildState.verificationCompletions[String(userId)][String(verifierId||"default")]={
+    completedAt:Date.now(),
+    roleIds:Array.isArray(details.roleIds)?details.roleIds.map(String).slice(0,10):[]
+  };
+  saveState();
+}
+export function isWebVerificationCompleted(guildId,userId,verifierId="default"){
+  return isVerifierCompleted(guildId,userId,verifierId);
+}
+export function recordWebVerificationCompletion(guildId,userId,verifierId="default"){
+  recordVerifierCompleted(guildId,userId,verifierId,{});
+  return true;
+}
+
 export function applyCommunityPlaceholders(template, guild, channel, extra = {}) {
   const now = new Date();
   const member = extra.memberObject || extra.memberRef || null;
@@ -4671,6 +4695,9 @@ async function applyVerificationRoleRewards(guild,member,settings,verifierId="de
       await member.roles.add(finalRole,"Rol posterior a la verificación CAPTCHA");
     }
   }
+  guildState.verificationCompletions||={};
+  guildState.verificationCompletions[member.id]||={};
+  guildState.verificationCompletions[member.id][String(verifierId||"default")]={completedAt:Date.now(),roleIds:granted.map(item=>item.roleId)};
   saveState();
   return granted;
 }
@@ -4724,7 +4751,11 @@ export async function completeWebVerification(client,guildId,userId,verifierId="
   if(!guild)throw new Error("Bixie ya no está disponible en este servidor.");
   const member=await guild.members.fetch(String(userId)).catch(()=>null);
   if(!member)throw new Error("No encontramos tu cuenta entre los miembros del servidor.");
-  if(settings.roleId&&member.roles.cache.has(settings.roleId))return {alreadyVerified:true,guildName:guild.name};
+  if(isVerifierCompleted(guild.id,member.id,verifierId))return {alreadyVerified:true,guildName:guild.name};
+  if(String(verifierId||"default")==="default"&&settings.roleId&&member.roles.cache.has(settings.roleId)){
+    recordVerifierCompleted(guild.id,member.id,"default",{roleIds:[settings.roleId]});
+    return {alreadyVerified:true,guildName:guild.name};
+  }
   const grantedRoles=await applyVerificationRoleRewards(guild,member,settings,verifierId,"Verificación web de Bixie completada");
   const successMessage=formatVerificationMessage(settings,"verificationSuccessMessage",{
     mention:member.user.globalName||member.user.username,
@@ -4967,8 +4998,9 @@ export async function handleVerificationInteraction(interaction) {
     return true;
   }
   const member = await guild.members.fetch(interaction.user.id);
-  if (member.roles.cache.has(settings.roleId)) {
-    await interaction.reply({ content: "Ya tienes el rol de verificado.", ephemeral: true });
+  if(isVerifierCompleted(guild.id,member.id,verifierId)||(verifierId==="default"&&settings.roleId&&member.roles.cache.has(settings.roleId))){
+    if(verifierId==="default"&&!isVerifierCompleted(guild.id,member.id,verifierId))recordVerifierCompleted(guild.id,member.id,verifierId,{roleIds:[settings.roleId]});
+    await interaction.reply({content:"Ya completaste este verificador.",ephemeral:true});
     return true;
   }
   const challengeKey = guild.id + ":" + interaction.user.id;

@@ -13,7 +13,7 @@ import { decodeBotProfileImageData, getGuildBotProfile, updateGuildBotProfile, r
 import { getCommandUsageSummary } from "../commandStats.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "../database.js";
-import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, getWebVerificationProfiles, createWebVerificationProfile, deleteWebVerificationProfile, publishWebVerificationPanel, completeWebVerification, formatVerificationMessage, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "../communityFeatures.js";
+import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, getWebVerificationProfiles, createWebVerificationProfile, deleteWebVerificationProfile, publishWebVerificationPanel, completeWebVerification, isWebVerificationCompleted, recordWebVerificationCompletion, formatVerificationMessage, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "../communityFeatures.js";
 import { getSavedEmbeds, saveEmbedTemplate } from "../embedStorage.js";
 import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "../ticketFeatures.js";
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "../automodFeatures.js";
@@ -1961,7 +1961,7 @@ export function mountWebPortal(app, client) {
       turnstileSiteKey:settings.challengeStyle==="web_turnstile"?String(process.env.TURNSTILE_SITE_KEY||""):null,
       waitSeconds:settings.webWaitSeconds,
       expiresSeconds: settings.expiresSeconds,
-      alreadyVerified: Boolean(member?.roles.cache.has(settings.roleId)),
+      alreadyVerified:Boolean(isWebVerificationCompleted(guild.id,req.mollySession.user.id,verifierId)||(verifierId==="default"&&Boolean(member?.roles.cache.has(settings.roleId)))),
       challengeActive:Boolean(activeChallenge&&activeChallenge.style===settings.challengeStyle&&String(activeChallenge.verifierId||"default")===verifierId),
       challengeExpiresAt: activeChallenge?.expiresAt || null,
       retryAfterSeconds: Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000)),
@@ -1978,7 +1978,11 @@ export function mountWebPortal(app, client) {
     if(settings.challengeStyle==="web_turnstile"&&(!process.env.TURNSTILE_SITE_KEY||!process.env.TURNSTILE_SECRET_KEY))return res.status(503).json({error:"La verificación web segura no está configurada todavía."});
     const member = await guild.members.fetch(req.mollySession.user.id).catch(() => null);
     if (!member) return res.status(403).json({ error: "No encontramos tu membresía en este servidor." });
-    if (member.roles.cache.has(settings.roleId)) return res.status(409).json({ error: "already_verified" });
+    if(isWebVerificationCompleted(guild.id,req.mollySession.user.id,verifierId))return res.status(409).json({error:"already_verified"});
+    if(verifierId==="default"&&settings.roleId&&member.roles.cache.has(settings.roleId)){
+      recordWebVerificationCompletion(guild.id,req.mollySession.user.id,verifierId);
+      return res.status(409).json({error:"already_verified"});
+    }
 
     const key = guild.id + ":" + req.mollySession.user.id;
     const now = Date.now();

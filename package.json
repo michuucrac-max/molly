@@ -20,7 +20,8 @@
     "storage:upload": "node scripts/upload-reconciled-discord-storage.js",
     "test:captcha": "node --test tests/verification-captcha.test.js",
     "storage:discord:check": "node scripts/check-discord-storage.js",
-    "test:turnstile": "node --test tests/verification-turnstile.test.js"
+    "test:turnstile": "node --test tests/verification-turnstile.test.js",
+    "storage:discord:verify": "node scripts/verify-discord-storage-upload.js"
   },
   "author": "nachi",
   "license": "MIT",
