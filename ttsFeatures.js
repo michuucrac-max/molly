@@ -495,7 +495,7 @@ function enqueueSpeech(client, guildId, job) {
   return new Promise((resolve, reject) => {
     const id = String(guildId);
     const queue = queues.get(id) || { items: [], busy: false };
-    if (queue.items.length >= 20) {
+    if (queue.items.length >= 100) {
       const dropped = queue.items.shift();
       const overflowError = new Error("La cola de TTS estaba completa y este mensaje quedó fuera. Envíalo nuevamente cuando termine la lectura actual.");
       try { dropped?.onFailure?.(overflowError); } catch {}
