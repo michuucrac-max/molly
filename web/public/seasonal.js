@@ -14,29 +14,24 @@
   const image = 'url("/assets/' + season + '.webp")';
 
   root.dataset.season = season;
-  root.dataset.atmosphere = "seasonal";
+  root.dataset.atmosphere = "minimal";
   root.dataset.animation = root.dataset.animation || "seasonal";
   root.dataset.buttonAnimation = "glow";
-  root.dataset.background = "seasonal";
-  root.dataset.particles = "seasonal";
+  root.dataset.background = "solid";
+  root.dataset.particles = "subtle";
   root.dataset.seasonName = labels[season];
-  root.style.setProperty("--molly-season-image", image);
-  root.style.setProperty("--molly-season-background", image);
+  root.style.setProperty("--molly-season-image", "none");
+  root.style.setProperty("--molly-season-background", "none");
 
   const installParticles = () => {
     if (!document.body || document.getElementById("molly-season-particles")) return;
     if (root.dataset.animation === "none" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    // Partículas originales: nieve, pétalos, destellos y hojas según la estación.
-    const symbols = {
-      winter: ["❄", "✧", "❅"],
-      spring: ["✿", "❀", "❁"],
-      summer: ["✦", "✧", "☼"],
-      autumn: ["🍂", "🍁", "✧"]
-    };
-    const glyphs = symbols[season];
+    // Unos pocos destellos discretos, sin elementos estacionales grandes.
+    const glyphs = ["·", "✧", "⋆", "·", "✦"];
     const optimized = root.dataset.optimization === "true";
-    const count = optimized ? 8 : 24;
+    const mobile = window.matchMedia("(max-width: 760px)").matches;
+    const count = optimized ? 2 : (mobile ? 3 : 5);
     const host = document.createElement("div");
     host.id = "molly-season-particles";
     host.setAttribute("aria-hidden", "true");
@@ -46,12 +41,12 @@
       item.className = "molly-season-particle";
       item.textContent = glyphs[i % glyphs.length];
       item.style.setProperty("--x", (Math.random() * 100) + "%");
-      item.style.setProperty("--size", (optimized ? 8 + Math.random() * 6 : 10 + Math.random() * 12) + "px");
-      item.style.setProperty("--duration", (optimized ? 22 + Math.random() * 18 : 13 + Math.random() * 18) + "s");
+      item.style.setProperty("--size", (optimized ? 6 + Math.random() * 2 : 7 + Math.random() * 4) + "px");
+      item.style.setProperty("--duration", (optimized ? 50 + Math.random() * 30 : 32 + Math.random() * 30) + "s");
       item.style.setProperty("--delay", (-Math.random() * 30) + "s");
-      item.style.setProperty("--drift", (-70 + Math.random() * 140) + "px");
-      item.style.setProperty("--spin", (Math.random() * 540 - 270) + "deg");
-      item.style.setProperty("--alpha", String(optimized ? .35 : .7));
+      item.style.setProperty("--drift", (-16 + Math.random() * 32) + "px");
+      item.style.setProperty("--spin", (Math.random() * 60 - 30) + "deg");
+      item.style.setProperty("--alpha", String(optimized ? .12 : .2));
       host.append(item);
     }
     document.body.append(host);
