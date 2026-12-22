@@ -767,7 +767,7 @@ export async function handleTtsPrefix(message, command, args = []) {
       const audio = await getAudio(text, { ...prefs });
       const attachment = new AttachmentBuilder(audio, { name: "bixie-tts.mp3", description: "Audio TTS temporal generado por Bixie" });
       await message.reply({
-        content: "Audio generado. No se guarda en la memoria ni en el almacenamiento de Bixie.",
+        content: "Audio generado. Bixie no guarda una copia en archivos ni en su base de datos; el audio queda adjunto a este mensaje de Discord.",
         files: [attachment],
         allowedMentions: { parse: [] }
       });
