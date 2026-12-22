@@ -655,7 +655,7 @@ client.on(
                 const prefixParts = prefixInput.content.trim().split(/\s+/);
                 const prefixCommand = normalizePrefixCommandName(prefixParts.shift()?.toLowerCase() || "");
                 const socialCommands = new Set(interactionSlashCommands.map(command => String(command.name || "").toLowerCase()));
-                for (const name of ["afk", "back", "backafk", "volver", "interactions", "interaction", "interacciones"]) socialCommands.add(name);
+                for (const name of ["afk", "back", "backafk", "volver", "interactions", "interaction", "interacciones", "join", "voice", "voz", "unirse", "entrar", "leave", "salir", "desconectar"]) socialCommands.add(name);
                 if (prefixCommand && !socialCommands.has(prefixCommand)) {
                     const originalReply = message.reply.bind(message);
                     message.reply = (payload, ...replyArgs) => {
