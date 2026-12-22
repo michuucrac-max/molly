@@ -24,10 +24,10 @@ const spanish = [
 ];
 
 const other = [
-  ["en-US", "English (Estados Unidos)", "en-US-AriaNeural", "en-US-GuyNeural"],
-  ["en-GB", "English (Reino Unido)", "en-GB-SoniaNeural", "en-GB-RyanNeural"],
+  ["en-US", "English (United States)", "en-US-AriaNeural", "en-US-GuyNeural"],
+  ["en-GB", "English (United Kingdom)", "en-GB-SoniaNeural", "en-GB-RyanNeural"],
   ["en-AU", "English (Australia)", "en-AU-NatashaNeural", "en-AU-WilliamNeural"],
-  ["en-CA", "English (Canadá)", "en-CA-ClaraNeural", "en-CA-LiamNeural"],
+  ["en-CA", "English (Canada)", "en-CA-ClaraNeural", "en-CA-LiamNeural"],
   ["en-IN", "English (India)", "en-IN-NeerjaNeural", "en-IN-PrabhatNeural"],
   ["ja-JP", "日本語 (Japón)", "ja-JP-NanamiNeural", "ja-JP-KeitaNeural"],
   ["pt-BR", "Português (Brasil)", "pt-BR-FranciscaNeural", "pt-BR-AntonioNeural"],
