@@ -193,7 +193,9 @@ export async function flushDiscordJsonStorage() {
   retryTimer = null;
 
   if (mirrorFlushInFlight) {
-    await mirrorFlushInFlight;
+    const activeFlush = mirrorFlushInFlight;
+    await activeFlush;
+    if (mirrorFlushInFlight === activeFlush) mirrorFlushInFlight = null;
     if (pending.size) return flushDiscordJsonStorage();
     return true;
   }
@@ -251,7 +253,7 @@ export async function flushDiscordJsonStorage() {
     await task;
     return true;
   } finally {
-    mirrorFlushInFlight = null;
+    if (mirrorFlushInFlight === task) mirrorFlushInFlight = null;
     if (pending.size && !retryTimer) scheduleMirrorFlush();
   }
 }
@@ -261,6 +263,6 @@ export function getDiscordJsonStorageStatus() {
     configured: Boolean(client),
     connected: Boolean(client?.isReady?.()),
     mode: String(process.env.BIXIE_DISCORD_STORAGE_MODE || process.env.MOLLY_DISCORD_STORAGE_MODE || "shadow"),
-    pendingDocuments: pending.size
+    pendingDocuments: pending.size + inFlightDocuments
   };
 }
