@@ -212,6 +212,42 @@ export async function refreshCommunityConfig({ force = false } = {}) {
   try { return await refreshPromise; }
   finally { if (communityConfigRefreshPromise === refreshPromise) communityConfigRefreshPromise = null; }
 }
+
+export async function initializeCommunityStorage() {
+  if (!isDatabaseReady()) return false;
+  const [storedConfig, storedState] = await Promise.all([
+    getStoredJson("community-config.json", null),
+    getStoredJson("community-state.json", null)
+  ]);
+
+  if (storedConfig && typeof storedConfig === "object" && !Array.isArray(storedConfig)) {
+    config = storedConfig;
+  }
+  if (storedState && typeof storedState === "object" && !Array.isArray(storedState)) {
+    state = storedState;
+  }
+
+  config.chatRevival ||= {};
+  config.chatRevival.channelIds ||= {};
+  config.autoReactions ||= {};
+  config.autoReactionSettings ||= {};
+  config.verification ||= {};
+  config.activityRoleRules ||= {};
+  config.serverTagRoles ||= {};
+  config.guildEvents ||= {};
+  config.guildLanguages ||= {};
+  config.security ||= {};
+  config.xpSettings ||= {};
+  config.rankRewards ||= {};
+  config.giveaways ||= {};
+  state.guilds ||= {};
+
+  setCommunityXpConfig(config);
+  communityConfigMutationVersion++;
+  communityConfigRefreshedAt = Date.now();
+  return true;
+}
+
 if (config.bump?.message === "¡Ya puedes volver a hacer bump en DISBOARD! Gracias por apoyar a Ellie's Wonderland.") {
   config.bump.message = "¡Ya puedes volver a hacer bump! Gracias por apoyar a nuestra comunidad.";
   config.bump.botIds ||= {};

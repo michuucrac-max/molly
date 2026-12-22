@@ -166,6 +166,119 @@ for(const [id,item] of Object.entries(items)){
 }
 if(numericItemIdsChanged)await persistDocument("economy-items.json",ITEMS_PATH,items);
 async function saveConfig(){await persistDocument("economy-config.json",CONFIG_PATH,config);}
+
+export async function initializeEconomyStorage() {
+ if (!isDatabaseReady()) return false;
+
+ const [storedState, storedConfig, storedItems] = await Promise.all([
+  getStoredJson("economy-state.json", null),
+  getStoredJson("economy-config.json", null),
+  getStoredJson("economy-items.json", null)
+ ]);
+
+ let stateChanged = false;
+ let configChanged = false;
+ let itemsChanged = false;
+
+ if (storedState && typeof storedState === "object" && !Array.isArray(storedState)) {
+  state = { ...structuredClone(defaults), ...storedState };
+ } else {
+  state = structuredClone(defaults);
+  stateChanged = true;
+ }
+ if (storedConfig && typeof storedConfig === "object" && !Array.isArray(storedConfig)) {
+  config = { ...structuredClone(defaultConfig), ...storedConfig };
+ } else {
+  config = structuredClone(defaultConfig);
+  configChanged = true;
+ }
+ if (storedItems && typeof storedItems === "object" && !Array.isArray(storedItems)) {
+  items = { ...structuredClone(defaultItems), ...storedItems };
+ } else {
+  items = structuredClone(defaultItems);
+  itemsChanged = true;
+ }
+
+ state.guilds ||= {};
+ state.globalUsers ||= {};
+ for (const guildData of Object.values(state.guilds)) {
+  for (const [userId, wallet] of Object.entries(guildData.users || {})) {
+   if (!state.globalUsers[userId]) {
+    state.globalUsers[userId] = { coins: 350, inventory: {}, cooldowns: {}, dailyAt: 0, stats: {} };
+    stateChanged = true;
+   }
+   const before = JSON.stringify(state.globalUsers[userId]);
+   mergeLegacyWallet(state.globalUsers[userId], wallet);
+   if (JSON.stringify(state.globalUsers[userId]) !== before) stateChanged = true;
+  }
+ }
+ if (state.globalMigrationVersion !== 1) {
+  state.globalMigrationVersion = 1;
+  stateChanged = true;
+ }
+ if (!state.globalMigrationSavedAt) {
+  state.globalMigrationSavedAt = Date.now();
+  stateChanged = true;
+ }
+
+ const previousMarket = JSON.stringify(config.market || {});
+ config.market = { ...defaultConfig.market, ...(config.market || {}) };
+ if (JSON.stringify(config.market) !== previousMarket) configChanged = true;
+ const previousCooldowns = JSON.stringify(config.cooldowns || {});
+ config.cooldowns = { ...defaultConfig.cooldowns, ...(config.cooldowns || {}) };
+ for (const key of ["mine", "fish", "archery"]) {
+  if (config.cooldowns[key] === 600000) {
+   config.cooldowns[key] = 300000;
+   configChanged = true;
+  }
+ }
+ if (JSON.stringify(config.cooldowns) !== previousCooldowns) configChanged = true;
+
+ for (const [id, definition] of Object.entries(defaultItems)) {
+  if (!items[id]) {
+   items[id] = { ...definition };
+   itemsChanged = true;
+  }
+ }
+ for (const [id, names] of Object.entries(legacyItemLabels)) {
+  if (items[id]?.name === names[0]) {
+   items[id].name = names[1];
+   itemsChanged = true;
+  }
+ }
+ const usedIds = new Set();
+ let nextId = 1001 + Object.keys(defaultItems).length;
+ for (const id of Object.keys(defaultItems)) {
+  const numericId = DEFAULT_NUMERIC_ITEM_IDS[id];
+  if (Number(items[id]?.numericId) !== numericId) {
+   items[id].numericId = numericId;
+   itemsChanged = true;
+  }
+  usedIds.add(numericId);
+ }
+ for (const [id, item] of Object.entries(items)) {
+  if (Object.prototype.hasOwnProperty.call(DEFAULT_NUMERIC_ITEM_IDS, id)) continue;
+  let numericId = Number(item.numericId);
+  if (!Number.isSafeInteger(numericId) || numericId < 1 || usedIds.has(numericId)) {
+   while (usedIds.has(nextId)) nextId++;
+   numericId = nextId++;
+   item.numericId = numericId;
+   itemsChanged = true;
+  }
+  usedIds.add(numericId);
+ }
+
+ if (stateChanged) await save();
+ if (configChanged) await saveConfig();
+ if (itemsChanged) await persistDocument("economy-items.json", ITEMS_PATH, items);
+ console.info("[BIXIE][ECONOMY] Documentos principales cargados desde Discord:", {
+  users: Object.keys(state.globalUsers).length,
+  guilds: Object.keys(state.guilds).length,
+  items: Object.keys(items).length
+ });
+ return true;
+}
+
 function guild(g){state.guilds[g]||={users:{},marketChannelId:null,market:null,lastMarketCheck:0};return state.guilds[g];}
 function user(g,u){state.globalUsers ||= {};state.globalUsers[u]||={coins:350,inventory:{},cooldowns:{},dailyAt:0,stats:{jobs:0,mined:0,fished:0,gathered:0,crimes:0,sold:0,dailyClaims:0}};const x=state.globalUsers[u];x.userId=String(u);x.jobReapplyAt=Number(x.jobReapplyAt)||0;x.discordIdentity||=null;x.coins=Number.isFinite(Number(x.coins))?Number(x.coins):350;x.inventory||={};x.cooldowns||={};x.dailyAt=Number(x.dailyAt)||0;x.stats||={};x.stats.jobs??=0;x.stats.mined??=0;x.stats.fished??=0;x.stats.gathered??=0;x.stats.archery??=0;x.stats.crimes??=0;x.stats.sold??=0;x.stats.dailyClaims??=0;x.job??=null;if(x.job?.id){const legacyJobIds={observatory:"electrician",anomaly_mapper:"construction_worker",relic_restorer:"mechanic",storm_listener:"security_guard"};if(legacyJobIds[x.job.id])x.job.id=legacyJobIds[x.job.id];}x.jobExpired??=false;x.upgrades||={};x.upgrades.rodLevel??=0;x.upgrades.bowLevel??=0;x.boosts||={};x.bank=Math.max(0,Math.min(BANK_LIMIT,Number(x.bank)||0));x.bankHistory=Array.isArray(x.bankHistory)?x.bankHistory:[];x.missions||={};x.collections||={claimed:[]};x.collections.claimed||=[];x.stats.crafted??=0;x.stats.missionClaims??=0;x.house??=null;refreshMissionPeriods(x);return x;}
 const fmt=n=>Number(n).toLocaleString("es-CO");

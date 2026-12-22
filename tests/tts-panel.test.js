@@ -1,0 +1,80 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  ttsSlashCommands,
+  handleTtsSlash,
+  handleTtsPrefix,
+  handleTtsInteraction
+} from "../ttsFeatures.js";
+
+const USER_ID = "111111111111111111";
+const GUILD_ID = "222222222222222222";
+
+function componentJson(payload) {
+  return payload.components.map(row => row.toJSON());
+}
+
+test("/tts is a single command that opens a private five-row panel", async () => {
+  assert.equal(ttsSlashCommands.length, 1);
+  assert.equal(ttsSlashCommands[0].name, "tts");
+  assert.equal(ttsSlashCommands[0].options.length, 0);
+
+  let response;
+  const handled = await handleTtsSlash({
+    isChatInputCommand: () => true,
+    commandName: "tts",
+    user: { id: USER_ID },
+    guildId: GUILD_ID,
+    reply: async payload => { response = payload; }
+  });
+
+  assert.equal(handled, true);
+  assert.equal(response.ephemeral, true);
+  const rows = componentJson(response);
+  assert.equal(rows.length, 5);
+  assert.equal(rows[0].components.length, 2);
+  assert.equal(rows[1].components.length, 1);
+  assert.equal(rows[2].components[0].options.length, 22);
+  assert.ok(rows[2].components[0].options.some(option => option.value === "es-CO"));
+  assert.ok(rows[2].components[0].options.some(option => option.value === "es-MX"));
+  assert.equal(rows[3].components[0].options.length, 5);
+  assert.ok(rows.every(row => row.components.every(component =>
+    component.custom_id.includes(USER_ID) && component.custom_id.includes(GUILD_ID)
+  )));
+});
+
+test("b;tts sends the same guild-linked panel by DM", async () => {
+  let dmPayload;
+  const replies = [];
+  const message = {
+    author: {
+      id: USER_ID,
+      send: async payload => { dmPayload = payload; }
+    },
+    guild: { id: GUILD_ID },
+    reply: async value => { replies.push(value); }
+  };
+
+  const handled = await handleTtsPrefix(message, "tts");
+  assert.equal(handled, true);
+  assert.equal(componentJson(dmPayload).length, 5);
+  assert.ok(componentJson(dmPayload).flatMap(row => row.components)
+    .every(component => component.custom_id.includes(GUILD_ID)));
+  assert.match(replies[0], /panel privado/i);
+});
+
+test("another user cannot edit somebody else's TTS panel", async () => {
+  let response;
+  const handled = await handleTtsInteraction({
+    isButton: () => true,
+    isStringSelectMenu: () => false,
+    isModalSubmit: () => false,
+    customId: "bixie:tts:" + USER_ID + ":" + GUILD_ID + ":toggle",
+    user: { id: "333333333333333333" },
+    reply: async payload => { response = payload; }
+  });
+
+  assert.equal(handled, true);
+  assert.match(response.content, /solo puede editarlo/i);
+  assert.equal(response.ephemeral, true);
+});

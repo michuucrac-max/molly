@@ -10,6 +10,19 @@ const FILE=path.resolve("./server-tools-config.json");
 function loadLocal(){try{return JSON.parse(fs.readFileSync(FILE,"utf8"));}catch{return {guilds:{}};}}
 let data = isDatabaseReady() ? (await getStoredJson("server-tools-config.json", null) ?? loadLocal()) : loadLocal();
 data.guilds ||= {};
+
+export async function initializeServerToolsStorage() {
+  if (!isDatabaseReady()) return false;
+  const stored = await getStoredJson("server-tools-config.json", null);
+  if (stored && typeof stored === "object" && !Array.isArray(stored)) {
+    data = stored;
+    data.guilds ||= {};
+  } else {
+    await save();
+  }
+  return true;
+}
+
 async function save(){
   // Persist to PostgreSQL first; keep an atomic local mirror for rollback/dev.
   if (isDatabaseReady()) await setStoredJson("server-tools-config.json", data);

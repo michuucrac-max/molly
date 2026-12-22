@@ -5,6 +5,13 @@ import { EdgeTTS } from "node-edge-tts";
 import {
   EmbedBuilder,
   SlashCommandBuilder,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  StringSelectMenuBuilder,
+  ModalBuilder,
+  TextInputBuilder,
+  TextInputStyle,
   PermissionFlagsBits,
   ChannelType
 } from "discord.js";
@@ -19,7 +26,7 @@ import {
   entersState
 } from "@discordjs/voice";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
-import { TTS_LANGUAGES as languages, TTS_VOICES as VOICES, searchTtsLanguages } from "./ttsLanguages.js";
+import { TTS_LANGUAGES as languages, TTS_VOICES as VOICES } from "./ttsLanguages.js";
 
 const KEY = "tts-config.json";
 const FILE = path.resolve("./tts-config.json");
@@ -42,26 +49,9 @@ const monitoredConnections = new WeakSet();
 
 const ttsCommand = new SlashCommandBuilder()
   .setName("tts")
-  .setDescription("Configura tu lector de voz personal de Bixie.")
+  .setDescription("Abre tu panel personal para configurar la lectura en voz alta.")
   .setIntegrationTypes(0)
-  .setContexts(0)
-  .addSubcommand(command => command.setName("info").setDescription("Consulta la guía de comandos y voces del observatorio."))
-  .addSubcommand(command => command.setName("enable").setDescription("Activa tu TTS personal."))
-  .addSubcommand(command => command.setName("disable").setDescription("Desactiva tu TTS personal."))
-  .addSubcommand(command => command.setName("language").setDescription("Elige el idioma de tu voz.")
-    .addStringOption(option => option.setName("idioma").setDescription("Idioma que utilizará Bixie.").setRequired(true)
-      .setAutocomplete(true)))
-  .addSubcommand(command => command.setName("voice").setDescription("Elige el tipo de voz.")
-    .addStringOption(option => option.setName("voz").setDescription("Tipo de voz que utilizará Bixie.").setRequired(true)
-      .addChoices(
-        { name: "Femenina", value: "female" },
-        { name: "Masculina", value: "male" },
-        { name: "Grave", value: "deep" },
-        { name: "Niño · tono juvenil", value: "young_male" },
-        { name: "Niña · tono juvenil", value: "young_female" }
-      )))
-  .addSubcommand(command => command.setName("status").setDescription("Consulta tu configuración de TTS."))
-  .addSubcommand(command => command.setName("test").setDescription("Reproduce una prueba en tu canal de voz."));
+  .setContexts(0);
 
 export const ttsSlashCommands = [ttsCommand.toJSON()];
 
@@ -69,32 +59,39 @@ const voiceTypes = [
   { name: "Femenina", value: "female" },
   { name: "Masculina", value: "male" },
   { name: "Grave", value: "deep" },
-  { name: "Niño · tono juvenil", value: "young_male" },
-  { name: "Niña · tono juvenil", value: "young_female" }
+  { name: "Tono juvenil masculino", value: "young_male" },
+  { name: "Tono juvenil femenino", value: "young_female" }
 ];
 
-
+function clampProsody(value) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return 0;
+  return Math.max(-50, Math.min(50, Math.round(parsed)));
+}
 
 function settings(userId) {
   const id = String(userId);
-  store.users[id] ||= { enabled: false, language: "es-CO", voice: "female" };
+  store.users[id] ||= { enabled: false, language: "es-CO", voice: "female", rate: 0, pitch: 0, volume: 0 };
   const prefs = store.users[id];
   if (!languages.some(option => option.value === prefs.language)) prefs.language = "es-CO";
   if (!["female", "male", "deep", "young_male", "young_female"].includes(prefs.voice)) prefs.voice = "female";
   prefs.enabled = Boolean(prefs.enabled);
+  prefs.rate = clampProsody(prefs.rate);
+  prefs.pitch = clampProsody(prefs.pitch);
+  prefs.volume = clampProsody(prefs.volume);
   return prefs;
 }
 
 async function save() {
   const snapshot = structuredClone(store);
-  if (isDatabaseReady()) {
-    await setStoredJson(KEY, snapshot).catch(error => {
-      console.error("[BIXIE][TTS] No se pudo guardar la configuración en PostgreSQL:", error.message);
-    });
-  }
   const tmp = FILE + ".tmp";
   fs.writeFileSync(tmp, JSON.stringify(snapshot, null, 2));
   fs.renameSync(tmp, FILE);
+
+  if (!isDatabaseReady()) {
+    throw new Error("El almacenamiento principal de Discord todavía no está disponible; la copia local quedó conservada.");
+  }
+  await setStoredJson(KEY, snapshot);
 }
 
 const embed = (title, description) => new EmbedBuilder()
@@ -247,9 +244,15 @@ async function connect(client, guildId, voiceChannelId) {
 async function getAudio(text, prefs) {
   const voiceType = ["male", "deep", "young_male"].includes(prefs.voice) ? "male" : "female";
   const voice = VOICES[prefs.language]?.[voiceType] || VOICES["es-CO"].female;
-  const pitch = prefs.voice === "deep" ? "-18%" :
-    prefs.voice === "young_male" ? "+20%" :
-    prefs.voice === "young_female" ? "+18%" : "default";
+  const basePitch = prefs.voice === "deep" ? -18 :
+    prefs.voice === "young_male" ? 20 :
+    prefs.voice === "young_female" ? 18 : 0;
+  const rateValue = Math.max(-50, Math.min(50, clampProsody(prefs.rate) + (prefs.voice === "young_male" || prefs.voice === "young_female" ? 3 : 0)));
+  const pitchValue = Math.max(-50, Math.min(50, basePitch + clampProsody(prefs.pitch)));
+  const asPercent = value => value === 0 ? "default" : (value > 0 ? "+" : "") + value + "%";
+  const rate = asPercent(rateValue);
+  const pitch = asPercent(pitchValue);
+  const volume = asPercent(clampProsody(prefs.volume));
   let lastError = null;
 
   // Edge TTS a veces finaliza el WebSocket sin entregar audio: el mismo texto
@@ -263,8 +266,8 @@ async function getAudio(text, prefs) {
         lang: prefs.language,
         outputFormat: "audio-24khz-48kbitrate-mono-mp3",
         pitch,
-        rate: prefs.voice === "young_male" || prefs.voice === "young_female" ? "+3%" : "default",
-        volume: "default",
+        rate,
+        volume,
         timeout: 35000
       });
 
@@ -491,44 +494,6 @@ function languageLabel(value) {
   return languages.find(option => option.value === value)?.name || "Español (Colombia)";
 }
 
-function statusText(prefs) {
-  return "**Estado:** " + (prefs.enabled ? "Activado" : "Desactivado") +
-    "\n**Idioma:** " + languageLabel(prefs.language) +
-    "\n**Voz:** " + voiceLabel(prefs.voice) +
-    "\n\nTus preferencias se guardan en tu cuenta y se aplican en todos los servidores.";
-}
-
-
-function buildTtsHelpEmbed(prefix = "b;") {
-  const p = String(prefix || "b;");
-  const description = [
-    "Los kitsunes del observatorio leen el cielo y también pueden dar voz a tus mensajes cuando estás en un canal de voz.",
-    "",
-    "**Comandos Slash**",
-    "`/tts enable` — Activar la lectura personal.",
-    "`/tts disable` — Desactivar la lectura.",
-    "`/tts language` — Elegir el idioma.",
-    "`/tts voice` — Elegir la voz.",
-    "`/tts status` — Consultar tu configuración.",
-    "`/tts test` — Escuchar una prueba.",
-    "`/tts info` — Mostrar esta guía.",
-    "",
-    "**Comandos con prefijo**",
-    "`" + p + "tts enable` · `" + p + "tts disable`",
-    "`" + p + "tts idioma es-CO` · `" + p + "tts idioma es-MX` · `" + p + "tts idioma es-ES` · `" + p + "tts idioma en-GB` · `" + p + "tts idioma pt-PT`",
-    "`" + p + "tts voz masculina` · `" + p + "tts voz grave`",
-    "`" + p + "tts voz niño` · `" + p + "tts voz niña`",
-    "`" + p + "tts estado` · `" + p + "tts probar` · `" + p + "tts ayuda`",
-    "",
-    "**Cómo funciona**",
-    "Activa TTS, entra a un canal de voz y escribe normalmente. Bixie leerá tus mensajes en ese canal. Los comandos no se leen y no se envían archivos de audio al chat.",
-    "",
-    "**Sobre las voces juveniles**",
-    "Niño y niña son presets de tono más agudo y ritmo ligeramente más rápido sobre las voces neuronales disponibles; no son modelos de voz infantil independientes."
-  ].join("\n");
-  return embed("Guía del observatorio · TTS", description);
-}
-
 const lastFailureNoticeAt = new Map();
 
 function notifyTtsFailure(message, error) {
@@ -575,170 +540,291 @@ export async function handleTtsMessage(message, prefix = "b;") {
 }
 
 
-export async function handleTtsAutocomplete(interaction) {
-  if (!interaction?.isAutocomplete?.() || interaction.commandName !== "tts") return false;
-  const focused = interaction.options.getFocused(true);
-  if (focused.name !== "language" && focused.name !== "idioma") {
-    await interaction.respond([]);
-    return true;
-  }
+function ttsPanelEmbed(prefs) {
+  const asSetting = value => (value > 0 ? "+" : "") + value + "%";
+  return embed("Panel personal de TTS", [
+    "**Lectura:** " + (prefs.enabled ? "Activada" : "Desactivada"),
+    "**Idioma:** " + languageLabel(prefs.language) + " (`" + prefs.language + "`)",
+    "**Voz:** " + voiceLabel(prefs.voice),
+    "",
+    "**Velocidad:** " + asSetting(prefs.rate),
+    "**Tono personalizado:** " + asSetting(prefs.pitch),
+    "**Volumen:** " + asSetting(prefs.volume),
+    "",
+    "Selecciona tus preferencias con los menús. Los cambios se guardan en tu cuenta y se aplican en todos los servidores.",
+    "La prueba utiliza el canal de voz al que estás conectado."
+  ].join("\n"));
+}
 
-  const suggestions = searchTtsLanguages(focused.value, 25).map(language => ({
-    name: (language.name + " · " + language.value).slice(0, 100),
-    value: language.value
-  }));
-  await interaction.respond(suggestions);
-  return true;
+function ttsPanelPayload(userId, prefs, languageGroup = "es", guildId = null) {
+  const group = languageGroup === "other" ? "other" : "es";
+  const panelId = action => "bixie:tts:" + userId + ":" + (guildId || "none") + ":" + action;
+  const options = languages
+    .filter(language => group === "es" ? language.value.startsWith("es-") : !language.value.startsWith("es-"))
+    .map(language => ({
+      label: language.name.slice(0, 100),
+      value: language.value,
+      description: language.value,
+      default: language.value === prefs.language
+    }));
+
+  const rowState = new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId(panelId("toggle"))
+      .setLabel(prefs.enabled ? "Desactivar lectura" : "Activar lectura")
+      .setStyle(prefs.enabled ? ButtonStyle.Secondary : ButtonStyle.Success),
+    new ButtonBuilder()
+      .setCustomId(panelId("test"))
+      .setLabel("Probar voz")
+      .setStyle(ButtonStyle.Primary)
+  );
+  const rowGroup = new ActionRowBuilder().addComponents(
+    new StringSelectMenuBuilder()
+      .setCustomId(panelId("category"))
+      .setPlaceholder("Categoría de idiomas")
+      .addOptions(
+        { label: "Variantes de español", value: "es", default: group === "es" },
+        { label: "Otros idiomas", value: "other", default: group === "other" }
+      )
+  );
+  const rowLanguage = new ActionRowBuilder().addComponents(
+    new StringSelectMenuBuilder()
+      .setCustomId(panelId("language:" + group))
+      .setPlaceholder(group === "es" ? "Selecciona una variante de español" : "Selecciona otro idioma")
+      .addOptions(options)
+  );
+  const rowVoice = new ActionRowBuilder().addComponents(
+    new StringSelectMenuBuilder()
+      .setCustomId(panelId("voice"))
+      .setPlaceholder("Tipo de voz")
+      .addOptions(voiceTypes.map(option => ({
+        label: option.name,
+        value: option.value,
+        default: prefs.voice === option.value
+      })))
+  );
+  const rowAdvanced = new ActionRowBuilder().addComponents(
+    new ButtonBuilder()
+      .setCustomId(panelId("advanced"))
+      .setLabel("Ajustes avanzados")
+      .setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder()
+      .setCustomId(panelId("reset"))
+      .setLabel("Restablecer")
+      .setStyle(ButtonStyle.Danger)
+  );
+
+  return {
+    embeds: [ttsPanelEmbed(prefs)],
+    components: [rowState, rowGroup, rowLanguage, rowVoice, rowAdvanced]
+  };
+}
+
+function ttsAdvancedModal(userId, prefs, guildId = null) {
+  const modal = new ModalBuilder()
+    .setCustomId("bixie:tts:" + userId + ":" + (guildId || "none") + ":advanced")
+    .setTitle("Ajustes avanzados de voz");
+  const fields = [
+    ["speed", "Velocidad (-50 a +50)", prefs.rate],
+    ["pitch", "Tono (-50 a +50)", prefs.pitch],
+    ["volume", "Volumen (-50 a +50)", prefs.volume]
+  ];
+  for (const [id, label, value] of fields) {
+    modal.addComponents(
+      new ActionRowBuilder().addComponents(
+        new TextInputBuilder()
+          .setCustomId(id)
+          .setLabel(label)
+          .setStyle(TextInputStyle.Short)
+          .setRequired(true)
+          .setMinLength(1)
+          .setMaxLength(4)
+          .setValue(String(value))
+          .setPlaceholder("0")
+      )
+    );
+  }
+  return modal;
+}
+
+function parseProsodyField(interaction, key) {
+  const raw = String(interaction.fields.getTextInputValue(key) || "").trim();
+  if (!/^[+-]?\d{1,2}$/.test(raw)) {
+    throw new Error("Los ajustes avanzados deben ser números enteros entre -50 y +50.");
+  }
+  const value = Number(raw);
+  if (value < -50 || value > 50) {
+    throw new Error("Cada ajuste debe estar entre -50 y +50.");
+  }
+  return value;
 }
 
 export async function handleTtsSlash(interaction) {
   if (!interaction?.isChatInputCommand?.() || interaction.commandName !== "tts") return false;
-  if (!interaction.guild) {
-    await interaction.reply({ content: "El TTS funciona dentro de un servidor y utiliza el canal de voz al que estás conectado.", ephemeral: true });
-    return true;
-  }
   const prefs = settings(interaction.user.id);
-  const action = interaction.options.getSubcommand();
-  if (action === "info") {
-    await interaction.reply({ embeds: [buildTtsHelpEmbed()], ephemeral: true });
+  await interaction.reply({
+    ...ttsPanelPayload(interaction.user.id, prefs, prefs.language.startsWith("es-") ? "es" : "other", interaction.guildId || interaction.guild?.id || null),
+    ephemeral: true
+  });
+  return true;
+}
+
+export async function handleTtsPrefix(message, command) {
+  if (String(command || "").toLowerCase() !== "tts") return false;
+  const prefs = settings(message.author.id);
+  const payload = ttsPanelPayload(message.author.id, prefs, prefs.language.startsWith("es-") ? "es" : "other", message.guild?.id || null);
+
+  if (!message.guild) {
+    await message.reply(payload);
     return true;
   }
-  if (action === "enable") {
-    prefs.enabled = true;
+
+  try {
+    await message.author.send(payload);
+    await message.reply("Te envié tu panel privado de TTS por mensaje directo. Desde allí puedes editar tus preferencias.");
+  } catch {
+    await message.reply("No pude enviarte el panel por mensaje directo. Abre **/tts** para configurarlo de forma privada dentro del servidor.");
+  }
+  return true;
+}
+
+export async function handleTtsInteraction(interaction) {
+  if (!(interaction?.isButton?.() || interaction?.isStringSelectMenu?.() || interaction?.isModalSubmit?.())) return false;
+  const customId = String(interaction.customId || "");
+  if (!customId.startsWith("bixie:tts:")) return false;
+
+  const parts = customId.split(":");
+  const ownerId = parts[2];
+  const guildId = parts[3] === "none" ? null : parts[3];
+  const action = parts[4];
+  const actionGroup = parts[5] === "other" ? "other" : "es";
+  if (interaction.user.id !== ownerId) {
+    await interaction.reply({ content: "Este panel solo puede editarlo la persona que lo abrió.", ephemeral: true });
+    return true;
+  }
+
+  const prefs = settings(ownerId);
+  const languageGroup = prefs.language.startsWith("es-") ? "es" : "other";
+  const updatePanel = async (group = languageGroup) => {
+    await interaction.update(ttsPanelPayload(ownerId, prefs, group, guildId));
+  };
+
+  if (interaction.isModalSubmit() && action === "advanced") {
+    const rate = parseProsodyField(interaction, "speed");
+    const pitch = parseProsodyField(interaction, "pitch");
+    const volume = parseProsodyField(interaction, "volume");
+    prefs.rate = rate;
+    prefs.pitch = pitch;
+    prefs.volume = volume;
     await save();
-    await interaction.reply({ content: "Tu TTS personal está activado. Entra a un canal de voz y Bixie leerá tus mensajes directamente por voz, sin enviar archivos de audio a canales de texto.", ephemeral: true });
+    await updatePanel();
     return true;
   }
-  if (action === "disable") {
-    prefs.enabled = false;
-    removeQueuedForUser(interaction.user.id);
-    await save();
-    await interaction.reply({ content: "Tu TTS personal está desactivado. Tus preferencias de idioma y voz se conservaron.", ephemeral: true });
+
+  if (action === "category") {
+    await updatePanel(interaction.values?.[0] === "other" ? "other" : "es");
     return true;
   }
+
   if (action === "language") {
-    prefs.language = interaction.options.getString("idioma", true);
-    await save();
-    await interaction.reply({ content: "El idioma de tu TTS se guardó correctamente: **" + languageLabel(prefs.language) + "**.", ephemeral: true });
-    return true;
-  }
-  if (action === "voice") {
-    prefs.voice = interaction.options.getString("voz", true);
-    await save();
-    await interaction.reply({ content: "La voz de tu TTS se guardó correctamente: **" + voiceLabel(prefs.voice) + "**.", ephemeral: true });
-    return true;
-  }
-  if (action === "status") {
-    await interaction.reply({ embeds: [embed("Tu configuración de TTS", statusText(prefs))], ephemeral: true });
-    return true;
-  }
-  if (action === "test") {
-    if (!prefs.enabled) {
-      await interaction.reply({ content: "Primero activa tu TTS con **/tts enable**.", ephemeral: true });
+    const selected = languages.find(language => language.value === interaction.values?.[0]);
+    if (!selected) {
+      await interaction.reply({ content: "Ese idioma no está disponible en el catálogo.", ephemeral: true });
       return true;
     }
-    const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+    prefs.language = selected.value;
+    await save();
+    await updatePanel(actionGroup);
+    return true;
+  }
+
+  if (action === "voice") {
+    const selected = voiceTypes.find(option => option.value === interaction.values?.[0]);
+    if (!selected) {
+      await interaction.reply({ content: "Ese tipo de voz no está disponible.", ephemeral: true });
+      return true;
+    }
+    prefs.voice = selected.value;
+    await save();
+    await updatePanel();
+    return true;
+  }
+
+  if (action === "toggle") {
+    prefs.enabled = !prefs.enabled;
+    if (!prefs.enabled) removeQueuedForUser(ownerId);
+    await save();
+    await updatePanel();
+    return true;
+  }
+
+  if (action === "test") {
+    const guild = guildId
+      ? await interaction.client.guilds.fetch(guildId).catch(() => null)
+      : interaction.guild;
+    if (!guild) {
+      await interaction.reply({
+        content: "Abre el panel desde un servidor para poder probar el audio en un canal de voz.",
+        ephemeral: true
+      });
+      return true;
+    }
+    const member = await guild.members.fetch(ownerId).catch(() => null);
     const voiceChannelId = member?.voice?.channelId;
     if (!voiceChannelId) {
-      await interaction.reply({ content: "Entra a un canal de voz antes de probar el TTS.", ephemeral: true });
+      await interaction.reply({ content: "Entra a un canal de voz antes de probar la configuración.", ephemeral: true });
       return true;
     }
-    await interaction.reply({ content: "Reproduciendo una prueba directamente en tu canal de voz: <#" + voiceChannelId + ">.", ephemeral: true });
-    void enqueueSpeech(interaction.client, interaction.guild.id, {
-      userId: interaction.user.id, voiceChannelId,
-      text: "Esta es una prueba de voz desde el Bixie.", prefs: { ...prefs }
+    await interaction.reply({
+      content: "Reproduciendo una prueba con tus ajustes actuales en <#" + voiceChannelId + ">.",
+      ephemeral: true
+    });
+    void enqueueSpeech(interaction.client, guild.id, {
+      userId: ownerId,
+      voiceChannelId,
+      text: "Esta es una prueba de voz con tu configuración actual de Bixie.",
+      prefs: { ...prefs }
     }).catch(error => {
       console.warn("[BIXIE][TTS] Falló la prueba de voz:", describeTtsError(error));
       interaction.followUp({ content: "No pude reproducir la prueba: " + error.message, ephemeral: true }).catch(() => {});
     });
     return true;
   }
-  return false;
-}
 
-export async function handleTtsPrefix(message, command, args = []) {
-  if (String(command||"").toLowerCase() !== "tts") return false;
-  const normalize=value=>String(value||"").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-  const action=normalize(args[0]||"info");
-  const rawContent=String(message.content||"");
-  const ttsPosition=rawContent.toLowerCase().lastIndexOf("tts");
-  const activePrefix=ttsPosition>=0?rawContent.slice(0,ttsPosition):"b;";
-  const prefs=settings(message.author.id);
-  if(["info","help","ayuda"].includes(action)){
-    await message.reply({embeds:[buildTtsHelpEmbed(activePrefix)]});
+  if (action === "advanced" && interaction.isButton()) {
+    await interaction.showModal(ttsAdvancedModal(ownerId, prefs, guildId));
     return true;
   }
-  if(["enable","activar","on"].includes(action)){
-    prefs.enabled=true;await save();
-    await message.reply("Tu TTS personal está activado. Entra a un canal de voz y Bixie leerá tus mensajes directamente por voz, sin enviar archivos de audio a canales de texto.");
-    return true;
-  }
-  if(["disable","desactivar","off"].includes(action)){
-    prefs.enabled=false;
-    removeQueuedForUser(message.author.id);
+
+  if (action === "reset") {
+    prefs.enabled = false;
+    prefs.language = "es-CO";
+    prefs.voice = "female";
+    prefs.rate = 0;
+    prefs.pitch = 0;
+    prefs.volume = 0;
+    removeQueuedForUser(ownerId);
     await save();
-    await message.reply("Tu TTS personal está desactivado. Conservamos tus preferencias de idioma y voz.");
+    await updatePanel("es");
     return true;
   }
-  if(["language","idioma"].includes(action)){
-    const requested=normalize(args.slice(1).join(" "));
-    const aliases = { es: "es-CO", en: "en-US", pt: "pt-BR", fr: "fr-FR", de: "de-DE", ja: "ja-JP" };
-    const selected = languages.find(option =>
-      normalize(option.value) === requested || normalize(option.name) === requested
-    ) || languages.find(option => option.value === aliases[requested]);
-    if(!selected){await message.reply("No encontré ese idioma. Usa su código regional, por ejemplo: es-CO, es-MX, es-ES, en-GB o pt-PT.");return true;}
-    prefs.language=selected.value;await save();
-    await message.reply("El idioma de tu TTS se guardó correctamente: **"+languageLabel(prefs.language)+"**.");
-    return true;
-  }
-  if(["voice","voz"].includes(action)){
-    const requested=normalize(args[1]||"");
-    const voice=requested==="female"||requested==="femenina"||requested==="femenino"?"female":
-      requested==="male"||requested==="masculina"||requested==="masculino"?"male":
-      requested==="deep"||requested==="grave"?"deep":
-      ["nino","boy","young-male","child-boy"].includes(requested)?"young_male":
-      ["nina","girl","young-female","child-girl"].includes(requested)?"young_female":null;
-    if(!voice){await message.reply("Usa **b;tts voz femenina**, **masculina**, **grave**, **niño** o **niña**.");return true;}
-    prefs.voice=voice;await save();
-    await message.reply("La voz de tu TTS se guardó correctamente: **"+voiceLabel(prefs.voice)+"**.");
-    return true;
-  }
-  if(["status","estado"].includes(action)){
-    await message.reply({embeds:[embed("Tu configuración de TTS",statusText(prefs))]});
-    return true;
-  }
-  if(["test","probar"].includes(action)){
-    if(!message.guild){await message.reply("Para probar el audio, usa Bixie dentro de un servidor y entra a un canal de voz.");return true;}
-    if(!prefs.enabled){await message.reply("Primero activa tu TTS con **/tts enable**.");return true;}
-    const member=message.member||await message.guild.members.fetch(message.author.id).catch(()=>null);
-    const voiceChannelId=member?.voice?.channelId;
-    if(!voiceChannelId){await message.reply("Entra a un canal de voz antes de probar el TTS.");return true;}
-    await message.reply("Reproduciendo una prueba directamente en tu canal de voz: <#"+voiceChannelId+">.");
-    void enqueueSpeech(message.client,message.guild.id,{
-      userId:message.author.id,voiceChannelId,text:"Esta es una prueba de voz desde el Bixie.",prefs:{...prefs}
-    }).catch(error=>{
-      console.warn("[BIXIE][TTS] Falló la prueba de voz:",describeTtsError(error));
-      message.reply("No pude reproducir la prueba: "+error.message).catch(()=>{});
-    });
-    return true;
-  }
-  await message.reply({embeds:[buildTtsHelpEmbed(activePrefix)]});
+
   return true;
 }
 
 export async function initializeTts() {
-  // Cargar las preferencias tras inicializar PostgreSQL: este módulo se importa
-  // antes de que la conexión esté lista y no debe quedarse solo con el respaldo local.
+  // Reload after Discord is ready so the primary encrypted document overrides
+  // any local or PostgreSQL compatibility snapshot.
   if (isDatabaseReady()) {
     const persisted = await getStoredJson(KEY, null).catch(error => {
-      console.warn("[BIXIE][TTS] No se pudieron cargar las preferencias de PostgreSQL:", error.message);
+      console.warn("[BIXIE][TTS] No se pudieron cargar las preferencias desde Discord:", error.message);
       return null;
     });
     if (persisted && typeof persisted === "object" && persisted.users && typeof persisted.users === "object") {
-      store.users = { ...(store.users || {}), ...persisted.users };
+      store.users = structuredClone(persisted.users);
       console.info("[BIXIE][TTS] Preferencias personales cargadas:", Object.keys(store.users).length);
     } else {
-      console.info("[BIXIE][TTS] No había preferencias en PostgreSQL; se conserva el respaldo local.");
+      console.info("[BIXIE][TTS] No había preferencias en Discord; se conserva la copia local existente.");
     }
   }
   store.users ||= {};

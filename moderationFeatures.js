@@ -14,6 +14,7 @@ let store = isDatabaseReady() ? (await getStoredJson("moderation-data.json",null
 store.guilds ||= {};
 let moderationDbLoaded = isDatabaseReady();
 async function ensureModerationStore(){if(moderationDbLoaded||!isDatabaseReady())return;const stored=await getStoredJson("moderation-data.json",null);if(stored&&typeof stored==="object"&&!Array.isArray(stored))store=stored;store.guilds ||= {};moderationDbLoaded=true;}
+export async function initializeModerationStorage() { await ensureModerationStore(); return moderationDbLoaded; }
 async function save(){if(isDatabaseReady())await setStoredJson("moderation-data.json",store);const tmp=FILE+".tmp";fs.writeFileSync(tmp,JSON.stringify(store,null,2));fs.renameSync(tmp,FILE);}
 function dataFor(id){store.guilds[id] ||= {cases:[],warnings:[],logChannelId:null,nextCase:1};const d=store.guilds[id];d.cases ||= [];d.warnings ||= [];d.warnings=d.warnings.filter(item=>!item.expiresAt||Number(item.expiresAt)>Date.now());d.nextCase ||= 1;return d;}
 const cmd=new SlashCommandBuilder().setName("mod")

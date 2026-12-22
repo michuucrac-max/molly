@@ -25,6 +25,10 @@ jobs:
         run: node --test tests/database-discord-recovery.test.js
       - name: Test TTS language catalogue
         run: npm run test:tts-languages
+      - name: Test TTS control panel
+        run: npm run test:tts-panel
+      - name: Test Discord-primary storage
+        run: npm run test:discord-primary
       - name: Test web CAPTCHA
         run: npm run test:captcha
       - name: Test server-side Turnstile validation

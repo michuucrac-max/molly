@@ -1,6 +1,6 @@
 {
   "name": "bixie",
-  "version": "0.44.45",
+  "version": "0.44.46",
   "description": "Bixie — bot de Discord para comunidad, seguridad y administración",
   "main": "index.js",
   "type": "module",
@@ -23,7 +23,9 @@
     "test:tts-languages": "node --test tests/tts-languages.test.js",
     "storage:discord:check": "node scripts/check-discord-storage.js",
     "test:turnstile": "node --test tests/verification-turnstile.test.js",
-    "storage:discord:verify": "node scripts/verify-discord-storage-upload.js"
+    "storage:discord:verify": "node scripts/verify-discord-storage-upload.js",
+    "test:discord-primary": "node --test tests/discord-primary-storage.test.js",
+    "test:tts-panel": "node --test tests/tts-panel.test.js"
   },
   "author": "nachi",
   "license": "MIT",

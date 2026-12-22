@@ -550,7 +550,7 @@ let communityConfigForXp = await loadStoredDocument("./community-config.json", "
 // =========================================================
 
 const storedProfiles = isDatabaseReady() ? await getStoredJson("profile.json", null) : null;
-const profileLoadedFromDatabase = storedProfiles !== null && typeof storedProfiles === "object";
+let profileLoadedFromDatabase = storedProfiles !== null && typeof storedProfiles === "object";
 let profiles = profileLoadedFromDatabase ? storedProfiles : loadJSON(PROFILE_PATH, { users: {} });
 
 
@@ -675,16 +675,43 @@ function saveProfiles() {
 // 🐘 INICIALIZAR PERFILES DESDE POSTGRESQL O RESPALDO LOCAL
 
 export async function initializeProfiles() {
-    profiles.users ||= {};
-    if (profileLoadedFromDatabase) {
-
-        return;
-    }
-
     if (isDatabaseReady()) {
-        await setStoredJson("profile.json", profiles);
+        const [storedProfiles, storedInteractions, storedUtility, storedCommunity, storedExternal] = await Promise.all([
+            getStoredJson("profile.json", null),
+            getStoredJson("interactions.json", null),
+            getStoredJson("utility.json", null),
+            getStoredJson("community-config.json", null),
+            getStoredJson("external-interactions.json", null)
+        ]);
 
+        // Discord is authoritative. Replace startup snapshots only after the
+        // encrypted documents have been read from the ready client.
+        if (storedProfiles && typeof storedProfiles === "object" && !Array.isArray(storedProfiles)) {
+            profiles = storedProfiles;
+            profileLoadedFromDatabase = true;
+        } else if (!profileLoadedFromDatabase) {
+            await setStoredJson("profile.json", profiles);
+        }
+        if (storedInteractions && typeof storedInteractions === "object" && !Array.isArray(storedInteractions)) {
+            interactionsConfig = storedInteractions;
+        }
+        if (storedUtility && typeof storedUtility === "object" && !Array.isArray(storedUtility)) {
+            utilityConfig = storedUtility;
+        }
+        if (storedCommunity && typeof storedCommunity === "object" && !Array.isArray(storedCommunity)) {
+            communityConfigForXp = storedCommunity;
+        }
+        if (storedExternal && typeof storedExternal === "object" && !Array.isArray(storedExternal)) {
+            externalInteractionLog = storedExternal;
+            externalInteractionMessageIds.clear();
+            for (const event of externalInteractionLog.events || []) {
+                if (event?.messageId) externalInteractionMessageIds.add(event.messageId);
+            }
+        }
     }
+
+    profiles.users ||= {};
+    return true;
 }
 
 // =========================================================
