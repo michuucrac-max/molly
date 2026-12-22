@@ -141,19 +141,21 @@ export function mirrorDiscordStoredJson(key, value) {
     const encrypted = encrypt(normalizedKey, snapshot);
     const digest = sha256(Buffer.from(JSON.stringify(snapshot), "utf8"));
     const previous = await findRecords(channel, normalizedKey);
-    const created = await channel.send({
+    const payload = {
       content: MARKER + "|" + keyOf(normalizedKey) + "|" + digest,
       files: [{ attachment: encrypted, name: "bixie-runtime-" + sha256(normalizedKey).slice(0, 16) + ".bjson" }],
+      attachments: [],
       allowedMentions: { parse: [] }
-    });
-    if (!created.attachments.first()) throw new Error("Discord no confirmó el adjunto runtime.");
-    // Keep the new encrypted snapshot before deleting old copies.
-    for (const old of previous) await old.message.delete().catch(error =>
-      console.warn("[BIXIE][DISCORD-DB] No se pudo limpiar una versión anterior:", error.message)
-    );
-    console.info("[MOLLY][DISCORD-DB] Documento replicado:", normalizedKey);
+    };
+    // Replace the attachment on Bixie's existing message; never delete messages.
+    const record = previous[0];
+    const saved = record
+      ? await record.message.edit(payload)
+      : await channel.send(payload);
+    if (!saved.attachments.first()) throw new Error("Discord no confirmó el adjunto runtime.");
+    console.info("[BIXIE][DISCORD-DB] Documento replicado:", normalizedKey);
   }).catch(error => {
-    console.error("[MOLLY][DISCORD-DB] Réplica pendiente; PostgreSQL conserva la fuente primaria:", error.message);
+    console.error("[BIXIE][DISCORD-DB] Réplica pendiente; PostgreSQL conserva la fuente primaria:", error.message);
     // Keep the latest snapshot and retry with bounded delay; never discard it silently.
     pending.set(normalizedKey, structuredClone(value));
     if (!retryTimer) {

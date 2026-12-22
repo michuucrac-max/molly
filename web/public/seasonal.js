@@ -48,12 +48,18 @@
     const addCreature = (kind, index) => {
       const item = document.createElement("span");
       item.className = "molly-underwater-creature molly-underwater-" + kind;
-      item.style.setProperty("--y", random(13, 88) + "vh");
+      item.style.setProperty("--y", random(8, 88) + "vh");
+      const direction = Math.random() < .5 ? "right" : "left";
+      item.dataset.direction = direction;
+      item.style.left = direction === "right" ? "-20vw" : "120vw";
+      item.style.setProperty("--travel-x", direction === "right" ? "145vw" : "-145vw");
+      item.style.setProperty("--mid-x", (direction === "right" ? 1 : -1) * random(48, 88) + "vw");
+      item.style.setProperty("--mid-y", random(-12, 12) + "vh");
+      item.style.setProperty("--travel-y", random(-20, 20) + "vh");
       item.style.setProperty("--duration", random(kind === "shark" ? 62 : 28, kind === "shark" ? 96 : 54) + "s");
       item.style.setProperty("--delay", (-random(0, 60)) + "s");
       item.style.setProperty("--scale", String(random(kind === "shark" ? .72 : .58, kind === "shark" ? 1.12 : 1.08)));
       item.style.setProperty("--opacity", String(random(kind === "shark" ? .10 : .20, kind === "shark" ? .18 : .38)));
-      item.style.setProperty("--swim", "normal");
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", kind === "shark" ? "0 0 180 76" : "0 0 110 58");
       svg.setAttribute("focusable", "false");

@@ -15,6 +15,7 @@ test("Discord JSON runtime mirror encrypts, writes, reads and verifies a documen
   const storedMessages = new Map();
   const files = new Map();
   let sequence = 0;
+  let deletedMessages = 0;
 
   const channel = {
     id: "777777777777777777",
@@ -39,7 +40,15 @@ test("Discord JSON runtime mirror encrypts, writes, reads and verifies a documen
         author: { id: botId },
         createdTimestamp: sequence,
         attachments: { first: () => ({ url, size: bytes.length, name: payload.files[0].name }) },
-        delete: async () => storedMessages.delete(id)
+        edit: async payload => {
+          message.content = payload.content;
+          const editedBytes = Buffer.from(payload.files[0].attachment);
+          const editedUrl = "https://discord.test/" + id + "-edit-" + sequence;
+          files.set(editedUrl, editedBytes);
+          message.attachments = { first: () => ({ url: editedUrl, size: editedBytes.length, name: payload.files[0].name }) };
+          return message;
+        },
+        delete: async () => { deletedMessages++; storedMessages.delete(id); }
       };
       storedMessages.set(id, message);
       return message;

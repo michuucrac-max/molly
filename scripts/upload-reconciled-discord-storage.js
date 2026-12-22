@@ -224,7 +224,7 @@ async function readChannelIndex(channel) {
       if (!marker) continue;
       const attachment = message.attachments.first();
       if (!attachment) continue;
-      const key = marker.relativePath + "|" + marker.sha256;
+      const key = marker.relativePath + "|" + marker.part;
       if (!result.has(key) && attachment.size > 0) {
         result.set(key, {
           channelId: channel.id,
@@ -378,22 +378,30 @@ async function main() {
       for (const [fileKey, value] of channelMessages) existing.set(fileKey, value);
     }
     let uploaded = 0;
-    let skipped = 0;
+    let created = 0;
+    const refreshedFiles = {};
     for (const file of verified.files) {
-      const key = file.relativePath + "|" + file.sha256;
-      const previous = existing.get(key);
+      const slotKey = file.relativePath + "|" + file.part;
+      const previous = existing.get(slotKey);
       const target = channels[channelKey(file.relativePath)];
       const filename = path.basename(file.relativePath);
-      if (previous && previous.bytes === file.bytes && previous.filename === filename) {
-        index.files[key] = previous;
-        skipped++;
-        continue;
+      let message = null;
+      if (previous?.messageId) {
+        message = await target.messages.fetch(previous.messageId).catch(() => null);
       }
-      const message = await target.send({
+      const payload = {
         content: markerFor(file),
         files: [{ attachment: file.absolute, name: filename }],
+        attachments: [],
         allowedMentions: { parse: [] }
-      });
+      };
+      if (message) {
+        // Re-upload in place so Bixie never deletes its own Discord messages.
+        message = await message.edit(payload);
+      } else {
+        message = await target.send(payload);
+        created++;
+      }
       const attachment = message.attachments.first();
       if (!attachment || attachment.size !== file.bytes || attachment.name !== filename) {
         throw new Error("Discord no confirmó correctamente el adjunto " + file.relativePath + ".");
@@ -410,11 +418,15 @@ async function main() {
         totalParts: file.totalParts,
         uploadedAt: new Date().toISOString()
       };
-      index.files[key] = record;
-      existing.set(key, record);
+      refreshedFiles[slotKey] = record;
+      existing.set(slotKey, record);
       uploaded++;
       if (uploaded % 10 === 0) {
-        await saveState(index);
+        console.log("[BIXIE][STORAGE-UPLOAD] Progreso:", uploaded, "archivos subidos o actualizados;", created, "mensajes nuevos.");
+      }
+    }
+    index.files = refreshedFiles;
+    await saveState(index);
         console.log("[BIXIE][STORAGE-UPLOAD] Progreso:", uploaded, "subidos;", skipped, "ya existentes.");
       }
     }
@@ -435,17 +447,21 @@ async function main() {
     const indexMarker = INDEX_MARKER + "|" + indexHash;
     let indexMessage = null;
     for (const message of (await channels.backups.messages.fetch({ limit: 100 })).values()) {
-      if (message.content === indexMarker && message.attachments.first()?.size === Buffer.byteLength(indexContent, "utf8")) {
+      if (String(message.content || "").startsWith(INDEX_MARKER + "|")) {
         indexMessage = message;
         break;
       }
     }
-    if (!indexMessage) {
-      indexMessage = await channels.backups.send({
-        content: indexMarker,
-        files: [{ attachment: indexFile, name: "STORAGE-INDEX.json" }],
-        allowedMentions: { parse: [] }
-      });
+    const indexPayload = {
+      content: indexMarker,
+      files: [{ attachment: indexFile, name: "STORAGE-INDEX.json" }],
+      attachments: [],
+      allowedMentions: { parse: [] }
+    };
+    if (indexMessage) {
+      indexMessage = await indexMessage.edit(indexPayload);
+    } else {
+      indexMessage = await channels.backups.send(indexPayload);
     }
     index.indexMessage = {
       channelId: channels.backups.id,
@@ -463,7 +479,9 @@ async function main() {
       }])),
       packageParts: verified.files.length,
       uploaded,
-      skippedAlreadyPresent: skipped,
+      skippedAlreadyPresent: 0,
+      messagesCreated: created,
+      messagesEdited: uploaded - created,
       indexedFiles: Object.keys(index.files).length,
       indexMessageId: indexMessage.id,
       uploadComplete: true,
