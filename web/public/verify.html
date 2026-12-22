@@ -3,13 +3,185 @@
 <link rel="stylesheet" href="/seasonal.css?v=20261221-aquatic">
 </head><body><main><div class="brand">BIXIE · SEGURIDAD</div><h1>Acceso al servidor</h1><p id="intro">Seguí las señales para entrar a esta comunidad. Iniciá sesión con Discord y completá la verificación del servidor.</p><div id="status" class="status">Preparando tu acceso…</div><div id="actions"><a class="login hidden" id="login" href="#">Iniciar sesión con Discord</a><button id="start" class="hidden">Comenzar verificación</button><button id="finish" class="hidden" disabled>Completar verificación</button></div><div id="sequence" class="hidden"><p id="sequence-prompt"></p><div class="choices" id="choices"></div><button id="submit-sequence" disabled>Comprobar palabra</button></div></main>
 <script>
-const $=id=>document.getElementById(id),guildId=new URLSearchParams(location.search).get("guild");let csrf="",challenge=null,selected=[];
-function say(text){$("status").textContent=text}function show(id,on=true){$(id).classList.toggle("hidden",!on)}
-async function request(url,options={}){const headers={"Content-Type":"application/json"};if(csrf)headers["x-csrf-token"]=csrf;const r=await fetch(url,{...options,headers,credentials:"same-origin",cache:"no-store"}),data=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(data.error||"No se pudo completar la solicitud.");e.status=r.status;e.data=data;throw e}return data}
-async function init(){if(!/^\d{17,20}$/.test(guildId||"")){say("El enlace de verificación no es válido.");return}try{const s=await request("/api/verification/"+guildId);csrf=s.csrfToken;$("intro").textContent="Hola, "+s.user.username+". Estás verificando tu acceso a "+s.guild.name+".";if(s.alreadyVerified){say("Tu cuenta ya está verificada en este servidor.");return}show("start");say("Tu cuenta de Discord fue identificada. Presioná Comenzar verificación cuando estés listo.")}catch(e){if(e.status===401){$("login").href="/auth/discord?next=verify&server="+encodeURIComponent(guildId);show("login");say("Necesitamos confirmar tu identidad con Discord antes de comenzar.")}else say(e.message)}}
-$("start").addEventListener("click",async()=>{try{$("start").disabled=true;challenge=await request("/api/verification/"+guildId+"/start",{method:"POST",body:"{}"});show("start",false);if(challenge.style==="web_wait"){say("Verificación iniciada. Esperá el tiempo indicado sin cerrar esta página.");const tick=()=>{const left=Math.max(0,Math.ceil((challenge.readyAt-Date.now())/1000));$("finish").textContent=left?"Esperá "+left+" s":"Completar verificación";$("finish").disabled=left>0};tick();const timer=setInterval(()=>{tick();if(Date.now()>=challenge.readyAt)clearInterval(timer)},250);show("finish")}else{selected=[];$("sequence-prompt").textContent="Memorizá la palabra: "+challenge.sequence.join(" ");say("La palabra desaparecerá en unos segundos. Después formala pulsando las letras en orden.");show("sequence");setTimeout(()=>{$("sequence-prompt").textContent="Formá la palabra con los botones en el orden correcto.";const host=$("choices");host.replaceChildren();for(const symbol of challenge.choices){const b=document.createElement("button");b.type="button";b.textContent=symbol;b.addEventListener("click",()=>{if(selected.length>=challenge.sequence.length)return;selected.push(symbol);b.classList.add("selected");$("submit-sequence").disabled=selected.length!==challenge.sequence.length});host.append(b)}},challenge.displayMs)}}catch(e){$("start").disabled=false;say(e.message)}});
-async function complete(sequence){try{const result=await request("/api/verification/"+guildId+"/complete",{method:"POST",body:JSON.stringify(sequence?{sequence}:{})});show("finish",false);show("sequence",false);say(result.alreadyVerified?"Tu cuenta ya estaba verificada.":(result.message||"¡Verificación completada! Ya tienes acceso al servidor. Podés volver a Discord."))}catch(e){if(e.data?.attemptsLeft!==undefined){selected=[];document.querySelectorAll(".choices button").forEach(b=>b.classList.remove("selected"));$("submit-sequence").disabled=true;if(e.data.attemptsLeft<=0){show("sequence",false);$("start").disabled=false;show("start");say(e.message)}else say(e.message)}else say(e.message)}}
-$("finish").addEventListener("click",()=>complete());$("submit-sequence").addEventListener("click",()=>complete(selected));init();
+const $ = id => document.getElementById(id);
+const guildId = new URLSearchParams(location.search).get("guild");
+let csrf = "";
+let challenge = null;
+let selected = [];
+let revealTimer = null;
+
+function say(text) { $("status").textContent = text; }
+function show(id, on = true) { $(id).classList.toggle("hidden", !on); }
+
+async function request(url, options = {}) {
+  const headers = { "Content-Type": "application/json" };
+  if (csrf) headers["x-csrf-token"] = csrf;
+  const response = await fetch(url, {
+    ...options,
+    headers,
+    credentials: "same-origin",
+    cache: "no-store"
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.error || "No se pudo completar la solicitud.");
+    error.status = response.status;
+    error.data = data;
+    throw error;
+  }
+  return data;
+}
+
+function renderSequenceChallenge(nextChallenge) {
+  challenge = nextChallenge;
+  selected = [];
+  const host = $("choices");
+  host.replaceChildren();
+  $("submit-sequence").disabled = true;
+  $("sequence-prompt").textContent = "Memorizá la palabra: " + challenge.sequence.join(" ");
+  show("sequence");
+  if (revealTimer) clearTimeout(revealTimer);
+
+  const displayMs = Math.max(1000, Number(challenge.displayMs) || 4500);
+  revealTimer = setTimeout(() => {
+    if (challenge !== nextChallenge) return;
+    $("sequence-prompt").textContent = "Formá la palabra pulsando las letras en el orden correcto.";
+    host.replaceChildren();
+    for (const letter of nextChallenge.choices) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = letter;
+      button.addEventListener("click", () => {
+        if (selected.length >= nextChallenge.sequence.length) return;
+        selected.push(letter);
+        button.classList.add("selected");
+        $("submit-sequence").disabled = selected.length !== nextChallenge.sequence.length;
+        say("Letras seleccionadas: " + selected.length + "/" + nextChallenge.sequence.length);
+      });
+      host.append(button);
+    }
+  }, displayMs);
+}
+
+async function init() {
+  if (!/^\d{17,20}$/.test(guildId || "")) {
+    say("El enlace de verificación no es válido.");
+    return;
+  }
+  try {
+    const state = await request("/api/verification/" + guildId);
+    csrf = state.csrfToken;
+    $("intro").textContent = "Hola, " + state.user.username + ". Estás verificando tu acceso a " + state.guild.name + ".";
+    if (state.alreadyVerified) {
+      say("Tu cuenta ya está verificada en este servidor.");
+      return;
+    }
+    $("start").textContent = state.challengeActive ? "Retomar verificación" : "Comenzar verificación";
+    show("start");
+    if (state.challengeActive) {
+      say("Ya existe un desafío activo. Podés retomarlo sin reiniciar los intentos.");
+    } else if (state.retryAfterSeconds > 0) {
+      say("Podrás iniciar otro desafío en " + state.retryAfterSeconds + " segundos.");
+    } else {
+      say("Tu cuenta de Discord fue identificada. Presioná Comenzar verificación cuando estés listo.");
+    }
+  } catch (error) {
+    if (error.status === 401) {
+      $("login").href = "/auth/discord?next=verify&server=" + encodeURIComponent(guildId);
+      show("login");
+      say("Necesitamos confirmar tu identidad con Discord antes de comenzar.");
+    } else {
+      say(error.message);
+    }
+  }
+}
+
+$("start").addEventListener("click", async () => {
+  try {
+    $("start").disabled = true;
+    challenge = await request("/api/verification/" + guildId + "/start", {
+      method: "POST",
+      body: "{}"
+    });
+    show("start", false);
+    if (challenge.style === "web_wait") {
+      say("Verificación iniciada. Esperá el tiempo indicado sin cerrar esta página.");
+      const tick = () => {
+        const remaining = Math.max(0, Math.ceil((challenge.readyAt - Date.now()) / 1000));
+        $("finish").textContent = remaining ? "Esperá " + remaining + " s" : "Completar verificación";
+        $("finish").disabled = remaining > 0;
+      };
+      tick();
+      const timer = setInterval(() => {
+        tick();
+        if (Date.now() >= challenge.readyAt) clearInterval(timer);
+      }, 250);
+      show("finish");
+    } else {
+      renderSequenceChallenge(challenge);
+      say("Memorizá la palabra. Cuando desaparezca, reconstruíla con los botones.");
+    }
+  } catch (error) {
+    $("start").disabled = false;
+    if (error.data?.retryAfterSeconds) {
+      const seconds = Math.max(1, Number(error.data.retryAfterSeconds));
+      $("start").disabled = true;
+      say(error.message);
+      setTimeout(() => { $("start").disabled = false; }, seconds * 1000);
+    } else {
+      say(error.message);
+    }
+  }
+});
+
+async function complete(sequence) {
+  try {
+    const result = await request("/api/verification/" + guildId + "/complete", {
+      method: "POST",
+      body: JSON.stringify(sequence ? { sequence } : {})
+    });
+    if (revealTimer) clearTimeout(revealTimer);
+    challenge = null;
+    show("finish", false);
+    show("sequence", false);
+    say(result.alreadyVerified
+      ? "Tu cuenta ya estaba verificada."
+      : (result.message || "¡Verificación completada! Ya tienes acceso al servidor. Podés volver a Discord."));
+  } catch (error) {
+    if (error.data?.challenge) {
+      renderSequenceChallenge(error.data.challenge);
+      say(error.message + " Memorizá la nueva palabra. Intentos restantes: " + error.data.attemptsLeft + ".");
+      return;
+    }
+    if (error.data?.attemptsLeft !== undefined) {
+      selected = [];
+      document.querySelectorAll(".choices button").forEach(button => button.classList.remove("selected"));
+      $("submit-sequence").disabled = true;
+      if (error.data.attemptsLeft <= 0) {
+        if (revealTimer) clearTimeout(revealTimer);
+        show("sequence", false);
+        $("start").disabled = false;
+        show("start");
+        say(error.message);
+      } else {
+        say(error.message);
+      }
+      return;
+    }
+    if (error.status === 410 || error.status === 409) {
+      if (revealTimer) clearTimeout(revealTimer);
+      show("finish", false);
+      show("sequence", false);
+      $("start").disabled = false;
+      show("start");
+    }
+    say(error.message);
+  }
+}
+
+$("finish").addEventListener("click", () => complete());
+$("submit-sequence").addEventListener("click", () => complete(selected));
+init();
 </script><script defer src="/language-preferences.js?v=0.44.25"></script>
 
 <script defer src="/seasonal.js?v=20261221-bubbles"></script>
