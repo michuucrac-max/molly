@@ -4,7 +4,8 @@ export async function recoverDiscordStoredJson(key, fallback = null, {
     read = readDiscordStoredJson,
     persist = null,
     onDeferred = null,
-    onMissing = null
+    onMissing = null,
+    onFound = null
 } = {}) {
     const normalizedKey = String(key);
     if (typeof read !== "function") throw new TypeError("Se requiere una función de lectura del espejo Discord.");
@@ -25,6 +26,7 @@ export async function recoverDiscordStoredJson(key, fallback = null, {
             await persist(remote.value);
             console.warn("[BIXIE][DB] Documento recuperado desde el espejo cifrado de Discord:", normalizedKey);
         } else {
+            onFound?.(normalizedKey, remote.value);
             console.warn("[BIXIE][DB] Documento leído desde Discord; PostgreSQL no está disponible para restaurarlo:", normalizedKey);
         }
         return remote.value;
