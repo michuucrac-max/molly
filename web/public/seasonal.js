@@ -28,25 +28,25 @@
     if (root.dataset.animation === "none" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     // Unos pocos destellos discretos, sin elementos estacionales grandes.
-    const glyphs = ["·", "✧", "⋆", "·", "✦"];
+    const glyphs = ["", "", "", "", ""];
     const optimized = root.dataset.optimization === "true";
     const mobile = window.matchMedia("(max-width: 760px)").matches;
-    const count = optimized ? 2 : (mobile ? 3 : 5);
+    const count = optimized ? 2 : (mobile ? 4 : 7);
     const host = document.createElement("div");
     host.id = "molly-season-particles";
     host.setAttribute("aria-hidden", "true");
 
     for (let i = 0; i < count; i++) {
       const item = document.createElement("span");
-      item.className = "molly-season-particle";
-      item.textContent = glyphs[i % glyphs.length];
+      item.className = "molly-season-particle molly-water-bubble";
+      item.textContent = "";
       item.style.setProperty("--x", (Math.random() * 100) + "%");
-      item.style.setProperty("--size", (optimized ? 6 + Math.random() * 2 : 7 + Math.random() * 4) + "px");
-      item.style.setProperty("--duration", (optimized ? 50 + Math.random() * 30 : 32 + Math.random() * 30) + "s");
+      item.style.setProperty("--bubble-size", (optimized ? 3 + Math.random() * 2 : 4 + Math.random() * 4) + "px");
+      item.style.setProperty("--duration", (optimized ? 42 + Math.random() * 18 : 28 + Math.random() * 22) + "s");
       item.style.setProperty("--delay", (-Math.random() * 30) + "s");
-      item.style.setProperty("--drift", (-16 + Math.random() * 32) + "px");
-      item.style.setProperty("--spin", (Math.random() * 60 - 30) + "deg");
-      item.style.setProperty("--alpha", String(optimized ? .12 : .2));
+      item.style.setProperty("--drift", (-28 + Math.random() * 56) + "px");
+      item.style.setProperty("--bubble-opacity", String(optimized ? .10 : .17));
+      item.style.setProperty("--alpha", String(optimized ? .10 : .17));
       host.append(item);
     }
     document.body.append(host);
