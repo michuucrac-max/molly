@@ -230,8 +230,18 @@ export async function importLegacyJsonFiles() {
 }
 
 export async function getStoredJson(key, fallback = null) {
-    if (!ready || !pool) return fallback;
     const normalizedKey = String(key);
+    if (!ready || !pool) {
+        if (String(process.env.MOLLY_DISCORD_STORAGE_MODE || "shadow").toLowerCase() !== "off") {
+            try {
+                const remote = await readDiscordStoredJson(normalizedKey);
+                if (remote.found) return remote.value;
+            } catch (error) {
+                console.warn("[BIXIE][DB] PostgreSQL no disponible y Discord no pudo recuperar " + normalizedKey + ":", error.message);
+            }
+        }
+        return fallback;
+    }
     if (pendingJsonWrites.has(normalizedKey)) await flushStoredJsonWrites();
     const result = await pool.query(
         "SELECT value FROM molly_json_store WHERE store_key = $1",
