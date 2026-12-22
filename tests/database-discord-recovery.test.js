@@ -22,6 +22,32 @@ test("recovers a missing JSON document from Discord and persists the recovered v
   ]);
 });
 
+test("retries a document read deferred until the Discord client is ready", async () => {
+  const fallback = { safe: "startup-fallback" };
+  const deferredKeys = [];
+  let persistCalls = 0;
+  const value = await recoverDiscordStoredJson("deferred-probe.json", fallback, {
+    read: async () => ({ found: false, value: null, deferred: true }),
+    onDeferred: key => deferredKeys.push(key),
+    persist: async () => { persistCalls++; }
+  });
+
+  assert.equal(value, fallback);
+  assert.deepEqual(deferredKeys, ["deferred-probe.json"]);
+  assert.equal(persistCalls, 0);
+});
+
+test("reports a real missing Discord document separately from a deferred read", async () => {
+  const missingKeys = [];
+  const value = await recoverDiscordStoredJson("missing-probe.json", { fallback: true }, {
+    read: async () => ({ found: false, value: null }),
+    onMissing: key => missingKeys.push(key)
+  });
+
+  assert.deepEqual(value, { fallback: true });
+  assert.deepEqual(missingKeys, ["missing-probe.json"]);
+});
+
 test("does not persist or replace the fallback when Discord has no matching document", async () => {
   const fallback = { safe: "fallback" };
   let persistCalls = 0;
