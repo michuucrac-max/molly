@@ -21,6 +21,11 @@ test("every advertised language has female and male voice IDs for its locale", (
   }
 });
 
+test("uses currently listed standard Mandarin neural voice IDs", () => {
+  assert.equal(TTS_VOICES["zh-CN"]?.female, "zh-CN-XiaoyanNeural");
+  assert.equal(TTS_VOICES["zh-CN"]?.male, "zh-CN-YunfengNeural");
+});
+
 test("language search supports regional codes and accent-insensitive names", () => {
   assert.equal(searchTtsLanguages("es-MX")[0]?.value, "es-MX");
   assert.equal(searchTtsLanguages("Mexico")[0]?.value, "es-MX");
