@@ -13,7 +13,7 @@ jobs:
         with:
           node-version: 22
       - name: Install test dependencies
-        run: npm ci --ignore-scripts
+        run: npm install --ignore-scripts --no-package-lock
       - name: Validate release metadata
         run: |
           node -e 'const fs=require("node:fs");const pkg=JSON.parse(fs.readFileSync("package.json","utf8"));const releases=JSON.parse(fs.readFileSync("release-notes.json","utf8"));if(!releases[pkg.version]){console.error("Missing release-notes.json entry for package version "+pkg.version);process.exit(1)}console.log("Release metadata OK: "+pkg.version)'
