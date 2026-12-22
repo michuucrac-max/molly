@@ -15,6 +15,15 @@ function sha256(value) {
   return createHash("sha256").update(value).digest("hex");
 }
 
+function safeRecordId(value) {
+  return String(value)
+    .normalize("NFKD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[^a-zA-Z0-9._-]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 90) || "record";
+}
+
 function safeRelativePath(value) {
   if (typeof value !== "string" || !value || path.isAbsolute(value)) return false;
   const normalized = value.split("/").join(path.sep);
@@ -187,8 +196,8 @@ async function main() {
   const secret = process.env.BIXIE_STORAGE_SECRET || "";
   const manifestResult = await readBxfGroup([manifestPath], secret, "manifest");
   const manifest = manifestResult.parsed;
-  if (manifest.recordType !== "manifest" || !Array.isArray(manifest.files)) {
-    throw new Error("El manifiesto no tiene la estructura esperada.");
+  if (manifest.format !== "BXF" || manifest.formatVersion !== 2 || !Array.isArray(manifest.files)) {
+    throw new Error("El manifiesto no tiene la estructura BXF:02 esperada.");
   }
 
   const expectedFiles = manifest.files;
@@ -253,7 +262,7 @@ async function main() {
     throw new Error("La cantidad de documentos originales no coincide con el manifiesto.");
   }
   for (const document of manifest.documents || []) {
-    const recordId = "document:" + document.key;
+    const recordId = safeRecordId("document:" + document.key);
     const record = decodedByRecord.get(recordId);
     if (!record) throw new Error("Falta el archivo original de " + document.key);
     const encrypted = grouped.get(recordId)?.[0]?.headers.TYPE === "ENCRYPTED";
@@ -278,7 +287,7 @@ async function main() {
   }
 
   const encryptedUserFiles = [...decodedByRecord.values()].filter(item => item.recordType === "user" &&
-    grouped.get("user:" + item.userId)?.[0]?.headers.TYPE === "ENCRYPTED").length;
+    grouped.get(safeRecordId("user:" + item.userId))?.[0]?.headers.TYPE === "ENCRYPTED").length;
   const expectedEncryptedUsers = (manifest.users || []).filter(item => item.encrypted).length;
   if (encryptedUserFiles !== expectedEncryptedUsers) {
     throw new Error("La cantidad de archivos de usuario cifrados no coincide con el manifiesto.");
