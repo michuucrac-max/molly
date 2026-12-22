@@ -21,8 +21,6 @@ jobs:
         run: npm run test:captcha
       - name: Validate command section JSON
         run: npm run check:commands
-      - name: Check feature regressions
-        run: npm run check:features
       - name: Check interaction GIF variety
         run: npm run check:interactions
       - name: Check JavaScript files
@@ -45,3 +43,5 @@ jobs:
             echo "Checking $file"
             node --check "$file"
           done
+      - name: Check feature regressions
+        run: npm run check:features
