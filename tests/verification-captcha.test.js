@@ -90,8 +90,8 @@ test("web challenge returns an image and keeps its answer out of plaintext marku
   assert.ok(challenge.imageData.startsWith("data:image/svg+xml;base64,"));
   assert.ok(challenge.choices.length >= 10);
   const svg = Buffer.from(challenge.imageData.split(",")[1], "base64").toString("utf8");
-  assert.match(svg, /^<svg\\b/);
-  assert.doesNotMatch(svg, /<text\\b/i);
+  assert.ok(svg.startsWith("<svg"));
+  assert.ok(!svg.includes("<text"));
   assert.ok(!svg.includes(challenge.word), "the answer must not be embedded as plaintext");
 });
 
