@@ -2289,7 +2289,6 @@ export function mountWebPortal(app, client) {
     }
     try{
       const settings=await updateWebHoneypotSettings(guild.id,patch);
-      await refreshWebHoneypotNotice(guild);
       return res.json({ok:true,settings});
     }catch(error){return res.status(400).json({error:error.message||"No se pudo guardar Honeypot."});}
   });
