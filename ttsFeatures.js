@@ -515,7 +515,7 @@ function buildTtsHelpEmbed(prefix = "b;") {
     "",
     "**Comandos con prefijo**",
     "`" + p + "tts enable` · `" + p + "tts disable`",
-    "`" + p + "tts idioma es-CO` · `" + p + "tts idioma es-MX` · `" + p + "tts idioma es-ES`",
+    "`" + p + "tts idioma es-CO` · `" + p + "tts idioma es-MX` · `" + p + "tts idioma es-ES` · `" + p + "tts idioma en-GB` · `" + p + "tts idioma pt-PT`",
     "`" + p + "tts voz masculina` · `" + p + "tts voz grave`",
     "`" + p + "tts voz niño` · `" + p + "tts voz niña`",
     "`" + p + "tts estado` · `" + p + "tts probar` · `" + p + "tts ayuda`",
