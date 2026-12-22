@@ -74,7 +74,7 @@ test("Discord JSON runtime mirror encrypts, writes, reads and verifies a documen
     const restored = await readDiscordStoredJson("test-document.json");
     assert.equal(restored.found, true);
     assert.deepEqual(restored.value, expected);
-    assert.match([...storedMessages.values()][0].content, /^MOLLY_RUNTIME_JSON_V1\|/);
+    assert.match([...storedMessages.values()][0].content, /^BIXIE_RUNTIME_JSON_V1\|/);
   } finally {
     globalThis.fetch = originalFetch;
   }
