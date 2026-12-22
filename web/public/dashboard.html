@@ -284,6 +284,7 @@ footer{border-top-color:#ffffff12}
 <button class="back" data-back="category-security">← Volver a seguridad</button><div class="page-head"><div><h2>🔐 Verificación CAPTCHA</h2><p class="muted">Configura el desafío y los roles que Bixie administrará cuando una persona se verifique.</p></div></div>
 <div class="notice"><strong>Cómo configurarlo:</strong> 1. Elige el canal donde se publicará el panel. 2. Elige el rol que recibirá la persona al completar el CAPTCHA. 3. Guarda los cambios. 4. Activa la verificación y publica el panel. Los selectores muestran únicamente canales y roles válidos de este servidor.</div>
 <div class="field"><label for="captcha-verifier-picker">Verificador que estás configurando</label><select id="captcha-verifier-picker"><option value="default">Verificación principal</option></select><small class="muted">Aquí aparecen todos los verificadores guardados. Selecciona uno para editarlo; cada uno conserva su configuración, canal, roles y método de CAPTCHA.</small></div>
+<div id="captcha-verifier-list" class="captcha-verifier-list" aria-live="polite"></div>
 <div class="form-grid"><div class="field"><label for="captcha-verifier-name">Nombre del verificador</label><input id="captcha-verifier-name" maxlength="64" placeholder="Por ejemplo: Acceso general"></div></div>
 <div class="actions"><button class="btn secondary" type="button" id="captcha-verifier-create">＋ Añadir otro verificador</button><button class="btn secondary" type="button" id="captcha-verifier-duplicate">Duplicar configuración</button><button class="btn secondary" type="button" id="captcha-verifier-delete" disabled>Eliminar verificador adicional</button></div>
 <div class="form-grid"><div class="field"><label for="captcha-profile-type">Tipo de verificador</label><select id="captcha-profile-type"><option value="entry">Ingreso · nuevos miembros</option><option value="special">Acceso especial · requiere roles</option><option value="temporary">Temporal · roles con vencimiento</option></select></div><div class="field"><label for="captcha-required-roles">Roles necesarios para acceder (opcional)</label><select id="captcha-required-roles" multiple size="5" data-role-select="multiple"></select><small class="muted">El usuario debe conservar todos los roles seleccionados para iniciar y completar esta verificación.</small></div></div><div class="field"><label><input type="checkbox" id="captcha-enabled"> Activar este verificador</label><small class="muted">Activar la función no publica el panel automáticamente. Usa «Publicar panel en Discord» cuando la configuración esté guardada.</small></div>
@@ -1044,6 +1045,19 @@ async function loadVerification(){
  if(!profiles.some(profile=>profile.verifierId===captchaVerifierId))captchaVerifierId="default";
  const picker=$("captcha-verifier-picker");picker.replaceChildren();
  for(const profile of profiles){const option=document.createElement("option");option.value=profile.verifierId;option.textContent=profile.name+(profile.enabled?" · activo":"");option.selected=profile.verifierId===captchaVerifierId;picker.append(option);}
+ const profileList=$("captcha-verifier-list");
+ if(profileList){
+  profileList.replaceChildren();
+  for(const profile of profiles){
+   const item=document.createElement("button");
+   item.type="button";
+   item.className="btn "+(profile.verifierId===captchaVerifierId?"":"secondary");
+   item.textContent=profile.name+" · "+(profile.enabled?"Activo":"Desactivado");
+   item.setAttribute("aria-pressed",String(profile.verifierId===captchaVerifierId));
+   item.addEventListener("click",()=>{captchaVerifierId=profile.verifierId;loadVerification().catch(error=>msg("captcha-message",error.message||friendly,true));});
+   profileList.append(item);
+  }
+ }
  $("captcha-verifier-delete").disabled=captchaVerifierId==="default";
  const query="?verifierId="+encodeURIComponent(captchaVerifierId);
  const d=await api("/api/dashboard/"+selected+"/verification"+query);
@@ -1084,7 +1098,7 @@ async function saveVerification(){
  if(body.enabled&&!body.rewardRoles.length){msg("captcha-message","No se puede activar: configura al menos un rol de recompensa.",true);return false;}
  if(body.enabled&&body.challengeStyle==="web_turnstile"&&$("captcha-style").selectedOptions[0]?.disabled){msg("captcha-message","Cloudflare Turnstile no está configurado. Faltan TURNSTILE_SITE_KEY y TURNSTILE_SECRET_KEY en Altare.",true);return false;}
  if(body.rewardRoles.length>10){msg("captcha-message","Cada verificador admite hasta diez roles de recompensa.",true);return false;}
- try{const result=await api("/api/dashboard/"+selected+"/verification",{method:"PUT",body:JSON.stringify(body)});msg("captcha-message","Configuración guardada: "+body.name+". Roles de recompensa: "+body.rewardRoles.length+".");return !!result.ok;}
+ try{const result=await api("/api/dashboard/"+selected+"/verification",{method:"PUT",body:JSON.stringify(body)});await loadVerification();msg("captcha-message","Configuración guardada: "+body.name+". Roles de recompensa: "+body.rewardRoles.length+".");return !!result.ok;}
  catch(e){msg("captcha-message",e.message||friendly,true);return false;}
 }
 async function publishVerification(){
