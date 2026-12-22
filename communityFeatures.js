@@ -385,6 +385,8 @@ export function getWebVerificationSettings(guildId, verifierId = "default") {
     verifierId:id,
     name:String(v.name||(id==="default"?"Verificación principal":"Verificador")).slice(0,64),
     enabled:v.enabled===true,
+    profileType:["entry","special","temporary"].includes(v.profileType)?v.profileType:"entry",
+    requiredRoleIds:Array.isArray(v.requiredRoleIds)?[...new Set(v.requiredRoleIds.map(String).filter(id=>/^\\d{17,20}$/.test(id)))].slice(0,10):[],
     channelId:v.channelId||"",
     roleId:v.roleId||(rewardRoles[0]?.roleId||""),
     rewardRoles,
@@ -478,8 +480,14 @@ export async function updateWebVerificationSettings(guildId,patch={},verifierId=
   if(!current)throw new Error("No se encontró ese verificador.");
   const next={...current};
   const numericKeys=["expiresSeconds","maxAttempts","temporaryMinutes","webWaitSeconds"];
-  for(const key of ["name","enabled","channelId","roleId","rewardRoles","temporaryRoleId","finalRoleId","removeOnVerifyRoleId","removeOnVerifyRoleIds","joinRoleIds","challengeStyle",...numericKeys]){
+  for(const key of ["name","enabled","profileType","requiredRoleIds","channelId","roleId","rewardRoles","temporaryRoleId","finalRoleId","removeOnVerifyRoleId","removeOnVerifyRoleIds","joinRoleIds","challengeStyle",...numericKeys]){
     if(patch[key]!==undefined)next[key]=patch[key];
+  }
+  if(next.profileType!==undefined&&!["entry","special","temporary"].includes(String(next.profileType)))throw new Error("Selecciona un tipo de verificador válido.");
+  if(next.requiredRoleIds!==undefined){
+    if(!Array.isArray(next.requiredRoleIds)||next.requiredRoleIds.length>10)throw new Error("Configura hasta diez roles requeridos.");
+    next.requiredRoleIds=[...new Set(next.requiredRoleIds.map(String).filter(Boolean))];
+    if(next.requiredRoleIds.some(roleId=>!/^\\d{17,20}$/.test(roleId)))throw new Error("Uno de los roles requeridos no es válido.");
   }
   if(next.removeOnVerifyRoleIds!==undefined){
     if(!Array.isArray(next.removeOnVerifyRoleIds)||next.removeOnVerifyRoleIds.length>10)throw new Error("Configura hasta diez roles para retirar al verificar.");
