@@ -2858,7 +2858,7 @@ export async function createDashboardHoneypotEmbed(interaction) {
   }
   const fields = [
     { key: "embedTitle", prompt: "Honeypot · Título: escribe el título del aviso o limpiar para usar el título predeterminado.", max: 256 },
-    { key: "embedDescription", prompt: "Honeypot · Descripción: escribe el contenido del aviso o limpiar para usar la descripción automática.", max: 4000 },
+    { key: "embedDescription", prompt: "Honeypot · Descripción: escribe el contenido del aviso (hasta 4096 caracteres) o limpiar para usar la descripción automática.", max: 4096 },
     { key: "embedColor", prompt: "Honeypot · Color: escribe un hexadecimal de seis caracteres, por ejemplo #E7A1A1, o limpiar para usar el color predeterminado.", max: 7 },
     { key: "embedAuthor", prompt: "Honeypot · Autor: escribe el autor o limpiar para omitirlo.", max: 256 },
     { key: "embedAuthorIcon", prompt: "Honeypot · Icono del autor: escribe una URL HTTPS o limpiar para omitirlo.", max: 1000 },
