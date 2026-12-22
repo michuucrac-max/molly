@@ -31,12 +31,25 @@ function loadLocalTickets() {
     return { guilds: stored?.guilds && typeof stored.guilds === "object" ? stored.guilds : {} };
   } catch { return { guilds: {} }; }
 }
-// PostgreSQL loads before ticket handlers are registered; local JSON remains a rollback mirror.
+// Local JSON is a startup fallback. The Discord-primary document is reloaded
+// explicitly after the Discord client becomes ready.
 let data = isDatabaseReady()
   ? (await getStoredJson("tickets-state.json", null) ?? loadLocalTickets())
   : loadLocalTickets();
 data.guilds ||= {};
 const opening = new Set();
+
+export async function initializeTicketStorage() {
+  if (!isDatabaseReady()) return false;
+  const stored = await getStoredJson("tickets-state.json", null);
+  if (stored && typeof stored === "object" && !Array.isArray(stored) && stored.guilds) {
+    data = stored;
+    data.guilds ||= {};
+  } else {
+    await save();
+  }
+  return true;
+}
 
 export const ticketsSlashCommand = new SlashCommandBuilder()
   .setName("tickets")
