@@ -283,3 +283,85 @@ body::after,#molly-seasonal-particles{
   text-shadow:none!important;
   filter:none!important;
 }
+
+
+/* Bixie Aurora Gradient · centrar iconos y tooltips */
+:root{
+  color-scheme:dark!important;
+  --bg:#0a0910!important;
+  --panel:rgba(21,17,31,.91)!important;
+  --panel2:rgba(35,27,49,.91)!important;
+  --ink:#fbf8ff!important;
+  --text:#fbf8ff!important;
+  --muted:#c9bfd8!important;
+  --accent:#c7b0fb!important;
+  --accent2:#a78cf0!important;
+  --pink:#e9b9dc!important;
+  --purple:#b99df4!important;
+  --violet:#9478dc!important;
+  --line:rgba(229,211,255,.20)!important;
+  --molly-season-accent:#c7b0fb;
+  --molly-block-bg:rgba(17,14,27,.86);
+  --molly-block-border:rgba(214,191,249,.21);
+  --molly-block-shadow:none;
+}
+html,html[data-background]{background:#09080e!important;background-image:none!important}
+body,body[data-molly-profile-page]{color:#fbf8ff!important;background:#09080e!important;background-image:none!important}
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(180deg,rgba(8,7,14,.25),rgba(8,7,14,.66)),
+    linear-gradient(132deg,#fbf7ff 0%,#e7dcff 13%,#c5b0f3 27%,#9a82dc 41%,#b77aa9 56%,#e3a16d 70%,#c65a58 82%,#48283e 93%,#08080d 100%)!important;
+  background-size:cover,cover!important;background-position:center!important;
+  opacity:.82;filter:saturate(.88)!important;animation:none!important;
+}
+body::after,#molly-seasonal-particles{display:none!important;content:none!important;background:none!important;background-image:none!important}
+#molly-season-particles{opacity:.62!important}
+.molly-season-particle{color:rgba(255,248,255,.54)!important;text-shadow:none!important;filter:none!important}
+main :is(article,.panel,.card,.section,.section-card,.feature,.tile,.settings-group,.profile-editor,.post,.category-card,.stat-card,.server-card,.info-card,.notice,.callout,.warning,.success,.chart-wrap,.closing-card,.race-panel,.form-section,.guild-card,.server-tile,.overview-card,.stat),
+.molly-page-info,.molly-info-card{
+  background:linear-gradient(145deg,rgba(21,17,33,.93),rgba(11,10,18,.89))!important;
+  border-color:rgba(218,196,249,.20)!important;box-shadow:none!important;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+a{color:#e5d3ff!important}a:hover{color:#ffc39d!important}
+.gradient-text,.brand span{
+  background:linear-gradient(100deg,#fffaff 0%,#d8c7ff 30%,#a58be9 55%,#f1b0cb 75%,#f0a16c 100%)!important;
+  -webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;
+}
+.eyebrow,.kicker{color:#e3c8f5!important}
+button,.btn,.button,input[type=button],input[type=submit],.nav-cta{
+  border:1px solid rgba(214,191,249,.30)!important;border-radius:12px!important;
+  background:linear-gradient(115deg,rgba(207,188,248,.22),rgba(150,119,218,.27),rgba(220,129,95,.20))!important;
+  color:#fffaff!important;box-shadow:none!important;
+}
+button:not(:disabled):hover,.btn:not(:disabled):hover,.button:not([aria-disabled=true]):hover,input[type=button]:hover,input[type=submit]:hover,.nav-cta:hover{
+  border-color:rgba(255,216,205,.66)!important;
+  background:linear-gradient(115deg,rgba(220,203,255,.32),rgba(171,135,235,.34),rgba(232,145,105,.27))!important;
+  box-shadow:0 0 0 2px rgba(215,184,248,.10)!important;
+}
+.molly-icon-action{
+  position:relative!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;
+  padding:0!important;margin:0!important;overflow:visible!important;color:transparent!important;
+  font-size:0!important;line-height:1!important;text-align:center!important;vertical-align:middle!important;isolation:isolate;
+}
+.molly-icon-action::before{
+  content:attr(data-molly-icon);position:absolute;inset:0;display:grid!important;place-items:center!important;
+  width:100%;height:100%;margin:0;padding:0;color:#fffaff!important;
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif!important;
+  font-size:1.28rem!important;font-weight:400!important;line-height:1!important;text-align:center!important;
+  transform:translateY(-.025em);pointer-events:none;
+}
+.molly-icon-action::after{
+  content:attr(data-molly-tooltip);position:absolute;left:50%;top:calc(100% + 9px);z-index:10050;
+  width:max-content;max-width:min(240px,calc(100vw - 28px));padding:7px 10px;
+  border:1px solid rgba(225,205,250,.25);border-radius:9px;background:rgba(16,12,25,.97);
+  color:#fffaff;font-size:.75rem;font-weight:700;line-height:1.35;text-align:center;white-space:normal;
+  overflow-wrap:anywhere;box-shadow:0 8px 24px rgba(0,0,0,.28);opacity:0;visibility:hidden;
+  transform:translate(-50%,-3px);transition:opacity .16s ease,transform .16s ease,visibility .16s ease;pointer-events:none;
+}
+.molly-icon-action:hover::after,.molly-icon-action:focus-visible::after{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.molly-icon-action:focus-visible{outline:2px solid #eadbff!important;outline-offset:3px!important}
+@media(max-width:760px){.molly-icon-action::after{top:auto;bottom:calc(100% + 9px)}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none!important}.molly-icon-action::after{transition:none!important}}
