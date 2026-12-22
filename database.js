@@ -121,9 +121,11 @@ function isTombstone(value) {
 }
 
 export function isDatabaseReady() {
-    // Kept as a compatibility name for feature modules. Discord is the primary
-    // database by default; PostgreSQL is an optional secondary cache.
-    return ready || (storageBackend() === "discord" && isDiscordJsonStorageReady());
+    // Feature modules must only treat the configured primary as ready.
+    // A connected PostgreSQL cache must never imply Discord is available.
+    return storageBackend() === "discord"
+        ? isDiscordJsonStorageReady()
+        : ready && Boolean(pool);
 }
 
 export function isPostgresReady() {
