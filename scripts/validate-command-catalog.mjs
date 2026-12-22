@@ -25,13 +25,17 @@ for (const command of dashboardCategories) {
   assert.ok(DASHBOARD_ROUTED_COMMANDS.has(command), "El catálogo debe incluir la ruta de categoría /" + command + ".");
   assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "La categoría /" + command + " debe ser un comando Slash independiente.");
 }
-for (const command of ["setwelcome","setbye","setboost","setgoodbye","welcome-settings","goodbye-settings","private-welcome-settings","boost-settings","logs-settings","roles-settings","reaction-roles","activity-roles","tag-roles","self-roles","security-settings","captcha-settings","honeypot-settings","automod-settings","moderation-settings","levels-settings","community-settings","giveaway-settings","tools-settings","tickets-settings","server-settings","economy-settings","revival-settings","bump-settings","apply","alliances","automation","security-config","verification","tag-role","interactionrole","automod","counter","counting","autoreact","prefix","economy-dashboard","market","configure","set"]) {
+for (const command of ["setwelcome","setbye","setboost","setgoodbye","welcome-settings","goodbye-settings","private-welcome-settings","boost-settings","logs-settings","roles-settings","reaction-roles","activity-roles","tag-roles","self-roles","security-settings","captcha-settings","honeypot-settings","automod-settings","moderation-settings","levels-settings","community-settings","giveaway-settings","tools-settings","tickets-settings","server-settings","economy-settings","revival-settings","bump-settings","apply","alliances","automation","security-config","tag-role","interactionrole","automod","counter","counting","autoreact","prefix","economy-dashboard","market","configure","set"]) {
   assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has(command), "El comando/atajo antiguo /" + command + " no debe publicarse.");
 }
-for (const command of ["help","embed","report","rankup","work","shop","avatar","giveaway","automessage","tickets","bump-reminder","botprofile","tools","economy","auction","house","birthday","invites","mod","purge","purgeall"]) {
+for (const command of ["help","embed","report","verification","rankup","work","shop","avatar","giveaway","automessage","tickets","bump-reminder","botprofile","tools","economy","auction","house","birthday","invites","mod","purge","purgeall"]) {
   assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "Debe conservarse el comando activo " + command);
 }
 assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has("set") && !DASHBOARD_ROUTED_COMMANDS.has("set"), "El comando retirado /set no debe figurar en los catálogos activos.");
+assert.ok(COMMAND_SECTIONS.find(section => section.id === "security")?.commands.standalone.includes("verification"), "El comando /verification debe quedar registrado en Seguridad.");
+assert.ok(communityFeatures.includes('"name":"verification","description":"Configure CAPTCHA'), "Debe existir la definición Slash de /verification.");
+assert.ok(communityFeatures.includes("export async function handleVerificationInteraction(interaction)"), "El comando /verification debe tener un controlador activo.");
+assert.ok(communityFeatures.includes("function buildVerificationManagementEmbed(guild"), "Discord debe exponer el panel para gestionar varios verificadores.");
 assert.ok(CORE_STANDALONE_COMMAND_NAMES.has("birthday"), "Birthday must remain a standalone command.");
 assert.ok(COMMAND_SECTIONS.find(section => section.id === "community")?.controllers.includes("birthdayFeatures.js"), "Birthday feature controller must be in the community manifest.");
 assert.ok(PERSONAL_COMMAND_MODULES.includes("tts") && PERSONAL_COMMAND_MODULES.includes("interactions"), "Las funciones personales deben seguir registradas.");
