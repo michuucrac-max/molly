@@ -12,7 +12,7 @@ import { decodeBotProfileImageData, getGuildBotProfile, updateGuildBotProfile, r
 import { getCommandUsageSummary } from "../commandStats.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "../database.js";
-import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, publishWebVerificationPanel, completeWebVerification, formatVerificationMessage, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "../communityFeatures.js";
+import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, getWebVerificationProfiles, createWebVerificationProfile, deleteWebVerificationProfile, publishWebVerificationPanel, completeWebVerification, formatVerificationMessage, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "../communityFeatures.js";
 import { getSavedEmbeds, saveEmbedTemplate } from "../embedStorage.js";
 import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "../ticketFeatures.js";
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "../automodFeatures.js";
@@ -1808,12 +1808,33 @@ export function mountWebPortal(app, client) {
     }
   });
 
+  app.get("/api/dashboard/:guildId/verifiers",requireSession,async(req,res)=>{
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
+    res.setHeader("Cache-Control","no-store, private");
+    return res.json({verifiers:getWebVerificationProfiles(guild.id)});
+  });
+  app.post("/api/dashboard/:guildId/verifiers",requireSession,async(req,res)=>{
+    if(!requireCsrf(req,res,req.mollySession))return;
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
+    try{return res.status(201).json({ok:true,verifier:await createWebVerificationProfile(guild.id,req.body?.name)});}
+    catch(error){return res.status(400).json({error:error.message||"No se pudo crear el verificador."});}
+  });
+  app.delete("/api/dashboard/:guildId/verifiers/:verifierId",requireSession,async(req,res)=>{
+    if(!requireCsrf(req,res,req.mollySession))return;
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
+    try{await deleteWebVerificationProfile(guild.id,req.params.verifierId);return res.json({ok:true});}
+    catch(error){return res.status(400).json({error:error.message||"No se pudo eliminar el verificador."});}
+  });
+
   app.get("/api/dashboard/:guildId/verification", requireSession, async (req,res)=>{
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
     if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
     try { await refreshCommunityConfig(); }
     catch (error) { console.error("[BIXIE][DASHBOARD][VERIFICATION][SYNC]", error.message); }
-    res.setHeader("Cache-Control","no-store, private");return res.json(getWebVerificationSettings(guild.id));
+    res.setHeader("Cache-Control","no-store, private");return res.json(getWebVerificationSettings(guild.id,String(req.query.verifierId||"default")));
   });
   app.put("/api/dashboard/:guildId/verification", requireSession, async (req,res)=>{
     if(!requireCsrf(req,res,req.mollySession))return;
@@ -1822,12 +1843,12 @@ export function mountWebPortal(app, client) {
     if(!isDatabaseReady())return res.status(503).json({error:"La base de datos no está disponible."});
     try { await refreshCommunityConfig(); }
     catch (error) { console.error("[BIXIE][DASHBOARD][VERIFICATION][SYNC]", error.message); return res.status(503).json({error:"No se pudo sincronizar la configuración con PostgreSQL. Inténtalo de nuevo."}); }
-    const body=req.body||{},patch={};
+    const body=req.body||{},patch={},verifierId=String(body.verifierId||"default");
     const actorMember=await guild.members.fetch({user:req.mollySession.user.id,force:true}).catch(()=>null);
     const botMember=guild.members.me||await guild.members.fetchMe().catch(()=>null);
     if(!actorMember)return res.status(403).json({error:"No se pudo confirmar tu cuenta en este servidor."});
     const roleFields=["roleId","temporaryRoleId","finalRoleId","removeOnVerifyRoleId"];
-    const roleSelectionSubmitted=body.joinRoleIds!==undefined||roleFields.some(key=>body[key]!==undefined);
+    const roleSelectionSubmitted=body.rewardRoles!==undefined||body.joinRoleIds!==undefined||roleFields.some(key=>body[key]!==undefined);
     if(roleSelectionSubmitted){
       const actorCanManageRoles=guild.ownerId===actorMember.id||
         actorMember.permissions.has(PermissionFlagsBits.Administrator)||
@@ -1838,6 +1859,7 @@ export function mountWebPortal(app, client) {
     if(body.enabled!==undefined)patch.enabled=Boolean(body.enabled);
     if(body.challengeStyle!==undefined)patch.challengeStyle=String(body.challengeStyle);
     for(const key of ["expiresSeconds","maxAttempts","temporaryMinutes","webWaitSeconds"])if(body[key]!==undefined)patch[key]=Number(body[key]);
+    if(body.name!==undefined)patch.name=String(body.name||"").trim().slice(0,64);
     const verificationTextFields={
       verificationPanelTitle:256,
       verificationPanelDescription:4096,
@@ -1857,6 +1879,21 @@ export function mountWebPortal(app, client) {
       const color=String(body.verificationPanelColor||"").replace(/^#/,"");
       if(!/^[0-9a-f]{6}$/i.test(color))return res.status(400).json({error:"El color del embed debe tener seis caracteres hexadecimales."});
       patch.verificationPanelColor=color.toUpperCase();
+    }
+    if(body.rewardRoles!==undefined){
+      if(!Array.isArray(body.rewardRoles)||body.rewardRoles.length>10)return res.status(400).json({error:"Selecciona hasta diez roles de recompensa."});
+      const rewards=body.rewardRoles.map(item=>({
+        roleId:String(item?.roleId||""),
+        durationMinutes:Number(item?.durationMinutes)||0,
+        replacementRoleId:String(item?.replacementRoleId||"")
+      }));
+      if(rewards.some(item=>!snowflake(item.roleId)||!Number.isInteger(item.durationMinutes)||item.durationMinutes<0||item.durationMinutes>43200||(item.replacementRoleId&&!snowflake(item.replacementRoleId))))return res.status(400).json({error:"Uno de los roles o períodos temporales no es válido."});
+      const targetIds=rewards.flatMap(item=>[item.roleId,item.replacementRoleId].filter(Boolean));
+      const validation=await validateDashboardRoleIds(guild,req.mollySession.user.id,targetIds);
+      if(!validation.ok)return res.status(validation.status).json({error:validation.error});
+      if(new Set(rewards.map(item=>item.roleId)).size!==rewards.length)return res.status(400).json({error:"No repitas un rol en las recompensas."});
+      patch.rewardRoles=rewards;
+      patch.roleId=rewards[0]?.roleId||"";
     }
     if(body.joinRoleIds!==undefined){
       if(!Array.isArray(body.joinRoleIds)||body.joinRoleIds.length>5||body.joinRoleIds.some(id=>!snowflake(String(id))))return res.status(400).json({error:"Selecciona hasta cinco roles automáticos válidos."});
@@ -1885,7 +1922,7 @@ export function mountWebPortal(app, client) {
     const verificationRoleIds=["roleId","temporaryRoleId","finalRoleId","removeOnVerifyRoleId"]
       .map(key=>String(nextVerificationSettings[key]||"")).filter(Boolean);
     if(new Set(verificationRoleIds).size!==verificationRoleIds.length)return res.status(400).json({error:"Cada función del CAPTCHA necesita un rol distinto."});
-    try{return res.json({ok:true,settings:await updateWebVerificationSettings(guild.id,patch)});}
+    try{return res.json({ok:true,settings:await updateWebVerificationSettings(guild.id,patch,verifierId)});}
     catch(error){return res.status(400).json({error:error.message||"No se pudo guardar la verificación."});}
   });
   app.post("/api/dashboard/:guildId/verification/publish", requireSession, async (req,res)=>{
@@ -1894,13 +1931,14 @@ export function mountWebPortal(app, client) {
     if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
     try { await refreshCommunityConfig(); }
     catch (error) { console.error("[BIXIE][DASHBOARD][VERIFICATION][SYNC]", error.message); return res.status(503).json({error:"No se pudo sincronizar la configuración. Inténtalo de nuevo."}); }
-    try{return res.json({ok:true,...await publishWebVerificationPanel(guild)});}
+    try{return res.json({ok:true,...await publishWebVerificationPanel(guild,String(req.body?.verifierId||"default"))});}
     catch(error){return res.status(400).json({error:error.message||"No se pudo publicar el panel CAPTCHA."});}
   });
   app.get("/api/verification/:guildId", requireSession, async (req,res) => {
     const guild = await authorizeGuildMember(client, req.mollySession, req.params.guildId);
     if (!guild) return res.status(403).json({ error: "Necesitás ser miembro de este servidor y Bixie debe estar instalada." });
-    const settings = getWebVerificationSettings(guild.id);
+    const verifierId=String(req.query.verifier||"default");
+    const settings=getWebVerificationSettings(guild.id,verifierId);
     if (!settings.enabled || !["web_wait", "web_sequence"].includes(settings.challengeStyle)) return res.status(404).json({ error: "La verificación web no está activa en este servidor." });
     if (!settings.roleId) return res.status(409).json({ error: "El servidor todavía no configuró el rol de verificado." });
     const member = await guild.members.fetch(req.mollySession.user.id).catch(() => null);
@@ -1930,7 +1968,8 @@ export function mountWebPortal(app, client) {
     if (!requireCsrf(req,res,req.mollySession)) return;
     const guild = await authorizeGuildMember(client, req.mollySession, req.params.guildId);
     if (!guild) return res.status(403).json({ error: "Necesitás ser miembro de este servidor y Bixie debe estar instalada." });
-    const settings = getWebVerificationSettings(guild.id);
+    const verifierId=String(req.body?.verifierId||"default");
+    const settings=getWebVerificationSettings(guild.id,verifierId);
     if (!settings.enabled || !["web_wait", "web_sequence"].includes(settings.challengeStyle)) return res.status(404).json({ error: "La verificación web no está activa en este servidor." });
     const member = await guild.members.fetch(req.mollySession.user.id).catch(() => null);
     if (!member) return res.status(403).json({ error: "No encontramos tu membresía en este servidor." });
@@ -1939,7 +1978,7 @@ export function mountWebPortal(app, client) {
     const key = guild.id + ":" + req.mollySession.user.id;
     const now = Date.now();
     const existing = webVerificationChallenges.get(key);
-    if (existing && existing.expiresAt > now && existing.style === settings.challengeStyle) {
+    if (existing && existing.expiresAt > now && existing.style === settings.challengeStyle && String(existing.verifierId||"default")===verifierId) {
       if (existing.style === "web_sequence") existing.readyAt = now + WEB_VERIFICATION_DISPLAY_MS;
       return res.json({
         ok: true,
@@ -1978,8 +2017,9 @@ export function mountWebPortal(app, client) {
     const challenge = {
       guildId: guild.id,
       userId: req.mollySession.user.id,
-      style: settings.challengeStyle,
-      challengeId: randomToken(),
+      style:settings.challengeStyle,
+      verifierId,
+      challengeId:randomToken(),
       ...wordChallenge,
       readyAt: now + (isWaitChallenge ? settings.webWaitSeconds * 1000 : WEB_VERIFICATION_DISPLAY_MS),
       expiresAt,
@@ -2010,7 +2050,7 @@ export function mountWebPortal(app, client) {
       return res.status(409).json({ error: "No hay un desafío activo. Iniciá la verificación nuevamente." });
     }
 
-    const verificationSettings = getWebVerificationSettings(guild.id);
+    const verificationSettings=getWebVerificationSettings(guild.id,challenge.verifierId||"default");
     if (challenge.style !== verificationSettings.challengeStyle) {
       webVerificationChallenges.delete(key);
       return res.status(409).json({ error: "El método de verificación cambió. Iniciá un desafío nuevo." });
@@ -2088,7 +2128,7 @@ export function mountWebPortal(app, client) {
     webVerificationChallenges.delete(key);
     webVerificationCooldowns.delete(key);
     try {
-      const result = await completeWebVerification(client, guild.id, req.mollySession.user.id);
+      const result=await completeWebVerification(client,guild.id,req.mollySession.user.id,challenge.verifierId||"default");
       return res.json({
         ok: true,
         ...result,

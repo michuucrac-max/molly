@@ -4195,10 +4195,18 @@ async function processRoleTransitions(client, guildId) {
     if (Date.now() < Number(task.dueAt)) continue;
     try {
       const guild = await client.guilds.fetch(guildId);
-      const member = await guild.members.fetch(userId);
+      const memberId=String(task.memberId||userId);
+      const member = await guild.members.fetch(memberId);
       if (task.requiresVerification && task.verificationRoleId && !member.roles.cache.has(task.verificationRoleId)) continue;
-      if (task.removeRoleId && member.roles.cache.has(task.removeRoleId)) await member.roles.remove(task.removeRoleId, "Terminó el rol temporal");
-      if (task.addRoleId && !member.roles.cache.has(task.addRoleId)) await member.roles.add(task.addRoleId, "Rol definitivo tras completar la verificación y vencer el temporal");
+      if (task.removeRoleId && member.roles.cache.has(task.removeRoleId)) await member.roles.remove(task.removeRoleId, task.reason||"Terminó el rol temporal");
+      const replacementRoleId=task.addRoleId||task.replacementRoleId||null;
+      if(replacementRoleId&&!member.roles.cache.has(replacementRoleId)){
+        const replacement=await guild.roles.fetch(replacementRoleId).catch(()=>null);
+        const botMember=guild.members.me||await guild.members.fetchMe().catch(()=>null);
+        if(replacement&&!replacement.managed&&replacement.id!==guild.id&&botMember&&replacement.position<botMember.roles.highest.position&&botMember.permissions.has(PermissionFlagsBits.ManageRoles)){
+          await member.roles.add(replacement,"Rol de reemplazo tras vencer una recompensa temporal");
+        }
+      }
       delete transitions[userId];
       saveState();
     } catch (error) {
@@ -4622,12 +4630,56 @@ function scheduleVerificationWordHide(message, challengeKey, nonce) {
   timer.unref?.();
 }
 
+async function applyVerificationRoleRewards(guild,member,settings,verifierId="default",reason="Verificación CAPTCHA completada"){
+  const botMember=guild.members.me||await guild.members.fetchMe().catch(()=>null);
+  if(!botMember||!botMember.permissions.has(PermissionFlagsBits.ManageRoles))throw new Error("Bixie necesita Gestionar roles para entregar las recompensas.");
+  const rewards=Array.isArray(settings.rewardRoles)&&settings.rewardRoles.length
+    ? settings.rewardRoles
+    : (settings.roleId?[{roleId:settings.roleId,durationMinutes:0,replacementRoleId:""}]:[]);
+  if(!rewards.length)throw new Error("Este verificador todavía no tiene roles de recompensa.");
+  const guildState=getGuildState(guild.id);
+  guildState.roleTransitions||={};
+  const granted=[];
+  for(const reward of rewards){
+    const roleId=String(reward.roleId||"");
+    const role=await guild.roles.fetch(roleId).catch(()=>null);
+    if(!role||role.managed||role.id===guild.id||role.position>=botMember.roles.highest.position)throw new Error("Bixie no puede administrar uno de los roles configurados. Revisa su jerarquía.");
+    const alreadyHadRole=member.roles.cache.has(role.id);
+    if(!alreadyHadRole)await member.roles.add(role,reason);
+    const durationMinutes=Math.max(0,Math.min(43200,Number(reward.durationMinutes)||0));
+    if(durationMinutes>0&&!alreadyHadRole){
+      const assignmentKey="verification:"+member.id+":"+String(verifierId||"default")+":"+role.id;
+      guildState.roleTransitions[assignmentKey]={
+        memberId:member.id,
+        dueAt:Date.now()+durationMinutes*60_000,
+        removeRoleId:role.id,
+        replacementRoleId:reward.replacementRoleId||null,
+        reason:"Terminó el período del rol temporal entregado por CAPTCHA",
+        source:"verification",
+        verifierId:String(verifierId||"default")
+      };
+    }
+    granted.push({roleId:role.id,name:role.name,durationMinutes,alreadyHadRole});
+  }
+  if(settings.removeOnVerifyRoleId&&member.roles.cache.has(settings.removeOnVerifyRoleId)&&!granted.some(item=>item.roleId===settings.removeOnVerifyRoleId)){
+    await member.roles.remove(settings.removeOnVerifyRoleId,"Rol retirado al completar el CAPTCHA");
+  }
+  if(!settings.temporaryRoleId&&settings.finalRoleId&&!granted.some(item=>item.roleId===settings.finalRoleId)&&!member.roles.cache.has(settings.finalRoleId)){
+    const finalRole=await guild.roles.fetch(settings.finalRoleId).catch(()=>null);
+    if(finalRole&&!finalRole.managed&&finalRole.id!==guild.id&&finalRole.position<botMember.roles.highest.position){
+      await member.roles.add(finalRole,"Rol posterior a la verificación CAPTCHA");
+    }
+  }
+  saveState();
+  return granted;
+}
+
 async function handleVerificationMessage(message) {
-  const settings = config.verification?.[message.guild.id];
-  if (!settings?.enabled || message.channel.id !== settings.channelId) return;
-  const challengeKey = message.guild.id + ":" + message.author.id;
-  const challenge = verificationChallenges.get(challengeKey);
-  if (!challenge || challenge.guildId !== message.guild.id || challenge.channelId !== message.channel.id) return;
+  const challengeKey=message.guild.id+":"+message.author.id;
+  const challenge=verificationChallenges.get(challengeKey);
+  if(!challenge||challenge.guildId!==message.guild.id||challenge.channelId!==message.channel.id)return;
+  const settings=getWebVerificationSettings(message.guild.id,challenge.verifierId||"default");
+  if(!settings?.enabled||message.channel.id!==settings.channelId)return;
 
   if (challenge.challengeStyle === "buttons") return;
   const submitted = message.content.trim();
@@ -4655,16 +4707,8 @@ async function handleVerificationMessage(message) {
   verificationChallenges.delete(challengeKey);
   await deleteVerificationPrompt(message.client, challenge);
   try {
-    const member = await message.guild.members.fetch(message.author.id);
-    const role = await message.guild.roles.fetch(settings.roleId);
-    if (!role) throw new Error("El rol configurado ya no existe.");
-    await member.roles.add(role, "Verificación CAPTCHA completada");
-    if (settings.removeOnVerifyRoleId && member.roles.cache.has(settings.removeOnVerifyRoleId)) {
-      await member.roles.remove(settings.removeOnVerifyRoleId, "Rol configurado para retirarse al completar el CAPTCHA");
-    }
-    if (!settings.temporaryRoleId && settings.finalRoleId) {
-      await member.roles.add(settings.finalRoleId, "Rol posterior a la verificación");
-    }
+    const member=await message.guild.members.fetch(message.author.id);
+    await applyVerificationRoleRewards(message.guild,member,settings,challenge.verifierId||"default","Verificación CAPTCHA completada");
     await sendTemporaryVerificationNotice(message.channel, { content: formatVerificationMessage(settings, "verificationSuccessMessage", { mention: "<@" + message.author.id + ">", username: message.author.username, server: message.guild.name }), allowedMentions: { users: [message.author.id] } });
   } catch (error) {
     console.error("[BIXIE] Error asignando el rol de verificación:", error);
@@ -4672,26 +4716,22 @@ async function handleVerificationMessage(message) {
   }
 }
 
-export async function completeWebVerification(client, guildId, userId) {
-  const settings = config.verification?.[String(guildId)];
-  if (!settings?.enabled || !["web_wait", "web_sequence"].includes(settings.challengeStyle)) throw new Error("La verificación web no está activa en este servidor.");
-  const guild = client.guilds.cache.get(String(guildId)) || await client.guilds.fetch(String(guildId)).catch(() => null);
-  if (!guild) throw new Error("Bixie ya no está disponible en este servidor.");
-  const member = await guild.members.fetch(String(userId)).catch(() => null);
-  if (!member) throw new Error("No encontramos tu cuenta entre los miembros del servidor.");
-  if (member.roles.cache.has(settings.roleId)) return { alreadyVerified: true, guildName: guild.name };
-  const role = await guild.roles.fetch(settings.roleId).catch(() => null);
-  const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
-  if (!role || !botMember || role.managed || role.id === guild.id || role.position >= botMember.roles.highest.position || !botMember.permissions.has(PermissionFlagsBits.ManageRoles)) throw new Error("Bixie no puede administrar el rol de verificado. Revisá sus permisos y la jerarquía de roles.");
-  await member.roles.add(role, "Verificación web de Bixie completada");
-  if (settings.removeOnVerifyRoleId && member.roles.cache.has(settings.removeOnVerifyRoleId)) await member.roles.remove(settings.removeOnVerifyRoleId, "Rol retirado al completar la verificación web");
-  if (!settings.temporaryRoleId && settings.finalRoleId) {
-    const finalRole = await guild.roles.fetch(settings.finalRoleId).catch(() => null);
-    if (finalRole && !finalRole.managed && finalRole.position < botMember.roles.highest.position) await member.roles.add(finalRole, "Rol posterior a la verificación web");
-  }
-  const successMessage = formatVerificationMessage(settings, "verificationSuccessMessage", { mention: member.user.globalName || member.user.username, username: member.user.globalName || member.user.username, server: guild.name });
-  await member.send(successMessage).catch(() => {});
-  return { alreadyVerified: false, guildName: guild.name, successMessage };
+export async function completeWebVerification(client,guildId,userId,verifierId="default"){
+  const settings=getWebVerificationSettings(String(guildId),verifierId);
+  if(!settings?.enabled||!["web_wait","web_sequence"].includes(settings.challengeStyle))throw new Error("La verificación web no está activa en este servidor.");
+  const guild=client.guilds.cache.get(String(guildId))||await client.guilds.fetch(String(guildId)).catch(()=>null);
+  if(!guild)throw new Error("Bixie ya no está disponible en este servidor.");
+  const member=await guild.members.fetch(String(userId)).catch(()=>null);
+  if(!member)throw new Error("No encontramos tu cuenta entre los miembros del servidor.");
+  if(settings.roleId&&member.roles.cache.has(settings.roleId))return {alreadyVerified:true,guildName:guild.name};
+  const grantedRoles=await applyVerificationRoleRewards(guild,member,settings,verifierId,"Verificación web de Bixie completada");
+  const successMessage=formatVerificationMessage(settings,"verificationSuccessMessage",{
+    mention:member.user.globalName||member.user.username,
+    username:member.user.globalName||member.user.username,
+    server:guild.name
+  });
+  await member.send(successMessage).catch(()=>{});
+  return {alreadyVerified:false,guildName:guild.name,successMessage,grantedRoles};
 }
 
 export async function handleVerificationInteraction(interaction) {
@@ -4814,9 +4854,9 @@ export async function handleVerificationInteraction(interaction) {
     const [, nonce, choiceRaw] = interaction.customId.split(":");
     const guild = interaction.guild;
     const challengeKey = guild?.id + ":" + interaction.user.id;
-    const challenge = verificationChallenges.get(challengeKey);
-    const choice = Number(choiceRaw);
-    const settings = guild && config.verification?.[guild.id];
+    const challenge=verificationChallenges.get(challengeKey);
+    const choice=Number(choiceRaw);
+    const settings=guild&&challenge?getWebVerificationSettings(guild.id,challenge.verifierId||"default"):null;
     if (!guild || !settings?.enabled || !challenge ||
         challenge.nonce !== nonce || challenge.challengeStyle !== "buttons" ||
         !Number.isInteger(choice) || choice < 0 || choice >= challenge.choices.length) {
@@ -4887,24 +4927,8 @@ export async function handleVerificationInteraction(interaction) {
 
     verificationChallenges.delete(challengeKey);
     try {
-      const member = await guild.members.fetch(interaction.user.id);
-      const role = await guild.roles.fetch(settings.roleId);
-      const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
-      if (!role || !botMember || role.managed || role.id === guild.id ||
-          role.position >= botMember.roles.highest.position ||
-          !botMember.permissions.has(PermissionFlagsBits.ManageRoles)) {
-        throw new Error("El rol configurado no se puede administrar.");
-      }
-      await member.roles.add(role, "Verificación CAPTCHA completada mediante palabra y botones");
-      if (settings.removeOnVerifyRoleId && member.roles.cache.has(settings.removeOnVerifyRoleId)) {
-        await member.roles.remove(settings.removeOnVerifyRoleId, "Rol retirado al completar el CAPTCHA");
-      }
-      if (!settings.temporaryRoleId && settings.finalRoleId) {
-        const finalRole = await guild.roles.fetch(settings.finalRoleId).catch(() => null);
-        if (finalRole && !finalRole.managed && finalRole.position < botMember.roles.highest.position) {
-          await member.roles.add(finalRole, "Rol posterior a la verificación");
-        }
-      }
+      const member=await guild.members.fetch(interaction.user.id);
+      await applyVerificationRoleRewards(guild,member,settings,challenge.verifierId||"default","Verificación CAPTCHA completada mediante palabra y botones");
       await interaction.update({
         content: formatVerificationMessage(settings, "verificationSuccessMessage", {
           mention: "<@" + interaction.user.id + ">",
@@ -4931,9 +4955,12 @@ export async function handleVerificationInteraction(interaction) {
     return true;
   }
 
-  if (!interaction.isButton() || interaction.customId !== "molly_verify_start") return false;
-  const guild = interaction.guild;
-  const settings = guild && config.verification?.[guild.id];
+  if(!interaction.isButton())return false;
+  const startMatch=/^molly_verify_start(?::([a-f0-9]{16}))?$/.exec(interaction.customId);
+  if(!startMatch)return false;
+  const verifierId=startMatch[1]||"default";
+  const guild=interaction.guild;
+  const settings=guild?getWebVerificationSettings(guild.id,verifierId):null;
   if (!guild || !settings?.enabled || interaction.channelId !== settings.channelId) {
     await interaction.reply({ content: "La verificación no está activa en este canal.", ephemeral: true });
     return true;
@@ -4961,8 +4988,9 @@ export async function handleVerificationInteraction(interaction) {
     const maxAttempts = Math.max(1, Math.min(10, Number(settings.maxAttempts) || 5));
     const challenge = {
       ...wordChallenge,
-      guildId: guild.id,
-      userId: interaction.user.id,
+      guildId:guild.id,
+      userId:interaction.user.id,
+      verifierId,
       channelId: interaction.channelId,
       expiresAt: Date.now() + expiresSeconds * 1000,
       readyAt: Date.now() + BUTTON_WORD_DISPLAY_MS,
@@ -5023,8 +5051,8 @@ export async function handleVerificationInteraction(interaction) {
     return true;
   }
   verificationChallenges.set(challengeKey, {
-    code, guildId: guild.id, channelId: interaction.channelId,
-    dmChannelId: dm.id, dmMessageId: dmPrompt.id, expiresAt, attemptsLeft: maxAttempts, challengeStyle
+    code,guildId:guild.id,channelId:interaction.channelId,verifierId,
+    dmChannelId:dm.id,dmMessageId:dmPrompt.id,expiresAt,attemptsLeft:maxAttempts,challengeStyle
   });
   await interaction.reply({ content: challengeStyle==="math"?"📩 Te mandé una operación por mensaje privado. Escribí el resultado en este canal antes de que venza el desafío.":"📩 Te mandé el código por mensaje privado. Escribí sus seis dígitos en este canal antes de que venza el desafío.", ephemeral: true });
   setTimeout(async () => {
