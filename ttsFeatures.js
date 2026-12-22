@@ -578,7 +578,7 @@ export async function handleTtsMessage(message, prefix = "b;") {
 export async function handleTtsAutocomplete(interaction) {
   if (!interaction?.isAutocomplete?.() || interaction.commandName !== "tts") return false;
   const focused = interaction.options.getFocused(true);
-  if (focused.name !== "idioma") {
+  if (focused.name !== "language" && focused.name !== "idioma") {
     await interaction.respond([]);
     return true;
   }
