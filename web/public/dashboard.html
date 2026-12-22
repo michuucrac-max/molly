@@ -35,7 +35,7 @@ footer{border-top-color:#ffffff12}
 
 </style>
 
-<link rel="stylesheet" href="/seasonal.css?v=20261221-channel-selectors">
+<link rel="stylesheet" href="/seasonal.css?v=20261221-channel-selectors-2">
 <style id="molly-server-picker-refresh">
 #server-picker{
   width:min(100%,900px);max-width:900px;
@@ -959,8 +959,8 @@ async function saveBotProfile(){const button=$("bot-profile-save");button.disabl
 async function resetBotProfile(){const button=$("bot-profile-reset");button.disabled=true;try{await api("/api/dashboard/"+selected+"/bot-profile/reset",{method:"POST",body:"{}"});await loadBotProfile();msg("bot-profile-message","Perfil restablecido. Bixie vuelve a su identidad global en este servidor.");}catch(e){msg("bot-profile-message",e.message||friendly,true);}finally{button.disabled=false;}}
 async function loadVerification(){
  const [d,roleData,channelData]=await Promise.all([api("/api/dashboard/"+selected+"/verification"),api("/api/dashboard/"+selected+"/roles"),api("/api/dashboard/"+selected+"/channels")]);
- const fill=(id,items,selectedId,label)=>{const select=$(id);select.replaceChildren();const empty=document.createElement("option");empty.value="";empty.textContent="Selecciona "+label;select.append(empty);for(const item of items){const option=document.createElement("option");option.value=item.id;option.textContent=item.label;select.append(option);}if(selectedId&&!items.some(item=>item.id===selectedId)){const stale=document.createElement("option");stale.value=selectedId;stale.textContent="No disponible en este servidor · "+selectedId;stale.disabled=true;select.append(stale);}select.value=selectedId||"";};
- const channels=(channelData.channels||[]).map(channel=>({id:channel.id,label:(channel.category?channel.category+" / ":"")+"#"+channel.name}));
+ const fill=(id,items,selectedId,label)=>{const select=$(id);select.replaceChildren();const empty=document.createElement("option");empty.value="";empty.textContent="Selecciona "+label;select.append(empty);for(const item of items){const option=document.createElement("option");option.value=item.id;option.textContent=item.label;option.disabled=Boolean(item.disabled);select.append(option);}if(selectedId&&!items.some(item=>item.id===selectedId)){const stale=document.createElement("option");stale.value=selectedId;stale.textContent="No disponible en este servidor · "+selectedId.slice(-4);stale.disabled=true;select.append(stale);}select.value=selectedId||"";};
+ const channels=(channelData.channels||[]).map(channel=>({id:channel.id,label:(channel.category?channel.category+" / ":"")+"#"+channel.name+(!channel.canView?" · sin acceso":!channel.canSend?" · Bixie no puede publicar":!channel.canEmbed?" · faltan permisos para embeds":""),disabled:!channel.canView||!channel.canSend||!channel.canEmbed}));
  const roles=(roleData.roles||[]).map(role=>({id:role.id,label:role.name}));
  fill("captcha-channel",channels,d.channelId,"un canal");
  fill("captcha-role",roles,d.roleId,"un rol");
