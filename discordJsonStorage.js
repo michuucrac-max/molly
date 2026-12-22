@@ -1,0 +1,166 @@
+import { createHash, randomBytes, scryptSync, createCipheriv, createDecipheriv } from "node:crypto";
+import { gzipSync, gunzipSync } from "node:zlib";
+import { PermissionFlagsBits, ChannelType } from "discord.js";
+
+const GUILD_ID = () => String(process.env.BIXIE_STORAGE_GUILD_ID || "1567006531738804224");
+const TOPIC_PREFIX = "BIXIE_STORAGE_V1|backups|";
+const MARKER = "MOLLY_RUNTIME_JSON_V1";
+const MAX_HISTORY_PAGES = 100;
+let client = null;
+let channelPromise = null;
+let mirrorQueue = Promise.resolve();
+const pending = new Map();
+
+const sha256 = value => createHash("sha256").update(value).digest("hex");
+const keyOf = value => Buffer.from(String(value), "utf8").toString("base64url");
+const decodeKey = value => Buffer.from(value, "base64url").toString("utf8");
+
+function secret() {
+  const value = String(process.env.BIXIE_STORAGE_SECRET || "");
+  if (value.length < 32) throw new Error("BIXIE_STORAGE_SECRET debe tener al menos 32 caracteres para el almacenamiento runtime.");
+  return value;
+}
+
+function encrypt(keyName, value) {
+  const plain = Buffer.from(JSON.stringify(value), "utf8");
+  const digest = sha256(plain);
+  const compressed = gzipSync(plain, { level: 9 });
+  const salt = randomBytes(16);
+  const nonce = randomBytes(12);
+  const key = scryptSync(secret(), salt, 32);
+  const aad = Buffer.from("MOLLY_RUNTIME_JSON_V1|" + keyName, "utf8");
+  const cipher = createCipheriv("aes-256-gcm", key, nonce);
+  cipher.setAAD(aad);
+  const encrypted = Buffer.concat([cipher.update(compressed), cipher.final()]);
+  const envelope = {
+    version: 1, salt: salt.toString("base64"), nonce: nonce.toString("base64"),
+    tag: cipher.getAuthTag().toString("base64"), digest, data: encrypted.toString("base64")
+  };
+  return Buffer.from(JSON.stringify(envelope), "utf8");
+}
+
+function decrypt(keyName, bytes) {
+  const envelope = JSON.parse(bytes.toString("utf8"));
+  if (envelope?.version !== 1 || !envelope.salt || !envelope.nonce || !envelope.tag || !envelope.digest || !envelope.data) {
+    throw new Error("Sobre cifrado runtime inválido.");
+  }
+  const salt = Buffer.from(envelope.salt, "base64");
+  const nonce = Buffer.from(envelope.nonce, "base64");
+  const tag = Buffer.from(envelope.tag, "base64");
+  if (salt.length !== 16 || nonce.length !== 12 || tag.length !== 16) throw new Error("Metadatos de cifrado runtime inválidos.");
+  const key = scryptSync(secret(), salt, 32);
+  const decipher = createDecipheriv("aes-256-gcm", key, nonce);
+  decipher.setAAD(Buffer.from("MOLLY_RUNTIME_JSON_V1|" + keyName, "utf8"));
+  decipher.setAuthTag(tag);
+  const compressed = Buffer.concat([decipher.update(Buffer.from(envelope.data, "base64")), decipher.final()]);
+  const plain = gunzipSync(compressed);
+  if (sha256(plain) !== envelope.digest) throw new Error("Hash runtime incorrecto para " + keyName + ".");
+  return JSON.parse(plain.toString("utf8"));
+}
+
+function parseMarker(message) {
+  const match = new RegExp("^" + MARKER + "\\|([A-Za-z0-9_-]+)\\|([a-f0-9]{64})$").exec(String(message.content || "").trim());
+  if (!match) return null;
+  try { return { key: decodeKey(match[1]), digest: match[2] }; } catch { return null; }
+}
+
+async function resolveChannel() {
+  if (!client?.isReady?.()) throw new Error("Discord no está listo para el almacenamiento runtime.");
+  if (channelPromise) return channelPromise;
+  channelPromise = (async () => {
+    const guild = await client.guilds.fetch(GUILD_ID());
+    await guild.channels.fetch();
+    const channel = guild.channels.cache.find(item =>
+      item.type === ChannelType.GuildText &&
+      item.name === "storage-backups" &&
+      String(item.topic || "").startsWith(TOPIC_PREFIX)
+    );
+    if (!channel) throw new Error("No se encontró #storage-backups protegido para el almacenamiento runtime.");
+    const everyone = channel.permissionOverwrites.cache.get(guild.roles.everyone.id);
+    if (!everyone?.deny.has(PermissionFlagsBits.ViewChannel)) {
+      throw new Error("#storage-backups no es privado para @everyone; se bloqueó el almacenamiento runtime.");
+    }
+    const permissions = channel.permissionsFor(client.user);
+    const required = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.SendMessages, PermissionFlagsBits.AttachFiles];
+    if (required.some(permission => !permissions?.has(permission))) throw new Error("Faltan permisos en #storage-backups.");
+    return channel;
+  })();
+  try { return await channelPromise; } catch (error) { channelPromise = null; throw error; }
+}
+
+export function configureDiscordJsonStorage(discordClient) {
+  client = discordClient;
+  channelPromise = null;
+}
+
+async function findRecords(channel, targetKey) {
+  const matches = [];
+  let before;
+  for (let page = 0; page < MAX_HISTORY_PAGES; page++) {
+    const batch = await channel.messages.fetch({ limit: 100, ...(before ? { before } : {}) });
+    if (!batch.size) break;
+    for (const message of batch.values()) {
+      if (message.author?.id !== client.user.id) continue;
+      const marker = parseMarker(message);
+      if (marker && marker.key === targetKey) matches.push({ message, marker });
+    }
+    if (batch.size < 100) break;
+    before = [...batch.values()].reduce((oldest, item) =>
+      !oldest || BigInt(item.id) < BigInt(oldest.id) ? item : oldest, null)?.id;
+    if (!before) break;
+  }
+  return matches.sort((a, b) => Number(b.message.createdTimestamp) - Number(a.message.createdTimestamp));
+}
+
+export async function readDiscordStoredJson(key) {
+  const channel = await resolveChannel();
+  const records = await findRecords(channel, String(key));
+  const latest = records[0];
+  if (!latest) return { found: false, value: null };
+  const attachment = latest.message.attachments.first();
+  if (!attachment) throw new Error("El registro runtime no tiene adjunto: " + key);
+  const response = await fetch(attachment.url, { signal: AbortSignal.timeout(30_000) });
+  if (!response.ok) throw new Error("No se pudo descargar el registro runtime: HTTP " + response.status);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  const value = decrypt(String(key), bytes);
+  return { found: true, value, messageId: latest.message.id };
+}
+
+export function mirrorDiscordStoredJson(key, value) {
+  const normalizedKey = String(key);
+  pending.set(normalizedKey, structuredClone(value));
+  mirrorQueue = mirrorQueue.then(async () => {
+    const snapshot = pending.get(normalizedKey);
+    if (snapshot === undefined) return;
+    pending.delete(normalizedKey);
+    const channel = await resolveChannel();
+    const encrypted = encrypt(normalizedKey, snapshot);
+    const digest = sha256(Buffer.from(JSON.stringify(snapshot), "utf8"));
+    const previous = await findRecords(channel, normalizedKey);
+    const created = await channel.send({
+      content: MARKER + "|" + keyOf(normalizedKey) + "|" + digest,
+      files: [{ attachment: encrypted, name: "molly-runtime-" + sha256(normalizedKey).slice(0, 16) + ".mjson" }],
+      allowedMentions: { parse: [] }
+    });
+    if (!created.attachments.first()) throw new Error("Discord no confirmó el adjunto runtime.");
+    // Keep the new encrypted snapshot before deleting old copies.
+    for (const old of previous) await old.message.delete().catch(error =>
+      console.warn("[MOLLY][DISCORD-DB] No se pudo limpiar una versión anterior:", error.message)
+    );
+    console.info("[MOLLY][DISCORD-DB] Documento replicado:", normalizedKey);
+  }).catch(error => {
+    console.error("[MOLLY][DISCORD-DB] Réplica pendiente; PostgreSQL conserva la fuente primaria:", error.message);
+    // Keep the latest snapshot for the next write/retry attempt; never discard it silently.
+    pending.set(normalizedKey, structuredClone(value));
+  });
+  return mirrorQueue;
+}
+
+export function getDiscordJsonStorageStatus() {
+  return {
+    configured: Boolean(client),
+    connected: Boolean(client?.isReady?.()),
+    mode: String(process.env.MOLLY_DISCORD_STORAGE_MODE || "shadow"),
+    pendingDocuments: pending.size
+  };
+}
