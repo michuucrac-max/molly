@@ -110,6 +110,9 @@ for (const [key,[label]] of Object.entries(GIF_LIBRARY_DEFINITIONS)) {
 // La lista de acciones debe salir de las definiciones, no del catálogo cargado al arrancar.
 // El catálogo persistente se carga después de iniciar PostgreSQL; calcularla antes dejaba []
 // cuando el archivo local estaba vacío y por eso nunca se reconocían los nombres al guardar GIF.
+// Snapshot inicial para omitir escrituras cuando el catálogo no sufrió cambios.
+let lastSavedCatalogSnapshot = JSON.stringify(catalog);
+let catalogSaveQueue = Promise.resolve();
 const actionNames=Object.keys(GIF_LIBRARY_DEFINITIONS);
 export async function initializeInteractionLibrary(){
  const local=read(CATALOG,{});
@@ -149,11 +152,20 @@ export async function initializeInteractionLibrary(){
  await saveCatalog();
  return true;
 }
-async function saveCatalog(){
- const tmp=CATALOG+".tmp";
- fs.writeFileSync(tmp,JSON.stringify(catalog,null,2));
- fs.renameSync(tmp,CATALOG);
- if(isDatabaseReady())await setStoredJson("interaction-links.json",catalog);
+function saveCatalog(){
+ const snapshot = JSON.stringify(catalog);
+ const formatted = JSON.stringify(catalog,null,2);
+ const task = catalogSaveQueue.then(async()=>{
+  if(snapshot===lastSavedCatalogSnapshot)return false;
+  const tmp=CATALOG+".tmp";
+  fs.writeFileSync(tmp,formatted);
+  fs.renameSync(tmp,CATALOG);
+  if(isDatabaseReady())await setStoredJson("interaction-links.json",JSON.parse(snapshot));
+  lastSavedCatalogSnapshot=snapshot;
+  return true;
+ });
+ catalogSaveQueue=task.catch(()=>{});
+ return task;
 }
 function isAnimationUrl(rawUrl){
  try{
@@ -180,29 +192,33 @@ function getMessageGifUrls(message){
  const linkedMedia=(String(message.content||"").match(/https:\/\/[^\s<>\])]+/gi)||[]);
  return [...new Set([...attachmentGifs,...embedMedia,...linkedMedia].filter(isAnimationUrl))];
 }
-async function ingestInteractionLibraryMessage(message,{confirm=false}={}){
- if(!message||message.author?.bot||!INTERACTION_LIBRARY_CHANNEL_ID||message.channelId!==INTERACTION_LIBRARY_CHANNEL_ID)return {handled:false,added:0};
+async function ingestInteractionLibraryMessage(message,{confirm=false,persist=true}={}){
+ if(!message||message.author?.bot||!INTERACTION_LIBRARY_CHANNEL_ID||message.channelId!==INTERACTION_LIBRARY_CHANNEL_ID)return {handled:false,added:0,changed:false};
  const channelId=message.channelId;
  const actionFromText=String(message.content||"").trim()?findAction(message.content.trim()):null;
  const candidates=getMessageGifUrls(message);
  catalog.activeActionByChannel||={};
- if(actionFromText)catalog.activeActionByChannel[channelId]=actionFromText;
+ let changed=false;
+ if(actionFromText&&catalog.activeActionByChannel[channelId]!==actionFromText){
+  catalog.activeActionByChannel[channelId]=actionFromText;
+  changed=true;
+ }
  if(!candidates.length){
   if(actionFromText){
-   await saveCatalog();
+   if(changed&&persist)await saveCatalog();
    if(confirm)await message.reply("🎞️ Categoría seleccionada: **"+(catalog.actions[actionFromText]?.label||actionFromText)+"**. Envíame los GIF en los siguientes mensajes y los guardaré automáticamente.").catch(()=>{});
-   return {handled:true,added:0};
+   return {handled:true,added:0,changed};
   }
   if(confirm&&[...(message.attachments?.values?.()||[])].length){
    await message.reply("Solo puedo registrar GIF y animaciones MP4/WebM o enlaces directos a esos archivos.").catch(()=>{});
-   return {handled:true,added:0};
+   return {handled:true,added:0,changed:false};
   }
-  return {handled:false,added:0};
+  return {handled:false,added:0,changed:false};
  }
  const action=actionFromText||catalog.activeActionByChannel[channelId];
  if(!action){
   if(confirm)await message.reply("Primero escribe el nombre de una categoría, por ejemplo **hug**, **kiss** o **pat**. Después envía sus GIF.").catch(()=>{});
-  return {handled:true,added:0};
+  return {handled:true,added:0,changed};
  }
  const entry=catalog.actions[action]||{label:GIF_LIBRARY_DEFINITIONS[action]?.[0]||action,links:[]};
  entry.label=GIF_LIBRARY_DEFINITIONS[action]?.[0]||entry.label||action;
@@ -218,11 +234,12 @@ async function ingestInteractionLibraryMessage(message,{confirm=false}={}){
   entry.links.push(parsed.toString());known.add(key);added++;
  }
  catalog.actions[action]=entry;
- if(added)await saveCatalog();
+ if(added)changed=true;
+ if(changed&&persist)await saveCatalog();
  if(confirm)await message.reply(added
   ? "✅ ¡Animación recibida y guardada en PostgreSQL. Añadí **"+added+"** archivo(s) a **"+(entry.label||action)+"**. Esta categoría tiene ahora **"+entry.links.length+"** elementos."
   : "ℹ️ Ese GIF ya estaba guardado en **"+(entry.label||action)+"**; no creé un duplicado.").catch(()=>{});
- return {handled:true,added};
+ return {handled:true,added,changed};
 }
 function buildInteractionCatalogPages(){
  const sections=[];
@@ -287,31 +304,95 @@ export async function handleInteractionLibraryMessage(message){
 }
 export async function backfillInteractionLibrary(channel){
  if(!INTERACTION_LIBRARY_CHANNEL_ID||!channel||channel.id!==INTERACTION_LIBRARY_CHANNEL_ID||!channel.messages?.fetch)throw new Error("Configura BIXIE_IMAGE_CHANNEL_ID y comprueba que Bixie pueda leer el historial del canal de biblioteca.");
+
+ const channelId=INTERACTION_LIBRARY_CHANNEL_ID;
+ const previous=catalog.historyBackfill?.[channelId]||{};
  const pages=[];
- let before;
- while(true){
-  const batch=await channel.messages.fetch({limit:100,...(before?{before}:{})});
-  if(!batch.size)break;
-  const messages=[...batch.values()];
-  pages.push(messages);
-  const oldest=messages.reduce((a,b)=>BigInt(a.id)<BigInt(b.id)?a:b);
-  before=oldest.id;
-  if(batch.size<100)break;
+ let latestMessageId=previous.lastMessageId?String(previous.lastMessageId):null;
+ const compareIds=(a,b)=>BigInt(a.id)<BigInt(b.id)?-1:BigInt(a.id)>BigInt(b.id)?1:0;
+
+ if(latestMessageId){
+  // Incremental mode: only inspect messages created after the last completed scan.
+  let after=latestMessageId;
+  while(true){
+   const batch=await channel.messages.fetch({limit:100,after});
+   if(!batch.size)break;
+   const messages=[...batch.values()].sort(compareIds);
+   const newest=messages[messages.length-1];
+   if(!newest||String(newest.id)===after)break;
+   pages.push(messages);
+   after=String(newest.id);
+   latestMessageId=after;
+   if(batch.size<100)break;
+  }
+ }else if(previous.scanVersion===2){
+  // An empty channel was already scanned. Avoid repeating an empty full-history
+  // traversal, but detect its first message if the channel was used later.
+  const latest=await channel.messages.fetch({limit:1});
+  if(!latest.size)return {scanned:0,added:0};
+  // A message appeared after the empty baseline; perform one complete scan.
+  let before;
+  while(true){
+   const batch=await channel.messages.fetch({limit:100,...(before?{before}:{})});
+   if(!batch.size)break;
+   const messages=[...batch.values()];
+   pages.push(messages);
+   for(const message of messages){
+    if(!latestMessageId||BigInt(message.id)>BigInt(latestMessageId))latestMessageId=String(message.id);
+   }
+   const oldest=messages.reduce((a,b)=>BigInt(a.id)<BigInt(b.id)?a:b);
+   before=oldest.id;
+   if(batch.size<100)break;
+  }
+  pages.reverse();
+ }else{
+  // First run (or migration from the older metadata format): establish a cursor.
+  let before;
+  while(true){
+   const batch=await channel.messages.fetch({limit:100,...(before?{before}:{})});
+   if(!batch.size)break;
+   const messages=[...batch.values()];
+   pages.push(messages);
+   for(const message of messages){
+    if(!latestMessageId||BigInt(message.id)>BigInt(latestMessageId))latestMessageId=String(message.id);
+   }
+   const oldest=messages.reduce((a,b)=>BigInt(a.id)<BigInt(b.id)?a:b);
+   before=oldest.id;
+   if(batch.size<100)break;
+  }
+  pages.reverse();
  }
- let scanned=0,added=0;
- for(const page of pages.reverse()){
-  page.sort((a,b)=>BigInt(a.id)<BigInt(b.id)?-1:BigInt(a.id)>BigInt(b.id)?1:0);
+
+ let scanned=0,added=0,changed=false;
+ for(const page of pages){
+  page.sort(compareIds);
   for(const message of page){
    if(message.author?.bot)continue;
-   const result=await ingestInteractionLibraryMessage(message,{confirm:false});
+   const result=await ingestInteractionLibraryMessage(message,{confirm:false,persist:false});
    if(result.handled)scanned++;
    added+=result.added;
+   changed=changed||Boolean(result.changed);
   }
-  await saveCatalog();
  }
- catalog.historyBackfill||={};
- catalog.historyBackfill[INTERACTION_LIBRARY_CHANNEL_ID]={completedAt:Date.now(),scannedMessages:scanned,addedGifs:added};
- await saveCatalog();
+
+ const needsMetadataUpdate =
+  previous.scanVersion!==2 ||
+  latestMessageId!==String(previous.lastMessageId||"") ||
+  scanned>0 || added>0;
+ if(needsMetadataUpdate){
+  catalog.historyBackfill||={};
+  catalog.historyBackfill[channelId]={
+   ...previous,
+   completedAt:Date.now(),
+   scannedMessages:scanned,
+   addedGifs:added,
+   lastMessageId:latestMessageId,
+   scanVersion:2
+  };
+  changed=true;
+ }
+ // Persist the entire historical pass once, and do nothing on an unchanged restart.
+ if(changed)await saveCatalog();
  return {scanned,added};
 }
 const marriage=new SlashCommandBuilder().setName("wedding").setDescription("💍 Administra las bodas de la comunidad.")
