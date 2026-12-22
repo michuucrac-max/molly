@@ -30,7 +30,7 @@ import { flushLogicStorage } from "./logic.js";
 import { initializeEmbedStorage, flushEmbedStorage } from "./embedStorage.js";
 import { flushEngagementStorage } from "./engagementFeatures.js";
 import { flushCommunityStorage } from "./communityFeatures.js";
-import { initializeDatabase, isDatabaseReady, getStoredJson, setStoredJson, recoverDeferredDiscordStoredJson } from "./database.js";
+import { initializeDatabase, isDatabaseReady, getStoredJson, setStoredJson, recoverDeferredDiscordStoredJson, importLegacyJsonFilesToDiscord, isPostgresReady } from "./database.js";
 import { loadPrefixConfig, getGuildPrefix, handlePrefixSlash } from "./prefixConfig.js";
 import { handleSocialInteraction } from "./socialFeatures.js";
 import { handleAvatarCommand, handleAvatarPrefix } from "./avatarFeatures.js";
@@ -438,7 +438,8 @@ app.get("/health", (_req, res) => {
         version: JSON.parse(fs.readFileSync(path.join(__dirname, "package.json"), "utf8")).version,
         build: BUILD_MARKER,
         discord: client.isReady() ? "connected" : "starting",
-        database: isDatabaseReady() ? "connected" : "starting",
+        database: isDatabaseReady() ? "discord-primary" : "starting",
+        postgresSecondary: isPostgresReady() ? "connected" : "unavailable",
         uptime: Math.floor(process.uptime())
     });
 });
@@ -447,13 +448,16 @@ app.get("/health", (_req, res) => {
 app.get("/ready", (_req, res) => {
     const discordReady = client.isReady();
     const databaseReady = isDatabaseReady();
+    const postgresSecondary = isPostgresReady();
     const ready = discordReady && databaseReady;
 
     res.status(ready ? 200 : 503).json({
         name: "Bixie",
         status: ready ? "ready" : "starting",
         discord: discordReady,
-        database: databaseReady
+        database: databaseReady,
+        databaseBackend: "discord",
+        postgresSecondary
     });
 });
 
@@ -469,9 +473,9 @@ const httpServer = app.listen(PORT, '0.0.0.0');
 
 client.once(
     Events.ClientReady,
-    async readyClient => { // Initialize persistent PostgreSQL storage before starting feature services.
-        // Configure the ready Discord client before database initialization so
-        // PostgreSQL fallback reads can safely recover missing JSON documents.
+    async readyClient => { // Initialize Discord-primary JSON storage before starting feature services.
+        // Discord is the authoritative JSON document store. PostgreSQL is retained
+        // only as an optional compatibility cache and migration source.
         configureDiscordJsonStorage(readyClient);
         console.info("[BIXIE][DISCORD-DB] Estado del espejo runtime:", getDiscordJsonStorageStatus());
 
@@ -500,6 +504,11 @@ client.once(
         }
 
         await initializeDatabase();
+        const discordImport = await importLegacyJsonFilesToDiscord().catch(error => {
+            console.error("[BIXIE][DISCORD-DB] No se pudo completar la migración inicial de documentos:", error.message);
+            return { failed: 1 };
+        });
+        console.info("[BIXIE][DISCORD-DB] Estado de la base principal:", discordImport);
         const deferredRecovery = await recoverDeferredDiscordStoredJson();
         if (deferredRecovery.queued) {
             console.info("[BIXIE][DISCORD-DB][RECOVERY] Resultado de la recuperación diferida:", deferredRecovery);
@@ -507,7 +516,7 @@ client.once(
         await startDiscordStorageGuard(readyClient).catch(error => console.error("[BIXIE][STORAGE-GUARD] No se pudo activar la protección:", error.message));
         await initializeEmbedStorage().catch(error => console.error("[BIXIE][EMBEDS] No se pudo recuperar la biblioteca de plantillas:", error.message));
         await initializeCommandStats().catch(error => console.error("[BIXIE][COMMAND-STATS] No se pudieron cargar los contadores:", error.message));
-        // Reload the status catalogue after PostgreSQL is ready so the versioned cosmic catalogue replaces older stored rotations.
+        // Reload the status catalogue after Discord's primary documents are available.
         statusConfig = await loadStatus();
         await initializeRaceStorage().catch(error => console.error("[BIXIE][RACES] No se pudo inicializar el almacenamiento:", error.message));
         await initializeCommunityAutomationStorage().catch(error => console.error("[BIXIE][COMMUNITY] No se pudo inicializar la automatización:", error.message));
