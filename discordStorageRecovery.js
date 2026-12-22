@@ -1,4 +1,6 @@
-export async function recoverDiscordStoredJson(key, fallback = null, { read, persist = null } = {}) {
+import { readDiscordStoredJson } from "./discordJsonStorage.js";
+
+export async function recoverDiscordStoredJson(key, fallback = null, { read = readDiscordStoredJson, persist = null } = {}) {
     const normalizedKey = String(key);
     if (typeof read !== "function") throw new TypeError("Se requiere una función de lectura del espejo Discord.");
     try {
