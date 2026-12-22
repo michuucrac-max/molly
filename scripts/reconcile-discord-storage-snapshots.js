@@ -118,8 +118,11 @@ function compareStructures(databaseValue, localValue) {
     arrayLengthDifferences: 0
   };
   const examples = [];
+  const pathCounts = {};
   const add = (kind, pathName, detail = "") => {
     counts[kind]++;
+    const key = kind + ":" + (pathName || "$");
+    pathCounts[key] = (pathCounts[key] || 0) + 1;
     if (examples.length < 25) examples.push({ kind, path: pathName || "$", detail });
   };
   function walk(db, local, pathName, parent = "", depth = 0) {
@@ -161,6 +164,7 @@ function compareStructures(databaseValue, localValue) {
   return {
     counts,
     total: Object.values(counts).reduce((sum, count) => sum + count, 0),
+    pathCounts,
     examples,
     examplesLimited: Object.values(counts).reduce((sum, count) => sum + count, 0) > examples.length
   };
@@ -188,9 +192,19 @@ function releaseVersionInventory(value) {
   };
 }
 
+function changedReleaseFields(databaseEntry, localEntry) {
+  if (!databaseEntry || !localEntry || typeof databaseEntry !== "object" || typeof localEntry !== "object") {
+    return ["$value"];
+  }
+  const fields = new Set([...Object.keys(databaseEntry), ...Object.keys(localEntry)]);
+  return [...fields].filter(field => canonicalJson(databaseEntry[field]) !== canonicalJson(localEntry[field]))
+    .map(field => safeKey(field, "releaseEntry"))
+    .sort();
+}
+
 function compareReleaseVersionInventories(databaseValue, localValue) {
-  const databaseKeys = new Set(Object.keys(databaseValue || {}).filter(key => /^v?\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(key)));
-  const localKeys = new Set(Object.keys(localValue || {}).filter(key => /^v?\d+\.\d+\.\d+(?:[-+][\w.-]+)?$/.test(key)));
+  const databaseKeys = new Set(Object.keys(databaseValue || {}).filter(key => /^v?\\d+\\.\\d+\\.\\d+(?:[-+][\\w.-]+)?$/.test(key)));
+  const localKeys = new Set(Object.keys(localValue || {}).filter(key => /^v?\\d+\\.\\d+\\.\\d+(?:[-+][\\w.-]+)?$/.test(key)));
   const localOnly = [...localKeys].filter(key => !databaseKeys.has(key)).sort(compareVersionStrings).reverse();
   const databaseOnly = [...databaseKeys].filter(key => !localKeys.has(key)).sort(compareVersionStrings).reverse();
   const shared = [...localKeys].filter(key => databaseKeys.has(key));
@@ -203,8 +217,56 @@ function compareReleaseVersionInventories(databaseValue, localValue) {
     sharedContentDifferentCount: contentDifferent.length,
     localOnlySample: localOnly.slice(0, 15),
     databaseOnlySample: databaseOnly.slice(0, 15),
-    sharedContentDifferentSample: contentDifferent.slice(0, 15)
+    sharedContentDifferent: contentDifferent.map(version => ({
+      version,
+      changedFields: changedReleaseFields(databaseValue[version], localValue[version])
+    }))
   };
+}
+
+function compareActivityRecency(databaseValue, localValue) {
+  const databaseGuilds = databaseValue?.guilds && typeof databaseValue.guilds === "object" ? databaseValue.guilds : {};
+  const localGuilds = localValue?.guilds && typeof localValue.guilds === "object" ? localValue.guilds : {};
+  const ids = [...new Set([...Object.keys(databaseGuilds), ...Object.keys(localGuilds)])];
+  const result = {
+    databaseGuildCount: Object.keys(databaseGuilds).length,
+    localGuildCount: Object.keys(localGuilds).length,
+    sharedGuilds: 0,
+    databaseOnlyGuilds: 0,
+    localOnlyGuilds: 0,
+    bothTimestampsPresent: 0,
+    localNewer: 0,
+    databaseNewer: 0,
+    equal: 0,
+    missingOrInvalidTimestamps: 0,
+    localNewerChannelPair: 0,
+    databaseNewerChannelPair: 0
+  };
+  for (const id of ids) {
+    const db = databaseGuilds[id];
+    const local = localGuilds[id];
+    if (!db) { result.localOnlyGuilds++; continue; }
+    if (!local) { result.databaseOnlyGuilds++; continue; }
+    result.sharedGuilds++;
+    const dbTime = db?.lastActivityAt;
+    const localTime = local?.lastActivityAt;
+    if (typeof dbTime !== "number" || !Number.isFinite(dbTime) ||
+        typeof localTime !== "number" || !Number.isFinite(localTime)) {
+      result.missingOrInvalidTimestamps++;
+      continue;
+    }
+    result.bothTimestampsPresent++;
+    if (localTime > dbTime) {
+      result.localNewer++;
+      if (local?.lastActivityChannelId) result.localNewerChannelPair++;
+    } else if (dbTime > localTime) {
+      result.databaseNewer++;
+      if (db?.lastActivityChannelId) result.databaseNewerChannelPair++;
+    } else {
+      result.equal++;
+    }
+  }
+  return result;
 }
 
 async function main() {
@@ -267,6 +329,9 @@ async function main() {
           ? compareReleaseVersionInventories(databaseValue, snapshot.value)
           : null
       };
+    }
+    if (snapshot.storeKey === "community-state.json" && databasePresent) {
+      entry.activityRecency = compareActivityRecency(databaseValue, snapshot.value);
     }
     return entry;
   });
