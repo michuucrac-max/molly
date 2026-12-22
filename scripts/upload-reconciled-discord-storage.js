@@ -108,8 +108,8 @@ async function verifyPackage(packageDir, secret) {
   const manifestPath = path.join(packageDir, "global-storage", "manifest.txt");
   const manifestPart = parsePart(await fs.readFile(manifestPath, "utf8"), "global-storage/manifest.txt");
   const manifest = decodeGroup([manifestPart], secret);
-  if (manifest.recordType !== "manifest" || manifest.format !== "BXF" ||
-      manifest.formatVersion !== 2 || !Array.isArray(manifest.files)) {
+  if (manifest.format !== "BXF" || manifest.formatVersion !== 2 ||
+      !Array.isArray(manifest.files) || !manifest.totals || !Array.isArray(manifest.originalDatabaseDocuments)) {
     throw new Error("El manifiesto consolidado no es válido.");
   }
   const grouped = new Map();
@@ -355,6 +355,7 @@ async function main() {
     await ready;
     const guild = await client.guilds.fetch(guildId);
     await guild.fetch();
+    await guild.channels.fetch();
     const channels = {};
     for (const key of Object.keys(CHANNELS)) {
       channels[key] = await ensureChannel(guild, client.user, guild.ownerId, key);
