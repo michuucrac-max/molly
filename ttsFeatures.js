@@ -247,7 +247,7 @@ async function getAudio(text, prefs) {
   const basePitch = prefs.voice === "deep" ? -18 :
     prefs.voice === "young_male" ? 20 :
     prefs.voice === "young_female" ? 18 : 0;
-  const rateValue = clampProsody(prefs.rate) + (prefs.voice === "young_male" || prefs.voice === "young_female" ? 3 : 0);
+  const rateValue = Math.max(-50, Math.min(50, clampProsody(prefs.rate) + (prefs.voice === "young_male" || prefs.voice === "young_female" ? 3 : 0)));
   const pitchValue = Math.max(-50, Math.min(50, basePitch + clampProsody(prefs.pitch)));
   const asPercent = value => value === 0 ? "default" : (value > 0 ? "+" : "") + value + "%";
   const rate = asPercent(rateValue);
@@ -494,44 +494,6 @@ function languageLabel(value) {
   return languages.find(option => option.value === value)?.name || "Español (Colombia)";
 }
 
-function statusText(prefs) {
-  return "**Estado:** " + (prefs.enabled ? "Activado" : "Desactivado") +
-    "\n**Idioma:** " + languageLabel(prefs.language) +
-    "\n**Voz:** " + voiceLabel(prefs.voice) +
-    "\n\nTus preferencias se guardan en tu cuenta y se aplican en todos los servidores.";
-}
-
-
-function buildTtsHelpEmbed(prefix = "b;") {
-  const p = String(prefix || "b;");
-  const description = [
-    "Los kitsunes del observatorio leen el cielo y también pueden dar voz a tus mensajes cuando estás en un canal de voz.",
-    "",
-    "**Comandos Slash**",
-    "`/tts enable` — Activar la lectura personal.",
-    "`/tts disable` — Desactivar la lectura.",
-    "`/tts language` — Elegir el idioma.",
-    "`/tts voice` — Elegir la voz.",
-    "`/tts status` — Consultar tu configuración.",
-    "`/tts test` — Escuchar una prueba.",
-    "`/tts info` — Mostrar esta guía.",
-    "",
-    "**Comandos con prefijo**",
-    "`" + p + "tts enable` · `" + p + "tts disable`",
-    "`" + p + "tts idioma es-CO` · `" + p + "tts idioma es-MX` · `" + p + "tts idioma es-ES` · `" + p + "tts idioma en-GB` · `" + p + "tts idioma pt-PT`",
-    "`" + p + "tts voz masculina` · `" + p + "tts voz grave`",
-    "`" + p + "tts voz niño` · `" + p + "tts voz niña`",
-    "`" + p + "tts estado` · `" + p + "tts probar` · `" + p + "tts ayuda`",
-    "",
-    "**Cómo funciona**",
-    "Activa TTS, entra a un canal de voz y escribe normalmente. Bixie leerá tus mensajes en ese canal. Los comandos no se leen y no se envían archivos de audio al chat.",
-    "",
-    "**Sobre las voces juveniles**",
-    "Niño y niña son presets de tono más agudo y ritmo ligeramente más rápido sobre las voces neuronales disponibles; no son modelos de voz infantil independientes."
-  ].join("\n");
-  return embed("Guía del observatorio · TTS", description);
-}
-
 const lastFailureNoticeAt = new Map();
 
 function notifyTtsFailure(message, error) {
@@ -601,7 +563,8 @@ function ttsPanelPayload(userId, prefs, languageGroup = "es") {
     .map(language => ({
       label: language.name.slice(0, 100),
       value: language.value,
-      description: language.value
+      description: language.value,
+      default: language.value === prefs.language
     }));
 
   const rowState = new ActionRowBuilder().addComponents(
@@ -625,7 +588,7 @@ function ttsPanelPayload(userId, prefs, languageGroup = "es") {
   );
   const rowLanguage = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder()
-      .setCustomId("bixie:tts:" + userId + ":language")
+      .setCustomId("bixie:tts:" + userId + ":language:" + group)
       .setPlaceholder(group === "es" ? "Selecciona una variante de español" : "Selecciona otro idioma")
       .addOptions(options)
   );
@@ -699,7 +662,7 @@ export async function handleTtsSlash(interaction) {
   if (!interaction?.isChatInputCommand?.() || interaction.commandName !== "tts") return false;
   const prefs = settings(interaction.user.id);
   await interaction.reply({
-    ...ttsPanelPayload(interaction.user.id, prefs, "es"),
+    ...ttsPanelPayload(interaction.user.id, prefs, prefs.language.startsWith("es-") ? "es" : "other"),
     ephemeral: true
   });
   return true;
@@ -708,7 +671,7 @@ export async function handleTtsSlash(interaction) {
 export async function handleTtsPrefix(message, command) {
   if (String(command || "").toLowerCase() !== "tts") return false;
   const prefs = settings(message.author.id);
-  const payload = ttsPanelPayload(message.author.id, prefs, "es");
+  const payload = ttsPanelPayload(message.author.id, prefs, prefs.language.startsWith("es-") ? "es" : "other");
 
   if (!message.guild) {
     await message.reply(payload);
@@ -731,7 +694,8 @@ export async function handleTtsInteraction(interaction) {
 
   const parts = customId.split(":");
   const ownerId = parts[2];
-  const action = parts.slice(3).join(":");
+  const action = parts[3];
+  const actionGroup = parts[4] === "other" ? "other" : "es";
   if (interaction.user.id !== ownerId) {
     await interaction.reply({ content: "Este panel solo puede editarlo la persona que lo abrió.", ephemeral: true });
     return true;
@@ -768,7 +732,7 @@ export async function handleTtsInteraction(interaction) {
     }
     prefs.language = selected.value;
     await save();
-    await updatePanel();
+    await updatePanel(actionGroup);
     return true;
   }
 
