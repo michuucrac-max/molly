@@ -1,0 +1,54 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+process.env.BIXIE_DISCORD_STORAGE_MODE = "shadow";
+const { recoverDiscordStoredJson } = await import("../database.js");
+
+test("recovers a missing JSON document from Discord and persists the recovered value", async () => {
+  const expected = { source: "discord-mirror", enabled: true };
+  const calls = [];
+  const value = await recoverDiscordStoredJson("isolated-recovery-probe.json", null, {
+    read: async key => {
+      calls.push(["read", key]);
+      return { found: true, value: expected, messageId: "synthetic-message" };
+    },
+    persist: async recovered => calls.push(["persist", recovered])
+  });
+
+  assert.deepEqual(value, expected);
+  assert.deepEqual(calls, [
+    ["read", "isolated-recovery-probe.json"],
+    ["persist", expected]
+  ]);
+});
+
+test("does not persist or replace the fallback when Discord has no matching document", async () => {
+  const fallback = { safe: "fallback" };
+  let persistCalls = 0;
+  const value = await recoverDiscordStoredJson("missing-probe.json", fallback, {
+    read: async () => ({ found: false, value: null }),
+    persist: async () => { persistCalls++; }
+  });
+
+  assert.equal(value, fallback);
+  assert.equal(persistCalls, 0);
+});
+
+test("returns the fallback if Discord cannot be read", async () => {
+  const fallback = { safe: true };
+  const value = await recoverDiscordStoredJson("offline-probe.json", fallback, {
+    read: async () => { throw new Error("synthetic Discord read failure"); }
+  });
+
+  assert.equal(value, fallback);
+});
+
+test("returns the fallback if persistence fails instead of claiming recovery", async () => {
+  const fallback = { safe: "not-restored" };
+  const value = await recoverDiscordStoredJson("write-failure-probe.json", fallback, {
+    read: async () => ({ found: true, value: { recovered: true } }),
+    persist: async () => { throw new Error("synthetic PostgreSQL write failure"); }
+  });
+
+  assert.equal(value, fallback);
+});
