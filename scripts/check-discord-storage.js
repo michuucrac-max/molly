@@ -95,6 +95,8 @@ async function main(){
       if(decoded.nonce!==probe.nonce||decoded.format!=="BIXIE_DISCORD_STORAGE_HEALTHCHECK"){
         throw new Error("El contenido leído no coincide con el registro de prueba.");
       }
+      await probeMessage.delete();
+      probeMessage=null;
       roundTrip={ok:true,bytes:downloaded.length,sha256:digest,writeReadDelete:true};
     }
     const output={

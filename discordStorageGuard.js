@@ -68,6 +68,7 @@ export async function startDiscordStorageGuard(client) {
   }
 
   const guardedIds=new Set(targets.map(channel=>channel.id));
+  const guardedChannels=new Map(targets.map(channel=>[channel.id,channel]));
   const reportPermissionState=(channel,reason)=>{
     if(!guardedIds.has(channel?.id))return;
     const permissions=channel.permissionsFor(client.user);
@@ -79,11 +80,30 @@ export async function startDiscordStorageGuard(client) {
       });
     }
   };
+  const registerStorageChannel=async channel=>{
+    if(!isStorageChannel(channel))return;
+    guardedIds.add(channel.id);
+    guardedChannels.set(channel.id,channel);
+    reportPermissionState(channel,"channel-added");
+    try{
+      const result=await cleanStorageChannel(channel,client.user.id);
+      console.info("[BIXIE][STORAGE-GUARD] Canal nuevo revisado:",channel.name,result.scanned,"mensajes; eliminados:",result.deleted);
+    }catch(error){
+      console.error("[BIXIE][STORAGE-GUARD] No se pudo limpiar el canal nuevo #"+channel.name+":",error.message);
+    }
+  };
+  client.on(Events.ChannelCreate,channel=>{
+    registerStorageChannel(channel).catch(error=>console.error("[BIXIE][STORAGE-GUARD] ChannelCreate:",error.message));
+  });
   client.on(Events.ChannelUpdate,(_oldChannel,newChannel)=>{
-    if(guardedIds.has(newChannel.id))reportPermissionState(newChannel,"channel-update");
+    if(!isStorageChannel(newChannel)){
+      guardedIds.delete(newChannel.id);guardedChannels.delete(newChannel.id);return;
+    }
+    guardedIds.add(newChannel.id);guardedChannels.set(newChannel.id,newChannel);
+    reportPermissionState(newChannel,"channel-update");
   });
   client.on(Events.GuildRoleUpdate,()=>{
-    for(const channel of targets)reportPermissionState(channel,"role-permissions-update");
+    for(const channel of guardedChannels.values())reportPermissionState(channel,"role-permissions-update");
   });
 
   client.on(Events.MessageCreate, async message => {
