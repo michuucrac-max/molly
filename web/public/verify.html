@@ -5,6 +5,7 @@
 <script>
 const $ = id => document.getElementById(id);
 const guildId = new URLSearchParams(location.search).get("guild");
+const verifierId = new URLSearchParams(location.search).get("verifier") || "default";
 let csrf = "";
 let challenge = null;
 let selected = [];
@@ -100,7 +101,7 @@ async function init() {
     return;
   }
   try {
-    const state = await request("/api/verification/" + guildId);
+    const state = await request("/api/verification/" + guildId + "?verifier=" + encodeURIComponent(verifierId));
     csrf = state.csrfToken;
     $("intro").textContent = "Hola, " + state.user.username + ". Estás verificando tu acceso a " + state.guild.name + ".";
     if (state.alreadyVerified) {
@@ -118,7 +119,7 @@ async function init() {
     }
   } catch (error) {
     if (error.status === 401) {
-      $("login").href = "/auth/discord?next=verify&server=" + encodeURIComponent(guildId);
+      $("login").href = "/auth/discord?next=verify&server=" + encodeURIComponent(guildId) + "&verifier=" + encodeURIComponent(verifierId);
       show("login");
       say("Necesitamos confirmar tu identidad con Discord antes de comenzar.");
     } else {
@@ -132,7 +133,7 @@ $("start").addEventListener("click", async () => {
     $("start").disabled = true;
     challenge = await request("/api/verification/" + guildId + "/start", {
       method: "POST",
-      body: "{}"
+      body: JSON.stringify({ verifierId })
     });
     show("start", false);
     renderSequenceChallenge(challenge);
@@ -158,7 +159,8 @@ async function complete(sequence) {
       method: "POST",
       body: JSON.stringify({
         ...(Array.isArray(sequence) ? { sequence } : {}),
-        ...(challenge?.challengeId ? { challengeId: challenge.challengeId } : {})
+        ...(challenge?.challengeId ? { challengeId: challenge.challengeId } : {}),
+        verifierId
       })
     });
     if (revealTimer) clearTimeout(revealTimer);
