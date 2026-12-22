@@ -570,17 +570,17 @@ function ttsPanelPayload(userId, prefs, languageGroup = "es", guildId = null) {
 
   const rowState = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
-      .setCustomId(panelId("toggle")
+      .setCustomId(panelId("toggle"))
       .setLabel(prefs.enabled ? "Desactivar lectura" : "Activar lectura")
       .setStyle(prefs.enabled ? ButtonStyle.Secondary : ButtonStyle.Success),
     new ButtonBuilder()
-      .setCustomId(panelId("test")
+      .setCustomId(panelId("test"))
       .setLabel("Probar voz")
       .setStyle(ButtonStyle.Primary)
   );
   const rowGroup = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder()
-      .setCustomId(panelId("category")
+      .setCustomId(panelId("category"))
       .setPlaceholder("Categoría de idiomas")
       .addOptions(
         { label: "Variantes de español", value: "es", default: group === "es" },
@@ -595,7 +595,7 @@ function ttsPanelPayload(userId, prefs, languageGroup = "es", guildId = null) {
   );
   const rowVoice = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder()
-      .setCustomId(panelId("voice")
+      .setCustomId(panelId("voice"))
       .setPlaceholder("Tipo de voz")
       .addOptions(voiceTypes.map(option => ({
         label: option.name,
@@ -609,7 +609,7 @@ function ttsPanelPayload(userId, prefs, languageGroup = "es", guildId = null) {
       .setLabel("Ajustes avanzados")
       .setStyle(ButtonStyle.Secondary),
     new ButtonBuilder()
-      .setCustomId(panelId("reset")
+      .setCustomId(panelId("reset"))
       .setLabel("Restablecer")
       .setStyle(ButtonStyle.Danger)
   );
