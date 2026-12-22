@@ -75,6 +75,11 @@ test("Discord JSON runtime mirror encrypts, writes, reads and verifies a documen
     assert.equal(restored.found, true);
     assert.deepEqual(restored.value, expected);
     assert.match([...storedMessages.values()][0].content, /^BIXIE_RUNTIME_JSON_V1\|/);
+    const updated = { guilds: { "123456789012345678": { enabled: false } }, count: 8 };
+    await mirrorDiscordStoredJson("test-document.json", updated);
+    assert.equal(storedMessages.size, 1, "updates replace the previous Discord snapshot");
+    const latest = await readDiscordStoredJson("test-document.json");
+    assert.deepEqual(latest.value, updated);
   } finally {
     globalThis.fetch = originalFetch;
   }
