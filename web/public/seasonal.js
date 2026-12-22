@@ -27,27 +27,69 @@
     if (!document.body || document.getElementById("molly-season-particles")) return;
     if (root.dataset.animation === "none" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    // Unos pocos destellos discretos, sin elementos estacionales grandes.
-    const glyphs = ["", "", "", "", ""];
     const optimized = root.dataset.optimization === "true";
     const mobile = window.matchMedia("(max-width: 760px)").matches;
-    const count = optimized ? 2 : (mobile ? 4 : 7);
     const host = document.createElement("div");
     host.id = "molly-season-particles";
     host.setAttribute("aria-hidden", "true");
 
-    for (let i = 0; i < count; i++) {
+    const random = (min, max) => min + Math.random() * (max - min);
+    const addBubble = () => {
       const item = document.createElement("span");
       item.className = "molly-season-particle molly-water-bubble";
-      item.textContent = "";
-      item.style.setProperty("--x", (Math.random() * 100) + "%");
-      item.style.setProperty("--bubble-size", (optimized ? 3 + Math.random() * 2 : 4 + Math.random() * 4) + "px");
-      item.style.setProperty("--duration", (optimized ? 42 + Math.random() * 18 : 28 + Math.random() * 22) + "s");
-      item.style.setProperty("--delay", (-Math.random() * 30) + "s");
-      item.style.setProperty("--drift", (-28 + Math.random() * 56) + "px");
-      item.style.setProperty("--bubble-opacity", String(optimized ? .10 : .17));
-      item.style.setProperty("--alpha", String(optimized ? .10 : .17));
+      item.style.setProperty("--x", random(0, 100) + "%");
+      item.style.setProperty("--bubble-size", random(optimized ? 2.5 : 3, optimized ? 5 : 8) + "px");
+      item.style.setProperty("--duration", random(optimized ? 48 : 26, optimized ? 68 : 48) + "s");
+      item.style.setProperty("--delay", (-random(0, 55)) + "s");
+      item.style.setProperty("--drift", random(-34, 34) + "px");
+      item.style.setProperty("--bubble-opacity", String(random(.08, optimized ? .13 : .22)));
       host.append(item);
+    };
+    const addCreature = (kind, index) => {
+      const item = document.createElement("span");
+      item.className = "molly-underwater-creature molly-underwater-" + kind;
+      item.style.setProperty("--y", random(13, 88) + "vh");
+      item.style.setProperty("--duration", random(kind === "shark" ? 62 : 28, kind === "shark" ? 96 : 54) + "s");
+      item.style.setProperty("--delay", (-random(0, 60)) + "s");
+      item.style.setProperty("--scale", String(random(kind === "shark" ? .72 : .58, kind === "shark" ? 1.12 : 1.08)));
+      item.style.setProperty("--opacity", String(random(kind === "shark" ? .10 : .20, kind === "shark" ? .18 : .38)));
+      item.style.setProperty("--swim", index % 2 ? "reverse" : "normal");
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", kind === "shark" ? "0 0 180 76" : "0 0 110 58");
+      svg.setAttribute("focusable", "false");
+      svg.setAttribute("aria-hidden", "true");
+      const body = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      if (kind === "shark") {
+        body.setAttribute("d", "M8 39 C28 13 83 9 130 31 L168 12 L158 39 L170 62 L130 47 C84 68 30 61 8 39 Z M77 20 L91 2 L107 25 Z");
+      } else {
+        body.setAttribute("d", "M8 29 C25 4 72 4 91 29 C72 54 25 54 8 29 Z M88 29 L108 9 L108 49 Z M47 9 L58 0 L66 13 Z");
+      }
+      body.setAttribute("fill", "currentColor");
+      svg.append(body);
+      const eye = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      eye.setAttribute("cx", kind === "shark" ? "35" : "29");
+      eye.setAttribute("cy", kind === "shark" ? "31" : "24");
+      eye.setAttribute("r", kind === "shark" ? "2.2" : "1.8");
+      eye.setAttribute("fill", "rgba(255,255,255,.72)");
+      svg.append(eye);
+      item.append(svg);
+      host.append(item);
+    };
+
+    const bubbleCount = optimized ? 12 : mobile ? 20 : 34;
+    const fishCount = optimized ? 2 : mobile ? 4 : 7;
+    const sharkCount = optimized ? 0 : mobile ? 1 : 2;
+    for (let i = 0; i < bubbleCount; i++) addBubble();
+    for (let i = 0; i < fishCount; i++) addCreature("fish", i);
+    for (let i = 0; i < sharkCount; i++) addCreature("shark", i);
+
+    if (!optimized && !mobile) {
+      const shadow = document.createElement("div");
+      shadow.className = "molly-underwater-ship";
+      shadow.setAttribute("aria-hidden", "true");
+      shadow.style.setProperty("--ship-duration", random(105, 145) + "s");
+      shadow.style.setProperty("--ship-delay", (-random(0, 100)) + "s");
+      host.append(shadow);
     }
     document.body.append(host);
   };
