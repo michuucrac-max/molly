@@ -488,11 +488,22 @@ export function setStoredJson(key, value) {
     catch (error) { return Promise.reject(error); }
 
     if (storageBackend() === "discord") {
-        // The promise resolves only after Discord has accepted the encrypted
-        // document. PostgreSQL is updated afterward as a non-authoritative cache.
+        // Discord receives the write first. PostgreSQL is refreshed only after
+        // success, or used as a durable failover if Discord is temporarily down.
         return mirrorDiscordStoredJson(normalizedKey, JSON.parse(serialized)).then(() => {
             queuePostgresSecondaryWrite(normalizedKey, serialized);
             return true;
+        }).catch(async discordError => {
+            if (!ready || !pool) throw discordError;
+            queuePostgresSecondaryWrite(normalizedKey, serialized);
+            try {
+                await flushStoredJsonWrites();
+                console.warn("[BIXIE][DISCORD-DB] Discord no aceptó temporalmente " + normalizedKey + "; el cambio quedó guardado en PostgreSQL como respaldo y se reintentará la réplica.");
+                return true;
+            } catch (postgresError) {
+                postgresError.cause ||= discordError;
+                throw postgresError;
+            }
         });
     }
 
