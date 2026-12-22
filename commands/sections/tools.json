@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "tools",
+  "id": "tools",\n      "channel-template",
   "title": "Herramientas",
   "description": "Embeds, contadores, autorreacciones, prefijos, utilidades y herramientas generales.",
   "controllers": [
