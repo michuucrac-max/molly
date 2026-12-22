@@ -48,6 +48,45 @@ function collectionCountsFor(value) {
   return counts;
 }
 
+function compareVersionStrings(left, right) {
+  const a = left.split(".").map(part => Number(part) || 0);
+  const b = right.split(".").map(part => Number(part) || 0);
+  for (let index = 0; index < Math.max(a.length, b.length); index++) {
+    const difference = (a[index] || 0) - (b[index] || 0);
+    if (difference) return difference;
+  }
+  return 0;
+}
+
+// Only exposes non-sensitive metadata needed to decide which copy is current.
+// Status text and release-note descriptions are deliberately never printed.
+function documentMetadataFor(key, value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+
+  if (key === "status.json") {
+    const statuses = Array.isArray(value.statuses) ? value.statuses : [];
+    return {
+      version: Number.isFinite(Number(value.version)) ? Number(value.version) : null,
+      language: typeof value.language === "string" ? value.language : null,
+      interval: Number.isFinite(Number(value.interval)) ? Number(value.interval) : null,
+      statusesCount: statuses.length,
+      statusTypes: [...new Set(statuses.map(item => String(item?.type || "unknown")))].sort()
+    };
+  }
+
+  if (key === "release-notes.json") {
+    const versions = Object.keys(value)
+      .filter(version => /^\\d+\\.\\d+\\.\\d+$/.test(version))
+      .sort(compareVersionStrings);
+    return {
+      versionEntries: versions.length,
+      latestVersions: versions.slice(-8).reverse()
+    };
+  }
+
+  return null;
+}
+
 function quoteIdentifier(value) {
   return '"' + String(value).replaceAll('"', '""') + '"';
 }
@@ -152,6 +191,7 @@ try {
         jsonbBytes: row.jsonb_bytes,
         topLevelKeys: row.top_level_keys || [],
         collectionCounts,
+        metadata: documentMetadataFor(row.store_key, row.value),
         contentHash: sha256(canonicalJson(row.value)),
         updatedAt: row.updated_at ? new Date(row.updated_at).toISOString() : null
       };
@@ -190,6 +230,8 @@ try {
       databaseContentHash: dbDocument?.contentHash || null,
       localCollectionCounts: parseError ? null : collectionCountsFor(localValue),
       databaseCollectionCounts: dbDocument?.collectionCounts || null,
+      localMetadata: parseError ? null : documentMetadataFor(dbKey || normalized, localValue),
+      databaseMetadata: dbDocument?.metadata || null,
       localTopLevelKeys: !parseError && localValue && typeof localValue === "object" && !Array.isArray(localValue) ? Object.keys(localValue).sort().slice(0, 80) : []
     });
   }
@@ -235,8 +277,15 @@ try {
     const normalized = path.basename(item.path).replace(/[.]json(?:[.](?:bak|tmp))?$/i, ".json");
     return storageKeyAliases.get(item.path) || storageKeyAliases.get(normalized) || normalized;
   }));
+  let applicationVersion = null;
+  try {
+    const packageData = JSON.parse(await fs.readFile(path.join(root, "package.json"), "utf8"));
+    applicationVersion = String(packageData.version || "") || null;
+  } catch {}
+
   const report = {
     generatedAt: new Date().toISOString(),
+    application: { version: applicationVersion },
     database: { name: db.database_name, currentSchema: db.schema_name },
     tables,
     jsonDocuments: documents,
