@@ -7,7 +7,7 @@
 import pg from "pg";
 import fs from "node:fs";
 import path from "node:path";
-import { mirrorDiscordStoredJson, readDiscordStoredJson } from "./discordJsonStorage.js";
+import { mirrorDiscordStoredJson, readDiscordStoredJson, flushDiscordJsonStorage } from "./discordJsonStorage.js";
 import { recoverDiscordStoredJson } from "./discordStorageRecovery.js";
 
 const { Pool } = pg;
@@ -71,6 +71,7 @@ const LEGACY_JSON_FILES = [
     "profile.json",
     "interactions.json",
     "external-interactions.json",
+    "interaction-data.json",
     "utility.json",
     "social-profiles.json",
     "updates-state.json",
@@ -182,7 +183,7 @@ export async function initializeDatabase() {
 export async function importLegacyJsonFiles() {
     if (!ready || !pool) return { imported: 0, skipped: 0, errors: 0 };
 
-    const migrationKey = "legacy-json-import-v3";
+    const migrationKey = "legacy-json-import-v4";
     const prior = await pool.query(
         "SELECT migration_key FROM molly_migrations WHERE migration_key = $1",
         [migrationKey]
@@ -226,6 +227,7 @@ export async function importLegacyJsonFiles() {
             "INSERT INTO molly_migrations (migration_key, details) VALUES ($1, $2::jsonb) ON CONFLICT (migration_key) DO NOTHING",
             [migrationKey, JSON.stringify({ imported, skipped, errors, files: LEGACY_JSON_FILES })]
         );
+        console.info("[BIXIE][DB] Importación local agrupada completada:", { imported, skipped, errors, migration: migrationKey });
     } else {
         console.error("[BIXIE][DB] La importación queda pendiente para reintentar los archivos fallidos.");
     }
@@ -430,9 +432,14 @@ export async function deleteStoredJson(key) {
 }
 
 export async function closeDatabase() {
+    if (pool) {
+        try { await flushStoredJsonWrites(); }
+        catch (error) { console.error("[BIXIE][DB] Error al guardar la cola antes del cierre:", error.message); }
+    }
+    // Flush Discord's grouped mirror while the Discord client is still online.
+    try { await flushDiscordJsonStorage(); }
+    catch (error) { console.error("[BIXIE][DB] Error al replicar la cola antes del cierre:", error.message); }
     if (!pool) return;
-    try { await flushStoredJsonWrites(); }
-    catch (error) { console.error("[BIXIE][DB] Error al guardar la cola antes del cierre:", error.message); }
     await pool.end();
     pool = null;
     ready = false;
