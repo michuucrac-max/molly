@@ -4237,21 +4237,25 @@ async function processRoleTransitions(client,guildId){
       const guild=await client.guilds.fetch(guildId);
       const memberId=String(task.memberId||transitionKey);
       const member=await guild.members.fetch(memberId);
-      const botMember=guild.members.me||await guild.members.fetchMe().catch(()=>null);
-      const replacementRoleId=task.addRoleId||task.replacementRoleId||null;
-      if(replacementRoleId){
-        const replacement=await guild.roles.fetch(String(replacementRoleId)).catch(()=>null);
-        if(!replacement||replacement.managed||replacement.id===guild.id||!botMember||
-          !botMember.permissions.has(PermissionFlagsBits.ManageRoles)||
-          replacement.position>=botMember.roles.highest.position){
-          throw new Error("El rol de reemplazo no existe o Bixie ya no puede administrarlo. Se conservará la transición para reintentar.");
+      // Preserve the legacy join-time flow: the temporary role remains until CAPTCHA succeeds.
+      if(task.requiresVerification&&task.verificationRoleId&&!member.roles.cache.has(String(task.verificationRoleId)))continue;
+      const timedRoleId=String(task.removeRoleId||"");
+      const shouldTransition=Boolean(timedRoleId&&member.roles.cache.has(timedRoleId));
+      if(shouldTransition){
+        const botMember=guild.members.me||await guild.members.fetchMe().catch(()=>null);
+        const replacementRoleId=task.addRoleId||task.replacementRoleId||null;
+        if(replacementRoleId){
+          const replacement=await guild.roles.fetch(String(replacementRoleId)).catch(()=>null);
+          if(!replacement||replacement.managed||replacement.id===guild.id||!botMember||
+            !botMember.permissions.has(PermissionFlagsBits.ManageRoles)||
+            replacement.position>=botMember.roles.highest.position){
+            throw new Error("El rol de reemplazo no existe o Bixie ya no puede administrarlo. Se conservará la transición para reintentar.");
+          }
+          if(!member.roles.cache.has(replacement.id)){
+            await member.roles.add(replacement,"Rol de reemplazo tras vencer una recompensa temporal");
+          }
         }
-        if(!member.roles.cache.has(replacement.id)){
-          await member.roles.add(replacement,"Rol de reemplazo tras vencer una recompensa temporal");
-        }
-      }
-      if(task.removeRoleId&&member.roles.cache.has(String(task.removeRoleId))){
-        await member.roles.remove(String(task.removeRoleId),task.reason||"Terminó el rol temporal");
+        await member.roles.remove(timedRoleId,task.reason||"Terminó el rol temporal");
       }
       delete transitions[transitionKey];
       saveState();

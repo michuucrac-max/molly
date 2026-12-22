@@ -1952,7 +1952,7 @@ export function mountWebPortal(app, client) {
     const verifierId=String(req.query.verifier||"default");
     const settings=getWebVerificationSettings(guild.id,verifierId);
     if(!settings.enabled||!["web_wait","web_sequence","web_turnstile"].includes(settings.challengeStyle))return res.status(404).json({error:"La verificación web no está activa en este servidor."});
-    if(settings.challengeStyle==="web_turnstile"&&(!process.env.TURNSTILE_SITE_KEY||!process.env.TURNSTILE_SECRET_KEY))return res.status(503).json({error:"La verificación web segura no está configurada todavía."});
+    if(settings.challengeStyle==="web_turnstile"&&!isTurnstileConfigured())return res.status(503).json({error:"La verificación web segura no está configurada todavía."});
     if (!settings.roleId) return res.status(409).json({ error: "El servidor todavía no configuró el rol de verificado." });
     const member = await guild.members.fetch(req.mollySession.user.id).catch(() => null);
     const key = guild.id + ":" + req.mollySession.user.id;
@@ -1985,7 +1985,7 @@ export function mountWebPortal(app, client) {
     const verifierId=String(req.body?.verifierId||"default");
     const settings=getWebVerificationSettings(guild.id,verifierId);
     if(!settings.enabled||!["web_wait","web_sequence","web_turnstile"].includes(settings.challengeStyle))return res.status(404).json({error:"La verificación web no está activa en este servidor."});
-    if(settings.challengeStyle==="web_turnstile"&&(!process.env.TURNSTILE_SITE_KEY||!process.env.TURNSTILE_SECRET_KEY))return res.status(503).json({error:"La verificación web segura no está configurada todavía."});
+    if(settings.challengeStyle==="web_turnstile"&&!isTurnstileConfigured())return res.status(503).json({error:"La verificación web segura no está configurada todavía."});
     const member = await guild.members.fetch(req.mollySession.user.id).catch(() => null);
     if (!member) return res.status(403).json({ error: "No encontramos tu membresía en este servidor." });
     if(isWebVerificationCompleted(guild.id,req.mollySession.user.id,verifierId))return res.status(409).json({error:"already_verified"});
