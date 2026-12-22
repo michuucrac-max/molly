@@ -95,7 +95,7 @@ import { handleServerToolsSlash, handleServerToolsPrefix, handleServerToolsMessa
 import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove } from "./multiServerFeatures.js";
 import { handleBotProfileSlash, handleBotProfileInteraction } from "./botProfileFeatures.js";
 import { startDiscordStorageGuard } from "./discordStorageGuard.js";
-import { configureDiscordJsonStorage, getDiscordJsonStorageStatus } from "./discordJsonStorage.js";
+import { configureDiscordJsonStorage, getDiscordJsonStorageStatus, readDiscordStoredJson } from "./discordJsonStorage.js";
 
 
 // =========================================================
@@ -474,6 +474,31 @@ client.once(
         // PostgreSQL fallback reads can safely recover missing JSON documents.
         configureDiscordJsonStorage(readyClient);
         console.info("[BIXIE][DISCORD-DB] Estado del espejo runtime:", getDiscordJsonStorageStatus());
+
+        // Read-only startup probe: prove that an existing encrypted JSON document
+        // can be found, downloaded, authenticated, decrypted and parsed from Discord.
+        // It deliberately does not write to PostgreSQL or modify Discord messages.
+        try {
+            const probe = await readDiscordStoredJson("interaction-links.json");
+            if (probe.found) {
+                const value = probe.value;
+                const shape = Array.isArray(value)
+                    ? `array(${value.length})`
+                    : value && typeof value === "object"
+                        ? `object(${Object.keys(value).length} keys)`
+                        : typeof value;
+                console.info("[BIXIE][DISCORD-DB][READ-CHECK] Lectura verificada desde #storage-backups:", {
+                    key: "interaction-links.json",
+                    messageId: probe.messageId,
+                    shape
+                });
+            } else {
+                console.warn("[BIXIE][DISCORD-DB][READ-CHECK] No se encontró interaction-links.json en #storage-backups.");
+            }
+        } catch (error) {
+            console.error("[BIXIE][DISCORD-DB][READ-CHECK] Falló la lectura de interaction-links.json:", error.message);
+        }
+
         await initializeDatabase();
         await startDiscordStorageGuard(readyClient).catch(error => console.error("[BIXIE][STORAGE-GUARD] No se pudo activar la protección:", error.message));
         await initializeEmbedStorage().catch(error => console.error("[BIXIE][EMBEDS] No se pudo recuperar la biblioteca de plantillas:", error.message));
