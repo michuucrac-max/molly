@@ -232,7 +232,7 @@ export async function importLegacyJsonFiles() {
 export async function getStoredJson(key, fallback = null) {
     const normalizedKey = String(key);
     if (!ready || !pool) {
-        if (String(process.env.MOLLY_DISCORD_STORAGE_MODE || "shadow").toLowerCase() !== "off") {
+        if (String(process.env.BIXIE_DISCORD_STORAGE_MODE || process.env.MOLLY_DISCORD_STORAGE_MODE || "shadow").toLowerCase() !== "off") {
             try {
                 const remote = await readDiscordStoredJson(normalizedKey);
                 if (remote.found) return remote.value;
@@ -248,7 +248,7 @@ export async function getStoredJson(key, fallback = null) {
         [normalizedKey]
     );
     if (result.rows[0]?.value !== undefined) return result.rows[0].value;
-    if (String(process.env.MOLLY_DISCORD_STORAGE_MODE || "shadow").toLowerCase() !== "off") {
+    if (String(process.env.BIXIE_DISCORD_STORAGE_MODE || process.env.MOLLY_DISCORD_STORAGE_MODE || "shadow").toLowerCase() !== "off") {
         try {
             const remote = await readDiscordStoredJson(normalizedKey);
             if (remote.found) {
@@ -330,7 +330,7 @@ export async function flushStoredJsonWrites() {
     jsonWriteInFlight = writeTask;
     try {
         await writeTask;
-        if (String(process.env.MOLLY_DISCORD_STORAGE_MODE || "shadow").toLowerCase() !== "off") {
+        if (String(process.env.BIXIE_DISCORD_STORAGE_MODE || process.env.MOLLY_DISCORD_STORAGE_MODE || "shadow").toLowerCase() !== "off") {
             for (const [key, entry] of batch) {
                 mirrorDiscordStoredJson(key, JSON.parse(entry.value)).catch(error =>
                     console.error("[BIXIE][DB] Réplica Discord pendiente para " + key + ":", error.message)

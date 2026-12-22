@@ -53,7 +53,7 @@
       item.style.setProperty("--delay", (-random(0, 60)) + "s");
       item.style.setProperty("--scale", String(random(kind === "shark" ? .72 : .58, kind === "shark" ? 1.12 : 1.08)));
       item.style.setProperty("--opacity", String(random(kind === "shark" ? .10 : .20, kind === "shark" ? .18 : .38)));
-      item.style.setProperty("--swim", index % 2 ? "reverse" : "normal");
+      item.style.setProperty("--swim", "normal");
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("viewBox", kind === "shark" ? "0 0 180 76" : "0 0 110 58");
       svg.setAttribute("focusable", "false");

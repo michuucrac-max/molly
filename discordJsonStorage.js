@@ -4,7 +4,8 @@ import { PermissionFlagsBits, ChannelType } from "discord.js";
 
 const GUILD_ID = () => String(process.env.BIXIE_STORAGE_GUILD_ID || "1567006531738804224");
 const TOPIC_PREFIX = "BIXIE_STORAGE_V1|backups|";
-const MARKER = "MOLLY_RUNTIME_JSON_V1";
+const MARKER = "BIXIE_RUNTIME_JSON_V1";
+const LEGACY_MARKER = "MOLLY_RUNTIME_JSON_V1";
 const MAX_HISTORY_PAGES = 100;
 let client = null;
 let channelPromise = null;
@@ -29,7 +30,7 @@ function encrypt(keyName, value) {
   const salt = randomBytes(16);
   const nonce = randomBytes(12);
   const key = scryptSync(secret(), salt, 32);
-  const aad = Buffer.from("MOLLY_RUNTIME_JSON_V1|" + keyName, "utf8");
+  const aad = Buffer.from(MARKER + "|" + keyName, "utf8");
   const cipher = createCipheriv("aes-256-gcm", key, nonce);
   cipher.setAAD(aad);
   const encrypted = Buffer.concat([cipher.update(compressed), cipher.final()]);
@@ -40,7 +41,7 @@ function encrypt(keyName, value) {
   return Buffer.from(JSON.stringify(envelope), "utf8");
 }
 
-function decrypt(keyName, bytes) {
+function decrypt(keyName, bytes, markerVersion = MARKER) {
   const envelope = JSON.parse(bytes.toString("utf8"));
   if (envelope?.version !== 1 || !envelope.salt || !envelope.nonce || !envelope.tag || !envelope.digest || !envelope.data) {
     throw new Error("Sobre cifrado runtime inválido.");
@@ -51,7 +52,7 @@ function decrypt(keyName, bytes) {
   if (salt.length !== 16 || nonce.length !== 12 || tag.length !== 16) throw new Error("Metadatos de cifrado runtime inválidos.");
   const key = scryptSync(secret(), salt, 32);
   const decipher = createDecipheriv("aes-256-gcm", key, nonce);
-  decipher.setAAD(Buffer.from("MOLLY_RUNTIME_JSON_V1|" + keyName, "utf8"));
+  decipher.setAAD(Buffer.from(markerVersion + "|" + keyName, "utf8"));
   decipher.setAuthTag(tag);
   const compressed = Buffer.concat([decipher.update(Buffer.from(envelope.data, "base64")), decipher.final()]);
   const plain = gunzipSync(compressed);
@@ -60,9 +61,9 @@ function decrypt(keyName, bytes) {
 }
 
 function parseMarker(message) {
-  const match = new RegExp("^" + MARKER + "\\|([A-Za-z0-9_-]+)\\|([a-f0-9]{64})$").exec(String(message.content || "").trim());
+  const match = /^(BIXIE_RUNTIME_JSON_V1|MOLLY_RUNTIME_JSON_V1)\\|([A-Za-z0-9_-]+)\\|([a-f0-9]{64})$/.exec(String(message.content || "").trim());
   if (!match) return null;
-  try { return { key: decodeKey(match[1]), digest: match[2] }; } catch { return null; }
+  try { return { key: decodeKey(match[2]), digest: match[3], version: match[1] }; } catch { return null; }
 }
 
 async function resolveChannel() {
@@ -123,7 +124,7 @@ export async function readDiscordStoredJson(key) {
   const response = await fetch(attachment.url, { signal: AbortSignal.timeout(30_000) });
   if (!response.ok) throw new Error("No se pudo descargar el registro runtime: HTTP " + response.status);
   const bytes = Buffer.from(await response.arrayBuffer());
-  const value = decrypt(String(key), bytes);
+  const value = decrypt(String(key), bytes, latest.marker.version);
   const actualDigest = sha256(Buffer.from(JSON.stringify(value), "utf8"));
   if (actualDigest !== latest.marker.digest) throw new Error("El marcador no coincide con el contenido cifrado de " + key + ".");
   return { found: true, value, messageId: latest.message.id };
@@ -142,13 +143,13 @@ export function mirrorDiscordStoredJson(key, value) {
     const previous = await findRecords(channel, normalizedKey);
     const created = await channel.send({
       content: MARKER + "|" + keyOf(normalizedKey) + "|" + digest,
-      files: [{ attachment: encrypted, name: "molly-runtime-" + sha256(normalizedKey).slice(0, 16) + ".mjson" }],
+      files: [{ attachment: encrypted, name: "bixie-runtime-" + sha256(normalizedKey).slice(0, 16) + ".bjson" }],
       allowedMentions: { parse: [] }
     });
     if (!created.attachments.first()) throw new Error("Discord no confirmó el adjunto runtime.");
     // Keep the new encrypted snapshot before deleting old copies.
     for (const old of previous) await old.message.delete().catch(error =>
-      console.warn("[MOLLY][DISCORD-DB] No se pudo limpiar una versión anterior:", error.message)
+      console.warn("[BIXIE][DISCORD-DB] No se pudo limpiar una versión anterior:", error.message)
     );
     console.info("[MOLLY][DISCORD-DB] Documento replicado:", normalizedKey);
   }).catch(error => {
@@ -170,7 +171,7 @@ export function getDiscordJsonStorageStatus() {
   return {
     configured: Boolean(client),
     connected: Boolean(client?.isReady?.()),
-    mode: String(process.env.MOLLY_DISCORD_STORAGE_MODE || "shadow"),
+    mode: String(process.env.BIXIE_DISCORD_STORAGE_MODE || process.env.MOLLY_DISCORD_STORAGE_MODE || "shadow"),
     pendingDocuments: pending.size
   };
 }

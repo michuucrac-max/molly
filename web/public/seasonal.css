@@ -500,7 +500,7 @@ body :is(.feature-icon,.status-extra-card,.command-item,.placeholder-item,.mini,
   animation:molly-underwater-swim var(--duration,42s) linear var(--delay,0s) infinite;
   animation-direction:var(--swim,normal);will-change:transform,opacity;
 }
-.molly-underwater-creature svg{display:block;width:100%;height:auto;overflow:visible}
+.molly-underwater-creature svg{display:block;width:100%;height:auto;overflow:visible;transform:scaleX(-1)}
 .molly-underwater-fish{color:rgba(178,211,235,.45)}
 .molly-underwater-fish:nth-of-type(3n){color:rgba(206,188,230,.38)}
 .molly-underwater-shark{

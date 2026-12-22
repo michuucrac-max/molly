@@ -4,7 +4,7 @@ import { PermissionFlagsBits, ChannelType } from "discord.js";
 
 process.env.BIXIE_STORAGE_SECRET = "test-secret-with-at-least-thirty-two-characters";
 process.env.BIXIE_STORAGE_GUILD_ID = "123456789012345678";
-process.env.MOLLY_DISCORD_STORAGE_MODE = "shadow";
+process.env.BIXIE_DISCORD_STORAGE_MODE = "shadow";
 
 const { configureDiscordJsonStorage, mirrorDiscordStoredJson, readDiscordStoredJson } =
   await import("../discordJsonStorage.js");
