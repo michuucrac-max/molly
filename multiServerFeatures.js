@@ -150,7 +150,7 @@ export async function updateWebMultiServerSettings(guildId, patch = {}) {
     data.autoReplies = next;
   }
   if (patch.museum && typeof patch.museum === "object") {
-    const value = patch.museub;
+    const value = patch.museum;
     if (value.enabled !== undefined) data.museum.enabled = value.enabled === true;
     if (value.sourceChannelId !== undefined) data.museum.sourceChannelId = String(value.sourceChannelId || "");
     if (value.outputChannelId !== undefined) data.museum.outputChannelId = String(value.outputChannelId || "");
@@ -246,7 +246,7 @@ function panelPayload(guildId, page = "anonymous") {
       ));
     }
   } else if (page === "museum") {
-    const museum = data.museub;
+    const museum = data.museum;
     description = "**Museo comunitario**\nCanal observado: " + (museum.sourceChannelId ? "<#" + museum.sourceChannelId + ">" : "Sin configurar") +
       "\nCanal de exposición: " + (museum.outputChannelId ? "<#" + museum.outputChannelId + ">" : "Sin configurar") +
       "\nReacción: " + museum.emoji + "\nEstado: **" + (museum.enabled ? "Activado" : "Desactivado") +
@@ -643,7 +643,7 @@ async function updateMuseumPost(reaction) {
   const guild = message.guild;
   if (!guild || message.author?.bot) return;
   const data = guildConfig(guild.id);
-  const museum = data.museub;
+  const museum = data.museum;
   if (!museum.enabled || !museum.sourceChannelId || !museum.outputChannelId) return;
   if (message.channelId !== museum.sourceChannelId || !reactionMatches(reaction, museum.emoji)) return;
 
