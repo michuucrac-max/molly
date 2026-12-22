@@ -88,7 +88,7 @@ import {
 import { handleTicketsInteraction, initializeTicketStorage, flushTicketStorage } from "./ticketFeatures.js";
 import { handleEngagementDashboardInteraction, initializeEngagementStorage } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
-import { handleModerationSlash, handleModerationComponent, openModerationPanel } from "./moderationFeatures.js";
+import { handleModerationSlash, handleModerationComponent, openModerationPanel, initializeModerationStorage } from "./moderationFeatures.js";
 import { handleInteractionFeatureButton, handleInteractionLibraryMessage, handleInteractionCatalogText, handleInteractionPrefix, handleInteractionFeatures, interactionSlashCommands, initializeInteractionLibrary, backfillInteractionLibrary } from "./interactionFeatures.js";
 import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationBanChange, handleAutoModerationMemberRemove, handleAutoModerationMemberUpdate } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsPrefix, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, initializeServerToolsStorage, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
@@ -545,6 +545,7 @@ client.once(
 
         try {
             await initializeProfiles();
+            await initializeModerationStorage();
             await initializeCommunityStorage();
             await initializeEconomyStorage();
             await initializeMultiServerStorage();
