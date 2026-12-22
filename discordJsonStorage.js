@@ -124,6 +124,8 @@ export async function readDiscordStoredJson(key) {
   if (!response.ok) throw new Error("No se pudo descargar el registro runtime: HTTP " + response.status);
   const bytes = Buffer.from(await response.arrayBuffer());
   const value = decrypt(String(key), bytes);
+  const actualDigest = sha256(Buffer.from(JSON.stringify(value), "utf8"));
+  if (actualDigest !== latest.marker.digest) throw new Error("El marcador no coincide con el contenido cifrado de " + key + ".");
   return { found: true, value, messageId: latest.message.id };
 }
 
