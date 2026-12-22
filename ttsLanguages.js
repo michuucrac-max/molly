@@ -37,7 +37,7 @@ const other = [
   ["de-DE", "Deutsch (Deutschland)", "de-DE-KatjaNeural", "de-DE-ConradNeural"],
   ["it-IT", "Italiano (Italia)", "it-IT-ElsaNeural", "it-IT-DiegoNeural"],
   ["ru-RU", "Русский (Россия)", "ru-RU-SvetlanaNeural", "ru-RU-DmitryNeural"],
-  ["zh-CN", "中文 (普通话)", "zh-CN-XiaoxiaoNeural", "zh-CN-YunxiNeural"],
+  ["zh-CN", "中文 (普通话)", "zh-CN-XiaoyanNeural", "zh-CN-YunfengNeural"],
   ["zh-TW", "中文 (台灣)", "zh-TW-HsiaoChenNeural", "zh-TW-YunJheNeural"],
   ["ko-KR", "한국어 (대한민국)", "ko-KR-SunHiNeural", "ko-KR-InJoonNeural"],
   ["ar-SA", "العربية (السعودية)", "ar-SA-ZariyahNeural", "ar-SA-HamedNeural"],
