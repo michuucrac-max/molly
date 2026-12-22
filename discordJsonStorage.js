@@ -61,7 +61,7 @@ function decrypt(keyName, bytes, markerVersion = MARKER) {
 }
 
 function parseMarker(message) {
-  const match = /^(BIXIE_RUNTIME_JSON_V1|MOLLY_RUNTIME_JSON_V1)\\|([A-Za-z0-9_-]+)\\|([a-f0-9]{64})$/.exec(String(message.content || "").trim());
+  const match = /^(BIXIE_RUNTIME_JSON_V1|MOLLY_RUNTIME_JSON_V1)\|([A-Za-z0-9_-]+)\|([a-f0-9]{64})$/.exec(String(message.content || "").trim());
   if (!match) return null;
   try { return { key: decodeKey(match[2]), digest: match[3], version: match[1] }; } catch { return null; }
 }
