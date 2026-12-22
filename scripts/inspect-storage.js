@@ -76,7 +76,7 @@ function documentMetadataFor(key, value) {
 
   if (key === "release-notes.json") {
     const versions = Object.keys(value)
-      .filter(version => /^\\d+\\.\\d+\\.\\d+$/.test(version))
+      .filter(version => /^\d+\.\d+\.\d+$/.test(version))
       .sort(compareVersionStrings);
     return {
       versionEntries: versions.length,
