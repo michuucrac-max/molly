@@ -789,8 +789,10 @@ export function setVerificationCooldown(guildId,userId,durationMs=60_000,verifie
 export function clearVerificationCooldown(guildId,userId,verifierId="default"){
   const guildState=getGuildState(String(guildId));
   const key=String(userId)+":"+String(verifierId||"default");
-  if(!guildState.verificationCooldowns?.[key])return false;
+  const legacyKey=String(userId);
+  if(!guildState.verificationCooldowns?.[key] && !(verifierId==="default"&&guildState.verificationCooldowns?.[legacyKey]))return false;
   delete guildState.verificationCooldowns[key];
+  if(verifierId==="default")delete guildState.verificationCooldowns[legacyKey];
   saveState();
   return true;
 }
@@ -3991,7 +3993,7 @@ function splitDiscordMessage(value, limit = 1900) {
   let remaining = String(value || "");
   const chunks = [];
   while (remaining.length > limit) {
-    let cut = remaining.lastIndexOf("\\n", limit);
+    let cut = remaining.lastIndexOf("\n", limit);
     if (cut < Math.floor(limit * 0.45)) cut = remaining.lastIndexOf(" ", limit);
     if (cut < Math.floor(limit * 0.45)) cut = limit;
     chunks.push(remaining.slice(0, cut).trimEnd());
@@ -5352,7 +5354,7 @@ export async function handleVerificationInteraction(interaction) {
     return true;
   }
   verificationChallenges.set(challengeKey, {
-    code,guildId:guild.id,channelId:interaction.channelId,verifierId,
+    code,guildId:guild.id,userId:interaction.user.id,channelId:interaction.channelId,verifierId,
     dmChannelId:dm.id,dmMessageId:dmPrompt.id,expiresAt,attemptsLeft:maxAttempts,challengeStyle
   });
   await interaction.reply({ content: challengeStyle==="math"?"📩 Te mandé una operación por mensaje privado. Escribí el resultado en este canal antes de que venza el desafío.":"📩 Te mandé el código por mensaje privado. Escribí sus seis dígitos en este canal antes de que venza el desafío.", ephemeral: true });
