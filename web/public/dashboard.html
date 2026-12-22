@@ -742,10 +742,11 @@ async function loadDashboardRoles(){
  const data=await api("/api/dashboard/"+guildAtStart+"/roles");
  if(String(selected)!==guildAtStart)return data;
  const roles=Array.isArray(data.roles)?data.roles:[];
+ const sameGuild=dashboardRolesGuild===guildAtStart;
  for(const select of document.querySelectorAll("[data-role-select]")){
   const multiple=select.dataset.roleSelect==="multiple"||select.multiple;
-  const prior=multiple?[...select.selectedOptions].map(option=>option.value):[select.value].filter(Boolean);
-  const saved=select.dataset.savedRoleIds?select.dataset.savedRoleIds.split(",").filter(Boolean):[];
+  const prior=sameGuild?(multiple?[...select.selectedOptions].map(option=>option.value):[select.value].filter(Boolean)):[];
+  const saved=sameGuild&&select.dataset.savedRoleIds?select.dataset.savedRoleIds.split(",").filter(Boolean):[];
   const selectedIds=[...new Set([...prior,...saved])];
   select.replaceChildren();
   if(!multiple){
