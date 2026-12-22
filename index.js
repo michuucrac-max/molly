@@ -95,6 +95,7 @@ import { handleServerToolsSlash, handleServerToolsPrefix, handleServerToolsMessa
 import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove } from "./multiServerFeatures.js";
 import { handleBotProfileSlash, handleBotProfileInteraction } from "./botProfileFeatures.js";
 import { startDiscordStorageGuard } from "./discordStorageGuard.js";
+import { configureDiscordJsonStorage, getDiscordJsonStorageStatus } from "./discordJsonStorage.js";
 
 
 // =========================================================
@@ -470,6 +471,8 @@ client.once(
     Events.ClientReady,
     async readyClient => { // Initialize persistent PostgreSQL storage before starting feature services.
         await initializeDatabase();
+        configureDiscordJsonStorage(readyClient);
+        console.info("[BIXIE][DISCORD-DB] Estado del espejo runtime:", getDiscordJsonStorageStatus());
         await startDiscordStorageGuard(readyClient).catch(error => console.error("[BIXIE][STORAGE-GUARD] No se pudo activar la protección:", error.message));
         await initializeEmbedStorage().catch(error => console.error("[BIXIE][EMBEDS] No se pudo recuperar la biblioteca de plantillas:", error.message));
         await initializeCommandStats().catch(error => console.error("[BIXIE][COMMAND-STATS] No se pudieron cargar los contadores:", error.message));
