@@ -1939,6 +1939,17 @@ export function mountWebPortal(app, client) {
       }
       patch.joinRoleIds=roleIds;
     }
+    if(body.profileType!==undefined){
+      if(!["entry","special","temporary"].includes(String(body.profileType)))return res.status(400).json({error:"Selecciona un tipo de verificador válido."});
+      patch.profileType=String(body.profileType);
+    }
+    if(body.requiredRoleIds!==undefined){
+      if(!Array.isArray(body.requiredRoleIds)||body.requiredRoleIds.length>10||body.requiredRoleIds.some(id=>!snowflake(String(id))))return res.status(400).json({error:"Selecciona hasta diez roles requeridos válidos."});
+      const requiredRoleIds=[...new Set(body.requiredRoleIds.map(String))];
+      const validation=await validateDashboardRoleIds(guild,req.mollySession.user.id,requiredRoleIds);
+      if(!validation.ok)return res.status(validation.status).json({error:validation.error});
+      patch.requiredRoleIds=requiredRoleIds;
+    }
     if(body.removeOnVerifyRoleIds!==undefined){
       if(!Array.isArray(body.removeOnVerifyRoleIds)||body.removeOnVerifyRoleIds.length>10||body.removeOnVerifyRoleIds.some(id=>!snowflake(String(id))))return res.status(400).json({error:"Selecciona hasta diez roles válidos para retirar al verificar."});
       const roleIds=[...new Set(body.removeOnVerifyRoleIds.map(String))];
