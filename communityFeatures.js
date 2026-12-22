@@ -5087,7 +5087,69 @@ export async function completeWebVerification(client,guildId,userId,verifierId="
   return {alreadyVerified:false,guildName:guild.name,successMessage,grantedRoles};
 }
 
-function buildVerificationManagementEmbed(guild, verifierId = "defa  if (interaction.isChatInputCommand() && interaction.commandName === "verification") {
+function buildVerificationManagementEmbed(guild, verifierId = "default", notice = "") {
+  const profiles = getWebVerificationProfiles(guild.id);
+  const selected = profiles.find(profile => profile.verifierId === String(verifierId)) || profiles[0];
+  const styleNames = { code: "Código privado", math: "Operación matemática", buttons: "Palabra con botones", web_wait: "Web · espera antigua", web_sequence: "Web · secuencia", web_turnstile: "Web · Cloudflare Turnstile" };
+  const profileLines = profiles.map(profile =>
+    (profile.verifierId === selected.verifierId ? "▶ " : "• ") +
+    "**" + String(profile.name || "Verificador").slice(0, 64) + "** · " +
+    (profile.enabled ? "Activo" : "Desactivado") +
+    " · `" + profile.verifierId + "`"
+  );
+  const roleCount = Array.isArray(selected.rewardRoles) ? selected.rewardRoles.length : (selected.roleId ? 1 : 0);
+  const description = [
+    "Selecciona un verificador para consultar su estado, publicarlo o desactivarlo.",
+    "",
+    "**Verificadores de este servidor**",
+    ...profileLines,
+    "",
+    "**Seleccionado: " + selected.name + "**",
+    "Estado: **" + (selected.enabled ? "Activo" : "Desactivado") + "**",
+    "Canal: " + (selected.channelId ? "<#" + selected.channelId + ">" : "No configurado"),
+    "Método: **" + (styleNames[selected.challengeStyle] || "Código privado") + "**",
+    "Roles de recompensa: **" + roleCount + "**",
+    selected.panelMessageId ? "Panel publicado: <#" + selected.panelChannelId + ">" : "Panel publicado: **No**",
+    notice ? "\n" + notice : ""
+  ].filter(Boolean).join("\n");
+  return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Bixie · Gestión de CAPTCHA").setDescription(description.slice(0, 4000));
+}
+
+function buildVerificationManagementRows(guildId, verifierId = "default") {
+  const profiles = getWebVerificationProfiles(guildId).slice(0, 25);
+  const selectedId = String(verifierId || "default");
+  const selected = profiles.find(profile => profile.verifierId === selectedId) || profiles[0];
+  const menu = new StringSelectMenuBuilder()
+    .setCustomId("molly_verification_manage_select")
+    .setPlaceholder("Selecciona un verificador")
+    .setMinValues(1)
+    .setMaxValues(1)
+    .addOptions(profiles.map(profile => ({
+      label: String(profile.name || "Verificador").slice(0, 100),
+      description: ((profile.enabled ? "Activo" : "Desactivado") + " · " + (profile.channelId ? "Canal configurado" : "Sin canal")).slice(0, 100),
+      value: profile.verifierId,
+      default: profile.verifierId === selected.verifierId
+    })));
+  const row = new ActionRowBuilder().addComponents(menu);
+  const publish = new ButtonBuilder()
+    .setCustomId("molly_verification_manage:publish:" + selected.verifierId)
+    .setLabel("Publicar / actualizar panel")
+    .setStyle(ButtonStyle.Success)
+    .setDisabled(!selected.enabled);
+  const disable = new ButtonBuilder()
+    .setCustomId("molly_verification_manage:disable:" + selected.verifierId)
+    .setLabel("Desactivar")
+    .setStyle(ButtonStyle.Secondary)
+    .setDisabled(!selected.enabled);
+  const publishAll = new ButtonBuilder()
+    .setCustomId("molly_verification_manage:publish-all:default")
+    .setLabel("Publicar todos los activos")
+    .setStyle(ButtonStyle.Primary);
+  return [row, new ActionRowBuilder().addComponents(publish, disable), new ActionRowBuilder().addComponents(publishAll)];
+}
+
+export async function handleVerificationInteraction(interaction) {
+  if (interaction.isChatInputCommand() && interaction.commandName === "verification") {
     if (!interaction.guild || !isAdmin(interaction.member)) {
       await interaction.reply({ content: "Necesitas el permiso Gestionar servidor para administrar CAPTCHA.", ephemeral: true });
       return true;
@@ -5125,6 +5187,10 @@ function buildVerificationManagementEmbed(guild, verifierId = "defa  if (interac
     }
     if (action === "duplicate") {
       const sourceId = interaction.options.getString("verifier_id", true);
+      if (!getWebVerificationProfiles(guild.id).some(profile => profile.verifierId === sourceId)) {
+        await interaction.reply({ content: "No existe ese verificador. Usa /verification list para consultar los IDs.", ephemeral: true });
+        return true;
+      }
       const profile = await duplicateWebVerificationProfile(guild.id, sourceId);
       await interaction.reply({
         content: "Se creó **" + profile.name + "** como copia independiente y desactivada. ID nuevo: `" + profile.verifierId + "`.",
@@ -5134,6 +5200,11 @@ function buildVerificationManagementEmbed(guild, verifierId = "defa  if (interac
     }
     if (action === "delete") {
       const profileId = interaction.options.getString("verifier_id", true);
+      const profileExists = getWebVerificationProfiles(guild.id).some(profile => profile.verifierId === profileId);
+      if (!profileExists || profileId === "default") {
+        await interaction.reply({ content: "Selecciona el ID de un verificador adicional. El principal está protegido.", ephemeral: true });
+        return true;
+      }
       const profile = getWebVerificationSettings(guild.id, profileId);
       if (profile.panelMessageId && profile.panelChannelId) {
         const panelChannel = await guild.channels.fetch(profile.panelChannelId).catch(() => null);
@@ -5164,7 +5235,7 @@ function buildVerificationManagementEmbed(guild, verifierId = "defa  if (interac
       const role = interaction.options.getRole("role", true);
       const current = getWebVerificationSettings(guild.id, selectedVerifierId);
       if (selectedVerifierId !== "default" && !getWebVerificationProfiles(guild.id).some(profile => profile.verifierId === selectedVerifierId)) {
-        await interaction.reply({ content: "No existe ese verificador. Usa `/verification list` para consultar los IDs.", ephemeral: true });
+        await interaction.reply({ content: "No existe ese verificador. Usa /verification list para consultar los IDs.", ephemeral: true });
         return true;
       }
       if (!channel.isTextBased() || !channel.guild || channel.guild.id !== guild.id) {
@@ -5252,58 +5323,6 @@ function buildVerificationManagementEmbed(guild, verifierId = "defa  if (interac
           "\nMétodo: " + ({code:"Código privado",math:"Operación matemática",buttons:"Desafío con botones",web_wait:"Verificación web por espera",web_sequence:"Verificación web por secuencia",web_turnstile:"Web · Cloudflare Turnstile"}[settings.challengeStyle] || "Código privado") +
           "\nCaducidad: " + settings.expiresSeconds + " segundos · Intentos: " + settings.maxAttempts
         : "**" + settings.name + "** está desactivado o no configurado.",
-      ephemeral: true
-    });
-    return true;
-  }
-
-allengeStyle || "code";
-      const settings = {
-        ...current,
-        enabled: true,
-        channelId: channel.id,
-        roleId: role.id,
-        expiresSeconds: Number(current.expiresSeconds) || 300,
-        maxAttempts: Number(current.maxAttempts) || 5,
-        temporaryRoleId: optionalRoleIds[0],
-        finalRoleId: optionalRoleIds[1],
-        removeOnVerifyRoleId: optionalRoleIds[2],
-        temporaryMinutes: interaction.options.getInteger("duration_minutes") || Number(current.temporaryMinutes) || 60,
-        challengeStyle: style
-      };
-      config.verification ||= {};
-      config.verification[guild.id] = settings;
-      saveConfig();
-      await flushCommunityStorage();
-
-      const webMode = ["web_wait","web_sequence","web_turnstile"].includes(style);
-      const panel = buildVerificationPanelEmbed(settings);
-      const row = new ActionRowBuilder().addComponents(webMode
-        ? new ButtonBuilder().setLabel("Verificarme").setStyle(ButtonStyle.Link)
-            .setURL((process.env.PUBLIC_BASE_URL || "https://bixie.go.altare.global").replace(/\/$/, "") + "/verify?guild=" + guild.id)
-        : new ButtonBuilder().setCustomId("molly_verify_start").setLabel("Verificarme")
-            .setStyle(ButtonStyle.Success).setEmoji("🔒"));
-
-      try {
-        await channel.send({ embeds: [panel], components: [row] });
-        await interaction.reply({ content: "Verificación activada en " + channel + ". El rol de verificado será " + role + ". Los demás ajustes guardados se conservaron.", ephemeral: true });
-      } catch (error) {
-        console.error("[BIXIE][VERIFICATION] No se pudo publicar el panel:", error);
-        await interaction.reply({ content: "La configuración se guardó, pero no pude publicar el panel. Revisa los permisos del canal y vuelve a publicarlo desde Dashboard → Seguridad → CAPTCHA y verificación.", ephemeral: true });
-      }
-      return true;
-    }
-    if (action === "disable") {
-      if (config.verification[interaction.guild.id]) config.verification[interaction.guild.id].enabled = false;
-      saveConfig();
-      await interaction.reply({ content: "La verificación quedó desactivada.", ephemeral: true });
-      return true;
-    }
-    const settings = config.verification[interaction.guild.id];
-    await interaction.reply({
-      content: settings?.enabled
-        ? `✅ Activada\nCanal: <#${settings.channelId}>\nRol verificado: <@&${settings.roleId}>\nRol temporal al entrar: ${settings.temporaryRoleId ? "<@&"+settings.temporaryRoleId+">" : "No configurado"}\nRol final al vencer: ${settings.finalRoleId ? "<@&"+settings.finalRoleId+">" : "No configurado"}\nRol que se quita al verificar: ${settings.removeOnVerifyRoleId ? "<@&"+settings.removeOnVerifyRoleId+">" : "No configurado"}\nDuración temporal: ${settings.temporaryMinutes || 60} minutos desde la entrada\nEstilo: ${({code:"Código privado",math:"Operación matemática",buttons:"Desafío con botones",web_wait:"Verificación web por espera",web_sequence:"Verificación web por secuencia",web_turnstile:"Web · Cloudflare Turnstile"}[settings.challengeStyle]||"Código privado")}\nCaducidad CAPTCHA: ${Math.max(60,Number(settings.expiresSeconds)||300)} segundos\nIntentos: ${Math.max(1,Number(settings.maxAttempts)||5)}`
-        : "La verificación no está configurada o está desactivada.",
       ephemeral: true
     });
     return true;
