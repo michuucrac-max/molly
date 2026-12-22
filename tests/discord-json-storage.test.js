@@ -52,7 +52,7 @@ test("Discord JSON runtime mirror encrypts, writes, reads and verifies a documen
     guilds: {
       fetch: async () => ({
         roles: { everyone: { id: guildId } },
-        channels: { fetch: async () => {}, cache: new Map([[channel.id, channel]]) }
+        channels: { fetch: async () => {}, cache: { find: predicate => [channel].find(predicate) } }
       })
     }
   };
