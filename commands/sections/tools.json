@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "id": "tools",\n      "channel-template",
+  "id": "tools",
   "title": "Herramientas",
   "description": "Embeds, contadores, autorreacciones, prefijos, utilidades y herramientas generales.",
   "controllers": [
@@ -23,7 +23,8 @@
       "afk-embed",
       "upload-file",
       "placeholders",
-      "tools"
+      "tools",
+      "channel-template"
     ],
     "personalModules": []
   }
