@@ -32,6 +32,17 @@
     const host = document.createElement("div");
     host.id = "molly-season-particles";
     host.setAttribute("aria-hidden", "true");
+    const updateDocumentHeight = () => {
+      const height = Math.max(
+        document.documentElement.scrollHeight,
+        document.body.scrollHeight,
+        document.documentElement.offsetHeight,
+        window.innerHeight
+      );
+      host.style.setProperty("--bixie-document-height", height + "px");
+      host.style.height = height + "px";
+    };
+    updateDocumentHeight();
 
     const random = (min, max) => min + Math.random() * (max - min);
     const addBubble = () => {
@@ -48,17 +59,17 @@
     const addCreature = (kind, index) => {
       const item = document.createElement("span");
       item.className = "molly-underwater-creature molly-underwater-" + kind;
-      const depth = kind === "shark" ? random(34, 70)
-        : kind === "jellyfish" || kind === "ray" ? random(66, 91)
-        : random(42, 94);
-      item.style.setProperty("--y", depth + "vh");
+      const depth = kind === "shark" ? random(80, 88)
+        : kind === "jellyfish" || kind === "ray" ? random(87, 97)
+        : random(83, 97);
+      item.style.setProperty("--y", depth + "%");
       const direction = Math.random() < .5 ? "right" : "left";
       item.dataset.direction = direction;
       item.style.left = direction === "right" ? "-20vw" : "120vw";
       item.style.setProperty("--travel-x", direction === "right" ? "145vw" : "-145vw");
       item.style.setProperty("--mid-x", (direction === "right" ? 1 : -1) * random(48, 88) + "vw");
-      item.style.setProperty("--mid-y", random(-12, 12) + "vh");
-      item.style.setProperty("--travel-y", random(-20, 20) + "vh");
+      item.style.setProperty("--mid-y", random(-1.5, 1.5) + "vh");
+      item.style.setProperty("--travel-y", random(-1, 1) + "vh");
       item.style.setProperty("--duration", random(
         kind === "shark" ? 72 : kind === "ray" ? 48 : kind === "jellyfish" ? 38 : 24,
         kind === "shark" ? 112 : kind === "ray" ? 76 : kind === "jellyfish" ? 64 : 48
@@ -124,6 +135,15 @@
       host.append(shadow);
     }
     document.body.append(host);
+    updateDocumentHeight();
+    window.addEventListener("resize", updateDocumentHeight, { passive: true });
+    if (typeof ResizeObserver === "function") {
+      const resizeObserver = new ResizeObserver(updateDocumentHeight);
+      resizeObserver.observe(document.body);
+      resizeObserver.observe(document.documentElement);
+    }
+    const contentObserver = new MutationObserver(updateDocumentHeight);
+    contentObserver.observe(document.body, { childList: true, subtree: true });
   };
 
   if (document.readyState === "loading") {
