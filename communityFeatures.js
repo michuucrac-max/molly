@@ -11,7 +11,8 @@ import { socialSlashCommands } from "./socialFeatures.js";
 import { avatarSlashCommands } from "./avatarFeatures.js";
 import path from "node:path";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
-import { randomInt } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
+import { createButtonWordChallenge, applyButtonWordChallengeStep } from "./verificationCaptcha.js";
 import { setGuildLevel, setCommunityXpConfig } from "./logic.js";
 import { getSavedEmbeds, getSavedEmbed, saveEmbedTemplate } from "./embedStorage.js";
 import { serverToolSlashCommands } from "./serverToolsFeatures.js";
@@ -270,7 +271,7 @@ export async function updateWebGuildEventSettings(guildId, patch = {}) {
 const DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS = Object.freeze({
   code: "Pulsa el botón para recibir por privado un código de un solo uso y escríbelo en este canal.",
   math: "Pulsa el botón para resolver una operación enviada por mensaje privado.",
-  buttons: "Pulsa el botón para elegir el símbolo correcto en Discord.",
+  buttons: "Memoriza una palabra breve y reconstruye su secuencia letra por letra con botones privados en Discord.",
   web_wait: "Inicia sesión con Discord y completa la espera de seguridad en la página de Bixie.",
   web_sequence: "Inicia sesión con Discord, memoriza una palabra breve y fórmala con los botones en la página de Bixie."
 });
@@ -4511,6 +4512,36 @@ function sendTemporaryVerificationNotice(channel, payload, delay = 8000) {
   }).catch(() => null);
 }
 
+const BUTTON_WORD_DISPLAY_MS = 4500;
+
+function buildVerificationWordRows(nonce, choices) {
+  const rows = [];
+  for (let offset = 0; offset < choices.length; offset += 5) {
+    rows.push(new ActionRowBuilder().addComponents(
+      choices.slice(offset, offset + 5).map((letter, localIndex) =>
+        new ButtonBuilder()
+          .setCustomId("molly_verify_choice:" + nonce + ":" + (offset + localIndex))
+          .setLabel(letter)
+          .setStyle(ButtonStyle.Secondary)
+      )
+    ));
+  }
+  return rows;
+}
+
+function scheduleVerificationWordHide(message, challengeKey, nonce) {
+  const timer = setTimeout(async () => {
+    const current = verificationChallenges.get(challengeKey);
+    if (!current || current.nonce !== nonce || Date.now() < current.readyAt ||
+        Date.now() >= current.expiresAt) return;
+    await message.edit({
+      content: "Ahora forma la palabra pulsando las letras en el orden correcto.",
+      components: buildVerificationWordRows(nonce, current.choices)
+    }).catch(() => {});
+  }, BUTTON_WORD_DISPLAY_MS);
+  timer.unref?.();
+}
+
 async function handleVerificationMessage(message) {
   const settings = config.verification?.[message.guild.id];
   if (!settings?.enabled || message.channel.id !== settings.channelId) return;
@@ -4702,42 +4733,120 @@ export async function handleVerificationInteraction(interaction) {
   if (interaction.isButton() && interaction.customId.startsWith("molly_verify_choice:")) {
     const [, nonce, choiceRaw] = interaction.customId.split(":");
     const guild = interaction.guild;
-    const settings = guild && config.verification?.[guild.id];
     const challengeKey = guild?.id + ":" + interaction.user.id;
     const challenge = verificationChallenges.get(challengeKey);
     const choice = Number(choiceRaw);
-    if (!guild || !settings?.enabled || !challenge || challenge.nonce !== nonce || challenge.challengeStyle !== "buttons" || !Number.isInteger(choice) || choice < 0 || choice > 3) {
+    const settings = guild && config.verification?.[guild.id];
+    if (!guild || !settings?.enabled || !challenge ||
+        challenge.nonce !== nonce || challenge.challengeStyle !== "buttons" ||
+        !Number.isInteger(choice) || choice < 0 || choice >= challenge.choices.length) {
       await interaction.reply({ content: "Este desafío ya no está disponible. Pulsa Verificarme para generar otro.", ephemeral: true });
       return true;
     }
-    if (Date.now() > challenge.expiresAt) {
+    if (Date.now() >= challenge.expiresAt) {
       verificationChallenges.delete(challengeKey);
-      await interaction.reply({ content: formatVerificationMessage(settings, "verificationExpiredMessage", { mention: "<@" + interaction.user.id + ">", username: interaction.user.globalName || interaction.user.username, server: guild.name }), allowedMentions: { users: [interaction.user.id] }, ephemeral: true });
+      await interaction.update({
+        content: formatVerificationMessage(settings, "verificationExpiredMessage", {
+          mention: "<@" + interaction.user.id + ">",
+          username: interaction.user.globalName || interaction.user.username,
+          server: guild.name
+        }),
+        allowedMentions: { users: [interaction.user.id] },
+        components: []
+      });
       return true;
     }
-    if (choice !== challenge.correctChoice) {
-      challenge.attemptsLeft -= 1;
-      if (challenge.attemptsLeft <= 0) {
+    if (Date.now() < challenge.readyAt) {
+      await interaction.reply({ content: "Espera a que desaparezca la palabra antes de responder.", ephemeral: true });
+      return true;
+    }
+
+    const result = applyButtonWordChallengeStep(challenge, choice);
+    if (result.status === "invalid") {
+      await interaction.reply({ content: "Ese botón ya no forma parte del desafío activo.", ephemeral: true });
+      return true;
+    }
+
+    const next = result.challenge;
+    if (result.status === "wrong" || result.status === "exhausted") {
+      if (result.status === "exhausted") {
         verificationChallenges.delete(challengeKey);
-        await interaction.update({ content: formatVerificationMessage(settings, "verificationAttemptsExhaustedMessage", { mention: "<@" + interaction.user.id + ">", username: interaction.user.globalName || interaction.user.username, attempts: 0, server: guild.name }), allowedMentions: { users: [interaction.user.id] }, embeds: [], components: [] });
-      } else {
-        await interaction.reply({ content: formatVerificationMessage(settings, "verificationWrongMessage", { mention: "<@" + interaction.user.id + ">", username: interaction.user.globalName || interaction.user.username, attempts: challenge.attemptsLeft, server: guild.name }), allowedMentions: { users: [interaction.user.id] }, ephemeral: true });
+        await interaction.update({
+          content: formatVerificationMessage(settings, "verificationAttemptsExhaustedMessage", {
+            mention: "<@" + interaction.user.id + ">",
+            username: interaction.user.globalName || interaction.user.username,
+            attempts: 0,
+            server: guild.name
+          }),
+          allowedMentions: { users: [interaction.user.id] },
+          components: []
+        });
+        return true;
       }
+
+      next.readyAt = Date.now() + BUTTON_WORD_DISPLAY_MS;
+      verificationChallenges.set(challengeKey, next);
+      await interaction.update({
+        content: "La secuencia no coincide. Te quedan " + next.attemptsLeft +
+          " intentos. Memoriza otra vez: **" + next.word + "**",
+        components: buildVerificationWordRows(nonce, next.choices)
+      });
+      scheduleVerificationWordHide(interaction.message, challengeKey, nonce);
       return true;
     }
+
+    verificationChallenges.set(challengeKey, next);
+    if (result.status === "progress") {
+      await interaction.update({
+        content: "Letras correctas: " + next.progress + "/" + next.sequence.length +
+          ". Selecciona la siguiente letra.",
+        components: buildVerificationWordRows(nonce, next.choices)
+      });
+      return true;
+    }
+
     verificationChallenges.delete(challengeKey);
     try {
       const member = await guild.members.fetch(interaction.user.id);
       const role = await guild.roles.fetch(settings.roleId);
-      const botMember = guild.members.me;
-      if (!role || !botMember || role.managed || role.id === guild.id || role.position >= botMember.roles.highest.position) throw new Error("El rol configurado no se puede administrar.");
-      await member.roles.add(role, "Verificación CAPTCHA completada mediante botones");
-      if (settings.removeOnVerifyRoleId && member.roles.cache.has(settings.removeOnVerifyRoleId)) await member.roles.remove(settings.removeOnVerifyRoleId, "Rol retirado al completar el CAPTCHA");
-      if (!settings.temporaryRoleId && settings.finalRoleId) await member.roles.add(settings.finalRoleId, "Rol posterior a la verificación");
-      await interaction.update({ content: formatVerificationMessage(settings, "verificationSuccessMessage", { mention: "<@" + interaction.user.id + ">", username: interaction.user.globalName || interaction.user.username, server: guild.name }), allowedMentions: { users: [interaction.user.id] }, embeds: [], components: [] });
+      const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
+      if (!role || !botMember || role.managed || role.id === guild.id ||
+          role.position >= botMember.roles.highest.position ||
+          !botMember.permissions.has(PermissionFlagsBits.ManageRoles)) {
+        throw new Error("El rol configurado no se puede administrar.");
+      }
+      await member.roles.add(role, "Verificación CAPTCHA completada mediante palabra y botones");
+      if (settings.removeOnVerifyRoleId && member.roles.cache.has(settings.removeOnVerifyRoleId)) {
+        await member.roles.remove(settings.removeOnVerifyRoleId, "Rol retirado al completar el CAPTCHA");
+      }
+      if (!settings.temporaryRoleId && settings.finalRoleId) {
+        const finalRole = await guild.roles.fetch(settings.finalRoleId).catch(() => null);
+        if (finalRole && !finalRole.managed && finalRole.position < botMember.roles.highest.position) {
+          await member.roles.add(finalRole, "Rol posterior a la verificación");
+        }
+      }
+      await interaction.update({
+        content: formatVerificationMessage(settings, "verificationSuccessMessage", {
+          mention: "<@" + interaction.user.id + ">",
+          username: interaction.user.globalName || interaction.user.username,
+          server: guild.name
+        }),
+        allowedMentions: { users: [interaction.user.id] },
+        embeds: [],
+        components: []
+      });
     } catch (error) {
-      console.error("[BIXIE] Error completando CAPTCHA con botones:", error);
-      await interaction.update({ content: formatVerificationMessage(settings, "verificationSystemErrorMessage", { mention: "<@" + interaction.user.id + ">", username: interaction.user.globalName || interaction.user.username, server: guild.name }), allowedMentions: { users: [interaction.user.id] }, embeds: [], components: [] }).catch(() => {});
+      console.error("[BIXIE] Error completando CAPTCHA con palabra y botones:", error);
+      await interaction.update({
+        content: formatVerificationMessage(settings, "verificationSystemErrorMessage", {
+          mention: "<@" + interaction.user.id + ">",
+          username: interaction.user.globalName || interaction.user.username,
+          server: guild.name
+        }),
+        allowedMentions: { users: [interaction.user.id] },
+        embeds: [],
+        components: []
+      }).catch(() => {});
     }
     return true;
   }
@@ -4757,7 +4866,7 @@ export async function handleVerificationInteraction(interaction) {
   const challengeKey = guild.id + ":" + interaction.user.id;
   const existing = verificationChallenges.get(challengeKey);
   if (existing && Date.now() < existing.expiresAt) {
-    await interaction.reply({ content: "Ya tenés una verificación pendiente. Revisá tus mensajes privados y escribí el código en este canal.", ephemeral: true });
+    await interaction.reply({ content: existing.challengeStyle === "buttons" ? "Ya tienes un CAPTCHA de palabra abierto. Continúa en la interacción privada que ya se mostró." : "Ya tenés una verificación pendiente. Revisá tus mensajes privados y escribí la respuesta en este canal.", ephemeral: true });
     return true;
   }
   const challengeStyle = ["math", "buttons"].includes(settings.challengeStyle) ? settings.challengeStyle : "code";
@@ -4766,27 +4875,44 @@ export async function handleVerificationInteraction(interaction) {
     return true;
   }
   if (challengeStyle === "buttons") {
-    const symbols = ["🌙", "⭐", "🌸", "🍀", "💎", "🦋"];
-    const target = symbols[randomInt(symbols.length)];
-    const choices = [target];
-    while (choices.length < 4) {
-      const candidate = symbols[randomInt(symbols.length)];
-      if (!choices.includes(candidate)) choices.push(candidate);
-    }
-    for (let i = choices.length - 1; i > 0; i--) {
-      const j = randomInt(i + 1);
-      [choices[i], choices[j]] = [choices[j], choices[i]];
-    }
-    const correctChoice = choices.indexOf(target);
-    const nonce = String(randomInt(100000, 1000000000));
+    const wordChallenge = createButtonWordChallenge();
+    const nonce = randomBytes(12).toString("hex");
     const expiresSeconds = Math.max(60, Math.min(1800, Number(settings.expiresSeconds) || 300));
     const maxAttempts = Math.max(1, Math.min(10, Number(settings.maxAttempts) || 5));
-    verificationChallenges.set(challengeKey, { guildId: guild.id, channelId: interaction.channelId, expiresAt: Date.now() + expiresSeconds * 1000, attemptsLeft: maxAttempts, challengeStyle: "buttons", correctChoice, nonce });
-    const row = new ActionRowBuilder().addComponents(choices.map((symbol, index) => new ButtonBuilder().setCustomId("molly_verify_choice:" + nonce + ":" + index).setLabel(symbol).setStyle(ButtonStyle.Secondary)));
-    await interaction.reply({ content: "Selecciona el símbolo **" + target + "** entre las opciones. Tienes " + maxAttempts + " intentos y " + Math.ceil(expiresSeconds / 60) + " minuto(s).", components: [row], ephemeral: true });
+    const challenge = {
+      ...wordChallenge,
+      guildId: guild.id,
+      userId: interaction.user.id,
+      channelId: interaction.channelId,
+      expiresAt: Date.now() + expiresSeconds * 1000,
+      readyAt: Date.now() + BUTTON_WORD_DISPLAY_MS,
+      attemptsLeft: maxAttempts,
+      progress: 0,
+      challengeStyle: "buttons",
+      nonce
+    };
+    verificationChallenges.set(challengeKey, challenge);
+    await interaction.reply({
+      content: "Memoriza la palabra: **" + challenge.word +
+        "**. Desaparecerá en unos segundos; después tendrás que reconstruirla letra por letra.",
+      components: buildVerificationWordRows(nonce, challenge.choices),
+      ephemeral: true
+    });
+    const promptMessage = await interaction.fetchReply().catch(() => null);
+    if (promptMessage) scheduleVerificationWordHide(promptMessage, challengeKey, nonce);
     setTimeout(() => {
       const current = verificationChallenges.get(challengeKey);
-      if (current?.nonce === nonce && Date.now() >= current.expiresAt) verificationChallenges.delete(challengeKey);
+      if (current?.nonce === nonce && Date.now() >= current.expiresAt) {
+        verificationChallenges.delete(challengeKey);
+        promptMessage?.edit({
+          content: formatVerificationMessage(settings, "verificationExpiredMessage", {
+            mention: "<@" + interaction.user.id + ">",
+            username: interaction.user.globalName || interaction.user.username,
+            server: guild.name
+          }),
+          components: []
+        }).catch(() => {});
+      }
     }, expiresSeconds * 1000 + 1000).unref?.();
     return true;
   }
