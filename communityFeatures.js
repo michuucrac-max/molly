@@ -4787,11 +4787,11 @@ export async function handleBumpMessage(message, registerBump = null) {
       directoryBump = await registerBump(message.guild.id, "", "discord").catch(() => null);
     }
     const counterLine = Number.isFinite(Number(directoryBump?.bumpCount))
-      ? "\\n**Bumps registrados en Bixie Servers:** "+Number(directoryBump.bumpCount).toLocaleString("es-CO")+"."
+      ? "\n**Bumps registrados en Bixie Servers:** "+Number(directoryBump.bumpCount).toLocaleString("es-CO")+"."
       : "";
     const sourceText = [message.content, ...message.embeds.map(embed => [embed.title, embed.description, ...(embed.fields || []).map(field => field.value)].filter(Boolean).join(" "))].join(" ");
     const actorId = String(message.interactionMetadata?.user?.id || message.interaction?.user?.id ||
-      (sourceText.match(/(?:bumped by|bump(?:\\s+hecho)?\\s+por|realizado por)\\s*<@!?(\\d{17,20})>/i) || [])[1] || "");
+      (sourceText.match(/(?:bumped by|bump(?:\s+hecho)?\s+por|realizado por)\s*<@!?(\\d{17,20})>/i) || [])[1] || "");
     const thankLine = actorId
       ? "¡Gracias, <@" + actorId + ">, por hacer el bump y apoyar a la comunidad!"
       : "¡Gracias a quien hizo el bump por apoyar y dar visibilidad a la comunidad!";
@@ -6305,7 +6305,7 @@ export async function handleDashboardInteraction(interaction) {
     const fields=target==="revival"
       ? [{key:"minutes",label:"minutos de inactividad",maxLength:4,prompt:"Escribe los minutos de inactividad (15 a 1440)."},{key:"message",label:"mensaje",maxLength:1800,prompt:"Escribe el aviso de Chat Revival. Puedes usar placeholders y menciones."}]
       : target==="bump"
-        ? [{key:"minutes",label:"minutos",maxLength:4,prompt:"Escribe los minutos tras el bump (30 a 1440)."},remove bump message field{key:"bot",label:"ID del bot",maxLength:20,prompt:"Escribe el ID del bot que publica el bump."}]
+        ? [{key:"minutes",label:"minutos",maxLength:4,prompt:"Escribe los minutos tras el bump (30 a 1440)."},{key:"bot",label:"ID del bot",maxLength:20,prompt:"Escribe el ID del bot que publica el bump."}]
         : null;
     if(!fields){await interaction.reply({content:"Ajuste desconocido.",ephemeral:true});return true;}
     const values=await collectDashboardFields(interaction,fields);if(!values)return true;
@@ -6807,6 +6807,22 @@ export async function handleDashboardInteraction(interaction) {
     await interaction.followUp({content:target==="tagrole"?"Rol por etiqueta actualizado.":"Asignación de roles de CAPTCHA guardada.",ephemeral:true}).catch(()=>{});
     return true;
   }
+  if (interaction.isButton() && interaction.customId === "molly_dash_publish_verification_all") {
+    if (!interaction.guild || !isAdmin(interaction.member)) {
+      await interaction.reply({ content: "Necesitas Gestionar servidor para publicar los paneles CAPTCHA.", ephemeral: true });
+      return true;
+    }
+    await interaction.deferReply({ ephemeral: true });
+    try {
+      const result = await publishAllWebVerificationPanels(interaction.guild);
+      const lines = result.published.map(item => "• **" + item.name + "** → <#" + item.channelId + ">");
+      if (result.failed.length) lines.push("", "**No se pudieron publicar:**", ...result.failed.map(item => "• " + item.name + ": " + item.error));
+      await interaction.editReply({ content: "Paneles CAPTCHA publicados: " + result.published.length + ".\n" + lines.join("\n") });
+    } catch (error) {
+      await interaction.editReply({ content: error.message || "No se pudieron publicar los paneles CAPTCHA." });
+    }
+    return true;
+  }
   if (interaction.isButton() && interaction.customId === "molly_dash_publish_verification") {
     const settings = config.verification?.[interaction.guild.id] || {};
     const channel = settings.channelId ? await interaction.guild.channels.fetch(String(settings.channelId)).catch(() => null) : null;
@@ -7145,7 +7161,7 @@ export async function checkBumpReminder(client, guildId, guildState = getGuildSt
 const reminderEmbed = new EmbedBuilder()
       .setColor(0xE8A8D8)
       .setTitle("🌷 ¡Es hora de hacer Bixie Bump!")
-      .setDescription("¡Ya puedes volver a hacer bump! Dale un empujoncito a **" + guild.name + "** para que más personas descubran esta comunidad.\\n\\nCuando estés listo, abre DISBOARD y pulsa el botón de bump.")
+      .setDescription("¡Ya puedes volver a hacer bump! Dale un empujoncito a **" + guild.name + "** para que más personas descubran esta comunidad.\n\nCuando estés listo, abre DISBOARD y pulsa el botón de bump.")
       .addFields({ name: "¡Vamos por otro bump!", value: "Tu apoyo ayuda a que la comunidad siga creciendo." })
       .setImage(BUMP_REMINDER_IMAGE_URL)
       .setFooter({ text: "Bixie · Recordatorio automático de bump" })
