@@ -3245,6 +3245,26 @@ function captchaVerifierSelectRow(guildId, verifierId, target) {
     }))));
 }
 
+function allianceEmbedEditorRows() {
+  return [
+    new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
+      .setCustomId("molly_dash_alliance_edit_field")
+      .setPlaceholder("Selecciona el único campo que quieres cambiar")
+      .addOptions([
+        {label:"Mensaje",value:"messageTemplate",description:"Texto que se publica al recibir una alianza"},
+        {label:"Título del embed",value:"embedTitle"},
+        {label:"Descripción del embed",value:"embedDescription"},
+        {label:"Pie del embed",value:"embedFooter"},
+        {label:"Color del embed",value:"embedColor"}
+      ])
+    ),
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("molly_dash_alliance_default").setLabel("Usar plantilla predeterminada").setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId("molly_dash_alliance_back").setLabel("Volver").setStyle(ButtonStyle.Secondary)
+    )
+  ];
+}
+
 function dashboardRowsBase(guildId = null, category = "general", target = "welcome") {
   let securityGroup = null;
   let selectedCaptchaVerifierId = "default";
@@ -6338,17 +6358,44 @@ export async function handleDashboardInteraction(interaction) {
     await interaction.reply({content:list.length?list.slice(-20).map(item=>"• **"+item.name+"** — "+item.invite+" · <@"+item.ownerId+">").join("\n"):"Todavía no hay alianzas registradas.",ephemeral:true});return true;
   }
   if(interaction.isButton()&&interaction.customId==="molly_dash_alliance_edit"){
-    const a=config.alliances?.[interaction.guild.id]||{};
-    const values=await collectDashboardFields(interaction,[
-      {key:"messageTemplate",label:"mensaje",maxLength:1800,prompt:"Escribe el mensaje que se publicará al recibir una plantilla. Placeholders: {alliance}, {allianceName}, {allianceLink}, {allianceInvite}, {allianceDescription}, {allianceWebsite}, {allianceCategory}, {allianceLanguage}, {allianceTags}, {allianceOwner}, {allianceOwnerName}, {allianceOwnerId}, {allianceMembers}, {allianceMemberCount}, {allianceRole}, {allianceSubmittedBy}, {allianceServerId}, {allianceServerName}, {allianceChannel}, {allianceStatus}, {allianceCreatedAt}, {allianceDate}."},
-      {key:"embedTitle",label:"título del embed",maxLength:256,prompt:"Escribe el título del embed. Puedes usar los mismos placeholders."},
-      {key:"embedDescription",label:"descripción del embed",maxLength:4096,prompt:"Escribe la descripción del embed. Puedes usar los mismos placeholders."},
-      {key:"embedFooter",label:"footer",maxLength:2048,prompt:"Escribe el footer del embed."},
-      {key:"embedColor",label:"color",maxLength:7,prompt:"Escribe el color hexadecimal, por ejemplo #E8A8D8."}
-    ]);if(!values)return true;
-    const color=values.embedColor.replace(/^#/,"");if(!/^[0-9a-f]{6}$/i.test(color)){await interaction.followUp({content:"El color debe ser hexadecimal de seis caracteres.",ephemeral:true}).catch(()=>{});return true;}
-    config.alliances ||= {};config.alliances[interaction.guild.id]={...a,...values,embedColor:color.toUpperCase(),records:a.records||[]};saveConfig();
-    await interaction.editReply({embeds:[allianceDashboardEmbed(interaction.guild.id)],components:allianceDashboardRows(interaction.guild.id)}).catch(()=>{});await interaction.followUp({content:"Plantilla de alianza actualizada.",ephemeral:true}).catch(()=>{});return true;
+    await interaction.update({embeds:[allianceDashboardEmbed(interaction.guild.id)],components:allianceEmbedEditorRows()});
+    return true;
+  }
+  if(interaction.isStringSelectMenu()&&interaction.customId==="molly_dash_alliance_edit_field"){
+    if(!interaction.guild||!isAdmin(interaction.member)){await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});return true;}
+    const key=interaction.values?.[0];
+    const fields={
+      messageTemplate:{label:"Mensaje",max:1800,prompt:"Escribe el mensaje de alianza. Placeholders: {alliance}, {allianceName}, {allianceLink}, {allianceInvite}, {allianceDescription}, {allianceWebsite}, {allianceCategory}, {allianceLanguage}, {allianceTags}, {allianceOwner}, {allianceOwnerName}, {allianceOwnerId}, {allianceMembers}, {allianceMemberCount}, {allianceRole}, {allianceSubmittedBy}, {allianceServerId}, {allianceServerName}, {allianceChannel}, {allianceStatus}, {allianceCreatedAt}, {allianceDate}."},
+      embedTitle:{label:"Título del embed",max:256,prompt:"Escribe el título del embed. Puedes usar los placeholders de alianza."},
+      embedDescription:{label:"Descripción del embed",max:4096,prompt:"Escribe la descripción del embed. Puedes usar los placeholders de alianza."},
+      embedFooter:{label:"Pie del embed",max:2048,prompt:"Escribe el pie del embed. Puedes usar los placeholders de alianza."},
+      embedColor:{label:"Color del embed",max:7,prompt:"Escribe un color hexadecimal de seis caracteres, por ejemplo E8A8D8."}
+    };
+    const field=fields[key];if(!field){await interaction.reply({content:"Selecciona un campo válido.",ephemeral:true});return true;}
+    await interaction.deferUpdate().catch(()=>{});
+    const value=await collectDashboardText(interaction,field.prompt,field.max);
+    if(value!==null){
+      const normalized=String(value).trim();
+      if(key==="embedColor"&&!/^#?[0-9a-f]{6}$/i.test(normalized)){
+        await interaction.followUp({content:"El color debe ser hexadecimal de seis caracteres. No se modificó ningún campo.",ephemeral:true}).catch(()=>{});
+      }else{
+        config.alliances ||= {};const current=config.alliances[interaction.guild.id]||{records:[]};
+        config.alliances[interaction.guild.id]={...current,[key]:key==="embedColor"?normalized.replace(/^#/,"").toUpperCase():normalized,records:current.records||[]};
+        saveConfig();await flushCommunityStorage();
+        await interaction.followUp({content:"Se actualizó únicamente **"+field.label+"**. Los otros campos de la alianza permanecen intactos.",ephemeral:true}).catch(()=>{});
+      }
+    }
+    await interaction.editReply({embeds:[allianceDashboardEmbed(interaction.guild.id)],components:allianceEmbedEditorRows()}).catch(()=>{});
+    return true;
+  }
+  if(interaction.isButton()&&interaction.customId==="molly_dash_alliance_default"){
+    if(!interaction.guild||!isAdmin(interaction.member)){await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});return true;}
+    config.alliances ||= {};const current=config.alliances[interaction.guild.id]||{records:[]};
+    for(const key of ["messageTemplate","embedTitle","embedDescription","embedFooter","embedColor"])delete current[key];
+    current.records ||= [];config.alliances[interaction.guild.id]=current;saveConfig();await flushCommunityStorage();
+    await interaction.update({embeds:[allianceDashboardEmbed(interaction.guild.id)],components:allianceEmbedEditorRows()});
+    await interaction.followUp({content:"La plantilla predeterminada de alianzas fue restaurada.",ephemeral:true}).catch(()=>{});
+    return true;
   }
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_autoreact_action") {
     if (!interaction.guild || !isAdmin(interaction.member)) { await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true}); return true; }
