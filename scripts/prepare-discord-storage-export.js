@@ -360,6 +360,79 @@ async function writeBxf(outputDir, stem, payload, options = {}) {
   };
 }
 
+async function collectLocalSnapshots(root, databaseDocuments) {
+  const databaseByKey = new Map(databaseDocuments.map(item => [String(item.store_key), item]));
+  const sources = [
+    { directory: root, prefix: "" },
+    { directory: path.join(root, ".molly-data"), prefix: ".molly-data" }
+  ];
+  const grouped = new Map();
+  const excluded = new Set(["package.json", "package-lock.json", "developers.json", "storage-audit-report.json"]);
+
+  for (const source of sources) {
+    let entries = [];
+    try {
+      entries = await fs.readdir(source.directory, { withFileTypes: true });
+    } catch (error) {
+      if (error.code === "ENOENT") continue;
+      throw error;
+    }
+
+    for (const entry of entries) {
+      if (!entry.isFile() || excluded.has(entry.name)) continue;
+      if (!/\.json(?:\.bak)?$/i.test(entry.name)) continue;
+      const relativePath = source.prefix ? source.prefix + "/" + entry.name : entry.name;
+      const isBackup = /\.bak$/i.test(entry.name);
+      const baseName = entry.name.replace(/\.bak$/i, "");
+      let storeKey = baseName;
+      if (baseName === "command-usage.json") storeKey = "molly-command-usage-v1";
+
+      const raw = await fs.readFile(path.join(source.directory, entry.name), "utf8");
+      let value;
+      let parseStatus = "valid_json";
+      try {
+        value = JSON.parse(raw);
+      } catch {
+        value = raw;
+        parseStatus = "raw_text";
+      }
+      const canonical = parseStatus === "valid_json" ? canonicalJson(value) : raw;
+      const hash = sha256(canonical);
+      const databaseDocument = databaseByKey.get(storeKey);
+      const databaseHash = databaseDocument ? sha256(canonicalJson(databaseDocument.value)) : null;
+      const comparison = !databaseDocument
+        ? "local_only"
+        : hash === databaseHash
+          ? "exact_match"
+          : "different_content";
+
+      // Exact working copies add no new data. Differing copies and historic
+      // backups are retained as separately labelled snapshots.
+      if (comparison === "exact_match") continue;
+
+      const groupKey = [storeKey, hash, isBackup ? "backup" : "current"].join("|");
+      const existing = grouped.get(groupKey);
+      if (existing) {
+        existing.sourcePaths.push(relativePath);
+      } else {
+        grouped.set(groupKey, {
+          storeKey,
+          hash,
+          value,
+          parseStatus,
+          comparison,
+          isBackup,
+          sourcePaths: [relativePath]
+        });
+      }
+    }
+  }
+
+  return [...grouped.values()].sort((a, b) =>
+    a.storeKey.localeCompare(b.storeKey) || a.sourcePaths[0].localeCompare(b.sourcePaths[0])
+  );
+}
+
 async function main() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("Falta DATABASE_URL; no se realizó ninguna exportación.");
@@ -399,10 +472,12 @@ async function main() {
     const globalDir = path.join(exportDir, "global-storage");
     const userDir = path.join(exportDir, "user-storage");
     const serverDir = path.join(exportDir, "server-storage");
+    const localDir = path.join(exportDir, "local-snapshots");
     await Promise.all([
       fs.mkdir(globalDir, { recursive: true }),
       fs.mkdir(userDir, { recursive: true }),
-      fs.mkdir(serverDir, { recursive: true })
+      fs.mkdir(serverDir, { recursive: true }),
+      fs.mkdir(localDir, { recursive: true })
     ]);
 
     const userRecords = new Map();
@@ -436,6 +511,44 @@ async function main() {
         sensitive,
         userPartitions: 0,
         serverPartitions: 0
+      });
+    }
+
+    const localSnapshots = await collectLocalSnapshots(process.cwd(), documents);
+    const localSnapshotReport = [];
+    for (let index = 0; index < localSnapshots.length; index++) {
+      const snapshot = localSnapshots[index];
+      const classification = snapshot.isBackup
+        ? "historical-backup"
+        : snapshot.storeKey === "release-notes.json" && snapshot.comparison === "different_content"
+          ? "newer-local-release-notes-candidate"
+          : snapshot.comparison === "local_only"
+            ? "local-only-copy"
+            : "alternate-local-copy";
+      const result = await writeBxf(
+        localDir,
+        "local-" + safeSlug(snapshot.storeKey.replace(/.json$/i, "")) + "-" + snapshot.hash.slice(0, 10) + (snapshot.isBackup ? "-backup" : ""),
+        {
+          format: "BXF",
+          formatVersion: 2,
+          recordType: "local-snapshot",
+          storeKey: snapshot.storeKey,
+          sourcePaths: snapshot.sourcePaths,
+          classification,
+          comparison: snapshot.comparison,
+          parseStatus: snapshot.parseStatus,
+          value: snapshot.value
+        },
+        { maxBytes, recordId: "local-snapshot:" + snapshot.storeKey + ":" + snapshot.hash }
+      );
+      outputFiles.push(...result.files);
+      localSnapshotReport.push({
+        storeKey: snapshot.storeKey,
+        sourcePaths: snapshot.sourcePaths,
+        sha256: snapshot.hash,
+        comparison: snapshot.comparison,
+        classification,
+        parts: result.parts
       });
     }
 
@@ -478,6 +591,7 @@ async function main() {
         originalDocumentsAreCompleteArchive: true,
         userAndServerFilesAreDerivedIndexes: true,
         unclassifiedFieldsRemainInsideOriginalDocuments: true,
+        differingLocalCopiesAndBackupsAreArchived: true,
         discordUploadPerformed: false,
         databaseModified: false,
         obfuscationIsNotEncryption: true,
@@ -492,9 +606,12 @@ async function main() {
         serverRecords: serverReport.reduce((sum, item) => sum + item.records, 0),
         outputParts: outputFiles.length,
         encryptedSourceDocuments: documentReports.filter(item => item.sensitive).length,
-        encryptedUserFiles: userReport.filter(item => item.encrypted).length
+        encryptedUserFiles: userReport.filter(item => item.encrypted).length,
+        localSnapshots: localSnapshotReport.length,
+        historicalBackups: localSnapshotReport.filter(item => item.classification === "historical-backup").length
       },
       documents: documentReports,
+      localSnapshots: localSnapshotReport,
       users: userReport,
       servers: serverReport,
       files: outputFiles
@@ -517,6 +634,8 @@ async function main() {
       outputParts: outputFiles.length + manifestResult.parts,
       encryptedSessionsDocument: sessionCount > 0,
       encryptedUserFiles: userReport.filter(item => item.encrypted).length,
+      localSnapshots: localSnapshotReport.length,
+      historicalBackups: localSnapshotReport.filter(item => item.classification === "historical-backup").length,
       maxPartBytes: maxBytes,
       discordUploadPerformed: false,
       databaseModified: false
@@ -537,6 +656,8 @@ async function main() {
         "Output parts: " + summary.outputParts,
         "Encrypted sessions document: " + summary.encryptedSessionsDocument,
         "Encrypted user files: " + summary.encryptedUserFiles,
+        "Local snapshots: " + summary.localSnapshots,
+        "Historical backups: " + summary.historicalBackups,
         "Maximum part bytes: " + summary.maxPartBytes,
         "Manifest: global-storage/manifest.txt"
       ].join("\n") + "\n",
