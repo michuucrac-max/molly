@@ -4800,8 +4800,17 @@ export async function handleVerificationInteraction(interaction) {
       ? "🔐 Resuelve esta operación para verificarte: **" + left + " + " + right + " = ?**"
       : "🔐 Tu código de verificación de Bixie es: **" + code + "**";
     dmPrompt = await dm.send(challengePrompt + "\nEs de un solo uso, sirve durante " + Math.ceil(expiresSeconds/60) + " minuto(s) y debés escribir la respuesta en el canal <#" + interaction.channelId + "> del servidor **" + guild.name + "**. Tenés " + maxAttempts + " intentos.");
-  } catch {
-    await interaction.reply({ content: "No pude mandarte un mensaje privado. Activá los mensajes directos para este servidor y volvé a tocar **Verificarme**.", ephemeral: true });
+  } catch (error) {
+    console.warn("[BIXIE][VERIFICATION] No se pudo abrir o enviar el desafío por MD:", {
+      userId: interaction.user.id,
+      guildId: guild.id,
+      code: error?.code || null,
+      message: error?.message || String(error)
+    });
+    await interaction.reply({
+      content: "No pude enviarte el desafío por mensaje privado. Comprueba que permites los MD de miembros del servidor y que no tienes bloqueado a Bixie; después vuelve a intentarlo.",
+      ephemeral: true
+    });
     return true;
   }
   verificationChallenges.set(challengeKey, {
