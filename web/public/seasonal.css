@@ -474,3 +474,59 @@ body :is(.feature-icon,.status-extra-card,.command-item,.placeholder-item,.mini,
     transform:none!important;
   }
 }
+
+
+/* Underwater atmosphere: layered bubbles, fish, distant sharks and passing ship shadows. */
+#molly-season-particles{z-index:0!important;isolation:isolate}
+.molly-season-particle.molly-water-bubble{
+  z-index:1;filter:drop-shadow(0 0 4px rgba(190,226,255,.16));
+  border-color:rgba(218,239,255,.34);
+  background:radial-gradient(circle at 32% 27%,rgba(255,255,255,.46),rgba(169,219,255,.12) 58%,rgba(176,145,225,.025) 100%);
+  box-shadow:inset 0 0 4px rgba(255,255,255,.2),0 0 8px rgba(171,201,243,.08);
+}
+.molly-underwater-creature{
+  position:absolute;z-index:2;top:var(--y,50vh);left:-20vw;
+  width:clamp(34px,5vw,82px);height:auto;display:block;
+  color:rgba(170,205,231,.42);opacity:0;pointer-events:none;
+  filter:drop-shadow(0 4px 9px rgba(0,12,26,.2));
+  animation:molly-underwater-swim var(--duration,42s) linear var(--delay,0s) infinite;
+  animation-direction:var(--swim,normal);will-change:transform,opacity;
+}
+.molly-underwater-creature svg{display:block;width:100%;height:auto;overflow:visible}
+.molly-underwater-fish{color:rgba(178,211,235,.45)}
+.molly-underwater-fish:nth-of-type(3n){color:rgba(206,188,230,.38)}
+.molly-underwater-shark{
+  width:clamp(90px,13vw,210px);color:rgba(23,39,57,.26);
+  filter:blur(.25px) drop-shadow(0 10px 18px rgba(0,8,20,.22));
+}
+.molly-underwater-ship{
+  position:absolute;z-index:1;top:7vh;left:-55vw;width:clamp(340px,58vw,920px);height:clamp(90px,16vw,220px);
+  opacity:0;pointer-events:none;filter:blur(2px);
+  animation:molly-ship-shadow var(--ship-duration,125s) linear var(--ship-delay,0s) infinite;
+}
+.molly-underwater-ship::before{
+  content:"";position:absolute;inset:0;
+  background:
+    linear-gradient(180deg,transparent 0 27%,rgba(0,9,22,.08) 28% 32%,transparent 34%),
+    radial-gradient(ellipse at 52% 48%,rgba(0,8,22,.2),transparent 68%);
+  clip-path:polygon(8% 30%,22% 30%,27% 8%,36% 8%,40% 30%,72% 30%,81% 48%,94% 48%,88% 75%,19% 75%,4% 56%);
+}
+@keyframes molly-underwater-swim{
+  0%{transform:translate3d(-12vw,0,0) scale(var(--scale,.8));opacity:0}
+  8%{opacity:var(--opacity,.25)}
+  88%{opacity:var(--opacity,.25)}
+  100%{transform:translate3d(135vw,-5vh,0) scale(var(--scale,.8));opacity:0}
+}
+@keyframes molly-ship-shadow{
+  0%{transform:translate3d(-8vw,0,0);opacity:0}
+  12%{opacity:.5}
+  82%{opacity:.5}
+  100%{transform:translate3d(170vw,5vh,0);opacity:0}
+}
+@media(max-width:760px){
+  .molly-underwater-shark{width:clamp(72px,22vw,130px)}
+  .molly-underwater-creature{width:clamp(30px,9vw,56px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .molly-underwater-creature,.molly-underwater-ship{display:none!important;animation:none!important}
+}
