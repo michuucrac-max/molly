@@ -10,12 +10,18 @@ const MAX_HISTORY_PAGES = 100;
 let client = null;
 let channelPromise = null;
 const pending = new Map();
-const MIRROR_BATCH_INTERVAL_MS = 30_000;
+const MIRROR_BATCH_INTERVAL_MS = 1_000;
+const MIRROR_MAX_WAIT_MS = 3_000;
 const MIRROR_RETRY_MS = 30_000;
 let mirrorFlushTimer = null;
+let mirrorFlushMaxTimer = null;
 let retryTimer = null;
 let mirrorFlushInFlight = null;
 let inFlightDocuments = 0;
+// One bounded history scan builds an index for all JSON documents. Without this
+// index, reading or updating each key would re-download the entire channel history.
+let recordsIndex = null;
+let recordsIndexPromise = null;
 
 const sha256 = value => createHash("sha256").update(value).digest("hex");
 const keyOf = value => Buffer.from(String(value), "utf8").toString("base64url");
@@ -97,25 +103,74 @@ async function resolveChannel() {
 export function configureDiscordJsonStorage(discordClient) {
   client = discordClient;
   channelPromise = null;
+  recordsIndex = null;
+  recordsIndexPromise = null;
+}
+
+export function isDiscordJsonStorageReady() {
+  return Boolean(client?.isReady?.());
+}
+
+async function buildRecordsIndex(channel) {
+  if (recordsIndex) return recordsIndex;
+  if (recordsIndexPromise) return recordsIndexPromise;
+
+  recordsIndexPromise = (async () => {
+    const index = new Map();
+    let before;
+    let scannedPages = 0;
+    for (; scannedPages < MAX_HISTORY_PAGES; scannedPages++) {
+      const batch = await channel.messages.fetch({ limit: 100, ...(before ? { before } : {}) });
+      if (!batch.size) break;
+      for (const message of batch.values()) {
+        if (message.author?.id !== client.user.id) continue;
+        const marker = parseMarker(message);
+        if (!marker) continue;
+        const entries = index.get(marker.key) || [];
+        entries.push({ message, marker });
+        index.set(marker.key, entries);
+      }
+      if (batch.size < 100) {
+        scannedPages++;
+        break;
+      }
+      before = [...batch.values()].reduce((oldest, item) =>
+        !oldest || BigInt(item.id) < BigInt(oldest.id) ? item : oldest, null)?.id;
+      if (!before) {
+        scannedPages++;
+        break;
+      }
+    }
+    for (const entries of index.values()) {
+      entries.sort((a, b) => Number(b.message.createdTimestamp) - Number(a.message.createdTimestamp));
+    }
+    recordsIndex = index;
+    console.info("[BIXIE][DISCORD-DB] Índice de documentos cargado:", {
+      documents: index.size,
+      scannedPages
+    });
+    return index;
+  })();
+
+  try {
+    return await recordsIndexPromise;
+  } catch (error) {
+    recordsIndexPromise = null;
+    throw error;
+  }
 }
 
 async function findRecords(channel, targetKey) {
-  const matches = [];
-  let before;
-  for (let page = 0; page < MAX_HISTORY_PAGES; page++) {
-    const batch = await channel.messages.fetch({ limit: 100, ...(before ? { before } : {}) });
-    if (!batch.size) break;
-    for (const message of batch.values()) {
-      if (message.author?.id !== client.user.id) continue;
-      const marker = parseMarker(message);
-      if (marker && marker.key === targetKey) matches.push({ message, marker });
-    }
-    if (batch.size < 100) break;
-    before = [...batch.values()].reduce((oldest, item) =>
-      !oldest || BigInt(item.id) < BigInt(oldest.id) ? item : oldest, null)?.id;
-    if (!before) break;
-  }
-  return matches.sort((a, b) => Number(b.message.createdTimestamp) - Number(a.message.createdTimestamp));
+  const index = await buildRecordsIndex(channel);
+  return index.get(String(targetKey)) || [];
+}
+
+function updateIndexedRecord(key, message, digest) {
+  if (!recordsIndex) return;
+  recordsIndex.set(String(key), [{
+    message,
+    marker: { key: String(key), digest, version: MARKER }
+  }]);
 }
 
 export async function readDiscordStoredJson(key) {
@@ -139,7 +194,17 @@ export async function readDiscordStoredJson(key) {
 }
 
 function scheduleMirrorFlush() {
-  if (mirrorFlushTimer || retryTimer || !pending.size) return;
+  if (retryTimer || !pending.size) return;
+  if (!mirrorFlushMaxTimer) {
+    mirrorFlushMaxTimer = setTimeout(() => {
+      mirrorFlushMaxTimer = null;
+      if (mirrorFlushTimer) clearTimeout(mirrorFlushTimer);
+      mirrorFlushTimer = null;
+      flushDiscordJsonStorage().catch(() => {});
+    }, MIRROR_MAX_WAIT_MS);
+    mirrorFlushMaxTimer.unref?.();
+  }
+  if (mirrorFlushTimer) clearTimeout(mirrorFlushTimer);
   mirrorFlushTimer = setTimeout(() => {
     mirrorFlushTimer = null;
     flushDiscordJsonStorage().catch(() => {});
@@ -172,6 +237,7 @@ async function writeMirrorDocument(channel, key, snapshot) {
     ? await record.message.edit(payload)
     : await channel.send(payload);
   if (!saved.attachments.first()) throw new Error("Discord no confirmó el adjunto runtime.");
+  updateIndexedRecord(key, saved, digest);
 }
 
 export function mirrorDiscordStoredJson(key, value) {
@@ -188,8 +254,10 @@ export function mirrorDiscordStoredJson(key, value) {
 
 export async function flushDiscordJsonStorage() {
   if (mirrorFlushTimer) clearTimeout(mirrorFlushTimer);
+  if (mirrorFlushMaxTimer) clearTimeout(mirrorFlushMaxTimer);
   if (retryTimer) clearTimeout(retryTimer);
   mirrorFlushTimer = null;
+  mirrorFlushMaxTimer = null;
   retryTimer = null;
 
   if (mirrorFlushInFlight) {
@@ -236,7 +304,7 @@ export async function flushDiscordJsonStorage() {
         for (const waiter of waiters) waiter.reject(error);
       }
       scheduleMirrorRetry();
-      console.error("[BIXIE][DISCORD-DB] Lote de réplica pendiente; PostgreSQL conserva la fuente primaria:", {
+      console.error("[BIXIE][DISCORD-DB] Lote de almacenamiento principal pendiente; se reintentará sin borrar los mensajes existentes:", {
         completed: processed,
         pendingDocuments: pending.size + inFlightDocuments,
         error: error.message
@@ -262,7 +330,8 @@ export function getDiscordJsonStorageStatus() {
   return {
     configured: Boolean(client),
     connected: Boolean(client?.isReady?.()),
-    mode: String(process.env.BIXIE_DISCORD_STORAGE_MODE || process.env.MOLLY_DISCORD_STORAGE_MODE || "shadow"),
+    mode: String(process.env.BIXIE_STORAGE_BACKEND || "discord").toLowerCase(),
+    primary: String(process.env.BIXIE_STORAGE_BACKEND || "discord").toLowerCase() !== "postgres",
     pendingDocuments: pending.size + inFlightDocuments
   };
 }
