@@ -122,16 +122,19 @@ export function splitTtsText(value, maxLength = 1200) {
   while (remaining.length > limit) {
     let cut = -1;
     const sentenceBoundary = Math.max(
-      remaining.lastIndexOf(". ", limit),
-      remaining.lastIndexOf("! ", limit),
-      remaining.lastIndexOf("? ", limit),
-      remaining.lastIndexOf("; ", limit)
+      remaining.lastIndexOf(". ", limit - 1),
+      remaining.lastIndexOf("! ", limit - 1),
+      remaining.lastIndexOf("? ", limit - 1),
+      remaining.lastIndexOf("; ", limit - 1)
     );
-    if (sentenceBoundary >= Math.floor(limit * 0.55)) cut = sentenceBoundary + 1;
+    if (sentenceBoundary >= Math.floor(limit * 0.55)) {
+      cut = Math.min(limit, sentenceBoundary + 1);
+    }
     if (cut < 0) {
-      const wordBoundary = remaining.lastIndexOf(" ", limit);
+      const wordBoundary = remaining.lastIndexOf(" ", limit - 1);
       cut = wordBoundary >= Math.floor(limit * 0.5) ? wordBoundary : limit;
     }
+    cut = Math.max(1, Math.min(limit, cut));
     chunks.push(remaining.slice(0, cut).trim());
     remaining = remaining.slice(cut).trim();
   }
