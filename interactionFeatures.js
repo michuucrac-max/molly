@@ -23,6 +23,8 @@ function userDisplayName(user){return String(user?.globalName||user?.username||"
 async function fetchDisplayName(client,id){try{return userDisplayName(await client.users.fetch(String(id)));}catch{return "Usuario";}}
 function profile(id){const p=getProfile(id);return {given:Object.values(p.interactions?.given||{}).reduce((a,b)=>a+Number(b||0),0),received:Object.values(p.interactions?.received||{}).reduce((a,b)=>a+Number(b||0),0),actions:p.interactions?.given||{},receivedActions:p.interactions?.received||{},gifs:p.gifs||{}};}
 let catalog=read(CATALOG,{});
+let lastSavedCatalogSnapshot = JSON.stringify(catalog);
+let catalogSaveQueue = Promise.resolve();
 catalog.actions ||= {};
 const ACTION_DEFINITIONS = {
  hug:["Abrazo",["hug","hugs","abrazo","abrazos"]],
@@ -110,9 +112,6 @@ for (const [key,[label]] of Object.entries(GIF_LIBRARY_DEFINITIONS)) {
 // La lista de acciones debe salir de las definiciones, no del catálogo cargado al arrancar.
 // El catálogo persistente se carga después de iniciar PostgreSQL; calcularla antes dejaba []
 // cuando el archivo local estaba vacío y por eso nunca se reconocían los nombres al guardar GIF.
-// Snapshot inicial para omitir escrituras cuando el catálogo no sufrió cambios.
-let lastSavedCatalogSnapshot = JSON.stringify(catalog);
-let catalogSaveQueue = Promise.resolve();
 const actionNames=Object.keys(GIF_LIBRARY_DEFINITIONS);
 export async function initializeInteractionLibrary(){
  const local=read(CATALOG,{});
