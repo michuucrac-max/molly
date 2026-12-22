@@ -12,7 +12,14 @@ const requiredSections = ["community","security","roles","xp","tickets","server"
 assert.deepEqual(COMMAND_SECTIONS.map(section => section.id), requiredSections, "El manifiesto debe conservar el orden de secciones definido.");
 const dashboardCategories = ["community","security","roles","experience","tickets","server","tools","economy"];
 assert.ok(CORE_STANDALONE_COMMAND_NAMES.has("dashboard"), "El panel principal /dashboard debe permanecer independiente.");
-assert.ok(DASHBOARD_ROUTED_COMMANDS.has("dashboard"), "El comando /dashboard debe estar conectado al controlador del panel principal.");
+const dashboardCommandRouter = communityFeatures.slice(
+  communityFeatures.indexOf("const DASHBOARD_ROUTED_COMMANDS = new Set(["),
+  communityFeatures.indexOf("// Identifica entradas de paneles", communityFeatures.indexOf("const DASHBOARD_ROUTED_COMMANDS = new Set(["))
+);
+assert.ok(dashboardCommandRouter.includes('"dashboard"') &&
+  communityFeatures.includes("DASHBOARD_ROUTED_COMMANDS.has(commandName)") &&
+  communityFeatures.includes("export async function handleDashboardInteraction"),
+  "El comando /dashboard debe estar conectado al controlador del panel principal.");
 for (const command of dashboardCategories) {
   assert.ok(DASHBOARD_ROUTED_COMMANDS.has(command), "El catálogo debe incluir la ruta de categoría /" + command + ".");
   assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "La categoría /" + command + " debe ser un comando Slash independiente.");
@@ -37,6 +44,7 @@ assert.ok(!fs.existsSync("webPortal.js") && !fs.existsSync("public"), "No deben 
 assert.match(pkg.version, /^\d+\.\d+\.\d+$/, "La versión actual debe seguir el formato semántico de tres partes.");
 const router = fs.readFileSync("index.js", "utf8");
 const prefixConfig = fs.readFileSync("prefixConfig.js", "utf8");
+const communityFeatures = fs.readFileSync("communityFeatures.js", "utf8");
 assert.ok(router.includes("function resolveBixiePrefix(message)"), "Debe existir el resolver de prefijos de Bixie.");
 assert.ok(router.includes('raw.match(/^(?:bixie|bix)(?:\\s+|$)/i)'), "Debe aceptar «bix» y «bixie» con límite de palabra.");
 assert.ok(router.includes('const prefixAlias = ["b;", "b!"].find(alias => raw.startsWith(alias));'), "Debe aceptar b; y b! como prefijos directos.");

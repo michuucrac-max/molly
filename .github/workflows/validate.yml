@@ -17,14 +17,14 @@ jobs:
           node -e 'const fs=require("node:fs");const pkg=JSON.parse(fs.readFileSync("package.json","utf8"));const releases=JSON.parse(fs.readFileSync("release-notes.json","utf8"));if(!releases[pkg.version]){console.error("Missing release-notes.json entry for package version "+pkg.version);process.exit(1)}console.log("Release metadata OK: "+pkg.version)'
       - name: Validate dashboard routes and portal theme
         run: npm run check:dashboard
+      - name: Test web CAPTCHA
+        run: npm run test:captcha
       - name: Validate command section JSON
         run: npm run check:commands
       - name: Check feature regressions
         run: npm run check:features
       - name: Check interaction GIF variety
         run: npm run check:interactions
-      - name: Test web CAPTCHA
-        run: npm run test:captcha
       - name: Check JavaScript files
         run: |
           for file in *.js web/*.js commands/*.js; do
