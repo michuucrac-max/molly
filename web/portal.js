@@ -387,6 +387,26 @@ function canDashboardAssignRole(guild, actorMember, botMember, role) {
   return actorMember.permissions.has(PermissionFlagsBits.ManageRoles) &&
     role.position < actorMember.roles.highest.position;
 }
+async function validateDashboardRoleIds(guild, userId, values) {
+  const ids=[...new Set((Array.isArray(values)?values:[]).map(String).filter(Boolean))];
+  if(!ids.length)return {ok:true,ids};
+  const [actor,bot,roles]=await Promise.all([
+    guild.members.fetch({user:String(userId),force:true}).catch(()=>null),
+    guild.members.fetchMe().catch(()=>guild.members.me||null),
+    guild.roles.fetch()
+  ]);
+  if(!actor)return {ok:false,status:403,error:"No se pudo confirmar tu cuenta en este servidor."};
+  const actorCanManage=guild.ownerId===actor.id||
+    actor.permissions.has(PermissionFlagsBits.Administrator)||
+    actor.permissions.has(PermissionFlagsBits.ManageRoles);
+  if(!actorCanManage)return {ok:false,status:403,error:"Necesitas Gestionar roles para seleccionar roles que puedas otorgar."};
+  if(!bot?.permissions.has(PermissionFlagsBits.ManageRoles))return {ok:false,status:400,error:"Bixie necesita el permiso Gestionar roles."};
+  for(const id of ids){
+    const role=roles.get(id);
+    if(!canDashboardAssignRole(guild,actor,bot,role))return {ok:false,status:400,error:"Uno de los roles seleccionados no existe o no puedes otorgarlo por permisos o jerarquía."};
+  }
+  return {ok:true,ids};
+}
 async function authorizeFormGuild(client, session, guildId) {
   const guild = await authorizeGuild(client, session, guildId);
   if (!guild) return null;
@@ -1296,7 +1316,12 @@ export function mountWebPortal(app, client) {
       for(const key of ["exemptChannels","exemptRoles"])if(a[key]!==undefined){
         if(!Array.isArray(a[key])||a[key].length>50||a[key].some(id=>!snowflake(String(id))))return res.status(400).json({error:"La lista "+key+" contiene IDs no válidos."});
         const list=[...new Set(a[key].map(String))];
-        for(const id of list){const item=key==="exemptChannels"?await guild.channels.fetch(id).catch(()=>null):await guild.roles.fetch(id).catch(()=>null);if(!item)return res.status(400).json({error:"Un canal o rol de excepción no pertenece a este servidor."});}
+        if(key==="exemptChannels"){
+          for(const id of list){const item=await guild.channels.fetch(id).catch(()=>null);if(!item)return res.status(400).json({error:"Un canal de excepción no pertenece a este servidor."});}
+        }else{
+          const validation=await validateDashboardRoleIds(guild,req.mollySession.user.id,list);
+          if(!validation.ok)return res.status(validation.status).json({error:validation.error});
+        }
         patch[key]=list;
       }
       if(a.allowedBotIds!==undefined){
@@ -1374,8 +1399,10 @@ export function mountWebPortal(app, client) {
       const channel = await guild.channels.fetch(channelId).catch(() => null);
       if (!channel || !channel.isTextBased() || channel.type === ChannelType.GuildVoice) return res.status(400).json({ error: "Elegí un canal de texto de este servidor." });
     }
-    if (roleId) {
-      if (!snowflake(roleId) || !await guild.roles.fetch(roleId).catch(() => null)) return res.status(400).json({ error: "El rol no pertenece a este servidor." });
+    if(roleId){
+      if(!snowflake(roleId))return res.status(400).json({error:"El rol no es válido."});
+      const validation=await validateDashboardRoleIds(guild,req.mollySession.user.id,[roleId]);
+      if(!validation.ok)return res.status(validation.status).json({error:validation.error});
     }
     const revival = body.chatRevival || {};
     const bump = body.bump || {};
@@ -1436,9 +1463,9 @@ export function mountWebPortal(app, client) {
         if (!validHttps(button.url)) return res.status(400).json({ error: "Los botones web necesitan una URL HTTPS válida." });
       } else if (action === "role") {
         button.roleId = String(item.roleId || "");
-        const role = snowflake(button.roleId) ? await guild.roles.fetch(button.roleId).catch(() => null) : null;
-        const botMember = guild.members.me;
-        if (!role || role.managed || role.id === guild.id || !botMember || role.position >= botMember.roles.highest.position) return res.status(400).json({ error: "El botón necesita un rol asignable que esté por debajo del rol de Bixie." });
+        if(!snowflake(button.roleId))return res.status(400).json({error:"El botón necesita un rol válido."});
+        const validation=await validateDashboardRoleIds(guild,req.mollySession.user.id,[button.roleId]);
+        if(!validation.ok)return res.status(validation.status).json({error:validation.error});
       } else if (action === "message" || action === "dm") {
         button.message = safeMultilineText(item.message, 1900);
         if (!button.message) return res.status(400).json({ error: "Escribí el mensaje que enviará este botón." });
@@ -1584,7 +1611,12 @@ export function mountWebPortal(app, client) {
       patch[key] = id;
     }
     if (body.categoryId !== undefined) { const id = String(body.categoryId || ""); if (id) { if (!snowflake(id)) return res.status(400).json({ error: "El ID de categoría no es válido." }); const ch = await guild.channels.fetch(id).catch(() => null); if (ch?.type !== ChannelType.GuildCategory) return res.status(400).json({ error: "Elegí una categoría de este servidor." }); } patch.categoryId = id; }
-    if (body.supportRoleIds !== undefined) { if (!Array.isArray(body.supportRoleIds) || body.supportRoleIds.length > 5) return res.status(400).json({ error: "Podés elegir hasta 5 roles de soporte." }); for (const id of body.supportRoleIds) if (!snowflake(String(id)) || !await guild.roles.fetch(String(id)).catch(() => null)) return res.status(400).json({ error: "Uno de los roles no pertenece a este servidor." }); patch.supportRoleIds = body.supportRoleIds; }
+    if (body.supportRoleIds !== undefined) {
+      if (!Array.isArray(body.supportRoleIds) || body.supportRoleIds.length > 5 || body.supportRoleIds.some(id=>!snowflake(String(id)))) return res.status(400).json({ error: "Podés elegir hasta 5 roles válidos de soporte." });
+      const validation=await validateDashboardRoleIds(guild,req.mollySession.user.id,body.supportRoleIds);
+      if(!validation.ok)return res.status(validation.status).json({error:validation.error});
+      patch.supportRoleIds=validation.ids;
+    }
     if (body.nameFormat !== undefined) { if (!["number", "username", "number_username", "ticket_de_username"].includes(body.nameFormat)) return res.status(400).json({ error: "El formato de nombre no es válido." }); patch.nameFormat = body.nameFormat; }
     for (const key of ["panelEmbedKey", "ticketEmbedKey"]) if (body[key] !== undefined) { const id = String(body[key] || ""); if (id && !getSavedEmbeds(guild.id).some(item => item.id === id)) return res.status(400).json({ error: "No encontré uno de los embeds seleccionados." }); patch[key] = id; }
     if (body.types !== undefined) { if (!body.types || typeof body.types !== "object" || Array.isArray(body.types)) return res.status(400).json({ error: "Los tipos de tickets no son válidos." }); patch.types = body.types; }
@@ -1628,8 +1660,12 @@ export function mountWebPortal(app, client) {
     }
     if (body.welcomeRoleId !== undefined) {
       const id = String(body.welcomeRoleId || "");
-      if (id && (!snowflake(id) || !await guild.roles.fetch(id).catch(() => null))) return res.status(400).json({ error: "El rol no pertenece a este servidor." });
-      patch.welcomeRoleId = id;
+      if(id){
+        if(!snowflake(id))return res.status(400).json({error:"El rol no es válido."});
+        const validation=await validateDashboardRoleIds(guild,req.mollySession.user.id,[id]);
+        if(!validation.ok)return res.status(validation.status).json({error:validation.error});
+      }
+      patch.welcomeRoleId=id;
     }
     for (const [key, max] of [["welcomeMessage", 1800], ["welcomeDmMessage", 1800], ["welcomeEmbedTitle", 256], ["welcomeEmbedDescription", 4096], ["welcomeEmbedImage", 1000]]) {
       if (body[key] !== undefined) patch[key] = safeText(body[key], max);
@@ -1676,8 +1712,12 @@ export function mountWebPortal(app, client) {
     for (const key of roleKeys) {
       if (body[key] === undefined) continue;
       const id = String(body[key] || "");
-      if (id && (!snowflake(id) || !await guild.roles.fetch(id).catch(() => null))) return res.status(400).json({ error: "Uno de los roles seleccionados no pertenece a este servidor." });
-      patch[key] = id;
+      if(id){
+        if(!snowflake(id))return res.status(400).json({error:"Uno de los roles seleccionados no es válido."});
+        const validation=await validateDashboardRoleIds(guild,req.mollySession.user.id,[id]);
+        if(!validation.ok)return res.status(validation.status).json({error:validation.error});
+      }
+      patch[key]=id;
     }
     if (body.welcomeMode !== undefined) {
       if (!["public", "private", "both"].includes(body.welcomeMode)) return res.status(400).json({ error: "Elegí una modalidad de bienvenida válida." });
@@ -2105,14 +2145,15 @@ export function mountWebPortal(app, client) {
     if(!isDatabaseReady())return res.status(503).json({error:"La base de datos no está disponible."});
     const rules=Array.isArray(req.body?.rules)?req.body.rules:[];
     if(rules.length>20)return res.status(400).json({error:"Puedes configurar hasta 20 reglas."});
-    const bot=guild.members.me;
     for(const rule of rules){
-      const ids=[String(rule.requiredRoleId||""),String(rule.addRoleId||""),String(rule.removeRoleId||"")].filter(Boolean);
-      for(const id of ids){
-        if(!snowflake(id))return res.status(400).json({error:"Uno de los IDs de rol no es válido."});
-        const role=await guild.roles.fetch(id).catch(()=>null);
-        if(!role||role.managed||role.id===guild.id||(id!==String(rule.requiredRoleId||"")&&(!bot||role.position>=bot.roles.highest.position)))return res.status(400).json({error:"Uno de los roles no existe o Bixie no puede administrarlo por su jerarquía."});
+      const requiredId=String(rule.requiredRoleId||"");
+      if(requiredId){
+        if(!snowflake(requiredId)||!await guild.roles.fetch(requiredId).catch(()=>null))return res.status(400).json({error:"El rol inicial no pertenece a este servidor."});
       }
+      const grantIds=[String(rule.addRoleId||""),String(rule.removeRoleId||"")].filter(Boolean);
+      if(grantIds.some(id=>!snowflake(id)))return res.status(400).json({error:"Uno de los roles no es válido."});
+      const validation=await validateDashboardRoleIds(guild,req.mollySession.user.id,grantIds);
+      if(!validation.ok)return res.status(validation.status).json({error:validation.error});
     }
     try{return res.json({ok:true,...await updateWebActivityRoleRules(guild.id,rules)});}
     catch(error){return res.status(400).json({error:error.message||"No se pudieron guardar las reglas de actividad."});}

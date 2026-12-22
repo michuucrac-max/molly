@@ -323,69 +323,149 @@ function buildVerificationPanelEmbed(settings = {}) {
   return new EmbedBuilder().setColor(numericColor).setTitle(title).setDescription(description || DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS[style]);
 }
 
-export function getWebVerificationSettings(guildId) {
-  const v = config.verification?.[String(guildId)] || {};
-  const styles = ["code", "math", "buttons", "web_wait", "web_sequence"];
-  const challengeStyle = styles.includes(v.challengeStyle) ? v.challengeStyle : "code";
-  const panelColor = String(v.verificationPanelColor || "E8A8D8").replace(/^#/, "");
+export function getWebVerificationSettings(guildId, verifierId = "default") {
+  const root=config.verification?.[String(guildId)]||{};
+  const id=String(verifierId||"default");
+  const v=id==="default"?root:(Array.isArray(root.verifiers)?root.verifiers.find(item=>String(item.id)===id):null)||{};
+  const styles=["code","math","buttons","web_wait","web_sequence"];
+  const challengeStyle=styles.includes(v.challengeStyle)?v.challengeStyle:"code";
+  const panelColor=String(v.verificationPanelColor||"E8A8D8").replace(/^#/,"");
+  const rewardRoles=Array.isArray(v.rewardRoles)
+    ? v.rewardRoles.slice(0,10).filter(item=>item&&typeof item==="object").map(item=>({
+        roleId:String(item.roleId||""),
+        durationMinutes:Math.max(0,Math.min(43200,Number(item.durationMinutes)||0)),
+        replacementRoleId:String(item.replacementRoleId||"")
+      })).filter(item=>item.roleId)
+    : (v.roleId?[{roleId:String(v.roleId),durationMinutes:0,replacementRoleId:""}]:[]);
   return {
-    enabled: v.enabled === true,
-    channelId: v.channelId || "",
-    roleId: v.roleId || "",
-    temporaryRoleId: v.temporaryRoleId || "",
-    finalRoleId: v.finalRoleId || "",
-    removeOnVerifyRoleId: v.removeOnVerifyRoleId || "",
-    joinRoleIds: Array.isArray(v.joinRoleIds) ? v.joinRoleIds.map(String).slice(0, 5) : [],
-    temporaryMinutes: Number(v.temporaryMinutes) || 60,
+    verifierId:id,
+    name:String(v.name||(id==="default"?"Verificación principal":"Verificador")).slice(0,64),
+    enabled:v.enabled===true,
+    channelId:v.channelId||"",
+    roleId:v.roleId||(rewardRoles[0]?.roleId||""),
+    rewardRoles,
+    temporaryRoleId:v.temporaryRoleId||"",
+    finalRoleId:v.finalRoleId||"",
+    removeOnVerifyRoleId:v.removeOnVerifyRoleId||"",
+    joinRoleIds:Array.isArray(v.joinRoleIds)?v.joinRoleIds.map(String).slice(0,5):[],
+    temporaryMinutes:Number(v.temporaryMinutes)||60,
     challengeStyle,
-    expiresSeconds: Math.max(60, Number(v.expiresSeconds) || 300),
-    maxAttempts: Math.max(1, Number(v.maxAttempts) || 5),
-    webWaitSeconds: Math.max(5, Math.min(60, Number(v.webWaitSeconds) || 10)),
-    verificationPanelTitle: String(v.verificationPanelTitle || "🔐 Verificación de Bixie").slice(0, 256),
-    verificationPanelDescription: String(v.verificationPanelDescription || "").slice(0, 4096),
-    verificationPanelColor: /^[0-9a-f]{6}$/i.test(panelColor) ? panelColor.toUpperCase() : "E8A8D8",
-    ...Object.fromEntries(Object.keys(DEFAULT_VERIFICATION_MESSAGES).map(key => [
-      key,
-      String(v[key] || "").slice(0, 1900)
+    expiresSeconds:Math.max(60,Number(v.expiresSeconds)||300),
+    maxAttempts:Math.max(1,Number(v.maxAttempts)||5),
+    webWaitSeconds:Math.max(5,Math.min(60,Number(v.webWaitSeconds)||10)),
+    verificationPanelTitle:String(v.verificationPanelTitle||"🔐 Verificación de Bixie").slice(0,256),
+    verificationPanelDescription:String(v.verificationPanelDescription||"").slice(0,4096),
+    verificationPanelColor:/^[0-9a-f]{6}$/i.test(panelColor)?panelColor.toUpperCase():"E8A8D8",
+    ...Object.fromEntries(Object.keys(DEFAULT_VERIFICATION_MESSAGES).map(key=>[
+      key,String(v[key]||"").slice(0,1900)
     ]))
   };
 }
 
-export async function updateWebVerificationSettings(guildId, patch = {}) {
-  const id = String(guildId), current = config.verification?.[id] || {}, next = { ...current };
-  const numericKeys = ["expiresSeconds", "maxAttempts", "temporaryMinutes", "webWaitSeconds"];
-  for (const key of ["enabled", "channelId", "roleId", "temporaryRoleId", "finalRoleId", "removeOnVerifyRoleId", "joinRoleIds", "challengeStyle", ...numericKeys]) {
-    if (patch[key] !== undefined) next[key] = patch[key];
-  }
-  for (const key of ["verificationPanelTitle","verificationPanelDescription","verificationWrongMessage","verificationAttemptsExhaustedMessage","verificationExpiredMessage","verificationSuccessMessage","verificationSystemErrorMessage"]) {
-    if (patch[key] !== undefined) next[key] = String(patch[key] || "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").slice(0, key === "verificationPanelTitle" ? 256 : key === "verificationPanelDescription" ? 4096 : 1900);
-  }
-  if (patch.verificationPanelColor !== undefined) {
-    const color = String(patch.verificationPanelColor || "").replace(/^#/, "");
-    if (!/^[0-9a-f]{6}$/i.test(color)) throw new Error("El color del embed debe ser hexadecimal de seis caracteres.");
-    next.verificationPanelColor = color.toUpperCase();
-  }
-  if (!["code", "math", "buttons", "web_wait", "web_sequence"].includes(next.challengeStyle || "code")) throw new Error("Selecciona un método CAPTCHA válido.");
-  if (!Number.isInteger(Number(next.webWaitSeconds ?? 10)) || Number(next.webWaitSeconds ?? 10) < 5 || Number(next.webWaitSeconds ?? 10) > 60) throw new Error("La espera web debe estar entre 5 y 60 segundos.");
-  if (!Number.isInteger(Number(next.expiresSeconds ?? 300)) || Number(next.expiresSeconds ?? 300) < 60 || Number(next.expiresSeconds ?? 300) > 1800) throw new Error("La vigencia debe estar entre 60 y 1800 segundos.");
-  if (!Number.isInteger(Number(next.maxAttempts ?? 5)) || Number(next.maxAttempts ?? 5) < 1 || Number(next.maxAttempts ?? 5) > 10) throw new Error("Los intentos deben estar entre 1 y 10.");
-  if (!Number.isInteger(Number(next.temporaryMinutes ?? 60)) || Number(next.temporaryMinutes ?? 60) < 1 || Number(next.temporaryMinutes ?? 60) > 43200) throw new Error("La duración del rol temporal debe estar entre 1 y 43200 minutos.");
-  config.verification ||= {};
-  config.verification[id] = next;
-  saveConfig();
-  await flushCommunityStorage();
-  return getWebVerificationSettings(id);
+export function getWebVerificationProfiles(guildId) {
+  const root=config.verification?.[String(guildId)]||{};
+  const extra=Array.isArray(root.verifiers)?root.verifiers:[];
+  return [
+    getWebVerificationSettings(guildId,"default"),
+    ...extra.filter(item=>item&&/^[a-f0-9]{16}$/.test(String(item.id||""))).map(item=>getWebVerificationSettings(guildId,item.id))
+  ];
 }
 
-export async function publishWebVerificationPanel(guild) {
-  const settings = getWebVerificationSettings(guild.id);
-  if (!settings.enabled || !settings.channelId || !settings.roleId) throw new Error("Guarda y activa el CAPTCHA con un canal y un rol antes de publicar el panel.");
+export async function createWebVerificationProfile(guildId,name="") {
+  const id=String(guildId);
+  const label=String(name||"").replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,64);
+  if(!label)throw new Error("Escribe un nombre para el verificador.");
+  config.verification||={};
+  const root=config.verification[id]||{};
+  root.verifiers=Array.isArray(root.verifiers)?root.verifiers:[];
+  if(root.verifiers.length>=20)throw new Error("Cada servidor puede tener hasta 20 verificadores adicionales.");
+  const verifierId=randomBytes(8).toString("hex");
+  root.verifiers.push({
+    id:verifierId,name:label,enabled:false,channelId:"",roleId:"",rewardRoles:[],
+    challengeStyle:"code",expiresSeconds:300,maxAttempts:5,webWaitSeconds:10
+  });
+  config.verification[id]=root;
+  saveConfig();
+  await flushCommunityStorage();
+  return getWebVerificationSettings(id,verifierId);
+}
+
+export async function deleteWebVerificationProfile(guildId,verifierId) {
+  const id=String(guildId),profileId=String(verifierId||"");
+  if(!profileId||profileId==="default")throw new Error("El verificador principal no se puede eliminar.");
+  const root=config.verification?.[id];
+  if(!root||!Array.isArray(root.verifiers)||!root.verifiers.some(item=>String(item.id)===profileId))throw new Error("No se encontró ese verificador.");
+  root.verifiers=root.verifiers.filter(item=>String(item.id)!==profileId);
+  saveConfig();
+  await flushCommunityStorage();
+  return true;
+}
+
+export async function updateWebVerificationSettings(guildId,patch={},verifierId="default") {
+  const id=String(guildId),profileId=String(verifierId||"default");
+  config.verification||={};
+  const root=config.verification[id]||{};
+  const current=profileId==="default"?root:(Array.isArray(root.verifiers)?root.verifiers.find(item=>String(item.id)===profileId):null);
+  if(!current)throw new Error("No se encontró ese verificador.");
+  const next={...current};
+  const numericKeys=["expiresSeconds","maxAttempts","temporaryMinutes","webWaitSeconds"];
+  for(const key of ["name","enabled","channelId","roleId","rewardRoles","temporaryRoleId","finalRoleId","removeOnVerifyRoleId","joinRoleIds","challengeStyle",...numericKeys]){
+    if(patch[key]!==undefined)next[key]=patch[key];
+  }
+  if(next.rewardRoles!==undefined){
+    if(!Array.isArray(next.rewardRoles)||next.rewardRoles.length>10)throw new Error("Configura hasta diez roles de recompensa.");
+    next.rewardRoles=next.rewardRoles.map(item=>({
+      roleId:String(item?.roleId||""),
+      durationMinutes:Number(item?.durationMinutes)||0,
+      replacementRoleId:String(item?.replacementRoleId||"")
+    }));
+  }
+  if(next.name!==undefined){
+    next.name=String(next.name||"").replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,64);
+    if(!next.name)throw new Error("El nombre del verificador no puede estar vacío.");
+  }
+  for(const key of ["verificationPanelTitle","verificationPanelDescription","verificationWrongMessage","verificationAttemptsExhaustedMessage","verificationExpiredMessage","verificationSuccessMessage","verificationSystemErrorMessage"]){
+    if(patch[key]!==undefined)next[key]=String(patch[key]||"").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,"").slice(0,key==="verificationPanelTitle"?256:key==="verificationPanelDescription"?4096:1900);
+  }
+  if(patch.verificationPanelColor!==undefined){
+    const color=String(patch.verificationPanelColor||"").replace(/^#/,"");
+    if(!/^[0-9a-f]{6}$/i.test(color))throw new Error("El color del embed debe ser hexadecimal de seis caracteres.");
+    next.verificationPanelColor=color.toUpperCase();
+  }
+  if(!["code","math","buttons","web_wait","web_sequence"].includes(next.challengeStyle||"code"))throw new Error("Selecciona un método CAPTCHA válido.");
+  if(!Number.isInteger(Number(next.webWaitSeconds??10))||Number(next.webWaitSeconds??10)<5||Number(next.webWaitSeconds??10)>60)throw new Error("La espera web debe estar entre 5 y 60 segundos.");
+  if(!Number.isInteger(Number(next.expiresSeconds??300))||Number(next.expiresSeconds??300)<60||Number(next.expiresSeconds??300)>1800)throw new Error("La vigencia debe estar entre 60 y 1800 segundos.");
+  if(!Number.isInteger(Number(next.maxAttempts??5))||Number(next.maxAttempts??5)<1||Number(next.maxAttempts??5)>10)throw new Error("Los intentos deben estar entre 1 y 10.");
+  if(!Number.isInteger(Number(next.temporaryMinutes??60))||Number(next.temporaryMinutes??60)<1||Number(next.temporaryMinutes??60)>43200)throw new Error("La duración del rol temporal debe estar entre 1 y 43200 minutos.");
+  if(Array.isArray(next.rewardRoles)){
+    const seen=new Set();
+    for(const reward of next.rewardRoles){
+      if(!/^\d{17,20}$/.test(reward.roleId)||seen.has(reward.roleId))throw new Error("Los roles de recompensa deben ser válidos y no repetirse.");
+      seen.add(reward.roleId);
+      if(!Number.isInteger(reward.durationMinutes)||reward.durationMinutes<0||reward.durationMinutes>43200)throw new Error("La duración de cada rol debe estar entre 0 y 43200 minutos.");
+      if(reward.replacementRoleId&&!/^\d{17,20}$/.test(reward.replacementRoleId))throw new Error("El rol de reemplazo no es válido.");
+    }
+  }
+  if(profileId==="default")config.verification[id]=next;
+  else{
+    root.verifiers=(Array.isArray(root.verifiers)?root.verifiers:[]).map(item=>String(item.id)===profileId?next:item);
+    config.verification[id]=root;
+  }
+  saveConfig();
+  await flushCommunityStorage();
+  return getWebVerificationSettings(id,profileId);
+}
+
+export async function publishWebVerificationPanel(guild,verifierId="default") {
+  const settings=getWebVerificationSettings(guild.id,verifierId);
+  const hasRewardRole=Array.isArray(settings.rewardRoles)&&settings.rewardRoles.length>0;
+  if(!settings.enabled||!settings.channelId||(!settings.roleId&&!hasRewardRole))throw new Error("Guarda y activa el CAPTCHA con un canal y al menos un rol de recompensa antes de publicar el panel.");
   const channel = await guild.channels.fetch(settings.channelId).catch(() => null);
   if (!channel?.isTextBased() || channel.guildId !== guild.id) throw new Error("El canal de verificación no está disponible.");
   const webMode = ["web_wait", "web_sequence"].includes(settings.challengeStyle);
   const row = new ActionRowBuilder().addComponents(webMode
-    ? new ButtonBuilder().setLabel("Verificarme").setStyle(ButtonStyle.Link).setURL((process.env.PUBLIC_BASE_URL || "https://bixie.go.altare.global").replace(/\/$/, "") + "/verify?guild=" + guild.id)
-    : new ButtonBuilder().setCustomId("molly_verify_start").setLabel("Verificarme").setStyle(ButtonStyle.Success));
+    ? new ButtonBuilder().setLabel("Verificarme").setStyle(ButtonStyle.Link).setURL((process.env.PUBLIC_BASE_URL || "https://bixie.go.altare.global").replace(/\/$/, "") + "/verify?guild=" + guild.id + (String(verifierId||"default")==="default"?"":"&verifier="+encodeURIComponent(String(verifierId))))
+    : new ButtonBuilder().setCustomId(String(verifierId||"default")==="default"?"molly_verify_start":"molly_verify_start:"+String(verifierId)).setLabel("Verificarme").setStyle(ButtonStyle.Success));
   await channel.send({ embeds: [buildVerificationPanelEmbed(settings)], components: [row] });
   return { channelId: channel.id, channelName: channel.name };
 }

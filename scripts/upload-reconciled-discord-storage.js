@@ -258,6 +258,16 @@ async function ensureChannel(guild, botUser, ownerId, key) {
     if (!String(channel.topic || "").startsWith(CHANNEL_TOPIC_PREFIX + "|" + key + "|")) {
       throw new Error("Ya existe #" + config.name + " pero no está identificado como canal de almacenamiento; no lo modificaré.");
     }
+    const currentPermissions=channel.permissionsFor(botUser);
+    if(!currentPermissions?.has(PermissionFlagsBits.ManageMessages)){
+      const me=await guild.members.fetch(botUser.id);
+      if(!me.permissions.has(PermissionFlagsBits.ManageChannels)){
+        throw new Error("Bixie necesita Administrar canales para habilitar Administrar mensajes en #"+config.name+".");
+      }
+      await channel.permissionOverwrites.edit(botUser.id,{
+        ViewChannel:true,ReadMessageHistory:true,SendMessages:true,AttachFiles:true,ManageMessages:true
+      },{reason:"Habilitar protección y almacenamiento privado de Bixie"});
+    }
   } else {
     const me = await guild.members.fetch(botUser.id);
     if (!me.permissions.has(PermissionFlagsBits.ManageChannels)) {
@@ -279,7 +289,8 @@ async function ensureChannel(guild, botUser, ownerId, key) {
           PermissionFlagsBits.ViewChannel,
           PermissionFlagsBits.ReadMessageHistory,
           PermissionFlagsBits.SendMessages,
-          PermissionFlagsBits.AttachFiles
+          PermissionFlagsBits.AttachFiles,
+          PermissionFlagsBits.ManageMessages
         ]
       },
       {
@@ -316,7 +327,8 @@ async function ensureChannel(guild, botUser, ownerId, key) {
     PermissionFlagsBits.ViewChannel,
     PermissionFlagsBits.ReadMessageHistory,
     PermissionFlagsBits.SendMessages,
-    PermissionFlagsBits.AttachFiles
+    PermissionFlagsBits.AttachFiles,
+    PermissionFlagsBits.ManageMessages
   ];
   if (needed.some(permission => !permissions?.has(permission))) {
     throw new Error("Faltan permisos de lectura o adjuntos en #" + config.name + ".");
