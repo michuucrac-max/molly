@@ -746,3 +746,43 @@ body::after{
   50%{transform:rotate(3deg)}
 }
 @media(prefers-reduced-motion:reduce){.molly-ship-fishing-line{animation:none!important}}
+
+
+/* Bixie: fondo oceánico más oscuro y criaturas limitadas a la zona abisal inferior del documento. */
+body{position:relative!important;isolation:isolate}
+body::before{
+  position:absolute!important;
+  inset:0 0 auto!important;
+  height:100%!important;
+  min-height:100vh!important;
+  background-image:
+    linear-gradient(180deg,rgba(5,10,22,.34) 0%,rgba(4,9,22,.48) 26%,rgba(2,6,18,.72) 58%,rgba(0,3,12,.94) 100%),
+    radial-gradient(ellipse at 18% 8%,rgba(99,197,204,.09),transparent 38%),
+    radial-gradient(ellipse at 82% 24%,rgba(104,91,165,.08),transparent 42%),
+    linear-gradient(180deg,#164657 0%,#0b263d 30%,#06172b 66%,#01040d 100%)!important;
+  background-size:100% 100%!important;
+  background-position:center top!important;
+  background-repeat:no-repeat!important;
+  opacity:1!important;
+  filter:saturate(.78) brightness(.78)!important;
+}
+#molly-season-particles{
+  position:absolute!important;
+  inset:0 auto auto 0!important;
+  width:100%!important;
+  height:var(--bixie-document-height,100%)!important;
+  min-height:100vh!important;
+  overflow:hidden!important;
+  contain:layout paint!important;
+  z-index:0!important;
+  pointer-events:none!important;
+}
+.molly-underwater-creature{
+  top:var(--y,90%)!important;
+}
+.molly-underwater-ship{
+  top:4vh!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #molly-season-particles{display:none!important}
+}
