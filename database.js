@@ -72,6 +72,7 @@ const LEGACY_JSON_FILES = [
     "interactions.json",
     "external-interactions.json",
     "interaction-data.json",
+    "interaction-links.json",
     "utility.json",
     "social-profiles.json",
     "updates-state.json",
@@ -79,18 +80,29 @@ const LEGACY_JSON_FILES = [
     "economy-state.json",
     "economy-items.json",
     "economy-config.json",
+    "molly-races.json",
     "multi-server-community.json",
     "server-tools-config.json",
     "community-config.json",
     "community-state.json",
+    "molly-community-automation.json",
+    "moderation-data.json",
     "tickets-state.json",
     "community-engagement.json",
+    "bot-profile-settings.json",
     "saved-embeds.json",
     "prefix-config.json",
     "status.json",
     "embed-templates.json",
-    "tts-config.json"
+    "tts-config.json",
+    "molly-command-usage-v1"
 ];
+
+const LEGACY_LOCAL_PATHS = {
+    "community-config.json": [".molly-data/community-config.json", "community-config.json"],
+    "community-state.json": [".molly-data/community-state.json", "community-state.json"],
+    "molly-command-usage-v1": [".molly-data/command-usage.json"]
+};
 
 function storageBackend() {
     return String(process.env.BIXIE_STORAGE_BACKEND || "discord").trim().toLowerCase() === "postgres"
@@ -430,13 +442,16 @@ export async function importLegacyJsonFilesToDiscord() {
                 continue;
             }
 
-            let source = await readPostgresStoredJson(filename);
+            const source = await readPostgresStoredJson(filename);
             let value;
             if (source.found) {
                 value = source.value;
             } else {
-                const filePath = path.resolve(process.cwd(), filename);
-                if (!fs.existsSync(filePath)) {
+                const candidates = LEGACY_LOCAL_PATHS[filename] || [filename];
+                const filePath = candidates
+                    .map(candidate => path.resolve(process.cwd(), candidate))
+                    .find(candidate => fs.existsSync(candidate));
+                if (!filePath) {
                     summary.missing++;
                     continue;
                 }
