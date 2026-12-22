@@ -6647,7 +6647,7 @@ export async function handleDashboardInteraction(interaction) {
       ];
     }else if(target==="rankup"){
       category="xp";const current=config.rankup?.[interaction.guild.id]||{};
-      fields=[{key:"message",label:"mensaje",maxLength:1800,prompt:"Escribe el mensaje de rankup con placeholders."},{key:"title",label:"título",maxLength:256,prompt:"Escribe el título del embed (o «limpiar»)."},{key:"description",label:"descripción",maxLength:4096,prompt:"Escribe la descripción del embed (hasta 4096 caracteres) o «limpiar». Puedes enviarla en varios mensajes y escribir finalizar."}];
+      fields=[{key:"message",label:"mensaje",maxLength:1800,prompt:"Escribe el mensaje de respaldo de rankup con placeholders. El título y la descripción del embed se editan por separado desde el editor de embeds."}];
     }else{await interaction.reply({content:"Esta opción todavía no está disponible.",ephemeral:true});return true;}
     const values=await collectDashboardFields(interaction,fields);if(!values)return true;const guildId=interaction.guild.id;
     if(target==="activity_roles"){
@@ -6679,7 +6679,7 @@ export async function handleDashboardInteraction(interaction) {
       assign("verificationSuccessMessage",values.successMessage);
       assign("verificationSystemErrorMessage",values.systemErrorMessage);
     }
-    else if(target==="rankup"){config.rankup||={};config.rankup[guildId]||={};Object.assign(config.rankup[guildId],{message:values.message.trim().slice(0,1800),embedTitle:values.title.trim().slice(0,256),embedDescription:values.description.trim().slice(0,4096)});}
+    else if(target==="rankup"){config.rankup||={};config.rankup[guildId]||={};config.rankup[guildId].message=values.message.trim().slice(0,1800);}
     saveConfig();const returnTarget=target==="captcha_messages"?"captcha_settings":target==="verification_duration"?"captcha:"+verifierId+":verification_duration":target;await interaction.editReply({embeds:[dashboardEmbed(category,guildId)],components:dashboardRows(guildId,category,returnTarget)}).catch(()=>{});await interaction.followUp({content:"Configuración guardada correctamente.",ephemeral:true}).catch(()=>{});return true;
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_event_private:")) {
