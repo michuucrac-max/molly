@@ -3306,6 +3306,9 @@ export const automationSlashCommands = [
 // ROUTING · Las rutas del dashboard y comandos directos viven en commands/.
 // ─────────────────────────────────────────────────────────────
 const DASHBOARD_ROUTED_COMMANDS = new Set([
+  // /dashboard es la entrada del panel principal, no una ruta de categoría del catálogo.
+  // Debe estar aquí para que handleDashboardInteraction lo acepte y lo ejecute.
+  "dashboard",
   ...CONFIGURED_DASHBOARD_ROUTED_COMMANDS,
   ...standaloneSettingSlashCommands
     .map(command => String(command.name || "").toLowerCase())
