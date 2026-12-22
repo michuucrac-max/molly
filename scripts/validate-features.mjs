@@ -150,6 +150,12 @@ assert.ok(dashboard.includes('id="send-embed"') && dashboard.includes("Publicar 
 assert.ok(dashboard.includes('id="captcha-panel-title"') && dashboard.includes('id="captcha-panel-description"') && dashboard.includes('id="captcha-panel-color"'), "The web CAPTCHA dashboard must expose panel title, description and color.");
 for (const id of ["captcha-wrong-message","captcha-exhausted-message","captcha-expired-message","captcha-success-message","captcha-system-error-message"]) assert.ok(dashboard.includes('id="' + id + '"'), "The CAPTCHA dashboard must expose " + id);
 assert.ok(dashboard.includes("verificationAttemptsExhaustedMessage") && dashboard.includes("verificationSystemErrorMessage"), "The web CAPTCHA form must save the complete customizable message set.");
+assert.ok(community.includes("export async function createWebVerificationProfile") && community.includes("export async function duplicateWebVerificationProfile") && community.includes("export async function deleteWebVerificationProfile"), "Verification profiles must be independently created, duplicated and deleted.");
+assert.ok(community.includes("root.verifiers") && community.includes("panelMessageId") && community.includes("previous.edit(payload)"), "Each verification profile must retain its own published panel and update it without replacing another profile.");
+assert.ok(portal.includes("/verifiers/:verifierId/duplicate") && portal.includes("duplicateWebVerificationProfile"), "The dashboard API must expose independent verification profile duplication.");
+assert.ok(dashboard.includes('id="captcha-verifier-duplicate"') && dashboard.includes("/duplicate"), "The verification dashboard must expose a duplicate action.");
+assert.ok(community.includes("removeOnVerifyRoleIds") && portal.includes("body.removeOnVerifyRoleIds") && dashboard.includes('id="captcha-remove-roles"'), "A verification profile must support multiple roles to remove after completion.");
+
 assert.ok(verifyPage.includes("result.message") && verifyPage.includes("say(e.message)"), "The public verification page must show configured success and failure messages returned by the API.");
 assert.ok(logic.includes("export async function handleEmbedModalSubmit()"), "Legacy modal dispatch must remain harmless while the editor uses chat input.");
 assert.ok(logic.includes("const value = await collectDashboardText("), "Editing embed fields must collect normal Discord channel messages so user/channel mentions autocomplete.");
