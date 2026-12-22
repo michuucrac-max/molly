@@ -14,6 +14,7 @@ import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { randomBytes, randomInt } from "node:crypto";
 import { createButtonWordChallenge, applyButtonWordChallengeStep } from "./verificationCaptcha.js";
 import { getVerificationChallengeKey, getVerificationCooldownKey } from "./verificationScope.js";
+import { sendDiscordMessageChunks } from "./discordMessageChunks.js";
 import { setGuildLevel, setCommunityXpConfig } from "./logic.js";
 import { getSavedEmbeds, getSavedEmbed, saveEmbedTemplate } from "./embedStorage.js";
 import { serverToolSlashCommands } from "./serverToolsFeatures.js";
@@ -4018,7 +4019,10 @@ async function sendGuildEvent(channel, settings, prefix, fallback, guild, member
     await channel.send({embeds:[manualEmbed],allowedMentions:{users:allowedUsers,roles:roleId?[roleId]:[]}}).catch(()=>{});
   }else{
     const template=settings[prefix+"Message"]||fallback;
-    await channel.send({content:fillEventText(template,guild,channel,member,roleId),allowedMentions:{users:allowedUsers,roles:roleId?[roleId]:[]}}).catch(()=>{});
+    const content=fillEventText(template,guild,channel,member,roleId);
+    await sendDiscordMessageChunks(channel,content,{
+      allowedMentions:{users:allowedUsers,roles:roleId?[roleId]:[]}
+    }).catch(error=>console.error("[BIXIE][COMMUNITY]["+prefix.toUpperCase()+"] No se pudo completar el mensaje largo:",error.message));
   }
 }
 function fillEventText(template, guild, channel, member, roleId = null, extra = {}) {
@@ -4042,14 +4046,13 @@ export async function sendCommunityEventTest(client, guildId, event, userId) {
   const settings = guildSettings("guildEvents", guild.id);
 
   const sendPrivatePreview = async (prefix, fallback, isWelcome) => {
-    const content = fillEventText(settings[prefix + "Message"] || fallback, guild, null, member).slice(0, 1900);
+    const content = fillEventText(settings[prefix + "Message"] || fallback, guild, null, member);
     const payload = {
-      content,
       allowedMentions: isWelcome ? { users: [member.id] } : { parse: [] }
     };
     const embed = buildManualCommunityEmbed(settings, prefix, guild, null, member);
     if (embed) payload.embeds = [embed];
-    await member.user.send(payload);
+    await sendDiscordMessageChunks(member.user,content,payload);
   };
 
   if (event === "welcomeDm") {
@@ -4324,17 +4327,17 @@ export async function handleGuildMemberAdd(member) {
   }
   if (["private","both"].includes(mode)) {
     const replace=value=>fillEventText(value,member.guild,null,member);
-    const content=replace(settings.welcomeDmMessage||"¡Hola {member}! 🌷 Bienvenido/a a {server}. Nos alegra tenerte acá.").slice(0,1900);
-    const payload={content,allowedMentions:{users:[member.id]}};
+    const content=replace(settings.welcomeDmMessage||"¡Hola {member}! 🌷 Bienvenido/a a {server}. Nos alegra tenerte acá.");
+    const payload={allowedMentions:{users:[member.id]}};
     try {
       const manualEmbed = buildManualCommunityEmbed(settings, "welcomeDm", member.guild, null, member);
       if(manualEmbed) payload.embeds=[manualEmbed];
-      await member.user.send(payload);
+      await sendDiscordMessageChunks(member.user,content,payload);
     } catch (error) {
       console.warn(`[BIXIE] Falló la bienvenida privada completa para ${member.user.tag} en ${member.guild.name} (${member.guild.id}):`, error.message);
-      // Mantener el mensaje de bienvenida aunque el embed, sus botones o su envío fallen.
+      // Mantener el texto íntegro aunque falle el embed o uno de los fragmentos.
       try {
-        await member.user.send({ content, allowedMentions: { users: [member.id] } });
+        await sendDiscordMessageChunks(member.user,content,{allowedMentions:{users:[member.id]}});
       } catch (fallbackError) {
         console.warn(`[BIXIE] No se pudo enviar tampoco la bienvenida privada simple a ${member.id}:`, fallbackError.message);
       }
@@ -4357,14 +4360,14 @@ export async function handleGuildMemberRemove(member) {
     if (channel?.isTextBased()) await sendGuildEvent(channel,settings,"goodbye","Hasta luego, {member}. ¡Gracias por formar parte de {server}!",member.guild,member,[]);
   }
   if (["private","both"].includes(mode)) {
-    const content = fillEventText(settings.goodbyeDmMessage || "Hasta luego, {member}. Gracias por haber formado parte de {server}.", member.guild, null, member).slice(0,1900);
-    const payload = { content, allowedMentions: { parse: [] } };
+    const content = fillEventText(settings.goodbyeDmMessage || "Hasta luego, {member}. Gracias por haber formado parte de {server}.", member.guild, null, member);
+    const payload = { allowedMentions: { parse: [] } };
     try {
       const manualEmbed = buildManualCommunityEmbed(settings, "goodbyeDm", member.guild, null, member);
       if (manualEmbed) payload.embeds = [manualEmbed];
-      await member.user.send(payload);
+      await sendDiscordMessageChunks(member.user,content,payload);
     } catch (error) {
-      console.warn("[BIXIE] No se pudo enviar la despedida privada a " + member.id + " en " + member.guild.name + ":", error.message);
+      console.warn("[BIXIE] No se pudo enviar la despedida privada completa a " + member.id + " en " + member.guild.name + ":", error.message);
     }
   }
   await sendConfiguredLog(member.guild, "📤 Salió " + member.user.tag + " (" + member.id + ").");
