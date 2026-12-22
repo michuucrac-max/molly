@@ -1943,8 +1943,34 @@ export function mountWebPortal(app, client) {
   app.get("/api/dashboard/:guildId/channels", requireSession, async (req,res)=>{
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
     if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
-    try{const channels=await guild.channels.fetch();return res.json({channels:[...channels.values()].filter(channel=>channel?.isTextBased()&&channel.type!==ChannelType.GuildVoice).map(channel=>({id:channel.id,name:channel.name,category:channel.parent?.name||""})).sort((a,b)=>a.name.localeCompare(b.name,"es"))});}
-    catch{return res.status(500).json({error:"No se pudieron cargar los canales del servidor."});}
+    try{
+      const [fetchedChannels,botMember]=await Promise.all([
+        guild.channels.fetch(),
+        guild.members.fetchMe().catch(()=>guild.members.me||null)
+      ]);
+      const channels=[...fetchedChannels.values()]
+        .filter(channel=>channel?.isTextBased()&&channel.type!==ChannelType.GuildVoice)
+        .map(channel=>{
+          const permissions=botMember?channel.permissionsFor(botMember):null;
+          return {
+            id:channel.id,name:channel.name,category:channel.parent?.name||"",
+            canView:permissions?.has(PermissionFlagsBits.ViewChannel)??false,
+            canSend:permissions?.has(PermissionFlagsBits.SendMessages)??false,
+            canEmbed:permissions?.has(PermissionFlagsBits.EmbedLinks)??false,
+            canReadHistory:permissions?.has(PermissionFlagsBits.ReadMessageHistory)??false
+          };
+        })
+        .sort((a,b)=>(a.category||"").localeCompare(b.category||"","es")||a.name.localeCompare(b.name,"es"));
+      const categories=[...fetchedChannels.values()]
+        .filter(channel=>channel?.type===ChannelType.GuildCategory)
+        .map(channel=>({id:channel.id,name:channel.name}))
+        .sort((a,b)=>a.name.localeCompare(b.name,"es"));
+      res.setHeader("Cache-Control","no-store, private");
+      return res.json({channels,categories});
+    }catch(error){
+      console.error("[BIXIE][DASHBOARD][CHANNELS]",{guildId:guild.id,message:error.message});
+      return res.status(500).json({error:"No se pudieron detectar los canales del servidor."});
+    }
   });
   app.get("/api/dashboard/:guildId/autoreactions", requireSession, async (req,res)=>{
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
