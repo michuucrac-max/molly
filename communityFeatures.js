@@ -3493,7 +3493,22 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       const row=new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_role:tagrole").setPlaceholder("Selecciona el rol que se asignará por etiqueta"));
       return [...categorySelect,targetRow,row];
     }
-    if(category==="roles"&&target==="activity_roles"){ const edit=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_edit_message:activity_roles").setLabel("Editar regla de actividad").setStyle(ButtonStyle.Primary)); return [...categorySelect,targetRow,edit]; }
+    if(category==="roles"&&target==="activity_roles"){
+      const rule=config.activityRoleRules?.[guildId]?.[0]||{};
+      const roleRows=[
+        ["requiredRoleId","Rol inicial requerido (opcional)"],
+        ["addRoleId","Rol que se asignará"],
+        ["removeRoleId","Rol que se retirará (opcional)"]
+      ].map(([key,placeholder])=>new ActionRowBuilder().addComponents(
+        new RoleSelectMenuBuilder().setCustomId("molly_dash_activity_role:"+key)
+          .setPlaceholder(placeholder+" · selecciona desde los roles del servidor")
+          .setMinValues(0).setMaxValues(1)
+      ));
+      const thresholdRow=new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("molly_dash_activity_threshold").setLabel("Editar mensajes necesarios ("+(Number(rule.messageThreshold)||25)+")").setStyle(ButtonStyle.Secondary)
+      );
+      return [...categorySelect,...roleRows,thresholdRow];
+    }
     if(category==="roles"&&target==="bulk_roles"){
       const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_roles_bulk_help").setLabel("Cómo asignar y quitar roles").setStyle(ButtonStyle.Primary));
       return [...categorySelect,targetRow,row];
@@ -7112,6 +7127,58 @@ export async function handleDashboardInteraction(interaction) {
     });
     return true;
   }
+  if (interaction.isRoleSelectMenu() && interaction.customId.startsWith("molly_dash_activity_role:")) {
+    if(!interaction.guild||!canManageRoleSettings(interaction)){
+      await interaction.reply({content:"Necesitas Gestionar roles para editar las reglas de actividad.",ephemeral:true});
+      return true;
+    }
+    const key=interaction.customId.slice("molly_dash_activity_role:".length);
+    if(!["requiredRoleId","addRoleId","removeRoleId"].includes(key)){
+      await interaction.reply({content:"Ese campo de rol no es válido.",ephemeral:true});return true;
+    }
+    const roleId=interaction.values?.[0]||"";
+    if(roleId){
+      const role=await interaction.guild.roles.fetch(roleId).catch(()=>null);
+      const bot=interaction.guild.members.me||await interaction.guild.members.fetchMe().catch(()=>null);
+      const actor=await interaction.guild.members.fetch(interaction.user.id).catch(()=>null);
+      if(!role||role.managed||role.id===interaction.guild.id||!bot?.permissions.has(PermissionFlagsBits.ManageRoles)||role.position>=bot.roles.highest.position||
+        (!actor?.permissions.has(PermissionFlagsBits.Administrator)&&interaction.guild.ownerId!==interaction.user.id&&role.position>=actor.roles.highest.position)){
+        await interaction.reply({content:"Ese rol no existe o no se puede administrar por permisos o jerarquía.",ephemeral:true});return true;
+      }
+    }
+    config.activityRoleRules ||= {};
+    const current=config.activityRoleRules[interaction.guild.id]?.[0]||{id:"discord-dashboard",enabled:true,requiredRoleId:"",messageThreshold:25,addRoleId:"",removeRoleId:""};
+    const updated={...current,[key]:roleId};
+    if(key==="addRoleId"&&!roleId)updated.enabled=false;
+    else if(key==="addRoleId"&&roleId)updated.enabled=true;
+    config.activityRoleRules[interaction.guild.id]=[updated];
+    saveConfig();await flushCommunityStorage();
+    await interaction.update({embeds:[dashboardOptionEmbed("roles",interaction.guild.id,"activity_roles")],components:dashboardRows(interaction.guild.id,"roles","activity_roles")});
+    await interaction.followUp({content:"Se actualizó el rol seleccionado. Los otros roles y el umbral de actividad no cambiaron.",ephemeral:true}).catch(()=>{});
+    return true;
+  }
+  if(interaction.isButton()&&interaction.customId==="molly_dash_activity_threshold"){
+    if(!interaction.guild||!canManageRoleSettings(interaction)){
+      await interaction.reply({content:"Necesitas Gestionar roles para editar el umbral.",ephemeral:true});return true;
+    }
+    await interaction.deferUpdate().catch(()=>{});
+    const current=config.activityRoleRules?.[interaction.guild.id]?.[0]||{id:"discord-dashboard",enabled:true,requiredRoleId:"",messageThreshold:25,addRoleId:"",removeRoleId:""};
+    const raw=await collectDashboardText(interaction,"Escribe la cantidad de mensajes válidos necesaria (1 a 50000). Actual: "+(Number(current.messageThreshold)||25)+".",5);
+    if(raw!==null){
+      const value=Number(String(raw).trim());
+      if(!Number.isInteger(value)||value<1||value>50000){
+        await interaction.followUp({content:"El umbral debe ser un número entero entre 1 y 50000. No se modificaron los roles.",ephemeral:true}).catch(()=>{});
+      }else{
+        config.activityRoleRules ||= {};
+        config.activityRoleRules[interaction.guild.id]=[{...current,messageThreshold:value}];
+        saveConfig();await flushCommunityStorage();
+        await interaction.followUp({content:"Umbral actualizado. Los roles asignados permanecen intactos.",ephemeral:true}).catch(()=>{});
+      }
+    }
+    await interaction.editReply({embeds:[dashboardOptionEmbed("roles",interaction.guild.id,"activity_roles")],components:dashboardRows(interaction.guild.id,"roles","activity_roles")}).catch(()=>{});
+    return true;
+  }
+
   if (interaction.isRoleSelectMenu() && interaction.customId.startsWith("molly_dash_role:")) {
     if (!interaction.guild || !canManageRoleSettings(interaction)) {
       await interaction.reply({content:"Necesitas Gestionar roles para editar estas asignaciones.",ephemeral:true});
