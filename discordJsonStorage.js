@@ -330,9 +330,12 @@ export async function flushDiscordJsonStorage() {
 }
 
 export function getDiscordJsonStorageStatus() {
+  const connected = Boolean(client?.isReady?.());
   return {
     configured: Boolean(client),
-    connected: Boolean(client?.isReady?.()),
+    connected,
+    channelVerified: channelAvailable,
+    ready: connected && channelAvailable,
     mode: String(process.env.BIXIE_STORAGE_BACKEND || "discord").toLowerCase(),
     primary: String(process.env.BIXIE_STORAGE_BACKEND || "discord").toLowerCase() !== "postgres",
     pendingDocuments: pending.size + inFlightDocuments
