@@ -12,7 +12,8 @@
     "check:dashboard": "node scripts/validate-dashboard.mjs",
     "check:features": "node scripts/validate-features.mjs",
     "check:commands": "node scripts/validate-command-catalog.mjs",
-    "check:interactions": "node scripts/validate-interaction-gifs.mjs"
+    "check:interactions": "node scripts/validate-interaction-gifs.mjs",
+    "storage:export": "node scripts/prepare-discord-storage-export.js"
   },
   "author": "nachi",
   "license": "MIT",
