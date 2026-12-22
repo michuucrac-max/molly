@@ -1131,5 +1131,9 @@
   "0.44.42": {
     "title": "Recuperación del acceso web y diagnóstico de producción",
     "description": "• Se añade un estado público y seguro para comprobar la configuración OAuth, el dominio de retorno y la conexión con PostgreSQL sin revelar secretos.\n• El dashboard muestra una explicación según la etapa en la que falle el inicio de sesión de Discord.\n• El estado público informa la versión y la compilación exactas que está ejecutando la instancia.\n• Se limpian las últimas etiquetas visibles que conservaban el nombre anterior."
+  },
+  "0.44.43": {
+    "title": "CAPTCHA web reforzado y roles detectados automáticamente",
+    "description": "• El CAPTCHA web presenta la secuencia como una imagen visual y mantiene la respuesta en el servidor, en lugar de enviarla como texto al navegador.\n• Cada intento usa un identificador propio y se limita la cantidad de desafíos activos.\n• Los campos de roles del CAPTCHA detectan las opciones reales del servidor y respetan los permisos y la jerarquía del usuario y de Bixie.\n• Se agregan pruebas automáticas para el generador de desafíos y la imagen del CAPTCHA."
   }
 }

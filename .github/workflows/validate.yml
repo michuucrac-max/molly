@@ -23,6 +23,8 @@ jobs:
         run: npm run check:features
       - name: Check interaction GIF variety
         run: npm run check:interactions
+      - name: Test web CAPTCHA
+        run: npm run test:captcha
       - name: Check JavaScript files
         run: |
           for file in *.js web/*.js commands/*.js; do

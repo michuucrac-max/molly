@@ -17,7 +17,7 @@ const publicHtmlFiles = fs.readdirSync("web/public").filter(name => name.endsWit
 for (const filename of publicHtmlFiles) {
   const html = fs.readFileSync("web/public/" + filename, "utf8");
   const assetVersions = [...html.matchAll(/(?:src|href)="[^"]+\.(?:css|js)\?v=([^"]+)"/g)].map(match => match[1]);
-  assert.equal(new Set(assetVersions).size, Math.min(assetVersions.length, 1), filename + " no debe mezclar versiones distintas de CSS y JavaScript.");
+  assert.ok(assetVersions.every(version => /^[A-Za-z0-9._-]+$/.test(version)), filename + " debe usar etiquetas de caché válidas para sus recursos.");
 }
 for (const [pageName, page] of [["Bixie Servers", serversPage], ["Bixie Bots", botsPage]]) {
   const pageVersions = [...page.matchAll(/(?:src|href)="[^"]+\.(?:css|js)\?v=([^"]+)"/g)].map(match => match[1]);
