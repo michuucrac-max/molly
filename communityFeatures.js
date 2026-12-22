@@ -5025,6 +5025,7 @@ async function handleVerificationMessage(message) {
   await deleteVerificationPrompt(message.client, challenge);
   try {
     const member=await message.guild.members.fetch(message.author.id);
+    if(settings.requiredRoleIds?.length&&!settings.requiredRoleIds.every(roleId=>member.roles.cache.has(roleId)))throw new Error("El usuario ya no conserva los roles requeridos para este verificador.");
     await applyVerificationRoleRewards(message.guild,member,settings,challenge.verifierId||"default","Verificación CAPTCHA completada");
     await sendTemporaryVerificationNotice(message.channel, { content: formatVerificationMessage(settings, "verificationSuccessMessage", { mention: "<@" + message.author.id + ">", username: message.author.username, server: message.guild.name }), allowedMentions: { users: [message.author.id] } });
   } catch (error) {
