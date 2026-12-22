@@ -3688,7 +3688,7 @@ export async function registerDashboard(client) {
   }
   try {
     const rest = new REST({ version: "10" }).setToken(process.env.TOKEN);
-    const commands = [{"name":"help","description":"Open the interactive help guide with commands, examples and setup steps."},{"name":"dashboard","description":"Open the private panel to manage Bixie in this server.","default_member_permissions":"32"},{"name":"embed","description":"Abre el creador interactivo de embeds en este canal.","default_member_permissions":"8192"},{"name":"autoreact","description":"Manage emojis Bixie applies when it detects words or phrases.","default_member_permissions":"32","options":[{"type":1,"name":"add","description":"Save a word or phrase and the emoji Bixie will add when it is detected.","options":[{"type":3,"name":"word","description":"Text to look for in the message.","required":true},{"type":3,"name":"emoji","description":"Emoji Bixie should react with.","required":true}]},{"type":1,"name":"remove","description":"Delete the auto-reaction rule for a word or phrase.","options":[{"type":3,"name":"word","description":"Text to remove.","required":true}]},{"type":1,"name":"list","description":"View the active auto-reaction rules in this server."}]},{"name":"verification","description":"Configure CAPTCHA and the roles members receive when they verify.","default_member_permissions":"268435488","options":[{"type":1,"name":"setup","description":"Choose the channel, role and CAPTCHA options for new members.","options":[{"type":7,"name":"channel","description":"Public channel where members will complete verification.","required":true,"channel_types":[0]},{"type":8,"name":"role","description":"Role given to members who complete verification.","required":true},{"type":8,"name":"temporary_role","description":"Temporary role assigned when a member joins the server.","required":false},{"type":8,"name":"final_role","description":"Role given when the temporary period ends.","required":false},{"type":8,"name":"remove_role","description":"Role removed after CAPTCHA is completed.","required":false},{"type":4,"name":"duration_minutes","description":"Temporary role duration after joining, in minutes.","required":false,"min_value":1,"max_value":43200},{"type":3,"name":"style","description":"CAPTCHA challenge type.","required":false,"choices":[{"name":"Private code","value":"code"},{"name":"Math challenge","value":"math"},{"name":"Button challenge","value":"buttons"},{"name":"Web · Button sequence","value":"web_sequence"},{"name":"Web · Cloudflare Turnstile","value":"web_turnstile"}]}]},{"type":1,"name":"disable","description":"Disable CAPTCHA without deleting its saved settings."},{"type":1,"name":"status","description":"View the verification channel, roles and current status."},{"type":1,"name":"panel","description":"Open the interactive dashboard for this feature."}]},{"name":"bump-reminder","description":"View when the next bump reminder is due."},{"name":"register","description":"List this server in the public Bixie Servers directory.","default_member_permissions":"32"},{"name":"bump","description":"Feature this server on Bixie Servers; this is not the DISBOARD reminder."},{"name":"profile","description":"View your public profile or another person's profile and statistics.","options":[{"type":6,"name":"user","description":"User to view.","required":false}]},{"name":"voice","description":"Connect Bixie to or disconnect it from your voice channel.","options":[{"type":1,"name":"join","description":"Connect Bixie to your current voice channel."},{"type":1,"name":"leave","description":"Disconnect Bixie from the server's voice channel."}]},{"name":"invite","description":"Generate an invite link with recommended or administrator permissions.","options":[{"type":3,"name":"permissions","description":"Choose the permissions included in the invite link.","required":false,"choices":[{"name":"Recommended","value":"basic"},{"name":"Administrator","value":"admin"}]}]},{"name":"leaderboard","description":"View the member leaderboard by experience and level."},{"name":"rank","description":"Consulta tu rango o el de otro miembro.","options":[{"type":6,"name":"user","description":"Miembro cuyo rango quieres consultar.","required":false}]},{"name":"ping","description":"Check Bixie's latency."},{"name":"placeholders","description":"View placeholders for custom messages and supported embeds."},{"name":"upload-file","description":"Save an attachment and get a public Discord link.","options":[{"type":11,"name":"file","description":"Image, GIF, video or document. Do not attach private files.","required":true}]},{"name":"security-config","description":"Configure Honeypot and custom anti-spab; view the overall status with /security.","default_member_permissions":"32","options":[{"type":1,"name":"configure","description":"Set the honeypot channel, action and anti-spam filter limits.","options":[{"type":7,"name":"honeypot_channel","description":"Honeypot channel that should not be used normally.","required":false,"channel_types":[0]},{"type":3,"name":"honeypot_action","description":"Action Bixie will take when activity is detected in that channel.","required":false,"choices":[{"name":"Ban immediately","value":"ban"},{"name":"Delete the message only","value":"delete"}]},{"type":4,"name":"history_days","description":"Days of messages to delete when banning (0–7).","required":false,"min_value":0,"max_value":7},{"type":5,"name":"anti_spam","description":"Enable or disable repeated-message detection.","required":false},{"type":4,"name":"max_messages","description":"Maximum messages allowed in a six-second window.","required":false,"min_value":3,"max_value":20},{"type":4,"name":"timeout_minutes","description":"Timeout duration applied by the anti-spam filter.","required":false,"min_value":1,"max_value":1440}]}]},{"name":"tag-role","description":"Configure the automatic role for members with a server tag.","default_member_permissions":"32","options":[{"type":1,"name":"set","description":"Set the role Bixie assigns when a server tag is detected.","options":[{"type":8,"name":"role","description":"Role to assign.","required":true}]},{"type":1,"name":"disable","description":"Disable automatic role assignment."}]},{"name":"rankup","description":"Activa, desactiva o consulta el sistema de niveles de este servidor.","default_member_permissions":"32","options":[{"type":1,"name":"enable","description":"Activa la obtención de XP, niveles y recompensas."},{"type":1,"name":"disable","description":"Pausa el sistema sin borrar niveles ni recompensas."},{"type":1,"name":"status","description":"Consulta el estado del sistema de niveles."}]},{"name":"interactionrole","description":"Link message reactions to roles members can obtain.","default_member_permissions":"268435456"},{"name":"giveaway","description":"Create a community giveaway with buttons and manage its end.","default_member_permissions":"32","options":[{"type":1,"name":"start","description":"Start a giveaway.","options":[{"type":7,"name":"channel","description":"Channel where the giveaway will be posted.","required":true,"channel_types":[0]},{"type":3,"name":"prize","description":"A clear description of the giveaway prize.","required":true},{"type":4,"name":"duration_minutes","description":"Giveaway duration in minutes (1–10,080).","required":true,"min_value":1,"max_value":10080},{"type":4,"name":"winners","description":"Number of winners, if specified (1–10).","required":false,"min_value":1,"max_value":10}]},{"type":1,"name":"end","description":"End an active giveaway using the published message ID.","options":[{"type":3,"name":"message_id","description":"Giveaway message ID.","required":true}]}]},{"name":"alliances","description":"Abre la configuración del sistema de alianzas.","default_member_permissions":"32"},{"name":"community","description":"Open community controls and test community events.","default_member_permissions":"32","options":[{"type":1,"name":"test","description":"Send a test of a community event.","options":[{"type":3,"name":"event","description":"Event to test.","required":true,"choices":[{"name":"Welcome","value":"welcome"},{"name":"Goodbye","value":"goodbye"},{"name":"Boost","value":"boost"},{"name":"Private welcome","value":"welcomeDm"},{"name":"Logs","value":"logs"}]}]}]},{"name":"security","description":"Open the security centre, CAPTCHA, AutoMod, Honeypot and moderation.","default_member_permissions":"32"},{"name":"experience","description":"Configure XP, levels, announcements, rewards and activity.","default_member_permissions":"32"},{"name":"server","description":"Manage server listing, visibility, bumps and server details.","default_member_permissions":"32"},{"name":"tools","description":"Open embeds, counters, auto-reactions and tools.","default_member_permissions":"32"},{"name":"economy","description":"Abre el panel de Economía para configurar el mercado del servidor.","default_member_permissions":"32"},{"name":"social","description":"Open your Social hub for profiles, connections and interactions."}];
+    const commands = [{"name":"help","description":"Open the interactive help guide with commands, examples and setup steps."},{"name":"dashboard","description":"Open the private panel to manage Bixie in this server.","default_member_permissions":"32"},{"name":"embed","description":"Abre el creador interactivo de embeds en este canal.","default_member_permissions":"8192"},{"name":"autoreact","description":"Manage emojis Bixie applies when it detects words or phrases.","default_member_permissions":"32","options":[{"type":1,"name":"add","description":"Save a word or phrase and the emoji Bixie will add when it is detected.","options":[{"type":3,"name":"word","description":"Text to look for in the message.","required":true},{"type":3,"name":"emoji","description":"Emoji Bixie should react with.","required":true}]},{"type":1,"name":"remove","description":"Delete the auto-reaction rule for a word or phrase.","options":[{"type":3,"name":"word","description":"Text to remove.","required":true}]},{"type":1,"name":"list","description":"View the active auto-reaction rules in this server."}]},{"name":"verification","description":"Configure CAPTCHA and manage multiple verification panels.","default_member_permissions":"268435488","options":[{"type":1,"name":"setup","description":"Configure and publish one CAPTCHA verifier.","options":[{"type":7,"name":"channel","description":"Channel where members verify.","required":true,"channel_types":[0]},{"type":8,"name":"role","description":"Role granted after verification.","required":true},{"type":3,"name":"verifier_id","description":"Existing verifier ID; use default for the main verifier.","required":false},{"type":8,"name":"temporary_role","description":"Temporary role assigned when a member joins.","required":false},{"type":8,"name":"final_role","description":"Role given when the temporary period ends.","required":false},{"type":8,"name":"remove_role","description":"Role removed after CAPTCHA is completed.","required":false},{"type":4,"name":"duration_minutes","description":"Temporary role duration after joining, in minutes.","required":false,"min_value":1,"max_value":43200},{"type":3,"name":"style","description":"CAPTCHA challenge type.","required":false,"choices":[{"name":"Private code","value":"code"},{"name":"Math challenge","value":"math"},{"name":"Button challenge","value":"buttons"},{"name":"Web · Button sequence","value":"web_sequence"},{"name":"Web · Cloudflare Turnstile","value":"web_turnstile"}]}]},{"type":1,"name":"create","description":"Create an independent verifier.","options":[{"type":3,"name":"name","description":"Name shown in the dashboard and Discord panel.","required":true,"max_length":64}]},{"type":1,"name":"duplicate","description":"Duplicate an existing verifier as disabled.","options":[{"type":3,"name":"verifier_id","description":"ID of the verifier to copy.","required":true}]},{"type":1,"name":"delete","description":"Delete an additional verifier and its panel.","options":[{"type":3,"name":"verifier_id","description":"ID of the additional verifier to delete.","required":true}]},{"type":1,"name":"publish","description":"Publish or update one verifier panel.","options":[{"type":3,"name":"verifier_id","description":"Verifier ID; omit for the main verifier.","required":false}]},{"type":1,"name":"publish-all","description":"Publish every enabled verifier panel."},{"type":1,"name":"disable","description":"Disable a verifier without deleting its settings.","options":[{"type":3,"name":"verifier_id","description":"Verifier ID; omit for the main verifier.","required":false}]},{"type":1,"name":"status","description":"View one verifier status.","options":[{"type":3,"name":"verifier_id","description":"Verifier ID; omit for the main verifier.","required":false}]},{"type":1,"name":"list","description":"List every verifier and its ID."},{"type":1,"name":"panel","description":"Open the interactive CAPTCHA management panel."}]},{"name":"bump-reminder","description":"View when the next bump reminder is due."},{"name":"register","description":"List this server in the public Bixie Servers directory.","default_member_permissions":"32"},{"name":"bump","description":"Feature this server on Bixie Servers; this is not the DISBOARD reminder."},{"name":"profile","description":"View your public profile or another person's profile and statistics.","options":[{"type":6,"name":"user","description":"User to view.","required":false}]},{"name":"voice","description":"Connect Bixie to or disconnect it from your voice channel.","options":[{"type":1,"name":"join","description":"Connect Bixie to your current voice channel."},{"type":1,"name":"leave","description":"Disconnect Bixie from the server's voice channel."}]},{"name":"invite","description":"Generate an invite link with recommended or administrator permissions.","options":[{"type":3,"name":"permissions","description":"Choose the permissions included in the invite link.","required":false,"choices":[{"name":"Recommended","value":"basic"},{"name":"Administrator","value":"admin"}]}]},{"name":"leaderboard","description":"View the member leaderboard by experience and level."},{"name":"rank","description":"Consulta tu rango o el de otro miembro.","options":[{"type":6,"name":"user","description":"Miembro cuyo rango quieres consultar.","required":false}]},{"name":"ping","description":"Check Bixie's latency."},{"name":"placeholders","description":"View placeholders for custom messages and supported embeds."},{"name":"upload-file","description":"Save an attachment and get a public Discord link.","options":[{"type":11,"name":"file","description":"Image, GIF, video or document. Do not attach private files.","required":true}]},{"name":"security-config","description":"Configure Honeypot and custom anti-spab; view the overall status with /security.","default_member_permissions":"32","options":[{"type":1,"name":"configure","description":"Set the honeypot channel, action and anti-spam filter limits.","options":[{"type":7,"name":"honeypot_channel","description":"Honeypot channel that should not be used normally.","required":false,"channel_types":[0]},{"type":3,"name":"honeypot_action","description":"Action Bixie will take when activity is detected in that channel.","required":false,"choices":[{"name":"Ban immediately","value":"ban"},{"name":"Delete the message only","value":"delete"}]},{"type":4,"name":"history_days","description":"Days of messages to delete when banning (0–7).","required":false,"min_value":0,"max_value":7},{"type":5,"name":"anti_spam","description":"Enable or disable repeated-message detection.","required":false},{"type":4,"name":"max_messages","description":"Maximum messages allowed in a six-second window.","required":false,"min_value":3,"max_value":20},{"type":4,"name":"timeout_minutes","description":"Timeout duration applied by the anti-spam filter.","required":false,"min_value":1,"max_value":1440}]}]},{"name":"tag-role","description":"Configure the automatic role for members with a server tag.","default_member_permissions":"32","options":[{"type":1,"name":"set","description":"Set the role Bixie assigns when a server tag is detected.","options":[{"type":8,"name":"role","description":"Role to assign.","required":true}]},{"type":1,"name":"disable","description":"Disable automatic role assignment."}]},{"name":"rankup","description":"Activa, desactiva o consulta el sistema de niveles de este servidor.","default_member_permissions":"32","options":[{"type":1,"name":"enable","description":"Activa la obtención de XP, niveles y recompensas."},{"type":1,"name":"disable","description":"Pausa el sistema sin borrar niveles ni recompensas."},{"type":1,"name":"status","description":"Consulta el estado del sistema de niveles."}]},{"name":"interactionrole","description":"Link message reactions to roles members can obtain.","default_member_permissions":"268435456"},{"name":"giveaway","description":"Create a community giveaway with buttons and manage its end.","default_member_permissions":"32","options":[{"type":1,"name":"start","description":"Start a giveaway.","options":[{"type":7,"name":"channel","description":"Channel where the giveaway will be posted.","required":true,"channel_types":[0]},{"type":3,"name":"prize","description":"A clear description of the giveaway prize.","required":true},{"type":4,"name":"duration_minutes","description":"Giveaway duration in minutes (1–10,080).","required":true,"min_value":1,"max_value":10080},{"type":4,"name":"winners","description":"Number of winners, if specified (1–10).","required":false,"min_value":1,"max_value":10}]},{"type":1,"name":"end","description":"End an active giveaway using the published message ID.","options":[{"type":3,"name":"message_id","description":"Giveaway message ID.","required":true}]}]},{"name":"alliances","description":"Abre la configuración del sistema de alianzas.","default_member_permissions":"32"},{"name":"community","description":"Open community controls and test community events.","default_member_permissions":"32","options":[{"type":1,"name":"test","description":"Send a test of a community event.","options":[{"type":3,"name":"event","description":"Event to test.","required":true,"choices":[{"name":"Welcome","value":"welcome"},{"name":"Goodbye","value":"goodbye"},{"name":"Boost","value":"boost"},{"name":"Private welcome","value":"welcomeDm"},{"name":"Logs","value":"logs"}]}]}]},{"name":"security","description":"Open the security centre, CAPTCHA, AutoMod, Honeypot and moderation.","default_member_permissions":"32"},{"name":"experience","description":"Configure XP, levels, announcements, rewards and activity.","default_member_permissions":"32"},{"name":"server","description":"Manage server listing, visibility, bumps and server details.","default_member_permissions":"32"},{"name":"tools","description":"Open embeds, counters, auto-reactions and tools.","default_member_permissions":"32"},{"name":"economy","description":"Abre el panel de Economía para configurar el mercado del servidor.","default_member_permissions":"32"},{"name":"social","description":"Open your Social hub for profiles, connections and interactions."}];
     // Solo los comandos de acciones sociales se publican globalmente.
     // Todos los comandos administrativos, de comunidad y configuración quedan por servidor.
     const allCommands = [...commands, ...standaloneSettingSlashCommands, ...avatarSlashCommands, { name: "community-test", description: "Envía una vista previa de un evento de comunidad.", default_member_permissions: "32", options: [{ type: 3, name: "event", description: "Evento que quieres probar.", required: true, choices: [{name:"Bienvenida",value:"welcome"},{name:"Despedida",value:"goodbye"},{name:"Boost",value:"boost"},{name:"Bienvenida privada",value:"welcomeDm"},{name:"Registros",value:"logs"}] }] }, ticketsSlashCommand, ...birthdaySlashCommands, ...prefixSlashCommands, ...economySlashCommands, ...raceSlashCommands, ...serverToolSlashCommands, ...moderationSlashCommands, ...purgeSlashCommands, ...interactionSlashCommands, ...engagementSlashCommands, ...automationSlashCommands, ...multiServerSlashCommands, ...communityAutomationSlashCommands, ...socialSlashCommands, ...botProfileSlashCommands];
@@ -3699,7 +3699,7 @@ export async function registerDashboard(client) {
       "configure","set","market","prefix","counter","counting","autoreact","automessage-panel",
       "configurar","setgoodbye","setwelcome","setbye","setboost","recordatorio","imageurl","tagrole",
       "community-setup","serverstatus","community-test","role","alliances","apply","automation",
-      "economy-dashboard","security-config","tag-role","interactionrole","verification","automod","mod-panel",
+      "economy-dashboard","security-config","tag-role","interactionrole","automod","mod-panel",
       "setwelcome","setbye","setboost","welcome-settings","goodbye-settings","private-welcome-settings",
       "boost-settings","logs-settings","roles-settings","reaction-roles","activity-roles","tag-roles",
       "self-roles","security-settings","captcha-settings","honeypot-settings","automod-settings",
@@ -5087,30 +5087,96 @@ export async function completeWebVerification(client,guildId,userId,verifierId="
   return {alreadyVerified:false,guildName:guild.name,successMessage,grantedRoles};
 }
 
-export async function handleVerificationInteraction(interaction) {
-  if (interaction.isChatInputCommand() && interaction.commandName === "verification") {
+function buildVerificationManagementEmbed(guild, verifierId = "defa  if (interaction.isChatInputCommand() && interaction.commandName === "verification") {
     if (!interaction.guild || !isAdmin(interaction.member)) {
-      await interaction.reply({ content: "Necesitas el permiso Gestionar servidor para configurar la verificación.", ephemeral: true });
+      await interaction.reply({ content: "Necesitas el permiso Gestionar servidor para administrar CAPTCHA.", ephemeral: true });
       return true;
     }
+    const guild = interaction.guild;
     const action = interaction.options.getSubcommand();
+    const selectedVerifierId = String(interaction.options.getString("verifier_id") || "default");
+
+    if (action === "panel") {
+      await interaction.reply({
+        embeds: [buildVerificationManagementEmbed(guild, "default")],
+        components: buildVerificationManagementRows(guild.id, "default"),
+        ephemeral: true
+      });
+      return true;
+    }
+    if (action === "list") {
+      const profiles = getWebVerificationProfiles(guild.id);
+      const lines = profiles.map(profile =>
+        "• **" + profile.name + "** · " + (profile.enabled ? "Activo" : "Desactivado") +
+        " · " + (profile.channelId ? "<#" + profile.channelId + ">" : "Sin canal") +
+        " · ID: `" + profile.verifierId + "`"
+      );
+      await interaction.reply({ content: "**Verificadores CAPTCHA · " + profiles.length + "**\n" + lines.join("\n"), ephemeral: true });
+      return true;
+    }
+    if (action === "create") {
+      const name = interaction.options.getString("name", true);
+      const profile = await createWebVerificationProfile(guild.id, name);
+      await interaction.reply({
+        content: "Verificador **" + profile.name + "** creado y desactivado. ID: `" + profile.verifierId + "`. Configúralo con `/verification setup` usando ese ID, o selecciónalo en `/verification panel`.",
+        ephemeral: true
+      });
+      return true;
+    }
+    if (action === "duplicate") {
+      const sourceId = interaction.options.getString("verifier_id", true);
+      const profile = await duplicateWebVerificationProfile(guild.id, sourceId);
+      await interaction.reply({
+        content: "Se creó **" + profile.name + "** como copia independiente y desactivada. ID nuevo: `" + profile.verifierId + "`.",
+        ephemeral: true
+      });
+      return true;
+    }
+    if (action === "delete") {
+      const profileId = interaction.options.getString("verifier_id", true);
+      const profile = getWebVerificationSettings(guild.id, profileId);
+      if (profile.panelMessageId && profile.panelChannelId) {
+        const panelChannel = await guild.channels.fetch(profile.panelChannelId).catch(() => null);
+        const panelMessage = panelChannel?.isTextBased() ? await panelChannel.messages.fetch(profile.panelMessageId).catch(() => null) : null;
+        if (panelMessage) await panelMessage.delete().catch(() => {});
+      }
+      await deleteWebVerificationProfile(guild.id, profileId);
+      await interaction.reply({ content: "Verificador eliminado. El panel publicado también se retiró cuando seguía disponible.", ephemeral: true });
+      return true;
+    }
+    if (action === "publish") {
+      const result = await publishWebVerificationPanel(guild, selectedVerifierId);
+      await interaction.reply({
+        content: "Panel CAPTCHA " + (result.updated ? "actualizado" : "publicado") + " en <#" + result.channelId + ">.",
+        ephemeral: true
+      });
+      return true;
+    }
+    if (action === "publish-all") {
+      const result = await publishAllWebVerificationPanels(guild);
+      const lines = result.published.map(item => "• " + item.name + " → <#" + item.channelId + ">");
+      if (result.failed.length) lines.push(...result.failed.map(item => "• " + item.name + " → Error: " + item.error));
+      await interaction.reply({ content: "Paneles publicados: **" + result.published.length + "** · Fallidos: **" + result.failed.length + "**\n" + lines.join("\n"), ephemeral: true });
+      return true;
+    }
     if (action === "setup") {
-      const guild = interaction.guild;
       const channel = interaction.options.getChannel("channel", true);
       const role = interaction.options.getRole("role", true);
+      const current = getWebVerificationSettings(guild.id, selectedVerifierId);
+      if (selectedVerifierId !== "default" && !getWebVerificationProfiles(guild.id).some(profile => profile.verifierId === selectedVerifierId)) {
+        await interaction.reply({ content: "No existe ese verificador. Usa `/verification list` para consultar los IDs.", ephemeral: true });
+        return true;
+      }
       if (!channel.isTextBased() || !channel.guild || channel.guild.id !== guild.id) {
         await interaction.reply({ content: "Selecciona un canal de texto de este servidor.", ephemeral: true });
         return true;
       }
-
       const canManageRoles = interaction.memberPermissions?.has(PermissionFlagsBits.ManageRoles) ||
-        interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) ||
-        guild.ownerId === interaction.user.id;
+        interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) || guild.ownerId === interaction.user.id;
       if (!canManageRoles) {
         await interaction.reply({ content: "Para configurar los roles de verificación también necesitas Gestionar roles.", ephemeral: true });
         return true;
       }
-
       const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
       const actorMember = await guild.members.fetch(interaction.user.id).catch(() => null);
       const isOwner = guild.ownerId === interaction.user.id;
@@ -5119,8 +5185,6 @@ export async function handleVerificationInteraction(interaction) {
         await interaction.reply({ content: "Bixie necesita el permiso Gestionar roles para asignar los roles de verificación.", ephemeral: true });
         return true;
       }
-
-      const current = config.verification?.[guild.id] || {};
       const optionalRoleIds = ["temporary_role","final_role","remove_role"].map(name =>
         interaction.options.getRole(name)?.id || current[
           name === "temporary_role" ? "temporaryRoleId" :
@@ -5138,20 +5202,62 @@ export async function handleVerificationInteraction(interaction) {
         (!isOwner && !isAdministrator && (!actorMember || item.position >= actorMember.roles.highest.position))
       );
       if (invalidRole || optionalRoleIds.some(id => !guild.roles.cache.has(id))) {
-        await interaction.reply({ content: "Uno de los roles no existe o no se puede gestionar por integración o jerarquía. Comprueba los roles de Bixie y los tuyos.", ephemeral: true });
+        await interaction.reply({ content: "Uno de los roles no existe o no se puede gestionar por integración o jerarquía.", ephemeral: true });
         return true;
       }
-
-      if (!botMember.permissionsIn(channel).has([
-        PermissionFlagsBits.ViewChannel,
-        PermissionFlagsBits.SendMessages,
-        PermissionFlagsBits.EmbedLinks
-      ])) {
+      const permissions = channel.permissionsFor(botMember);
+      if (!permissions?.has([PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks])) {
         await interaction.reply({ content: "Bixie necesita Ver canal, Enviar mensajes e Insertar enlaces en el canal de verificación.", ephemeral: true });
         return true;
       }
-
       const style = interaction.options.getString("style") || current.challengeStyle || "code";
+      if (!["code","math","buttons","web_wait","web_sequence","web_turnstile"].includes(style)) {
+        await interaction.reply({ content: "Selecciona un método CAPTCHA válido.", ephemeral: true });
+        return true;
+      }
+      if (style === "web_turnstile" && (!process.env.TURNSTILE_SITE_KEY || !process.env.TURNSTILE_SECRET_KEY)) {
+        await interaction.reply({ content: "Cloudflare Turnstile no está configurado. Añade TURNSTILE_SITE_KEY y TURNSTILE_SECRET_KEY en Altare.", ephemeral: true });
+        return true;
+      }
+      const duration = interaction.options.getInteger("duration_minutes");
+      const patch = {
+        enabled: true,
+        channelId: channel.id,
+        roleId: role.id,
+        rewardRoles: [{ roleId: role.id, durationMinutes: 0, replacementRoleId: "" }],
+        temporaryRoleId: optionalRoleIds[0],
+        finalRoleId: optionalRoleIds[1],
+        removeOnVerifyRoleIds: optionalRoleIds[2] ? [optionalRoleIds[2]] : [],
+        temporaryMinutes: duration || Number(current.temporaryMinutes) || 60,
+        challengeStyle: style
+      };
+      await updateWebVerificationSettings(guild.id, patch, selectedVerifierId);
+      const result = await publishWebVerificationPanel(guild, selectedVerifierId);
+      await interaction.reply({
+        content: "CAPTCHA **" + current.name + "** configurado y " + (result.updated ? "actualizado" : "publicado") + " en <#" + result.channelId + ">. Los demás verificadores se conservaron.",
+        ephemeral: true
+      });
+      return true;
+    }
+    if (action === "disable") {
+      await updateWebVerificationSettings(guild.id, { enabled: false }, selectedVerifierId);
+      await interaction.reply({ content: "El verificador **" + getWebVerificationSettings(guild.id, selectedVerifierId).name + "** quedó desactivado. Su configuración se conservó.", ephemeral: true });
+      return true;
+    }
+    const settings = getWebVerificationSettings(guild.id, selectedVerifierId);
+    await interaction.reply({
+      content: settings?.enabled
+        ? "✅ **" + settings.name + " · Activada**\nCanal: " + (settings.channelId ? "<#" + settings.channelId + ">" : "No configurado") +
+          "\nRoles de recompensa: " + (settings.rewardRoles?.map(item => "<@&" + item.roleId + ">").join(", ") || (settings.roleId ? "<@&" + settings.roleId + ">" : "No configurados")) +
+          "\nMétodo: " + ({code:"Código privado",math:"Operación matemática",buttons:"Desafío con botones",web_wait:"Verificación web por espera",web_sequence:"Verificación web por secuencia",web_turnstile:"Web · Cloudflare Turnstile"}[settings.challengeStyle] || "Código privado") +
+          "\nCaducidad: " + settings.expiresSeconds + " segundos · Intentos: " + settings.maxAttempts
+        : "**" + settings.name + "** está desactivado o no configurado.",
+      ephemeral: true
+    });
+    return true;
+  }
+
+allengeStyle || "code";
       const settings = {
         ...current,
         enabled: true,
@@ -5319,6 +5425,61 @@ export async function handleVerificationInteraction(interaction) {
     }
   }
 
+  if (interaction.isStringSelectMenu() && interaction.customId === "molly_verification_manage_select") {
+    if (!interaction.guild || !isAdmin(interaction.member)) {
+      await interaction.reply({ content: "Necesitas Gestionar servidor para administrar CAPTCHA.", ephemeral: true });
+      return true;
+    }
+    const verifierId = String(interaction.values?.[0] || "default");
+    const profiles = getWebVerificationProfiles(interaction.guild.id);
+    if (!profiles.some(profile => profile.verifierId === verifierId)) {
+      await interaction.reply({ content: "Ese verificador ya no existe. Abre de nuevo /verification panel.", ephemeral: true });
+      return true;
+    }
+    await interaction.update({
+      embeds: [buildVerificationManagementEmbed(interaction.guild, verifierId)],
+      components: buildVerificationManagementRows(interaction.guild.id, verifierId)
+    });
+    return true;
+  }
+  if (interaction.isButton() && interaction.customId.startsWith("molly_verification_manage:")) {
+    if (!interaction.guild || !isAdmin(interaction.member)) {
+      await interaction.reply({ content: "Necesitas Gestionar servidor para administrar CAPTCHA.", ephemeral: true });
+      return true;
+    }
+    const [, action, verifierId] = interaction.customId.split(":");
+    const profiles = getWebVerificationProfiles(interaction.guild.id);
+    if (action !== "publish-all" && !profiles.some(profile => profile.verifierId === verifierId)) {
+      await interaction.reply({ content: "Ese verificador ya no existe. Abre de nuevo /verification panel.", ephemeral: true });
+      return true;
+    }
+    await interaction.deferUpdate();
+    let notice = "";
+    let selectedId = verifierId || "default";
+    try {
+      if (action === "publish") {
+        const result = await publishWebVerificationPanel(interaction.guild, verifierId);
+        notice = "Panel " + (result.updated ? "actualizado" : "publicado") + " en <#" + result.channelId + ">.";
+      } else if (action === "disable") {
+        await updateWebVerificationSettings(interaction.guild.id, { enabled: false }, verifierId);
+        notice = "Verificador desactivado. Su configuración se conservó.";
+      } else if (action === "publish-all") {
+        const result = await publishAllWebVerificationPanels(interaction.guild);
+        notice = "Paneles publicados: **" + result.published.length + "** · Fallidos: **" + result.failed.length + "**.";
+        if (result.failed.length) notice += "\n" + result.failed.map(item => "• " + item.name + ": " + item.error).join("\n");
+        selectedId = "default";
+      } else {
+        return true;
+      }
+    } catch (error) {
+      notice = "No se pudo completar la acción: " + String(error?.message || error).slice(0, 1000);
+    }
+    await interaction.editReply({
+      embeds: [buildVerificationManagementEmbed(interaction.guild, selectedId, notice)],
+      components: buildVerificationManagementRows(interaction.guild.id, selectedId)
+    });
+    return true;
+  }
   if(!interaction.isButton())return false;
   const startMatch=/^molly_verify_start(?::([a-f0-9]{16}))?$/.exec(interaction.customId);
   if(!startMatch)return false;
