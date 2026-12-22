@@ -178,6 +178,21 @@ function partitionDocument(document, userRecords, serverRecords) {
     });
   }
 
+  // Portal sessions are sensitive: archive encrypted and attach each session
+  // to its account file, which will also be encrypted as a whole.
+  if (key === "molly-web-sessions.json") {
+    for (const [sessionHash, session] of Object.entries(value)) {
+      const userId = session?.user?.id || session?.userId || session?.discordUserId;
+      if (!isSnowflake(userId)) continue;
+      addRecord(userRecords, userId, {
+        documentKey: key,
+        path: "sessions." + sessionHash,
+        value: session,
+        sensitive: true
+      });
+    }
+  }
+
   // Portal preferences are stored as one database document per Discord user.
   const preferenceMatch = key.match(/^molly-web-preferences-(\d{17,20})$/);
   if (preferenceMatch) {
@@ -426,14 +441,15 @@ async function main() {
 
     const userReport = [];
     for (const [userId, records] of [...userRecords.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+      const sensitive = records.some(record => record.sensitive === true);
       const result = await writeBxf(
         userDir,
         "user-" + userId,
         { format: "BXF", formatVersion: 2, recordType: "user", userId, records },
-        { maxBytes, recordId: "user:" + userId }
+        { maxBytes, sensitive, recordId: "user:" + userId }
       );
       outputFiles.push(...result.files);
-      userReport.push({ id: userId, records: records.length, parts: result.parts });
+      userReport.push({ id: userId, records: records.length, parts: result.parts, encrypted: sensitive });
     }
 
     const serverReport = [];
@@ -475,7 +491,8 @@ async function main() {
         userRecords: userReport.reduce((sum, item) => sum + item.records, 0),
         serverRecords: serverReport.reduce((sum, item) => sum + item.records, 0),
         outputParts: outputFiles.length,
-        encryptedSourceDocuments: documentReports.filter(item => item.sensitive).length
+        encryptedSourceDocuments: documentReports.filter(item => item.sensitive).length,
+        encryptedUserFiles: userReport.filter(item => item.encrypted).length
       },
       documents: documentReports,
       users: userReport,
@@ -518,6 +535,7 @@ async function main() {
         "Server records: " + summary.serverRecords,
         "Output parts: " + summary.outputParts,
         "Encrypted sessions document: " + summary.encryptedSessionsDocument,
+        "Encrypted user files: " + summary.encryptedUserFiles,
         "Maximum part bytes: " + summary.maxPartBytes,
         "Manifest: global-storage/manifest.txt"
       ].join("\n") + "\n",
