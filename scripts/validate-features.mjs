@@ -147,6 +147,10 @@ assert.ok(community.includes('molly_dash_captcha_message_field:') && community.i
 assert.ok(community.includes("verification_rewards") && community.includes("verification_join") && community.includes("verification_required"), "The Discord CAPTCHA editor must support selectable multiple-role assignments.");
 assert.ok(community.includes("molly_dash_honeypot_field") && community.includes("molly_dash_honeypot_default") && community.includes("DEFAULT_HONEYPOT_BANNER_URL"), "Honeypot must provide a field editor and restore its default banner template.");
 assert.ok(community.includes("molly_dash_alliance_edit_field") && community.includes("molly_dash_alliance_default") && community.includes("allianceEmbedEditorRows"), "Alliance embeds must be editable one field at a time with a default-template restore.");
+assert.ok(tickets.includes("molly_ticket_dash_embed_field:") && tickets.includes("molly_ticket_dash_embed_default:") && tickets.includes("ticketCustomEmbedEditorRows"), "Ticket embeds must use a one-field editor and support restoring the default template.");
+assert.ok(dashboard.includes('id="honeypot-use-default"') && dashboard.includes("HONEYPOT_DEFAULT_BANNER_URL") && dashboard.includes('id="honeypot-refresh"'), "The Honeypot web editor must restore its template banner and create or update its single embed.");
+assert.ok(!dashboard.includes("Administración rápida de verificadores"), "CAPTCHA profile management must stay inside the existing Security → Verification panel.");
+
 assert.ok(portal.includes("formatVerificationMessage") && portal.includes('app.put("/api/dashboard/:guildId/verification"'), "The web API must save and use CAPTCHA text templates.");
 assert.ok(portal.includes('app.post("/api/dashboard/:guildId/embeds/publish"') && portal.includes("saved: false") && portal.includes("editable: false"), "The web API must publish current drafts without storing a template or editable message record.");
 assert.ok(dashboard.includes('id="send-embed"') && dashboard.includes("Publicar sin guardar") && dashboard.includes('/embeds/publish'), "The web dashboard must publish the current draft without requiring a saved template.");
