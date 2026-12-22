@@ -1197,14 +1197,16 @@ function honeypotPayload(){
 async function saveHoneypot(){
  try{
   await api("/api/dashboard/"+selected+"/honeypot",{method:"PUT",body:JSON.stringify(honeypotPayload())});
-  msg("honeypot-message","Configuración guardada. Pulsa «Actualizar aviso en Discord» cuando quieras publicar los cambios.");
- }catch(e){msg("honeypot-message",e.message||friendly,true);}
+  msg("honeypot-message","Configuración guardada. Pulsa «Crear / actualizar embed» cuando quieras publicar los cambios.");
+  return true;
+ }catch(e){msg("honeypot-message",e.message||friendly,true);return false;}
 }
 async function refreshHoneypot(){
  try{
   await api("/api/dashboard/"+selected+"/honeypot/refresh",{method:"POST",body:"{}"});
   msg("honeypot-message","Embed de Honeypot creado o actualizado en Discord. Se reutilizó el aviso existente cuando estaba disponible.");
- }catch(e){msg("honeypot-message",e.message||friendly,true);}
+  return true;
+ }catch(e){msg("honeypot-message",e.message||friendly,true);return false;}
 }
 const HONEYPOT_DEFAULT_BANNER_URL="https://cdn.discordapp.com/attachments/1567006532531658794/1585057676994412644/Gatita_sonando_con_miel.png?ex=6b2c477f&is=6b2af5ff&hm=d679ac4411cd6bebf6e9652d5cf7aef75b362a59a23a665c40d0b4ac2828438b";
 async function useDefaultHoneypotTemplate(){
@@ -1220,7 +1222,7 @@ async function useDefaultHoneypotTemplate(){
  $("honeypot-embed-footer").value="";
  const bannerPreview=$("honeypot-banner-preview");if(bannerPreview)bannerPreview.src=HONEYPOT_DEFAULT_BANNER_URL;
  updateHoneypotEditor();
- try{await saveHoneypot();await refreshHoneypot();msg("honeypot-message","Plantilla predeterminada restaurada y embed actualizado con el banner original.");}
+ try{const saved=await saveHoneypot();if(!saved)return;const updated=await refreshHoneypot();if(!updated)return;msg("honeypot-message","Plantilla predeterminada restaurada y embed actualizado con el banner original.");}
  catch(e){msg("honeypot-message",e.message||friendly,true);}
 }
 $("honeypot-use-default")?.addEventListener("click",useDefaultHoneypotTemplate);
