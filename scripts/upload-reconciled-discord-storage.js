@@ -264,9 +264,14 @@ async function ensureChannel(guild, botUser, ownerId, key) {
       throw new Error("Bixie necesita el permiso Administrar canales para crear #" + config.name + ".");
     }
     const overwrites = [
-      { id: guild.roles.everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
+      {
+        id: guild.roles.everyone.id,
+        type: 0,
+        deny: [PermissionFlagsBits.ViewChannel]
+      },
       {
         id: botUser.id,
+        type: 1,
         allow: [
           PermissionFlagsBits.ViewChannel,
           PermissionFlagsBits.ReadMessageHistory,
@@ -276,6 +281,7 @@ async function ensureChannel(guild, botUser, ownerId, key) {
       },
       {
         id: ownerId,
+        type: 1,
         allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory]
       }
     ];
@@ -285,6 +291,7 @@ async function ensureChannel(guild, botUser, ownerId, key) {
       if (/^\d{17,20}$/.test(id) && id !== ownerId && id !== botUser.id) {
         overwrites.push({
           id,
+          type: 1,
           allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory]
         });
       }
