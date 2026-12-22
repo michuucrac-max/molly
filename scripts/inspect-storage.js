@@ -48,6 +48,19 @@ function collectionCountsFor(value) {
   return counts;
 }
 
+function normalizePostgresConnectionString(value) {
+  try {
+    const url = new URL(value);
+    const sslMode = String(url.searchParams.get("sslmode") || "").toLowerCase();
+    if (["prefer", "require", "verify-ca"].includes(sslMode)) {
+      url.searchParams.set("sslmode", "verify-full");
+    }
+    return url.toString();
+  } catch {
+    return value;
+  }
+}
+
 function compareVersionStrings(left, right) {
   const a = left.split(".").map(part => Number(part) || 0);
   const b = right.split(".").map(part => Number(part) || 0);
@@ -116,7 +129,7 @@ async function scanJsonFiles(directory, relativePrefix = "", recursive = false) 
 }
 
 const pool = new Pool({
-  connectionString,
+  connectionString: normalizePostgresConnectionString(connectionString),
   max: 1,
   connectionTimeoutMillis: 15000,
   idleTimeoutMillis: 10000
