@@ -4213,29 +4213,43 @@ export async function handleGuildMemberUpdate(oldMember, newMember) {
     await sendConfiguredLog(newMember.guild, "↘️ " + newMember.user.tag + " dejó de impulsar el servidor.");
   }
 }
-async function processRoleTransitions(client, guildId) {
-  const guildState = getGuildState(guildId);
-  const transitions = guildState.roleTransitions || {};
-  for (const [userId, task] of Object.entries(transitions)) {
-    if (Date.now() < Number(task.dueAt)) continue;
-    try {
-      const guild = await client.guilds.fetch(guildId);
-      const memberId=String(task.memberId||userId);
-      const member = await guild.members.fetch(memberId);
-      if (task.requiresVerification && task.verificationRoleId && !member.roles.cache.has(task.verificationRoleId)) continue;
-      if (task.removeRoleId && member.roles.cache.has(task.removeRoleId)) await member.roles.remove(task.removeRoleId, task.reason||"Terminó el rol temporal");
+async function processRoleTransitions(client,guildId){
+  const guildState=getGuildState(guildId);
+  const transitions=guildState.roleTransitions||{};
+  for(const [transitionKey,task] of Object.entries(transitions)){
+    if(Date.now()<Number(task.dueAt))continue;
+    try{
+      const guild=await client.guilds.fetch(guildId);
+      const memberId=String(task.memberId||transitionKey);
+      const member=await guild.members.fetch(memberId);
+      const botMember=guild.members.me||await guild.members.fetchMe().catch(()=>null);
       const replacementRoleId=task.addRoleId||task.replacementRoleId||null;
-      if(replacementRoleId&&!member.roles.cache.has(replacementRoleId)){
-        const replacement=await guild.roles.fetch(replacementRoleId).catch(()=>null);
-        const botMember=guild.members.me||await guild.members.fetchMe().catch(()=>null);
-        if(replacement&&!replacement.managed&&replacement.id!==guild.id&&botMember&&replacement.position<botMember.roles.highest.position&&botMember.permissions.has(PermissionFlagsBits.ManageRoles)){
+      let replacement=null;
+      if(replacementRoleId){
+        replacement=await guild.roles.fetch(String(replacementRoleId)).catch(()=>null);
+        if(!replacement||replacement.managed||replacement.id===guild.id||!botMember||
+          !botMember.permissions.has(PermissionFlagsBits.ManageRoles)||
+          replacement.position>=botMember.roles.highest.position){
+          throw new Error("El rol de reemplazo no existe o Bixie ya no puede administrarlo. Se conservará la transición para reintentar.");
+        }
+        if(!member.roles.cache.has(replacement.id)){
           await member.roles.add(replacement,"Rol de reemplazo tras vencer una recompensa temporal");
         }
       }
-      delete transitions[userId];
+      if(task.removeRoleId&&member.roles.cache.has(String(task.removeRoleId))){
+        await member.roles.remove(String(task.removeRoleId),task.reason||"Terminó el rol temporal");
+      }
+      delete transitions[transitionKey];
       saveState();
-    } catch (error) {
-      console.error("[BIXIE] No pude completar el cambio de rol temporal; se reintentará:", error.message);
+    }catch(error){
+      const code=String(error?.code||"");
+      if(["10007","10013"].includes(code)||Number(error?.status)===404){
+        delete transitions[transitionKey];
+        saveState();
+        console.info("[BIXIE][VERIFICATION][ROLE-EXPIRY] Se retiró una transición de un miembro que ya no está disponible:",{guildId,memberId:String(task.memberId||transitionKey)});
+        continue;
+      }
+      console.error("[BIXIE] No pude completar el cambio de rol temporal; se reintentará:",error.message);
     }
   }
 }
@@ -4662,38 +4676,86 @@ async function applyVerificationRoleRewards(guild,member,settings,verifierId="de
     ? settings.rewardRoles
     : (settings.roleId?[{roleId:settings.roleId,durationMinutes:0,replacementRoleId:""}]:[]);
   if(!rewards.length)throw new Error("Este verificador todavía no tiene roles de recompensa.");
-  const guildState=getGuildState(guild.id);
-  guildState.roleTransitions||={};
-  const granted=[];
+
+  const prepared=[];
   for(const reward of rewards){
     const roleId=String(reward.roleId||"");
     const role=await guild.roles.fetch(roleId).catch(()=>null);
     if(!role||role.managed||role.id===guild.id||role.position>=botMember.roles.highest.position)throw new Error("Bixie no puede administrar uno de los roles configurados. Revisa su jerarquía.");
-    const alreadyHadRole=member.roles.cache.has(role.id);
-    if(!alreadyHadRole)await member.roles.add(role,reason);
     const durationMinutes=Math.max(0,Math.min(43200,Number(reward.durationMinutes)||0));
-    if(durationMinutes>0&&!alreadyHadRole){
-      const assignmentKey="verification:"+member.id+":"+String(verifierId||"default")+":"+role.id;
-      guildState.roleTransitions[assignmentKey]={
-        memberId:member.id,
-        dueAt:Date.now()+durationMinutes*60_000,
-        removeRoleId:role.id,
-        replacementRoleId:reward.replacementRoleId||null,
-        reason:"Terminó el período del rol temporal entregado por CAPTCHA",
-        source:"verification",
-        verifierId:String(verifierId||"default")
-      };
+    const replacementRoleId=String(reward.replacementRoleId||"");
+    let replacement=null;
+    if(replacementRoleId){
+      replacement=await guild.roles.fetch(replacementRoleId).catch(()=>null);
+      if(!replacement||replacement.managed||replacement.id===guild.id||replacement.id===role.id||replacement.position>=botMember.roles.highest.position){
+        throw new Error("Bixie no puede administrar uno de los roles de reemplazo configurados.");
+      }
     }
-    granted.push({roleId:role.id,name:role.name,durationMinutes,alreadyHadRole});
+    prepared.push({role,durationMinutes,replacementRoleId:replacement?.id||null});
   }
-  if(settings.removeOnVerifyRoleId&&member.roles.cache.has(settings.removeOnVerifyRoleId)&&!granted.some(item=>item.roleId===settings.removeOnVerifyRoleId)){
-    await member.roles.remove(settings.removeOnVerifyRoleId,"Rol retirado al completar el CAPTCHA");
+
+  const removeRole=settings.removeOnVerifyRoleId
+    ? await guild.roles.fetch(settings.removeOnVerifyRoleId).catch(()=>null)
+    : null;
+  if(settings.removeOnVerifyRoleId&&(!removeRole||removeRole.managed||removeRole.id===guild.id||removeRole.position>=botMember.roles.highest.position)){
+    throw new Error("Bixie no puede retirar el rol configurado para quitar al verificar.");
   }
-  if(!settings.temporaryRoleId&&settings.finalRoleId&&!granted.some(item=>item.roleId===settings.finalRoleId)&&!member.roles.cache.has(settings.finalRoleId)){
-    const finalRole=await guild.roles.fetch(settings.finalRoleId).catch(()=>null);
-    if(finalRole&&!finalRole.managed&&finalRole.id!==guild.id&&finalRole.position<botMember.roles.highest.position){
+  let finalRole=null;
+  if(!settings.temporaryRoleId&&settings.finalRoleId){
+    finalRole=await guild.roles.fetch(settings.finalRoleId).catch(()=>null);
+    if(finalRole&&(finalRole.managed||finalRole.id===guild.id||finalRole.position>=botMember.roles.highest.position))throw new Error("Bixie no puede administrar el rol final configurado.");
+  }
+
+  const guildState=getGuildState(guild.id);
+  guildState.roleTransitions||={};
+  const granted=[];
+  const addedByThisAttempt=[];
+  const transitionSnapshot=structuredClone(guildState.roleTransitions);
+  try{
+    for(const reward of prepared){
+      const role=reward.role;
+      const alreadyHadRole=member.roles.cache.has(role.id);
+      if(!alreadyHadRole){
+        await member.roles.add(role,reason);
+        addedByThisAttempt.push(role.id);
+      }
+      if(reward.durationMinutes>0){
+        const existingAssignment=Object.entries(guildState.roleTransitions).find(([,task])=>
+          String(task.memberId||"")===String(member.id)&&String(task.removeRoleId||"")===String(role.id)
+        );
+        // Never schedule removal for a role the member already had independently.
+        // If Bixie had already scheduled this same role, extend the existing expiry.
+        if(!alreadyHadRole||existingAssignment){
+          const assignmentKey=existingAssignment?.[0]||"verification:"+member.id+":"+String(verifierId||"default")+":"+role.id;
+          const previousDueAt=Number(existingAssignment?.[1]?.dueAt)||0;
+          guildState.roleTransitions[assignmentKey]={
+            memberId:member.id,
+            dueAt:Math.max(previousDueAt,Date.now()+reward.durationMinutes*60_000),
+            removeRoleId:role.id,
+            replacementRoleId:reward.replacementRoleId||existingAssignment?.[1]?.replacementRoleId||null,
+            reason:"Terminó el período del rol temporal entregado por CAPTCHA",
+            source:"verification",
+            verifierId:String(verifierId||"default")
+          };
+        }
+      }
+      granted.push({roleId:role.id,name:role.name,durationMinutes:reward.durationMinutes,alreadyHadRole});
+    }
+    if(removeRole&&!granted.some(item=>item.roleId===removeRole.id)&&member.roles.cache.has(removeRole.id)){
+      await member.roles.remove(removeRole,"Rol retirado al completar el CAPTCHA");
+    }
+    if(finalRole&&!granted.some(item=>item.roleId===finalRole.id)&&!member.roles.cache.has(finalRole.id)){
       await member.roles.add(finalRole,"Rol posterior a la verificación CAPTCHA");
+      granted.push({roleId:finalRole.id,name:finalRole.name,durationMinutes:0,alreadyHadRole:false,kind:"final"});
     }
+  }catch(error){
+    // Restore timers and remove roles newly added by this failed attempt.
+    guildState.roleTransitions=transitionSnapshot;
+    for(const roleId of addedByThisAttempt){
+      await member.roles.remove(roleId,"Reversión de una recompensa CAPTCHA incompleta").catch(()=>{});
+    }
+    saveState();
+    throw error;
   }
   guildState.verificationCompletions||={};
   guildState.verificationCompletions[member.id]||={};
@@ -4701,7 +4763,6 @@ async function applyVerificationRoleRewards(guild,member,settings,verifierId="de
   saveState();
   return granted;
 }
-
 async function handleVerificationMessage(message) {
   const challengeKey=message.guild.id+":"+message.author.id;
   const challenge=verificationChallenges.get(challengeKey);
