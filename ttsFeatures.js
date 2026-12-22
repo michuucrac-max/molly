@@ -112,6 +112,13 @@ function cleanText(content) {
     .trim();
 }
 
+export function formatTtsSpeakerText(displayName, content) {
+  const speaker = cleanText(displayName).slice(0, 80);
+  const message = cleanText(content);
+  if (!message) return "";
+  return speaker ? speaker + " dice: " + message : message;
+}
+
 // Edge TTS funciona de forma más fiable con fragmentos moderados. Cada parte
 // se sintetiza y reproduce en secuencia, así el mensaje completo nunca se corta.
 export function splitTtsText(value, maxLength = 1200) {
@@ -567,7 +574,7 @@ export async function handleTtsMessage(message, prefix = "b;") {
   void enqueueSpeech(message.client, message.guild.id, {
     userId: message.author.id,
     voiceChannelId,
-    text,
+    text: formatTtsSpeakerText(member?.displayName || message.author.globalName || message.author.username, text),
     messageId: message.id,
     onFailure: error => notifyTtsFailure(message, error),
     prefs: { ...prefs }
