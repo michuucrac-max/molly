@@ -3232,17 +3232,35 @@ function allianceDashboardRows(guildId){
   ];
 }
 
+function captchaVerifierSelectRow(guildId, verifierId, target) {
+  const profiles = getWebVerificationProfiles(guildId).slice(0, 25);
+  return new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
+    .setCustomId("molly_dash_captcha_verifier:" + target)
+    .setPlaceholder("Verificador CAPTCHA activo en este panel")
+    .addOptions(profiles.map(profile => ({
+      label: String(profile.name || "Verificador").slice(0, 100),
+      description: ((profile.enabled ? "Activo" : "Desactivado") + " · " + (profile.channelId ? "Canal configurado" : "Sin canal")).slice(0, 100),
+      value: profile.verifierId,
+      default: profile.verifierId === verifierId
+    }))));
+}
+
 function dashboardRowsBase(guildId = null, category = "general", target = "welcome") {
   let securityGroup = null;
+  let selectedCaptchaVerifierId = "default";
   if (category === "security") {
-    const grouped = String(target).match(/^(captcha|honeypot|automod):(.+)$/);
-    if (grouped) { securityGroup = grouped[1]; target = grouped[2]; }
+    const grouped = String(target).match(/^(captcha|honeypot|automod):(?:(default|[a-f0-9]{16}):)?(.+)$/);
+    if (grouped) {
+      securityGroup = grouped[1];
+      if (securityGroup === "captcha") selectedCaptchaVerifierId = grouped[2] || "default";
+      target = grouped[3];
+    }
     else if (target === "captcha_dashboard") securityGroup = "captcha";
     else if (target === "honeypot_dashboard") securityGroup = "honeypot";
     else if (target === "automod_dashboard") securityGroup = "automod";
     else {
       const groupsByTarget = {
-        captcha_settings:"captcha",verification_channel:"captcha",verification_role:"captcha",verification_roles:"captcha",
+        captcha_settings:"captcha",captcha_messages:"captcha",verification_channel:"captcha",verification_role:"captcha",verification_roles:"captcha",
         verification_temp_role:"captcha",verification_final_role:"captcha",verification_remove_role:"captcha",verification_duration:"captcha",
         trap:"honeypot",trap_action:"honeypot",trap_days:"honeypot",trap_notice:"honeypot",
         automod_logs:"automod",security_center:"automod"
@@ -3398,46 +3416,56 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       new StringSelectMenuBuilder().setCustomId("molly_dash_channel_target").setPlaceholder("Qué quieres configurar").addOptions(targets)
     );
     const securitySubtargets = {
-      captcha: [{label:"Método, vigencia e intentos",value:"captcha_settings",description:"Elige el desafío, cuánto dura y cuántos intentos permite"},{label:"Canal de verificación",value:"verification_channel",description:"Selecciona el canal donde se publicará el panel CAPTCHA"},{label:"Roles de verificación",value:"verification_roles",description:"Configura el rol verificado, temporal, final y el que se retira al verificar"},{label:"Duración del rol temporal",value:"verification_duration",description:"Define cuánto tiempo se conserva el rol temporal tras verificar"}],
+      captcha: [{label:"Método, vigencia e intentos",value:"captcha_settings",description:"Elige el desafío, cuánto dura y cuántos intentos permite"},{label:"Canal de verificación",value:"verification_channel",description:"Selecciona el canal donde se publicará el panel CAPTCHA"},{label:"Roles de verificación",value:"verification_roles",description:"Selecciona uno o varios roles del servidor para cada función"},{label:"Duración del rol temporal",value:"verification_duration",description:"Define cuánto tiempo se conserva el rol temporal tras verificar"},{label:"Embed y mensajes",value:"captcha_messages",description:"Personaliza cada campo del embed y las respuestas del CAPTCHA"}],
       honeypot: [{label:"Canal trampa",value:"trap",description:"Selecciona el canal que Bixie vigilará"},{label:"Canal donde publicar el aviso",value:"trap_notice",description:"Elige dónde mostrar las reglas del canal trampa"},{label:"Acción del Honeypot",value:"trap_action",description:"Decide si elimina el mensaje o aplica el baneo configurado"},{label:"Historial eliminado al banear",value:"trap_days",description:"Ajusta cuánto historial se elimina con el baneo"}],
       automod: [{label:"Canal de registros de AutoMod",value:"automod_logs",description:"Elige dónde se registran las acciones automáticas"},{label:"Acciones administrativas y seguridad",value:"security_center",description:"Abre el panel de protección y moderación"}]
     };
     const isSecurityLanding = ["captcha_dashboard","honeypot_dashboard","automod_dashboard"].includes(target);
     const securitySubtargetRow = category === "security" && securityGroup && !isSecurityLanding
       ? new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
-          .setCustomId("molly_dash_security_subtarget:" + securityGroup)
+          .setCustomId("molly_dash_security_subtarget:" + securityGroup + (securityGroup === "captcha" ? ":" + selectedCaptchaVerifierId : ""))
           .setPlaceholder("Selecciona qué parte quieres configurar")
           .addOptions(securitySubtargets[securityGroup] || []))
       : null;
+    const captchaProfileRow = category === "security" && securityGroup === "captcha"
+      ? captchaVerifierSelectRow(guildId, selectedCaptchaVerifierId, target)
+      : null;
+    const captchaTopRows = captchaProfileRow ? [captchaProfileRow] : [];
     if(category==="security"&&securityGroup==="captcha"&&(target==="verification_roles"||String(target).startsWith("verification_roles:"))){
       const selectedRoleType=String(target).split(":")[1]||"";
       const roleTypes=[
-        {label:"Rol de verificado",value:"verification",description:"Se entrega cuando una persona completa el CAPTCHA"},
-        {label:"Rol temporal",value:"verification_temp",description:"Se asigna al entrar mientras espera completar la verificación"},
-        {label:"Rol final",value:"verification_final",description:"Se entrega al completar la transición de verificación"},
-        {label:"Rol que se retira",value:"verification_remove",description:"Se quita cuando la persona completa el CAPTCHA"}
+        {label:"Rol de verificado",value:"verification",description:"Se entrega al completar el CAPTCHA"},
+        {label:"Roles temporales al entrar",value:"verification_temp",description:"Uno o varios roles provisionales mientras espera"},
+        {label:"Rol final",value:"verification_final",description:"Se entrega al completar la transición"},
+        {label:"Roles que se retiran",value:"verification_remove",description:"Uno o varios roles se retiran al verificar"},
+        {label:"Roles automáticos al entrar",value:"verification_join",description:"Roles asignados al ingresar, independientes del CAPTCHA"},
+        {label:"Roles necesarios para acceder",value:"verification_required",description:"Se requieren todos los roles seleccionados"},
+        {label:"Roles de recompensa",value:"verification_rewards",description:"Selecciona uno o varios roles que se entregan al verificar"}
       ];
       const roleTypeRow=new ActionRowBuilder().addComponents(
-        new StringSelectMenuBuilder().setCustomId("molly_dash_verification_role_kind")
+        new StringSelectMenuBuilder().setCustomId("molly_dash_verification_role_kind:" + selectedCaptchaVerifierId)
           .setPlaceholder("Selecciona qué asignación quieres configurar")
-          .addOptions(roleTypes)
+          .addOptions(roleTypes.map(item => ({...item,default:item.value===selectedRoleType})))
       );
-      const rows=[...categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),roleTypeRow];
+      const rows=[...categorySelect,...captchaTopRows,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),roleTypeRow];
       if(selectedRoleType){
         const placeholders={
-          verification:"Selecciona el rol de verificado",
-          verification_temp:"Selecciona el rol temporal",
+          verification:"Selecciona el rol principal de verificado",
+          verification_temp:"Selecciona un rol temporal",
           verification_final:"Selecciona el rol final",
-          verification_remove:"Selecciona el rol que se retirará"
+          verification_remove:"Selecciona los roles que se retirarán",
+          verification_join:"Selecciona los roles automáticos al entrar",
+          verification_required:"Selecciona los roles requeridos",
+          verification_rewards:"Selecciona todos los roles de recompensa"
         };
+        const multi=["verification_remove","verification_join","verification_required","verification_rewards"].includes(selectedRoleType);
+        const maxValues=selectedRoleType==="verification_join"?5:10;
         const roleRow=new ActionRowBuilder().addComponents(
-          new RoleSelectMenuBuilder().setCustomId("molly_dash_role:"+selectedRoleType)
+          new RoleSelectMenuBuilder().setCustomId("molly_dash_role:"+selectedRoleType+":"+selectedCaptchaVerifierId)
+            .setPlaceholder(placeholders[selectedRoleType]||"Selecciona roles")
+            .setMinValues(0).setMaxValues(multi?maxValues:1)
         );
-        const clearRow=new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId("molly_dash_role_clear:"+selectedRoleType)
-            .setStyle(ButtonStyle.Secondary)
-        );
-        rows.push(roleRow,clearRow);
+        rows.push(roleRow);
       }
       return rows;
     }
@@ -3463,12 +3491,18 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
     if (category === "security" && ["captcha_dashboard","honeypot_dashboard","automod_dashboard"].includes(target)) {
       const group = target.replace("_dashboard","");
       const row = new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
-        .setCustomId("molly_dash_security_subtarget:" + group)
+        .setCustomId("molly_dash_security_subtarget:" + group + (group === "captcha" ? ":" + selectedCaptchaVerifierId : ""))
         .setPlaceholder("Selecciona qué parte quieres configurar")
         .addOptions(securitySubtargets[group] || []));
       if (group === "honeypot") {
         const createRow = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dashboard_open_honeypot_embed").setLabel("Crear / actualizar embed").setStyle(ButtonStyle.Primary));
         return [...categorySelect, row, createRow];
+      }
+      if (group === "captcha") {
+        const publishRow = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId("molly_dash_publish_verification_all").setLabel("Publicar / actualizar todos los verificadores activos").setStyle(ButtonStyle.Success)
+        );
+        return [...categorySelect,...captchaTopRows,row,publishRow];
       }
       return [...categorySelect, row];
     }
@@ -3544,8 +3578,9 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       );
       return [...categorySelect, targetRow, row, createEmbedRow];
     }
+    const channelTarget = category==="security" && target==="verification_channel" ? target+":"+selectedCaptchaVerifierId : target;
     const channelRow = new ActionRowBuilder().addComponents(
-      new ChannelSelectMenuBuilder().setCustomId("molly_dash_channel:"+target).setPlaceholder("Selecciona el canal").setChannelTypes(ChannelType.GuildText).setDisabled(!["welcome","goodbye","boost","logs","rankup","thoughts","trap","trap_notice","verification_channel","automod_logs"].includes(target))
+      new ChannelSelectMenuBuilder().setCustomId("molly_dash_channel:"+channelTarget).setPlaceholder("Selecciona el canal").setChannelTypes(ChannelType.GuildText).setDisabled(!["welcome","goodbye","boost","logs","rankup","thoughts","trap","trap_notice","verification_channel","automod_logs"].includes(target))
     );
     if(category==="xp"&&target==="rankup"){
       const enabled=config.rankup?.[guildId]?.enabled===true;
@@ -3575,32 +3610,61 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
     if (category === "security") {
       if (target === "automod_logs") return [...categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), channelRow];
       if (target === "verification_channel" || target === "verification_role") {
+        const current=getWebVerificationSettings(guildId,selectedCaptchaVerifierId);
         const actionRow = new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId("molly_dash_toggle:verification").setLabel(`CAPTCHA: ${config.verification?.[guildId]?.enabled ? "ON" : "OFF"}`).setStyle(config.verification?.[guildId]?.enabled ? ButtonStyle.Success : ButtonStyle.Danger),
-          new ButtonBuilder().setCustomId("molly_dash_publish_verification").setLabel("Publicar principal").setStyle(ButtonStyle.Primary),
+          new ButtonBuilder().setCustomId("molly_dash_toggle:verification:"+selectedCaptchaVerifierId).setLabel("CAPTCHA: "+(current.enabled?"ON":"OFF")).setStyle(current.enabled?ButtonStyle.Success:ButtonStyle.Danger),
+          new ButtonBuilder().setCustomId("molly_dash_publish_verification:"+selectedCaptchaVerifierId).setLabel("Crear / actualizar panel").setStyle(ButtonStyle.Primary),
           new ButtonBuilder().setCustomId("molly_dash_publish_verification_all").setLabel("Publicar todos").setStyle(ButtonStyle.Secondary)
         );
-        const roleRow = new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_role:verification").setPlaceholder("Selecciona el rol"));
-        return [...categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), target==="verification_role"?roleRow:channelRow, actionRow];
+        return [...categorySelect,...captchaTopRows,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),channelRow,actionRow];
       }
       if (target === "captcha_settings") {
-        const current = config.verification?.[guildId] || {};
-        const style = ["code","math","buttons","web_wait","web_sequence","web_turnstile"].includes(current.challengeStyle) ? current.challengeStyle : "code";
+        const current = getWebVerificationSettings(guildId,selectedCaptchaVerifierId);
+        const style = current.challengeStyle || "code";
         const styleRow = new ActionRowBuilder().addComponents(
-          new StringSelectMenuBuilder().setCustomId("molly_dash_captcha_style").setPlaceholder("Selecciona el método CAPTCHA")
+          new StringSelectMenuBuilder().setCustomId("molly_dash_captcha_style:"+selectedCaptchaVerifierId).setPlaceholder("Selecciona el método CAPTCHA")
             .addOptions([
               {label:"Código privado",value:"code",description:"Código de seis dígitos enviado por MD",default:style==="code"},
               {label:"Operación matemática",value:"math",description:"Resolver una suma enviada por MD",default:style==="math"},
-              {label:"Desafío con botones",value:"buttons",description:"Elegir el símbolo correcto con botones en Discord",default:style==="buttons"},
-              {label:"Web · Esperar unos segundos",value:"web_wait",description:"Iniciar sesión y completar una espera de seguridad",default:style==="web_wait"},
-              {label:"Web · Palabra con botones",value:"web_sequence",description:"Memorizar una palabra y formarla pulsando letras en la página de Bixie",default:style==="web_sequence"},{label:"Web · Cloudflare Turnstile",value:"web_turnstile",description:"Comprobación externa validada en el servidor",default:style==="web_turnstile"}
+              {label:"Desafío con botones",value:"buttons",description:"Reconstruir una palabra con botones en Discord",default:style==="buttons"},
+              {label:"Web · Espera antigua",value:"web_wait",description:"Método web heredado",default:style==="web_wait"},
+              {label:"Web · Secuencia",value:"web_sequence",description:"Formar una palabra en la página de Bixie",default:style==="web_sequence"},
+              {label:"Web · Cloudflare Turnstile",value:"web_turnstile",description:"Comprobación validada por el servidor",default:style==="web_turnstile"}
             ])
         );
-        const editRow = new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId("molly_dash_edit_message:captcha_settings").setLabel("Editar tiempos e intentos").setStyle(ButtonStyle.Primary),
-          new ButtonBuilder().setCustomId("molly_dash_edit_message:captcha_messages").setLabel("Editar embed y mensajes").setStyle(ButtonStyle.Secondary)
+        const settingFields = new ActionRowBuilder().addComponents(
+          new StringSelectMenuBuilder().setCustomId("molly_dash_captcha_setting_field:"+selectedCaptchaVerifierId).setPlaceholder("Editar un único ajuste de este verificador")
+            .addOptions([
+              {label:"Vigencia del desafío",value:"expiresSeconds",description:"60 a 1800 segundos"},
+              {label:"Intentos permitidos",value:"maxAttempts",description:"1 a 10 intentos"},
+              {label:"Espera web",value:"webWaitSeconds",description:"5 a 60 segundos"},
+              {label:"Duración del rol temporal",value:"temporaryMinutes",description:"1 a 43200 minutos"}
+            ])
         );
-        return [...categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),styleRow,editRow];
+        const publishRow = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId("molly_dash_toggle:verification:"+selectedCaptchaVerifierId).setLabel(current.enabled?"Desactivar verificador":"Activar verificador").setStyle(current.enabled?ButtonStyle.Danger:ButtonStyle.Success),
+          new ButtonBuilder().setCustomId("molly_dash_publish_verification:"+selectedCaptchaVerifierId).setLabel("Crear / actualizar panel").setStyle(ButtonStyle.Primary)
+        );
+        return [...categorySelect,...captchaTopRows,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),styleRow,settingFields,publishRow];
+      }
+      if (target === "captcha_messages") {
+        const messages = new ActionRowBuilder().addComponents(
+          new StringSelectMenuBuilder().setCustomId("molly_dash_captcha_message_field:"+selectedCaptchaVerifierId).setPlaceholder("Editar un campo del embed o una respuesta")
+            .addOptions([
+              {label:"Título del panel",value:"verificationPanelTitle"},
+              {label:"Descripción del panel",value:"verificationPanelDescription"},
+              {label:"Color del panel",value:"verificationPanelColor"},
+              {label:"Respuesta incorrecta",value:"verificationWrongMessage"},
+              {label:"Intentos agotados",value:"verificationAttemptsExhaustedMessage"},
+              {label:"Desafío vencido",value:"verificationExpiredMessage"},
+              {label:"Verificación correcta",value:"verificationSuccessMessage"},
+              {label:"Error al asignar roles",value:"verificationSystemErrorMessage"}
+            ])
+        );
+        const publishRow = new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId("molly_dash_publish_verification:"+selectedCaptchaVerifierId).setLabel("Crear / actualizar panel").setStyle(ButtonStyle.Primary)
+        );
+        return [...categorySelect,...captchaTopRows,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),messages,publishRow];
       }
       if (target === "verification_temp_role" || target === "verification_final_role" || target === "verification_remove_role") {
         const roleTarget = target === "verification_temp_role" ? "verification_temp" : target === "verification_final_role" ? "verification_final" : "verification_remove";
@@ -3608,8 +3672,9 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
         return [...categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), roleRow];
       }
       if(target==="verification_duration"){
-        const editRow=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_edit_message:verification_duration").setLabel("Editar duración").setStyle(ButtonStyle.Primary));
-        return [...categorySelect,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),editRow];
+        const current=getWebVerificationSettings(guildId,selectedCaptchaVerifierId);
+        const editRow=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_edit_message:verification_duration:"+selectedCaptchaVerifierId).setLabel("Editar duración del rol temporal ("+current.temporaryMinutes+" min)").setStyle(ButtonStyle.Primary));
+        return [...categorySelect,...captchaTopRows,targetRow,...(securitySubtargetRow ? [securitySubtargetRow] : []),editRow];
       }
       if (target === "tagrole_role") {
         const roleRow = new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_role:tagrole").setPlaceholder("Selecciona el rol"));
