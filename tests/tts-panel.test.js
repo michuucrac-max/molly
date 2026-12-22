@@ -97,3 +97,13 @@ test("TTS chunking handles long words and empty messages safely", () => {
   assert.equal(chunks.join(""), source);
   assert.deepEqual(splitTtsText("   "), []);
 });
+
+
+test("TTS chunks never exceed the configured limit at exact boundaries", () => {
+  for (const length of [1199, 1200, 1201, 2400, 3601]) {
+    const source = ("a".repeat(1198) + ". ").repeat(Math.ceil(length / 1200)).slice(0, length);
+    const chunks = splitTtsText(source);
+    assert.ok(chunks.every(chunk => chunk.length <= 1200));
+    assert.equal(chunks.join(" "), source.trim());
+  }
+});
