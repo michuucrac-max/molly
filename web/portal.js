@@ -1847,18 +1847,18 @@ export function mountWebPortal(app, client) {
     if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
     try{
       const verifierId=String(req.params.verifierId||"");
-      for(const [challengeKey,challenge] of webVerificationChallenges){
-        if(String(challenge.guildId)===String(guild.id)&&String(challenge.verifierId||"default")===verifierId){
-          webVerificationChallenges.delete(challengeKey);
-        }
-      }
       const settings=getWebVerificationSettings(guild.id,verifierId);
       if(settings.panelMessageId&&settings.panelChannelId){
         const panelChannel=await guild.channels.fetch(settings.panelChannelId).catch(()=>null);
         const panelMessage=panelChannel?.isTextBased()?await panelChannel.messages.fetch(settings.panelMessageId).catch(()=>null):null;
         if(panelMessage)await panelMessage.delete();
       }
-      await deleteWebVerificationProfile(guild.id,req.params.verifierId);
+      await deleteWebVerificationProfile(guild.id,verifierId);
+      for(const [challengeKey,challenge] of webVerificationChallenges){
+        if(String(challenge.guildId)===String(guild.id)&&String(challenge.verifierId||"default")===verifierId){
+          webVerificationChallenges.delete(challengeKey);
+        }
+      }
       return res.json({ok:true});
     }catch(error){return res.status(400).json({error:error.message||"No se pudo eliminar el verificador."});}
   });
