@@ -30,7 +30,7 @@ import { flushLogicStorage } from "./logic.js";
 import { initializeEmbedStorage, flushEmbedStorage } from "./embedStorage.js";
 import { flushEngagementStorage } from "./engagementFeatures.js";
 import { flushCommunityStorage } from "./communityFeatures.js";
-import { initializeDatabase, isDatabaseReady, getStoredJson, setStoredJson } from "./database.js";
+import { initializeDatabase, isDatabaseReady, getStoredJson, setStoredJson, recoverDeferredDiscordStoredJson } from "./database.js";
 import { loadPrefixConfig, getGuildPrefix, handlePrefixSlash } from "./prefixConfig.js";
 import { handleSocialInteraction } from "./socialFeatures.js";
 import { handleAvatarCommand, handleAvatarPrefix } from "./avatarFeatures.js";
@@ -500,6 +500,10 @@ client.once(
         }
 
         await initializeDatabase();
+        const deferredRecovery = await recoverDeferredDiscordStoredJson();
+        if (deferredRecovery.queued) {
+            console.info("[BIXIE][DISCORD-DB][RECOVERY] Resultado de la recuperación diferida:", deferredRecovery);
+        }
         await startDiscordStorageGuard(readyClient).catch(error => console.error("[BIXIE][STORAGE-GUARD] No se pudo activar la protección:", error.message));
         await initializeEmbedStorage().catch(error => console.error("[BIXIE][EMBEDS] No se pudo recuperar la biblioteca de plantillas:", error.message));
         await initializeCommandStats().catch(error => console.error("[BIXIE][COMMAND-STATS] No se pudieron cargar los contadores:", error.message));
