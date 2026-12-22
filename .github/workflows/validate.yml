@@ -21,6 +21,8 @@ jobs:
         run: npm run check:dashboard
       - name: Test encrypted Discord JSON storage
         run: npm run test:discord-storage
+      - name: Test Discord JSON recovery
+        run: node --test tests/database-discord-recovery.test.js
       - name: Test web CAPTCHA
         run: npm run test:captcha
       - name: Test server-side Turnstile validation
