@@ -19,6 +19,7 @@ import {
   entersState
 } from "@discordjs/voice";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
+import { TTS_LANGUAGES as languages, TTS_VOICES as VOICES, searchTtsLanguages } from "./ttsLanguages.js";
 
 const KEY = "tts-config.json";
 const FILE = path.resolve("./tts-config.json");
@@ -36,15 +37,7 @@ const queues = new Map();
 const sessions = new Map();
 const monitoredConnections = new WeakSet();
 
-const languages = [
-  { name: "Español (Colombia)", value: "es-CO" },
-  { name: "Español (Argentina)", value: "es-AR" },
-  { name: "English (US)", value: "en-US" },
-  { name: "日本語", value: "ja-JP" },
-  { name: "Português (Brasil)", value: "pt-BR" },
-  { name: "Français", value: "fr-FR" },
-  { name: "Deutsch", value: "de-DE" }
-];
+
 
 
 const ttsCommand = new SlashCommandBuilder()
@@ -57,7 +50,7 @@ const ttsCommand = new SlashCommandBuilder()
   .addSubcommand(command => command.setName("disable").setDescription("Desactiva tu TTS personal."))
   .addSubcommand(command => command.setName("language").setDescription("Elige el idioma de tu voz.")
     .addStringOption(option => option.setName("idioma").setDescription("Idioma que utilizará Bixie.").setRequired(true)
-      .addChoices(...languages.map(language => ({ name: language.name, value: language.value })))))
+      .setAutocomplete(true)))
   .addSubcommand(command => command.setName("voice").setDescription("Elige el tipo de voz.")
     .addStringOption(option => option.setName("voz").setDescription("Tipo de voz que utilizará Bixie.").setRequired(true)
       .addChoices(
@@ -80,15 +73,7 @@ const voiceTypes = [
   { name: "Niña · tono juvenil", value: "young_female" }
 ];
 
-const VOICES = {
-  "es-CO": { female: "es-CO-SalomeNeural", male: "es-CO-GonzaloNeural" },
-  "es-AR": { female: "es-AR-ElenaNeural", male: "es-AR-TomasNeural" },
-  "en-US": { female: "en-US-AriaNeural", male: "en-US-GuyNeural" },
-  "ja-JP": { female: "ja-JP-NanamiNeural", male: "ja-JP-KeitaNeural" },
-  "pt-BR": { female: "pt-BR-FranciscaNeural", male: "pt-BR-AntonioNeural" },
-  "fr-FR": { female: "fr-FR-YvetteNeural", male: "fr-FR-MauriceNeural" },
-  "de-DE": { female: "de-DE-KatjaNeural", male: "de-DE-ConradNeural" }
-};
+
 
 function settings(userId) {
   const id = String(userId);
@@ -530,7 +515,7 @@ function buildTtsHelpEmbed(prefix = "b;") {
     "",
     "**Comandos con prefijo**",
     "`" + p + "tts enable` · `" + p + "tts disable`",
-    "`" + p + "tts idioma es-CO` · `" + p + "tts voz femenina`",
+    "`" + p + "tts idioma es-CO` · `" + p + "tts idioma es-MX` · `" + p + "tts idioma es-ES`",
     "`" + p + "tts voz masculina` · `" + p + "tts voz grave`",
     "`" + p + "tts voz niño` · `" + p + "tts voz niña`",
     "`" + p + "tts estado` · `" + p + "tts probar` · `" + p + "tts ayuda`",
@@ -589,6 +574,22 @@ export async function handleTtsMessage(message, prefix = "b;") {
   return true;
 }
 
+
+export async function handleTtsAutocomplete(interaction) {
+  if (!interaction?.isAutocomplete?.() || interaction.commandName !== "tts") return false;
+  const focused = interaction.options.getFocused(true);
+  if (focused.name !== "idioma") {
+    await interaction.respond([]);
+    return true;
+  }
+
+  const suggestions = searchTtsLanguages(focused.value, 25).map(language => ({
+    name: (language.name + " · " + language.value).slice(0, 100),
+    value: language.value
+  }));
+  await interaction.respond(suggestions);
+  return true;
+}
 
 export async function handleTtsSlash(interaction) {
   if (!interaction?.isChatInputCommand?.() || interaction.commandName !== "tts") return false;
@@ -680,17 +681,12 @@ export async function handleTtsPrefix(message, command, args = []) {
     return true;
   }
   if(["language","idioma"].includes(action)){
-    const requested=normalize(args[1]||"");
-    const selected=languages.find(option=>normalize(option.value)===requested||normalize(option.name)===requested||
-      (requested==="es"&&option.value.startsWith("es-"))||
-      (requested==="en"&&option.value==="en-US")||
-      (requested==="ja"&&option.value==="ja-JP")||
-      (requested==="pt"&&option.value==="pt-BR")||
-      (requested==="fr"&&option.value==="fr-FR")||
-      (requested==="de"&&option.value==="de-DE")||
-      (requested==="colombia"&&option.value==="es-CO")||
-      (requested==="argentina"&&option.value==="es-AR"));
-    if(!selected){await message.reply("Usa **b;tts idioma** seguido de un código: es-CO, es-AR, en-US, ja-JP, pt-BR, fr-FR o de-DE.");return true;}
+    const requested=normalize(args.slice(1).join(" "));
+    const aliases = { es: "es-CO", en: "en-US", pt: "pt-BR", fr: "fr-FR", de: "de-DE", ja: "ja-JP" };
+    const selected = languages.find(option =>
+      normalize(option.value) === requested || normalize(option.name) === requested
+    ) || languages.find(option => option.value === aliases[requested]);
+    if(!selected){await message.reply("No encontré ese idioma. Usa su código regional, por ejemplo: es-CO, es-MX, es-ES, en-GB o pt-PT.");return true;}
     prefs.language=selected.value;await save();
     await message.reply("El idioma de tu TTS se guardó correctamente: **"+languageLabel(prefs.language)+"**.");
     return true;
