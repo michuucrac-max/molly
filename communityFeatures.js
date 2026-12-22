@@ -350,6 +350,9 @@ export function getWebVerificationSettings(guildId, verifierId = "default") {
     temporaryRoleId:v.temporaryRoleId||"",
     finalRoleId:v.finalRoleId||"",
     removeOnVerifyRoleId:v.removeOnVerifyRoleId||"",
+    removeOnVerifyRoleIds:Array.isArray(v.removeOnVerifyRoleIds)?v.removeOnVerifyRoleIds.map(String).filter(Boolean).slice(0,10):(v.removeOnVerifyRoleId?[String(v.removeOnVerifyRoleId)]:[]),
+    panelMessageId:String(v.panelMessageId||""),
+    panelChannelId:String(v.panelChannelId||""),
     joinRoleIds:Array.isArray(v.joinRoleIds)?v.joinRoleIds.map(String).slice(0,5):[],
     temporaryMinutes:Number(v.temporaryMinutes)||60,
     challengeStyle,
@@ -412,7 +415,7 @@ export async function updateWebVerificationSettings(guildId,patch={},verifierId=
   if(!current)throw new Error("No se encontró ese verificador.");
   const next={...current};
   const numericKeys=["expiresSeconds","maxAttempts","temporaryMinutes","webWaitSeconds"];
-  for(const key of ["name","enabled","channelId","roleId","rewardRoles","temporaryRoleId","finalRoleId","removeOnVerifyRoleId","joinRoleIds","challengeStyle",...numericKeys]){
+  for(const key of ["name","enabled","channelId","roleId","rewardRoles","temporaryRoleId","finalRoleId","removeOnVerifyRoleId","removeOnVerifyRoleIds","joinRoleIds","challengeStyle",...numericKeys]){
     if(patch[key]!==undefined)next[key]=patch[key];
   }
   if(next.rewardRoles!==undefined){
@@ -478,10 +481,28 @@ export async function publishWebVerificationPanel(guild,verifierId="default") {
   if (!channel?.isTextBased() || channel.guildId !== guild.id) throw new Error("El canal de verificación no está disponible.");
   const webMode = ["web_wait","web_sequence","web_turnstile"].includes(settings.challengeStyle);
   const row = new ActionRowBuilder().addComponents(webMode
-    ? new ButtonBuilder().setLabel("Verificarme").setStyle(ButtonStyle.Link).setURL((process.env.PUBLIC_BASE_URL || "https://bixie.go.altare.global").replace(/\/$/, "") + "/verify?guild=" + guild.id + (String(verifierId||"default")==="default"?"":"&verifier="+encodeURIComponent(String(verifierId))))
+    ? new ButtonBuilder().setLabel("Verificarme").setStyle(ButtonStyle.Link).setURL((process.env.PUBLIC_BASE_URL || "https://molly.go.altare.global").replace(/\/$/, "") + "/verify?guild=" + guild.id + (String(verifierId||"default")==="default"?"":"&verifier="+encodeURIComponent(String(verifierId))))
     : new ButtonBuilder().setCustomId(String(verifierId||"default")==="default"?"molly_verify_start":"molly_verify_start:"+String(verifierId)).setLabel("Verificarme").setStyle(ButtonStyle.Success));
-  await channel.send({ embeds: [buildVerificationPanelEmbed(settings)], components: [row] });
-  return { channelId: channel.id, channelName: channel.name };
+  const payload={embeds:[buildVerificationPanelEmbed(settings)],components:[row]};
+  let previous=null;
+  if(settings.panelMessageId&&settings.panelChannelId===channel.id){
+    previous=await channel.messages.fetch(settings.panelMessageId).catch(()=>null);
+  } else if(settings.panelMessageId&&settings.panelChannelId){
+    const oldChannel=await guild.channels.fetch(settings.panelChannelId).catch(()=>null);
+    const oldMessage=oldChannel?.isTextBased()?await oldChannel.messages.fetch(settings.panelMessageId).catch(()=>null):null;
+    if(oldMessage)await oldMessage.delete().catch(()=>{});
+  }
+  const message=previous?await previous.edit(payload):await channel.send(payload);
+  const root=config.verification?.[String(guild.id)]||{};
+  if(String(verifierId||"default")==="default"){
+    config.verification[String(guild.id)]={...root,panelMessageId:message.id,panelChannelId:channel.id};
+  }else{
+    root.verifiers=(Array.isArray(root.verifiers)?root.verifiers:[]).map(item=>String(item.id)===String(verifierId)?{...item,panelMessageId:message.id,panelChannelId:channel.id}:item);
+    config.verification[String(guild.id)]=root;
+  }
+  saveConfig();
+  await flushCommunityStorage();
+  return {channelId:channel.id,channelName:channel.name,messageId:message.id,updated:Boolean(previous)};
 }
 
 export function getWebHoneypotSettings(guildId) {
