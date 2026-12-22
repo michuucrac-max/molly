@@ -127,14 +127,16 @@ function renderTurnstileChallenge(nextChallenge){
    },
    "expired-callback"(){
     turnstileToken="";$("submit-turnstile").disabled=true;
-    say("La comprobación caducó. Completa el nuevo desafío.");
+    try{window.turnstile.reset(turnstileWidgetId);}catch{}
+    say("La comprobación caducó. Completa la comprobación otra vez.");
    },
    "error-callback"(){
     turnstileToken="";$("submit-turnstile").disabled=true;
-    say("No se pudo cargar la comprobación. Recarga el desafío e inténtalo de nuevo.");
+    show("turnstile-block",false);$("start").disabled=false;show("start");
+    say("No se pudo cargar la comprobación. Pulsa «Comenzar verificación» para reintentarlo.");
    }
   });
- }).catch(error=>say(error.message));
+ }).catch(error=>{show("turnstile-block",false);$("start").disabled=false;show("start");say(error.message);});
 }
 async function submitTurnstile(){
  if(!challenge?.challengeId||!turnstileToken)return;

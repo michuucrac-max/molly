@@ -69,22 +69,54 @@ export async function startDiscordStorageGuard(client) {
 
   const guardedIds=new Set(targets.map(channel=>channel.id));
   const guardedChannels=new Map(targets.map(channel=>[channel.id,channel]));
-  const reportPermissionState=(channel,reason)=>{
-    if(!guardedIds.has(channel?.id))return;
+  const reportPermissionState=async(channel,reason)=>{
+    if(!guardedIds.has(channel?.id))return false;
     const permissions=channel.permissionsFor(client.user);
     const missing=REQUIRED_PERMISSIONS.filter(permission=>!permissions?.has(permission));
-    if(missing.length){
+    const everyoneOverwrite=channel.permissionOverwrites.cache.get(guild.roles.everyone.id);
+    const everyoneCanView=!everyoneOverwrite?.deny.has(PermissionFlagsBits.ViewChannel);
+    if(!missing.length&&!everyoneCanView)return true;
+    const botMember=guild.members.me||await guild.members.fetchMe().catch(()=>null);
+    if(!botMember?.permissions.has(PermissionFlagsBits.ManageChannels)){
       console.error("[BIXIE][STORAGE-GUARD] La protección no puede garantizar la limpieza en #"+channel.name+".",{
         reason,
-        missingPermissions:missing.map(value=>String(value))
+        missingPermissions:missing.map(value=>String(value)),
+        everyoneCanView,
+        repairUnavailable:true
       });
+      return false;
+    }
+    try{
+      if(everyoneCanView){
+        await channel.permissionOverwrites.edit(guild.roles.everyone.id,{ViewChannel:false},{
+          reason:"Mantener privados los canales de almacenamiento de Bixie"
+        });
+      }
+      if(missing.length){
+        await channel.permissionOverwrites.edit(client.user.id,{
+          ViewChannel:true,ReadMessageHistory:true,SendMessages:true,AttachFiles:true,ManageMessages:true
+        },{reason:"Restaurar permisos de almacenamiento y limpieza de Bixie"});
+      }
+      const verified=channel.permissionsFor(client.user);
+      const stillMissing=REQUIRED_PERMISSIONS.filter(permission=>!verified?.has(permission));
+      if(stillMissing.length){
+        console.error("[BIXIE][STORAGE-GUARD] No se pudieron restaurar todos los permisos de #"+channel.name+".",{
+          reason,missingPermissions:stillMissing.map(value=>String(value))
+        });
+        return false;
+      }
+      console.warn("[BIXIE][STORAGE-GUARD] Se repararon los permisos de privacidad/limpieza de #"+channel.name+".");
+      return true;
+    }catch(error){
+      console.error("[BIXIE][STORAGE-GUARD] No se pudo reparar #"+channel.name+":",error.message);
+      return false;
     }
   };
   const registerStorageChannel=async channel=>{
     if(!isStorageChannel(channel))return;
     guardedIds.add(channel.id);
     guardedChannels.set(channel.id,channel);
-    reportPermissionState(channel,"channel-added");
+    await reportPermissionState(channel,"channel-added");
     try{
       const result=await cleanStorageChannel(channel,client.user.id);
       console.info("[BIXIE][STORAGE-GUARD] Canal nuevo revisado:",channel.name,result.scanned,"mensajes; eliminados:",result.deleted);
@@ -100,10 +132,10 @@ export async function startDiscordStorageGuard(client) {
       guardedIds.delete(newChannel.id);guardedChannels.delete(newChannel.id);return;
     }
     guardedIds.add(newChannel.id);guardedChannels.set(newChannel.id,newChannel);
-    reportPermissionState(newChannel,"channel-update");
+    reportPermissionState(newChannel,"channel-update").catch(error=>console.error("[BIXIE][STORAGE-GUARD] ChannelUpdate:",error.message));
   });
   client.on(Events.GuildRoleUpdate,()=>{
-    for(const channel of guardedChannels.values())reportPermissionState(channel,"role-permissions-update");
+    for(const channel of guardedChannels.values())reportPermissionState(channel,"role-permissions-update").catch(error=>console.error("[BIXIE][STORAGE-GUARD] GuildRoleUpdate:",error.message));
   });
 
   client.on(Events.MessageCreate, async message => {
@@ -127,6 +159,7 @@ export async function startDiscordStorageGuard(client) {
 
   const results = [];
   for (const channel of targets) {
+    await reportPermissionState(channel,"startup");
     const permissions = channel.permissionsFor(client.user);
     const missing = REQUIRED_PERMISSIONS.filter(permission => !permissions?.has(permission));
     if (missing.length) {
