@@ -156,7 +156,7 @@ assert.ok(portal.includes("/verifiers/:verifierId/duplicate") && portal.includes
 assert.ok(dashboard.includes('id="captcha-verifier-duplicate"') && dashboard.includes("/duplicate"), "The verification dashboard must expose a duplicate action.");
 assert.ok(community.includes("removeOnVerifyRoleIds") && portal.includes("body.removeOnVerifyRoleIds") && dashboard.includes('id="captcha-remove-roles"'), "A verification profile must support multiple roles to remove after completion.");
 
-assert.ok(verifyPage.includes("result.message") && verifyPage.includes("say(e.message)"), "The public verification page must show configured success and failure messages returned by the API.");
+assert.ok(verifyPage.includes("result.message") && verifyPage.includes("say(error.message)"), "The public verification page must show configured success and failure messages returned by the API.");
 assert.ok(logic.includes("export async function handleEmbedModalSubmit()"), "Legacy modal dispatch must remain harmless while the editor uses chat input.");
 assert.ok(logic.includes("const value = await collectDashboardText("), "Editing embed fields must collect normal Discord channel messages so user/channel mentions autocomplete.");
 assert.ok(logic.includes('if (command === "embed") {\n        return await openEmbedBuilderFromDashboard(interaction);\n    }'), "The /embed Slash handler must open the editor directly.");
