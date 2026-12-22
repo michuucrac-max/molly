@@ -107,3 +107,10 @@ test("TTS chunks never exceed the configured limit at exact boundaries", () => {
     assert.equal(chunks.join(" "), source.trim());
   }
 });
+
+
+test("TTS announces the speaker name before each message", () => {
+  assert.equal(formatTtsSpeakerText("MollyUser", "Hola a todos"), "MollyUser dice: Hola a todos");
+  assert.equal(formatTtsSpeakerText("  ", "Hola"), "Hola");
+  assert.equal(formatTtsSpeakerText("Usuario", "   "), "");
+});
