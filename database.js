@@ -17,6 +17,9 @@ let ready = false;
 // Centralized write-behind queue: repeated updates to the same JSON document
 // are coalesced and sent in one PostgreSQL statement.
 const pendingJsonWrites = new Map();
+// Keys requested before Discord became ready are retried after ClientReady.
+// This avoids treating the startup window as a genuinely missing backup.
+const deferredDiscordRecoveries = new Map();
 const JSON_WRITE_DEBOUNCE_MS = 750;
 const JSON_WRITE_MAX_WAIT_MS = 2500;
 let jsonWriteTimer = null;
@@ -230,11 +233,87 @@ export async function importLegacyJsonFiles() {
     return { imported, skipped, errors, completed: errors === 0 };
 }
 
+async function persistRecoveredDiscordJson(key, value) {
+    const serialized = JSON.stringify(value);
+    await pool.query(
+        "INSERT INTO molly_json_store (store_key, value, updated_at) VALUES ($1, $2::jsonb, NOW()) ON CONFLICT (store_key) DO NOTHING",
+        [String(key), serialized]
+    );
+}
+
+export async function recoverDeferredDiscordStoredJson() {
+    if (!ready || !pool) {
+        return { queued: deferredDiscordRecoveries.size, attempted: 0, recovered: 0, missing: 0, deferred: deferredDiscordRecoveries.size, failed: 0, skipped: 0 };
+    }
+
+    const entries = [...deferredDiscordRecoveries.entries()];
+    const summary = { queued: entries.length, attempted: 0, recovered: 0, missing: 0, deferred: 0, failed: 0, skipped: 0 };
+
+    for (const [key, fallback] of entries) {
+        if (pendingJsonWrites.has(key)) {
+            // A newer in-memory write takes precedence over an older mirror snapshot.
+            deferredDiscordRecoveries.delete(key);
+            summary.skipped++;
+            continue;
+        }
+
+        try {
+            const existing = await pool.query(
+                "SELECT 1 FROM molly_json_store WHERE store_key = $1 LIMIT 1",
+                [key]
+            );
+            if (existing.rowCount) {
+                deferredDiscordRecoveries.delete(key);
+                summary.skipped++;
+                continue;
+            }
+
+            summary.attempted++;
+            let state = "pending";
+            await recoverDiscordStoredJson(key, fallback, {
+                persist: value => persistRecoveredDiscordJson(key, value),
+                onDeferred: () => { state = "deferred"; },
+                onMissing: () => { state = "missing"; }
+            });
+
+            if (state === "deferred") {
+                summary.deferred++;
+                continue;
+            }
+            if (state === "missing") {
+                deferredDiscordRecoveries.delete(key);
+                summary.missing++;
+                continue;
+            }
+
+            const restored = await pool.query(
+                "SELECT 1 FROM molly_json_store WHERE store_key = $1 LIMIT 1",
+                [key]
+            );
+            if (restored.rowCount) {
+                deferredDiscordRecoveries.delete(key);
+                summary.recovered++;
+            } else {
+                // Keep the key queued after a transient read or persistence failure.
+                summary.failed++;
+            }
+        } catch (error) {
+            summary.failed++;
+            console.warn("[BIXIE][DB] La recuperación diferida sigue pendiente para " + key + ":", error.message);
+        }
+    }
+
+    return summary;
+}
+
 export async function getStoredJson(key, fallback = null) {
     const normalizedKey = String(key);
     const mirrorEnabled = String(process.env.BIXIE_DISCORD_STORAGE_MODE || process.env.MOLLY_DISCORD_STORAGE_MODE || "shadow").toLowerCase() !== "off";
     if (!ready || !pool) {
-        return mirrorEnabled ? recoverDiscordStoredJson(normalizedKey, fallback) : fallback;
+        if (!mirrorEnabled) return fallback;
+        return recoverDiscordStoredJson(normalizedKey, fallback, {
+            onDeferred: deferredKey => deferredDiscordRecoveries.set(deferredKey, fallback)
+        });
     }
     if (pendingJsonWrites.has(normalizedKey)) await flushStoredJsonWrites();
     const result = await pool.query(
@@ -244,13 +323,8 @@ export async function getStoredJson(key, fallback = null) {
     if (result.rows[0]?.value !== undefined) return result.rows[0].value;
     if (!mirrorEnabled) return fallback;
     return recoverDiscordStoredJson(normalizedKey, fallback, {
-        persist: async value => {
-            const serialized = JSON.stringify(value);
-            await pool.query(
-                "INSERT INTO molly_json_store (store_key, value, updated_at) VALUES ($1, $2::jsonb, NOW()) ON CONFLICT (store_key) DO NOTHING",
-                [normalizedKey, serialized]
-            );
-        }
+        onDeferred: deferredKey => deferredDiscordRecoveries.set(deferredKey, fallback),
+        persist: value => persistRecoveredDiscordJson(normalizedKey, value)
     });
 }
 
