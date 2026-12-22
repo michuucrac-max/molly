@@ -13,7 +13,8 @@ import {
   TextInputBuilder,
   TextInputStyle,
   PermissionFlagsBits,
-  ChannelType
+  ChannelType,
+  AttachmentBuilder
 } from "discord.js";
 import {
   joinVoiceChannel,
@@ -705,11 +706,72 @@ export async function handleTtsSlash(interaction) {
   return true;
 }
 
-export async function handleTtsPrefix(message, command) {
-  if (String(command || "").toLowerCase() !== "tts") return false;
-  const prefs = settings(message.author.id);
-  const payload = ttsPanelPayload(message.author.id, prefs, prefs.language.startsWith("es-") ? "es" : "other", message.guild?.id || null);
+export async function handleTtsPrefix(message, command, args = []) {
+  const name = String(command || "").toLowerCase();
+  const voiceJoinCommands = new Set(["join", "voice", "voz", "unirse", "entrar"]);
+  const voiceLeaveCommands = new Set(["leave", "salir", "desconectar"]);
+  const isTts = name === "tts";
+  if (!isTts && !voiceJoinCommands.has(name) && !voiceLeaveCommands.has(name)) return false;
 
+  if (voiceJoinCommands.has(name) || voiceLeaveCommands.has(name)) {
+    if (!message.guild) {
+      await message.reply("Este comando solo funciona dentro de un servidor.");
+      return true;
+    }
+    if (voiceLeaveCommands.has(name)) {
+      const session = sessions.get(message.guild.id);
+      const connection = session?.connection || getVoiceConnection(message.guild.id);
+      if (!connection) {
+        await message.reply("Bixie no está conectada a ningún canal de voz en este servidor.");
+        return true;
+      }
+      try { session?.player?.stop(true); } catch {}
+      try { connection.destroy(); } catch {}
+      sessions.delete(message.guild.id);
+      await message.reply("Me desconecté del canal de voz.");
+      return true;
+    }
+
+    const member = message.member || await message.guild.members.fetch(message.author.id).catch(() => null);
+    const voiceChannelId = member?.voice?.channelId;
+    if (!voiceChannelId) {
+      await message.reply("Primero entra al canal de voz al que quieres invitar a Bixie.");
+      return true;
+    }
+    const session = await connect(message.client, message.guild.id, voiceChannelId);
+    await message.reply("Ya estoy en <#" + session.connection.joinConfig.channelId + ">. Puedes usar TTS aquí o hablar normalmente.");
+    return true;
+  }
+
+  const prefs = settings(message.author.id);
+  const subcommand = String(args?.[0] || "").toLowerCase();
+  if (subcommand === "generate" || subcommand === "generar") {
+    const text = cleanText((args || []).slice(1).join(" "));
+    if (!text) {
+      await message.reply("Escribe el texto que quieres convertir. Ejemplo: b;tts generate Hola, mundo.");
+      return true;
+    }
+    if (text.length > 1200) {
+      await message.reply("Para generar un archivo de audio, el texto debe tener como máximo 1200 caracteres. Para leer mensajes largos en voz, usa el TTS habitual del canal.");
+      return true;
+    }
+    await message.reply("Estoy generando el audio TTS…");
+    try {
+      const audio = await getAudio(text, { ...prefs });
+      const attachment = new AttachmentBuilder(audio, { name: "bixie-tts.mp3", description: "Audio TTS temporal generado por Bixie" });
+      await message.reply({
+        content: "Audio generado. No se guarda en la memoria ni en el almacenamiento de Bixie.",
+        files: [attachment],
+        allowedMentions: { parse: [] }
+      });
+    } catch (error) {
+      console.warn("[BIXIE][TTS][GENERATE] No se pudo generar el archivo:", describeTtsError(error));
+      await message.reply("No pude generar el audio esta vez. Inténtalo nuevamente.");
+    }
+    return true;
+  }
+
+  const payload = ttsPanelPayload(message.author.id, prefs, prefs.language.startsWith("es-") ? "es" : "other", message.guild?.id || null);
   if (!message.guild) {
     await message.reply(payload);
     return true;
