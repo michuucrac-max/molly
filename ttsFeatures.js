@@ -560,8 +560,9 @@ export async function handleTtsMessage(message, prefix = "b;") {
 
   const member = message.member || await message.guild.members.fetch(message.author.id).catch(() => null);
   const voiceChannelId = member?.voice?.channelId;
-  // Solo se leen los mensajes de usuarios que estén conectados a voz.
-  if (!voiceChannelId) return false;
+  // TTS solo debe leer el chat de texto del mismo canal de voz al que está conectado el autor.
+  // Estar conectado a voz no habilita la lectura de mensajes escritos en otros canales del servidor.
+  if (!voiceChannelId || String(message.channelId || message.channel?.id || "") !== String(voiceChannelId)) return false;
 
   void enqueueSpeech(message.client, message.guild.id, {
     userId: message.author.id,
