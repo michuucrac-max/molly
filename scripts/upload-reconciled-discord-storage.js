@@ -449,6 +449,7 @@ async function main() {
         break;
       }
     }
+    const indexMessageWasCreated = !indexMessage;
     const indexMessagePayload = {
       content: indexMarker,
       files: [{ attachment: indexFile, name: "STORAGE-INDEX.json" }],
@@ -479,9 +480,7 @@ async function main() {
       uploaded,
       skippedAlreadyPresent: 0,
       messagesCreated: created,
-      messagesEdited: uploaded - created + (indexMessage ? 1 : 0),
-      messagesCreated: created,
-      messagesEdited: uploaded - created,
+      messagesEdited: uploaded - created + (indexMessageWasCreated ? 1 : 0),
       indexedFiles: Object.keys(index.files).length,
       indexMessageId: indexMessage.id,
       uploadComplete: true,
