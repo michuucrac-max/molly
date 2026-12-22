@@ -600,3 +600,149 @@ input:focus,textarea:focus,select:focus{outline-color:rgba(199,165,255,.3)!impor
 }
 .feature-icon,.about-art{background:linear-gradient(135deg,rgba(148,111,209,.15),rgba(63,125,160,.12))!important}
 .feature:hover,.tile:hover,.category-card:hover,.server-card:hover,.info-card:hover{border-color:rgba(199,165,255,.42)!important}
+
+
+/* Bixie Ocean 2026 · superficie luminosa y profundidad bioluminiscente */
+body::before{
+  background-image:
+    linear-gradient(180deg,
+      rgba(107,232,225,.10) 0%,
+      rgba(53,190,196,.13) 16%,
+      rgba(14,104,132,.22) 34%,
+      rgba(7,43,73,.40) 58%,
+      rgba(5,18,39,.68) 79%,
+      rgba(3,8,22,.82) 100%),
+    radial-gradient(ellipse at 18% 4%,rgba(255,238,190,.32),transparent 35%),
+    radial-gradient(ellipse at 78% 16%,rgba(99,239,226,.25),transparent 38%),
+    linear-gradient(180deg,#79d9d1 0%,#278eaa 28%,#123c65 58%,#081b39 82%,#030817 100%)!important;
+  background-size:cover!important;
+  background-position:center!important;
+  filter:saturate(1.2) contrast(1.04)!important;
+  opacity:1!important;
+}
+body::after{
+  display:block!important;
+  opacity:.26!important;
+  mix-blend-mode:screen!important;
+  background-image:
+    radial-gradient(ellipse at 50% 18%,rgba(202,255,242,.16),transparent 52%),
+    url("/assets/molly-observatory-background.svg")!important;
+  background-position:center,center!important;
+  background-size:cover,cover!important;
+  filter:saturate(.9)!important;
+}
+#molly-season-particles{z-index:0!important;opacity:1!important}
+.molly-underwater-creature{
+  opacity:0;
+  filter:drop-shadow(0 0 7px currentColor) drop-shadow(0 0 16px currentColor)!important;
+  animation-timing-function:cubic-bezier(.42,0,.58,1)!important;
+}
+.molly-underwater-fish{
+  color:rgba(115,239,226,.76)!important;
+  filter:drop-shadow(0 0 5px rgba(90,245,229,.65)) drop-shadow(0 0 16px rgba(70,220,225,.34))!important;
+  animation-name:bixie-fish-current!important;
+  animation-duration:var(--duration,38s)!important;
+}
+.molly-underwater-fish:nth-of-type(3n){
+  color:rgba(191,160,255,.78)!important;
+  filter:drop-shadow(0 0 6px rgba(191,160,255,.7)) drop-shadow(0 0 18px rgba(160,120,255,.35))!important;
+}
+.molly-underwater-shark{
+  color:rgba(13,35,63,.42)!important;
+  filter:drop-shadow(0 0 18px rgba(34,112,157,.25))!important;
+}
+.molly-underwater-jellyfish{
+  width:clamp(28px,4vw,66px)!important;
+  color:rgba(174,255,244,.9)!important;
+  filter:drop-shadow(0 0 9px rgba(107,255,237,.95)) drop-shadow(0 0 25px rgba(65,230,226,.55))!important;
+  animation-name:bixie-jelly-drift!important;
+}
+.molly-underwater-ray{
+  width:clamp(72px,10vw,150px)!important;
+  color:rgba(157,197,255,.72)!important;
+  filter:drop-shadow(0 0 8px rgba(113,169,255,.65)) drop-shadow(0 0 22px rgba(83,130,255,.32))!important;
+  animation-name:bixie-ray-glide!important;
+}
+@keyframes bixie-fish-current{
+  0%{transform:translate3d(0,0,0) scale(var(--scale,.8)) rotate(0deg);opacity:0}
+  7%{opacity:var(--opacity,.55)}
+  24%{transform:translate3d(calc(var(--mid-x,60vw)*.34),calc(var(--mid-y,0vh) - 1.2vh),0) scale(var(--scale,.8)) rotate(-2deg)}
+  49%{transform:translate3d(var(--mid-x,60vw),calc(var(--mid-y,0vh) + 1.4vh),0) scale(var(--scale,.8)) rotate(1.5deg)}
+  74%{transform:translate3d(calc(var(--mid-x,60vw) + var(--mid-x,60vw)*.55),calc(var(--mid-y,0vh) - 1vh),0) scale(var(--scale,.8)) rotate(-1deg)}
+  93%{opacity:var(--opacity,.55)}
+  100%{transform:translate3d(var(--travel-x,145vw),var(--travel-y,-5vh),0) scale(var(--scale,.8)) rotate(0deg);opacity:0}
+}
+@keyframes bixie-jelly-drift{
+  0%{transform:translate3d(0,0,0) scale(var(--scale,.8));opacity:0}
+  10%{opacity:.82}
+  30%{transform:translate3d(var(--mid-x,30vw),-3vh,0) scale(var(--scale,.8))}
+  55%{transform:translate3d(calc(var(--mid-x,30vw)*1.5),2vh,0) scale(var(--scale,.8))}
+  80%{transform:translate3d(calc(var(--mid-x,30vw)*2),-2vh,0) scale(var(--scale,.8));opacity:.82}
+  100%{transform:translate3d(var(--travel-x,145vw),-5vh,0) scale(var(--scale,.8));opacity:0}
+}
+@keyframes bixie-ray-glide{
+  0%{transform:translate3d(0,0,0) scale(var(--scale,.8));opacity:0}
+  10%{opacity:.64}
+  28%{transform:translate3d(var(--mid-x,35vw),-1.5vh,0) scale(var(--scale,.8)) rotate(-3deg)}
+  58%{transform:translate3d(calc(var(--mid-x,35vw)*1.7),2vh,0) scale(var(--scale,.8)) rotate(3deg)}
+  90%{opacity:.64}
+  100%{transform:translate3d(var(--travel-x,145vw),-1vh,0) scale(var(--scale,.8));opacity:0}
+}
+/* El barco navega sobre la superficie, se detiene a pescar y continúa su ruta. */
+.molly-underwater-ship{
+  top:clamp(34px,7vh,88px)!important;
+  left:0!important;
+  width:clamp(230px,34vw,490px)!important;
+  height:clamp(82px,11vw,142px)!important;
+  opacity:0!important;
+  filter:drop-shadow(0 7px 7px rgba(3,22,39,.28))!important;
+  animation:bixie-fishing-boat var(--ship-duration,115s) cubic-bezier(.42,0,.58,1) var(--ship-delay,0s) infinite!important;
+}
+.molly-underwater-ship::before{
+  inset:27% 2% 8% 0!important;
+  clip-path:polygon(4% 10%,96% 10%,84% 83%,20% 83%)!important;
+  background:linear-gradient(180deg,#f3f1e8 0%,#c9d7d5 30%,#355b70 31%,#163a54 100%)!important;
+  border-bottom:4px solid rgba(8,29,48,.7);
+  filter:drop-shadow(0 3px 4px rgba(2,15,28,.35));
+}
+.molly-underwater-ship::after{
+  content:"";
+  position:absolute;
+  left:42%;top:0;width:23%;height:48%;
+  background:linear-gradient(90deg,#e8e7db,#fff8dc 48%,#c4d6d7);
+  clip-path:polygon(8% 100%,8% 28%,22% 28%,22% 0,78% 0,78% 28%,94% 28%,94% 100%);
+  box-shadow:0 0 0 1px rgba(19,48,67,.28);
+}
+@keyframes bixie-fishing-boat{
+  0%{transform:translate3d(-65vw,0,0) scale(.82);opacity:0}
+  8%{opacity:.96}
+  23%{transform:translate3d(18vw,0,0) scale(1);opacity:1}
+  31%{transform:translate3d(22vw,1px,0) scale(1);opacity:1}
+  59%{transform:translate3d(22vw,1px,0) scale(1);opacity:1}
+  67%{transform:translate3d(34vw,-1px,0) scale(1);opacity:1}
+  94%{opacity:.96}
+  100%{transform:translate3d(115vw,0,0) scale(.94);opacity:0}
+}
+@media(max-width:760px){
+  .molly-underwater-ship{width:clamp(190px,54vw,290px)!important;height:82px!important;top:34px!important}
+  .molly-underwater-ray{width:clamp(64px,18vw,105px)!important}
+  .molly-underwater-jellyfish{width:clamp(24px,7vw,42px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .molly-underwater-creature,.molly-underwater-ship{display:none!important;animation:none!important}
+}
+
+.molly-ship-fishing-line{
+  position:absolute;left:63%;top:38%;width:1.5px;height:clamp(58px,8vw,104px);
+  background:linear-gradient(180deg,rgba(245,255,255,.95),rgba(201,246,242,.48));
+  transform-origin:top center;animation:bixie-fishing-line-sway 3.2s ease-in-out infinite;
+}
+.molly-ship-lure{
+  position:absolute;left:-3px;bottom:-5px;width:7px;height:7px;border-radius:50%;
+  background:#ffcf78;box-shadow:0 0 8px #fff0b0,0 0 17px rgba(255,201,104,.75);
+}
+@keyframes bixie-fishing-line-sway{
+  0%,100%{transform:rotate(-2deg)}
+  50%{transform:rotate(3deg)}
+}
+@media(prefers-reduced-motion:reduce){.molly-ship-fishing-line{animation:none!important}}
