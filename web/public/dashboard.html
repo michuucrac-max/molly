@@ -1036,11 +1036,9 @@ function getCaptchaRewardRoles(){
  return rewards;
 }
 async function loadVerification(){
- const [profilesData,roleData,channelData]=await Promise.all([
-  api("/api/dashboard/"+selected+"/verifiers"),
-  api("/api/dashboard/"+selected+"/roles"),
-  api("/api/dashboard/"+selected+"/channels")
- ]);
+ // Mostrar primero los verificadores guardados. Un fallo en los selectores
+ // auxiliares de roles o canales no debe ocultar esta lista.
+ const profilesData=await api("/api/dashboard/"+selected+"/verifiers");
  const profiles=profilesData.verifiers||[];
  if(!profiles.some(profile=>profile.verifierId===captchaVerifierId))captchaVerifierId="default";
  const picker=$("captcha-verifier-picker");picker.replaceChildren();
@@ -1059,6 +1057,10 @@ async function loadVerification(){
   }
  }
  $("captcha-verifier-delete").disabled=captchaVerifierId==="default";
+ const [roleData,channelData]=await Promise.all([
+  api("/api/dashboard/"+selected+"/roles"),
+  api("/api/dashboard/"+selected+"/channels")
+ ]);
  const query="?verifierId="+encodeURIComponent(captchaVerifierId);
  const d=await api("/api/dashboard/"+selected+"/verification"+query);
  const turnstileOption=$("captcha-style").querySelector('option[value="web_turnstile"]');
