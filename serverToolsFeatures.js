@@ -240,7 +240,7 @@ export async function handleServerToolsMessage(message) {
         await fail("La plantilla expiró. Ejecuta /channel-template de nuevo para generar otra.");
         return true;
       }
-      const lines=String(message.content||"").trim().split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+      const lines=String(message.content||"").trim().split(/\r?\n/).map(line=>line.trim()).filter(line=>line&&!/^```/.test(line));
       const parsed=new Map();
       let categoryName=null,invalid=false;
       for(const line of lines){
