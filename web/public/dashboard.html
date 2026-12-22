@@ -321,15 +321,20 @@ footer{border-top-color:#ffffff12}
 <div class="notice">El canal trampa y el canal de avisos pueden ser distintos. Bixie elimina el mensaje detectado antes de aplicar la acción configurada.</div>
 <div class="form-grid"><div class="field"><label for="honeypot-channel">Canal trampa</label><select id="honeypot-channel" data-channel-require="view"><option value="">Selecciona un canal de texto</option></select></div><div class="field"><label for="honeypot-notice-channel">Canal donde publicar el aviso</label><select id="honeypot-notice-channel" data-channel-require="send"><option value="">Usar el canal trampa</option></select></div></div>
 <div class="form-grid"><div class="field"><label for="honeypot-action">Acción al detectar un mensaje</label><select id="honeypot-action"><option value="ban">Banear al miembro</option><option value="timeout">Aplicar timeout</option><option value="delete">Solo eliminar el mensaje</option></select></div><div class="field"><label for="honeypot-timeout-minutes">Duración del timeout (minutos)</label><input id="honeypot-timeout-minutes" type="number" min="1" max="40320" value="60"><small class="muted">Se utiliza únicamente cuando la acción es «Aplicar timeout» (máximo 28 días).</small></div><div class="field"><label for="honeypot-days">Historial eliminado al banear (0–7 días)</label><input id="honeypot-days" type="number" min="0" max="7" value="0"></div></div>
-<details class="honeypot-customizer" open><summary><strong>Personalizar el aviso de Discord</strong><span class="muted">Título, descripción, color e imágenes</span></summary>
+<details class="honeypot-customizer" open><summary><strong>Editor propio del aviso de Honeypot</strong><span class="muted">Elige mensaje o embed y personalízalo aquí, sin depender de la biblioteca general.</span></summary>
 <div class="honeypot-customizer-body">
+<div class="field"><label for="honeypot-notice-mode">Formato de publicación</label><select id="honeypot-notice-mode"><option value="embed">Embed personalizado</option><option value="message">Mensaje normal</option></select></div>
+<div id="honeypot-message-editor" class="field hidden"><label for="honeypot-notice-message">Contenido del mensaje</label><textarea id="honeypot-notice-message" maxlength="1900" placeholder="Escribe el aviso que verá el servidor..."></textarea><small class="muted">Hasta 1900 caracteres. Puedes usar saltos de línea y menciones de canal como texto.</small></div>
+<div id="honeypot-embed-editor">
 <div class="form-grid"><div class="field"><label for="honeypot-embed-title">Título</label><input id="honeypot-embed-title" maxlength="256" placeholder="⚠️ Canal protegido por Honeypot"></div><div class="field"><label for="honeypot-embed-color">Color del embed</label><input id="honeypot-embed-color" type="color" value="#E7A1A1"></div></div>
 <div class="field"><label for="honeypot-embed-description">Descripción</label><textarea id="honeypot-embed-description" maxlength="4096" placeholder="Este canal está reservado. Los mensajes de miembros sin permisos de moderación activarán la protección."></textarea></div>
-<div class="form-grid"><div class="field"><label for="honeypot-embed-author">Autor (opcional)</label><input id="honeypot-embed-author" maxlength="256" placeholder="Seguridad del servidor"></div><div class="field"><label for="honeypot-embed-author-icon">Icono del autor (URL HTTPS)</label><input id="honeypot-embed-author-icon" type="url" placeholder="https://..."></div><div class="field"><label for="honeypot-embed-thumbnail">Miniatura (URL HTTPS)</label><input id="honeypot-embed-thumbnail" type="url" placeholder="https://..."></div><div class="field"><label for="honeypot-embed-image">Banner del embed (URL HTTPS)</label><input id="honeypot-embed-image" type="url" value="https://cdn.discordapp.com/attachments/1567006532531658794/1585057676994412644/Gatita_sonando_con_miel.png?ex=6b2c477f&is=6b2af5ff&hm=d679ac4411cd6bebf6e9652d5cf7aef75b362a59a23a665c40d0b4ac2828438b"></div></div>
+<div class="form-grid"><div class="field"><label for="honeypot-embed-author">Autor (opcional)</label><input id="honeypot-embed-author" maxlength="256" placeholder="Seguridad del servidor"></div><div class="field"><label for="honeypot-embed-author-icon">Icono del autor (URL HTTPS)</label><input id="honeypot-embed-author-icon" type="url" placeholder="https://..."></div><div class="field"><label for="honeypot-embed-thumbnail">Miniatura (URL HTTPS)</label><input id="honeypot-embed-thumbnail" type="url" placeholder="https://..."></div><div class="field"><label for="honeypot-embed-image">Banner del embed (URL HTTPS)</label><input id="honeypot-embed-image" type="url" placeholder="https://..."></div></div>
 <div class="field"><label for="honeypot-embed-footer">Pie del aviso</label><input id="honeypot-embed-footer" maxlength="2048" placeholder="Bixie • Seguridad del servidor"></div>
+</div>
+<div class="preview" id="honeypot-live-preview"><h3 id="honeypot-preview-title">Vista previa del aviso Honeypot</h3><p id="honeypot-preview-description">Aquí aparecerá el contenido del aviso.</p></div>
 </div></details>
 <div class="notice">El contador de usuarios baneados se conserva entre reinicios. Cambiar el diseño actualiza el mismo mensaje de aviso cuando sigue disponible; no crea una publicación nueva cada vez.</div>
-<div class="actions"><button class="btn" id="honeypot-save">Guardar configuración y actualizar aviso</button></div><div id="honeypot-message" class="message"></div>
+<div class="actions"><button class="btn" id="honeypot-save">Guardar configuración</button><button class="btn secondary" id="honeypot-refresh">Actualizar aviso en Discord</button><button class="btn secondary" id="honeypot-reload">Recargar configuración</button></div><div id="honeypot-message" class="message"></div>
 </section>
 <section id="activity-roles" class="panel hidden">
 <button class="back" data-back="category-roles">← Volver a Roles</button><div class="page-head"><div><h2>🎖️ Roles por actividad</h2><p class="muted">Cuenta los mensajes de cada miembro y realiza una transición de roles cuando alcance el objetivo configurado.</p></div></div>
@@ -1141,38 +1146,67 @@ async function loadHoneypot(){
  $("honeypot-action").value=d.action||"ban";
  $("honeypot-days").value=d.banDeleteDays??0;
  $("honeypot-timeout-minutes").value=d.timeoutMinutes??60;
+ $("honeypot-notice-mode").value=d.noticeMode||"embed";
+ $("honeypot-notice-message").value=d.noticeMessage||"";
  $("honeypot-embed-title").value=d.embedTitle||"";
  $("honeypot-embed-description").value=d.embedDescription||"";
  $("honeypot-embed-color").value="#"+String(d.embedColor||"E7A1A1").replace(/^#/,"");
  $("honeypot-embed-author").value=d.embedAuthor||"";
  $("honeypot-embed-author-icon").value=d.embedAuthorIcon||"";
  $("honeypot-embed-thumbnail").value=d.embedThumbnail||"";
- $("honeypot-embed-image").value=d.embedImage||"https://cdn.discordapp.com/attachments/1567006532531658794/1585057676994412644/Gatita_sonando_con_miel.png?ex=6b2c477f&is=6b2af5ff&hm=d679ac4411cd6bebf6e9652d5cf7aef75b362a59a23a665c40d0b4ac2828438b";
+ $("honeypot-embed-image").value=d.embedImage||"";
  $("honeypot-embed-footer").value=d.embedFooter||"";
- updateHoneypotBannerPreview();
+ updateHoneypotEditor();
  msg("honeypot-message","Configuración cargada.");
 }
-function updateHoneypotBannerPreview(){
- const image=$("honeypot-embed-image").value.trim()||"https://cdn.discordapp.com/attachments/1567006532531658794/1585057676994412644/Gatita_sonando_con_miel.png?ex=6b2c477f&is=6b2af5ff&hm=d679ac4411cd6bebf6e9652d5cf7aef75b362a59a23a665c40d0b4ac2828438b";
- $("honeypot-banner-preview").src=image;
+function updateHoneypotEditor(){
+ const mode=$("honeypot-notice-mode").value;
+ $("honeypot-message-editor").classList.toggle("hidden",mode!=="message");
+ $("honeypot-embed-editor").classList.toggle("hidden",mode!=="embed");
+ const root=$("honeypot-live-preview");
+ root.style.borderLeftColor=$("honeypot-embed-color").value;
+ const title=$("honeypot-embed-title").value.trim();
+ const description=mode==="message"?$("honeypot-notice-message").value:$("honeypot-embed-description").value;
+ $("honeypot-preview-title").textContent=mode==="message"?"Vista previa del mensaje":(title||"Vista previa del embed Honeypot");
+ $("honeypot-preview-description").textContent=description||"Aquí aparecerá el contenido del aviso.";
+ root.querySelectorAll(".honeypot-preview-extra").forEach(node=>node.remove());
+ if(mode==="embed"){
+  const thumb=$("honeypot-embed-thumbnail").value.trim(),image=$("honeypot-embed-image").value.trim();
+  if(thumb){const img=document.createElement("img");img.className="honeypot-preview-extra";img.src=thumb;img.alt="Miniatura del embed";img.style.cssText="width:76px;height:76px;object-fit:cover;border-radius:10px;float:right";root.prepend(img);}
+  if(image){const img=document.createElement("img");img.className="honeypot-preview-extra";img.src=image;img.alt="Banner del embed";img.style.cssText="display:block;max-width:100%;max-height:180px;object-fit:contain;margin-top:12px;border-radius:10px";root.append(img);}
+  if($("honeypot-embed-footer").value){const foot=document.createElement("small");foot.className="honeypot-preview-extra";foot.textContent=$("honeypot-embed-footer").value;foot.style.cssText="display:block;margin-top:16px;color:var(--muted)";root.append(foot);}
+ }
 }
-async function saveHoneypot(){
- const body={
+function honeypotPayload(){
+ return {
   channelId:$("honeypot-channel").value,noticeChannelId:$("honeypot-notice-channel").value,
   action:$("honeypot-action").value,banDeleteDays:Number($("honeypot-days").value),
-  timeoutMinutes:Number($("honeypot-timeout-minutes").value),
+  timeoutMinutes:Number($("honeypot-timeout-minutes").value),noticeMode:$("honeypot-notice-mode").value,
+  noticeMessage:$("honeypot-notice-message").value,
   embedTitle:$("honeypot-embed-title").value,embedDescription:$("honeypot-embed-description").value,
   embedColor:$("honeypot-embed-color").value.replace(/^#/,""),
   embedAuthor:$("honeypot-embed-author").value,embedAuthorIcon:$("honeypot-embed-author-icon").value,
   embedThumbnail:$("honeypot-embed-thumbnail").value,embedImage:$("honeypot-embed-image").value,
   embedFooter:$("honeypot-embed-footer").value
  };
+}
+async function saveHoneypot(){
  try{
-  await api("/api/dashboard/"+selected+"/honeypot",{method:"PUT",body:JSON.stringify(body)});
-  msg("honeypot-message","✓ Honeypot guardado. El aviso de Discord se actualizó.");
+  await api("/api/dashboard/"+selected+"/honeypot",{method:"PUT",body:JSON.stringify(honeypotPayload())});
+  msg("honeypot-message","Configuración guardada. Pulsa «Actualizar aviso en Discord» cuando quieras publicar los cambios.");
  }catch(e){msg("honeypot-message",e.message||friendly,true);}
 }
-$("honeypot-save")?.addEventListener("click",saveHoneypot);$("honeypot-embed-image")?.addEventListener("input",updateHoneypotBannerPreview);
+async function refreshHoneypot(){
+ try{
+  await api("/api/dashboard/"+selected+"/honeypot/refresh",{method:"POST",body:"{}"});
+  msg("honeypot-message","Aviso de Honeypot actualizado en Discord.");
+ }catch(e){msg("honeypot-message",e.message||friendly,true);}
+}
+$("honeypot-save")?.addEventListener("click",saveHoneypot);
+$("honeypot-refresh")?.addEventListener("click",refreshHoneypot);
+$("honeypot-reload")?.addEventListener("click",()=>loadHoneypot().catch(e=>msg("honeypot-message",e.message||friendly,true)));
+["honeypot-notice-mode","honeypot-notice-message","honeypot-embed-title","honeypot-embed-description","honeypot-embed-color","honeypot-embed-author","honeypot-embed-author-icon","honeypot-embed-thumbnail","honeypot-embed-image","honeypot-embed-footer"].forEach(id=>$(id)?.addEventListener("input",updateHoneypotEditor));
+$("honeypot-notice-mode")?.addEventListener("change",updateHoneypotEditor);
 async function loadActivityRoles(){await loadDashboardRoles();const d=await api("/api/dashboard/"+selected+"/activity-roles"),rule=(d.rules||[])[0]||{};$("activity-required-role").value=rule.requiredRoleId||"";$("activity-message-threshold").value=rule.messageThreshold||25;$("activity-add-role").value=rule.addRoleId||"";$("activity-remove-role").value=rule.removeRoleId||"";msg("activity-roles-message",rule.enabled===false?"La regla está desactivada.":"Configuración cargada.");}
 async function saveActivityRoles(disable=false){const addRoleId=disable?"":$("activity-add-role").value.trim();const rules=disable?[]:[{id:"web-dashboard",enabled:true,requiredRoleId:$("activity-required-role").value.trim(),messageThreshold:Number($("activity-message-threshold").value),addRoleId,removeRoleId:$("activity-remove-role").value.trim()}];if(!disable&&!addRoleId){msg("activity-roles-message","Selecciona el rol que se asignará.",true);return;}try{await api("/api/dashboard/"+selected+"/activity-roles",{method:"PUT",body:JSON.stringify({rules})});msg("activity-roles-message",disable?"Regla desactivada.":"✓ Regla guardada.");}catch(e){msg("activity-roles-message",e.message||friendly,true);}}
 $("captcha-verifier-picker")?.addEventListener("change",event=>{captchaVerifierId=event.target.value||"default";loadVerification().catch(e=>msg("captcha-message",e.message||friendly,true));});
