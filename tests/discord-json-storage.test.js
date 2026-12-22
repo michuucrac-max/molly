@@ -6,7 +6,7 @@ process.env.BIXIE_STORAGE_SECRET = "test-secret-with-at-least-thirty-two-charact
 process.env.BIXIE_STORAGE_GUILD_ID = "123456789012345678";
 process.env.BIXIE_DISCORD_STORAGE_MODE = "shadow";
 
-const { configureDiscordJsonStorage, mirrorDiscordStoredJson, readDiscordStoredJson } =
+const { configureDiscordJsonStorage, mirrorDiscordStoredJson, readDiscordStoredJson, flushDiscordJsonStorage } =
   await import("../discordJsonStorage.js");
 
 test("Discord JSON runtime mirror encrypts, writes, reads and verifies a document", async () => {
@@ -77,19 +77,28 @@ test("Discord JSON runtime mirror encrypts, writes, reads and verifies a documen
 
   try {
     configureDiscordJsonStorage(client);
+    const intermediate = mirrorDiscordStoredJson("test-document.json", { count: 6 });
     const expected = { guilds: { "123456789012345678": { enabled: true } }, count: 7 };
-    await mirrorDiscordStoredJson("test-document.json", expected);
+    const initial = mirrorDiscordStoredJson("test-document.json", expected);
+    await flushDiscordJsonStorage();
+    await Promise.all([intermediate, initial]);
     assert.equal(storedMessages.size, 1);
     const restored = await readDiscordStoredJson("test-document.json");
     assert.equal(restored.found, true);
     assert.deepEqual(restored.value, expected);
     assert.match([...storedMessages.values()][0].content, /^BIXIE_RUNTIME_JSON_V1\|/);
     const updated = { guilds: { "123456789012345678": { enabled: false } }, count: 8 };
-    await mirrorDiscordStoredJson("test-document.json", updated);
-    assert.equal(storedMessages.size, 1, "updates replace the previous Discord snapshot");
+    const updateOne = mirrorDiscordStoredJson("test-document.json", { count: 7.5 });
+    const secondary = mirrorDiscordStoredJson("second-document.json", { grouped: true });
+    const updateLatest = mirrorDiscordStoredJson("test-document.json", updated);
+    await flushDiscordJsonStorage();
+    await Promise.all([updateOne, secondary, updateLatest]);
+    assert.equal(storedMessages.size, 2, "one grouped flush stores each document once");
     assert.equal(deletedMessages, 0, "Bixie never deletes its own storage messages");
     const latest = await readDiscordStoredJson("test-document.json");
     assert.deepEqual(latest.value, updated);
+    const second = await readDiscordStoredJson("second-document.json");
+    assert.deepEqual(second.value, { grouped: true });
   } finally {
     globalThis.fetch = originalFetch;
   }
