@@ -13,7 +13,7 @@ import { decodeBotProfileImageData, getGuildBotProfile, updateGuildBotProfile, r
 import { getCommandUsageSummary } from "../commandStats.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "../database.js";
-import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, getWebVerificationProfiles, createWebVerificationProfile, duplicateWebVerificationProfile, deleteWebVerificationProfile, publishWebVerificationPanel, completeWebVerification, isWebVerificationCompleted, recordWebVerificationCompletion, getVerificationCooldownRemaining, setVerificationCooldown, clearVerificationCooldown, formatVerificationMessage, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "../communityFeatures.js";
+import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, getWebVerificationProfiles, createWebVerificationProfile, duplicateWebVerificationProfile, deleteWebVerificationProfile, publishWebVerificationPanel, publishAllWebVerificationPanels, completeWebVerification, isWebVerificationCompleted, recordWebVerificationCompletion, getVerificationCooldownRemaining, setVerificationCooldown, clearVerificationCooldown, formatVerificationMessage, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "../communityFeatures.js";
 import { getSavedEmbeds, saveEmbedTemplate } from "../embedStorage.js";
 import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "../ticketFeatures.js";
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "../automodFeatures.js";
@@ -1970,6 +1970,19 @@ export function mountWebPortal(app, client) {
     if(new Set(verificationRoleIds).size!==verificationRoleIds.length)return res.status(400).json({error:"Cada función del CAPTCHA necesita un rol distinto."});
     try{return res.json({ok:true,settings:await updateWebVerificationSettings(guild.id,patch,verifierId)});}
     catch(error){return res.status(400).json({error:error.message||"No se pudo guardar la verificación."});}
+  });
+  app.post("/api/dashboard/:guildId/verifiers/publish-all", requireSession, async (req,res)=>{
+    if(!requireCsrf(req,res,req.mollySession))return;
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
+    try { await refreshCommunityConfig(); }
+    catch(error) { return res.status(503).json({error:"No se pudo sincronizar la configuración antes de publicar los verificadores."}); }
+    try {
+      const result=await publishAllWebVerificationPanels(guild);
+      return res.json({ok:true,published:result.published,failed:result.failed});
+    } catch(error) {
+      return res.status(400).json({error:error.message||"No se pudieron publicar los paneles CAPTCHA."});
+    }
   });
   app.post("/api/dashboard/:guildId/verification/publish", requireSession, async (req,res)=>{
     if(!requireCsrf(req,res,req.mollySession))return;
