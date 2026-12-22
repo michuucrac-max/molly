@@ -2135,6 +2135,11 @@ export function mountWebPortal(app, client) {
     }
 
     const verificationSettings=getWebVerificationSettings(guild.id,challenge.verifierId||"default");
+    const verificationMember=await guild.members.fetch(req.mollySession.user.id).catch(()=>null);
+    if(!verificationMember||(verificationSettings.requiredRoleIds?.length&&!verificationSettings.requiredRoleIds.every(roleId=>verificationMember.roles.cache.has(roleId)))){
+      webVerificationChallenges.delete(key);
+      return res.status(403).json({error:"Ya no cumples los roles requeridos para este verificador."});
+    }
     if (challenge.style !== verificationSettings.challengeStyle) {
       webVerificationChallenges.delete(key);
       return res.status(409).json({ error: "El método de verificación cambió. Iniciá un desafío nuevo." });
