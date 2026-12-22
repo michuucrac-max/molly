@@ -1,4 +1,8 @@
 {
+  "0.44.46": {
+    "title": "Discord como base principal y panel personal de TTS",
+    "description": "• Los documentos JSON cifrados de #storage-backups pasan a ser la fuente principal; PostgreSQL queda como caché secundaria y respaldo de compatibilidad.\n• La migración recupera documentos desde Discord, PostgreSQL o respaldos locales sin borrar mensajes ni sobrescribir documentos que ya existen en Discord.\n• La hidratación de módulos se realiza después de verificar el canal privado de almacenamiento, evitando que snapshots antiguos reemplacen datos recientes.\n• /tts abre un único panel privado y b;tts lo entrega por mensaje directo. Permite editar activación, idioma, voz, prueba, velocidad, tono y volumen."
+  },
   "0.44.45": {
     "title": "TTS regional y persistencia agrupada",
     "description": "• TTS permite buscar y elegir 22 variantes regionales de español y 22 opciones regionales de otros idiomas, con voces femeninas y masculinas.\n• `/tts language` incorpora autocompletado por nombre y código regional; se conservan las preferencias existentes y el TTS sigue siendo personal por usuario.\n• La cola de PostgreSQL agrupa escrituras JSON por documento y la réplica cifrada a Discord consolida los cambios en intervalos periódicos."
