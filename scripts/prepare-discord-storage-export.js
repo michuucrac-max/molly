@@ -265,6 +265,7 @@ async function writeBxf(outputDir, stem, payload, options = {}) {
       "TYPE:ENCRYPTED",
       "CIPHER:AES-256-GCM",
       "KDF:scrypt",
+      "ENCODING:DEFLATE+AES-256-GCM+BASE64",
       "SALT:" + encryptedEnvelope.salt,
       "NONCE:" + encryptedEnvelope.nonce,
       "TAG:" + encryptedEnvelope.tag,
@@ -363,9 +364,9 @@ async function main() {
   let exportDir = null;
   try {
     const tableCheck = await pool.query(
-      "SELECT to_regclass(current_schema() || '.molly_json_store') IS NOT NULL AS exists"
+      "SELECT to_regclass(current_schema() || '.molly_json_store') IS NOT NULL AS table_exists"
     );
-    if (!tableCheck.rows[0]?.exists) throw new Error("No existe molly_json_store en el esquema actual.");
+    if (!tableCheck.rows[0]?.table_exists) throw new Error("No existe molly_json_store en el esquema actual.");
 
     const result = await pool.query(
       "SELECT store_key, value FROM molly_json_store ORDER BY store_key"
