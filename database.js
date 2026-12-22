@@ -8,6 +8,7 @@ import pg from "pg";
 import fs from "node:fs";
 import path from "node:path";
 import { mirrorDiscordStoredJson, readDiscordStoredJson } from "./discordJsonStorage.js";
+import { recoverDiscordStoredJson } from "./discordStorageRecovery.js";
 
 const { Pool } = pg;
 let pool = null;
@@ -227,20 +228,6 @@ export async function importLegacyJsonFiles() {
     }
 
     return { imported, skipped, errors, completed: errors === 0 };
-}
-
-export async function recoverDiscordStoredJson(key, fallback = null, { read = readDiscordStoredJson, persist = null } = {}) {
-    const normalizedKey = String(key);
-    try {
-        const remote = await read(normalizedKey);
-        if (!remote?.found) return fallback;
-        if (persist) await persist(remote.value);
-        console.warn("[BIXIE][DB] Documento recuperado desde el espejo cifrado de Discord:", normalizedKey);
-        return remote.value;
-    } catch (error) {
-        console.warn("[BIXIE][DB] No se pudo recuperar desde Discord; se usará el valor alternativo:", error.message);
-        return fallback;
-    }
 }
 
 export async function getStoredJson(key, fallback = null) {
