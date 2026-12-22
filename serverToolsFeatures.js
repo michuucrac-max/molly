@@ -106,7 +106,7 @@ export async function handleServerToolsDashboardInteraction(i){
     if(!values)return true;
     const label=values.label.replace(/:/g,"").trim(),type=values.type.trim().toLowerCase(),kind=values.channelKind.trim().toLowerCase(),roleId=values.roleId.trim(),categoryId=values.categoryId.trim();
     if(!label||!["members","humans","bots","bans","role"].includes(type)||!["text","voice","forum"].includes(kind)){await i.followUp({content:"Revisa la etiqueta, el tipo de dato y el tipo de canal.",ephemeral:true}).catch(()=>{});return true;}
-    if(type==="role"&&!/^\\d{17,20}$/.test(roleId)){await i.followUp({content:"Para contar un rol, introduce un ID de rol válido.",ephemeral:true}).catch(()=>{});return true;}
+    if(type==="role"&&!/^\d{17,20}$/.test(roleId)){await i.followUp({content:"Para contar un rol, introduce un ID de rol válido.",ephemeral:true}).catch(()=>{});return true;}
     const role=roleId?await i.guild.roles.fetch(roleId).catch(()=>null):null;
     if(type==="role"&&!role){await i.followUp({content:"No encontré ese rol en este servidor.",ephemeral:true}).catch(()=>{});return true;}
     const category=categoryId?await i.guild.channels.fetch(categoryId).catch(()=>null):null;
@@ -191,7 +191,7 @@ if(n==="channel-template"){
  try{
   if(sub==="export"){
    const categoryId=i.options.getString("category_id",true).trim();
-   if(!/^\\d{17,20}$/.test(categoryId))throw new Error("El ID de categoría no tiene un formato válido.");
+   if(!/^\d{17,20}$/.test(categoryId))throw new Error("El ID de categoría no tiene un formato válido.");
    const category=await i.guild.channels.fetch(categoryId).catch(()=>null);
    if(!category||category.type!==ChannelType.GuildCategory)throw new Error("No encontré una categoría con ese ID en este servidor.");
    await i.guild.channels.fetch();
@@ -205,7 +205,7 @@ if(n==="channel-template"){
   }
   const attachment=i.options.getAttachment("template",true);
   if(attachment.size>1024*1024)throw new Error("La plantilla supera el límite de 1 MB.");
-  if(!/\\.json(?:$|\\?)/i.test(attachment.name||""))throw new Error("Adjunta el archivo JSON exportado por Bixie.");
+  if(!/\.json(?:$|\?)/i.test(attachment.name||""))throw new Error("Adjunta el archivo JSON exportado por Bixie.");
   const response=await fetch(attachment.url);
   if(!response.ok)throw new Error("No pude descargar el archivo adjunto.");
   const raw=await response.text();
@@ -213,7 +213,7 @@ if(n==="channel-template"){
   let template;try{template=JSON.parse(raw);}catch{throw new Error("El archivo no contiene JSON válido.");}
   if(template?.schemaVersion!==1||template.guildId!==i.guild.id||!template.category||!Array.isArray(template.channels))throw new Error("La plantilla no pertenece a este servidor o tiene una estructura incompatible.");
   const categoryId=String(template.category.id||"");
-  if(!/^\\d{17,20}$/.test(categoryId))throw new Error("El ID de categoría de la plantilla no es válido.");
+  if(!/^\d{17,20}$/.test(categoryId))throw new Error("El ID de categoría de la plantilla no es válido.");
   const category=await i.guild.channels.fetch(categoryId).catch(()=>null);
   if(!category||category.type!==ChannelType.GuildCategory)throw new Error("La categoría original ya no existe en este servidor.");
   await i.guild.channels.fetch();
@@ -222,16 +222,16 @@ if(n==="channel-template"){
   const seen=new Set(),changes=[];
   for(const entry of template.channels){
    const id=String(entry?.id||""),name=typeof entry?.name==="string"?entry.name.trim():"";
-   if(!/^\\d{17,20}$/.test(id)||seen.has(id))throw new Error("La plantilla contiene un ID inválido o repetido.");
+   if(!/^\d{17,20}$/.test(id)||seen.has(id))throw new Error("La plantilla contiene un ID inválido o repetido.");
    seen.add(id);
-   if(!name||name.length>100||/[\\u0000-\\u001f\\u007f]/.test(name))throw new Error("Cada nombre debe tener entre 1 y 100 caracteres válidos.");
+   if(!name||name.length>100||/[\u0000-\u001f\u007f]/.test(name))throw new Error("Cada nombre debe tener entre 1 y 100 caracteres válidos.");
    const channel=currentById.get(id);
    if(!channel||channel.parentId!==category.id||channel.type!==entry.type)throw new Error("El canal "+id+" ya no pertenece a esta categoría o su tipo cambió. No se aplicó ningún cambio.");
    if(channel.name!==name)changes.push({channel,name});
   }
   if(seen.size!==currentById.size||[...currentById.keys()].some(id=>!seen.has(id)))throw new Error("La plantilla no incluye exactamente los canales actuales de la categoría. Vuelve a exportarla antes de aplicar cambios.");
   const categoryName=typeof template.category.name==="string"?template.category.name.trim():"";
-  if(!categoryName||categoryName.length>100||/[\\u0000-\\u001f\\u007f]/.test(categoryName))throw new Error("El nombre de la categoría debe tener entre 1 y 100 caracteres válidos.");
+  if(!categoryName||categoryName.length>100||/[\u0000-\u001f\u007f]/.test(categoryName))throw new Error("El nombre de la categoría debe tener entre 1 y 100 caracteres válidos.");
   const categoryChanged=category.name!==categoryName;
   for(const change of changes)await change.channel.setName(change.name,"Aplicar plantilla de nombres de canales de Bixie");
   if(categoryChanged)await category.setName(categoryName,"Aplicar plantilla de nombres de canales de Bixie");
