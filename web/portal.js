@@ -1858,7 +1858,7 @@ export function mountWebPortal(app, client) {
     const botMember=guild.members.me||await guild.members.fetchMe().catch(()=>null);
     if(!actorMember)return res.status(403).json({error:"No se pudo confirmar tu cuenta en este servidor."});
     const roleFields=["roleId","temporaryRoleId","finalRoleId","removeOnVerifyRoleId"];
-    const roleSelectionSubmitted=body.rewardRoles!==undefined||body.joinRoleIds!==undefined||roleFields.some(key=>body[key]!==undefined);
+    const roleSelectionSubmitted=body.rewardRoles!==undefined||body.joinRoleIds!==undefined||body.removeOnVerifyRoleIds!==undefined||roleFields.some(key=>body[key]!==undefined);
     if(roleSelectionSubmitted){
       const actorCanManageRoles=guild.ownerId===actorMember.id||
         actorMember.permissions.has(PermissionFlagsBits.Administrator)||
@@ -1915,6 +1915,14 @@ export function mountWebPortal(app, client) {
       }
       patch.joinRoleIds=roleIds;
     }
+    if(body.removeOnVerifyRoleIds!==undefined){
+      if(!Array.isArray(body.removeOnVerifyRoleIds)||body.removeOnVerifyRoleIds.length>10||body.removeOnVerifyRoleIds.some(id=>!snowflake(String(id))))return res.status(400).json({error:"Selecciona hasta diez roles válidos para retirar al verificar."});
+      const roleIds=[...new Set(body.removeOnVerifyRoleIds.map(String))];
+      const validation=await validateDashboardRoleIds(guild,req.mollySession.user.id,roleIds);
+      if(!validation.ok)return res.status(validation.status).json({error:validation.error});
+      patch.removeOnVerifyRoleIds=roleIds;
+      patch.removeOnVerifyRoleId=roleIds[0]||"";
+    }
     for(const key of ["channelId","roleId","temporaryRoleId","finalRoleId","removeOnVerifyRoleId"]){
       if(body[key]===undefined)continue;
       const id=String(body[key]||"");
@@ -1931,7 +1939,8 @@ export function mountWebPortal(app, client) {
     }
     const nextVerificationSettings={...getWebVerificationSettings(guild.id,verifierId),...patch};
     const verificationRoleIds=["roleId","temporaryRoleId","finalRoleId","removeOnVerifyRoleId"]
-      .map(key=>String(nextVerificationSettings[key]||"")).filter(Boolean);
+      .map(key=>String(nextVerificationSettings[key]||"")).filter(Boolean)
+      .concat((nextVerificationSettings.removeOnVerifyRoleIds||[]).map(String).filter(Boolean));
     if(new Set(verificationRoleIds).size!==verificationRoleIds.length)return res.status(400).json({error:"Cada función del CAPTCHA necesita un rol distinto."});
     try{return res.json({ok:true,settings:await updateWebVerificationSettings(guild.id,patch,verifierId)});}
     catch(error){return res.status(400).json({error:error.message||"No se pudo guardar la verificación."});}
