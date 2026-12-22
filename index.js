@@ -25,7 +25,7 @@ import { normalizeSpanishCommandInteraction, normalizePrefixCommandName, normali
 import { mountWebPortal, recordServerBump, recordServerMetric, recordServerRegistration, recordWebsiteVisit, flushWebMetrics } from "./web/portal.js";
 import { closeDatabase } from "./database.js";
 import { initializeCommandStats, recordCommandExecution, flushCommandStats } from "./commandStats.js";
-import { flushSocialStorage } from "./socialFeatures.js";
+import { flushSocialStorage, refreshSocialStorage } from "./socialFeatures.js";
 import { flushLogicStorage } from "./logic.js";
 import { initializeEmbedStorage, flushEmbedStorage } from "./embedStorage.js";
 import { flushEngagementStorage } from "./engagementFeatures.js";
@@ -56,7 +56,7 @@ import {
     stopLogicBackgroundTasks
 } from "./logic.js";
 
-import { handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handleEconomyDashboardInteraction, startEconomyEvents, stopEconomyEvents } from "./economyFeatures.js";
+import { handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handleEconomyDashboardInteraction, initializeEconomyStorage, startEconomyEvents, stopEconomyEvents } from "./economyFeatures.js";
 import { birthdaySlashCommands, handleBirthdaySlash, handleBirthdayInteraction, initializeBirthdayStorage, startBirthdayEvents, stopBirthdayEvents, flushBirthdayStorage } from "./birthdayFeatures.js";
 import { handleTtsMessage, handleTtsPrefix, handleTtsSlash, handleTtsInteraction, ttsSlashCommands, initializeTts, stopTts } from "./ttsFeatures.js";
 import { handleRaceSlash, handleRacePrefix, handleRaceInteraction, initializeRaceStorage } from "./raceFeatures.js";
@@ -83,16 +83,17 @@ import {
     createDashboardSavedEmbed,
     handleAutoModerationAction,
     stopCommunityFeatures,
+    initializeCommunityStorage,
 } from "./communityFeatures.js";
-import { handleTicketsInteraction, flushTicketStorage } from "./ticketFeatures.js";
-import { handleEngagementDashboardInteraction } from "./engagementFeatures.js";
+import { handleTicketsInteraction, initializeTicketStorage, flushTicketStorage } from "./ticketFeatures.js";
+import { handleEngagementDashboardInteraction, initializeEngagementStorage } from "./engagementFeatures.js";
 import { startEngagementTracking, handleEngagementInteraction, handleEngagementMemberAdd, handleEngagementMemberRemove, recordEngagement } from "./engagementFeatures.js";
 import { handleModerationSlash, handleModerationComponent, openModerationPanel } from "./moderationFeatures.js";
 import { handleInteractionFeatureButton, handleInteractionLibraryMessage, handleInteractionCatalogText, handleInteractionPrefix, handleInteractionFeatures, interactionSlashCommands, initializeInteractionLibrary, backfillInteractionLibrary } from "./interactionFeatures.js";
 import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationBanChange, handleAutoModerationMemberRemove, handleAutoModerationMemberUpdate } from "./automodFeatures.js";
-import { handleServerToolsSlash, handleServerToolsPrefix, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
+import { handleServerToolsSlash, handleServerToolsPrefix, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, initializeServerToolsStorage, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
-import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove } from "./multiServerFeatures.js";
+import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove, initializeMultiServerStorage } from "./multiServerFeatures.js";
 import { handleBotProfileSlash, handleBotProfileInteraction } from "./botProfileFeatures.js";
 import { startDiscordStorageGuard } from "./discordStorageGuard.js";
 import { configureDiscordJsonStorage, getDiscordJsonStorageStatus, readDiscordStoredJson } from "./discordJsonStorage.js";
@@ -105,7 +106,7 @@ import { configureDiscordJsonStorage, getDiscordJsonStorageStatus, readDiscordSt
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "bixie-oauth-recovery-0.44.42-2026-12-21";
+const BUILD_MARKER = "bixie-discord-primary-tts-panel-0.44.46-2026-12-22";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set([...interactionSlashCommands, ...ttsSlashCommands].map(command => String(command.name).toLowerCase()).concat("afk-embed"));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const BIXIE_IMAGE_CHANNEL_ID = String(process.env.BIXIE_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -543,9 +544,16 @@ client.once(
         // =====================================================
 
         try {
-
             await initializeProfiles();
-            await loadPrefixConfig(); } catch (error) {
+            await initializeCommunityStorage();
+            await initializeEconomyStorage();
+            await initializeMultiServerStorage();
+            await initializeServerToolsStorage();
+            await initializeTicketStorage();
+            await refreshSocialStorage();
+            await initializeEngagementStorage();
+            await loadPrefixConfig();
+        } catch (error) {
 
             console.error(
                 "[BIXIE] ❌ Error inicializando perfiles:",
