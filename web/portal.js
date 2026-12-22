@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { verifyTurnstileToken } from "../verificationTurnstile.js";
 import { createWebButtonWordChallenge } from "../verificationCaptcha.js";
+import { MAX_CONFIGURED_EVENT_MESSAGE_LENGTH } from "../discordMessageChunks.js";
 import { getVerificationChallengeKey } from "../verificationScope.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -1678,8 +1679,12 @@ export function mountWebPortal(app, client) {
       }
       patch.welcomeRoleId=id;
     }
-    for (const [key, max] of [["welcomeMessage", 1800], ["welcomeDmMessage", 1800], ["welcomeEmbedTitle", 256], ["welcomeEmbedDescription", 4096], ["welcomeEmbedImage", 1000]]) {
-      if (body[key] !== undefined) patch[key] = safeText(body[key], max);
+    for (const [key, max] of [["welcomeMessage", MAX_CONFIGURED_EVENT_MESSAGE_LENGTH], ["welcomeDmMessage", MAX_CONFIGURED_EVENT_MESSAGE_LENGTH], ["welcomeEmbedTitle", 256], ["welcomeEmbedDescription", 4096], ["welcomeEmbedImage", 1000]]) {
+      if (body[key] !== undefined) {
+        const value=String(body[key]??"");
+        if(value.length>max)return res.status(400).json({error:key+" supera el límite de "+max+" caracteres."});
+        patch[key]=key.endsWith("Message")?safeMultilineText(value,max):safeText(value,max);
+      }
     }
     if (body.welcomeEmbedColor !== undefined) {
       const color = String(body.welcomeEmbedColor).replace(/^#/, "");
@@ -1739,7 +1744,15 @@ export function mountWebPortal(app, client) {
       patch.goodbyeMode = body.goodbyeMode;
     }
     const textKeys = ["welcomeMessage","welcomeDmMessage","welcomeEmbedTitle","welcomeEmbedDescription","welcomeEmbedFooter","welcomeEmbedAuthor","welcomeDmEmbedTitle","welcomeDmEmbedDescription","welcomeDmEmbedFooter","welcomeDmEmbedAuthor","goodbyeMessage","goodbyeDmMessage","goodbyeEmbedTitle","goodbyeEmbedDescription","goodbyeEmbedFooter","goodbyeEmbedAuthor","goodbyeDmEmbedTitle","goodbyeDmEmbedDescription","goodbyeDmEmbedFooter","goodbyeDmEmbedAuthor","boostMessage","boostEmbedTitle","boostEmbedDescription","boostEmbedFooter","boostEmbedAuthor"];
-    for (const key of textKeys) if (body[key] !== undefined) { const max = key.toLowerCase().includes("description") ? 4096 : key.toLowerCase().includes("title") ? 256 : 1800; patch[key] = key.toLowerCase().includes("title") ? safeText(body[key], max) : safeMultilineText(body[key], max); }
+    for (const key of textKeys) if (body[key] !== undefined) {
+      const isTitle=key.toLowerCase().includes("title");
+      const isDescription=key.toLowerCase().includes("description");
+      const isLongEventMessage=["welcomeMessage","welcomeDmMessage","goodbyeMessage","goodbyeDmMessage","boostMessage"].includes(key);
+      const max=isTitle?256:isDescription?4096:isLongEventMessage?MAX_CONFIGURED_EVENT_MESSAGE_LENGTH:1800;
+      const value=String(body[key]??"");
+      if(value.length>max)return res.status(400).json({error:key+" supera el límite de "+max+" caracteres."});
+      patch[key]=isTitle?safeText(value,max):safeMultilineText(value,max);
+    }
     const imageKeys = ["welcomeEmbedImage","welcomeEmbedThumbnail","welcomeEmbedAuthorIcon","welcomeDmEmbedImage","welcomeDmEmbedThumbnail","welcomeDmEmbedAuthorIcon","goodbyeEmbedImage","goodbyeEmbedThumbnail","goodbyeEmbedAuthorIcon","goodbyeDmEmbedImage","goodbyeDmEmbedThumbnail","goodbyeDmEmbedAuthorIcon","boostEmbedImage","boostEmbedThumbnail","boostEmbedAuthorIcon"];
     for (const key of imageKeys) if (body[key] !== undefined) {
       const value = safeText(body[key], 1000);
