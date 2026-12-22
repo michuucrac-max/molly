@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { createButtonWordChallenge } from "../verificationCaptcha.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { getProfile } from "../logic.js";
@@ -44,6 +45,19 @@ let directoryWrite = Promise.resolve();
 let portalClient = null;
 const publicFormRate = new Map();
 const webVerificationChallenges = new Map();
+const webVerificationCooldowns = new Map();
+const WEB_VERIFICATION_DISPLAY_MS = 4500;
+const WEB_VERIFICATION_FAILURE_COOLDOWN_MS = 15_000;
+const webVerificationCleanupTimer = setInterval(() => {
+  const now = Date.now();
+  for (const [key, challenge] of webVerificationChallenges) {
+    if (challenge.expiresAt <= now) webVerificationChallenges.delete(key);
+  }
+  for (const [key, cooldownUntil] of webVerificationCooldowns) {
+    if (cooldownUntil <= now) webVerificationCooldowns.delete(key);
+  }
+}, 60_000);
+webVerificationCleanupTimer.unref?.();
 const moderatorAvatarRefreshAt = new Map();
 const socialUpdateRate = new Map();
 
@@ -1813,8 +1827,27 @@ export function mountWebPortal(app, client) {
     if (!settings.enabled || !["web_wait", "web_sequence"].includes(settings.challengeStyle)) return res.status(404).json({ error: "La verificación web no está activa en este servidor." });
     if (!settings.roleId) return res.status(409).json({ error: "El servidor todavía no configuró el rol de verificado." });
     const member = await guild.members.fetch(req.mollySession.user.id).catch(() => null);
+    const key = guild.id + ":" + req.mollySession.user.id;
+    let activeChallenge = webVerificationChallenges.get(key) || null;
+    if (activeChallenge && activeChallenge.expiresAt <= Date.now()) {
+      webVerificationChallenges.delete(key);
+      activeChallenge = null;
+    }
+    const cooldownUntil = webVerificationCooldowns.get(key) || 0;
     res.setHeader("Cache-Control", "no-store, private");
-    return res.json({ ok: true, user: { id: req.mollySession.user.id, username: req.mollySession.user.globalName || req.mollySession.user.username }, guild: { id: guild.id, name: guild.name, icon: guild.iconURL({ size: 128 }) }, style: settings.challengeStyle, waitSeconds: settings.webWaitSeconds, expiresSeconds: settings.expiresSeconds, alreadyVerified: Boolean(member?.roles.cache.has(settings.roleId)), csrfToken: req.mollySession.csrfToken });
+    return res.json({
+      ok: true,
+      user: { id: req.mollySession.user.id, username: req.mollySession.user.globalName || req.mollySession.user.username },
+      guild: { id: guild.id, name: guild.name, icon: guild.iconURL({ size: 128 }) },
+      style: settings.challengeStyle,
+      waitSeconds: settings.webWaitSeconds,
+      expiresSeconds: settings.expiresSeconds,
+      alreadyVerified: Boolean(member?.roles.cache.has(settings.roleId)),
+      challengeActive: Boolean(activeChallenge && activeChallenge.style === settings.challengeStyle),
+      challengeExpiresAt: activeChallenge?.expiresAt || null,
+      retryAfterSeconds: Math.max(0, Math.ceil((cooldownUntil - Date.now()) / 1000)),
+      csrfToken: req.mollySession.csrfToken
+    });
   });
   app.post("/api/verification/:guildId/start", requireSession, async (req,res) => {
     if (!requireCsrf(req,res,req.mollySession)) return;
@@ -1825,54 +1858,175 @@ export function mountWebPortal(app, client) {
     const member = await guild.members.fetch(req.mollySession.user.id).catch(() => null);
     if (!member) return res.status(403).json({ error: "No encontramos tu membresía en este servidor." });
     if (member.roles.cache.has(settings.roleId)) return res.status(409).json({ error: "already_verified" });
-    const key = guild.id + ":" + req.mollySession.user.id, now = Date.now(), expiresAt = now + settings.expiresSeconds * 1000;
+
+    const key = guild.id + ":" + req.mollySession.user.id;
+    const now = Date.now();
+    const existing = webVerificationChallenges.get(key);
+    if (existing && existing.expiresAt > now && existing.style === settings.challengeStyle) {
+      if (existing.style === "web_wait") {
+        return res.json({
+          ok: true,
+          style: existing.style,
+          readyAt: existing.readyAt,
+          expiresAt: existing.expiresAt,
+          waitSeconds: settings.webWaitSeconds,
+          attemptsLeft: existing.attemptsLeft
+        });
+      }
+      existing.readyAt = now + WEB_VERIFICATION_DISPLAY_MS;
+      return res.json({
+        ok: true,
+        style: "web_sequence",
+        sequence: existing.sequence,
+        choices: existing.choices,
+        expiresAt: existing.expiresAt,
+        displayMs: WEB_VERIFICATION_DISPLAY_MS,
+        attemptsLeft: existing.attemptsLeft
+      });
+    }
+    if (existing) webVerificationChallenges.delete(key);
+
+    const cooldownUntil = webVerificationCooldowns.get(key) || 0;
+    if (cooldownUntil > now) {
+      return res.status(429).json({
+        error: "Espera " + Math.ceil((cooldownUntil - now) / 1000) + " segundos antes de iniciar otro desafío.",
+        retryAfterSeconds: Math.ceil((cooldownUntil - now) / 1000)
+      });
+    }
+
+    const expiresAt = now + settings.expiresSeconds * 1000;
     if (settings.challengeStyle === "web_wait") {
-      const challenge = { guildId: guild.id, userId: req.mollySession.user.id, style: "web_wait", readyAt: now + settings.webWaitSeconds * 1000, expiresAt };
+      const challenge = {
+        guildId: guild.id,
+        userId: req.mollySession.user.id,
+        style: "web_wait",
+        readyAt: now + settings.webWaitSeconds * 1000,
+        expiresAt
+      };
       webVerificationChallenges.set(key, challenge);
-      return res.json({ ok: true, style: challenge.style, readyAt: challenge.readyAt, expiresAt: challenge.expiresAt, waitSeconds: settings.webWaitSeconds });
+      return res.json({
+        ok: true,
+        style: challenge.style,
+        readyAt: challenge.readyAt,
+        expiresAt: challenge.expiresAt,
+        waitSeconds: settings.webWaitSeconds
+      });
     }
-    const words = ["CASA", "MESA", "NUBE", "FLOR", "PATO", "RUTA"];
-    const sequence = [...words[crypto.randomInt(0, words.length)]];
-    const uniqueLetters = [...new Set(sequence)];
-    const decoys = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").filter(letter => !uniqueLetters.includes(letter));
-    while (uniqueLetters.length < 6) uniqueLetters.push(decoys.splice(crypto.randomInt(0, decoys.length), 1)[0]);
-    for (let index = uniqueLetters.length - 1; index > 0; index--) {
-      const swap = crypto.randomInt(0, index + 1);
-      [uniqueLetters[index], uniqueLetters[swap]] = [uniqueLetters[swap], uniqueLetters[index]];
-    }
-    webVerificationChallenges.set(key, { guildId: guild.id, userId: req.mollySession.user.id, style: "web_sequence", sequence, expiresAt, attemptsLeft: settings.maxAttempts });
-    return res.json({ ok: true, style: "web_sequence", sequence, choices: uniqueLetters, expiresAt, displayMs: 3500 });
+
+    const wordChallenge = createButtonWordChallenge();
+    const challenge = {
+      guildId: guild.id,
+      userId: req.mollySession.user.id,
+      style: "web_sequence",
+      ...wordChallenge,
+      readyAt: now + WEB_VERIFICATION_DISPLAY_MS,
+      expiresAt,
+      attemptsLeft: settings.maxAttempts
+    };
+    webVerificationChallenges.set(key, challenge);
+    return res.json({
+      ok: true,
+      style: "web_sequence",
+      sequence: challenge.sequence,
+      choices: challenge.choices,
+      expiresAt,
+      displayMs: WEB_VERIFICATION_DISPLAY_MS,
+      attemptsLeft: challenge.attemptsLeft
+    });
   });
   app.post("/api/verification/:guildId/complete", requireSession, async (req,res) => {
     if (!requireCsrf(req,res,req.mollySession)) return;
     const guild = await authorizeGuildMember(client, req.mollySession, req.params.guildId);
     if (!guild) return res.status(403).json({ error: "Necesitás ser miembro de este servidor y Bixie debe estar instalada." });
-    const key = guild.id + ":" + req.mollySession.user.id, challenge = webVerificationChallenges.get(key);
-    if (!challenge || challenge.guildId !== guild.id || challenge.userId !== req.mollySession.user.id) return res.status(409).json({ error: "No hay un desafío activo. Iniciá la verificación nuevamente." });
-    const verificationSettings=getWebVerificationSettings(guild.id);
-    const username=String(req.mollySession.user.globalName||req.mollySession.user.username||"");
-    const messageValues={mention:username,username,server:guild.name,attempts:0};
-    if (Date.now() > challenge.expiresAt) { webVerificationChallenges.delete(key); return res.status(410).json({ error: formatVerificationMessage(verificationSettings,"verificationExpiredMessage",messageValues) }); }
-    if (challenge.style === "web_wait" && Date.now() < challenge.readyAt) return res.status(425).json({ error: "Todavía falta completar la espera.", remainingMs: challenge.readyAt - Date.now() });
+    const key = guild.id + ":" + req.mollySession.user.id;
+    const challenge = webVerificationChallenges.get(key);
+    if (!challenge || challenge.guildId !== guild.id || challenge.userId !== req.mollySession.user.id) {
+      return res.status(409).json({ error: "No hay un desafío activo. Iniciá la verificación nuevamente." });
+    }
+
+    const verificationSettings = getWebVerificationSettings(guild.id);
+    if (challenge.style !== verificationSettings.challengeStyle) {
+      webVerificationChallenges.delete(key);
+      return res.status(409).json({ error: "El método de verificación cambió. Iniciá un desafío nuevo." });
+    }
+    const username = String(req.mollySession.user.globalName || req.mollySession.user.username || "");
+    const messageValues = { mention: username, username, server: guild.name, attempts: 0 };
+    const now = Date.now();
+    if (now >= challenge.expiresAt) {
+      webVerificationChallenges.delete(key);
+      return res.status(410).json({
+        error: formatVerificationMessage(verificationSettings, "verificationExpiredMessage", messageValues)
+      });
+    }
+    if (challenge.style === "web_wait" && now < challenge.readyAt) {
+      return res.status(425).json({ error: "Todavía falta completar la espera.", remainingMs: challenge.readyAt - now });
+    }
+    if (challenge.style === "web_sequence" && now < challenge.readyAt) {
+      return res.status(425).json({
+        error: "Espera a que la palabra desaparezca antes de comprobar la respuesta.",
+        remainingMs: challenge.readyAt - now
+      });
+    }
+
     if (challenge.style === "web_sequence") {
       const answer = req.body?.sequence;
-      if (!Array.isArray(answer) || answer.length !== challenge.sequence.length || answer.some((value,index) => value !== challenge.sequence[index])) {
-        challenge.attemptsLeft -= 1;
-        const attemptsLeft=Math.max(0,challenge.attemptsLeft);
+      const correct = Array.isArray(answer) &&
+        answer.length === challenge.sequence.length &&
+        answer.every((value, index) => value === challenge.sequence[index]);
+      if (!correct) {
+        const attemptsLeft = Math.max(0, challenge.attemptsLeft - 1);
         if (attemptsLeft <= 0) {
           webVerificationChallenges.delete(key);
-          return res.status(400).json({ error: formatVerificationMessage(verificationSettings,"verificationAttemptsExhaustedMessage",messageValues), attemptsLeft });
+          webVerificationCooldowns.set(key, Date.now() + WEB_VERIFICATION_FAILURE_COOLDOWN_MS);
+          return res.status(400).json({
+            error: formatVerificationMessage(verificationSettings, "verificationAttemptsExhaustedMessage", messageValues),
+            attemptsLeft
+          });
         }
-        return res.status(400).json({ error: formatVerificationMessage(verificationSettings,"verificationWrongMessage",{...messageValues,attempts:attemptsLeft}), attemptsLeft });
+
+        const nextWord = createButtonWordChallenge();
+        const displayMs = WEB_VERIFICATION_DISPLAY_MS;
+        const nextChallenge = {
+          ...challenge,
+          ...nextWord,
+          readyAt: Date.now() + displayMs,
+          attemptsLeft
+        };
+        webVerificationChallenges.set(key, nextChallenge);
+        return res.status(400).json({
+          error: formatVerificationMessage(verificationSettings, "verificationWrongMessage", {
+            ...messageValues,
+            attempts: attemptsLeft
+          }),
+          attemptsLeft,
+          challenge: {
+            sequence: nextChallenge.sequence,
+            choices: nextChallenge.choices,
+            displayMs
+          }
+        });
       }
     }
+
     webVerificationChallenges.delete(key);
+    webVerificationCooldowns.delete(key);
     try {
-      const result=await completeWebVerification(client,guild.id,req.mollySession.user.id);
-      return res.json({ok:true,...result,message:result.successMessage||formatVerificationMessage(verificationSettings,"verificationSuccessMessage",messageValues)});
+      const result = await completeWebVerification(client, guild.id, req.mollySession.user.id);
+      return res.json({
+        ok: true,
+        ...result,
+        message: result.successMessage || formatVerificationMessage(verificationSettings, "verificationSuccessMessage", messageValues)
+      });
     } catch (error) {
-      console.error("[BIXIE][WEB_VERIFICATION]", { guildId: guild.id, userId: req.mollySession.user.id, message: error.message });
-      return res.status(400).json({error:formatVerificationMessage(verificationSettings,"verificationSystemErrorMessage",messageValues)});
+      webVerificationCooldowns.set(key, Date.now() + 3000);
+      console.error("[BIXIE][WEB_VERIFICATION]", {
+        guildId: guild.id,
+        userId: req.mollySession.user.id,
+        message: error.message
+      });
+      return res.status(400).json({
+        error: formatVerificationMessage(verificationSettings, "verificationSystemErrorMessage", messageValues)
+      });
     }
   });
   app.get("/api/dashboard/:guildId/honeypot", requireSession, async (req,res)=>{
