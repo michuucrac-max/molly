@@ -7,6 +7,7 @@
 import pg from "pg";
 import fs from "node:fs";
 import path from "node:path";
+import { mirrorDiscordStoredJson, readDiscordStoredJson } from "./discordJsonStorage.js";
 
 const { Pool } = pg;
 let pool = null;
@@ -236,7 +237,24 @@ export async function getStoredJson(key, fallback = null) {
         "SELECT value FROM molly_json_store WHERE store_key = $1",
         [normalizedKey]
     );
-    return result.rows[0]?.value ?? fallback;
+    if (result.rows[0]?.value !== undefined) return result.rows[0].value;
+    if (String(process.env.MOLLY_DISCORD_STORAGE_MODE || "shadow").toLowerCase() !== "off") {
+        try {
+            const remote = await readDiscordStoredJson(normalizedKey);
+            if (remote.found) {
+                const serialized = JSON.stringify(remote.value);
+                await pool.query(
+                    "INSERT INTO molly_json_store (store_key, value, updated_at) VALUES ($1, $2::jsonb, NOW()) ON CONFLICT (store_key) DO NOTHING",
+                    [normalizedKey, serialized]
+                );
+                console.warn("[BIXIE][DB] Documento recuperado desde el espejo cifrado de Discord:", normalizedKey);
+                return remote.value;
+            }
+        } catch (error) {
+            console.warn("[BIXIE][DB] No se pudo recuperar desde Discord; se usará el valor alternativo:", error.message);
+        }
+    }
+    return fallback;
 }
 
 export function setStoredJson(key, value) {
@@ -302,6 +320,13 @@ export async function flushStoredJsonWrites() {
     jsonWriteInFlight = writeTask;
     try {
         await writeTask;
+        if (String(process.env.MOLLY_DISCORD_STORAGE_MODE || "shadow").toLowerCase() !== "off") {
+            for (const [key, entry] of batch) {
+                mirrorDiscordStoredJson(key, JSON.parse(entry.value)).catch(error =>
+                    console.error("[BIXIE][DB] Réplica Discord pendiente para " + key + ":", error.message)
+                );
+            }
+        }
         for (const [, entry] of batch) for (const waiter of entry.waiters) waiter.resolve(true);
     } catch (error) {
         // Requeue failed snapshots so a transient database outage does not
