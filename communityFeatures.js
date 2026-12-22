@@ -269,7 +269,6 @@ export function getWebCommunitySettings(guildId) {
     bump: {
       enabled: config.bump?.enabled !== false,
       reminderMinutes: Number(config.bump?.reminderMinutes) || 120,
-      message: config.bump?.message || "",
       botId: config.bump?.botIds?.[String(guildId)] || config.bump?.botId || ""
     }
   };
@@ -353,6 +352,9 @@ export function formatVerificationMessage(settings = {}, key, values = {}) {
     return value === undefined || value === null ? match : String(value);
   }).slice(0, 1900);
 }
+
+const BUMP_REMINDER_IMAGE_URL = "https://cdn.discordapp.com/attachments/1567006532531658794/1585013738543513841/Gato_chibi_anuncia_un_Bixie_bump.png?ex=6b2c1e93&is=6b2acd13&hm=b336d708054a9fcf436fc738ce461892164e8735f0d6ba367414c5b00ede7704";
+const BUMP_THANKS_IMAGE_URL = "https://cdn.discordapp.com/attachments/1567006532531658794/1585014805004165350/Gatito_kawaii_agradeciendo_a_la_comunidad.png?ex=6b2c1f91&is=6b2ace11&hm=1e8eeee9822a360774aa931b0be32bdc090e4b680873d0abbd0391861038d12a";
 
 function buildVerificationPanelEmbed(settings = {}) {
   const style = ["code","math","buttons","web_wait","web_sequence","web_turnstile"].includes(settings.challengeStyle)
@@ -572,6 +574,23 @@ export async function publishWebVerificationPanel(guild,verifierId="default") {
   return {channelId:channel.id,channelName:channel.name,messageId:message.id,updated:Boolean(previous)};
 }
 
+export async function publishAllWebVerificationPanels(guild) {
+  const profiles = getWebVerificationProfiles(guild.id).filter(profile => profile.enabled);
+  if (!profiles.length) throw new Error("Activa al menos un verificador CAPTCHA antes de publicar.");
+  const results = [];
+  for (const profile of profiles) {
+    try {
+      const result = await publishWebVerificationPanel(guild, profile.verifierId);
+      results.push({ name: profile.name, ...result });
+    } catch (error) {
+      results.push({ name: profile.name, error: String(error?.message || error) });
+    }
+  }
+  const published = results.filter(item => !item.error);
+  if (!published.length) throw new Error("No se pudo publicar ningún panel: " + results.map(item => item.name + ": " + item.error).join(" · "));
+  return { published, failed: results.filter(item => item.error) };
+}
+
 export function getWebHoneypotSettings(guildId) {
   const settings = config.security?.[String(guildId)] || {};
   return {
@@ -718,7 +737,7 @@ export async function updateWebCommunitySettings(guildId, patch = {}) {
   if (revival.message !== undefined) config.chatRevival.message = String(revival.message);
   if (bump.enabled !== undefined) config.bump.enabled = Boolean(bump.enabled);
   if (bump.reminderMinutes !== undefined) config.bump.reminderMinutes = Number(bump.reminderMinutes);
-  if (bump.message !== undefined) config.bump.message = String(bump.message);
+  // El texto del recordatorio de bump es una plantilla oficial fija; no admite personalización.
   config.bump.botIds ||= {};
   if (bump.botId !== undefined) { const botId = String(bump.botId).trim(); if (/^\d{17,20}$/.test(botId)) config.bump.botIds[id] = botId; else if (!botId) delete config.bump.botIds[id]; }
   saveConfig();
@@ -2839,7 +2858,7 @@ export async function createDashboardHoneypotEmbed(interaction) {
   }
   const fields = [
     { key: "embedTitle", prompt: "Honeypot · Título: escribe el título del aviso o limpiar para usar el título predeterminado.", max: 256 },
-    { key: "embedDescription", prompt: "Honeypot · Descripción: escribe el contenido del aviso o limpiar para usar la descripción automática.", max: 4000 },
+    { key: "embedDescription", prompt: "Honeypot · Descripción: escribe el contenido del aviso (hasta 4096 caracteres) o limpiar para usar la descripción automática.", max: 4096 },
     { key: "embedColor", prompt: "Honeypot · Color: escribe un hexadecimal de seis caracteres, por ejemplo #E7A1A1, o limpiar para usar el color predeterminado.", max: 7 },
     { key: "embedAuthor", prompt: "Honeypot · Autor: escribe el autor o limpiar para omitirlo.", max: 256 },
     { key: "embedAuthorIcon", prompt: "Honeypot · Icono del autor: escribe una URL HTTPS o limpiar para omitirlo.", max: 1000 },
@@ -3218,7 +3237,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       new ButtonBuilder().setLabel("Abrir Bixie Servers").setStyle(ButtonStyle.Link).setURL("https://bixie.go.altare.global/servers")
     );
     if (target === "bump") {
-      const editRow = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_general_edit:bump").setLabel("Editar recordatorio automático").setStyle(ButtonStyle.Primary));
+      const editRow = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_general_edit:bump").setLabel("Ajustar intervalo y bot").setStyle(ButtonStyle.Primary));
       const toggleRow = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_toggle:bump").setLabel(`Recordatorio: ${config.bump.enabled ? "ON" : "OFF"}`).setStyle(config.bump.enabled ? ButtonStyle.Success : ButtonStyle.Danger));
       return [...categorySelect, directoryRow, editRow, toggleRow];
     }
@@ -3440,7 +3459,8 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       if (target === "verification_channel" || target === "verification_role") {
         const actionRow = new ActionRowBuilder().addComponents(
           new ButtonBuilder().setCustomId("molly_dash_toggle:verification").setLabel(`CAPTCHA: ${config.verification?.[guildId]?.enabled ? "ON" : "OFF"}`).setStyle(config.verification?.[guildId]?.enabled ? ButtonStyle.Success : ButtonStyle.Danger),
-          new ButtonBuilder().setCustomId("molly_dash_publish_verification").setLabel("Publicar panel").setStyle(ButtonStyle.Primary)
+          new ButtonBuilder().setCustomId("molly_dash_publish_verification").setLabel("Publicar principal").setStyle(ButtonStyle.Primary),
+          new ButtonBuilder().setCustomId("molly_dash_publish_verification_all").setLabel("Publicar todos").setStyle(ButtonStyle.Secondary)
         );
         const roleRow = new ActionRowBuilder().addComponents(new RoleSelectMenuBuilder().setCustomId("molly_dash_role:verification").setPlaceholder("Selecciona el rol"));
         return [...categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), target==="verification_role"?roleRow:channelRow, actionRow];
@@ -4769,14 +4789,22 @@ export async function handleBumpMessage(message, registerBump = null) {
     const counterLine = Number.isFinite(Number(directoryBump?.bumpCount))
       ? "\n**Bumps registrados en Bixie Servers:** "+Number(directoryBump.bumpCount).toLocaleString("es-CO")+"."
       : "";
+    const sourceText = [message.content, ...message.embeds.map(embed => [embed.title, embed.description, ...(embed.fields || []).map(field => field.value)].filter(Boolean).join(" "))].join(" ");
+    const actorId = String(message.interactionMetadata?.user?.id || message.interaction?.user?.id ||
+      (sourceText.match(/(?:bumped by|bump(?:\s+hecho)?\s+por|realizado por)\s*<@!?(\d{17,20})>/i) || [])[1] || "");
+    const thankLine = actorId
+      ? "¡Gracias, <@" + actorId + ">, por hacer el bump y apoyar a la comunidad!"
+      : "¡Gracias a quien hizo el bump por apoyar y dar visibilidad a la comunidad!";
     await message.channel.send({
       embeds: [new EmbedBuilder()
         .setColor(0xE8A8D8)
-        .setTitle("🚀 ¡Bump confirmado!")
-        .setDescription("**" + message.guild.name + "** acaba de recibir un nuevo bump. ¡Gracias por ayudar a que más personas descubran nuestra comunidad!"+counterLine)
-        .addFields({ name: "Próximo bump", value: "Podrás volver a hacerlo dentro de aproximadamente 2 horas." })
+        .setTitle("💗 ¡Gracias por hacer Bixie Bump!")
+        .setDescription("**" + message.guild.name + "** recibió un nuevo bump. " + thankLine + counterLine)
+        .addFields({ name: "Próximo bump", value: "Podrás volver a hacer Bixie Bump dentro de aproximadamente 2 horas." })
+        .setImage(BUMP_THANKS_IMAGE_URL)
+        .setFooter({ text: "Bixie · Gracias por apoyar a la comunidad" })
         .setTimestamp(new Date())],
-      allowedMentions: { parse: [] }
+      allowedMentions: { parse: [], users: actorId ? [actorId] : [] }
     }).catch(error => console.warn("[BIXIE][BUMP] No se pudo publicar el anuncio:", error.message));
   }
   return true;
@@ -6277,14 +6305,14 @@ export async function handleDashboardInteraction(interaction) {
     const fields=target==="revival"
       ? [{key:"minutes",label:"minutos de inactividad",maxLength:4,prompt:"Escribe los minutos de inactividad (15 a 1440)."},{key:"message",label:"mensaje",maxLength:1800,prompt:"Escribe el aviso de Chat Revival. Puedes usar placeholders y menciones."}]
       : target==="bump"
-        ? [{key:"minutes",label:"minutos",maxLength:4,prompt:"Escribe los minutos tras el bump (30 a 1440)."},{key:"message",label:"mensaje",maxLength:1800,prompt:"Escribe el mensaje del recordatorio de bump."},{key:"bot",label:"ID del bot",maxLength:20,prompt:"Escribe el ID del bot que publica el bump."}]
+        ? [{key:"minutes",label:"minutos",maxLength:4,prompt:"Escribe los minutos tras el bump (30 a 1440)."},{key:"bot",label:"ID del bot",maxLength:20,prompt:"Escribe el ID del bot que publica el bump."}]
         : null;
     if(!fields){await interaction.reply({content:"Ajuste desconocido.",ephemeral:true});return true;}
     const values=await collectDashboardFields(interaction,fields);if(!values)return true;
-    const minutes=Number(values.minutes),message=values.message.trim();
-    if(!Number.isInteger(minutes)||(target==="revival"?(minutes<15||minutes>1440):(minutes<30||minutes>1440))||!message){await interaction.followUp({content:"Revisa el intervalo y el mensaje.",ephemeral:true}).catch(()=>{});return true;}
-    if(target==="revival"){config.chatRevival.inactiveMinutes=minutes;config.chatRevival.message=message.slice(0,1800);}
-    else{const botId=values.bot.trim();if(!/^\d{17,20}$/.test(botId)){await interaction.followUp({content:"El ID del bot de bump debe tener entre 17 y 20 dígitos.",ephemeral:true}).catch(()=>{});return true;}config.bump.reminderMinutes=minutes;config.bump.message=message.slice(0,1800);config.bump.botId=botId;}
+    const minutes=Number(values.minutes);
+    if(!Number.isInteger(minutes)||(target==="revival"?(minutes<15||minutes>1440):(minutes<30||minutes>1440))){await interaction.followUp({content:"Revisa el intervalo indicado.",ephemeral:true}).catch(()=>{});return true;}
+    if(target==="revival"){const message=String(values.message||"").trim();if(!message){await interaction.followUp({content:"Escribe el mensaje de Chat Revival.",ephemeral:true}).catch(()=>{});return true;}config.chatRevival.inactiveMinutes=minutes;config.chatRevival.message=message.slice(0,1800);}
+    else{const botId=values.bot.trim();if(!/^\d{17,20}$/.test(botId)){await interaction.followUp({content:"El ID del bot de bump debe tener entre 17 y 20 dígitos.",ephemeral:true}).catch(()=>{});return true;}config.bump.reminderMinutes=minutes;config.bump.botId=botId;}
     saveConfig();const returnCategory=target==="bump"?"server":"general";await interaction.editReply({embeds:[dashboardEmbed(returnCategory,interaction.guild.id)],components:dashboardRows(interaction.guild.id,returnCategory,target==="bump"?"bump":"revival")}).catch(()=>{});await interaction.followUp({content:"Configuración guardada.",ephemeral:true}).catch(()=>{});return true;
   }
   if (interaction.isButton() && interaction.customId === "molly_dashboard_open_honeypot_embed") {
@@ -6340,7 +6368,7 @@ export async function handleDashboardInteraction(interaction) {
       const current=config.verification?.[interaction.guild.id]||{};
       fields=[
         {key:"panelTitle",label:"título del panel",maxLength:256,prompt:"Título del embed público de verificación. Actual: "+(current.verificationPanelTitle||"🔐 Verificación de Bixie")},
-        {key:"panelDescription",label:"descripción del panel",maxLength:1800,prompt:"Descripción del embed público. Escribe limpiar para restaurar la descripción predeterminada del método CAPTCHA."},
+        {key:"panelDescription",label:"descripción del panel",maxLength:4096,prompt:"Descripción del embed público (hasta 4096 caracteres). Escribe limpiar para restaurar la descripción predeterminada del método CAPTCHA."},
         {key:"panelColor",label:"color del panel",maxLength:7,prompt:"Color hexadecimal de seis caracteres (por ejemplo E8A8D8). Actual: "+(current.verificationPanelColor||"E8A8D8")},
         {key:"wrongMessage",label:"respuesta incorrecta",maxLength:1800,prompt:"Mensaje cuando el miembro responde incorrectamente. Placeholders: {mention}, {username}, {attempts}, {server}."},
         {key:"exhaustedMessage",label:"intentos agotados",maxLength:1800,prompt:"Mensaje cuando se agotan los intentos. Placeholders: {mention}, {username}, {server}."},
@@ -6350,7 +6378,7 @@ export async function handleDashboardInteraction(interaction) {
       ];
     }else if(target==="rankup"){
       category="xp";const current=config.rankup?.[interaction.guild.id]||{};
-      fields=[{key:"message",label:"mensaje",maxLength:1800,prompt:"Escribe el mensaje de rankup con placeholders."},{key:"title",label:"título",maxLength:256,prompt:"Escribe el título del embed (o «limpiar»)."},{key:"description",label:"descripción",maxLength:1900,prompt:"Escribe la descripción del embed (o «limpiar»)."}];
+      fields=[{key:"message",label:"mensaje",maxLength:1800,prompt:"Escribe el mensaje de rankup con placeholders."},{key:"title",label:"título",maxLength:256,prompt:"Escribe el título del embed (o «limpiar»)."},{key:"description",label:"descripción",maxLength:4096,prompt:"Escribe la descripción del embed (hasta 4096 caracteres) o «limpiar». Puedes enviarla en varios mensajes y escribir finalizar."}];
     }else{await interaction.reply({content:"Esta opción todavía no está disponible.",ephemeral:true});return true;}
     const values=await collectDashboardFields(interaction,fields);if(!values)return true;const guildId=interaction.guild.id;
     if(target==="activity_roles"){
@@ -6382,7 +6410,7 @@ export async function handleDashboardInteraction(interaction) {
       assign("verificationSuccessMessage",values.successMessage);
       assign("verificationSystemErrorMessage",values.systemErrorMessage);
     }
-    else if(target==="rankup"){config.rankup||={};config.rankup[guildId]||={};Object.assign(config.rankup[guildId],{message:values.message.trim().slice(0,1800),embedTitle:values.title.trim().slice(0,256),embedDescription:values.description.trim().slice(0,3500)});}
+    else if(target==="rankup"){config.rankup||={};config.rankup[guildId]||={};Object.assign(config.rankup[guildId],{message:values.message.trim().slice(0,1800),embedTitle:values.title.trim().slice(0,256),embedDescription:values.description.trim().slice(0,4096)});}
     saveConfig();const returnTarget=target==="captcha_messages"?"captcha_settings":target;await interaction.editReply({embeds:[dashboardEmbed(category,guildId)],components:dashboardRows(guildId,category,returnTarget)}).catch(()=>{});await interaction.followUp({content:"Configuración guardada correctamente.",ephemeral:true}).catch(()=>{});return true;
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_dash_event_private:")) {
@@ -6779,6 +6807,22 @@ export async function handleDashboardInteraction(interaction) {
     await interaction.followUp({content:target==="tagrole"?"Rol por etiqueta actualizado.":"Asignación de roles de CAPTCHA guardada.",ephemeral:true}).catch(()=>{});
     return true;
   }
+  if (interaction.isButton() && interaction.customId === "molly_dash_publish_verification_all") {
+    if (!interaction.guild || !isAdmin(interaction.member)) {
+      await interaction.reply({ content: "Necesitas Gestionar servidor para publicar los paneles CAPTCHA.", ephemeral: true });
+      return true;
+    }
+    await interaction.deferReply({ ephemeral: true });
+    try {
+      const result = await publishAllWebVerificationPanels(interaction.guild);
+      const lines = result.published.map(item => "• **" + item.name + "** → <#" + item.channelId + ">");
+      if (result.failed.length) lines.push("", "**No se pudieron publicar:**", ...result.failed.map(item => "• " + item.name + ": " + item.error));
+      await interaction.editReply({ content: "Paneles CAPTCHA publicados: " + result.published.length + ".\n" + lines.join("\n") });
+    } catch (error) {
+      await interaction.editReply({ content: error.message || "No se pudieron publicar los paneles CAPTCHA." });
+    }
+    return true;
+  }
   if (interaction.isButton() && interaction.customId === "molly_dash_publish_verification") {
     const settings = config.verification?.[interaction.guild.id] || {};
     const channel = settings.channelId ? await interaction.guild.channels.fetch(String(settings.channelId)).catch(() => null) : null;
@@ -7114,7 +7158,18 @@ export async function checkBumpReminder(client, guildId, guildState = getGuildSt
 
       return;
     }
-    await channel.send(applyPlaceholders(config.bump.message, guild, channel));
+const reminderEmbed = new EmbedBuilder()
+      .setColor(0xE8A8D8)
+      .setTitle("🌷 ¡Es hora de hacer Bixie Bump!")
+      .setDescription("¡Ya puedes volver a hacer bump! Dale un empujoncito a **" + guild.name + "** para que más personas descubran esta comunidad.\n\nCuando estés listo, abre DISBOARD y pulsa el botón de bump.")
+      .addFields({ name: "¡Vamos por otro bump!", value: "Tu apoyo ayuda a que la comunidad siga creciendo." })
+      .setImage(BUMP_REMINDER_IMAGE_URL)
+      .setFooter({ text: "Bixie · Recordatorio automático de bump" })
+      .setTimestamp(new Date());
+    const bumpLink = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setLabel("Hacer Bixie Bump").setStyle(ButtonStyle.Link).setURL("https://disboard.org/server/" + guild.id)
+    );
+    await channel.send({ embeds: [reminderEmbed], components: [bumpLink], allowedMentions: { parse: [] } });
     markAsHandled();
   } catch (error) {
     const permanentChannelError =

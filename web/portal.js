@@ -1388,7 +1388,6 @@ export function mountWebPortal(app, client) {
       bump: {
         enabled: config.bump?.enabled !== false,
         reminderMinutes: Number(config.bump?.reminderMinutes) || 120,
-        message: config.bump?.message || "",
         botId: config.bump?.botIds?.[guild.id] || config.bump?.botId || ""
       }
     });
@@ -1429,7 +1428,7 @@ export function mountWebPortal(app, client) {
     if (roleId) config.chatRevival.roleId = roleId;
     if (bump.enabled !== undefined) config.bump.enabled = Boolean(bump.enabled);
     if (bump.reminderMinutes !== undefined) config.bump.reminderMinutes = bumpMinutes;
-    if (bump.message !== undefined) config.bump.message = safeMultilineText(bump.message, 500);
+    // El mensaje del recordatorio de bump es fijo y no admite personalización.
     config.bump.botIds ||= {};
     if (bump.botId !== undefined) { if (bumpBotId) config.bump.botIds[guild.id] = bumpBotId; else delete config.bump.botIds[guild.id]; }
     await updateWebCommunitySettings(guild.id, { chatRevival: revival, bump });
