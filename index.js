@@ -58,7 +58,7 @@ import {
 
 import { handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handleEconomyDashboardInteraction, startEconomyEvents, stopEconomyEvents } from "./economyFeatures.js";
 import { birthdaySlashCommands, handleBirthdaySlash, handleBirthdayInteraction, initializeBirthdayStorage, startBirthdayEvents, stopBirthdayEvents, flushBirthdayStorage } from "./birthdayFeatures.js";
-import { handleTtsMessage, handleTtsPrefix, handleTtsSlash, ttsSlashCommands, initializeTts, stopTts } from "./ttsFeatures.js";
+import { handleTtsMessage, handleTtsPrefix, handleTtsSlash, handleTtsAutocomplete, ttsSlashCommands, initializeTts, stopTts } from "./ttsFeatures.js";
 import { handleRaceSlash, handleRacePrefix, handleRaceInteraction, initializeRaceStorage } from "./raceFeatures.js";
 import { communityAutomationSlashCommands, handleCommunityAutomationSlash, handleCommunityAutomationMessage, initializeCommunityAutomationStorage } from "./communityAutomationFeatures.js";
 
@@ -965,6 +965,10 @@ client.on(
                 return;
             }
             if (interaction.isChatInputCommand() || interaction.isAutocomplete()) normalizeSpanishCommandInteraction(interaction);
+            if (interaction.isAutocomplete() && interaction.commandName === "tts") {
+                await handleTtsAutocomplete(interaction);
+                return;
+            }
             if (interaction.isChatInputCommand()) recordCommandExecution(interaction.guildId || null, interaction.commandName, "slash");
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_mod") { await openModerationPanel(interaction); return; }
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_embed") { await openEmbedBuilderFromDashboard(interaction); return; }

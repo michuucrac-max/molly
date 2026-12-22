@@ -1,4 +1,8 @@
 {
+  "0.44.45": {
+    "title": "TTS regional y persistencia agrupada",
+    "description": "• TTS permite buscar y elegir 22 variantes regionales de español y 22 opciones regionales de otros idiomas, con voces femeninas y masculinas.\n• `/tts language` incorpora autocompletado por nombre y código regional; se conservan las preferencias existentes y el TTS sigue siendo personal por usuario.\n• La cola de PostgreSQL agrupa escrituras JSON por documento y la réplica cifrada a Discord consolida los cambios en intervalos periódicos."
+  },
   "0.44.40": {
     "title": "Descripciones Slash y actualización del portal",
     "description": "• Se revisan las descripciones de los comandos Slash para que sean claras, naturales y estén en español.\n• Se eliminan referencias visibles al nombre anterior y se evita repetir el nombre de Bixie en cada descripción.\n• Se renueva la versión de los recursos públicos para que los navegadores soliciten los archivos actualizados."
