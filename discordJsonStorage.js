@@ -9,9 +9,13 @@ const LEGACY_MARKER = "MOLLY_RUNTIME_JSON_V1";
 const MAX_HISTORY_PAGES = 100;
 let client = null;
 let channelPromise = null;
-let mirrorQueue = Promise.resolve();
 const pending = new Map();
+const MIRROR_BATCH_INTERVAL_MS = 30_000;
+const MIRROR_RETRY_MS = 30_000;
+let mirrorFlushTimer = null;
 let retryTimer = null;
+let mirrorFlushInFlight = null;
+let inFlightDocuments = 0;
 
 const sha256 = value => createHash("sha256").update(value).digest("hex");
 const keyOf = value => Buffer.from(String(value), "utf8").toString("base64url");
@@ -134,43 +138,122 @@ export async function readDiscordStoredJson(key) {
   return { found: true, value, messageId: latest.message.id };
 }
 
+function scheduleMirrorFlush() {
+  if (mirrorFlushTimer || retryTimer || !pending.size) return;
+  mirrorFlushTimer = setTimeout(() => {
+    mirrorFlushTimer = null;
+    flushDiscordJsonStorage().catch(() => {});
+  }, MIRROR_BATCH_INTERVAL_MS);
+  mirrorFlushTimer.unref?.();
+}
+
+function scheduleMirrorRetry() {
+  if (retryTimer || !pending.size) return;
+  retryTimer = setTimeout(() => {
+    retryTimer = null;
+    flushDiscordJsonStorage().catch(() => {});
+  }, MIRROR_RETRY_MS);
+  retryTimer.unref?.();
+}
+
+async function writeMirrorDocument(channel, key, snapshot) {
+  const encrypted = encrypt(key, snapshot);
+  const digest = sha256(Buffer.from(JSON.stringify(snapshot), "utf8"));
+  const previous = await findRecords(channel, key);
+  const payload = {
+    content: MARKER + "|" + keyOf(key) + "|" + digest,
+    files: [{ attachment: encrypted, name: "bixie-runtime-" + sha256(key).slice(0, 16) + ".bjson" }],
+    attachments: [],
+    allowedMentions: { parse: [] }
+  };
+  // Replace the attachment on Bixie's existing message; never delete messages.
+  const record = previous[0];
+  const saved = record
+    ? await record.message.edit(payload)
+    : await channel.send(payload);
+  if (!saved.attachments.first()) throw new Error("Discord no confirmó el adjunto runtime.");
+}
+
 export function mirrorDiscordStoredJson(key, value) {
   const normalizedKey = String(key);
-  pending.set(normalizedKey, structuredClone(value));
-  mirrorQueue = mirrorQueue.then(async () => {
-    const snapshot = pending.get(normalizedKey);
-    if (snapshot === undefined) return;
-    pending.delete(normalizedKey);
-    const channel = await resolveChannel();
-    const encrypted = encrypt(normalizedKey, snapshot);
-    const digest = sha256(Buffer.from(JSON.stringify(snapshot), "utf8"));
-    const previous = await findRecords(channel, normalizedKey);
-    const payload = {
-      content: MARKER + "|" + keyOf(normalizedKey) + "|" + digest,
-      files: [{ attachment: encrypted, name: "bixie-runtime-" + sha256(normalizedKey).slice(0, 16) + ".bjson" }],
-      attachments: [],
-      allowedMentions: { parse: [] }
-    };
-    // Replace the attachment on Bixie's existing message; never delete messages.
-    const record = previous[0];
-    const saved = record
-      ? await record.message.edit(payload)
-      : await channel.send(payload);
-    if (!saved.attachments.first()) throw new Error("Discord no confirmó el adjunto runtime.");
-    console.info("[BIXIE][DISCORD-DB] Documento replicado:", normalizedKey);
-  }).catch(error => {
-    console.error("[BIXIE][DISCORD-DB] Réplica pendiente; PostgreSQL conserva la fuente primaria:", error.message);
-    // Keep the latest snapshot and retry with bounded delay; never discard it silently.
-    pending.set(normalizedKey, structuredClone(value));
-    if (!retryTimer) {
-      retryTimer = setTimeout(() => {
-        retryTimer = null;
-        for (const [retryKey, retryValue] of pending) mirrorDiscordStoredJson(retryKey, retryValue);
-      }, 30_000);
-      retryTimer.unref?.();
-    }
+  return new Promise((resolve, reject) => {
+    const entry = pending.get(normalizedKey) || { value: null, waiters: [] };
+    // Keep only the newest complete snapshot until the next periodic mirror batch.
+    entry.value = structuredClone(value);
+    entry.waiters.push({ resolve, reject });
+    pending.set(normalizedKey, entry);
+    scheduleMirrorFlush();
   });
-  return mirrorQueue;
+}
+
+export async function flushDiscordJsonStorage() {
+  if (mirrorFlushTimer) clearTimeout(mirrorFlushTimer);
+  if (retryTimer) clearTimeout(retryTimer);
+  mirrorFlushTimer = null;
+  retryTimer = null;
+
+  if (mirrorFlushInFlight) {
+    await mirrorFlushInFlight;
+    if (pending.size) return flushDiscordJsonStorage();
+    return true;
+  }
+  if (!pending.size) return true;
+
+  const batch = [...pending.entries()];
+  for (const [key] of batch) pending.delete(key);
+
+  let processed = 0;
+  const task = (async () => {
+    try {
+      const channel = await resolveChannel();
+      for (; processed < batch.length; processed++) {
+        const [key, originalEntry] = batch[processed];
+        let entry = originalEntry;
+
+        // If a newer snapshot arrived while this batch was waiting, consume it
+        // now so the mirror performs one edit with the latest complete value.
+        const newer = pending.get(key);
+        if (newer) {
+          pending.delete(key);
+          entry = { value: newer.value, waiters: [...entry.waiters, ...newer.waiters] };
+        }
+
+        await writeMirrorDocument(channel, key, entry.value);
+        for (const waiter of entry.waiters) waiter.resolve(true);
+      }
+
+      console.info("[BIXIE][DISCORD-DB] Lote de réplica completado:", { documents: processed });
+    } catch (error) {
+      // Requeue failed and unprocessed snapshots. Never replace a newer value.
+      for (let index = processed; index < batch.length; index++) {
+        const [key, entry] = batch[index];
+        const newer = pending.get(key);
+        if (newer) pending.delete(key);
+        const waiters = [...entry.waiters, ...(newer?.waiters || [])];
+        pending.set(key, { value: newer?.value ?? entry.value, waiters: [] });
+        for (const waiter of waiters) waiter.reject(error);
+      }
+      scheduleMirrorRetry();
+      console.error("[BIXIE][DISCORD-DB] Lote de réplica pendiente; PostgreSQL conserva la fuente primaria:", {
+        completed: processed,
+        pendingDocuments: pending.size + inFlightDocuments,
+        error: error.message
+      });
+      throw error;
+    } finally {
+      inFlightDocuments = 0;
+    }
+  })();
+
+  inFlightDocuments = batch.length;
+  mirrorFlushInFlight = task;
+  try {
+    await task;
+    return true;
+  } finally {
+    mirrorFlushInFlight = null;
+    if (pending.size && !retryTimer) scheduleMirrorFlush();
+  }
 }
 
 export function getDiscordJsonStorageStatus() {
