@@ -479,10 +479,18 @@ body :is(.feature-icon,.status-extra-card,.command-item,.placeholder-item,.mini,
 /* Underwater atmosphere: layered bubbles, fish, distant sharks and passing ship shadows. */
 #molly-season-particles{z-index:0!important;isolation:isolate}
 .molly-season-particle.molly-water-bubble{
-  z-index:1;filter:drop-shadow(0 0 4px rgba(190,226,255,.16));
-  border-color:rgba(218,239,255,.34);
+  top:auto;bottom:-12vh;left:var(--x);width:var(--bubble-size);height:var(--bubble-size);
+  display:block;border:1px solid rgba(218,239,255,.34);border-radius:50%;
+  font-size:0;opacity:0;z-index:1;
   background:radial-gradient(circle at 32% 27%,rgba(255,255,255,.46),rgba(169,219,255,.12) 58%,rgba(176,145,225,.025) 100%);
   box-shadow:inset 0 0 4px rgba(255,255,255,.2),0 0 8px rgba(171,201,243,.08);
+  animation:molly-underwater-bubble-rise var(--duration,38s) linear var(--delay,0s) infinite;
+}
+@keyframes molly-underwater-bubble-rise{
+  0%{transform:translate3d(0,12vh,0) scale(.72);opacity:0}
+  12%{opacity:var(--bubble-opacity,.15)}
+  82%{opacity:var(--bubble-opacity,.15)}
+  100%{transform:translate3d(var(--drift,18px),-112vh,0) scale(1.12);opacity:0}
 }
 .molly-underwater-creature{
   position:absolute;z-index:2;top:var(--y,50vh);left:-20vw;
