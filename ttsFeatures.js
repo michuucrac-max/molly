@@ -821,7 +821,7 @@ export async function initializeTts() {
       return null;
     });
     if (persisted && typeof persisted === "object" && persisted.users && typeof persisted.users === "object") {
-      store.users = { ...(store.users || {}), ...persisted.users };
+      store.users = structuredClone(persisted.users);
       console.info("[BIXIE][TTS] Preferencias personales cargadas:", Object.keys(store.users).length);
     } else {
       console.info("[BIXIE][TTS] No había preferencias en Discord; se conserva la copia local existente.");
