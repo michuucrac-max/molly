@@ -2274,6 +2274,11 @@ export function mountWebPortal(app, client) {
     const body=req.body||{},patch={};
     if(body.action!==undefined)patch.action=String(body.action);
     if(body.banDeleteDays!==undefined)patch.banDeleteDays=Number(body.banDeleteDays);
+    if(body.timeoutMinutes!==undefined){
+      const timeoutMinutes=Number(body.timeoutMinutes);
+      if(!Number.isInteger(timeoutMinutes)||timeoutMinutes<1||timeoutMinutes>40320)return res.status(400).json({error:"El timeout debe estar entre 1 y 40320 minutos."});
+      patch.timeoutMinutes=timeoutMinutes;
+    }
     for(const key of ["embedTitle","embedDescription","embedColor","embedAuthor","embedAuthorIcon","embedThumbnail","embedImage","embedFooter"])if(body[key]!==undefined)patch[key]=String(body[key]||"");
     for(const [bodyKey,patchKey] of [["channelId","channelId"],["noticeChannelId","noticeChannelId"]]){
       if(body[bodyKey]===undefined)continue;
