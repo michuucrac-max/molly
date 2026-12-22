@@ -599,6 +599,7 @@ export async function publishAllWebVerificationPanels(guild) {
   return { published, failed: results.filter(item => item.error) };
 }
 
+const DEFAULT_HONEYPOT_BANNER_URL = "https://cdn.discordapp.com/attachments/1567006532531658794/1585057676994412644/Gatita_sonando_con_miel.png?ex=6b2c477f&is=6b2af5ff&hm=d679ac4411cd6bebf6e9652d5cf7aef75b362a59a23a665c40d0b4ac2828438b";
 export function getWebHoneypotSettings(guildId) {
   const settings = config.security?.[String(guildId)] || {};
   return {
@@ -615,7 +616,7 @@ export function getWebHoneypotSettings(guildId) {
     embedAuthor: settings.trapEmbedAuthor || "",
     embedAuthorIcon: settings.trapEmbedAuthorIcon || "",
     embedThumbnail: settings.trapEmbedThumbnail || "",
-    embedImage: settings.trapEmbedImage || "https://cdn.discordapp.com/attachments/1567006532531658794/1585057676994412644/Gatita_sonando_con_miel.png?ex=6b2c477f&is=6b2af5ff&hm=d679ac4411cd6bebf6e9652d5cf7aef75b362a59a23a665c40d0b4ac2828438b",
+    embedImage: settings.trapEmbedImage || DEFAULT_HONEYPOT_BANNER_URL,
     embedFooter: settings.trapEmbedFooter || ""
   };
 }
@@ -2871,51 +2872,148 @@ function dashboardOptionEmbed(section,guildId,target) {
   return embed;
 }
 
+function honeypotEmbedEditorEmbed(guildId) {
+  const settings = guildSettings("security", String(guildId));
+  const color = String(settings.trapEmbedColor || "E7A1A1").replace(/^#/, "");
+  const parsedColor = /^[0-9a-f]{6}$/i.test(color) ? Number.parseInt(color, 16) : 0xE7A1A1;
+  const image = settings.trapEmbedImage || DEFAULT_HONEYPOT_BANNER_URL;
+  return new EmbedBuilder().setColor(parsedColor)
+    .setTitle(String(settings.trapEmbedTitle || "Editor del aviso Honeypot").slice(0, 256))
+    .setDescription(String(settings.trapEmbedDescription || "Selecciona una parte del embed para modificarla. Los demás campos se conservarán.\n\n**Banner:** " + image).slice(0, 4096))
+    .addFields(
+      { name: "Autor", value: String(settings.trapEmbedAuthor || "Predeterminado").slice(0, 256), inline: true },
+      { name: "Color", value: "#" + color, inline: true },
+      { name: "Miniatura", value: settings.trapEmbedThumbnail ? "Personalizada" : "Predeterminada", inline: true },
+      { name: "Banner", value: settings.trapEmbedImage ? "Personalizado" : "Plantilla predeterminada", inline: true },
+      { name: "Pie", value: String(settings.trapEmbedFooter || "Bixie • Seguridad del servidor").slice(0, 256), inline: true }
+    )
+    .setImage(image)
+    .setFooter({ text: "Cada edición modifica solo el campo elegido." });
+}
+
+function honeypotEmbedEditorRows() {
+  const fields = [
+    { label: "Título", value: "title" },
+    { label: "Descripción", value: "description" },
+    { label: "Color", value: "color" },
+    { label: "Autor", value: "author" },
+    { label: "Icono del autor", value: "authorIcon" },
+    { label: "Miniatura", value: "thumbnail" },
+    { label: "Banner", value: "image" },
+    { label: "Pie", value: "footer" }
+  ];
+  return [
+    new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
+      .setCustomId("molly_dash_honeypot_field")
+      .setPlaceholder("Selecciona el campo del embed que quieres editar")
+      .addOptions(fields.map(field => ({ label: field.label, value: field.value })))
+    ),
+    new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("molly_dash_honeypot_default").setLabel("Usar plantilla predeterminada").setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId("molly_dash_honeypot_publish").setLabel("Crear / actualizar embed").setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setCustomId("molly_dash_honeypot_return").setLabel("Volver a Honeypot").setStyle(ButtonStyle.Secondary)
+    )
+  ];
+}
+
 export async function createDashboardHoneypotEmbed(interaction) {
   if (!interaction.guild || !(interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild) || interaction.memberPermissions?.has(PermissionFlagsBits.Administrator) || interaction.guild.ownerId === interaction.user.id)) {
     await interaction.reply({ content: "Necesitas Gestionar servidor para editar el embed de Honeypot.", ephemeral: true }).catch(() => {});
     return true;
   }
-  const fields = [
-    { key: "embedTitle", prompt: "Honeypot · Título: escribe el título del aviso o limpiar para usar el título predeterminado.", max: 256 },
-    { key: "embedDescription", prompt: "Honeypot · Descripción: escribe el contenido del aviso (hasta 4096 caracteres) o limpiar para usar la descripción automática.", max: 4096 },
-    { key: "embedColor", prompt: "Honeypot · Color: escribe un hexadecimal de seis caracteres, por ejemplo #E7A1A1, o limpiar para usar el color predeterminado.", max: 7 },
-    { key: "embedAuthor", prompt: "Honeypot · Autor: escribe el autor o limpiar para omitirlo.", max: 256 },
-    { key: "embedAuthorIcon", prompt: "Honeypot · Icono del autor: escribe una URL HTTPS o limpiar para omitirlo.", max: 1000 },
-    { key: "embedThumbnail", prompt: "Honeypot · Miniatura: escribe una URL HTTPS o limpiar para omitirla.", max: 1000 },
-    { key: "embedImage", prompt: "Honeypot · Imagen: escribe una URL HTTPS o limpiar para omitirla.", max: 1000 },
-    { key: "embedFooter", prompt: "Honeypot · Pie: escribe el texto del pie o limpiar para usar el predeterminado.", max: 2048 }
-  ];
-  const values = {};
-  for (const field of fields) {
-    const value = await collectDashboardText(interaction, field.prompt, field.max);
-    if (value === null) return true;
-    values[field.key] = value;
-  }
-  const color = String(values.embedColor || "").replace(/^#/, "") || "E7A1A1";
-  if (!/^[0-9a-f]{6}$/i.test(color)) {
-    await interaction.followUp({ content: "El color debe tener seis caracteres hexadecimales. No se guardaron los cambios.", ephemeral: true }).catch(() => {});
+  await interaction.update({
+    embeds: [honeypotEmbedEditorEmbed(interaction.guild.id)],
+    components: honeypotEmbedEditorRows()
+  });
+  return true;
+}
+
+async function handleHoneypotEmbedField(interaction, fieldKey) {
+  if (!interaction.guild || !isAdmin(interaction.member)) {
+    await interaction.reply({ content: "Necesitas Gestionar servidor para editar el embed de Honeypot.", ephemeral: true });
     return true;
   }
-  for (const key of ["embedAuthorIcon", "embedThumbnail", "embedImage"]) {
-    if (!values[key]) continue;
-    let valid = false; try { valid = new URL(values[key]).protocol === "https:"; } catch {}
+  const fields = {
+    title: { key: "trapEmbedTitle", label: "Título", max: 256, prompt: "Escribe el título del aviso Honeypot." },
+    description: { key: "trapEmbedDescription", label: "Descripción", max: 4096, prompt: "Escribe la descripción del aviso Honeypot." },
+    color: { key: "trapEmbedColor", label: "Color", max: 7, prompt: "Escribe un color hexadecimal de seis caracteres, por ejemplo E7A1A1." },
+    author: { key: "trapEmbedAuthor", label: "Autor", max: 256, prompt: "Escribe el nombre del autor del embed." },
+    authorIcon: { key: "trapEmbedAuthorIcon", label: "Icono del autor", max: 1000, prompt: "Pega una URL HTTPS para el icono del autor." },
+    thumbnail: { key: "trapEmbedThumbnail", label: "Miniatura", max: 1000, prompt: "Pega una URL HTTPS para la miniatura." },
+    image: { key: "trapEmbedImage", label: "Banner", max: 1000, prompt: "Pega una URL HTTPS para el banner del embed." },
+    footer: { key: "trapEmbedFooter", label: "Pie", max: 2048, prompt: "Escribe el texto del pie del embed." }
+  };
+  const field = fields[fieldKey];
+  if (!field) {
+    await interaction.reply({ content: "Selecciona un campo válido del embed.", ephemeral: true });
+    return true;
+  }
+  await interaction.deferUpdate().catch(() => {});
+  const value = await collectDashboardText(interaction, field.prompt, field.max);
+  if (value === null) {
+    await interaction.editReply({ embeds: [honeypotEmbedEditorEmbed(interaction.guild.id)], components: honeypotEmbedEditorRows() }).catch(() => {});
+    return true;
+  }
+  const normalized = String(value).trim();
+  if (fieldKey === "color" && normalized && !/^#?[0-9a-f]{6}$/i.test(normalized)) {
+    await interaction.followUp({ content: "El color debe tener seis caracteres hexadecimales. No se modificó ningún campo.", ephemeral: true }).catch(() => {});
+    await interaction.editReply({ embeds: [honeypotEmbedEditorEmbed(interaction.guild.id)], components: honeypotEmbedEditorRows() }).catch(() => {});
+    return true;
+  }
+  if (["authorIcon", "thumbnail", "image"].includes(fieldKey) && normalized) {
+    let valid = false;
+    try { valid = new URL(normalized).protocol === "https:"; } catch {}
     if (!valid) {
-      await interaction.followUp({ content: "Las imágenes e iconos deben usar URL HTTPS válidas. No se guardaron los cambios.", ephemeral: true }).catch(() => {});
+      await interaction.followUp({ content: "La URL debe comenzar con HTTPS. No se modificó ningún campo.", ephemeral: true }).catch(() => {});
+      await interaction.editReply({ embeds: [honeypotEmbedEditorEmbed(interaction.guild.id)], components: honeypotEmbedEditorRows() }).catch(() => {});
       return true;
     }
   }
   const settings = guildSettings("security", interaction.guild.id);
-  for (const [key, value] of Object.entries(values)) settings["trap" + key[0].toUpperCase() + key.slice(1)] = value;
+  settings[field.key] = fieldKey === "color" ? normalized.replace(/^#/, "").toUpperCase() : normalized;
   saveConfig();
   await flushCommunityStorage();
-  if (settings.trapChannelId) {
-    await refreshHoneypotNotice(interaction.guild, settings);
-    await interaction.followUp({ content: "Embed de Honeypot guardado y actualizado en el canal de aviso configurado.", ephemeral: true }).catch(() => {});
-  } else {
-    await interaction.followUp({ content: "Embed de Honeypot guardado. Selecciona primero el canal trampa para que Bixie pueda publicar el aviso.", ephemeral: true }).catch(() => {});
+  if (settings.trapChannelId) await refreshHoneypotNotice(interaction.guild, settings);
+  await interaction.editReply({ embeds: [honeypotEmbedEditorEmbed(interaction.guild.id)], components: honeypotEmbedEditorRows() }).catch(() => {});
+  await interaction.followUp({ content: "Se actualizó únicamente **" + field.label + "**. Los demás campos y el banner se conservaron.", ephemeral: true }).catch(() => {});
+  return true;
+}
+
+async function resetHoneypotEmbedTemplate(interaction) {
+  if (!interaction.guild || !isAdmin(interaction.member)) {
+    await interaction.reply({ content: "Necesitas Gestionar servidor para restaurar la plantilla de Honeypot.", ephemeral: true });
+    return true;
   }
-  await interaction.editReply({ embeds: [dashboardEmbed("security", interaction.guild.id)], components: dashboardRows(interaction.guild.id, "security", "honeypot_dashboard") }).catch(() => {});
+  const settings = guildSettings("security", interaction.guild.id);
+  for (const key of ["trapEmbedTitle","trapEmbedDescription","trapEmbedAuthor","trapEmbedAuthorIcon","trapEmbedThumbnail","trapEmbedFooter"]) delete settings[key];
+  settings.trapEmbedColor = "E7A1A1";
+  settings.trapEmbedImage = DEFAULT_HONEYPOT_BANNER_URL;
+  saveConfig();
+  await flushCommunityStorage();
+  if (settings.trapChannelId) await refreshHoneypotNotice(interaction.guild, settings);
+  await interaction.update({ embeds: [honeypotEmbedEditorEmbed(interaction.guild.id)], components: honeypotEmbedEditorRows() });
+  await interaction.followUp({ content: "Plantilla predeterminada restaurada, incluido el banner original. El aviso existente se actualizó sin crear uno adicional.", ephemeral: true }).catch(() => {});
+  return true;
+}
+
+async function publishHoneypotEmbed(interaction) {
+  if (!interaction.guild || !isAdmin(interaction.member)) {
+    await interaction.reply({ content: "Necesitas Gestionar servidor para crear o actualizar el embed de Honeypot.", ephemeral: true });
+    return true;
+  }
+  await interaction.deferUpdate().catch(() => {});
+  const settings = guildSettings("security", interaction.guild.id);
+  if (!settings.trapChannelId) {
+    await interaction.followUp({ content: "Primero configura el canal trampa en Seguridad → Honeypot.", ephemeral: true }).catch(() => {});
+    return true;
+  }
+  try {
+    await refreshHoneypotNotice(interaction.guild, settings);
+    await interaction.editReply({ embeds: [honeypotEmbedEditorEmbed(interaction.guild.id)], components: honeypotEmbedEditorRows() }).catch(() => {});
+    await interaction.followUp({ content: "Embed de Honeypot creado o actualizado en el canal de aviso. Se reutilizó el mensaje existente cuando estaba disponible.", ephemeral: true }).catch(() => {});
+  } catch (error) {
+    await interaction.followUp({ content: error.message || "No se pudo crear o actualizar el embed de Honeypot.", ephemeral: true }).catch(() => {});
+  }
   return true;
 }
 
@@ -3369,7 +3467,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
         .setPlaceholder("Selecciona qué parte quieres configurar")
         .addOptions(securitySubtargets[group] || []));
       if (group === "honeypot") {
-        const createRow = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dashboard_open_honeypot_embed").setLabel("Crear / editar embed del aviso").setStyle(ButtonStyle.Primary));
+        const createRow = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dashboard_open_honeypot_embed").setLabel("Crear / actualizar embed").setStyle(ButtonStyle.Primary));
         return [...categorySelect, row, createRow];
       }
       return [...categorySelect, row];
@@ -3923,7 +4021,7 @@ async function publishHoneypotNotice(guild, settings) {
       .setFooter({ text: String(settings.trapEmbedFooter || "Bixie • Seguridad del servidor").slice(0, 2048) });
     if (settings.trapEmbedAuthor) embed.setAuthor({ name: String(settings.trapEmbedAuthor).slice(0, 256), ...(settings.trapEmbedAuthorIcon ? { iconURL: settings.trapEmbedAuthorIcon } : {}) });
     if (settings.trapEmbedThumbnail) embed.setThumbnail(settings.trapEmbedThumbnail);
-    if (settings.trapEmbedImage) embed.setImage(settings.trapEmbedImage);
+    embed.setImage(settings.trapEmbedImage || DEFAULT_HONEYPOT_BANNER_URL);
     payload = { content: null, embeds: [embed] };
   }
   const previousChannelId = settings.trapNoticeChannelId || "";
@@ -6354,6 +6452,22 @@ export async function handleDashboardInteraction(interaction) {
     if(target==="revival"){const message=String(values.message||"").trim();if(!message){await interaction.followUp({content:"Escribe el mensaje de Chat Revival.",ephemeral:true}).catch(()=>{});return true;}config.chatRevival.inactiveMinutes=minutes;config.chatRevival.message=message.slice(0,1800);}
     else{const botId=values.bot.trim();if(!/^\d{17,20}$/.test(botId)){await interaction.followUp({content:"El ID del bot de bump debe tener entre 17 y 20 dígitos.",ephemeral:true}).catch(()=>{});return true;}config.bump.reminderMinutes=minutes;config.bump.botId=botId;}
     saveConfig();const returnCategory=target==="bump"?"server":"general";await interaction.editReply({embeds:[dashboardEmbed(returnCategory,interaction.guild.id)],components:dashboardRows(interaction.guild.id,returnCategory,target==="bump"?"bump":"revival")}).catch(()=>{});await interaction.followUp({content:"Configuración guardada.",ephemeral:true}).catch(()=>{});return true;
+  }
+  if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_honeypot_field") {
+    await handleHoneypotEmbedField(interaction, interaction.values?.[0]);
+    return true;
+  }
+  if (interaction.isButton() && interaction.customId === "molly_dash_honeypot_default") {
+    await resetHoneypotEmbedTemplate(interaction);
+    return true;
+  }
+  if (interaction.isButton() && interaction.customId === "molly_dash_honeypot_publish") {
+    await publishHoneypotEmbed(interaction);
+    return true;
+  }
+  if (interaction.isButton() && interaction.customId === "molly_dash_honeypot_return") {
+    await interaction.update({ embeds: [dashboardEmbed("security", interaction.guild.id)], components: dashboardRows(interaction.guild.id, "security", "honeypot_dashboard") });
+    return true;
   }
   if (interaction.isButton() && interaction.customId === "molly_dashboard_open_honeypot_embed") {
     await createDashboardHoneypotEmbed(interaction);
