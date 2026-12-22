@@ -128,22 +128,34 @@ async function verifyPackage(packageDir, secret) {
     if (!grouped.has(parsed.headers.RECORD)) grouped.set(parsed.headers.RECORD, []);
     grouped.get(parsed.headers.RECORD).push(parsed);
   }
+  if (manifest.totals?.outputParts !== manifest.files.length) {
+    throw new Error("El número de partes no coincide con el manifiesto.");
+  }
   const decoded = [];
-  for (const parts of grouped.values()) decoded.push(decodeGroup(parts, secret));
-  const count = predicate => decoded.filter(predicate).length;
+  for (const [recordId, parts] of grouped) {
+    decoded.push({ recordId, record: decodeGroup(parts, secret) });
+  }
+  const count = predicate => decoded.filter(item => predicate(item.record, item.recordId)).length;
   const totals = {
-    documents: count(item => item.recordType === "source-document"),
+    documents: count((item, id) => item.recordType === "source-document" && id.startsWith("document-")),
     users: count(item => item.recordType === "user"),
     servers: count(item => item.recordType === "server"),
-    originalDocuments: count(item => item.recordType === "source-document" &&
-      item.storeKey && grouped.get("original-database:" + item.storeKey)),
+    originalDocuments: count((item, id) => item.recordType === "source-document" && id.startsWith("original-database-")),
     snapshots: count(item => item.recordType === "local-snapshot")
   };
   if (totals.documents !== manifest.totals.sourceDocuments ||
       totals.users !== manifest.totals.users ||
       totals.servers !== manifest.totals.servers ||
+      totals.originalDocuments !== manifest.totals.originalDatabaseDocuments ||
       totals.snapshots !== manifest.totals.localSnapshots) {
     throw new Error("Los registros reconstruidos no coinciden con los totales del manifiesto.");
+  }
+  const originalKeys = new Set(decoded
+    .filter(item => item.recordId.startsWith("original-database-"))
+    .map(item => item.record.storeKey));
+  if ((manifest.originalDatabaseDocuments || []).some(key => !originalKeys.has(key)) ||
+      originalKeys.size !== (manifest.originalDatabaseDocuments || []).length) {
+    throw new Error("Falta un documento original de PostgreSQL en el paquete.");
   }
   const files = [];
   for (const item of manifest.files) {
@@ -401,7 +413,7 @@ async function main() {
       version: 1,
       guildId,
       packageDirectory: index.packageDirectory,
-      generatedAt: new Date().toISOString(),
+      generatedAt: index.createdAt,
       files: Object.values(index.files).sort((a, b) =>
         a.relativePath.localeCompare(b.relativePath) || a.part - b.part)
     };
