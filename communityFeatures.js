@@ -396,6 +396,28 @@ export async function createWebVerificationProfile(guildId,name="") {
   return getWebVerificationSettings(id,verifierId);
 }
 
+export async function duplicateWebVerificationProfile(guildId,sourceVerifierId="default") {
+  const id=String(guildId),sourceId=String(sourceVerifierId||"default");
+  const source=getWebVerificationSettings(id,sourceId);
+  config.verification||={};
+  const root=config.verification[id]||{};
+  root.verifiers=Array.isArray(root.verifiers)?root.verifiers:[];
+  if(root.verifiers.length>=20)throw new Error("Cada servidor puede tener hasta 20 verificadores adicionales.");
+  const verifierId=randomBytes(8).toString("hex");
+  const copy={...source};
+  delete copy.verifierId;
+  copy.id=verifierId;
+  copy.name=(String(source.name||"Verificador")+" (copia)").slice(0,64);
+  copy.enabled=false;
+  copy.panelMessageId="";
+  copy.panelChannelId="";
+  root.verifiers.push(copy);
+  config.verification[id]=root;
+  saveConfig();
+  await flushCommunityStorage();
+  return getWebVerificationSettings(id,verifierId);
+}
+
 export async function deleteWebVerificationProfile(guildId,verifierId) {
   const id=String(guildId),profileId=String(verifierId||"");
   if(!profileId||profileId==="default")throw new Error("El verificador principal no se puede eliminar.");
