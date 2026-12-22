@@ -377,6 +377,7 @@ async function main() {
       const channelMessages = await readChannelIndex(channels[key]);
       for (const [fileKey, value] of channelMessages) existing.set(fileKey, value);
     }
+
     let uploaded = 0;
     let created = 0;
     const refreshedFiles = {};
@@ -385,10 +386,9 @@ async function main() {
       const previous = existing.get(slotKey);
       const target = channels[channelKey(file.relativePath)];
       const filename = path.basename(file.relativePath);
-      let message = null;
-      if (previous?.messageId) {
-        message = await target.messages.fetch(previous.messageId).catch(() => null);
-      }
+      let message = previous?.messageId
+        ? await target.messages.fetch(previous.messageId).catch(() => null)
+        : null;
       const payload = {
         content: markerFor(file),
         files: [{ attachment: file.absolute, name: filename }],
@@ -396,7 +396,7 @@ async function main() {
         allowedMentions: { parse: [] }
       };
       if (message) {
-        // Re-upload in place so Bixie never deletes its own Discord messages.
+        // Re-upload in place; never delete Bixie's existing Discord messages.
         message = await message.edit(payload);
       } else {
         message = await target.send(payload);
@@ -427,10 +427,7 @@ async function main() {
     }
     index.files = refreshedFiles;
     await saveState(index);
-        console.log("[BIXIE][STORAGE-UPLOAD] Progreso:", uploaded, "subidos;", skipped, "ya existentes.");
-      }
-    }
-    await saveState(index);
+
     const indexPayload = {
       format: "BIXIE_DISCORD_STORAGE_INDEX",
       version: 1,
@@ -452,16 +449,17 @@ async function main() {
         break;
       }
     }
-    const indexPayload = {
+    const indexMessagePayload = {
       content: indexMarker,
       files: [{ attachment: indexFile, name: "STORAGE-INDEX.json" }],
       attachments: [],
       allowedMentions: { parse: [] }
     };
     if (indexMessage) {
-      indexMessage = await indexMessage.edit(indexPayload);
+      indexMessage = await indexMessage.edit(indexMessagePayload);
     } else {
-      indexMessage = await channels.backups.send(indexPayload);
+      indexMessage = await channels.backups.send(indexMessagePayload);
+      created++;
     }
     index.indexMessage = {
       channelId: channels.backups.id,
@@ -480,6 +478,8 @@ async function main() {
       packageParts: verified.files.length,
       uploaded,
       skippedAlreadyPresent: 0,
+      messagesCreated: created,
+      messagesEdited: uploaded - created + (indexMessage ? 1 : 0),
       messagesCreated: created,
       messagesEdited: uploaded - created,
       indexedFiles: Object.keys(index.files).length,
