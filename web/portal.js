@@ -1938,9 +1938,11 @@ export function mountWebPortal(app, client) {
       patch[key]=id;
     }
     const nextVerificationSettings={...getWebVerificationSettings(guild.id,verifierId),...patch};
-    const verificationRoleIds=["roleId","temporaryRoleId","finalRoleId","removeOnVerifyRoleId"]
+    const verificationRoleIds=["roleId","temporaryRoleId","finalRoleId"]
       .map(key=>String(nextVerificationSettings[key]||"")).filter(Boolean)
-      .concat((nextVerificationSettings.removeOnVerifyRoleIds||[]).map(String).filter(Boolean));
+      .concat((nextVerificationSettings.removeOnVerifyRoleIds||[]).length
+        ? nextVerificationSettings.removeOnVerifyRoleIds.map(String).filter(Boolean)
+        : [String(nextVerificationSettings.removeOnVerifyRoleId||"")].filter(Boolean));
     if(new Set(verificationRoleIds).size!==verificationRoleIds.length)return res.status(400).json({error:"Cada función del CAPTCHA necesita un rol distinto."});
     try{return res.json({ok:true,settings:await updateWebVerificationSettings(guild.id,patch,verifierId)});}
     catch(error){return res.status(400).json({error:error.message||"No se pudo guardar la verificación."});}
