@@ -1188,9 +1188,7 @@ async function gracefulShutdown(signal) {
     stopServerTools();
     stopTts();
 
-    try { client.destroy(); } catch (error) {
-        console.error("[BIXIE] Error cerrando Discord:", error);
-    }
+    // Keep Discord connected until the grouped PostgreSQL/Discord storage queues are flushed.
 
     const flushTasks = [
         ["perfiles e interacciones", flushLogicStorage],
@@ -1223,6 +1221,10 @@ async function gracefulShutdown(signal) {
     try {
         await closeDatabase(); } catch (error) {
         console.error("[BIXIE] Error cerrando PostgreSQL:", error);
+    }
+
+    try { client.destroy(); } catch (error) {
+        console.error("[BIXIE] Error cerrando Discord:", error);
     }
 
     process.exit(results.some(result => result.status === "rejected") ? 1 : 0);
