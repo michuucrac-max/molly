@@ -5,6 +5,13 @@ import { EdgeTTS } from "node-edge-tts";
 import {
   EmbedBuilder,
   SlashCommandBuilder,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle,
+  StringSelectMenuBuilder,
+  ModalBuilder,
+  TextInputBuilder,
+  TextInputStyle,
   PermissionFlagsBits,
   ChannelType
 } from "discord.js";
@@ -19,7 +26,7 @@ import {
   entersState
 } from "@discordjs/voice";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
-import { TTS_LANGUAGES as languages, TTS_VOICES as VOICES, searchTtsLanguages } from "./ttsLanguages.js";
+import { TTS_LANGUAGES as languages, TTS_VOICES as VOICES } from "./ttsLanguages.js";
 
 const KEY = "tts-config.json";
 const FILE = path.resolve("./tts-config.json");
@@ -42,26 +49,9 @@ const monitoredConnections = new WeakSet();
 
 const ttsCommand = new SlashCommandBuilder()
   .setName("tts")
-  .setDescription("Configura tu lector de voz personal de Bixie.")
+  .setDescription("Abre tu panel personal para configurar la lectura en voz alta.")
   .setIntegrationTypes(0)
-  .setContexts(0)
-  .addSubcommand(command => command.setName("info").setDescription("Consulta la guía de comandos y voces del observatorio."))
-  .addSubcommand(command => command.setName("enable").setDescription("Activa tu TTS personal."))
-  .addSubcommand(command => command.setName("disable").setDescription("Desactiva tu TTS personal."))
-  .addSubcommand(command => command.setName("language").setDescription("Elige el idioma de tu voz.")
-    .addStringOption(option => option.setName("idioma").setDescription("Idioma que utilizará Bixie.").setRequired(true)
-      .setAutocomplete(true)))
-  .addSubcommand(command => command.setName("voice").setDescription("Elige el tipo de voz.")
-    .addStringOption(option => option.setName("voz").setDescription("Tipo de voz que utilizará Bixie.").setRequired(true)
-      .addChoices(
-        { name: "Femenina", value: "female" },
-        { name: "Masculina", value: "male" },
-        { name: "Grave", value: "deep" },
-        { name: "Niño · tono juvenil", value: "young_male" },
-        { name: "Niña · tono juvenil", value: "young_female" }
-      )))
-  .addSubcommand(command => command.setName("status").setDescription("Consulta tu configuración de TTS."))
-  .addSubcommand(command => command.setName("test").setDescription("Reproduce una prueba en tu canal de voz."));
+  .setContexts(0);
 
 export const ttsSlashCommands = [ttsCommand.toJSON()];
 
@@ -69,32 +59,39 @@ const voiceTypes = [
   { name: "Femenina", value: "female" },
   { name: "Masculina", value: "male" },
   { name: "Grave", value: "deep" },
-  { name: "Niño · tono juvenil", value: "young_male" },
-  { name: "Niña · tono juvenil", value: "young_female" }
+  { name: "Tono juvenil masculino", value: "young_male" },
+  { name: "Tono juvenil femenino", value: "young_female" }
 ];
 
-
+function clampProsody(value) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return 0;
+  return Math.max(-50, Math.min(50, Math.round(parsed)));
+}
 
 function settings(userId) {
   const id = String(userId);
-  store.users[id] ||= { enabled: false, language: "es-CO", voice: "female" };
+  store.users[id] ||= { enabled: false, language: "es-CO", voice: "female", rate: 0, pitch: 0, volume: 0 };
   const prefs = store.users[id];
   if (!languages.some(option => option.value === prefs.language)) prefs.language = "es-CO";
   if (!["female", "male", "deep", "young_male", "young_female"].includes(prefs.voice)) prefs.voice = "female";
   prefs.enabled = Boolean(prefs.enabled);
+  prefs.rate = clampProsody(prefs.rate);
+  prefs.pitch = clampProsody(prefs.pitch);
+  prefs.volume = clampProsody(prefs.volume);
   return prefs;
 }
 
 async function save() {
   const snapshot = structuredClone(store);
-  if (isDatabaseReady()) {
-    await setStoredJson(KEY, snapshot).catch(error => {
-      console.error("[BIXIE][TTS] No se pudo guardar la configuración en PostgreSQL:", error.message);
-    });
-  }
   const tmp = FILE + ".tmp";
   fs.writeFileSync(tmp, JSON.stringify(snapshot, null, 2));
   fs.renameSync(tmp, FILE);
+
+  if (!isDatabaseReady()) {
+    throw new Error("El almacenamiento principal de Discord todavía no está disponible; la copia local quedó conservada.");
+  }
+  await setStoredJson(KEY, snapshot);
 }
 
 const embed = (title, description) => new EmbedBuilder()
@@ -247,9 +244,15 @@ async function connect(client, guildId, voiceChannelId) {
 async function getAudio(text, prefs) {
   const voiceType = ["male", "deep", "young_male"].includes(prefs.voice) ? "male" : "female";
   const voice = VOICES[prefs.language]?.[voiceType] || VOICES["es-CO"].female;
-  const pitch = prefs.voice === "deep" ? "-18%" :
-    prefs.voice === "young_male" ? "+20%" :
-    prefs.voice === "young_female" ? "+18%" : "default";
+  const basePitch = prefs.voice === "deep" ? -18 :
+    prefs.voice === "young_male" ? 20 :
+    prefs.voice === "young_female" ? 18 : 0;
+  const rateValue = clampProsody(prefs.rate) + (prefs.voice === "young_male" || prefs.voice === "young_female" ? 3 : 0);
+  const pitchValue = Math.max(-50, Math.min(50, basePitch + clampProsody(prefs.pitch)));
+  const asPercent = value => value === 0 ? "default" : (value > 0 ? "+" : "") + value + "%";
+  const rate = asPercent(rateValue);
+  const pitch = asPercent(pitchValue);
+  const volume = asPercent(clampProsody(prefs.volume));
   let lastError = null;
 
   // Edge TTS a veces finaliza el WebSocket sin entregar audio: el mismo texto
@@ -263,8 +266,8 @@ async function getAudio(text, prefs) {
         lang: prefs.language,
         outputFormat: "audio-24khz-48kbitrate-mono-mp3",
         pitch,
-        rate: prefs.voice === "young_male" || prefs.voice === "young_female" ? "+3%" : "default",
-        volume: "default",
+        rate,
+        volume,
         timeout: 35000
       });
 
