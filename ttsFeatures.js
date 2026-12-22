@@ -556,8 +556,9 @@ function ttsPanelEmbed(prefs) {
   ].join("\n"));
 }
 
-function ttsPanelPayload(userId, prefs, languageGroup = "es") {
+function ttsPanelPayload(userId, prefs, languageGroup = "es", guildId = null) {
   const group = languageGroup === "other" ? "other" : "es";
+  const panelId = action => "bixie:tts:" + userId + ":" + (guildId || "none") + ":" + action;
   const options = languages
     .filter(language => group === "es" ? language.value.startsWith("es-") : !language.value.startsWith("es-"))
     .map(language => ({
@@ -569,17 +570,17 @@ function ttsPanelPayload(userId, prefs, languageGroup = "es") {
 
   const rowState = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
-      .setCustomId("bixie:tts:" + userId + ":toggle")
+      .setCustomId(panelId("toggle")")
       .setLabel(prefs.enabled ? "Desactivar lectura" : "Activar lectura")
       .setStyle(prefs.enabled ? ButtonStyle.Secondary : ButtonStyle.Success),
     new ButtonBuilder()
-      .setCustomId("bixie:tts:" + userId + ":test")
+      .setCustomId(panelId("test")")
       .setLabel("Probar voz")
       .setStyle(ButtonStyle.Primary)
   );
   const rowGroup = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder()
-      .setCustomId("bixie:tts:" + userId + ":category")
+      .setCustomId(panelId("category")")
       .setPlaceholder("Categoría de idiomas")
       .addOptions(
         { label: "Variantes de español", value: "es", default: group === "es" },
@@ -588,13 +589,13 @@ function ttsPanelPayload(userId, prefs, languageGroup = "es") {
   );
   const rowLanguage = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder()
-      .setCustomId("bixie:tts:" + userId + ":language:" + group)
+      .setCustomId(panelId("language:" + group))
       .setPlaceholder(group === "es" ? "Selecciona una variante de español" : "Selecciona otro idioma")
       .addOptions(options)
   );
   const rowVoice = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder()
-      .setCustomId("bixie:tts:" + userId + ":voice")
+      .setCustomId(panelId("voice")")
       .setPlaceholder("Tipo de voz")
       .addOptions(voiceTypes.map(option => ({
         label: option.name,
@@ -604,11 +605,11 @@ function ttsPanelPayload(userId, prefs, languageGroup = "es") {
   );
   const rowAdvanced = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
-      .setCustomId("bixie:tts:" + userId + ":advanced")
+      .setCustomId(panelId("advanced"))
       .setLabel("Ajustes avanzados")
       .setStyle(ButtonStyle.Secondary),
     new ButtonBuilder()
-      .setCustomId("bixie:tts:" + userId + ":reset")
+      .setCustomId(panelId("reset")")
       .setLabel("Restablecer")
       .setStyle(ButtonStyle.Danger)
   );
@@ -619,9 +620,9 @@ function ttsPanelPayload(userId, prefs, languageGroup = "es") {
   };
 }
 
-function ttsAdvancedModal(userId, prefs) {
+function ttsAdvancedModal(userId, prefs, guildId = null) {
   const modal = new ModalBuilder()
-    .setCustomId("bixie:tts:" + userId + ":advanced")
+    .setCustomId("bixie:tts:" + userId + ":" + (guildId || "none") + ":advanced")
     .setTitle("Ajustes avanzados de voz");
   const fields = [
     ["speed", "Velocidad (-50 a +50)", prefs.rate],
@@ -662,7 +663,7 @@ export async function handleTtsSlash(interaction) {
   if (!interaction?.isChatInputCommand?.() || interaction.commandName !== "tts") return false;
   const prefs = settings(interaction.user.id);
   await interaction.reply({
-    ...ttsPanelPayload(interaction.user.id, prefs, prefs.language.startsWith("es-") ? "es" : "other"),
+    ...ttsPanelPayload(interaction.user.id, prefs, prefs.language.startsWith("es-") ? "es" : "other", interaction.guildId || interaction.guild?.id || null),
     ephemeral: true
   });
   return true;
@@ -671,7 +672,7 @@ export async function handleTtsSlash(interaction) {
 export async function handleTtsPrefix(message, command) {
   if (String(command || "").toLowerCase() !== "tts") return false;
   const prefs = settings(message.author.id);
-  const payload = ttsPanelPayload(message.author.id, prefs, prefs.language.startsWith("es-") ? "es" : "other");
+  const payload = ttsPanelPayload(message.author.id, prefs, prefs.language.startsWith("es-") ? "es" : "other", message.guild?.id || null);
 
   if (!message.guild) {
     await message.reply(payload);
@@ -694,8 +695,9 @@ export async function handleTtsInteraction(interaction) {
 
   const parts = customId.split(":");
   const ownerId = parts[2];
-  const action = parts[3];
-  const actionGroup = parts[4] === "other" ? "other" : "es";
+  const guildId = parts[3] === "none" ? null : parts[3];
+  const action = parts[4];
+  const actionGroup = parts[5] === "other" ? "other" : "es";
   if (interaction.user.id !== ownerId) {
     await interaction.reply({ content: "Este panel solo puede editarlo la persona que lo abrió.", ephemeral: true });
     return true;
@@ -704,7 +706,7 @@ export async function handleTtsInteraction(interaction) {
   const prefs = settings(ownerId);
   const languageGroup = prefs.language.startsWith("es-") ? "es" : "other";
   const updatePanel = async (group = languageGroup) => {
-    await interaction.update(ttsPanelPayload(ownerId, prefs, group));
+    await interaction.update(ttsPanelPayload(ownerId, prefs, group, guildId));
   };
 
   if (interaction.isModalSubmit() && action === "advanced") {
@@ -757,14 +759,17 @@ export async function handleTtsInteraction(interaction) {
   }
 
   if (action === "test") {
-    if (!interaction.guild) {
+    const guild = guildId
+      ? await interaction.client.guilds.fetch(guildId).catch(() => null)
+      : interaction.guild;
+    if (!guild) {
       await interaction.reply({
-        content: "Para probar el audio, abre **/tts** dentro del servidor y conéctate a un canal de voz.",
+        content: "Abre el panel desde un servidor para poder probar el audio en un canal de voz.",
         ephemeral: true
       });
       return true;
     }
-    const member = await interaction.guild.members.fetch(ownerId).catch(() => null);
+    const member = await guild.members.fetch(ownerId).catch(() => null);
     const voiceChannelId = member?.voice?.channelId;
     if (!voiceChannelId) {
       await interaction.reply({ content: "Entra a un canal de voz antes de probar la configuración.", ephemeral: true });
@@ -774,7 +779,7 @@ export async function handleTtsInteraction(interaction) {
       content: "Reproduciendo una prueba con tus ajustes actuales en <#" + voiceChannelId + ">.",
       ephemeral: true
     });
-    void enqueueSpeech(interaction.client, interaction.guild.id, {
+    void enqueueSpeech(interaction.client, guild.id, {
       userId: ownerId,
       voiceChannelId,
       text: "Esta es una prueba de voz con tu configuración actual de Bixie.",
@@ -787,7 +792,7 @@ export async function handleTtsInteraction(interaction) {
   }
 
   if (action === "advanced" && interaction.isButton()) {
-    await interaction.showModal(ttsAdvancedModal(ownerId, prefs));
+    await interaction.showModal(ttsAdvancedModal(ownerId, prefs, guildId));
     return true;
   }
 
