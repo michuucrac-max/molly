@@ -60,6 +60,18 @@ test("does not persist or replace the fallback when Discord has no matching docu
   assert.equal(persistCalls, 0);
 });
 
+test("queues a successfully read Discord document when PostgreSQL is unavailable", async () => {
+  const remoteValue = { restored: true, revision: 12 };
+  const queued = [];
+  const value = await recoverDiscordStoredJson("offline-postgres-probe.json", null, {
+    read: async () => ({ found: true, value: remoteValue }),
+    onFound: (key, recovered) => queued.push([key, recovered])
+  });
+
+  assert.deepEqual(value, remoteValue);
+  assert.deepEqual(queued, [["offline-postgres-probe.json", remoteValue]]);
+});
+
 test("returns the fallback if Discord cannot be read", async () => {
   const fallback = { safe: true };
   const value = await recoverDiscordStoredJson("offline-probe.json", fallback, {
