@@ -114,6 +114,17 @@ for (const [key,[label]] of Object.entries(GIF_LIBRARY_DEFINITIONS)) {
 // cuando el archivo local estaba vacío y por eso nunca se reconocían los nombres al guardar GIF.
 const actionNames=Object.keys(GIF_LIBRARY_DEFINITIONS);
 export async function initializeInteractionLibrary(){
+ if (isDatabaseReady()) {
+  const storedData = await getStoredJson("interaction-data.json", null).catch(() => null);
+  if (storedData && typeof storedData === "object" && !Array.isArray(storedData)) {
+   data = storedData;
+   data.guilds ||= {};
+   data.users ||= {};
+   data.marriages ||= {};
+  } else {
+   await setStoredJson("interaction-data.json", data);
+  }
+ }
  const local=read(CATALOG,{});
  const stored=isDatabaseReady()?await getStoredJson("interaction-links.json",null).catch(()=>null):null;
  const remote=stored&&stored.actions&&typeof stored.actions==="object"?stored:{};
