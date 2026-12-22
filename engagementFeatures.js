@@ -15,9 +15,23 @@ import {
 const FILE = path.resolve("./community-engagement.json");
 function loadLocal() { try { const x=JSON.parse(fs.readFileSync(FILE,"utf8")); return x&&typeof x==="object"?x:{guilds:{}}; } catch { return {guilds:{}}; } }
 const storedEngagement = isDatabaseReady() ? await getStoredJson("community-engagement.json", null) : null;
-const store = storedEngagement && typeof storedEngagement === "object" ? storedEngagement : loadLocal();
+let store = storedEngagement && typeof storedEngagement === "object" ? storedEngagement : loadLocal();
 store.guilds ||= {};
 let pendingWrite = Promise.resolve();
+
+export async function initializeEngagementStorage() {
+ if (!isDatabaseReady()) return false;
+ const stored = await getStoredJson("community-engagement.json", null);
+ if (stored && typeof stored === "object" && !Array.isArray(stored)) {
+  store = stored;
+  store.guilds ||= {};
+ } else {
+  store = loadLocal();
+  store.guilds ||= {};
+  await setStoredJson("community-engagement.json", store);
+ }
+ return true;
+}
 function save(){
  const tmp=FILE+".tmp";
  try{
