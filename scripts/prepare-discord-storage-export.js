@@ -516,6 +516,7 @@ async function main() {
       serverRecords: manifest.totals.serverRecords,
       outputParts: outputFiles.length + manifestResult.parts,
       encryptedSessionsDocument: sessionCount > 0,
+      encryptedUserFiles: userReport.filter(item => item.encrypted).length,
       maxPartBytes: maxBytes,
       discordUploadPerformed: false,
       databaseModified: false
