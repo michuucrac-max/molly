@@ -246,79 +246,113 @@ async function readChannelIndex(channel) {
   return result;
 }
 async function saveState(state) {
-  await fs.mkdir(pathasync function ensureChannel(guild,botUser,ownerId,key){
-  const config=CHANNELS[key];
-  const topic=CHANNEL_TOPIC_PREFIX+"|"+key+"|"+config.description;
-  let channel=guild.channels.cache.find(item=>item.name===config.name&&item.type===ChannelType.GuildText);
-  const me=await guild.members.fetch(botUser.id);
-  if(channel){
-    if(!String(channel.topic||"").startsWith(CHANNEL_TOPIC_PREFIX+"|"+key+"|")){
-      throw new Error("Ya existe #"+config.name+" pero no está identificado como canal de almacenamiento; no lo modificaré.");
+  await fs.mkdir(path.dirname(STATE_PATH), { recursive: true });
+  const temporaryPath = STATE_PATH + ".tmp";
+  await fs.writeFile(temporaryPath, JSON.stringify(state, null, 2) + "\n", "utf8");
+  await fs.rename(temporaryPath, STATE_PATH);
+}
+
+async function ensureChannel(guild, botUser, ownerId, key) {
+  const config = CHANNELS[key];
+  const topic = CHANNEL_TOPIC_PREFIX + "|" + key + "|" + config.description;
+  let channel = guild.channels.cache.find(item =>
+    item.name === config.name && item.type === ChannelType.GuildText
+  );
+  const me = await guild.members.fetch(botUser.id);
+
+  if (channel) {
+    if (!String(channel.topic || "").startsWith(CHANNEL_TOPIC_PREFIX + "|" + key + "|")) {
+      throw new Error("Ya existe #" + config.name + " pero no está identificado como canal de almacenamiento; no lo modificaré.");
     }
-    const everyoneOverwrite=channel.permissionOverwrites.cache.get(guild.roles.everyone.id);
-    const botOverwrite=channel.permissionOverwrites.cache.get(botUser.id);
-    const ownerOverwrite=channel.permissionOverwrites.cache.get(ownerId);
-    const needsRepair=!everyoneOverwrite?.deny.has(PermissionFlagsBits.ViewChannel)||
-      REQUIRED_CHANNEL_PERMISSIONS.some(permission=>!botOverwrite?.allow.has(permission))||
-      !ownerOverwrite?.allow.has(PermissionFlagsBits.ViewChannel)||
+
+    const everyoneOverwrite = channel.permissionOverwrites.cache.get(guild.roles.everyone.id);
+    const botOverwrite = channel.permissionOverwrites.cache.get(botUser.id);
+    const ownerOverwrite = channel.permissionOverwrites.cache.get(ownerId);
+    const needsRepair =
+      !everyoneOverwrite?.deny.has(PermissionFlagsBits.ViewChannel) ||
+      REQUIRED_CHANNEL_PERMISSIONS.some(permission => !botOverwrite?.allow.has(permission)) ||
+      !ownerOverwrite?.allow.has(PermissionFlagsBits.ViewChannel) ||
       !ownerOverwrite?.allow.has(PermissionFlagsBits.ReadMessageHistory);
-    if(needsRepair){
-      if(!me.permissions.has(PermissionFlagsBits.ManageChannels)){
-        throw new Error("Bixie necesita Administrar canales para reparar la privacidad y los permisos de #"+config.name+".");
+
+    if (needsRepair) {
+      if (!me.permissions.has(PermissionFlagsBits.ManageChannels)) {
+        throw new Error("Bixie necesita Administrar canales para reparar la privacidad y los permisos de #" + config.name + ".");
       }
-      const ownerMember=await guild.members.fetch(ownerId).catch(()=>null);
-      if(!ownerMember)throw new Error("No se pudo localizar al propietario del servidor para proteger #"+config.name+".");
-      await channel.permissionOverwrites.edit(guild.roles.everyone.id,{ViewChannel:false},{reason:"Mantener privado el almacenamiento de Bixie"});
-      await channel.permissionOverwrites.edit(botUser.id,{
-        ViewChannel:true,ReadMessageHistory:true,SendMessages:true,AttachFiles:true,ManageMessages:true
-      },{reason:"Habilitar almacenamiento y protección automática de Bixie"});
-      await channel.permissionOverwrites.edit(ownerMember.id,{
-        ViewChannel:true,ReadMessageHistory:true
-      },{reason:"Permitir al propietario consultar el almacenamiento privado de Bixie"});
+      const ownerMember = await guild.members.fetch(ownerId).catch(() => null);
+      if (!ownerMember) throw new Error("No se pudo localizar al propietario del servidor para proteger #" + config.name + ".");
+
+      await channel.permissionOverwrites.edit(guild.roles.everyone.id, {
+        ViewChannel: false
+      }, { reason: "Mantener privado el almacenamiento de Bixie" });
+      await channel.permissionOverwrites.edit(botUser.id, {
+        ViewChannel: true,
+        ReadMessageHistory: true,
+        SendMessages: true,
+        AttachFiles: true,
+        ManageMessages: true
+      }, { reason: "Habilitar almacenamiento y protección automática de Bixie" });
+      await channel.permissionOverwrites.edit(ownerMember.id, {
+        ViewChannel: true,
+        ReadMessageHistory: true
+      }, { reason: "Permitir al propietario consultar el almacenamiento privado de Bixie" });
     }
-  }else{
-    if(!me.permissions.has(PermissionFlagsBits.ManageChannels)){
-      throw new Error("Bixie necesita el permiso Administrar canales para crear #"+config.name+".");
+  } else {
+    if (!me.permissions.has(PermissionFlagsBits.ManageChannels)) {
+      throw new Error("Bixie necesita el permiso Administrar canales para crear #" + config.name + ".");
     }
-    const ownerMember=await guild.members.fetch(ownerId);
-    if(!ownerMember)throw new Error("No se pudo localizar al propietario del servidor.");
-    const overwrites=[
-      {id:guild.roles.everyone.id,type:0,deny:[PermissionFlagsBits.ViewChannel]},
-      {id:botUser.id,type:1,allow:[
-        PermissionFlagsBits.ViewChannel,PermissionFlagsBits.ReadMessageHistory,
-        PermissionFlagsBits.SendMessages,PermissionFlagsBits.AttachFiles,PermissionFlagsBits.ManageMessages
-      ]},
-      {id:ownerId,type:1,allow:[PermissionFlagsBits.ViewChannel,PermissionFlagsBits.ReadMessageHistory]}
+    const ownerMember = await guild.members.fetch(ownerId);
+    if (!ownerMember) throw new Error("No se pudo localizar al propietario del servidor.");
+
+    const overwrites = [
+      { id: guild.roles.everyone.id, type: 0, deny: [PermissionFlagsBits.ViewChannel] },
+      {
+        id: botUser.id,
+        type: 1,
+        allow: [
+          PermissionFlagsBits.ViewChannel,
+          PermissionFlagsBits.ReadMessageHistory,
+          PermissionFlagsBits.SendMessages,
+          PermissionFlagsBits.AttachFiles,
+          PermissionFlagsBits.ManageMessages
+        ]
+      },
+      {
+        id: ownerId,
+        type: 1,
+        allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory]
+      }
     ];
-    const extraIds=String(process.env.BIXIE_STORAGE_ACCESS_USER_IDS||"").split(",").map(value=>value.trim()).filter(Boolean);
-    for(const id of extraIds){
-      if(!/^\d{17,20}$/.test(id)||id===ownerId||id===botUser.id)continue;
-      const member=await guild.members.fetch(id).catch(()=>null);
-      if(!member){
+    const extraIds = String(process.env.BIXIE_STORAGE_ACCESS_USER_IDS || "")
+      .split(",").map(value => value.trim()).filter(Boolean);
+    for (const id of extraIds) {
+      if (!/^\\d{17,20}$/.test(id) || id === ownerId || id === botUser.id) continue;
+      const member = await guild.members.fetch(id).catch(() => null);
+      if (!member) {
         console.warn("[BIXIE][STORAGE-UPLOAD] Se omitió un usuario adicional que no pertenece al servidor.");
         continue;
       }
-      overwrites.push({id:member.id,type:1,allow:[PermissionFlagsBits.ViewChannel,PermissionFlagsBits.ReadMessageHistory]});
+      overwrites.push({
+        id: member.id,
+        type: 1,
+        allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.ReadMessageHistory]
+      });
     }
-    channel=await guild.channels.create({
-      name:config.name,type:ChannelType.GuildText,topic,permissionOverwrites:overwrites,
-      reason:"Crear almacenamiento privado BXF de Bixie"
+    channel = await guild.channels.create({
+      name: config.name,
+      type: ChannelType.GuildText,
+      topic,
+      permissionOverwrites: overwrites,
+      reason: "Crear almacenamiento privado BXF de Bixie"
     });
   }
-  const permissions=channel.permissionsFor(botUser);
-  const needed=[
-    PermissionFlagsBits.ViewChannel,PermissionFlagsBits.ReadMessageHistory,
-    PermissionFlagsBits.SendMessages,PermissionFlagsBits.AttachFiles,PermissionFlagsBits.ManageMessages
-  ];
-  if(needed.some(permission=>!permissions?.has(permission)))throw new Error("Faltan permisos de lectura, adjuntos o limpieza en #"+config.name+".");
-  return channel;
-}ionFlagsBits.ManageMessages
-  ];
-  if (needed.some(permission => !permissions?.has(permission))) {
-    throw new Error("Faltan permisos de lectura o adjuntos en #" + config.name + ".");
+
+  const permissions = channel.permissionsFor(botUser);
+  if (REQUIRED_CHANNEL_PERMISSIONS.some(permission => !permissions?.has(permission))) {
+    throw new Error("Faltan permisos de lectura, adjuntos o gestión en #" + config.name + ".");
   }
   return channel;
 }
+
 async function loadState(guildId, packageDir) {
   try {
     const state = JSON.parse(await fs.readFile(STATE_PATH, "utf8"));
