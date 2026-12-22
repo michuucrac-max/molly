@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 process.env.BIXIE_DISCORD_STORAGE_MODE = "shadow";
-const { recoverDiscordStoredJson } = await import("../database.js");
+const { recoverDiscordStoredJson } = await import("../discordStorageRecovery.js");
 
 test("recovers a missing JSON document from Discord and persists the recovered value", async () => {
   const expected = { source: "discord-mirror", enabled: true };
