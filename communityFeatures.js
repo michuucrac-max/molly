@@ -13,6 +13,7 @@ import path from "node:path";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { randomBytes, randomInt } from "node:crypto";
 import { createButtonWordChallenge, applyButtonWordChallengeStep } from "./verificationCaptcha.js";
+import { getVerificationChallengeKey, getVerificationCooldownKey } from "./verificationScope.js";
 import { setGuildLevel, setCommunityXpConfig } from "./logic.js";
 import { getSavedEmbeds, getSavedEmbed, saveEmbedTemplate } from "./embedStorage.js";
 import { serverToolSlashCommands } from "./serverToolsFeatures.js";
@@ -413,6 +414,23 @@ export function getWebVerificationProfiles(guildId) {
   ];
 }
 
+const MAX_ADDITIONAL_VERIFICATION_PROFILES=20;
+
+function uniqueVerificationProfileName(guildId,root,requestedName){
+  const base=String(requestedName||"Verificador").replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,64)||"Verificador";
+  const names=new Set([
+    getWebVerificationSettings(guildId,"default").name.toLocaleLowerCase("es"),
+    ...(Array.isArray(root?.verifiers)?root.verifiers.map(item=>String(item?.name||"").toLocaleLowerCase("es")):[])
+  ]);
+  if(!names.has(base.toLocaleLowerCase("es")))return base;
+  for(let index=2;index<=MAX_ADDITIONAL_VERIFICATION_PROFILES+2;index++){
+    const suffix=" ("+index+")";
+    const candidate=base.slice(0,64-suffix.length)+suffix;
+    if(!names.has(candidate.toLocaleLowerCase("es")))return candidate;
+  }
+  throw new Error("No se pudo generar un nombre único para este verificador.");
+}
+
 export async function createWebVerificationProfile(guildId,name="") {
   const id=String(guildId);
   const label=String(name||"").replace(/[\u0000-\u001f\u007f]/g,"").trim().slice(0,64);
@@ -420,10 +438,10 @@ export async function createWebVerificationProfile(guildId,name="") {
   config.verification||={};
   const root=config.verification[id]||{};
   root.verifiers=Array.isArray(root.verifiers)?root.verifiers:[];
-  if(root.verifiers.length>=20)throw new Error("Cada servidor puede tener hasta 20 verificadores adicionales.");
+  if(root.verifiers.length>=MAX_ADDITIONAL_VERIFICATION_PROFILES)throw new Error("Cada servidor puede tener hasta 21 verificadores en total: el principal y 20 adicionales.");
   const verifierId=randomBytes(8).toString("hex");
   root.verifiers.push({
-    id:verifierId,name:label,enabled:false,channelId:"",roleId:"",rewardRoles:[],
+    id:verifierId,name:uniqueVerificationProfileName(id,root,label),enabled:false,channelId:"",roleId:"",rewardRoles:[],
     challengeStyle:"code",expiresSeconds:300,maxAttempts:5,webWaitSeconds:10
   });
   config.verification[id]=root;
@@ -438,12 +456,13 @@ export async function duplicateWebVerificationProfile(guildId,sourceVerifierId="
   config.verification||={};
   const root=config.verification[id]||{};
   root.verifiers=Array.isArray(root.verifiers)?root.verifiers:[];
-  if(root.verifiers.length>=20)throw new Error("Cada servidor puede tener hasta 20 verificadores adicionales.");
+  if(root.verifiers.length>=MAX_ADDITIONAL_VERIFICATION_PROFILES)throw new Error("Cada servidor puede tener hasta 21 verificadores en total: el principal y 20 adicionales.");
+  if(sourceId!=="default"&&!root.verifiers.some(item=>String(item.id)===sourceId))throw new Error("No se encontró el verificador que quieres duplicar.");
   const verifierId=randomBytes(8).toString("hex");
   const copy={...source};
   delete copy.verifierId;
   copy.id=verifierId;
-  copy.name=(String(source.name||"Verificador")+" (copia)").slice(0,64);
+  copy.name=uniqueVerificationProfileName(id,root,String(source.name||"Verificador")+" (copia)");
   copy.enabled=false;
   copy.panelMessageId="";
   copy.panelChannelId="";
@@ -502,6 +521,8 @@ export async function updateWebVerificationSettings(guildId,patch={},verifierId=
     next.verificationPanelColor=color.toUpperCase();
   }
   if(!["code","math","buttons","web_wait","web_sequence","web_turnstile"].includes(next.challengeStyle||"code"))throw new Error("Selecciona un método CAPTCHA válido.");
+  if(!Array.isArray(next.joinRoleIds)||next.joinRoleIds.length>5||next.joinRoleIds.some(id=>!/^[0-9]{17,20}$/.test(String(id))))throw new Error("Configura hasta cinco roles automáticos válidos al entrar.");
+  next.joinRoleIds=[...new Set(next.joinRoleIds.map(String))];
   if(!Number.isInteger(Number(next.webWaitSeconds??10))||Number(next.webWaitSeconds??10)<5||Number(next.webWaitSeconds??10)>60)throw new Error("La espera web debe estar entre 5 y 60 segundos.");
   if(!Number.isInteger(Number(next.expiresSeconds??300))||Number(next.expiresSeconds??300)<60||Number(next.expiresSeconds??300)>1800)throw new Error("La vigencia debe estar entre 60 y 1800 segundos.");
   if(!Number.isInteger(Number(next.maxAttempts??5))||Number(next.maxAttempts??5)<1||Number(next.maxAttempts??5)>10)throw new Error("Los intentos deben estar entre 1 y 10.");
@@ -522,10 +543,17 @@ export async function updateWebVerificationSettings(guildId,patch={},verifierId=
     for(const replacementId of replacementIds){
       if(rewardIds.has(replacementId))throw new Error("Un rol de reemplazo no puede ser otra recompensa del mismo verificador.");
     }
-    for(const key of ["temporaryRoleId","finalRoleId","removeOnVerifyRoleId"]){
-      if(next[key]&&rewardIds.has(String(next[key])))throw new Error("Un rol de recompensa no puede duplicar una función de rol del CAPTCHA.");
-    }
-    if((next.removeOnVerifyRoleIds||[]).some(roleId=>rewardIds.has(String(roleId))))throw new Error("Un rol para retirar no puede duplicar una recompensa del CAPTCHA.");
+    const roleFunctionIds=[
+      ...rewardIds,
+      String(next.temporaryRoleId||""),
+      String(next.finalRoleId||""),
+      ...(next.removeOnVerifyRoleIds||[]).map(String),
+      String(next.removeOnVerifyRoleId||"")
+    ].filter(Boolean);
+    if(new Set(roleFunctionIds).size!==roleFunctionIds.length)throw new Error("Cada función del CAPTCHA necesita un rol distinto. No repitas roles de recompensa, temporales, finales o de retirada.");
+    const replacements=[...replacementIds];
+    if(replacements.some(roleId=>roleFunctionIds.includes(roleId)))throw new Error("Un rol de reemplazo no puede coincidir con otro rol de este verificador.");
+    if((next.joinRoleIds||[]).some(roleId=>roleFunctionIds.includes(String(roleId))))throw new Error("Los roles automáticos al entrar deben ser distintos de los roles que se entregan, sustituyen o retiran al verificar.");
   }
   if(profileId==="default")config.verification[id]=next;
   else{
@@ -545,7 +573,7 @@ export async function publishWebVerificationPanel(guild,verifierId="default") {
   if (!channel?.isTextBased() || channel.guildId !== guild.id) throw new Error("El canal de verificación no está disponible.");
   const webMode = ["web_wait","web_sequence","web_turnstile"].includes(settings.challengeStyle);
   const row = new ActionRowBuilder().addComponents(webMode
-    ? new ButtonBuilder().setLabel("Verificarme").setStyle(ButtonStyle.Link).setURL((process.env.PUBLIC_BASE_URL || "https://molly.go.altare.global").replace(/\/$/, "") + "/verify?guild=" + guild.id + (String(verifierId||"default")==="default"?"":"&verifier="+encodeURIComponent(String(verifierId))))
+    ? new ButtonBuilder().setLabel("Verificarme").setStyle(ButtonStyle.Link).setURL((process.env.PUBLIC_BASE_URL || "https://bixie.go.altare.global").replace(/\/$/, "") + "/verify?guild=" + guild.id + (String(verifierId||"default")==="default"?"":"&verifier="+encodeURIComponent(String(verifierId))))
     : new ButtonBuilder().setCustomId(String(verifierId||"default")==="default"?"molly_verify_start":"molly_verify_start:"+String(verifierId)).setLabel("Verificarme").setStyle(ButtonStyle.Success));
   const payload={embeds:[buildVerificationPanelEmbed(settings)],components:[row]};
   let previous=null;
@@ -752,9 +780,9 @@ function getGuildState(guildId) {
   guildState.inviteTrackingInitialized = guildState.inviteTrackingInitialized === true;
   return guildState;
 }
-export function getVerificationCooldownRemaining(guildId,userId){
+export function getVerificationCooldownRemaining(guildId,userId,verifierId="default"){
   const guildState=getGuildState(String(guildId));
-  const key=String(userId);
+  const key=getVerificationCooldownKey(userId,verifierId);
   const expiresAt=Number(guildState.verificationCooldowns?.[key])||0;
   if(!expiresAt)return 0;
   const remaining=expiresAt-Date.now();
@@ -765,7 +793,7 @@ export function getVerificationCooldownRemaining(guildId,userId){
   }
   return remaining;
 }
-export function setVerificationCooldown(guildId,userId,durationMs=60_000){
+export function setVerificationCooldown(guildId,userId,durationMs=60_000,verifierId="default"){
   const guildState=getGuildState(String(guildId));
   guildState.verificationCooldowns||={};
   const now=Date.now();
@@ -773,7 +801,7 @@ export function setVerificationCooldown(guildId,userId,durationMs=60_000){
     if(Number(value)<=now)delete guildState.verificationCooldowns[key];
   }
   const expiresAt=now+Math.max(1000,Math.min(30*60_000,Number(durationMs)||60_000));
-  guildState.verificationCooldowns[String(userId)]=expiresAt;
+  guildState.verificationCooldowns[getVerificationCooldownKey(userId,verifierId)]=expiresAt;
   const entries=Object.entries(guildState.verificationCooldowns);
   if(entries.length>5000){
     entries.sort((a,b)=>Number(a[1])-Number(b[1]));
@@ -782,10 +810,11 @@ export function setVerificationCooldown(guildId,userId,durationMs=60_000){
   saveState();
   return expiresAt;
 }
-export function clearVerificationCooldown(guildId,userId){
+export function clearVerificationCooldown(guildId,userId,verifierId="default"){
   const guildState=getGuildState(String(guildId));
-  if(!guildState.verificationCooldowns?.[String(userId)])return false;
-  delete guildState.verificationCooldowns[String(userId)];
+  const key=getVerificationCooldownKey(userId,verifierId);
+  if(!guildState.verificationCooldowns?.[key])return false;
+  delete guildState.verificationCooldowns[key];
   saveState();
   return true;
 }
@@ -4223,29 +4252,59 @@ async function sendInviteJoinNotice(member, attribution) {
 }
 
 export async function handleGuildMemberAdd(member) {
-
-  const verification = config.verification?.[member.guild.id];
-  if (verification?.enabled && verification.roleId && verification.temporaryRoleId && !member.roles.cache.has(verification.roleId)) {
-    try {
-      const temporaryRole = await member.guild.roles.fetch(verification.temporaryRoleId).catch(() => null);
-      const botMember = member.guild.members.me;
-      if (!temporaryRole || temporaryRole.managed || temporaryRole.id === member.guild.id || !botMember || temporaryRole.position >= botMember.roles.highest.position) {
-        throw new Error("El rol temporal no existe o está por encima del rol de Bixie.");
+  const verificationProfiles=getWebVerificationProfiles(member.guild.id).filter(profile=>profile.enabled);
+  if(verificationProfiles.length){
+    const botMember=member.guild.members.me||await member.guild.members.fetchMe().catch(()=>null);
+    const guildState=getGuildState(member.guild.id);
+    guildState.roleTransitions||={};
+    let changed=false;
+    for(const verification of verificationProfiles){
+      const verifierId=String(verification.verifierId||"default");
+      for(const roleId of verification.joinRoleIds||[]){
+        try{
+          const role=await member.guild.roles.fetch(String(roleId)).catch(()=>null);
+          if(!role||role.managed||role.id===member.guild.id||!botMember||
+            !botMember.permissions.has(PermissionFlagsBits.ManageRoles)||
+            role.position>=botMember.roles.highest.position){
+            console.warn("[BIXIE][VERIFICATION] Se omitió un rol automático de entrada no administrable:",{guildId:member.guild.id,verifierId,roleId});
+            continue;
+          }
+          if(!member.roles.cache.has(role.id)){
+            await member.roles.add(role,"Rol automático de entrada del verificador "+verification.name);
+            changed=true;
+          }
+        }catch(error){
+          console.error("[BIXIE][VERIFICATION] No se pudo asignar un rol automático de entrada:",{guildId:member.guild.id,verifierId,roleId,message:error.message});
+        }
       }
-      if (!member.roles.cache.has(temporaryRole.id)) await member.roles.add(temporaryRole, "Rol temporal asignado al entrar, pendiente de CAPTCHA");
-      const guildState = getGuildState(member.guild.id);
-      guildState.roleTransitions ||= {};
-      guildState.roleTransitions[member.id] = {
-        dueAt: Date.now() + Math.max(1, Number(verification.temporaryMinutes) || 60) * 60_000,
-        removeRoleId: temporaryRole.id,
-        addRoleId: verification.finalRoleId || null,
-        requiresVerification: true,
-        verificationRoleId: verification.roleId
-      };
-      saveState();
-    } catch (error) {
-      console.error("[BIXIE] No pude asignar el rol temporal al entrar:", error.message);
+
+      if(!verification.roleId||!verification.temporaryRoleId||member.roles.cache.has(String(verification.roleId)))continue;
+      try{
+        const temporaryRole=await member.guild.roles.fetch(String(verification.temporaryRoleId)).catch(()=>null);
+        if(!temporaryRole||temporaryRole.managed||temporaryRole.id===member.guild.id||!botMember||
+          !botMember.permissions.has(PermissionFlagsBits.ManageRoles)||
+          temporaryRole.position>=botMember.roles.highest.position){
+          throw new Error("El rol temporal no existe o está por encima del rol de Bixie.");
+        }
+        if(!member.roles.cache.has(temporaryRole.id)){
+          await member.roles.add(temporaryRole,"Rol temporal asignado al entrar, pendiente del CAPTCHA "+verification.name);
+        }
+        guildState.roleTransitions["verification-join:"+member.id+":"+verifierId]={
+          memberId:member.id,
+          verifierId,
+          dueAt:Date.now()+Math.max(1,Number(verification.temporaryMinutes)||60)*60_000,
+          removeRoleId:temporaryRole.id,
+          addRoleId:verification.finalRoleId||null,
+          requiresVerification:true,
+          verificationRoleId:verification.roleId,
+          reason:"Terminó el período temporal previo a la verificación"
+        };
+        changed=true;
+      }catch(error){
+        console.error("[BIXIE][VERIFICATION] No pude asignar el rol temporal al entrar:",{guildId:member.guild.id,verifierId,message:error.message});
+      }
     }
+    if(changed)saveState();
   }
 
   const primaryGuild = member.user?.primaryGuild || member.user?.primary_guild || null;
@@ -4785,13 +4844,13 @@ function sendTemporaryVerificationNotice(channel, payload, delay = 8000) {
 
 const BUTTON_WORD_DISPLAY_MS = 4500;
 
-function buildVerificationWordRows(nonce, choices) {
+function buildVerificationWordRows(nonce, choices, verifierId="default") {
   const rows = [];
   for (let offset = 0; offset < choices.length; offset += 5) {
     rows.push(new ActionRowBuilder().addComponents(
       choices.slice(offset, offset + 5).map((letter, localIndex) =>
         new ButtonBuilder()
-          .setCustomId("molly_verify_choice:" + nonce + ":" + (offset + localIndex))
+          .setCustomId("molly_verify_choice:" + String(verifierId||"default") + ":" + nonce + ":" + (offset + localIndex))
           .setLabel(letter)
           .setStyle(ButtonStyle.Secondary)
       )
@@ -4807,7 +4866,7 @@ function scheduleVerificationWordHide(message, challengeKey, nonce) {
         Date.now() >= current.expiresAt) return;
     await message.edit({
       content: "Ahora forma la palabra pulsando las letras en el orden correcto.",
-      components: buildVerificationWordRows(nonce, current.choices)
+      components: buildVerificationWordRows(nonce, current.choices, current.verifierId)
     }).catch(() => {});
   }, BUTTON_WORD_DISPLAY_MS);
   timer.unref?.();
@@ -4869,7 +4928,9 @@ async function applyVerificationRoleRewards(guild,member,settings,verifierId="de
       }
       if(reward.durationMinutes>0){
         const existingAssignment=Object.entries(guildState.roleTransitions).find(([key,task])=>
-          String(task.memberId||key)===String(member.id)&&String(task.removeRoleId||"")===String(role.id)
+          String(task.memberId||key)===String(member.id)&&
+          String(task.removeRoleId||"")===String(role.id)&&
+          String(task.verifierId||"default")===String(verifierId||"default")
         );
         // Never schedule removal for a role the member already had independently.
         // If Bixie had already scheduled this same role, extend the existing expiry.
@@ -4918,46 +4979,72 @@ async function applyVerificationRoleRewards(guild,member,settings,verifierId="de
   return granted;
 }
 async function handleVerificationMessage(message) {
-  const challengeKey=message.guild.id+":"+message.author.id;
-  const challenge=verificationChallenges.get(challengeKey);
-  if(!challenge||challenge.guildId!==message.guild.id||challenge.channelId!==message.channel.id)return;
-  const settings=getWebVerificationSettings(message.guild.id,challenge.verifierId||"default");
-  if(!settings?.enabled||message.channel.id!==settings.channelId)return;
+  const candidates=[...verificationChallenges.entries()]
+    .filter(([,challenge])=>
+      String(challenge.guildId)===String(message.guild.id)&&
+      String(challenge.userId||"")===String(message.author.id)&&
+      String(challenge.channelId)===String(message.channel.id)&&
+      challenge.challengeStyle!=="buttons"
+    );
+  if(!candidates.length)return;
 
-  if (challenge.challengeStyle === "buttons") return;
-  const submitted = message.content.trim();
-
-  await message.delete().catch(() => {});
-  if (Date.now() > challenge.expiresAt) {
-    verificationChallenges.delete(challengeKey);
-    setVerificationCooldown(message.guild.id,message.author.id,15_000);
-    await deleteVerificationPrompt(message.client, challenge);
-    await sendTemporaryVerificationNotice(message.channel, { content: formatVerificationMessage(settings, "verificationExpiredMessage", { mention: "<@" + message.author.id + ">", username: message.author.username, server: message.guild.name }), allowedMentions: { users: [message.author.id] } });
+  const submitted=String(message.content||"").trim();
+  const matched=candidates.find(([,challenge])=>String(challenge.code||"")===submitted);
+  if(!matched&&candidates.length>1){
+    await message.delete().catch(()=>{});
+    await sendTemporaryVerificationNotice(message.channel,{
+      content:"Tenés varios CAPTCHA pendientes en este canal. Completa uno por vez; este mensaje no consume intentos.",
+      allowedMentions:{parse:[]}
+    });
     return;
   }
 
-  if (submitted !== challenge.code) {
-    challenge.attemptsLeft -= 1;
-    if (challenge.attemptsLeft <= 0) {
+  const [challengeKey,challenge]=matched||candidates[0];
+  const verifierId=String(challenge.verifierId||"default");
+  const settings=getWebVerificationSettings(message.guild.id,verifierId);
+  if(!settings?.enabled||message.channel.id!==settings.channelId)return;
+
+  await message.delete().catch(()=>{});
+  if(Date.now()>challenge.expiresAt){
+    verificationChallenges.delete(challengeKey);
+    setVerificationCooldown(message.guild.id,message.author.id,15_000,verifierId);
+    await deleteVerificationPrompt(message.client,challenge);
+    await sendTemporaryVerificationNotice(message.channel,{content:formatVerificationMessage(settings,"verificationExpiredMessage",{
+      mention:"<@"+message.author.id+">",username:message.author.username,server:message.guild.name
+    }),allowedMentions:{users:[message.author.id]}});
+    return;
+  }
+
+  if(submitted!==challenge.code){
+    challenge.attemptsLeft-=1;
+    if(challenge.attemptsLeft<=0){
       verificationChallenges.delete(challengeKey);
-      setVerificationCooldown(message.guild.id,message.author.id,60_000);
-      await deleteVerificationPrompt(message.client, challenge);
-      await sendTemporaryVerificationNotice(message.channel, { content: formatVerificationMessage(settings, "verificationAttemptsExhaustedMessage", { mention: "<@" + message.author.id + ">", username: message.author.username, attempts: 0, server: message.guild.name }), allowedMentions: { users: [message.author.id] } });
-    } else {
-      await sendTemporaryVerificationNotice(message.channel, { content: formatVerificationMessage(settings, "verificationWrongMessage", { mention: "<@" + message.author.id + ">", username: message.author.username, attempts: challenge.attemptsLeft, server: message.guild.name }), allowedMentions: { users: [message.author.id] } });
+      setVerificationCooldown(message.guild.id,message.author.id,60_000,verifierId);
+      await deleteVerificationPrompt(message.client,challenge);
+      await sendTemporaryVerificationNotice(message.channel,{content:formatVerificationMessage(settings,"verificationAttemptsExhaustedMessage",{
+        mention:"<@"+message.author.id+">",username:message.author.username,attempts:0,server:message.guild.name
+      }),allowedMentions:{users:[message.author.id]}});
+    }else{
+      await sendTemporaryVerificationNotice(message.channel,{content:formatVerificationMessage(settings,"verificationWrongMessage",{
+        mention:"<@"+message.author.id+">",username:message.author.username,attempts:challenge.attemptsLeft,server:message.guild.name
+      }),allowedMentions:{users:[message.author.id]}});
     }
     return;
   }
 
   verificationChallenges.delete(challengeKey);
-  await deleteVerificationPrompt(message.client, challenge);
-  try {
+  await deleteVerificationPrompt(message.client,challenge);
+  try{
     const member=await message.guild.members.fetch(message.author.id);
-    await applyVerificationRoleRewards(message.guild,member,settings,challenge.verifierId||"default","Verificación CAPTCHA completada");
-    await sendTemporaryVerificationNotice(message.channel, { content: formatVerificationMessage(settings, "verificationSuccessMessage", { mention: "<@" + message.author.id + ">", username: message.author.username, server: message.guild.name }), allowedMentions: { users: [message.author.id] } });
-  } catch (error) {
-    console.error("[BIXIE] Error asignando el rol de verificación:", error);
-    await sendTemporaryVerificationNotice(message.channel, { content: formatVerificationMessage(settings, "verificationSystemErrorMessage", { mention: "<@" + message.author.id + ">", username: message.author.username, server: message.guild.name }), allowedMentions: { users: [message.author.id] } });
+    await applyVerificationRoleRewards(message.guild,member,settings,verifierId,"Verificación CAPTCHA completada");
+    await sendTemporaryVerificationNotice(message.channel,{content:formatVerificationMessage(settings,"verificationSuccessMessage",{
+      mention:"<@"+message.author.id+">",username:message.author.username,server:message.guild.name
+    }),allowedMentions:{users:[message.author.id]}});
+  }catch(error){
+    console.error("[BIXIE] Error asignando el rol de verificación:",error);
+    await sendTemporaryVerificationNotice(message.channel,{content:formatVerificationMessage(settings,"verificationSystemErrorMessage",{
+      mention:"<@"+message.author.id+">",username:message.author.username,server:message.guild.name
+    }),allowedMentions:{users:[message.author.id]}});
   }
 }
 
@@ -5100,9 +5187,10 @@ export async function handleVerificationInteraction(interaction) {
   }
 
   if (interaction.isButton() && interaction.customId.startsWith("molly_verify_choice:")) {
-    const [, nonce, choiceRaw] = interaction.customId.split(":");
+    const [, verifierIdRaw, nonce, choiceRaw] = interaction.customId.split(":");
+    const verifierId = String(verifierIdRaw || "default");
     const guild = interaction.guild;
-    const challengeKey = guild?.id + ":" + interaction.user.id;
+    const challengeKey = getVerificationChallengeKey(guild?.id, interaction.user.id, verifierId);
     if(verificationChallengeInFlight.has(challengeKey)){
       await interaction.reply({content:"Tu respuesta anterior todavía se está procesando. Espera un instante.",ephemeral:true});
       return true;
@@ -5146,7 +5234,7 @@ export async function handleVerificationInteraction(interaction) {
     if (result.status === "wrong" || result.status === "exhausted") {
       if (result.status === "exhausted") {
         verificationChallenges.delete(challengeKey);
-        setVerificationCooldown(guild.id,interaction.user.id,60_000);
+        setVerificationCooldown(guild.id,interaction.user.id,60_000,verifierId);
         await interaction.update({
           content: formatVerificationMessage(settings, "verificationAttemptsExhaustedMessage", {
             mention: "<@" + interaction.user.id + ">",
@@ -5165,7 +5253,7 @@ export async function handleVerificationInteraction(interaction) {
       await interaction.update({
         content: "La secuencia no coincide. Te quedan " + next.attemptsLeft +
           " intentos. Memoriza otra vez: **" + next.word + "**",
-        components: buildVerificationWordRows(nonce, next.choices)
+        components: buildVerificationWordRows(nonce, next.choices, challenge.verifierId)
       });
       scheduleVerificationWordHide(interaction.message, challengeKey, nonce);
       return true;
@@ -5176,7 +5264,7 @@ export async function handleVerificationInteraction(interaction) {
       await interaction.update({
         content: "Letras correctas: " + next.progress + "/" + next.sequence.length +
           ". Selecciona la siguiente letra.",
-        components: buildVerificationWordRows(nonce, next.choices)
+        components: buildVerificationWordRows(nonce, next.choices, challenge.verifierId)
       });
       return true;
     }
@@ -5230,13 +5318,13 @@ export async function handleVerificationInteraction(interaction) {
     await interaction.reply({content:"Ya completaste este verificador.",ephemeral:true});
     return true;
   }
-  const challengeKey = guild.id + ":" + interaction.user.id;
+  const challengeKey = getVerificationChallengeKey(guild.id, interaction.user.id, verifierId);
   const existing = verificationChallenges.get(challengeKey);
   if (existing && Date.now() < existing.expiresAt) {
     await interaction.reply({ content: existing.challengeStyle === "buttons" ? "Ya tienes un CAPTCHA de palabra abierto. Continúa en la interacción privada que ya se mostró." : "Ya tenés una verificación pendiente. Revisá tus mensajes privados y escribí la respuesta en este canal.", ephemeral: true });
     return true;
   }
-  const cooldownRemaining=getVerificationCooldownRemaining(guild.id,member.id);
+  const cooldownRemaining=getVerificationCooldownRemaining(guild.id,member.id,verifierId);
   if(cooldownRemaining>0){
     await interaction.reply({content:"Espera "+Math.ceil(cooldownRemaining/1000)+" segundos antes de iniciar otro CAPTCHA.",ephemeral:true});
     return true;
@@ -5268,7 +5356,7 @@ export async function handleVerificationInteraction(interaction) {
     await interaction.reply({
       content: "Memoriza la palabra: **" + challenge.word +
         "**. Desaparecerá en unos segundos; después tendrás que reconstruirla letra por letra.",
-      components: buildVerificationWordRows(nonce, challenge.choices),
+      components: buildVerificationWordRows(nonce, challenge.choices, verifierId),
       ephemeral: true
     });
     const promptMessage = await interaction.fetchReply().catch(() => null);
@@ -5277,7 +5365,7 @@ export async function handleVerificationInteraction(interaction) {
       const current = verificationChallenges.get(challengeKey);
       if (current?.nonce === nonce && Date.now() >= current.expiresAt) {
         verificationChallenges.delete(challengeKey);
-        setVerificationCooldown(guild.id,interaction.user.id,15_000);
+        setVerificationCooldown(guild.id,interaction.user.id,15_000,verifierId);
         promptMessage?.edit({
           content: formatVerificationMessage(settings, "verificationExpiredMessage", {
             mention: "<@" + interaction.user.id + ">",
@@ -5325,7 +5413,7 @@ export async function handleVerificationInteraction(interaction) {
     const current = verificationChallenges.get(challengeKey);
     if (current?.dmMessageId === dmPrompt.id && Date.now() >= current.expiresAt) {
       verificationChallenges.delete(challengeKey);
-      setVerificationCooldown(guild.id,interaction.user.id,15_000);
+      setVerificationCooldown(guild.id,interaction.user.id,15_000,verifierId);
       await deleteVerificationPrompt(interaction.client, current);
     }
   }, expiresSeconds * 1000 + 1000).unref?.();
