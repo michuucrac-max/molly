@@ -543,24 +543,24 @@ client.once(
         // 💾 CARGAR PERFILES
         // =====================================================
 
-        try {
-            await initializeProfiles();
-            await initializeModerationStorage();
-            await initializeCommunityStorage();
-            await initializeEconomyStorage();
-            await initializeMultiServerStorage();
-            await initializeServerToolsStorage();
-            await initializeTicketStorage();
-            await refreshSocialStorage();
-            await initializeEngagementStorage();
-            await loadPrefixConfig();
-        } catch (error) {
-
-            console.error(
-                "[BIXIE] ❌ Error inicializando perfiles:",
-                error
-            );
-
+        const primaryStorageInitializers = [
+            ["perfiles e interacciones", initializeProfiles],
+            ["moderación", initializeModerationStorage],
+            ["comunidad", initializeCommunityStorage],
+            ["economía", initializeEconomyStorage],
+            ["configuración multi-servidor", initializeMultiServerStorage],
+            ["herramientas del servidor", initializeServerToolsStorage],
+            ["tickets", initializeTicketStorage],
+            ["Social", refreshSocialStorage],
+            ["formularios e invitaciones", initializeEngagementStorage],
+            ["prefijos", loadPrefixConfig]
+        ];
+        for (const [label, initialize] of primaryStorageInitializers) {
+            try {
+                await initialize();
+            } catch (error) {
+                console.error("[BIXIE][DISCORD-DB] No se pudo hidratar " + label + " desde la base principal:", error.message);
+            }
         }
 
         // =====================================================
