@@ -86,9 +86,7 @@ const EMOJI_HELP_EMBED = () => em("Bixie · Creador de emojis",
 export const MAX_EMOJI_BYTES = 256 * 1024;
 export function getEmojiSlotLimits(guild){
  const tier=Math.max(0,Math.min(3,Number(guild?.premiumTier)||0));
- const boostLimit=[50,100,150,250][tier];
- const featureLimit=Array.isArray(guild?.features)&&guild.features.includes("MORE_EMOJI")?200:0;
- const limit=Math.max(boostLimit,featureLimit);
+ const limit=[50,100,150,250][tier];
  return {static:limit,animated:limit};
 }
 export function getEmojiSlotCounts(guild){
@@ -126,8 +124,11 @@ async function publishEmojiTemplate(guild,channel,user){
  if(!availability.remaining.static&&!availability.remaining.animated)throw new Error("El servidor no tiene cupos de emoji disponibles. Estáticos: 0/"+availability.limits.static+". Animados: 0/"+availability.limits.animated+".");
  const sample=[...guild.emojis.cache.values()][0]||null;
  const sampleUrl=sample?"https://cdn.discordapp.com/emojis/"+sample.id+".webp?size=96"+(sample.animated?"&animated=true":""):"PEGA_UN_ENLACE_CDN_DE_DISCORD";
- const sampleVisual=sample?sample.toString()+" · "+sample.name:"✨ · emoji_ejemplo";
- const body=["# Ejemplo visual: "+sampleVisual,"# Reemplaza el enlace y el nombre de ejemplo. Añade una línea por cada emoji que quieras crear.","EMOJI|"+sampleUrl+"|emoji_ejemplo"].join("\n");
+ const existingNames=new Set([...guild.emojis.cache.values()].map(item=>String(item.name||"").toLowerCase()));
+ let sampleName="emoji_ejemplo",suffix=2;
+ while(existingNames.has(sampleName.toLowerCase()))sampleName="emoji_ejemplo_"+suffix++;
+ const sampleVisual=sample?sample.toString()+" · "+sample.name:"✨ · "+sampleName;
+ const body=["# Ejemplo visual: "+sampleVisual,"# Reemplaza el enlace y el nombre de ejemplo. Añade una línea por cada emoji que quieras crear.","EMOJI|"+sampleUrl+"|"+sampleName].join("\n");
  const key=emojiTemplateKey(guild.id,channel.id,user.id);
  const previous=pendingEmojiTemplates.get(key);
  if(previous)clearEmojiTemplateSession(key,previous,true);
