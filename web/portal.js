@@ -13,7 +13,7 @@ import { decodeBotProfileImageData, getGuildBotProfile, updateGuildBotProfile, r
 import { getCommandUsageSummary } from "../commandStats.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "../database.js";
-import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, getWebVerificationProfiles, createWebVerificationProfile, duplicateWebVerificationProfile, deleteWebVerificationProfile, publishWebVerificationPanel, publishAllWebVerificationPanels, completeWebVerification, isWebVerificationCompleted, recordWebVerificationCompletion, getVerificationCooldownRemaining, setVerificationCooldown, clearVerificationCooldown, formatVerificationMessage, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "../communityFeatures.js";
+import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, getWebVerificationProfiles, createWebVerificationProfile, duplicateWebVerificationProfile, deleteWebVerificationProfile, createWebVerificationPanel, deleteWebVerificationPanel, publishWebVerificationPanel, publishAllWebVerificationPanels, completeWebVerification, isWebVerificationCompleted, recordWebVerificationCompletion, getVerificationCooldownRemaining, setVerificationCooldown, clearVerificationCooldown, formatVerificationMessage, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "../communityFeatures.js";
 import { getSavedEmbeds, saveEmbedTemplate, getDiscordEmbedTextLength } from "../embedStorage.js";
 import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "../ticketFeatures.js";
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "../automodFeatures.js";
@@ -1857,6 +1857,32 @@ export function mountWebPortal(app, client) {
       return res.status(201).json({ok:true,verifier});
     }catch(error){return res.status(400).json({error:error.message||"No se pudo duplicar el verificador."});}
   });
+  app.post("/api/dashboard/:guildId/verifiers/:verifierId/panels",requireSession,async(req,res)=>{
+    if(!requireCsrf(req,res,req.mollySession))return;
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
+    try{await refreshCommunityConfig();}catch{return res.status(503).json({error:"No se pudo sincronizar la configuración antes de crear el embed."});}
+    try{return res.status(201).json({ok:true,panel:await createWebVerificationPanel(guild.id,req.params.verifierId,req.body?.name)});}
+    catch(error){return res.status(400).json({error:error.message||"No se pudo crear el embed CAPTCHA."});}
+  });
+  app.delete("/api/dashboard/:guildId/verifiers/:verifierId/panels/:panelId",requireSession,async(req,res)=>{
+    if(!requireCsrf(req,res,req.mollySession))return;
+    const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
+    if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
+    try{await refreshCommunityConfig();}catch{return res.status(503).json({error:"No se pudo sincronizar la configuración antes de eliminar el embed."});}
+    try{
+      const settings=getWebVerificationSettings(guild.id,req.params.verifierId);
+      const panel=settings.panels.find(item=>item.id===req.params.panelId);
+      if(!panel||panel.id==="main")return res.status(400).json({error:"El panel principal no se puede eliminar."});
+      if(panel.messageId&&panel.messageChannelId){
+        const channel=await guild.channels.fetch(panel.messageChannelId).catch(()=>null);
+        const message=channel?.isTextBased()?await channel.messages.fetch(panel.messageId).catch(()=>null):null;
+        if(message)await message.delete().catch(()=>{});
+      }
+      await deleteWebVerificationPanel(guild.id,req.params.verifierId,req.params.panelId);
+      return res.json({ok:true});
+    }catch(error){return res.status(400).json({error:error.message||"No se pudo eliminar el embed CAPTCHA."});}
+  });
   app.delete("/api/dashboard/:guildId/verifiers/:verifierId",requireSession,async(req,res)=>{
     if(!requireCsrf(req,res,req.mollySession))return;
     const guild=await authorizeGuild(client,req.mollySession,req.params.guildId);
@@ -1907,25 +1933,47 @@ export function mountWebPortal(app, client) {
     if(patch.challengeStyle==="web_turnstile"&&!isTurnstileConfigured())return res.status(503).json({error:"Para activar Cloudflare Turnstile faltan TURNSTILE_SITE_KEY y TURNSTILE_SECRET_KEY en el entorno de Bixie."});
     for(const key of ["expiresSeconds","maxAttempts","temporaryMinutes","webWaitSeconds"])if(body[key]!==undefined)patch[key]=Number(body[key]);
     if(body.name!==undefined)patch.name=String(body.name||"").trim().slice(0,64);
-    const verificationTextFields={
-      verificationPanelTitle:256,
-      verificationPanelDescription:4096,
-      verificationWrongMessage:1900,
-      verificationAttemptsExhaustedMessage:1900,
-      verificationExpiredMessage:1900,
-      verificationSuccessMessage:1900,
-      verificationSystemErrorMessage:1900
-    };
-    for(const [key,max] of Object.entries(verificationTextFields)){
+    if(body.panelId!==undefined){
+      const panelId=String(body.panelId||"");
+      const currentPanel=getWebVerificationSettings(guild.id,verifierId).panels.find(item=>item.id===panelId);
+      if(!currentPanel)return res.status(400).json({error:"El embed CAPTCHA seleccionado no existe."});
+      patch.panelId=panelId;
+      if(body.panelName!==undefined){
+        const value=String(body.panelName||"").trim();
+        if(!value||value.length>64)return res.status(400).json({error:"El nombre del embed debe tener entre 1 y 64 caracteres."});
+        patch.panelName=value;
+      }
+      for(const [bodyKey,patchKey,max] of [["panelTitle","panelTitle",256],["panelDescription","panelDescription",4096]]){
+        if(body[bodyKey]===undefined)continue;
+        const value=String(body[bodyKey]??"");
+        if(value.length>max)return res.status(400).json({error:"El campo "+bodyKey+" supera el límite de "+max+" caracteres."});
+        patch[patchKey]=safeMultilineText(value,max);
+      }
+      if(body.panelColor!==undefined){
+        const color=String(body.panelColor||"").replace(/^#/,"");
+        if(!/^[0-9a-f]{6}$/i.test(color))return res.status(400).json({error:"El color del embed debe tener seis caracteres hexadecimales."});
+        patch.panelColor=color.toUpperCase();
+      }
+    }else{
+      const verificationPanelFields={verificationPanelTitle:256,verificationPanelDescription:4096};
+      for(const [key,max] of Object.entries(verificationPanelFields)){
+        if(body[key]===undefined)continue;
+        const value=String(body[key]??"");
+        if(value.length>max)return res.status(400).json({error:"El campo "+key+" supera el límite de "+max+" caracteres."});
+        patch[key]=safeMultilineText(value,max);
+      }
+      if(body.verificationPanelColor!==undefined){
+        const color=String(body.verificationPanelColor||"").replace(/^#/,"");
+        if(!/^[0-9a-f]{6}$/i.test(color))return res.status(400).json({error:"El color del embed debe tener seis caracteres hexadecimales."});
+        patch.verificationPanelColor=color.toUpperCase();
+      }
+    }
+    const verificationMessageFields=["verificationWrongMessage","verificationAttemptsExhaustedMessage","verificationExpiredMessage","verificationSuccessMessage","verificationSystemErrorMessage"];
+    for(const key of verificationMessageFields){
       if(body[key]===undefined)continue;
       const value=String(body[key]??"");
-      if(value.length>max)return res.status(400).json({error:"El campo "+key+" supera el límite de "+max+" caracteres."});
-      patch[key]=safeMultilineText(value,max);
-    }
-    if(body.verificationPanelColor!==undefined){
-      const color=String(body.verificationPanelColor||"").replace(/^#/,"");
-      if(!/^[0-9a-f]{6}$/i.test(color))return res.status(400).json({error:"El color del embed debe tener seis caracteres hexadecimales."});
-      patch.verificationPanelColor=color.toUpperCase();
+      if(value.length>1900)return res.status(400).json({error:"El campo "+key+" supera el límite de 1900 caracteres."});
+      patch[key]=safeMultilineText(value,1900);
     }
     if(body.rewardRoles!==undefined){
       if(!Array.isArray(body.rewardRoles)||body.rewardRoles.length>10)return res.status(400).json({error:"Selecciona hasta diez roles de recompensa."});
@@ -2013,7 +2061,7 @@ export function mountWebPortal(app, client) {
     if(!guild)return res.status(403).json({error:"Bixie debe estar instalada y necesitás permisos de administración."});
     try { await refreshCommunityConfig(); }
     catch (error) { console.error("[BIXIE][DASHBOARD][VERIFICATION][SYNC]", error.message); return res.status(503).json({error:"No se pudo sincronizar la configuración. Inténtalo de nuevo."}); }
-    try{return res.json({ok:true,...await publishWebVerificationPanel(guild,String(req.body?.verifierId||"default"))});}
+    try{return res.json({ok:true,...await publishWebVerificationPanel(guild,String(req.body?.verifierId||"default"),String(req.body?.panelId||"main"))});}
     catch(error){return res.status(400).json({error:error.message||"No se pudo publicar el panel CAPTCHA."});}
   });
   app.get("/api/verification/:guildId", requireSession, async (req,res) => {
