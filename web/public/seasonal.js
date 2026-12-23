@@ -249,7 +249,7 @@
       event.style.setProperty("--event-travel", leftToRight ? "155vw" : "-155vw");
       event.style.setProperty("--event-mid", leftToRight ? "50vw" : "-50vw");
       event.style.setProperty("--event-mid-2", leftToRight ? "105vw" : "-105vw");
-      event.style.setProperty("--event-face", leftToRight ? "-1" : "1");
+      event.style.setProperty("--event-face", leftToRight ? "1" : "-1");
       event.style.setProperty("--event-duration", random(kind === "whale" ? 44 : 24, kind === "whale" ? 58 : kind === "dolphins" ? 42 : 36) + "s");
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       const viewBox = kind === "whale" ? "0 0 360 150"
