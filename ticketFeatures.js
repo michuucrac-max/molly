@@ -513,10 +513,13 @@ function ticketCustomEmbedEditorRows(target, mode = "dashboard") {
       .setPlaceholder("Selecciona el campo del embed que quieres editar")
       .addOptions(options)
     ),
-    new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("molly_ticket_dash_embed_default:"+target).setLabel("Usar plantilla predeterminada").setStyle(ButtonStyle.Secondary),
-      new ButtonBuilder().setCustomId("molly_ticket_dash_embed_back").setLabel("Volver a tickets").setStyle(ButtonStyle.Secondary)
-    )
+    new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
+      .setCustomId("molly_ticket_dash_embed_action:"+target)
+      .setPlaceholder("Acciones de este embed")
+      .addOptions([
+        {label:"Restaurar plantilla predeterminada",value:"default",description:"Quita el diseño personalizado y vuelve al embed predeterminado"},
+        {label:"Volver a configuración de tickets",value:"back",description:"Regresa al resumen de canales, roles y tipos"}
+      ]))
   ];
 }
 export function ticketDashboardRows(guildId, target = "panel", mode = "dashboard") {
@@ -710,6 +713,25 @@ export async function handleTicketsInteraction(interaction) {
         }
       }
       await interaction.editReply({embeds:[ticketDashboardEmbed(interaction.guild.id)],components:ticketCustomEmbedEditorRows(target,mode)}).catch(()=>{});
+      return true;
+    }
+    if(interaction.isStringSelectMenu()&&interaction.customId.startsWith("molly_ticket_dash_embed_action:")){
+      const target=interaction.customId.split(":")[1],action=String(interaction.values?.[0]||"");
+      if(!["panel","ticket"].includes(target)){await interaction.reply({content:"Embed no válido.",ephemeral:true});return true;}
+      if(action==="back"){
+        await interaction.update({embeds:[ticketDashboardEmbed(interaction.guild.id)],components:ticketDashboardRows(interaction.guild.id,"panel",mode)});
+        return true;
+      }
+      if(action==="default"){
+        const cfg=cfgFor(interaction.guild.id);
+        if(target==="panel"){delete cfg.panelCustomEmbed;cfg.panelEmbedKey=null;}
+        else{delete cfg.ticketCustomEmbed;cfg.ticketEmbedKey=null;}
+        await save();
+        await interaction.update({embeds:[ticketDashboardEmbed(interaction.guild.id)],components:ticketCustomEmbedEditorRows(target,mode)});
+        await interaction.followUp({content:"Plantilla predeterminada restaurada para este embed.",ephemeral:true}).catch(()=>{});
+        return true;
+      }
+      await interaction.reply({content:"Selecciona una acción válida para el embed.",ephemeral:true});
       return true;
     }
     if (interaction.isButton() && interaction.customId.startsWith("molly_ticket_dash_embed_default:")) {
