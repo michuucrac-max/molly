@@ -376,7 +376,7 @@ assert.ok(!/(?:font-size|letter-spacing)\s*:[^;}]*\b(?:reb|eb)\b/i.test(helpPage
 const publicHtmlPages = fs.readdirSync("web/public").filter(name => name.endsWith(".html"));
 assert.ok(publicHtmlPages.length > 0 && publicHtmlPages.every(name => {
   const html = fs.readFileSync("web/public/" + name, "utf8");
-  return html.includes("/seasonal.css?v=0.44.62") && html.includes("/seasonal.js?v=0.44.62");
+  return html.includes("/seasonal.css?v=0.44.64") && html.includes("/seasonal.js?v=0.44.64");
 }), "Every public HTML page must use the current shared styles and seasonal scripts rather than stale cached assets.");
 
 
