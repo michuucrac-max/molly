@@ -1891,10 +1891,11 @@ export function mountWebPortal(app, client) {
     catch(error) { return res.status(503).json({error:"No se pudo sincronizar la configuración antes de eliminar el verificador."}); }
     try{
       const settings=getWebVerificationSettings(guild.id,req.params.verifierId);
-      if(settings.panelMessageId&&settings.panelChannelId){
-        const panelChannel=await guild.channels.fetch(settings.panelChannelId).catch(()=>null);
-        const panelMessage=panelChannel?.isTextBased()?await panelChannel.messages.fetch(settings.panelMessageId).catch(()=>null):null;
-        if(panelMessage)await panelMessage.delete();
+      for(const panel of settings.panels||[]){
+        if(!panel.messageId||!panel.messageChannelId)continue;
+        const panelChannel=await guild.channels.fetch(panel.messageChannelId).catch(()=>null);
+        const panelMessage=panelChannel?.isTextBased()?await panelChannel.messages.fetch(panel.messageId).catch(()=>null):null;
+        if(panelMessage)await panelMessage.delete().catch(()=>{});
       }
       await deleteWebVerificationProfile(guild.id,req.params.verifierId);
       return res.json({ok:true});
