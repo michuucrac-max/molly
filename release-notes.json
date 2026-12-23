@@ -1211,5 +1211,9 @@
   "0.44.62": {
     "title": "Vegetación marina y orientación de fauna corregidas",
     "description": "• La vegetación queda anclada por la base al fondo marino, con algas y pastos de hojas anchas, corales ramificados, anémonas y arrecifes formados por rocas.\n• Los peces comunes se distribuyen en las aguas superiores; los peces bioluminiscentes permanecen en la zona abisal.\n• Peces, delfines, tortugas y demás eventos oceánicos ahora miran hacia la dirección en la que se desplazan.\n• Se conserva el fondo de mar abierto, las capas de profundidad y los eventos aleatorios."
+  },
+  "0.44.64": {
+    "title": "Acceso administrativo y rol de Bixie al entrar a servidores nuevos",
+    "description": "• Al incorporarse Bixie a un servidor nuevo, se registran y verifican allí sus comandos administrativos sin repetir ni modificar la sincronización global ni los comandos de los demás servidores.\n• Dashboard, comunidad, seguridad y demás paneles reconocen el permiso Administrador a partir de los permisos resueltos de la interacción, además de Gestionar servidor y la propiedad del servidor.\n• Al iniciar y al entrar a un servidor, Bixie comprueba si tiene un rol identificador propio. Si falta y dispone de Gestionar roles, crea un rol Bixie sin permisos y se lo asigna; respeta los roles existentes y su jerarquía.\n• Los enlaces generales de instalación solicitan Gestionar servidor y Gestionar roles. Si el bot ya está instalado sin Gestionar roles, el servidor debe volver a autorizar esos permisos para permitir la creación y asignación del rol."
   }
 }
