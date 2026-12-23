@@ -802,6 +802,45 @@ async function removeLegacyUnicodeEmojiSeed(client) {
   await saveLibrary();
   return removed;
 }
+async function refreshImportedCommunityCatalog(client) {
+  if (library.importState.catalogRefreshV2Completed) return 0;
+  const previousItems = listItems().filter(item => String(item.source || "").toLowerCase() === "emoji.gg");
+  let removed = 0;
+  const failed = [];
+  for (const item of previousItems) {
+    const guild = item.vaultGuildId
+      ? (client.guilds.cache.get(item.vaultGuildId) || await client.guilds.fetch(item.vaultGuildId).catch(() => null))
+      : null;
+    if (!guild || !item.emojiId) {
+      failed.push(item.name + ": no pude acceder al servidor que almacena el emoji anterior.");
+      continue;
+    }
+    try {
+      await guild.emojis.delete(item.emojiId, "Renovar el catálogo anterior de emojis de Bixie");
+    } catch (error) {
+      if (Number(error?.code) !== 10014 && Number(error?.status) !== 404) {
+        failed.push(item.name + ": " + (error?.message || "no se pudo retirar el emoji anterior"));
+        continue;
+      }
+    }
+    delete library.items[item.name];
+    removed++;
+    if (removed % 5 === 0) await saveLibrary();
+    await waitForEmojiSeed(250);
+  }
+  await saveLibrary();
+  if (failed.length) {
+    library.importState.catalogRefreshFailures = failed.slice(0, 20);
+    await saveLibrary();
+    throw new Error("No pude retirar todos los emojis anteriores. " + failed.slice(0, 5).join(" · "));
+  }
+  library.importState.catalogRefreshV2Completed = true;
+  library.importState.catalogRefreshRemoved = removed;
+  library.importState.catalogRefreshAt = Date.now();
+  library.importState.catalogRefreshFailures = [];
+  await saveLibrary();
+  return removed;
+}
 async function removeUnsafeCatalogItems(client, sourceCatalog = []) {
   const sourceById = new Map((sourceCatalog || []).map(item => [String(item?.id || ""), item]));
   const removed = [], failed = [];
@@ -868,6 +907,7 @@ async function runEmojiCatalogSeed(client) {
   try {
     summary.removedLegacy = await removeLegacyUnicodeEmojiSeed(client);
     const sourceCatalog = await fetchEmojiCommunityCatalog();
+    summary.removedOldCatalog = await refreshImportedCommunityCatalog(client);
     const cleanup = await removeUnsafeCatalogItems(client, sourceCatalog);
     summary.removedUnsafe = cleanup.removed.length;
     summary.failed.push(...cleanup.failed);
