@@ -586,9 +586,9 @@ async function handleEmojiEditTemplateReply(message,key,session){
  const byId=new Map(entries.map(item=>[item.id,item]));
  const targets=entries.map(item=>({entry:item,emoji:existing.get(item.id)}));
  if(targets.some(item=>!item.emoji)){await fail("Uno de los IDs ya no pertenece a un emoji de este servidor. Genera una plantilla nueva y vuelve a intentarlo.");return true;}
- const ignoredIds=new Set(entries.map(item=>item.id));
- const otherNames=new Set([...existing.values()].filter(item=>!ignoredIds.has(item.id)).map(item=>item.name.toLowerCase()));
- if(entries.some(item=>otherNames.has(item.name.toLowerCase()))){await fail("Uno de los nombres finales ya está en uso por otro emoji. Cambia ese nombre antes de volver a responder.");return true;}
+ if(targets.some(item=>item.emoji.managed)){await fail("No se pueden editar emojis administrados por una integración. Retira esos elementos de la plantilla e inténtalo de nuevo.");return true;}
+ const currentNameOwners=new Map([...existing.values()].map(item=>[item.name.toLowerCase(),item.id]));
+ if(entries.some(item=>currentNameOwners.has(item.name.toLowerCase())&&currentNameOwners.get(item.name.toLowerCase())!==item.id)){await fail("Uno de los nombres finales ya pertenece a otro emoji del servidor. Elige nombres que estén libres; no se aplicó ningún cambio.");return true;}
  const prepared=[];
  try{
   for(const item of targets){
@@ -622,7 +622,9 @@ async function handleEmojiEditTemplateReply(message,key,session){
    continue;
   }
   const originalName=emoji.name;
-  const tempName=cleanEmojiName("bixie_old_"+emoji.id.slice(-10),"bixie_old");
+  const occupiedNames=new Set([...message.guild.emojis.cache.values()].filter(item=>item.id!==emoji.id).map(item=>item.name.toLowerCase()));
+  let tempName=cleanEmojiName("bixie_old_"+emoji.id.slice(-8),"bixie_old"),tempSuffix=2;
+  while(occupiedNames.has(tempName.toLowerCase()))tempName=cleanEmojiName("bixie_old_"+emoji.id.slice(-6)+"_"+tempSuffix++,"bixie_old");
   try{await emoji.edit({name:tempName,reason:"Preparar reemplazo de imagen desde Bixie"});}
   catch(error){results.push({ok:false,detail:originalName+": no pude reservar el nombre ("+(error.message||"error de Discord")+")"});continue;}
   let replacement=null;
