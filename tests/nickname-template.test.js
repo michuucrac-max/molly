@@ -44,6 +44,34 @@ test("role nickname templates reject ordinary URLs because nickname text cannot 
   });
 });
 
+test("the {user} base prefers a guild-specific display name to the global account name", () => {
+  assert.deepEqual(resolveRoleNicknameBaseName({
+    currentNickname: null,
+    displayName: "Nombre del servidor",
+    globalName: "Nombre global",
+    username: "nombre_usuario"
+  }), {
+    baseNickname: null,
+    baseName: "Nombre del servidor",
+    baseNameType: "guild",
+    manualChange: false
+  });
+});
+
+test("a server nickname set before the rule is enabled becomes the initial {user} base", () => {
+  assert.deepEqual(resolveRoleNicknameBaseName({
+    currentNickname: "Apodo del servidor",
+    displayName: "Apodo del servidor",
+    globalName: "Nombre global",
+    username: "nombre_usuario"
+  }), {
+    baseNickname: "Apodo del servidor",
+    baseName: "Apodo del servidor",
+    baseNameType: "guild",
+    manualChange: false
+  });
+});
+
 test("the {user} base starts with the current global name when no server nickname exists", () => {
   assert.deepEqual(resolveRoleNicknameBaseName({
     currentNickname: null,

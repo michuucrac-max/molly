@@ -26,22 +26,29 @@ export function inspectRoleNicknameTemplate(value) {
 }
 
 /**
- * Resolve the actual name behind a role-formatted nickname.
- * If the member has no server nickname, keep using their latest Discord
- * global display name/username rather than the value captured when the rule
- * was first applied. A manually changed server nickname remains authoritative.
+ * Resolve {user} using the identity visible in this guild.
+ *
+ * A pre-existing server nickname/display name wins over the global account
+ * name. Once Bixie has formatted a nickname, the saved unformatted base is
+ * used instead of the generated displayName. Global names are only a fallback
+ * when the member did not have a separate guild name before formatting.
  */
 export function resolveRoleNicknameBaseName({ currentNickname, displayName, globalName, username, saved } = {}) {
   const nickname = currentNickname == null || String(currentNickname) === "" ? null : String(currentNickname);
-  const accountName = String(globalName || username || displayName || "Usuario");
+  const serverDisplayName = String(displayName || "");
+  const accountName = String(globalName || username || serverDisplayName || "Usuario");
+  const separateGuildDisplayName = !nickname && serverDisplayName && serverDisplayName !== accountName
+    ? serverDisplayName
+    : "";
 
   if (saved) {
     const manuallyChanged = String(nickname ?? "") !== String(saved.lastAppliedNickname ?? "");
     if (manuallyChanged) {
+      const guildBase = nickname || separateGuildDisplayName;
       return {
         baseNickname: nickname,
-        baseName: nickname || accountName,
-        baseNameType: nickname ? "guild" : "user",
+        baseName: guildBase || accountName,
+        baseNameType: guildBase ? "guild" : "user",
         manualChange: true
       };
     }
@@ -51,12 +58,15 @@ export function resolveRoleNicknameBaseName({ currentNickname, displayName, glob
     if (baseNameType === "guild" || baseNickname) {
       return {
         baseNickname,
-        baseName: String(saved.baseName || displayName || accountName),
+        baseName: String(saved.baseName || baseNickname || separateGuildDisplayName || accountName),
         baseNameType: "guild",
         manualChange: false
       };
     }
 
+    // No guild-specific name existed before Bixie applied the format.
+    // Ignore the current displayName here because it may be Bixie's own
+    // formatted nickname; use the latest account-name fallback instead.
     return {
       baseNickname: null,
       baseName: accountName,
@@ -65,10 +75,11 @@ export function resolveRoleNicknameBaseName({ currentNickname, displayName, glob
     };
   }
 
+  const guildBase = nickname || separateGuildDisplayName;
   return {
     baseNickname: nickname,
-    baseName: nickname || accountName,
-    baseNameType: nickname ? "guild" : "user",
+    baseName: guildBase || serverDisplayName || accountName,
+    baseNameType: guildBase ? "guild" : "user",
     manualChange: false
   };
 }

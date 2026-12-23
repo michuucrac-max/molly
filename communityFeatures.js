@@ -4948,11 +4948,12 @@ async function applyRoleNicknameFormat(oldMember, newMember, { force = false, pe
   if (!newMember?.guild || newMember.user?.bot || !newMember.roles?.cache) return { updated: false };
   const oldRoles = oldMember?.roles?.cache || null;
   const nicknameChanged = Boolean(oldMember) && String(oldMember.nickname ?? "") !== String(newMember.nickname ?? "");
+  const displayNameChanged = Boolean(oldMember) && String(oldMember.displayName ?? "") !== String(newMember.displayName ?? "");
   const nicknameWriteKey = String(newMember.guild.id) + ":" + String(newMember.id);
   if (nicknameChanged && pendingRoleNicknameWrites.has(nicknameWriteKey)) {
     return { updated: false, ignoredBotNicknameWrite: true };
   }
-  const changedRoles = force || !oldRoles || nicknameChanged ||
+  const changedRoles = force || !oldRoles || nicknameChanged || displayNameChanged ||
     [...newMember.roles.cache.keys()].some(roleId => !oldRoles.has(roleId)) ||
     [...oldRoles.keys()].some(roleId => !newMember.roles.cache.has(roleId));
   if (!changedRoles) return { updated: false };
@@ -7867,7 +7868,7 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
     await interaction.deferUpdate().catch(() => {});
     const raw = await collectDashboardText(
       interaction,
-      "Escribe el formato para **" + role.name + "** (máximo 100 caracteres). Usa {user} donde quieras conservar el apodo visible actual. Ejemplos: ✨ {user} · VIP  |  VIP · {user}  |  ({user}) palabra. Usa emojis Unicode normales. Discord no muestra emojis personalizados del servidor ni enlaces de imágenes dentro de los apodos. El nombre final se ajusta al máximo de 32 caracteres. El propietario y los miembros con un rol igual o superior al de Bixie no pueden ser modificados por el bot.",
+      "Escribe el formato para **" + role.name + "** (máximo 100 caracteres). Usa {user} donde quieras conservar el nombre visible actual de este servidor. Ejemplos: ✨ {user} · VIP  |  VIP · {user}  |  ({user}) palabra. Usa emojis Unicode normales. Discord no muestra emojis personalizados del servidor ni enlaces de imágenes dentro de los apodos. El nombre final se ajusta al máximo de 32 caracteres. El propietario y los miembros con un rol igual o superior al de Bixie no pueden ser modificados por el bot.",
       100
     );
     if (raw !== null) {
@@ -7889,7 +7890,7 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
         const sync=await synchronizeRoleNicknameMembers(interaction.guild,roleId);
         const syncNotice=roleNicknameSyncNotice(sync, "Miembros sincronizados");
         await interaction.followUp({
-          content: "Formato guardado para " + role.name + ". {user} conserva el apodo original guardado."+syncNotice+" También se aplicará a futuras altas y cambios de roles. Los límites de jerarquía de Discord siguen vigentes.",
+          content: "Formato guardado para " + role.name + ". {user} conserva el nombre original de este servidor."+syncNotice+" También se aplicará a futuras altas y cambios de roles. Los límites de jerarquía de Discord siguen vigentes.",
           ephemeral: true
         }).catch(() => {});
       }

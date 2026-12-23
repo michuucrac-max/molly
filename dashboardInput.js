@@ -3,7 +3,8 @@ import { PermissionFlagsBits } from "discord.js";
 /**
  * Collect one administrator-supplied value in the same server channel as the
  * dashboard. The submitted message and Bixie's prompt are deleted after use.
- * Returns null on cancel/timeout/error and an empty string when the field is cleared.
+ * Returns null on cancel/error and an empty string when the field is cleared.
+ * The text collector does not expire; the administrator can take as long as needed.
  */
 export async function collectDashboardText(interaction, prompt, maxLength = 1900) {
   if (!interaction.deferred && !interaction.replied) {
@@ -41,10 +42,7 @@ export async function collectDashboardText(interaction, prompt, maxLength = 1900
     let cleared = false;
     let tooLong = false;
     const collector = channel.createMessageCollector({
-      filter: message => message.author.id === interaction.user.id && !message.author.bot,
-      time: 120000,
-      idle: 20000,
-      max: 11
+      filter: message => message.author.id === interaction.user.id && !message.author.bot
     });
     collector.on("collect", message => {
       userMessages.push(message);
@@ -78,9 +76,7 @@ export async function collectDashboardText(interaction, prompt, maxLength = 1900
   try {
     const collected = await channel.awaitMessages({
       filter: message => message.author.id === interaction.user.id && !message.author.bot,
-      max: 1,
-      time: 120000,
-      errors: ["time"]
+      max: 1
     });
     const answer = collected.first();
     const value = String(answer?.content || "").trim();
@@ -98,7 +94,7 @@ export async function collectDashboardText(interaction, prompt, maxLength = 1900
     return value;
   } catch {
     await promptMessage.delete().catch(() => {});
-    await interaction.followUp({ content: "Se agotó el tiempo para responder. No se modificó la configuración.", ephemeral: true }).catch(() => {});
+    await interaction.followUp({ content: "No se pudo recibir una respuesta. No se modificó la configuración.", ephemeral: true }).catch(() => {});
     return null;
   }
 }
