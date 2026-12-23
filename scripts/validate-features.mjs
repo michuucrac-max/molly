@@ -21,6 +21,7 @@ const logic = fs.readFileSync("logic.js", "utf8");
 const multiServer = fs.readFileSync("multiServerFeatures.js", "utf8");
 const botProfile = fs.readFileSync("botProfileFeatures.js", "utf8");
 const serverTools = fs.readFileSync("serverToolsFeatures.js", "utf8");
+const tts = fs.readFileSync("ttsFeatures.js", "utf8");
 const engagement = fs.readFileSync("engagementFeatures.js", "utf8");
 const tickets = fs.readFileSync("ticketFeatures.js", "utf8");
 const embedStorage = fs.readFileSync("embedStorage.js", "utf8");
