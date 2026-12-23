@@ -7621,7 +7621,12 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
     return true;
   }
 
-  if (interaction.isButton() && ["molly_dash_nickname_edit", "molly_dash_nickname_remove"].includes(interaction.customId)) {
+  if ((interaction.isButton() && ["molly_dash_nickname_edit", "molly_dash_nickname_remove"].includes(interaction.customId)) ||
+      (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_nickname_action")) {
+    const nicknameAction=interaction.isStringSelectMenu()
+      ? String(interaction.values?.[0]||"")
+      : interaction.customId==="molly_dash_nickname_remove"?"remove":"edit";
+    if(!["edit","remove"].includes(nicknameAction)){await interaction.reply({content:"Selecciona una acción válida para el formato de apodo.",ephemeral:true});return true;}
     if (!interaction.guild || !canManageRoleSettings(interaction)) {
       await interaction.reply({ content: "Necesitas Gestionar roles para configurar los formatos de apodo.", ephemeral: true });
       return true;
@@ -7645,7 +7650,7 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
     config.roleNicknameFormats ||= {};
     const rules = Array.isArray(config.roleNicknameFormats[guildId]) ? config.roleNicknameFormats[guildId] : [];
     const existing = rules.find(item => String(item.roleId) === roleId);
-    if (interaction.customId === "molly_dash_nickname_remove") {
+    if (nicknameAction === "remove") {
       if (!existing) {
         await interaction.reply({ content: "Ese rol todavía no tiene un formato guardado.", ephemeral: true });
         return true;
