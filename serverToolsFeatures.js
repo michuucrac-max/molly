@@ -197,7 +197,7 @@ async function fetchEmojiFile(raw){
  try{while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>=MAX_EMOJI_BYTES){await reader.cancel().catch(()=>{});throw new Error("El emoji debe pesar menos de 256 KB.");}chunks.push(Buffer.from(value));}}finally{reader.releaseLock?.();}
  const bytes=Buffer.concat(chunks,total),format=detectEmojiFormat(bytes);
  if(!format)throw new Error("El archivo no es PNG, JPEG, GIF, WebP o AVIF válido.");
- return {bytes,format};
+ return {bytes,format,animated:isAnimatedEmojiFile(format,bytes,url.href),url:url.href};
 }
 async function runEmojiCommand({guild,channel,user,value,name,reply,ephemeral=true}){
  if(!guild||!channel?.isTextBased?.())throw new Error("Usa este comando dentro de un canal de texto de un servidor.");
@@ -208,7 +208,11 @@ async function runEmojiCommand({guild,channel,user,value,name,reply,ephemeral=tr
   const actor=await guild.members.fetch(user.id).catch(()=>null),bot=guild.members.me||await guild.members.fetchMe().catch(()=>null);
   if(!actor?.permissions.has(PermissionFlagsBits.ManageGuildExpressions)){await respond({content:"Necesitas el permiso **Gestionar expresiones** para crear emojis."});return true;}
   if(!bot?.permissions.has(PermissionFlagsBits.ManageGuildExpressions)){await respond({content:"Bixie necesita el permiso **Gestionar expresiones** para crear emojis."});return true;}
-  const {bytes,format}=await fetchEmojiFile(raw),canonical=normalizeDiscordEmojiUrl(raw);
+  await guild.emojis.fetch().catch(()=>{});
+  const {bytes,format,animated}=await fetchEmojiFile(raw),canonical=normalizeDiscordEmojiUrl(raw);
+  const availability=getEmojiSlotAvailability(guild);
+  const remaining=animated?availability.remaining.animated:availability.remaining.static;
+  if(remaining<=0)throw new Error("No quedan cupos para emojis "+(animated?"animados":"estáticos")+". Disponibles: "+availability.remaining.static+" estáticos y "+availability.remaining.animated+" animados.");
   const id=canonical.pathname.match(/\/(\d+)\.[^.]+$/)?.[1]||"",suggested="emoji_"+(id.slice(-8)||"bixie");
   const created=await guild.emojis.create({attachment:bytes,name:cleanEmojiName(name||suggested,suggested),reason:"Creación de emoji solicitada por "+user.username});
   await channel.send({content:created.toString()});
