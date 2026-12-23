@@ -23,3 +23,7 @@ Ejecuta `npm run check:dashboard` y `npm run check:commands` antes de publicar c
 El bot admite el prefijo predeterminado `b;` y el alias rápido `b!`, además de las formas textuales `bix <comando>` y `bixie <comando>`; la invocación anterior `m;` quedó retirada y la mención directa de Bixie seguida del comando. AFK, volver y las interacciones sociales no reciben el botón automático `Salir`.
 
 La selección de GIF se realiza por categoría y evita reutilizar las dos animaciones más recientes mientras exista una alternativa. Si solo hay dos GIF, alterna; si solo hay uno, la repetición es necesaria. El mismo selector se usa desde prefijo, Slash y botones de respuesta.
+
+
+## Escena oceánica y eventos
+La escena se genera desde `public/seasonal.js` y `public/seasonal.css`. El fondo no genera plantas marinas; conserva peces, fauna y eventos aleatorios de ballenas, bancos, mantarrayas, delfines y tortugas. La orientación SVG se valida contra el sentido real del desplazamiento. Ejecuta `npm run check:features` antes de publicar.

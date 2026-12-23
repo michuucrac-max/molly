@@ -1219,5 +1219,9 @@
   "0.44.65": {
     "title": "Biblioteca compartida de emojis y stickers",
     "description": "• Se incorpora una biblioteca global de emojis propios de Bixie y stickers publicados en galerías organizadas por categoría.\n• /emoji-library permite agregar, listar, retirar y sincronizar recursos, consultar cupos y configurar los servidores de galería.\n• Los textos compatibles pueden insertar recursos con {emoji:nombre}; la integración incluye embeds personalizados, bienvenida y despedida, respuestas automáticas, tickets, CAPTCHA, Honeypot y AFK.\n• Se validan archivos PNG/APNG y GIF, dimensiones, peso, nombres compartidos y permisos/capacidad de las galerías. Se añaden pruebas específicas y comprobaciones de regresión."
+  },
+  "0.44.66": {
+    "title": "Emojis por categorías y escena oceánica depurada",
+    "description": "• Los emojis propios se muestran en mensajes agrupados por categoría; se añade Eventos para cumpleaños, sorteos y anuncios comunitarios.\n• /emojis permite consultar el catálogo, filtrar por categoría y recorrer páginas. Los banners de ayuda y tienda reconocen alias de emojis oficiales.\n• Las galerías utilizan las mismas plantillas guardadas y el mismo motor de embeds que el creador de los usuarios.\n• Se retiran las plantas del fondo web y se corrige la orientación real de los peces. Se conservan ballenas, bancos de peces, mantarrayas, delfines y tortugas.\n• Se amplía la documentación y se refleja el crecimiento de Bixie y su objetivo de llegar a más usuarios y comunidades."
   }
 }

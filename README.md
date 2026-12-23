@@ -1,11 +1,15 @@
 # Bixie
 
-**Novedades 0.44.65:** Bixie incorpora una biblioteca global de emojis y stickers organizada por categorías. Administra recursos con `/emoji-library` y utiliza `{emoji:nombre}` en los textos compatibles, incluidos embeds, mensajes de bienvenida y despedida, respuestas automáticas, tickets, CAPTCHA, Honeypot y AFK. La biblioteca valida los archivos, el nombre compartido, las dimensiones y la disponibilidad de las galerías.
+Bixie está creciendo mucho y cada vez llega a más comunidades. Seguimos ampliando sus herramientas y esperamos llegar a más usuarios y servidores.
+
+**Novedades 0.44.66:** los emojis propios de la aplicación se publican en mensajes agrupados por categoría y se consultan con `/emojis`. Las galerías usan las mismas plantillas del creador de embeds; se incorpora Eventos y los banners de ayuda y tienda admiten emojis oficiales. Se retira la vegetación marina y se corrige la dirección de los peces, conservando los eventos oceánicos aleatorios.
 
 **Novedades 0.44.64:** al añadir Bixie a un servidor nuevo, se sincronizan sus comandos administrativos en ese servidor sin volver a modificar el catálogo global. El dashboard y los paneles reconocen correctamente el permiso Administrador de Discord además de Gestionar servidor y la propiedad del servidor. Bixie comprueba automáticamente su rol identificador en los servidores existentes al iniciar y al incorporarse a uno nuevo; lo crea sin permisos propios y se lo asigna cuando el bot tiene Gestionar roles y la jerarquía lo permite. Los enlaces de instalación solicitan Gestionar servidor y Gestionar roles para habilitar estas funciones.
 
 
-**Versión actual: 0.44.65**
+**Emojis oficiales:** los emojis pertenecen a la aplicación Bixie y pueden consultarse desde todos los servidores. Usa `/emojis` o `b;emojis [categoría] [página]`; el propietario administra recursos con `/emoji-library`. En títulos, descripciones, campos y pies compatibles se escribe `{emoji:nombre}`. Para añadir un emoji real, adjunta un PNG/APNG o GIF válido con `/emoji-library add`; el bot lo registra como emoji de aplicación, sticker y recurso de categoría.
+
+**Versión actual: 0.44.66**
 
 **Novedades 0.44.62:** se corrige la colocación de la vegetación para que algas, pastos, corales, anémonas y arrecifes queden anclados por su base al fondo marino. Los peces comunes vuelven a las aguas superiores; los peces luminosos permanecen en el abismo. Se corrige la orientación de peces y eventos para que coincida con su dirección de nado, manteniendo los eventos aleatorios.
 **Novedades 0.44.61:** los peces comunes nadan ahora en las aguas superiores y los peces bioluminiscentes quedan separados en la zona abisal. El ecosistema incorpora bosques de algas, pastos marinos, corales, anémonas y formaciones de arrecife. Los eventos aleatorios conservan ballenas, bancos de peces y mantarrayas, y suman delfines y tortugas marinas.
