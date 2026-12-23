@@ -14,7 +14,7 @@ Esta carpeta contiene la organización editable de los comandos. Cada sección t
 1. Abre únicamente el JSON de la sección que necesitas.
 2. Para que un comando abra un panel agrupado, añádelo a `commands.dashboardRoutes`.
 3. Para conservarlo como comando individual, añádelo a `commands.standalone`.
-4. Los módulos personales se documentan en `commands.personalModules`. La sección Herramientas incluye `/emojis` (catálogo público paginado) y `/emoji-library` (administración de la biblioteca compartida).
+4. Los módulos personales se documentan en `commands.personalModules`. La sección Herramientas incluye `/emojis` (catálogo público paginado) y `/emoji-library` (administración de la biblioteca compartida). Para importar varios iconos PNG/APNG/GIF en un lote, el propietario puede adjuntarlos a `b;emoji-library import`.
 5. Los comandos independientes de una misma sección también pueden abrir un panel específico. Por ejemplo, `/setwelcome`, `/setbye` y `/setboost` están registrados en `sections/community.json` y abren sus ajustes de Comunidad.
 6. Mantén los nombres en minúsculas y no repitas el mismo comando dentro de una misma lista.
 7. Reinicia Bixie para que vuelva a cargar el catálogo y sincronice los comandos Slash de Discord.

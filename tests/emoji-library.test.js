@@ -10,6 +10,7 @@ import {
   EMOJI_LIBRARY_DEFAULT_VAULT_IDS,
   EMOJI_LIBRARY_CATEGORIES,
   BIXIE_SYSTEM_EMOJI_FALLBACKS,
+  EMOJI_LIBRARY_IMPORT_CATEGORY_BY_NAME,
   EMOJI_LIBRARY_MAX_BYTES,
   EMOJI_LIBRARY_TARGET_VAULTS
 } from "../emojiLibrary.js";
@@ -94,4 +95,12 @@ test("the shared emoji library includes event resources and system-banner fallba
   assert.equal(BIXIE_SYSTEM_EMOJI_FALLBACKS.events, "🎉");
   assert.equal(BIXIE_SYSTEM_EMOJI_FALLBACKS.shop, "🛍️");
   assert.equal(BIXIE_SYSTEM_EMOJI_FALLBACKS.help, "ℹ️");
+});
+
+test("the generated starter pack filenames map to the intended emoji categories", () => {
+  assert.equal(EMOJI_LIBRARY_IMPORT_CATEGORY_BY_NAME.success, "verification");
+  assert.equal(EMOJI_LIBRARY_IMPORT_CATEGORY_BY_NAME.security, "security");
+  assert.equal(EMOJI_LIBRARY_IMPORT_CATEGORY_BY_NAME.honeypot, "honeypot");
+  assert.equal(EMOJI_LIBRARY_IMPORT_CATEGORY_BY_NAME.birthday, "events");
+  assert.equal(EMOJI_LIBRARY_IMPORT_CATEGORY_BY_NAME.shop, "general");
 });

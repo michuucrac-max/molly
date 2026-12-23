@@ -7,7 +7,7 @@ Bixie está creciendo mucho y cada vez llega a más comunidades. Seguimos amplia
 **Novedades 0.44.64:** al añadir Bixie a un servidor nuevo, se sincronizan sus comandos administrativos en ese servidor sin volver a modificar el catálogo global. El dashboard y los paneles reconocen correctamente el permiso Administrador de Discord además de Gestionar servidor y la propiedad del servidor. Bixie comprueba automáticamente su rol identificador en los servidores existentes al iniciar y al incorporarse a uno nuevo; lo crea sin permisos propios y se lo asigna cuando el bot tiene Gestionar roles y la jerarquía lo permite. Los enlaces de instalación solicitan Gestionar servidor y Gestionar roles para habilitar estas funciones.
 
 
-**Emojis oficiales:** los emojis pertenecen a la aplicación Bixie y pueden consultarse desde todos los servidores. Usa `/emojis` o `b;emojis [categoría] [página]`; el propietario administra recursos con `/emoji-library`. En títulos, descripciones, campos y pies compatibles se escribe `{emoji:nombre}`. Para añadir un emoji real, adjunta un PNG/APNG o GIF válido con `/emoji-library add`; el bot lo registra como emoji de aplicación, sticker y recurso de categoría.
+**Emojis oficiales:** los emojis pertenecen a la aplicación Bixie y pueden consultarse desde todos los servidores. Usa `/emojis` o `b;emojis [categoría] [página]`; el propietario administra recursos con `/emoji-library` o importa varios PNG a la vez con `b;emoji-library import`. En títulos, descripciones, campos y pies compatibles se escribe `{emoji:nombre}`. Para añadir un emoji real, adjunta un PNG/APNG o GIF válido con `/emoji-library add`; el bot lo registra como emoji de aplicación, sticker y recurso de categoría.
 
 **Versión actual: 0.44.66**
 

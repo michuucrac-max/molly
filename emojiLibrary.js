@@ -23,6 +23,12 @@ export const EMOJI_LIBRARY_CATEGORIES = Object.freeze([
 ]);
 const FILE = path.resolve("./bixie-emoji-library.json");
 const CATEGORY_NAMES = Object.fromEntries(EMOJI_LIBRARY_CATEGORIES.map(item => [item.value, item.name]));
+export const EMOJI_LIBRARY_IMPORT_CATEGORY_BY_NAME = Object.freeze({
+  cute: "cute", happy: "cute", cry: "cute", wink: "cute",
+  success: "verification", security: "security", honeypot: "honeypot",
+  event: "events", giveaway: "events", birthday: "events",
+  general: "general", help: "general", community: "general", shop: "general", economy: "general", roles: "general"
+});
 export const BIXIE_SYSTEM_EMOJI_FALLBACKS = Object.freeze({
   cute: "💗", dances: "💃", verification: "✅", security: "🛡️", honeypot: "🍯",
   events: "🎉", general: "✨", help: "ℹ️", community: "👥", shop: "🛍️",
@@ -90,7 +96,8 @@ export function resolveBixieEmojiText(value) {
 }
 export function getBixieSystemEmoji(name, fallback = null) {
   const key = String(name || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "_");
-  const item = library.items[key];
+  const aliases = { verification: "success", events: "event" };
+  const item = library.items[key] || library.items[aliases[key]];
   if (item?.emojiTag) return item.emojiTag;
   return String(fallback ?? BIXIE_SYSTEM_EMOJI_FALLBACKS[key] ?? "✨");
 }
@@ -561,6 +568,31 @@ export async function handleEmojiLibraryPrefix(message, commandName, args = []) 
     }
     requireOwner(message.author.id);
     const sub = String(values.shift() || "status").toLowerCase();
+    if (sub === "import") {
+      const attachments = [...(message.attachments?.values?.() || [])].slice(0, 10);
+      if (!attachments.length) {
+        await message.reply("Adjunta uno o varios PNG/APNG o GIF y usa b;emoji-library import. El nombre del archivo determina el nombre del emoji y su categoría.");
+        return true;
+      }
+      const imported = [];
+      const failed = [];
+      for (const attachment of attachments) {
+        const fileName = String(attachment.name || "").split(/[\\/]/).pop();
+        const name = fileName.replace(/\\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9_]/g, "_").replace(/^_+|_+$/g, "").slice(0, 30);
+        const category = EMOJI_LIBRARY_IMPORT_CATEGORY_BY_NAME[name] || "general";
+        if (name.length < 2) { failed.push(fileName + ": nombre de archivo no válido"); continue; }
+        try {
+          const result = await createLibraryResource(message.client, { name, category, attachment, description: "Emoji oficial de Bixie · " + categoryLabel(category), tags: "bixie,system" });
+          imported.push(result.item.emojiTag + " " + name + " · " + categoryLabel(category));
+        } catch (error) {
+          failed.push(name + ": " + String(error?.message || "no se pudo importar"));
+        }
+      }
+      const summary = ["Importación de emojis de Bixie", "Registrados: " + imported.length + "/" + attachments.length, ...imported.slice(0, 8)];
+      if (failed.length) summary.push("No importados: " + failed.slice(0, 5).join(" · "));
+      await message.reply({ content: summary.join("\\n"), allowedMentions: { parse: [] } });
+      return true;
+    }
     if (sub === "status") {
       await message.reply(formatStatus(await statusData(message.client)));
       return true;
@@ -588,7 +620,7 @@ export async function handleEmojiLibraryPrefix(message, commandName, args = []) 
         "Recurso guardado, pero falló la publicación: " + result.galleryError);
       return true;
     }
-    await message.reply("Usa b;emoji-library status, list [categoría], sync o add nombre categoría con una imagen adjunta.");
+    await message.reply("Usa b;emoji-library status, list [categoría], sync, import con varios archivos o add nombre categoría con una imagen adjunta.");
     return true;
   } catch (error) {
     await message.reply(String(error?.message || "No se pudo completar la operación."));
