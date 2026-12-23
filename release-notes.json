@@ -1167,5 +1167,9 @@
   "0.44.51": {
     "title": "El marcador {user} siempre usa el nombre actual",
     "description": "• El marcador `{user}` ahora sigue el nombre global actual de Discord. Cuando una persona cambia su nombre de usuario o nombre visible, Bixie actualiza automáticamente el apodo con el nuevo nombre y conserva el resto del formato.\n• Los apodos personalizados del servidor siguen teniendo prioridad como nombre base; cambiar el nombre global de la cuenta no los reemplaza. Si la persona modifica manualmente su apodo del servidor, ese nuevo apodo pasa a ser la base del formato.\n• Los registros de versiones anteriores se reconocen sin necesidad de volver a crear las reglas."
+  },
+  "0.44.52": {
+    "title": "Nombres de servidor y editores sin caducidad",
+    "description": "• El marcador `{user}` utiliza primero el apodo/nombre visible propio del servidor. El nombre global solo sirve como alternativa cuando la persona no tenía un nombre específico de esa comunidad.\n• Los cambios del nombre visible del miembro también vuelven a aplicar el formato, y se conservan los nombres base guardados para no duplicar el texto de Bixie.\n• Los editores de texto del dashboard ya no caducan por tiempo ni inactividad; los textos largos pueden enviarse en tantos mensajes como sea necesario hasta finalizar o cancelar.\n• Se mantienen los límites de caracteres que exige cada campo y Discord."
   }
 }

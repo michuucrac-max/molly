@@ -1,8 +1,10 @@
 # Bixie
 
-**Versión actual: 0.44.51**
+**Versión actual: 0.44.52**
 
-**Novedades 0.44.51:** `{user}` ahora sigue el nombre global actual de Discord cuando cambia; los apodos personalizados del servidor se mantienen como base y los cambios manuales de apodo se respetan.
+**Novedades 0.44.52:** `{user}` prioriza el apodo/nombre visible propio del servidor y deja el nombre global como alternativa. Los editores de texto del dashboard ya no caducan por tiempo o inactividad y aceptan tantos mensajes como haga falta hasta finalizar o cancelar.
+
+**Novedades 0.44.51:** se había añadido la actualización automática del formato cuando cambia el nombre de la cuenta, manteniendo los apodos personalizados del servidor como base.
 
 **Novedades 0.44.50:** el editor de apodos evita guardar emojis personalizados o enlaces de imágenes que Discord solo mostraría como texto y que podían quedar cortados. La sincronización distingue a propietarios y miembros bloqueados por jerarquía. Solo los emojis Unicode se muestran en apodos; Discord no permite al bot cambiar el apodo del propietario ni el de miembros con un rol igual o superior al de Bixie.
 
@@ -73,7 +75,7 @@ No hace falta memorizar un comando diferente para cada ajuste. Las funciones de 
 - `/dashboard`: abre el panel principal del servidor.
 - `/community panel`: abre Comunidad para bienvenida, despedida, boosts, cumpleaños, invitaciones, formularios y sorteos.
 - `/security`: abre Seguridad, con CAPTCHA, Honeypot, AutoMod y moderación.
-- `/roles panel`: abre Roles. `/roles add` y `/roles remove` siguen siendo acciones directas de asignación. El formato de apodo por rol se aplica también a miembros que ya tienen el rol y se actualiza al cambiar sus roles; los administradores se incluyen si Bixie está por encima de su rol más alto. Discord sigue bloqueando el cambio para miembros iguales o superiores al rol de Bixie.
+- `/roles panel`: abre Roles. `/roles add` y `/roles remove` siguen siendo acciones directas de asignación. El formato de apodo por rol se aplica también a miembros que ya tienen el rol y se actualiza al cambiar sus roles o su nombre visible dentro del servidor. `{user}` conserva primero el apodo específico de esa comunidad; el nombre global solo se utiliza cuando no existe un nombre propio del servidor. Los administradores se incluyen si Bixie está por encima de su rol más alto. Discord sigue bloqueando el cambio para miembros iguales o superiores al rol de Bixie.
 - `/experience`: abre Experiencia y niveles. `/rankup enable`, `/rankup disable` y `/rankup status` controlan la obtención de XP.
 - `/tickets`: abre la categoría de tickets y soporte.
 - `/server`: abre la configuración de Bixie Servers, bumps y perfil de Bixie.
