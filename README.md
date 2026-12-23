@@ -1,8 +1,10 @@
 # Bixie
 
-**Versión actual: 0.44.48**
+**Versión actual: 0.44.49**
 
-**Novedades 0.44.48:** `/emoji` y `b;emoji` abren un gestor con dos rutas: agregar emojis o editar los existentes. La edición consulta el catálogo de nombre, ID y URL CDN, permite renombrar o sustituir imágenes y conserva el original cuando falla un reemplazo. El formato de apodo por rol sincroniza miembros existentes, altas y cambios de roles; incluye administradores cuando la jerarquía de Discord permite modificar su apodo.\n\n**Novedades 0.44.38:** los comandos de texto incorporan `b;`, `b!`, `bix` y `bixie`; `m;` y `molly` dejan de funcionar como invocaciones. Se migra el prefijo anterior guardado de cada servidor a `b;`.
+**Novedades 0.44.49:** cuando el servidor está lleno, editar un emoji del mismo tipo (estático/animado) ahora respalda y retira primero el anterior para liberar su cupo; si la creación falla, Bixie intenta restaurar la imagen y el nombre. Cambiar entre estático y animado todavía necesita un cupo libre del tipo nuevo.
+
+**Novedades 0.44.48:** `/emoji` y `b;emoji` abren un gestor con dos rutas: agregar emojis o editar los existentes. La edición consulta el catálogo de nombre, ID y URL CDN, permite renombrar o sustituir imágenes. El formato de apodo por rol sincroniza miembros existentes, altas y cambios de roles; incluye administradores cuando la jerarquía de Discord permite modificar su apodo.
 
 **Novedades 0.44.34:** los accesos de administración vuelven a usar nombres de categoría (`/community`, `/security`, `/experience`, `/roles panel`, `/tickets`, `/server`, `/tools` y `/economy`). Se retiran los accesos duplicados y se impide que los módulos antiguos vuelvan a publicarlos. La lista de Discord se sincroniza y verifica por registro global y por servidor.
 
