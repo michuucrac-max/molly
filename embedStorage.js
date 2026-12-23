@@ -117,8 +117,10 @@ export function removeSavedEmbed(guildId, id) {
 
 export function getDiscordEmbedTextLength(draft = {}) {
   const fields = Array.isArray(draft.fields) ? draft.fields : [];
+  const author = typeof draft.author === "object" ? draft.author?.name : draft.author;
+  const footer = typeof draft.footer === "object" ? draft.footer?.text : draft.footer;
   return [
-    draft.title, draft.description, draft.author, draft.footer,
+    draft.title, draft.description, author, footer,
     ...fields.flatMap(field => [field?.name, field?.value])
   ].reduce((total, value) => total + String(value || "").length, 0);
 }
