@@ -790,6 +790,7 @@ async function handleEmojiEditTemplateReply(message,key,session,content){
 }
 
 async function handleEmojiTemplateReply(message,key,session,content){
+ if(session.mode==="edit")return handleEmojiEditTemplateReply(message,key,session,content);
  const fail=async text=>{resetTemplateInput(session);await message.channel.send(text).catch(()=>{});};
  let entries;
  const attachments=(session.inputMessages||[]).flatMap(item=>[...(item.attachments?.values?.()||[])]);
@@ -871,7 +872,19 @@ export async function handleServerToolsMessage(message, skipTemplateCapture=fals
       await message.channel.send("Todavía no recibí datos. Envía uno o varios bloques y después escribe **finalizar**.").catch(()=>{});
       return true;
      }
-     const submittedContent=(session.inputChunks||[]).join("\n");
+     let submittedContent=(session.inputChunks||[]).join("\n");
+     if(emojiSession&&session.mode==="add"&&!submittedContent.trim()){
+      const attachments=(session.inputMessages||[]).flatMap(item=>[...(item.attachments?.values?.()||[])]);
+      const usedNames=new Set();
+      submittedContent=attachments.map((file,index)=>{
+       const stem=path.parse(String(file.name||("emoji_"+(index+1)))).name;
+       const base=cleanEmojiName(stem,"emoji_"+(index+1));
+       let name=base,suffix=2;
+       while(usedNames.has(name.toLowerCase()))name=cleanEmojiName(base+"_"+suffix++,"emoji_"+(index+1));
+       usedNames.add(name.toLowerCase());
+       return "EMOJI|"+name;
+      }).join("\n");
+     }
      if(emojiSession)return handleEmojiTemplateReply(message,key,session,submittedContent);
      const replay=Object.create(message);
      Object.defineProperty(replay,"content",{value:submittedContent});
@@ -890,7 +903,6 @@ export async function handleServerToolsMessage(message, skipTemplateCapture=fals
     return true;
    }
   }
-  if(message.reference?.messageId&&await handleEmojiTemplateReply(message,emojiTemplateKey(message.guild.id,message.channel.id,message.author.id),pendingEmojiTemplates.get(emojiTemplateKey(message.guild.id,message.channel.id,message.author.id)),message.content||""))return true;
   if (message.reference?.messageId) {
     const key=channelTemplateKey(message.guild.id,message.channel.id,message.author.id);
     const session=pendingChannelTemplates.get(key);
