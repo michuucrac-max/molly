@@ -4262,16 +4262,28 @@ function buildManualCommunityEmbed(settings, prefix, guild, channel, member, rol
 function buildSavedCommunityEmbed(template, guild, channel, member, roleId = null) {
   const rawColor = String(template?.color || "E8A8D8").replace(/^#/, "");
   const color = /^[0-9a-f]{6}$/i.test(rawColor) ? Number.parseInt(rawColor, 16) : 0xE8A8D8;
-  const embed = new EmbedBuilder().setColor(color);
-  if (template?.author || template?.authorIcon) {
-    const authorName = template?.author
+  const renderedAuthor = template?.author || template?.authorIcon
+    ? (template?.author
       ? fillEventText(template.author, guild, channel, member, roleId).slice(0, 256)
-      : (member?.user?.globalName || member?.user?.username || member?.username || "Usuario");
-    embed.setAuthor({ name: authorName, ...(template?.authorIcon ? { iconURL: fillEventThumbnail(template.authorIcon, guild, channel, member, roleId).slice(0, 500) } : {}) });
+      : (member?.user?.globalName || member?.user?.username || member?.username || "Usuario"))
+    : "";
+  const renderedTitle = template?.title ? fillEventText(template.title, guild, channel, member, roleId).slice(0, 256) : "";
+  const renderedDescription = template?.description ? fillEventText(template.description, guild, channel, member, roleId).slice(0, 4096) : "";
+  const renderedFooter = template?.footer ? fillEventText(template.footer, guild, channel, member, roleId).slice(0, 2048) : "";
+  const renderedFields = Array.isArray(template?.fields) ? template.fields.slice(0, 25).map(field => ({
+    name: fillEventText(field.name || "Campo", guild, channel, member, roleId).slice(0, 256),
+    value: fillEventText(field.value || " ", guild, channel, member, roleId).slice(0, 1024),
+    inline: field.inline === true
+  })) : [];
+  if (getDiscordEmbedTextLength({ title:renderedTitle, description:renderedDescription, author:renderedAuthor, footer:renderedFooter, fields:renderedFields }) > 6000) return null;
+  const embed = new EmbedBuilder().setColor(color);
+  if (renderedAuthor) {
+    embed.setAuthor({ name: renderedAuthor, ...(template?.authorIcon ? { iconURL: fillEventThumbnail(template.authorIcon, guild, channel, member, roleId).slice(0, 500) } : {}) });
   }
-  if (template?.title) embed.setTitle(fillEventText(template.title, guild, channel, member, roleId).slice(0, 256));
-  if (template?.description) embed.setDescription(fillEventText(template.description, guild, channel, member, roleId).slice(0, 4096));
-  if (template?.footer) embed.setFooter({ text: fillEventText(template.footer, guild, channel, member, roleId).slice(0, 2048) });
+  if (renderedTitle) embed.setTitle(renderedTitle);
+  if (renderedDescription) embed.setDescription(renderedDescription);
+  if (renderedFooter) embed.setFooter({ text: renderedFooter });
+  if (renderedFields.length) embed.addFields(renderedFields);
   if (template?.thumbnail) embed.setThumbnail(fillEventThumbnail(template.thumbnail, guild, channel, member, roleId));
   if (template?.image) embed.setImage(template.image);
   return embed;
@@ -6436,13 +6448,23 @@ export async function handleDashboardInteraction(interaction) {
     if (button.action === "ephemeral_embed") {
       const selected = getSavedEmbed(interaction.guildId, button.embedId);
       if (!selected) await interaction.reply({ content: "El embed privado ya no está disponible.", ephemeral: true });
-      else await interaction.reply({ embeds: [buildSavedCommunityEmbed(selected, interaction.guild, interaction.channel, interaction.member)], ephemeral: true, allowedMentions: { parse: [] } });
+      else {
+        const rendered = buildSavedCommunityEmbed(selected, interaction.guild, interaction.channel, interaction.member);
+        if (!rendered) await interaction.reply({ content: "Los placeholders hicieron que este embed supere los 6000 caracteres combinados permitidos por Discord.", ephemeral: true });
+        else await interaction.reply({ embeds: [rendered], ephemeral: true, allowedMentions: { parse: [] } });
+      }
       return true;
     }
     if (button.action === "ephemeral_embeds") {
       const selected = (button.embedIds || []).map(id => getSavedEmbed(interaction.guildId, id)).filter(Boolean).slice(0, 10);
       if (!selected.length) await interaction.reply({ content: "Los embeds privados ya no están disponibles.", ephemeral: true });
-      else await interaction.reply({ embeds: selected.map(item => buildSavedCommunityEmbed(item, interaction.guild, interaction.channel, interaction.member)), ephemeral: true, allowedMentions: { parse: [] } });
+      else {
+        const rendered = selected.map(item => buildSavedCommunityEmbed(item, interaction.guild, interaction.channel, interaction.member)).filter(Boolean);
+        const combinedLength = rendered.reduce((total, embed) => total + getDiscordEmbedTextLength(embed.toJSON()), 0);
+        if (!rendered.length) await interaction.reply({ content: "Los placeholders hicieron que los embeds superen los límites de texto permitidos por Discord.", ephemeral: true });
+        else if (combinedLength > 6000) await interaction.reply({ content: "Estos embeds superan los 6000 caracteres combinados que Discord permite por mensaje. Reduce el contenido de las plantillas.", ephemeral: true });
+        else await interaction.reply({ embeds: rendered, ephemeral: true, allowedMentions: { parse: [] } });
+      }
       return true;
     }
     await interaction.reply({ content: "Esta acción no está configurada correctamente.", ephemeral: true });
