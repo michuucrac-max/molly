@@ -122,6 +122,48 @@ test("the {user} base refreshes legacy records that did not store a name source"
   });
 });
 
+test("a manually edited server display name replaces the old base even when the nickname field still contains Bixie's formatted name", () => {
+  assert.deepEqual(resolveRoleNicknameBaseName({
+    currentNickname: "ellie VIP",
+    displayName: "ellie el mas pro",
+    globalName: "ellie",
+    username: "ellie",
+    preferDisplayName: true,
+    saved: {
+      baseNickname: null,
+      baseName: "ellie",
+      baseNameType: "user",
+      lastAppliedNickname: "ellie VIP"
+    }
+  }), {
+    baseNickname: null,
+    baseName: "ellie el mas pro",
+    baseNameType: "guild",
+    manualChange: true
+  });
+});
+
+test("a delayed Bixie nickname echo must not become the new base name", () => {
+  assert.deepEqual(resolveRoleNicknameBaseName({
+    currentNickname: "ellie VIP",
+    displayName: "ellie VIP",
+    globalName: "ellie",
+    username: "ellie",
+    preferDisplayName: true,
+    saved: {
+      baseNickname: null,
+      baseName: "ellie",
+      baseNameType: "user",
+      lastAppliedNickname: "ellie VIP"
+    }
+  }), {
+    baseNickname: null,
+    baseName: "ellie",
+    baseNameType: "user",
+    manualChange: false
+  });
+});
+
 test("a custom server nickname remains the {user} source when the account name changes", () => {
   assert.deepEqual(resolveRoleNicknameBaseName({
     currentNickname: "VIP Pamper",
