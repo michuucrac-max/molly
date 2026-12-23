@@ -358,15 +358,17 @@ export function formatVerificationMessage(settings = {}, key, values = {}) {
 const BUMP_REMINDER_IMAGE_URL = "https://cdn.discordapp.com/attachments/1567006532531658794/1585013738543513841/Gato_chibi_anuncia_un_Bixie_bump.png?ex=6b2c1e93&is=6b2acd13&hm=b336d708054a9fcf436fc738ce461892164e8735f0d6ba367414c5b00ede7704";
 const BUMP_THANKS_IMAGE_URL = "https://cdn.discordapp.com/attachments/1567006532531658794/1585014805004165350/Gatito_kawaii_agradeciendo_a_la_comunidad.png?ex=6b2c1f91&is=6b2ace11&hm=1e8eeee9822a360774aa931b0be32bdc090e4b680873d0abbd0391861038d12a";
 
-function buildVerificationPanelEmbed(settings = {}) {
+function buildVerificationPanelEmbed(settings = {}, panel = null) {
   const style = ["code","math","buttons","web_wait","web_sequence","web_turnstile"].includes(settings.challengeStyle)
     ? settings.challengeStyle
     : "code";
-  const title = String(settings.verificationPanelTitle || "🔐 Verificación de Bixie").slice(0, 256);
-  const description = String(settings.verificationPanelDescription || DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS[style]).slice(0, 4096);
-  const color = String(settings.verificationPanelColor || "E8A8D8").replace(/^#/, "");
+  const title = String(panel?.title ?? settings.verificationPanelTitle ?? "🔐 Verificación de Bixie").slice(0, 256);
+  const description = String(panel?.description ?? settings.verificationPanelDescription ?? DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS[style]).slice(0, 4096);
+  const color = String(panel?.color ?? settings.verificationPanelColor ?? "E8A8D8").replace(/^#/, "");
   const numericColor = /^[0-9a-f]{6}$/i.test(color) ? Number.parseInt(color, 16) : 0xE8A8D8;
-  return new EmbedBuilder().setColor(numericColor).setTitle(title).setDescription(description || DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS[style]);
+  const embed = new EmbedBuilder().setColor(numericColor).setTitle(title).setDescription(description || DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS[style]);
+  if (panel?.name && panel.id !== "main") embed.setFooter({ text: "Bixie · " + String(panel.name).slice(0, 200) });
+  return embed;
 }
 
 export function getWebVerificationSettings(guildId, verifierId = "default") {
@@ -407,6 +409,22 @@ export function getWebVerificationSettings(guildId, verifierId = "default") {
     verificationPanelTitle:String(v.verificationPanelTitle||"🔐 Verificación de Bixie").slice(0,256),
     verificationPanelDescription:String(v.verificationPanelDescription||"").slice(0,4096),
     verificationPanelColor:/^[0-9a-f]{6}$/i.test(panelColor)?panelColor.toUpperCase():"E8A8D8",
+    panels:[
+      {
+        id:"main",name:String(v.verificationPanelName||"Panel principal").slice(0,64),
+        title:String(v.verificationPanelTitle||"🔐 Verificación de Bixie").slice(0,256),
+        description:String(v.verificationPanelDescription||"").slice(0,4096),
+        color:/^[0-9a-f]{6}$/i.test(panelColor)?panelColor.toUpperCase():"E8A8D8",
+        messageId:String(v.panelMessageId||""),messageChannelId:String(v.panelChannelId||"")
+      },
+      ...(Array.isArray(v.panels)?v.panels.filter(item=>item&&/^[a-f0-9]{12}$/.test(String(item.id||""))).slice(0,10).map(item=>({
+        id:String(item.id),name:String(item.name||"Panel adicional").slice(0,64),
+        title:String(item.title||"🔐 Verificación de Bixie").slice(0,256),
+        description:String(item.description||"").slice(0,4096),
+        color:/^[0-9a-f]{6}$/i.test(String(item.color||""))?String(item.color).toUpperCase():"E8A8D8",
+        messageId:String(item.messageId||""),messageChannelId:String(item.messageChannelId||"")
+      })):[]
+    ],
     ...Object.fromEntries(Object.keys(DEFAULT_VERIFICATION_MESSAGES).map(key=>[
       key,String(v[key]||"").slice(0,1900)
     ]))
