@@ -6,6 +6,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { collectDashboardText, collectDashboardFields } from "./dashboardInput.js";
+import { resolveBixieEmojiText } from "./emojiLibrary.js";
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, ChannelSelectMenuBuilder, StringSelectMenuBuilder, EmbedBuilder, AttachmentBuilder,
   ModalBuilder, PermissionFlagsBits, TextInputBuilder, TextInputStyle,
@@ -138,14 +139,14 @@ export async function handleEngagementMemberAdd(member){
  cfg.inviterStats[key].joins++;cfg.inviterStats[key].lastActivityAt=Date.now();
  if(inviter)cfg.inviterStats[key].uses++;
  save();
- if(cfg.enabled&&cfg.channelId){const ch=await member.guild.channels.fetch(cfg.channelId).catch(()=>null);if(ch?.isTextBased()){const text=fill(cfg.joinMessage,member,inviter,used,cfg.inviterStats[key]);await ch.send({content:text,allowedMentions:{users:[member.id,...(inviter?[inviter.id]:[])]}}).catch(()=>{});}}
+ if(cfg.enabled&&cfg.channelId){const ch=await member.guild.channels.fetch(cfg.channelId).catch(()=>null);if(ch?.isTextBased()){const text=resolveBixieEmojiText(fill(cfg.joinMessage,member,inviter,used,cfg.inviterStats[key]));await ch.send({content:text,allowedMentions:{users:[member.id,...(inviter?[inviter.id]:[])]}}).catch(()=>{});}}
 }
 export async function handleEngagementMemberRemove(member){
  const d=guildData(member.guild.id),cfg=d.invites,record=cfg.joins[member.id]||{};
  const key=record.inviterId||"unknown";cfg.leaves[member.id]={at:Date.now(),inviterId:record.inviterId||null};
  cfg.inviterStats[key]||={uses:0,joins:0,leaves:0};cfg.inviterStats[key].leaves++;cfg.inviterStats[key].lastActivityAt=Date.now();
  save();
- if(cfg.enabled&&cfg.channelId){const ch=await member.guild.channels.fetch(cfg.channelId).catch(()=>null);if(ch?.isTextBased()){const inviter=record.inviterId?await member.client.users.fetch(record.inviterId).catch(()=>null):null;const text=fill(cfg.leaveMessage,member,inviter,{code:record.code},cfg.inviterStats[key]);await ch.send({content:text,allowedMentions:{users:inviter?[inviter.id]:[]}}).catch(()=>{});}}
+ if(cfg.enabled&&cfg.channelId){const ch=await member.guild.channels.fetch(cfg.channelId).catch(()=>null);if(ch?.isTextBased()){const inviter=record.inviterId?await member.client.users.fetch(record.inviterId).catch(()=>null):null;const text=resolveBixieEmojiText(fill(cfg.leaveMessage,member,inviter,{code:record.code},cfg.inviterStats[key]));await ch.send({content:text,allowedMentions:{users:inviter?[inviter.id]:[]}}).catch(()=>{});}}
 }
 function applicationPanel(d,guildId){const base=String(process.env.PUBLIC_BASE_URL||process.env.APP_URL||"https://mitty-stoz.onrender.com").replace(/\/$/,"");const formId=String(d.id||"legacy");const webUrl=base+"/apply/"+guildId+"/"+formId;const mode=d.mode||"both";const buttons=[];if(mode!=="web")buttons.push(new ButtonBuilder().setCustomId("molly_apply_start:"+guildId+":"+formId).setLabel("Formulario en Discord").setStyle(ButtonStyle.Primary));if(mode!=="discord")buttons.push(new ButtonBuilder().setLabel("Formulario web").setStyle(ButtonStyle.Link).setURL(webUrl));const description=d.description+"\n\n**"+d.questions.length+" preguntas** · "+(mode==="discord"?"Responde por mensaje privado de Discord.":mode==="web"?"Responde desde la web.":"Elige cómo responder: por Discord o desde la web.");return {embeds:[em(d.title,description)],components:buttons.length?[new ActionRowBuilder().addComponents(buttons)]:[]};}
 async function publishApplication(i,d){
