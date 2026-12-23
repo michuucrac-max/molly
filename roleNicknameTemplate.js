@@ -33,7 +33,7 @@ export function inspectRoleNicknameTemplate(value) {
  * used instead of the generated displayName. Global names are only a fallback
  * when the member did not have a separate guild name before formatting.
  */
-export function resolveRoleNicknameBaseName({ currentNickname, displayName, globalName, username, saved } = {}) {
+export function resolveRoleNicknameBaseName({ currentNickname, displayName, globalName, username, saved, preferDisplayName = false } = {}) {
   const nickname = currentNickname == null || String(currentNickname) === "" ? null : String(currentNickname);
   const serverDisplayName = String(displayName || "");
   const accountName = String(globalName || username || serverDisplayName || "Usuario");
@@ -43,6 +43,25 @@ export function resolveRoleNicknameBaseName({ currentNickname, displayName, glob
 
   if (saved) {
     const manuallyChanged = String(nickname ?? "") !== String(saved.lastAppliedNickname ?? "");
+
+    // Some Discord server-profile edits arrive as a displayName change even
+    // while the nickname field still contains the value Bixie last applied.
+    // Prefer that new guild-scoped value only when the account identity itself
+    // did not change, and never mistake a late Bixie echo for a manual edit.
+    const displayNameWasManuallyChanged = Boolean(
+      preferDisplayName &&
+      serverDisplayName &&
+      serverDisplayName !== String(saved.lastAppliedNickname ?? "")
+    );
+    if (displayNameWasManuallyChanged) {
+      return {
+        baseNickname: saved.baseNickname ?? null,
+        baseName: serverDisplayName,
+        baseNameType: "guild",
+        manualChange: true
+      };
+    }
+
     if (manuallyChanged) {
       const guildBase = nickname || separateGuildDisplayName;
       return {
@@ -64,9 +83,6 @@ export function resolveRoleNicknameBaseName({ currentNickname, displayName, glob
       };
     }
 
-    // No guild-specific name existed before Bixie applied the format.
-    // Ignore the current displayName here because it may be Bixie's own
-    // formatted nickname; use the latest account-name fallback instead.
     return {
       baseNickname: null,
       baseName: accountName,
