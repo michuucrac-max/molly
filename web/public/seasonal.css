@@ -829,8 +829,8 @@ body::before,body::after{
   bottom:0!important;
   left:0!important;
   width:100%!important;
-  height:100%!important;
-  min-height:100%!important;
+  height:auto!important;
+  min-height:100vh!important;
   z-index:-1!important;
   pointer-events:none!important;
   overflow:hidden!important;
