@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { SlashCommandBuilder, PermissionFlagsBits } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
+import { resolveBixieEmojiText } from "./emojiLibrary.js";
 
 const KEY="molly-community-automation.json";
 const FILE=path.resolve("./molly-community-automation.json");
@@ -71,7 +72,7 @@ export async function handleCommunityAutomationMessage(message){
  if(Date.now()-last<30000)return false;
  cooldowns.set(key,Date.now());
  const roleMention=rule.roleId?"<@&"+rule.roleId+">":"";
- const body=clean(rule.response.replace(/\{user\}/gi,"<@"+message.author.id+">").replace(/\{server\}/gi,message.guild.name).replace(/\{role\}/gi,roleMention),1900);
+ const body=clean(resolveBixieEmojiText(rule.response.replace(/\{user\}/gi,"<@"+message.author.id+">").replace(/\{server\}/gi,message.guild.name).replace(/\{role\}/gi,roleMention)),1900);
  await message.reply({content:body,allowedMentions:{parse:[],users:[],roles:rule.roleId?[rule.roleId]:[]}}).catch(error=>console.error("[BIXIE][AUTOMESSAGE]",error.message));
  return false;
 }
