@@ -1528,12 +1528,18 @@ export function mountWebPortal(app, client) {
     if (!actor || (!actor.permissions.has(PermissionFlagsBits.ManageMessages) && !actor.permissions.has(PermissionFlagsBits.Administrator) && guild.ownerId !== actor.id)) {
       return res.status(403).json({ error: "Necesitas Administrar mensajes para publicar embeds." });
     }
+    const renderedTitle = title ? applyCommunityPlaceholders(title, guild, channel).slice(0, 256) : "";
+    const renderedDescription = description ? applyCommunityPlaceholders(description, guild, channel).slice(0, 4096) : "";
+    const renderedFooter = footer ? applyCommunityPlaceholders(footer, guild, channel).slice(0, 2048) : "";
+    if (getDiscordEmbedTextLength({ title:renderedTitle, description:renderedDescription, footer:renderedFooter }) > 6000) {
+      return res.status(400).json({ error: "Los placeholders aumentaron el texto por encima de los 6000 caracteres combinados permitidos. Reduce algún campo." });
+    }
     const embed = new EmbedBuilder().setColor(Number.parseInt(color, 16));
-    if (title) embed.setTitle(applyCommunityPlaceholders(title, guild, channel).slice(0, 256));
-    if (description) embed.setDescription(applyCommunityPlaceholders(description, guild, channel).slice(0, 4096));
+    if (renderedTitle) embed.setTitle(renderedTitle);
+    if (renderedDescription) embed.setDescription(renderedDescription);
     if (image) embed.setImage(image);
     if (thumbnail) embed.setThumbnail(fillUserAvatarUrl(thumbnail, actor));
-    if (footer) embed.setFooter({ text: applyCommunityPlaceholders(footer, guild, channel).slice(0, 2048) });
+    if (renderedFooter) embed.setFooter({ text: renderedFooter });
     if (!title && !description && !image && !thumbnail && !footer) {
       return res.status(400).json({ error: "Agrega al menos un título, descripción, imagen o pie antes de publicar." });
     }
