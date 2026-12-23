@@ -1189,11 +1189,15 @@
     "description": "• Se restauran los eventos aleatorios del fondo oceánico: ballenas, bancos de peces y mantarrayas cruzan la escena con animación suave.\n• Se corrige la orientación de los peces y se mantiene la fauna dentro del fondo visible, también en páginas largas.\n• Bixie vuelve a animar los siete fotogramas de respiración de su ilustración principal, con movimiento de respaldo y respeto por la preferencia de movimiento reducido.\n• Los textos de los botones permanecen visibles y los emojis de la interfaz se sustituyen por iconos SVG transparentes con temática marina y astronómica.\n• Se corrigen las unidades CSS inválidas de la documentación y se actualizan las versiones de recursos en las páginas públicas."
   },
   "0.44.57": {
-    "title": "Portada propia de Bixie y fondo oceánico con profundidad fija",
-    "description": "• Se retira de la portada el sprite animado y el globo de Molly; Bixie conserva la imagen original de su propia portada.\\n• La ilustración principal de Bixie tiene ahora un movimiento de respiración mínimo, independiente de la animación de Molly y desactivable con la preferencia de movimiento reducido.\\n• El océano recupera sus franjas visuales: superficie iluminada, aguas medias, agua profunda y abismo, con capas fijas que no siguen el cursor ni el desplazamiento del contenido.\\n• Se mantiene el arte del observatorio y se colocan peces, ballenas, bancos y fauna abisal en sus zonas de profundidad correspondientes."
+    "title": "Portada propia de Bixie y capas oceánicas",
+    "description": "• Se retira de la portada el sprite y el globo de Molly; Bixie conserva su propia ilustración con un movimiento de respiración mínimo.\n• Se establecen franjas de superficie, aguas medias, agua profunda y abismo, con peces y eventos distribuidos por profundidad.\n• La escena no responde al cursor."
   },
   "0.44.58": {
     "title": "Océano más oscuro y fondo anclado al documento",
-    "description": "• Se oscurece ligeramente el mar y se recupera el contraste entre superficie, aguas medias y abismo.\\n• El fondo ya no usa capas position: fixed: queda anclado al documento completo y no sigue la ventana ni el desplazamiento del usuario.\\n• La escena de partículas y fauna también queda dentro del documento, no pegada a la pantalla.\\n• Los peces bioluminiscentes descienden a la franja abisal; los peces de superficie quedan más tenues.\\n• Se conserva el arte del observatorio y la animación mínima del retrato propio de Bixie."
+    "description": "• Se oscurece el mar y se refuerza la diferencia entre superficie, aguas medias y abismo.\n• El fondo y la fauna quedan anclados al documento, no a la ventana ni al desplazamiento del usuario.\n• Los peces bioluminiscentes aparecen en la zona abisal; los peces de superficie permanecen tenues."
+  },
+  "0.44.59": {
+    "title": "Mar abierto y eventos oceánicos restaurados",
+    "description": "• Se elimina el observatorio del fondo y se recupera una escena de mar abierto formada por bandas de superficie, aguas medias, agua profunda y abismo.\n• El fondo se desplaza con el documento y no persigue la ventana ni el cursor.\n• Se conservan los eventos aleatorios de ballenas, bancos de peces y mantarrayas; la fauna aparece en sus zonas de profundidad.\n• Los peces bioluminiscentes se mantienen en la franja abisal y los de superficie quedan atenuados.\n• Bixie conserva su retrato y su animación mínima, independiente de las animaciones antiguas de Molly."
   }
 }
