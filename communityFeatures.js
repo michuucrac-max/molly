@@ -4238,7 +4238,7 @@ export async function registerDashboard(client, options = {}) {
       const globalRoute = Routes.applicationCommands(client.user.id);
       const globalSync = await syncSlashCommandScope(rest, globalRoute, globalCommands, "el registro global");
       const publishedGlobal = globalSync.published;
-      const removedRemoteCommands = [...globalSync.removed];
+      removedRemoteCommands.push(...globalSync.removed);
       const expectedGlobalNames = new Set(globalCommands.map(command => command.name));
       const publishedGlobalNames = new Set(publishedGlobal.map(command => command.name));
       const requiredInteractionNames = new Set(interactionSlashCommands.map(command => String(command.name).toLowerCase()));
