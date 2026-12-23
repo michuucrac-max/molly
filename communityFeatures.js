@@ -3830,14 +3830,14 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
           .setLabel(enabled?"Pausar sistema de niveles":"Activar sistema de niveles")
           .setStyle(enabled?ButtonStyle.Danger:ButtonStyle.Success)
       );
-      const editRow=new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId("molly_dash_edit_message:rankup")
-          .setLabel("Editar texto de respaldo").setStyle(ButtonStyle.Secondary),
-        new ButtonBuilder().setCustomId("molly_dashboard_open_event_embed:rankup")
-          .setLabel("Editar embed general").setStyle(ButtonStyle.Primary),
-        new ButtonBuilder().setCustomId("molly_dash_rankup_level_embed")
-          .setLabel("Crear embed por nivel").setStyle(ButtonStyle.Success)
-      );
+      const editRow=new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
+        .setCustomId("molly_dash_rankup_action")
+        .setPlaceholder("Editar mensajes y embeds de niveles")
+        .addOptions([
+          {label:"Editar texto de respaldo",value:"fallback_text",description:"Cambia el mensaje si no hay un embed personalizado"},
+          {label:"Editar embed general",value:"general_embed",description:"Abre el editor del anuncio general de subida de nivel"},
+          {label:"Crear embed para un nivel",value:"level_embed",description:"Diseña un anuncio especial para un nivel concreto"}
+        ]));
       return [...categorySelect,targetRow,channelRow,toggleRow,editRow];
     }
     const canEditMessage = ["welcome","goodbye","boost","rankup","thoughts","multiplier","trap_days","captcha_settings","activity_roles"].includes(target);
@@ -7001,7 +7001,13 @@ export async function handleDashboardInteraction(interaction) {
     await createDashboardSavedEmbed(interaction, prefix);
     return true;
   }
-  if (interaction.isButton() && interaction.customId === "molly_dash_rankup_level_embed") {
+  if(interaction.isStringSelectMenu()&&interaction.customId==="molly_dash_rankup_action"&&interaction.values?.[0]==="general_embed"){
+    if(!interaction.guild||!isAdmin(interaction.member)){await interaction.reply({content:"Necesitas Gestionar servidor para editar los anuncios de nivel.",ephemeral:true});return true;}
+    await createDashboardSavedEmbed(interaction,"rankup");
+    return true;
+  }
+  if ((interaction.isButton() && interaction.customId === "molly_dash_rankup_level_embed") ||
+      (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_rankup_action" && interaction.values?.[0] === "level_embed")) {
     if (!interaction.guild || !isAdmin(interaction.member)) {
       await interaction.reply({ content: "Necesitas permisos de administración para configurar embeds de nivel.", ephemeral: true });
       return true;
@@ -7017,8 +7023,9 @@ export async function handleDashboardInteraction(interaction) {
     await createDashboardSavedEmbed(interaction, "rankupLevel_" + level);
     return true;
   }
-  if (interaction.isButton() && interaction.customId.startsWith("molly_dash_edit_message:") && !["welcome","goodbye","boost","welcome_dm"].includes(interaction.customId.split(":")[1])) {
-    const editParts=interaction.customId.split(":");
+  if ((interaction.isButton() && interaction.customId.startsWith("molly_dash_edit_message:") && !["welcome","goodbye","boost","welcome_dm"].includes(interaction.customId.split(":")[1])) ||
+      (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_rankup_action" && interaction.values?.[0] === "fallback_text")) {
+    const editParts=interaction.isButton()?interaction.customId.split(":"):["molly_dash_edit_message","rankup"];
     const target=editParts[1];
     const verifierId=editParts[2]||"default";
     let fields=[],category="security";
