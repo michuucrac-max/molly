@@ -1207,5 +1207,9 @@
   "0.44.61": {
     "title": "Más vida en el océano de Bixie",
     "description": "• Los peces comunes se distribuyen en las aguas superiores; los peces bioluminiscentes mantienen su hábitat en la franja abisal.\n• Se agregan algas kelp, pastos marinos, corales, anémonas y formaciones rocosas de arrecife, con movimiento suave y distribución por profundidad.\n• Se conservan los eventos aleatorios de ballenas, bancos de peces y mantarrayas, y se añaden apariciones de delfines y tortugas marinas.\n• La escena sigue ligada al documento y respeta la preferencia de movimiento reducido."
+  },
+  "0.44.62": {
+    "title": "Vegetación marina y orientación de fauna corregidas",
+    "description": "• La vegetación queda anclada por la base al fondo marino, con algas y pastos de hojas anchas, corales ramificados, anémonas y arrecifes formados por rocas.\n• Los peces comunes se distribuyen en las aguas superiores; los peces bioluminiscentes permanecen en la zona abisal.\n• Peces, delfines, tortugas y demás eventos oceánicos ahora miran hacia la dirección en la que se desplazan.\n• Se conserva el fondo de mar abierto, las capas de profundidad y los eventos aleatorios."
   }
 }
