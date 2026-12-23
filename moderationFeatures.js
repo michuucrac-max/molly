@@ -177,18 +177,27 @@ function securityPanelRows(guildId,userId,view="actions",auto=null){
  const navigation=securityViewRow(guildId,userId,view);
  if(view==="automod"){
   const s=auto||getAutoModerationDashboardSettings(guildId);
-  const make=(key,label,active)=>new ButtonBuilder().setCustomId("molly_security_automod:"+guildId+":"+userId+":"+key).setLabel(label+": "+(active?"ON":"OFF")).setStyle(active?ButtonStyle.Success:ButtonStyle.Secondary);
-  return [navigation,
-   new ActionRowBuilder().addComponents(make("enabled","AutoMod",s.enabled),make("invites","Invitaciones",s.invites),make("links","Enlaces",s.links),make("mentions","Menciones",s.mentions),make("caps","Mayúsculas",s.caps)),
-   new ActionRowBuilder().addComponents(make("spam","Spam",s.spam),make("raidEnabled","Anti-raid",s.raidEnabled),make("banWaveEnabled","Ola de baneos",s.banWaveEnabled),make("unbanWaveEnabled","Ola de desbaneos",s.unbanWaveEnabled),make("kickWaveEnabled","Ola de expulsiones",s.kickWaveEnabled)),
-   new ActionRowBuilder().addComponents(make("timeoutWaveEnabled","Ola de timeouts",s.timeoutWaveEnabled),make("untimeoutWaveEnabled","Quitar timeouts",s.untimeoutWaveEnabled),make("unverifiedBotAction","Bots no verificados",s.unverifiedBotAction==="kick"),make("botSpamEnabled","Spam de bots",s.botSpamEnabled),new ButtonBuilder().setCustomId("molly_security_automod:"+guildId+":"+userId+":limits").setLabel("Ajustar límites").setStyle(ButtonStyle.Primary)),
-   new ActionRowBuilder().addComponents(
-    ...[["banWaveAction","Baneos"],["unbanWaveAction","Desbaneos"],["kickWaveAction","Expulsiones"],["timeoutWaveAction","Timeouts"],["untimeoutWaveAction","Quitar timeouts"]].map(([key,label])=>{
-     const action=s[key]||"alert",caption=action==="timeout_actor"?"Timeout":action==="ban_actor"?"Ban":"Alerta";
-     return new ButtonBuilder().setCustomId("molly_security_automod:"+guildId+":"+userId+":waveAction_"+key).setLabel(label+": "+caption).setStyle(action==="ban_actor"?ButtonStyle.Danger:action==="timeout_actor"?ButtonStyle.Primary:ButtonStyle.Secondary);
-    })
-   )
+  const toggleItems=[
+   ["enabled","AutoMod"],["invites","Invitaciones"],["links","Enlaces"],["mentions","Menciones"],["caps","Mayúsculas"],
+   ["spam","Spam"],["raidEnabled","Anti-raid"],["banWaveEnabled","Ola de baneos"],["unbanWaveEnabled","Ola de desbaneos"],
+   ["kickWaveEnabled","Ola de expulsiones"],["timeoutWaveEnabled","Ola de timeouts"],["untimeoutWaveEnabled","Quitar timeouts"],
+   ["unverifiedBotAction","Bots no verificados"],["botSpamEnabled","Spam de bots"]
   ];
+  const toggles=new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
+   .setCustomId("molly_security_automod_options:"+guildId+":"+userId)
+   .setPlaceholder("Selecciona un filtro o ajuste de protección")
+   .addOptions([
+    ...toggleItems.map(([key,label])=>({label:(label+": "+((key==="unverifiedBotAction"?s.unverifiedBotAction==="kick":Boolean(s[key]))?"ON":"OFF")).slice(0,100),value:key,description:"Activa o desactiva "+label.toLowerCase()})),
+    {label:"Ajustar límites avanzados",value:"limits",description:"Edita umbrales de spam, menciones, anti-raid y timeouts"}
+   ]));
+  const waves=new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
+   .setCustomId("molly_security_automod_waves:"+guildId+":"+userId)
+   .setPlaceholder("Configurar respuesta de las olas de moderación")
+   .addOptions([["banWaveAction","Baneos"],["unbanWaveAction","Desbaneos"],["kickWaveAction","Expulsiones"],["timeoutWaveAction","Timeouts"],["untimeoutWaveAction","Quitar timeouts"]].map(([key,label])=>{
+    const action=s[key]||"alert",caption=action==="timeout_actor"?"Timeout":action==="ban_actor"?"Ban":"Alerta";
+    return {label:(label+": "+caption).slice(0,100),value:"waveAction_"+key,description:"Cambia la respuesta automática de esta ola"};
+   })));
+  return [navigation,toggles,waves];
  }
  if(view==="logs"){
   return [navigation,
@@ -196,11 +205,27 @@ function securityPanelRows(guildId,userId,view="actions",auto=null){
    new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_modlog_refresh:"+guildId+":"+userId).setLabel("Actualizar expedientes").setStyle(ButtonStyle.Primary))
   ];
  }
- return [navigation,
-  new ActionRowBuilder().addComponents(actionButton("warn","Advertir"),actionButton("timeout","Timeout"),actionButton("untimeout","Quitar timeout"),actionButton("kick","Expulsar",ButtonStyle.Danger),actionButton("ban","Banear",ButtonStyle.Danger)),
-  new ActionRowBuilder().addComponents(actionButton("unban","Desbanear"),actionButton("warnings","Ver advertencias"),actionButton("clear-warnings","Limpiar advertencias"),actionButton("purge","Limpiar mensajes",ButtonStyle.Danger),actionButton("slowmode","Modo lento")),
-  new ActionRowBuilder().addComponents(actionButton("lock","Bloquear canal"),actionButton("unlock","Desbloquear canal"),actionButton("nick","Cambiar apodo"),actionButton("reset-nick","Quitar apodo"),actionButton("case","Consultar caso"))
+ const actions=[
+  ["warn","Advertir","Registra una advertencia para un miembro"],
+  ["timeout","Aplicar timeout","Pausa temporalmente a un miembro"],
+  ["untimeout","Quitar timeout","Retira una pausa temporal"],
+  ["kick","Expulsar","Retira a un miembro del servidor"],
+  ["ban","Banear","Banea una cuenta del servidor"],
+  ["unban","Desbanear","Retira un baneo usando el ID de Discord"],
+  ["warnings","Ver advertencias","Consulta las advertencias de un miembro"],
+  ["clear-warnings","Limpiar advertencias","Elimina las advertencias de un miembro"],
+  ["purge","Limpiar mensajes","Elimina mensajes del canal actual"],
+  ["slowmode","Configurar modo lento","Ajusta el intervalo entre mensajes"],
+  ["lock","Bloquear canal","Impide que se envíen mensajes en un canal"],
+  ["unlock","Desbloquear canal","Vuelve a permitir mensajes en un canal"],
+  ["nick","Cambiar apodo","Edita el apodo visible de un miembro"],
+  ["reset-nick","Quitar apodo","Restaura el nombre habitual de un miembro"],
+  ["case","Consultar expediente","Muestra los detalles de un caso de moderación"]
  ];
+ return [navigation,new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
+  .setCustomId("molly_mod_action_menu:"+userId)
+  .setPlaceholder("Selecciona una acción de moderación")
+  .addOptions(actions.map(([value,label,description])=>({value,label,description}))))];
 }
 export async function openModerationPanel(interaction){
  if(!interaction.guild){await interaction.reply({content:"Este panel solo funciona dentro de un servidor.",flags: MessageFlags.Ephemeral});return true;}
@@ -231,8 +256,11 @@ export async function handleModerationComponent(i){
   const d=dataFor(guildId),auto=getAutoModerationDashboardSettings(guildId);
   await i.update({embeds:[securityPanelEmbed(i.guild,d,view,auto)],components:securityPanelRows(guildId,ownerId,view,auto)});return true;
  }
- if(i.isButton()&&i.customId.startsWith("molly_security_automod:")){
-  const [,guildId,ownerId,key]=i.customId.split(":");
+ if((i.isButton()&&i.customId.startsWith("molly_security_automod:"))||
+   (i.isStringSelectMenu()&&(i.customId.startsWith("molly_security_automod_options:")||i.customId.startsWith("molly_security_automod_waves:")))){
+  const parts=i.customId.split(":");
+  const guildId=parts[1],ownerId=parts[2];
+  const key=i.isButton()?parts.slice(3).join(":"):String(i.values?.[0]||"");
   if(i.guildId!==guildId||i.user.id!==ownerId){await i.reply({content:"Este centro pertenece a otra persona o servidor.",flags: MessageFlags.Ephemeral});return true;}
   if(!has(i,PermissionFlagsBits.ManageGuild)){await i.reply({content:"Necesitas Gestionar servidor para cambiar estos ajustes.",flags: MessageFlags.Ephemeral});return true;}
   const auto=getAutoModerationDashboardSettings(guildId);
@@ -270,8 +298,11 @@ export async function handleModerationComponent(i){
  }
 
 
- if(i.isButton()&&i.customId.startsWith("molly_mod_action:")){
-  const [,action,ownerId]=i.customId.split(":");
+ if((i.isButton()&&i.customId.startsWith("molly_mod_action:"))||
+   (i.isStringSelectMenu()&&i.customId.startsWith("molly_mod_action_menu:"))){
+  const parts=i.customId.split(":");
+  const action=i.isButton()?parts[1]:String(i.values?.[0]||"");
+  const ownerId=i.isButton()?parts[2]:parts[1];
   if(i.user.id!==ownerId){await i.reply({content:"Este panel pertenece a otra persona.",flags: MessageFlags.Ephemeral});return true;}
   const permission=requiredPerm[action];
   if(!permission||!has(i,permission)){await i.reply({content:"No tienes el permiso de Discord necesario para esta acción.",flags: MessageFlags.Ephemeral});return true;}
