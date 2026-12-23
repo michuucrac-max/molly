@@ -16,7 +16,7 @@ import { createButtonWordChallenge, applyButtonWordChallengeStep } from "./verif
 import { setGuildLevel, setCommunityXpConfig } from "./logic.js";
 import { getSavedEmbeds, getSavedEmbed, saveEmbedTemplate, getDiscordEmbedTextLength } from "./embedStorage.js";
 import { serverToolSlashCommands } from "./serverToolsFeatures.js";
-import { emojiLibrarySlashCommands } from "./emojiLibrary.js";
+import { emojiLibrarySlashCommands, resolveBixieEmojiText } from "./emojiLibrary.js";
 import { inspectRoleNicknameTemplate, roleNicknameTemplateError, resolveRoleNicknameBaseName } from "./roleNicknameTemplate.js";
 import { moderationSlashCommands, purgeSlashCommands } from "./moderationFeatures.js";
 import { interactionSlashCommands } from "./interactionFeatures.js";
@@ -4409,11 +4409,11 @@ function buildManualCommunityEmbed(settings, prefix, guild, channel, member, rol
   const color = /^[0-9a-f]{6}$/i.test(rawColor) ? parseInt(rawColor, 16) : 0xE8A8D8;
   const fill = value => fillEventText(value, guild, channel, member, roleId, extra);
   const renderedAuthor = author || authorIcon
-    ? (author ? fill(author).slice(0, 256) : (member?.user?.globalName || member?.user?.username || member?.username || "Usuario"))
+    ? (author ? resolveBixieEmojiText(fill(author)).slice(0, 256) : (member?.user?.globalName || member?.user?.username || member?.username || "Usuario"))
     : "";
-  const renderedTitle = title ? fill(title).slice(0, 256) : "";
-  const renderedDescription = description ? fill(description).slice(0, 4096) : "";
-  const renderedFooter = footer ? fill(footer).slice(0, 2048) : "";
+  const renderedTitle = title ? resolveBixieEmojiText(fill(title)).slice(0, 256) : "";
+  const renderedDescription = description ? resolveBixieEmojiText(fill(description)).slice(0, 4096) : "";
+  const renderedFooter = footer ? resolveBixieEmojiText(fill(footer)).slice(0, 2048) : "";
   if (getDiscordEmbedTextLength({ title:renderedTitle, description:renderedDescription, author:renderedAuthor, footer:renderedFooter }) > 6000) {
     console.warn("[BIXIE][EMBED] Se omitió un embed de evento porque los placeholders superaron el límite combinado de Discord.");
     return null;
@@ -4434,15 +4434,15 @@ function buildSavedCommunityEmbed(template, guild, channel, member, roleId = nul
   const color = /^[0-9a-f]{6}$/i.test(rawColor) ? Number.parseInt(rawColor, 16) : 0xE8A8D8;
   const renderedAuthor = template?.author || template?.authorIcon
     ? (template?.author
-      ? fillEventText(template.author, guild, channel, member, roleId).slice(0, 256)
+      ? resolveBixieEmojiText(fillEventText(template.author, guild, channel, member, roleId)).slice(0, 256)
       : (member?.user?.globalName || member?.user?.username || member?.username || "Usuario"))
     : "";
-  const renderedTitle = template?.title ? fillEventText(template.title, guild, channel, member, roleId).slice(0, 256) : "";
-  const renderedDescription = template?.description ? fillEventText(template.description, guild, channel, member, roleId).slice(0, 4096) : "";
-  const renderedFooter = template?.footer ? fillEventText(template.footer, guild, channel, member, roleId).slice(0, 2048) : "";
+  const renderedTitle = template?.title ? resolveBixieEmojiText(fillEventText(template.title, guild, channel, member, roleId)).slice(0, 256) : "";
+  const renderedDescription = template?.description ? resolveBixieEmojiText(fillEventText(template.description, guild, channel, member, roleId)).slice(0, 4096) : "";
+  const renderedFooter = template?.footer ? resolveBixieEmojiText(fillEventText(template.footer, guild, channel, member, roleId)).slice(0, 2048) : "";
   const renderedFields = Array.isArray(template?.fields) ? template.fields.slice(0, 25).map(field => ({
-    name: fillEventText(field.name || "Campo", guild, channel, member, roleId).slice(0, 256),
-    value: fillEventText(field.value || " ", guild, channel, member, roleId).slice(0, 1024),
+    name: resolveBixieEmojiText(fillEventText(field.name || "Campo", guild, channel, member, roleId)).slice(0, 256),
+    value: resolveBixieEmojiText(fillEventText(field.value || " ", guild, channel, member, roleId)).slice(0, 1024),
     inline: field.inline === true
   })) : [];
   if (getDiscordEmbedTextLength({ title:renderedTitle, description:renderedDescription, author:renderedAuthor, footer:renderedFooter, fields:renderedFields }) > 6000) return null;
