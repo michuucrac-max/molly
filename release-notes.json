@@ -1199,5 +1199,9 @@
   "0.44.59": {
     "title": "Mar abierto y eventos oceánicos restaurados",
     "description": "• Se elimina el observatorio del fondo y se recupera una escena de mar abierto formada por bandas de superficie, aguas medias, agua profunda y abismo.\n• El fondo se desplaza con el documento y no persigue la ventana ni el cursor.\n• Se conservan los eventos aleatorios de ballenas, bancos de peces y mantarrayas; la fauna aparece en sus zonas de profundidad.\n• Los peces bioluminiscentes se mantienen en la franja abisal y los de superficie quedan atenuados.\n• Bixie conserva su retrato y su animación mínima, independiente de las animaciones antiguas de Molly."
+  },
+  "0.44.60": {
+    "title": "Retrato de Bixie y fondo oceánico corregidos",
+    "description": "• Se restaura la animación de respiración mínima de la ilustración propia de Bixie: un movimiento vertical de 3 píxeles cada 7,2 segundos.\n• Se respeta la preferencia de movimiento reducido.\n• El fondo conserva el mar abierto, las franjas de profundidad y los eventos oceánicos sin incluir el observatorio."
   }
 }
