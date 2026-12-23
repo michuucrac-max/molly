@@ -480,8 +480,51 @@ if(n==="counter"){const sub=i.options.getSubcommand();if(sub==="create"){const c
 else if(n==="counting"){if(i.options.getSubcommand()==="configure"){c.counting={channelId:i.options.getChannel("channel").id,next:i.options.getInteger("start_number")||1,lastUserId:null};await save();await i.reply({content:"Conteo configurado. El próximo resultado debe ser "+c.counting.next+". Acepta sumas, restas, multiplicaciones, divisiones, potencias y raíces.",ephemeral:true});}else await i.reply({embeds:[em("🔢 Conteo","Canal: "+(c.counting?"<#"+c.counting.channelId+">":"Sin configurar")+"\nSiguiente: "+(c.counting?.next||1))],ephemeral:true});}
 else if(n==="automessage"){if(i.options.getSubcommand()==="desactivar"){delete c.automessages.welcome;await save();await i.reply({content:"Bienvenida automática desactivada.",ephemeral:true});}else{const ch=i.options.getChannel("channel"),image=i.options.getString("image");if(image){try{const url=new URL(image);if(url.protocol!=="https:")throw new Error();}catch{await i.reply({content:"La imagen del embed debe tener una URL HTTPS válida.",ephemeral:true});return true;}}c.automessages.welcome={channelId:ch.id,message:i.options.getString("message")||"¡Bienvenido/a, {user}! Ya somos {members}.",title:i.options.getString("title"),description:i.options.getString("description"),color:(i.options.getString("color")||"E8A8D8").replace(/^#/,""),image};await save();await i.reply({content:"Bienvenida guardada. Placeholders: {user}, {username}, {server}, {members}. Puede incluir título, descripción, color e imagen en el embed.",ephemeral:true});}}
 else{await i.guild.members.fetch().catch(()=>{});const g=i.guild,h=g.members.cache.filter(m=>!m.user.bot).size;await i.reply({embeds:[em("📊 Estado del servidor · "+g.name,"Miembros: "+g.memberCount+"\nPersonas: "+h+" · Bots: "+(g.memberCount-h)+"\nCanales: "+g.channels.cache.size+" · Roles: "+g.roles.cache.size+"\nBoosts: "+g.premiumSubscriptionCount+" · Nivel: "+g.premiumTier+"\nCreado: <t:"+Math.floor(g.createdTimestamp/1000)+":D>")],ephemeral:true});}return true;}
+async function handleEmojiTemplateReply(message){
+ const key=emojiTemplateKey(message.guild.id,message.channel.id,message.author.id);
+ const session=pendingEmojiTemplates.get(key);
+ if(!session||!session.messages.some(item=>item.id===message.reference?.messageId))return false;
+ const fail=async text=>{const notice=await message.reply(text).catch(()=>null);if(notice)setTimeout(()=>notice.delete().catch(()=>{}),12000).unref?.();};
+ if(Date.now()-session.createdAt>EMOJI_TEMPLATE_TTL){clearEmojiTemplateSession(key,session,true);await fail('La plantilla de emojis expiró. Ejecuta /emoji de nuevo para generar otra.');return true;}
+ const lines=String(message.content||'').trim().split(String.fromCharCode(10)).map(line=>line.trim()).filter(line=>line&&!line.startsWith('#')&&line.slice(0,3)!==String.fromCharCode(96).repeat(3));
+ const entries=[];
+ for(const line of lines){
+  const first=line.indexOf('|'),last=line.lastIndexOf('|');
+  if(first<5||last<=first+1){await fail('Formato incorrecto. Usa una línea por emoji: EMOJI|URL_CDN_DE_DISCORD|nombre. No se creó ninguno.');return true;}
+  if(line.slice(0,first).toUpperCase()!=='EMOJI'){await fail('Cada línea debe comenzar con EMOJI|. No se creó ninguno.');return true;}
+  const rawName=line.slice(last+1).trim();
+  if(!rawName||rawName.length>64){await fail('Cada emoji necesita un nombre válido de hasta 64 caracteres.');return true;}
+  entries.push({url:line.slice(first+1,last).trim(),name:cleanEmojiName(rawName)});
+ }
+ if(!entries.length||entries.length>25){await fail('La plantilla debe incluir entre 1 y 25 líneas EMOJI válidas.');return true;}
+ if(new Set(entries.map(item=>item.name.toLowerCase())).size!==entries.length){await fail('Los nombres se repiten después de normalizarlos. Usa un nombre distinto para cada emoji.');return true;}
+ const actor=await message.guild.members.fetch(message.author.id).catch(()=>null);
+ const bot=message.guild.members.me||await message.guild.members.fetchMe().catch(()=>null);
+ if(!actor?.permissions.has(PermissionFlagsBits.ManageGuildExpressions)||!bot?.permissions.has(PermissionFlagsBits.ManageGuildExpressions)){await fail('Necesitas Gestionar expresiones y Bixie también debe tener ese permiso. La plantilla sigue disponible.');return true;}
+ const existing=await message.guild.emojis.fetch().catch(()=>null);
+ if(!existing){await fail('No pude consultar los emojis del servidor. La plantilla sigue disponible.');return true;}
+ const existingNames=new Set([...existing.values()].map(item=>item.name.toLowerCase()));
+ if(entries.some(item=>existingNames.has(item.name.toLowerCase()))){await fail('Uno de esos nombres ya existe en el servidor. Cambia el nombre en la plantilla y vuelve a responder.');return true;}
+ const prepared=[];
+ try{for(const entry of entries){const file=await fetchEmojiFile(entry.url);prepared.push({...file,name:entry.name});}}
+ catch(error){await fail(error.message||'No se pudo validar uno de los enlaces. La plantilla sigue disponible.');return true;}
+ const availability=getEmojiSlotAvailability(message.guild);
+ const requiredStatic=prepared.filter(item=>!item.animated).length;
+ const requiredAnimated=prepared.filter(item=>item.animated).length;
+ if(requiredStatic>availability.remaining.static||requiredAnimated>availability.remaining.animated){await fail('No hay cupos suficientes para toda la plantilla. Quedan '+availability.remaining.static+' estáticos y '+availability.remaining.animated+' animados; la plantilla necesita '+requiredStatic+' estáticos y '+requiredAnimated+' animados. No se creó ninguno.');return true;}
+ const created=[];
+ try{for(const item of prepared){const emoji=await message.guild.emojis.create({attachment:item.bytes,name:item.name,reason:'Creación mediante plantilla de emojis de Bixie · '+message.author.username});created.push(emoji);}}
+ catch(error){for(const emoji of created.reverse())await emoji.delete('Revertir plantilla de emojis incompleta').catch(()=>{});await fail('Discord no permitió completar la plantilla. Se revirtieron los emojis creados en este intento. Comprueba permisos, cupos y tamaños.');return true;}
+ clearEmojiTemplateSession(key,session,true);
+ await message.delete().catch(()=>{});
+ const after=getEmojiSlotAvailability(message.guild);
+ const summary=created.map(emoji=>emoji.toString()).join(' ');
+ await message.channel.send('**Plantilla aplicada.** Emojis creados: **'+created.length+'**.\n'+summary+'\n\nCupos restantes: **'+after.remaining.static+'** estáticos y **'+after.remaining.animated+'** animados.').catch(()=>{});
+ return true;
+}
 export async function handleServerToolsMessage(message) {
   if (!message.guild || message.author.bot) return false;
+  if(message.reference?.messageId&&await handleEmojiTemplateReply(message))return true;
   if (message.reference?.messageId) {
     const key=channelTemplateKey(message.guild.id,message.channel.id,message.author.id);
     const session=pendingChannelTemplates.get(key);
