@@ -140,6 +140,8 @@
       event.style.left = leftToRight ? "-42vw" : "112vw";
       event.style.setProperty("--event-y", random(25, 73) + "%");
       event.style.setProperty("--event-travel", leftToRight ? "155vw" : "-155vw");
+      event.style.setProperty("--event-mid", leftToRight ? "50vw" : "-50vw");
+      event.style.setProperty("--event-mid-2", leftToRight ? "105vw" : "-105vw");
       event.style.setProperty("--event-face", leftToRight ? "1" : "-1");
       event.style.setProperty("--event-duration", random(kind === "whale" ? 44 : 24, kind === "whale" ? 58 : 34) + "s");
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -190,6 +192,7 @@
     close:'<path d="m6 6 12 12M18 6 6 18"/>',
     trash:'<path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6"/>',
     sparkle:'<path d="m12 2 1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/>',
+    star:'<path d="m12 2 2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5L12 2Z"/>',
     refresh:'<path d="M20 7v5h-5"/><path d="M4.8 9A7.5 7.5 0 0 1 18 6l2 1M4 17v-5h5"/><path d="M19.2 15A7.5 7.5 0 0 1 6 18l-2-1"/>',
     copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/>',
     upload:'<path d="M12 16V3M7 8l5-5 5 5"/><path d="M4 15v5h16v-5"/>',
