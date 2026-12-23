@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import assert from "node:assert/strict";
 
+const packageData = JSON.parse(fs.readFileSync("package.json", "utf8"));
 const index = fs.readFileSync("index.js", "utf8");
 const prefixConfig = fs.readFileSync("prefixConfig.js", "utf8");
 const statusConfig = JSON.parse(fs.readFileSync("status.json", "utf8"));
@@ -378,7 +379,7 @@ assert.ok(!/(?:font-size|letter-spacing)\s*:[^;}]*\b(?:reb|eb)\b/i.test(helpPage
 const publicHtmlPages = fs.readdirSync("web/public").filter(name => name.endsWith(".html"));
 assert.ok(publicHtmlPages.length > 0 && publicHtmlPages.every(name => {
   const html = fs.readFileSync("web/public/" + name, "utf8");
-  return html.includes("/seasonal.css?v=0.44.64") && html.includes("/seasonal.js?v=0.44.64");
+  return html.includes("/seasonal.css?v=" + packageData.version) && html.includes("/seasonal.js?v=" + packageData.version);
 }), "Every public HTML page must use the current shared styles and seasonal scripts rather than stale cached assets.");
 
 
