@@ -8,6 +8,8 @@ import {
   replaceBixieEmojiTokens,
   inspectStickerAsset,
   EMOJI_LIBRARY_DEFAULT_VAULT_IDS,
+  EMOJI_LIBRARY_CATEGORIES,
+  BIXIE_SYSTEM_EMOJI_FALLBACKS,
   EMOJI_LIBRARY_MAX_BYTES,
   EMOJI_LIBRARY_TARGET_VAULTS
 } from "../emojiLibrary.js";
@@ -85,4 +87,11 @@ test("PNG and APNG assets are inspected and bounded to 320 by 320", () => {
 test("GIF animation detection requires more than one image frame", () => {
   assert.deepEqual(inspectStickerAsset(gif(1)), { format: "gif", width: 320, height: 320, animated: false });
   assert.deepEqual(inspectStickerAsset(gif(2)), { format: "gif", width: 320, height: 320, animated: true });
+});
+
+test("the shared emoji library includes event resources and system-banner fallbacks", () => {
+  assert.ok(EMOJI_LIBRARY_CATEGORIES.some(item => item.value === "events" && item.name === "Eventos"));
+  assert.equal(BIXIE_SYSTEM_EMOJI_FALLBACKS.events, "🎉");
+  assert.equal(BIXIE_SYSTEM_EMOJI_FALLBACKS.shop, "🛍️");
+  assert.equal(BIXIE_SYSTEM_EMOJI_FALLBACKS.help, "ℹ️");
 });
