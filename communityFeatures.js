@@ -4993,7 +4993,7 @@ async function applyRoleNicknameFormat(oldMember, newMember, { force = false, pe
     String(oldMember.user?.globalName ?? "") !== String(newMember.user?.globalName ?? "") ||
     String(oldMember.user?.username ?? "") !== String(newMember.user?.username ?? "")
   );
-  const guildDisplayNameChanged = Boolean(displayNameChanged && !accountNameChanged);
+  const guildDisplayNameChanged = Boolean(displayNameChanged && !nicknameChanged && !accountNameChanged);
   const identity = resolveRoleNicknameBaseName({
     currentNickname: newMember.nickname,
     displayName: newMember.displayName || oldMember?.displayName,
