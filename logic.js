@@ -2052,7 +2052,7 @@ export async function handleButton(
         if (action === "edit") {
             const field = draft.selectedField || "title";
             const labels = { title: "título", description: "descripción", color: "color hexadecimal", author: "autor", authorIcon: "URL HTTPS del icono del autor", thumbnail: "URL HTTPS de la miniatura", image: "URL HTTPS de la imagen", footer: "pie de página" };
-            const limits = { title: 256, description: 4000, color: 7, author: 256, authorIcon: 1000, thumbnail: 1000, image: 1000, footer: 2048 };
+            const limits = { title: 256, description: 4096, color: 7, author: 256, authorIcon: 1000, thumbnail: 1000, image: 1000, footer: 2048 };
             const value = await collectDashboardText(interaction, "Escribe el valor de **" + labels[field] + "**. Usa limpiar para dejarlo vacío.", limits[field] || 1900);
             if (value === null) return true;
             if (field === "color") {
@@ -4562,7 +4562,7 @@ export async function handleButton(
         if (action === "edit") {
             const field = draft.selectedField || "title";
             const labels = { title: "título", description: "descripción", color: "color hexadecimal", author: "autor", authorIcon: "URL HTTPS del icono del autor", thumbnail: "URL HTTPS de la miniatura", image: "URL HTTPS de la imagen", footer: "pie de página" };
-            const limits = { title: 256, description: 4000, color: 7, author: 256, authorIcon: 1000, thumbnail: 1000, image: 1000, footer: 2048 };
+            const limits = { title: 256, description: 4096, color: 7, author: 256, authorIcon: 1000, thumbnail: 1000, image: 1000, footer: 2048 };
             const value = await collectDashboardText(interaction, "Escribe el valor de **" + labels[field] + "**. Usa limpiar para dejarlo vacío.", limits[field] || 1900);
             if (value === null) return true;
             if (field === "color") {
