@@ -1032,8 +1032,16 @@ export function applyCommunityPlaceholders(template, guild, channel, extra = {})
 }
 const applyPlaceholders = applyCommunityPlaceholders;
 
-function isAdmin(member) {
-  return Boolean(member?.permissions?.has(PermissionFlagsBits.ManageGuild));
+function isAdmin(memberOrInteraction) {
+  // Slash interactions expose resolved permission bits on memberPermissions;
+  // interaction.member.permissions may be a raw API string without .has().
+  const permissions = memberOrInteraction?.memberPermissions ?? memberOrInteraction?.permissions;
+  const has = permission => Boolean(permissions?.has?.(permission));
+  return Boolean(
+    has(PermissionFlagsBits.Administrator) ||
+    has(PermissionFlagsBits.ManageGuild) ||
+    memberOrInteraction?.guild?.ownerId === memberOrInteraction?.user?.id
+  );
 }
 function canManageRoleSettings(interaction) {
   return Boolean(
@@ -3075,7 +3083,7 @@ export async function createDashboardHoneypotEmbed(interaction) {
 }
 
 async function handleHoneypotEmbedField(interaction, fieldKey) {
-  if (!interaction.guild || !isAdmin(interaction.member)) {
+  if (!interaction.guild || !isAdmin(interaction)) {
     await interaction.reply({ content: "Necesitas Gestionar servidor para editar el embed de Honeypot.", ephemeral: true });
     return true;
   }
@@ -3126,7 +3134,7 @@ async function handleHoneypotEmbedField(interaction, fieldKey) {
 }
 
 async function resetHoneypotEmbedTemplate(interaction) {
-  if (!interaction.guild || !isAdmin(interaction.member)) {
+  if (!interaction.guild || !isAdmin(interaction)) {
     await interaction.reply({ content: "Necesitas Gestionar servidor para restaurar la plantilla de Honeypot.", ephemeral: true });
     return true;
   }
@@ -3143,7 +3151,7 @@ async function resetHoneypotEmbedTemplate(interaction) {
 }
 
 async function publishHoneypotEmbed(interaction) {
-  if (!interaction.guild || !isAdmin(interaction.member)) {
+  if (!interaction.guild || !isAdmin(interaction)) {
     await interaction.reply({ content: "Necesitas Gestionar servidor para crear o actualizar el embed de Honeypot.", ephemeral: true });
     return true;
   }
@@ -3170,7 +3178,7 @@ export async function createDashboardSavedEmbed(interaction, prefix = null) {
     await interaction.reply({ content: "Selecciona un evento válido para editar su embed.", ephemeral: true }).catch(() => {});
     return null;
   }
-  if (!isAdmin(interaction.member)) {
+  if (!isAdmin(interaction)) {
     await interaction.reply({ content: "Necesitas el permiso Administrar servidor para editar estos embeds.", ephemeral: true }).catch(() => {});
     return null;
   }
@@ -3197,7 +3205,7 @@ async function editDashboardEventEmbedField(interaction, prefix, fieldKey) {
     await interaction.reply({ content: "El evento o campo seleccionado no es válido.", ephemeral: true }).catch(() => {});
     return true;
   }
-  if (!isAdmin(interaction.member)) {
+  if (!isAdmin(interaction)) {
     await interaction.reply({ content: "Necesitas el permiso Administrar servidor para editar estos embeds.", ephemeral: true }).catch(() => {});
     return true;
   }
@@ -5826,7 +5834,7 @@ export async function completeWebVerification(client,guildId,userId,verifierId="
 
 export async function handleVerificationInteraction(interaction) {
   if (interaction.isChatInputCommand() && interaction.commandName === "verification") {
-    if (!interaction.guild || !isAdmin(interaction.member)) {
+    if (!interaction.guild || !isAdmin(interaction)) {
       await interaction.reply({ content: "Necesitas el permiso Gestionar servidor para configurar la verificación.", ephemeral: true });
       return true;
     }
@@ -6181,7 +6189,7 @@ export async function handleVerificationInteraction(interaction) {
 
 export async function handleAutoReactInteraction(interaction) {
   if (!interaction.isChatInputCommand() || interaction.commandName !== "autoreact") return false;
-  if (!interaction.guild || !isAdmin(interaction.member)) {
+  if (!interaction.guild || !isAdmin(interaction)) {
     await interaction.reply({ content: "Necesitas el permiso Gestionar servidor para configurar autorreacciones.", ephemeral: true });
     return true;
   }
@@ -6271,7 +6279,7 @@ export async function handleDashboardInteraction(interaction) {
   if (interaction.isButton() && componentId.startsWith("molly_dashboard_return:")) {
     const [, categoryRaw, targetRaw] = componentId.split(":");
     const roleCategory = categoryRaw === "roles";
-    if (!interaction.guild || (roleCategory ? !canManageRoleSettings(interaction) : !isAdmin(interaction.member))) {
+    if (!interaction.guild || (roleCategory ? !canManageRoleSettings(interaction) : !isAdmin(interaction))) {
       await interaction.reply({
         content: roleCategory ? "Necesitas Gestionar roles para volver a esta sección." : "Necesitas Gestionar servidor para volver a la configuración del servidor.",
         ephemeral: true
@@ -6301,7 +6309,7 @@ export async function handleDashboardInteraction(interaction) {
     return true;
   }
   if (interaction.isStringSelectMenu() && componentId.startsWith("molly_security_view:") && interaction.values?.[0] === "main_dashboard") {
-    if (!interaction.guild || !isAdmin(interaction.member)) {
+    if (!interaction.guild || !isAdmin(interaction)) {
       await interaction.reply({ content: "Necesitas Gestionar servidor para volver al dashboard.", ephemeral: true });
       return true;
     }
@@ -6317,7 +6325,7 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.reply({ content: "Las estadísticas de invitaciones solo están disponibles dentro de un servidor.", ephemeral: true });
       return true;
     }
-    if (!isAdmin(interaction.member)) {
+    if (!isAdmin(interaction)) {
       await interaction.reply({ content: "Necesitas el permiso Gestionar servidor para consultar estas estadísticas.", ephemeral: true });
       return true;
     }
@@ -6361,7 +6369,7 @@ export async function handleDashboardInteraction(interaction) {
         return true;
       }
       const rolePanel = commandName === "roles" && subcommand === "panel";
-      const hasPanelAccess = rolePanel ? canManageRoleSettings(interaction) : isAdmin(interaction.member);
+      const hasPanelAccess = rolePanel ? canManageRoleSettings(interaction) : isAdmin(interaction);
       if (!hasPanelAccess) {
         await interaction.reply({
           content: rolePanel ? "Necesitas Gestionar roles para abrir este panel." : "Necesitas Gestionar servidor para abrir este panel.",
@@ -6391,7 +6399,7 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.reply({ content: "La configuración solo está disponible dentro de un servidor.", ephemeral: true });
       return true;
     }
-    if (!isAdmin(interaction.member)) {
+    if (!isAdmin(interaction)) {
       await interaction.reply({ content: "Necesitas el permiso Gestionar servidor para editar la configuración.", ephemeral: true });
       return true;
     }
@@ -6450,7 +6458,7 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.reply({ content: "El dashboard de administración solo está disponible dentro de un servidor.", ephemeral: true });
       return true;
     }
-    if (!isAdmin(interaction.member)) {
+    if (!isAdmin(interaction)) {
       await interaction.reply({ content: "Necesitas el permiso Gestionar servidor para abrir el dashboard.", ephemeral: true });
       return true;
     }
@@ -6469,7 +6477,7 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.reply({content:"Estos ajustes solo están disponibles dentro de un servidor.",ephemeral:true});
       return true;
     }
-    if (!isAdmin(interaction.member)) {
+    if (!isAdmin(interaction)) {
       await interaction.reply({content:"Necesitas el permiso Gestionar servidor para abrir estos ajustes.",ephemeral:true});
       return true;
     }
@@ -6523,7 +6531,7 @@ export async function handleDashboardInteraction(interaction) {
       return true;
     }
     const command = interaction.commandName;
-    if (!isAdmin(interaction.member)) {
+    if (!isAdmin(interaction)) {
       await interaction.reply({content:"Necesitas el permiso Gestionar servidor para esta acción.",ephemeral:true});
       return true;
     }
@@ -6686,7 +6694,7 @@ export async function handleDashboardInteraction(interaction) {
   }
 
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_interactionrole_action") {
-    if (!interaction.guild || !isAdmin(interaction.member)) {
+    if (!interaction.guild || !isAdmin(interaction)) {
       await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});
       return true;
     }
@@ -6712,7 +6720,7 @@ export async function handleDashboardInteraction(interaction) {
   }
 
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_giveaway_action") {
-    if (!interaction.guild || !isAdmin(interaction.member)) {
+    if (!interaction.guild || !isAdmin(interaction)) {
       await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});
       return true;
     }
@@ -6754,7 +6762,7 @@ export async function handleDashboardInteraction(interaction) {
   }
 
   if (interaction.isChatInputCommand() && interaction.commandName === "automation") {
-    if (!interaction.guild || !isAdmin(interaction.member)) {
+    if (!interaction.guild || !isAdmin(interaction)) {
       await interaction.reply({content:"Necesitas Gestionar servidor para configurar automatizaciones.",ephemeral:true});
       return true;
     }
@@ -6812,7 +6820,7 @@ export async function handleDashboardInteraction(interaction) {
 
 
   if (interaction.isChatInputCommand() && (interaction.commandName === "community-test" || (interaction.commandName === "community" && interaction.options.getSubcommand(false) === "test"))) {
-    if (!interaction.guild || !isAdmin(interaction.member)) { await interaction.reply({content:"Necesitas Gestionar servidor para probar eventos.",ephemeral:true}); return true; }
+    if (!interaction.guild || !isAdmin(interaction)) { await interaction.reply({content:"Necesitas Gestionar servidor para probar eventos.",ephemeral:true}); return true; }
     await interaction.deferReply({ephemeral:true});
     try {
       const result = await sendCommunityEventTest(interaction.client, interaction.guild.id, interaction.commandName === "community-test" ? interaction.options.getString("event", true) : interaction.options.getString("event", true), interaction.user.id);
@@ -6908,7 +6916,7 @@ export async function handleDashboardInteraction(interaction) {
   }
 
   if(typeof interaction.customId==="string"&&(interaction.customId.startsWith("molly_dash_alliance_")||["molly_dash_autoreact_channels","molly_dash_autoreact_mode","molly_dash_autoreact_remove_media"].includes(interaction.customId))){
-    if(!interaction.guild||!isAdmin(interaction.member)){await interaction.reply({content:"Necesitas el permiso Gestionar servidor para administrar esta configuración.",ephemeral:true}).catch(()=>{});return true;}
+    if(!interaction.guild||!isAdmin(interaction)){await interaction.reply({content:"Necesitas el permiso Gestionar servidor para administrar esta configuración.",ephemeral:true}).catch(()=>{});return true;}
   }
   if(interaction.isButton()&&interaction.customId==="molly_dash_alliance_toggle"){
     config.alliances ||= {};config.alliances[interaction.guild.id] ||= {records:[]};const a=config.alliances[interaction.guild.id];a.enabled=!a.enabled;saveConfig();
@@ -6931,7 +6939,7 @@ export async function handleDashboardInteraction(interaction) {
     return true;
   }
   if(interaction.isStringSelectMenu()&&interaction.customId==="molly_dash_alliance_edit_field"){
-    if(!interaction.guild||!isAdmin(interaction.member)){await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});return true;}
+    if(!interaction.guild||!isAdmin(interaction)){await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});return true;}
     const key=interaction.values?.[0];
     const fields={
       messageTemplate:{label:"Mensaje",max:1800,prompt:"Escribe el mensaje de alianza. Placeholders: {alliance}, {allianceName}, {allianceLink}, {allianceInvite}, {allianceDescription}, {allianceWebsite}, {allianceCategory}, {allianceLanguage}, {allianceTags}, {allianceOwner}, {allianceOwnerName}, {allianceOwnerId}, {allianceMembers}, {allianceMemberCount}, {allianceRole}, {allianceSubmittedBy}, {allianceServerId}, {allianceServerName}, {allianceChannel}, {allianceStatus}, {allianceCreatedAt}, {allianceDate}."},
@@ -6958,7 +6966,7 @@ export async function handleDashboardInteraction(interaction) {
     return true;
   }
   if(interaction.isButton()&&interaction.customId==="molly_dash_alliance_default"){
-    if(!interaction.guild||!isAdmin(interaction.member)){await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});return true;}
+    if(!interaction.guild||!isAdmin(interaction)){await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});return true;}
     config.alliances ||= {};const current=config.alliances[interaction.guild.id]||{records:[]};
     for(const key of ["messageTemplate","embedTitle","embedDescription","embedFooter","embedColor"])delete current[key];
     current.records ||= [];config.alliances[interaction.guild.id]=current;saveConfig();await flushCommunityStorage();
@@ -6967,7 +6975,7 @@ export async function handleDashboardInteraction(interaction) {
     return true;
   }
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_autoreact_action") {
-    if (!interaction.guild || !isAdmin(interaction.member)) { await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true}); return true; }
+    if (!interaction.guild || !isAdmin(interaction)) { await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true}); return true; }
     const action=interaction.values[0], rules=config.autoReactions?.[interaction.guild.id]||[],media=config.autoReactionSettings?.[interaction.guild.id]||[];
     if(action==="add"){
       await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Bixie · Nueva autorreacción").setDescription("Primero, selecciona uno o varios canales de texto. Después podrás elegir el tipo de mensaje y el emoji.")],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_autoreact_channels").setPlaceholder("Selecciona los canales").setChannelTypes(ChannelType.GuildText).setMinValues(1).setMaxValues(25))]});return true;
@@ -7001,7 +7009,7 @@ export async function handleDashboardInteraction(interaction) {
     const [removed]=list.splice(index,1);saveConfig();await interaction.update({content:"Regla eliminada: "+removed.emoji,embeds:[],components:[]});return true;
   }
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_autoreact_remove") {
-    if (!interaction.guild || !isAdmin(interaction.member)) { await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true}); return true; }
+    if (!interaction.guild || !isAdmin(interaction)) { await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true}); return true; }
     const rules=config.autoReactions[interaction.guild.id]||[], index=Number(interaction.values[0]);
     if(!Number.isInteger(index)||!rules[index]){await interaction.reply({content:"Esa regla ya no existe.",ephemeral:true});return true;}
     const [removed]=rules.splice(index,1);saveConfig();
@@ -7013,7 +7021,7 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.reply({ content: "Este comando solo funciona dentro de un servidor.", ephemeral: true });
       return true;
     }
-    if (!isAdmin(interaction.member)) {
+    if (!isAdmin(interaction)) {
       await interaction.reply({ content: "Necesitas el permiso Gestionar servidor para abrir Seguridad.", ephemeral: true });
       return true;
     }
@@ -7026,7 +7034,7 @@ export async function handleDashboardInteraction(interaction) {
   }
 
   if (interaction.isChannelSelectMenu() && interaction.customId === "molly_dash_interaction_channel") {
-    if (!interaction.guild || !isAdmin(interaction.member)) {
+    if (!interaction.guild || !isAdmin(interaction)) {
       await interaction.reply({content:"Necesitas Gestionar servidor para configurar roles por reacción.",ephemeral:true});
       return true;
     }
@@ -7040,7 +7048,7 @@ export async function handleDashboardInteraction(interaction) {
     return true;
   }
   if (interaction.isRoleSelectMenu() && interaction.customId.startsWith("molly_dash_interaction_role:")) {
-    if (!interaction.guild || !isAdmin(interaction.member)) {
+    if (!interaction.guild || !isAdmin(interaction)) {
       await interaction.reply({content:"Necesitas Gestionar servidor para configurar roles por reacción.",ephemeral:true});
       return true;
     }
@@ -7095,7 +7103,7 @@ export async function handleDashboardInteraction(interaction) {
     return true;
   }
   if (interaction.isButton() && interaction.customId === "molly_dash_server_bump") {
-    if (!interaction.guild || !isAdmin(interaction.member)) {
+    if (!interaction.guild || !isAdmin(interaction)) {
       await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});
       return true;
     }
@@ -7165,13 +7173,13 @@ export async function handleDashboardInteraction(interaction) {
     return true;
   }
   if(interaction.isStringSelectMenu()&&interaction.customId==="molly_dash_rankup_action"&&interaction.values?.[0]==="general_embed"){
-    if(!interaction.guild||!isAdmin(interaction.member)){await interaction.reply({content:"Necesitas Gestionar servidor para editar los anuncios de nivel.",ephemeral:true});return true;}
+    if(!interaction.guild||!isAdmin(interaction)){await interaction.reply({content:"Necesitas Gestionar servidor para editar los anuncios de nivel.",ephemeral:true});return true;}
     await createDashboardSavedEmbed(interaction,"rankup");
     return true;
   }
   if ((interaction.isButton() && interaction.customId === "molly_dash_rankup_level_embed") ||
       (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_rankup_action" && interaction.values?.[0] === "level_embed")) {
-    if (!interaction.guild || !isAdmin(interaction.member)) {
+    if (!interaction.guild || !isAdmin(interaction)) {
       await interaction.reply({ content: "Necesitas permisos de administración para configurar embeds de nivel.", ephemeral: true });
       return true;
     }
@@ -7362,7 +7370,7 @@ export async function handleDashboardInteraction(interaction) {
     }
   }
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_trap_action") {
-    if (!interaction.guild || !isAdmin(interaction.member)) { await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true}); return true; }
+    if (!interaction.guild || !isAdmin(interaction)) { await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true}); return true; }
     const settings=guildSettings("security",interaction.guild.id);
     settings.trapAction=interaction.values[0];saveConfig();
     await refreshHoneypotNotice(interaction.guild,settings);
@@ -7385,7 +7393,7 @@ export async function handleDashboardInteraction(interaction) {
     await interaction.update({embeds:[dashboardEmbed("community",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"community","welcome_mode")});return true;
   }
   if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_captcha_verifier:")) {
-    if (!interaction.guild || !isAdmin(interaction.member)) {
+    if (!interaction.guild || !isAdmin(interaction)) {
       await interaction.reply({content:"Necesitas Gestionar servidor para administrar los verificadores.",ephemeral:true});
       return true;
     }
@@ -7456,7 +7464,7 @@ export async function handleDashboardInteraction(interaction) {
   }
 
   if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_captcha_config:")) {
-    if(!interaction.guild||!isAdmin(interaction.member)){
+    if(!interaction.guild||!isAdmin(interaction)){
       await interaction.reply({content:"Necesitas Gestionar servidor para editar este verificador.",ephemeral:true});
       return true;
     }
@@ -7510,7 +7518,7 @@ export async function handleDashboardInteraction(interaction) {
   }
 
   if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_captcha_style:")) {
-    if (!interaction.guild || !isAdmin(interaction.member)) {
+    if (!interaction.guild || !isAdmin(interaction)) {
       await interaction.reply({content:"Necesitas Gestionar servidor para configurar el CAPTCHA.",ephemeral:true});
       return true;
     }
@@ -7535,7 +7543,7 @@ export async function handleDashboardInteraction(interaction) {
   }
 
   if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_captcha_setting_field:")) {
-    if (!interaction.guild || !isAdmin(interaction.member)) {
+    if (!interaction.guild || !isAdmin(interaction)) {
       await interaction.reply({content:"Necesitas Gestionar servidor para editar este verificador.",ephemeral:true});
       return true;
     }
@@ -7565,7 +7573,7 @@ export async function handleDashboardInteraction(interaction) {
   }
 
   if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_captcha_panel:")) {
-    if(!interaction.guild||!isAdmin(interaction.member)){await interaction.reply({content:"Necesitas Gestionar servidor para editar los embeds CAPTCHA.",ephemeral:true});return true;}
+    if(!interaction.guild||!isAdmin(interaction)){await interaction.reply({content:"Necesitas Gestionar servidor para editar los embeds CAPTCHA.",ephemeral:true});return true;}
     const verifierId=interaction.customId.split(":")[1]||"default";
     const panelId=String(interaction.values?.[0]||"main");
     const current=getWebVerificationSettings(interaction.guild.id,verifierId);
@@ -7578,7 +7586,7 @@ export async function handleDashboardInteraction(interaction) {
   }
 
     if(interaction.isStringSelectMenu()&&interaction.customId.startsWith("molly_dash_captcha_panel_action:")){
-    if(!interaction.guild||!isAdmin(interaction.member)){await interaction.reply({content:"Necesitas Gestionar servidor para administrar los embeds CAPTCHA.",ephemeral:true});return true;}
+    if(!interaction.guild||!isAdmin(interaction)){await interaction.reply({content:"Necesitas Gestionar servidor para administrar los embeds CAPTCHA.",ephemeral:true});return true;}
     const verifierId=interaction.customId.split(":")[1]||"default";
     const action=String(interaction.values?.[0]||"");
     const selectionKey=interaction.guild.id+":"+verifierId;
@@ -7639,7 +7647,7 @@ export async function handleDashboardInteraction(interaction) {
   }
 
 if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_panel_create:")){
-    if(!interaction.guild||!isAdmin(interaction.member)){await interaction.reply({content:"Necesitas Gestionar servidor para añadir embeds CAPTCHA.",ephemeral:true});return true;}
+    if(!interaction.guild||!isAdmin(interaction)){await interaction.reply({content:"Necesitas Gestionar servidor para añadir embeds CAPTCHA.",ephemeral:true});return true;}
     const verifierId=interaction.customId.split(":")[1]||"default";
     await interaction.deferUpdate().catch(()=>{});
     const name=await collectDashboardText(interaction,"Escribe un nombre para el nuevo embed CAPTCHA (máximo 64 caracteres), por ejemplo «CAPTCHA para eventos».",64);
@@ -7657,7 +7665,7 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
   }
 
   if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_panel_delete:")){
-    if(!interaction.guild||!isAdmin(interaction.member)){await interaction.reply({content:"Necesitas Gestionar servidor para eliminar embeds CAPTCHA.",ephemeral:true});return true;}
+    if(!interaction.guild||!isAdmin(interaction)){await interaction.reply({content:"Necesitas Gestionar servidor para eliminar embeds CAPTCHA.",ephemeral:true});return true;}
     const [,verifierId,panelId]=interaction.customId.split(":");
     const current=getWebVerificationSettings(interaction.guild.id,verifierId||"default");
     const panel=current.panels.find(item=>item.id===panelId);
@@ -7680,7 +7688,7 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
   }
 
   if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_captcha_message_field:")) {
-    if (!interaction.guild || !isAdmin(interaction.member)) {
+    if (!interaction.guild || !isAdmin(interaction)) {
       await interaction.reply({content:"Necesitas Gestionar servidor para editar este verificador.",ephemeral:true});
       return true;
     }
@@ -7721,7 +7729,7 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
   
 
     if (interaction.isButton() && interaction.customId.startsWith("molly_dash_open_security:")) {
-    if (!interaction.guild || !isAdmin(interaction.member)) {
+    if (!interaction.guild || !isAdmin(interaction)) {
       await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});
       return true;
     }
@@ -7743,7 +7751,7 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
   }
 
   if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_security_subtarget:")) {
-    if (!interaction.guild || !isAdmin(interaction.member)) {
+    if (!interaction.guild || !isAdmin(interaction)) {
       await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true});
       return true;
     }
@@ -8194,7 +8202,7 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
     return true;
   }
   if(interaction.isStringSelectMenu()&&interaction.customId.startsWith("molly_dash_captcha_actions:")){
-    if(!interaction.guild||!isAdmin(interaction.member)){await interaction.reply({content:"Necesitas Gestionar servidor para administrar el verificador.",ephemeral:true});return true;}
+    if(!interaction.guild||!isAdmin(interaction)){await interaction.reply({content:"Necesitas Gestionar servidor para administrar el verificador.",ephemeral:true});return true;}
     const verifierId=interaction.customId.split(":")[1]||"default";
     const action=String(interaction.values?.[0]||"");
     const current=getWebVerificationSettings(interaction.guild.id,verifierId);
@@ -8253,7 +8261,7 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
   }
 
   if (interaction.isButton() && interaction.customId === "molly_dash_publish_verification_all") {
-    if (!interaction.guild || !isAdmin(interaction.member)) {
+    if (!interaction.guild || !isAdmin(interaction)) {
       await interaction.reply({ content: "Necesitas Gestionar servidor para publicar los paneles CAPTCHA.", ephemeral: true });
       return true;
     }
@@ -8269,7 +8277,7 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
     return true;
   }
   if (interaction.isButton() && (interaction.customId === "molly_dash_publish_verification" || interaction.customId.startsWith("molly_dash_publish_verification:"))) {
-    if (!interaction.guild || !isAdmin(interaction.member)) {
+    if (!interaction.guild || !isAdmin(interaction)) {
       await interaction.reply({ content: "Necesitas Gestionar servidor para publicar este panel CAPTCHA.", ephemeral: true });
       return true;
     }
@@ -8297,7 +8305,7 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
     const category = interaction.customId.split(":")[1];
     const allowed = new Set(["community","security","roles","xp","entertainment","tickets","server","tools","economy"]);
     if (!allowed.has(category)) return false;
-    const allowedToOpen = category === "roles" ? canManageRoleSettings(interaction) : isAdmin(interaction.member);
+    const allowedToOpen = category === "roles" ? canManageRoleSettings(interaction) : isAdmin(interaction);
     if (!interaction.guild || !allowedToOpen) {
       await interaction.reply({content:category === "roles" ? "Necesitas Gestionar roles para administrar esta sección." : "Necesitas Gestionar servidor para abrir este panel.",ephemeral:true});
       return true;
@@ -8309,7 +8317,7 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
     return true;
   }
   if(interaction.isStringSelectMenu()&&interaction.customId==="molly_dash_server_action"&&interaction.values?.[0]==="bump"){
-    if(!interaction.guild||!isAdmin(interaction.member)){await interaction.reply({content:"Necesitas Gestionar servidor para configurar Bixie Servers.",ephemeral:true});return true;}
+    if(!interaction.guild||!isAdmin(interaction)){await interaction.reply({content:"Necesitas Gestionar servidor para configurar Bixie Servers.",ephemeral:true});return true;}
     await interaction.update({embeds:[dashboardEmbed("server",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"server","bump")});
     return true;
   }
@@ -8325,7 +8333,7 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
       await interaction.reply({content:"Selecciona una sección válida del dashboard.",ephemeral:true});
       return true;
     }
-    const allowedToOpen=category==="roles" ? canManageRoleSettings(interaction) : isAdmin(interaction.member);
+    const allowedToOpen=category==="roles" ? canManageRoleSettings(interaction) : isAdmin(interaction);
     if(!allowedToOpen){
       await interaction.reply({content:category==="roles"?"Necesitas Gestionar roles para abrir esta sección.":"Necesitas Gestionar servidor para abrir esta sección.",ephemeral:true});
       return true;
