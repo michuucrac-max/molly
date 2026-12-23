@@ -53,7 +53,7 @@ const EMOJI_GG_VERIFICATION_NAMES = /(?:verify|verified|verification|check.?mark
 const EMOJI_GG_MODERATION_NAMES = /(?:moderation|moderator|modlog|mod.?tools|admin|staff|ban(?:ned)?|unban|mute(?:d)?|kick|timeout|warn(?:ing)?|purge|slowmode|audit|report|automod)/i;
 const EMOJI_GG_SECURITY_NAMES = /(?:shield|secure|security|lock|key|privacy|safe|guard|protect|firewall|anti.?raid)/i;
 const EMOJI_GG_BABYFUR_NAMES = /(?:baby.?fur|babyfursona|cub.?fur|cubfur)/i;
-const EMOJI_GG_POKEMON_NAMES = /(?:pok[eé]mon|pikachu|eevee|bulbasaur|ivysaur|venusaur|charmander|charmeleon|charizard|squirtle|wartortle|blastoise|jigglypuff|psyduck|meowth|snorlax|mewtwo|mew\b|togepi|piplup|lucario|sprigatito| fuecoco|quaxly)/i;
+const EMOJI_GG_POKEMON_NAMES = /(?:pok[eé]mon|pikachu|eevee|bulbasaur|ivysaur|venusaur|charmander|charmeleon|charizard|squirtle|wartortle|blastoise|jigglypuff|psyduck|meowth|snorlax|mewtwo|mew\b|togepi|piplup|lucario|sprigatito|fuecoco|quaxly)/i;
 const EMOJI_GG_FURRY_NAMES = /(?:furry|fursona|protogen|kemono|anthro|yeen|fox|wolf|paw|fluffy|vixen|husky|fursuit|catboy|catgirl)/i;
 const EMOJI_GG_CUTE_NAMES = /(?:cute|kawaii|kitty|kitten|cat|bunny|bun_|rabbit|mochi|chiikawa|plush|chibi|angel|baby|love|kiss|blush|snuggle|hug|pastel|sakura)/i;
 const LEGACY_UNICODE_EMOJI_NAMES = Object.freeze([
@@ -131,6 +131,13 @@ export async function initializeEmojiLibraryStorage() {
   const stored = isDatabaseReady() ? await getStoredJson("bixie-emoji-library.json", null) : null;
   library = normalizeLibrary(stored || loadLocal());
   if (!stored || Number(stored?.version) !== 4) await saveLibrary();
+  if (library.importState.status === "running") {
+    library.importState.status = "paused";
+    library.importState.completed = false;
+    library.importState.lastError = library.importState.lastError || "La importación anterior se interrumpió; puedes reanudarla con b;emoji-library resume.";
+    library.importState.recoveredAt = Date.now();
+    await saveLibrary();
+  }
   return true;
 }
 export function classifyEmojiCatalogItem(item) {
@@ -881,33 +888,40 @@ async function runEmojiCatalogSeed(client) {
     const vaultPool = await loadEmojiVaultPool(client);
     if (!vaultPool.length) throw new Error("No hay servidores de reserva con Crear expresiones y permisos de galería.");
     const capacity = vaultPool.reduce((sum, item) => sum + item.availability.remaining.static + item.availability.remaining.animated, 0);
-    const remainingTarget = EMOJI_LIBRARY_TARGET_ITEMS - Object.keys(library.items).length;
     const hashes = new Set(Object.values(library.items).map(item => item.contentHash).filter(Boolean));
     const sourceIds = new Set(Object.values(library.items).map(item => String(item.sourceId || "")).filter(Boolean));
     const usedNames = new Set(Object.keys(library.items));
-    const maxCreates = Math.min(remainingTarget, capacity);
     for (const candidate of catalog) {
-      if (summary.created >= maxCreates) break;
+      if (Object.keys(library.items).length >= EMOJI_LIBRARY_TARGET_ITEMS) break;
       if (sourceIds.has(candidate.sourceId)) { summary.skipped++; continue; }
       let asset;
       try { asset = await fetchEmojiSource(candidate.image); }
       catch (error) { summary.failed.push(candidate.title + ": " + (error?.message || "imagen no válida")); continue; }
       const contentHash = createHash("sha256").update(asset.bytes).digest("hex");
       if (hashes.has(contentHash)) { summary.duplicateImages++; continue; }
-      const vault = chooseCatalogVault(vaultPool, asset.animated);
-      if (!vault) { summary.skipped++; continue; }
       let name = normalizeEmojiCatalogName(candidate.title, candidate.sourceId, usedNames);
-      let orphan = vault.guild.emojis.cache.find(emoji => emoji.name.toLowerCase() === name.toLowerCase()) || null;
-      if (orphan) {
+      let orphan = null;
+      let vault = null;
+      for (const candidateVault of vaultPool) {
+        const existing = candidateVault.guild.emojis.cache.find(emoji => emoji.name.toLowerCase() === name.toLowerCase()) || null;
+        if (!existing) continue;
         try {
-          const orphanAsset = await fetchEmojiSource(imageUrlForEmoji(orphan.id, Boolean(orphan.animated)));
+          const orphanAsset = await fetchEmojiSource(imageUrlForEmoji(existing.id, Boolean(existing.animated)));
           const orphanHash = createHash("sha256").update(orphanAsset.bytes).digest("hex");
-          if (orphanHash !== contentHash) orphan = null;
-        } catch { orphan = null; }
+          if (orphanHash === contentHash) {
+            orphan = existing;
+            vault = candidateVault;
+            break;
+          }
+        } catch {}
       }
-      if (!orphan && vault.guild.emojis.cache.some(emoji => emoji.name.toLowerCase() === name.toLowerCase())) {
-        usedNames.delete(name);
-        name = normalizeEmojiCatalogName(candidate.title + "_" + candidate.sourceId.slice(-5), candidate.sourceId, usedNames);
+      if (!orphan) {
+        vault = chooseCatalogVault(vaultPool, asset.animated);
+        if (!vault) { summary.skipped++; usedNames.delete(name); continue; }
+        if (vault.guild.emojis.cache.some(emoji => emoji.name.toLowerCase() === name.toLowerCase())) {
+          usedNames.delete(name);
+          name = normalizeEmojiCatalogName(candidate.title + "_" + candidate.sourceId.slice(-5), candidate.sourceId, usedNames);
+        }
       }
       try {
         await createLibraryResource(client, {
@@ -923,9 +937,12 @@ async function runEmojiCatalogSeed(client) {
         });
         hashes.add(contentHash); sourceIds.add(candidate.sourceId);
         const type = asset.animated ? "animated" : "static";
-        vault.availability.remaining[type]--; vault.availability.counts[type]++;
         if (orphan) summary.recovered++;
-        else { summary.created++; summary[type]++; }
+        else {
+          vault.availability.remaining[type]--;
+          vault.availability.counts[type]++;
+          summary.created++; summary[type]++;
+        }
         state.lastSourceId = candidate.sourceId;
         state.lastSourceTitle = candidate.title;
         state.total = Object.keys(library.items).length;
@@ -1089,9 +1106,10 @@ export async function handleEmojiLibraryPrefix(message, commandName, args = []) 
     if (command === "emojis") {
       const typeValues = new Set(["all", "animated", "static"]);
       const first = String(values[0] || "").toLowerCase();
-      const category = typeValues.has(first) ? null : first || null;
+      const isPage = /^\d+$/.test(first);
+      const category = typeValues.has(first) || isPage ? null : first || null;
       if (category && !CATEGORY_NAMES[category]) throw new Error("Categoría no válida. Usa una categoría de la biblioteca, como furry, babyfur, pokemon, pokemon_cute, verification, not_verified, security, moderation o honeypot.");
-      const pageIndex = category ? 1 : 1;
+      const pageIndex = category || typeValues.has(first) ? 1 : 0;
       const page = Math.max(1, Number.parseInt(values[pageIndex] || "1", 10) || 1);
       const animationType = values.find(value => typeValues.has(String(value).toLowerCase()))?.toLowerCase() || "all";
       await message.reply({ embeds: [await buildPublicEmojiList(message.client, category, page, animationType)], allowedMentions: { parse: [] } });
@@ -1150,10 +1168,12 @@ export async function handleEmojiLibraryPrefix(message, commandName, args = []) 
       return true;
     }
     if (sub === "list") {
-      const category = String(values.shift() || "").toLowerCase() || null;
-      const animationType = String(values.shift() || "all").toLowerCase();
+      const first = String(values.shift() || "").toLowerCase();
+      const typeValues = new Set(["all", "animated", "static"]);
+      const category = typeValues.has(first) ? null : first || null;
+      const animationType = typeValues.has(first) ? first : String(values.shift() || "all").toLowerCase();
       if (category && !CATEGORY_NAMES[category]) throw new Error("Categoría no válida.");
-      if (!["all", "animated", "static"].includes(animationType)) throw new Error("El filtro debe ser all, animated o static.");
+      if (!typeValues.has(animationType)) throw new Error("El filtro debe ser all, animated o static.");
       await message.reply({ embeds: [listEmbed(category, animationType)] });
       return true;
     }
