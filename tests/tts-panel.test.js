@@ -123,7 +123,7 @@ test("TTS creates one in-memory MP3 buffer using the selected voice settings", a
   const source = "Texto de prueba para el archivo descargable.";
   let synthesizedText = "";
   let usedPrefs = null;
-  const expected = Buffer.from("fake-mp3-audio");
+  const expected = Buffer.alloc(120, 0x41);
   const result = await buildTtsAudioBuffer(source, { language: "es-CO", voice: "female" }, async (text, prefs) => {
     synthesizedText = text;
     usedPrefs = prefs;
