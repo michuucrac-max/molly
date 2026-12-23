@@ -3815,6 +3815,16 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
         return [...categorySelect,...captchaTopRows,...(securitySubtargetRow ? [securitySubtargetRow] : []),styleRow,settingFields];
       }
       if (target === "captcha_messages") {
+        const current=getWebVerificationSettings(guildId,selectedCaptchaVerifierId);
+        config.verificationPanelSelection ||= {};
+        const selectionKey=String(guildId)+":"+selectedCaptchaVerifierId;
+        const selectedPanelId=String(config.verificationPanelSelection[selectionKey]||"main");
+        const selectedPanel=current.panels.find(panel=>panel.id===selectedPanelId)||current.panels[0];
+        const panelSelect=new ActionRowBuilder().addComponents(
+          new StringSelectMenuBuilder().setCustomId("molly_dash_captcha_panel:"+selectedCaptchaVerifierId)
+            .setPlaceholder("Selecciona el embed CAPTCHA que quieres editar")
+            .addOptions(current.panels.slice(0,25).map(panel=>({label:String(panel.name||"Panel").slice(0,100),value:panel.id,description:panel.id==="main"?"Panel principal · no se puede eliminar":"Embed adicional de este verificador",default:panel.id===selectedPanel.id})))
+        );
         const messages = new ActionRowBuilder().addComponents(
           new StringSelectMenuBuilder().setCustomId("molly_dash_captcha_message_field:"+selectedCaptchaVerifierId).setPlaceholder("Editar un campo del embed o una respuesta")
             .addOptions([
@@ -3828,10 +3838,12 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
               {label:"Error al asignar roles",value:"verificationSystemErrorMessage"}
             ])
         );
-        const publishRow = new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId("molly_dash_publish_verification:"+selectedCaptchaVerifierId).setLabel("Crear / actualizar panel").setStyle(ButtonStyle.Primary)
+        const actions=new ActionRowBuilder().addComponents(
+          new ButtonBuilder().setCustomId("molly_dash_captcha_panel_create:"+selectedCaptchaVerifierId).setLabel("Añadir embed").setStyle(ButtonStyle.Success),
+          new ButtonBuilder().setCustomId("molly_dash_captcha_panel_delete:"+selectedCaptchaVerifierId+":"+selectedPanel.id).setLabel("Eliminar seleccionado").setStyle(ButtonStyle.Danger).setDisabled(selectedPanel.id==="main"),
+          new ButtonBuilder().setCustomId("molly_dash_publish_verification:"+selectedCaptchaVerifierId+":"+selectedPanel.id).setLabel("Publicar / actualizar").setStyle(ButtonStyle.Primary)
         );
-        return [...categorySelect,...captchaTopRows,...(securitySubtargetRow ? [securitySubtargetRow] : []),messages];
+        return [...categorySelect,...captchaTopRows,panelSelect,messages,actions];
       }
       if (target === "verification_temp_role" || target === "verification_final_role" || target === "verification_remove_role") {
         const roleTarget = target === "verification_temp_role" ? "verification_temp" : target === "verification_final_role" ? "verification_final" : "verification_remove";
