@@ -92,25 +92,42 @@ async function fetchStickerFile(rawUrl) {
  const response=await fetch(rawUrl,{redirect:"error",signal:AbortSignal.timeout(10000),headers:{"user-agent":"Bixie-Sticker-Importer/1.0"}});
  if(!response.ok)throw new Error("No pude descargar el sticker desde ese enlace (HTTP "+response.status+").");
  const type=String(response.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
- if(!["image/png","image/apng"].includes(type))throw new Error("El enlace debe devolver un archivo PNG o APNG. Pega el enlace directo al archivo, no la página donde se muestra.");
+ if(!["image/png","image/apng","application/octet-stream"].includes(type))throw new Error("El enlace debe devolver un archivo PNG o APNG. Pega el enlace directo al archivo, no la página donde se muestra.");
  const declared=Number(response.headers.get("content-length")||0);
  if(declared>512*1024)throw new Error("El archivo supera los 512 KB permitidos para un sticker.");
- const bytes=Buffer.from(await response.arrayBuffer());
- if(!bytes.length||bytes.length>512*1024)throw new Error("El archivo está vacío o supera los 512 KB permitidos.");
- return {bytes,fileName:type==="image/apng"?"bixie-sticker.apng":"bixie-sticker.png"};
+ if(!response.body)throw new Error("No pude leer el archivo del enlace.");
+ const reader=response.body.getReader(),chunks=[];let total=0;
+ try {
+  while(true){
+   const {done,value}=await reader.read();
+   if(done)break;
+   total+=value.byteLength;
+   if(total>512*1024){await reader.cancel().catch(()=>{});throw new Error("El archivo supera los 512 KB permitidos para un sticker.");}
+   chunks.push(Buffer.from(value));
+  }
+ } finally { reader.releaseLock?.(); }
+ const bytes=Buffer.concat(chunks,total);
+ const signature=Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]);
+ if(bytes.length<24||!bytes.subarray(0,8).equals(signature))throw new Error("El contenido del enlace no es un PNG/APNG válido.");
+ const isAnimated=bytes.includes(Buffer.from("acTL"));
+ return {bytes,fileName:isAnimated?"bixie-sticker.apng":"bixie-sticker.png"};
 }
 async function runStickerCommand({guild,channel,user,value,name,reply,ephemeral=true}) {
  if(!guild||!channel?.isTextBased?.())throw new Error("Usa este comando dentro de un canal de texto de un servidor.");
+ const respond=payload=>{
+  const {ephemeral:ignored,...messagePayload}=payload||{};
+  return reply(ephemeral?{...messagePayload,ephemeral:true}:messagePayload);
+ };
  const raw=String(value||"").trim();
- if(!raw){await reply({embeds:[STICKER_HELP_EMBED()],ephemeral});return true;}
+ if(!raw){await respond({embeds:[STICKER_HELP_EMBED()]});return true;}
  if(/^https:\/\//i.test(raw)){
   const actor=await guild.members.fetch(user.id).catch(()=>null);
   const bot=guild.members.me||await guild.members.fetchMe().catch(()=>null);
   if(!actor?.permissions.has(PermissionFlagsBits.ManageGuildExpressions)){
-   await reply({content:"Necesitas el permiso **Gestionar expresiones** para añadir stickers al servidor.",ephemeral});return true;
+   await respond({content:"Necesitas el permiso **Gestionar expresiones** para añadir stickers al servidor."});return true;
   }
   if(!bot?.permissions.has(PermissionFlagsBits.ManageGuildExpressions)){
-   await reply({content:"Bixie necesita el permiso **Gestionar expresiones** para añadir stickers al servidor.",ephemeral});return true;
+   await respond({content:"Bixie necesita el permiso **Gestionar expresiones** para añadir stickers al servidor."});return true;
   }
   const {bytes,fileName}=await fetchStickerFile(raw);
   let suggested="sticker";
@@ -124,7 +141,7 @@ async function runStickerCommand({guild,channel,user,value,name,reply,ephemeral=
    reason:"Importación de sticker solicitada por "+user.username
   });
   await channel.send({stickers:[created]});
-  await reply({content:"Sticker **"+created.name+"** añadido al servidor y publicado en <#"+channel.id+">. También puedes encontrarlo en el selector de stickers de Discord.",ephemeral});
+  await respond({content:"Sticker **"+created.name+"** añadido al servidor y publicado en <#"+channel.id+">. También puedes encontrarlo en el selector de stickers de Discord."});
   return true;
  }
  const stickers=await guild.stickers.fetch().catch(()=>null);
@@ -138,7 +155,7 @@ async function runStickerCommand({guild,channel,user,value,name,reply,ephemeral=
    :"No encontré ese sticker en este servidor. Usa un enlace HTTPS directo a PNG/APNG para añadirlo, o ejecuta /sticker sin parámetros para ver las instrucciones.");
  }
  await channel.send({stickers:[sticker]});
- await reply({content:"Sticker **"+sticker.name+"** publicado en <#"+channel.id+">.",ephemeral});
+ await respond({content:"Sticker **"+sticker.name+"** publicado en <#"+channel.id+">."});
  return true;
 }
 
@@ -264,7 +281,15 @@ export async function handleServerToolsPrefix(message, commandName, args = []) {
   try{
    return await runStickerCommand({
     guild:message.guild,channel:message.channel,user:message.author,
-    value:String(args?.[0]||"").trim(),name:String(args?.[1]||"").replace(/^--name=/i,""),
+    value:(()=>{
+     const input=Array.isArray(args)?args.join(" "):String(args||"");
+     const match=input.match(/\s+--name=(.+)$/i);
+     return match?input.slice(0,match.index).trim():input.trim();
+    })(),
+    name:(()=>{
+     const input=Array.isArray(args)?args.join(" "):String(args||"");
+     return input.match(/\s+--name=(.+)$/i)?.[1]?.trim()||"";
+    })(),
     ephemeral:false,reply:payload=>message.reply(payload)
    });
   }catch(error){
@@ -310,7 +335,7 @@ export async function handleServerToolsSlash(i){
   const section=i.options.getSubcommand(false);
   if(section==="counters"||section==="counting")return openServerToolsDashboardPanel(i,section);
  }
- if(!i.isChatInputCommand()||!["counter","counting","server-info","serverstatus","channel-template","role-template"].includes(i.commandName))return false;if(!i.guild){await i.reply({content:"Usá este comando dentro de un servidor.",ephemeral:true});return true;}const c=cfg(i.guild.id),n=i.commandName;if(!["server-info","serverstatus","channel-template","role-template"].includes(n)&&!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)&&!i.memberPermissions?.has(PermissionFlagsBits.Administrator)){await i.reply({content:"Necesitás Administrar servidor.",ephemeral:true});return true;}
+ if(!i.isChatInputCommand()||!["counter","counting","server-info","serverstatus","channel-template","role-template","sticker"].includes(i.commandName))return false;if(!i.guild){await i.reply({content:"Usá este comando dentro de un servidor.",ephemeral:true});return true;}const c=cfg(i.guild.id),n=i.commandName;if(!["server-info","serverstatus","channel-template","role-template"].includes(n)&&!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)&&!i.memberPermissions?.has(PermissionFlagsBits.Administrator)){await i.reply({content:"Necesitás Administrar servidor.",ephemeral:true});return true;}
 if(n==="channel-template"){
  const botMember=i.guild.members.me;
  if(!i.memberPermissions?.has(PermissionFlagsBits.ManageChannels)||!botMember?.permissions?.has(PermissionFlagsBits.ManageChannels)){
