@@ -512,7 +512,7 @@ async function ensureBixieGuildRole(guild) {
         }
     }
 
-    if (role.managed || role.id === guild.id || role.position >= botMember.roles.highest.position) {
+    if (role.managed || role.id === guild.id || role.comparePositionTo(botMember.roles.highest) >= 0) {
         console.warn("[BIXIE][GUILD-ROLE] El rol Bixie existe, pero está gestionado o no queda debajo del rol más alto del bot en " + guild.id + ". No cambié la jerarquía del servidor.");
         return false;
     }
