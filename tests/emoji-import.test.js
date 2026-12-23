@@ -88,7 +88,7 @@ test("emoji edit templates accept an ID, final name and optional replacement CDN
 
 test("emoji creation templates accept multiple CDN image entries", () => {
   assert.deepEqual(parseEmojiCreateTemplate(
-    "EMOJI|https://cdn.discordapp.com/emojis/1499063655558287540.png|one_emoji\\nEMOJI|https://cdn.discordapp.com/emojis/1499063655558287541.gif|two_emoji"
+    "EMOJI|https://cdn.discordapp.com/emojis/1499063655558287540.png|one_emoji\nEMOJI|https://cdn.discordapp.com/emojis/1499063655558287541.gif|two_emoji"
   ), [
     { name: "one_emoji", url: "https://cdn.discordapp.com/emojis/1499063655558287540.png", attachmentIndex: null },
     { name: "two_emoji", url: "https://cdn.discordapp.com/emojis/1499063655558287541.gif", attachmentIndex: null }
@@ -96,17 +96,17 @@ test("emoji creation templates accept multiple CDN image entries", () => {
 });
 
 test("emoji creation templates map multiple uploaded images to names in order", () => {
-  assert.deepEqual(parseEmojiCreateTemplate("EMOJI|first_name\\nEMOJI|second_name", 2), [
+  assert.deepEqual(parseEmojiCreateTemplate("EMOJI|first_name\nEMOJI|second_name", 2), [
     { name: "first_name", attachmentIndex: 0 },
     { name: "second_name", attachmentIndex: 1 }
   ]);
-  assert.throws(() => parseEmojiCreateTemplate("EMOJI|first_name\\nEMOJI|second_name", 1), /exactamente una imagen/i);
+  assert.throws(() => parseEmojiCreateTemplate("EMOJI|first_name\nEMOJI|second_name", 1), /exactamente una imagen/i);
 });
 
 test("emoji edit templates allow batches above the former 25-item ceiling", () => {
   const lines = Array.from({ length: 30 }, (_, index) =>
     "EMOJI|" + String(1499063655558287540n + BigInt(index)) + "|emoji_" + index + "|-"
-  ).join("\\n");
+  ).join("\n");
   assert.equal(parseEmojiEditTemplate(lines).length, 30);
   assert.equal(MAX_EMOJI_TEMPLATE_ITEMS, 250);
 });
