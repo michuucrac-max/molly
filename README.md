@@ -1,8 +1,10 @@
 # Bixie
 
-**Versión actual: 0.44.52**
+**Versión actual: 0.44.53**
 
-**Novedades 0.44.52:** `{user}` prioriza el apodo/nombre visible propio del servidor y deja el nombre global como alternativa. Los editores de texto del dashboard ya no caducan por tiempo o inactividad y aceptan tantos mensajes como haga falta hasta finalizar o cancelar.
+**Novedades 0.44.53:** los gestores de emojis, canales y roles ya no caducan ni necesitan responder al mensaje de plantilla; aceptan varios mensajes hasta escribir `finalizar` o `cancelar`. Emojis admite hasta 250 elementos, con enlaces CDN o varias imágenes adjuntas, y muestra el resultado visual. Los catálogos de canales y roles se dividen en varias partes.
+
+**Novedades 0.44.52:** `{user}` prioriza el apodo/nombre visible propio del servidor y deja el nombre global como alternativa. Los editores de texto del dashboard ya no caducan por tiempo o inactividad.
 
 **Novedades 0.44.51:** se había añadido la actualización automática del formato cuando cambia el nombre de la cuenta, manteniendo los apodos personalizados del servidor como base.
 
@@ -79,7 +81,9 @@ No hace falta memorizar un comando diferente para cada ajuste. Las funciones de 
 - `/experience`: abre Experiencia y niveles. `/rankup enable`, `/rankup disable` y `/rankup status` controlan la obtención de XP.
 - `/tickets`: abre la categoría de tickets y soporte.
 - `/server`: abre la configuración de Bixie Servers, bumps y perfil de Bixie.
-- `/tools`: abre las herramientas del servidor: embeds, contadores, juego de conteo, autorreacciones, prefijo y utilidades. Para emojis usa `/emoji` o `b;emoji`: elige Agregar emojis o Editar emojis existentes. El catálogo de edición entrega nombres, IDs y enlaces CDN; una línea `EMOJI|ID|NOMBRE_FINAL|URL_NUEVA` renombra con `-` o reemplaza la imagen con una URL nueva.
+- `/tools`: abre las herramientas del servidor: embeds, contadores, juego de conteo, autorreacciones, prefijo y utilidades. Para emojis usa `/emoji` o `b;emoji`: elige Agregar o Editar. Crea o edita hasta 250 emojis por lote con enlaces CDN o adjuntando varias imágenes; usa `EMOJI|URL|nombre` o `EMOJI|nombre` (archivos en el mismo orden). El editor usa `EMOJI|ID|NOMBRE_FINAL|URL_NUEVA`; escribe `-` para conservar la imagen. Envía los datos en uno o varios mensajes normales, sin responder al prompt, y escribe `finalizar` o `cancelar`. El resultado muestra los emojis creados o editados.
+- `/channel-template`: prepara una edición por lotes de los nombres de los canales de una categoría. La lista puede venir dividida en varios mensajes; envía los bloques normales y termina con `finalizar` o `cancelar`, sin responder a la plantilla y sin caducidad.
+- `/role-template`: prepara una edición por lotes de los nombres de los roles administrables. También admite varios mensajes normales, sin responder al prompt y sin caducidad; escribe `finalizar` para aplicar.
 - `/economy`: abre los ajustes del mercado y la economía del servidor.
 - `/mod`: conserva las acciones de moderación y consulta de expedientes; sus opciones requieren los permisos adecuados.
 - `/report`: permite enviar un reporte privado al equipo.
