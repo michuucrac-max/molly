@@ -296,24 +296,33 @@
     });
   }
   const emojiPattern=/(?:\p{Extended_Pictographic}(?:\uFE0F|\uFE0E)?|[↗↻↩✓✔✕×✦♡])/gu;
+  const emojiDetection=/(?:\p{Extended_Pictographic}|[↗↻↩✓✔✕×✦♡])/u;
+  const emojiSegmenter=typeof Intl!=="undefined"&&typeof Intl.Segmenter==="function"
+    ?new Intl.Segmenter("es",{granularity:"grapheme"})
+    :null;
   function iconForEmoji(token){
-    const key=String(token||"").replace(/[\uFE0F\uFE0E]/g,"");
+    const key=String(token||"").replace(/[\uFE0F\uFE0E\u200D\p{Emoji_Modifier}]/gu,"");
     return emojiIcons.get(key)||"sparkle";
   }
   function convertEmojiTextNode(node){
-    const source=node.nodeValue||"";
-    emojiPattern.lastIndex=0;
-    if(!emojiPattern.test(source))return;
-    emojiPattern.lastIndex=0;
-    const fragment=document.createDocumentFragment();
-    let last=0,match,changed=false;
-    while((match=emojiPattern.exec(source))){
-      const index=match.index,token=match[0];
-      if(index>last)fragment.append(document.createTextNode(source.slice(last,index)));
-      fragment.append(createIcon(iconForEmoji(token)));
-      last=index+token.length;changed=true;
+    const source=node.nodeValue||"",matches=[];
+    if(emojiSegmenter){
+      for(const part of emojiSegmenter.segment(source)){
+        if(emojiDetection.test(part.segment))matches.push({index:part.index,token:part.segment});
+      }
+    }else{
+      emojiPattern.lastIndex=0;
+      let match;
+      while((match=emojiPattern.exec(source)))matches.push({index:match.index,token:match[0]});
     }
-    if(!changed)return;
+    if(!matches.length)return;
+    const fragment=document.createDocumentFragment();
+    let last=0;
+    for(const match of matches){
+      if(match.index>last)fragment.append(document.createTextNode(source.slice(last,match.index)));
+      fragment.append(createIcon(iconForEmoji(match.token)));
+      last=match.index+match.token.length;
+    }
     if(last<source.length)fragment.append(document.createTextNode(source.slice(last)));
     node.parentNode?.replaceChild(fragment,node);
   }
