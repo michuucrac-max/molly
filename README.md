@@ -1,8 +1,8 @@
 # Bixie
 
-**Versión actual: 0.44.38**
+**Versión actual: 0.44.48**
 
-**Novedades 0.44.38:** los comandos de texto incorporan `b;`, `b!`, `bix` y `bixie`; `m;` y `molly` dejan de funcionar como invocaciones. Se migra el prefijo anterior guardado de cada servidor a `b;`.
+**Novedades 0.44.48:** `/emoji` y `b;emoji` abren un gestor con dos rutas: agregar emojis o editar los existentes. La edición consulta el catálogo de nombre, ID y URL CDN, permite renombrar o sustituir imágenes y conserva el original cuando falla un reemplazo. El formato de apodo por rol sincroniza miembros existentes, altas y cambios de roles; incluye administradores cuando la jerarquía de Discord permite modificar su apodo.\n\n**Novedades 0.44.38:** los comandos de texto incorporan `b;`, `b!`, `bix` y `bixie`; `m;` y `molly` dejan de funcionar como invocaciones. Se migra el prefijo anterior guardado de cada servidor a `b;`.
 
 **Novedades 0.44.34:** los accesos de administración vuelven a usar nombres de categoría (`/community`, `/security`, `/experience`, `/roles panel`, `/tickets`, `/server`, `/tools` y `/economy`). Se retiran los accesos duplicados y se impide que los módulos antiguos vuelvan a publicarlos. La lista de Discord se sincroniza y verifica por registro global y por servidor.
 
@@ -67,11 +67,11 @@ No hace falta memorizar un comando diferente para cada ajuste. Las funciones de 
 - `/dashboard`: abre el panel principal del servidor.
 - `/community panel`: abre Comunidad para bienvenida, despedida, boosts, cumpleaños, invitaciones, formularios y sorteos.
 - `/security`: abre Seguridad, con CAPTCHA, Honeypot, AutoMod y moderación.
-- `/roles panel`: abre Roles. `/roles add` y `/roles remove` siguen siendo acciones directas de asignación.
+- `/roles panel`: abre Roles. `/roles add` y `/roles remove` siguen siendo acciones directas de asignación. El formato de apodo por rol se aplica también a miembros que ya tienen el rol y se actualiza al cambiar sus roles; los administradores se incluyen si Bixie está por encima de su rol más alto. Discord sigue bloqueando el cambio para miembros iguales o superiores al rol de Bixie.
 - `/experience`: abre Experiencia y niveles. `/rankup enable`, `/rankup disable` y `/rankup status` controlan la obtención de XP.
 - `/tickets`: abre la categoría de tickets y soporte.
 - `/server`: abre la configuración de Bixie Servers, bumps y perfil de Bixie.
-- `/tools`: abre las herramientas del servidor: embeds, contadores, juego de conteo, autorreacciones, prefijo y utilidades.
+- `/tools`: abre las herramientas del servidor: embeds, contadores, juego de conteo, autorreacciones, prefijo y utilidades. Para emojis usa `/emoji` o `b;emoji`: elige Agregar emojis o Editar emojis existentes. El catálogo de edición entrega nombres, IDs y enlaces CDN; una línea `EMOJI|ID|NOMBRE_FINAL|URL_NUEVA` renombra con `-` o reemplaza la imagen con una URL nueva.
 - `/economy`: abre los ajustes del mercado y la economía del servidor.
 - `/mod`: conserva las acciones de moderación y consulta de expedientes; sus opciones requieren los permisos adecuados.
 - `/report`: permite enviar un reporte privado al equipo.
