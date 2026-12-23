@@ -92,7 +92,7 @@ import { startEngagementTracking, handleEngagementInteraction, handleEngagementM
 import { handleModerationSlash, handleModerationComponent, openModerationPanel, initializeModerationStorage } from "./moderationFeatures.js";
 import { handleInteractionFeatureButton, handleInteractionLibraryMessage, handleInteractionCatalogText, handleInteractionPrefix, handleInteractionFeatures, interactionSlashCommands, initializeInteractionLibrary, backfillInteractionLibrary } from "./interactionFeatures.js";
 import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationBanChange, handleAutoModerationMemberRemove, handleAutoModerationMemberUpdate } from "./automodFeatures.js";
-import { handleServerToolsSlash, handleServerToolsPrefix, handleServerToolsMessage, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, initializeServerToolsStorage, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
+import { handleServerToolsSlash, handleServerToolsPrefix, handleServerToolsMessage, hasActiveServerToolsTemplateSession, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, initializeServerToolsStorage, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
 import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove, initializeMultiServerStorage } from "./multiServerFeatures.js";
 import { handleBotProfileSlash, handleBotProfileInteraction } from "./botProfileFeatures.js";
@@ -642,6 +642,16 @@ client.on(
             });
             try { if (await handleInteractionLibraryMessage(message)) return; }
             catch (error) { console.error("[BIXIE][GIF] Error registrando GIF de la biblioteca:", error); await message.reply("No pude guardar esos GIF. Revisa los registros de Bixie e inténtalo de nuevo.").catch(() => {}); return; }
+        }
+
+        // Active bulk-edit sessions take priority over AutoMod and other message
+        // routers so template lines, CDN links and the finalizer reach their owner.
+        if (message.guild && hasActiveServerToolsTemplateSession(message)) {
+            try { if (await handleServerToolsMessage(message)) return; }
+            catch (error) {
+                console.error("[BIXIE][TOOLS] Error procesando una plantilla activa:", error);
+                return;
+            }
         }
 
         if (message.guild) {
