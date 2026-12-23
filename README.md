@@ -2,12 +2,12 @@
 
 Bixie está creciendo mucho y cada vez llega a más comunidades. Seguimos ampliando sus herramientas y esperamos llegar a más usuarios y servidores.
 
-**Novedades 0.44.66:** los emojis propios de la aplicación se publican en mensajes agrupados por categoría y se consultan con `/emojis`. Las galerías usan las mismas plantillas del creador de embeds; se incorpora Eventos y los banners de ayuda y tienda admiten emojis oficiales. Se retira la vegetación marina y se corrige la dirección de los peces, conservando los eventos oceánicos aleatorios.
+**Novedades 0.44.66:** la biblioteca de emojis utiliza imágenes alojadas en Internet mediante URLs HTTPS. `/emojis` permite consultar por categoría y página, y `/emoji-library add` guarda nuevos enlaces externos. Los embeds usan el mismo motor de plantillas que el creador de usuarios y muestran la imagen remota como miniatura. Se mantiene Eventos; la escena oceánica conserva sus eventos aleatorios, sin vegetación, y los peces miran hacia su dirección de nado.
 
 **Novedades 0.44.64:** al añadir Bixie a un servidor nuevo, se sincronizan sus comandos administrativos en ese servidor sin volver a modificar el catálogo global. El dashboard y los paneles reconocen correctamente el permiso Administrador de Discord además de Gestionar servidor y la propiedad del servidor. Bixie comprueba automáticamente su rol identificador en los servidores existentes al iniciar y al incorporarse a uno nuevo; lo crea sin permisos propios y se lo asigna cuando el bot tiene Gestionar roles y la jerarquía lo permite. Los enlaces de instalación solicitan Gestionar servidor y Gestionar roles para habilitar estas funciones.
 
 
-**Emojis oficiales:** los emojis pertenecen a la aplicación Bixie y pueden consultarse desde todos los servidores. Usa `/emojis` o `b;emojis [categoría] [página]`; el propietario administra recursos con `/emoji-library` o importa varios PNG a la vez con `b;emoji-library import`. En títulos, descripciones, campos y pies compatibles se escribe `{emoji:nombre}`. Para añadir un emoji real, adjunta un PNG/APNG o GIF válido con `/emoji-library add`; el bot lo registra como emoji de aplicación, sticker y recurso de categoría.
+**Biblioteca de emojis por URL:** los recursos son imágenes públicas externas, no emojis o stickers que Bixie suba a Discord. Consulta el catálogo con `/emojis` o `b;emojis [categoría] [página]`. El propietario puede registrar un enlace HTTPS directo con `/emoji-library add` o `b;emoji-library add nombre categoría URL símbolo`. En textos compatibles, `{emoji:nombre}` se sustituye por su símbolo Unicode; los embeds muestran la imagen remota como miniatura.
 
 **Versión actual: 0.44.66**
 
