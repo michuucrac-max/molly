@@ -203,32 +203,16 @@ input:focus,textarea:focus,select:focus{
   background:linear-gradient(120deg,rgba(72,185,178,.17),rgba(132,108,221,.22))!important;
   border-color:var(--molly-block-border)!important;
 }
-.molly-icon-action{
-  display:inline-grid!important;
-  place-items:center!important;
-  width:44px!important;
-  min-width:44px!important;
-  height:44px!important;
-  min-height:44px!important;
-  padding:0!important;
-  overflow:hidden!important;
-  color:transparent!important;
-  font-size:0!important;
-  line-height:1!important;
-  text-align:center!important;
-  vertical-align:middle;
+.bixie-action-button{
+  display:inline-flex!important;align-items:center!important;justify-content:center;gap:.58em!important;
+  min-width:0;max-width:100%;white-space:normal;text-align:center;vertical-align:middle;
 }
-.molly-icon-action::before{
-  content:attr(data-molly-icon);
-  display:block;
-  color:#eafaf9;
-  font-size:1.2rem;
-  line-height:1;
-}
-.molly-icon-action:focus-visible{
-  outline:2px solid #75dfd2!important;
-  outline-offset:3px!important;
-}
+.bixie-action-label{display:inline;min-width:0;font-size:inherit!important;line-height:inherit!important;color:inherit!important}
+.bixie-theme-icon{display:inline-block;width:1.08em;height:1.08em;flex:0 0 auto;vertical-align:-.16em;color:currentColor;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bixie-action-icon{width:1.12em;height:1.12em;vertical-align:middle;color:currentColor;flex:0 0 auto}
+.feature-icon .bixie-theme-icon{width:1.55em;height:1.55em;vertical-align:middle}
+button.bixie-action-button,.btn.bixie-action-button{font-size:inherit!important;line-height:1.35}
+.bixie-action-button:focus-visible{outline:2px solid #75dfd5!important;outline-offset:3px!important}
 @media(prefers-reduced-motion:reduce){
   body::after{filter:none}
   button,.btn,.button{transition:none!important}
@@ -769,10 +753,10 @@ body::before{
   filter:saturate(.78) brightness(.78)!important;
 }
 #molly-season-particles{
-  position:absolute!important;
-  inset:0 auto auto 0!important;
-  width:100%!important;
-  height:var(--bixie-document-height,100%)!important;
+  position:fixed!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100vh!important;
   min-height:100vh!important;
   overflow:hidden!important;
   contain:layout paint!important;
@@ -817,3 +801,37 @@ body .about-art{
   backdrop-filter:none!important;
   -webkit-backdrop-filter:none!important;
 }
+
+/* Los peces siempre apuntan hacia la dirección en la que nadan. */
+.molly-underwater-creature[data-direction="left"] svg{transform:scaleX(-1);transform-origin:center}
+.molly-underwater-creature[data-direction="right"] svg{transform:scaleX(1);transform-origin:center}
+.molly-underwater-surface-fish{animation-name:bixie-fish-current!important}
+
+/* Eventos oceánicos esporádicos: fauna grande y bancos que cruzan el fondo. */
+.molly-ocean-event{
+  position:absolute!important;top:var(--event-y,48%)!important;left:0;
+  width:clamp(180px,25vw,420px);height:auto;color:rgba(139,245,232,.25);
+  opacity:0;pointer-events:none;
+  filter:drop-shadow(0 0 12px currentColor) drop-shadow(0 0 28px rgba(99,225,229,.18));
+  animation:bixie-ocean-event-drift var(--event-duration,42s) linear both;
+  will-change:transform,opacity;
+}
+.molly-ocean-event svg{display:block;width:100%;height:auto;transform:scaleX(var(--event-face,1));fill:currentColor;stroke:none}
+.molly-ocean-event-whale{width:clamp(250px,34vw,540px);color:rgba(129,210,220,.17)}
+.molly-ocean-event-school{width:clamp(180px,24vw,330px);color:rgba(146,231,225,.34)}
+.molly-ocean-event-deep-ray{width:clamp(150px,20vw,280px);color:rgba(172,181,255,.25)}
+@keyframes bixie-ocean-event-drift{
+  0%{transform:translate3d(0,0,0) scale(.82);opacity:0}
+  9%{opacity:.82}
+  22%{transform:translate3d(calc(var(--event-travel)*.32),-1vh,0) scale(1)}
+  50%{transform:translate3d(calc(var(--event-travel)*.68),1vh,0) scale(1.02)}
+  91%{opacity:.7}
+  100%{transform:translate3d(var(--event-travel),-1vh,0) scale(.9);opacity:0}
+}
+@media(max-width:760px){
+  .molly-ocean-event-whale{width:clamp(210px,70vw,340px)}
+  .molly-ocean-event-school{width:clamp(160px,48vw,230px)}
+  .molly-ocean-event-deep-ray{width:clamp(135px,40vw,210px)}
+}
+@media(prefers-reduced-motion:reduce){.molly-ocean-event{display:none!important;animation:none!important}}
+
