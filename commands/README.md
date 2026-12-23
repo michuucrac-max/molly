@@ -14,10 +14,7 @@ Esta carpeta contiene la organización editable de los comandos. Cada sección t
 1. Abre únicamente el JSON de la sección que necesitas.
 2. Para que un comando abra un panel agrupado, añádelo a `commands.dashboardRoutes`.
 3. Para conservarlo como comando individual, añádelo a `commands.standalone`.
-4. Los módulos personales se documentan en `commands.personalModules`. La sección Herramientas incluye `/emojis` (catálogo público paginado) y `/emoji-library` (administración de la biblioteca compartida). Para importar varios iconos PNG/APNG/GIF en un lote, el propietario puede adjuntarlos a `b;emoji-library import`.
-5. Los comandos independientes de una misma sección también pueden abrir un panel específico. Por ejemplo, `/setwelcome`, `/setbye` y `/setboost` están registrados en `sections/community.json` y abren sus ajustes de Comunidad.
-6. Mantén los nombres en minúsculas y no repitas el mismo comando dentro de una misma lista.
-7. Reinicia Bixie para que vuelva a cargar el catálogo y sincronice los comandos Slash de Discord.
+4. Los módulos personales se documentan en `commands.personalModules`. La sección Herramientas incluye `/emojis` (catálogo público paginado) y `/emoji-library` (administración de una biblioteca de imágenes externas por URL). Cada recurso guarda una URL HTTPS directa y un símbolo Unicode; no se adjuntan imágenes ni se crean emojis o stickers dentro de Discord.
 
 Los JSON organizan el catálogo y el enrutamiento; no contienen código ejecutable. La lógica de cada función permanece en los controladores JavaScript indicados en `controllers`. Por ejemplo, las reglas de economía se implementan en `economyFeatures.js`, mientras que su sección y sus comandos directos están descritos en `sections/economy.json`. Así un cambio de organización no obliga a editar los módulos de otras funciones.
 

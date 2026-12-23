@@ -27,3 +27,7 @@ La selección de GIF se realiza por categoría y evita reutilizar las dos animac
 
 ## Escena oceánica y eventos
 La escena se genera desde `public/seasonal.js` y `public/seasonal.css`. El fondo no genera plantas marinas; conserva peces, fauna y eventos aleatorios de ballenas, bancos, mantarrayas, delfines y tortugas. La orientación SVG se valida contra el sentido real del desplazamiento. Ejecuta `npm run check:features` antes de publicar.
+
+
+## Emojis remotos por URL
+La biblioteca de emojis usa imágenes externas servidas por CDN. Los recursos deben tener una URL HTTPS directa a PNG, JPG, GIF o WebP. Los scripts/páginas muestran las imágenes como recursos remotos; dentro del texto de Discord se utiliza el símbolo Unicode equivalente. Los embeds se construyen mediante `buildEmbedFromTemplate` y muestran la URL como miniatura para mantener el mismo sistema de plantillas que el constructor de los usuarios.
