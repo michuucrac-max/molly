@@ -258,7 +258,7 @@ if(n==="role-template"){
   );
   if(!roles.length)throw new Error("No hay roles editables por debajo de tu rol más alto y del rol de Bixie.");
   const body=roles.map((role,index)=>"ROLE|"+(index+1)+"|"+role.name).join("\n");
-  if(body.length>1750)throw new Error("La plantilla supera el límite de un mensaje de Discord. Este servidor tiene demasiados roles editables para mostrarlos en una sola plantilla.");
+  if(body.length>1350)throw new Error("La plantilla supera el límite de un mensaje de Discord. Este servidor tiene demasiados roles editables para mostrarlos en una sola plantilla.");
   const key=roleTemplateKey(i.guild.id,i.channelId,i.user.id);
   const previous=pendingRoleTemplates.get(key);
   if(previous)clearRoleTemplateSession(key,previous,true);
@@ -385,7 +385,8 @@ export async function handleServerToolsMessage(message) {
       }
       const actor=await message.guild.members.fetch(message.author.id).catch(()=>null);
       const bot=await message.guild.members.fetchMe().catch(()=>null);
-      await message.guild.roles.fetch().catch(()=>null);
+      const refreshedRoles=await message.guild.roles.fetch().catch(()=>null);
+      if(!refreshedRoles){await fail("No pude actualizar la lista de roles del servidor. No se aplicó ningún cambio; vuelve a intentarlo.");return true;}
       if(!actor?.permissions?.has(PermissionFlagsBits.ManageRoles)||!bot?.permissions?.has(PermissionFlagsBits.ManageRoles)){
         await fail("Necesitas el permiso Administrar roles y Bixie también debe tenerlo. La plantilla sigue disponible.");
         return true;
