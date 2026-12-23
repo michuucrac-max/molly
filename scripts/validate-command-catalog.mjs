@@ -6,6 +6,7 @@ import {
   CORE_STANDALONE_COMMAND_NAMES,
   PERSONAL_COMMAND_MODULES
 } from "../commands/registry.js";
+import { localizeSlashCommand } from "../spanishCommands.js";
 
 const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
 const communityFeatures = fs.readFileSync("communityFeatures.js", "utf8");
@@ -35,6 +36,22 @@ assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has("set") && !DASHBOARD_ROUTED_COMMAND
 assert.ok(CORE_STANDALONE_COMMAND_NAMES.has("birthday"), "Birthday must remain a standalone command.");
 assert.ok(COMMAND_SECTIONS.find(section => section.id === "community")?.controllers.includes("birthdayFeatures.js"), "Birthday feature controller must be in the community manifest.");
 assert.ok(PERSONAL_COMMAND_MODULES.includes("tts") && PERSONAL_COMMAND_MODULES.includes("interactions"), "Las funciones personales deben seguir registradas.");
+for (const command of CORE_STANDALONE_COMMAND_NAMES) {
+  const localized=localizeSlashCommand({name:command,description:"Descripción provisional"});
+  assert.ok(localized.description && localized.description.length<=100, "El comando /"+command+" debe tener una descripción válida.");
+  assert.ok(!/Consulta esta función del servidor|Abre las opciones para/.test(localized.description), "El comando /"+command+" no debe recurrir a una descripción genérica.");
+}
+const birthdayDescription=localizeSlashCommand({
+  name:"birthday",description:"Descripción provisional",
+  options:[{type:1,name:"set",description:"Subcomando provisional",options:[{type:3,name:"date",description:"Opción provisional"}]}]
+});
+assert.match(birthdayDescription.description,/cumpleaños/i,"/birthday debe explicar su función.");
+assert.match(birthdayDescription.options[0].description,/fecha de cumpleaños/i,"/birthday set debe explicar qué registra.");
+assert.match(birthdayDescription.options[0].options[0].description,/fecha de nacimiento/i,"El campo de fecha de cumpleaños debe explicar su uso.");
+for(const command of ["avatar","channel-template","role-template","emoji"]){
+  const localized=localizeSlashCommand({name:command,description:"Descripción provisional"});
+  assert.ok(localized.description.length>20&&!/Descripción provisional|Consulta esta función/.test(localized.description), "/"+command+" debe tener una descripción específica.");
+}
 for (const section of COMMAND_SECTIONS) {
   assert.ok(section.title && section.description, "Cada sección debe incluir información legible.");
   assert.ok(section.controllers.length > 0, "Cada sección debe tener al menos un controlador.");
