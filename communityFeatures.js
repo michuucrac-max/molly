@@ -4629,7 +4629,57 @@ export async function handleGuildMemberRemove(member) {
   }
   await sendConfiguredLog(member.guild, "📤 Salió " + member.user.tag + " (" + member.id + ").");
 }
+function fitDiscordNickname(value, maxLength = 32) {
+  const normalized = String(value ?? "")
+    .replace(/[\\u0000-\\u001f\\u007f]/g, " ")
+    .replace(/\\s+/g, " ")
+    .trim();
+  if (typeof Intl.Segmenter === "function") {
+    let output = "";
+    const segmenter = new Intl.Segmenter("es", { granularity: "grapheme" });
+    for (const item of segmenter.segment(normalized)) {
+      if ((output + item.segment).length > maxLength) break;
+      output += item.segment;
+    }
+    return output.trim();
+  }
+  let output = "";
+  for (const character of Array.from(normalized)) {
+    if ((output + character).length > maxLength) break;
+    output += character;
+  }
+  return output.trim();
+}
+
+async function applyRoleNicknameFormat(oldMember, newMember) {
+  if (!newMember?.guild || newMember.user?.bot || !oldMember?.roles?.cache || !newMember.roles?.cache) return;
+  const guildId = String(newMember.guild.id);
+  const rules = Array.isArray(config.roleNicknameFormats?.[guildId]) ? config.roleNicknameFormats[guildId] : [];
+  if (!rules.length) return;
+  const addedRoleIds = new Set(
+    [...newMember.roles.cache.keys()].filter(roleId => !oldMember.roles.cache.has(roleId))
+  );
+  if (!addedRoleIds.size) return;
+  const matched = rules
+    .filter(rule => addedRoleIds.has(String(rule.roleId)))
+    .map(rule => ({ rule, role: newMember.guild.roles.cache.get(String(rule.roleId)) }))
+    .filter(item => item.role && !item.role.managed && item.role.id !== newMember.guild.id)
+    .sort((a, b) => b.role.position - a.role.position);
+  if (!matched.length) return;
+  const botMember = newMember.guild.members.me || await newMember.guild.members.fetchMe().catch(() => null);
+  if (!botMember?.permissions.has(PermissionFlagsBits.ManageNicknames) || !newMember.manageable) return;
+  const selected = matched[0];
+  const previousName = String(oldMember.displayName || oldMember.user?.globalName || oldMember.user?.username || "Usuario");
+  const rendered = String(selected.rule.template || "").replace(/\\{user\\}/gi, previousName);
+  const nickname = fitDiscordNickname(rendered, 32);
+  if (!nickname || nickname === newMember.nickname) return;
+  await newMember.setNickname(nickname, "Formato automático del rol " + selected.role.name).catch(error => {
+    console.warn("[BIXIE][ROLE-NICKNAME] No se pudo aplicar el formato de " + selected.role.name + " a " + newMember.id + " en " + guildId + ":", error.message);
+  });
+}
+
 export async function handleGuildMemberUpdate(oldMember, newMember) {
+  await applyRoleNicknameFormat(oldMember, newMember);
 
   const before = oldMember.user?.primaryGuild || oldMember.user?.primary_guild || null;
   const after = newMember.user?.primaryGuild || newMember.user?.primary_guild || null;
@@ -7068,11 +7118,11 @@ export async function handleDashboardInteraction(interaction) {
     }
     if (roleId) {
       const role = await interaction.guild.roles.fetch(roleId).catch(() => null);
-      const actorCanManageRole = actor && (
+      const actorCanManageRole = Boolean(role && actor && (
         interaction.guild.ownerId === actor.id ||
         actor.permissions.has(PermissionFlagsBits.Administrator) ||
         actor.roles.highest.comparePositionTo(role) > 0
-      );
+      ));
       if (!role || role.managed || role.id === interaction.guild.id || !actorCanManageRole) {
         await interaction.reply({ content: "Selecciona un rol normal que esté por debajo de tu jerarquía.", ephemeral: true });
         return true;
@@ -7170,7 +7220,7 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.followUp({content:"La asignación automática por etiqueta quedó desactivada.",ephemeral:true}).catch(()=>{});
       return true;
     }
-    const category = ["welcome","welcome_mode","welcome_dm","goodbye","boost","logs","giveaway","alliances","apply","invites"].includes(target) ? "community" : ["rankup","thoughts","multiplier"].includes(target) ? "xp" : ["tagrole_role","tagrole_disable","activity_roles","interaction_roles","bulk_roles","self_roles"].includes(target) ? "roles" : "security";
+    const category = ["welcome","welcome_mode","welcome_dm","goodbye","boost","logs","giveaway","alliances","apply","invites"].includes(target) ? "community" : ["rankup","thoughts","multiplier"].includes(target) ? "xp" : ["tagrole_role","tagrole_disable","activity_roles","interaction_roles","bulk_roles","self_roles","role_nickname"].includes(target) ? "roles" : "security";
     if(category==="roles"&&!canManageRoleSettings(interaction)){
       await interaction.reply({content:"Necesitas Gestionar roles para abrir esta sección.",ephemeral:true});
       return true;
