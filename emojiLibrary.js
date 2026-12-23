@@ -46,7 +46,11 @@ const EMOJI_GG_CATEGORY_MAP = Object.freeze({
   18: "aesthetic", 19: "flags", 20: "hearts", 21: "pixel", 22: "reactions", 23: "aesthetic"
 });
 const EMOJI_GG_BLOCKED_CONTENT = /(?:nsfw|18\+|porn|porno|hentai|nude|nudes|sex(?:ual)?|fetish|erotic|titty|boob|breast|nipple|penis|vagina|cock|dick|cum|lewd|ecchi|bdsm|abdl|age.?play|loli|shota|diaper(?:s)?|gore|guro|blood(?:y)?|mutilat|weapon|firearm|gun|knife|suicide|self.?harm)/i;
-const EMOJI_GG_VIOLENT_NAMES = /\b(?:weapons?|firearms?|guns?|knives|swords?|blades?|daggers?|spears?|bombs?|grenades?|explosions?|murder|kill|shoot|stab|fight|violence|violent|assault|punch(?:es|ing)?)\b/i;
+const EMOJI_GG_VIOLENT_NAMES = /(?:^|\s)(?:weapons?|firearms?|guns?|knives|swords?|blades?|daggers?|spears?|bombs?|grenades?|explosions?|murder|kills?|shoot(?:s|ing)?|stab(?:s|bing)?|fights?|violence|violent|assault|punch(?:es|ing)?)(?:$|\s)/i;
+function normalizeEmojiSafetyText(value) {
+  return String(value || "").replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ").toLowerCase().replace(/\s+/g, " ").trim();
+}
 const EMOJI_GG_HONEYPOT_NAMES = /(?:honey|honeypot|honey.?jar|honey.?pot|miel|beehive)/i;
 const EMOJI_GG_UNVERIFIED_NAMES = /(?:unverified|not.?verified|no.?verify|unverify|invalid|denied|rejected|reject|failed|cross.?mark|x.?mark|red.?x)/i;
 const EMOJI_GG_VERIFICATION_NAMES = /(?:verify|verified|verification|check.?mark|checkmark|captcha|approved|approve|verified|human.?check)/i;
@@ -142,8 +146,8 @@ export async function initializeEmojiLibraryStorage() {
 }
 export function classifyEmojiCatalogItem(item) {
   const categoryId = Number(item?.category);
-  const title = String(item?.title || item?.slug || "").toLowerCase();
-  const description = String(item?.description || "").toLowerCase();
+  const title = normalizeEmojiSafetyText(item?.title || item?.slug || "");
+  const description = normalizeEmojiSafetyText(item?.description || "");
   const searchable = title + " " + description;
   if (categoryId === 9 || EMOJI_GG_BLOCKED_CONTENT.test(searchable) || EMOJI_GG_VIOLENT_NAMES.test(title)) return null;
   if (EMOJI_GG_HONEYPOT_NAMES.test(searchable)) return "honeypot";
@@ -161,9 +165,9 @@ export function classifyEmojiCatalogItem(item) {
   return EMOJI_GG_CATEGORY_MAP[categoryId] || "general";
 }
 export function isBlockedEmojiCatalogItem(item) {
-  const name = String(item?.name || "").toLowerCase();
-  const title = String(item?.sourceTitle || item?.title || "").toLowerCase();
-  const description = String(item?.sourceDescription || item?.description || "").toLowerCase();
+  const name = normalizeEmojiSafetyText(item?.name || "");
+  const title = normalizeEmojiSafetyText(item?.sourceTitle || item?.title || "");
+  const description = normalizeEmojiSafetyText(item?.sourceDescription || item?.description || "");
   return EMOJI_GG_BLOCKED_CONTENT.test(name + " " + title + " " + description) ||
     EMOJI_GG_VIOLENT_NAMES.test(name + " " + title);
 }
