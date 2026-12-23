@@ -4631,8 +4631,8 @@ export async function handleGuildMemberRemove(member) {
 }
 function fitDiscordNickname(value, maxLength = 32) {
   const normalized = String(value ?? "")
-    .replace(/[\\u0000-\\u001f\\u007f]/g, " ")
-    .replace(/\\s+/g, " ")
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/\s+/g, " ")
     .trim();
   if (typeof Intl.Segmenter === "function") {
     let output = "";
@@ -4670,7 +4670,7 @@ async function applyRoleNicknameFormat(oldMember, newMember) {
   if (!botMember?.permissions.has(PermissionFlagsBits.ManageNicknames) || !newMember.manageable) return;
   const selected = matched[0];
   const previousName = String(oldMember.displayName || oldMember.user?.globalName || oldMember.user?.username || "Usuario");
-  const rendered = String(selected.rule.template || "").replace(/\\{user\\}/gi, previousName);
+  const rendered = String(selected.rule.template || "").replace(/\{user\}/gi, previousName);
   const nickname = fitDiscordNickname(rendered, 32);
   if (!nickname || nickname === newMember.nickname) return;
   await newMember.setNickname(nickname, "Formato automático del rol " + selected.role.name).catch(error => {
