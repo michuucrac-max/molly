@@ -867,3 +867,23 @@ body>header,body>main,body>footer,main,.wrap,.site-shell{
 @media(prefers-reduced-motion:reduce){
   #molly-season-particles{display:none!important}
 }
+
+
+/* Bixie: respiración mínima del retrato propio, sin reutilizar el sprite de Molly. */
+.bixie-main-portrait{
+  animation:bixie-portrait-breathe 7.2s ease-in-out infinite!important;
+  transform-origin:50% 82%!important;
+  will-change:transform;
+  filter:drop-shadow(0 16px 26px rgba(3,8,22,.38))!important;
+}
+@keyframes bixie-portrait-breathe{
+  0%,100%{transform:translate3d(0,0,0) rotate(-.12deg) scale(1)}
+  50%{transform:translate3d(0,-3px,0) rotate(.12deg) scale(1.004)}
+}
+@media(prefers-reduced-motion:reduce){
+  .bixie-main-portrait{
+    animation:none!important;
+    transform:none!important;
+    will-change:auto!important;
+  }
+}
