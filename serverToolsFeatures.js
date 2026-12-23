@@ -64,115 +64,94 @@ const roleTemplateCommand = new SlashCommandBuilder()
  .setDescription("Publica una plantilla temporal para cambiar los nombres de los roles del servidor.")
  .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles);
 
-const stickerCommand = new SlashCommandBuilder()
- .setName("sticker")
- .setDescription("Publica un sticker del servidor o añade uno nuevo desde un enlace HTTPS.")
- .addStringOption(option=>option.setName("value")
-  .setDescription("Nombre exacto de un sticker existente o enlace directo a una imagen PNG/APNG.")
-  .setMaxLength(1000).setRequired(false))
- .addStringOption(option=>option.setName("name")
-  .setDescription("Nombre para el sticker nuevo (solo cuando usas un enlace).")
-  .setMaxLength(30).setRequired(false));
+const emojiCommand = new SlashCommandBuilder()
+ .setName("emoji")
+ .setDescription("Publica un emoji del servidor o crea uno desde un enlace de Discord.")
+ .addStringOption(o=>o.setName("value").setDescription("Nombre de un emoji existente o enlace CDN de Discord.").setMaxLength(1000).setRequired(false))
+ .addStringOption(o=>o.setName("name").setDescription("Nombre del emoji nuevo.").setMaxLength(32).setRequired(false));
 
-const STICKER_HELP_EMBED = () => em("Bixie · Stickers",
- "Puedes usar este comando de dos formas:\n\n**1. Publicar un sticker que ya existe en este servidor**\n/sticker value:Nombre del sticker\nBixie buscará el nombre y lo publicará en este canal.\n\n**2. Añadir un sticker desde un enlace**\n/sticker value:https://.../imagen.png name:Nombre\nEl enlace debe ser directo a un archivo PNG o APNG HTTPS de hasta 512 KB. Necesitas el permiso **Gestionar expresiones** y Bixie también debe tenerlo.\n\n**Con prefijo:** b;sticker Nombre o b;sticker https://.../imagen.png.\n\nSi no indicas ningún valor, este instructivo se mostrará de nuevo. Discord valida las dimensiones y la cuota disponible del servidor al añadirlo.");
+const EMOJI_HELP_EMBED = () => em("Bixie · Emojis",
+ "Usa /emoji value:Nombre para publicar un emoji del servidor o pega un enlace directo de Discord para crear uno. Se aceptan enlaces cdn.discordapp.com/emojis/ y los proxies images-ext-*.discordapp.net. Formatos: PNG, JPEG, GIF, WebP y AVIF; límite inferior a 256 KB. Con prefijo: b;emoji Nombre o b;emoji URL --name=Nombre. Necesitas Gestionar expresiones y Bixie también. Las animaciones WebP compatibles se conservan.");
 
-function cleanStickerName(value, fallback="sticker") {
- const cleaned=String(value||"").normalize("NFKC").replace(/[^\p{L}\p{N}_ -]/gu,"").replace(/\s+/g," ").trim().slice(0,30);
- return cleaned.length>=2?cleaned:fallback.slice(0,30).padEnd(2,"x");
+export const MAX_EMOJI_BYTES = 256 * 1024;
+export function normalizeDiscordEmojiUrl(raw) {
+ const input=new URL(String(raw||""));
+ if(input.protocol!=="https:"||input.username||input.password)throw new Error("Usa un enlace HTTPS válido del CDN de Discord.");
+ if(input.hostname.toLowerCase()==="cdn.discordapp.com"){
+  if(!/^\/emojis\/\d+\.(?:png|jpe?g|gif|webp|avif)$/i.test(input.pathname))throw new Error("El enlace debe apuntar a un archivo directo /emojis/ID.");
+  return input;
+ }
+ if(!/^images-ext-\d+\.discordapp\.net$/i.test(input.hostname))throw new Error("Solo se admiten los CDN y proxies oficiales de Discord.");
+ let decodedPath;try{decodedPath=decodeURIComponent(input.pathname);}catch{throw new Error("El proxy de Discord no tiene un formato válido.");}
+ const marker="/https/cdn.discordapp.com/",index=decodedPath.indexOf(marker);
+ if(index<0)throw new Error("No pude encontrar el enlace CDN dentro del proxy.");
+ const embedded=decodedPath.slice(index+"/https/".length);
+ const match=embedded.match(/^cdn\.discordapp\.com(\/emojis\/\d+\.(?:png|jpe?g|gif|webp|avif))$/i);
+ if(!match)throw new Error("El proxy no contiene un emoji directo del CDN de Discord.");
+ const normalized=new URL("https://cdn.discordapp.com"+match[1]);
+ const query=decodedPath.slice(0,index).match(/\/\?([^/]+)$/)?.[1];
+ if(query)for(const [key,value] of new URLSearchParams(query))normalized.searchParams.set(key,value);
+ for(const [key,value] of input.searchParams)normalized.searchParams.set(key,value);
+ return normalized;
 }
-function isPrivateStickerAddress(address) {
- const normalized=String(address||"").toLowerCase().split("%")[0];
- const family=isIP(normalized);
- if(family===4){
-  const [a,b]=normalized.split(".").map(Number);
-  return a===0||a===10||a===127||a>=224||(a===169&&b===254)||(a===172&&b>=16&&b<=31)||(a===192&&b===168);
- }
- if(family===6){
-  return normalized==="::"||normalized==="::1"||normalized.startsWith("fc")||normalized.startsWith("fd")||
-   /^fe[89ab]/.test(normalized)||normalized.startsWith("ff")||normalized.startsWith("::ffff:");
- }
+export function detectEmojiFormat(bytes){
+ const data=Buffer.isBuffer(bytes)?bytes:Buffer.from(bytes||[]);
+ if(data.length>=8&&data.subarray(0,8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a])))return "png";
+ if(data.length>=3&&data[0]===0xff&&data[1]===0xd8&&data[2]===0xff)return "jpg";
+ if(data.length>=6&&["GIF87a","GIF89a"].includes(data.subarray(0,6).toString("ascii")))return "gif";
+ if(data.length>=12&&data.subarray(0,4).toString("ascii")==="RIFF"&&data.subarray(8,12).toString("ascii")==="WEBP")return "webp";
+ if(data.length>=12&&data.subarray(4,8).toString("ascii")==="ftyp"&&["avif","avis"].includes(data.subarray(8,12).toString("ascii")))return "avif";
+ return null;
+}
+export function cleanEmojiName(value,fallback="bixie_emoji"){
+ const cleaned=String(value||"").normalize("NFKD").replace(/\p{M}/gu,"").replace(/[^a-z0-9_]/gi,"_").replace(/_+/g,"_").replace(/^_+|_+$/g,"").slice(0,32);
+ if(cleaned.length>=2)return cleaned;
+ const safe=String(fallback||"bixie_emoji").replace(/[^a-z0-9_]/gi,"_").replace(/_+/g,"_").slice(0,32);
+ return safe.length>=2?safe:"bixie_emoji";
+}
+function privateEmojiAddress(address){
+ const value=String(address||"").toLowerCase().split("%")[0],family=isIP(value);
+ if(family===4){const [a,b,c]=value.split(".").map(Number);return a===0||a===10||a===127||a>=224||(a===100&&b>=64&&b<=127)||(a===169&&b===254)||(a===172&&b>=16&&b<=31)||(a===192&&(b===168||(b===0&&c===0)))||(a===198&&(b===18||b===19||b===51))||(a===203&&b===0&&c===113);}
+ if(family===6)return value==="::"||value==="::1"||value.startsWith("fc")||value.startsWith("fd")||/^fe[89ab]/.test(value)||value.startsWith("ff")||value.startsWith("::ffff:");
  return true;
 }
-async function isSafeStickerUrl(raw) {
- try {
-  const url=new URL(String(raw||""));
-  if(url.protocol!=="https:"||url.username||url.password||!url.hostname||
-    url.hostname==="localhost"||url.hostname.endsWith(".localhost")||url.hostname.endsWith(".local")||isIP(url.hostname))return false;
-  const addresses=await lookup(url.hostname,{all:true,verbatim:true});
-  return addresses.length>0&&addresses.every(item=>!isPrivateStickerAddress(item.address));
- } catch { return false; }
+async function safeDiscordEmojiUrl(url){
+ try{if(url.protocol!=="https:"||url.hostname.toLowerCase()!=="cdn.discordapp.com"||url.username||url.password||isIP(url.hostname))return false;const addresses=await lookup(url.hostname,{all:true,verbatim:true});return addresses.length>0&&addresses.every(x=>!privateEmojiAddress(x.address));}catch{return false;}
 }
-async function fetchStickerFile(rawUrl) {
- if(!(await isSafeStickerUrl(rawUrl)))throw new Error("Usa un enlace HTTPS público y directo a un PNG o APNG. No se admiten direcciones locales.");
- const response=await fetch(rawUrl,{redirect:"error",signal:AbortSignal.timeout(10000),headers:{"user-agent":"Bixie-Sticker-Importer/1.0"}});
- if(!response.ok)throw new Error("No pude descargar el sticker desde ese enlace (HTTP "+response.status+").");
- const type=String(response.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
- if(!["image/png","image/apng","application/octet-stream"].includes(type))throw new Error("El enlace debe devolver un archivo PNG o APNG. Pega el enlace directo al archivo, no la página donde se muestra.");
- const declared=Number(response.headers.get("content-length")||0);
- if(declared>512*1024)throw new Error("El archivo supera los 512 KB permitidos para un sticker.");
+async function fetchEmojiFile(raw){
+ const url=normalizeDiscordEmojiUrl(raw);
+ if(!(await safeDiscordEmojiUrl(url)))throw new Error("El CDN de Discord no resolvió a una dirección pública segura.");
+ const response=await fetch(url.href,{redirect:"error",signal:AbortSignal.timeout(10000),headers:{"user-agent":"Bixie-Emoji-Importer/1.0"}});
+ if(!response.ok)throw new Error("No pude descargar el emoji desde Discord (HTTP "+response.status+").");
+ if(Number(response.headers.get("content-length")||0)>=MAX_EMOJI_BYTES)throw new Error("El emoji debe pesar menos de 256 KB.");
  if(!response.body)throw new Error("No pude leer el archivo del enlace.");
  const reader=response.body.getReader(),chunks=[];let total=0;
- try {
-  while(true){
-   const {done,value}=await reader.read();
-   if(done)break;
-   total+=value.byteLength;
-   if(total>512*1024){await reader.cancel().catch(()=>{});throw new Error("El archivo supera los 512 KB permitidos para un sticker.");}
-   chunks.push(Buffer.from(value));
-  }
- } finally { reader.releaseLock?.(); }
- const bytes=Buffer.concat(chunks,total);
- const signature=Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]);
- if(bytes.length<24||!bytes.subarray(0,8).equals(signature))throw new Error("El contenido del enlace no es un PNG/APNG válido.");
- const isAnimated=bytes.includes(Buffer.from("acTL"));
- return {bytes,fileName:isAnimated?"bixie-sticker.apng":"bixie-sticker.png"};
+ try{while(true){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>=MAX_EMOJI_BYTES){await reader.cancel().catch(()=>{});throw new Error("El emoji debe pesar menos de 256 KB.");}chunks.push(Buffer.from(value));}}finally{reader.releaseLock?.();}
+ const bytes=Buffer.concat(chunks,total),format=detectEmojiFormat(bytes);
+ if(!format)throw new Error("El archivo no es PNG, JPEG, GIF, WebP o AVIF válido.");
+ return {bytes,format};
 }
-async function runStickerCommand({guild,channel,user,value,name,reply,ephemeral=true}) {
+async function runEmojiCommand({guild,channel,user,value,name,reply,ephemeral=true}){
  if(!guild||!channel?.isTextBased?.())throw new Error("Usa este comando dentro de un canal de texto de un servidor.");
- const respond=payload=>{
-  const {ephemeral:ignored,...messagePayload}=payload||{};
-  return reply(ephemeral?{...messagePayload,ephemeral:true}:messagePayload);
- };
+ const respond=payload=>{const {ephemeral:ignored,...rest}=payload||{};return reply(ephemeral?{...rest,ephemeral:true}:rest);};
  const raw=String(value||"").trim();
- if(!raw){await respond({embeds:[STICKER_HELP_EMBED()]});return true;}
+ if(!raw){await respond({embeds:[EMOJI_HELP_EMBED()]});return true;}
  if(/^https:\/\//i.test(raw)){
-  const actor=await guild.members.fetch(user.id).catch(()=>null);
-  const bot=guild.members.me||await guild.members.fetchMe().catch(()=>null);
-  if(!actor?.permissions.has(PermissionFlagsBits.ManageGuildExpressions)){
-   await respond({content:"Necesitas el permiso **Gestionar expresiones** para añadir stickers al servidor."});return true;
-  }
-  if(!bot?.permissions.has(PermissionFlagsBits.ManageGuildExpressions)){
-   await respond({content:"Bixie necesita el permiso **Gestionar expresiones** para añadir stickers al servidor."});return true;
-  }
-  const {bytes,fileName}=await fetchStickerFile(raw);
-  let suggested="sticker";
-  try{suggested=decodeURIComponent(new URL(raw).pathname.split("/").pop()||"sticker").replace(/\.[^.]+$/,"");}catch{}
-  const stickerName=cleanStickerName(name||suggested);
-  const created=await guild.stickers.create({
-   file:{attachment:bytes,name:fileName},
-   name:stickerName,
-   tags:"✨",
-   description:"Sticker añadido mediante Bixie",
-   reason:"Importación de sticker solicitada por "+user.username
-  });
-  await channel.send({stickers:[created]});
-  await respond({content:"Sticker **"+created.name+"** añadido al servidor y publicado en <#"+channel.id+">. También puedes encontrarlo en el selector de stickers de Discord."});
+  const actor=await guild.members.fetch(user.id).catch(()=>null),bot=guild.members.me||await guild.members.fetchMe().catch(()=>null);
+  if(!actor?.permissions.has(PermissionFlagsBits.ManageGuildExpressions)){await respond({content:"Necesitas el permiso **Gestionar expresiones** para crear emojis."});return true;}
+  if(!bot?.permissions.has(PermissionFlagsBits.ManageGuildExpressions)){await respond({content:"Bixie necesita el permiso **Gestionar expresiones** para crear emojis."});return true;}
+  const {bytes,format}=await fetchEmojiFile(raw),canonical=normalizeDiscordEmojiUrl(raw);
+  const id=canonical.pathname.match(/\/(\d+)\.[^.]+$/)?.[1]||"",suggested="emoji_"+(id.slice(-8)||"bixie");
+  const created=await guild.emojis.create({attachment:bytes,name:cleanEmojiName(name||suggested,suggested),reason:"Creación de emoji solicitada por "+user.username});
+  await channel.send({content:created.toString()});
+  await respond({content:"Emoji **"+created.name+"** creado y publicado en <#"+channel.id+"> ("+format.toUpperCase()+")."});
   return true;
  }
- const stickers=await guild.stickers.fetch().catch(()=>null);
- if(!stickers)throw new Error("No pude consultar los stickers de este servidor.");
- const normalized=raw.replace(/^:|:$/g,"").trim().toLocaleLowerCase("es");
- const sticker=stickers.find(item=>item.name.toLocaleLowerCase("es")===normalized);
- if(!sticker){
-  const suggestions=stickers.filter(item=>item.name.toLocaleLowerCase("es").includes(normalized)).first(5);
-  throw new Error(suggestions.length
-   ?"No encontré un sticker con ese nombre exacto. Coincidencias: "+suggestions.map(item=>"“"+item.name+"”").join(", ")+"."
-   :"No encontré ese sticker en este servidor. Usa un enlace HTTPS directo a PNG/APNG para añadirlo, o ejecuta /sticker sin parámetros para ver las instrucciones.");
- }
- await channel.send({stickers:[sticker]});
- await respond({content:"Sticker **"+sticker.name+"** publicado en <#"+channel.id+">."});
- return true;
+ const emojis=await guild.emojis.fetch().catch(()=>null);if(!emojis)throw new Error("No pude consultar los emojis de este servidor.");
+ const mention=raw.match(/^<a?:([a-z0-9_]{2,32}):(\d{17,20})>$/i),nameValue=raw.replace(/^:|:$/g,"").trim();
+ const emoji=emojis.find(item=>(mention&&item.id===mention[2])||item.id===nameValue||item.name.toLocaleLowerCase("es")===(mention?.[1]||nameValue).toLocaleLowerCase("es"));
+ if(!emoji)throw new Error("No encontré ese emoji. Usa un enlace CDN de Discord para crearlo o ejecuta /emoji sin parámetros.");
+ await channel.send({content:emoji.toString()});await respond({content:"Emoji **"+emoji.name+"** publicado en <#"+channel.id+">."});return true;
 }
 
 export const serverToolSlashCommands=[
@@ -181,7 +160,7 @@ export const serverToolSlashCommands=[
  new SlashCommandBuilder().setName("server-info").setDescription("Consulta información general, miembros y estadísticas del servidor."),
  channelTemplateCommand,
  roleTemplateCommand,
- stickerCommand
+ emojiCommand
 ].map(x=>x.toJSON());
 async function refresh(g){const c=cfg(g.id);for(const x of c.counters){const ch=await g.channels.fetch(x.channelId).catch(()=>null);if(!ch)continue;let n=g.memberCount;if(x.type==="humans"||x.type==="bots"){await g.members.fetch().catch(()=>{});n=g.members.cache.filter(m=>x.type==="bots"?m.user.bot:!m.user.bot).size;}else if(x.type==="role"){await g.members.fetch().catch(()=>{});n=g.members.cache.filter(m=>m.roles.cache.has(x.roleId)).size;}else if(x.type==="bans"){const b=await g.bans.fetch().catch(()=>null);if(b)n=b.size;}const name=(x.label.replace(/:$/,"")+":"+n).slice(0,100);if(ch.name!==name)await ch.setName(name,"Actualizar contador").catch(()=>{});}}
 function calc(src){let s=String(src).replace(/×/g,"*").replace(/÷/g,"/").replace(/√\s*(\d+(?:\.\d+)?)/g,"sqrt($1)").replace(/\s+/g,"");if(!/^[0-9.+\-*/()^a-z]+$/.test(s))return null;let i=0;function expr(){let v=term();while(s[i]==="+"||s[i]==="-"){let o=s[i++],b=term();v=o==="+"?v+b:v-b;}return v;}function term(){let v=pow();while(s[i]==="*"||s[i]==="/"){let o=s[i++],b=pow();if(o==="/"&&b===0)throw 0;v=o==="*"?v*b:v/b;}return v;}function pow(){let v=atom();if(s[i]==="^"){i++;v=Math.pow(v,pow());}return v;}function atom(){if(s.slice(i,i+4)==="sqrt"){i+=4;if(s[i++]!=="(")throw 0;let v=expr();if(s[i++]!==")"||v<0)throw 0;return Math.sqrt(v);}if(s[i]==="-"){i++;return -atom();}if(s[i]==="+"){i++;return atom();}if(s[i]==="("){i++;let v=expr();if(s[i++]!==")")throw 0;return v;}let m=s.slice(i).match(/^\d+(?:\.\d+)?/);if(!m)throw 0;i+=m[0].length;return Number(m[0]);}try{let v=expr();return i===s.length&&Number.isFinite(v)?v:null;}catch{return null;}}
@@ -293,9 +272,9 @@ export async function handleServerToolsDashboardInteraction(i){
 }
 
 export async function handleServerToolsPrefix(message, commandName, args = []) {
- if(String(commandName||"").toLowerCase()==="sticker"){
+ if(String(commandName||"").toLowerCase()==="emoji"){
   try{
-   return await runStickerCommand({
+   return await runEmojiCommand({
     guild:message.guild,channel:message.channel,user:message.author,
     value:(()=>{
      const input=Array.isArray(args)?args.join(" "):String(args||"");
@@ -309,7 +288,7 @@ export async function handleServerToolsPrefix(message, commandName, args = []) {
     ephemeral:false,reply:payload=>message.reply(payload)
    });
   }catch(error){
-   await message.reply(String(error?.message||"No pude procesar ese sticker.")).catch(()=>{});
+   await message.reply(String(error?.message||"No pude procesar ese emoji.")).catch(()=>{});
    return true;
   }
  }
@@ -333,15 +312,15 @@ export async function handleServerToolsPrefix(message, commandName, args = []) {
  return true;
 }
 export async function handleServerToolsSlash(i){
- if(i.isChatInputCommand()&&i.commandName==="sticker"){
+ if(i.isChatInputCommand()&&i.commandName==="emoji"){
   try{
-   return await runStickerCommand({
+   return await runEmojiCommand({
     guild:i.guild,channel:i.channel,user:i.user,
     value:i.options.getString("value"),name:i.options.getString("name"),
     ephemeral:true,reply:payload=>i.reply(payload)
    });
   }catch(error){
-   const message=String(error?.message||"No pude procesar ese sticker.");
+   const message=String(error?.message||"No pude procesar ese emoji.");
    if(i.deferred||i.replied)await i.followUp({content:message,ephemeral:true}).catch(()=>{});
    else await i.reply({content:message,ephemeral:true}).catch(()=>{});
    return true;
@@ -351,7 +330,7 @@ export async function handleServerToolsSlash(i){
   const section=i.options.getSubcommand(false);
   if(section==="counters"||section==="counting")return openServerToolsDashboardPanel(i,section);
  }
- if(!i.isChatInputCommand()||!["counter","counting","server-info","serverstatus","channel-template","role-template","sticker"].includes(i.commandName))return false;if(!i.guild){await i.reply({content:"Usá este comando dentro de un servidor.",ephemeral:true});return true;}const c=cfg(i.guild.id),n=i.commandName;if(!["server-info","serverstatus","channel-template","role-template"].includes(n)&&!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)&&!i.memberPermissions?.has(PermissionFlagsBits.Administrator)){await i.reply({content:"Necesitás Administrar servidor.",ephemeral:true});return true;}
+ if(!i.isChatInputCommand()||!["counter","counting","server-info","serverstatus","channel-template","role-template","emoji"].includes(i.commandName))return false;if(!i.guild){await i.reply({content:"Usá este comando dentro de un servidor.",ephemeral:true});return true;}const c=cfg(i.guild.id),n=i.commandName;if(!["server-info","serverstatus","channel-template","role-template"].includes(n)&&!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)&&!i.memberPermissions?.has(PermissionFlagsBits.Administrator)){await i.reply({content:"Necesitás Administrar servidor.",ephemeral:true});return true;}
 if(n==="channel-template"){
  const botMember=i.guild.members.me;
  if(!i.memberPermissions?.has(PermissionFlagsBits.ManageChannels)||!botMember?.permissions?.has(PermissionFlagsBits.ManageChannels)){
