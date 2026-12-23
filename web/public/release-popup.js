@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.44.38";
+const VERSION="0.44.67";
 function releaseKey(data){return "bixie_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.44.38","title":"Bixie se actualizó","description":"Se actualizan las invocaciones de comandos: b;, b!, bix y bixie. El aviso histórico de cambio de nombre fue retirado."};
+let latestData={"version":"0.44.67","title":"Emojis privados y Bixie sigue creciendo","description":"Bixie crea emojis reales en sus servidores privados de reserva a partir de URLs de imagen. Después guarda sus IDs y utiliza los emojis creados. Las galerías se organizan por categorías con las plantillas del creador de embeds. Los banners usan los emojis guardados. También se corrige la dirección de los peces, se retiran las plantas marinas y se mantienen los eventos oceánicos. Bixie está creciendo mucho y esperamos llegar a más usuarios y comunidades."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}

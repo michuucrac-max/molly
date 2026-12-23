@@ -1223,5 +1223,9 @@
   "0.44.66": {
     "title": "Biblioteca de emojis desde URLs externas",
     "description": "• La biblioteca utiliza imágenes de emojis alojadas en Internet mediante URLs HTTPS directas; la colección inicial usa Twemoji servido desde jsDelivr.\\n• /emojis permite consultar por categoría y página. /emoji-library add registra un nombre, categoría, símbolo Unicode y URL sin subir archivos ni crear emojis o stickers de Discord.\\n• Las tarjetas del catálogo y los banners de ayuda y tienda usan el mismo motor de plantillas del creador de embeds de los usuarios y presentan la imagen remota como miniatura.\\n• En textos compatibles, {emoji:nombre} se sustituye por el símbolo Unicode. Se mantiene Eventos y la escena oceánica sin vegetación, con peces orientados según su movimiento."
+  },
+  "0.44.67": {
+    "title": "Emojis privados creados en servidores de reserva",
+    "description": "• Bixie descarga imágenes desde URLs HTTPS y crea emojis reales en sus servidores privados de reserva, eligiendo según los cupos y permisos disponibles. La URL se utiliza solo durante la creación; después conserva el ID del servidor y el ID del emoji.\\n• /emojis muestra la biblioteca por categorías; b;emoji-library template e import permiten crear lotes con líneas EMOJI|URL|nombre|categoría.\\n• Las galerías se agrupan por categoría y reutilizan las plantillas del creador de embeds de los usuarios. Los banners de ayuda y tienda usan las menciones de emoji ya creadas.\\n• Se mantiene Eventos y los eventos oceánicos; el fondo web sigue sin plantas y los peces se orientan según su movimiento. Bixie está creciendo mucho y esperamos llegar a más usuarios y comunidades."
   }
 }
