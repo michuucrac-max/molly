@@ -2959,7 +2959,7 @@ const DASHBOARD_OPTION_DESCRIPTIONS = {
   interaction_roles:"Vincula un mensaje y un emoji con un rol que se obtiene o retira al reaccionar.",
   bulk_roles:"Consulta cómo asignar o retirar roles manualmente respetando las jerarquías.",
   self_roles:"Configura autorroles y roles permanentes que Bixie restaura al volver un miembro.",
-  role_nickname:"Asocia un formato de apodo y una fuente a un rol. Usa {user} para conservar el apodo actual y colocar palabras o emojis antes o después, por ejemplo ✨ {user} · VIP o VIP · {user}. También puedes elegir Normal, negrita, cursiva, negrita cursiva, sans serif o monoespaciada. Al obtener ese rol, Bixie aplicará el formato al apodo (máximo 32 caracteres).",
+  role_nickname:"Asocia un formato de apodo a un rol. Bixie lo sincroniza con quienes ya tienen ese rol y lo actualiza al recibir o perder roles. Incluye administradores siempre que su rol más alto esté por debajo del de Bixie. Puedes guardar reglas para roles superiores, pero Discord impide cambiar el apodo de miembros que estén al mismo nivel o por encima de Bixie.",
   market_channel:"Selecciona el canal donde se anuncian los artículos del mercado nocturno.",
   market_toggle:"Activa o pausa las publicaciones del mercado nocturno.",
   autoreact:"Configura reglas de autorreacción por canal y tipo de contenido.",
@@ -4771,6 +4771,7 @@ export async function handleGuildMemberAdd(member) {
   }
   const settings = guildSettings("guildEvents", member.guild.id);
   const mode=settings.welcomeMode||"public";
+  await applyRoleNicknameFormat(null, member, { force: true });
   if (["public","both"].includes(mode) && settings.welcomeChannelId) {
     const channel = await member.guild.channels.fetch(settings.welcomeChannelId).catch(() => null);
     if (channel?.isTextBased()) await sendGuildEvent(channel,settings,"welcome","¡Bienvenido/a {member} a {server}!",member.guild,member,[member.id]);
@@ -4924,32 +4925,101 @@ function fitDiscordNickname(value, maxLength = 32) {
   return Array.from(normalized).slice(0,maxLength).join("").trim();
 }
 
-async function applyRoleNicknameFormat(oldMember, newMember) {
-  if (!newMember?.guild || newMember.user?.bot || !oldMember?.roles?.cache || !newMember.roles?.cache) return;
+export function canBotManageNicknameTarget(botMember, targetMember) {
+  if (!botMember?.permissions?.has?.(PermissionFlagsBits.ManageNicknames) || !targetMember?.guild) return false;
+  if (targetMember.id === targetMember.guild.ownerId) return false;
+  const botHighest = botMember.roles?.highest;
+  const targetHighest = targetMember.roles?.highest;
+  if (!botHighest || !targetHighest) return false;
+  try { return botHighest.comparePositionTo(targetHighest) > 0; }
+  catch { return false; }
+}
+async function applyRoleNicknameFormat(oldMember, newMember, { force = false, persist = true } = {}) {
+  if (!newMember?.guild || newMember.user?.bot || !newMember.roles?.cache) return { updated: false };
+  const oldRoles = oldMember?.roles?.cache || null;
+  const changedRoles = force || !oldRoles ||
+    [...newMember.roles.cache.keys()].some(roleId => !oldRoles.has(roleId)) ||
+    [...oldRoles.keys()].some(roleId => !newMember.roles.cache.has(roleId));
+  if (!changedRoles) return { updated: false };
   const guildId = String(newMember.guild.id);
   const rules = Array.isArray(config.roleNicknameFormats?.[guildId]) ? config.roleNicknameFormats[guildId] : [];
-  if (!rules.length) return;
-  const addedRoleIds = new Set(
-    [...newMember.roles.cache.keys()].filter(roleId => !oldMember.roles.cache.has(roleId))
-  );
-  if (!addedRoleIds.size) return;
+  if (!rules.length) return { updated: false };
+  const botMember = newMember.guild.members.me || await newMember.guild.members.fetchMe().catch(() => null);
+  if (!botMember?.permissions.has(PermissionFlagsBits.ManageNicknames)) return { updated: false, skippedPermission: true };
+  if (!canBotManageNicknameTarget(botMember, newMember)) return { updated: false, skippedHierarchy: true };
   const matched = rules
-    .filter(rule => addedRoleIds.has(String(rule.roleId)))
+    .filter(rule => newMember.roles.cache.has(String(rule.roleId)))
     .map(rule => ({ rule, role: newMember.guild.roles.cache.get(String(rule.roleId)) }))
     .filter(item => item.role && !item.role.managed && item.role.id !== newMember.guild.id)
     .sort((a, b) => b.role.position - a.role.position);
-  if (!matched.length) return;
-  const botMember = newMember.guild.members.me || await newMember.guild.members.fetchMe().catch(() => null);
-  if (!botMember?.permissions.has(PermissionFlagsBits.ManageNicknames) || !newMember.manageable) return;
+  config.roleNicknameSources ||= {};
+  config.roleNicknameSources[guildId] ||= {};
+  const sources = config.roleNicknameSources[guildId];
+  const saved = sources[newMember.id] || null;
+  let baseNickname = saved ? saved.baseNickname ?? null : newMember.nickname ?? null;
+  let baseName = saved?.baseName || oldMember?.displayName || newMember.displayName || newMember.user?.globalName || newMember.user?.username || "Usuario";
+  if (saved && String(newMember.nickname ?? "") !== String(saved.lastAppliedNickname ?? "")) {
+    baseNickname = newMember.nickname ?? null;
+    baseName = newMember.displayName || newMember.user?.globalName || newMember.user?.username || "Usuario";
+  }
   const selected = matched[0];
-  const previousName = String(oldMember.displayName || oldMember.user?.globalName || oldMember.user?.username || "Usuario");
-  const rendered = String(selected.rule.template || "{user}").replace(/\{user\}/gi, previousName);
-  const styled = applyDiscordNicknameFont(rendered,selected.rule.font||"normal");
+  if (!selected) {
+    if (!saved) return { updated: false };
+    if (String(newMember.nickname ?? "") !== String(baseNickname ?? "")) {
+      try {
+        await newMember.setNickname(baseNickname, "Restaurar apodo al perder el último rol con formato");
+      } catch (error) {
+        console.warn("[BIXIE][ROLE-NICKNAME] No se pudo restaurar el apodo de " + newMember.id + " en " + guildId + ":", error.message);
+        return { updated: false, error: true };
+      }
+    }
+    delete sources[newMember.id];
+    if (persist) saveConfig();
+    return { updated: true, restored: true };
+  }
+  const rendered = String(selected.rule.template || "{user}").replace(/\{user\}/gi, baseName);
+  const styled = applyDiscordNicknameFont(rendered, selected.rule.font || "normal");
   const nickname = fitDiscordNickname(styled, 32);
-  if (!nickname || nickname === newMember.nickname) return;
-  await newMember.setNickname(nickname, "Formato automático del rol " + selected.role.name).catch(error => {
-    console.warn("[BIXIE][ROLE-NICKNAME] No se pudo aplicar el formato de " + selected.role.name + " a " + newMember.id + " en " + guildId + ":", error.message);
-  });
+  if (!nickname) return { updated: false };
+  const changed = nickname !== newMember.nickname;
+  if (changed) {
+    try {
+      await newMember.setNickname(nickname, "Formato automático del rol " + selected.role.name);
+    } catch (error) {
+      console.warn("[BIXIE][ROLE-NICKNAME] No se pudo aplicar el formato de " + selected.role.name + " a " + newMember.id + " en " + guildId + ":", error.message);
+      return { updated: false, error: true };
+    }
+  }
+  sources[newMember.id] = {
+    baseNickname,
+    baseName,
+    lastAppliedNickname: nickname,
+    roleId: selected.role.id,
+    updatedAt: Date.now()
+  };
+  if (persist) saveConfig();
+  return { updated: changed || !saved };
+}
+async function synchronizeRoleNicknameMembers(guild, roleId) {
+  const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
+  if (!botMember?.permissions.has(PermissionFlagsBits.ManageNicknames)) {
+    return { matched: 0, updated: 0, skippedHierarchy: 0, complete: false, permission: false };
+  }
+  const fetched = await guild.members.fetch().catch(() => null);
+  const members = fetched || guild.members.cache;
+  let matched = 0, updated = 0, skippedHierarchy = 0, changedStorage = false;
+  for (const member of members.values()) {
+    if (!member.roles.cache.has(String(roleId))) continue;
+    matched++;
+    const result = await applyRoleNicknameFormat(null, member, { force: true, persist: false });
+    if (result.updated) { updated++; changedStorage = true; }
+    if (result.skippedHierarchy) skippedHierarchy++;
+  }
+  if (changedStorage) {
+    saveConfig();
+    await flushCommunityStorage();
+  }
+  return { matched, updated, skippedHierarchy, complete: Boolean(fetched), permission: true };
 }
 
 export async function handleGuildMemberUpdate(oldMember, newMember) {
@@ -7668,8 +7738,8 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
     const actor=await interaction.guild.members.fetch(interaction.user.id).catch(()=>null);
     const bot=interaction.guild.members.me||await interaction.guild.members.fetchMe().catch(()=>null);
     const actorCanManage=Boolean(role&&actor&&(interaction.guild.ownerId===actor.id||actor.permissions.has(PermissionFlagsBits.Administrator)||actor.roles.highest.comparePositionTo(role)>0));
-    if(!role||role.managed||role.id===interaction.guild.id||!actorCanManage||!bot?.permissions.has(PermissionFlagsBits.ManageNicknames)||bot.roles.highest.comparePositionTo(role)<=0){
-      await interaction.reply({content:"El rol ya no es válido o Bixie no puede administrarlo por permisos o jerarquía.",ephemeral:true});return true;
+    if(!role||role.managed||role.id===interaction.guild.id||!actorCanManage||!bot?.permissions.has(PermissionFlagsBits.ManageNicknames)){
+      await interaction.reply({content:"El rol ya no es válido o Bixie no tiene Gestionar apodos. Puedes guardar reglas para roles superiores; Discord aplicará el formato solo a miembros que estén por debajo del rol más alto de Bixie.",ephemeral:true});return true;
     }
     config.roleNicknameFormats||={};
     const rules=Array.isArray(config.roleNicknameFormats[guildId])?config.roleNicknameFormats[guildId]:[];
@@ -7681,7 +7751,11 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
     saveConfig();await flushCommunityStorage();
     await interaction.update({embeds:[dashboardOptionEmbed("roles",guildId,"role_nickname")],components:dashboardRows(guildId,"roles","role_nickname")});
     const fontLabels={normal:"Normal",bold:"Negrita",italic:"Cursiva",bold_italic:"Negrita cursiva",sans_bold:"Sans serif negrita",monospace:"Monoespaciada",sans_italic:"Sans serif cursiva",sans_bold_italic:"Sans serif negrita cursiva",script:"Manuscrita",bold_script:"Manuscrita negrita",comic:"Comic / manuscrita (aproximada)",double_struck:"Doble trazo",fraktur:"Fraktur",bold_fraktur:"Fraktur negrita",circled:"Circundada"};
-    await interaction.followUp({content:"Estilo **"+fontLabels[font]+"** guardado para "+role.name+". Se aplicará a los miembros cuando obtengan el rol. Los estilos son sustituciones Unicode; Comic es una aproximación y no cambia la fuente real de Discord.",ephemeral:true}).catch(()=>{});
+    const sync=await synchronizeRoleNicknameMembers(interaction.guild,roleId);
+    const syncNotice=sync.permission
+      ?(" Sincronización: **"+sync.updated+"/"+sync.matched+"** actualizados"+(sync.skippedHierarchy?", **"+sync.skippedHierarchy+"** bloqueados por jerarquía":"")+(sync.complete?"." : ". Solo se pudo revisar la caché disponible porque Discord no devolvió la lista completa de miembros."))
+      :" Bixie no tiene Gestionar apodos; no se pudieron actualizar miembros.";
+    await interaction.followUp({content:"Estilo **"+fontLabels[font]+"** guardado para "+role.name+"."+syncNotice+" Los administradores también se incluyen cuando su rol más alto está por debajo del de Bixie. Los estilos son sustituciones Unicode; Comic es una aproximación.",ephemeral:true}).catch(()=>{});
     return true;
   }
 
@@ -7749,7 +7823,7 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
         saveConfig();
         await flushCommunityStorage();
         await interaction.followUp({
-          content: "Formato guardado para " + role.name + ". Se aplicará cuando un miembro obtenga este rol. {user} conserva su apodo visible anterior.",
+          content: "Formato guardado para " + role.name + ". {user} conserva el apodo original guardado.",
           ephemeral: true
         }).catch(() => {});
       }
