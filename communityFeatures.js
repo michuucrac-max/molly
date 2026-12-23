@@ -3410,6 +3410,17 @@ function captchaVerifierSelectRow(guildId, verifierId, target) {
     .addOptions(options));
 }
 
+function captchaManagementActionRow(verifierId,current){
+  return new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
+    .setCustomId("molly_dash_captcha_actions:"+verifierId)
+    .setPlaceholder("Acciones del verificador seleccionado")
+    .addOptions([
+      {label:current.enabled?"Desactivar verificador":"Activar verificador",value:"toggle",description:current.enabled?"Pausa este flujo de verificación sin borrar su configuración":"Activa este flujo cuando el canal y los roles estén listos"},
+      {label:"Publicar / actualizar este panel",value:"publish",description:"Actualiza el panel principal en el canal configurado"},
+      {label:"Publicar / actualizar todos",value:"publish_all",description:"Actualiza los paneles de todos los verificadores activos"}
+    ]));
+}
+
 function allianceEmbedEditorRows() {
   return [
     new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
@@ -3730,10 +3741,9 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
         return [...categorySelect, row, createRow];
       }
       if (group === "captcha") {
-        const publishRow = new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId("molly_dash_publish_verification_all").setLabel("Publicar / actualizar todos los verificadores activos").setStyle(ButtonStyle.Success)
-        );
-        return [...categorySelect,...captchaTopRows,row,publishRow];
+        const current=getWebVerificationSettings(guildId,selectedCaptchaVerifierId);
+        const actions=captchaManagementActionRow(selectedCaptchaVerifierId,current);
+        return [...categorySelect,...captchaTopRows,row,actions];
       }
       return [...categorySelect, row];
     }
@@ -3842,12 +3852,8 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       if (target === "automod_logs") return [...categorySelect, targetRow, ...(securitySubtargetRow ? [securitySubtargetRow] : []), channelRow];
       if (target === "verification_channel" || target === "verification_role") {
         const current=getWebVerificationSettings(guildId,selectedCaptchaVerifierId);
-        const actionRow = new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId("molly_dash_toggle:verification:"+selectedCaptchaVerifierId).setLabel("CAPTCHA: "+(current.enabled?"ON":"OFF")).setStyle(current.enabled?ButtonStyle.Success:ButtonStyle.Danger),
-          new ButtonBuilder().setCustomId("molly_dash_publish_verification:"+selectedCaptchaVerifierId).setLabel("Crear / actualizar panel").setStyle(ButtonStyle.Primary),
-          new ButtonBuilder().setCustomId("molly_dash_publish_verification_all").setLabel("Publicar todos").setStyle(ButtonStyle.Secondary)
-        );
-        return [...categorySelect,...captchaTopRows,...(securitySubtargetRow ? [securitySubtargetRow] : []),channelRow,actionRow];
+        const actions=captchaManagementActionRow(selectedCaptchaVerifierId,current);
+        return [...categorySelect,...captchaTopRows,...(securitySubtargetRow ? [securitySubtargetRow] : []),channelRow,actions];
       }
       if (target === "captcha_settings") {
         const current = getWebVerificationSettings(guildId,selectedCaptchaVerifierId);
@@ -3872,11 +3878,8 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
               {label:"Duración del rol temporal",value:"temporaryMinutes",description:"1 a 43200 minutos"}
             ])
         );
-        const publishRow = new ActionRowBuilder().addComponents(
-          new ButtonBuilder().setCustomId("molly_dash_toggle:verification:"+selectedCaptchaVerifierId).setLabel(current.enabled?"Desactivar verificador":"Activar verificador").setStyle(current.enabled?ButtonStyle.Danger:ButtonStyle.Success),
-          new ButtonBuilder().setCustomId("molly_dash_publish_verification:"+selectedCaptchaVerifierId).setLabel("Crear / actualizar panel").setStyle(ButtonStyle.Primary)
-        );
-        return [...categorySelect,...captchaTopRows,...(securitySubtargetRow ? [securitySubtargetRow] : []),styleRow,settingFields];
+        const publishRow=captchaManagementActionRow(selectedCaptchaVerifierId,current);
+        return [...categorySelect,...captchaTopRows,...(securitySubtargetRow ? [securitySubtargetRow] : []),styleRow,settingFields,publishRow];
       }
       if (target === "captcha_messages") {
         const current=getWebVerificationSettings(guildId,selectedCaptchaVerifierId);
