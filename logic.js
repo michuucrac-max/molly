@@ -397,18 +397,18 @@ export function buildAfkEmbed({ guild, user, member, afk, elapsedMinutes = null,
     const rawColor = String(config.color || DEFAULT_AFK_EMBED.color).replace(/^#/, "");
     const color = /^[0-9a-f]{6}$/i.test(rawColor) ? Number.parseInt(rawColor, 16) : 0xB99AE8;
     const embed = new EmbedBuilder().setColor(color);
-    const author = fill(config.author);
+    const author = resolveBixieEmojiText(fill(config.author));
     const authorIcon = safeAfkAssetUrl(fill(config.authorIcon));
     if (author) embed.setAuthor({ name: author.slice(0, 256), ...(authorIcon ? { iconURL: authorIcon } : {}) });
-    const title = fill(config.title);
-    const description = fill(config.description);
+    const title = resolveBixieEmojiText(fill(config.title));
+    const description = resolveBixieEmojiText(fill(config.description));
     if (title) embed.setTitle(title.slice(0, 256));
     if (description) embed.setDescription(description.slice(0, 4096));
     const thumbnail = safeAfkAssetUrl(fill(config.thumbnail));
     const image = safeAfkAssetUrl(fill(config.image));
     if (thumbnail) embed.setThumbnail(thumbnail);
     if (image) embed.setImage(image);
-    const footer = fill(config.footer);
+    const footer = resolveBixieEmojiText(fill(config.footer));
     if (footer) embed.setFooter({ text: footer.slice(0, 2048) });
     if (Number.isFinite(elapsedMinutes) && !String(config.description || "").includes("{duration}")) {
         embed.addFields({ name: "Tiempo ausente", value: String(elapsedMinutes) + " min.", inline: true });
