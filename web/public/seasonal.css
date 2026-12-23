@@ -776,8 +776,8 @@ body .about-art{
 }
 
 /* Los peces siempre apuntan hacia la dirección en la que nadan. */
-.molly-underwater-creature[data-direction="left"] svg{transform:scaleX(-1);transform-origin:center}
-.molly-underwater-creature[data-direction="right"] svg{transform:scaleX(1);transform-origin:center}
+.molly-underwater-creature[data-direction="left"] svg{transform:scaleX(1);transform-origin:center}
+.molly-underwater-creature[data-direction="right"] svg{transform:scaleX(-1);transform-origin:center}
 .molly-underwater-surface-fish{animation-name:bixie-fish-current!important}
 
 /* Eventos oceánicos esporádicos: fauna grande y bancos que cruzan el fondo. */
