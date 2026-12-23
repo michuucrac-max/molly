@@ -364,10 +364,9 @@ assert.ok(helpPage.includes("Seguimiento de invitaciones") && helpPage.includes(
 
 assert.ok(seasonal.includes('const kinds = ["whale", "school", "deep-ray"]') && seasonal.includes("window.setTimeout(addRandomOceanEvent") && seasonalCss.includes(".molly-ocean-event") && seasonalCss.includes("@keyframes bixie-ocean-event-drift"), "Random ocean events must spawn and animate whales, fish schools and deep rays.");
 assert.ok(seasonal.includes('item.classList.add("molly-underwater-fish")') && seasonalCss.includes('.molly-underwater-creature[data-direction="left"] svg{transform:scaleX(1)') && seasonalCss.includes('.molly-underwater-creature[data-direction="right"] svg{transform:scaleX(-1)'), "Surface fish must share the swimming animation and face their actual direction of travel.");
-const oceanSceneStart = seasonalCss.lastIndexOf("/* Bixie · océano oscuro");
+const oceanSceneStart = seasonalCss.lastIndexOf("/* Bixie · mar abierto por franjas de profundidad");
 const oceanSceneCss = seasonalCss.slice(oceanSceneStart);
-assert.ok(oceanSceneStart >= 0 && oceanSceneCss.includes("position:absolute!important") && oceanSceneCss.includes("background-attachment:scroll,scroll,scroll,scroll!important") && oceanSceneCss.includes("body::before,body::after") && oceanSceneCss.includes("display:none!important") && !oceanSceneCss.includes("position:fixed") && oceanSceneCss.includes("/assets/molly-observatory-background.svg"), "The ocean background must stay anchored to the document, not to the viewport, while preserving the observatory art.");
-assert.ok(oceanSceneCss.includes("#19475b 13%") && oceanSceneCss.includes("#010711 100%") && oceanSceneCss.includes("background-blend-mode:normal,screen,screen,normal"), "The page background must preserve dark, distinct surface-to-abyss depth bands.");
+assert.ok(oceanSceneStart >= 0 && oceanSceneCss.includes("position:absolute!important") && oceanSceneCss.includes("background-attachment:scroll,scroll,scroll,scroll!important") && oceanSceneCss.includes("body::before,body::after") && oceanSceneCss.includes("display:none!important") && !oceanSceneCss.includes("position:fixed") && !seasonalCss.includes("molly-observatory-background.svg") && oceanSceneCss.includes("#123a50 18%") && oceanSceneCss.includes("#010711 100%") && oceanSceneCss.includes("background-blend-mode:screen,screen,screen,normal") && oceanSceneCss.includes("z-index:0!important") && oceanSceneCss.includes("z-index:1!important"), "The ocean-only background must use document-bound depth bands and fauna layers; no observatory image or viewport-fixed scenery is allowed.");
 assert.ok(seasonal.includes('kind === "fish" ? random(68, 86)') && seasonal.includes('kind === "surface-fish" ? random(7, 16)') && seasonal.includes('kind === "ray" ? random(78, 93)') && seasonal.includes("eventDepth") && seasonal.includes("event.dataset.depth") && oceanSceneCss.includes('.molly-underwater-fish[data-depth="abyss"]'), "Bioluminescent fish must stay in the lower abyss while dim surface fish and other fauna keep their depth zones.");
 assert.ok(!/pointermove|mousemove|clientX|clientY/.test(seasonal) && !/pointermove|mousemove/.test(siteEffects), "The ocean background must not follow pointer movement.");
 assert.ok(!siteEffects.includes("initMollyCompanion") && !siteEffects.includes("/assets/molly/idle-breathing.webp") && homePage.includes('<img class="bot-art bixie-main-portrait"') && seasonalCss.includes(".bixie-main-portrait") && seasonalCss.includes("@keyframes bixie-portrait-breathe") && seasonalCss.includes("translate3d(0,-3px,0)"), "The homepage must animate Bixie's own portrait subtly without loading Molly's sprite.");
@@ -376,7 +375,7 @@ assert.ok(!/(?:font-size|letter-spacing)\s*:[^;}]*\b(?:reb|eb)\b/i.test(helpPage
 const publicHtmlPages = fs.readdirSync("web/public").filter(name => name.endsWith(".html"));
 assert.ok(publicHtmlPages.length > 0 && publicHtmlPages.every(name => {
   const html = fs.readFileSync("web/public/" + name, "utf8");
-  return html.includes("/seasonal.css?v=0.44.58") && html.includes("/seasonal.js?v=0.44.58");
+  return html.includes("/seasonal.css?v=0.44.59") && html.includes("/seasonal.js?v=0.44.59");
 }), "Every public HTML page must use the current shared styles and seasonal scripts rather than stale cached assets.");
 
 
