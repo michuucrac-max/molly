@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { canBotManageNicknameTarget } from "../communityFeatures.js";
 import {
   normalizeDiscordEmojiUrl,
   detectEmojiFormat,
@@ -7,6 +8,7 @@ import {
   getEmojiSlotLimits,
   getEmojiSlotCounts,
   getEmojiSlotAvailability,
+  parseEmojiEditTemplate,
   MAX_EMOJI_BYTES
 } from "../serverToolsFeatures.js";
 
@@ -66,4 +68,32 @@ test("emoji counts and remaining capacity are separated by animation type", () =
     counts: { static: 2, animated: 1, total: 3 },
     remaining: { static: 98, animated: 99 }
   });
+});
+
+
+test("emoji edit templates accept an ID, final name and optional replacement CDN URL", () => {
+  assert.deepEqual(parseEmojiEditTemplate("EMOJI|1499063655558287540|nuevo_nombre|-"), [
+    { id: "1499063655558287540", name: "nuevo_nombre", url: null }
+  ]);
+  assert.deepEqual(parseEmojiEditTemplate("EMOJI|1499063655558287540|nuevo_nombre|https://cdn.discordapp.com/emojis/1499063655558287540.png"), [
+    { id: "1499063655558287540", name: "nuevo_nombre", url: "https://cdn.discordapp.com/emojis/1499063655558287540.png" }
+  ]);
+  assert.throws(() => parseEmojiEditTemplate("EMOJI|123|a| -"), /ID de emoji/i);
+  assert.throws(() => parseEmojiEditTemplate("EMOJI|1499063655558287540|nombre"), /Formato incorrecto/i);
+  assert.throws(() => parseEmojiEditTemplate("EMOJI|1499063655558287540|nombre|-\\nEMOJI|1499063655558287540|otro|-"), /No repitas/i);
+});
+
+test("nickname hierarchy permits administrators below Bixie's top role but blocks equal, higher and owner", () => {
+  const botRole = { position: 10, comparePositionTo(other) { return this.position - other.position; } };
+  const makeTarget = (id, position) => ({
+    id,
+    guild: { ownerId: "server-owner" },
+    permissions: { has: () => true },
+    roles: { highest: { position } }
+  });
+  const bot = { permissions: { has: () => true }, roles: { highest: botRole } };
+  assert.equal(canBotManageNicknameTarget(bot, makeTarget("admin-member", 5)), true);
+  assert.equal(canBotManageNicknameTarget(bot, makeTarget("same-level", 10)), false);
+  assert.equal(canBotManageNicknameTarget(bot, makeTarget("higher-role", 12)), false);
+  assert.equal(canBotManageNicknameTarget(bot, makeTarget("server-owner", 0)), false);
 });
