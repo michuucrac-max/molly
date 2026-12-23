@@ -7126,6 +7126,60 @@ export async function handleDashboardInteraction(interaction) {
     return true;
   }
 
+  if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_captcha_panel:")) {
+    if(!interaction.guild||!isAdmin(interaction.member)){await interaction.reply({content:"Necesitas Gestionar servidor para editar los embeds CAPTCHA.",ephemeral:true});return true;}
+    const verifierId=interaction.customId.split(":")[1]||"default";
+    const panelId=String(interaction.values?.[0]||"main");
+    const current=getWebVerificationSettings(interaction.guild.id,verifierId);
+    if(!current.panels.some(panel=>panel.id===panelId)){await interaction.reply({content:"Ese embed ya no existe.",ephemeral:true});return true;}
+    config.verificationPanelSelection ||= {};
+    config.verificationPanelSelection[String(interaction.guild.id)+":"+verifierId]=panelId;
+    saveConfig();await flushCommunityStorage();
+    await interaction.update({embeds:[dashboardEmbed("security",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"security","captcha:"+verifierId+":captcha_messages")});
+    return true;
+  }
+
+  if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_panel_create:")){
+    if(!interaction.guild||!isAdmin(interaction.member)){await interaction.reply({content:"Necesitas Gestionar servidor para añadir embeds CAPTCHA.",ephemeral:true});return true;}
+    const verifierId=interaction.customId.split(":")[1]||"default";
+    await interaction.deferUpdate().catch(()=>{});
+    const name=await collectDashboardText(interaction,"Escribe un nombre para el nuevo embed CAPTCHA (máximo 64 caracteres), por ejemplo «CAPTCHA para eventos».",64);
+    if(name!==null){
+      try{
+        const panel=await createWebVerificationPanel(interaction.guild.id,verifierId,name);
+        config.verificationPanelSelection ||= {};
+        config.verificationPanelSelection[interaction.guild.id+":"+verifierId]=panel.id;
+        saveConfig();await flushCommunityStorage();
+        await interaction.followUp({content:"Embed **"+panel.name+"** creado. Configura su título y descripción y publícalo desde el selector.",ephemeral:true}).catch(()=>{});
+      }catch(error){await interaction.followUp({content:error.message||"No se pudo crear el embed CAPTCHA.",ephemeral:true}).catch(()=>{});}
+    }
+    await interaction.editReply({embeds:[dashboardEmbed("security",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"security","captcha:"+verifierId+":captcha_messages")}).catch(()=>{});
+    return true;
+  }
+
+  if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_panel_delete:")){
+    if(!interaction.guild||!isAdmin(interaction.member)){await interaction.reply({content:"Necesitas Gestionar servidor para eliminar embeds CAPTCHA.",ephemeral:true});return true;}
+    const [,verifierId,panelId]=interaction.customId.split(":");
+    const current=getWebVerificationSettings(interaction.guild.id,verifierId||"default");
+    const panel=current.panels.find(item=>item.id===panelId);
+    if(!panel||panel.id==="main"){await interaction.reply({content:"El panel principal no se puede eliminar.",ephemeral:true});return true;}
+    await interaction.deferUpdate().catch(()=>{});
+    try{
+      if(panel.messageId&&panel.messageChannelId){
+        const channel=await interaction.guild.channels.fetch(panel.messageChannelId).catch(()=>null);
+        const message=channel?.isTextBased()?await channel.messages.fetch(panel.messageId).catch(()=>null):null;
+        if(message)await message.delete().catch(()=>{});
+      }
+      await deleteWebVerificationPanel(interaction.guild.id,verifierId||"default",panelId);
+      config.verificationPanelSelection ||= {};
+      config.verificationPanelSelection[interaction.guild.id+":"+(verifierId||"default")]="main";
+      saveConfig();await flushCommunityStorage();
+      await interaction.followUp({content:"Embed **"+panel.name+"** eliminado y su publicación retirada.",ephemeral:true}).catch(()=>{});
+    }catch(error){await interaction.followUp({content:error.message||"No se pudo eliminar el embed CAPTCHA.",ephemeral:true}).catch(()=>{});}
+    await interaction.editReply({embeds:[dashboardEmbed("security",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"security","captcha:"+(verifierId||"default")+":captcha_messages")}).catch(()=>{});
+    return true;
+  }
+
   if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_captcha_message_field:")) {
     if (!interaction.guild || !isAdmin(interaction.member)) {
       await interaction.reply({content:"Necesitas Gestionar servidor para editar este verificador.",ephemeral:true});
@@ -7152,7 +7206,11 @@ export async function handleDashboardInteraction(interaction) {
       if(key==="verificationPanelColor"&&normalized&&!/^#?[0-9a-f]{6}$/i.test(normalized)){
         await interaction.followUp({content:"El color debe tener seis caracteres hexadecimales. No se modificó ningún otro campo.",ephemeral:true}).catch(()=>{});
       }else{
-        const patch={[key]:key==="verificationPanelColor"?normalized.replace(/^#/,"").toUpperCase():normalized};
+        const selectedPanelId=String(config.verificationPanelSelection?.[interaction.guild.id+":"+verifierId]||"main");
+        const panelFieldMap={verificationPanelTitle:"panelTitle",verificationPanelDescription:"panelDescription",verificationPanelColor:"panelColor"};
+        const patch=panelFieldMap[key]
+          ? {panelId:selectedPanelId,[panelFieldMap[key]]:key==="verificationPanelColor"?normalized.replace(/^#/,"").toUpperCase():normalized}
+          : {[key]:normalized};
         await updateWebVerificationSettings(interaction.guild.id,patch,verifierId);
         await interaction.followUp({content:"Se actualizó únicamente **"+field.label+"**. El resto del embed y de los mensajes se conservó.",ephemeral:true}).catch(()=>{});
       }
@@ -7628,11 +7686,13 @@ export async function handleDashboardInteraction(interaction) {
       await interaction.reply({ content: "Necesitas Gestionar servidor para publicar este panel CAPTCHA.", ephemeral: true });
       return true;
     }
-    const verifierId=interaction.customId.split(":")[1]||"default";
+    const [,verifierIdRaw,panelIdRaw]=interaction.customId.split(":");
+    const verifierId=verifierIdRaw||"default";
+    const panelId=panelIdRaw||String(config.verificationPanelSelection?.[interaction.guild.id+":"+verifierId]||"main");
     await interaction.deferReply({ephemeral:true});
     try{
-      const result=await publishWebVerificationPanel(interaction.guild,verifierId);
-      await interaction.editReply({content:"Panel CAPTCHA **"+getWebVerificationSettings(interaction.guild.id,verifierId).name+"** "+(result.updated?"actualizado":"creado")+" en <#"+result.channelId+">."});
+      const result=await publishWebVerificationPanel(interaction.guild,verifierId,panelId);
+      await interaction.editReply({content:"Embed **"+result.panelName+"** del CAPTCHA **"+getWebVerificationSettings(interaction.guild.id,verifierId).name+"** "+(result.updated?"actualizado":"creado")+" en <#"+result.channelId+">."});
     }catch(error){
       await interaction.editReply({content:error.message||"No se pudo crear o actualizar el panel CAPTCHA."});
     }
