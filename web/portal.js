@@ -14,7 +14,7 @@ import { getCommandUsageSummary } from "../commandStats.js";
 import { PermissionFlagsBits, ChannelType, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "../database.js";
 import { updateWebCommunitySettings, getWebGuildEventSettings, updateWebGuildEventSettings, applyCommunityPlaceholders, sendCommunityEventTest, getWebAutoReactionSettings, updateWebAutoReactionSettings, getWebAllianceSettings, updateWebAllianceSettings, getWebVerificationSettings, updateWebVerificationSettings, getWebVerificationProfiles, createWebVerificationProfile, duplicateWebVerificationProfile, deleteWebVerificationProfile, publishWebVerificationPanel, publishAllWebVerificationPanels, completeWebVerification, isWebVerificationCompleted, recordWebVerificationCompletion, getVerificationCooldownRemaining, setVerificationCooldown, clearVerificationCooldown, formatVerificationMessage, refreshCommunityConfig, getWebHoneypotSettings, updateWebHoneypotSettings, refreshWebHoneypotNotice, getWebActivityRoleRules, updateWebActivityRoleRules } from "../communityFeatures.js";
-import { getSavedEmbeds, saveEmbedTemplate } from "../embedStorage.js";
+import { getSavedEmbeds, saveEmbedTemplate, getDiscordEmbedTextLength } from "../embedStorage.js";
 import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicketDashboardPanel } from "../ticketFeatures.js";
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "../automodFeatures.js";
 import { getModerationDashboardSettings, updateModerationLogChannel, executeModerationDashboardAction } from "../moderationFeatures.js";
@@ -1487,8 +1487,13 @@ export function mountWebPortal(app, client) {
       }
       buttons.push(button);
     }
-    const saved = saveEmbedTemplate(guild.id, name, { title: safeText(body.title, 256), description: safeMultilineText(body.description, 4096), color, image, thumbnail, footer, buttons });
-    if (!saved) return res.status(400).json({ error: "No se pudo guardar. Puede que hayas alcanzado el límite de 50 embeds." });
+    const title = safeText(body.title, 256);
+    const description = safeMultilineText(body.description, 4096);
+    if (getDiscordEmbedTextLength({ title, description, footer }) > 6000) {
+      return res.status(400).json({ error: "Discord permite hasta 6000 caracteres combinados en el texto del embed. Reduce el título, la descripción o el pie." });
+    }
+    const saved = saveEmbedTemplate(guild.id, name, { title, description, color, image, thumbnail, footer, buttons });
+    if (!saved) return res.status(400).json({ error: "No se pudo guardar. Comprueba el límite de 50 plantillas y que el embed no supere los 6000 caracteres combinados." });
     return res.json({ ok: true, embed: saved, embeds: getSavedEmbeds(guild.id) });
   });
 
@@ -1510,6 +1515,7 @@ export function mountWebPortal(app, client) {
     const thumbnail = safeText(body.thumbnail, 1000);
     const footer = safeText(body.footer, 2048);
     const rawButtons = Array.isArray(body.buttons) ? body.buttons : [];
+    if (getDiscordEmbedTextLength({ title, description, footer }) > 6000) return res.status(400).json({ error: "Discord permite hasta 6000 caracteres combinados en el texto del embed. Reduce algún campo antes de publicarlo." });
     if (!/^[0-9a-f]{6}$/i.test(color)) return res.status(400).json({ error: "El color debe ser hexadecimal de seis caracteres." });
     if ((image && !validHttps(image)) || (thumbnail && !validHttpsOrUserAvatar(thumbnail))) return res.status(400).json({ error: "La imagen debe usar HTTPS y la miniatura debe usar HTTPS o {user}." });
     if (rawButtons.length > 5) return res.status(400).json({ error: "Cada embed admite hasta cinco botones." });
