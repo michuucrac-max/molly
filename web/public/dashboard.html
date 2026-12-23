@@ -302,9 +302,19 @@ footer{border-top-color:#ffffff12}
 <p class="muted">Cada recompensa puede ser permanente o temporal. Si un miembro ya tenía un rol antes de verificar, Bixie no lo programará para retirarlo.</p>
 <div id="captcha-extra-rewards" class="form-grid"></div>
 <div class="actions"><button class="btn secondary" type="button" id="captcha-reward-add">Añadir otro rol de recompensa</button></div>
-<h3>Personalización del panel y las respuestas</h3>
-<p class="muted">Puedes adaptar el embed que se publica y los mensajes que recibe cada miembro. Deja un campo vacío para recuperar su texto predeterminado.</p>
+<h3>Embeds de este verificador</h3>
+<p class="muted">Cada verificador puede publicar varios paneles CAPTCHA independientes con diseño propio. Todos los paneles de este verificador utilizan el mismo método, reglas y roles; para una verificación con reglas distintas, crea otro verificador.</p>
 <div class="form-grid">
+<div class="field"><label for="captcha-panel-picker">Embed que estás editando</label><select id="captcha-panel-picker"><option value="main">Panel principal</option></select></div>
+<div class="field"><label for="captcha-panel-name">Nombre del nuevo embed</label><input id="captcha-panel-name" maxlength="64" placeholder="Por ejemplo: CAPTCHA para eventos"></div>
+</div>
+<div class="actions"><button class="btn secondary" type="button" id="captcha-panel-create">＋ Crear otro embed</button><button class="btn secondary" type="button" id="captcha-panel-delete" disabled>Eliminar embed seleccionado</button></div>
+<h3>Personalización del panel y las respuestas</h3>
+<p class="muted">El título, la descripción y el color pertenecen al embed seleccionado. Los mensajes de error y éxito son compartidos por el verificador. Deja un campo vacío para recuperar su texto predeterminado.</p>
+<div class="form-grid">
+<div class="field"><label for="captcha-panel-title">Título del embed de verificación</label><input id="captcha-panel-title" maxlength="256"></div>
+<div class="field"><label for="captcha-panel-color">Color del embed</label><input id="captcha-panel-color" type="color" value="#e8a8d8"></div>
+<div class="field"><label for="captcha-panel-description">Descripción del embed</label><textarea id="captcha-panel-description" maxlength="4096"></textarea></div>
 <div class="field"><label for="captcha-panel-title">Título del embed de verificación</label><input id="captcha-panel-title" maxlength="256"></div>
 <div class="field"><label for="captcha-panel-color">Color del embed</label><input id="captcha-panel-color" type="color" value="#e8a8d8"></div>
 <div class="field"><label for="captcha-panel-description">Descripción del embed</label><textarea id="captcha-panel-description" maxlength="4096"></textarea></div>
@@ -1021,6 +1031,7 @@ async function fileToBotProfileData(file){if(!file)return null;if(file.size>6*10
 async function saveBotProfile(){const button=$("bot-profile-save");button.disabled=true;try{const avatarFile=$("bot-profile-avatar").files?.[0]||null,bannerFile=$("bot-profile-banner").files?.[0]||null;if((avatarFile?.size||0)+(bannerFile?.size||0)>6*1024*1024)throw new Error("El tamaño combinado de avatar y banner no puede superar 6 MB.");const body={nickname:$("bot-profile-nickname").value,bio:$("bot-profile-bio").value};if(avatarFile)body.avatarData=await fileToBotProfileData(avatarFile);if(bannerFile)body.bannerData=await fileToBotProfileData(bannerFile);await api("/api/dashboard/"+selected+"/bot-profile",{method:"PUT",body:JSON.stringify(body)});await loadBotProfile();msg("bot-profile-message","✓ Perfil de Bixie actualizado en este servidor.");}catch(e){msg("bot-profile-message",e.message||friendly,true);}finally{button.disabled=false;}}
 async function resetBotProfile(){const button=$("bot-profile-reset");button.disabled=true;try{await api("/api/dashboard/"+selected+"/bot-profile/reset",{method:"POST",body:"{}"});await loadBotProfile();msg("bot-profile-message","Perfil restablecido. Bixie vuelve a su identidad global en este servidor.");}catch(e){msg("bot-profile-message",e.message||friendly,true);}finally{button.disabled=false;}}
 let captchaVerifierId="default";
+let captchaPanelId="main";
 let captchaRoleOptions=[];
 let captchaExtraRewardRows=[];
 function fillCaptchaRoleSelect(select,selectedId,emptyText){
@@ -1233,7 +1244,7 @@ $("honeypot-reload")?.addEventListener("click",()=>loadHoneypot().catch(e=>msg("
 $("honeypot-notice-mode")?.addEventListener("change",updateHoneypotEditor);
 async function loadActivityRoles(){await loadDashboardRoles();const d=await api("/api/dashboard/"+selected+"/activity-roles"),rule=(d.rules||[])[0]||{};$("activity-required-role").value=rule.requiredRoleId||"";$("activity-message-threshold").value=rule.messageThreshold||25;$("activity-add-role").value=rule.addRoleId||"";$("activity-remove-role").value=rule.removeRoleId||"";msg("activity-roles-message",rule.enabled===false?"La regla está desactivada.":"Configuración cargada.");}
 async function saveActivityRoles(disable=false){const addRoleId=disable?"":$("activity-add-role").value.trim();const rules=disable?[]:[{id:"web-dashboard",enabled:true,requiredRoleId:$("activity-required-role").value.trim(),messageThreshold:Number($("activity-message-threshold").value),addRoleId,removeRoleId:$("activity-remove-role").value.trim()}];if(!disable&&!addRoleId){msg("activity-roles-message","Selecciona el rol que se asignará.",true);return;}try{await api("/api/dashboard/"+selected+"/activity-roles",{method:"PUT",body:JSON.stringify({rules})});msg("activity-roles-message",disable?"Regla desactivada.":"✓ Regla guardada.");}catch(e){msg("activity-roles-message",e.message||friendly,true);}}
-$("captcha-verifier-picker")?.addEventListener("change",event=>{captchaVerifierId=event.target.value||"default";loadVerification().catch(e=>msg("captcha-message",e.message||friendly,true));});
+$("captcha-verifier-picker")?.addEventListener("change",event=>{captchaVerifierId=event.target.value||"default";captchaPanelId="main";loadVerification().catch(e=>msg("captcha-message",e.message||friendly,true));});
 $("captcha-verifier-create")?.addEventListener("click",async()=>{const name=$("captcha-verifier-name").value.trim();try{const result=await api("/api/dashboard/"+selected+"/verifiers",{method:"POST",body:JSON.stringify({name})});captchaVerifierId=result.verifier.verifierId;await loadVerification();msg("captcha-message","Verificador creado. Configúralo y guarda los cambios.");}catch(e){msg("captcha-message",e.message||friendly,true);}});
 $("captcha-verifier-duplicate")?.addEventListener("click",async()=>{
  try{
@@ -1243,7 +1254,28 @@ $("captcha-verifier-duplicate")?.addEventListener("click",async()=>{
   msg("captcha-message","Configuración duplicada como un verificador independiente. Se creó desactivado y sin publicar un segundo panel.");
  }catch(e){msg("captcha-message",e.message||friendly,true);}
 });
-$("captcha-verifier-delete")?.addEventListener("click",async()=>{if(captchaVerifierId==="default")return;try{await api("/api/dashboard/"+selected+"/verifiers/"+encodeURIComponent(captchaVerifierId),{method:"DELETE",body:"{}"});captchaVerifierId="default";await loadVerification();msg("captcha-message","Verificador eliminado.");}catch(e){msg("captcha-message",e.message||friendly,true);}});
+$("captcha-verifier-delete")?.addEventListener("click",async()=>{if(captchaVerifierId==="default")return;try{await api("/api/dashboard/"+selected+"/verifiers/"+encodeURIComponent(captchaVerifierId),{method:"DELETE",body:"{}"});captchaVerifierId="default";captchaPanelId="main";await loadVerification();msg("captcha-message","Verificador eliminado.");}catch(e){msg("captcha-message",e.message||friendly,true);}});
+$("captcha-panel-picker")?.addEventListener("change",event=>{captchaPanelId=event.target.value||"main";loadVerification().catch(e=>msg("captcha-message",e.message||friendly,true));});
+$("captcha-panel-create")?.addEventListener("click",async()=>{
+ const name=$("captcha-panel-name").value.trim();
+ try{
+  const result=await api("/api/dashboard/"+selected+"/verifiers/"+encodeURIComponent(captchaVerifierId)+"/panels",{method:"POST",body:JSON.stringify({name})});
+  captchaPanelId=result.panel.id;
+  $("captcha-panel-name").value="";
+  await loadVerification();
+  msg("captcha-message","Embed creado. Personaliza su título y descripción y publícalo cuando esté listo.");
+ }catch(e){msg("captcha-message",e.message||friendly,true);}
+});
+$("captcha-panel-delete")?.addEventListener("click",async()=>{
+ if(captchaPanelId==="main")return;
+ if(!confirm("¿Eliminar este embed CAPTCHA y retirar su publicación de Discord?"))return;
+ try{
+  await api("/api/dashboard/"+selected+"/verifiers/"+encodeURIComponent(captchaVerifierId)+"/panels/"+encodeURIComponent(captchaPanelId),{method:"DELETE",body:"{}"});
+  captchaPanelId="main";
+  await loadVerification();
+  msg("captcha-message","Embed eliminado y su publicación retirada.");
+ }catch(e){msg("captcha-message",e.message||friendly,true);}
+});
 $("captcha-reward-add")?.addEventListener("click",()=>addCaptchaExtraReward({roleId:"",durationMinutes:0,replacementRoleId:""}));
 $("captcha-save")?.addEventListener("click",saveVerification);$("captcha-publish")?.addEventListener("click",publishVerification);$("captcha-publish-all")?.addEventListener("click",publishAllVerifications);$("activity-roles-save")?.addEventListener("click",()=>saveActivityRoles(false));$("activity-roles-disable")?.addEventListener("click",()=>saveActivityRoles(true));
 async function go(view){if(!selected){return;}rememberDashboardTool("view",view);show(view);try{if(view==="embeds")await openEmbeds();if(view==="community"){await loadEmbeds();}if(view==="entertainment"){await loadEntertainment();}if(view==="autoreactions")await loadAutoReactions();if(view==="alliances")await loadAlliances();if(view==="forms"){await loadForms();}if(view==="tickets")await loadTickets();if(view==="moderation")await loadModeration();if(view==="verification")await loadVerification();if(view==="honeypot")await loadHoneypot();if(view==="activity-roles")await loadActivityRoles();if(view==="bump"){await loadReminder();await loadBump();}if(view==="profile")await loadProfile();if(view==="bot-profile")await loadBotProfile();}catch(e){const target=view==="bot-profile"?"bot-profile-message":view==="forms"?"form-message":view==="embeds"?"embed-message":view==="tickets"?"ticket-message":view==="moderation"?"moderation-message":view==="verification"?"captcha-message":view==="honeypot"?"honeypot-message":view==="activity-roles"?"activity-roles-message":view==="bump"?"bump-message":"guild-message";msg(target,e.message||friendly,true);}}
