@@ -2972,7 +2972,8 @@ function dashboardOptionEmbed(section,guildId,target) {
     const rule=(config.roleNicknameFormats?.[guildId]||[]).find(item=>String(item.roleId)===roleId);
     embed.addFields(
       {name:"Rol seleccionado",value:roleId?"<@&"+roleId+">":"Todavía no has seleccionado un rol.",inline:true},
-      {name:"Formato actual",value:rule?String(rule.template).slice(0,100):"Sin formato guardado.",inline:true}
+      {name:"Formato actual",value:rule?String(rule.template).slice(0,100):"Sin formato guardado.",inline:true},
+      {name:"Fuente",value:({normal:"Normal",bold:"Negrita",italic:"Cursiva",bold_italic:"Negrita cursiva",sans_bold:"Sans serif negrita",monospace:"Monoespaciada"}[rule?.font||"normal"]||"Normal"),inline:true}
     );
   }
   return embed;
@@ -3643,11 +3644,23 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       const roleRow=new ActionRowBuilder().addComponents(
         new RoleSelectMenuBuilder().setCustomId("molly_dash_nickname_role").setPlaceholder("Selecciona el rol cuyo apodo quieres configurar").setMinValues(0).setMaxValues(1)
       );
+      const selectedFont=String(rule?.font||"normal");
+      const fontRow=new ActionRowBuilder().addComponents(
+        new StringSelectMenuBuilder().setCustomId("molly_dash_nickname_font").setPlaceholder("Estilo de fuente para los apodos de este rol").setDisabled(!roleId)
+          .addOptions([
+            {label:"Normal",value:"normal",default:selectedFont==="normal"},
+            {label:"Negrita",value:"bold",default:selectedFont==="bold"},
+            {label:"Cursiva",value:"italic",default:selectedFont==="italic"},
+            {label:"Negrita cursiva",value:"bold_italic",default:selectedFont==="bold_italic"},
+            {label:"Sans serif negrita",value:"sans_bold",default:selectedFont==="sans_bold"},
+            {label:"Monoespaciada",value:"monospace",default:selectedFont==="monospace"}
+          ])
+      );
       const actionRow=new ActionRowBuilder().addComponents(
         new ButtonBuilder().setCustomId("molly_dash_nickname_edit").setLabel("Editar formato").setStyle(ButtonStyle.Primary).setDisabled(!roleId),
         new ButtonBuilder().setCustomId("molly_dash_nickname_remove").setLabel("Quitar formato").setStyle(ButtonStyle.Danger).setDisabled(!roleId||!rule)
       );
-      return [...categorySelect,targetRow,roleRow,actionRow];
+      return [...categorySelect,targetRow,roleRow,fontRow,actionRow];
     }
 
     if (category === "security" && target === "welcome") {
@@ -4747,26 +4760,42 @@ export async function handleGuildMemberRemove(member) {
   }
   await sendConfiguredLog(member.guild, "📤 Salió " + member.user.tag + " (" + member.id + ").");
 }
+function applyDiscordNicknameFont(value, font="normal") {
+  const ranges = {
+    bold:[0x1D400,0x1D41A,0x1D7CE],
+    italic:[0x1D434,0x1D44E,null],
+    bold_italic:[0x1D468,0x1D482,null],
+    sans_bold:[0x1D5D4,0x1D5EE,0x1D7EC],
+    monospace:[0x1D670,0x1D68A,0x1D7F6]
+  };
+  const range=ranges[String(font||"normal")];
+  if(!range)return String(value??"");
+  const [upper,lower,digits]=range;
+  return Array.from(String(value??"")).map(character=>{
+    const code=character.codePointAt(0);
+    if(code>=65&&code<=90)return String.fromCodePoint(upper+code-65);
+    if(code>=97&&code<=122)return String.fromCodePoint(lower+code-97);
+    if(digits&&code>=48&&code<=57)return String.fromCodePoint(digits+code-48);
+    return character;
+  }).join("");
+}
+
 function fitDiscordNickname(value, maxLength = 32) {
   const normalized = String(value ?? "")
     .replace(/[\u0000-\u001f\u007f]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
   if (typeof Intl.Segmenter === "function") {
-    let output = "";
+    let output = "", count = 0;
     const segmenter = new Intl.Segmenter("es", { granularity: "grapheme" });
     for (const item of segmenter.segment(normalized)) {
-      if ((output + item.segment).length > maxLength) break;
+      if (count >= maxLength) break;
       output += item.segment;
+      count++;
     }
     return output.trim();
   }
-  let output = "";
-  for (const character of Array.from(normalized)) {
-    if ((output + character).length > maxLength) break;
-    output += character;
-  }
-  return output.trim();
+  return Array.from(normalized).slice(0,maxLength).join("").trim();
 }
 
 async function applyRoleNicknameFormat(oldMember, newMember) {
@@ -4788,8 +4817,9 @@ async function applyRoleNicknameFormat(oldMember, newMember) {
   if (!botMember?.permissions.has(PermissionFlagsBits.ManageNicknames) || !newMember.manageable) return;
   const selected = matched[0];
   const previousName = String(oldMember.displayName || oldMember.user?.globalName || oldMember.user?.username || "Usuario");
-  const rendered = String(selected.rule.template || "").replace(/\{user\}/gi, previousName);
-  const nickname = fitDiscordNickname(rendered, 32);
+  const rendered = String(selected.rule.template || "{user}").replace(/\{user\}/gi, previousName);
+  const styled = applyDiscordNicknameFont(rendered,selected.rule.font||"normal");
+  const nickname = fitDiscordNickname(styled, 32);
   if (!nickname || nickname === newMember.nickname) return;
   await newMember.setNickname(nickname, "Formato automático del rol " + selected.role.name).catch(error => {
     console.warn("[BIXIE][ROLE-NICKNAME] No se pudo aplicar el formato de " + selected.role.name + " a " + newMember.id + " en " + guildId + ":", error.message);
