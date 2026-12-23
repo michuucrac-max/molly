@@ -42,18 +42,32 @@ function clearChannelTemplateSession(key, session, deleteMessages=false){
  clearTimeout(session.timer);
  if(deleteMessages)for(const msg of session.messages||[])msg.delete().catch(()=>{});
 }
+const pendingRoleTemplates = new Map();
+const ROLE_TEMPLATE_TTL = 10 * 60 * 1000;
+function roleTemplateKey(guildId, channelId, userId){return channelTemplateKey(guildId,channelId,userId);}
+function clearRoleTemplateSession(key, session, deleteMessages=false){
+ if(pendingRoleTemplates.get(key)!==session)return;
+ pendingRoleTemplates.delete(key);
+ clearTimeout(session.timer);
+ if(deleteMessages)for(const msg of session.messages||[])msg.delete().catch(()=>{});
+}
 
 const channelTemplateCommand = new SlashCommandBuilder()
  .setName("channel-template")
  .setDescription("Publica una plantilla temporal para renombrar los canales de una categoría.")
  .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
  .addStringOption(option=>option.setName("category_id").setDescription("ID de la categoría que quieres editar.").setRequired(true));
+const roleTemplateCommand = new SlashCommandBuilder()
+ .setName("role-template")
+ .setDescription("Publica una plantilla temporal para cambiar los nombres de los roles del servidor.")
+ .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles);
 
 export const serverToolSlashCommands=[
  new SlashCommandBuilder().setName("counter").setDescription("Crea y administra canales que muestran datos actualizados del servidor.").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild).addSubcommand(s=>s.setName("create").setDescription("Crea un canal para mostrar un contador.").addStringOption(o=>o.setName("channel_type").setDescription("Tipo de canal que quieres crear.").setRequired(true).addChoices({name:"Text",value:"text"},{name:"Voice",value:"voice"},{name:"Forum (Community-enabled servers)",value:"forum"})).addStringOption(o=>o.setName("type").setDescription("Dato que mostrará el contador.").setRequired(true).addChoices({name:"Members",value:"members"},{name:"People",value:"humans"},{name:"Bots",value:"bots"},{name:"Banned members",value:"bans"},{name:"Members with a role",value:"role"})).addStringOption(o=>o.setName("label").setDescription("Texto que aparecerá antes del número; por ejemplo, miembros.").setMaxLength(70).setRequired(true)).addChannelOption(o=>o.setName("category").setDescription("Categoría donde se creará el canal (opcional).").addChannelTypes(ChannelType.GuildCategory).setRequired(false)).addRoleOption(o=>o.setName("role").setDescription("Rol cuyos miembros se contarán.").setRequired(false))).addSubcommand(s=>s.setName("label").setDescription("Cambia el texto de un contador existente.").addStringOption(o=>o.setName("channel_id").setDescription("ID del canal que contiene el contador.").setRequired(true)).addStringOption(o=>o.setName("label").setDescription("Nuevo texto que aparecerá junto al número.").setMaxLength(70).setRequired(true))).addSubcommand(s=>s.setName("edit").setDescription("Modifica el texto, el dato o el rol de un contador.").addStringOption(o=>o.setName("channel_id").setDescription("ID del canal que contiene el contador.").setRequired(true)).addStringOption(o=>o.setName("type").setDescription("Dato que contará el canal a partir de ahora.").addChoices({name:"Members",value:"members"},{name:"People",value:"humans"},{name:"Bots",value:"bots"},{name:"Banned members",value:"bans"},{name:"Members with a role",value:"role"})).addStringOption(o=>o.setName("label").setDescription("Texto que aparecerá antes del número.").setMaxLength(70)).addRoleOption(o=>o.setName("role").setDescription("Rol que se tendrá en cuenta para el recuento."))).addSubcommand(s=>s.setName("list").setDescription("Muestra los contadores configurados.")).addSubcommand(s=>s.setName("delete").setDescription("Elimina un contador y deja de actualizar su canal.").addStringOption(o=>o.setName("channel_id").setDescription("ID del canal del contador.").setRequired(true))),
  new SlashCommandBuilder().setName("counting").setDescription("Configura el canal donde se juega al conteo.").setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild).addSubcommand(s=>s.setName("configure").setDescription("Elige el canal para el juego.").addChannelOption(o=>o.setName("channel").setDescription("Canal de texto donde se publicarán los números.").addChannelTypes(ChannelType.GuildText).setRequired(true)).addIntegerOption(o=>o.setName("start_number").setDescription("Número inicial de la secuencia (1–1.000.000).").setMinValue(1).setMaxValue(1000000).setRequired(false))).addSubcommand(s=>s.setName("status").setDescription("Consulta el canal de conteo y el siguiente número válido.")),
  new SlashCommandBuilder().setName("server-info").setDescription("Consulta información general, miembros y estadísticas del servidor."),
- channelTemplateCommand
+ channelTemplateCommand,
+ roleTemplateCommand
 ].map(x=>x.toJSON());
 async function refresh(g){const c=cfg(g.id);for(const x of c.counters){const ch=await g.channels.fetch(x.channelId).catch(()=>null);if(!ch)continue;let n=g.memberCount;if(x.type==="humans"||x.type==="bots"){await g.members.fetch().catch(()=>{});n=g.members.cache.filter(m=>x.type==="bots"?m.user.bot:!m.user.bot).size;}else if(x.type==="role"){await g.members.fetch().catch(()=>{});n=g.members.cache.filter(m=>m.roles.cache.has(x.roleId)).size;}else if(x.type==="bans"){const b=await g.bans.fetch().catch(()=>null);if(b)n=b.size;}const name=(x.label.replace(/:$/,"")+":"+n).slice(0,100);if(ch.name!==name)await ch.setName(name,"Actualizar contador").catch(()=>{});}}
 function calc(src){let s=String(src).replace(/×/g,"*").replace(/÷/g,"/").replace(/√\s*(\d+(?:\.\d+)?)/g,"sqrt($1)").replace(/\s+/g,"");if(!/^[0-9.+\-*/()^a-z]+$/.test(s))return null;let i=0;function expr(){let v=term();while(s[i]==="+"||s[i]==="-"){let o=s[i++],b=term();v=o==="+"?v+b:v-b;}return v;}function term(){let v=pow();while(s[i]==="*"||s[i]==="/"){let o=s[i++],b=pow();if(o==="/"&&b===0)throw 0;v=o==="*"?v*b:v/b;}return v;}function pow(){let v=atom();if(s[i]==="^"){i++;v=Math.pow(v,pow());}return v;}function atom(){if(s.slice(i,i+4)==="sqrt"){i+=4;if(s[i++]!=="(")throw 0;let v=expr();if(s[i++]!==")"||v<0)throw 0;return Math.sqrt(v);}if(s[i]==="-"){i++;return -atom();}if(s[i]==="+"){i++;return atom();}if(s[i]==="("){i++;let v=expr();if(s[i++]!==")")throw 0;return v;}let m=s.slice(i).match(/^\d+(?:\.\d+)?/);if(!m)throw 0;i+=m[0].length;return Number(m[0]);}try{let v=expr();return i===s.length&&Number.isFinite(v)?v:null;}catch{return null;}}
@@ -189,7 +203,7 @@ export async function handleServerToolsSlash(i){
   const section=i.options.getSubcommand(false);
   if(section==="counters"||section==="counting")return openServerToolsDashboardPanel(i,section);
  }
- if(!i.isChatInputCommand()||!["counter","counting","server-info","serverstatus","channel-template"].includes(i.commandName))return false;if(!i.guild){await i.reply({content:"Usá este comando dentro de un servidor.",ephemeral:true});return true;}const c=cfg(i.guild.id),n=i.commandName;if(!["server-info","serverstatus","channel-template"].includes(n)&&!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)&&!i.memberPermissions?.has(PermissionFlagsBits.Administrator)){await i.reply({content:"Necesitás Administrar servidor.",ephemeral:true});return true;}
+ if(!i.isChatInputCommand()||!["counter","counting","server-info","serverstatus","channel-template","role-template"].includes(i.commandName))return false;if(!i.guild){await i.reply({content:"Usá este comando dentro de un servidor.",ephemeral:true});return true;}const c=cfg(i.guild.id),n=i.commandName;if(!["server-info","serverstatus","channel-template","role-template"].includes(n)&&!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)&&!i.memberPermissions?.has(PermissionFlagsBits.Administrator)){await i.reply({content:"Necesitás Administrar servidor.",ephemeral:true});return true;}
 if(n==="channel-template"){
  const botMember=i.guild.members.me;
  if(!i.memberPermissions?.has(PermissionFlagsBits.ManageChannels)||!botMember?.permissions?.has(PermissionFlagsBits.ManageChannels)){
@@ -219,6 +233,45 @@ if(n==="channel-template"){
   session.timer=setTimeout(()=>clearChannelTemplateSession(key,session,true),CHANNEL_TEMPLATE_TTL);
   pendingChannelTemplates.set(key,session);
   await i.editReply({content:"Plantilla publicada en este canal. Responde directamente a ese mensaje con los nombres nuevos; no necesitas adjuntar archivos."});
+ }catch(error){
+  await i.editReply({content:"No pude publicar la plantilla: "+String(error.message||"error desconocido").slice(0,1400)}).catch(()=>{});
+ }
+ return true;
+}
+if(n==="role-template"){
+ const botMember=await i.guild.members.fetchMe().catch(()=>null);
+ if(!i.memberPermissions?.has(PermissionFlagsBits.ManageRoles)||!botMember?.permissions?.has(PermissionFlagsBits.ManageRoles)){
+  await i.reply({content:"Tanto tú como Bixie necesitáis el permiso **Administrar roles**.",ephemeral:true});return true;
+ }
+ await i.deferReply({ephemeral:true});
+ try{
+  await i.guild.roles.fetch();
+  const actor=await i.guild.members.fetch(i.user.id).catch(()=>null);
+  const bot=await i.guild.members.fetchMe().catch(()=>null);
+  if(!actor||!bot||!actor.permissions.has(PermissionFlagsBits.ManageRoles)||!bot.permissions.has(PermissionFlagsBits.ManageRoles))throw new Error("No pude comprobar los permisos de Administrar roles.");
+  const allRoles=[...i.guild.roles.cache.values()]
+   .filter(role=>role.id!==i.guild.id&&!role.managed)
+   .sort((a,b)=>b.position-a.position||a.id.localeCompare(b.id));
+  const roles=allRoles.filter(role=>
+   (actor.id===i.guild.ownerId||actor.roles.highest.comparePositionTo(role)>0)&&
+   bot.roles.highest.comparePositionTo(role)>0
+  );
+  if(!roles.length)throw new Error("No hay roles editables por debajo de tu rol más alto y del rol de Bixie.");
+  const body=roles.map((role,index)=>"ROLE|"+(index+1)+"|"+role.name).join("\n");
+  if(body.length>1750)throw new Error("La plantilla supera el límite de un mensaje de Discord. Este servidor tiene demasiados roles editables para mostrarlos en una sola plantilla.");
+  const key=roleTemplateKey(i.guild.id,i.channelId,i.user.id);
+  const previous=pendingRoleTemplates.get(key);
+  if(previous)clearRoleTemplateSession(key,previous,true);
+  const fence=String.fromCharCode(96).repeat(3);
+  const prompt=await i.channel.send({
+   content:"**Bixie · Plantilla de nombres de roles**\nServidor: **"+i.guild.name+"**\n\nCopia estas líneas, cambia únicamente el nombre después del segundo | y responde a este mensaje con la plantilla completa. Los números son referencias internas de esta plantilla, no IDs de Discord. No cambies las etiquetas ROLE ni los números. Los roles administrados y los que están por encima de tu jerarquía o la de Bixie se omiten.\n\n"+fence+"text\n"+body+"\n"+fence+"\n\nTienes 10 minutos. Al aplicar los cambios, Bixie eliminará esta plantilla y tu respuesta."
+  });
+  const session={guildId:i.guild.id,channelId:i.channelId,userId:i.user.id,
+   roles:roles.map((role,index)=>({index:index+1,id:role.id,name:role.name})),
+   messages:[prompt],createdAt:Date.now(),timer:null};
+  session.timer=setTimeout(()=>clearRoleTemplateSession(key,session,true),ROLE_TEMPLATE_TTL);
+  pendingRoleTemplates.set(key,session);
+  await i.editReply({content:"Plantilla publicada en este canal. Responde directamente a ese mensaje con la plantilla completa; no necesitas IDs ni seleccionar roles uno por uno."});
  }catch(error){
   await i.editReply({content:"No pude publicar la plantilla: "+String(error.message||"error desconocido").slice(0,1400)}).catch(()=>{});
  }
@@ -302,6 +355,79 @@ export async function handleServerToolsMessage(message) {
       clearChannelTemplateSession(key,session,true);
       await message.delete().catch(()=>{});
       await message.channel.send("Plantilla aplicada a **"+categoryName+"**. Canales renombrados: **"+changes.length+"**. "+(categoryChanged?"La categoría también fue renombrada. ":"")+"Los IDs, permisos, posiciones y ubicaciones se conservaron.").catch(()=>{});
+      return true;
+    }
+    const roleKey=roleTemplateKey(message.guild.id,message.channel.id,message.author.id);
+    const roleSession=pendingRoleTemplates.get(roleKey);
+    if(roleSession&&roleSession.messages.some(item=>item.id===message.reference.messageId)){
+      const fail=async text=>{const notice=await message.reply(text).catch(()=>null);if(notice)setTimeout(()=>notice.delete().catch(()=>{}),12000);};
+      if(Date.now()-roleSession.createdAt>ROLE_TEMPLATE_TTL){
+        clearRoleTemplateSession(roleKey,roleSession,true);
+        await fail("La plantilla expiró. Ejecuta /role-template de nuevo para generar otra.");
+        return true;
+      }
+      const lines=String(message.content||"").trim().split(/\r?\n/).map(line=>line.trim()).filter(line=>line&&!/^\x60{3}/.test(line));
+      const parsed=new Map();
+      let invalid=false;
+      for(const line of lines){
+        const match=line.match(/^ROLE\|(\d{1,3})\|(.*)$/);
+        if(!match){invalid=true;break;}
+        const index=Number(match[1]),name=match[2].trim();
+        if(!Number.isInteger(index)||index<1||index>roleSession.roles.length||parsed.has(index)||!name||name.length>100||/[\u0000-\u001f\u007f]/.test(name)){
+          invalid=true;break;
+        }
+        parsed.set(index,name);
+      }
+      const expectedIndexes=new Set(roleSession.roles.map(role=>role.index));
+      if(invalid||parsed.size!==expectedIndexes.size||[...expectedIndexes].some(index=>!parsed.has(index))){
+        await fail("La plantilla no coincide con la original. Conserva todas las líneas, las etiquetas ROLE y los números; cambia solamente los nombres. No se aplicó ningún cambio.");
+        return true;
+      }
+      const actor=await message.guild.members.fetch(message.author.id).catch(()=>null);
+      const bot=await message.guild.members.fetchMe().catch(()=>null);
+      await message.guild.roles.fetch().catch(()=>null);
+      if(!actor?.permissions?.has(PermissionFlagsBits.ManageRoles)||!bot?.permissions?.has(PermissionFlagsBits.ManageRoles)){
+        await fail("Necesitas el permiso Administrar roles y Bixie también debe tenerlo. La plantilla sigue disponible.");
+        return true;
+      }
+      const changes=[];
+      for(const saved of roleSession.roles){
+        const role=message.guild.roles.cache.get(saved.id);
+        if(!role||role.managed||role.name!==saved.name){
+          await fail("Los roles cambiaron desde que se creó la plantilla. No se aplicó ningún cambio; ejecuta /role-template para generar una nueva.");
+          clearRoleTemplateSession(roleKey,roleSession,true);
+          return true;
+        }
+        if((actor.id!==message.guild.ownerId&&actor.roles.highest.comparePositionTo(role)<=0)||bot.roles.highest.comparePositionTo(role)<=0){
+          await fail("La jerarquía de roles cambió y ya no permite modificar todos los roles de esta plantilla. No se aplicó ningún cambio.");
+          clearRoleTemplateSession(roleKey,roleSession,true);
+          return true;
+        }
+        const newName=parsed.get(saved.index);
+        if(role.name!==newName)changes.push({role,oldName:role.name,newName});
+      }
+      const currentEditable=[...message.guild.roles.cache.values()]
+       .filter(role=>role.id!==message.guild.id&&!role.managed)
+       .filter(role=>(actor.id===message.guild.ownerId||actor.roles.highest.comparePositionTo(role)>0)&&bot.roles.highest.comparePositionTo(role)>0)
+       .sort((a,b)=>b.position-a.position||a.id.localeCompare(b.id));
+      if(currentEditable.length!==roleSession.roles.length||currentEditable.some((role,index)=>role.id!==roleSession.roles[index].id)){
+        await fail("La lista de roles editables cambió desde que se creó la plantilla. No se aplicó ningún cambio; genera otra con /role-template.");
+        clearRoleTemplateSession(roleKey,roleSession,true);
+        return true;
+      }
+      const applied=[];
+      try{
+        for(const change of changes){
+          await change.role.setName(change.newName,"Aplicar plantilla temporal de Bixie");
+          applied.push(change);
+        }
+      }catch(error){
+        for(const change of applied.reverse())await change.role.setName(change.oldName,"Revertir plantilla incompleta de Bixie").catch(()=>{});
+        throw error;
+      }
+      clearRoleTemplateSession(roleKey,roleSession,true);
+      await message.delete().catch(()=>{});
+      await message.channel.send("Plantilla aplicada. Roles renombrados: **"+changes.length+"**. Los permisos, miembros asignados, IDs y posiciones se conservaron.").catch(()=>{});
       return true;
     }
   }
