@@ -26,7 +26,8 @@
     "storage:discord:verify": "node scripts/verify-discord-storage-upload.js",
     "test:discord-primary": "node --test tests/discord-primary-storage.test.js",
     "test:tts-panel": "node --test tests/tts-panel.test.js",
-    "test:emoji-import": "node --test tests/emoji-import.test.js"
+    "test:emoji-import": "node --test tests/emoji-import.test.js",
+    "test:nickname-template": "node --test tests/nickname-template.test.js"
   },
   "author": "nachi",
   "license": "MIT",
