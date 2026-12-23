@@ -148,12 +148,12 @@ async function publishEmojiEditTemplate(guild,channel,user){
 
 const channelTemplateCommand = new SlashCommandBuilder()
  .setName("channel-template")
- .setDescription("Publica una plantilla temporal para renombrar los canales de una categoría.")
+ .setDescription("Abre una edición por lotes sin caducidad para renombrar canales de una categoría.")
  .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
  .addStringOption(option=>option.setName("category_id").setDescription("ID de la categoría que quieres editar.").setRequired(true));
 const roleTemplateCommand = new SlashCommandBuilder()
  .setName("role-template")
- .setDescription("Publica una plantilla temporal para cambiar los nombres de los roles del servidor.")
+ .setDescription("Abre una edición por lotes sin caducidad para cambiar nombres de roles.")
  .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles);
 
 const emojiCommand = new SlashCommandBuilder()
