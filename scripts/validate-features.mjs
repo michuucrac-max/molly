@@ -14,6 +14,7 @@ const interactions = fs.readFileSync("interactionFeatures.js", "utf8");
 const portal = fs.readFileSync("web/portal.js", "utf8");
 const dashboard = fs.readFileSync("web/public/dashboard.html", "utf8");
 const dashboardInput = fs.readFileSync("dashboardInput.js", "utf8");
+const dashboardInput = fs.readFileSync("dashboardInput.js", "utf8");
 const verifyPage = fs.readFileSync("web/public/verify.html", "utf8");
 const avatar = fs.readFileSync("avatarFeatures.js", "utf8");
 const moderation = fs.readFileSync("moderationFeatures.js", "utf8");
@@ -327,4 +328,17 @@ assert.ok(community.includes("syncGuildInviteSnapshot(interaction.guild, { forJo
 assert.ok(logic.includes("{inviter}") && logic.includes("{inviteUrl}") && logic.includes("{inviteCount}") && logic.includes("Invitaciones"), "Both prefix and Slash placeholder help must document invite variables.");
 assert.ok(helpPage.includes("Seguimiento de invitaciones") && helpPage.includes("{inviterInviteCount}"), "Public documentation must explain invite tracking and its placeholders.");
 
+assert.ok(community.includes("export async function createWebVerificationPanel") && community.includes("export async function deleteWebVerificationPanel") && community.includes('publishWebVerificationPanel(guild,verifierId="default",panelId="main")'), "Each CAPTCHA verifier must support multiple editable and publishable embeds.");
+assert.ok(community.includes("molly_dash_captcha_panel_create:") && community.includes("molly_dash_captcha_panel_delete:") && community.includes("molly_dash_captcha_panel:"), "The Discord Security dashboard must select, create and delete CAPTCHA embeds.");
+assert.ok(portal.includes("/verifiers/:verifierId/panels") && portal.includes("createWebVerificationPanel") && portal.includes("deleteWebVerificationPanel"), "The web API must create and delete CAPTCHA embeds within a verifier.");
+assert.ok(dashboard.includes('id="captcha-panel-picker"') && dashboard.includes('id="captcha-panel-create"') && dashboard.includes('id="captcha-panel-delete"') && dashboard.includes("panelId:captchaPanelId"), "The web CAPTCHA editor must manage multiple embeds per verifier.");
+assert.ok(community.includes("for(const panel of profile.panels)") && community.includes("publishWebVerificationPanel(guild, profile.verifierId, panel.id)"), "Publishing all active verifiers must include every configured CAPTCHA embed.");
+assert.ok(dashboardInput.includes("const longInput = Number(maxLength) > 1900") && dashboardInput.includes("finalizar") && dashboardInput.includes("parts.join"), "Discord must collect embed text longer than a single message in multiple parts.");
+assert.ok(community.includes("applyDiscordNicknameFont") && community.includes("molly_dash_nickname_font") && community.includes("roleNicknameFormats"), "Role settings must support per-role Unicode nickname font styles.");
+assert.ok(community.includes("previousName") && community.includes("fitDiscordNickname(styled, 32)") && community.includes('template || "{user}"'), "Role nickname templates must preserve the prior display name with {user} and respect Discord nickname limits.");
+assert.ok(community.includes("font,updatedAt:Date.now()"), "Role nickname font selections must be persisted per role.");
+assert.ok(serverTools.includes('const stickerCommand = new SlashCommandBuilder()') && serverTools.includes('.setName("sticker")') && serverTools.includes("guild.stickers.create") && serverTools.includes("guild.stickers.fetch()"), "The sticker command must post existing stickers by name and add stickers from HTTPS image links.");
+assert.ok(serverTools.includes("function isPrivateStickerAddress") && serverTools.includes("512*1024") && serverTools.includes("handleServerToolsPrefix(message, commandName, args = [])"), "Sticker import must limit file size, reject private network destinations and support the prefix command.");
+assert.ok(serverTools.includes('if(i.isChatInputCommand()&&i.commandName==="sticker")') && serverTools.includes("STICKER_HELP_EMBED"), "The slash sticker command must show publishing instructions when called without a value.");
+assert.ok(embedStorage.includes("getDiscordEmbedTextLength") && embedStorage.includes("> 6000") && logic.includes("description: 4096") && logic.includes("footer: 2048"), "Embed editors must support the full Discord field limits and enforce the combined 6000-character budget.");
 console.log("Feature regressions and custom Discord presence checks passed.");
