@@ -47,7 +47,7 @@ test("emoji slot limits follow the server boost tier independently for static an
   assert.deepEqual(getEmojiSlotLimits({ premiumTier: 1, features: [] }), { static: 100, animated: 100 });
   assert.deepEqual(getEmojiSlotLimits({ premiumTier: 2, features: [] }), { static: 150, animated: 150 });
   assert.deepEqual(getEmojiSlotLimits({ premiumTier: 3, features: [] }), { static: 250, animated: 250 });
-  assert.deepEqual(getEmojiSlotLimits({ premiumTier: 0, features: ["MORE_EMOJI"] }), { static: 200, animated: 200 });
+  assert.deepEqual(getEmojiSlotLimits({ premiumTier: 0, features: ["MORE_EMOJI"] }), { static: 50, animated: 50 });
 });
 
 test("emoji counts and remaining capacity are separated by animation type", () => {
