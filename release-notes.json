@@ -1187,5 +1187,9 @@
   "0.44.56": {
     "title": "Eventos oceánicos y ajustes visuales globales",
     "description": "• Se restauran los eventos aleatorios del fondo oceánico: ballenas, bancos de peces y mantarrayas cruzan la escena con animación suave.\n• Se corrige la orientación de los peces y se mantiene la fauna dentro del fondo visible, también en páginas largas.\n• Bixie vuelve a animar los siete fotogramas de respiración de su ilustración principal, con movimiento de respaldo y respeto por la preferencia de movimiento reducido.\n• Los textos de los botones permanecen visibles y los emojis de la interfaz se sustituyen por iconos SVG transparentes con temática marina y astronómica.\n• Se corrigen las unidades CSS inválidas de la documentación y se actualizan las versiones de recursos en las páginas públicas."
+  },
+  "0.44.57": {
+    "title": "Portada propia de Bixie y fondo oceánico con profundidad fija",
+    "description": "• Se retira de la portada el sprite animado y el globo de Molly; Bixie conserva la imagen original de su propia portada.\\n• La ilustración principal de Bixie tiene ahora un movimiento de respiración mínimo, independiente de la animación de Molly y desactivable con la preferencia de movimiento reducido.\\n• El océano recupera sus franjas visuales: superficie iluminada, aguas medias, agua profunda y abismo, con capas fijas que no siguen el cursor ni el desplazamiento del contenido.\\n• Se mantiene el arte del observatorio y se colocan peces, ballenas, bancos y fauna abisal en sus zonas de profundidad correspondientes."
   }
 }
