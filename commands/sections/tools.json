@@ -24,7 +24,8 @@
       "upload-file",
       "placeholders",
       "tools",
-      "channel-template"
+      "channel-template",
+      "role-template"
     ],
     "personalModules": []
   }
