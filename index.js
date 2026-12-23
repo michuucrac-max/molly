@@ -846,7 +846,7 @@ client.on(
             if (await handleTtsPrefix(message, commandName, args)) return;
             if (await handleAvatarPrefix(message, commandName, args)) return;
             if (await handleMultiServerPrefix(message, commandName, args)) return;
-            if (await handleServerToolsPrefix(message, commandName)) return;
+            if (await handleServerToolsPrefix(message, commandName, args)) return;
             if (await handleInteractionPrefix(message, commandName, args)) return;
         } catch (error) {
             console.error("[BIXIE][PREFIX] Error ejecutando interacción o gestión de roles:", error);
