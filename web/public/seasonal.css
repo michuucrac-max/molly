@@ -1082,3 +1082,107 @@ body>header,body>main,body>footer,main,.wrap,.site-shell{
 @media(prefers-reduced-motion:reduce){
   .molly-marine-flora{animation:none!important;will-change:auto}
 }
+
+
+/* Bixie · geometría marina corregida: raíces en el fondo y peces orientados al nado. */
+.molly-underwater-creature[data-direction="right"] svg{
+  transform:scaleX(1)!important;
+  transform-origin:center;
+}
+.molly-underwater-creature[data-direction="left"] svg{
+  transform:scaleX(-1)!important;
+  transform-origin:center;
+}
+.molly-underwater-fish[data-depth="upper-water"]{
+  color:rgba(146,218,224,.74)!important;
+  opacity:.78!important;
+  filter:drop-shadow(0 1px 4px rgba(74,194,195,.18))!important;
+}
+.molly-underwater-fish[data-depth="surface"]{
+  color:rgba(194,229,224,.56)!important;
+  opacity:.62!important;
+  filter:none!important;
+}
+.molly-underwater-fish[data-depth="abyss"]{
+  color:rgba(99,247,228,.98)!important;
+  opacity:.94!important;
+  filter:drop-shadow(0 0 8px rgba(76,245,226,.95)) drop-shadow(0 0 22px rgba(40,204,213,.68))!important;
+}
+.molly-marine-flora{
+  position:absolute!important;
+  top:var(--flora-ground-y,96%)!important;
+  bottom:auto!important;
+  left:var(--flora-x,50%)!important;
+  display:block!important;
+  width:clamp(42px,7vw,104px);
+  height:auto!important;
+  opacity:.78;
+  pointer-events:none!important;
+  transform:translate3d(-50%,-100%,0) scale(var(--flora-scale,1)) rotate(0deg)!important;
+  transform-origin:50% 100%!important;
+  z-index:1!important;
+  animation:bixie-flora-sway-anchored var(--flora-duration,9s) ease-in-out var(--flora-delay,0s) infinite alternate!important;
+  will-change:transform;
+  filter:drop-shadow(0 5px 10px rgba(0,9,22,.3));
+}
+.molly-marine-flora svg{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  overflow:visible;
+}
+.molly-marine-flora-kelp{
+  width:clamp(54px,6.8vw,102px)!important;
+  color:rgba(66,185,153,.76)!important;
+  opacity:.82!important;
+}
+.molly-marine-flora-seagrass{
+  width:clamp(30px,4.2vw,64px)!important;
+  color:rgba(83,181,145,.70)!important;
+  opacity:.72!important;
+}
+.molly-marine-flora-coral{
+  width:clamp(50px,6vw,90px)!important;
+  color:rgba(226,151,146,.77)!important;
+  opacity:.82!important;
+}
+.molly-marine-flora-anemone{
+  width:clamp(42px,5.3vw,80px)!important;
+  color:rgba(174,151,235,.75)!important;
+  opacity:.76!important;
+}
+.molly-marine-flora-reef{
+  width:clamp(70px,9vw,128px)!important;
+  color:rgba(55,91,111,.88)!important;
+  opacity:.66!important;
+  animation:none!important;
+  filter:drop-shadow(0 5px 8px rgba(0,4,13,.44));
+}
+@keyframes bixie-flora-sway-anchored{
+  0%{transform:translate3d(-50%,-100%,0) scale(var(--flora-scale,1)) rotate(-2deg)}
+  100%{transform:translate3d(-50%,-100%,0) scale(var(--flora-scale,1)) rotate(2deg)}
+}
+.molly-ocean-event{
+  z-index:3!important;
+}
+.molly-ocean-event svg{
+  transform:scaleX(var(--event-face,1))!important;
+  transform-origin:center;
+}
+.molly-ocean-event-dolphins{
+  width:clamp(205px,28vw,410px)!important;
+  color:rgba(145,218,222,.34)!important;
+}
+.molly-ocean-event-turtle{
+  width:clamp(100px,13vw,176px)!important;
+  color:rgba(127,194,168,.42)!important;
+}
+@media(max-width:760px){
+  .molly-marine-flora-kelp{width:clamp(44px,12vw,72px)!important}
+  .molly-marine-flora-seagrass{width:clamp(27px,7.5vw,46px)!important}
+  .molly-marine-flora-coral,.molly-marine-flora-anemone{width:clamp(38px,10vw,66px)!important}
+  .molly-marine-flora-reef{width:clamp(60px,16vw,104px)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .molly-marine-flora{animation:none!important;will-change:auto}
+}
