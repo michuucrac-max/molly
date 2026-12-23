@@ -7054,6 +7054,114 @@ export async function handleDashboardInteraction(interaction) {
     return true;
   }
 
+  if (interaction.isRoleSelectMenu() && interaction.customId === "molly_dash_nickname_role") {
+    if (!interaction.guild || !canManageRoleSettings(interaction)) {
+      await interaction.reply({ content: "Necesitas Gestionar roles para configurar los formatos de apodo.", ephemeral: true });
+      return true;
+    }
+    const roleId = String(interaction.values?.[0] || "");
+    const bot = interaction.guild.members.me || await interaction.guild.members.fetchMe().catch(() => null);
+    const actor = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+    if (!bot?.permissions.has(PermissionFlagsBits.ManageNicknames)) {
+      await interaction.reply({ content: "Bixie necesita el permiso Gestionar apodos para aplicar los formatos.", ephemeral: true });
+      return true;
+    }
+    if (roleId) {
+      const role = await interaction.guild.roles.fetch(roleId).catch(() => null);
+      const actorCanManageRole = actor && (
+        interaction.guild.ownerId === actor.id ||
+        actor.permissions.has(PermissionFlagsBits.Administrator) ||
+        actor.roles.highest.comparePositionTo(role) > 0
+      );
+      if (!role || role.managed || role.id === interaction.guild.id || !actorCanManageRole) {
+        await interaction.reply({ content: "Selecciona un rol normal que esté por debajo de tu jerarquía.", ephemeral: true });
+        return true;
+      }
+      config.roleNicknameSelection ||= {};
+      config.roleNicknameSelection[interaction.guild.id] = role.id;
+    } else {
+      delete config.roleNicknameSelection?.[interaction.guild.id];
+    }
+    saveConfig();
+    await flushCommunityStorage();
+    await interaction.update({
+      embeds: [dashboardOptionEmbed("roles", interaction.guild.id, "role_nickname")],
+      components: dashboardRows(interaction.guild.id, "roles", "role_nickname")
+    });
+    return true;
+  }
+
+  if (interaction.isButton() && ["molly_dash_nickname_edit", "molly_dash_nickname_remove"].includes(interaction.customId)) {
+    if (!interaction.guild || !canManageRoleSettings(interaction)) {
+      await interaction.reply({ content: "Necesitas Gestionar roles para configurar los formatos de apodo.", ephemeral: true });
+      return true;
+    }
+    const guildId = interaction.guild.id;
+    const roleId = String(config.roleNicknameSelection?.[guildId] || "");
+    if (!roleId) {
+      await interaction.reply({ content: "Primero selecciona un rol en el editor de formatos de apodo.", ephemeral: true });
+      return true;
+    }
+    const role = await interaction.guild.roles.fetch(roleId).catch(() => null);
+    const bot = interaction.guild.members.me || await interaction.guild.members.fetchMe().catch(() => null);
+    if (!role || role.managed || role.id === interaction.guild.id) {
+      await interaction.reply({ content: "El rol seleccionado ya no está disponible. Selecciona otro.", ephemeral: true });
+      return true;
+    }
+    if (!bot?.permissions.has(PermissionFlagsBits.ManageNicknames)) {
+      await interaction.reply({ content: "Bixie necesita el permiso Gestionar apodos para aplicar los formatos.", ephemeral: true });
+      return true;
+    }
+    config.roleNicknameFormats ||= {};
+    const rules = Array.isArray(config.roleNicknameFormats[guildId]) ? config.roleNicknameFormats[guildId] : [];
+    const existing = rules.find(item => String(item.roleId) === roleId);
+    if (interaction.customId === "molly_dash_nickname_remove") {
+      if (!existing) {
+        await interaction.reply({ content: "Ese rol todavía no tiene un formato guardado.", ephemeral: true });
+        return true;
+      }
+      config.roleNicknameFormats[guildId] = rules.filter(item => String(item.roleId) !== roleId);
+      saveConfig();
+      await flushCommunityStorage();
+      await interaction.update({
+        embeds: [dashboardOptionEmbed("roles", guildId, "role_nickname")],
+        components: dashboardRows(guildId, "roles", "role_nickname")
+      });
+      await interaction.followUp({ content: "Se quitó el formato de apodo de " + role.name + ". Los apodos actuales no se modificaron.", ephemeral: true }).catch(() => {});
+      return true;
+    }
+    await interaction.deferUpdate().catch(() => {});
+    const raw = await collectDashboardText(
+      interaction,
+      "Escribe el formato para **" + role.name + "** (máximo 100 caracteres). Usa {user} donde quieras conservar el apodo visible actual. Ejemplos: ✨ {user} · VIP  |  VIP · {user}  |  ({user}) palabra. Si no incluyes {user}, se usará el texto como apodo completo. El apodo final se ajusta al máximo de 32 caracteres de Discord.",
+      100
+    );
+    if (raw !== null) {
+      const template = String(raw).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+      if (!template || template.length > 100) {
+        await interaction.followUp({ content: "El formato no puede estar vacío y debe tener hasta 100 caracteres. No se guardó el cambio.", ephemeral: true }).catch(() => {});
+      } else if (!existing && rules.length >= 25) {
+        await interaction.followUp({ content: "Puedes configurar formatos para un máximo de 25 roles por servidor.", ephemeral: true }).catch(() => {});
+      } else {
+        const updated = existing
+          ? rules.map(item => String(item.roleId) === roleId ? { ...item, template, updatedAt: Date.now() } : item)
+          : [...rules, { roleId, template, updatedAt: Date.now() }];
+        config.roleNicknameFormats[guildId] = updated;
+        saveConfig();
+        await flushCommunityStorage();
+        await interaction.followUp({
+          content: "Formato guardado para " + role.name + ". Se aplicará cuando un miembro obtenga este rol. {user} conserva su apodo visible anterior.",
+          ephemeral: true
+        }).catch(() => {});
+      }
+    }
+    await interaction.editReply({
+      embeds: [dashboardOptionEmbed("roles", guildId, "role_nickname")],
+      components: dashboardRows(guildId, "roles", "role_nickname")
+    }).catch(() => {});
+    return true;
+  }
+
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_channel_target") {
     const target = interaction.values[0];
     if (target === "tagrole_disable") {
