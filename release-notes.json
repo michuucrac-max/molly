@@ -1203,5 +1203,9 @@
   "0.44.60": {
     "title": "Retrato de Bixie y fondo oceánico corregidos",
     "description": "• Se restaura la animación de respiración mínima de la ilustración propia de Bixie: un movimiento vertical de 3 píxeles cada 7,2 segundos.\n• Se respeta la preferencia de movimiento reducido.\n• El fondo conserva el mar abierto, las franjas de profundidad y los eventos oceánicos sin incluir el observatorio."
+  },
+  "0.44.61": {
+    "title": "Más vida en el océano de Bixie",
+    "description": "• Los peces comunes se distribuyen en las aguas superiores; los peces bioluminiscentes mantienen su hábitat en la franja abisal.\n• Se agregan algas kelp, pastos marinos, corales, anémonas y formaciones rocosas de arrecife, con movimiento suave y distribución por profundidad.\n• Se conservan los eventos aleatorios de ballenas, bancos de peces y mantarrayas, y se añaden apariciones de delfines y tortugas marinas.\n• La escena sigue ligada al documento y respeta la preferencia de movimiento reducido."
   }
 }
