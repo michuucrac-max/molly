@@ -823,8 +823,8 @@ body .about-art{
 @keyframes bixie-ocean-event-drift{
   0%{transform:translate3d(0,0,0) scale(.82);opacity:0}
   9%{opacity:.82}
-  22%{transform:translate3d(calc(var(--event-travel)*.32),-1vh,0) scale(1)}
-  50%{transform:translate3d(calc(var(--event-travel)*.68),1vh,0) scale(1.02)}
+  22%{transform:translate3d(var(--event-mid,50vw),-1vh,0) scale(1)}
+  50%{transform:translate3d(var(--event-mid-2,105vw),1vh,0) scale(1.02)}
   91%{opacity:.7}
   100%{transform:translate3d(var(--event-travel),-1vh,0) scale(.9);opacity:0}
 }
