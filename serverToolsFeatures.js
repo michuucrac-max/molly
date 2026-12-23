@@ -110,7 +110,7 @@ async function publishEmojiEditTemplate(guild,channel,user){
  const instructions="**Bixie · Plantilla de edición de emojis**\n"+
   "Encontré **"+ordered.length+"** emojis. Arriba está el catálogo con nombre, ID y enlace actual. Copia únicamente los que quieras modificar y responde directamente a este mensaje.\n"+
   "Un lote admite hasta 25 emojis. Los cambios de nombre se aplican directamente. Si no queda cupo del mismo tipo, Bixie respalda y retira el emoji anterior antes de crear el reemplazo; si falla, intenta restaurarlo desde la copia.\n"+
-  "Cupos libres ahora: **"+availability.remaining.static+"** estáticos y **"+availability.remaining.animated+"** animados. Cada reemplazo necesita temporalmente un cupo libre del tipo de imagen nuevo. Tienes 10 minutos.\n\x60\x60\x60text\n"+body+"\n\x60\x60\x60";
+  "Cupos libres ahora: **"+availability.remaining.static+"** estáticos y **"+availability.remaining.animated+"** animados. Si el emoji nuevo conserva el tipo (estático o animado), Bixie puede retirar primero el anterior para liberar su propio cupo. Si cambia de tipo, debe haber un cupo libre del tipo de destino. Si la creación falla tras retirar el original, Bixie intenta restaurarlo; Discord le asignará un ID nuevo. Tienes 10 minutos.\n\x60\x60\x60text\n"+body+"\n\x60\x60\x60";
  const template=await channel.send(instructions);
  messages.push(template);
  const session={guildId:guild.id,channelId:channel.id,userId:user.id,messages,templateMessageId:template.id,mode:"edit",createdAt:Date.now(),timer:null};
