@@ -16,7 +16,7 @@ import { createButtonWordChallenge, applyButtonWordChallengeStep } from "./verif
 import { setGuildLevel, setCommunityXpConfig } from "./logic.js";
 import { getSavedEmbeds, getSavedEmbed, saveEmbedTemplate, getDiscordEmbedTextLength } from "./embedStorage.js";
 import { serverToolSlashCommands } from "./serverToolsFeatures.js";
-import { inspectRoleNicknameTemplate, roleNicknameTemplateError } from "./roleNicknameTemplate.js";
+import { inspectRoleNicknameTemplate, roleNicknameTemplateError, resolveRoleNicknameBaseName } from "./roleNicknameTemplate.js";
 import { moderationSlashCommands, purgeSlashCommands } from "./moderationFeatures.js";
 import { interactionSlashCommands } from "./interactionFeatures.js";
 import { ttsSlashCommands } from "./ttsFeatures.js";
@@ -4935,7 +4935,7 @@ export function canBotManageNicknameTarget(botMember, targetMember) {
   try { return botHighest.comparePositionTo(targetHighest) > 0; }
   catch { return false; }
 }
-async function applyRoleNicknameFormat(oldMember, newMember, { force = false, persist = true } = {}) {
+async function applyRoleNicknameFormat(oldMember, newMember, { force = false, persist = true, userOverride = null } = {}) {
   if (!newMember?.guild || newMember.user?.bot || !newMember.roles?.cache) return { updated: false };
   const oldRoles = oldMember?.roles?.cache || null;
   const changedRoles = force || !oldRoles ||
@@ -4958,12 +4958,15 @@ async function applyRoleNicknameFormat(oldMember, newMember, { force = false, pe
   config.roleNicknameSources[guildId] ||= {};
   const sources = config.roleNicknameSources[guildId];
   const saved = sources[newMember.id] || null;
-  let baseNickname = saved ? saved.baseNickname ?? null : newMember.nickname ?? null;
-  let baseName = saved?.baseName || oldMember?.displayName || newMember.displayName || newMember.user?.globalName || newMember.user?.username || "Usuario";
-  if (saved && String(newMember.nickname ?? "") !== String(saved.lastAppliedNickname ?? "")) {
-    baseNickname = newMember.nickname ?? null;
-    baseName = newMember.displayName || newMember.user?.globalName || newMember.user?.username || "Usuario";
-  }
+  const identity = resolveRoleNicknameBaseName({
+    currentNickname: newMember.nickname,
+    displayName: newMember.displayName || oldMember?.displayName,
+    globalName: userOverride?.globalName ?? newMember.user?.globalName,
+    username: userOverride?.username ?? newMember.user?.username,
+    saved
+  });
+  const { baseNickname, baseName, baseNameType } = identity;
+  const baseNameChanged = Boolean(saved && String(saved.baseName ?? "") !== String(baseName ?? ""));
   const selected = matched[0];
   if (!selected) {
     if (!saved) return { updated: false };
@@ -4998,12 +5001,13 @@ async function applyRoleNicknameFormat(oldMember, newMember, { force = false, pe
   sources[newMember.id] = {
     baseNickname,
     baseName,
+    baseNameType,
     lastAppliedNickname: nickname,
     roleId: selected.role.id,
     updatedAt: Date.now()
   };
   if (persist) saveConfig();
-  return { updated: changed || !saved };
+  return { updated: changed || !saved || baseNameChanged, changedNickname: changed, baseNameChanged };
 }
 async function synchronizeRoleNicknameMembers(guild, roleId) {
   const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
@@ -5036,6 +5040,32 @@ function roleNicknameSyncNotice(sync, label = "Sincronización") {
   if (sync.skippedUnsupportedEmoji) details.push(sync.skippedUnsupportedEmoji + " sin actualizar: emoji personalizado o enlace no compatible");
   if (!sync.complete) details.push("solo se revisó la caché disponible");
   return " " + label + ": **" + details.join(" · ") + "**.";
+}
+
+export async function handleRoleNicknameUserUpdate(oldUser, newUser, client) {
+  if (!newUser?.id || newUser.bot) return false;
+  if (oldUser && oldUser.username === newUser.username && oldUser.globalName === newUser.globalName) return false;
+
+  let changed = false;
+  for (const guild of client?.guilds?.cache?.values?.() || []) {
+    const saved = config.roleNicknameSources?.[String(guild.id)]?.[String(newUser.id)];
+    if (!saved || saved.baseNickname != null || saved.baseNameType === "guild") continue;
+
+    const member = await guild.members.fetch(newUser.id).catch(() => null);
+    if (!member) continue;
+    const result = await applyRoleNicknameFormat(null, member, {
+      force: true,
+      persist: false,
+      userOverride: newUser
+    });
+    if (result.updated || result.baseNameChanged) changed = true;
+  }
+
+  if (changed) {
+    saveConfig();
+    await flushCommunityStorage();
+  }
+  return changed;
 }
 
 export async function handleGuildMemberUpdate(oldMember, newMember) {
