@@ -987,6 +987,14 @@ client.on(
                 if (await handleTtsInteraction(interaction)) return;
             }
             if (interaction.isChatInputCommand()) recordCommandExecution(interaction.guildId || null, interaction.commandName, "slash");
+            if (interaction.isStringSelectMenu() && interaction.customId === "molly_dashboard_tools_action") {
+                const action = String(interaction.values?.[0] || "");
+                if (action === "embed") { await openEmbedBuilderFromDashboard(interaction); return; }
+                if (action === "counters") { await openServerToolsDashboardPanel(interaction, "counters"); return; }
+                if (action === "counting") { await openServerToolsDashboardPanel(interaction, "counting"); return; }
+                await interaction.reply({ content: "Selecciona una herramienta válida.", ephemeral: true });
+                return;
+            }
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_mod") { await openModerationPanel(interaction); return; }
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_embed") { await openEmbedBuilderFromDashboard(interaction); return; }
             if (interaction.isButton() && interaction.customId === "molly_dashboard_open_counters") { await openServerToolsDashboardPanel(interaction, "counters"); return; }
