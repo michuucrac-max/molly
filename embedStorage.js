@@ -115,6 +115,14 @@ export function removeSavedEmbed(guildId, id) {
   return before !== library.guilds[guild].length ? write(library) : false;
 }
 
+export function getDiscordEmbedTextLength(draft = {}) {
+  const fields = Array.isArray(draft.fields) ? draft.fields : [];
+  return [
+    draft.title, draft.description, draft.author, draft.footer,
+    ...fields.flatMap(field => [field?.name, field?.value])
+  ].reduce((total, value) => total + String(value || "").length, 0);
+}
+
 export function saveEmbedTemplate(guildId, name, draft) {
   const guild = String(guildId || "");
   if (!guild || !name?.trim()) return null;
@@ -157,6 +165,7 @@ export function saveEmbedTemplate(guildId, name, draft) {
     })) : [],
     updatedAt: Date.now()
   };
+  if (getDiscordEmbedTextLength(item) > 6000) return null;
   if (existing) Object.assign(existing, item);
   else {
     if (list.length >= 50) return null;
