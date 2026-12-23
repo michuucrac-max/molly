@@ -4789,9 +4789,9 @@ function fitDiscordNickname(value, maxLength = 32) {
     let output = "", count = 0;
     const segmenter = new Intl.Segmenter("es", { granularity: "grapheme" });
     for (const item of segmenter.segment(normalized)) {
-      if (count >= maxLength) break;
+      if ((output + item.segment).length > maxLength) break;
       output += item.segment;
-      count++;
+      count += item.segment.length;
     }
     return output.trim();
   }
