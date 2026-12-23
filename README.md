@@ -1,6 +1,9 @@
 # Bixie
 
-**Versión actual: 0.44.62**
+**Novedades 0.44.64:** al añadir Bixie a un servidor nuevo, se sincronizan sus comandos administrativos en ese servidor sin volver a modificar el catálogo global. El dashboard y los paneles reconocen correctamente el permiso Administrador de Discord además de Gestionar servidor y la propiedad del servidor. Bixie comprueba automáticamente su rol identificador en los servidores existentes al iniciar y al incorporarse a uno nuevo; lo crea sin permisos propios y se lo asigna cuando el bot tiene Gestionar roles y la jerarquía lo permite. Los enlaces de instalación solicitan Gestionar servidor y Gestionar roles para habilitar estas funciones.
+
+
+**Versión actual: 0.44.64**
 
 **Novedades 0.44.62:** se corrige la colocación de la vegetación para que algas, pastos, corales, anémonas y arrecifes queden anclados por su base al fondo marino. Los peces comunes vuelven a las aguas superiores; los peces luminosos permanecen en el abismo. Se corrige la orientación de peces y eventos para que coincida con su dirección de nado, manteniendo los eventos aleatorios.
 **Novedades 0.44.61:** los peces comunes nadan ahora en las aguas superiores y los peces bioluminiscentes quedan separados en la zona abisal. El ecosistema incorpora bosques de algas, pastos marinos, corales, anémonas y formaciones de arrecife. Los eventos aleatorios conservan ballenas, bancos de peces y mantarrayas, y suman delfines y tortugas marinas.
