@@ -80,6 +80,7 @@ test("catalogue source classification excludes NSFW and categorizes varied custo
  assert.equal(classifyEmojiCatalogItem({title:"tittyskittle",category:12}),null);
  assert.equal(classifyEmojiCatalogItem({title:"SwordEmoji",category:12}),null);
  assert.equal(classifyEmojiCatalogItem({title:"PunchEmoji",category:12}),null);
+ assert.equal(classifyEmojiCatalogItem({title:"Violent_Sword",category:12}),null);
  assert.equal(isBlockedEmojiCatalogItem({name:"soft_babyfur_paw"}),false);
  assert.equal(isBlockedEmojiCatalogItem({name:"violent_sword"}),true);
  assert.equal(isBlockedEmojiCatalogItem({name:"adult_nude_emoji"}),true);
