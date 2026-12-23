@@ -1215,5 +1215,9 @@
   "0.44.64": {
     "title": "Acceso administrativo y rol de Bixie al entrar a servidores nuevos",
     "description": "• Al incorporarse Bixie a un servidor nuevo, se registran y verifican allí sus comandos administrativos sin repetir ni modificar la sincronización global ni los comandos de los demás servidores.\n• Dashboard, comunidad, seguridad y demás paneles reconocen el permiso Administrador a partir de los permisos resueltos de la interacción, además de Gestionar servidor y la propiedad del servidor.\n• Al iniciar y al entrar a un servidor, Bixie comprueba si tiene un rol identificador propio. Si falta y dispone de Gestionar roles, crea un rol Bixie sin permisos y se lo asigna; respeta los roles existentes y su jerarquía.\n• Los enlaces generales de instalación solicitan Gestionar servidor y Gestionar roles. Si el bot ya está instalado sin Gestionar roles, el servidor debe volver a autorizar esos permisos para permitir la creación y asignación del rol."
+  },
+  "0.44.65": {
+    "title": "Biblioteca compartida de emojis y stickers",
+    "description": "• Se incorpora una biblioteca global de emojis propios de Bixie y stickers publicados en galerías organizadas por categoría.\n• /emoji-library permite agregar, listar, retirar y sincronizar recursos, consultar cupos y configurar los servidores de galería.\n• Los textos compatibles pueden insertar recursos con {emoji:nombre}; la integración incluye embeds personalizados, bienvenida y despedida, respuestas automáticas, tickets, CAPTCHA, Honeypot y AFK.\n• Se validan archivos PNG/APNG y GIF, dimensiones, peso, nombres compartidos y permisos/capacidad de las galerías. Se añaden pruebas específicas y comprobaciones de regresión."
   }
 }
