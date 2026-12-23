@@ -2321,7 +2321,7 @@ export async function handleButton(
                 draft
             );
             if (!saved) {
-                await interaction.followUp({ content: "No pude guardar la plantilla. Comprueba el almacenamiento o el límite de 50 plantillas.", ephemeral: true });
+                await interaction.followUp({ content: "No pude guardar la plantilla. Comprueba el almacenamiento, el límite de 50 plantillas y que el texto del embed no supere los 6000 caracteres combinados permitidos por Discord.", ephemeral: true });
                 return true;
             }
             draft.templateId = String(saved.id);
@@ -4831,7 +4831,7 @@ export async function handleButton(
                 draft
             );
             if (!saved) {
-                await interaction.followUp({ content: "No pude guardar la plantilla. Comprueba el almacenamiento o el límite de 50 plantillas.", ephemeral: true });
+                await interaction.followUp({ content: "No pude guardar la plantilla. Comprueba el almacenamiento, el límite de 50 plantillas y que el texto del embed no supere los 6000 caracteres combinados permitidos por Discord.", ephemeral: true });
                 return true;
             }
             draft.templateId = String(saved.id);
@@ -5066,7 +5066,7 @@ export async function handleButton(
                 draft
             );
             if (!saved) {
-                await interaction.followUp({ content: "No pude guardar la plantilla. Comprueba el almacenamiento o el límite de 50 plantillas.", ephemeral: true });
+                await interaction.followUp({ content: "No pude guardar la plantilla. Comprueba el almacenamiento, el límite de 50 plantillas y que el texto del embed no supere los 6000 caracteres combinados permitidos por Discord.", ephemeral: true });
                 return true;
             }
             await flushEmbedStorage();
