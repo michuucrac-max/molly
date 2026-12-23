@@ -10,6 +10,7 @@ import {
 import { getSavedEmbed, getSavedEmbeds } from "./embedStorage.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { collectDashboardFields } from "./dashboardInput.js";
+import { resolveBixieEmojiText } from "./emojiLibrary.js";
 
 const FILE = path.resolve("./tickets-state.json");
 const DEFAULT_TYPES = {
@@ -133,8 +134,8 @@ function makeEmbed(saved, title, description) {
 function panelEmbed(guildId, cfg, guild = null) {
   const saved = cfg.panelCustomEmbed || template(guildId, cfg.panelEmbedKey);
   const embed = makeEmbed(saved, "🎟️ Centro de tickets", "Selecciona el tipo de solicitud. Después tendrás que describir brevemente tu situación para crear el ticket.");
-  if (saved?.title) embed.setTitle(applyTicketPlaceholders(saved.title, guild).slice(0,256));
-  if (saved?.description) embed.setDescription(applyTicketPlaceholders(saved.description, guild).slice(0,4096));
+  if (saved?.title) embed.setTitle(resolveBixieEmojiText(applyTicketPlaceholders(saved.title, guild)).slice(0,256));
+  if (saved?.description) embed.setDescription(resolveBixieEmojiText(applyTicketPlaceholders(saved.description, guild)).slice(0,4096));
   return embed.setFooter({ text: saved ? "Bixie • " + saved.name : "Bixie • Sistema de tickets" });
 }
 export function getTicketDashboardSettings(guildId) {
@@ -213,8 +214,8 @@ function ticketEmbed(guildId, cfg, key, user, description, number, date, guild) 
   const saved = cfg.ticketCustomEmbed || template(guildId, cfg.ticketEmbedKey), type = cfg.types[key] || DEFAULT_TYPES.otro;
   const embed = makeEmbed(saved, "🎟️ " + type.label, "Tu solicitud fue recibida. El equipo correspondiente te atenderá aquí.");
   const context = { ticketNumber: String(number).padStart(3, "0"), ticketType: type.label, ticketDescription: String(description || "") };
-  if (saved?.title) embed.setTitle(applyTicketPlaceholders(saved.title, guild, null, user, context).slice(0,256));
-  if (saved?.description) embed.setDescription(applyTicketPlaceholders(saved.description, guild, null, user, context).slice(0,4096));
+  if (saved?.title) embed.setTitle(resolveBixieEmojiText(applyTicketPlaceholders(saved.title, guild, null, user, context)).slice(0,256));
+  if (saved?.description) embed.setDescription(resolveBixieEmojiText(applyTicketPlaceholders(saved.description, guild, null, user, context)).slice(0,4096));
   embed.addFields(
     { name: "Número", value: String(number).padStart(3, "0"), inline: true },
     { name: "Abierto por", value: "<@" + user.id + ">", inline: true },
