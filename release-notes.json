@@ -1191,5 +1191,9 @@
   "0.44.57": {
     "title": "Portada propia de Bixie y fondo oceánico con profundidad fija",
     "description": "• Se retira de la portada el sprite animado y el globo de Molly; Bixie conserva la imagen original de su propia portada.\\n• La ilustración principal de Bixie tiene ahora un movimiento de respiración mínimo, independiente de la animación de Molly y desactivable con la preferencia de movimiento reducido.\\n• El océano recupera sus franjas visuales: superficie iluminada, aguas medias, agua profunda y abismo, con capas fijas que no siguen el cursor ni el desplazamiento del contenido.\\n• Se mantiene el arte del observatorio y se colocan peces, ballenas, bancos y fauna abisal en sus zonas de profundidad correspondientes."
+  },
+  "0.44.58": {
+    "title": "Océano más oscuro y fondo anclado al documento",
+    "description": "• Se oscurece ligeramente el mar y se recupera el contraste entre superficie, aguas medias y abismo.\\n• El fondo ya no usa capas position: fixed: queda anclado al documento completo y no sigue la ventana ni el desplazamiento del usuario.\\n• La escena de partículas y fauna también queda dentro del documento, no pegada a la pantalla.\\n• Los peces bioluminiscentes descienden a la franja abisal; los peces de superficie quedan más tenues.\\n• Se conserva el arte del observatorio y la animación mínima del retrato propio de Bixie."
   }
 }
