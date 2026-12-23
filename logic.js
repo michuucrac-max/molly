@@ -16,6 +16,7 @@ import {
 
 import fs from "fs";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
+import { resolveBixieEmojiText } from "./emojiLibrary.js";
 
 import {
     saveEmbedTemplate, getSavedEmbeds, getSavedEmbed, removeSavedEmbed, flushEmbedStorage,
@@ -131,7 +132,7 @@ const HELP_PAGES = [
 function buildHelpEmbed(page = 0) {
  const index=Math.max(0,Math.min(HELP_PAGES.length-1,Number(page)||0));
  const current=HELP_PAGES[index];
- return new EmbedBuilder().setTitle("Bixie · "+current.title).setDescription("Una guía de Bixie para descubrir las herramientas, configuraciones y atajos disponibles.\n\n"+current.description).setColor(0xE8A8D8).setFooter({text:"Bixie · Guía de comandos • Página "+(index+1)+" de "+HELP_PAGES.length});
+ return new EmbedBuilder().setTitle("Bixie · "+current.title).setDescription(resolveBixieEmojiText("Una guía de Bixie para descubrir las herramientas, configuraciones y atajos disponibles.\n\n"+current.description)).setColor(0xE8A8D8).setFooter({text:"Bixie · Guía de comandos • Página "+(index+1)+" de "+HELP_PAGES.length});
 }
 function helpRows(userId,page=0) {
  const current=Math.max(0,Math.min(HELP_PAGES.length-1,Number(page)||0));
@@ -148,23 +149,23 @@ function buildDraftEmbed(draft) {
     const color = /^[0-9a-f]{6}$/i.test(rawColor) ? Number.parseInt(rawColor, 16) : 0xE8A8D8;
     const embed = new EmbedBuilder().setColor(color);
     if (draft.author) embed.setAuthor({
-        name: String(draft.author).slice(0, 256),
+        name: resolveBixieEmojiText(String(draft.author)).slice(0, 256),
         ...(draft.authorIcon ? { iconURL: draft.authorIcon } : {}),
         ...(draft.authorUrl ? { url: draft.authorUrl } : {})
     });
-    if (draft.title) embed.setTitle(String(draft.title).slice(0, 256));
-    if (draft.description) embed.setDescription(String(draft.description).slice(0, 4096));
+    if (draft.title) embed.setTitle(resolveBixieEmojiText(String(draft.title)).slice(0, 256));
+    if (draft.description) embed.setDescription(resolveBixieEmojiText(String(draft.description)).slice(0, 4096));
     if (Array.isArray(draft.fields) && draft.fields.length) {
         embed.addFields(draft.fields.slice(0, 25).map(field => ({
-            name: String(field.name || "Campo").slice(0, 256),
-            value: String(field.value || " ").slice(0, 1024),
+            name: resolveBixieEmojiText(String(field.name || "Campo")).slice(0, 256),
+            value: resolveBixieEmojiText(String(field.value || " ")).slice(0, 1024),
             ...(field.inline === true ? { inline: true } : {})
         })));
     }
     if (draft.thumbnail) embed.setThumbnail(draft.thumbnail);
     if (draft.image) embed.setImage(draft.image);
     if (draft.footer) embed.setFooter({
-        text: String(draft.footer).slice(0, 2048),
+        text: resolveBixieEmojiText(String(draft.footer)).slice(0, 2048),
         ...(draft.footerIcon ? { iconURL: draft.footerIcon } : {})
     });
     if (draft.timestamp && Number.isFinite(Date.parse(draft.timestamp))) embed.setTimestamp(new Date(draft.timestamp));
