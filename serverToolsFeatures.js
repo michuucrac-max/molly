@@ -109,7 +109,7 @@ async function publishEmojiEditTemplate(guild,channel,user){
  const availability=getEmojiSlotAvailability(guild);
  const instructions="**Bixie · Plantilla de edición de emojis**\n"+
   "Encontré **"+ordered.length+"** emojis. Arriba está el catálogo con nombre, ID y enlace actual. Copia únicamente los que quieras modificar y responde directamente a este mensaje.\n"+
-  "Un lote admite hasta 25 emojis. Los cambios de nombre se aplican directamente; para cambiar una imagen, Bixie crea primero el reemplazo y elimina el anterior solo después de comprobar que el nuevo existe.\n"+
+  "Un lote admite hasta 25 emojis. Los cambios de nombre se aplican directamente. Si no queda cupo del mismo tipo, Bixie respalda y retira el emoji anterior antes de crear el reemplazo; si falla, intenta restaurarlo desde la copia.\n"+
   "Cupos libres ahora: **"+availability.remaining.static+"** estáticos y **"+availability.remaining.animated+"** animados. Cada reemplazo necesita temporalmente un cupo libre del tipo de imagen nuevo. Tienes 10 minutos.\n\x60\x60\x60text\n"+body+"\n\x60\x60\x60";
  const template=await channel.send(instructions);
  messages.push(template);
@@ -138,7 +138,7 @@ const emojiCommand = new SlashCommandBuilder()
  .addStringOption(o=>o.setName("name").setDescription("Nombre que tendrá el emoji nuevo (2–32 caracteres).").setMaxLength(32).setRequired(false));
 
 const EMOJI_HELP_EMBED = () => em("Bixie · Gestor de emojis",
- "Elige **Agregar emojis** para preparar una lista de nuevos emojis o **Editar emojis existentes** para cambiar nombres o imágenes por ID. Los enlaces deben pertenecer al CDN/proxy de Discord; se aceptan PNG, JPEG, GIF, WebP y AVIF de menos de 256 KB. Los cambios se validan antes de aplicarse y los reemplazos conservan el emoji anterior si la nueva imagen no se puede crear.");
+ "Elige **Agregar emojis** para preparar una lista de nuevos emojis o **Editar emojis existentes** para cambiar nombres o imágenes por ID. Los enlaces deben pertenecer al CDN/proxy de Discord; se aceptan PNG, JPEG, GIF, WebP y AVIF de menos de 256 KB. Si el servidor está lleno, Bixie respalda y elimina el anterior para crear un reemplazo del mismo tipo, y lo restaura desde la copia si la creación falla.");
 
 export const MAX_EMOJI_BYTES = 256 * 1024;
 export function getEmojiSlotLimits(guild){
@@ -230,6 +230,25 @@ export function detectEmojiFormat(bytes){
  return null;
 }
 
+export function planEmojiReplacementOrder(items, remaining){
+ const pending=[...(items||[])],free={static:Math.max(0,Number(remaining?.static)||0),animated:Math.max(0,Number(remaining?.animated)||0)},ordered=[];
+ while(pending.length){
+  const index=pending.findIndex(item=>{
+   const targetType=item.file?.animated?"animated":"static";
+   const previousType=item.emoji?.animated?"animated":"static";
+   return free[targetType]>0||targetType===previousType;
+  });
+  if(index<0)return null;
+  const item=pending.splice(index,1)[0],targetType=item.file?.animated?"animated":"static",previousType=item.emoji?.animated?"animated":"static";
+  const deleteFirst=free[targetType]<=0;
+  if(!deleteFirst){
+   free[targetType]--;
+   free[previousType]++;
+  }
+  ordered.push({...item,deleteFirst});
+ }
+ return {ordered,remaining:free};
+}
 export function parseEmojiEditTemplate(content){
  const lines=String(content||"").split(/\r?\n/).map(line=>line.trim()).filter(line=>line&&!line.startsWith("#")&&!/^\x60{3}/.test(line));
  const entries=[];
@@ -597,20 +616,13 @@ async function handleEmojiEditTemplateReply(message,key,session){
    prepared.push({...item,file});
   }
  }catch(error){await fail(error.message||"No se pudo validar una de las imágenes. No se modificó ningún emoji.");return true;}
- // Simula los cupos antes de actuar. Las sustituciones se ordenan para liberar
- // primero los tipos de emoji que otra sustitución vaya a necesitar.
+ // Si el tipo no tiene cupos libres pero coincide con el emoji anterior,
+ // el plan marca deleteFirst y permite liberar el espacio antes de crear.
  const availability=getEmojiSlotAvailability(message.guild);
  const pending=prepared.filter(item=>item.file);
- const available={...availability.remaining};
- const ordered=[];
- while(pending.length){
-  const index=pending.findIndex(item=>available[item.file.animated?"animated":"static"]>0);
-  if(index<0){await fail("No hay cupos temporales suficientes para hacer los reemplazos sin arriesgar los emojis actuales. Quedan "+available.static+" estáticos y "+available.animated+" animados libres; libera un cupo del tipo necesario y vuelve a intentarlo.");return true;}
-  const item=pending.splice(index,1)[0],nextType=item.file.animated?"animated":"static",oldType=item.emoji.animated?"animated":"static";
-  available[nextType]--;
-  available[oldType]++;
-  ordered.push(item);
- }
+ const capacityPlan=planEmojiReplacementOrder(pending,availability.remaining);
+ if(!capacityPlan){await fail("No hay cupos del tipo de imagen nuevo. Bixie puede liberar el cupo del emoji anterior cuando ambos son del mismo tipo; si cambias de estático a animado o viceversa, necesitas un cupo libre del tipo de destino. Disponibles: "+availability.remaining.static+" estáticos y "+availability.remaining.animated+" animados.");return true;}
+ const ordered=capacityPlan.ordered;
  const renameOnly=prepared.filter(item=>!item.file);
  const results=[];
  for(const item of [...renameOnly,...ordered]){
@@ -622,6 +634,33 @@ async function handleEmojiEditTemplateReply(message,key,session){
    continue;
   }
   const originalName=emoji.name;
+  if(item.deleteFirst){
+   let backup;
+   try{
+    backup=await fetchEmojiFile(emoji.url);
+    if(Boolean(backup.animated)!==Boolean(emoji.animated))throw new Error("La copia del emoji original no conserva su tipo estático/animado.");
+   }catch(error){
+    results.push({ok:false,detail:originalName+": no pude respaldar la imagen original ("+(error.message||"error")+"). No se retiró el emoji."});
+    continue;
+   }
+   try{await emoji.delete("Liberar un cupo para reemplazar el emoji desde Bixie");}
+   catch(error){
+    results.push({ok:false,detail:originalName+": Discord no permitió retirar el emoji anterior ("+(error.message||"error")+"). No se hizo el reemplazo."});
+    continue;
+   }
+   try{
+    const replacement=await message.guild.emojis.create({attachment:file.bytes,name:entry.name,reason:"Reemplazar emoji sin cupo disponible · "+message.author.username});
+    results.push({ok:true,detail:originalName+" → "+replacement.name+" (reemplazo creado tras liberar el cupo)"});
+   }catch(error){
+    try{
+     const restored=await message.guild.emojis.create({attachment:backup.bytes,name:originalName,reason:"Restaurar emoji original tras fallar el reemplazo de Bixie"});
+     results.push({ok:false,detail:originalName+": falló la imagen nueva; el original se restauró con un ID nuevo ("+restored.id+"). Error: "+(error.message||"Discord rechazó la nueva imagen")});
+    }catch(restoreError){
+     results.push({ok:false,detail:originalName+": falló la creación nueva y también la restauración automática. La copia original se conservó en memoria durante esta operación, pero Discord rechazó restaurarla: "+(restoreError.message||"error desconocido")});
+    }
+   }
+   continue;
+  }
   const occupiedNames=new Set([...message.guild.emojis.cache.values()].filter(item=>item.id!==emoji.id).map(item=>item.name.toLowerCase()));
   let tempName=cleanEmojiName("bixie_old_"+emoji.id.slice(-8),"bixie_old"),tempSuffix=2;
   while(occupiedNames.has(tempName.toLowerCase()))tempName=cleanEmojiName("bixie_old_"+emoji.id.slice(-6)+"_"+tempSuffix++,"bixie_old");
