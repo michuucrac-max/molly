@@ -3862,29 +3862,24 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       }
       if (target === "captcha_settings") {
         const current = getWebVerificationSettings(guildId,selectedCaptchaVerifierId);
-        const style = current.challengeStyle || "code";
-        const styleRow = new ActionRowBuilder().addComponents(
-          new StringSelectMenuBuilder().setCustomId("molly_dash_captcha_style:"+selectedCaptchaVerifierId).setPlaceholder("Selecciona el método CAPTCHA")
+        const configRow = new ActionRowBuilder().addComponents(
+          new StringSelectMenuBuilder().setCustomId("molly_dash_captcha_config:"+selectedCaptchaVerifierId)
+            .setPlaceholder("Método CAPTCHA o ajuste que quieres cambiar")
             .addOptions([
-              {label:"Código privado",value:"code",description:"Código de seis dígitos enviado por MD",default:style==="code"},
-              {label:"Operación matemática",value:"math",description:"Resolver una suma enviada por MD",default:style==="math"},
-              {label:"Desafío con botones",value:"buttons",description:"Reconstruir una palabra con botones en Discord",default:style==="buttons"},
-              {label:"Web · Espera antigua",value:"web_wait",description:"Método web heredado",default:style==="web_wait"},
-              {label:"Web · Secuencia",value:"web_sequence",description:"Formar una palabra en la página de Bixie",default:style==="web_sequence"},
-              {label:"Web · Cloudflare Turnstile",value:"web_turnstile",description:"Comprobación validada por el servidor",default:style==="web_turnstile"}
-            ])
-        );
-        const settingFields = new ActionRowBuilder().addComponents(
-          new StringSelectMenuBuilder().setCustomId("molly_dash_captcha_setting_field:"+selectedCaptchaVerifierId).setPlaceholder("Editar un único ajuste de este verificador")
-            .addOptions([
-              {label:"Vigencia del desafío",value:"expiresSeconds",description:"60 a 1800 segundos"},
-              {label:"Intentos permitidos",value:"maxAttempts",description:"1 a 10 intentos"},
-              {label:"Espera web",value:"webWaitSeconds",description:"5 a 60 segundos"},
-              {label:"Duración del rol temporal",value:"temporaryMinutes",description:"1 a 43200 minutos"}
+              {label:"Método · Código privado",value:"style:code",description:"Código de seis dígitos enviado por mensaje directo",default:current.challengeStyle==="code"},
+              {label:"Método · Operación matemática",value:"style:math",description:"Resolver una operación enviada por mensaje directo",default:current.challengeStyle==="math"},
+              {label:"Método · Desafío con botones",value:"style:buttons",description:"Reconstruir una palabra con botones en Discord",default:current.challengeStyle==="buttons"},
+              {label:"Método · Web de espera",value:"style:web_wait",description:"Método web heredado basado en una espera",default:current.challengeStyle==="web_wait"},
+              {label:"Método · Web secuencial",value:"style:web_sequence",description:"Completar una secuencia en la página de Bixie",default:current.challengeStyle==="web_sequence"},
+              {label:"Método · Cloudflare Turnstile",value:"style:web_turnstile",description:"Verificación web validada por el servidor",default:current.challengeStyle==="web_turnstile"},
+              {label:"Vigencia del desafío",value:"field:expiresSeconds",description:"Duración entre 60 y 1800 segundos"},
+              {label:"Intentos permitidos",value:"field:maxAttempts",description:"Cantidad de intentos entre 1 y 10"},
+              {label:"Espera web",value:"field:webWaitSeconds",description:"Espera entre 5 y 60 segundos"},
+              {label:"Duración del rol temporal",value:"field:temporaryMinutes",description:"Duración entre 1 y 43200 minutos"}
             ])
         );
         const publishRow=captchaManagementActionRow(selectedCaptchaVerifierId,current);
-        return [...categorySelect,...captchaTopRows,...(securitySubtargetRow ? [securitySubtargetRow] : []),styleRow,settingFields,publishRow];
+        return [...categorySelect,...captchaTopRows,...(securitySubtargetRow ? [securitySubtargetRow] : []),configRow,publishRow];
       }
       if (target === "captcha_messages") {
         const current=getWebVerificationSettings(guildId,selectedCaptchaVerifierId);
@@ -7294,6 +7289,60 @@ export async function handleDashboardInteraction(interaction) {
       embeds:[dashboardEmbed("security",interaction.guild.id)],
       components:dashboardRows(interaction.guild.id,"security","captcha:"+verifierId+":"+target)
     });
+    return true;
+  }
+
+  if (interaction.isStringSelectMenu() && interaction.customId.startsWith("molly_dash_captcha_config:")) {
+    if(!interaction.guild||!isAdmin(interaction.member)){
+      await interaction.reply({content:"Necesitas Gestionar servidor para editar este verificador.",ephemeral:true});
+      return true;
+    }
+    const verifierId=interaction.customId.split(":")[1]||"default";
+    const selected=String(interaction.values?.[0]||"");
+    const [kind,key]=selected.split(":");
+    if(kind==="style"){
+      const styles=new Set(["code","math","buttons","web_wait","web_sequence","web_turnstile"]);
+      if(!styles.has(key)){await interaction.reply({content:"Selecciona un método CAPTCHA válido.",ephemeral:true});return true;}
+      if(key==="web_turnstile"&&!isTurnstileConfigured()){
+        await interaction.reply({content:"Para usar Cloudflare Turnstile configura TURNSTILE_SITE_KEY y TURNSTILE_SECRET_KEY en Altare.",ephemeral:true});
+        return true;
+      }
+      await updateWebVerificationSettings(interaction.guild.id,{challengeStyle:key},verifierId);
+      const labels={code:"Código privado",math:"Operación matemática",buttons:"Desafío con botones",web_wait:"Verificación web · espera antigua",web_sequence:"Verificación web · secuencia",web_turnstile:"Web · Cloudflare Turnstile"};
+      await interaction.update({
+        embeds:[dashboardEmbed("security",interaction.guild.id)],
+        components:dashboardRows(interaction.guild.id,"security","captcha:"+verifierId+":captcha_settings")
+      });
+      await interaction.followUp({content:"Método guardado en el verificador seleccionado: **"+labels[key]+"**.",ephemeral:true}).catch(()=>{});
+      return true;
+    }
+    if(kind==="field"){
+      const current=getWebVerificationSettings(interaction.guild.id,verifierId);
+      const fields={
+        expiresSeconds:{label:"Vigencia",min:60,max:1800,current:current.expiresSeconds,unit:"segundos"},
+        maxAttempts:{label:"Intentos permitidos",min:1,max:10,current:current.maxAttempts,unit:"intentos"},
+        webWaitSeconds:{label:"Espera web",min:5,max:60,current:current.webWaitSeconds,unit:"segundos"},
+        temporaryMinutes:{label:"Duración del rol temporal",min:1,max:43200,current:current.temporaryMinutes,unit:"minutos"}
+      };
+      const field=fields[key];
+      if(!field){await interaction.reply({content:"Selecciona un ajuste válido.",ephemeral:true});return true;}
+      await interaction.deferUpdate().catch(()=>{});
+      const raw=await collectDashboardText(interaction,"Escribe la nueva "+field.label.toLowerCase()+" ("+field.min+"–"+field.max+" "+field.unit+"). Valor actual: "+field.current+".",8);
+      if(raw===null){
+        await interaction.editReply({embeds:[dashboardEmbed("security",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"security","captcha:"+verifierId+":captcha_settings")}).catch(()=>{});
+        return true;
+      }
+      const value=Number(String(raw).trim());
+      if(!Number.isInteger(value)||value<field.min||value>field.max){
+        await interaction.followUp({content:field.label+" debe estar entre "+field.min+" y "+field.max+". No se modificó ningún otro ajuste.",ephemeral:true}).catch(()=>{});
+      }else{
+        await updateWebVerificationSettings(interaction.guild.id,{[key]:value},verifierId);
+        await interaction.followUp({content:field.label+" actualizado. Los demás ajustes permanecen intactos.",ephemeral:true}).catch(()=>{});
+      }
+      await interaction.editReply({embeds:[dashboardEmbed("security",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"security","captcha:"+verifierId+":captcha_settings")}).catch(()=>{});
+      return true;
+    }
+    await interaction.reply({content:"Selecciona un método o ajuste válido.",ephemeral:true});
     return true;
   }
 
