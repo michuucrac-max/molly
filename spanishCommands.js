@@ -92,7 +92,7 @@ const OPTION_NAMES_ES = {
   area:"zona", side:"lado", enable:"activar", enabled:"activo", file:"archivo",
   permissions:"permisos", form:"formulario", phrase:"frase", response:"respuesta",
   idea:"idea", job:"trabajo", item:"articulo", winners:"ganadores", event:"evento", join_message:"mensaje_bienvenida", leave_message:"mensaje_despedida", response_channel:"canal_respuestas", new_prefix:"nuevo_prefijo", links:"enlaces", mentions:"menciones", spam:"spam", slot:"espacio", word:"palabra", title:"titulo", description:"descripcion", nickname:"apodo", level:"nivel", value:"valor", count:"cantidad", recipient:"destinatario", sides:"caras",
-  emoji:"emoji", duration:"duracion", target:"destino", role_id:"id_rol", recipe:"receta", period:"periodo", text:"texto", text_channel:"canal_texto", voice_channel:"canal_voz", language:"idioma", voice:"voz", speed:"velocidad", volume:"volumen",
+  emoji:"emoji", image_url:"url_imagen", symbol:"simbolo", duration:"duracion", target:"destino", role_id:"id_rol", recipe:"receta", period:"periodo", text:"texto", text_channel:"canal_texto", voice_channel:"canal_voz", language:"idioma", voice:"voz", speed:"velocidad", volume:"volumen",
   channel_id:"id_canal", bot_id:"id_bot", "bot-id":"id-bot", "message_id":"id_mensaje", bag:"bolsa", catalog:"catalogo", collection:"coleccion", counting:"conteo", luck:"suerte", pickaxe:"pico", rod:"cana", start_number:"numero_inicial", job:"trabajo", work:"trabajo", market:"mercado", fishing:"pesca", archery:"tiro_arco", bow:"arco", area:"zona", bot_id:"id_bot", form:"formulario", item:"articulo", shift:"turno", resign:"renunciar", review:"revisar", nick:"apodo", modlog:"canal_registros", status:"estado", number:"numero", sides:"caras", collection:"coleccion", catalog:"catalogo"
 };
 

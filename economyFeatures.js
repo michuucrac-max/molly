@@ -8,7 +8,8 @@ import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, StringSelec
 import { getRaceModifiers, awardRaceEssence } from "./raceFeatures.js";
 import { collectDashboardFields } from "./dashboardInput.js";
 import { getGuildPrefix } from "./prefixConfig.js";
-import { resolveBixieEmojiText, getBixieSystemEmoji } from "./emojiLibrary.js";
+import { buildEmbedFromTemplate } from "./embedStorage.js";
+import { resolveBixieEmojiText, getBixieSystemEmoji, getBixieSystemEmojiUrl } from "./emojiLibrary.js";
 
 const STATE_PATH=path.resolve("./economy-state.json");
 const ITEMS_PATH=path.resolve("./economy-items.json");
@@ -480,13 +481,15 @@ export async function updateVirtualHouse(userId,changes={}){
 function rollCondition(u){const lucky=Number(u?.boosts?.luckUntil||0)>Date.now();const r=Math.random();return r<(lucky ? 0.22 : 0.08)?"blessed":r<0.16?"cursed":"normal";}
 // Los embeds de economía son deliberadamente textuales. No dependen de
 // archivos antiguos, rutas /assets ni imágenes externas que puedan dejar de existir.
-function embed(title,description){
- return new EmbedBuilder()
-  .setColor(0xE8A8D8)
-  .setTitle(resolveBixieEmojiText(title))
-  .setDescription(resolveBixieEmojiText(description))
-  .setFooter({text:resolveBixieEmojiText("Bixie • Economía")})
-  .setTimestamp();
+function embed(title,description,extra={}){
+ return buildEmbedFromTemplate({
+  title,
+  description,
+  color:"E8A8D8",
+  footer:"Bixie • Economía",
+  timestamp:new Date().toISOString(),
+  ...extra
+ },resolveBixieEmojiText);
 }
 function row(uid,action,opts){return new ActionRowBuilder().addComponents(opts.map(([v,label])=>new ButtonBuilder().setCustomId("econ:"+uid+":"+action+":"+v).setLabel(label).setStyle(ButtonStyle.Primary)));}
 function inventoryText(u){const a=stacks(u);return a.length?a.map(s=>items[s.id].emoji+" **"+items[s.id].name+"** ×"+s.amount+conditionName(s.condition)+" · "+fmt(price(items[s.id].sell,s.condition))+" Bolts\nID: `"+itemDisplayId(s.id)+"`").join("\n").slice(0,3900):"Tu inventario está vacío.";}
@@ -497,7 +500,7 @@ function shopEmbedFor(category="all"){
  const lines=listed.map(([id,item])=>item.emoji+" **"+item.name+"** — **"+fmt(item.price)+" Bolts** · "+item.rarity+"\nID: `"+itemDisplayId(id)+"` · "+String(item.description||"").slice(0,180));
  let description=lines.join("\n\n")||"No hay artículos disponibles en esta categoría.";
  if(listed.length>25)description+="\n\nSelecciona una categoría para ver artículos adicionales en el menú.";
- return {embed:embed(getBixieSystemEmoji("shop", "🛍️")+" Tienda de Bixie · "+ITEM_CATEGORY_LABELS[selected],description.slice(0,3900),selected),listed,category:selected};
+ return {embed:embed(getBixieSystemEmoji("shop", "🛍️")+" Tienda de Bixie · "+ITEM_CATEGORY_LABELS[selected],description.slice(0,3900),{thumbnail:getBixieSystemEmojiUrl("shop")}),listed,category:selected};
 }
 function economyCloseRow(userId){
  return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ:"+userId+":close:x").setLabel("Salir").setStyle(ButtonStyle.Secondary));
