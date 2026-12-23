@@ -273,7 +273,7 @@ const ROOT_DESCRIPTIONS_ES = {
   "channel-template":"Genera una plantilla editable para renombrar una categoría y sus canales sin cambiar sus IDs, permisos ni posiciones.",
   "role-template":"Genera una plantilla con los roles que puedes administrar; edita sus nombres y responde al mensaje para aplicar los cambios.",
   botprofile:"Personaliza el perfil que Bixie muestra en este servidor: nombre, descripción e imagen, sin cambiar su identidad global.",
-  emoji:"Crea emojis del servidor desde enlaces de Discord, publica emojis existentes o abre una plantilla para crear varios y consultar los cupos disponibles.",};
+  emoji:"Abre el gestor para agregar emojis o editar el nombre y la imagen de los existentes.",};
 
 const SUBCOMMAND_DESCRIPTIONS_ES = {
   "birthday.set":"Guarda tu fecha de cumpleaños para preparar el aviso de tu celebración anual.",
