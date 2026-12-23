@@ -356,16 +356,10 @@ export async function buildTtsAudioBuffer(value, prefs, synthesize = getAudio) {
   const text = cleanText(value);
   if (!text) throw new Error("Escribe un texto para generar el audio.");
   if (text.length > 3500) throw new Error("El texto debe tener como máximo 3500 caracteres para crear el archivo.");
-  const parts = splitTtsText(text);
-  const buffers = [];
-  for (const part of parts) {
-    const audio = await synthesize(part, prefs);
-    if (!Buffer.isBuffer(audio) || audio.length < 100) throw new Error("Uno de los fragmentos no produjo un audio válido.");
-    buffers.push(audio);
-  }
-  const audio = Buffer.concat(buffers);
-  if (audio.length < 100) throw new Error("El servicio no generó un archivo de audio válido.");
-  return { audio, chunks: parts.length };
+  // Un único flujo MP3 evita concatenar cabeceras/fragmentos de varios archivos independientes.
+  const audio = await synthesize(text, prefs);
+  if (!Buffer.isBuffer(audio) || audio.length < 100) throw new Error("El servicio no generó un archivo de audio válido.");
+  return { audio, chunks: 1 };
 }
 
 function play(player, resource) {
