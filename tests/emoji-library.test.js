@@ -4,7 +4,8 @@ import {
   normalizeEmojiLibraryName, normalizeEmojiLibraryVaultIds, normalizeEmojiSourceUrl,
   detectEmojiFormat, isAnimatedEmojiFile, buildGuildEmojiTag, replaceBixieEmojiTokens,
   getEmojiLibraryEmojiLimits, EMOJI_LIBRARY_DEFAULT_VAULT_IDS, EMOJI_LIBRARY_CATEGORIES,
-  EMOJI_LIBRARY_BOOTSTRAP_ITEMS, BIXIE_SYSTEM_EMOJI_FALLBACKS, EMOJI_LIBRARY_TARGET_VAULTS
+  BIXIE_SYSTEM_EMOJI_FALLBACKS, EMOJI_LIBRARY_TARGET_VAULTS, EMOJI_LIBRARY_TARGET_ITEMS,
+  classifyEmojiCatalogItem, normalizeEmojiCatalogName, buildEmojiCatalogQueue
 } from "../emojiLibrary.js";
 
 function png(){const b=Buffer.alloc(24);Buffer.from([137,80,78,71,13,10,26,10]).copy(b);b.writeUInt32BE(72,16);b.writeUInt32BE(72,20);return b;}
@@ -53,11 +54,33 @@ test("emoji capacity is checked separately for static and animated resources",()
   {static:50,animated:50},{static:100,animated:100},{static:150,animated:150},{static:250,animated:250}
  ]);
 });
-test("bootstrap seed contains a categorized set of private Bixie emojis",()=>{
- for(const category of ["cute","dances","verification","security","honeypot","events","general"])assert.ok(EMOJI_LIBRARY_CATEGORIES.some(item=>item.value===category));
- assert.ok(EMOJI_LIBRARY_BOOTSTRAP_ITEMS.length>=20);
- assert.ok(EMOJI_LIBRARY_BOOTSTRAP_ITEMS.every(([name,unicode,category,codepoint])=>name&&unicode&&EMOJI_LIBRARY_CATEGORIES.some(item=>item.value===category)&&/^[0-9a-f]+(?:-[0-9a-f]+)*$/.test(codepoint)));
- assert.equal(BIXIE_SYSTEM_EMOJI_FALLBACKS.events,"🎉");assert.equal(BIXIE_SYSTEM_EMOJI_FALLBACKS.shop,"🛍️");assert.equal(BIXIE_SYSTEM_EMOJI_FALLBACKS.help,"ℹ️");
+test("the private catalogue targets one thousand distinct custom emojis",async()=>{
+ assert.equal(EMOJI_LIBRARY_TARGET_ITEMS,1000);
+ for(const category of ["cute","furry","animals","reactions","security","anime","gaming","memes","pixel","aesthetic","hearts","blobs","animated","general"])assert.ok(EMOJI_LIBRARY_CATEGORIES.some(item=>item.value===category));
+ const source=(await import("node:fs")).readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
+ assert.doesNotMatch(source,/TWEMOJI_BASE|EMOJI_LIBRARY_BOOTSTRAP_ITEMS/);
+});
+test("catalogue source classification excludes NSFW and categorizes varied custom styles",()=>{
+ assert.equal(classifyEmojiCatalogItem({title:"CuteKitty",category:15}),"cute");
+ assert.equal(classifyEmojiCatalogItem({title:"Fox_Wag",category:17}),"furry");
+ assert.equal(classifyEmojiCatalogItem({title:"VerifiedShield",category:16}),"security");
+ assert.equal(classifyEmojiCatalogItem({title:"PixelFox",category:21}),"pixel");
+ assert.equal(classifyEmojiCatalogItem({title:"AdultArt",category:9}),null);
+ assert.equal(classifyEmojiCatalogItem({title:"NudeCat",category:15}),null);
+});
+test("catalogue names and source assets are deduplicated across styles",()=>{
+ const used=new Set();
+ const first=normalizeEmojiCatalogName("cute kitty","123456",used);
+ const second=normalizeEmojiCatalogName("cute kitty","654321",used);
+ assert.notEqual(first,second);
+ const queue=buildEmojiCatalogQueue([
+  {id:1,title:"cat_heart",image:"https://cdn3.emoji.gg/emojis/a.png",category:15,faves:2},
+  {id:2,title:"security_shield",image:"https://cdn3.emoji.gg/emojis/b.png",category:16,faves:1},
+  {id:3,title:"adult",image:"https://cdn3.emoji.gg/emojis/c.png",category:9},
+  {id:1,title:"duplicate",image:"https://cdn3.emoji.gg/emojis/d.png",category:15}
+ ]);
+ assert.equal(queue.length,2);
+ assert.deepEqual(queue.map(item=>item.category).sort(),["cute","security"]);
 });
 test("emoji gallery code creates guild emojis and uses the user's saved embed-template engine",async()=>{
  const fs=await import("node:fs"),source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
