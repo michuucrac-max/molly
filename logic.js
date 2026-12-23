@@ -1682,6 +1682,7 @@ export async function handleCommand(
                 { name: "{targetName}", value: "Nombre del usuario objetivo", inline: true },
                 { name: "Cumpleaños", value: "{birthday_date} · Día y mes; {day}, {month}, {month_name} · Componentes de fecha; {age} · Años que cumple; {age_line} · Frase con su edad. El año de nacimiento no se publica.", inline: false },
                 { name: "Invitaciones", value: "{inviter} · Mención de quien creó el enlace\n{inviterName} · Nombre del invitador\n{inviterUsername} / {inviterTag} · Usuario y etiqueta\n{inviterId} · ID del invitador\n{inviteCode} · Código utilizado\n{inviteUrl} / {inviteLink} / {invite} · Enlace utilizado\n{inviteCount} · Total acumulado (también {invitesCount}, {inviterInviteCount} y {inviteUses})", inline: false }
+                { name: "Emojis compartidos", value: "Usa {emoji:nombre} en textos y embeds compatibles para insertar un emoji de la biblioteca global de Bixie. Consulta /emoji-library list para ver los nombres disponibles.", inline: false },
             )
             .setColor(0xE8A8D8)
             .setFooter({ text: "Bixie • Ayuda de configuración" });
@@ -1785,6 +1786,7 @@ export async function handleSlashCommand(interaction) {
                 { name: "Tickets · embeds del ticket", value: "`{ticketNumber}` · Número del ticket\n`{ticketType}` · Tipo de solicitud\n`{ticketDescription}` · Descripción enviada por el usuario", inline: false },
                 { name: "Cumpleaños", value: "`{birthday_date}` · Día y mes\n`{day}`, `{month}`, `{month_name}` · Día y mes desglosados\n`{age}` · Años que cumple (cálculo automático)\n`{age_line}` · Frase «Hoy cumple N años». El año de nacimiento no se publica.", inline: false },
                 { name: "Invitaciones", value: "`{inviter}` · Mención de quien creó el enlace\n`{inviterName}` · Nombre del invitador\n`{inviterUsername}` / `{inviterTag}` · Cuenta del invitador\n`{inviterId}` · ID del invitador\n`{inviteCode}` · Código utilizado\n`{inviteUrl}` o `{inviteLink}` · Enlace utilizado\n`{inviteCount}` · Total acumulado de entradas atribuidas (también `{invitesCount}`, `{inviterInviteCount}` y `{inviteUses}`)", inline: false }
+                { name: "Emojis compartidos", value: "Usa `{emoji:nombre}` en textos y embeds compatibles para insertar un emoji de la biblioteca global de Bixie. Consulta `/emoji-library list` para ver los nombres disponibles.", inline: false },
             ).setColor(0xE8A8D8).setFooter({ text: "Bixie • Usa las variables solo en los sistemas compatibles" });
         await interaction.reply({ embeds: [embed], ephemeral: interaction.context !== 1 });
         return true;
