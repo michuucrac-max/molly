@@ -352,6 +352,22 @@ async function getAudio(text, prefs) {
   });
 }
 
+export async function buildTtsAudioBuffer(value, prefs, synthesize = getAudio) {
+  const text = cleanText(value);
+  if (!text) throw new Error("Escribe un texto para generar el audio.");
+  if (text.length > 3500) throw new Error("El texto debe tener como máximo 3500 caracteres para crear el archivo.");
+  const parts = splitTtsText(text);
+  const buffers = [];
+  for (const part of parts) {
+    const audio = await synthesize(part, prefs);
+    if (!Buffer.isBuffer(audio) || audio.length < 100) throw new Error("Uno de los fragmentos no produjo un audio válido.");
+    buffers.push(audio);
+  }
+  const audio = Buffer.concat(buffers);
+  if (audio.length < 100) throw new Error("El servicio no generó un archivo de audio válido.");
+  return { audio, chunks: parts.length };
+}
+
 function play(player, resource) {
   return new Promise((resolve, reject) => {
     let settled = false;
@@ -621,7 +637,11 @@ function ttsPanelPayload(userId, prefs, languageGroup = "es", guildId = null) {
     new ButtonBuilder()
       .setCustomId(panelId("test"))
       .setLabel("Probar voz")
-      .setStyle(ButtonStyle.Primary)
+      .setStyle(ButtonStyle.Primary),
+    new ButtonBuilder()
+      .setCustomId(panelId("file"))
+      .setLabel("Crear archivo de audio")
+      .setStyle(ButtonStyle.Secondary)
   );
   const rowGroup = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder()
@@ -689,6 +709,25 @@ function ttsAdvancedModal(userId, prefs, guildId = null) {
       )
     );
   }
+  return modal;
+}
+
+function ttsFileModal(userId, guildId = null) {
+  const modal = new ModalBuilder()
+    .setCustomId("bixie:tts:" + userId + ":" + (guildId || "none") + ":file_modal")
+    .setTitle("Crear archivo de audio");
+  modal.addComponents(
+    new ActionRowBuilder().addComponents(
+      new TextInputBuilder()
+        .setCustomId("text")
+        .setLabel("Texto que se convertirá en audio")
+        .setStyle(TextInputStyle.Paragraph)
+        .setRequired(true)
+        .setMinLength(1)
+        .setMaxLength(3500)
+        .setPlaceholder("Escribe aquí el texto que quieres escuchar.")
+    )
+  );
   return modal;
 }
 
@@ -822,6 +861,26 @@ export async function handleTtsInteraction(interaction) {
     await interaction.update(ttsPanelPayload(ownerId, prefs, group, guildId));
   };
 
+  if (interaction.isModalSubmit() && action === "file_modal") {
+    const text = interaction.fields.getTextInputValue("text");
+    await interaction.deferReply({ ephemeral: true });
+    try {
+      const result = await buildTtsAudioBuffer(text, { ...prefs });
+      const attachment = new AttachmentBuilder(result.audio, {
+        name: "bixie-tts.mp3",
+        description: "Audio generado temporalmente con las preferencias de TTS de Bixie."
+      });
+      await interaction.editReply({
+        content: "Archivo generado con tu configuración actual. Bixie lo procesa en memoria y no lo conserva en sus archivos ni en su base de datos. El adjunto queda en este mensaje privado de Discord.",
+        files: [attachment]
+      });
+    } catch (error) {
+      console.warn("[BIXIE][TTS] No se pudo crear el archivo:", describeTtsError(error));
+      await interaction.editReply({ content: "No pude crear el archivo de audio: " + String(error?.message || "error desconocido").slice(0, 1200) }).catch(() => {});
+    }
+    return true;
+  }
+
   if (interaction.isModalSubmit() && action === "advanced") {
     const rate = parseProsodyField(interaction, "speed");
     const pitch = parseProsodyField(interaction, "pitch");
@@ -901,6 +960,11 @@ export async function handleTtsInteraction(interaction) {
       console.warn("[BIXIE][TTS] Falló la prueba de voz:", describeTtsError(error));
       interaction.followUp({ content: "No pude reproducir la prueba: " + error.message, ephemeral: true }).catch(() => {});
     });
+    return true;
+  }
+
+  if (action === "file" && interaction.isButton()) {
+    await interaction.showModal(ttsFileModal(ownerId, guildId));
     return true;
   }
 
