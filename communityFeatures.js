@@ -629,8 +629,10 @@ export async function updateWebVerificationSettings(guildId,patch={},verifierId=
   return getWebVerificationSettings(id,profileId);
 }
 
-export async function publishWebVerificationPanel(guild,verifierId="default") {
+export async function publishWebVerificationPanel(guild,verifierId="default",panelId="main") {
   const settings=getWebVerificationSettings(guild.id,verifierId);
+  const selectedPanel=settings.panels.find(item=>String(item.id)===String(panelId||"main"));
+  if(!selectedPanel)throw new Error("No se encontró el embed CAPTCHA seleccionado.");
   const hasRewardRole=Array.isArray(settings.rewardRoles)&&settings.rewardRoles.length>0;
   if(!settings.enabled||!settings.channelId||(!settings.roleId&&!hasRewardRole))throw new Error("Guarda y activa el CAPTCHA con un canal y al menos un rol de recompensa antes de publicar el panel.");
   const channel = await guild.channels.fetch(settings.channelId).catch(() => null);
@@ -639,26 +641,30 @@ export async function publishWebVerificationPanel(guild,verifierId="default") {
   const row = new ActionRowBuilder().addComponents(webMode
     ? new ButtonBuilder().setLabel("Verificarme").setStyle(ButtonStyle.Link).setURL((process.env.PUBLIC_BASE_URL || "https://molly.go.altare.global").replace(/\/$/, "") + "/verify?guild=" + guild.id + (String(verifierId||"default")==="default"?"":"&verifier="+encodeURIComponent(String(verifierId))))
     : new ButtonBuilder().setCustomId(String(verifierId||"default")==="default"?"molly_verify_start":"molly_verify_start:"+String(verifierId)).setLabel("Verificarme").setStyle(ButtonStyle.Success));
-  const payload={embeds:[buildVerificationPanelEmbed(settings)],components:[row]};
+  const payload={embeds:[buildVerificationPanelEmbed(settings,selectedPanel)],components:[row]};
   let previous=null;
-  if(settings.panelMessageId&&settings.panelChannelId===channel.id){
-    previous=await channel.messages.fetch(settings.panelMessageId).catch(()=>null);
-  } else if(settings.panelMessageId&&settings.panelChannelId){
-    const oldChannel=await guild.channels.fetch(settings.panelChannelId).catch(()=>null);
-    const oldMessage=oldChannel?.isTextBased()?await oldChannel.messages.fetch(settings.panelMessageId).catch(()=>null):null;
+  if(selectedPanel.messageId&&selectedPanel.messageChannelId===channel.id){
+    previous=await channel.messages.fetch(selectedPanel.messageId).catch(()=>null);
+  } else if(selectedPanel.messageId&&selectedPanel.messageChannelId){
+    const oldChannel=await guild.channels.fetch(selectedPanel.messageChannelId).catch(()=>null);
+    const oldMessage=oldChannel?.isTextBased()?await oldChannel.messages.fetch(selectedPanel.messageId).catch(()=>null):null;
     if(oldMessage)await oldMessage.delete().catch(()=>{});
   }
   const message=previous?await previous.edit(payload):await channel.send(payload);
   const root=config.verification?.[String(guild.id)]||{};
-  if(String(verifierId||"default")==="default"){
-    config.verification[String(guild.id)]={...root,panelMessageId:message.id,panelChannelId:channel.id};
+  const profile=String(verifierId||"default")==="default"?root:(Array.isArray(root.verifiers)?root.verifiers.find(item=>String(item.id)===String(verifierId)):null);
+  if(!profile)throw new Error("No se encontró ese verificador.");
+  if(selectedPanel.id==="main"){
+    profile.panelMessageId=message.id;
+    profile.panelChannelId=channel.id;
   }else{
-    root.verifiers=(Array.isArray(root.verifiers)?root.verifiers:[]).map(item=>String(item.id)===String(verifierId)?{...item,panelMessageId:message.id,panelChannelId:channel.id}:item);
-    config.verification[String(guild.id)]=root;
+    profile.panels=(Array.isArray(profile.panels)?profile.panels:[]).map(item=>String(item.id)===String(selectedPanel.id)?{...item,messageId:message.id,messageChannelId:channel.id}:item);
   }
+  if(String(verifierId||"default")!=="default")root.verifiers=(root.verifiers||[]).map(item=>String(item.id)===String(verifierId)?profile:item);
+  config.verification[String(guild.id)]={...root,...(String(verifierId||"default")==="default"?profile:{verifiers:root.verifiers})};
   saveConfig();
   await flushCommunityStorage();
-  return {channelId:channel.id,channelName:channel.name,messageId:message.id,updated:Boolean(previous)};
+  return {channelId:channel.id,channelName:channel.name,messageId:message.id,updated:Boolean(previous),panelId:selectedPanel.id,panelName:selectedPanel.name};
 }
 
 export async function publishAllWebVerificationPanels(guild) {
@@ -666,11 +672,13 @@ export async function publishAllWebVerificationPanels(guild) {
   if (!profiles.length) throw new Error("Activa al menos un verificador CAPTCHA antes de publicar.");
   const results = [];
   for (const profile of profiles) {
-    try {
-      const result = await publishWebVerificationPanel(guild, profile.verifierId);
-      results.push({ name: profile.name, ...result });
-    } catch (error) {
-      results.push({ name: profile.name, error: String(error?.message || error) });
+    for(const panel of profile.panels){
+      try {
+        const result = await publishWebVerificationPanel(guild, profile.verifierId, panel.id);
+        results.push({ name: profile.name+" · "+panel.name, ...result });
+      } catch (error) {
+        results.push({ name: profile.name+" · "+panel.name, error: String(error?.message || error) });
+      }
     }
   }
   const published = results.filter(item => !item.error);
