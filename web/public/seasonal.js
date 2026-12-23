@@ -105,89 +105,6 @@
       host.append(item);
     };
 
-    const addMarineFlora = (kind, index) => {
-      const item = document.createElement("span");
-      item.className = "molly-marine-flora molly-marine-flora-" + kind;
-      item.setAttribute("aria-hidden", "true");
-      const groundY = kind === "kelp" ? random(82, 97)
-        : kind === "seagrass" ? random(86, 98)
-        : random(90, 99);
-      item.style.setProperty("--flora-ground-y", groundY + "%");
-      item.style.setProperty("--flora-x", random(4, 96) + "%");
-      item.style.setProperty("--flora-scale", String(random(.72, 1.12)));
-      item.style.setProperty("--flora-duration", random(7, 11) + "s");
-      item.style.setProperty("--flora-delay", (-random(0, 7)) + "s");
-      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      const viewBoxes = {
-        kelp: "0 0 120 190",
-        seagrass: "0 0 110 170",
-        coral: "0 0 130 125",
-        anemone: "0 0 110 110",
-        reef: "0 0 150 92"
-      };
-      svg.setAttribute("viewBox", viewBoxes[kind]);
-      svg.setAttribute("focusable", "false");
-      svg.setAttribute("aria-hidden", "true");
-
-      const filledShapes = {
-        kelp: [
-          "M55 188 C47 159 58 137 51 112 C43 86 46 57 35 30 C31 18 34 8 41 3 C49 17 47 31 48 43 C61 67 60 91 63 111 C72 88 79 72 75 51 C72 35 80 24 88 16 C95 29 89 44 85 57 C83 82 74 105 66 127 C63 151 69 170 64 188 Z",
-          "M49 91 C29 83 20 67 19 51 C36 57 46 68 52 81 Z",
-          "M65 139 C84 125 97 109 100 91 C81 99 69 112 63 129 Z"
-        ],
-        seagrass: [
-          "M52 169 C29 143 16 98 8 35 C26 52 35 94 48 139 Z",
-          "M54 169 C73 132 80 80 101 19 C107 52 87 124 61 169 Z",
-          "M52 169 C39 138 42 101 35 67 C52 91 57 132 58 169 Z",
-          "M57 169 C79 143 93 117 107 77 C106 115 84 151 64 169 Z",
-          "M54 169 C49 137 58 104 67 82 C72 117 65 151 59 169 Z"
-        ],
-        reef: [
-          "M4 88 C8 68 21 57 39 56 C43 37 61 27 80 37 C89 20 110 24 117 43 C136 44 147 60 146 88 Z",
-          "M22 54 C18 44 25 35 36 37 C44 40 44 51 38 58 Z",
-          "M106 47 C102 33 115 23 126 31 C135 37 132 48 124 54 Z"
-        ]
-      };
-      const strokedBranches = {
-        coral: [
-          "M65 121 C60 96 37 82 37 51",
-          "M65 121 C69 92 96 79 96 39",
-          "M64 96 C43 86 44 65 49 47",
-          "M69 84 C84 70 78 47 75 22",
-          "M37 51 L22 34 M37 51 L49 32",
-          "M96 40 L81 24 M96 40 L111 25"
-        ],
-        anemone: [
-          "M55 105 C25 86 22 66 20 34",
-          "M55 105 C36 81 40 57 35 18",
-          "M55 105 C49 77 54 51 54 10",
-          "M55 105 C65 80 65 55 75 19",
-          "M55 105 C83 87 88 63 93 35",
-          "M55 105 C28 92 15 80 8 61",
-          "M55 105 C82 93 97 82 104 63"
-        ]
-      };
-      const appendPath = (d, filled) => {
-        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("d", d);
-        if (filled) {
-          path.setAttribute("fill", "currentColor");
-          path.setAttribute("stroke", "none");
-        } else {
-          path.setAttribute("fill", "none");
-          path.setAttribute("stroke", "currentColor");
-          path.setAttribute("stroke-width", kind === "coral" ? "9" : "6");
-          path.setAttribute("stroke-linecap", "round");
-          path.setAttribute("stroke-linejoin", "round");
-        }
-        svg.append(path);
-      };
-      for (const d of filledShapes[kind] || []) appendPath(d, true);
-      for (const d of strokedBranches[kind] || []) appendPath(d, false);
-      item.append(svg);
-      host.append(item);
-    };
-
     const bubbleCount = optimized ? 12 : mobile ? 20 : 34;
     const fishCount = optimized ? 3 : mobile ? 7 : 12;
     const surfaceFishCount = optimized ? 2 : mobile ? 4 : 7;
@@ -195,13 +112,6 @@
     const sharkCount = optimized ? 0 : mobile ? 1 : 2;
     const jellyfishCount = optimized ? 1 : mobile ? 2 : 4;
     const rayCount = optimized ? 0 : mobile ? 1 : 2;
-    const floraCounts = {
-      kelp: optimized ? 2 : mobile ? 3 : 6,
-      seagrass: optimized ? 3 : mobile ? 5 : 10,
-      coral: optimized ? 2 : mobile ? 3 : 6,
-      anemone: optimized ? 1 : mobile ? 2 : 5,
-      reef: optimized ? 2 : mobile ? 3 : 7
-    };
     for (let i = 0; i < bubbleCount; i++) addBubble();
     for (let i = 0; i < fishCount; i++) addCreature("fish", i);
     for (let i = 0; i < surfaceFishCount; i++) addCreature("surface-fish", i);
@@ -209,9 +119,6 @@
     for (let i = 0; i < sharkCount; i++) addCreature("shark", i);
     for (let i = 0; i < jellyfishCount; i++) addCreature("jellyfish", i);
     for (let i = 0; i < rayCount; i++) addCreature("ray", i);
-    for (const [kind, count] of Object.entries(floraCounts)) {
-      for (let i = 0; i < count; i++) addMarineFlora(kind, i);
-    }
 
     if (!optimized) {
       const shadow = document.createElement("div");
