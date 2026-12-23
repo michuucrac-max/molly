@@ -77,6 +77,7 @@ import {
     handleGuildMemberAdd,
     handleGuildMemberRemove,
     handleGuildMemberUpdate,
+    handleRoleNicknameUserUpdate,
     sendRankupMessage,
     isRankupEnabled,
     handleInteractionRoleReaction,
@@ -959,6 +960,14 @@ client.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {
     catch (error) { console.error("[BIXIE][ANTIRAID] Error revisando una ola de timeouts:", error); }
     try { await handleServerToolsMemberUpdate(oldMember, newMember); await handleGuildMemberUpdate(oldMember, newMember); }
     catch (error) { console.error("[BIXIE] Error en roles de etiqueta/boost:", error); }
+});
+
+client.on(Events.UserUpdate, async (oldUser, newUser) => {
+    try {
+        await handleRoleNicknameUserUpdate(oldUser, newUser, client);
+    } catch (error) {
+        console.error("[BIXIE] Error actualizando {user} tras un cambio de nombre de Discord:", error);
+    }
 });
 
 // =========================================================
