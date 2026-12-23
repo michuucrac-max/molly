@@ -1,6 +1,8 @@
 # Bixie
 
-**Versión actual: 0.44.54**
+**Versión actual: 0.44.55**
+
+**Novedades 0.44.55:** el creador y editor de emojis limpian las plantillas, los bloques enviados y el comando `finalizar` al terminar o cancelar. Bixie comprueba que tenga Gestionar mensajes en el canal, prioriza las sesiones activas frente a otros filtros y confirma los renombrados con Discord.
 
 **Novedades 0.44.54:** el formato de apodo se vuelve a aplicar al cambiar el nombre visible dentro del servidor. Por ejemplo, `ellie el mas pro` pasa a `ellie el mas pro VIP`. Bixie distingue ese cambio de los cambios globales de la cuenta y de sus propias actualizaciones automáticas.
 
