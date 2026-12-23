@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { SlashCommandBuilder, PermissionFlagsBits, ChannelType } from "discord.js";
@@ -7,50 +8,53 @@ import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { buildEmbedFromTemplate, saveEmbedTemplate } from "./embedStorage.js";
 
 export const EMOJI_LIBRARY_TARGET_VAULTS = 10;
+export const EMOJI_LIBRARY_TARGET_ITEMS = 1000;
 export const EMOJI_LIBRARY_MAX_BYTES = 256 * 1024;
+export const EMOJI_LIBRARY_SOURCE_API = "https://emoji.gg/api";
 export const EMOJI_LIBRARY_DEFAULT_VAULT_IDS = Object.freeze([
   "1567006531738804224", "1585377430825337046", "1585377751009992859",
   "1585378006585712652", "1585378261897183487", "1585386407487217706",
   "1585386661422964767", "1585386914452603123", "1585387168711319594"
 ]);
 export const EMOJI_LIBRARY_CATEGORIES = Object.freeze([
-  { value: "cute", name: "Emociones cute" },
-  { value: "dances", name: "Danzas" },
-  { value: "verification", name: "Verificación" },
-  { value: "security", name: "Seguridad" },
-  { value: "honeypot", name: "Honeypot" },
-  { value: "events", name: "Eventos" },
-  { value: "general", name: "General" }
+  { value: "cute", name: "Cute" }, { value: "furry", name: "Furry" },
+  { value: "animals", name: "Animales" }, { value: "reactions", name: "Reacciones" },
+  { value: "security", name: "Seguridad y utilidades" }, { value: "anime", name: "Anime" },
+  { value: "gaming", name: "Videojuegos" }, { value: "memes", name: "Memes" },
+  { value: "pixel", name: "Pixel art" }, { value: "aesthetic", name: "Aesthetic" },
+  { value: "hearts", name: "Corazones" }, { value: "blobs", name: "Blobs" },
+  { value: "animated", name: "Animados" }, { value: "media", name: "TV y películas" },
+  { value: "flags", name: "Banderas" }, { value: "general", name: "General" }
 ]);
 export const BIXIE_SYSTEM_EMOJI_FALLBACKS = Object.freeze({
-  cute: "💗", dances: "💃", verification: "✅", security: "🛡️",
-  honeypot: "🍯", events: "🎉", general: "✨", help: "ℹ️",
-  community: "👥", shop: "🛍️", economy: "🪙", roles: "🎭",
-  success: "✅", error: "❌", info: "ℹ️", warning: "⚠️"
+  cute: "💗", furry: "🐾", animals: "🐾", reactions: "💬", security: "🛡️",
+  anime: "🌸", gaming: "🎮", memes: "😂", pixel: "👾", aesthetic: "✨",
+  hearts: "💖", blobs: "🫧", animated: "🎞️", media: "🎬", flags: "🏳️",
+  general: "✨", help: "ℹ️", community: "👥", shop: "🛍️", economy: "🪙",
+  roles: "🎭", success: "✅", error: "❌", info: "ℹ️", warning: "⚠️"
 });
-export const EMOJI_LIBRARY_BOOTSTRAP_ITEMS = Object.freeze([
-  ["happy", "😄", "cute", "1f604"], ["tears", "🥹", "cute", "1f979"],
-  ["wink", "😉", "cute", "1f609"], ["heart", "❤️", "cute", "2764"],
-  ["laugh", "😂", "cute", "1f602"], ["wave", "👋", "cute", "1f44b"],
-  ["dance", "💃", "dances", "1f483"], ["dancer", "🕺", "dances", "1f57a"],
-  ["party", "🥳", "dances", "1f973"], ["check", "✅", "verification", "2705"],
-  ["medal", "🏅", "verification", "1f3c5"], ["shield", "🛡️", "security", "1f6e1"],
-  ["lock", "🔒", "security", "1f512"], ["warning", "⚠️", "security", "26a0"],
-  ["honeypot", "🍯", "honeypot", "1f36f"], ["bee", "🐝", "honeypot", "1f41d"],
-  ["confetti", "🎉", "events", "1f389"], ["gift", "🎁", "events", "1f381"],
-  ["birthday", "🎂", "events", "1f382"], ["balloon", "🎈", "events", "1f388"],
-  ["sparkles", "✨", "general", "2728"], ["star", "⭐", "general", "2b50"],
-  ["group", "👥", "general", "1f465"], ["shopping_bag", "🛍️", "general", "1f6cd"],
-  ["coin", "🪙", "general", "1fa99"], ["masks", "🎭", "general", "1f3ad"],
-  ["cross", "❌", "general", "274c"], ["info", "ℹ️", "general", "2139"]
+const EMOJI_GG_CATEGORY_MAP = Object.freeze({
+  1: "general", 2: "media", 3: "memes", 4: "anime", 5: "media", 6: "blobs",
+  7: "reactions", 8: "animated", 10: "gaming", 11: "general", 12: "general",
+  13: "memes", 14: "security", 15: "cute", 16: "security", 17: "animals",
+  18: "aesthetic", 19: "flags", 20: "hearts", 21: "pixel", 22: "reactions", 23: "aesthetic"
+});
+const EMOJI_GG_BLOCKED_CONTENT = /(?:nsfw|18\+|porn|porno|hentai|nude|nudes|sex(?:ual)?|fetish|erotic|gore|guro|blood(?:y)?|mutilat|weapon|firearm|gun|knife|suicide|self.?harm)/i;
+const EMOJI_GG_SECURITY_NAMES = /(?:admin|moderator|mod_|staff|shield|secure|security|lock|key|verify|verified|checkmark|warning|alert|privacy|safe|report|ban|unban|support|ticket|captcha|guard|protect)/i;
+const EMOJI_GG_FURRY_NAMES = /(?:furry|fursona|protogen|kemono|anthro|yeen|paw|fluffy|foxo|vixen|husky|fursuit)/i;
+const EMOJI_GG_CUTE_NAMES = /(?:cute|kawaii|kitty|kitten|cat|bunny|bun_|rabbit|mochi|chiikawa|plush|chibi|angel|baby|love|kiss|blush|snuggle|hug)/i;
+const LEGACY_UNICODE_EMOJI_NAMES = Object.freeze([
+  "happy", "tears", "wink", "heart", "laugh", "wave", "dance", "dancer",
+  "party", "check", "medal", "shield", "lock", "warning", "honeypot", "bee",
+  "confetti", "gift", "birthday", "balloon", "sparkles", "star", "group",
+  "shopping_bag", "coin", "masks", "cross", "info"
 ]);
-const TWEMOJI_BASE = "https://cdn.jsdelivr.net/gh/jdecked/twemoji@latest/assets/72x72/";
 const FILE = path.resolve("./bixie-emoji-library.json");
 const CATEGORY_NAMES = Object.fromEntries(EMOJI_LIBRARY_CATEGORIES.map(item => [item.value, item.name]));
-const SYSTEM_ALIASES = Object.freeze({ help: "info", community: "group", shop: "shopping_bag", economy: "coin", roles: "masks" });
+const SYSTEM_ALIASES = Object.freeze({ help: "security", community: "animals", shop: "cute", economy: "hearts", roles: "security" });
 
-function emptyLibrary() {
-  return { version: 3, targetVaultCount: EMOJI_LIBRARY_TARGET_VAULTS, vaultGuildIds: [...EMOJI_LIBRARY_DEFAULT_VAULT_IDS], items: {}, galleries: {} };
+function emptyLibrary()function emptyLibrary() {
+  return { version: 4, targetVaultCount: EMOJI_LIBRARY_TARGET_VAULTS, targetItemCount: EMOJI_LIBRARY_TARGET_ITEMS, vaultGuildIds: [...EMOJI_LIBRARY_DEFAULT_VAULT_IDS], items: {}, galleries: {}, importState: { source: "emoji.gg", completed: false } };
 }
 export function normalizeEmojiLibraryVaultIds(value) {
   const candidates = [...EMOJI_LIBRARY_DEFAULT_VAULT_IDS, ...(Array.isArray(value) ? value : [])];
@@ -76,11 +80,13 @@ function normalizeLibrary(value) {
     };
   }
   return {
-    version: 3,
+    version: 4,
     targetVaultCount: EMOJI_LIBRARY_TARGET_VAULTS,
+    targetItemCount: EMOJI_LIBRARY_TARGET_ITEMS,
     vaultGuildIds: normalizeEmojiLibraryVaultIds(source.vaultGuildIds),
     items,
-    galleries: source.galleries && typeof source.galleries === "object" && !Array.isArray(source.galleries) ? source.galleries : {}
+    galleries: source.galleries && typeof source.galleries === "object" && !Array.isArray(source.galleries) ? source.galleries : {},
+    importState: source.importState && typeof source.importState === "object" ? source.importState : { source: "emoji.gg", completed: false }
   };
 }
 function loadLocal() {
@@ -97,9 +103,67 @@ async function saveLibrary() {
 export async function initializeEmojiLibraryStorage() {
   const stored = isDatabaseReady() ? await getStoredJson("bixie-emoji-library.json", null) : null;
   library = normalizeLibrary(stored || loadLocal());
-  if (!stored || Number(stored?.version) !== 3) await saveLibrary();
+  if (!stored || Number(stored?.version) !== 4) await saveLibrary();
   return true;
 }
+export function classifyEmojiCatalogItem(item) {
+  const categoryId = Number(item?.category);
+  const title = String(item?.title || item?.slug || "").toLowerCase();
+  const description = String(item?.description || "").toLowerCase();
+  const searchable = title + " " + description;
+  if (categoryId === 9 || EMOJI_GG_BLOCKED_CONTENT.test(searchable)) return null;
+  if (EMOJI_GG_SECURITY_NAMES.test(title)) return "security";
+  if (EMOJI_GG_FURRY_NAMES.test(title) && (categoryId === 17 || /furry|fursona|protogen|kemono|anthro|yeen|foxo|fursuit/.test(searchable))) return "furry";
+  if (EMOJI_GG_CUTE_NAMES.test(title) && [6, 15, 17, 20, 22].includes(categoryId)) return "cute";
+  return EMOJI_GG_CATEGORY_MAP[categoryId] || "general";
+}
+export function normalizeEmojiCatalogName(title, sourceId, usedNames = new Set()) {
+  let base;
+  try { base = normalizeEmojiLibraryName(title); }
+  catch {
+    base = String(title || "").normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
+      .replace(/[^a-z0-9_]/g, "_").replace(/_+/g, "_").replace(/^_+|_+$/g, "").slice(0, 25);
+  }
+  if (base.length < 2) base = "emote";
+  const suffix = String(sourceId || "").replace(/\D/g, "").slice(-6) || "item";
+  let candidate = base.slice(0, 32);
+  if (usedNames.has(candidate)) candidate = (base.slice(0, 24) + "_" + suffix).slice(0, 32);
+  let index = 2;
+  while (usedNames.has(candidate)) candidate = (base.slice(0, 21) + "_" + suffix + "_" + index++).slice(0, 32);
+  usedNames.add(candidate);
+  return candidate;
+}
+export function buildEmojiCatalogQueue(items = []) {
+  const queues = new Map(), sourceIds = new Set(), imageUrls = new Set();
+  for (const item of items || []) {
+    const sourceId = String(item?.id || "").trim();
+    const image = String(item?.image || "").trim();
+    const title = String(item?.title || "").trim();
+    if (!/^\d{1,20}$/.test(sourceId) || !title || !image) continue;
+    let url;
+    try { url = new URL(image); } catch { continue; }
+    if (url.protocol !== "https:" || url.hostname.toLowerCase() !== "cdn3.emoji.gg" || !/^\/emojis\//i.test(url.pathname)) continue;
+    if (sourceIds.has(sourceId) || imageUrls.has(url.href)) continue;
+    const category = classifyEmojiCatalogItem(item);
+    if (!category) continue;
+    sourceIds.add(sourceId); imageUrls.add(url.href);
+    if (!queues.has(category)) queues.set(category, []);
+    queues.get(category).push({ ...item, sourceId, image: url.href, category });
+  }
+  for (const queue of queues.values()) queue.sort((a, b) => Number(b.faves || 0) - Number(a.faves || 0));
+  const order = ["cute", "furry", "animals", "reactions", "security", "anime", "gaming", "memes", "pixel", "aesthetic", "hearts", "blobs", "animated", "media", "flags", "general"];
+  const result = [];
+  let more = true;
+  while (more) {
+    more = false;
+    for (const category of order) {
+      const item = queues.get(category)?.shift();
+      if (item) { result.push(item); more = true; }
+    }
+  }
+  return result;
+}
+
 export function normalizeEmojiLibraryName(value) {
   const name = String(value || "").normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
     .replace(/[^a-z0-9_]/g, "_").replace(/_+/g, "_").replace(/^_+|_+$/g, "");
@@ -309,92 +373,96 @@ async function chooseVault(client, category = null, animated = false) {
   }
   return candidates[0].guild;
 }
-async function ensureGalleryCategory(guild, category) {
+async function ensureGalleryChannel(guild) {
   await guild.channels.fetch().catch(() => null);
-  const base = categorySlug(category);
-  const groups = [...guild.channels.cache.values()]
-    .filter(channel => channel.type === ChannelType.GuildCategory && (channel.name === base || channel.name.startsWith(base + "-")))
-    .sort((a, b) => a.name.localeCompare(b.name, "en"));
-  for (const group of groups) {
-    if (guild.channels.cache.filter(channel => channel.parentId === group.id).size < 50) return group;
-  }
-  if (guild.channels.cache.size >= 480) throw new Error("El servidor de galería está cerca del límite de canales.");
-  const suffix = groups.length ? "-" + (groups.length + 1) : "";
-  return guild.channels.create({ name: (base + suffix).slice(0, 100), type: ChannelType.GuildCategory, reason: "Categoría de la galería de Bixie" });
-}
-async function ensureGalleryChannel(guild, category) {
-  await guild.channels.fetch().catch(() => null);
-  const parent = await ensureGalleryCategory(guild, category);
-  const key = guild.id + ":" + category;
+  const key = guild.id + ":general";
   const saved = library.galleries[key] && typeof library.galleries[key] === "object" ? library.galleries[key] : {};
+  const bot = guild.members.me || await guild.members.fetchMe().catch(() => null);
+  const canPost = channel => {
+    const perms = bot?.permissionsIn(channel);
+    return Boolean(perms && [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.EmbedLinks].every(bit => perms.has(bit)));
+  };
   let channel = saved.channelId ? await guild.channels.fetch(saved.channelId).catch(() => null) : null;
-  if (channel?.type !== ChannelType.GuildText || channel.parentId !== parent.id) {
-    channel = [...guild.channels.cache.values()].find(item =>
-      item.type === ChannelType.GuildText && item.parentId === parent.id && item.name === "emojis"
-    ) || null;
+  if (channel?.type !== ChannelType.GuildText || !canPost(channel)) channel = null;
+  if (!channel) {
+    const names = ["general", "emojis", "emoji-gallery", "emoji-library"];
+    channel = names.map(name => [...guild.channels.cache.values()].find(item =>
+      item.type === ChannelType.GuildText && item.name.toLowerCase() === name && canPost(item)
+    )).find(Boolean) || null;
   }
   if (!channel) {
-    if (guild.channels.cache.size >= 480) throw new Error("El servidor de galería está cerca del límite de canales.");
+    if (!bot?.permissions.has(PermissionFlagsBits.ManageChannels)) throw new Error("Bixie necesita Gestionar canales o permisos en un canal general existente.");
+    if (guild.channels.cache.size >= 480) throw new Error("El servidor está cerca del límite de canales.");
+    const desiredName = [...guild.channels.cache.values()].some(item => item.type === ChannelType.GuildText && item.name === "general") ? "emojis" : "general";
     channel = await guild.channels.create({
-      name: "emojis", type: ChannelType.GuildText, parent: parent.id,
-      topic: ("Biblioteca oficial de emojis de Bixie · " + categoryLabel(category)).slice(0, 1024),
-      reason: "Crear la galería agrupada de " + categoryLabel(category)
+      name: desiredName, type: ChannelType.GuildText,
+      topic: "Catálogo de emojis personalizados creados por Bixie · Colección general",
+      reason: "Crear el catálogo general de emojis de Bixie"
     });
   }
-  library.galleries[key] = {
-    ...saved,
-    channelId: channel.id,
-    messageIds: Array.isArray(saved.messageIds) ? saved.messageIds.filter(Boolean) : []
-  };
+  library.galleries[key] = { ...saved, channelId: channel.id, messageIds: Array.isArray(saved.messageIds) ? saved.messageIds.filter(Boolean) : [] };
   await saveLibrary();
   return channel;
 }
-function galleryDraft(category, items, page, pageCount, total) {
+function galleryDraft(items, page, pageCount, total) {
   return {
-    title: getBixieSystemEmoji(category) + " Bixie · " + categoryLabel(category) + (pageCount > 1 ? " · " + page + "/" + pageCount : ""),
-    description: "Emojis propios de Bixie creados en sus servidores de reserva.\nUsa {emoji:nombre} en las plantillas de embed y mensajes compatibles.",
+    title: getBixieSystemEmoji("general") + " Bixie · Biblioteca de emojis",
+    description: "Colección de emojis personalizados de distintos estilos, temas y expresiones. Usa {emoji:nombre} en plantillas y mensajes compatibles.",
     color: "E8A8D8",
-    footer: "Biblioteca oficial de Bixie · " + total + " emoji(s) en esta categoría",
+    footer: "Catálogo de Bixie · " + total + " emojis · Página " + page + "/" + pageCount + " · Créditos de origen conservados",
     fields: items.map(item => ({
       name: ((item.emojiTag || "") + "  " + item.name).slice(0, 256),
-      value: "Plantilla: {emoji:" + item.name + "} · " + (item.animated ? "Animado" : "Estático"),
+      value: categoryLabel(item.category) + " · " + (item.animated ? "Animado" : "Estático"),
       inline: true
     }))
   };
 }
-async function publishGalleryCategory(guild, category) {
-  const items = listItems(category).filter(item => item.vaultGuildId === guild.id);
-  const key = guild.id + ":" + category;
-  if (!items.length) return { guild, channel: null, count: 0 };
-  const channel = await ensureGalleryChannel(guild, category);
+async function publishGuildGallery(guild) {
+  const items = listItems().filter(item => item.vaultGuildId === guild.id);
+  const key = guild.id + ":general";
+  const saved = library.galleries[key] && typeof library.galleries[key] === "object" ? library.galleries[key] : {};
+  if (!items.length) {
+    for (const id of saved.messageIds || []) {
+      const oldChannel = saved.channelId ? await guild.channels.fetch(saved.channelId).catch(() => null) : null;
+      const oldMessage = oldChannel?.messages ? await oldChannel.messages.fetch(id).catch(() => null) : null;
+      if (oldMessage?.author?.id === guild.client.user.id) await oldMessage.delete().catch(() => {});
+    }
+    delete library.galleries[key];
+    await saveLibrary();
+    return { guild, channel: null, count: 0 };
+  }
+  const channel = await ensureGalleryChannel(guild);
   const chunks = [];
-  for (let index = 0; index < items.length; index += 20) chunks.push(items.slice(index, index + 20));
-  const templateName = ("Bixie · Emojis · " + categoryLabel(category)).slice(0, 80);
-  const initialDraft = galleryDraft(category, chunks[0], 1, chunks.length, items.length);
+  for (let i = 0; i < items.length; i += 20) chunks.push(items.slice(i, i + 20));
+  const templateName = "Bixie · Emojis · General";
+  const initialDraft = galleryDraft(chunks[0], 1, chunks.length, items.length);
   const template = saveEmbedTemplate(guild.id, templateName, initialDraft) || initialDraft;
-  const saved = library.galleries[key];
-  const messageIds = [...saved.messageIds];
-  for (let index = 0; index < chunks.length; index++) {
-    const draft = { ...template, ...galleryDraft(category, chunks[index], index + 1, chunks.length, items.length) };
+  const messageIds = [...(library.galleries[key]?.messageIds || [])];
+  for (let i = 0; i < chunks.length; i++) {
+    const draft = { ...template, ...galleryDraft(chunks[i], i + 1, chunks.length, items.length) };
     const embed = buildEmbedFromTemplate(draft, resolveBixieEmojiText);
-    const previous = messageIds[index] ? await channel.messages.fetch(messageIds[index]).catch(() => null) : null;
-    if (previous) await previous.edit({ embeds: [embed] });
+    const previous = messageIds[i] ? await channel.messages.fetch(messageIds[i]).catch(() => null) : null;
+    if (previous?.author?.id === guild.client.user.id) await previous.edit({ embeds: [embed] });
     else {
-      const message = await channel.send({ embeds: [embed] });
-      messageIds[index] = message.id;
-      library.galleries[key] = { ...saved, channelId: channel.id, messageIds: [...messageIds] };
+      const message = await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
+      messageIds[i] = message.id;
+      library.galleries[key] = { channelId: channel.id, messageIds: [...messageIds] };
       await saveLibrary();
     }
   }
-  for (const obsoleteId of messageIds.slice(chunks.length)) {
-    const obsolete = await channel.messages.fetch(obsoleteId).catch(() => null);
-    if (obsolete) await obsolete.delete().catch(() => {});
+  for (const oldId of messageIds.slice(chunks.length)) {
+    const old = await channel.messages.fetch(oldId).catch(() => null);
+    if (old?.author?.id === guild.client.user.id) await old.delete().catch(() => {});
   }
-  library.galleries[key] = { ...saved, channelId: channel.id, messageIds: messageIds.slice(0, chunks.length) };
+  library.galleries[key] = { channelId: channel.id, messageIds: messageIds.slice(0, chunks.length) };
   await saveLibrary();
   return { guild, channel, count: items.length };
 }
-function listItems(category) {
+async function publishGalleryCategory(guild, _category = null) {
+  return publishGuildGallery(guild);
+}
+
+function listItems(category)function listItems(category) {
   return Object.values(library.items)
     .filter(item => !category || item.category === category)
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -430,7 +498,7 @@ async function buildPublicEmojiList(_client, category = null, page = 1) {
     footer: "Página " + current + "/" + pageCount + " · " + records.length + " emoji(s)",
     fields: visible.map(item => ({
       name: (item.emojiTag || BIXIE_SYSTEM_EMOJI_FALLBACKS.general) + "  " + item.name,
-      value: "Categoría: " + categoryLabel(item.category) + " · Servidor: " + item.vaultGuildId,
+      value: categoryLabel(item.category) + " · " + (item.animated ? "Animado" : "Estático"),
       inline: true
     }))
   };
@@ -483,9 +551,13 @@ async function createLibraryResource(client, options) {
   const category = options.category;
   if (!CATEGORY_NAMES[category]) throw new Error("Selecciona una categoría válida.");
   if (library.items[name] && !options.migrate) throw new Error("Ya existe un emoji llamado " + name + ".");
-  const asset = await fetchEmojiSource(options.imageUrl);
-  const guild = await chooseVault(client, category, asset.animated);
-  await guild.emojis.fetch().catch(() => null);
+  const asset = options.asset || await fetchEmojiSource(options.imageUrl);
+  const guild = options.guild || await chooseVault(client, category, asset.animated);
+  if (!options.skipFetch) await guild.emojis.fetch().catch(() => null);
+  const contentHash = options.contentHash || createHash("sha256").update(asset.bytes).digest("hex");
+  if (Object.values(library.items).some(item => item.contentHash && item.contentHash === contentHash)) {
+    throw new Error("Esta imagen ya está guardada en la biblioteca; se omitió para evitar emojis repetidos.");
+  }
   const existing = guild.emojis.cache.find(item => String(item.name).toLowerCase() === name.toLowerCase());
   if (existing) throw new Error("El nombre ya está ocupado en el servidor de reserva " + guild.name + ".");
   const emoji = await guild.emojis.create({
@@ -503,14 +575,21 @@ async function createLibraryResource(client, options) {
     imageUrl: imageUrlForEmoji(emoji.id, Boolean(emoji.animated || asset.animated)),
     sourceFormat: asset.format,
     animated: Boolean(emoji.animated || asset.animated),
+    contentHash,
+    source: options.sourceMeta?.source || "manual",
+    sourceId: options.sourceMeta?.sourceId || null,
+    sourceCreator: options.sourceMeta?.creator || null,
+    sourcePage: options.sourceMeta?.page || null,
+    sourceLicense: options.sourceMeta?.license || null,
+    sourceImageUrl: options.sourceMeta?.imageUrl || options.imageUrl || null,
     createdAt: Date.now(),
     updatedAt: Date.now()
   };
   library.items[name] = item;
-  await saveLibrary();
+  if (!options.skipSave) await saveLibrary();
   if (!options.skipGallery) {
     try {
-      const published = await publishGalleryCategory(guild, category);
+      const published = await publishGuildGallery(guild);
       return { item, guild: published.guild, channel: published.channel, count: published.count };
     } catch (error) {
       return { item, guild, channel: null, galleryError: error?.message || String(error) };
@@ -528,7 +607,7 @@ async function removeResource(client, rawName) {
   if (guild && item.emojiId) await guild.emojis.delete(item.emojiId, "Retirar " + name + " de la biblioteca de Bixie").catch(() => {});
   delete library.items[name];
   await saveLibrary();
-  if (guild) await publishGalleryCategory(guild, item.category).catch(() => {});
+  if (guild) await publishGuildGallery(guild).catch(() => {});
   return item;
 }
 async function syncLibrary(client) {
@@ -573,12 +652,12 @@ async function syncLibrary(client) {
     item.imageUrl = imageUrlForEmoji(emoji.id, Boolean(emoji.animated));
     item.storageType = "guild";
     item.updatedAt = Date.now();
-    const key = String(item.vaultGuildId) + ":" + item.category;
-    if (!groups.has(key)) groups.set(key, { guild, category: item.category });
+    const key = String(item.vaultGuildId);
+    if (!groups.has(key)) groups.set(key, { guild });
   }
-  for (const { guild, category } of groups.values()) {
+  for (const { guild } of groups.values()) {
     try {
-      await publishGalleryCategory(guild, category);
+      await publishGuildGallery(guild);
       result.updated++;
     } catch (error) {
       result.failed.push(category + ": " + (error?.message || "falló la publicación"));
@@ -587,55 +666,166 @@ async function syncLibrary(client) {
   await saveLibrary();
   return result;
 }
-export async function seedDefaultEmojiLibrary(client) {
-  const summary = { created: 0, existing: 0, migrated: 0, failed: [] };
-  const changedGroups = new Map();
-  for (const [name, unicode, category, codepoint] of EMOJI_LIBRARY_BOOTSTRAP_ITEMS) {
-    const existing = library.items[name];
-    if (existing?.storageType === "guild" && existing.emojiId && existing.vaultGuildId) {
-      const guild = client.guilds.cache.get(existing.vaultGuildId) || await client.guilds.fetch(existing.vaultGuildId).catch(() => null);
-      const emoji = guild ? await guild.emojis.fetch(existing.emojiId).catch(() => null) : null;
-      if (emoji) {
-        existing.emojiTag = buildGuildEmojiTag(emoji.name || name, emoji.id, Boolean(emoji.animated));
-        existing.imageUrl = imageUrlForEmoji(emoji.id, Boolean(emoji.animated));
-        summary.existing++;
-        continue;
+let emojiCatalogSeedRunning = false;
+const waitForEmojiSeed = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
+async function fetchEmojiCommunityCatalog() {
+  const response = await fetch(EMOJI_LIBRARY_SOURCE_API, {
+    redirect: "error", signal: AbortSignal.timeout(20000),
+    headers: { "user-agent": "Bixie-Emoji-Catalog/1.0" }
+  });
+  if (!response.ok) throw new Error("Emoji.gg respondió HTTP " + response.status + ".");
+  const payload = await response.json();
+  if (!Array.isArray(payload)) throw new Error("La API de Emoji.gg no devolvió una lista válida.");
+  return payload;
+}
+async function loadEmojiVaultPool(client) {
+  const pool = [];
+  for (const guildId of library.vaultGuildIds) {
+    const guild = client.guilds.cache.get(guildId) || await client.guilds.fetch(guildId).catch(() => null);
+    if (!guild) continue;
+    const bot = guild.members.me || await guild.members.fetchMe().catch(() => null);
+    if (!bot || !bot.permissions.has(PermissionFlagsBits.CreateGuildExpressions) || !bot.permissions.has(PermissionFlagsBits.ManageChannels)) continue;
+    await guild.channels.fetch().catch(() => null);
+    if (!(await guild.emojis.fetch().catch(() => null)) || guild.channels.cache.size >= 480) continue;
+    pool.push({ guild, availability: getEmojiLibraryEmojiAvailability(guild) });
+  }
+  return pool;
+}
+function chooseCatalogVault(pool, animated) {
+  const type = animated ? "animated" : "static";
+  const available = pool.filter(item => item.availability.remaining[type] > 0);
+  if (!available.length) return null;
+  return available.sort((a, b) => {
+    const x = a.availability.counts[type] / Math.max(1, a.availability.limits[type]);
+    const y = b.availability.counts[type] / Math.max(1, b.availability.limits[type]);
+    return x - y || a.guild.id.localeCompare(b.guild.id);
+  })[0];
+}
+async function removeLegacyUnicodeEmojiSeed(client) {
+  let removed = 0;
+  for (const name of LEGACY_UNICODE_EMOJI_NAMES) {
+    const item = library.items[name];
+    if (!item || item.storageType !== "guild" || !item.emojiId || !item.vaultGuildId) {
+      delete library.items[name];
+      continue;
+    }
+    const guild = client.guilds.cache.get(item.vaultGuildId) || await client.guilds.fetch(item.vaultGuildId).catch(() => null);
+    if (guild) {
+      const emoji = await guild.emojis.fetch(item.emojiId).catch(() => null);
+      if (emoji) await guild.emojis.delete(item.emojiId, "Retirar la semilla Unicode antigua de Bixie").then(() => removed++).catch(() => {});
+    }
+    delete library.items[name];
+  }
+  for (const [key, gallery] of Object.entries(library.galleries || {})) {
+    const guildId = String(key).split(":")[0];
+    const guild = client.guilds.cache.get(guildId) || await client.guilds.fetch(guildId).catch(() => null);
+    if (guild && gallery?.channelId) {
+      const channel = await guild.channels.fetch(gallery.channelId).catch(() => null);
+      for (const messageId of gallery.messageIds || []) {
+        const message = channel?.messages ? await channel.messages.fetch(messageId).catch(() => null) : null;
+        if (message?.author?.id === client.user.id) await message.delete().catch(() => {});
       }
     }
-    const sourceUrl = TWEMOJI_BASE + codepoint + ".png";
+  }
+  library.galleries = {};
+  await saveLibrary();
+  return removed;
+}
+async function runEmojiCatalogSeed(client) {
+  const summary = { target: EMOJI_LIBRARY_TARGET_ITEMS, created: 0, duplicateImages: 0, skipped: 0, failed: [], animated: 0, static: 0 };
+  summary.removedLegacy = await removeLegacyUnicodeEmojiSeed(client);
+  if (Object.keys(library.items).length >= EMOJI_LIBRARY_TARGET_ITEMS) {
+    const guildIds = [...new Set(Object.values(library.items).map(item => item.vaultGuildId).filter(Boolean))];
+    for (const guildId of guildIds) {
+      const guild = client.guilds.cache.get(guildId) || await client.guilds.fetch(guildId).catch(() => null);
+      if (guild) await publishGuildGallery(guild).catch(error => summary.failed.push("Galería " + guild.name + ": " + (error?.message || "error")));
+    }
+    console.info("[BIXIE][EMOJI-LIBRARY] Catálogo ya completo:", JSON.stringify(summary));
+    return summary;
+  }
+  const catalog = buildEmojiCatalogQueue(await fetchEmojiCommunityCatalog());
+  const vaultPool = await loadEmojiVaultPool(client);
+  if (!vaultPool.length) throw new Error("No hay servidores de reserva con Crear expresiones y permisos de galería.");
+  const capacity = vaultPool.reduce((sum, item) => sum + item.availability.remaining.static + item.availability.remaining.animated, 0);
+  const remainingTarget = EMOJI_LIBRARY_TARGET_ITEMS - Object.keys(library.items).length;
+  const hashes = new Set(Object.values(library.items).map(item => item.contentHash).filter(Boolean));
+  const sourceIds = new Set(Object.values(library.items).map(item => String(item.sourceId || "")).filter(Boolean));
+  const usedNames = new Set(Object.keys(library.items));
+  const touchedGuilds = new Map();
+  const maxCreates = Math.min(remainingTarget, capacity);
+  for (const candidate of catalog) {
+    if (summary.created >= maxCreates) break;
+    if (sourceIds.has(candidate.sourceId)) { summary.skipped++; continue; }
+    let asset;
+    try { asset = await fetchEmojiSource(candidate.image); }
+    catch (error) { summary.failed.push(candidate.title + ": " + (error?.message || "imagen no válida")); continue; }
+    const contentHash = createHash("sha256").update(asset.bytes).digest("hex");
+    if (hashes.has(contentHash)) { summary.duplicateImages++; continue; }
+    const vault = chooseCatalogVault(vaultPool, asset.animated);
+    if (!vault) { summary.skipped++; continue; }
+    let name = normalizeEmojiCatalogName(candidate.title, candidate.sourceId, usedNames);
+    if (vault.guild.emojis.cache.some(emoji => emoji.name.toLowerCase() === name.toLowerCase())) {
+      usedNames.delete(name);
+      name = normalizeEmojiCatalogName(name + "_" + candidate.sourceId.slice(-5), candidate.sourceId, usedNames);
+    }
     try {
-      const result = await createLibraryResource(client, {
-        name,
-        category,
-        imageUrl: existing?.imageUrl || sourceUrl,
-        skipGallery: true,
-        migrate: Boolean(existing)
+      await createLibraryResource(client, {
+        name, category: candidate.category, imageUrl: candidate.image,
+        asset, contentHash, guild: vault.guild, skipFetch: true, skipSave: true, skipGallery: true,
+        sourceMeta: {
+          source: "emoji.gg", sourceId: candidate.sourceId,
+          creator: candidate.submitted_by || null, page: "https://emoji.gg",
+          license: candidate.license ?? null, imageUrl: candidate.image
+        }
       });
-      if (!existing) summary.created++;
-      else if (existing.storageType === "guild") summary.created++;
-      else summary.migrated++;
-      changedGroups.set(result.guild.id + ":" + category, { guild: result.guild, category });
+      hashes.add(contentHash); sourceIds.add(candidate.sourceId);
+      const type = asset.animated ? "animated" : "static";
+      vault.availability.remaining[type]--; vault.availability.counts[type]++;
+      summary.created++; summary[type]++;
+      touchedGuilds.set(vault.guild.id, vault.guild);
+      if (summary.created % 10 === 0) {
+        await saveLibrary();
+        console.info("[BIXIE][EMOJI-LIBRARY] Progreso:", summary.created, "/", maxCreates);
+      }
+      await waitForEmojiSeed(850);
     } catch (error) {
-      summary.failed.push(name + ": " + (error?.message || "no se pudo crear"));
+      usedNames.delete(name);
+      summary.failed.push(name + ": " + (error?.message || "Discord no pudo crear el emoji"));
     }
   }
-  for (const { guild, category } of changedGroups.values()) {
-    try { await publishGalleryCategory(guild, category); }
-    catch (error) { summary.failed.push(category + ": no se pudo publicar la plantilla: " + (error?.message || "error")); }
+  await saveLibrary();
+  for (const guild of touchedGuilds.values()) {
+    try { await publishGuildGallery(guild); }
+    catch (error) { summary.failed.push("Galería " + guild.name + ": " + (error?.message || "no se pudo publicar")); }
   }
-  if (summary.created || summary.migrated || summary.failed.length) {
-    console.info("[BIXIE][EMOJI-LIBRARY] Semillas:", JSON.stringify(summary));
-  }
+  summary.total = Object.keys(library.items).length;
+  summary.capacityRemaining = Math.max(0, EMOJI_LIBRARY_TARGET_ITEMS - summary.total);
+  summary.catalogCandidates = catalog.length;
+  summary.availableSlotsAtStart = capacity;
+  summary.vaultsUsed = touchedGuilds.size;
+  if (summary.capacityRemaining > 0 && capacity < remainingTarget) summary.failed.push("Capacidad insuficiente: faltan " + summary.capacityRemaining + " espacios. Configura el décimo servidor de reserva o libera cupos.");
+  console.info("[BIXIE][EMOJI-LIBRARY] Importación terminada:", JSON.stringify(summary));
   return summary;
 }
+export async function seedDefaultEmojiLibrary(client) {
+  if (emojiCatalogSeedRunning) return { started: false, reason: "already-running" };
+  emojiCatalogSeedRunning = true;
+  setImmediate(() => {
+    runEmojiCatalogSeed(client)
+      .catch(error => console.error("[BIXIE][EMOJI-LIBRARY] No se pudo importar el catálogo:", error?.stack || error))
+      .finally(() => { emojiCatalogSeedRunning = false; });
+  });
+  console.info("[BIXIE][EMOJI-LIBRARY] Importación del catálogo personalizado en segundo plano iniciada. Objetivo:", EMOJI_LIBRARY_TARGET_ITEMS);
+  return { started: true, target: EMOJI_LIBRARY_TARGET_ITEMS };
+}
 
-const categoryChoices = EMOJI_LIBRARY_CATEGORIES.map(item => ({ name: item.name, value: item.value }));
+const categoryChoices =const categoryChoices = EMOJI_LIBRARY_CATEGORIES.map(item => ({ name: item.name, value: item.value }));
 export const emojiLibrarySlashCommands = [
-  new SlashCommandBuilder().setName("emojis").setDescription("Muestra todos los emojis creados por Bixie en sus servidores de reserva.")
+  new SlashCommandBuilder().setName("emojis").setDescription("Muestra la biblioteca de 1.000 emojis personalizados de Bixie por estilo.")
     .addStringOption(option => option.setName("category").setDescription("Filtra por categoría.").setRequired(false).addChoices(...categoryChoices))
     .addIntegerOption(option => option.setName("page").setDescription("Página del catálogo.").setMinValue(1).setMaxValue(100).setRequired(false))
     .toJSON(),
-  new SlashCommandBuilder().setName("emoji-library").setDescription("Administra emojis de Bixie creados en los servidores de reserva.")
+  new SlashCommandBuilder().setName("emoji-library").setDescription("Administra la biblioteca de 1.000 emojis personalizados de Bixie.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(sub => sub.setName("add").setDescription("Crea un emoji real mediante una URL pública.")
       .addStringOption(option => option.setName("name").setDescription("Nombre del emoji (2–32 caracteres).").setMinLength(2).setMaxLength(32).setRequired(true))
