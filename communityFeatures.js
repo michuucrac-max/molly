@@ -586,7 +586,7 @@ export async function updateWebVerificationSettings(guildId,patch={},verifierId=
     if(!next.name)throw new Error("El nombre del verificador no puede estar vacío.");
   }
   for(const key of ["verificationPanelTitle","verificationPanelDescription","verificationWrongMessage","verificationAttemptsExhaustedMessage","verificationExpiredMessage","verificationSuccessMessage","verificationSystemErrorMessage"]){
-    if(patch[key]!==undefined&&patch.panelId===undefined)next[key]=String(patch[key]||"").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,"").slice(0,key==="verificationPanelTitle"?256:key==="verificationPanelDescription"?4096:1900);
+    if(patch[key]!==undefined&&(patch.panelId===undefined||!["verificationPanelTitle","verificationPanelDescription"].includes(key)))next[key]=String(patch[key]||"").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,"").slice(0,key==="verificationPanelTitle"?256:key==="verificationPanelDescription"?4096:1900);
   }
   if(patch.verificationPanelColor!==undefined&&patch.panelId===undefined){
     const color=String(patch.verificationPanelColor||"").replace(/^#/,"");
