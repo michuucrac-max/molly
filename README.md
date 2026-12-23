@@ -1,6 +1,8 @@
 # Bixie
 
-**Versión actual: 0.44.49**
+**Versión actual: 0.44.50**
+
+**Novedades 0.44.50:** el editor de apodos evita guardar emojis personalizados o enlaces de imágenes que Discord solo mostraría como texto y que podían quedar cortados. La sincronización distingue a propietarios y miembros bloqueados por jerarquía. Solo los emojis Unicode se muestran en apodos; Discord no permite al bot cambiar el apodo del propietario ni el de miembros con un rol igual o superior al de Bixie.
 
 **Novedades 0.44.49:** cuando el servidor está lleno, editar un emoji del mismo tipo (estático/animado) ahora respalda y retira primero el anterior para liberar su cupo; si la creación falla, Bixie intenta restaurar la imagen y el nombre. Cambiar entre estático y animado todavía necesita un cupo libre del tipo nuevo.
 
