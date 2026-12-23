@@ -958,8 +958,12 @@ client.on(Events.GuildBanRemove, async ban => {
 client.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {
     try { await handleAutoModerationMemberUpdate(oldMember, newMember); }
     catch (error) { console.error("[BIXIE][ANTIRAID] Error revisando una ola de timeouts:", error); }
-    try { await handleServerToolsMemberUpdate(oldMember, newMember); await handleGuildMemberUpdate(oldMember, newMember); }
-    catch (error) { console.error("[BIXIE] Error en roles de etiqueta/boost:", error); }
+    // Keep the role nickname formatter independent: a failure updating
+    // channel counters must never prevent a member's name/role format refresh.
+    try { await handleServerToolsMemberUpdate(oldMember, newMember); }
+    catch (error) { console.error("[BIXIE] Error actualizando herramientas del servidor tras un cambio de miembro:", error); }
+    try { await handleGuildMemberUpdate(oldMember, newMember); }
+    catch (error) { console.error("[BIXIE] Error actualizando roles y formato de apodo:", error); }
 });
 
 client.on(Events.UserUpdate, async (oldUser, newUser) => {
