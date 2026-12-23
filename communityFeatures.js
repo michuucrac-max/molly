@@ -4100,11 +4100,15 @@ function findSlashOptionOrderIssues(commands) {
   return issues;
 }
 
-export async function registerDashboard(client) {
-  // Publicar todos los comandos como GLOBALS para que aparezcan en todos
-  // los servidores donde esté instalada Bixie (la propagación puede tardar).
-  // También limpiamos los registros antiguos por servidor para evitar duplicados.
+export async function registerDashboard(client, options = {}) {
+  // El arranque sincroniza todos los servidores y el catálogo global. Cuando Bixie
+  // entra en un servidor nuevo, solo se publica allí el catálogo administrativo.
   const connectedGuildIds = [...client.guilds.cache.keys()].map(String);
+  const requestedGuildIds = Array.isArray(options.guildIds) ? options.guildIds.map(String) : null;
+  const targetGuildIds = requestedGuildIds
+    ? [...new Set(requestedGuildIds)].filter(id => connectedGuildIds.includes(id))
+    : connectedGuildIds;
+  const syncGlobalCommands = options.syncGlobal !== false;
   if (!process.env.TOKEN) {
     console.error("[BIXIE] No se sincronizaron comandos: falta TOKEN.");
     return;
@@ -4229,31 +4233,34 @@ export async function registerDashboard(client) {
     if (globalCommands.length > 100) {
       throw new Error("El catálogo personal supera el límite global de Discord: "+globalCommands.length+"/100.");
     }
-    const globalRoute = Routes.applicationCommands(client.user.id);
-    const globalSync = await syncSlashCommandScope(rest, globalRoute, globalCommands, "el registro global");
-    const publishedGlobal = globalSync.published;
-    const removedRemoteCommands = [...globalSync.removed];
-    const expectedGlobalNames = new Set(globalCommands.map(command => command.name));
-    const publishedGlobalNames = new Set(publishedGlobal.map(command => command.name));
-    const requiredInteractionNames = new Set(interactionSlashCommands.map(command => String(command.name).toLowerCase()));
-    const missingInteractions = [...requiredInteractionNames].filter(name => !publishedGlobalNames.has(name));
-    if (missingInteractions.length) {
-      throw new Error("Faltan comandos de interacción en el registro global de Discord: " + missingInteractions.join(", "));
-    }
-    const publishedGlobalByName = new Map(publishedGlobal.map(command => [String(command.name).toLowerCase(), command]));
-    const interactionsWithWrongScope = [...requiredInteractionNames].filter(name => {
-      const command = publishedGlobalByName.get(name);
-      const installations = Array.isArray(command?.integration_types) ? command.integration_types.map(Number) : [];
-      const contexts = Array.isArray(command?.contexts) ? command.contexts.map(Number) : [];
-      return !installations.includes(0) || !installations.includes(1) || !contexts.includes(0) || !contexts.includes(1) || !contexts.includes(2);
-    });
-    if (interactionsWithWrongScope.length) {
-      throw new Error("Las siguientes interacciones no admiten instalación en servidor/usuario y contextos de servidor, MD con Bixie y MD privadas: " + interactionsWithWrongScope.join(", "));
-    }
-    const missingGlobal = [...expectedGlobalNames].filter(name => !publishedGlobalNames.has(name));
-    const unexpectedGlobal = [...publishedGlobalNames].filter(name => !expectedGlobalNames.has(name));
-    if (missingGlobal.length || unexpectedGlobal.length) {
-      throw new Error("Verificación global incorrecta. Faltan: "+missingGlobal.join(", ")+"; sobran: "+unexpectedGlobal.join(", "));
+    const removedRemoteCommands = [];
+    if (syncGlobalCommands) {
+      const globalRoute = Routes.applicationCommands(client.user.id);
+      const globalSync = await syncSlashCommandScope(rest, globalRoute, globalCommands, "el registro global");
+      const publishedGlobal = globalSync.published;
+      const removedRemoteCommands = [...globalSync.removed];
+      const expectedGlobalNames = new Set(globalCommands.map(command => command.name));
+      const publishedGlobalNames = new Set(publishedGlobal.map(command => command.name));
+      const requiredInteractionNames = new Set(interactionSlashCommands.map(command => String(command.name).toLowerCase()));
+      const missingInteractions = [...requiredInteractionNames].filter(name => !publishedGlobalNames.has(name));
+      if (missingInteractions.length) {
+        throw new Error("Faltan comandos de interacción en el registro global de Discord: " + missingInteractions.join(", "));
+      }
+      const publishedGlobalByName = new Map(publishedGlobal.map(command => [String(command.name).toLowerCase(), command]));
+      const interactionsWithWrongScope = [...requiredInteractionNames].filter(name => {
+        const command = publishedGlobalByName.get(name);
+        const installations = Array.isArray(command?.integration_types) ? command.integration_types.map(Number) : [];
+        const contexts = Array.isArray(command?.contexts) ? command.contexts.map(Number) : [];
+        return !installations.includes(0) || !installations.includes(1) || !contexts.includes(0) || !contexts.includes(1) || !contexts.includes(2);
+      });
+      if (interactionsWithWrongScope.length) {
+        throw new Error("Las siguientes interacciones no admiten instalación en servidor/usuario y contextos de servidor, MD con Bixie y MD privadas: " + interactionsWithWrongScope.join(", "));
+      }
+      const missingGlobal = [...expectedGlobalNames].filter(name => !publishedGlobalNames.has(name));
+      const unexpectedGlobal = [...publishedGlobalNames].filter(name => !expectedGlobalNames.has(name));
+      if (missingGlobal.length || unexpectedGlobal.length) {
+        throw new Error("Verificación global incorrecta. Faltan: "+missingGlobal.join(", ")+"; sobran: "+unexpectedGlobal.join(", "));
+      }
     }
 
     if (guildCommands.length > 100) {
@@ -4264,7 +4271,7 @@ export async function registerDashboard(client) {
     // no debe impedir la limpieza de los demás registros que sí podemos administrar.
     const synchronizedGuildIds = [];
     const guildSyncFailures = [];
-    for (const guildId of connectedGuildIds) {
+    for (const guildId of targetGuildIds) {
       try {
         const guildRoute = Routes.applicationGuildCommands(client.user.id, guildId);
       const guildSync = await syncSlashCommandScope(rest, guildRoute, guildCommands, "el servidor " + guildId);
@@ -4304,10 +4311,10 @@ export async function registerDashboard(client) {
     }
     if (guildSyncFailures.length) {
       throw new Error("No se pudieron verificar todos los catálogos por servidor. Sincronizados: " +
-        synchronizedGuildIds.length + "/" + connectedGuildIds.length + ". Errores: " + guildSyncFailures.join(" | "));
+        synchronizedGuildIds.length + "/" + targetGuildIds.length + ". Errores: " + guildSyncFailures.join(" | "));
     }
     const removedNames = [...new Set(removedRemoteCommands)].filter(Boolean);
-    console.log("[BIXIE][SLASH] Verificados "+globalCommands.length+" comandos globales ("+interactionSlashCommands.length+" de interacciones con instalación de servidor/usuario y contextos GUILD/BOT_DM/PRIVATE_CHANNEL, además de "+ttsSlashCommands.length+" de TTS solo en servidor) y "+guildCommands.length+" comandos administrativos en "+synchronizedGuildIds.length+"/"+connectedGuildIds.length+" servidores. Comandos obsoletos retirados: "+(removedNames.join(", ") || "ninguno")+".");
+    console.log("[BIXIE][SLASH] "+(syncGlobalCommands ? "Verificados "+globalCommands.length+" comandos globales ("+interactionSlashCommands.length+" de interacciones y "+ttsSlashCommands.length+" de TTS) y " : "Sincronización puntual sin cambios al catálogo global; ")+guildCommands.length+" comandos administrativos en "+synchronizedGuildIds.length+"/"+targetGuildIds.length+" servidores. Comandos obsoletos retirados: "+(removedNames.join(", ") || "ninguno")+".");
   } catch (error) {
     console.error("[BIXIE] No se pudieron sincronizar los comandos slash:", error);
   }
