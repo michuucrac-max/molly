@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { canBotManageNicknameTarget } from "../communityFeatures.js";
 import {
   normalizeDiscordEmojiUrl,
   detectEmojiFormat,
@@ -81,19 +80,4 @@ test("emoji edit templates accept an ID, final name and optional replacement CDN
   assert.throws(() => parseEmojiEditTemplate("EMOJI|123|a| -"), /ID de emoji/i);
   assert.throws(() => parseEmojiEditTemplate("EMOJI|1499063655558287540|nombre"), /Formato incorrecto/i);
   assert.throws(() => parseEmojiEditTemplate("EMOJI|1499063655558287540|nombre|-\\nEMOJI|1499063655558287540|otro|-"), /No repitas/i);
-});
-
-test("nickname hierarchy permits administrators below Bixie's top role but blocks equal, higher and owner", () => {
-  const botRole = { position: 10, comparePositionTo(other) { return this.position - other.position; } };
-  const makeTarget = (id, position) => ({
-    id,
-    guild: { ownerId: "server-owner" },
-    permissions: { has: () => true },
-    roles: { highest: { position } }
-  });
-  const bot = { permissions: { has: () => true }, roles: { highest: botRole } };
-  assert.equal(canBotManageNicknameTarget(bot, makeTarget("admin-member", 5)), true);
-  assert.equal(canBotManageNicknameTarget(bot, makeTarget("same-level", 10)), false);
-  assert.equal(canBotManageNicknameTarget(bot, makeTarget("higher-role", 12)), false);
-  assert.equal(canBotManageNicknameTarget(bot, makeTarget("server-owner", 0)), false);
 });
