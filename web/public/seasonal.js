@@ -49,17 +49,19 @@
       const item = document.createElement("span");
       item.className = "molly-underwater-creature molly-underwater-" + kind;
       const depth = kind === "surface-fish" ? random(7, 16)
-        : kind === "fish" ? random(68, 86)
+        : kind === "fish" ? random(18, 35)
+        : kind === "glow-fish" ? random(74, 91)
         : kind === "shark" ? random(76, 90)
         : kind === "jellyfish" ? random(53, 70)
         : kind === "ray" ? random(78, 93)
         : random(42, 61);
       item.dataset.depth = kind === "surface-fish" ? "surface"
-        : kind === "fish" || kind === "shark" || kind === "ray" ? "abyss" : "deepwater";
+        : kind === "glow-fish" || kind === "shark" || kind === "ray" ? "abyss"
+        : kind === "fish" ? "midwater" : "deepwater";
       item.style.setProperty("--y", depth + "%");
       const direction = Math.random() < .5 ? "right" : "left";
       item.dataset.direction = direction;
-      if (kind === "fish" || kind === "surface-fish") item.classList.add("molly-underwater-fish");
+      if (kind === "fish" || kind === "surface-fish" || kind === "glow-fish") item.classList.add("molly-underwater-fish");
       item.style.setProperty("--creature-face", direction === "right" ? "1" : "-1");
       item.style.left = direction === "right" ? "-20vw" : "120vw";
       item.style.setProperty("--travel-x", direction === "right" ? "145vw" : "-145vw");
@@ -104,18 +106,104 @@
       host.append(item);
     };
 
+    const addMarineFlora = (kind, index) => {
+      const item = document.createElement("span");
+      item.className = "molly-marine-flora molly-marine-flora-" + kind;
+      item.setAttribute("aria-hidden", "true");
+      item.style.setProperty("--flora-y", random(kind === "kelp" ? 74 : 78, 98) + "%");
+      item.style.setProperty("--flora-x", random(1, 97) + "%");
+      item.style.setProperty("--flora-scale", String(random(.68, 1.18)));
+      item.style.setProperty("--flora-duration", random(5.5, 10.5) + "s");
+      item.style.setProperty("--flora-delay", (-random(0, 8)) + "s");
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      const viewBoxes = {
+        kelp: "0 0 120 190",
+        seagrass: "0 0 110 170",
+        coral: "0 0 130 125",
+        anemone: "0 0 110 110",
+        reef: "0 0 130 70"
+      };
+      svg.setAttribute("viewBox", viewBoxes[kind]);
+      svg.setAttribute("focusable", "false");
+      svg.setAttribute("aria-hidden", "true");
+      const drawings = {
+        kelp: [
+          "M58 188 C35 157 72 133 53 104 C37 79 55 51 42 15",
+          "M60 154 C83 137 91 112 77 88 C68 69 83 46 99 27",
+          "M54 132 C31 123 21 101 24 78",
+          "M55 108 C75 96 74 77 62 58",
+          "M45 80 C28 66 29 47 34 34"
+        ],
+        seagrass: [
+          "M54 169 C18 132 20 83 10 26",
+          "M56 169 C79 131 68 80 91 16",
+          "M52 169 C34 138 44 98 39 57",
+          "M58 169 C97 140 98 105 105 63",
+          "M54 169 C48 135 58 103 68 78"
+        ],
+        coral: [
+          "M64 119 C60 89 36 78 36 48",
+          "M64 119 C67 86 95 75 95 39",
+          "M63 96 C43 85 44 64 49 48",
+          "M68 84 C83 70 78 48 75 23",
+          "M37 49 L23 34 M37 49 L48 32",
+          "M94 40 L81 25 M94 40 L108 26"
+        ],
+        anemone: [
+          "M55 104 C25 86 22 66 20 34",
+          "M55 104 C36 81 40 57 35 18",
+          "M55 104 C49 77 54 51 54 10",
+          "M55 104 C65 80 65 55 75 19",
+          "M55 104 C83 87 88 63 93 35",
+          "M55 104 C28 92 15 80 8 61",
+          "M55 104 C82 93 97 82 104 63"
+        ],
+        reef: [
+          "M8 68 C18 41 33 45 43 30 C57 12 75 33 82 26 C99 12 117 32 124 68 Z"
+        ]
+      };
+      for (const d of drawings[kind] || []) {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        if (kind === "reef") {
+          path.setAttribute("fill", "currentColor");
+        } else {
+          path.setAttribute("fill", "none");
+          path.setAttribute("stroke", "currentColor");
+          path.setAttribute("stroke-width", kind === "coral" ? "7" : "5");
+          path.setAttribute("stroke-linecap", "round");
+          path.setAttribute("stroke-linejoin", "round");
+        }
+        svg.append(path);
+      }
+      item.append(svg);
+      host.append(item);
+    };
+
     const bubbleCount = optimized ? 12 : mobile ? 20 : 34;
-    const fishCount = optimized ? 2 : mobile ? 5 : 9;
+    const fishCount = optimized ? 3 : mobile ? 7 : 12;
     const surfaceFishCount = optimized ? 2 : mobile ? 4 : 7;
+    const glowFishCount = optimized ? 1 : mobile ? 2 : 4;
     const sharkCount = optimized ? 0 : mobile ? 1 : 2;
     const jellyfishCount = optimized ? 1 : mobile ? 2 : 4;
     const rayCount = optimized ? 0 : mobile ? 1 : 2;
+    const floraCounts = {
+      kelp: optimized ? 2 : mobile ? 3 : 6,
+      seagrass: optimized ? 3 : mobile ? 5 : 10,
+      coral: optimized ? 2 : mobile ? 3 : 6,
+      anemone: optimized ? 1 : mobile ? 2 : 5,
+      reef: optimized ? 2 : mobile ? 3 : 7
+    };
     for (let i = 0; i < bubbleCount; i++) addBubble();
     for (let i = 0; i < fishCount; i++) addCreature("fish", i);
     for (let i = 0; i < surfaceFishCount; i++) addCreature("surface-fish", i);
+    for (let i = 0; i < glowFishCount; i++) addCreature("glow-fish", i);
     for (let i = 0; i < sharkCount; i++) addCreature("shark", i);
     for (let i = 0; i < jellyfishCount; i++) addCreature("jellyfish", i);
     for (let i = 0; i < rayCount; i++) addCreature("ray", i);
+    for (const [kind, count] of Object.entries(floraCounts)) {
+      for (let i = 0; i < count; i++) addMarineFlora(kind, i);
+    }
 
     if (!optimized) {
       const shadow = document.createElement("div");
@@ -134,7 +222,7 @@
     }
     const addRandomOceanEvent = () => {
       if (document.visibilityState !== "visible") return;
-      const kinds = ["whale", "school", "deep-ray"];
+      const kinds = ["whale", "school", "deep-ray", "dolphins", "turtle"];
       const kind = kinds[Math.floor(Math.random() * kinds.length)];
       const event = document.createElement("span");
       event.className = "molly-ocean-event molly-ocean-event-" + kind;
@@ -142,18 +230,25 @@
       const leftToRight = Math.random() < .5;
       event.dataset.direction = leftToRight ? "right" : "left";
       event.style.left = leftToRight ? "-42vw" : "112vw";
-      const eventDepth = kind === "school" ? random(31, 46)
-        : kind === "whale" ? random(48, 65) : random(78, 92);
-      event.dataset.depth = kind === "school" ? "midwater"
-        : kind === "whale" ? "deepwater" : "abyss";
+      const eventDepth = kind === "school" ? random(20, 35)
+        : kind === "dolphins" ? random(29, 47)
+        : kind === "whale" ? random(45, 63)
+        : kind === "turtle" ? random(48, 70) : random(78, 92);
+      event.dataset.depth = kind === "school" ? "upper-water"
+        : kind === "dolphins" ? "midwater"
+        : kind === "whale" || kind === "turtle" ? "deepwater" : "abyss";
       event.style.setProperty("--event-y", eventDepth + "%");
       event.style.setProperty("--event-travel", leftToRight ? "155vw" : "-155vw");
       event.style.setProperty("--event-mid", leftToRight ? "50vw" : "-50vw");
       event.style.setProperty("--event-mid-2", leftToRight ? "105vw" : "-105vw");
       event.style.setProperty("--event-face", leftToRight ? "-1" : "1");
-      event.style.setProperty("--event-duration", random(kind === "whale" ? 44 : 24, kind === "whale" ? 58 : 34) + "s");
+      event.style.setProperty("--event-duration", random(kind === "whale" ? 44 : 24, kind === "whale" ? 58 : kind === "dolphins" ? 42 : 36) + "s");
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      svg.setAttribute("viewBox", kind === "whale" ? "0 0 360 150" : kind === "deep-ray" ? "0 0 180 100" : "0 0 250 100");
+      const viewBox = kind === "whale" ? "0 0 360 150"
+        : kind === "deep-ray" ? "0 0 180 100"
+        : kind === "turtle" ? "0 0 125 100"
+        : kind === "dolphins" ? "0 0 300 110" : "0 0 250 100";
+      svg.setAttribute("viewBox", viewBox);
       svg.setAttribute("focusable", "false");
       svg.setAttribute("aria-hidden", "true");
       const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
@@ -161,6 +256,10 @@
         path.setAttribute("d", "M18 78 C42 37 105 24 181 36 C231 43 268 62 302 72 L345 39 L336 82 L351 119 L300 91 C252 117 202 126 145 116 C88 106 42 99 18 78 Z M150 39 L169 9 L195 41 Z");
       } else if (kind === "deep-ray") {
         path.setAttribute("d", "M8 46 C36 8 67 12 91 37 C116 12 147 8 172 46 C146 68 126 75 101 65 L90 97 L78 65 C51 75 29 68 8 46 Z");
+      } else if (kind === "dolphins") {
+        path.setAttribute("d", "M8 62 C26 35 57 31 91 43 L124 23 L117 48 L132 61 L94 55 C65 70 32 76 8 62 Z M151 82 C168 57 197 53 228 64 L260 45 L252 69 L267 83 L231 76 C204 89 174 94 151 82 Z");
+      } else if (kind === "turtle") {
+        path.setAttribute("d", "M30 49 C34 25 57 15 79 25 C98 33 100 57 82 70 C59 85 32 72 30 49 Z M34 39 L10 20 L22 48 M35 63 L12 83 L45 70 M78 32 L99 13 L91 43 M79 65 L103 83 L92 57 M91 47 C105 41 117 48 114 58 C108 67 97 61 91 47 Z");
       } else {
         path.setAttribute("d", "M8 26 C24 5 58 5 74 26 C58 47 24 47 8 26 Z M72 26 L91 9 L91 43 Z M104 52 C120 31 154 31 170 52 C154 73 120 73 104 52 Z M168 52 L187 35 L187 69 Z M53 78 C69 57 103 57 119 78 C103 99 69 99 53 78 Z M117 78 L136 61 L136 95 Z");
       }
