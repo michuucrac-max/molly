@@ -1,6 +1,8 @@
 # Bixie
 
-**Versión actual: 0.44.55**
+**Versión actual: 0.44.56**
+
+**Novedades 0.44.56:** la web recupera eventos oceánicos aleatorios (ballenas, bancos de peces y mantarrayas), corrige la orientación y la posición de los peces y anima suavemente los fotogramas de Bixie. Los botones vuelven a mostrar su texto completo y los emojis de la interfaz se convierten en iconos SVG transparentes con temática marina y astronómica. También se corrigen unidades tipográficas defectuosas en la documentación.
 
 **Novedades 0.44.55:** el creador y editor de emojis limpian las plantillas, los bloques enviados y el comando `finalizar` al terminar o cancelar. Bixie comprueba que tenga Gestionar mensajes en el canal, prioriza las sesiones activas frente a otros filtros y confirma los renombrados con Discord.
 
