@@ -311,7 +311,8 @@ export async function handleBotProfileSlash(interaction) {
 
 export async function handleBotProfileInteraction(interaction) {
   const customId = String(interaction?.customId || "");
-  const dashboardOpen = interaction?.isButton?.() && customId === "molly_dash_open_bot_profile";
+  const dashboardOpen = (interaction?.isButton?.() && customId === "molly_dash_open_bot_profile") ||
+    (interaction?.isStringSelectMenu?.() && customId === "molly_dash_server_action" && interaction.values?.[0] === "bot_profile");
   const isOwnButton = interaction?.isButton?.() && customId.startsWith("molly_botprofile:");
   const isOwnModal = interaction?.isModalSubmit?.() && customId.startsWith("molly_botprofile:save:");
   if (!dashboardOpen && !isOwnButton && !isOwnModal) return false;
