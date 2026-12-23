@@ -494,8 +494,10 @@ async function handleEmojiTemplateReply(message){
   if(first<5||last<=first+1){await fail('Formato incorrecto. Usa una línea por emoji: EMOJI|URL_CDN_DE_DISCORD|nombre. No se creó ninguno.');return true;}
   if(line.slice(0,first).toUpperCase()!=='EMOJI'){await fail('Cada línea debe comenzar con EMOJI|. No se creó ninguno.');return true;}
   const rawName=line.slice(last+1).trim();
-  if(!rawName||rawName.length>64){await fail('Cada emoji necesita un nombre válido de hasta 64 caracteres.');return true;}
-  entries.push({url:line.slice(first+1,last).trim(),name:cleanEmojiName(rawName)});
+  if(rawName.length<2||rawName.length>32){await fail('Cada emoji necesita un nombre de entre 2 y 32 caracteres.');return true;}
+  const normalizedName=rawName.normalize("NFKD").replace(/\p{M}/gu,"").replace(/[^a-z0-9_]/gi,"_").replace(/_+/g,"_").replace(/^_+|_+$/g,"");
+  if(normalizedName.length<2||normalizedName.length>32){await fail('El nombre del emoji debe conservar al menos 2 caracteres válidos después de normalizarlo.');return true;}
+  entries.push({url:line.slice(first+1,last).trim(),name:normalizedName});
  }
  if(!entries.length||entries.length>25){await fail('La plantilla debe incluir entre 1 y 25 líneas EMOJI válidas.');return true;}
  if(new Set(entries.map(item=>item.name.toLowerCase())).size!==entries.length){await fail('Los nombres se repiten después de normalizarlos. Usa un nombre distinto para cada emoji.');return true;}
