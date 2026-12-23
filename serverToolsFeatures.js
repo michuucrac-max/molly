@@ -53,6 +53,15 @@ function clearRoleTemplateSession(key, session, deleteMessages=false){
  clearTimeout(session.timer);
  if(deleteMessages)for(const msg of session.messages||[])msg.delete().catch(()=>{});
 }
+const pendingEmojiTemplates = new Map();
+const EMOJI_TEMPLATE_TTL = 10 * 60 * 1000;
+function emojiTemplateKey(guildId,channelId,userId){return channelTemplateKey(guildId,channelId,userId);}
+function clearEmojiTemplateSession(key,session,deleteMessages=false){
+ if(pendingEmojiTemplates.get(key)!==session)return;
+ pendingEmojiTemplates.delete(key);
+ clearTimeout(session.timer);
+ if(deleteMessages)for(const msg of session.messages||[])msg.delete().catch(()=>{});
+}
 
 const channelTemplateCommand = new SlashCommandBuilder()
  .setName("channel-template")
@@ -66,12 +75,13 @@ const roleTemplateCommand = new SlashCommandBuilder()
 
 const emojiCommand = new SlashCommandBuilder()
  .setName("emoji")
- .setDescription("Publica un emoji del servidor o crea uno desde un enlace de Discord.")
- .addStringOption(o=>o.setName("value").setDescription("Nombre de un emoji existente o enlace CDN de Discord.").setMaxLength(1000).setRequired(false))
- .addStringOption(o=>o.setName("name").setDescription("Nombre del emoji nuevo.").setMaxLength(32).setRequired(false));
+ .setDescription("Crea emojis desde enlaces de Discord, publica emojis existentes o abre una plantilla para crear varios.")
+ .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuildExpressions)
+ .addStringOption(o=>o.setName("value").setDescription("Nombre de un emoji existente o enlace CDN/proxy de Discord.").setMaxLength(1000).setRequired(false))
+ .addStringOption(o=>o.setName("name").setDescription("Nombre que tendrá el emoji nuevo (2–32 caracteres).").setMaxLength(32).setRequired(false));
 
-const EMOJI_HELP_EMBED = () => em("Bixie · Emojis",
- "Usa /emoji value:Nombre para publicar un emoji del servidor o pega un enlace directo de Discord para crear uno. Se aceptan enlaces cdn.discordapp.com/emojis/ y los proxies images-ext-*.discordapp.net. Formatos: PNG, JPEG, GIF, WebP y AVIF; límite inferior a 256 KB. Con prefijo: b;emoji Nombre o b;emoji URL --name=Nombre. Necesitas Gestionar expresiones y Bixie también. Las animaciones WebP compatibles se conservan.");
+const EMOJI_HELP_EMBED = () => em("Bixie · Creador de emojis",
+ "Ejecuta /emoji sin parámetros para publicar una plantilla editable. Añade una línea por emoji con el formato EMOJI|URL_CDN_DE_DISCORD|nombre y responde directamente a la plantilla. También puedes crear uno con /emoji value:URL name:nombre o publicar uno existente con /emoji value:nombre. Se aceptan enlaces cdn.discordapp.com/emojis/ y proxies images-ext-*.discordapp.net; PNG, JPEG, GIF, WebP y AVIF de menos de 256 KB. Se muestran por separado los cupos estáticos y animados del servidor. Necesitas Gestionar expresiones y Bixie también.");
 
 export const MAX_EMOJI_BYTES = 256 * 1024;
 export function normalizeDiscordEmojiUrl(raw) {
