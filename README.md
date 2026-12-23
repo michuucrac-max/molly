@@ -1,7 +1,8 @@
 # Bixie
 
-**Versión actual: 0.44.59**
+**Versión actual: 0.44.60**
 
+**Novedades 0.44.60:** se restaura la respiración mínima de la ilustración propia de Bixie, con movimiento de 3 píxeles y respeto por la preferencia de movimiento reducido. El fondo continúa siendo mar abierto, sin observatorio, y los eventos oceánicos conservan sus capas y profundidades.
 **Novedades 0.44.59:** se sustituye el fondo equivocado por mar abierto, sin el observatorio. La superficie, las aguas medias, la zona profunda y el abismo vuelven a diferenciarse; los peces luminosos y los eventos aleatorios se mantienen dentro de la escena ligada al documento.
 **Novedades 0.44.58:** el mar se oscurece y permanece unido al documento, con peces bioluminiscentes en la zona abisal y peces de superficie tenues. No fija el escenario a la ventana.
 
