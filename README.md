@@ -1,6 +1,8 @@
 # Bixie
 
-**Versión actual: 0.44.50**
+**Versión actual: 0.44.51**
+
+**Novedades 0.44.51:** `{user}` ahora sigue el nombre global actual de Discord cuando cambia; los apodos personalizados del servidor se mantienen como base y los cambios manuales de apodo se respetan.
 
 **Novedades 0.44.50:** el editor de apodos evita guardar emojis personalizados o enlaces de imágenes que Discord solo mostraría como texto y que podían quedar cortados. La sincronización distingue a propietarios y miembros bloqueados por jerarquía. Solo los emojis Unicode se muestran en apodos; Discord no permite al bot cambiar el apodo del propietario ni el de miembros con un rol igual o superior al de Bixie.
 
