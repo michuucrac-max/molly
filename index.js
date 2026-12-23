@@ -1242,6 +1242,7 @@ client.on(
                 ["moderation", handleModerationSlash],
                 ["server-tools", handleServerToolsSlash],
                 ["emoji-library", handleEmojiLibrarySlash],
+                ["emojis", handleEmojiLibrarySlash],
                 ["tickets", handleTicketsInteraction],
                 ["prefix", handlePrefixSlash],
                 ["social", handleSocialInteraction],
