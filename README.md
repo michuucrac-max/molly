@@ -1,7 +1,8 @@
 # Bixie
 
-**Versión actual: 0.44.61**
+**Versión actual: 0.44.62**
 
+**Novedades 0.44.62:** se corrige la colocación de la vegetación para que algas, pastos, corales, anémonas y arrecifes queden anclados por su base al fondo marino. Los peces comunes vuelven a las aguas superiores; los peces luminosos permanecen en el abismo. Se corrige la orientación de peces y eventos para que coincida con su dirección de nado, manteniendo los eventos aleatorios.
 **Novedades 0.44.61:** los peces comunes nadan ahora en las aguas superiores y los peces bioluminiscentes quedan separados en la zona abisal. El ecosistema incorpora bosques de algas, pastos marinos, corales, anémonas y formaciones de arrecife. Los eventos aleatorios conservan ballenas, bancos de peces y mantarrayas, y suman delfines y tortugas marinas.
 **Novedades 0.44.60:** se restaura la respiración mínima de la ilustración propia de Bixie, con movimiento de 3 píxeles y respeto por la preferencia de movimiento reducido. El fondo continúa siendo mar abierto, sin observatorio, y los eventos oceánicos conservan sus capas y profundidades.
 **Novedades 0.44.59:** se sustituye el fondo equivocado por mar abierto, sin el observatorio. La superficie, las aguas medias, la zona profunda y el abismo vuelven a diferenciarse; los peces luminosos y los eventos aleatorios se mantienen dentro de la escena ligada al documento.
