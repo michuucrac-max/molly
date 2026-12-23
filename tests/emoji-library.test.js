@@ -67,6 +67,7 @@ test("catalogue source classification excludes NSFW and categorizes varied custo
  assert.equal(classifyEmojiCatalogItem({title:"PixelFox",category:21}),"pixel");
  assert.equal(classifyEmojiCatalogItem({title:"AdultArt",category:9}),null);
  assert.equal(classifyEmojiCatalogItem({title:"NudeCat",category:15}),null);
+ assert.equal(classifyEmojiCatalogItem({title:"tittyskittle",category:12}),null);
 });
 test("catalogue names and source assets are deduplicated across styles",()=>{
  const used=new Set();
