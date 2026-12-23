@@ -1,7 +1,7 @@
 {
   "0.44.50": {
     "title": "Apodos: validación de emojis y jerarquía de Discord",
-    "description": "• Los formatos de apodo detectan y rechazan emojis personalizados en formato <:nombre:id>, incluidos los fragmentos incompletos que antes podían quedar cortados en el nombre.\\n• También se detectan enlaces CDN de emojis y otros enlaces de imágenes: Discord los mostraría como texto en un apodo. Para que el icono se vea, hay que usar un emoji Unicode normal.\\n• La sincronización informa por separado los miembros omitidos porque son propietarios del servidor, porque su rol está al mismo nivel o por encima de Bixie, o porque la regla antigua contiene un emoji/enlace no compatible.\\n• Se agregan pruebas específicas para el formato de apodos y se actualizan la guía y las descripciones del dashboard."
+    "description": "• Los formatos de apodo detectan y rechazan emojis personalizados en formato <:nombre:id>, incluidos los fragmentos incompletos que antes podían quedar cortados en el nombre.\n• También se detectan enlaces CDN de emojis y otros enlaces de imágenes: Discord los mostraría como texto en un apodo. Para que el icono se vea, hay que usar un emoji Unicode normal.\n• La sincronización informa por separado los miembros omitidos porque son propietarios del servidor, porque su rol está al mismo nivel o por encima de Bixie, o porque la regla antigua contiene un emoji/enlace no compatible.\n• Se agregan pruebas específicas para el formato de apodos y se actualizan la guía y las descripciones del dashboard."
   },
   "0.44.49": {
     "title": "Reemplazo de emojis con cupos agotados",
