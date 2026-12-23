@@ -1,6 +1,8 @@
 # Bixie
 
-**Versión actual: 0.44.53**
+**Versión actual: 0.44.54**
+
+**Novedades 0.44.54:** el formato de apodo se vuelve a aplicar al cambiar el nombre visible dentro del servidor. Por ejemplo, `ellie el mas pro` pasa a `ellie el mas pro VIP`. Bixie distingue ese cambio de los cambios globales de la cuenta y de sus propias actualizaciones automáticas.
 
 **Novedades 0.44.53:** los gestores de emojis, canales y roles ya no caducan ni necesitan responder al mensaje de plantilla; aceptan varios mensajes hasta escribir `finalizar` o `cancelar`. Emojis admite hasta 250 elementos, con enlaces CDN o varias imágenes adjuntas, y muestra el resultado visual. Los catálogos de canales y roles se dividen en varias partes.
 
