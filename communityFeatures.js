@@ -417,13 +417,15 @@ export function getWebVerificationSettings(guildId, verifierId = "default") {
         color:/^[0-9a-f]{6}$/i.test(panelColor)?panelColor.toUpperCase():"E8A8D8",
         messageId:String(v.panelMessageId||""),messageChannelId:String(v.panelChannelId||"")
       },
-      ...(Array.isArray(v.panels)?v.panels.filter(item=>item&&/^[a-f0-9]{12}$/.test(String(item.id||""))).slice(0,10).map(item=>({
-        id:String(item.id),name:String(item.name||"Panel adicional").slice(0,64),
-        title:String(item.title||"🔐 Verificación de Bixie").slice(0,256),
-        description:String(item.description||"").slice(0,4096),
-        color:/^[0-9a-f]{6}$/i.test(String(item.color||""))?String(item.color).toUpperCase():"E8A8D8",
-        messageId:String(item.messageId||""),messageChannelId:String(item.messageChannelId||"")
-      })):[]
+      ...(Array.isArray(v.panels)
+        ? v.panels.filter(item=>item&&/^[a-f0-9]{12}$/.test(String(item.id||""))).slice(0,10).map(item=>({
+            id:String(item.id),name:String(item.name||"Panel adicional").slice(0,64),
+            title:String(item.title||"🔐 Verificación de Bixie").slice(0,256),
+            description:String(item.description||"").slice(0,4096),
+            color:/^[0-9a-f]{6}$/i.test(String(item.color||""))?String(item.color).toUpperCase():"E8A8D8",
+            messageId:String(item.messageId||""),messageChannelId:String(item.messageChannelId||"")
+          }))
+        : [])
     ],
     ...Object.fromEntries(Object.keys(DEFAULT_VERIFICATION_MESSAGES).map(key=>[
       key,String(v[key]||"").slice(0,1900)
