@@ -459,6 +459,39 @@ export async function createWebVerificationProfile(guildId,name="") {
   return getWebVerificationSettings(id,verifierId);
 }
 
+export async function createWebVerificationPanel(guildId,verifierId="default",name="") {
+  const id=String(guildId),profileId=String(verifierId||"default");
+  const label=String(name||"").replace(/[\\u0000-\\u001f\\u007f]/g,"").trim().slice(0,64);
+  if(!label)throw new Error("Escribe un nombre para el nuevo embed CAPTCHA.");
+  config.verification ||= {};
+  const root=config.verification[id]||{};
+  const profile=profileId==="default"?root:(Array.isArray(root.verifiers)?root.verifiers.find(item=>String(item.id)===profileId):null);
+  if(!profile)throw new Error("No se encontró ese verificador.");
+  profile.panels=Array.isArray(profile.panels)?profile.panels:[];
+  if(profile.panels.length>=10)throw new Error("Cada verificador admite hasta diez embeds adicionales.");
+  const panelId=randomBytes(6).toString("hex");
+  const current=getWebVerificationSettings(id,profileId);
+  profile.panels.push({id:panelId,name:label,title:label,description:current.verificationPanelDescription||"",color:current.verificationPanelColor||"E8A8D8",messageId:"",messageChannelId:""});
+  if(profileId!=="default")root.verifiers=(root.verifiers||[]).map(item=>String(item.id)===profileId?profile:item);
+  config.verification[id]=root;
+  saveConfig();await flushCommunityStorage();
+  return getWebVerificationSettings(id,profileId).panels.find(item=>item.id===panelId);
+}
+
+export async function deleteWebVerificationPanel(guildId,verifierId="default",panelId="") {
+  const id=String(guildId),profileId=String(verifierId||"default"),targetId=String(panelId||"");
+  if(!targetId||targetId==="main")throw new Error("El panel principal no se puede eliminar.");
+  const root=config.verification?.[id];
+  const profile=profileId==="default"?root:(Array.isArray(root?.verifiers)?root.verifiers.find(item=>String(item.id)===profileId):null);
+  if(!profile||!Array.isArray(profile.panels)||!profile.panels.some(item=>String(item.id)===targetId))throw new Error("No se encontró ese embed CAPTCHA.");
+  const removed=profile.panels.find(item=>String(item.id)===targetId);
+  profile.panels=profile.panels.filter(item=>String(item.id)!==targetId);
+  if(profileId!=="default")root.verifiers=(root.verifiers||[]).map(item=>String(item.id)===profileId?profile:item);
+  config.verification[id]=root;
+  saveConfig();await flushCommunityStorage();
+  return removed;
+}
+
 export async function duplicateWebVerificationProfile(guildId,sourceVerifierId="default") {
   const id=String(guildId),sourceId=String(sourceVerifierId||"default");
   const source=getWebVerificationSettings(id,sourceId);
@@ -474,6 +507,7 @@ export async function duplicateWebVerificationProfile(guildId,sourceVerifierId="
   copy.enabled=false;
   copy.panelMessageId="";
   copy.panelChannelId="";
+  copy.panels=(Array.isArray(copy.panels)?copy.panels:[]).map(item=>({...item,messageId:"",messageChannelId:""}));
   root.verifiers.push(copy);
   config.verification[id]=root;
   saveConfig();
@@ -499,6 +533,31 @@ export async function updateWebVerificationSettings(guildId,patch={},verifierId=
   const current=profileId==="default"?root:(Array.isArray(root.verifiers)?root.verifiers.find(item=>String(item.id)===profileId):null);
   if(!current)throw new Error("No se encontró ese verificador.");
   const next={...current};
+  if(patch.panelId!==undefined){
+    const panelId=String(patch.panelId||"");
+    const panelName=patch.panelName===undefined?undefined:String(patch.panelName||"").replace(/[\\u0000-\\u001f\\u007f]/g,"").trim().slice(0,64);
+    const panelTitle=patch.panelTitle===undefined?undefined:String(patch.panelTitle||"").replace(/[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]/g,"").slice(0,256);
+    const panelDescription=patch.panelDescription===undefined?undefined:String(patch.panelDescription||"").replace(/[\\u0000-\\u0008\\u000b\\u000c\\u000e-\\u001f\\u007f]/g,"").slice(0,4096);
+    const rawPanelColor=patch.panelColor===undefined?undefined:String(patch.panelColor||"").replace(/^#/,"");
+    if(panelName!==undefined&&!panelName)throw new Error("El nombre del embed no puede estar vacío.");
+    if(rawPanelColor!==undefined&&!/^[0-9a-f]{6}$/i.test(rawPanelColor))throw new Error("El color del embed debe ser hexadecimal de seis caracteres.");
+    if(panelId==="main"){
+      if(panelName!==undefined)next.verificationPanelName=panelName;
+      if(panelTitle!==undefined)next.verificationPanelTitle=panelTitle;
+      if(panelDescription!==undefined)next.verificationPanelDescription=panelDescription;
+      if(rawPanelColor!==undefined)next.verificationPanelColor=rawPanelColor.toUpperCase();
+    }else{
+      next.panels=Array.isArray(next.panels)?next.panels:[];
+      const panelIndex=next.panels.findIndex(item=>String(item.id)===panelId);
+      if(panelIndex<0)throw new Error("No se encontró el embed CAPTCHA seleccionado.");
+      const updatedPanel={...next.panels[panelIndex]};
+      if(panelName!==undefined)updatedPanel.name=panelName;
+      if(panelTitle!==undefined)updatedPanel.title=panelTitle;
+      if(panelDescription!==undefined)updatedPanel.description=panelDescription;
+      if(rawPanelColor!==undefined)updatedPanel.color=rawPanelColor.toUpperCase();
+      next.panels[panelIndex]=updatedPanel;
+    }
+  }
   const numericKeys=["expiresSeconds","maxAttempts","temporaryMinutes","webWaitSeconds"];
   for(const key of ["name","enabled","profileType","requiredRoleIds","channelId","roleId","rewardRoles","temporaryRoleId","finalRoleId","removeOnVerifyRoleId","removeOnVerifyRoleIds","joinRoleIds","challengeStyle",...numericKeys]){
     if(patch[key]!==undefined)next[key]=patch[key];
@@ -527,9 +586,9 @@ export async function updateWebVerificationSettings(guildId,patch={},verifierId=
     if(!next.name)throw new Error("El nombre del verificador no puede estar vacío.");
   }
   for(const key of ["verificationPanelTitle","verificationPanelDescription","verificationWrongMessage","verificationAttemptsExhaustedMessage","verificationExpiredMessage","verificationSuccessMessage","verificationSystemErrorMessage"]){
-    if(patch[key]!==undefined)next[key]=String(patch[key]||"").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,"").slice(0,key==="verificationPanelTitle"?256:key==="verificationPanelDescription"?4096:1900);
+    if(patch[key]!==undefined&&patch.panelId===undefined)next[key]=String(patch[key]||"").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g,"").slice(0,key==="verificationPanelTitle"?256:key==="verificationPanelDescription"?4096:1900);
   }
-  if(patch.verificationPanelColor!==undefined){
+  if(patch.verificationPanelColor!==undefined&&patch.panelId===undefined){
     const color=String(patch.verificationPanelColor||"").replace(/^#/,"");
     if(!/^[0-9a-f]{6}$/i.test(color))throw new Error("El color del embed debe ser hexadecimal de seis caracteres.");
     next.verificationPanelColor=color.toUpperCase();
