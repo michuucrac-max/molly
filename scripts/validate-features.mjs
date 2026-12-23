@@ -201,6 +201,15 @@ assert.ok(!community.includes('setName("panel").setDescription("Abre el panel vi
 assert.ok(!community.includes('setName("panel").setDescription("Abre el panel visual para elegir canal, mensajes de entrada y salida, y activar el seguimiento.")'), "Invites must not expose the same editor under configure and panel.");
 assert.ok(!moderation.includes('setName("panel").setDescription("Abre el panel interactivo de herramientas de moderación.")'), "Mod must not duplicate the /security main panel.");
 assert.ok(!serverTools.includes('setName("panel").setDescription("Open the interactive counter dashboard.")') && !serverTools.includes('setName("panel").setDescription("Open the interactive counting dashboard.")'), "Counter and counting must use the main tools dashboard instead of duplicate panels.");
+const roleTemplateCommandStart = serverTools.indexOf("const roleTemplateCommand = new SlashCommandBuilder()");
+const roleTemplateCommandEnd = serverTools.indexOf("export const serverToolSlashCommands", roleTemplateCommandStart);
+const roleTemplateCommandSource = serverTools.slice(roleTemplateCommandStart, roleTemplateCommandEnd);
+assert.ok(roleTemplateCommandStart >= 0 && roleTemplateCommandEnd > roleTemplateCommandStart && roleTemplateCommandSource.includes('.setName("role-template")') && roleTemplateCommandSource.includes("setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)"), "The role-name template command must be directly executable with Manage Roles permission.");
+assert.ok(!roleTemplateCommandSource.includes("addStringOption") && !roleTemplateCommandSource.includes("addRoleOption"), "The role-name template command must not request a category ID, role ID, or other options.");
+assert.ok(serverTools.includes('"ROLE|"+(index+1)+"|"+role.name') && serverTools.includes("no necesitas IDs ni seleccionar roles uno por uno"), "The role-name template must show editable names with internal row numbers and no Discord IDs.");
+assert.ok(serverTools.includes("pendingRoleTemplates") && serverTools.includes("currentEditable") && serverTools.includes('change.role.setName(change.newName,"Aplicar plantilla temporal de Bixie")'), "Role template replies must be matched to the original role snapshot and safely apply only renamed roles.");
+assert.ok(serverTools.includes("PermissionFlagsBits.ManageRoles") && serverTools.includes("role.managed") && serverTools.includes("comparePositionTo(role)"), "Role-name editing must enforce permissions, managed-role exclusions, and hierarchy checks.");
+
 assert.ok(!moderation.includes('.setName("automod")') && !moderation.includes('setName("automod").setDescription'), "AutoMod must be opened through /security, not a standalone duplicate root.");
 assert.ok(!multiServer.includes('.setName("configure")'), "The former /configure category shortcut must not be registered.");
 assert.ok(multiServer.includes('.setName("panel").setDescription("Abre la categoría Roles del dashboard.")'), "The Roles category keeps its /roles panel entry.");
