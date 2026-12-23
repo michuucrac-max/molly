@@ -53,7 +53,7 @@ const FILE = path.resolve("./bixie-emoji-library.json");
 const CATEGORY_NAMES = Object.fromEntries(EMOJI_LIBRARY_CATEGORIES.map(item => [item.value, item.name]));
 const SYSTEM_ALIASES = Object.freeze({ help: "security", community: "animals", shop: "cute", economy: "hearts", roles: "security" });
 
-function emptyLibrary()function emptyLibrary() {
+function emptyLibrary() {
   return { version: 4, targetVaultCount: EMOJI_LIBRARY_TARGET_VAULTS, targetItemCount: EMOJI_LIBRARY_TARGET_ITEMS, vaultGuildIds: [...EMOJI_LIBRARY_DEFAULT_VAULT_IDS], items: {}, galleries: {}, importState: { source: "emoji.gg", completed: false } };
 }
 export function normalizeEmojiLibraryVaultIds(value) {
@@ -462,7 +462,7 @@ async function publishGalleryCategory(guild, _category = null) {
   return publishGuildGallery(guild);
 }
 
-function listItems(category)function listItems(category) {
+function listItems(category) {
   return Object.values(library.items)
     .filter(item => !category || item.category === category)
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -819,7 +819,7 @@ export async function seedDefaultEmojiLibrary(client) {
   return { started: true, target: EMOJI_LIBRARY_TARGET_ITEMS };
 }
 
-const categoryChoices =const categoryChoices = EMOJI_LIBRARY_CATEGORIES.map(item => ({ name: item.name, value: item.value }));
+const categoryChoices = EMOJI_LIBRARY_CATEGORIES.map(item => ({ name: item.name, value: item.value }));
 export const emojiLibrarySlashCommands = [
   new SlashCommandBuilder().setName("emojis").setDescription("Muestra la biblioteca de 1.000 emojis personalizados de Bixie por estilo.")
     .addStringOption(option => option.setName("category").setDescription("Filtra por categoría.").setRequired(false).addChoices(...categoryChoices))
