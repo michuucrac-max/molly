@@ -564,12 +564,15 @@ export function ticketDashboardRows(guildId, target = "panel", mode = "dashboard
       .setPlaceholder("3 · Selecciona el tipo que quieres editar")
       .addOptions(Object.entries(cfg.types).map(([key, x]) => ({ label: String(x.label || key).slice(0,100), value: key, description: String(x.description || "Tipo de ticket").slice(0,100) })))));
   }
-  rows.push(new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId("molly_ticket_dash_publish").setLabel("📨 Publicar / actualizar").setStyle(ButtonStyle.Success),
-    new ButtonBuilder().setCustomId("molly_ticket_dash_refresh").setLabel("🔄 Actualizar vista").setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId("molly_ticket_dash_builder:panel").setLabel("🎨 Diseñar panel").setStyle(ButtonStyle.Primary),
-    new ButtonBuilder().setCustomId("molly_ticket_dash_builder:ticket").setLabel("🎟️ Diseñar ticket").setStyle(ButtonStyle.Primary)
-  ));
+  rows.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
+    .setCustomId("molly_ticket_dash_action")
+    .setPlaceholder("Acciones del sistema de tickets")
+    .addOptions([
+      {label:"Publicar / actualizar panel",value:"publish",description:"Publica el panel en el canal configurado o actualiza el existente"},
+      {label:"Actualizar vista de configuración",value:"refresh",description:"Vuelve a cargar el resumen y los ajustes actuales"},
+      {label:"Diseñar el embed del panel",value:"design_panel",description:"Edita el título, descripción y color del mensaje para abrir tickets"},
+      {label:"Diseñar el embed del ticket",value:"design_ticket",description:"Personaliza el embed que aparece dentro de cada ticket"}
+    ])));
   rows.push(new ActionRowBuilder().addComponents(
     new ButtonBuilder().setCustomId("molly_dashboard_return:tickets:panel").setLabel("Volver al dashboard").setStyle(ButtonStyle.Secondary)
   ));
@@ -662,6 +665,21 @@ export async function handleTicketsInteraction(interaction) {
       await save();
       await interaction.editReply({ embeds: [ticketDashboardEmbed(interaction.guild.id)], components: ticketDashboardRows(interaction.guild.id, "types", mode) }).catch(() => {});
       await interaction.followUp({ content: "Tipo de ticket actualizado. Pulsa Publicar / actualizar panel para reflejar los cambios.", ephemeral: true }).catch(() => {});
+      return true;
+    }
+    if(interaction.isStringSelectMenu()&&interaction.customId==="molly_ticket_dash_action"){
+      const action=String(interaction.values?.[0]||"");
+      if(action==="publish"){await publishTicketPanel(interaction);return true;}
+      if(action==="refresh"){
+        await interaction.update({embeds:[ticketDashboardEmbed(interaction.guild.id)],components:ticketDashboardRows(interaction.guild.id,"panel",mode)});
+        return true;
+      }
+      const target=action==="design_panel"?"panel":action==="design_ticket"?"ticket":"";
+      if(target){
+        await interaction.update({embeds:[ticketDashboardEmbed(interaction.guild.id)],components:ticketCustomEmbedEditorRows(target,mode)});
+        return true;
+      }
+      await interaction.reply({content:"Selecciona una acción válida para el sistema de tickets.",ephemeral:true});
       return true;
     }
     if (interaction.isButton() && interaction.customId.startsWith("molly_ticket_dash_builder:")) {
