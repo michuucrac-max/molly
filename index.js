@@ -108,7 +108,7 @@ import { configureDiscordJsonStorage, getDiscordJsonStorageStatus, readDiscordSt
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "bixie-shared-emoji-sticker-library-0.44.63-2026-12-23";
+const BUILD_MARKER = "bixie-admin-access-new-guild-role-fix-0.44.64-2026-12-23";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set([...interactionSlashCommands, ...ttsSlashCommands].map(command => String(command.name).toLowerCase()).concat("afk-embed"));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const BIXIE_IMAGE_CHANNEL_ID = String(process.env.BIXIE_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -471,8 +471,81 @@ const httpServer = app.listen(PORT, '0.0.0.0');
 // 🟢 BOT LISTO
 // =========================================================
 
+async function ensureBixieGuildRole(guild) {
+    const botMember = guild?.members?.me || await guild?.members?.fetchMe?.().catch(() => null);
+    if (!botMember) {
+        console.warn("[BIXIE][GUILD-ROLE] No pude obtener el miembro de Bixie en " + (guild?.id || "servidor desconocido") + ".");
+        return false;
+    }
+    if (!botMember.permissions.has(PermissionFlagsBits.ManageRoles)) {
+        console.warn("[BIXIE][GUILD-ROLE] Falta Gestionar roles en " + guild.name + " (" + guild.id + "). Reautoriza Bixie con ese permiso para que pueda crear y asignarse su rol.");
+        return false;
+    }
+
+    const roles = await guild.roles.fetch().catch(error => {
+        console.warn("[BIXIE][GUILD-ROLE] No pude consultar los roles de " + guild.id + ":", error.message);
+        return null;
+    });
+    if (!roles) return false;
+
+    // Solo reutilizamos un rol Bixie sin permisos propios: no elevamos al bot
+    // mediante un rol preexistente que alguien haya configurado con privilegios.
+    let role = roles.find(item =>
+        !item.managed &&
+        String(item.name || "").toLocaleLowerCase("es") === "bixie" &&
+        item.permissions?.bitfield === 0n
+    ) || null;
+
+    if (!role) {
+        try {
+            role = await guild.roles.create({
+                name: "Bixie",
+                color: 0xE8A8D8,
+                permissions: [],
+                hoist: false,
+                mentionable: false,
+                reason: "Crear el rol identificador de Bixie al entrar al servidor"
+            });
+        } catch (error) {
+            console.warn("[BIXIE][GUILD-ROLE] No pude crear el rol Bixie en " + guild.name + " (" + guild.id + "):", error.message);
+            return false;
+        }
+    }
+
+    if (role.managed || role.id === guild.id || role.position >= botMember.roles.highest.position) {
+        console.warn("[BIXIE][GUILD-ROLE] El rol Bixie existe, pero está gestionado o no queda debajo del rol más alto del bot en " + guild.id + ". No cambié la jerarquía del servidor.");
+        return false;
+    }
+    if (!botMember.roles.cache.has(role.id)) {
+        try {
+            await botMember.roles.add(role, "Asignar automáticamente el rol identificador de Bixie");
+        } catch (error) {
+            console.warn("[BIXIE][GUILD-ROLE] No pude asignar el rol Bixie en " + guild.id + ":", error.message);
+            return false;
+        }
+    }
+    console.info("[BIXIE][GUILD-ROLE] Rol Bixie comprobado en " + guild.name + " (" + guild.id + ").");
+    return true;
+}
 
 // La configuración de servidores se realiza con comandos Slash independientes.
+
+client.on(Events.GuildCreate, async guild => {
+    // Durante el arranque inicial, ClientReady recorrerá todos los servidores.
+    // Este evento cubre las incorporaciones posteriores sin volver a sincronizar
+    // los comandos globales ni modificar los otros servidores.
+    if (!client.isReady()) return;
+    try {
+        await ensureBixieGuildRole(guild);
+    } catch (error) {
+        console.error("[BIXIE][GUILD-ROLE] Error preparando el rol de Bixie:", error);
+    }
+    try {
+        await registerDashboard(client, { guildIds: [guild.id], syncGlobal: false });
+    } catch (error) {
+        console.error("[BIXIE][SLASH] Error publicando comandos administrativos en el servidor nuevo " + guild.id + ":", error);
+    }
+});
 
 client.once(
     Events.ClientReady,
@@ -575,6 +648,11 @@ client.once(
         await initializeTts(readyClient);
         await initializeBirthdayStorage();
         startBirthdayEvents(readyClient);
+
+        const guildRoleResults = await Promise.allSettled(
+            [...readyClient.guilds.cache.values()].map(guild => ensureBixieGuildRole(guild))
+        );
+        console.info("[BIXIE][GUILD-ROLE] Revisión completada en " + guildRoleResults.length + " servidores.");
         await registerDashboard(readyClient);
         setXpSystemEnabledCallback(isRankupEnabled);
         setRankupCallback(sendRankupMessage);
