@@ -79,5 +79,5 @@ test("emoji edit templates accept an ID, final name and optional replacement CDN
   ]);
   assert.throws(() => parseEmojiEditTemplate("EMOJI|123|a| -"), /ID de emoji/i);
   assert.throws(() => parseEmojiEditTemplate("EMOJI|1499063655558287540|nombre"), /Formato incorrecto/i);
-  assert.throws(() => parseEmojiEditTemplate("EMOJI|1499063655558287540|nombre|-\\nEMOJI|1499063655558287540|otro|-"), /No repitas/i);
+  assert.throws(() => parseEmojiEditTemplate("EMOJI|1499063655558287540|nombre|-\nEMOJI|1499063655558287540|otro|-"), /No repitas/i);
 });
