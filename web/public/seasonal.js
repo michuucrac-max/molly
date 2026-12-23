@@ -48,15 +48,14 @@
     const addCreature = (kind, index) => {
       const item = document.createElement("span");
       item.className = "molly-underwater-creature molly-underwater-" + kind;
-      const depth = kind === "surface-fish" ? random(8, 18)
-        : kind === "fish" ? random(31, 57)
-        : kind === "shark" ? random(68, 84)
-        : kind === "jellyfish" ? random(55, 76)
-        : kind === "ray" ? random(73, 91)
-        : random(38, 64);
+      const depth = kind === "surface-fish" ? random(7, 16)
+        : kind === "fish" ? random(68, 86)
+        : kind === "shark" ? random(76, 90)
+        : kind === "jellyfish" ? random(53, 70)
+        : kind === "ray" ? random(78, 93)
+        : random(42, 61);
       item.dataset.depth = kind === "surface-fish" ? "surface"
-        : kind === "fish" ? "midwater"
-        : kind === "shark" || kind === "ray" ? "abyss" : "deepwater";
+        : kind === "fish" || kind === "shark" || kind === "ray" ? "abyss" : "deepwater";
       item.style.setProperty("--y", depth + "%");
       const direction = Math.random() < .5 ? "right" : "left";
       item.dataset.direction = direction;
@@ -143,10 +142,10 @@
       const leftToRight = Math.random() < .5;
       event.dataset.direction = leftToRight ? "right" : "left";
       event.style.left = leftToRight ? "-42vw" : "112vw";
-      const eventDepth = kind === "school" ? random(19, 39)
-        : kind === "whale" ? random(38, 57) : random(70, 88);
-      event.dataset.depth = kind === "school" ? "surface"
-        : kind === "whale" ? "midwater" : "abyss";
+      const eventDepth = kind === "school" ? random(31, 46)
+        : kind === "whale" ? random(48, 65) : random(78, 92);
+      event.dataset.depth = kind === "school" ? "midwater"
+        : kind === "whale" ? "deepwater" : "abyss";
       event.style.setProperty("--event-y", eventDepth + "%");
       event.style.setProperty("--event-travel", leftToRight ? "155vw" : "-155vw");
       event.style.setProperty("--event-mid", leftToRight ? "50vw" : "-50vw");
