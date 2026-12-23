@@ -15,7 +15,6 @@
     organizePageInformation();
     installGlobalUiSystem();
     installEntranceAnimations();
-    initMollyCompanion();
     initButtonSounds();
   }
   function organizePageInformation(){
@@ -115,26 +114,6 @@
       @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.molly-enter{opacity:1!important;transform:none!important}}
     `;
     document.head.append(style);
-  }
-  function initMollyCompanion(){
-    if(location.pathname!=="/")return;
-    const image=document.querySelector(".bot-art");if(!image)return;const fallbackSrc=image.currentSrc||image.src;
-    const stage=document.createElement("div");stage.className="molly-sprite-stage";
-    stage.innerHTML='<div class="molly-sprite idle" role="img" aria-label="Bixie, tu gatita favorita"></div><div class="molly-3d-bubble" aria-live="polite"></div>';
-    image.replaceWith(stage);
-    const idleProbe=new Image();idleProbe.onload=()=>{};idleProbe.onerror=()=>{spriteFallback();};idleProbe.src="/assets/molly/idle-breathing.webp";
-    function spriteFallback(){if(stage.querySelector(".molly-sprite-fallback"))return;const fallback=document.createElement("img");fallback.className="molly-sprite-fallback idle";fallback.src=fallbackSrc;fallback.alt="Bixie, tu gatita favorita";fallback.style.cssText="width:246px;height:384px;max-width:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 14px 20px #12081935);transform-origin:50% 90%";stage.querySelector(".molly-sprite").hidden=true;stage.append(fallback);style.textContent+=".molly-sprite-fallback{animation:molly-fallback-breathe 3.2s ease-in-out infinite}@keyframes molly-fallback-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.015)}}.molly-sprite-fallback.reaction{animation:molly-fallback-reaction .55s ease-in-out 2}@keyframes molly-fallback-reaction{0%,100%{transform:scale(1)}50%{transform:translateY(-12px) scale(1.06)}}";}
-    const style=document.createElement("style");
-    style.textContent=`.molly-sprite-stage{position:relative;width:min(340px,82vw);height:430px;z-index:2;display:grid;place-items:end center;overflow:visible;touch-action:pan-y}.molly-sprite{display:block;width:min(246px,72vw);height:auto;aspect-ratio:9/14;max-width:100%;max-height:none;flex:none;background-repeat:no-repeat;background-position:0 0;background-size:700% 100%;image-rendering:auto;filter:drop-shadow(0 14px 20px #12081935);transform-origin:50% 88%;will-change:transform}.molly-sprite.idle{background-image:url('/assets/molly/idle-breathing.webp');background-size:700% 100%;background-position:0 0;animation:molly-idle-frames 1.55s steps(7,end) infinite,molly-idle-breathe 3.6s ease-in-out infinite}.molly-sprite.reaction{background-image:url('/assets/molly/reactions.webp');background-size:700% 100%;animation:molly-sprite-frames .95s steps(7,end) 1,molly-idle-breathe 3.6s ease-in-out infinite}.molly-sprite.dancing{background-image:url('/assets/molly/idle-breathing.webp');background-size:700% 100%;animation:molly-idle-frames 1.15s steps(7,end) infinite,molly-dance-bob .72s ease-in-out infinite}.molly-sprite-fallback{object-fit:contain;object-position:center bottom}.molly-sprite-fallback.idle{animation:molly-fallback-breathe 3.6s ease-in-out infinite}.@keyframes molly-sprite-frames{from{background-position:0 0}to{background-position:100% 0}}@keyframes molly-idle-frames{from{background-position:0 0}to{background-position:100% 0}}@keyframes molly-idle-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.012)}}@keyframes molly-dance-bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1deg)}}.molly-3d-bubble{position:absolute;top:3%;right:0;max-width:205px;padding:11px 15px;border:1px solid #ffb6d9;border-radius:17px 17px 17px 5px;background:linear-gradient(135deg,#fff9fc,#ffe4f1);color:#8d456a;font:800 13px/1.4 system-ui;box-shadow:0 12px 30px #08031145;opacity:0;transform:translateY(7px);transition:.25s;pointer-events:none}.molly-3d-bubble.show{opacity:1;transform:translateY(0)}@media(max-width:700px){.molly-sprite-stage{height:360px;width:min(300px,90vw)}.molly-sprite{width:min(210px,68vw);height:auto;aspect-ratio:9/14;max-height:none}.molly-3d-bubble{font-size:12px;max-width:165px}}@media(prefers-reduced-motion:reduce){.molly-sprite,.molly-sprite-fallback{animation:none!important}.molly-3d-bubble{transition:none}}`;
-    document.head.append(style);
-    const sprite=stage.querySelector(".molly-sprite"),bubble=stage.querySelector(".molly-3d-bubble");
-    let timer,reactionTimer,channel=null;
-    try{channel=new BroadcastChannel("molly-music-state");}catch{}
-    const greet=message=>{bubble.textContent=message;bubble.classList.add("show");clearTimeout(timer);timer=setTimeout(()=>bubble.classList.remove("show"),3600);};
-    const react=()=>{sprite.className="molly-sprite reaction";const fallback=stage.querySelector(".molly-sprite-fallback");if(fallback)fallback.className="molly-sprite-fallback reaction";clearTimeout(reactionTimer);reactionTimer=setTimeout(()=>{sprite.className="molly-sprite idle";if(fallback)fallback.className="molly-sprite-fallback idle";},1050);};
-    setTimeout(()=>greet(["¡Miau! Soy Bixie, tu gatita favorita. ♡","¡Holaaa! Qué alegría verte por aquí.","¿Qué hacemos hoy? Estoy lista para ayudarte."][Math.floor(Math.random()*3)]),800);
-    stage.addEventListener("click",()=>{greet(["¡Miau! ¿Necesitas una patita? ♡","Aquí está tu gatita favorita.","¡Vamos a poner tu comunidad en orden! ✨"][Math.floor(Math.random()*3)]);react();});
-    if(channel)channel.addEventListener("message",e=>{if(e.data?.type==="playing"){sprite.className=e.data.playing?"molly-sprite dancing":"molly-sprite idle";const fallback=stage.querySelector(".molly-sprite-fallback");if(fallback)fallback.className=e.data.playing?"molly-sprite-fallback dancing":"molly-sprite-fallback idle";}if(e.data?.type==="track")greet("♫ "+(e.data.title||"¡Qué bonita canción!"));});
   }
   function initButtonSounds(){
     const AudioContext=window.AudioContext||window.webkitAudioContext;
