@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { inspectRoleNicknameTemplate, roleNicknameTemplateError } from "../roleNicknameTemplate.js";
+import { inspectRoleNicknameTemplate, roleNicknameTemplateError, resolveRoleNicknameBaseName } from "../roleNicknameTemplate.js";
 
 test("role nickname templates accept normal Unicode emoji and placeholders", () => {
   assert.deepEqual(inspectRoleNicknameTemplate("✨ {user} · VIP"), {
@@ -41,5 +41,95 @@ test("role nickname templates reject ordinary URLs because nickname text cannot 
   assert.deepEqual(inspectRoleNicknameTemplate("VIP https://example.com/emoji.png"), {
     valid: false,
     reason: "link"
+  });
+});
+
+test("the {user} base starts with the current global name when no server nickname exists", () => {
+  assert.deepEqual(resolveRoleNicknameBaseName({
+    currentNickname: null,
+    globalName: "PamperBoy",
+    username: "pamperboy_01"
+  }), {
+    baseNickname: null,
+    baseName: "PamperBoy",
+    baseNameType: "user",
+    manualChange: false
+  });
+});
+
+test("the {user} base refreshes after a member changes their global display name", () => {
+  assert.deepEqual(resolveRoleNicknameBaseName({
+    currentNickname: "✨ PamperBoy",
+    globalName: "Pamper Boy",
+    username: "pamperboy_01",
+    saved: {
+      baseNickname: null,
+      baseName: "PamperBoy",
+      baseNameType: "user",
+      lastAppliedNickname: "✨ PamperBoy"
+    }
+  }), {
+    baseNickname: null,
+    baseName: "Pamper Boy",
+    baseNameType: "user",
+    manualChange: false
+  });
+});
+
+test("the {user} base refreshes legacy records that did not store a name source", () => {
+  assert.deepEqual(resolveRoleNicknameBaseName({
+    currentNickname: "VIP OldName",
+    globalName: "NewName",
+    username: "newname",
+    saved: {
+      baseNickname: null,
+      baseName: "OldName",
+      lastAppliedNickname: "VIP OldName"
+    }
+  }), {
+    baseNickname: null,
+    baseName: "NewName",
+    baseNameType: "user",
+    manualChange: false
+  });
+});
+
+test("a custom server nickname remains the {user} source when the account name changes", () => {
+  assert.deepEqual(resolveRoleNicknameBaseName({
+    currentNickname: "VIP Pamper",
+    displayName: "VIP Pamper",
+    globalName: "New Account Name",
+    username: "new_account",
+    saved: {
+      baseNickname: "Pamper",
+      baseName: "Pamper",
+      baseNameType: "guild",
+      lastAppliedNickname: "VIP Pamper"
+    }
+  }), {
+    baseNickname: "Pamper",
+    baseName: "Pamper",
+    baseNameType: "guild",
+    manualChange: false
+  });
+});
+
+test("a member's manual server nickname change becomes the new {user} base", () => {
+  assert.deepEqual(resolveRoleNicknameBaseName({
+    currentNickname: "PamperNew",
+    displayName: "PamperNew",
+    globalName: "Account Name",
+    username: "account_name",
+    saved: {
+      baseNickname: null,
+      baseName: "PamperOld",
+      baseNameType: "user",
+      lastAppliedNickname: "✨ PamperOld"
+    }
+  }), {
+    baseNickname: "PamperNew",
+    baseName: "PamperNew",
+    baseNameType: "guild",
+    manualChange: true
   });
 });
