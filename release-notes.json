@@ -1227,5 +1227,9 @@
   "0.44.67": {
     "title": "Emojis privados creados en servidores de reserva",
     "description": "• Bixie descarga imágenes desde URLs HTTPS y crea emojis reales en sus servidores privados de reserva, eligiendo según los cupos y permisos disponibles. La URL se utiliza solo durante la creación; después conserva el ID del servidor y el ID del emoji.\\n• /emojis muestra la biblioteca por categorías; b;emoji-library template e import permiten crear lotes con líneas EMOJI|URL|nombre|categoría.\\n• Las galerías se agrupan por categoría y reutilizan las plantillas del creador de embeds de los usuarios. Los banners de ayuda y tienda usan las menciones de emoji ya creadas.\\n• Se mantiene Eventos y los eventos oceánicos; el fondo web sigue sin plantas y los peces se orientan según su movimiento. Bixie está creciendo mucho y esperamos llegar a más usuarios y comunidades."
+  },
+  "0.44.68": {
+    "title": "Biblioteca de 1.000 emojis personalizados",
+    "description": "• Bixie prepara una biblioteca de hasta 1.000 emojis personalizados únicos, con diseños estáticos y animados de estilos como Cute, Furry, animales, reacciones, seguridad, anime, videojuegos, memes, pixel art, aesthetic, corazones y blobs.\n• Los recursos se consultan mediante la API para desarrolladores de Emoji.gg, se filtran antes de crear y se deduplican mediante el hash del archivo. Se excluye contenido NSFW y nombres con términos no aptos.\n• Cada recurso se crea como un emoji real en uno de los servidores privados de reserva. Se conservan el origen, el ID de origen, el creador y la licencia.\n• Cada servidor usado recibe una galería paginada en un canal general o de emojis. /emojis conserva el catálogo global y los mensajes usan los IDs reales de Discord.\n• Se retiran únicamente los emojis Unicode antiguos sembrados por Bixie; no se borran otros emojis de los servidores."
   }
 }
