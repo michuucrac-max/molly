@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { isIP } from "node:net";
+import { lookup } from "node:dns/promises";
 import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, ChannelType, ActionRowBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle, ChannelSelectMenuBuilder } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { collectDashboardFields } from "./dashboardInput.js";
@@ -80,15 +81,30 @@ function cleanStickerName(value, fallback="sticker") {
  const cleaned=String(value||"").normalize("NFKC").replace(/[^\p{L}\p{N}_ -]/gu,"").replace(/\s+/g," ").trim().slice(0,30);
  return cleaned.length>=2?cleaned:fallback.slice(0,30).padEnd(2,"x");
 }
-function isSafeStickerUrl(raw) {
+function isPrivateStickerAddress(address) {
+ const normalized=String(address||"").toLowerCase().split("%")[0];
+ const family=isIP(normalized);
+ if(family===4){
+  const [a,b]=normalized.split(".").map(Number);
+  return a===0||a===10||a===127||a>=224||(a===169&&b===254)||(a===172&&b>=16&&b<=31)||(a===192&&b===168);
+ }
+ if(family===6){
+  return normalized==="::"||normalized==="::1"||normalized.startsWith("fc")||normalized.startsWith("fd")||
+   /^fe[89ab]/.test(normalized)||normalized.startsWith("ff")||normalized.startsWith("::ffff:");
+ }
+ return true;
+}
+async function isSafeStickerUrl(raw) {
  try {
   const url=new URL(String(raw||""));
-  return url.protocol==="https:"&&!url.username&&!url.password&&!isIP(url.hostname)&&
-   url.hostname!=="localhost"&&!url.hostname.endsWith(".localhost")&&!url.hostname.endsWith(".local");
+  if(url.protocol!=="https:"||url.username||url.password||!url.hostname||
+    url.hostname==="localhost"||url.hostname.endsWith(".localhost")||url.hostname.endsWith(".local")||isIP(url.hostname))return false;
+  const addresses=await lookup(url.hostname,{all:true,verbatim:true});
+  return addresses.length>0&&addresses.every(item=>!isPrivateStickerAddress(item.address));
  } catch { return false; }
 }
 async function fetchStickerFile(rawUrl) {
- if(!isSafeStickerUrl(rawUrl))throw new Error("Usa un enlace HTTPS público y directo a un PNG o APNG. No se admiten direcciones locales.");
+ if(!(await isSafeStickerUrl(rawUrl)))throw new Error("Usa un enlace HTTPS público y directo a un PNG o APNG. No se admiten direcciones locales.");
  const response=await fetch(rawUrl,{redirect:"error",signal:AbortSignal.timeout(10000),headers:{"user-agent":"Bixie-Sticker-Importer/1.0"}});
  if(!response.ok)throw new Error("No pude descargar el sticker desde ese enlace (HTTP "+response.status+").");
  const type=String(response.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
