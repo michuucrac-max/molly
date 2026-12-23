@@ -7822,8 +7822,12 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
         config.roleNicknameFormats[guildId] = updated;
         saveConfig();
         await flushCommunityStorage();
+        const sync=await synchronizeRoleNicknameMembers(interaction.guild,roleId);
+        const syncNotice=sync.permission
+          ?(" Miembros sincronizados: **"+sync.updated+"/"+sync.matched+"**"+(sync.skippedHierarchy?", bloqueados por jerarquía: **"+sync.skippedHierarchy+"**":"")+(sync.complete?"." : ". Solo se revisó la caché disponible; no se pudo consultar la lista completa de miembros."))
+          :" Bixie no tiene Gestionar apodos, así que no pudo aplicar el formato.";
         await interaction.followUp({
-          content: "Formato guardado para " + role.name + ". {user} conserva el apodo original guardado.",
+          content: "Formato guardado para " + role.name + ". {user} conserva el apodo original guardado."+syncNotice+" También se aplicará a futuras altas y cambios de roles. Los límites de jerarquía de Discord siguen vigentes.",
           ephemeral: true
         }).catch(() => {});
       }
