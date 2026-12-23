@@ -27,10 +27,10 @@ test("source URLs must be HTTPS and are used only to create private server emoji
  assert.throws(()=>normalizeEmojiSourceUrl("http://cdn.example.com/smile.png"),/HTTPS/i);
  assert.throws(()=>normalizeEmojiSourceUrl("https://user:pass@cdn.example.com/smile.png"),/HTTPS/i);
 });
-test("image format detection accepts PNG, JPEG, GIF, WebP and AVIF signatures",()=>{
+test("image format detection accepts PNG, JPEG, GIF and WebP signatures",()=>{
  assert.equal(detectEmojiFormat(png()),"png");assert.equal(detectEmojiFormat(Buffer.from([0xff,0xd8,0xff,0])),"jpg");
  assert.equal(detectEmojiFormat(gif()),"gif");assert.equal(detectEmojiFormat(Buffer.from("RIFF0000WEBPVP8 ")),"webp");
- assert.equal(detectEmojiFormat(Buffer.from([0,0,0,12,0x66,0x74,0x79,0x70,0x61,0x76,0x69,0x66])),"avif");
+ assert.equal(detectEmojiFormat(Buffer.from([0,0,0,12,0x66,0x74,0x79,0x70,0x61,0x76,0x69,0x66])),null);
  assert.equal(detectEmojiFormat(Buffer.from("not-image")),null);
 });
 test("only multi-frame GIF files create animated emojis",()=>{
