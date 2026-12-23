@@ -3582,11 +3582,14 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
     return [...categorySelect, open];
   }
   if (category === "tools") {
-    const actions = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("molly_dashboard_open_embed").setLabel("Creador de embeds").setStyle(ButtonStyle.Primary),
-      new ButtonBuilder().setCustomId("molly_dashboard_open_counters").setLabel("Contadores").setStyle(ButtonStyle.Secondary),
-      new ButtonBuilder().setCustomId("molly_dashboard_open_counting").setLabel("Juego de conteo").setStyle(ButtonStyle.Secondary)
-    );
+    const actions = new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
+      .setCustomId("molly_dashboard_tools_action")
+      .setPlaceholder("Abrir una herramienta")
+      .addOptions([
+        {label:"Creador de embeds",value:"embed",description:"Diseña y guarda mensajes con embeds y botones"},
+        {label:"Contadores",value:"counters",description:"Crea y administra canales que muestran estadísticas"},
+        {label:"Juego de conteo",value:"counting",description:"Configura el canal y el número inicial del juego"}
+      ]));
     return [...categorySelect, commandSelect, actions];
   }
   if (category === "community" || category === "xp" || category === "security" || category === "roles") {
@@ -3700,10 +3703,14 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
         new StringSelectMenuBuilder().setCustomId("molly_dash_nickname_font").setPlaceholder("Estilo Unicode para los apodos de este rol").setDisabled(!roleId)
           .addOptions(fontOptions.map(([label,value])=>({label,value,default:selectedFont===value})))
       );
-      const actionRow=new ActionRowBuilder().addComponents(
-        new ButtonBuilder().setCustomId("molly_dash_nickname_edit").setLabel("Editar formato").setStyle(ButtonStyle.Primary).setDisabled(!roleId),
-        new ButtonBuilder().setCustomId("molly_dash_nickname_remove").setLabel("Quitar formato").setStyle(ButtonStyle.Danger).setDisabled(!roleId||!rule)
-      );
+      const actionRow=new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
+        .setCustomId("molly_dash_nickname_action")
+        .setPlaceholder(rule?"Editar o quitar el formato guardado":"Editar formato del rol")
+        .setDisabled(!roleId)
+        .addOptions([
+          {label:"Editar formato",value:"edit",description:"Cambia el texto que acompaña al apodo"},
+          {label:"Quitar formato",value:"remove",description:"Elimina la regla de este rol",default:false}
+        ]));
       return [...categorySelect,targetRow,roleRow,fontRow,actionRow];
     }
 
