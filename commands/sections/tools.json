@@ -25,7 +25,8 @@
       "placeholders",
       "tools",
       "channel-template",
-      "role-template"
+      "role-template",
+      "sticker"
     ],
     "personalModules": []
   }
