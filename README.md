@@ -2,12 +2,14 @@
 
 Bixie está creciendo mucho y cada vez llega a más comunidades. Seguimos ampliando sus herramientas y esperamos llegar a más usuarios y servidores.
 
-**Novedades 0.44.67:** Bixie crea emojis reales en sus servidores privados de reserva a partir de URLs HTTPS. Guarda el servidor y el ID del emoji; en las siguientes ejecuciones utiliza el emoji de Discord ya creado, sin depender del enlace original. `/emojis` muestra la colección por categorías y las galerías se actualizan con las mismas plantillas del creador de embeds de los usuarios. Los banners de ayuda y tienda usan los emojis guardados. Se eliminan las plantas marinas, se corrige la orientación de los peces y se conservan los eventos oceánicos.
+**Novedades 0.44.67:** Bixie prepara una biblioteca de hasta 1.000 emojis personalizados distintos, con diseños estáticos y animados de estilos como Cute, Furry, animales, reacciones, seguridad, anime, videojuegos, memes, pixel art, aesthetic, corazones y blobs. Se filtran fuentes NSFW y se verifica el hash de cada archivo para evitar repetir imágenes. Los emojis se crean realmente en los servidores privados de reserva y se conserva la autoría del recurso. Cada servidor utilizado recibe una galería paginada en `#general` o `#emojis`; `/emojis` permite consultar el catálogo global.
+
 
 **Novedades 0.44.64:** al añadir Bixie a un servidor nuevo, se sincronizan sus comandos administrativos en ese servidor sin volver a modificar el catálogo global. El dashboard y los paneles reconocen correctamente el permiso Administrador de Discord además de Gestionar servidor y la propiedad del servidor. Bixie comprueba automáticamente su rol identificador en los servidores existentes al iniciar y al incorporarse a uno nuevo; lo crea sin permisos propios y se lo asigna cuando el bot tiene Gestionar roles y la jerarquía lo permite. Los enlaces de instalación solicitan Gestionar servidor y Gestionar roles para habilitar estas funciones.
 
 
-**Biblioteca privada de emojis:** las URLs HTTPS son fuentes temporales de imagen. Bixie descarga cada recurso y crea un emoji real de servidor en uno de sus diez servidores de reserva con cupo disponible; después guarda `vaultGuildId`, `emojiId` y su mención de Discord. Los usos posteriores emplean ese emoji ya creado. Consulta con `/emojis` o `b;emojis [categoría] [página]`. El propietario puede crear un emoji con `/emoji-library add` o preparar lotes con `b;emoji-library template` y `b;emoji-library import`, mediante líneas `EMOJI|URL|nombre|categoría`. Las galerías se publican con las plantillas del creador de embeds.
+**Biblioteca privada de emojis:** la importación consulta el API para bots de Emoji.gg, excluye la categoría NSFW, valida enlaces y archivos, deduplica imágenes y conserva los datos del autor y del origen. Bixie crea emojis reales de servidor y guarda `vaultGuildId`, `emojiId`, hash y fuente; los usos posteriores emplean los emojis ya creados. Consulta con `/emojis` o `b;emojis [categoría] [página]`. El propietario puede agregar manualmente con `/emoji-library add` y consultar cupos con `/emoji-library status`. Cada servidor usado mantiene una única galería paginada en `#general` o `#emojis`.
+
 
 **Versión actual: 0.44.67**
 
