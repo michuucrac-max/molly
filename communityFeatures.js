@@ -2960,7 +2960,7 @@ const DASHBOARD_OPTION_DESCRIPTIONS = {
   interaction_roles:"Vincula un mensaje y un emoji con un rol que se obtiene o retira al reaccionar.",
   bulk_roles:"Consulta cómo asignar o retirar roles manualmente respetando las jerarquías.",
   self_roles:"Configura autorroles y roles permanentes que Bixie restaura al volver un miembro.",
-  role_nickname:"Asocia un formato de apodo a un rol. Bixie lo sincroniza con quienes ya tienen ese rol y lo actualiza al recibir o perder roles. Incluye administradores siempre que su rol más alto esté por debajo del de Bixie. Puedes guardar reglas para roles superiores, pero Discord impide cambiar el apodo de miembros que estén al mismo nivel o por encima de Bixie.",
+  role_nickname:"Asocia un formato de apodo a un rol. Bixie sincroniza miembros actuales, nuevas altas y cambios de roles, siempre que Discord permita editar su apodo. El propietario no puede ser renombrado por el bot y los miembros con un rol igual o superior al de Bixie quedan bloqueados por jerarquía. Solo se muestran emojis Unicode: los emojis personalizados del servidor y los enlaces de imágenes no se representan en apodos.",
   market_channel:"Selecciona el canal donde se anuncian los artículos del mercado nocturno.",
   market_toggle:"Activa o pausa las publicaciones del mercado nocturno.",
   autoreact:"Configura reglas de autorreacción por canal y tipo de contenido.",
