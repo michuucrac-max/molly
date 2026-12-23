@@ -167,7 +167,7 @@ export function detectEmojiFormat(bytes) {
   if (data.length >= 3 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff) return "jpg";
   if (data.length >= 6 && ["GIF87a","GIF89a"].includes(data.subarray(0,6).toString("ascii"))) return "gif";
   if (data.length >= 12 && data.subarray(0,4).toString("ascii") === "RIFF" && data.subarray(8,12).toString("ascii") === "WEBP") return "webp";
-  if (data.length >= 12 && data.subarray(4,8).toString("ascii") === "ftyp" && ["avif","avis"].includes(data.subarray(8,12).toString("ascii"))) return "avif";
+
   return null;
 }
 function countGifFrames(bytes) {
@@ -204,21 +204,8 @@ function countGifFrames(bytes) {
   }
   return frames;
 }
-export function isAnimatedEmojiFile(format, bytes, url = "") {
-  if (format === "gif") return countGifFrames(bytes) > 1;
-  if (format === "png") return Buffer.from(bytes).includes(Buffer.from("acTL"));
-  if (format === "webp") {
-    if (/animated=true/i.test(String(url))) return true;
-    const data = Buffer.from(bytes);
-    let offset = 12;
-    while (offset + 8 <= data.length) {
-      const chunk = data.toString("ascii", offset, offset + 4);
-      const size = data.readUInt32LE(offset + 4);
-      if (chunk === "VP8X" && offset + 8 < data.length) return Boolean(data[offset + 8] & 0x02);
-      offset += 8 + size + (size % 2);
-    }
-  }
-  return false;
+export function isAnimatedEmojiFile(format, bytes) {
+  return format === "gif" && countGifFrames(Buffer.from(bytes || [])) > 1;
 }
 function isPrivateEmojiAddress(address) {
   const value = String(address || "").toLowerCase().replace(/^::ffff:/, "");
@@ -275,12 +262,13 @@ export async function fetchEmojiSource(rawUrl) {
   } finally { reader.releaseLock?.(); }
   const bytes = Buffer.concat(chunks, total);
   const format = detectEmojiFormat(bytes);
-  if (!format) throw new Error("La URL no contiene un PNG, JPEG, GIF, WebP o AVIF válido.");
-  return { bytes, format, animated: isAnimatedEmojiFile(format, bytes, url.href) };
+  if (!format) throw new Error("La URL no contiene un PNG, JPEG, GIF o WebP válido.");
+  if (format === "png" && bytes.includes(Buffer.from("acTL"))) throw new Error("Para un emoji animado, utiliza un GIF; los PNG se crean como emojis estáticos.");
+  return { bytes, format, animated: isAnimatedEmojiFile(format, bytes) };
 }
 function categoryLabel(category) { return CATEGORY_NAMES[category] || CATEGORY_NAMES.general; }
 function imageUrlForEmoji(id, animated) {
-  return "https://cdn.discordapp.com/emojis/" + id + ".webp" + (animated ? "?animated=true" : "");
+  return "https://cdn.discordapp.com/emojis/" + id + (animated ? ".gif" : ".png") + "?size=512";
 }
 function categorySlug(category) { return "bixie-" + String(category || "general").replace(/[^a-z0-9-]/g, "-"); }
 function requireOwner(userId) {
@@ -623,8 +611,9 @@ export async function seedDefaultEmojiLibrary(client) {
         skipGallery: true,
         migrate: Boolean(existing)
       });
-      if (existing?.storageType !== "guild") summary.migrated++;
-      else summary.created++;
+      if (!existing) summary.created++;
+      else if (existing.storageType === "guild") summary.created++;
+      else summary.migrated++;
       changedGroups.set(result.guild.id + ":" + category, { guild: result.guild, category });
     } catch (error) {
       summary.failed.push(name + ": " + (error?.message || "no se pudo crear"));
