@@ -7,6 +7,7 @@ import {
   getEmojiSlotLimits,
   getEmojiSlotCounts,
   getEmojiSlotAvailability,
+  planEmojiReplacementOrder,
   parseEmojiEditTemplate,
   MAX_EMOJI_BYTES
 } from "../serverToolsFeatures.js";
@@ -80,4 +81,35 @@ test("emoji edit templates accept an ID, final name and optional replacement CDN
   assert.throws(() => parseEmojiEditTemplate("EMOJI|123|a| -"), /ID de emoji/i);
   assert.throws(() => parseEmojiEditTemplate("EMOJI|1499063655558287540|nombre"), /Formato incorrecto/i);
   assert.throws(() => parseEmojiEditTemplate("EMOJI|1499063655558287540|nombre|-\nEMOJI|1499063655558287540|otro|-"), /No repitas/i);
+});
+
+
+test("emoji replacement frees a full slot before creating a same-type replacement", () => {
+  const oldEmoji = { id: "old", animated: false };
+  const newFile = { animated: false, bytes: Buffer.from("new") };
+  const plan = planEmojiReplacementOrder([{ emoji: oldEmoji, file: newFile }], { static: 0, animated: 0 });
+  assert.ok(plan);
+  assert.equal(plan.ordered[0].deleteFirst, true);
+  assert.deepEqual(plan.remaining, { static: 0, animated: 0 });
+});
+
+test("emoji replacement requires a free destination slot when switching animation type", () => {
+  const oldEmoji = { id: "old", animated: false };
+  const animatedFile = { animated: true, bytes: Buffer.from("gif") };
+  assert.equal(planEmojiReplacementOrder([{ emoji: oldEmoji, file: animatedFile }], { static: 0, animated: 0 }), null);
+  const plan = planEmojiReplacementOrder([{ emoji: oldEmoji, file: animatedFile }], { static: 0, animated: 1 });
+  assert.ok(plan);
+  assert.equal(plan.ordered[0].deleteFirst, false);
+  assert.deepEqual(plan.remaining, { static: 1, animated: 0 });
+});
+
+test("emoji replacement planner orders swaps so the first operation frees the next destination pool", () => {
+  const items = [
+    { id: "static-to-animated", emoji: { animated: false }, file: { animated: true } },
+    { id: "animated-to-static", emoji: { animated: true }, file: { animated: false } }
+  ];
+  const plan = planEmojiReplacementOrder(items, { static: 1, animated: 0 });
+  assert.ok(plan);
+  assert.deepEqual(plan.ordered.map(item => item.id), ["animated-to-static", "static-to-animated"]);
+  assert.deepEqual(plan.remaining, { static: 1, animated: 0 });
 });
