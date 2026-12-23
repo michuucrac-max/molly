@@ -346,21 +346,18 @@ export async function handleServerToolsDashboardInteraction(i){
 export async function handleServerToolsPrefix(message, commandName, args = []) {
  if(String(commandName||"").toLowerCase()==="emoji"){
   try{
-   return await runEmojiCommand({
-    guild:message.guild,channel:message.channel,user:message.author,
-    value:(()=>{
-     const input=Array.isArray(args)?args.join(" "):String(args||"");
-     const match=input.match(/\s+--name=(.+)$/i);
-     return match?input.slice(0,match.index).trim():input.trim();
-    })(),
-    name:(()=>{
-     const input=Array.isArray(args)?args.join(" "):String(args||"");
-     return input.match(/\s+--name=(.+)$/i)?.[1]?.trim()||"";
-    })(),
-    ephemeral:false,reply:payload=>message.reply(payload)
-   });
+   const input=Array.isArray(args)?args.join(" "):String(args||"");
+   const match=input.match(/\s+--name=(.+)$/i);
+   const value=match?input.slice(0,match.index).trim():input.trim();
+   const name=match?.[1]?.trim()||"";
+   if(!value){
+    const result=await publishEmojiTemplate(message.guild,message.channel,message.author);
+    await message.reply("Plantilla de emojis publicada. Quedan **"+result.availability.remaining.static+"** cupos estáticos y **"+result.availability.remaining.animated+"** animados. Responde directamente a la plantilla para crear varios emojis.").catch(()=>{});
+    return true;
+   }
+   return await runEmojiCommand({guild:message.guild,channel:message.channel,user:message.author,value,name,ephemeral:false,reply:payload=>message.reply(payload)});
   }catch(error){
-   await message.reply(String(error?.message||"No pude procesar ese emoji.")).catch(()=>{});
+   await message.reply(String(error?.message||"No pude abrir el creador de emojis.")).catch(()=>{});
    return true;
   }
  }
@@ -385,15 +382,18 @@ export async function handleServerToolsPrefix(message, commandName, args = []) {
 }
 export async function handleServerToolsSlash(i){
  if(i.isChatInputCommand()&&i.commandName==="emoji"){
+  const value=i.options.getString("value")||"",name=i.options.getString("name")||"";
   try{
-   return await runEmojiCommand({
-    guild:i.guild,channel:i.channel,user:i.user,
-    value:i.options.getString("value"),name:i.options.getString("name"),
-    ephemeral:true,reply:payload=>i.reply(payload)
-   });
+   if(!value){
+    await i.deferReply({ephemeral:true});
+    const result=await publishEmojiTemplate(i.guild,i.channel,i.user);
+    await i.editReply({content:"Plantilla de creación de emojis publicada en "+i.channel+".\nCupos restantes: **"+result.availability.remaining.static+"** estáticos y **"+result.availability.remaining.animated+"** animados. Responde directamente a la plantilla con una línea por emoji."});
+    return true;
+   }
+   return await runEmojiCommand({guild:i.guild,channel:i.channel,user:i.user,value,name,ephemeral:true,reply:payload=>i.reply(payload)});
   }catch(error){
    const message=String(error?.message||"No pude procesar ese emoji.");
-   if(i.deferred||i.replied)await i.followUp({content:message,ephemeral:true}).catch(()=>{});
+   if(i.deferred||i.replied)await i.editReply({content:message}).catch(()=>{});
    else await i.reply({content:message,ephemeral:true}).catch(()=>{});
    return true;
   }
