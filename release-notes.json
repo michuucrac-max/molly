@@ -1175,5 +1175,9 @@
   "0.44.53": {
     "title": "Editores por lotes sin caducidad",
     "description": "• Los gestores de emojis, canales y roles ya no caducan. Puedes enviar los cambios en tantos mensajes normales como necesites, sin responder al mensaje de plantilla; escribe `finalizar` para aplicar o `cancelar` para salir.\n• El creador de emojis admite hasta 250 elementos por lote mediante enlaces CDN o varias imágenes adjuntas, con los nombres emparejados en el mismo orden.\n• El editor de emojis admite lotes de hasta 250 cambios y muestra los emojis resultantes para que puedas comprobarlos visualmente.\n• Los catálogos extensos de canales y roles se dividen automáticamente en varias partes, sin fallar por el límite de un único mensaje."
+  },
+  "0.44.54": {
+    "title": "Actualizar el formato al cambiar el nombre del servidor",
+    "description": "• Al editar el apodo o nombre visible dentro de un servidor, Bixie toma el nuevo texto como base y vuelve a aplicar el formato de rol. Por ejemplo, `ellie el mas pro` pasa a `ellie el mas pro VIP`.\n• Se distingue un cambio del perfil del servidor de un cambio del nombre global de la cuenta.\n• Las respuestas tardías de Discord a cambios de apodo hechos por Bixie ya no se confunden con una edición manual, evitando perder o duplicar el formato.\n• La actualización de apodos ahora se ejecuta independientemente de los errores al refrescar contadores y otras herramientas del servidor."
   }
 }
