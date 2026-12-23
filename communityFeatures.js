@@ -14,7 +14,7 @@ import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { randomBytes, randomInt } from "node:crypto";
 import { createButtonWordChallenge, applyButtonWordChallengeStep } from "./verificationCaptcha.js";
 import { setGuildLevel, setCommunityXpConfig } from "./logic.js";
-import { getSavedEmbeds, getSavedEmbed, saveEmbedTemplate } from "./embedStorage.js";
+import { getSavedEmbeds, getSavedEmbed, saveEmbedTemplate, getDiscordEmbedTextLength } from "./embedStorage.js";
 import { serverToolSlashCommands } from "./serverToolsFeatures.js";
 import { moderationSlashCommands, purgeSlashCommands } from "./moderationFeatures.js";
 import { interactionSlashCommands } from "./interactionFeatures.js";
@@ -91,6 +91,8 @@ config.autoReactionSettings ||= {};
 config.verification ||= {};
 config.activityRoleRules ||= {};
 config.serverTagRoles ||= {};
+config.roleNicknameFormats ||= {};
+config.roleNicknameSelection ||= {};
 config.guildEvents ||= {};
 config.guildLanguages ||= {};
 config.security ||= {};
@@ -638,6 +640,13 @@ export async function updateWebHoneypotSettings(guildId, patch = {}) {
   if (!["ban","timeout","delete"].includes(next.action)) throw new Error("Selecciona una acción válida para Honeypot.");
   if (!["embed","message"].includes(next.noticeMode)) throw new Error("Selecciona un formato de aviso válido.");
   if (next.noticeMessage.length > 1900) throw new Error("El mensaje Honeypot no puede superar 1900 caracteres.");
+  const honeypotEmbedLimits = { embedTitle:256, embedDescription:4096, embedAuthor:256, embedFooter:2048 };
+  for (const [key, max] of Object.entries(honeypotEmbedLimits)) {
+    if (String(next[key] || "").length > max) throw new Error("El campo " + key + " supera el límite de " + max + " caracteres.");
+  }
+  if (getDiscordEmbedTextLength({ title:next.embedTitle, description:next.embedDescription, author:next.embedAuthor, footer:next.embedFooter }) > 6000) {
+    throw new Error("El embed Honeypot supera los 6000 caracteres combinados que permite Discord.");
+  }
   if (!Number.isInteger(next.banDeleteDays) || next.banDeleteDays < 0 || next.banDeleteDays > 7) throw new Error("Los días de historial deben estar entre 0 y 7.");
   if (!Number.isInteger(next.timeoutMinutes) || next.timeoutMinutes < 1 || next.timeoutMinutes > 40320) throw new Error("El timeout debe estar entre 1 y 40320 minutos.");
   if (next.embedColor && !/^#?[0-9a-fA-F]{6}$/.test(next.embedColor)) throw new Error("El color del embed debe ser hexadecimal de seis caracteres.");
@@ -733,7 +742,10 @@ export async function updateWebAllianceSettings(guildId, patch={}) {
   const next={...current,...patch};
   if(!["",""].includes(String(next.intakeChannelId||""))&&!/^\d{17,20}$/.test(String(next.intakeChannelId)))throw new Error("El canal de recepción no es válido.");
   if(next.publishChannelId&&!/^\d{17,20}$/.test(String(next.publishChannelId)))throw new Error("El canal de publicación no es válido.");
-  for(const key of ["messageTemplate","embedTitle","embedDescription","embedFooter"])if(String(next[key]||"").length>(key==="embedDescription"?4096:1800))throw new Error("Uno de los textos supera el límite permitido.");
+  if(String(next.messageTemplate||"").length>1900)throw new Error("El mensaje de alianza no puede superar 1900 caracteres.");
+  const allianceEmbedLimits={embedTitle:256,embedDescription:4096,embedFooter:2048};
+  for(const [key,max] of Object.entries(allianceEmbedLimits))if(String(next[key]||"").length>max)throw new Error("El campo "+key+" supera el límite de "+max+" caracteres.");
+  if(getDiscordEmbedTextLength({title:next.embedTitle,description:next.embedDescription,footer:next.embedFooter})>6000)throw new Error("El embed de alianza supera los 6000 caracteres combinados que permite Discord.");
   const color=String(next.embedColor||"E8A8D8").replace(/^#/,"");if(!/^[0-9a-f]{6}$/i.test(color))throw new Error("El color debe ser hexadecimal.");
   config.alliances[id]={...next,embedColor:color.toUpperCase(),records:current.records};
   
@@ -2750,7 +2762,7 @@ function dashboardEmbed(section = "general", guildId = null) {
     community: ["Comunidad", (() => { const e=guildSettings("guildEvents",guildId); return "**Bienvenida:** "+(e.welcomeChannelId?"<#"+e.welcomeChannelId+">":"sin configurar")+" · Modalidad: "+({public:"Pública",private:"Privada",both:"Ambas"}[e.welcomeMode||"public"])+"\n**Despedida:** "+(e.goodbyeChannelId?"<#"+e.goodbyeChannelId+">":"sin configurar")+"\n**Boost:** "+(e.boostChannelId?"<#"+e.boostChannelId+">":"sin configurar")+" · Rol para quien impulsa: "+(e.boostRoleId?"<@&"+e.boostRoleId+">":"sin configurar")+"\n**Registros:** "+(e.logChannelId?"<#"+e.logChannelId+">":"sin configurar")+"\n\n**Funciones de comunidad:** bienvenida pública o privada, despedida, anuncio y rol de boost, registros, alianzas, invitaciones, formularios y sorteos.\n**Comandos directos:** /apply · /invites · /alliances · /giveaway start · /giveaway end · /community test"; })()],
     xp: ["XP y rangos", (() => { const r=config.rankup?.[guildId], x=config.xpSettings?.[guildId], t=config.thoughts?.[guildId]; const active=x?.multiplierExpiresAt>Date.now(); const enabled=r?.enabled===true; return "**Sistema de niveles:** **"+(enabled?"Activado":"Desactivado")+"** · "+(enabled?"XP en curso":"No se acumula XP")+"\nPuedes activarlo o pausarlo con el control de esta sección; los niveles y recompensas guardados se conservan.\n**Canal rankup:** "+(r?.channelId?"<#"+r.channelId+">":"sin configurar")+"\n**Multiplicador:** x"+(active?(x.multiplier||1):1)+(active?" (temporal)":"")+"\n**Canal de consejos:** "+(t?.channelId?"<#"+t.channelId+">":"sin configurar"); })()],
     security: ["Seguridad y moderación", (() => { const v=config.verification?.[guildId]||{}, trap=config.security?.[guildId]||{}, autoModLog=trap.autoModLogChannelId; return "Administra CAPTCHA y los roles que forman parte de la verificación, además de Honeypot y protección automática. Los autoroles generales se administran por separado en Roles.\n\n**Centro de seguridad y moderación**\nAbre esta herramienta para gestionar medidas de protección, anti-raid, acciones de moderación y expedientes.\n\n**AutoMod nativo de Discord**\nRegistro de acciones: "+(autoModLog?"<#"+autoModLog+">":"sin configurar")+"\nMolly también puede registrar las reglas nativas configuradas en Ajustes del servidor → AutoMod.\n\n**Verificación CAPTCHA**\nEstado: **"+(v.enabled?"Activada":"Desactivada")+"** · Canal: "+(v.channelId?"<#"+v.channelId+">":"Sin configurar")+"\nMétodo: **"+({code:"Código privado",math:"Operación matemática",buttons:"Desafío con botones",web_wait:"Verificación web por espera",web_sequence:"Verificación web por secuencia",web_turnstile:"Cloudflare Turnstile"}[v.challengeStyle]||"Código privado")+"** · Vigencia: **"+(v.expiresSeconds||300)+" s** · Intentos: **"+(v.maxAttempts||5)+"**\nRol verificado: "+(v.roleId?"<@&"+v.roleId+">":"sin configurar")+" · Temporal: "+(v.temporaryRoleId?"<@&"+v.temporaryRoleId+">":"sin configurar")+" · Final: "+(v.finalRoleId?"<@&"+v.finalRoleId+">":"sin configurar")+" · Retirar al verificar: "+(v.removeOnVerifyRoleId?"<@&"+v.removeOnVerifyRoleId+">":"ninguno"); })()],
-    roles: ["Roles", (() => { const tag=config.serverTagRoles?.[guildId], activity=config.activityRoleRules?.[guildId]||[], reactions=config.interactionRoles?.[guildId]||[]; return "Administra las asignaciones de roles del servidor desde una sola sección.\n\n**Autoroles:** selecciona hasta cinco roles que Bixie asigna automáticamente cuando una persona entra.\n**Roles permanentes:** Bixie guarda y restaura los roles configurados cuando el miembro regresa.\n**Rol por etiqueta:** "+(tag?"<@&"+tag+">":"sin configurar")+"\n**Reglas de actividad:** "+activity.length+" · **Roles por reacción:** "+reactions.length+"\n\nTambién puedes asignar o retirar roles manualmente respetando permisos y jerarquías. CAPTCHA mantiene sus propios roles dentro de Seguridad."; })()],
+    roles: ["Roles", (() => { const tag=config.serverTagRoles?.[guildId], activity=config.activityRoleRules?.[guildId]||[], reactions=config.interactionRoles?.[guildId]||[], nicknameRules=config.roleNicknameFormats?.[guildId]||[]; return "Administra las asignaciones de roles del servidor desde una sola sección.\n\n**Autoroles:** selecciona hasta cinco roles que Bixie asigna automáticamente cuando una persona entra.\n**Roles permanentes:** Bixie guarda y restaura los roles configurados cuando el miembro regresa.\n**Rol por etiqueta:** "+(tag?"<@&"+tag+">":"sin configurar")+"\n**Reglas de actividad:** "+activity.length+" · **Roles por reacción:** "+reactions.length+"\n**Formatos de apodo:** "+nicknameRules.length+" roles configurados\n\nTambién puedes asignar o retirar roles manualmente respetando permisos y jerarquías. CAPTCHA mantiene sus propios roles dentro de Seguridad."; })()],
     tickets: ["Tickets", "Configura el canal del panel, la categoría donde se crearán los tickets, el canal de registros, los roles de soporte, el formato de los canales, los embeds guardados, el diseño visual de los embeds del panel y del ticket, y los tipos de solicitud."],
     tools: ["Herramientas", "Accedé al creador de embeds, contadores, juego de conteo, autorreacciones y utilidades disponibles para este servidor."],
     economy: ["Economía", "Configura el mercado nocturno, su canal de anuncios y si puede aparecer."],
@@ -2825,6 +2837,7 @@ const DASHBOARD_OPTION_DESCRIPTIONS = {
   interaction_roles:"Vincula un mensaje y un emoji con un rol que se obtiene o retira al reaccionar.",
   bulk_roles:"Consulta cómo asignar o retirar roles manualmente respetando las jerarquías.",
   self_roles:"Configura autorroles y roles permanentes que Bixie restaura al volver un miembro.",
+  role_nickname:"Asocia un formato de apodo a un rol. Usa {user} para conservar el apodo actual y colocar palabras o emojis antes o después, por ejemplo ✨ {user} · VIP o VIP · {user}. Al obtener ese rol, Bixie aplicará el formato al apodo del miembro (máximo 32 caracteres).",
   market_channel:"Selecciona el canal donde se anuncian los artículos del mercado nocturno.",
   market_toggle:"Activa o pausa las publicaciones del mercado nocturno.",
   autoreact:"Configura reglas de autorreacción por canal y tipo de contenido.",
@@ -2869,6 +2882,14 @@ function dashboardOptionEmbed(section,guildId,target) {
   const embed=dashboardEmbed(section,guildId);
   const description=dashboardOptionHelp(target);
   if(description) embed.addFields({name:"Qué hace esta opción",value:description.slice(0,1024),inline:false});
+  if(section==="roles"&&target==="role_nickname"){
+    const roleId=String(config.roleNicknameSelection?.[guildId]||"");
+    const rule=(config.roleNicknameFormats?.[guildId]||[]).find(item=>String(item.roleId)===roleId);
+    embed.addFields(
+      {name:"Rol seleccionado",value:roleId?"<@&"+roleId+">":"Todavía no has seleccionado un rol.",inline:true},
+      {name:"Formato actual",value:rule?String(rule.template).slice(0,100):"Sin formato guardado.",inline:true}
+    );
+  }
   return embed;
 }
 
@@ -3085,6 +3106,20 @@ async function editDashboardEventEmbedField(interaction, prefix, fieldKey) {
   }
   const settings = guildSettings("guildEvents", guildId);
   const storageKey = prefix + "Embed" + fieldKey[0].toUpperCase() + fieldKey.slice(1);
+  const currentText = {
+    title: settings[prefix + "EmbedTitle"] || "",
+    description: settings[prefix + "EmbedDescription"] || "",
+    author: settings[prefix + "EmbedAuthor"] || "",
+    footer: settings[prefix + "EmbedFooter"] || ""
+  };
+  if (["title","description","author","footer"].includes(fieldKey)) {
+    currentText[fieldKey] = normalized;
+    if (getDiscordEmbedTextLength(currentText) > 6000) {
+      await interaction.followUp({ content: "Discord permite hasta 6000 caracteres combinados en el texto de un embed. Reduce otro campo; no se guardó este cambio.", ephemeral: true }).catch(() => {});
+      await interaction.editReply({ embeds: eventEditorEmbed(guildId, prefix), components: eventEditorRows(guildId, prefix) }).catch(() => {});
+      return true;
+    }
+  }
   settings[storageKey] = fieldKey === "color" ? normalized.replace(/^#/, "").toUpperCase() : normalized;
   saveConfig();
   await flushCommunityStorage();
@@ -3430,7 +3465,7 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       : category === "xp"
         ? [{label:"Canal de niveles",value:"rankup"},{label:"Canal de consejos",value:"thoughts"},{label:"Multiplicador de XP",value:"multiplier"}]
         : category === "roles"
-           ? [{label:"Autorroles y roles permanentes",value:"self_roles",description:"Configura varios roles que se asignan automáticamente al entrar y roles que se restauran al regresar"},{label:"Rol por etiqueta del servidor",value:"tagrole_role",description:"Asigna un rol a quienes tengan activa la etiqueta de este servidor"},{label:"Desactivar rol por etiqueta",value:"tagrole_disable",description:"Deja de asignar roles por etiqueta"},{label:"Roles por actividad",value:"activity_roles",description:"Premia a los miembros según su actividad"},{label:"Roles por reacción",value:"interaction_roles",description:"Permite obtener roles al reaccionar a un mensaje"},{label:"Asignar o quitar roles",value:"bulk_roles",description:"Gestiona roles de un miembro o de los miembros que Bixie puede administrar"}]
+           ? [{label:"Autorroles y roles permanentes",value:"self_roles",description:"Configura varios roles que se asignan automáticamente al entrar y roles que se restauran al regresar"},{label:"Rol por etiqueta del servidor",value:"tagrole_role",description:"Asigna un rol a quienes tengan activa la etiqueta de este servidor"},{label:"Desactivar rol por etiqueta",value:"tagrole_disable",description:"Deja de asignar roles por etiqueta"},{label:"Roles por actividad",value:"activity_roles",description:"Premia a los miembros según su actividad"},{label:"Roles por reacción",value:"interaction_roles",description:"Permite obtener roles al reaccionar a un mensaje"},{label:"Asignar o quitar roles",value:"bulk_roles",description:"Gestiona roles de un miembro o de los miembros que Bixie puede administrar"},{label:"Formato de apodo por rol",value:"role_nickname",description:"Agrega palabras o emojis al apodo cuando una persona obtiene un rol"}]
           : [{label:"CAPTCHA y verificación",value:"captcha_dashboard",description:"Método, canal y roles de verificación"},{label:"Honeypot",value:"honeypot_dashboard",description:"Canal trampa y acciones automáticas"},{label:"AutoMod y registros",value:"automod_dashboard",description:"Registros de protección automática"},{label:"Acciones administrativas y seguridad",value:"security_center",description:"Acciones manuales, AutoMod, anti-raid y expedientes"}];
     const targetRow = new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder().setCustomId("molly_dash_channel_target").setPlaceholder("Qué quieres configurar").addOptions(targets)
@@ -3516,6 +3551,18 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
     if(category==="roles"&&target==="self_roles"){
       const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_open_role_management").setLabel("Configurar autorroles y roles permanentes").setStyle(ButtonStyle.Primary));
       return [...categorySelect,targetRow,row];
+    }
+    if(category==="roles"&&target==="role_nickname"){
+      const roleId=String(config.roleNicknameSelection?.[guildId]||"");
+      const rule=(config.roleNicknameFormats?.[guildId]||[]).find(item=>String(item.roleId)===roleId);
+      const roleRow=new ActionRowBuilder().addComponents(
+        new RoleSelectMenuBuilder().setCustomId("molly_dash_nickname_role").setPlaceholder("Selecciona el rol cuyo apodo quieres configurar").setMinValues(0).setMaxValues(1)
+      );
+      const actionRow=new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("molly_dash_nickname_edit").setLabel("Editar formato").setStyle(ButtonStyle.Primary).setDisabled(!roleId),
+        new ButtonBuilder().setCustomId("molly_dash_nickname_remove").setLabel("Quitar formato").setStyle(ButtonStyle.Danger).setDisabled(!roleId||!rule)
+      );
+      return [...categorySelect,targetRow,roleRow,actionRow];
     }
 
     if (category === "security" && target === "welcome") {
