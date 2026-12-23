@@ -4238,14 +4238,23 @@ function buildManualCommunityEmbed(settings, prefix, guild, channel, member, rol
   const rawColor = String(settings[prefix + "EmbedColor"] || "E8A8D8").replace(/^#/, "");
   const color = /^[0-9a-f]{6}$/i.test(rawColor) ? parseInt(rawColor, 16) : 0xE8A8D8;
   const fill = value => fillEventText(value, guild, channel, member, roleId, extra);
-  const embed = new EmbedBuilder().setColor(color);
-  if (author || authorIcon) {
-    const authorName = author ? fill(author).slice(0, 256) : (member?.user?.globalName || member?.user?.username || member?.username || "Usuario");
-    embed.setAuthor({ name: authorName, ...(authorIcon ? { iconURL: fillEventThumbnail(authorIcon, guild, channel, member, roleId, extra).slice(0, 500) } : {}) });
+  const renderedAuthor = author || authorIcon
+    ? (author ? fill(author).slice(0, 256) : (member?.user?.globalName || member?.user?.username || member?.username || "Usuario"))
+    : "";
+  const renderedTitle = title ? fill(title).slice(0, 256) : "";
+  const renderedDescription = description ? fill(description).slice(0, 4096) : "";
+  const renderedFooter = footer ? fill(footer).slice(0, 2048) : "";
+  if (getDiscordEmbedTextLength({ title:renderedTitle, description:renderedDescription, author:renderedAuthor, footer:renderedFooter }) > 6000) {
+    console.warn("[BIXIE][EMBED] Se omitió un embed de evento porque los placeholders superaron el límite combinado de Discord.");
+    return null;
   }
-  if (title) embed.setTitle(fill(title).slice(0, 256));
-  if (description) embed.setDescription(fill(description).slice(0, 4096));
-  if (footer) embed.setFooter({ text: fill(footer).slice(0, 2048) });
+  const embed = new EmbedBuilder().setColor(color);
+  if (renderedAuthor || authorIcon) {
+    embed.setAuthor({ name: renderedAuthor || "Usuario", ...(authorIcon ? { iconURL: fillEventThumbnail(authorIcon, guild, channel, member, roleId, extra).slice(0, 500) } : {}) });
+  }
+  if (renderedTitle) embed.setTitle(renderedTitle);
+  if (renderedDescription) embed.setDescription(renderedDescription);
+  if (renderedFooter) embed.setFooter({ text: renderedFooter });
   if (thumbnail) embed.setThumbnail(fillEventThumbnail(thumbnail, guild, channel, member, roleId, extra));
   if (image) embed.setImage(fill(image));
   return embed;
@@ -5002,9 +5011,14 @@ async function handleAllianceSubmission(message) {
   const content=applyCommunityPlaceholders(settings.messageTemplate||"🤝 Nueva alianza: **{alliance}**\n{allianceDescription}\n{allianceLink}\nRepresentante: {allianceOwner}",message.guild,channel,extra);
   const title=applyCommunityPlaceholders(settings.embedTitle||"",message.guild,channel,extra).slice(0,256);
   const allianceEmbedDescription=applyCommunityPlaceholders(settings.embedDescription||"",message.guild,channel,extra).slice(0,4096);
+  const footer=applyCommunityPlaceholders(settings.embedFooter||"",message.guild,channel,extra).slice(0,2048);
+  if(getDiscordEmbedTextLength({title,description:allianceEmbedDescription,footer})>6000){
+    await message.reply("No pude publicar el embed de alianza: los placeholders superan el límite combinado de texto que permite Discord. Reduce alguno de los campos.").catch(()=>{});
+    return true;
+  }
   const embed=new EmbedBuilder().setColor(parseInt(String(settings.embedColor||"E8A8D8").replace(/^#/,""),16)||0xE8A8D8);
   if(title)embed.setTitle(title);if(allianceEmbedDescription)embed.setDescription(allianceEmbedDescription);
-  const footer=applyCommunityPlaceholders(settings.embedFooter||"",message.guild,channel,extra).slice(0,2048);if(footer)embed.setFooter({text:footer});
+  if(footer)embed.setFooter({text:footer});
   if(icon)embed.setThumbnail(icon);
   const payload={allowedMentions:{users:[record.ownerId],roles:record.roleId?[record.roleId]:[]}};
   if(content)payload.content=content;if(title||allianceEmbedDescription)payload.embeds=[embed];
