@@ -93,6 +93,7 @@ import { handleModerationSlash, handleModerationComponent, openModerationPanel, 
 import { handleInteractionFeatureButton, handleInteractionLibraryMessage, handleInteractionCatalogText, handleInteractionPrefix, handleInteractionFeatures, interactionSlashCommands, initializeInteractionLibrary, backfillInteractionLibrary } from "./interactionFeatures.js";
 import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationBanChange, handleAutoModerationMemberRemove, handleAutoModerationMemberUpdate } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsPrefix, handleServerToolsMessage, hasActiveServerToolsTemplateSession, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, initializeServerToolsStorage, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
+import { handleEmojiLibrarySlash, handleEmojiLibraryPrefix, initializeEmojiLibraryStorage } from "./emojiLibrary.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
 import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove, initializeMultiServerStorage } from "./multiServerFeatures.js";
 import { handleBotProfileSlash, handleBotProfileInteraction } from "./botProfileFeatures.js";
@@ -107,7 +108,7 @@ import { configureDiscordJsonStorage, getDiscordJsonStorageStatus, readDiscordSt
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "bixie-web-ocean-fish-roots-direction-fix-0.44.62-2026-12-23";
+const BUILD_MARKER = "bixie-shared-emoji-sticker-library-0.44.63-2026-12-23";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set([...interactionSlashCommands, ...ttsSlashCommands].map(command => String(command.name).toLowerCase()).concat("afk-embed"));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const BIXIE_IMAGE_CHANNEL_ID = String(process.env.BIXIE_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
@@ -551,6 +552,7 @@ client.once(
             ["economía", initializeEconomyStorage],
             ["configuración multi-servidor", initializeMultiServerStorage],
             ["herramientas del servidor", initializeServerToolsStorage],
+            ["biblioteca de emojis y stickers", initializeEmojiLibraryStorage],
             ["tickets", initializeTicketStorage],
             ["Social", refreshSocialStorage],
             ["formularios e invitaciones", initializeEngagementStorage],
@@ -857,6 +859,7 @@ client.on(
             if (await handleTtsPrefix(message, commandName, args)) return;
             if (await handleAvatarPrefix(message, commandName, args)) return;
             if (await handleMultiServerPrefix(message, commandName, args)) return;
+            if (await handleEmojiLibraryPrefix(message, commandName, args)) return;
             if (await handleServerToolsPrefix(message, commandName, args)) return;
             if (await handleInteractionPrefix(message, commandName, args)) return;
         } catch (error) {
@@ -1159,6 +1162,7 @@ client.on(
                 ["engagement", handleEngagementInteraction],
                 ["moderation", handleModerationSlash],
                 ["server-tools", handleServerToolsSlash],
+                ["emoji-library", handleEmojiLibrarySlash],
                 ["tickets", handleTicketsInteraction],
                 ["prefix", handlePrefixSlash],
                 ["social", handleSocialInteraction],
