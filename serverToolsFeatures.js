@@ -75,7 +75,7 @@ const roleTemplateCommand = new SlashCommandBuilder()
 
 const emojiCommand = new SlashCommandBuilder()
  .setName("emoji")
- .setDescription("Crea emojis desde enlaces de Discord, publica emojis existentes o abre una plantilla para crear varios.")
+ .setDescription("Crea emojis desde enlaces, comparte los existentes o prepara una plantilla para varios.")
  .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuildExpressions)
  .addStringOption(o=>o.setName("value").setDescription("Nombre de un emoji existente o enlace CDN/proxy de Discord.").setMaxLength(1000).setRequired(false))
  .addStringOption(o=>o.setName("name").setDescription("Nombre que tendrá el emoji nuevo (2–32 caracteres).").setMaxLength(32).setRequired(false));
