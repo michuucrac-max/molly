@@ -16,7 +16,7 @@ import {
 
 import fs from "fs";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
-import { resolveBixieEmojiText, getBixieSystemEmoji, getBixieSystemEmojiUrl } from "./emojiLibrary.js";
+import { resolveBixieEmojiText, getBixieSystemEmoji } from "./emojiLibrary.js";
 
 import {
     saveEmbedTemplate, getSavedEmbeds, getSavedEmbed, removeSavedEmbed, flushEmbedStorage,
@@ -136,7 +136,6 @@ function buildHelpEmbed(page = 0) {
   title:getBixieSystemEmoji("help", "ℹ️")+" Bixie · "+current.title,
   description:getBixieSystemEmoji("general", "✨")+" "+resolveBixieEmojiText("Una guía de Bixie para descubrir las herramientas, configuraciones y atajos disponibles.\\n\\n"+current.description),
   color:"E8A8D8",
-  thumbnail:getBixieSystemEmojiUrl("help"),
   footer:"Bixie · Guía de comandos • Página "+(index+1)+" de "+HELP_PAGES.length
  }, resolveBixieEmojiText);
 }
@@ -1579,7 +1578,7 @@ export async function handleCommand(
 
     if (normalized === "invite" || normalized === "invitar") {
         const applicationId = message.client.user.id;
-        const installUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId + "&permissions=268435488&scope=bot%20applications.commands";
+        const installUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId + "&permissions=8796361722928&scope=bot%20applications.commands";
         const userInstallUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId + "&integration_type=1&scope=applications.commands";
         await message.reply(
             "**Instalar Bixie**\n" +
@@ -1816,7 +1815,7 @@ export async function handleSlashCommand(interaction) {
     }
     if (command === "invite") {
         const applicationId = interaction.client.user.id;
-        const installUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId + "&permissions=268435488&scope=bot%20applications.commands";
+        const installUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId + "&permissions=8796361722928&scope=bot%20applications.commands";
         const userInstallUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId + "&integration_type=1&scope=applications.commands";
         await interaction.reply({
             content: `**Instalar Bixie**

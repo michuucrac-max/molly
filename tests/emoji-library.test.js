@@ -1,50 +1,67 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  normalizeEmojiLibraryName,
-  normalizeEmojiLibraryImageUrl,
-  twemojiImageUrl,
-  replaceBixieEmojiTokens,
-  EMOJI_LIBRARY_CATEGORIES,
-  EMOJI_LIBRARY_DEFAULT_ITEMS,
-  BIXIE_SYSTEM_EMOJI_FALLBACKS
+  normalizeEmojiLibraryName, normalizeEmojiLibraryVaultIds, normalizeEmojiSourceUrl,
+  detectEmojiFormat, isAnimatedEmojiFile, buildGuildEmojiTag, replaceBixieEmojiTokens,
+  getEmojiLibraryEmojiLimits, EMOJI_LIBRARY_DEFAULT_VAULT_IDS, EMOJI_LIBRARY_CATEGORIES,
+  EMOJI_LIBRARY_BOOTSTRAP_ITEMS, BIXIE_SYSTEM_EMOJI_FALLBACKS, EMOJI_LIBRARY_TARGET_VAULTS
 } from "../emojiLibrary.js";
 
-test("emoji names are normalized for URL-backed resources", () => {
-  assert.equal(normalizeEmojiLibraryName("  Café Dance! "), "cafe_dance");
-  assert.equal(normalizeEmojiLibraryName("Soft__Smile"), "soft_smile");
-  assert.throws(() => normalizeEmojiLibraryName("x"), /2 y 32 caracteres/i);
-  assert.throws(() => normalizeEmojiLibraryName("a".repeat(33)), /2 y 32 caracteres/i);
-});
+function png(){const b=Buffer.alloc(24);Buffer.from([137,80,78,71,13,10,26,10]).copy(b);b.writeUInt32BE(72,16);b.writeUInt32BE(72,20);return b;}
+function gif(n=1){const parts=[Buffer.from("GIF89a"),Buffer.from([72,0,72,0,0,0,0])];for(let i=0;i<n;i++)parts.push(Buffer.from([0x2c,0,0,0,0,1,0,1,0,0,0x02,0x01,0,0]));parts.push(Buffer.from([0x3b]));return Buffer.concat(parts);}
 
-test("external image URLs must be public HTTPS direct image links", () => {
-  const url = "https://cdn.example.com/emojis/sparkle.png?size=72";
-  assert.equal(normalizeEmojiLibraryImageUrl(url), url);
-  assert.throws(() => normalizeEmojiLibraryImageUrl("http://cdn.example.com/sparkle.png"), /HTTPS/i);
-  assert.throws(() => normalizeEmojiLibraryImageUrl("https://cdn.example.com/page"), /enlace directo/i);
-  assert.throws(() => normalizeEmojiLibraryImageUrl("https://localhost/sparkle.png"), /HTTPS/i);
-  assert.throws(() => normalizeEmojiLibraryImageUrl("https://user:pass@cdn.example.com/sparkle.png"), /HTTPS/i);
+test("emoji names normalize to Discord's 2–32 character name format",()=>{
+ assert.equal(normalizeEmojiLibraryName(" Café Dance! "),"cafe_dance");
+ assert.equal(normalizeEmojiLibraryName("Soft__Smile"),"soft_smile");
+ assert.throws(()=>normalizeEmojiLibraryName("x"),/2 y 32 caracteres/i);
+ assert.throws(()=>normalizeEmojiLibraryName("a".repeat(33)),/2 y 32 caracteres/i);
 });
-
-test("Twemoji image URLs are generated from Unicode codepoints", () => {
-  assert.equal(twemojiImageUrl("2764"), "https://cdn.jsdelivr.net/gh/jdecked/twemoji@latest/assets/72x72/2764.png");
-  assert.equal(twemojiImageUrl("1f604"), "https://cdn.jsdelivr.net/gh/jdecked/twemoji@latest/assets/72x72/1f604.png");
-  assert.throws(() => twemojiImageUrl("../secret"), /Código Unicode/i);
+test("the ten-server vault list deduplicates IDs and never exceeds ten",()=>{
+ const extra="1590000000000000001";
+ const ids=normalizeEmojiLibraryVaultIds([extra,extra,"invalid","123",...EMOJI_LIBRARY_DEFAULT_VAULT_IDS]);
+ assert.equal(ids.length,EMOJI_LIBRARY_TARGET_VAULTS);assert.equal(new Set(ids).size,ids.length);
+ assert.ok(EMOJI_LIBRARY_DEFAULT_VAULT_IDS.every(id=>ids.includes(id)));assert.ok(ids.includes(extra));
 });
-
-test("shared emoji tokens become Unicode symbols while unknown tokens remain intact", () => {
-  const items = { wave: { unicode: "👋" } };
-  assert.equal(replaceBixieEmojiTokens("Hola {emoji:WAVE} · {emoji:missing}", items), "Hola 👋 · {emoji:missing}");
-  assert.equal(replaceBixieEmojiTokens(null, items), "");
+test("source URLs must be HTTPS and are used only to create private server emojis",()=>{
+ assert.equal(normalizeEmojiSourceUrl("https://cdn.example.com/smile.png").href,"https://cdn.example.com/smile.png");
+ assert.throws(()=>normalizeEmojiSourceUrl("http://cdn.example.com/smile.png"),/HTTPS/i);
+ assert.throws(()=>normalizeEmojiSourceUrl("https://user:pass@cdn.example.com/smile.png"),/HTTPS/i);
 });
-
-test("the default external library covers every requested category", () => {
-  for (const category of ["cute", "dances", "verification", "security", "honeypot", "events", "general"]) {
-    assert.ok(EMOJI_LIBRARY_CATEGORIES.some(item => item.value === category));
-  }
-  assert.ok(EMOJI_LIBRARY_DEFAULT_ITEMS.length >= 20);
-  assert.ok(EMOJI_LIBRARY_DEFAULT_ITEMS.every(item => item.url.startsWith("https://cdn.jsdelivr.net/") && item.unicode));
-  assert.equal(BIXIE_SYSTEM_EMOJI_FALLBACKS.events, "🎉");
-  assert.equal(BIXIE_SYSTEM_EMOJI_FALLBACKS.shop, "🛍️");
-  assert.equal(BIXIE_SYSTEM_EMOJI_FALLBACKS.help, "ℹ️");
+test("image format detection accepts PNG, JPEG, GIF, WebP and AVIF signatures",()=>{
+ assert.equal(detectEmojiFormat(png()),"png");assert.equal(detectEmojiFormat(Buffer.from([0xff,0xd8,0xff,0])),"jpg");
+ assert.equal(detectEmojiFormat(gif()),"gif");assert.equal(detectEmojiFormat(Buffer.from("RIFF0000WEBPVP8 ")),"webp");
+ assert.equal(detectEmojiFormat(Buffer.from([0,0,0,12,0x66,0x74,0x79,0x70,0x61,0x76,0x69,0x66])),"avif");
+ assert.equal(detectEmojiFormat(Buffer.from("not-image")),null);
+});
+test("animation detection distinguishes static and animated GIFs",()=>{
+ assert.equal(isAnimatedEmojiFile("gif",gif(1)),false);assert.equal(isAnimatedEmojiFile("gif",gif(2)),true);
+});
+test("guild emoji mentions use the stored guild emoji ID",()=>{
+ const id="1590000000000000001";
+ assert.equal(buildGuildEmojiTag("happy_face",id),"<:happy_face:1590000000000000001>");
+ assert.equal(buildGuildEmojiTag("happy_face",id,true),"<a:happy_face:1590000000000000001>");
+ assert.equal(buildGuildEmojiTag("happy_face","123"),"");
+});
+test("shared emoji tokens resolve to previously created guild emojis",()=>{
+ const items={wave:{emojiTag:"<:wave:1590000000000000001>"}};
+ assert.equal(replaceBixieEmojiTokens("Hola {emoji:WAVE} · {emoji:missing}",items),"Hola <:wave:1590000000000000001> · {emoji:missing}");
+ assert.equal(replaceBixieEmojiTokens(null,items),"");
+});
+test("emoji capacity is checked separately for static and animated resources",()=>{
+ assert.deepEqual([0,1,2,3].map(getEmojiLibraryEmojiLimits),[
+  {static:50,animated:50},{static:100,animated:100},{static:150,animated:150},{static:250,animated:250}
+ ]);
+});
+test("bootstrap seed contains a categorized set of private Bixie emojis",()=>{
+ for(const category of ["cute","dances","verification","security","honeypot","events","general"])assert.ok(EMOJI_LIBRARY_CATEGORIES.some(item=>item.value===category));
+ assert.ok(EMOJI_LIBRARY_BOOTSTRAP_ITEMS.length>=20);
+ assert.ok(EMOJI_LIBRARY_BOOTSTRAP_ITEMS.every(([name,unicode,category,codepoint])=>name&&unicode&&EMOJI_LIBRARY_CATEGORIES.some(item=>item.value===category)&&/^[0-9a-f]+(?:-[0-9a-f]+)*$/.test(codepoint)));
+ assert.equal(BIXIE_SYSTEM_EMOJI_FALLBACKS.events,"🎉");assert.equal(BIXIE_SYSTEM_EMOJI_FALLBACKS.shop,"🛍️");assert.equal(BIXIE_SYSTEM_EMOJI_FALLBACKS.help,"ℹ️");
+});
+test("emoji gallery code creates guild emojis and uses the user's saved embed-template engine",async()=>{
+ const fs=await import("node:fs"),source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
+ assert.match(source,/guild\.emojis\.create/);assert.match(source,/vaultGuildId:\s*guild\.id/);
+ assert.match(source,/saveEmbedTemplate\(guild\.id,\s*templateName,\s*initialDraft\)/);
+ assert.match(source,/buildEmbedFromTemplate\(draft,\s*resolveBixieEmojiText\)/);
+ assert.doesNotMatch(source,/client\.application\.emojis\.create/);assert.doesNotMatch(source,/guild\.stickers\.create/);
 });

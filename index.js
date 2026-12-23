@@ -93,7 +93,7 @@ import { handleModerationSlash, handleModerationComponent, openModerationPanel, 
 import { handleInteractionFeatureButton, handleInteractionLibraryMessage, handleInteractionCatalogText, handleInteractionPrefix, handleInteractionFeatures, interactionSlashCommands, initializeInteractionLibrary, backfillInteractionLibrary } from "./interactionFeatures.js";
 import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationBanChange, handleAutoModerationMemberRemove, handleAutoModerationMemberUpdate } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsPrefix, handleServerToolsMessage, hasActiveServerToolsTemplateSession, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, initializeServerToolsStorage, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
-import { handleEmojiLibrarySlash, handleEmojiLibraryPrefix, initializeEmojiLibraryStorage } from "./emojiLibrary.js";
+import { handleEmojiLibrarySlash, handleEmojiLibraryPrefix, initializeEmojiLibraryStorage, seedDefaultEmojiLibrary } from "./emojiLibrary.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
 import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove, initializeMultiServerStorage } from "./multiServerFeatures.js";
 import { handleBotProfileSlash, handleBotProfileInteraction } from "./botProfileFeatures.js";
@@ -380,7 +380,7 @@ app.get("/api/public-status", async (req, res) => {
         memberCountIsEstimate: true,
         uptimeSeconds: Math.floor(process.uptime()),
         avatarUrl: ready ? client.user.displayAvatarURL({ extension: client.user.avatar?.startsWith("a_") ? "gif" : "png", size: 256 }) : null,
-        inviteUrl: ready ? `https://discord.com/oauth2/authorize?client_id=${client.user.id}&permissions=268435488&scope=bot%20applications.commands` : null,
+        inviteUrl: ready ? `https://discord.com/oauth2/authorize?client_id=${client.user.id}&permissions=8796361722928&scope=bot%20applications.commands` : null,
         userInstallUrl: ready ? `https://discord.com/oauth2/authorize?client_id=${client.user.id}&integration_type=1&scope=applications.commands` : null,
         commandCount: commands.length,
         featuredCommand
@@ -625,7 +625,8 @@ client.once(
             ["economía", initializeEconomyStorage],
             ["configuración multi-servidor", initializeMultiServerStorage],
             ["herramientas del servidor", initializeServerToolsStorage],
-            ["biblioteca de emojis y stickers", initializeEmojiLibraryStorage],
+            ["biblioteca de emojis", initializeEmojiLibraryStorage],
+            ["emojis iniciales", () => seedDefaultEmojiLibrary(client)],
             ["tickets", initializeTicketStorage],
             ["Social", refreshSocialStorage],
             ["formularios e invitaciones", initializeEngagementStorage],

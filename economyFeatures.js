@@ -9,7 +9,7 @@ import { getRaceModifiers, awardRaceEssence } from "./raceFeatures.js";
 import { collectDashboardFields } from "./dashboardInput.js";
 import { getGuildPrefix } from "./prefixConfig.js";
 import { buildEmbedFromTemplate } from "./embedStorage.js";
-import { resolveBixieEmojiText, getBixieSystemEmoji, getBixieSystemEmojiUrl } from "./emojiLibrary.js";
+import { resolveBixieEmojiText, getBixieSystemEmoji } from "./emojiLibrary.js";
 
 const STATE_PATH=path.resolve("./economy-state.json");
 const ITEMS_PATH=path.resolve("./economy-items.json");
@@ -500,7 +500,7 @@ function shopEmbedFor(category="all"){
  const lines=listed.map(([id,item])=>item.emoji+" **"+item.name+"** — **"+fmt(item.price)+" Bolts** · "+item.rarity+"\nID: `"+itemDisplayId(id)+"` · "+String(item.description||"").slice(0,180));
  let description=lines.join("\n\n")||"No hay artículos disponibles en esta categoría.";
  if(listed.length>25)description+="\n\nSelecciona una categoría para ver artículos adicionales en el menú.";
- return {embed:embed(getBixieSystemEmoji("shop", "🛍️")+" Tienda de Bixie · "+ITEM_CATEGORY_LABELS[selected],description.slice(0,3900),{thumbnail:getBixieSystemEmojiUrl("shop")}),listed,category:selected};
+ return {embed:embed(getBixieSystemEmoji("shop", "🛍️")+" Tienda de Bixie · "+ITEM_CATEGORY_LABELS[selected],description.slice(0,3900)),listed,category:selected};
 }
 function economyCloseRow(userId){
  return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ:"+userId+":close:x").setLabel("Salir").setStyle(ButtonStyle.Secondary));
