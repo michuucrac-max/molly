@@ -4935,10 +4935,24 @@ export function canBotManageNicknameTarget(botMember, targetMember) {
   try { return botHighest.comparePositionTo(targetHighest) > 0; }
   catch { return false; }
 }
+const pendingRoleNicknameWrites = new Map();
+function beginPendingRoleNicknameWrite(key) {
+  pendingRoleNicknameWrites.set(key, (pendingRoleNicknameWrites.get(key) || 0) + 1);
+}
+function endPendingRoleNicknameWrite(key) {
+  const pending = pendingRoleNicknameWrites.get(key) || 0;
+  if (pending <= 1) pendingRoleNicknameWrites.delete(key);
+  else pendingRoleNicknameWrites.set(key, pending - 1);
+}
 async function applyRoleNicknameFormat(oldMember, newMember, { force = false, persist = true, userOverride = null } = {}) {
   if (!newMember?.guild || newMember.user?.bot || !newMember.roles?.cache) return { updated: false };
   const oldRoles = oldMember?.roles?.cache || null;
-  const changedRoles = force || !oldRoles ||
+  const nicknameChanged = Boolean(oldMember) && String(oldMember.nickname ?? "") !== String(newMember.nickname ?? "");
+  const nicknameWriteKey = String(newMember.guild.id) + ":" + String(newMember.id);
+  if (nicknameChanged && pendingRoleNicknameWrites.has(nicknameWriteKey)) {
+    return { updated: false, ignoredBotNicknameWrite: true };
+  }
+  const changedRoles = force || !oldRoles || nicknameChanged ||
     [...newMember.roles.cache.keys()].some(roleId => !oldRoles.has(roleId)) ||
     [...oldRoles.keys()].some(roleId => !newMember.roles.cache.has(roleId));
   if (!changedRoles) return { updated: false };
@@ -4991,11 +5005,14 @@ async function applyRoleNicknameFormat(oldMember, newMember, { force = false, pe
   if (!nickname) return { updated: false };
   const changed = nickname !== newMember.nickname;
   if (changed) {
+    beginPendingRoleNicknameWrite(nicknameWriteKey);
     try {
       await newMember.setNickname(nickname, "Formato automático del rol " + selected.role.name);
     } catch (error) {
       console.warn("[BIXIE][ROLE-NICKNAME] No se pudo aplicar el formato de " + selected.role.name + " a " + newMember.id + " en " + guildId + ":", error.message);
       return { updated: false, error: true };
+    } finally {
+      endPendingRoleNicknameWrite(nicknameWriteKey);
     }
   }
   sources[newMember.id] = {
