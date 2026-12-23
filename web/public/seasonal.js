@@ -48,21 +48,20 @@
     const addCreature = (kind, index) => {
       const item = document.createElement("span");
       item.className = "molly-underwater-creature molly-underwater-" + kind;
-      const depth = kind === "surface-fish" ? random(7, 16)
-        : kind === "fish" ? random(18, 35)
-        : kind === "glow-fish" ? random(74, 91)
-        : kind === "shark" ? random(76, 90)
-        : kind === "jellyfish" ? random(53, 70)
-        : kind === "ray" ? random(78, 93)
-        : random(42, 61);
+      const depth = kind === "surface-fish" ? random(5, 12)
+        : kind === "fish" ? random(12, 30)
+        : kind === "glow-fish" ? random(76, 92)
+        : kind === "shark" ? random(72, 86)
+        : kind === "jellyfish" ? random(42, 62)
+        : kind === "ray" ? random(72, 90)
+        : random(38, 58);
       item.dataset.depth = kind === "surface-fish" ? "surface"
-        : kind === "glow-fish" || kind === "shark" || kind === "ray" ? "abyss"
-        : kind === "fish" ? "midwater" : "deepwater";
+        : kind === "fish" ? "upper-water"
+        : kind === "glow-fish" || kind === "shark" || kind === "ray" ? "abyss" : "deepwater";
       item.style.setProperty("--y", depth + "%");
       const direction = Math.random() < .5 ? "right" : "left";
       item.dataset.direction = direction;
       if (kind === "fish" || kind === "surface-fish" || kind === "glow-fish") item.classList.add("molly-underwater-fish");
-      item.style.setProperty("--creature-face", direction === "right" ? "1" : "-1");
       item.style.left = direction === "right" ? "-20vw" : "120vw";
       item.style.setProperty("--travel-x", direction === "right" ? "145vw" : "-145vw");
       item.style.setProperty("--mid-x", (direction === "right" ? 1 : -1) * random(48, 88) + "vw");
@@ -110,72 +109,81 @@
       const item = document.createElement("span");
       item.className = "molly-marine-flora molly-marine-flora-" + kind;
       item.setAttribute("aria-hidden", "true");
-      item.style.setProperty("--flora-y", random(kind === "kelp" ? 74 : 78, 98) + "%");
-      item.style.setProperty("--flora-x", random(1, 97) + "%");
-      item.style.setProperty("--flora-scale", String(random(.68, 1.18)));
-      item.style.setProperty("--flora-duration", random(5.5, 10.5) + "s");
-      item.style.setProperty("--flora-delay", (-random(0, 8)) + "s");
+      const groundY = kind === "kelp" ? random(82, 97)
+        : kind === "seagrass" ? random(86, 98)
+        : random(90, 99);
+      item.style.setProperty("--flora-ground-y", groundY + "%");
+      item.style.setProperty("--flora-x", random(4, 96) + "%");
+      item.style.setProperty("--flora-scale", String(random(.72, 1.12)));
+      item.style.setProperty("--flora-duration", random(7, 11) + "s");
+      item.style.setProperty("--flora-delay", (-random(0, 7)) + "s");
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       const viewBoxes = {
         kelp: "0 0 120 190",
         seagrass: "0 0 110 170",
         coral: "0 0 130 125",
         anemone: "0 0 110 110",
-        reef: "0 0 130 70"
+        reef: "0 0 150 92"
       };
       svg.setAttribute("viewBox", viewBoxes[kind]);
       svg.setAttribute("focusable", "false");
       svg.setAttribute("aria-hidden", "true");
-      const drawings = {
+
+      const filledShapes = {
         kelp: [
-          "M58 188 C35 157 72 133 53 104 C37 79 55 51 42 15",
-          "M60 154 C83 137 91 112 77 88 C68 69 83 46 99 27",
-          "M54 132 C31 123 21 101 24 78",
-          "M55 108 C75 96 74 77 62 58",
-          "M45 80 C28 66 29 47 34 34"
+          "M55 188 C47 159 58 137 51 112 C43 86 46 57 35 30 C31 18 34 8 41 3 C49 17 47 31 48 43 C61 67 60 91 63 111 C72 88 79 72 75 51 C72 35 80 24 88 16 C95 29 89 44 85 57 C83 82 74 105 66 127 C63 151 69 170 64 188 Z",
+          "M49 91 C29 83 20 67 19 51 C36 57 46 68 52 81 Z",
+          "M65 139 C84 125 97 109 100 91 C81 99 69 112 63 129 Z"
         ],
         seagrass: [
-          "M54 169 C18 132 20 83 10 26",
-          "M56 169 C79 131 68 80 91 16",
-          "M52 169 C34 138 44 98 39 57",
-          "M58 169 C97 140 98 105 105 63",
-          "M54 169 C48 135 58 103 68 78"
-        ],
-        coral: [
-          "M64 119 C60 89 36 78 36 48",
-          "M64 119 C67 86 95 75 95 39",
-          "M63 96 C43 85 44 64 49 48",
-          "M68 84 C83 70 78 48 75 23",
-          "M37 49 L23 34 M37 49 L48 32",
-          "M94 40 L81 25 M94 40 L108 26"
-        ],
-        anemone: [
-          "M55 104 C25 86 22 66 20 34",
-          "M55 104 C36 81 40 57 35 18",
-          "M55 104 C49 77 54 51 54 10",
-          "M55 104 C65 80 65 55 75 19",
-          "M55 104 C83 87 88 63 93 35",
-          "M55 104 C28 92 15 80 8 61",
-          "M55 104 C82 93 97 82 104 63"
+          "M52 169 C29 143 16 98 8 35 C26 52 35 94 48 139 Z",
+          "M54 169 C73 132 80 80 101 19 C107 52 87 124 61 169 Z",
+          "M52 169 C39 138 42 101 35 67 C52 91 57 132 58 169 Z",
+          "M57 169 C79 143 93 117 107 77 C106 115 84 151 64 169 Z",
+          "M54 169 C49 137 58 104 67 82 C72 117 65 151 59 169 Z"
         ],
         reef: [
-          "M8 68 C18 41 33 45 43 30 C57 12 75 33 82 26 C99 12 117 32 124 68 Z"
+          "M4 88 C8 68 21 57 39 56 C43 37 61 27 80 37 C89 20 110 24 117 43 C136 44 147 60 146 88 Z",
+          "M22 54 C18 44 25 35 36 37 C44 40 44 51 38 58 Z",
+          "M106 47 C102 33 115 23 126 31 C135 37 132 48 124 54 Z"
         ]
       };
-      for (const d of drawings[kind] || []) {
+      const strokedBranches = {
+        coral: [
+          "M65 121 C60 96 37 82 37 51",
+          "M65 121 C69 92 96 79 96 39",
+          "M64 96 C43 86 44 65 49 47",
+          "M69 84 C84 70 78 47 75 22",
+          "M37 51 L22 34 M37 51 L49 32",
+          "M96 40 L81 24 M96 40 L111 25"
+        ],
+        anemone: [
+          "M55 105 C25 86 22 66 20 34",
+          "M55 105 C36 81 40 57 35 18",
+          "M55 105 C49 77 54 51 54 10",
+          "M55 105 C65 80 65 55 75 19",
+          "M55 105 C83 87 88 63 93 35",
+          "M55 105 C28 92 15 80 8 61",
+          "M55 105 C82 93 97 82 104 63"
+        ]
+      };
+      const appendPath = (d, filled) => {
         const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
         path.setAttribute("d", d);
-        if (kind === "reef") {
+        if (filled) {
           path.setAttribute("fill", "currentColor");
+          path.setAttribute("stroke", "none");
         } else {
           path.setAttribute("fill", "none");
           path.setAttribute("stroke", "currentColor");
-          path.setAttribute("stroke-width", kind === "coral" ? "7" : "5");
+          path.setAttribute("stroke-width", kind === "coral" ? "9" : "6");
           path.setAttribute("stroke-linecap", "round");
           path.setAttribute("stroke-linejoin", "round");
         }
         svg.append(path);
-      }
+      };
+      for (const d of filledShapes[kind] || []) appendPath(d, true);
+      for (const d of strokedBranches[kind] || []) appendPath(d, false);
       item.append(svg);
       host.append(item);
     };
