@@ -213,7 +213,7 @@ assert.ok(serverTools.includes("function isPrivateStickerAddress") && serverTool
 assert.ok(serverTools.includes('if(i.isChatInputCommand()&&i.commandName==="sticker")') && serverTools.includes("STICKER_HELP_EMBED"), "The slash sticker command must show publishing instructions when no value is provided.");
 assert.ok(embedStorage.includes("getDiscordEmbedTextLength") && embedStorage.includes("> 6000") && logic.includes("description: 4096") && logic.includes("footer: 2048"), "Embed editors must support Discord expanded field limits and enforce the combined 6000-character budget.");
 const roleTemplateCommandStart = serverTools.indexOf("const roleTemplateCommand = new SlashCommandBuilder()");
-const roleTemplateCommandEnd = serverTools.indexOf("export const serverToolSlashCommands", roleTemplateCommandStart);
+const roleTemplateCommandEnd = serverTools.indexOf("const stickerCommand = new SlashCommandBuilder()", roleTemplateCommandStart);
 const roleTemplateCommandSource = serverTools.slice(roleTemplateCommandStart, roleTemplateCommandEnd);
 assert.ok(roleTemplateCommandStart >= 0 && roleTemplateCommandEnd > roleTemplateCommandStart && roleTemplateCommandSource.includes('.setName("role-template")') && roleTemplateCommandSource.includes("setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)"), "The role-name template command must be directly executable with Manage Roles permission.");
 assert.ok(!roleTemplateCommandSource.includes("addStringOption") && !roleTemplateCommandSource.includes("addRoleOption"), "The role-name template command must not request a category ID, role ID, or other options.");
