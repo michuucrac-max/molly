@@ -41,7 +41,7 @@ const EMOJI_GG_CATEGORY_MAP = Object.freeze({
 });
 const EMOJI_GG_BLOCKED_CONTENT = /(?:nsfw|18\+|porn|porno|hentai|nude|nudes|sex(?:ual)?|fetish|erotic|gore|guro|blood(?:y)?|mutilat|weapon|firearm|gun|knife|suicide|self.?harm)/i;
 const EMOJI_GG_SECURITY_NAMES = /(?:admin|moderator|mod_|staff|shield|secure|security|lock|key|verify|verified|checkmark|warning|alert|privacy|safe|report|ban|unban|support|ticket|captcha|guard|protect)/i;
-const EMOJI_GG_FURRY_NAMES = /(?:furry|fursona|protogen|kemono|anthro|yeen|paw|fluffy|foxo|vixen|husky|fursuit)/i;
+const EMOJI_GG_FURRY_NAMES = /(?:furry|fursona|protogen|kemono|anthro|yeen|fox|wolf|paw|fluffy|vixen|husky|fursuit|catboy|catgirl)/i;
 const EMOJI_GG_CUTE_NAMES = /(?:cute|kawaii|kitty|kitten|cat|bunny|bun_|rabbit|mochi|chiikawa|plush|chibi|angel|baby|love|kiss|blush|snuggle|hug)/i;
 const LEGACY_UNICODE_EMOJI_NAMES = Object.freeze([
   "happy", "tears", "wink", "heart", "laugh", "wave", "dance", "dancer",
