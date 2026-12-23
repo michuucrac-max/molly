@@ -841,6 +841,22 @@ body::before,body::after{
   overflow:hidden!important;
   contain:layout paint!important;
 }
+/* La bioluminiscencia queda reservada a la franja abisal. */
+.molly-underwater-fish[data-depth="abyss"]{
+  color:rgba(99,239,224,.96)!important;
+  opacity:.88!important;
+  filter:drop-shadow(0 0 7px rgba(76,245,226,.92)) drop-shadow(0 0 20px rgba(40,204,213,.60))!important;
+}
+.molly-underwater-fish:nth-of-type(3n)[data-depth="abyss"]{
+  color:rgba(183,162,255,.94)!important;
+  filter:drop-shadow(0 0 7px rgba(183,162,255,.88)) drop-shadow(0 0 20px rgba(121,105,230,.55))!important;
+}
+.molly-underwater-surface-fish{
+  color:rgba(158,190,202,.20)!important;
+  opacity:.28!important;
+  filter:none!important;
+}
+.molly-underwater-surface-fish svg{filter:none!important}
 body>header,body>main,body>footer,main,.wrap,.site-shell{
   position:relative!important;
   z-index:1!important;
