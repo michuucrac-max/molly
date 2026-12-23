@@ -351,10 +351,11 @@ function defaultVerificationMessage(settings = {}, key) {
 
 export function formatVerificationMessage(settings = {}, key, values = {}) {
   const template = String(settings?.[key] || defaultVerificationMessage(settings, key));
-  return template.replace(/\{([a-z][a-z0-9_]*)\}/gi, (match, name) => {
+  const rendered = template.replace(/\{([a-z][a-z0-9_]*)\}/gi, (match, name) => {
     const value = values[String(name).toLowerCase()];
     return value === undefined || value === null ? match : String(value);
-  }).slice(0, 1900);
+  });
+  return resolveBixieEmojiText(rendered).slice(0, 1900);
 }
 
 const BUMP_REMINDER_IMAGE_URL = "https://cdn.discordapp.com/attachments/1567006532531658794/1585013738543513841/Gato_chibi_anuncia_un_Bixie_bump.png?ex=6b2c1e93&is=6b2acd13&hm=b336d708054a9fcf436fc738ce461892164e8735f0d6ba367414c5b00ede7704";
@@ -364,8 +365,8 @@ function buildVerificationPanelEmbed(settings = {}, panel = null) {
   const style = ["code","math","buttons","web_wait","web_sequence","web_turnstile"].includes(settings.challengeStyle)
     ? settings.challengeStyle
     : "code";
-  const title = String(panel?.title ?? settings.verificationPanelTitle ?? "🔐 Verificación de Bixie").slice(0, 256);
-  const description = String(panel?.description ?? settings.verificationPanelDescription ?? DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS[style]).slice(0, 4096);
+  const title = resolveBixieEmojiText(String(panel?.title ?? settings.verificationPanelTitle ?? "🔐 Verificación de Bixie")).slice(0, 256);
+  const description = resolveBixieEmojiText(String(panel?.description ?? settings.verificationPanelDescription ?? DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS[style])).slice(0, 4096);
   const color = String(panel?.color ?? settings.verificationPanelColor ?? "E8A8D8").replace(/^#/, "");
   const numericColor = /^[0-9a-f]{6}$/i.test(color) ? Number.parseInt(color, 16) : 0xE8A8D8;
   const embed = new EmbedBuilder().setColor(numericColor).setTitle(title).setDescription(description || DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS[style]);
@@ -4339,19 +4340,19 @@ async function publishHoneypotNotice(guild, settings) {
   const mode = settings.trapNoticeMode === "message" ? "message" : "embed";
   let payload;
   if (mode === "message") {
-    payload = { content: String(settings.trapNoticeMessage || warning).slice(0, 1900), embeds: [] };
+    payload = { content: resolveBixieEmojiText(String(settings.trapNoticeMessage || warning)).slice(0, 1900), embeds: [] };
   } else {
     const rawColor = String(settings.trapEmbedColor || "E7A1A1").replace(/^#/, "");
     const color = /^[0-9a-f]{6}$/i.test(rawColor) ? Number.parseInt(rawColor, 16) : 0xE7A1A1;
     const embed = new EmbedBuilder().setColor(color)
-      .setTitle(String(settings.trapEmbedTitle || "⚠️ Canal protegido por Honeypot").slice(0, 256))
-      .setDescription(String(settings.trapEmbedDescription || warning).slice(0, 4096))
+      .setTitle(resolveBixieEmojiText(String(settings.trapEmbedTitle || "⚠️ Canal protegido por Honeypot")).slice(0, 256))
+      .setDescription(resolveBixieEmojiText(String(settings.trapEmbedDescription || warning)).slice(0, 4096))
       .addFields(
         { name: "Canal trampa", value: "<#" + settings.trapChannelId + ">", inline: true },
         { name: "Usuarios baneados", value: String(Number(getGuildState(guild.id).honeypotBans) || 0), inline: true }
       )
-      .setFooter({ text: String(settings.trapEmbedFooter || "Bixie • Seguridad del servidor").slice(0, 2048) });
-    if (settings.trapEmbedAuthor) embed.setAuthor({ name: String(settings.trapEmbedAuthor).slice(0, 256), ...(settings.trapEmbedAuthorIcon ? { iconURL: settings.trapEmbedAuthorIcon } : {}) });
+      .setFooter({ text: resolveBixieEmojiText(String(settings.trapEmbedFooter || "Bixie • Seguridad del servidor")).slice(0, 2048) });
+    if (settings.trapEmbedAuthor) embed.setAuthor({ name: resolveBixieEmojiText(String(settings.trapEmbedAuthor)).slice(0, 256), ...(settings.trapEmbedAuthorIcon ? { iconURL: settings.trapEmbedAuthorIcon } : {}) });
     if (settings.trapEmbedThumbnail) embed.setThumbnail(settings.trapEmbedThumbnail);
     embed.setImage(settings.trapEmbedImage || DEFAULT_HONEYPOT_BANNER_URL);
     payload = { content: null, embeds: [embed] };
