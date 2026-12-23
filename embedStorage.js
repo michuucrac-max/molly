@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
+import { EmbedBuilder } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 
 const FILE = path.resolve("./saved-embeds.json");
@@ -125,6 +126,40 @@ export function getDiscordEmbedTextLength(draft = {}) {
   ].reduce((total, value) => total + String(value || "").length, 0);
 }
 
+export function buildEmbedFromTemplate(draft = {}, resolveText = value => String(value ?? "")) {
+  const text = value => String(resolveText(String(value ?? "")) ?? "");
+  const rawColor = String(draft.color || "E8A8D8").replace(/^#/, "");
+  const color = /^[0-9a-f]{6}$/i.test(rawColor) ? Number.parseInt(rawColor, 16) : 0xE8A8D8;
+  const embed = new EmbedBuilder().setColor(color);
+  if (draft.author) embed.setAuthor({
+    name: text(draft.author).slice(0, 256),
+    ...(draft.authorIcon ? { iconURL: draft.authorIcon } : {}),
+    ...(draft.authorUrl ? { url: draft.authorUrl } : {})
+  });
+  if (draft.title) embed.setTitle(text(draft.title).slice(0, 256));
+  if (draft.description) embed.setDescription(text(draft.description).slice(0, 4096));
+  if (Array.isArray(draft.fields) && draft.fields.length) {
+    embed.addFields(draft.fields.slice(0, 25).map(field => ({
+      name: text(field.name || "Campo").slice(0, 256),
+      value: text(field.value || " ").slice(0, 1024),
+      ...(field.inline === true ? { inline: true } : {})
+    })));
+  }
+  if (draft.thumbnail) embed.setThumbnail(draft.thumbnail);
+  if (draft.image) embed.setImage(draft.image);
+  if (draft.footer) embed.setFooter({
+    text: text(draft.footer).slice(0, 2048),
+    ...(draft.footerIcon ? { iconURL: draft.footerIcon } : {})
+  });
+  if (draft.timestamp && Number.isFinite(Date.parse(draft.timestamp))) embed.setTimestamp(new Date(draft.timestamp));
+  if (draft.url) embed.setURL(String(draft.url).slice(0, 1000));
+  const hasEmbedContent = Boolean(
+    draft.title || draft.description || draft.author || draft.authorIcon || draft.authorUrl ||
+    draft.image || draft.thumbnail || draft.footer || draft.footerIcon || draft.fields?.length || draft.timestamp
+  );
+  if (!hasEmbedContent) embed.setDescription("Selecciona un campo en el menú para comenzar.");
+  return embed;
+}
 export function saveEmbedTemplate(guildId, name, draft) {
   const guild = String(guildId || "");
   if (!guild || !name?.trim()) return null;

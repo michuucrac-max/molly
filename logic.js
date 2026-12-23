@@ -16,11 +16,11 @@ import {
 
 import fs from "fs";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
-import { resolveBixieEmojiText } from "./emojiLibrary.js";
+import { resolveBixieEmojiText, getBixieSystemEmoji } from "./emojiLibrary.js";
 
 import {
     saveEmbedTemplate, getSavedEmbeds, getSavedEmbed, removeSavedEmbed, flushEmbedStorage,
-    getDiscordEmbedTextLength
+    getDiscordEmbedTextLength, buildEmbedFromTemplate
 } from "./embedStorage.js";
 import { getSocialProfile, isFollowing } from "./socialFeatures.js";
 import { getGlobalEconomyProfile } from "./economyFeatures.js";
@@ -132,7 +132,7 @@ const HELP_PAGES = [
 function buildHelpEmbed(page = 0) {
  const index=Math.max(0,Math.min(HELP_PAGES.length-1,Number(page)||0));
  const current=HELP_PAGES[index];
- return new EmbedBuilder().setTitle("Bixie · "+current.title).setDescription(resolveBixieEmojiText("Una guía de Bixie para descubrir las herramientas, configuraciones y atajos disponibles.\n\n"+current.description)).setColor(0xE8A8D8).setFooter({text:"Bixie · Guía de comandos • Página "+(index+1)+" de "+HELP_PAGES.length});
+ return new EmbedBuilder().setTitle(getBixieSystemEmoji("help", "ℹ️")+" Bixie · "+current.title).setDescription(getBixieSystemEmoji("general", "✨")+" "+resolveBixieEmojiText("Una guía de Bixie para descubrir las herramientas, configuraciones y atajos disponibles.\\n\\n"+current.description)).setColor(0xE8A8D8).setFooter({text:"Bixie · Guía de comandos • Página "+(index+1)+" de "+HELP_PAGES.length});
 }
 function helpRows(userId,page=0) {
  const current=Math.max(0,Math.min(HELP_PAGES.length-1,Number(page)||0));
@@ -145,39 +145,7 @@ function helpRows(userId,page=0) {
  return [select,navigation];
 }
 function buildDraftEmbed(draft) {
-    const rawColor = String(draft.color || "E8A8D8").replace(/^#/, "");
-    const color = /^[0-9a-f]{6}$/i.test(rawColor) ? Number.parseInt(rawColor, 16) : 0xE8A8D8;
-    const embed = new EmbedBuilder().setColor(color);
-    if (draft.author) embed.setAuthor({
-        name: resolveBixieEmojiText(String(draft.author)).slice(0, 256),
-        ...(draft.authorIcon ? { iconURL: draft.authorIcon } : {}),
-        ...(draft.authorUrl ? { url: draft.authorUrl } : {})
-    });
-    if (draft.title) embed.setTitle(resolveBixieEmojiText(String(draft.title)).slice(0, 256));
-    if (draft.description) embed.setDescription(resolveBixieEmojiText(String(draft.description)).slice(0, 4096));
-    if (Array.isArray(draft.fields) && draft.fields.length) {
-        embed.addFields(draft.fields.slice(0, 25).map(field => ({
-            name: resolveBixieEmojiText(String(field.name || "Campo")).slice(0, 256),
-            value: resolveBixieEmojiText(String(field.value || " ")).slice(0, 1024),
-            ...(field.inline === true ? { inline: true } : {})
-        })));
-    }
-    if (draft.thumbnail) embed.setThumbnail(draft.thumbnail);
-    if (draft.image) embed.setImage(draft.image);
-    if (draft.footer) embed.setFooter({
-        text: resolveBixieEmojiText(String(draft.footer)).slice(0, 2048),
-        ...(draft.footerIcon ? { iconURL: draft.footerIcon } : {})
-    });
-    if (draft.timestamp && Number.isFinite(Date.parse(draft.timestamp))) embed.setTimestamp(new Date(draft.timestamp));
-    if (draft.url) embed.setURL(String(draft.url).slice(0, 1000));
-    const hasEmbedContent = Boolean(
-        draft.title || draft.description || draft.author || draft.authorIcon || draft.authorUrl ||
-        draft.image || draft.thumbnail || draft.footer || draft.footerIcon || draft.fields?.length || draft.timestamp
-    );
-    if (!hasEmbedContent) {
-        embed.setDescription("Selecciona un campo en el menú para comenzar.");
-    }
-    return embed;
+    return buildEmbedFromTemplate(draft, resolveBixieEmojiText);
 }
 function publishedEmbedComponents(draft) {
     const rows = [];
