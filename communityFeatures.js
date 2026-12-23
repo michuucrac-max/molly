@@ -7962,6 +7962,65 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
     await interaction.followUp({content:"Roles guardados en el verificador seleccionado. Bixie conservará esta selección y podrá actualizarla desde el mismo menú.",ephemeral:true}).catch(()=>{});
     return true;
   }
+  if(interaction.isStringSelectMenu()&&interaction.customId.startsWith("molly_dash_captcha_actions:")){
+    if(!interaction.guild||!isAdmin(interaction.member)){await interaction.reply({content:"Necesitas Gestionar servidor para administrar el verificador.",ephemeral:true});return true;}
+    const verifierId=interaction.customId.split(":")[1]||"default";
+    const action=String(interaction.values?.[0]||"");
+    const current=getWebVerificationSettings(interaction.guild.id,verifierId);
+    if(!getWebVerificationProfiles(interaction.guild.id).some(profile=>profile.verifierId===verifierId)){
+      await interaction.reply({content:"Ese verificador ya no existe. Actualiza el panel y vuelve a seleccionarlo.",ephemeral:true});return true;
+    }
+    if(action==="toggle"){
+      const enabled=!current.enabled;
+      if(enabled){
+        const missing=[];
+        const channel=current.channelId?await interaction.guild.channels.fetch(String(current.channelId)).catch(()=>null):null;
+        if(!channel||channel.type!==ChannelType.GuildText||channel.guildId!==interaction.guild.id)missing.push("un canal de texto válido");
+        const roleIds=[...new Set((current.rewardRoles||[]).map(item=>String(item.roleId||"")).filter(Boolean).concat(current.roleId?[String(current.roleId)]:[]))];
+        if(!roleIds.length)missing.push("al menos un rol de verificación");
+        const bot=interaction.guild.members.me||await interaction.guild.members.fetchMe().catch(()=>null);
+        if(!bot?.permissions.has(PermissionFlagsBits.ManageRoles))missing.push("el permiso Gestionar roles de Bixie");
+        if(channel&&bot&&!channel.permissionsFor(bot)?.has([PermissionFlagsBits.ViewChannel,PermissionFlagsBits.SendMessages,PermissionFlagsBits.EmbedLinks]))missing.push("permisos para ver, enviar mensajes e insertar enlaces en el canal");
+        for(const roleId of roleIds){
+          const role=await interaction.guild.roles.fetch(roleId).catch(()=>null);
+          if(!role||role.managed||role.id===interaction.guild.id||!bot||role.position>=bot.roles.highest.position){
+            missing.push("un rol de verificación administrable por Bixie");
+            break;
+          }
+        }
+        if(missing.length){
+          await interaction.reply({content:"No se puede activar **"+current.name+"** todavía. Revisa: "+[...new Set(missing)].join("; ")+".",ephemeral:true});
+          return true;
+        }
+      }
+      await updateWebVerificationSettings(interaction.guild.id,{enabled},verifierId);
+      await flushCommunityStorage();
+      await interaction.update({
+        embeds:[dashboardEmbed("security",interaction.guild.id)],
+        components:dashboardRows(interaction.guild.id,"security","captcha:"+verifierId+":verification_channel")
+      });
+      await interaction.followUp({content:"El verificador **"+current.name+"** quedó "+(enabled?"activado":"desactivado")+". Los demás verificadores no se modificaron.",ephemeral:true}).catch(()=>{});
+      return true;
+    }
+    if(action==="publish"||action==="publish_all"){
+      await interaction.deferReply({ephemeral:true});
+      try{
+        if(action==="publish"){
+          const result=await publishWebVerificationPanel(interaction.guild,verifierId,"main");
+          await interaction.editReply({content:"Panel **"+result.panelName+"** del verificador **"+current.name+"** "+(result.updated?"actualizado":"publicado")+" en <#"+result.channelId+">."});
+        }else{
+          const result=await publishAllWebVerificationPanels(interaction.guild);
+          const lines=result.published.map(item=>"• **"+item.name+"** → <#"+item.channelId+">");
+          if(result.failed.length)lines.push("","**No se pudieron publicar:**",...result.failed.map(item=>"• "+item.name+": "+item.error));
+          await interaction.editReply({content:"Paneles publicados o actualizados: "+result.published.length+".\n"+lines.join("\n")});
+        }
+      }catch(error){await interaction.editReply({content:error.message||"No se pudieron publicar los paneles CAPTCHA."});}
+      return true;
+    }
+    await interaction.reply({content:"Selecciona una acción válida para el verificador.",ephemeral:true});
+    return true;
+  }
+
   if (interaction.isButton() && interaction.customId === "molly_dash_publish_verification_all") {
     if (!interaction.guild || !isAdmin(interaction.member)) {
       await interaction.reply({ content: "Necesitas Gestionar servidor para publicar los paneles CAPTCHA.", ephemeral: true });
