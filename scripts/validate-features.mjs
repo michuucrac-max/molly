@@ -33,6 +33,7 @@ const helpPage = fs.readFileSync("web/public/help.html", "utf8");
 const seasonal = fs.readFileSync("web/public/seasonal.js", "utf8");
 const seasonalCss = fs.readFileSync("web/public/seasonal.css", "utf8");
 const siteEffects = fs.readFileSync("web/public/site-effects.js", "utf8");
+const homePage = fs.readFileSync("web/public/index.html", "utf8");
 
 
 assert.ok(index.includes("payload instanceof EmbedBuilder"), "Prefix wrapper must normalize EmbedBuilder replies before adding controls.");
@@ -364,13 +365,16 @@ assert.ok(helpPage.includes("Seguimiento de invitaciones") && helpPage.includes(
 assert.ok(seasonal.includes('const kinds = ["whale", "school", "deep-ray"]') && seasonal.includes("window.setTimeout(addRandomOceanEvent") && seasonalCss.includes(".molly-ocean-event") && seasonalCss.includes("@keyframes bixie-ocean-event-drift"), "Random ocean events must spawn and animate whales, fish schools and deep rays.");
 assert.ok(seasonal.includes('item.classList.add("molly-underwater-fish")') && seasonalCss.includes('.molly-underwater-creature[data-direction="left"] svg{transform:scaleX(1)') && seasonalCss.includes('.molly-underwater-creature[data-direction="right"] svg{transform:scaleX(-1)'), "Surface fish must share the swimming animation and face their actual direction of travel.");
 assert.ok(seasonalCss.includes("#molly-season-particles{") && seasonalCss.includes("position:fixed!important") && seasonalCss.includes("/assets/molly-observatory-background.svg") && seasonalCss.includes("@keyframes bixie-water-rise"), "Ocean fauna must stay in the visible viewport while preserving the observatory background and underwater bubbles.");
-assert.ok(siteEffects.includes("initMollyCompanion();") && siteEffects.includes("molly-idle-frames 1.55s steps(7,end) infinite") && siteEffects.includes('new BroadcastChannel("molly-music-state")'), "Bixie's home mascot must initialize, animate its seven idle frames and safely receive music state.");
+assert.ok(seasonalCss.includes("rgba(143,246,231,.16) 0%") && seasonalCss.includes("rgba(1,5,19,.94) 100%") && seasonalCss.includes("background-attachment:fixed!important"), "The fixed ocean background must keep distinct surface, midwater and abyss depth bands.");
+assert.ok(seasonal.includes('kind === "fish" ? random(31, 57)') && seasonal.includes('kind === "ray" ? random(73, 91)') && seasonal.includes("eventDepth") && seasonal.includes("event.dataset.depth"), "Ocean creatures and random events must occupy their intended depth zones.");
+assert.ok(!/pointermove|mousemove|clientX|clientY/.test(seasonal) && !/pointermove|mousemove/.test(siteEffects), "The ocean background must not follow pointer movement.");
+assert.ok(!siteEffects.includes("initMollyCompanion") && !siteEffects.includes("/assets/molly/idle-breathing.webp") && homePage.includes('<img class="bot-art bixie-main-portrait"') && seasonalCss.includes(".bixie-main-portrait") && seasonalCss.includes("@keyframes bixie-portrait-breathe") && seasonalCss.includes("translate3d(0,-3px,0)"), "The homepage must animate Bixie's own portrait subtly without loading Molly's sprite.");
 assert.ok(seasonal.includes("emojiSegmenter") && seasonal.includes("bixie-theme-icon") && seasonal.includes("bixie-action-label") && seasonalCss.includes(".bixie-action-button") && !seasonalCss.includes(".molly-icon-action"), "Page emoji must become transparent themed SVG icons without hiding action labels.");
 assert.ok(!/(?:font-size|letter-spacing)\s*:[^;}]*\b(?:reb|eb)\b/i.test(helpPage), "The help page must not contain malformed rem/em typography units.");
 const publicHtmlPages = fs.readdirSync("web/public").filter(name => name.endsWith(".html"));
 assert.ok(publicHtmlPages.length > 0 && publicHtmlPages.every(name => {
   const html = fs.readFileSync("web/public/" + name, "utf8");
-  return html.includes("/seasonal.css?v=0.44.56") && html.includes("/seasonal.js?v=0.44.56");
+  return html.includes("/seasonal.css?v=0.44.57") && html.includes("/seasonal.js?v=0.44.57");
 }), "Every public HTML page must use the current shared styles and seasonal scripts rather than stale cached assets.");
 
 
