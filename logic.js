@@ -1605,7 +1605,7 @@ export async function handleCommand(
 
     if (normalized === "invite" || normalized === "invitar") {
         const applicationId = message.client.user.id;
-        const installUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId;
+        const installUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId + "&permissions=268435488&scope=bot%20applications.commands";
         const userInstallUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId + "&integration_type=1&scope=applications.commands";
         await message.reply(
             "**Instalar Bixie**\n" +
@@ -1840,7 +1840,7 @@ export async function handleSlashCommand(interaction) {
     }
     if (command === "invite") {
         const applicationId = interaction.client.user.id;
-        const installUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId;
+        const installUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId + "&permissions=268435488&scope=bot%20applications.commands";
         const userInstallUrl = "https://discord.com/oauth2/authorize?client_id=" + applicationId + "&integration_type=1&scope=applications.commands";
         await interaction.reply({
             content: `**Instalar Bixie**
