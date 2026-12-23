@@ -509,12 +509,12 @@ function ticketCustomEmbedEditorRows(target, mode = "dashboard") {
   ];
   return [
     new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
-      .setCustomId("molly_ticket_dash_embed_field:"+target)
+      .setCustomId("molly_ticket_dash_embed_field:"+target+":"+mode)
       .setPlaceholder("Selecciona el campo del embed que quieres editar")
       .addOptions(options)
     ),
     new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
-      .setCustomId("molly_ticket_dash_embed_action:"+target)
+      .setCustomId("molly_ticket_dash_embed_action:"+target+":"+mode)
       .setPlaceholder("Acciones de este embed")
       .addOptions([
         {label:"Restaurar plantilla predeterminada",value:"default",description:"Quita el diseño personalizado y vuelve al embed predeterminado"},
@@ -610,8 +610,10 @@ export async function handleTicketsInteraction(interaction) {
     await interaction.reply({ content: "🎟️ **Bixie · Editor de tickets**\nEsta configuración es privada y solo tú puedes interactuar con ella.", ...payload, ephemeral: true });
     return true;
   }
-  const dashboardContext = interaction.message?.components?.[0]?.components?.[0]?.customId === "molly_dash_category";
-  const mode = dashboardContext ? "dashboard" : "direct";
+  const messageCustomIds=(interaction.message?.components||[]).flatMap(row=>row.components||[]).map(component=>String(component.customId||""));
+  const embedEditorContext=messageCustomIds.find(id=>/^molly_ticket_dash_embed_(?:field|action):(panel|ticket):(dashboard|direct)$/.test(id));
+  const dashboardContext = messageCustomIds.includes("molly_dash_category");
+  const mode = embedEditorContext?.endsWith(":dashboard") ? "dashboard" : embedEditorContext?.endsWith(":direct") ? "direct" : dashboardContext ? "dashboard" : "direct";
   if (interaction.guild && (interaction.customId?.startsWith("molly_ticket_dash_") || interaction.customId === "molly_ticket_prefix_target")) {
     if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
       await interaction.reply({ content: "Necesitas el permiso Gestionar servidor.", ephemeral: true }); return true;
