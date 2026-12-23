@@ -2922,7 +2922,7 @@ const DASHBOARD_OPTION_DESCRIPTIONS = {
   interaction_roles:"Vincula un mensaje y un emoji con un rol que se obtiene o retira al reaccionar.",
   bulk_roles:"Consulta cómo asignar o retirar roles manualmente respetando las jerarquías.",
   self_roles:"Configura autorroles y roles permanentes que Bixie restaura al volver un miembro.",
-  role_nickname:"Asocia un formato de apodo a un rol. Usa {user} para conservar el apodo actual y colocar palabras o emojis antes o después, por ejemplo ✨ {user} · VIP o VIP · {user}. Al obtener ese rol, Bixie aplicará el formato al apodo del miembro (máximo 32 caracteres).",
+  role_nickname:"Asocia un formato de apodo y una fuente a un rol. Usa {user} para conservar el apodo actual y colocar palabras o emojis antes o después, por ejemplo ✨ {user} · VIP o VIP · {user}. También puedes elegir Normal, negrita, cursiva, negrita cursiva, sans serif o monoespaciada. Al obtener ese rol, Bixie aplicará el formato al apodo (máximo 32 caracteres).",
   market_channel:"Selecciona el canal donde se anuncian los artículos del mercado nocturno.",
   market_toggle:"Activa o pausa las publicaciones del mercado nocturno.",
   autoreact:"Configura reglas de autorreacción por canal y tipo de contenido.",
@@ -7359,6 +7359,33 @@ export async function handleDashboardInteraction(interaction) {
       embeds: [dashboardOptionEmbed("roles", interaction.guild.id, "role_nickname")],
       components: dashboardRows(interaction.guild.id, "roles", "role_nickname")
     });
+    return true;
+  }
+
+  if(interaction.isStringSelectMenu()&&interaction.customId==="molly_dash_nickname_font"){
+    if(!interaction.guild||!canManageRoleSettings(interaction)){await interaction.reply({content:"Necesitas Gestionar roles para configurar la fuente de los apodos.",ephemeral:true});return true;}
+    const guildId=interaction.guild.id;
+    const roleId=String(config.roleNicknameSelection?.[guildId]||"");
+    const font=String(interaction.values?.[0]||"normal");
+    const allowedFonts=new Set(["normal","bold","italic","bold_italic","sans_bold","monospace"]);
+    if(!roleId||!allowedFonts.has(font)){await interaction.reply({content:"Selecciona un rol y un estilo de fuente válido.",ephemeral:true});return true;}
+    const role=await interaction.guild.roles.fetch(roleId).catch(()=>null);
+    const actor=await interaction.guild.members.fetch(interaction.user.id).catch(()=>null);
+    const bot=interaction.guild.members.me||await interaction.guild.members.fetchMe().catch(()=>null);
+    const actorCanManage=Boolean(role&&actor&&(interaction.guild.ownerId===actor.id||actor.permissions.has(PermissionFlagsBits.Administrator)||actor.roles.highest.comparePositionTo(role)>0));
+    if(!role||role.managed||role.id===interaction.guild.id||!actorCanManage||!bot?.permissions.has(PermissionFlagsBits.ManageNicknames)||bot.roles.highest.comparePositionTo(role)<=0){
+      await interaction.reply({content:"El rol ya no es válido o Bixie no puede administrarlo por permisos o jerarquía.",ephemeral:true});return true;
+    }
+    config.roleNicknameFormats||={};
+    const rules=Array.isArray(config.roleNicknameFormats[guildId])?config.roleNicknameFormats[guildId]:[];
+    const existing=rules.find(item=>String(item.roleId)===roleId);
+    if(!existing&&rules.length>=25){await interaction.reply({content:"Puedes configurar hasta 25 roles por servidor.",ephemeral:true});return true;}
+    config.roleNicknameFormats[guildId]=existing
+      ?rules.map(item=>String(item.roleId)===roleId?{...item,font,updatedAt:Date.now()}:item)
+      :[...rules,{roleId,template:"{user}",font,updatedAt:Date.now()}];
+    saveConfig();await flushCommunityStorage();
+    await interaction.update({embeds:[dashboardOptionEmbed("roles",guildId,"role_nickname")],components:dashboardRows(guildId,"roles","role_nickname")});
+    await interaction.followUp({content:"Fuente **"+({normal:"Normal",bold:"Negrita",italic:"Cursiva",bold_italic:"Negrita cursiva",sans_bold:"Sans serif negrita",monospace:"Monoespaciada"}[font])+"** guardada para "+role.name+". Se aplicará a los miembros cuando obtengan el rol.",ephemeral:true}).catch(()=>{});
     return true;
   }
 
