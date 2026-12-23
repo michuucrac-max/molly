@@ -30,6 +30,10 @@ const database = fs.readFileSync("database.js", "utf8");
 const socialSection = fs.readFileSync("commands/sections/social.json", "utf8");
 const socialFeatures = fs.readFileSync("socialFeatures.js", "utf8");
 const helpPage = fs.readFileSync("web/public/help.html", "utf8");
+const seasonal = fs.readFileSync("web/public/seasonal.js", "utf8");
+const seasonalCss = fs.readFileSync("web/public/seasonal.css", "utf8");
+const siteEffects = fs.readFileSync("web/public/site-effects.js", "utf8");
+
 
 assert.ok(index.includes("payload instanceof EmbedBuilder"), "Prefix wrapper must normalize EmbedBuilder replies before adding controls.");
 assert.ok(index.includes("label.startsWith(action)"), "Prefix wrapper must recognize an existing Cerrar/Salir action and avoid duplicate exit buttons.");
@@ -356,6 +360,19 @@ assert.ok(community.includes('setCustomId("molly_dash_toggle:invites")') && comm
 assert.ok(community.includes("syncGuildInviteSnapshot(interaction.guild, { forJoin: false })"), "Enabling invite notifications must initialize historical counters before the first attributed join.");
 assert.ok(logic.includes("{inviter}") && logic.includes("{inviteUrl}") && logic.includes("{inviteCount}") && logic.includes("Invitaciones"), "Both prefix and Slash placeholder help must document invite variables.");
 assert.ok(helpPage.includes("Seguimiento de invitaciones") && helpPage.includes("{inviterInviteCount}"), "Public documentation must explain invite tracking and its placeholders.");
+
+assert.ok(seasonal.includes('const kinds = ["whale", "school", "deep-ray"]') && seasonal.includes("window.setTimeout(addRandomOceanEvent") && seasonalCss.includes(".molly-ocean-event") && seasonalCss.includes("@keyframes bixie-ocean-event-drift"), "Random ocean events must spawn and animate whales, fish schools and deep rays.");
+assert.ok(seasonal.includes('item.classList.add("molly-underwater-fish")') && seasonalCss.includes('data-direction="left" svg{transform:scaleX(1)') && seasonalCss.includes('data-direction="right" svg{transform:scaleX(-1)'), "Surface fish must share the swimming animation and face their actual direction of travel.");
+assert.ok(seasonalCss.includes("#molly-season-particles{") && seasonalCss.includes("position:fixed!important") && seasonalCss.includes("/assets/molly-observatory-background.svg") && seasonalCss.includes("@keyframes bixie-water-rise"), "Ocean fauna must stay in the visible viewport while preserving the observatory background and underwater bubbles.");
+assert.ok(siteEffects.includes("initMollyCompanion();") && siteEffects.includes("molly-idle-frames 1.55s steps(7,end) infinite") && siteEffects.includes('new BroadcastChannel("molly-music-state")'), "Bixie's home mascot must initialize, animate its seven idle frames and safely receive music state.");
+assert.ok(seasonal.includes("emojiSegmenter") && seasonal.includes("bixie-theme-icon") && seasonal.includes("bixie-action-label") && seasonalCss.includes(".bixie-action-button") && !seasonalCss.includes(".molly-icon-action"), "Page emoji must become transparent themed SVG icons without hiding action labels.");
+assert.ok(!/(?:font-size|letter-spacing)\\s*:[^;}]*\\b(?:reb|eb)\\b/i.test(helpPage), "The help page must not contain malformed rem/em typography units.");
+const publicHtmlPages = fs.readdirSync("web/public").filter(name => name.endsWith(".html"));
+assert.ok(publicHtmlPages.length > 0 && publicHtmlPages.every(name => {
+  const html = fs.readFileSync("web/public/" + name, "utf8");
+  return html.includes("/seasonal.css?v=0.44.56") && html.includes("/seasonal.js?v=0.44.56");
+}), "Every public HTML page must use the current shared styles and seasonal scripts rather than stale cached assets.");
+
 
 assert.ok(community.includes("export async function createWebVerificationPanel") && community.includes("export async function deleteWebVerificationPanel") && community.includes('publishWebVerificationPanel(guild,verifierId="default",panelId="main")'), "Each CAPTCHA verifier must support multiple editable and publishable embeds.");
 assert.ok(community.includes("molly_dash_captcha_panel_create:") && community.includes("molly_dash_captcha_panel_delete:") && community.includes("molly_dash_captcha_panel:"), "The Discord Security dashboard must select, create and delete CAPTCHA embeds.");
