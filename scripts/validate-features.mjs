@@ -21,6 +21,7 @@ const logic = fs.readFileSync("logic.js", "utf8");
 const multiServer = fs.readFileSync("multiServerFeatures.js", "utf8");
 const botProfile = fs.readFileSync("botProfileFeatures.js", "utf8");
 const serverTools = fs.readFileSync("serverToolsFeatures.js", "utf8");
+const nicknameTemplateSource = fs.readFileSync("roleNicknameTemplate.js", "utf8");
 const tts = fs.readFileSync("ttsFeatures.js", "utf8");
 const engagement = fs.readFileSync("engagementFeatures.js", "utf8");
 const tickets = fs.readFileSync("ticketFeatures.js", "utf8");
@@ -235,6 +236,9 @@ assert.ok(community.includes('["Comic / manuscrita (aprox.)","comic"]') && commu
 assert.ok(tts.includes("buildTtsAudioBuffer") && tts.includes("file_modal") && tts.includes('new AttachmentBuilder(result.audio'), "TTS must create an ephemeral audio attachment from an in-memory buffer.");
 assert.ok(community.includes("baseName") && community.includes("fitDiscordNickname(styled, 32)") && community.includes('template || "{user}"') && community.includes("canBotManageNicknameTarget") && community.includes("targetMember.id === targetMember.guild.ownerId") && community.includes("botHighest.comparePositionTo(targetHighest) > 0"), "Role nickname templates must preserve the original display name and enforce Discord's actual nickname hierarchy, including owner/equal/higher-role blocks.");
 assert.ok(community.includes("font,updatedAt:Date.now()") || community.includes("font, updatedAt: Date.now()"), "Role nickname font selections must be persisted per role.");
+assert.ok(community.includes("skippedOwner") && community.includes("skippedUnsupportedEmoji") && community.includes("roleNicknameSyncNotice"), "Role nickname synchronization must report owner, hierarchy and unsupported custom-emoji skips separately.");
+assert.ok(community.includes("inspectRoleNicknameTemplate(template)") && community.includes("roleNicknameTemplateError(templateCheck.reason)"), "Role nickname formats must be validated before saving or applying.");
+assert.ok(nicknameTemplateSource.includes("CUSTOM_EMOJI_MARKUP") && nicknameTemplateSource.includes("CUSTOM_EMOJI_CDN") && nicknameTemplateSource.includes("Discord no representa emojis personalizados"), "Role nickname templates must reject custom emoji markup and Discord CDN links with a clear explanation.");
 
 assert.ok(!moderation.includes('.setName("automod")') && !moderation.includes('setName("automod").setDescription'), "AutoMod must be opened through /security, not a standalone duplicate root.");
 assert.ok(!multiServer.includes('.setName("configure")'), "The former /configure category shortcut must not be registered.");
