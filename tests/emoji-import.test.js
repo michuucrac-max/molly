@@ -8,6 +8,8 @@ import {
   getEmojiSlotCounts,
   getEmojiSlotAvailability,
   planEmojiReplacementOrder,
+  deleteEmojiTemplateMessages,
+  renameGuildEmoji,
   parseEmojiEditTemplate,
   parseEmojiCreateTemplate,
   MAX_EMOJI_TEMPLATE_ITEMS,
@@ -139,4 +141,43 @@ test("emoji replacement planner orders swaps so the first operation frees the ne
   assert.ok(plan);
   assert.deepEqual(plan.ordered.map(item => item.id), ["animated-to-static", "static-to-animated"]);
   assert.deepEqual(plan.remaining, { static: 1, animated: 0 });
+});
+
+
+test("emoji template cleanup waits for all deletions, deduplicates messages and reports failures", async () => {
+  const deleted = [];
+  const first = { id: "message-1", delete: async () => { deleted.push("first"); } };
+  const duplicate = { id: "message-1", delete: async () => { deleted.push("duplicate"); } };
+  const blocked = { id: "message-2", delete: async () => { throw Object.assign(new Error("Missing Manage Messages"), { code: 50013 }); } };
+  const result = await deleteEmojiTemplateMessages([first, duplicate, blocked]);
+  assert.deepEqual(deleted, ["first"]);
+  assert.equal(result.deleted, 1);
+  assert.equal(result.failed.length, 1);
+  assert.equal(result.failed[0].id, "message-2");
+  assert.equal(result.failed[0].error.code, 50013);
+});
+
+test("emoji renaming uses Discord's setName method and verifies the returned name", async () => {
+  const calls = [];
+  const emoji = {
+    id: "1499063655558287540",
+    name: "nombre_anterior",
+    async setName(name, reason) {
+      calls.push({ name, reason });
+      return { id: this.id, name, toString: () => "<:nombre_nuevo:1499063655558287540>" };
+    }
+  };
+  const result = await renameGuildEmoji(emoji, "nombre_nuevo");
+  assert.equal(result.name, "nombre_nuevo");
+  assert.deepEqual(calls, [{
+    name: "nombre_nuevo",
+    reason: "Renombrar emoji desde el gestor de Bixie"
+  }]);
+});
+
+test("emoji renaming reports an API result that does not confirm the requested name", async () => {
+  await assert.rejects(
+    renameGuildEmoji({ setName: async () => ({ name: "nombre_anterior" }) }, "nombre_nuevo"),
+    /Discord no confirmó el nuevo nombre/i
+  );
 });
