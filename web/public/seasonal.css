@@ -776,76 +776,85 @@ body .about-art{
 
 
 
-/* Bixie: profundidad oceánica fija, dividida en superficie, aguas medias y abismo.
-   Las capas no reaccionan al cursor ni se desplazan con el contenido. */
+
+/* Bixie · océano oscuro anclado al documento, sin parallax ni seguimiento de ventana. */
+html,html[data-background]{
+  min-height:100%;
+  background:#01050f!important;
+  background-image:none!important;
+  background-attachment:scroll!important;
+}
 body{
   position:relative!important;
   isolation:isolate!important;
-  background:transparent!important;
-}
-body::before{
-  content:"";
-  position:fixed!important;
-  inset:0!important;
-  z-index:-2!important;
-  pointer-events:none!important;
+  min-height:100vh;
+  color:#e8f0f5!important;
+  background-color:#01050f!important;
   background-image:
     linear-gradient(180deg,
-      rgba(143,246,231,.16) 0%,
-      rgba(76,202,205,.13) 12%,
-      rgba(21,128,161,.20) 29%,
-      rgba(8,65,105,.34) 47%,
-      rgba(4,35,72,.54) 66%,
-      rgba(2,16,42,.76) 82%,
-      rgba(1,5,19,.94) 100%),
-    radial-gradient(ellipse 74% 25% at 48% 1%,rgba(224,255,229,.22),transparent 100%),
-    radial-gradient(ellipse 68% 38% at 19% 24%,rgba(80,220,220,.13),transparent 100%),
-    radial-gradient(ellipse 62% 34% at 84% 42%,rgba(99,146,226,.12),transparent 100%),
-    repeating-linear-gradient(112deg,
-      transparent 0 11.8%,
-      rgba(192,255,245,.025) 12% 12.3%,
-      transparent 12.6% 24%),
-    radial-gradient(ellipse 82% 17% at 50% 105%,rgba(26,63,83,.58),transparent 100%),
-    linear-gradient(180deg,#66c9c5 0%,#207c9b 30%,#0b345b 62%,#010512 100%)!important;
-  background-size:100% 100%!important;
-  background-position:center top!important;
+      rgba(1,7,17,.30) 0%,
+      rgba(1,6,16,.42) 25%,
+      rgba(1,5,15,.64) 56%,
+      rgba(0,3,11,.86) 82%,
+      rgba(0,2,8,.94) 100%),
+    radial-gradient(ellipse 72% 22% at 48% 4%,rgba(102,203,205,.10),transparent 100%),
+    url("/assets/molly-observatory-background.svg"),
+    linear-gradient(180deg,
+      #285b68 0%,
+      #19475b 13%,
+      #10354d 29%,
+      #0a2a45 46%,
+      #071f3b 63%,
+      #04152d 80%,
+      #010711 100%)!important;
+  background-position:center top,center top,center top,center top!important;
+  background-size:100% 100%,100% 100%,100vw 100vh,100% 100%!important;
   background-repeat:no-repeat!important;
-  background-attachment:fixed!important;
-  transform:none!important;
-  animation:none!important;
-  filter:saturate(.94) contrast(1.03)!important;
-  opacity:1!important;
+  background-attachment:scroll,scroll,scroll,scroll!important;
+  background-blend-mode:normal,screen,screen,normal!important;
 }
-body::after{
-  content:"";
-  display:block!important;
-  position:fixed!important;
-  inset:0!important;
-  z-index:-1!important;
-  pointer-events:none!important;
-  background-image:
-    linear-gradient(180deg,rgba(8,24,37,.04),rgba(2,7,22,.38)),
-    url("/assets/molly-observatory-background.svg")!important;
-  background-position:center,center!important;
-  background-size:cover,cover!important;
-  background-repeat:no-repeat,no-repeat!important;
-  background-attachment:fixed,fixed!important;
-  opacity:.2!important;
-  mix-blend-mode:screen!important;
-  filter:saturate(.82) contrast(1.02)!important;
-  transform:none!important;
+/* Desactiva las capas antiguas fijadas a la ventana: el mar pertenece al documento. */
+body::before,body::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  background-image:none!important;
   animation:none!important;
+  transform:none!important;
 }
 #molly-season-particles{
-  position:fixed!important;
-  inset:0!important;
-  width:100vw!important;
-  height:100vh!important;
-  z-index:0!important;
+  position:absolute!important;
+  top:0!important;
+  right:0!important;
+  bottom:0!important;
+  left:0!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:100%!important;
+  z-index:-1!important;
   pointer-events:none!important;
   overflow:hidden!important;
   contain:layout paint!important;
 }
+/* Los peces luminosos pertenecen al agua profunda; los peces de superficie quedan tenues. */
+.molly-underwater-fish[data-depth="abyss"]{
+  color:rgba(99,239,224,.96)!important;
+  opacity:.88!important;
+  filter:drop-shadow(0 0 7px rgba(76,245,226,.92)) drop-shadow(0 0 20px rgba(40,204,213,.60))!important;
+}
+.molly-underwater-fish:nth-of-type(3n)[data-depth="abyss"]{
+  color:rgba(183,162,255,.94)!important;
+  filter:drop-shadow(0 0 7px rgba(183,162,255,.88)) drop-shadow(0 0 20px rgba(121,105,230,.55))!important;
+}
+.molly-underwater-surface-fish{
+  color:rgba(158,190,202,.20)!important;
+  opacity:.28!important;
+  filter:none!important;
+}
+.molly-underwater-surface-fish svg{
+  filter:none!important;
+}
+/* El retrato de Bixie conserva solamente su respiración mínima. */
 .bixie-main-portrait{
   animation:bixie-portrait-breathe 7.2s ease-in-out infinite!important;
   transform-origin:50% 82%!important;
@@ -861,10 +870,8 @@ body::after{
   transform:none!important;
   will-change:auto!important;
 }
-@media(max-width:760px){
-  body::before,body::after{background-attachment:scroll!important}
-}
 @media(prefers-reduced-motion:reduce){
+  #molly-season-particles{display:none!important}
   .bixie-main-portrait{
     animation:none!important;
     transform:none!important;
