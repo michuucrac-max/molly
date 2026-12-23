@@ -13,6 +13,7 @@ const { parseBirthdayDate } = await import("../birthdayDateParser.js");
 const interactions = fs.readFileSync("interactionFeatures.js", "utf8");
 const portal = fs.readFileSync("web/portal.js", "utf8");
 const dashboard = fs.readFileSync("web/public/dashboard.html", "utf8");
+const dashboardInput = fs.readFileSync("dashboardInput.js", "utf8");
 const verifyPage = fs.readFileSync("web/public/verify.html", "utf8");
 const avatar = fs.readFileSync("avatarFeatures.js", "utf8");
 const moderation = fs.readFileSync("moderationFeatures.js", "utf8");
@@ -158,6 +159,12 @@ assert.ok(dashboard.includes('id="captcha-panel-title"') && dashboard.includes('
 for (const id of ["captcha-wrong-message","captcha-exhausted-message","captcha-expired-message","captcha-success-message","captcha-system-error-message"]) assert.ok(dashboard.includes('id="' + id + '"'), "The CAPTCHA dashboard must expose " + id);
 assert.ok(dashboard.includes("verificationAttemptsExhaustedMessage") && dashboard.includes("verificationSystemErrorMessage"), "The web CAPTCHA form must save the complete customizable message set.");
 assert.ok(community.includes("export async function createWebVerificationProfile") && community.includes("export async function duplicateWebVerificationProfile") && community.includes("export async function deleteWebVerificationProfile"), "Verification profiles must be independently created, duplicated and deleted.");
+assert.ok(community.includes("export async function createWebVerificationPanel") && community.includes("export async function deleteWebVerificationPanel") && community.includes('publishWebVerificationPanel(guild,verifierId="default",panelId="main")'), "Each CAPTCHA verifier must support multiple independently editable and published embeds.");
+assert.ok(community.includes("molly_dash_captcha_panel_create:") && community.includes("molly_dash_captcha_panel_delete:") && community.includes("molly_dash_captcha_panel:"), "The Discord Security dashboard must expose CAPTCHA embed selection, creation and deletion.");
+assert.ok(portal.includes("/verifiers/:verifierId/panels") && portal.includes("createWebVerificationPanel") && portal.includes("deleteWebVerificationPanel"), "The web API must create and delete additional CAPTCHA embeds within a verifier.");
+assert.ok(dashboard.includes('id="captcha-panel-picker"') && dashboard.includes('id="captcha-panel-create"') && dashboard.includes('id="captcha-panel-delete"') && dashboard.includes("panelId:captchaPanelId"), "The web CAPTCHA editor must edit, create and remove multiple embeds per verifier.");
+assert.ok(community.includes("for(const panel of profile.panels)") && community.includes("publishWebVerificationPanel(guild, profile.verifierId, panel.id)"), "Publishing all active CAPTCHA verifiers must include every saved embed.");
+assert.ok(dashboardInput.includes("const longInput = Number(maxLength) > 1900") && dashboardInput.includes("finalizar") && dashboardInput.includes("parts.join"), "The Discord dashboard must collect fields longer than a single Discord message in multiple parts.");
 assert.ok(community.includes("root.verifiers") && community.includes("panelMessageId") && community.includes("previous.edit(payload)"), "Each verification profile must retain its own published panel and update it without replacing another profile.");
 assert.ok(portal.includes("/verifiers/:verifierId/duplicate") && portal.includes("duplicateWebVerificationProfile"), "The dashboard API must expose independent verification profile duplication.");
 assert.ok(dashboard.includes('id="captcha-verifier-duplicate"') && dashboard.includes("/duplicate"), "The verification dashboard must expose a duplicate action.");
@@ -201,6 +208,10 @@ assert.ok(!community.includes('setName("panel").setDescription("Abre el panel vi
 assert.ok(!community.includes('setName("panel").setDescription("Abre el panel visual para elegir canal, mensajes de entrada y salida, y activar el seguimiento.")'), "Invites must not expose the same editor under configure and panel.");
 assert.ok(!moderation.includes('setName("panel").setDescription("Abre el panel interactivo de herramientas de moderación.")'), "Mod must not duplicate the /security main panel.");
 assert.ok(!serverTools.includes('setName("panel").setDescription("Open the interactive counter dashboard.")') && !serverTools.includes('setName("panel").setDescription("Open the interactive counting dashboard.")'), "Counter and counting must use the main tools dashboard instead of duplicate panels.");
+assert.ok(serverTools.includes('const stickerCommand = new SlashCommandBuilder()') && serverTools.includes('.setName("sticker")') && serverTools.includes("guild.stickers.create") && serverTools.includes("guild.stickers.fetch()"), "The sticker command must post existing stickers by name and add stickers from HTTPS image links.");
+assert.ok(serverTools.includes("function isPrivateStickerAddress") && serverTools.includes("512*1024") && serverTools.includes("handleServerToolsPrefix(message, commandName, args = [])"), "Sticker import must limit file size, reject private network destinations and support the prefix command.");
+assert.ok(serverTools.includes('if(i.isChatInputCommand()&&i.commandName==="sticker")') && serverTools.includes("STICKER_HELP_EMBED"), "The slash sticker command must show publishing instructions when no value is provided.");
+assert.ok(embedStorage.includes("getDiscordEmbedTextLength") && embedStorage.includes("> 6000") && logic.includes("description: 4096") && logic.includes("footer: 2048"), "Embed editors must support Discord expanded field limits and enforce the combined 6000-character budget.");
 const roleTemplateCommandStart = serverTools.indexOf("const roleTemplateCommand = new SlashCommandBuilder()");
 const roleTemplateCommandEnd = serverTools.indexOf("export const serverToolSlashCommands", roleTemplateCommandStart);
 const roleTemplateCommandSource = serverTools.slice(roleTemplateCommandStart, roleTemplateCommandEnd);
@@ -209,6 +220,9 @@ assert.ok(!roleTemplateCommandSource.includes("addStringOption") && !roleTemplat
 assert.ok(serverTools.includes('"ROLE|"+(index+1)+"|"+role.name') && serverTools.includes("no necesitas IDs ni seleccionar roles uno por uno"), "The role-name template must show editable names with internal row numbers and no Discord IDs.");
 assert.ok(serverTools.includes("pendingRoleTemplates") && serverTools.includes("currentEditable") && serverTools.includes('change.role.setName(change.newName,"Aplicar plantilla temporal de Bixie")'), "Role template replies must be matched to the original role snapshot and safely apply only renamed roles.");
 assert.ok(serverTools.includes("PermissionFlagsBits.ManageRoles") && serverTools.includes("role.managed") && serverTools.includes("comparePositionTo(role)"), "Role-name editing must enforce permissions, managed-role exclusions, and hierarchy checks.");
+assert.ok(community.includes("applyDiscordNicknameFont") && community.includes("molly_dash_nickname_font") && community.includes("roleNicknameFormats"), "Role settings must support per-role Unicode nickname font styles.");
+assert.ok(community.includes("previousName") && community.includes("fitDiscordNickname(styled, 32)") && community.includes('template || "{user}"'), "Role nickname templates must preserve the previous display name with {user} and respect Discord nickname limits.");
+assert.ok(community.includes("font,updatedAt:Date.now()") || community.includes("font, updatedAt: Date.now()"), "Role nickname font selections must be persisted per role.");
 
 assert.ok(!moderation.includes('.setName("automod")') && !moderation.includes('setName("automod").setDescription'), "AutoMod must be opened through /security, not a standalone duplicate root.");
 assert.ok(!multiServer.includes('.setName("configure")'), "The former /configure category shortcut must not be registered.");
