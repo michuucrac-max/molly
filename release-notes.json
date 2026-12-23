@@ -1171,5 +1171,9 @@
   "0.44.52": {
     "title": "Nombres de servidor y editores sin caducidad",
     "description": "• El marcador `{user}` utiliza primero el apodo/nombre visible propio del servidor. El nombre global solo sirve como alternativa cuando la persona no tenía un nombre específico de esa comunidad.\n• Los cambios del nombre visible del miembro también vuelven a aplicar el formato, y se conservan los nombres base guardados para no duplicar el texto de Bixie.\n• Los editores de texto del dashboard ya no caducan por tiempo ni inactividad; los textos largos pueden enviarse en tantos mensajes como sea necesario hasta finalizar o cancelar.\n• Se mantienen los límites de caracteres que exige cada campo y Discord."
+  },
+  "0.44.53": {
+    "title": "Editores por lotes sin caducidad",
+    "description": "• Los gestores de emojis, canales y roles ya no caducan. Puedes enviar los cambios en tantos mensajes normales como necesites, sin responder al mensaje de plantilla; escribe `finalizar` para aplicar o `cancelar` para salir.\n• El creador de emojis admite hasta 250 elementos por lote mediante enlaces CDN o varias imágenes adjuntas, con los nombres emparejados en el mismo orden.\n• El editor de emojis admite lotes de hasta 250 cambios y muestra los emojis resultantes para que puedas comprobarlos visualmente.\n• Los catálogos extensos de canales y roles se dividen automáticamente en varias partes, sin fallar por el límite de un único mensaje."
   }
 }
