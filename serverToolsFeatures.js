@@ -41,7 +41,7 @@ function channelTemplateKey(guildId, channelId, userId){return guildId+":"+chann
 export async function deleteEmojiTemplateMessages(messages=[]){
  const unique=new Map();
  for(const message of messages||[]){
-  if(message?.delete)unique.set(String(message.id||unique.size),message);
+  if(message?.delete){const id=String(message.id||unique.size);if(!unique.has(id))unique.set(id,message);}
  }
  const entries=[...unique.entries()];
  const settled=await Promise.allSettled(entries.map(([,message])=>message.delete()));
@@ -883,6 +883,11 @@ async function handleEmojiTemplateReply(message,key,session,content){
  return true;
 }
 
+export function hasActiveServerToolsTemplateSession(message){
+ if(!message?.guild||message.author?.bot||!message.channelId||!message.author?.id)return false;
+ const key=channelTemplateKey(message.guild.id,message.channelId,message.author.id);
+ return pendingEmojiTemplates.has(key)||pendingChannelTemplates.has(key)||pendingRoleTemplates.has(key);
+}
 export async function handleServerToolsMessage(message, skipTemplateCapture=false) {
   if (!message.guild || message.author.bot) return false;
   if(!skipTemplateCapture){
