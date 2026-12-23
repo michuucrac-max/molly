@@ -3573,9 +3573,14 @@ function dashboardRowsBase(guildId = null, category = "general", target = "welco
       const toggleRow = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_toggle:bump").setLabel(`Recordatorio: ${config.bump.enabled ? "ON" : "OFF"}`).setStyle(config.bump.enabled ? ButtonStyle.Success : ButtonStyle.Danger));
       return [...categorySelect, directoryRow, editRow, toggleRow];
     }
-    const bumpRow = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_server_bump").setLabel("Configurar bump y recordatorios").setStyle(ButtonStyle.Primary));
-    const botProfileRow = new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dash_open_bot_profile").setLabel("Personalizar perfil de Bixie").setStyle(ButtonStyle.Secondary));
-    return [...categorySelect, directoryRow, bumpRow, botProfileRow];
+    const serverActions = new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
+      .setCustomId("molly_dash_server_action")
+      .setPlaceholder("Administrar herramientas del servidor")
+      .addOptions([
+        {label:"Bump y recordatorios",value:"bump",description:"Configura el servicio de directorio y sus avisos"},
+        {label:"Perfil de Bixie en este servidor",value:"bot_profile",description:"Cambia el nombre, descripción e imagen que Bixie usa aquí"}
+      ]));
+    return [...categorySelect, directoryRow, serverActions];
   }
   if (category === "economy") {
     return [...categorySelect,new ActionRowBuilder().addComponents(new StringSelectMenuBuilder()
@@ -8084,6 +8089,12 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
     });
     return true;
   }
+  if(interaction.isStringSelectMenu()&&interaction.customId==="molly_dash_server_action"&&interaction.values?.[0]==="bump"){
+    if(!interaction.guild||!isAdmin(interaction.member)){await interaction.reply({content:"Necesitas Gestionar servidor para configurar Bixie Servers.",ephemeral:true});return true;}
+    await interaction.update({embeds:[dashboardEmbed("server",interaction.guild.id)],components:dashboardRows(interaction.guild.id,"server","bump")});
+    return true;
+  }
+
   if (interaction.isStringSelectMenu() && interaction.customId === "molly_dash_category") {
     if (!interaction.guild) {
       await interaction.reply({content:"El dashboard solo funciona dentro de un servidor.",ephemeral:true});
