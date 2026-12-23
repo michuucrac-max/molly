@@ -39,7 +39,7 @@ const EMOJI_GG_CATEGORY_MAP = Object.freeze({
   13: "memes", 14: "security", 15: "cute", 16: "security", 17: "animals",
   18: "aesthetic", 19: "flags", 20: "hearts", 21: "pixel", 22: "reactions", 23: "aesthetic"
 });
-const EMOJI_GG_BLOCKED_CONTENT = /(?:nsfw|18\+|porn|porno|hentai|nude|nudes|sex(?:ual)?|fetish|erotic|gore|guro|blood(?:y)?|mutilat|weapon|firearm|gun|knife|suicide|self.?harm)/i;
+const EMOJI_GG_BLOCKED_CONTENT = /(?:nsfw|18\+|porn|porno|hentai|nude|nudes|sex(?:ual)?|fetish|erotic|titty|boob|breast|nipple|penis|vagina|cock|dick|cum|lewd|ecchi|bdsm|gore|guro|blood(?:y)?|mutilat|weapon|firearm|gun|knife|suicide|self.?harm)/i;
 const EMOJI_GG_SECURITY_NAMES = /(?:admin|moderator|mod_|staff|shield|secure|security|lock|key|verify|verified|checkmark|warning|alert|privacy|safe|report|ban|unban|support|ticket|captcha|guard|protect)/i;
 const EMOJI_GG_FURRY_NAMES = /(?:furry|fursona|protogen|kemono|anthro|yeen|fox|wolf|paw|fluffy|vixen|husky|fursuit|catboy|catgirl)/i;
 const EMOJI_GG_CUTE_NAMES = /(?:cute|kawaii|kitty|kitten|cat|bunny|bun_|rabbit|mochi|chiikawa|plush|chibi|angel|baby|love|kiss|blush|snuggle|hug)/i;
