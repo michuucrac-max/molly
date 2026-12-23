@@ -4936,13 +4936,22 @@ export function canBotManageNicknameTarget(botMember, targetMember) {
   catch { return false; }
 }
 const pendingRoleNicknameWrites = new Map();
-function beginPendingRoleNicknameWrite(key) {
-  pendingRoleNicknameWrites.set(key, (pendingRoleNicknameWrites.get(key) || 0) + 1);
+function beginPendingRoleNicknameWrite(key, expectedNickname) {
+  const previous = pendingRoleNicknameWrites.get(key);
+  if (previous?.timer) clearTimeout(previous.timer);
+  const expected = String(expectedNickname ?? "");
+  const timer = setTimeout(() => {
+    if (pendingRoleNicknameWrites.get(key)?.expectedNickname === expected) {
+      pendingRoleNicknameWrites.delete(key);
+    }
+  }, 15_000);
+  timer.unref?.();
+  pendingRoleNicknameWrites.set(key, { expectedNickname: expected, timer });
 }
 function endPendingRoleNicknameWrite(key) {
-  const pending = pendingRoleNicknameWrites.get(key) || 0;
-  if (pending <= 1) pendingRoleNicknameWrites.delete(key);
-  else pendingRoleNicknameWrites.set(key, pending - 1);
+  const pending = pendingRoleNicknameWrites.get(key);
+  if (pending?.timer) clearTimeout(pending.timer);
+  pendingRoleNicknameWrites.delete(key);
 }
 async function applyRoleNicknameFormat(oldMember, newMember, { force = false, persist = true, userOverride = null } = {}) {
   if (!newMember?.guild || newMember.user?.bot || !newMember.roles?.cache) return { updated: false };
@@ -4951,7 +4960,14 @@ async function applyRoleNicknameFormat(oldMember, newMember, { force = false, pe
   const displayNameChanged = Boolean(oldMember) && String(oldMember.displayName ?? "") !== String(newMember.displayName ?? "");
   const nicknameWriteKey = String(newMember.guild.id) + ":" + String(newMember.id);
   if (nicknameChanged && pendingRoleNicknameWrites.has(nicknameWriteKey)) {
-    return { updated: false, ignoredBotNicknameWrite: true };
+    const pending = pendingRoleNicknameWrites.get(nicknameWriteKey);
+    if (String(newMember.nickname ?? "") === String(pending?.expectedNickname ?? "")) {
+      endPendingRoleNicknameWrite(nicknameWriteKey);
+      return { updated: false, ignoredBotNicknameWrite: true };
+    }
+    // A different value means the member changed the name themselves while
+    // a previous Bixie nickname write was still awaiting its gateway echo.
+    endPendingRoleNicknameWrite(nicknameWriteKey);
   }
   const changedRoles = force || !oldRoles || nicknameChanged || displayNameChanged ||
     [...newMember.roles.cache.keys()].some(roleId => !oldRoles.has(roleId)) ||
@@ -4973,12 +4989,18 @@ async function applyRoleNicknameFormat(oldMember, newMember, { force = false, pe
   config.roleNicknameSources[guildId] ||= {};
   const sources = config.roleNicknameSources[guildId];
   const saved = sources[newMember.id] || null;
+  const accountNameChanged = Boolean(oldMember) && (
+    String(oldMember.user?.globalName ?? "") !== String(newMember.user?.globalName ?? "") ||
+    String(oldMember.user?.username ?? "") !== String(newMember.user?.username ?? "")
+  );
+  const guildDisplayNameChanged = Boolean(displayNameChanged && !accountNameChanged);
   const identity = resolveRoleNicknameBaseName({
     currentNickname: newMember.nickname,
     displayName: newMember.displayName || oldMember?.displayName,
     globalName: userOverride?.globalName ?? newMember.user?.globalName,
     username: userOverride?.username ?? newMember.user?.username,
-    saved
+    saved,
+    preferDisplayName: guildDisplayNameChanged
   });
   const { baseNickname, baseName, baseNameType } = identity;
   const baseNameChanged = Boolean(saved && String(saved.baseName ?? "") !== String(baseName ?? ""));
@@ -5005,17 +5027,7 @@ async function applyRoleNicknameFormat(oldMember, newMember, { force = false, pe
   const nickname = fitDiscordNickname(styled, 32);
   if (!nickname) return { updated: false };
   const changed = nickname !== newMember.nickname;
-  if (changed) {
-    beginPendingRoleNicknameWrite(nicknameWriteKey);
-    try {
-      await newMember.setNickname(nickname, "Formato automático del rol " + selected.role.name);
-    } catch (error) {
-      console.warn("[BIXIE][ROLE-NICKNAME] No se pudo aplicar el formato de " + selected.role.name + " a " + newMember.id + " en " + guildId + ":", error.message);
-      return { updated: false, error: true };
-    } finally {
-      endPendingRoleNicknameWrite(nicknameWriteKey);
-    }
-  }
+  const previousSource = saved ? { ...saved } : null;
   sources[newMember.id] = {
     baseNickname,
     baseName,
@@ -5024,6 +5036,22 @@ async function applyRoleNicknameFormat(oldMember, newMember, { force = false, pe
     roleId: selected.role.id,
     updatedAt: Date.now()
   };
+  if (changed) {
+    // Save the expected output before the REST call. Discord's gateway echo
+    // can arrive just after setNickname resolves; keeping the expected value
+    // lets the next member-update distinguish Bixie's write from a manual edit.
+    beginPendingRoleNicknameWrite(nicknameWriteKey, nickname);
+    try {
+      await newMember.setNickname(nickname, "Formato automático del rol " + selected.role.name);
+    } catch (error) {
+      endPendingRoleNicknameWrite(nicknameWriteKey);
+      if (previousSource) sources[newMember.id] = previousSource;
+      else delete sources[newMember.id];
+      if (persist) saveConfig();
+      console.warn("[BIXIE][ROLE-NICKNAME] No se pudo aplicar el formato de " + selected.role.name + " a " + newMember.id + " en " + guildId + ":", error.message);
+      return { updated: false, error: true };
+    }
+  }
   if (persist) saveConfig();
   return { updated: changed || !saved || baseNameChanged, changedNickname: changed, baseNameChanged };
 }
