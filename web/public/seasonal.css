@@ -891,7 +891,7 @@ body>header,body>main,body>footer,main,.wrap,.site-shell{
 
 
 /* Bixie · fauna marina, profundidad y dirección de nado. */
-.molly-underwater-fish[data-depth="midwater"]{
+.molly-underwater-fish[data-depth="upper-water"]{
   color:rgba(119,213,211,.62)!important;
   opacity:.72!important;
   filter:drop-shadow(0 1px 4px rgba(74,194,195,.14))!important;

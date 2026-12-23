@@ -16,7 +16,7 @@ import {
 
 import fs from "fs";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
-import { resolveBixieEmojiText, getBixieSystemEmoji } from "./emojiLibrary.js";
+import { resolveBixieEmojiText, getBixieSystemEmoji, getBixieSystemEmojiUrl } from "./emojiLibrary.js";
 
 import {
     saveEmbedTemplate, getSavedEmbeds, getSavedEmbed, removeSavedEmbed, flushEmbedStorage,
@@ -132,7 +132,13 @@ const HELP_PAGES = [
 function buildHelpEmbed(page = 0) {
  const index=Math.max(0,Math.min(HELP_PAGES.length-1,Number(page)||0));
  const current=HELP_PAGES[index];
- return new EmbedBuilder().setTitle(getBixieSystemEmoji("help", "ℹ️")+" Bixie · "+current.title).setDescription(getBixieSystemEmoji("general", "✨")+" "+resolveBixieEmojiText("Una guía de Bixie para descubrir las herramientas, configuraciones y atajos disponibles.\\n\\n"+current.description)).setColor(0xE8A8D8).setFooter({text:"Bixie · Guía de comandos • Página "+(index+1)+" de "+HELP_PAGES.length});
+ return buildEmbedFromTemplate({
+  title:getBixieSystemEmoji("help", "ℹ️")+" Bixie · "+current.title,
+  description:getBixieSystemEmoji("general", "✨")+" "+resolveBixieEmojiText("Una guía de Bixie para descubrir las herramientas, configuraciones y atajos disponibles.\\n\\n"+current.description),
+  color:"E8A8D8",
+  thumbnail:getBixieSystemEmojiUrl("help"),
+  footer:"Bixie · Guía de comandos • Página "+(index+1)+" de "+HELP_PAGES.length
+ }, resolveBixieEmojiText);
 }
 function helpRows(userId,page=0) {
  const current=Math.max(0,Math.min(HELP_PAGES.length-1,Number(page)||0));
