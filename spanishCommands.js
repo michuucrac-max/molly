@@ -152,6 +152,7 @@ const ROOT_DESCRIPTIONS_ES = {
   server:"Abre las herramientas de ficha pública, visibilidad y bumps de este servidor.",
   tools:"Abre las herramientas de embeds, contadores y autorreacciones del servidor.",
   "economy-dashboard":"Abre los ajustes del mercado y de las funciones de la economía global.",
+  economy:"Abre tu economía global: saldo, inventario, tienda, banco, trabajos, misiones y vivienda.",
   social:"Abre Social para consultar perfiles, conexiones e interacciones.",
   "welcome-settings":"Configura el canal, el mensaje y el rol que Bixie usa al recibir miembros.",
   "goodbye-settings":"Configura el canal y el mensaje que Bixie publica cuando alguien se va.",
