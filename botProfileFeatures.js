@@ -12,6 +12,7 @@ import {
   TextInputStyle
 } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
+import { resolveBixieEmojiText } from "./emojiLibrary.js";
 
 const STORAGE_KEY = "bot-profile-settings.json";
 const STORAGE_PATH = path.resolve("./bot-profile-settings.json");
@@ -194,7 +195,7 @@ async function panelPayload(guild) {
     .addFields(
       { name: "Apodo", value: profile.nickname || "Nombre original de Bixie", inline: true },
       { name: "Avatar", value: profile.avatarIsCustom ? "Personalizado en este servidor" : "Avatar global", inline: true },
-      { name: "Biografía", value: profile.bio || "Sin biografía personalizada", inline: false },
+      { name: "Biografía", value: resolveBixieEmojiText(profile.bio || "Sin biografía personalizada"), inline: false },
       { name: "Banner", value: profile.bannerIsCustom ? "Personalizado en este servidor" : "Sin banner específico", inline: true }
     );
   if (profile.bannerUrl) embed.setImage(profile.bannerUrl);
