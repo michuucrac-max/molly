@@ -5,7 +5,8 @@ import {
   detectEmojiFormat, isAnimatedEmojiFile, buildGuildEmojiTag, replaceBixieEmojiTokens,
   getEmojiLibraryEmojiLimits, EMOJI_LIBRARY_DEFAULT_VAULT_IDS, EMOJI_LIBRARY_CATEGORIES,
   BIXIE_SYSTEM_EMOJI_FALLBACKS, EMOJI_LIBRARY_TARGET_VAULTS, EMOJI_LIBRARY_TARGET_ITEMS,
-  classifyEmojiCatalogItem, normalizeEmojiCatalogName, buildEmojiCatalogQueue
+  classifyEmojiCatalogItem, normalizeEmojiCatalogName, buildEmojiCatalogQueue,
+  isBlockedEmojiCatalogItem, filterEmojiLibraryItems
 } from "../emojiLibrary.js";
 
 function png(){const b=Buffer.alloc(24);Buffer.from([137,80,78,71,13,10,26,10]).copy(b);b.writeUInt32BE(72,16);b.writeUInt32BE(72,20);return b;}
@@ -56,18 +57,37 @@ test("emoji capacity is checked separately for static and animated resources",()
 });
 test("the private catalogue targets one thousand distinct custom emojis",async()=>{
  assert.equal(EMOJI_LIBRARY_TARGET_ITEMS,1000);
- for(const category of ["cute","furry","animals","reactions","security","anime","gaming","memes","pixel","aesthetic","hearts","blobs","animated","general"])assert.ok(EMOJI_LIBRARY_CATEGORIES.some(item=>item.value===category));
+ for(const category of ["cute","furry","babyfur","pokemon","pokemon_cute","animals","reactions","verification","not_verified","security","moderation","honeypot","anime","anime_cute","gaming","memes","pixel","aesthetic","hearts","blobs","animated","media","flags","general"])assert.ok(EMOJI_LIBRARY_CATEGORIES.some(item=>item.value===category));
+ assert.ok(EMOJI_LIBRARY_CATEGORIES.length <= 25, "Discord slash option categories must stay within its choice limit");
  const source=(await import("node:fs")).readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
  assert.doesNotMatch(source,/TWEMOJI_BASE|EMOJI_LIBRARY_BOOTSTRAP_ITEMS/);
 });
 test("catalogue source classification excludes NSFW and categorizes varied custom styles",()=>{
  assert.equal(classifyEmojiCatalogItem({title:"CuteKitty",category:15}),"cute");
  assert.equal(classifyEmojiCatalogItem({title:"Fox_Wag",category:17}),"furry");
- assert.equal(classifyEmojiCatalogItem({title:"VerifiedShield",category:16}),"security");
+ assert.equal(classifyEmojiCatalogItem({title:"Babyfur_Paw",category:17}),"babyfur");
+ assert.equal(classifyEmojiCatalogItem({title:"Pikachu",category:10}),"pokemon");
+ assert.equal(classifyEmojiCatalogItem({title:"Cute_Eevee",category:4}),"pokemon_cute");
+ assert.equal(classifyEmojiCatalogItem({title:"VerifiedShield",category:16}),"verification");
+ assert.equal(classifyEmojiCatalogItem({title:"Not_Verified_Cross",category:16}),"not_verified");
+ assert.equal(classifyEmojiCatalogItem({title:"Mod_Ban",category:14}),"moderation");
+ assert.equal(classifyEmojiCatalogItem({title:"LockShield",category:16}),"security");
+ assert.equal(classifyEmojiCatalogItem({title:"Honey_Pot",category:12}),"honeypot");
+ assert.equal(classifyEmojiCatalogItem({title:"CuteAnimeSakura",category:4}),"anime_cute");
  assert.equal(classifyEmojiCatalogItem({title:"PixelFox",category:21}),"pixel");
  assert.equal(classifyEmojiCatalogItem({title:"AdultArt",category:9}),null);
  assert.equal(classifyEmojiCatalogItem({title:"NudeCat",category:15}),null);
  assert.equal(classifyEmojiCatalogItem({title:"tittyskittle",category:12}),null);
+ assert.equal(classifyEmojiCatalogItem({title:"SwordEmoji",category:12}),null);
+ assert.equal(classifyEmojiCatalogItem({title:"PunchEmoji",category:12}),null);
+ assert.equal(isBlockedEmojiCatalogItem({name:"soft_babyfur_paw"}),false);
+ assert.equal(isBlockedEmojiCatalogItem({name:"violent_sword"}),true);
+ assert.equal(isBlockedEmojiCatalogItem({name:"adult_nude_emoji"}),true);
+ const samples = [
+  {category:"furry",animated:false},{category:"furry",animated:true},{category:"pokemon",animated:true}
+ ];
+ assert.equal(filterEmojiLibraryItems(samples,null,"animated").length,2);
+ assert.equal(filterEmojiLibraryItems(samples,"furry","static").length,1);
 });
 test("catalogue names and source assets are deduplicated across styles",()=>{
  const used=new Set();
