@@ -1,8 +1,10 @@
 # Bixie
 
-**Versión actual: 0.44.57**
+**Versión actual: 0.44.58**
 
-**Novedades 0.44.57:** la portada deja de cargar el sprite y el globo de Molly; la imagen propia de Bixie recibe únicamente un movimiento muy leve. El fondo vuelve a separar superficie, aguas medias y abismo en capas fijas, conserva el observatorio y no reacciona al cursor ni acompaña el desplazamiento. Peces y eventos se distribuyen en la zona de profundidad que corresponde a cada uno.
+**Novedades 0.44.58:** el mar se oscurece y el fondo queda anclado al documento completo: ya no usa capas fijas a la ventana ni sigue el desplazamiento del usuario. Los peces bioluminiscentes se trasladan a la zona abisal y los peces de superficie quedan tenues. Se conserva el observatorio y la separación entre superficie, aguas medias y profundidad.
+
+**Novedades 0.44.57:** la portada deja de cargar el sprite y el globo de Molly; la imagen propia de Bixie recibe únicamente un movimiento muy leve. El océano separa superficie, aguas medias y abismo, conserva el observatorio y no reacciona al cursor. Peces y eventos se distribuyen por zonas de profundidad.
 
 **Novedades 0.44.56:** la web recupera eventos oceánicos aleatorios (ballenas, bancos de peces y mantarrayas), corrige la orientación y la posición de los peces. Los botones vuelven a mostrar su texto completo y los emojis de la interfaz se convierten en iconos SVG transparentes con temática marina y astronómica. También se corrigen unidades tipográficas defectuosas en la documentación.
 
