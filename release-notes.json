@@ -1163,5 +1163,9 @@
   "0.44.44": {
     "title": "CAPTCHA web completo y espera de seguridad validada",
     "description": "• El modo web con espera ahora también exige resolver el CAPTCHA visual; la pausa ya no permite completar la verificación sin responder.\n• La secuencia visual se puede reconstruir durante la espera y el botón de comprobación se habilita cuando termina el tiempo.\n• Los desafíos fallidos generan una nueva imagen, un nuevo identificador y reinician la espera cuando corresponde."
+  },
+  "0.44.51": {
+    "title": "El marcador {user} siempre usa el nombre actual",
+    "description": "• El marcador `{user}` ahora sigue el nombre global actual de Discord. Cuando una persona cambia su nombre de usuario o nombre visible, Bixie actualiza automáticamente el apodo con el nuevo nombre y conserva el resto del formato.\n• Los apodos personalizados del servidor siguen teniendo prioridad como nombre base; cambiar el nombre global de la cuenta no los reemplaza. Si la persona modifica manualmente su apodo del servidor, ese nuevo apodo pasa a ser la base del formato.\n• Los registros de versiones anteriores se reconocen sin necesidad de volver a crear las reglas."
   }
 }
