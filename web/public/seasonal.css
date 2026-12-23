@@ -111,7 +111,7 @@ body::after{
   mix-blend-mode:screen;
   background-image:
     linear-gradient(120deg,rgba(92,225,211,.13),rgba(155,130,239,.08)),
-    url("/assets/molly-observatory-background.svg");
+    none;
   background-position:center;
   background-size:cover;
   background-repeat:no-repeat;
@@ -497,7 +497,7 @@ body::before{
 body::after{
   background-image:
     linear-gradient(120deg,rgba(135,103,197,.10),rgba(67,126,160,.07)),
-    url("/assets/molly-observatory-background.svg");
+    none;
   filter:saturate(.62);
 }
 a{color:#d2b8ff!important}
@@ -549,7 +549,7 @@ body::after{
   mix-blend-mode:screen!important;
   background-image:
     radial-gradient(ellipse at 50% 18%,rgba(202,255,242,.16),transparent 52%),
-    url("/assets/molly-observatory-background.svg")!important;
+    none!important;
   background-position:center,center!important;
   background-size:cover,cover!important;
   filter:saturate(.9)!important;
@@ -777,10 +777,10 @@ body .about-art{
 
 
 
-/* Bixie · océano oscuro anclado al documento, sin parallax ni seguimiento de ventana. */
+/* Bixie · mar abierto por franjas de profundidad; fauna y eventos ligados al documento. */
 html,html[data-background]{
   min-height:100%;
-  background:#01050f!important;
+  background:#010711!important;
   background-image:none!important;
   background-attachment:scroll!important;
 }
@@ -788,32 +788,36 @@ body{
   position:relative!important;
   isolation:isolate!important;
   min-height:100vh;
-  color:#e8f0f5!important;
-  background-color:#01050f!important;
+  color:#eaf4f8!important;
+  background-color:#010711!important;
   background-image:
+    radial-gradient(ellipse 90vw 190px at 50% 0%,rgba(104,226,217,.18),transparent 100%),
+    repeating-linear-gradient(112deg,transparent 0 9.8%,rgba(126,226,226,.022) 10%,transparent 10.3% 20%),
     linear-gradient(180deg,
-      rgba(1,7,17,.30) 0%,
-      rgba(1,6,16,.42) 25%,
-      rgba(1,5,15,.64) 56%,
-      rgba(0,3,11,.86) 82%,
-      rgba(0,2,8,.94) 100%),
-    radial-gradient(ellipse 72% 22% at 48% 4%,rgba(102,203,205,.10),transparent 100%),
-    url("/assets/molly-observatory-background.svg"),
+      transparent 15.6%,
+      rgba(116,211,217,.07) 16%,
+      transparent 16.4% 39.6%,
+      rgba(78,160,196,.055) 40%,
+      transparent 40.4% 67.6%,
+      rgba(48,109,167,.06) 68%,
+      transparent 68.4% 100%),
     linear-gradient(180deg,
-      #285b68 0%,
-      #19475b 13%,
-      #10354d 29%,
-      #0a2a45 46%,
-      #071f3b 63%,
-      #04152d 80%,
+      #1b5260 0%,
+      #174656 8%,
+      #123a50 18%,
+      #0d3049 31%,
+      #092642 45%,
+      #071e39 60%,
+      #05162e 75%,
+      #020e22 89%,
       #010711 100%)!important;
   background-position:center top,center top,center top,center top!important;
-  background-size:100% 100%,100% 100%,100vw 100vh,100% 100%!important;
-  background-repeat:no-repeat!important;
+  background-size:auto,100% 100%,100% 100%,100% 100%!important;
+  background-repeat:no-repeat,repeat,no-repeat,no-repeat!important;
   background-attachment:scroll,scroll,scroll,scroll!important;
-  background-blend-mode:normal,screen,screen,normal!important;
+  background-blend-mode:screen,screen,screen,normal!important;
 }
-/* Desactiva las capas antiguas fijadas a la ventana: el mar pertenece al documento. */
+/* Elimina las antiguas capas de fondo que se fijaban a la ventana. */
 body::before,body::after{
   content:none!important;
   display:none!important;
@@ -822,6 +826,7 @@ body::before,body::after{
   animation:none!important;
   transform:none!important;
 }
+/* La capa de fauna ocupa el documento completo: no queda pegada al viewport. */
 #molly-season-particles{
   position:absolute!important;
   top:0!important;
@@ -831,50 +836,18 @@ body::before,body::after{
   width:100%!important;
   height:auto!important;
   min-height:100vh!important;
-  z-index:-1!important;
+  z-index:0!important;
   pointer-events:none!important;
   overflow:hidden!important;
   contain:layout paint!important;
 }
-/* Los peces luminosos pertenecen al agua profunda; los peces de superficie quedan tenues. */
-.molly-underwater-fish[data-depth="abyss"]{
-  color:rgba(99,239,224,.96)!important;
-  opacity:.88!important;
-  filter:drop-shadow(0 0 7px rgba(76,245,226,.92)) drop-shadow(0 0 20px rgba(40,204,213,.60))!important;
+body>header,body>main,body>footer,main,.wrap,.site-shell{
+  position:relative!important;
+  z-index:1!important;
 }
-.molly-underwater-fish:nth-of-type(3n)[data-depth="abyss"]{
-  color:rgba(183,162,255,.94)!important;
-  filter:drop-shadow(0 0 7px rgba(183,162,255,.88)) drop-shadow(0 0 20px rgba(121,105,230,.55))!important;
-}
-.molly-underwater-surface-fish{
-  color:rgba(158,190,202,.20)!important;
-  opacity:.28!important;
-  filter:none!important;
-}
-.molly-underwater-surface-fish svg{
-  filter:none!important;
-}
-/* El retrato de Bixie conserva solamente su respiración mínima. */
-.bixie-main-portrait{
-  animation:bixie-portrait-breathe 7.2s ease-in-out infinite!important;
-  transform-origin:50% 82%!important;
-  will-change:transform;
-  filter:drop-shadow(0 16px 26px rgba(3,8,22,.38))!important;
-}
-@keyframes bixie-portrait-breathe{
-  0%,100%{transform:translate3d(0,0,0) rotate(-.12deg) scale(1)}
-  50%{transform:translate3d(0,-3px,0) rotate(.12deg) scale(1.004)}
-}
-.brand img,.status-identity>img{
-  animation:none!important;
-  transform:none!important;
-  will-change:auto!important;
+.molly-underwater-creature,.molly-underwater-ship,.molly-ocean-event{
+  pointer-events:none!important;
 }
 @media(prefers-reduced-motion:reduce){
   #molly-season-particles{display:none!important}
-  .bixie-main-portrait{
-    animation:none!important;
-    transform:none!important;
-    will-change:auto!important;
-  }
 }
