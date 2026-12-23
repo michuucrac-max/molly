@@ -1179,5 +1179,9 @@
   "0.44.54": {
     "title": "Actualizar el formato al cambiar el nombre del servidor",
     "description": "• Al editar el apodo o nombre visible dentro de un servidor, Bixie toma el nuevo texto como base y vuelve a aplicar el formato de rol. Por ejemplo, `ellie el mas pro` pasa a `ellie el mas pro VIP`.\n• Se distingue un cambio del perfil del servidor de un cambio del nombre global de la cuenta.\n• Las respuestas tardías de Discord a cambios de apodo hechos por Bixie ya no se confunden con una edición manual, evitando perder o duplicar el formato.\n• La actualización de apodos ahora se ejecuta independientemente de los errores al refrescar contadores y otras herramientas del servidor."
+  },
+  "0.44.55": {
+    "title": "Limpieza del editor de emojis y renombrado confirmado",
+    "description": "• Al finalizar o cancelar la creación o edición, Bixie espera a que Discord elimine las plantillas, el catálogo, los bloques enviados y el mensaje de control.\\n• Antes de publicar una sesión, comprueba que Bixie tenga Gestionar mensajes en el canal; si falta el permiso, explica qué debe corregirse en lugar de ocultar el error.\\n• Las sesiones activas se procesan antes de AutoMod y otros controladores, evitando que enlaces CDN y bloques de plantilla sean interceptados.\\n• El cambio de nombre usa el método específico de Discord y verifica el nombre devuelto por la API."
   }
 }
