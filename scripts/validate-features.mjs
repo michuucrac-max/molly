@@ -25,6 +25,8 @@ const nicknameTemplateSource = fs.readFileSync("roleNicknameTemplate.js", "utf8"
 const tts = fs.readFileSync("ttsFeatures.js", "utf8");
 const engagement = fs.readFileSync("engagementFeatures.js", "utf8");
 const tickets = fs.readFileSync("ticketFeatures.js", "utf8");
+const emojiLibrary = fs.readFileSync("emojiLibrary.js", "utf8");
+const communityAutomation = fs.readFileSync("communityAutomationFeatures.js", "utf8");
 const embedStorage = fs.readFileSync("embedStorage.js", "utf8");
 const database = fs.readFileSync("database.js", "utf8");
 const socialSection = fs.readFileSync("commands/sections/social.json", "utf8");
@@ -390,4 +392,10 @@ assert.ok(community.includes("synchronizeRoleNicknameMembers") && community.incl
 assert.ok(community.includes("font,updatedAt:Date.now()"), "Role nickname font selections must be persisted per role.");
 assert.ok(serverTools.includes('if(i.isChatInputCommand()&&i.commandName==="emoji")') && serverTools.includes("EMOJI_HELP_EMBED"), "The slash emoji command must show instructions when called without a value.");
 assert.ok(embedStorage.includes("getDiscordEmbedTextLength") && embedStorage.includes("> 6000") && logic.includes("description: 4096") && logic.includes("footer: 2048"), "Embed editors must support the full Discord field limits and enforce the combined 6000-character budget.");
+assert.ok(emojiLibrary.includes("name.length > 30") && emojiLibrary.includes("countGifFrames(bytes) > 1") && emojiLibrary.includes("CreateGuildExpressions") && emojiLibrary.includes("ManageGuildExpressions"), "Shared emoji and sticker creation must validate their common name limit, actual GIF animation and all required gallery permissions.");
+assert.ok(community.includes("resolveBixieEmojiText(rendered)") && community.includes("resolveBixieEmojiText(String(panel?.title") && community.includes("resolveBixieEmojiText(String(settings.trapEmbedTitle"), "Verification messages, CAPTCHA panels and Honeypot templates must resolve shared emoji tokens.");
+assert.ok(logic.includes("resolveBixieEmojiText(fill(config.author))") && logic.includes("resolveBixieEmojiText(fill(config.footer))") && logic.includes("Emojis compartidos"), "AFK embed fields and both placeholder guides must support and document shared emoji tokens.");
+assert.ok(tickets.includes("resolveBixieEmojiText(applyTicketPlaceholders") && engagement.includes("resolveBixieEmojiText(fill(cfg.joinMessage") && engagement.includes("resolveBixieEmojiText(fill(cfg.leaveMessage"), "Ticket templates and invitation join/leave messages must resolve shared emoji tokens.");
+assert.ok(communityAutomation.includes("resolveBixieEmojiText(rule.response"), "Automatic message responses must resolve shared emoji tokens.");
+
 console.log("Feature regressions and custom Discord presence checks passed.");
