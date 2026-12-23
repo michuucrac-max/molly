@@ -25,6 +25,54 @@ export function inspectRoleNicknameTemplate(value) {
   return { valid: true, value: text };
 }
 
+/**
+ * Resolve the actual name behind a role-formatted nickname.
+ * If the member has no server nickname, keep using their latest Discord
+ * global display name/username rather than the value captured when the rule
+ * was first applied. A manually changed server nickname remains authoritative.
+ */
+export function resolveRoleNicknameBaseName({ currentNickname, displayName, globalName, username, saved } = {}) {
+  const nickname = currentNickname == null || String(currentNickname) === "" ? null : String(currentNickname);
+  const accountName = String(globalName || username || displayName || "Usuario");
+
+  if (saved) {
+    const manuallyChanged = String(nickname ?? "") !== String(saved.lastAppliedNickname ?? "");
+    if (manuallyChanged) {
+      return {
+        baseNickname: nickname,
+        baseName: nickname || accountName,
+        baseNameType: nickname ? "guild" : "user",
+        manualChange: true
+      };
+    }
+
+    const baseNickname = saved.baseNickname ?? null;
+    const baseNameType = saved.baseNameType || (baseNickname ? "guild" : "user");
+    if (baseNameType === "guild" || baseNickname) {
+      return {
+        baseNickname,
+        baseName: String(saved.baseName || displayName || accountName),
+        baseNameType: "guild",
+        manualChange: false
+      };
+    }
+
+    return {
+      baseNickname: null,
+      baseName: accountName,
+      baseNameType: "user",
+      manualChange: false
+    };
+  }
+
+  return {
+    baseNickname: nickname,
+    baseName: nickname || accountName,
+    baseNameType: nickname ? "guild" : "user",
+    manualChange: false
+  };
+}
+
 export function roleNicknameTemplateError(reason) {
   if (reason === "custom-emoji-markup" || reason === "custom-emoji-link") {
     return "Discord no representa emojis personalizados dentro de apodos. La sintaxis <:nombre:id> y los enlaces CDN se muestran como texto y pueden quedar cortados al límite de 32 caracteres. Usa un emoji Unicode (por ejemplo, ✨ o 🐾). No se guardó el cambio.";
