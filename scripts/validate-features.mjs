@@ -241,6 +241,7 @@ assert.ok(community.includes("inspectRoleNicknameTemplate(template)") && communi
 assert.ok(nicknameTemplateSource.includes("CUSTOM_EMOJI_MARKUP") && nicknameTemplateSource.includes("CUSTOM_EMOJI_CDN") && nicknameTemplateSource.includes("Discord no representa emojis personalizados"), "Role nickname templates must reject custom emoji markup and Discord CDN links with a clear explanation.");
 assert.ok(nicknameTemplateSource.includes("resolveRoleNicknameBaseName") && nicknameTemplateSource.includes('baseNameType === "guild"') && nicknameTemplateSource.includes("accountName"), "The {user} placeholder must resolve the latest Discord account name while preserving a server-specific nickname.");
 assert.ok(community.includes("handleRoleNicknameUserUpdate") && community.includes("userOverride: newUser") && index.includes("Events.UserUpdate"), "Global Discord username/display-name changes must refresh role nickname templates automatically.");
+assert.ok(community.includes("nicknameChanged") && community.includes("pendingRoleNicknameWrites"), "Manual server nickname changes must refresh {user} without treating Bixie-applied nickname writes as manual edits.");
 
 assert.ok(!moderation.includes('.setName("automod")') && !moderation.includes('setName("automod").setDescription'), "AutoMod must be opened through /security, not a standalone duplicate root.");
 assert.ok(!multiServer.includes('.setName("configure")'), "The former /configure category shortcut must not be registered.");
