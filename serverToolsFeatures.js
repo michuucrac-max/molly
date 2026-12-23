@@ -84,6 +84,64 @@ const EMOJI_HELP_EMBED = () => em("Bixie · Creador de emojis",
  "Ejecuta /emoji sin parámetros para publicar una plantilla editable. Añade una línea por emoji con el formato EMOJI|URL_CDN_DE_DISCORD|nombre y responde directamente a la plantilla. También puedes crear uno con /emoji value:URL name:nombre o publicar uno existente con /emoji value:nombre. Se aceptan enlaces cdn.discordapp.com/emojis/ y proxies images-ext-*.discordapp.net; PNG, JPEG, GIF, WebP y AVIF de menos de 256 KB. Se muestran por separado los cupos estáticos y animados del servidor. Necesitas Gestionar expresiones y Bixie también.");
 
 export const MAX_EMOJI_BYTES = 256 * 1024;
+export function getEmojiSlotLimits(guild){
+ const tier=Math.max(0,Math.min(3,Number(guild?.premiumTier)||0));
+ const boostLimit=[50,100,150,250][tier];
+ const featureLimit=Array.isArray(guild?.features)&&guild.features.includes("MORE_EMOJI")?200:0;
+ const limit=Math.max(boostLimit,featureLimit);
+ return {static:limit,animated:limit};
+}
+export function getEmojiSlotCounts(guild){
+ const emojis=[...(guild?.emojis?.cache?.values?.()||[])];
+ return {static:emojis.filter(item=>!item.animated).length,animated:emojis.filter(item=>Boolean(item.animated)).length,total:emojis.length};
+}
+export function getEmojiSlotAvailability(guild){
+ const limits=getEmojiSlotLimits(guild),counts=getEmojiSlotCounts(guild);
+ return {limits,counts,remaining:{static:Math.max(0,limits.static-counts.static),animated:Math.max(0,limits.animated-counts.animated)}};
+}
+function isAnimatedEmojiFile(format,bytes,url){
+ if(format==="gif")return true;
+ if(format!=="webp")return false;
+ try{if(new URL(url).searchParams.get("animated")==="true")return true;}catch{}
+ let offset=12;
+ while(offset+8<=bytes.length){
+  const chunk=bytes.toString("ascii",offset,offset+4),size=bytes.readUInt32LE(offset+4);
+  if(chunk==="VP8X"&&offset+8<bytes.length)return Boolean(bytes[offset+8]&0x02);
+  offset+=8+size+(size%2);
+ }
+ return false;
+}
+async function assertEmojiPermissions(guild,user){
+ const actor=await guild.members.fetch(user.id).catch(()=>null);
+ const bot=guild.members.me||await guild.members.fetchMe().catch(()=>null);
+ if(!actor?.permissions.has(PermissionFlagsBits.ManageGuildExpressions))throw new Error("Necesitas el permiso Gestionar expresiones para crear emojis.");
+ if(!bot?.permissions.has(PermissionFlagsBits.ManageGuildExpressions))throw new Error("Bixie necesita el permiso Gestionar expresiones para crear emojis.");
+ return {actor,bot};
+}
+async function publishEmojiTemplate(guild,channel,user){
+ if(!guild||!channel?.isTextBased?.())throw new Error("Usa /emoji dentro de un canal de texto de un servidor.");
+ await assertEmojiPermissions(guild,user);
+ await guild.emojis.fetch().catch(()=>{});
+ const availability=getEmojiSlotAvailability(guild);
+ if(!availability.remaining.static&&!availability.remaining.animated)throw new Error("El servidor no tiene cupos de emoji disponibles. Estáticos: 0/"+availability.limits.static+". Animados: 0/"+availability.limits.animated+".");
+ const sample=[...guild.emojis.cache.values()][0]||null;
+ const sampleUrl=sample?"https://cdn.discordapp.com/emojis/"+sample.id+".webp?size=96"+(sample.animated?"&animated=true":""):"PEGA_UN_ENLACE_CDN_DE_DISCORD";
+ const sampleVisual=sample?sample.toString()+" · "+sample.name:"✨ · emoji_ejemplo";
+ const body=["# Ejemplo visual: "+sampleVisual,"# Reemplaza el enlace y el nombre de ejemplo. Añade una línea por cada emoji que quieras crear.","EMOJI|"+sampleUrl+"|emoji_ejemplo"].join("\n");
+ const key=emojiTemplateKey(guild.id,channel.id,user.id);
+ const previous=pendingEmojiTemplates.get(key);
+ if(previous)clearEmojiTemplateSession(key,previous,true);
+ const info="**Cupos de emojis de este servidor**\n"+
+  "Estáticos: **"+availability.counts.static+"/"+availability.limits.static+"** · Quedan **"+availability.remaining.static+"**\n"+
+  "Animados: **"+availability.counts.animated+"/"+availability.limits.animated+"** · Quedan **"+availability.remaining.animated+"**\n\n"+
+  "Responde directamente a este mensaje con la plantilla completa. Puedes añadir varias líneas; Bixie comprueba los cupos y valida cada URL antes de crear los emojis.";
+ const template=await channel.send({content:"**Bixie · Plantilla de creación de emojis**\n"+info+"\n\x60\x60\x60text\n"+body+"\n\x60\x60\x60\n\n**Formato:** EMOJI|URL_CDN_DE_DISCORD|nombre · Nombre de 2 a 32 caracteres. Cada archivo debe pesar menos de 256 KB. Tienes 10 minutos."});
+ const session={guildId:guild.id,channelId:channel.id,userId:user.id,messages:[template],createdAt:Date.now(),timer:null};
+ session.timer=setTimeout(()=>clearEmojiTemplateSession(key,session,true),EMOJI_TEMPLATE_TTL);
+ session.timer.unref?.();
+ pendingEmojiTemplates.set(key,session);
+ return {message:template,availability};
+}
 export function normalizeDiscordEmojiUrl(raw) {
  const input=new URL(String(raw||""));
  if(input.protocol!=="https:"||input.username||input.password)throw new Error("Usa un enlace HTTPS válido del CDN de Discord.");
