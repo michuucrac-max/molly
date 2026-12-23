@@ -27,6 +27,7 @@
     "test:discord-primary": "node --test tests/discord-primary-storage.test.js",
     "test:tts-panel": "node --test tests/tts-panel.test.js",
     "test:emoji-import": "node --test tests/emoji-import.test.js",
+    "test:emoji-library": "node --test tests/emoji-library.test.js",
     "test:nickname-template": "node --test tests/nickname-template.test.js"
   },
   "author": "nachi",
