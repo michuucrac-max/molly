@@ -78,6 +78,7 @@ const SUBCOMMAND_NAMES_ES = {
 };
 
 const OPTION_NAMES_ES = {
+  name:"nombre", category_id:"id_categoria", date:"fecha",
   user:"usuario", user_id:"id_usuario", usuario:"usuario", role:"rol", rol:"rol",
   reason:"motivo", channel:"canal", channel_id:"id_canal", channel_type:"tipo_canal",
   message:"mensaje", message_id:"id_mensaje", amount:"cantidad", number:"numero",
@@ -127,7 +128,7 @@ const ROOT_DESCRIPTIONS_ES = {
   mod:"Reúne las acciones manuales, la protección automática, los expedientes y los registros de moderación.",
   role:"Abre todos los ajustes de roles: etiquetas, actividad, reacciones, asignaciones, autoroles y roles permanentes.",
   autoreact:"Configura emojis que Bixie añadirá al detectar palabras o frases en los mensajes.",
-  verification:"Configura el CAPTCHA de entrada, el canal de verificación y los roles de nuevos miembros.",
+  verification:"Administra verificadores CAPTCHA independientes: canal, método, roles, condiciones de acceso, mensajes y paneles para cada flujo.",
   "bump-reminder":"Consulta cuándo corresponde el próximo recordatorio de bump de este servidor.",
   register:"Añade este servidor al directorio público de comunidades Bixie Servers.",
   bump:"Destaca la ficha de este servidor en Bixie Servers para darle más visibilidad.",
@@ -138,8 +139,8 @@ const ROOT_DESCRIPTIONS_ES = {
   rank:"Consulta tu nivel y experiencia, o los de otro miembro de este servidor.",
   ping:"Muestra la latencia actual de Bixie y su conexión con Discord.",
   placeholders:"Lista las variables que puedes insertar en mensajes y embeds automáticos.",
-  "upload-file":"Sube un archivo y obtiene un enlace de Discord para compartirlo.",
-  "security-config":"Configura Honeypot y los filtros antispab; consulta el resumen en /security.",
+  "upload-file":"Adjunta un archivo y recibe un enlace de Discord para compartirlo.",
+  "security-config":"Configura el canal Honeypot, su acción automática y los filtros antispam del servidor; consulta el estado general en /security.",
   "tag-role":"Configura el rol que Bixie asigna al detectar una etiqueta de servidor.",
   rankup:"Activa o pausa la obtención de XP y consulta el estado del sistema de niveles.",
   interactionrole:"Abre el gestor de roles por reacción para crear, consultar o retirar reglas.",
@@ -265,9 +266,19 @@ const ROOT_DESCRIPTIONS_ES = {
   wedding:"Envía propuestas de boda y consulta o administra tu estado de pareja.",
   interactions:"Consulta cuántas interacciones has enviado o recibido y sus estadísticas.",
   roll:"Lanza un dado y obtiene un resultado aleatorio con la cantidad de caras elegida.",
-  house:"Administra tu vivienda virtual: consulta el catálogo, compra una casa y configura quién puede visitarla.",};
+  house:"Administra tu vivienda virtual: consulta el catálogo, compra una casa y configura quién puede visitarla.",
+  birthday:"Guarda y consulta tu fecha de cumpleaños; el personal del servidor puede configurar los avisos y las celebraciones.",
+  avatar:"Muestra tu avatar de Discord o consulta la imagen de perfil de otra persona en alta resolución.",
+  "channel-template":"Genera una plantilla editable para renombrar una categoría y sus canales sin cambiar sus IDs, permisos ni posiciones.",
+  "role-template":"Genera una plantilla con los roles que puedes administrar; edita sus nombres y responde al mensaje para aplicar los cambios.",
+  emoji:"Crea emojis del servidor desde enlaces de Discord, publica emojis existentes o abre una plantilla para crear varios y consultar los cupos disponibles.",};
 
 const SUBCOMMAND_DESCRIPTIONS_ES = {
+  "birthday.set":"Guarda tu fecha de cumpleaños para preparar el aviso de tu celebración anual.",
+  "birthday.show":"Consulta de forma privada la fecha de cumpleaños que tienes guardada.",
+  "birthday.remove":"Elimina tu fecha de cumpleaños guardada y detiene sus avisos futuros.",
+  "birthday.panel":"Abre el panel administrativo para configurar canales y mensajes de cumpleaños.",
+  "counter.edit":"Modifica el dato que cuenta el canal, su etiqueta o el rol usado para el recuento.",
   "auction.list":"Consulta las subastas activas de este servidor y sus pujas actuales.",
   "auction.create":"Publica objetos de tu inventario con un precio inicial y una duración.",
   "auction.bid":"Realiza una puja en Bolts o mejora tu oferta actual.",
@@ -596,6 +607,14 @@ const OPTION_DESCRIPTIONS_ES = {
 };
 
 const OPTION_DESCRIPTION_OVERRIDES_ES = {
+  "birthday.set.date":"Tu fecha de nacimiento. Se guarda de forma privada y se usa para anunciar tu cumpleaños.",
+  "channel-template.category_id":"ID de la categoría cuyos canales quieres incluir en la plantilla editable.",
+  "emoji.value":"Nombre de un emoji existente o enlace directo/proxy de una imagen alojada en el CDN de Discord.",
+  "emoji.name":"Nombre del nuevo emoji; utiliza entre 2 y 32 letras, números o guiones bajos.",
+  "counter.edit.channel_id":"ID del canal de contador cuyos datos, etiqueta o rol quieres modificar.",
+  "counter.edit.type":"Dato del servidor que se mostrará en el contador a partir de ahora.",
+  "counter.edit.label":"Nuevo texto que aparecerá antes de la cifra del contador.",
+  "counter.edit.role":"Rol cuyos miembros se contarán cuando el contador use el tipo de dato por rol.",
   "embed.channel":"Canal de texto donde se publicará el embed nuevo o donde está el mensaje que quieres editar.",
   "embed.message_id":"ID del mensaje de Bixie que quieres editar. Déjalo vacío para crear un embed nuevo.",
   "embed.edit.message":"ID del mensaje de Bixie cuyo embed quieres editar.",
