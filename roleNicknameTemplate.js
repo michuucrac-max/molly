@@ -1,10 +1,10 @@
-const CUSTOM_EMOJI_MARKUP = /<a?:[A-Za-z0-9_]{2,32}:\\d{1,20}>?/i;
-const CUSTOM_EMOJI_CDN = /(?:cdn\\.discordapp\\.com\\/emojis\\/\\d{1,20}\\.(?:png|gif|webp|avif)|images-ext-\\d+\\.discordapp\\.net[^\\s<>]*?\\/https\\/cdn\\.discordapp\\.com\\/emojis\\/\\d{1,20}\\.(?:png|gif|webp|avif))/i;
+const CUSTOM_EMOJI_MARKUP = /<a?:[A-Za-z0-9_]{2,32}:\d{1,20}>?/i;
+const CUSTOM_EMOJI_CDN = /(?:cdn\.discordapp\.com\/emojis\/\d{1,20}\.(?:png|gif|webp|avif)|images-ext-\d+\.discordapp\.net[^\s<>]*?\/https\/cdn\.discordapp\.com\/emojis\/\d{1,20}\.(?:png|gif|webp|avif))/i;
 
 /**
  * Discord nickname fields are plain text: custom emoji markup and image URLs
  * are not rendered there. Detect them before saving so they are not truncated
- * into broken fragments such as "<:emoji:123...".
+ * into broken fragments such as "<:emoji:123...>".
  */
 export function inspectRoleNicknameTemplate(value) {
   const text = String(value ?? "");
@@ -12,7 +12,7 @@ export function inspectRoleNicknameTemplate(value) {
     return { valid: false, reason: "custom-emoji-markup" };
   }
 
-  const urls = text.match(/https?:\\/\\/[^\\s<>]+/gi) || [];
+  const urls = text.match(/https?:\/\/[^\s<>]+/gi) || [];
   for (const url of urls) {
     let decoded = url;
     try { decoded = decodeURIComponent(url); } catch {}
