@@ -239,6 +239,8 @@ assert.ok(community.includes("font,updatedAt:Date.now()") || community.includes(
 assert.ok(community.includes("skippedOwner") && community.includes("skippedUnsupportedEmoji") && community.includes("roleNicknameSyncNotice"), "Role nickname synchronization must report owner, hierarchy and unsupported custom-emoji skips separately.");
 assert.ok(community.includes("inspectRoleNicknameTemplate(template)") && community.includes("roleNicknameTemplateError(templateCheck.reason)"), "Role nickname formats must be validated before saving or applying.");
 assert.ok(nicknameTemplateSource.includes("CUSTOM_EMOJI_MARKUP") && nicknameTemplateSource.includes("CUSTOM_EMOJI_CDN") && nicknameTemplateSource.includes("Discord no representa emojis personalizados"), "Role nickname templates must reject custom emoji markup and Discord CDN links with a clear explanation.");
+assert.ok(nicknameTemplateSource.includes("resolveRoleNicknameBaseName") && nicknameTemplateSource.includes('baseNameType === "guild"') && nicknameTemplateSource.includes("accountName"), "The {user} placeholder must resolve the latest Discord account name while preserving a server-specific nickname.");
+assert.ok(community.includes("handleRoleNicknameUserUpdate") && community.includes("userOverride: newUser") && index.includes("Events.UserUpdate"), "Global Discord username/display-name changes must refresh role nickname templates automatically.");
 
 assert.ok(!moderation.includes('.setName("automod")') && !moderation.includes('setName("automod").setDescription'), "AutoMod must be opened through /security, not a standalone duplicate root.");
 assert.ok(!multiServer.includes('.setName("configure")'), "The former /configure category shortcut must not be registered.");
