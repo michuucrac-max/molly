@@ -1,4 +1,8 @@
 {
+  "0.44.47": {
+    "title": "CAPTCHA múltiple, creador de emojis y dashboards organizados",
+    "description": "• El dashboard de Discord permite crear, duplicar, seleccionar y eliminar verificadores CAPTCHA independientes, cada uno con su canal, método, roles y mensajes.\n• Publicar o actualizar los paneles busca primero la publicación existente y la edita en lugar de crear mensajes duplicados; los perfiles adicionales participan en el flujo de entrada y en las transiciones temporales.\n• El creador /emoji y b;emoji publica una plantilla editable con un ejemplo, permite crear varios emojis de una vez y muestra los cupos estáticos y animados usados y disponibles. Comprueba permisos, enlaces, nombres y cupos antes de subir, y revierte un lote incompleto.\n• Herramientas, apodos, Seguridad, Niveles y Servidor agrupan sus acciones en menús desplegables.\n• Se amplían las descripciones en español de comandos, subcomandos y opciones para indicar qué hace cada uno."
+  },
   "0.44.46": {
     "title": "Discord como base principal y panel personal de TTS",
     "description": "• Los documentos JSON cifrados de #storage-backups pasan a ser la fuente principal; PostgreSQL queda como caché secundaria y respaldo de compatibilidad.\n• La migración recupera documentos desde Discord, PostgreSQL o respaldos locales sin borrar mensajes ni sobrescribir documentos que ya existen en Discord.\n• La hidratación de módulos se realiza después de verificar el canal privado de almacenamiento, evitando que snapshots antiguos reemplacen datos recientes.\n• /tts abre un único panel privado y b;tts lo entrega por mensaje directo. Permite editar activación, idioma, voz, prueba, velocidad, tono y volumen."
