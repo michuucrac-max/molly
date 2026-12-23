@@ -62,7 +62,7 @@ export async function initializeEmojiLibraryStorage() {
 export function normalizeEmojiLibraryName(value) {
   const name = String(value || "").normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
     .replace(/[^a-z0-9_]/g, "_").replace(/_+/g, "_").replace(/^_+|_+$/g, "");
-  if (name.length < 2 || name.length > 32) throw new Error("El nombre debe tener entre 2 y 32 caracteres: letras, números y guion bajo.");
+  if (name.length < 2 || name.length > 30) throw new Error("El nombre debe tener entre 2 y 30 caracteres para que el emoji y el sticker compartan el mismo nombre.");
   return name;
 }
 export function getEmojiLibraryStickerLimit(guildOrTier) {
@@ -93,12 +93,50 @@ export function inspectStickerAsset(buffer) {
     format = "gif";
     width = bytes.readUInt16LE(6);
     height = bytes.readUInt16LE(8);
-    animated = bytes.subarray(10).includes(Buffer.from([0x2c]));
+    animated = countGifFrames(bytes) > 1;
   } else {
     throw new Error("Usa una imagen PNG/APNG o GIF para crear el emoji y el sticker con el mismo diseño.");
   }
   if (!width || !height || width > 320 || height > 320) throw new Error("Para el sticker, la imagen debe medir como máximo 320 × 320 píxeles.");
   return { format, width, height, animated };
+}
+function countGifFrames(bytes) {
+  if (bytes.length < 13) return 0;
+  let offset = 13;
+  const screenFlags = bytes[10];
+  if (screenFlags & 0x80) offset += 3 * (2 ** ((screenFlags & 0x07) + 1));
+  let frames = 0;
+  let steps = 0;
+  while (offset < bytes.length && steps++ < 10000) {
+    const marker = bytes[offset++];
+    if (marker === 0x3b) break;
+    if (marker === 0x2c) {
+      if (offset + 9 > bytes.length) break;
+      const imageFlags = bytes[offset + 8];
+      offset += 9;
+      if (imageFlags & 0x80) offset += 3 * (2 ** ((imageFlags & 0x07) + 1));
+      if (offset >= bytes.length) break;
+      offset += 1;
+      while (offset < bytes.length) {
+        const size = bytes[offset++];
+        if (size === 0) break;
+        offset += size;
+      }
+      frames++;
+    } else if (marker === 0x21) {
+      if (offset >= bytes.length) break;
+      offset += 1;
+      while (offset < bytes.length) {
+        const size = bytes[offset++];
+        if (size === 0) break;
+        offset += size;
+      }
+    } else {
+      break;
+    }
+    if (offset > bytes.length) break;
+  }
+  return frames;
 }
 async function fetchAttachment(attachment) {
   const url = new URL(String(attachment?.url || ""));
@@ -226,11 +264,16 @@ async function statusData(client) {
   const vaults = [];
   for (const id of library.vaultGuildIds) {
     const guild = client.guilds.cache.get(id) || await client.guilds.fetch(id).catch(() => null);
-    if (!guild) { vaults.push({ id, name: null, available: false }); continue; }
+    if (!guild) { vaults.push({ id, name: null, available: false, used: null, limit: 0 }); continue; }
     const bot = guild.members.me || await guild.members.fetchMe().catch(() => null);
+    await guild.channels.fetch().catch(() => null);
     const stickers = await guild.stickers.fetch().catch(() => null);
-    vaults.push({ id, name: guild.name, available: Boolean(bot && stickers && bot.permissions.has(PermissionFlagsBits.ManageChannels)),
-      used: stickers?.size ?? null, limit: getEmojiLibraryStickerLimit(guild) });
+    const canExpressions = Boolean(bot && (bot.permissions.has(PermissionFlagsBits.CreateGuildExpressions) || bot.permissions.has(PermissionFlagsBits.ManageGuildExpressions)));
+    const canManageChannels = Boolean(bot?.permissions.has(PermissionFlagsBits.ManageChannels));
+    const limit = getEmojiLibraryStickerLimit(guild);
+    const available = Boolean(stickers && canExpressions && canManageChannels && stickers.size < limit && guild.channels.cache.size < 480);
+    vaults.push({ id, name: guild.name, available, canExpressions, canManageChannels,
+      used: stickers?.size ?? null, limit, channels: guild.channels.cache.size });
   }
   return { appCount: appEmojis.size, itemCount: Object.keys(library.items).length, vaults,
     available: vaults.filter(item => item.available).length,
@@ -325,7 +368,7 @@ export const emojiLibrarySlashCommands = [
   new SlashCommandBuilder().setName("emoji-library").setDescription("Administra la biblioteca compartida de emojis y stickers de Bixie.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addSubcommand(sub => sub.setName("add").setDescription("Crea un emoji compartido y publica su sticker en una galería.")
-      .addStringOption(option => option.setName("name").setDescription("Nombre único del recurso.").setMinLength(2).setMaxLength(32).setRequired(true))
+      .addStringOption(option => option.setName("name").setDescription("Nombre único compartido por el emoji y el sticker (2–30 caracteres).").setMinLength(2).setMaxLength(30).setRequired(true))
       .addStringOption(option => option.setName("category").setDescription("Categoría de la galería.").setRequired(true).addChoices(...categoryChoices))
       .addAttachmentOption(option => option.setName("image").setDescription("PNG/APNG o GIF, hasta 256 KiB y 320 × 320 px.").setRequired(true))
       .addStringOption(option => option.setName("description").setDescription("Descripción opcional del sticker.").setMaxLength(100).setRequired(false))
