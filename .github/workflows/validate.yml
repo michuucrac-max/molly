@@ -29,6 +29,8 @@ jobs:
         run: npm run test:tts-panel
       - name: Test Discord emoji CDN and proxy imports
         run: npm run test:emoji-import
+      - name: Test role nickname emoji and link validation
+        run: npm run test:nickname-template
       - name: Test Discord-primary storage
         run: npm run test:discord-primary
       - name: Test web CAPTCHA
