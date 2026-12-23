@@ -6,7 +6,8 @@ import {
   handleTtsPrefix,
   handleTtsInteraction,
   splitTtsText,
-  formatTtsSpeakerText
+  formatTtsSpeakerText,
+  buildTtsAudioBuffer
 } from "../ttsFeatures.js";
 
 const USER_ID = "111111111111111111";
@@ -34,7 +35,8 @@ test("/tts is a single command that opens a private five-row panel", async () =>
   assert.equal(response.ephemeral, true);
   const rows = componentJson(response);
   assert.equal(rows.length, 5);
-  assert.equal(rows[0].components.length, 2);
+  assert.equal(rows[0].components.length, 3);
+  assert.ok(rows[0].components.some(component => component.custom_id.endsWith(":file")));
   assert.equal(rows[1].components.length, 1);
   assert.equal(rows[2].components[0].options.length, 22);
   assert.ok(rows[2].components[0].options.some(option => option.value === "es-CO"));
@@ -114,4 +116,25 @@ test("TTS announces the speaker name before each message", () => {
   assert.equal(formatTtsSpeakerText("MollyUser", "Hola a todos"), "MollyUser dice: Hola a todos");
   assert.equal(formatTtsSpeakerText("  ", "Hola"), "Hola");
   assert.equal(formatTtsSpeakerText("Usuario", "   "), "");
+});
+
+
+test("TTS creates one in-memory MP3 buffer using the selected voice settings", async () => {
+  const source = "Texto de prueba para el archivo descargable.";
+  let synthesizedText = "";
+  let usedPrefs = null;
+  const expected = Buffer.from("fake-mp3-audio");
+  const result = await buildTtsAudioBuffer(source, { language: "es-CO", voice: "female" }, async (text, prefs) => {
+    synthesizedText = text;
+    usedPrefs = prefs;
+    return expected;
+  });
+  assert.equal(synthesizedText, source);
+  assert.equal(usedPrefs.language, "es-CO");
+  assert.equal(result.audio.toString(), expected.toString());
+});
+
+test("TTS audio file generation rejects empty text and overlong requests", async () => {
+  await assert.rejects(() => buildTtsAudioBuffer("   ", {}, async () => Buffer.from("audio")), /texto/i);
+  await assert.rejects(() => buildTtsAudioBuffer("x".repeat(3501), {}, async () => Buffer.from("audio")), /3500/i);
 });
