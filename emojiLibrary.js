@@ -156,7 +156,7 @@ export function classifyEmojiCatalogItem(item) {
     return EMOJI_GG_CUTE_NAMES.test(searchable) ? "pokemon_cute" : "pokemon";
   }
   if ((categoryId === 4 || /anime|manga|sakura|chibi.?anime/.test(searchable)) && EMOJI_GG_CUTE_NAMES.test(searchable)) return "anime_cute";
-  if (EMOJI_GG_FURRY_NAMES.test(searchable) && (categoryId === 17 || /furry|fursona|protogen|kemono|anthro|yeen|fox|wolf|fursuit/.test(searchable))) return "furry";
+  if (EMOJI_GG_FURRY_NAMES.test(searchable) && (categoryId === 17 || /furry|fursona|protogen|kemono|anthro|yeen|foxo|fursuit/.test(searchable))) return "furry";
   if (EMOJI_GG_CUTE_NAMES.test(searchable) && [6, 15, 17, 20, 22].includes(categoryId)) return "cute";
   return EMOJI_GG_CATEGORY_MAP[categoryId] || "general";
 }
