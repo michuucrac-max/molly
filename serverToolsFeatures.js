@@ -612,6 +612,13 @@ async function waitForEmojiCreation(request,timeoutMs){
  try{return await Promise.race([request,timeout]);}
  finally{clearTimeout(timer);}
 }
+function isEmojiTransportFailure(error){
+ const code=String(error?.rawError?.code??error?.discordCode??error?.code??"");
+ const status=Number(error?.status??error?.httpStatus??error?.rawError?.status??0);
+ const detail=[error?.name,error?.message,code].filter(Boolean).join(" ").toLowerCase();
+ return status===429||status>=500||
+  ["bixie_emoji_create_timeout","aborterror","timeouterror","timed out","timeout","aborted","econn","eai_again","enotfound","und_err","fetch failed","socket hang up","network error"].some(token=>detail.includes(token));
+}
 export async function createEmojiWithInventory(guild,item,reason,inventory=null,dependencies={}){
  const current=inventory||await guild.emojis.fetch();
  const state=emojiInventoryForGuild(guild.id);
@@ -769,7 +776,7 @@ export async function reconcileServerEmojiInventory(client){
   // Reanudar automáticamente los recursos que quedaron en cola. El ID o la
   // huella se comprueban antes de crear, así un reinicio no duplica el emoji.
   for(const [hash,pending] of Object.entries({...state.pending})){
-   if(!state.pending[hash]||pending?.status==="conflict"||!pending?.imageUrl)continue;
+   if(!state.pending[hash]||pending?.status==="conflict"||pending?.status==="paused"||!pending?.imageUrl)continue;
    const slots=getEmojiSlotAvailability(guild,inventory).remaining;
    if((pending.animated?slots.animated:slots.static)<=0)continue;
    try{
