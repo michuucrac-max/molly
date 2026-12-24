@@ -1006,3 +1006,5 @@ body>header,body>main,body>footer,main,.wrap,.site-shell{
   contain:strict;
   isolation:isolate;
 }
+
+@media(prefers-reduced-motion:reduce){#molly-ocean-events{display:none!important;animation:none!important}}
