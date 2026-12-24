@@ -344,42 +344,32 @@ export function detectEmojiFormat(bytes) {
 
   return null;
 }
-function countGifFrames(bytes) {
-  if (bytes.length < 13) return 0;
-  let offset = 13, frames = 0, steps = 0;
-  const flags = bytes[10];
-  if (flags & 0x80) offset += 3 * (2 ** ((flags & 0x07) + 1));
-  while (offset < bytes.length && steps++ < 10000) {
-    const marker = bytes[offset++];
-    if (marker === 0x3b) break;
-    if (marker === 0x2c) {
-      if (offset + 9 > bytes.length) break;
-      const imageFlags = bytes[offset + 8];
-      offset += 9;
-      if (imageFlags & 0x80) offset += 3 * (2 ** ((imageFlags & 0x07) + 1));
-      if (offset >= bytes.length) break;
-      offset++;
-      while (offset < bytes.length) {
-        const size = bytes[offset++];
-        if (!size) break;
-        offset += size;
-      }
-      frames++;
-    } else if (marker === 0x21) {
-      if (offset >= bytes.length) break;
-      offset++;
-      while (offset < bytes.length) {
-        const size = bytes[offset++];
-        if (!size) break;
-        offset += size;
-      }
-    } else break;
-    if (offset > bytes.length) break;
+function isAnimatedWebpFile(bytes) {
+  const data = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes || []);
+  if (data.length < 21 || data.subarray(0, 4).toString("ascii") !== "RIFF" ||
+      data.subarray(8, 12).toString("ascii") !== "WEBP") return false;
+  let offset = 12, chunks = 0;
+  while (offset + 8 <= data.length && chunks++ < 1000) {
+    const type = data.subarray(offset, offset + 4).toString("ascii");
+    const size = data.readUInt32LE(offset + 4);
+    const payload = offset + 8;
+    if (payload + size > data.length) return false;
+    if (type === "ANIM" || type === "ANMF") return true;
+    // VP8X feature flags: bit 1 marks the WebP animation feature.
+    if (type === "VP8X" && size >= 1 && (data[payload] & 0x02) !== 0) return true;
+    offset = payload + size + (size & 1);
   }
-  return frames;
+  return false;
 }
 export function isAnimatedEmojiFile(format, bytes) {
-  return format === "gif" && countGifFrames(Buffer.from(bytes || [])) > 1;
+  const data = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes || []);
+  if (format === "gif") {
+    // Emoji.gg explicitly publishes animated emotes as GIF files. Do not
+    // downgrade a valid GIF just because it contains one frame or a parser
+    // cannot decode its frame table.
+    return data.length >= 6 && ["GIF87a", "GIF89a"].includes(data.subarray(0, 6).toString("ascii"));
+  }
+  return format === "webp" && isAnimatedWebpFile(data);
 }
 function isPrivateEmojiAddress(address) {
   const value = String(address || "").toLowerCase().replace(/^::ffff:/, "");
