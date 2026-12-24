@@ -23,27 +23,22 @@ export const EMOJI_LIBRARY_DEFAULT_VAULT_IDS = Object.freeze([
   "1585386407487217706", "1585386661422964767", "1585386914452603123", "1585387168711319594"
 ]);
 export const EMOJI_LIBRARY_CATEGORIES = Object.freeze([
-  { value: "cute", name: "Cute" }, { value: "furry", name: "Furry" },
-  { value: "babyfur", name: "Babyfur" }, { value: "pokemon", name: "Pokémon" },
-  { value: "pokemon_cute", name: "Pokémon cute" }, { value: "animals", name: "Animales" },
-  { value: "reactions", name: "Reacciones" }, { value: "verification", name: "Verificación" },
-  { value: "not_verified", name: "No verificado" }, { value: "security", name: "Seguridad" },
-  { value: "moderation", name: "Moderación" }, { value: "honeypot", name: "Miel y honeypot" },
-  { value: "anime", name: "Anime" }, { value: "anime_cute", name: "Anime cute" },
-  { value: "gaming", name: "Videojuegos" }, { value: "memes", name: "Memes" },
-  { value: "pixel", name: "Pixel art" }, { value: "aesthetic", name: "Aesthetic" },
-  { value: "hearts", name: "Corazones" }, { value: "blobs", name: "Blobs" },
-  { value: "animated", name: "Animados" }, { value: "media", name: "TV y películas" },
-  { value: "flags", name: "Banderas" }, { value: "general", name: "General" }
+  { value: "security", name: "Seguridad" },
+  { value: "babyfur", name: "Babyfur" },
+  { value: "jobs", name: "Trabajos" },
+  { value: "character", name: "Personaje" },
+  { value: "memes", name: "Memes" },
+  { value: "anime", name: "Anime" },
+  { value: "gaming", name: "Videojuegos" }
 ]);
 export const BIXIE_SYSTEM_EMOJI_FALLBACKS = Object.freeze({
   cute: "💗", furry: "🐾", babyfur: "🧸", pokemon: "⚡", pokemon_cute: "🌟",
   animals: "🐾", reactions: "💬", verification: "✅", not_verified: "❎",
   security: "🛡️", moderation: "📋", honeypot: "🍯", anime: "🌸", anime_cute: "🎀",
-  gaming: "🎮", memes: "😂", pixel: "👾", aesthetic: "✨", hearts: "💖",
-  blobs: "🫧", animated: "🎞️", media: "🎬", flags: "🏳️", general: "✨",
-  help: "ℹ️", community: "👥", shop: "🛍️", economy: "🪙", roles: "🎭",
-  success: "✅", error: "❌", info: "ℹ️", warning: "⚠️"
+  gaming: "🎮", jobs: "🧰", character: "✨", memes: "😂", pixel: "👾",
+  aesthetic: "✨", hearts: "💖", blobs: "🫧", animated: "🎞️", media: "🎬",
+  flags: "🏳️", general: "✨", help: "ℹ️", community: "👥", shop: "🛍️",
+  economy: "🪙", roles: "🎭", success: "✅", error: "❌", info: "ℹ️", warning: "⚠️"
 });
 const EMOJI_GG_CATEGORY_MAP = Object.freeze({
   1: "general", 2: "media", 3: "memes", 4: "anime", 5: "media", 6: "blobs",
@@ -73,8 +68,8 @@ const LEGACY_UNICODE_EMOJI_NAMES = Object.freeze([
   "shopping_bag", "coin", "masks", "cross", "info"
 ]);
 const FILE = path.resolve("./bixie-emoji-library.json");
-const CATEGORY_NAMES = Object.fromEntries(EMOJI_LIBRARY_CATEGORIES.map(item => [item.value, item.name]));
-const SYSTEM_ALIASES = Object.freeze({ help: "security", community: "animals", shop: "cute", economy: "hearts", roles: "security" });
+const CATEGORY_NAMES = Object.freeze({ ...Object.fromEntries(EMOJI_LIBRARY_CATEGORIES.map(item => [item.value, item.name])), general: "General" });
+const SYSTEM_ALIASES = Object.freeze({ help: "security", community: "memes", shop: "jobs", economy: "memes", roles: "security" });
 
 function emptyLibrary() {
   return {
@@ -102,7 +97,7 @@ function normalizeLibrary(value) {
     items[name] = {
       ...rawItem,
       name,
-      category: CATEGORY_NAMES[rawItem.category] ? rawItem.category : "general",
+      category: CATEGORY_NAMES[rawItem.category] ? rawItem.category : "memes",
       emojiId: String(rawItem.emojiId),
       vaultGuildId: String(rawItem.vaultGuildId),
       storageType: rawItem.storageType === "guild" ? "guild" : "legacy"
@@ -171,25 +166,26 @@ export async function initializeEmojiLibraryStorage() {
   }
   return true;
 }
+const EMOJI_GG_JOB_NAMES = /(?:maid|butler|housekeeper|blacksmith|smith|forger|forging|worker|work|job|career|chef|cook|baker|barista|farmer|miner|fisher|fishing|mechanic|builder|carpenter|tailor|teacher|doctor|nurse|artist|guard|postman|delivery|waiter|waitress|librarian|scientist|engineer|craftsman)/i;
+const EMOJI_GG_ANIME_NAMES = /(?:anime|manga|waifu|chibi|sakura|senpai|cosplay|neko)/i;
+const EMOJI_GG_GAME_NAMES = /(?:game|gaming|gamer|controller|joystick|console|arcade|pixel|pokemon|pok[eé]mon|pikachu|eevee|mario|sonic|minecraft|roblox|zelda|kirby|splatoon|fortnite|valorant|genshin|honkai|playstation|xbox|nintendo)/i;
+const EMOJI_GG_MEME_NAMES = /(?:meme|reaction|laugh|lol|bruh|sus|among.?us|troll|rage|facepalm|cringe|bonk|yeet)/i;
 export function classifyEmojiCatalogItem(item) {
   const categoryId = Number(item?.category);
   const title = normalizeEmojiSafetyText(item?.title || item?.slug || "");
   const description = normalizeEmojiSafetyText(item?.description || "");
   const searchable = title + " " + description;
   if (categoryId === 9 || EMOJI_GG_BLOCKED_CONTENT.test(searchable) || EMOJI_GG_VIOLENT_NAMES.test(title)) return null;
-  if (EMOJI_GG_HONEYPOT_NAMES.test(searchable)) return "honeypot";
-  if (EMOJI_GG_UNVERIFIED_NAMES.test(title)) return "not_verified";
-  if (EMOJI_GG_VERIFICATION_NAMES.test(title)) return "verification";
-  if (EMOJI_GG_MODERATION_NAMES.test(title)) return "moderation";
-  if (EMOJI_GG_SECURITY_NAMES.test(title)) return "security";
+  if (EMOJI_GG_HONEYPOT_NAMES.test(searchable) || EMOJI_GG_UNVERIFIED_NAMES.test(title) ||
+      EMOJI_GG_VERIFICATION_NAMES.test(title) || EMOJI_GG_MODERATION_NAMES.test(title) ||
+      EMOJI_GG_SECURITY_NAMES.test(title)) return "security";
   if (EMOJI_GG_BABYFUR_NAMES.test(searchable)) return "babyfur";
-  if (EMOJI_GG_POKEMON_NAMES.test(searchable)) {
-    return EMOJI_GG_CUTE_NAMES.test(searchable) ? "pokemon_cute" : "pokemon";
-  }
-  if ((categoryId === 4 || /anime|manga|sakura|chibi.?anime/.test(searchable)) && EMOJI_GG_CUTE_NAMES.test(searchable)) return "anime_cute";
-  if (EMOJI_GG_FURRY_NAMES.test(searchable) && (categoryId === 17 || /furry|fursona|protogen|kemono|anthro|yeen|foxo|fursuit/.test(searchable))) return "furry";
-  if (EMOJI_GG_CUTE_NAMES.test(searchable) && [6, 15, 17, 20, 22].includes(categoryId)) return "cute";
-  return EMOJI_GG_CATEGORY_MAP[categoryId] || "general";
+  if (EMOJI_GG_JOB_NAMES.test(searchable)) return "jobs";
+  if (EMOJI_GG_ANIME_NAMES.test(searchable) || categoryId === 4) return "anime";
+  if (EMOJI_GG_POKEMON_NAMES.test(searchable) || EMOJI_GG_GAME_NAMES.test(searchable) ||
+      [10, 21].includes(categoryId)) return "gaming";
+  if (EMOJI_GG_MEME_NAMES.test(searchable) || [1, 2, 3, 6, 7, 11, 12, 13, 15, 17, 20, 22].includes(categoryId)) return "memes";
+  return EMOJI_GG_CATEGORY_MAP[categoryId] || null;
 }
 export function isBlockedEmojiCatalogItem(item) {
   const name = normalizeEmojiSafetyText(item?.name || "");
@@ -247,8 +243,10 @@ export function splitEmojiCatalogByAnimation(items = []) {
   const queues = { static: [], animated: [] };
   for (const item of Array.isArray(items) ? items : []) {
     const image = String(item?.image || "").trim();
-    const type = /\.gif(?:$|\?)/i.test(image) ? "animated" : "static";
-    queues[type].push(item);
+    const animated = typeof item?.animated === "boolean"
+      ? item.animated
+      : Boolean(item?.asset?.animated || /\.gif(?:$|\?)/i.test(image));
+    queues[animated ? "animated" : "static"].push(item);
   }
   return queues;
 }
@@ -271,7 +269,7 @@ export function buildEmojiCatalogQueue(items = []) {
     queues.get(category).push({ ...item, sourceId, image: url.href, category });
   }
   for (const queue of queues.values()) queue.sort((a, b) => Number(b.faves || 0) - Number(a.faves || 0));
-  const order = ["cute", "furry", "babyfur", "pokemon", "pokemon_cute", "animals", "reactions", "verification", "not_verified", "security", "moderation", "honeypot", "anime", "anime_cute", "gaming", "memes", "pixel", "aesthetic", "hearts", "blobs", "animated", "media", "flags", "general"];
+  const order = ["security", "babyfur", "jobs", "anime", "gaming", "memes"];
   const result = [];
   let more = true;
   while (more) {
@@ -495,7 +493,7 @@ export async function fetchEmojiSource(rawUrl, { onStage } = {}) {
   if (format === "png" && bytes.includes(Buffer.from("acTL"))) throw new Error("Para un emoji animado, utiliza un GIF; los PNG se crean como emojis estáticos.");
   return { bytes, format, animated: isAnimatedEmojiFile(format, bytes) };
 }
-function categoryLabel(category) { return CATEGORY_NAMES[category] || CATEGORY_NAMES.general; }
+function categoryLabel(category) { return CATEGORY_NAMES[category] || CATEGORY_NAMES.memes; }
 function imageUrlForEmoji(id, animated) {
   return "https://cdn.discordapp.com/emojis/" + id + (animated ? ".gif" : ".png") + "?size=512";
 }
