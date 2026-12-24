@@ -5,7 +5,7 @@ import {
   detectEmojiFormat, isAnimatedEmojiFile, buildGuildEmojiTag, replaceBixieEmojiTokens,
   getEmojiLibraryEmojiLimits, EMOJI_LIBRARY_DEFAULT_VAULT_IDS, EMOJI_LIBRARY_CATEGORIES,
   BIXIE_SYSTEM_EMOJI_FALLBACKS, EMOJI_LIBRARY_TARGET_VAULTS, EMOJI_LIBRARY_TARGET_ITEMS,
-  classifyEmojiCatalogItem, normalizeEmojiCatalogName, buildEmojiCatalogQueue,
+  classifyEmojiCatalogItem, normalizeEmojiCatalogName, buildEmojiCatalogQueue, splitEmojiCatalogByAnimation,
   isBlockedEmojiCatalogItem, filterEmojiLibraryItems,
   getEmojiLibraryGuildCounts, getEmojiLibraryEmojiCounts, getVerifiedEmojiLibraryGuildCounts,
   getEmojiLibraryDeveloperIds, isEmojiLibraryDeveloper, getEmojiLibraryResetTargets,
@@ -34,6 +34,28 @@ test("orphan GIF cleanup matches deterministic catalogue names but not unrelated
  assert.equal(isEmojiCatalogNameMatch("cute_kitty_789012_2",candidate),true);
  assert.equal(isEmojiCatalogNameMatch("unrelated_kitty",candidate),false);
  assert.equal(isEmojiCatalogNameMatch("cute_kitty_123456",candidate),false);
+});
+test("animated and static source assets use independent catalog queues",()=>{
+ const input=[
+  ...Array.from({length:250},(_,i)=>({id:String(i+1),title:"static_"+i,image:"https://cdn3.emoji.gg/emojis/"+i+".png"})),
+  {id:"9001",title:"animated_one",image:"https://cdn3.emoji.gg/emojis/first.gif"},
+  {id:"9002",title:"animated_two",image:"https://cdn3.emoji.gg/emojis/second.gif?size=96"},
+  {id:"9003",title:"static_webp",image:"https://cdn3.emoji.gg/emojis/other.webp"}
+ ];
+ const queues=splitEmojiCatalogByAnimation(input);
+ assert.equal(queues.static.length,251);
+ assert.equal(queues.animated.length,2);
+ assert.deepEqual(queues.animated.map(item=>item.id),["9001","9002"]);
+ assert.equal(queues.static[0].id,"1");
+});
+test("catalog import selects candidates from the matching animation queue",async()=>{
+ const fs=await import("node:fs");
+ const source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
+ const seed=source.slice(source.indexOf("async function runEmojiCatalogSeed"),source.indexOf("export async function seedDefaultEmojiLibrary"));
+ assert.match(seed,/const catalogByType = splitEmojiCatalogByAnimation\(catalog\)/);
+ assert.match(seed,/const candidates = catalogByType\[type\]/);
+ assert.doesNotMatch(seed,/let cursor = 0;[\s\S]{0,1500}const candidate = catalog\[cursor\+\+\]/);
+ assert.match(seed,/Exploración de recursos/);
 });
 test("emoji names normalize to Discord's 2–32 character name format",()=>{
  assert.equal(normalizeEmojiLibraryName(" Café Dance! "),"cafe_dance");
