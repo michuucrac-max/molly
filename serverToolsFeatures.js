@@ -662,12 +662,17 @@ export async function createEmojiWithInventory(guild,item,reason,inventory=null,
  try{
   try{logger.info?.("[BIXIE][EMOJI] Solicitando creación a Discord.",{guildId:guild.id,name:item.name,animated:Boolean(item.animated),bytes:item.bytes?.length||0});}catch{}
   const creationStartedAt=Date.now();
-  const createTimeoutMs=Number.isFinite(Number(dependencies.createTimeoutMs))
-   ?Math.max(1,Math.min(120000,Number(dependencies.createTimeoutMs))):30000;
   const createRequest=Promise.resolve().then(()=>guild.emojis.create({
    attachment:item.bytes,name:item.name,reason:reason||"Creación de emoji desde el gestor de Bixie"
   }));
-  emoji=await waitForEmojiCreation(createRequest,createTimeoutMs);
+  // Let discord.js manage REST timeouts, retries and per-guild emoji rate limits.
+  // A shorter local Promise.race can abandon a POST waiting in its rate-limit queue.
+  if(dependencies.createTimeoutMs!==undefined&&dependencies.createTimeoutMs!==null&&Number.isFinite(Number(dependencies.createTimeoutMs))){
+   const createTimeoutMs=Math.max(1,Math.min(120000,Number(dependencies.createTimeoutMs)));
+   emoji=await waitForEmojiCreation(createRequest,createTimeoutMs);
+  }else{
+   emoji=await createRequest;
+  }
   try{logger.info?.("[BIXIE][EMOJI] Discord confirmó la creación.",{guildId:guild.id,name:item.name,emojiId:emoji.id,animated:Boolean(emoji.animated),elapsedMs:Date.now()-creationStartedAt});}catch{}
  }catch(error){
   if(!isEmojiCapacityError(error)){
