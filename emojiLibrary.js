@@ -1299,7 +1299,11 @@ async function runEmojiCatalogSeed(client) {
         }
         catch (error) {
           if (error?.code === "BIXIE_EMOJI_PAUSE") throw error;
-          summary.failed.push(candidate.title + ": " + (error?.message || "imagen no válida"));
+          const failure = candidate.title + ": " + (error?.message || "imagen no válida");
+          summary.failed.push(failure);
+          if (summary.failed.length <= 12 || summary.failed.length % 25 === 0) {
+            console.warn("[BIXIE][EMOJI-LIBRARY] No se pudo descargar un recurso del catálogo:", failure);
+          }
           continue;
         }
         const contentHash = createHash("sha256").update(asset.bytes).digest("hex");
@@ -1407,7 +1411,11 @@ async function runEmojiCatalogSeed(client) {
           } catch (error) {
             usedNames.delete(name);
             if (error?.code === "BIXIE_EMOJI_PAUSE") throw error;
-            summary.failed.push(guild.name + "/" + name + ": " + (error?.message || "Discord no pudo crear el emoji"));
+            const failure = guild.name + "/" + name + ": " + (error?.message || "Discord no pudo crear el emoji");
+            summary.failed.push(failure);
+            if (summary.failed.length <= 12 || summary.failed.length % 25 === 0) {
+              console.warn("[BIXIE][EMOJI-LIBRARY] Discord no pudo crear el recurso:", failure);
+            }
             if (String(error?.message || "").includes("429") || Number(error?.code) === 429) throw error;
           }
         }
@@ -1469,10 +1477,25 @@ async function runEmojiCatalogSeed(client) {
     state.status = "paused";
     state.completed = false;
     state.currentVaultStatus = "paused";
-    state.lastError = error?.code === "BIXIE_EMOJI_PAUSE"
+    const primaryError = error?.code === "BIXIE_EMOJI_PAUSE"
       ? "Importación pausada por un programador. El progreso está guardado; ejecuta resume cuando quieras continuar."
-      : String(error?.message || error || "Error desconocido").slice(0, 1000);
+      : String(error?.message || error || "Error desconocido");
+    const failureDetails = summary.failed.slice(0, 8).join(" · ");
+    state.lastError = [primaryError, failureDetails].filter(Boolean).join(" | ").slice(0, 1000);
     state.lastFailedAt = Date.now();
+    console.error("[BIXIE][EMOJI-LIBRARY] Importación pausada; resumen de diagnóstico:", JSON.stringify({
+      created: summary.created,
+      recovered: summary.recovered,
+      static: summary.static,
+      animated: summary.animated,
+      catalogCandidates: summary.catalogCandidates || 0,
+      catalogStaticCandidates: summary.catalogStaticCandidates || 0,
+      catalogAnimatedCandidates: summary.catalogAnimatedCandidates || 0,
+      removedOrphanedAnimated: summary.removedOrphanedAnimated || 0,
+      failedCount: summary.failed.length,
+      failed: summary.failed.slice(0, 20),
+      error: primaryError
+    }));
     state.total = Object.keys(library.items).length;
     await saveLibrary().catch(saveError => console.error("[BIXIE][EMOJI-LIBRARY] No se pudo guardar el estado de reanudación:", saveError?.message || saveError));
     throw error;
