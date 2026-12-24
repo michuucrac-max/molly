@@ -26,7 +26,8 @@
       "tools",
       "channel-template",
       "role-template",
-      "emoji"
+      "emoji",
+      "emoji-delete"
     ],
     "personalModules": []
   }
