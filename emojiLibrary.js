@@ -470,7 +470,7 @@ export async function fetchEmojiSource(rawUrl, { onStage } = {}) {
   if (!response.body) throw new Error("El enlace no devolvió un archivo de imagen.");
   const declared = Number(response.headers.get("content-length") || 0);
   if (declared >= EMOJI_LIBRARY_MAX_BYTES) throw new Error("El emoji debe pesar menos de 256 KiB.");
-  await setStage("Validando imagen");
+  await setStage("Recibiendo imagen");
   const reader = response.body.getReader(), chunks = [];
   let total = 0;
   try {
@@ -486,6 +486,7 @@ export async function fetchEmojiSource(rawUrl, { onStage } = {}) {
     }
   } finally { reader.releaseLock?.(); }
   const bytes = Buffer.concat(chunks, total);
+  await setStage("Validando imagen");
   const format = detectEmojiFormat(bytes);
   if (!format) throw new Error("La URL no contiene un PNG, JPEG, GIF o WebP válido.");
   if (format === "png" && bytes.includes(Buffer.from("acTL"))) throw new Error("Para un emoji animado, utiliza un GIF; los PNG se crean como emojis estáticos.");
