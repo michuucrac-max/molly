@@ -1239,5 +1239,9 @@
   "0.44.70": {
     "title": "Inventario real y contadores de emojis corregidos",
     "description": "• Los contadores de la biblioteca ahora verifican cada ID contra el inventario devuelto por Discord y distinguen los emojis que existen de los registros guardados.\\n• La clasificación estático/animado se corrige con el valor real de Discord; los registros cuyo emoji ya no existe se depuran solo cuando la consulta al servidor fue correcta.\\n• La importación y la reanudación comprueban de nuevo los diez servidores y completan por separado los objetivos de 50 estáticos y 50 animados en cada uno.\\n• Se agregan pruebas para cachés desactualizadas, emojis ausentes y tipos de animación discrepantes."
+  },
+  "0.44.71": {
+    "title": "Acceso de programadores y reinicio limpio de la biblioteca",
+    "description": "• Los controles de /emoji-library y b;emoji-library reconocen los IDs de programadores verificados incluidos en developers.json, además del propietario configurado.\\n• Se elimina el bloqueo de permisos de servidor de Discord para el comando de gestión; la autorización se valida de forma privada dentro de Bixie.\\n• /emoji-library reset y b;emoji-library reset retiran los emojis registrados por Bixie en los servidores de reserva, limpian sus publicaciones y reinician la importación.\\n• Los emojis ajenos y no registrados en la biblioteca no se eliminan. Si Discord no permite retirar un recurso, el proceso se pausa conservando el registro para reintentar."
   }
 }
