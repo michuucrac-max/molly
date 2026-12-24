@@ -33,6 +33,9 @@
     const host = document.createElement("div");
     host.id = "molly-season-particles";
     host.setAttribute("aria-hidden", "true");
+    const eventLayer = document.createElement("div");
+    eventLayer.id = "molly-ocean-events";
+    eventLayer.setAttribute("aria-hidden", "true");
     const random = (min, max) => min + Math.random() * (max - min);
     const addBubble = () => {
       const item = document.createElement("span");
@@ -189,7 +192,7 @@
       path.setAttribute("fill", "currentColor");
       svg.append(path);
       event.append(svg);
-      host.append(event);
+      eventLayer.append(event);
       event.addEventListener("animationend", () => event.remove(), { once: true });
     };
     const scheduleOceanEvent = () => {
@@ -199,7 +202,7 @@
         scheduleOceanEvent();
       }, delay);
     };
-    document.body.append(host);
+    document.body.append(host, eventLayer);
     window.setTimeout(addRandomOceanEvent, random(12_000, 24_000));
     scheduleOceanEvent();
   };
