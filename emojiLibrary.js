@@ -1766,7 +1766,7 @@ async function runEmojiCatalogSeed(client) {
 
 function isLegacyEmojiCatalogueItem(item) {
   const source = String(item?.source || "").trim().toLowerCase();
-  return source === "emoji.gg" || source === "bixie-curated";
+  return source === "emoji.gg" || source === "bixie-curated" || source === "bixie-emoji-v2";
 }
 function isUnknownEmojiDeleteError(error) {
   return Number(error?.code) === 10014 || Number(error?.status) === 404;
