@@ -193,7 +193,7 @@ function emojiRemovalModal(guildId,userId){
   "**Bixie · Editor de emojis**\n"+
   "Encontré **"+ordered.length+"** emojis. El catálogo está dividido en partes para que puedas copiarlo todo.\n"+
   "Puedes cambiar nombres y reemplazar imágenes de **hasta "+MAX_EMOJI_TEMPLATE_ITEMS+" emojis por lote**. Pega tus líneas en uno o varios mensajes normales, sin responder a esta publicación. Cuando termines, escribe **finalizar**; escribe **cancelar** para salir.\n"+
-  "Cupos libres: **"+availability.remaining.static+"** normales y **"+availability.remaining.animated+"** animados. Cada categoría tiene su propio límite; al reemplazar sin cupo, Bixie libera un espacio del mismo tipo y conserva una copia para restaurarlo si falla el reemplazo.\n"+
+  "Inventario de Discord: "+formatEmojiSlotAvailability(availability)+". Cada categoría tiene su propio límite; al reemplazar sin cupo, Bixie libera un espacio del mismo tipo y conserva una copia para restaurarlo si falla el reemplazo.\n"+
   "```text\n"+body+"\n```"
  );
  messages.push(guide);
