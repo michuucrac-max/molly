@@ -174,7 +174,7 @@ function emojiRemovalModal(guildId,userId){
   "**Bixie · Editor de emojis**\n"+
   "Encontré **"+ordered.length+"** emojis. El catálogo está dividido en partes para que puedas copiarlo todo.\n"+
   "Puedes cambiar nombres y reemplazar imágenes de **hasta "+MAX_EMOJI_TEMPLATE_ITEMS+" emojis por lote**. Pega tus líneas en uno o varios mensajes normales, sin responder a esta publicación. Cuando termines, escribe **finalizar**; escribe **cancelar** para salir.\n"+
-  "Cupos libres: **"+availability.remaining.total+"** en total. El límite se comparte entre estáticos y animados; si no quedan cupos, Bixie libera el espacio del emoji anterior y conserva una copia para restaurarlo si falla el reemplazo.\n"+
+  "Cupos libres: **"+availability.remaining.static+"** normales y **"+availability.remaining.animated+"** animados. Cada categoría tiene su propio límite; al reemplazar sin cupo, Bixie libera un espacio del mismo tipo y conserva una copia para restaurarlo si falla el reemplazo.\n"+
   "```text\n"+body+"\n```"
  );
  messages.push(guide);
@@ -207,8 +207,8 @@ export const MAX_EMOJI_BYTES = 256 * 1024;
 export function getEmojiSlotLimits(guild){
  const tier=Math.max(0,Math.min(3,Number(guild?.premiumTier)||0));
  const limit=[50,100,150,250][tier];
- // La capacidad comprobada para Bixie es un único grupo compartido.
- return {static:limit,animated:limit,total:limit};
+ // Discord mantiene cupos independientes para emojis normales y animados.
+ return {static:limit,animated:limit,total:limit*2};
 }
 export function getEmojiSlotCounts(guild){
  const emojis=[...(guild?.emojis?.cache?.values?.()||[])];
@@ -216,15 +216,9 @@ export function getEmojiSlotCounts(guild){
 }
 export function getEmojiSlotAvailability(guild){
  const limits=getEmojiSlotLimits(guild),counts=getEmojiSlotCounts(guild);
- const remainingTotal=Math.max(0,limits.total-counts.total);
- return {
-  limits,counts,
-  remaining:{
-   static:Math.min(Math.max(0,limits.static-counts.static),remainingTotal),
-   animated:Math.min(Math.max(0,limits.animated-counts.animated),remainingTotal),
-   total:remainingTotal
-  }
- };
+ const remainingStatic=Math.max(0,limits.static-counts.static);
+ const remainingAnimated=Math.max(0,limits.animated-counts.animated);
+ return {limits,counts,remaining:{static:remainingStatic,animated:remainingAnimated,total:remainingStatic+remainingAnimated}};
 }
 function isAnimatedEmojiFile(format,bytes,url){
  if(format==="gif")return true;
@@ -265,7 +259,7 @@ async function publishEmojiTemplate(guild,channel,user){
  await clearOtherTemplateSessions(key,pendingEmojiTemplates);
  const template=await channel.send(
   "**Bixie · Creador de emojis**\n"+
-  "Cupos libres: **"+availability.remaining.total+"** en total (estáticos y animados comparten el límite).\n"+
+  "Cupos libres: **"+availability.remaining.static+"** normales y **"+availability.remaining.animated+"** animados. Los dos tipos tienen límites independientes.\n"+
   "Puedes crear varios emojis en un mismo lote, con enlaces CDN o adjuntando varias imágenes. Para cada archivo adjunto escribe una línea **EMOJI|nombre** y adjunta los archivos en el mismo orden. Para enlaces usa **EMOJI|URL_CDN|nombre**.\n"+
   "Envía los datos en uno o varios mensajes normales, sin responder a esta publicación. Escribe **finalizar** cuando termines o **cancelar** para salir. Máximo "+MAX_EMOJI_TEMPLATE_ITEMS+" emojis por lote; nombres de 2 a 32 caracteres y archivos de menos de 256 KB.\n"+
   "```text\n"+body+"\n```"
@@ -368,14 +362,18 @@ export function detectEmojiFormat(bytes){
 
 export function planEmojiReplacementOrder(items, remaining){
  const pending=[...(items||[])],ordered=[];
- let freeTotal=Math.max(0,Number(remaining?.total??Math.max(Number(remaining?.static)||0,Number(remaining?.animated)||0))||0);
+ let freeStatic=Math.max(0,Number(remaining?.static)||0);
+ let freeAnimated=Math.max(0,Number(remaining?.animated)||0);
  for(const item of pending){
-  const deleteFirst=freeTotal<=0;
-  if(deleteFirst)freeTotal=1;
-  freeTotal--;
+  const targetAnimated=Boolean(item?.file?.animated);
+  const free=targetAnimated?freeAnimated:freeStatic;
+  let deleteFirst=false;
+  if(free>0){if(targetAnimated)freeAnimated--;else freeStatic--;}
+  else if(Boolean(item?.emoji?.animated)===targetAnimated){deleteFirst=true;}
+  else return null;
   ordered.push({...item,deleteFirst});
  }
- return {ordered,remaining:{static:freeTotal,animated:freeTotal,total:freeTotal}};
+ return {ordered,remaining:{static:freeStatic,animated:freeAnimated,total:freeStatic+freeAnimated}};
 }
 export function parseEmojiEditTemplate(content){
  const lines=String(content||"").split(/\r?\n/).map(line=>line.trim()).filter(line=>line&&!line.startsWith("#")&&!/^\x60{3}/.test(line));
@@ -552,14 +550,16 @@ async function createEmojiWithInventory(guild,item,reason,inventory=null){
   return {emoji:duplicate,created:false};
  }
  const availability=getEmojiSlotAvailability(guild);
- if(availability.remaining.total<=0){
+ if((item.animated?availability.remaining.animated:availability.remaining.static)<=0){
   state.pending[hash]={
    contentHash:hash,name:item.name,animated:Boolean(item.animated),
    imageUrl:item.url||null,status:"waiting-for-slot",
    requestedAt:state.pending[hash]?.requestedAt||Date.now()
   };
   await save();
-  const error=new Error("El servidor alcanzó su límite de **"+availability.limits.total+"** emojis en total. Bixie guardó el progreso; cuando haya un cupo libre, vuelve a enviar el mismo lote.");
+  const category=item.animated?"animados":"normales";
+  const limit=item.animated?availability.limits.animated:availability.limits.static;
+  const error=new Error("El servidor alcanzó su límite de **"+limit+"** emojis "+category+". Bixie guardó el progreso; cuando haya un cupo de ese tipo, continuará el lote.");
   error.code="BIXIE_EMOJI_CAPACITY";throw error;
  }
  state.pending[hash]={
@@ -638,7 +638,8 @@ export async function reconcileServerEmojiInventory(client){
   // huella se comprueban antes de crear, así un reinicio no duplica el emoji.
   for(const [hash,pending] of Object.entries({...state.pending})){
    if(!state.pending[hash]||pending?.status==="conflict"||!pending?.imageUrl)continue;
-   if(getEmojiSlotAvailability(guild).remaining.total<=0)break;
+   const slots=getEmojiSlotAvailability(guild).remaining;
+   if((pending.animated?slots.animated:slots.static)<=0)continue;
    try{
     const sourceUrl=new URL(String(pending.imageUrl));
     const asset=sourceUrl.pathname.startsWith("/attachments/")
@@ -1227,7 +1228,7 @@ async function handleEmojiTemplateReply(message,key,session,content){
  const cleanup=await clearEmojiTemplateSession(key,session,true,[message]);
  const summary="**Lote procesado.** Nuevos: **"+created.length+"** · Ya existentes/recuperados: **"+reused.length+
   "** · Pendientes por cupo: **"+waiting.length+"** · Errores: **"+failed.length+"**."+
-  "\nCupos restantes: **"+after.remaining.total+"** en total."+
+  "\nCupos restantes: **"+after.remaining.static+"** normales y **"+after.remaining.animated+"** animados."+
   (waiting.length?"\nBixie guardó los datos pendientes. Cuando haya espacio, vuelve a enviar la misma plantilla: verificará los IDs y huellas ya guardados y continuará sin crear duplicados.":"")+
   (failed.length?"\n"+failed.slice(0,8).map(item=>"⚠️ "+item.name+": "+item.error).join("\n"):"")+
   (cleanup.failed.length?"\n⚠️ No pude borrar todos los mensajes de esta sesión. Comprueba que Bixie conserve Gestionar mensajes en el canal.":"");
