@@ -1,18 +1,18 @@
-export const BIXIE_IMAGE_CHANNEL_ID = "1567006532531658794";
+export const BIXIE_IMAGE_CHANNEL_ID = "1578097808995782769";
 
 export const BIXIE_IMAGE_ASSETS = Object.freeze({
   bumpReminder: Object.freeze({
-    attachmentId: "1585645749172043776",
-    fallbackUrl: "https://cdn.discordapp.com/attachments/1567006532531658794/1585645749172043776/Gato_chibi_anuncia_un_Bixie_bump.png?ex=6b2e6b2e&is=6b2d19ae&hm=7e4d358abf36dd14461cc8675496e20c7016442f32704c3646b6c5eb64b86a31"
+    attachmentId: "1585747731933307062",
+    fallbackUrl: "https://cdn.discordapp.com/attachments/1578097808995782769/1585747731933307062/Gato_chibi_anuncia_un_Bixie_bump.png?ex=6b2eca29&is=6b2d78a9&hm=cce1d0e793eabbf0d5d5d140336e195affbedbfd70f35998b4f6367971c53ce1&"
   }),
   bumpThanks: Object.freeze({
-    attachmentId: "1585645750388264970",
-    fallbackUrl: "https://cdn.discordapp.com/attachments/1567006532531658794/1585645750388264970/Gatito_kawaii_agradeciendo_a_la_comunidad.png?ex=6b2e6b2e&is=6b2d19ae&hm=a3dbb388f3e4adf63c0fb4b3413361858b1d3596803bd392333e6dc7afba128a"
+    attachmentId: "1585747732310659153",
+    fallbackUrl: "https://cdn.discordapp.com/attachments/1578097808995782769/1585747732310659153/Gatito_kawaii_agradeciendo_a_la_comunidad.png?ex=6b2eca29&is=6b2d78a9&hm=aa38c3c09f3b6f75add225cf1c939e823bfebad0ffda8baf601a3ada9986b0dc&"
   }),
   honeypot: Object.freeze({
-    attachmentId: "1585645749721505974",
-    legacyAttachmentIds: Object.freeze(["1585057676994412644"]),
-    fallbackUrl: "https://cdn.discordapp.com/attachments/1567006532531658794/1585645749721505974/Gatita_sonando_con_miel.png?ex=6b2e6b2e&is=6b2d19ae&hm=26c6f5222a2fefc81713e0d37fccf2a3102b70d1843447d0bfa041406f3c1270"
+    attachmentId: "1585747732692467753",
+    legacyAttachmentIds: Object.freeze(["1585645749721505974", "1585057676994412644"]),
+    fallbackUrl: "https://cdn.discordapp.com/attachments/1578097808995782769/1585747732692467753/Gatita_sonando_con_miel.png?ex=6b2eca29&is=6b2d78a9&hm=21bc4d4334d6c48b358d3a489569c9b3012b6493df20ac8d84174651aac020e6&"
   })
 });
 
