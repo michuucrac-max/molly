@@ -1092,7 +1092,7 @@ async function removeOrphanedManagedAnimatedEmojis(client, catalog = []) {
           });
         }
         if (!author?.id) authorLookupFailures++;
-        if (!isBixieAuthoredAnimatedEmoji({ ...emoji, author }, client.user.id, trackedIds, catalogNameMatch)) {
+        if (!isBixieAuthoredAnimatedEmoji({ id: emoji.id, animated: emoji.animated, author }, client.user.id, trackedIds, catalogNameMatch)) {
           preservedOtherAuthors++;
           continue;
         }
