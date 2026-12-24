@@ -313,3 +313,15 @@ test("emoji DNS verification is bounded, cancellable, and visible in import stat
  assert.match(source,/error\?\.code === "BIXIE_EMOJI_PAUSE" \|\| error\?\.code === "BIXIE_EMOJI_DNS_TIMEOUT"/);
  assert.match(source,/progress\.stage \? " · Etapa: "/);
 });
+
+test("catalog import exposes Discord creation stages and records its first confirmed emoji",async()=>{
+ const fs=await import("node:fs");
+ const source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
+ const create=source.slice(source.indexOf("async function createLibraryResource"),source.indexOf("async function removeResource"));
+ const seed=source.slice(source.indexOf("async function runEmojiCatalogSeed"),source.indexOf("export async function seedDefaultEmojiLibrary"));
+ assert.match(create,/options\.onStage\("Enviando solicitud de creación a Discord"\)/);
+ assert.match(create,/options\.onStage\("Discord confirmó la creación"\)/);
+ assert.match(seed,/onStage: updateCatalogStage/);
+ assert.match(seed,/confirmedTotal === 1 \|\| confirmedTotal % 10 === 0/);
+ assert.match(seed,/Emoji guardado y verificado en Discord/);
+});
