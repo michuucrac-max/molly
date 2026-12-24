@@ -375,7 +375,7 @@ test("emoji direct creation reports aggregate timing metrics separately for norm
   assert.equal(metrics.animated.count,2);
 });
 
-test("emoji direct creation uses bounded parallel requests and preserves input order", async () => {
+test("emoji direct creation uses one request at a time and preserves input order", async () => {
   const inventory=new Map();
   let active=0,peak=0;
   const guild={
@@ -393,7 +393,7 @@ test("emoji direct creation uses bounded parallel requests and preserves input o
   };
   const entries=Array.from({length:6},(_,index)=>({name:"animated_"+index,bytes:GIF_BYTES,animated:true}));
   const created=await createEmojiTemplateBatch(guild,entries,inventory,"parallel test");
-  assert.equal(peak,2,"emoji creation concurrency must stay bounded to two requests");
+  assert.equal(peak,1,"emoji creation must not stack requests against Discord’s per-guild emoji route");
   assert.deepEqual(created.map(item=>item.name),entries.map(item=>item.name));
   assert.equal(inventory.size,entries.length);
 });
