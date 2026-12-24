@@ -47,12 +47,13 @@ test("animated and static source assets use independent catalog queues",()=>{
   ...Array.from({length:250},(_,i)=>({id:String(i+1),title:"static_"+i,image:"https://cdn3.emoji.gg/emojis/"+i+".png"})),
   {id:"9001",title:"animated_one",image:"https://cdn3.emoji.gg/emojis/first.gif"},
   {id:"9002",title:"animated_two",image:"https://cdn3.emoji.gg/emojis/second.gif?size=96"},
-  {id:"9003",title:"static_webp",image:"https://cdn3.emoji.gg/emojis/other.webp"}
+  {id:"9003",title:"static_webp",image:"https://cdn3.emoji.gg/emojis/other.webp"},
+  {id:"9004",title:"animated_webp",image:"https://cdn3.emoji.gg/emojis/animated.webp",animated:true}
  ];
  const queues=splitEmojiCatalogByAnimation(input);
  assert.equal(queues.static.length,251);
- assert.equal(queues.animated.length,2);
- assert.deepEqual(queues.animated.map(item=>item.id),["9001","9002"]);
+ assert.equal(queues.animated.length,3);
+ assert.deepEqual(queues.animated.map(item=>item.id),["9001","9002","9004"]);
  assert.equal(queues.static[0].id,"1");
 });
 test("catalog import selects candidates from the matching animation queue",async()=>{
@@ -112,26 +113,29 @@ test("emoji capacity is checked separately for static and animated resources",()
   {static:50,animated:50},{static:100,animated:100},{static:150,animated:150},{static:250,animated:250}
  ]);
 });
-test("the private catalogue targets one thousand distinct custom emojis",async()=>{
+test("the private catalogue has exactly the seven requested categories and one thousand slots",async()=>{
  assert.equal(EMOJI_LIBRARY_TARGET_ITEMS,1000);
- for(const category of ["cute","furry","babyfur","pokemon","pokemon_cute","animals","reactions","verification","not_verified","security","moderation","honeypot","anime","anime_cute","gaming","memes","pixel","aesthetic","hearts","blobs","animated","media","flags","general"])assert.ok(EMOJI_LIBRARY_CATEGORIES.some(item=>item.value===category));
- assert.ok(EMOJI_LIBRARY_CATEGORIES.length <= 25, "Discord slash option categories must stay within its choice limit");
+ assert.deepEqual(EMOJI_LIBRARY_CATEGORIES.map(item=>item.value),["security","babyfur","jobs","character","memes","anime","gaming"]);
+ assert.deepEqual(EMOJI_LIBRARY_PER_GUILD_TARGET,{static:50,animated:50});
  const source=(await import("node:fs")).readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
+ assert.match(source,/EMOJI_LIBRARY_CHARACTER_SOURCE = "https:\/\/cdn\.discordapp\.com\/emojis\/1585361690264998018\.webp/);
  assert.doesNotMatch(source,/TWEMOJI_BASE|EMOJI_LIBRARY_BOOTSTRAP_ITEMS/);
 });
-test("catalogue source classification excludes NSFW and categorizes varied custom styles",()=>{
- assert.equal(classifyEmojiCatalogItem({title:"CuteKitty",category:15}),"cute");
- assert.equal(classifyEmojiCatalogItem({title:"Fox_Wag",category:17}),"furry");
+test("catalogue classification maps safe resources into the seven requested categories",()=>{
+ assert.equal(classifyEmojiCatalogItem({title:"CuteKitty",category:15}),"memes");
+ assert.equal(classifyEmojiCatalogItem({title:"Fox_Wag",category:17}),"memes");
  assert.equal(classifyEmojiCatalogItem({title:"Babyfur_Paw",category:17}),"babyfur");
- assert.equal(classifyEmojiCatalogItem({title:"Pikachu",category:10}),"pokemon");
- assert.equal(classifyEmojiCatalogItem({title:"Cute_Eevee",category:4}),"pokemon_cute");
- assert.equal(classifyEmojiCatalogItem({title:"VerifiedShield",category:16}),"verification");
- assert.equal(classifyEmojiCatalogItem({title:"Not_Verified_Cross",category:16}),"not_verified");
- assert.equal(classifyEmojiCatalogItem({title:"Mod_Ban",category:14}),"moderation");
+ assert.equal(classifyEmojiCatalogItem({title:"Pikachu",category:10}),"gaming");
+ assert.equal(classifyEmojiCatalogItem({title:"Cute_Eevee",category:4}),"gaming");
+ assert.equal(classifyEmojiCatalogItem({title:"VerifiedShield",category:16}),"security");
+ assert.equal(classifyEmojiCatalogItem({title:"Not_Verified_Cross",category:16}),"security");
+ assert.equal(classifyEmojiCatalogItem({title:"Mod_Ban",category:14}),"security");
  assert.equal(classifyEmojiCatalogItem({title:"LockShield",category:16}),"security");
- assert.equal(classifyEmojiCatalogItem({title:"Honey_Pot",category:12}),"honeypot");
- assert.equal(classifyEmojiCatalogItem({title:"CuteAnimeSakura",category:4}),"anime_cute");
- assert.equal(classifyEmojiCatalogItem({title:"PixelFox",category:21}),"pixel");
+ assert.equal(classifyEmojiCatalogItem({title:"Honey_Pot",category:12}),"security");
+ assert.equal(classifyEmojiCatalogItem({title:"CuteAnimeSakura",category:4}),"anime");
+ assert.equal(classifyEmojiCatalogItem({title:"PixelFox",category:21}),"gaming");
+ assert.equal(classifyEmojiCatalogItem({title:"Maid_Work",category:15}),"jobs");
+ assert.equal(classifyEmojiCatalogItem({title:"Blacksmith",category:17}),"jobs");
  assert.equal(classifyEmojiCatalogItem({title:"AdultArt",category:9}),null);
  assert.equal(classifyEmojiCatalogItem({title:"NudeCat",category:15}),null);
  assert.equal(classifyEmojiCatalogItem({title:"tittyskittle",category:12}),null);
@@ -160,17 +164,22 @@ test("every reserve server targets exactly fifty static and fifty animated emoji
  assert.equal(isEmojiLibraryGuildComplete(items,idA),true);
  assert.equal(isEmojiLibraryGuildComplete(items,idB),false);
 });
-test("emoji import processes vaults in order and verifies a server before progressing",async()=>{
+test("manual emoji distribution runs ten independent server queues and verifies each server",async()=>{
  const fs=await import("node:fs"),source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
- assert.match(source,/for\s*\(let vaultIndex = 0; vaultIndex < vaultPool\.length; vaultIndex\+\+\)/);
- assert.match(source,/const freshEmojis = await guild\.emojis\.fetch\(\)/);
- assert.match(source,/No pasaré al siguiente servidor/);
- assert.doesNotMatch(source,/chooseCatalogVault\(vaultPool/);
- const pkg=JSON.parse(fs.readFileSync(new URL("../package.json",import.meta.url),"utf8"));
+ const seed=source.slice(source.indexOf("async function runManualEmojiCatalogDistribution"),source.indexOf("export function startEmojiCatalogDistribution"));
+ assert.match(seed,/Promise\.allSettled\(vaultPool\.map\(\(entry, index\) => processVault\(entry, index\)\)\)/);
+ assert.match(seed,/awaitEmojiCreationWithoutBlockingOtherGuilds\(creation, guild, name\)/);
+ assert.match(seed,/coreMatches = vaultPool\.filter/);
+ assert.match(seed,/purgeCoreEmojiInventory\(client, coreGuild\)/);
+ assert.match(seed,/EMOJI_LIBRARY_CHARACTER_SOURCE/);
+ assert.match(seed,/No se borró ningún emoji/);
+ assert.match(source,/EMOJI_LIBRARY_SLOW_REQUEST_THRESHOLD_MS = 12000/);
+ assert.match(source,/Never abandon or retry an unresolved create request/);
  const index=fs.readFileSync(new URL("../index.js",import.meta.url),"utf8");
- const popup=fs.readFileSync(new URL("../web/public/release-popup.js",import.meta.url),"utf8");
- assert.ok(index.includes("bixie-sequential-emoji-vaults-"+pkg.version+"-"));
- assert.ok(popup.includes('const VERSION="'+pkg.version+'"'));
+ assert.match(index,/handleEmojiLibraryPrefix\(client, message, commandName, args\)/);
+ const handler=source.slice(source.indexOf("export async function handleEmojiLibraryPrefix"),source.indexOf("export async function seedDefaultEmojiLibrary"));
+ assert.match(handler,/isEmojiLibraryDeveloper\(message\?\.author\?\.id\)/);
+ assert.match(handler,/String\(words\[0\] \|\| ""\)\.toLowerCase\(\) !== "start"/);
 });
 test("catalogue names and source assets are deduplicated across styles",()=>{
  const used=new Set();
@@ -184,7 +193,7 @@ test("catalogue names and source assets are deduplicated across styles",()=>{
   {id:1,title:"duplicate",image:"https://cdn3.emoji.gg/emojis/d.png",category:15}
  ]);
  assert.equal(queue.length,2);
- assert.deepEqual(queue.map(item=>item.category).sort(),["cute","security"]);
+ assert.deepEqual(queue.map(item=>item.category).sort(),["memes","security"]);
 });
 test("emoji gallery code creates guild emojis and uses the user's saved embed-template engine",async()=>{
  const fs=await import("node:fs"),source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
@@ -265,7 +274,8 @@ test("legacy emoji library task commands are no longer exposed",async()=>{
  assert.match(source,/export async function stopEmojiLibraryTask/);
  assert.match(source,/BIXIE_EMOJI_PAUSE/);
  assert.match(source,/reset-paused/);
- assert.doesNotMatch(source,/emojiLibrarySlashCommands|handleEmojiLibrarySlash|handleEmojiLibraryPrefix/);
+ assert.doesNotMatch(source,/emojiLibrarySlashCommands|handleEmojiLibrarySlash/);
+ assert.match(source,/handleEmojiLibraryPrefix/);
  assert.doesNotMatch(source,/setName\("(?:stop|resume|reset|status|sync|add|list|remove)"\)/);
  assert.doesNotMatch(source,/setName\("emoji-library"\)|setName\("emojis"\)/);
  assert.doesNotMatch(source,/waitForEmojiSeed\((?:250|350|850)\)/);
@@ -326,7 +336,7 @@ test("Discord startup removes catalog imports and no longer exposes catalog cont
  assert.doesNotMatch(index,/reconcileServerEmojiInventory/);
  assert.doesNotMatch(index,/inventario de emojis creados/);
  assert.doesNotMatch(index,/initializeEmojiLibraryAutomatically/);
- assert.doesNotMatch(index,/handleEmojiLibraryPrefix/);
+ assert.match(index,/handleEmojiLibraryPrefix/);
  assert.doesNotMatch(index,/handleEmojiLibrarySlash/);
  assert.doesNotMatch(community,/emojiLibrarySlashCommands/);
  assert.ok(!toolsSection.commands.standalone.includes("emoji-library"));
