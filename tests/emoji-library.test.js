@@ -301,3 +301,15 @@ test("Discord startup invokes the one-time automatic GIF refresh instead of requ
  assert.match(source,/renovación automática de GIF.*initializeEmojiLibraryAutomatically\(client\)/);
  assert.doesNotMatch(source,/seedDefaultEmojiLibrary\(client\)/);
 });
+
+test("emoji DNS verification is bounded, cancellable, and visible in import status",async()=>{
+ const fs=await import("node:fs");
+ const source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
+ assert.match(source,/import \{ Resolver \} from "node:dns\/promises"/);
+ assert.match(source,/EMOJI_LIBRARY_DNS_TIMEOUT_MS = 7000/);
+ assert.match(source,/Promise\.allSettled\(\[/);
+ assert.match(source,/resolver\.cancel\(\)/);
+ assert.match(source,/BIXIE_EMOJI_DNS_TIMEOUT/);
+ assert.match(source,/error\?\.code === "BIXIE_EMOJI_PAUSE" \|\| error\?\.code === "BIXIE_EMOJI_DNS_TIMEOUT"/);
+ assert.match(source,/progress\.stage \? " · Etapa: "/);
+});
