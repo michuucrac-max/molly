@@ -9,6 +9,7 @@ import { lookup } from "node:dns/promises";
 import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, ChannelType, ActionRowBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle, ChannelSelectMenuBuilder, StringSelectMenuBuilder } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { collectDashboardFields } from "./dashboardInput.js";
+import { toDiscordEmojiImageData } from "./emojiImageData.js";
 const FILE=path.resolve("./server-tools-config.json");
 function loadLocal(){try{return JSON.parse(fs.readFileSync(FILE,"utf8"));}catch{return {guilds:{}};}}
 let data = isDatabaseReady() ? (await getStoredJson("server-tools-config.json", null) ?? loadLocal()) : loadLocal();
@@ -717,7 +718,7 @@ export async function createEmojiWithInventory(guild,item,reason,inventory=null,
   try{logger.info?.("[BIXIE][EMOJI] Solicitando creación a Discord.",{guildId:guild.id,name:item.name,animated:Boolean(item.animated),bytes:item.bytes?.length||0});}catch{}
   const creationStartedAt=Date.now();
   const createRequest=Promise.resolve().then(()=>guild.emojis.create({
-   attachment:item.bytes,name:item.name,reason:reason||"Creación de emoji desde el gestor de Bixie"
+   attachment:toDiscordEmojiImageData(item.bytes),name:item.name,reason:reason||"Creación de emoji desde el gestor de Bixie"
   }));
   // Let discord.js manage REST timeouts, retries and per-guild emoji rate limits.
   // A shorter local Promise.race can abandon a POST waiting in its rate-limit queue.
@@ -1289,11 +1290,11 @@ async function handleEmojiEditTemplateReply(message,key,session,content){
     continue;
    }
    try{
-    const replacement=await message.guild.emojis.create({attachment:file.bytes,name:entry.name,reason:"Reemplazar emoji sin cupo disponible · "+message.author.username});
+    const replacement=await message.guild.emojis.create({attachment:toDiscordEmojiImageData(file.bytes),name:entry.name,reason:"Reemplazar emoji sin cupo disponible · "+message.author.username});
     results.push({ok:true,detail:originalName+" → "+replacement.name+" (reemplazo creado tras liberar el cupo)",visual:replacement.toString()});
    }catch(error){
     try{
-     const restored=await message.guild.emojis.create({attachment:backup.bytes,name:originalName,reason:"Restaurar emoji original tras fallar el reemplazo de Bixie"});
+     const restored=await message.guild.emojis.create({attachment:toDiscordEmojiImageData(backup.bytes),name:originalName,reason:"Restaurar emoji original tras fallar el reemplazo de Bixie"});
      results.push({ok:false,detail:originalName+": falló la imagen nueva; el original se restauró con un ID nuevo ("+restored.id+"). Error: "+(error.message||"Discord rechazó la nueva imagen"),visual:restored.toString()});
     }catch(restoreError){
      results.push({ok:false,detail:originalName+": falló la creación nueva y también la restauración automática. Discord rechazó restaurarla: "+(restoreError.message||"error desconocido")});
@@ -1308,7 +1309,7 @@ async function handleEmojiEditTemplateReply(message,key,session,content){
   catch(error){results.push({ok:false,detail:originalName+": no pude reservar el nombre ("+(error.message||"error de Discord")+")",visual:emoji.toString()});continue;}
   let replacement=null;
   try{
-   replacement=await message.guild.emojis.create({attachment:file.bytes,name:entry.name,reason:"Reemplazar imagen de emoji desde Bixie · "+message.author.username});
+   replacement=await message.guild.emojis.create({attachment:toDiscordEmojiImageData(file.bytes),name:entry.name,reason:"Reemplazar imagen de emoji desde Bixie · "+message.author.username});
   }catch(error){
    const restored=await emoji.edit({name:originalName,reason:"Restaurar emoji tras fallar su reemplazo"}).catch(()=>emoji);
    results.push({ok:false,detail:originalName+": no se pudo crear la nueva imagen ("+(error.message||"error de Discord")+"). El emoji original se conservó.",visual:restored.toString()});
@@ -1366,7 +1367,7 @@ export async function createEmojiTemplateBatch(guild,entries=[],inventory=null,r
    const type=item?.animated?"animated":"normal",itemStartedAt=Date.now();
    try{
     const emoji=await guild.emojis.create({
-     attachment:item.bytes,
+     attachment:toDiscordEmojiImageData(item.bytes),
      name:item.name,
      reason:reason||"Creación de emoji desde Bixie"
     });
