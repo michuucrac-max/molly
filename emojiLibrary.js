@@ -1804,15 +1804,15 @@ async function purgeCoreEmojiInventory(client, coreGuild) {
   for (const [name, item] of Object.entries(library.items)) {
     if (String(item?.vaultGuildId || "") === String(coreGuild.id)) delete library.items[name];
   }
-  for (const key of Object.keys(library.galleries || {})) {
-    if (String(key).split(":")[0] === String(coreGuild.id)) delete library.galleries[key];
-  }
   state.corePurgeCompleted = true;
   state.corePurgeStatus = "completed";
   state.corePurgeCompletedAt = Date.now();
   state.corePurgeRemoved = removed;
   state.total = Object.keys(library.items).length;
   await saveLibrary();
+  await publishGuildGallery(coreGuild).catch(error => {
+    console.warn("[BIXIE][EMOJI-LIBRARY] No se pudo limpiar la galería anterior de Core:", error?.message || error);
+  });
   console.info("[BIXIE][EMOJI-LIBRARY] Limpieza total de Core verificada:", JSON.stringify({
     guildId: coreGuild.id, removed, remaining: verified.size
   }));
@@ -1881,29 +1881,32 @@ async function awaitEmojiCreationWithoutBlockingOtherGuilds(promise, guild, name
   if (first.kind === "slow") {
     const state = library.importState;
     state.slowRequests = Array.isArray(state.slowRequests) ? state.slowRequests : [];
-    state.slowRequests.push({
+    const slowEntry = {
       guildId: guild.id, guildName: guild.name, emojiName: name,
       thresholdMs: EMOJI_LIBRARY_SLOW_REQUEST_THRESHOLD_MS, detectedAt: Date.now(),
       status: "still-pending"
-    });
+    };
+    state.slowRequests.push(slowEntry);
     state.slowRequests = state.slowRequests.slice(-50);
     state.lastActivityAt = Date.now();
     await saveLibrary();
-    console.warn("[BIXIE][EMOJI-LIBRARY][SLOW] Discord tarda en confirmar el emoji; esta cola espera sin repetir el POST y las otras nueve colas siguen trabajando.", JSON.stringify({
+    console.warn("[BIXIE][EMOJI-LIBRARY][SLOW] Discord tarda en confirmar el emoji; esta cola espera sin repetir el POST y las otras colas siguen trabajando.", JSON.stringify({
       guildId: guild.id, guildName: guild.name, name,
       thresholdMs: EMOJI_LIBRARY_SLOW_REQUEST_THRESHOLD_MS
     }));
-    // Never abandon or retry an unresolved create request: discord.js may still
-    // have it queued behind a guild-specific rate limit. Other guild workers run
-    // independently while this worker awaits the original promise.
-    const value = await promise;
-    const entry = state.slowRequests[state.slowRequests.length - 1];
-    if (entry && entry.guildId === guild.id && entry.emojiName === name) {
-      entry.status = "confirmed";
-      entry.completedAt = Date.now();
+    try {
+      const value = await promise;
+      slowEntry.status = "confirmed";
+      slowEntry.completedAt = Date.now();
       await saveLibrary();
+      return value;
+    } catch (error) {
+      slowEntry.status = "failed";
+      slowEntry.completedAt = Date.now();
+      slowEntry.error = String(error?.message || error).slice(0, 300);
+      await saveLibrary().catch(() => {});
+      throw error;
     }
-    return value;
   }
   if (first.error) throw first.error;
   return first.value;
@@ -1989,7 +1992,7 @@ async function runManualEmojiCatalogDistribution(client) {
       const counts = getEmojiLibraryEmojiCounts(guild, inventory);
       const isCore = guild.id === coreGuild.id;
       const afterStatic = isCore && !corePurgeAlreadyDone ? 0 :
-        Math.max(0, counts.static - [...(oldByGuild.get(guild.id) || [])].filter(id => !inventory.get(id)?.animated).length);
+        Math.max(0, counts.static - [...(oldByGuild.get(guild.id) || [])].filter(id => inventory.get(id)?.animated === false).length);
       const afterAnimated = isCore && !corePurgeAlreadyDone ? 0 :
         Math.max(0, counts.animated - [...(oldByGuild.get(guild.id) || [])].filter(id => inventory.get(id)?.animated).length);
       const needStatic = Math.max(0, EMOJI_LIBRARY_PER_GUILD_TARGET.static - afterStatic);
@@ -2045,7 +2048,6 @@ async function runManualEmojiCatalogDistribution(client) {
         const candidate = queue.shift();
         const sourceId = String(candidate.sourceId || candidate.id || "");
         if (sourceIds.has(sourceId)) continue;
-        sourceIds.add(sourceId);
         let asset;
         try {
           asset = candidate.asset || await fetchEmojiSource(candidate.image, {
@@ -2067,7 +2069,11 @@ async function runManualEmojiCatalogDistribution(client) {
           continue;
         }
         const contentHash = createHash("sha256").update(asset.bytes).digest("hex");
-        if (hashes.has(contentHash)) continue;
+        if (hashes.has(contentHash)) {
+          sourceIds.add(sourceId);
+          continue;
+        }
+        sourceIds.add(sourceId);
         hashes.add(contentHash);
         let name;
         try {
