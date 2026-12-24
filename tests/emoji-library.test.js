@@ -232,9 +232,9 @@ test("automatic GIF refresh is versioned and resumes an interrupted reset withou
  assert.equal(EMOJI_LIBRARY_AUTO_REFRESH_VERSION,3);
  assert.equal(getEmojiLibraryAutoRefreshAction({}),"reset");
  assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:3,importState:{status:"reset-paused"}}),"resume-reset");
- assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:2,importState:{status:"resetting"}}),"resume-reset");
- assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:2,importState:{status:"paused",completed:false}}),"import");
- assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:2,importState:{status:"completed",completed:true}}),"verify");
+ assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:3,importState:{status:"resetting"}}),"resume-reset");
+ assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:3,importState:{status:"paused",completed:false}}),"import");
+ assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:3,importState:{status:"completed",completed:true}}),"verify");
 });
 
 test("Discord startup invokes the one-time automatic GIF refresh instead of requiring a seed command",async()=>{
