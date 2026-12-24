@@ -1,6 +1,6 @@
 {
   "name": "bixie",
-  "version": "0.44.89",
+  "version": "0.44.90",
   "description": "Bixie — bot de Discord para comunidad, seguridad y administración",
   "main": "index.js",
   "type": "module",
@@ -27,6 +27,7 @@
     "test:discord-primary": "node --test tests/discord-primary-storage.test.js",
     "test:tts-panel": "node --test tests/tts-panel.test.js",
     "test:emoji-import": "node --test tests/emoji-import.test.js",
+    "test:discord-image-assets": "node --test tests/discord-image-assets.test.js",
     "test:emoji-library": "node --test tests/emoji-library.test.js",
     "test:nickname-template": "node --test tests/nickname-template.test.js"
   },
