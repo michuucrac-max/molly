@@ -18,6 +18,15 @@ export const EMOJI_LIBRARY_MAX_BYTES = 256 * 1024;
 export const EMOJI_LIBRARY_DNS_TIMEOUT_MS = 7000;
 export const EMOJI_LIBRARY_SOURCE_API = "https://emoji.gg/api";
 export const EMOJI_LIBRARY_CHARACTER_SOURCE = "https://cdn.discordapp.com/emojis/1585361690264998018.webp?size=60&animated=true";
+export const EMOJI_LIBRARY_BABYFUR_CURATED_SOURCES = Object.freeze([
+  { id: "186116", sourceId: "babyfur-186116", title: "Snowleopard Sleep", image: "https://cdn3.emoji.gg/emojis/186116-snowleopard-sleep.png", animated: false, submitted_by: "bxtchology", page: "https://emoji.gg/emoji/186116-snowleopard-sleep", license: "Basic License" },
+  { id: "588254", sourceId: "babyfur-588254", title: "Black Cat Baby", image: "https://cdn3.emoji.gg/emojis/588254-blackcatbaby.png", animated: false, submitted_by: "xchasex", page: "https://emoji.gg/emoji/588254-blackcatbaby", license: "Basic License" },
+  { id: "365162", sourceId: "babyfur-365162", title: "British Shorthair Cat Baby", image: "https://cdn3.emoji.gg/emojis/365162-britishshorthaircatbaby.png", animated: false, submitted_by: "xchasex", page: "https://emoji.gg/emoji/365162-britishshorthaircatbaby", license: "Basic License" },
+  { id: "110032", sourceId: "babyfur-110032", title: "Cow Baby", image: "https://cdn3.emoji.gg/emojis/110032-cowbaby.png", animated: false, submitted_by: "xchasex", page: "https://emoji.gg/emoji/110032-cowbaby", license: "Basic License" },
+  { id: "235286", sourceId: "babyfur-235286", title: "Chicken Baby", image: "https://cdn3.emoji.gg/emojis/235286-chickenbaby.png", animated: false, submitted_by: "xchasex", page: "https://emoji.gg/emoji/235286-chickenbaby", license: "Basic License" },
+  { id: "831417", sourceId: "babyfur-831417", title: "Baby Raptor", image: "https://cdn3.emoji.gg/emojis/831417-babyraptorffxivminion.gif", animated: true, submitted_by: "morticia", page: "https://emoji.gg/emoji/831417-babyraptorffxivminion", license: "Basic License" },
+  { id: "663435", sourceId: "babyfur-663435", title: "Baby Chick", image: "https://cdn3.emoji.gg/emojis/663435-babychick.gif", animated: true, submitted_by: "xchasex", page: "https://emoji.gg/emoji/663435-babychick", license: "Basic License" }
+]);
 export const EMOJI_LIBRARY_SLOW_REQUEST_THRESHOLD_MS = 12000;
 export const EMOJI_LIBRARY_DEFAULT_VAULT_IDS = Object.freeze([
   "1567006531738804224", "1585377430825337046", "1585377751009992859",
@@ -1929,9 +1938,16 @@ async function runManualEmojiCatalogDistribution(client) {
 
   try {
     assertEmojiLibraryNotStopped("la preparación del catálogo");
-    const [sourceCatalog, characterAsset] = await Promise.all([
+    const [sourceCatalog, characterAsset, babyfurResults] = await Promise.all([
       fetchEmojiCommunityCatalog(),
-      fetchEmojiSource(EMOJI_LIBRARY_CHARACTER_SOURCE)
+      fetchEmojiSource(EMOJI_LIBRARY_CHARACTER_SOURCE),
+      Promise.allSettled(EMOJI_LIBRARY_BABYFUR_CURATED_SOURCES.map(async source => {
+        const asset = await fetchEmojiSource(source.image);
+        if (asset.animated !== source.animated) {
+          throw new Error("El formato descargado no coincide con el tipo esperado.");
+        }
+        return { ...source, category: "babyfur", asset, curated: true };
+      }))
     ]);
     const catalog = buildEmojiCatalogQueue(sourceCatalog);
     const characterCandidate = {
@@ -1942,9 +1958,23 @@ async function runManualEmojiCatalogDistribution(client) {
       category: "character",
       animated: Boolean(characterAsset.animated),
       asset: characterAsset,
-      curated: true
+      curated: true,
+      page: "https://discord.com",
+      license: "Discord emoji asset"
     };
     catalog.push(characterCandidate);
+    const babyfurCurated = babyfurResults
+      .filter(result => result.status === "fulfilled")
+      .map(result => result.value);
+    const babyfurRejected = babyfurResults
+      .map((result, index) => result.status === "rejected"
+        ? EMOJI_LIBRARY_BABYFUR_CURATED_SOURCES[index].title + ": " + String(result.reason?.message || result.reason)
+        : null)
+      .filter(Boolean);
+    if (babyfurRejected.length) {
+      console.warn("[BIXIE][EMOJI-LIBRARY] Algunos recursos baby-animal curados no están disponibles:", JSON.stringify(babyfurRejected));
+    }
+    catalog.push(...babyfurCurated);
     const catalogByType = splitEmojiCatalogByAnimation(catalog);
     const categoryCounts = Object.fromEntries(EMOJI_LIBRARY_CATEGORIES.map(category => [category.value, 0]));
     for (const item of catalog) if (categoryCounts[item.category] !== undefined) categoryCounts[item.category]++;
@@ -2009,6 +2039,11 @@ async function runManualEmojiCatalogDistribution(client) {
       };
       requiredStatic += needStatic;
       requiredAnimated += needAnimated;
+    }
+    const babyfurStaticCount = catalogByType.static.filter(item => item.category === "babyfur").length;
+    const babyfurAnimatedCount = catalogByType.animated.filter(item => item.category === "babyfur").length;
+    if (babyfurStaticCount < 1 || babyfurAnimatedCount < 1) {
+      throw new Error("La categoría Babyfur necesita al menos un recurso normal y uno animado. No se borró ningún emoji.");
     }
     const missingCategories = Object.keys(categoryCounts).filter(category => categoryCounts[category] < 1);
     if (missingCategories.length) {
@@ -2120,7 +2155,7 @@ async function runManualEmojiCatalogDistribution(client) {
               creator: next.candidate.submitted_by || (next.candidate.curated ? "Bixie reference asset" : null),
               title: next.candidate.title,
               description: next.candidate.description || null,
-              page: next.candidate.curated ? "https://discord.com" : "https://emoji.gg",
+              page: next.candidate.page || (next.candidate.curated ? "https://discord.com" : "https://emoji.gg"),
               license: next.candidate.license ?? null,
               imageUrl: next.candidate.image
             };
