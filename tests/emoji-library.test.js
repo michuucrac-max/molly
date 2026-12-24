@@ -8,6 +8,7 @@ import {
   classifyEmojiCatalogItem, normalizeEmojiCatalogName, buildEmojiCatalogQueue,
   isBlockedEmojiCatalogItem, filterEmojiLibraryItems,
   getEmojiLibraryGuildCounts, getEmojiLibraryEmojiCounts, getVerifiedEmojiLibraryGuildCounts,
+  getEmojiLibraryDeveloperIds, isEmojiLibraryDeveloper, getEmojiLibraryResetTargets,
   isEmojiLibraryGuildComplete, EMOJI_LIBRARY_PER_GUILD_TARGET
 } from "../emojiLibrary.js";
 
@@ -163,4 +164,35 @@ test("verified library counts use Discord IDs and the real animated flag",()=>{
   ["other",{id:"other",animated:true}]
  ]);
  assert.deepEqual(getVerifiedEmojiLibraryGuildCounts(items,guildId,discord),{static:1,animated:1,total:2});
+});
+
+test("verified programmers from developers.json can manage the emoji library",()=>{
+ const developers=getEmojiLibraryDeveloperIds();
+ assert.ok(developers.includes("1427297946151551148"));
+ assert.ok(developers.includes("1508212371439751261"));
+ assert.equal(isEmojiLibraryDeveloper("1427297946151551148"),true);
+ assert.equal(isEmojiLibraryDeveloper("1508212371439751261"),true);
+ assert.equal(isEmojiLibraryDeveloper("000000000000000000"),false);
+});
+test("emoji library reset targets only records tracked in configured vaults",()=>{
+ const vaultA="1590000000000000001",vaultB="1590000000000000002";
+ const emojiA="1590000000000000101",emojiB="1590000000000000102";
+ const targets=getEmojiLibraryResetTargets({
+  first:{name:"first",vaultGuildId:vaultA,emojiId:emojiA},
+  duplicate:{name:"duplicate",vaultGuildId:vaultA,emojiId:emojiA},
+  other:{name:"other",vaultGuildId:vaultB,emojiId:emojiB},
+  invalid:{name:"invalid",vaultGuildId:"123",emojiId:"456"}
+ });
+ assert.equal(targets.length,2);
+ assert.deepEqual(targets.find(item=>item.emojiId===emojiA),{vaultGuildId:vaultA,emojiId:emojiA,names:["first","duplicate"]});
+ assert.deepEqual(targets.find(item=>item.emojiId===emojiB),{vaultGuildId:vaultB,emojiId:emojiB,names:["other"]});
+});
+test("emoji library management commands are available to developers and include a managed reset",async()=>{
+ const fs=await import("node:fs");
+ const source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
+ assert.match(source,/requireDeveloper\(interaction\.user\.id\)/);
+ assert.match(source,/requireDeveloper\(message\.author\.id\)/);
+ assert.doesNotMatch(source,/setDefaultMemberPermissions\(PermissionFlagsBits\.ManageGuild\)/);
+ assert.match(source,/setName\("reset"\)/);
+ assert.match(source,/startEmojiLibraryReset/);
 });
