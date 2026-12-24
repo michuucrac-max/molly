@@ -1337,7 +1337,7 @@ async function handleEmojiTemplateReply(message,key,session,content){
   }
  });
  const prepared=preparation.prepared,inventoryState=emojiInventoryForGuild(message.guild.id),batchId=randomBytes(8).toString("hex");
- const created=[],reused=[],failed=[...preparation.failed],waiting=[],persistenceWarnings=[];
+ const created=[],reused=[],failed=[...preparation.failed],waiting=[],paused=[],persistenceWarnings=[];
  if(!prepared.length){
   inventoryState.lastBatch={id:batchId,total:entries.length,created:0,reused:0,waiting:0,failed:failed.length,updatedAt:Date.now()};
   await save().catch(error=>console.error("[BIXIE][EMOJI] No pude guardar el resultado del lote:",error));
@@ -1377,6 +1377,18 @@ async function handleEmojiTemplateReply(message,key,session,content){
     break;
    }
    failed.push({name:item.name,error:formatEmojiOperationError(error).slice(0,400)});
+   if(isEmojiTransportFailure(error)){
+    const reason="Lote pausado: Discord no confirmó la solicitud REST. Reenvía la plantilla cuando el servicio vuelva a responder.";
+    for(const pendingItem of prepared.slice(index+1)){
+     const hash=pendingItem.contentHash;
+     inventoryState.pending[hash]={contentHash:hash,name:pendingItem.name,animated:Boolean(pendingItem.animated),imageUrl:pendingItem.url||null,status:"paused",batchId,requestedAt:inventoryState.pending[hash]?.requestedAt||Date.now(),lastError:reason};
+     paused.push(pendingItem.name);
+    }
+    try{await save();}catch(saveError){addInventorySaveWarning(saveError);}
+    console.warn("[BIXIE][EMOJI] Lote pausado para evitar acumular solicitudes de creación pendientes.",{guildId:message.guild.id,name:item.name,paused:paused.length,error:formatEmojiOperationError(error)});
+    await updateProgress("⏸️ Discord no confirmó la solicitud de `"+item.name+"`. Bixie pausó el resto del lote y no seguirá enviando solicitudes. Pendientes en pausa: **"+paused.length+"**.");
+    break;
+   }
   }
   if((index+1)%5===0){
    try{await save();}catch(checkpointError){addInventorySaveWarning(checkpointError);}
@@ -1385,16 +1397,17 @@ async function handleEmojiTemplateReply(message,key,session,content){
    await updateProgress("⏳ Creando emojis: **"+(index+1)+"/"+prepared.length+"** · Nuevos: **"+created.length+"** · Ya existentes: **"+reused.length+"** · Pendientes: **"+waiting.length+"** · Errores: **"+failed.length+"**.");
   }
  }
- inventoryState.lastBatch={id:batchId,total:entries.length,created:created.length,reused:reused.length,waiting:waiting.length,failed:failed.length,updatedAt:Date.now()};
+ inventoryState.lastBatch={id:batchId,total:entries.length,created:created.length,reused:reused.length,waiting:waiting.length,paused:paused.length,failed:failed.length,updatedAt:Date.now()};
  try{await save();}
  catch(error){inventorySaveWarning+=(inventorySaveWarning?"\n":"")+"No se pudo guardar el resumen del lote: "+String(error?.message||error).slice(0,200);console.error("[BIXIE][EMOJI] Error guardando el resumen final:",error);}
  const finalInventory=await message.guild.emojis.fetch().catch(()=>existing);
  const after=getEmojiSlotAvailability(message.guild,finalInventory),visuals=[...created,...reused].map(emoji=>emoji.toString());
  const cleanup=await clearEmojiTemplateSession(key,session,true,[message]);
  const summary="**Lote procesado.** Nuevos: **"+created.length+"** · Ya existentes/recuperados: **"+reused.length+
-  "** · Pendientes por cupo: **"+waiting.length+"** · Errores: **"+failed.length+"**."+
+  "** · Pendientes por cupo: **"+waiting.length+"** · En pausa por conexión: **"+paused.length+"** · Errores: **"+failed.length+"**."+
   "\nInventario final: "+formatEmojiSlotAvailability(after)+"."+
-  (waiting.length?"\nBixie guardó los datos pendientes. Cuando haya espacio, vuelve a enviar la misma plantilla: verificará los IDs y huellas ya guardados y continuará sin crear duplicados.":"")+
+  (waiting.length?"\nBixie guardó los datos pendientes por cupo. Cuando haya espacio, vuelve a enviar la misma plantilla.":"")+
+  (paused.length?"\nBixie pausó los elementos restantes y no los enviará automáticamente. Cuando Discord vuelva a responder, reenvía la plantilla para reanudarlos sin duplicar los que ya existan.":"")+
   (inventorySaveWarning?"\n⚠️ "+inventorySaveWarning:"")+
   (persistenceWarnings.length?"\n⚠️ "+persistenceWarnings.length+" emoji(s) se crearon o recuperaron, pero no se pudo confirmar el guardado del inventario. Bixie intentará conciliarlos con los IDs reales de Discord al iniciar.":"")+
   (cleanup.failed.length?"\n⚠️ No pude borrar todos los mensajes de esta sesión. Comprueba que Bixie conserve Gestionar mensajes en el canal.":"");
