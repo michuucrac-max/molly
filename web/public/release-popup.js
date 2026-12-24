@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.44.68";
+const VERSION="0.44.69";
 function releaseKey(data){return "bixie_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.44.68","title":"Emojis privados y Bixie sigue creciendo","description":"Bixie crea emojis reales en sus servidores privados de reserva a partir de URLs de imagen. Después guarda sus IDs y utiliza los emojis creados. Las galerías se organizan por categorías con las plantillas del creador de embeds. Los banners usan los emojis guardados. También se corrige la dirección de los peces, se retiran las plantas marinas y se mantienen los eventos oceánicos. Bixie está creciendo mucho y esperamos llegar a más usuarios y comunidades."};
+let latestData={"version":"0.44.69","title":"Biblioteca de emojis verificada por servidor","description":"Bixie renueva la biblioteca de emojis y procesa cada servidor de reserva de forma secuencial. Cada servidor confirma hasta 50 emojis estáticos y 50 animados antes de continuar. El progreso se guarda y la verificación final compara los IDs reales de Discord para evitar que los registros internos se confundan con emojis creados."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
