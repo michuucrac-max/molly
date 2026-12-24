@@ -93,7 +93,7 @@ import { handleModerationSlash, handleModerationComponent, openModerationPanel, 
 import { handleInteractionFeatureButton, handleInteractionLibraryMessage, handleInteractionCatalogText, handleInteractionPrefix, handleInteractionFeatures, interactionSlashCommands, initializeInteractionLibrary, backfillInteractionLibrary } from "./interactionFeatures.js";
 import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationBanChange, handleAutoModerationMemberRemove, handleAutoModerationMemberUpdate } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsPrefix, handleServerToolsMessage, hasActiveServerToolsTemplateSession, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, initializeServerToolsStorage, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
-import { initializeEmojiLibraryStorage } from "./emojiLibrary.js";
+import { initializeEmojiLibraryStorage, handleEmojiLibraryPrefix } from "./emojiLibrary.js";
 import { attachDiscordRestDiagnostics } from "./discordRestDiagnostics.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
 import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove, initializeMultiServerStorage } from "./multiServerFeatures.js";
@@ -941,6 +941,7 @@ client.on(
             if (await handleTtsPrefix(message, commandName, args)) return;
             if (await handleAvatarPrefix(message, commandName, args)) return;
             if (await handleMultiServerPrefix(message, commandName, args)) return;
+            if (await handleEmojiLibraryPrefix(client, message, commandName, args)) return;
             if (await handleServerToolsPrefix(message, commandName, args)) return;
             if (await handleInteractionPrefix(message, commandName, args)) return;
         } catch (error) {
