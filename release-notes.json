@@ -1235,5 +1235,9 @@
   "0.44.69": {
     "title": "Biblioteca de emojis verificada por servidor",
     "description": "• La importación llena los servidores de reserva uno por uno, con una meta de 50 emojis estáticos y 50 animados por servidor.\n• Bixie comprueba los IDs directamente en Discord antes de dar un servidor por completado y comenzar con el siguiente.\n• El progreso queda guardado para reanudar la importación; los registros que no existan realmente en Discord se corrigen y los emojis agregados manualmente se conservan."
+  },
+  "0.44.70": {
+    "title": "Inventario real y contadores de emojis corregidos",
+    "description": "• Los contadores de la biblioteca ahora verifican cada ID contra el inventario devuelto por Discord y distinguen los emojis que existen de los registros guardados.\\n• La clasificación estático/animado se corrige con el valor real de Discord; los registros cuyo emoji ya no existe se depuran solo cuando la consulta al servidor fue correcta.\\n• La importación y la reanudación comprueban de nuevo los diez servidores y completan por separado los objetivos de 50 estáticos y 50 animados en cada uno.\\n• Se agregan pruebas para cachés desactualizadas, emojis ausentes y tipos de animación discrepantes."
   }
 }
