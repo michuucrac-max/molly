@@ -766,7 +766,7 @@ test("Discord REST diagnostics report emoji HTTP responses and rate limits witho
     scope: "shared"
   });
   rest.emit("rateLimited", { global: true, retryAfter: 2000 });
-  rest.emit("debug", "Rate limit queue retry request with hidden-token-value");
+  rest.emit("restDebug", "Rate limit queue retry request with hidden-token-value");
 
   assert.equal(logs.length, 4);
   assert.equal(logs[0].details.status, 201);
