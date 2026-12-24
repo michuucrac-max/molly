@@ -1,4 +1,8 @@
 {
+  "0.44.75": {
+    "title": "Limpieza verificada de GIF y eventos oceánicos",
+    "description": "• La renovación automática revisa también los GIF animados que quedaron sin registro en los servidores de reserva. Sólo retira elementos cuyo nombre coincide con el catálogo conocido y cuyo contenido coincide exactamente con el archivo original; los emojis manuales y las coincidencias dudosas se conservan.\n• Después de retirar un GIF, Bixie vuelve a consultar Discord para comprobar que desapareció. La revisión se guarda y puede reanudarse si se interrumpe.\n• Las medusas permanecen en su posición horizontal y realizan un ascenso corto seguido de un descenso suave, en un ciclo continuo.\n• Los eventos oceánicos aleatorios vuelven a mostrarse en una capa visual independiente: ballenas, bancos de peces, mantarrayas, delfines y tortugas." 
+  },
   "0.44.74": {
     "title": "Detección completa de emojis animados",
     "description": "• Los archivos GIF válidos se clasifican como animados por su formato, sin depender de un recuento de fotogramas que podía degradarlos a estáticos.\n• Se detectan también los WebP animados mediante sus indicadores internos.\n• En el primer arranque de esta versión, Bixie retira toda su colección administrada anterior —incluidos los elementos que pudieron quedar mal clasificados— y la reconstruye con el detector corregido. Los emojis ajenos a la biblioteca se conservan.\n• La importación separa correctamente las colas estática y animada, y verifica el tipo real que Discord devuelve al crear cada emoji. Se agregan pruebas para GIF de uno o varios fotogramas y WebP animado."
