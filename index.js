@@ -93,7 +93,7 @@ import { handleModerationSlash, handleModerationComponent, openModerationPanel, 
 import { handleInteractionFeatureButton, handleInteractionLibraryMessage, handleInteractionCatalogText, handleInteractionPrefix, handleInteractionFeatures, interactionSlashCommands, initializeInteractionLibrary, backfillInteractionLibrary } from "./interactionFeatures.js";
 import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationBanChange, handleAutoModerationMemberRemove, handleAutoModerationMemberUpdate } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsPrefix, handleServerToolsMessage, hasActiveServerToolsTemplateSession, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, initializeServerToolsStorage, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
-import { handleEmojiLibrarySlash, handleEmojiLibraryPrefix, initializeEmojiLibraryStorage, initializeEmojiLibraryAutomatically } from "./emojiLibrary.js";
+import { initializeEmojiLibraryStorage, purgeCatalogImportedEmojiLibrary } from "./emojiLibrary.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
 import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove, initializeMultiServerStorage } from "./multiServerFeatures.js";
 import { handleBotProfileSlash, handleBotProfileInteraction } from "./botProfileFeatures.js";
@@ -626,7 +626,7 @@ client.once(
             ["configuración multi-servidor", initializeMultiServerStorage],
             ["herramientas del servidor", initializeServerToolsStorage],
             ["biblioteca de emojis", initializeEmojiLibraryStorage],
-            ["renovación automática de GIF", () => initializeEmojiLibraryAutomatically(client)],
+            ["retirada de emojis importados automáticamente", () => purgeCatalogImportedEmojiLibrary(client)],
             ["tickets", initializeTicketStorage],
             ["Social", refreshSocialStorage],
             ["formularios e invitaciones", initializeEngagementStorage],
@@ -938,7 +938,6 @@ client.on(
             if (await handleTtsPrefix(message, commandName, args)) return;
             if (await handleAvatarPrefix(message, commandName, args)) return;
             if (await handleMultiServerPrefix(message, commandName, args)) return;
-            if (await handleEmojiLibraryPrefix(message, commandName, args)) return;
             if (await handleServerToolsPrefix(message, commandName, args)) return;
             if (await handleInteractionPrefix(message, commandName, args)) return;
         } catch (error) {
@@ -1241,8 +1240,6 @@ client.on(
                 ["engagement", handleEngagementInteraction],
                 ["moderation", handleModerationSlash],
                 ["server-tools", handleServerToolsSlash],
-                ["emoji-library", handleEmojiLibrarySlash],
-                ["emojis", handleEmojiLibrarySlash],
                 ["tickets", handleTicketsInteraction],
                 ["prefix", handlePrefixSlash],
                 ["social", handleSocialInteraction],
