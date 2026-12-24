@@ -1,7 +1,7 @@
 {
   "0.44.74": {
     "title": "Detección completa de emojis animados",
-    "description": "• Los archivos GIF válidos se clasifican como animados por su formato, sin depender de un recuento de fotogramas que podía degradarlos a estáticos.\n• Se detectan también los WebP animados mediante sus indicadores internos.\n• La importación separa correctamente las colas estática y animada, y verifica el tipo real que Discord devuelve al crear cada emoji.\n• Se agregan pruebas para GIF de uno o varios fotogramas y WebP animado."
+    "description": "• Los archivos GIF válidos se clasifican como animados por su formato, sin depender de un recuento de fotogramas que podía degradarlos a estáticos.\n• Se detectan también los WebP animados mediante sus indicadores internos.\n• En el primer arranque de esta versión, Bixie retira toda su colección administrada anterior —incluidos los elementos que pudieron quedar mal clasificados— y la reconstruye con el detector corregido. Los emojis ajenos a la biblioteca se conservan.\n• La importación separa correctamente las colas estática y animada, y verifica el tipo real que Discord devuelve al crear cada emoji. Se agregan pruebas para GIF de uno o varios fotogramas y WebP animado."
   },
   "0.44.73": {
     "title": "Renovación automática de la biblioteca de GIF",
