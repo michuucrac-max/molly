@@ -6,7 +6,8 @@ import {
   getEmojiLibraryEmojiLimits, EMOJI_LIBRARY_DEFAULT_VAULT_IDS, EMOJI_LIBRARY_CATEGORIES,
   BIXIE_SYSTEM_EMOJI_FALLBACKS, EMOJI_LIBRARY_TARGET_VAULTS, EMOJI_LIBRARY_TARGET_ITEMS,
   classifyEmojiCatalogItem, normalizeEmojiCatalogName, buildEmojiCatalogQueue,
-  isBlockedEmojiCatalogItem, filterEmojiLibraryItems
+  isBlockedEmojiCatalogItem, filterEmojiLibraryItems,
+  getEmojiLibraryGuildCounts, isEmojiLibraryGuildComplete, EMOJI_LIBRARY_PER_GUILD_TARGET
 } from "../emojiLibrary.js";
 
 function png(){const b=Buffer.alloc(24);Buffer.from([137,80,78,71,13,10,26,10]).copy(b);b.writeUInt32BE(72,16);b.writeUInt32BE(72,20);return b;}
@@ -89,6 +90,26 @@ test("catalogue source classification excludes NSFW and categorizes varied custo
  ];
  assert.equal(filterEmojiLibraryItems(samples,null,"animated").length,2);
  assert.equal(filterEmojiLibraryItems(samples,"furry","static").length,1);
+});
+test("every reserve server targets exactly fifty static and fifty animated emojis",()=>{
+ assert.deepEqual(EMOJI_LIBRARY_PER_GUILD_TARGET,{static:50,animated:50});
+ const idA="1590000000000000001",idB="1590000000000000002";
+ const items=[
+  ...Array.from({length:50},(_,i)=>({vaultGuildId:idA,name:"static_"+i,animated:false})),
+  ...Array.from({length:50},(_,i)=>({vaultGuildId:idA,name:"animated_"+i,animated:true})),
+  {vaultGuildId:idB,name:"other_static",animated:false}
+ ];
+ assert.deepEqual(getEmojiLibraryGuildCounts(items,idA),{static:50,animated:50,total:100});
+ assert.deepEqual(getEmojiLibraryGuildCounts(items,idB),{static:1,animated:0,total:1});
+ assert.equal(isEmojiLibraryGuildComplete(items,idA),true);
+ assert.equal(isEmojiLibraryGuildComplete(items,idB),false);
+});
+test("emoji import processes vaults in order and verifies a server before progressing",async()=>{
+ const fs=await import("node:fs"),source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
+ assert.match(source,/for\s*\(let vaultIndex = 0; vaultIndex < vaultPool\.length; vaultIndex\+\+\)/);
+ assert.match(source,/const freshEmojis = await guild\.emojis\.fetch\(\)/);
+ assert.match(source,/No pasaré al siguiente servidor/);
+ assert.doesNotMatch(source,/chooseCatalogVault\(vaultPool/);
 });
 test("catalogue names and source assets are deduplicated across styles",()=>{
  const used=new Set();
