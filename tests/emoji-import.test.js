@@ -21,6 +21,7 @@ import {
   formatEmojiOperationError,
   isEmojiTemplateFinalizeCommand,
   isEmojiTemplateCancelCommand,
+  shouldCaptureServerToolsTemplateSession,
   normalizeEmojiTemplateCommand
 } from "../serverToolsFeatures.js";
 
@@ -359,6 +360,13 @@ test("emoji batch preparation limits downloads and reports progress", async () =
   });
   assert.equal(result.prepared.length,12);assert.equal(result.failed.length,0);assert.equal(maximum,3);
   assert.deepEqual(progress,[1,2,3,4,5,6,7,8,9,10,11,12]);
+});
+
+test("emoji batch processing does not capture or block the user's other commands", () => {
+  assert.equal(shouldCaptureServerToolsTemplateSession({ mode: "add", processing: false }), true);
+  assert.equal(shouldCaptureServerToolsTemplateSession({ mode: "add" }), true);
+  assert.equal(shouldCaptureServerToolsTemplateSession({ mode: "add", processing: true }), false);
+  assert.equal(shouldCaptureServerToolsTemplateSession(null), false);
 });
 
 test("emoji template finalizer accepts several natural finish words and punctuation", () => {
