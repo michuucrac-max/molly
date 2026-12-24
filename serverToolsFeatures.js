@@ -644,6 +644,12 @@ export async function createEmojiWithInventory(guild,item,reason,inventory=null,
   await persistBestEffort("No se pudo guardar el ID del emoji ya existente");
   return {emoji:duplicate,created:false,persistenceWarning:persistenceWarning()};
  }
+ const emojiType=item.animated?"animated":"static";
+ if(dependencies.capacityBlockedTypes?.has?.(emojiType)){
+  const error=new Error("Discord ya indicó que no hay más cupos disponibles para emojis "+(item.animated?"animados":"normales")+". Bixie continuará con el otro tipo de emoji.");
+  error.code="BIXIE_EMOJI_CAPACITY";
+  throw error;
+ }
  const availability=getEmojiSlotAvailability(guild,current);
  if((item.animated?availability.remaining.animated:availability.remaining.static)<=0){
   state.pending[hash]={
@@ -1337,7 +1343,7 @@ async function handleEmojiTemplateReply(message,key,session,content){
   }
  });
  const prepared=preparation.prepared,inventoryState=emojiInventoryForGuild(message.guild.id),batchId=randomBytes(8).toString("hex");
- const created=[],reused=[],failed=[...preparation.failed],waiting=[],paused=[],persistenceWarnings=[];
+ const created=[],reused=[],failed=[...preparation.failed],waiting=[],paused=[],capacityBlockedTypes=new Set(),persistenceWarnings=[];
  if(!prepared.length){
   inventoryState.lastBatch={id:batchId,total:entries.length,created:0,reused:0,waiting:0,failed:failed.length,updatedAt:Date.now()};
   await save().catch(error=>console.error("[BIXIE][EMOJI] No pude guardar el resultado del lote:",error));
@@ -1363,19 +1369,18 @@ async function handleEmojiTemplateReply(message,key,session,content){
   const item=prepared[index];
   await updateProgress("⏳ Enviando a Discord el emoji **"+(index+1)+"/"+prepared.length+"**: `"+item.name+"`…");
   try{
-   const result=await createEmojiWithInventory(message.guild,item,"Creación mediante lote de emojis de Bixie · "+message.author.username,existing,{persist:false});
+   const result=await createEmojiWithInventory(message.guild,item,"Creación mediante lote de emojis de Bixie · "+message.author.username,existing,{persist:false,capacityBlockedTypes});
    if(result.created)created.push(result.emoji);else reused.push(result.emoji);
    if(result.persistenceWarning)persistenceWarnings.push({name:item.name,error:result.persistenceWarning});
   }catch(error){
    if(error?.code==="BIXIE_EMOJI_CAPACITY"){
-    for(const pendingItem of prepared.slice(index)){
-     const hash=pendingItem.contentHash;
-     inventoryState.pending[hash]={contentHash:hash,name:pendingItem.name,animated:Boolean(pendingItem.animated),imageUrl:pendingItem.url||null,status:"waiting-for-slot",batchId,requestedAt:inventoryState.pending[hash]?.requestedAt||Date.now()};
-     waiting.push(pendingItem.name);
-    }
+    const type=item.animated?"animated":"static";
+    capacityBlockedTypes.add(type);
+    const hash=item.contentHash;
+    inventoryState.pending[hash]={contentHash:hash,name:item.name,animated:Boolean(item.animated),imageUrl:item.url||null,status:"waiting-for-slot",batchId,requestedAt:inventoryState.pending[hash]?.requestedAt||Date.now()};
+    waiting.push(item.name);
     try{await save();}catch(saveError){addInventorySaveWarning(saveError);}
-    break;
-   }
+   }else{
    failed.push({name:item.name,error:formatEmojiOperationError(error).slice(0,400)});
    if(isEmojiTransportFailure(error)){
     const reason="Lote pausado: Discord no confirmó la solicitud REST. Reenvía la plantilla cuando el servicio vuelva a responder.";
@@ -1388,6 +1393,7 @@ async function handleEmojiTemplateReply(message,key,session,content){
     console.warn("[BIXIE][EMOJI] Lote pausado para evitar acumular solicitudes de creación pendientes.",{guildId:message.guild.id,name:item.name,paused:paused.length,error:formatEmojiOperationError(error)});
     await updateProgress("⏸️ Discord no confirmó la solicitud de `"+item.name+"`. Bixie pausó el resto del lote y no seguirá enviando solicitudes. Pendientes en pausa: **"+paused.length+"**.");
     break;
+   }
    }
   }
   if((index+1)%5===0){
