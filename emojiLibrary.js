@@ -9,6 +9,7 @@ import { buildEmbedFromTemplate, saveEmbedTemplate } from "./embedStorage.js";
 
 export const EMOJI_LIBRARY_TARGET_VAULTS = 10;
 export const EMOJI_LIBRARY_AUTO_REFRESH_VERSION = 3;
+export const EMOJI_LIBRARY_ORPHAN_CLEANUP_VERSION = 2;
 export const EMOJI_LIBRARY_TARGET_ITEMS = 1000;
 export const EMOJI_LIBRARY_PER_GUILD_TARGET = Object.freeze({ static: 50, animated: 50 });
 export const EMOJI_LIBRARY_MAX_BYTES = 256 * 1024;
@@ -1031,7 +1032,7 @@ async function refreshImportedCommunityCatalog(client) {
 }
 async function removeOrphanedManagedAnimatedEmojis(client, catalog = []) {
   const state = library.importState;
-  const CLEANUP_VERSION = 2;
+  const CLEANUP_VERSION = EMOJI_LIBRARY_ORPHAN_CLEANUP_VERSION;
   if (Number(state.orphanedAnimatedCleanupVersion) >= CLEANUP_VERSION &&
       state.orphanedAnimatedCleanupCompleted) {
     return {
@@ -1530,7 +1531,10 @@ export async function seedDefaultEmojiLibrary(client, { force = false } = {}) {
   if (emojiCatalogSeedRunning) return { started: false, reason: "already-running" };
   let complete = library.vaultGuildIds.length >= EMOJI_LIBRARY_TARGET_VAULTS;
   let needsSave = false;
-  if (complete && library.importState.completed && !force) {
+  const orphanCleanupVerified =
+    Number(library.importState.orphanedAnimatedCleanupVersion) >= EMOJI_LIBRARY_ORPHAN_CLEANUP_VERSION &&
+    library.importState.orphanedAnimatedCleanupCompleted === true;
+  if (complete && library.importState.completed && !force && orphanCleanupVerified) {
     for (const guildId of library.vaultGuildIds) {
       const guild = client.guilds.cache.get(guildId) || await client.guilds.fetch(guildId).catch(() => null);
       if (!guild) { complete = false; continue; }
@@ -1542,7 +1546,7 @@ export async function seedDefaultEmojiLibrary(client, { force = false } = {}) {
     }
     if (needsSave) await saveLibrary();
   }
-  if (complete && library.importState.completed && !force) {
+  if (complete && library.importState.completed && !force && orphanCleanupVerified) {
     return { started: false, reason: "already-complete", total: Object.keys(library.items).length };
   }
   emojiLibraryStopRequested = false;
