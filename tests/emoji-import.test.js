@@ -89,18 +89,16 @@ test("emoji names are normalized and limited to Discord's 32-character field", (
   assert.equal(MAX_EMOJI_BYTES, 256 * 1024);
 });
 
-test("emoji slot limits follow the server boost tier independently for static and animated", () => {
-  assert.deepEqual(getEmojiSlotLimits({ premiumTier: 0, features: [] }), { static: 50, animated: 50 });
-  assert.deepEqual(getEmojiSlotLimits({ premiumTier: 1, features: [] }), { static: 100, animated: 100 });
-  assert.deepEqual(getEmojiSlotLimits({ premiumTier: 2, features: [] }), { static: 150, animated: 150 });
-  assert.deepEqual(getEmojiSlotLimits({ premiumTier: 3, features: [] }), { static: 250, animated: 250 });
-  assert.deepEqual(getEmojiSlotLimits({ premiumTier: 0, features: ["MORE_EMOJI"] }), { static: 50, animated: 50 });
+test("emoji slot limits follow the shared per-server ceiling", () => {
+  assert.deepEqual(getEmojiSlotLimits({ premiumTier: 0, features: [] }), { static: 50, animated: 50, total: 50 });
+  assert.deepEqual(getEmojiSlotLimits({ premiumTier: 1, features: [] }), { static: 100, animated: 100, total: 100 });
+  assert.deepEqual(getEmojiSlotLimits({ premiumTier: 2, features: [] }), { static: 150, animated: 150, total: 150 });
+  assert.deepEqual(getEmojiSlotLimits({ premiumTier: 3, features: [] }), { static: 250, animated: 250, total: 250 });
 });
 
-test("emoji counts and remaining capacity are separated by animation type", () => {
+test("static and animated emojis consume one shared pool of slots", () => {
   const guild = {
     premiumTier: 1,
-    features: [],
     emojis: { cache: new Map([
       ["one", { animated: false }],
       ["two", { animated: false }],
@@ -109,10 +107,18 @@ test("emoji counts and remaining capacity are separated by animation type", () =
   };
   assert.deepEqual(getEmojiSlotCounts(guild), { static: 2, animated: 1, total: 3 });
   assert.deepEqual(getEmojiSlotAvailability(guild), {
-    limits: { static: 100, animated: 100 },
+    limits: { static: 100, animated: 100, total: 100 },
     counts: { static: 2, animated: 1, total: 3 },
-    remaining: { static: 98, animated: 99 }
+    remaining: { static: 97, animated: 97, total: 97 }
   });
+});
+
+test("a full 50-emoji server has no slots regardless of animation mix", () => {
+  const cache = new Map();
+  for (let index = 0; index < 25; index++) cache.set("s"+index,{animated:false});
+  for (let index = 0; index < 25; index++) cache.set("a"+index,{animated:true});
+  const guild={premiumTier:0,emojis:{cache}};
+  assert.deepEqual(getEmojiSlotAvailability(guild).remaining,{static:0,animated:0,total:0});
 });
 
 
@@ -163,14 +169,13 @@ test("emoji replacement frees a full slot before creating a same-type replacemen
   assert.deepEqual(plan.remaining, { static: 0, animated: 0 });
 });
 
-test("emoji replacement requires a free destination slot when switching animation type", () => {
+test("emoji replacement can free a shared slot when switching animation type", () => {
   const oldEmoji = { id: "old", animated: false };
   const animatedFile = { animated: true, bytes: Buffer.from("gif") };
-  assert.equal(planEmojiReplacementOrder([{ emoji: oldEmoji, file: animatedFile }], { static: 0, animated: 0 }), null);
-  const plan = planEmojiReplacementOrder([{ emoji: oldEmoji, file: animatedFile }], { static: 0, animated: 1 });
+  const plan = planEmojiReplacementOrder([{ emoji: oldEmoji, file: animatedFile }], { static: 0, animated: 0, total: 0 });
   assert.ok(plan);
-  assert.equal(plan.ordered[0].deleteFirst, false);
-  assert.deepEqual(plan.remaining, { static: 1, animated: 0 });
+  assert.equal(plan.ordered[0].deleteFirst, true);
+  assert.deepEqual(plan.remaining, { static: 0, animated: 0, total: 0 });
 });
 
 test("emoji replacement planner orders swaps so the first operation frees the next destination pool", () => {

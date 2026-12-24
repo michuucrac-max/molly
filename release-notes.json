@@ -1291,5 +1291,9 @@
   "0.44.72": {
     "title": "Importación rápida y control de pausa de emojis",
     "description": "• /emoji-library stop y b;emoji-library stop (también pause/cancel por prefijo) detienen de forma segura la importación o el reinicio después de la operación de Discord que esté en curso.\\n• resume continúa un reinicio pausado desde los registros pendientes y recupera estados que hayan quedado activos sin una tarea real tras un reinicio del proceso.\\n• El estado muestra el avance del reinicio, la pausa solicitada y la última actividad para distinguir un proceso en marcha de uno detenido.\\n• Se reducen las esperas artificiales entre operaciones secuenciales de 850/350/250 ms a 100 ms; Discord.js sigue respetando automáticamente los límites de la API.\\n• Los checkpoints se agrupan cada diez recursos para reducir escrituras repetidas sin perder el progreso al pausar."
+  },
+  "0.44.84": {
+    "title": "Inventario de emojis y recuperación de lotes",
+    "description": "Bixie registra IDs y huellas de los emojis creados, verifica el inventario al iniciar y permite continuar lotes sin duplicar elementos. El límite de cada servidor se calcula como una capacidad compartida entre emojis estáticos y animados."
   }
 }
