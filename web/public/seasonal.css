@@ -1007,4 +1007,7 @@ body>header,body>main,body>footer,main,.wrap,.site-shell{
   isolation:isolate;
 }
 
-@media(prefers-reduced-motion:reduce){#molly-ocean-events{display:none!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){
+  #molly-ocean-events{display:none!important;animation:none!important}
+  .molly-underwater-jellyfish{display:none!important;animation:none!important}
+}
