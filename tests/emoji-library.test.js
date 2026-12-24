@@ -122,6 +122,11 @@ test("the private catalogue has exactly the seven requested categories and one t
  assert.match(source,/EMOJI_LIBRARY_CHARACTER_SOURCE = "https:\/\/cdn\.discordapp\.com\/emojis\/1585361690264998018\.webp/);
  assert.doesNotMatch(source,/TWEMOJI_BASE|EMOJI_LIBRARY_BOOTSTRAP_ITEMS/);
 });
+test("new v2 catalogue items remain eligible for the next catalogue replacement",async()=>{
+ const fs=await import("node:fs");
+ const source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
+ assert.match(source,/source === "emoji\.gg" \|\| source === "bixie-curated" \|\| source === "bixie-emoji-v2"/);
+});
 test("Babyfur includes verified safe baby-animal sources in both image types",()=>{
  assert.equal(EMOJI_LIBRARY_BABYFUR_CURATED_SOURCES.length,7);
  const statics=EMOJI_LIBRARY_BABYFUR_CURATED_SOURCES.filter(item=>item.animated===false);
