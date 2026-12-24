@@ -8,6 +8,7 @@ import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { buildEmbedFromTemplate, saveEmbedTemplate } from "./embedStorage.js";
 
 export const EMOJI_LIBRARY_TARGET_VAULTS = 10;
+export const EMOJI_LIBRARY_AUTO_REFRESH_VERSION = 1;
 export const EMOJI_LIBRARY_TARGET_ITEMS = 1000;
 export const EMOJI_LIBRARY_PER_GUILD_TARGET = Object.freeze({ static: 50, animated: 50 });
 export const EMOJI_LIBRARY_MAX_BYTES = 256 * 1024;
@@ -74,6 +75,7 @@ const SYSTEM_ALIASES = Object.freeze({ help: "security", community: "animals", s
 function emptyLibrary() {
   return {
     version: 4, targetVaultCount: EMOJI_LIBRARY_TARGET_VAULTS, targetItemCount: EMOJI_LIBRARY_TARGET_ITEMS,
+    autoRefreshVersion: 0, autoRefreshStartedAt: null, autoRefreshCompletedAt: null,
     vaultGuildIds: [...EMOJI_LIBRARY_DEFAULT_VAULT_IDS], items: {}, galleries: {},
     importState: { source: "emoji.gg", completed: false, status: "idle", target: EMOJI_LIBRARY_TARGET_ITEMS, total: 0, lastError: null }
   };
@@ -106,6 +108,9 @@ function normalizeLibrary(value) {
     version: 4,
     targetVaultCount: EMOJI_LIBRARY_TARGET_VAULTS,
     targetItemCount: EMOJI_LIBRARY_TARGET_ITEMS,
+    autoRefreshVersion: Math.max(0, Math.trunc(Number(source.autoRefreshVersion) || 0)),
+    autoRefreshStartedAt: Number(source.autoRefreshStartedAt) || null,
+    autoRefreshCompletedAt: Number(source.autoRefreshCompletedAt) || null,
     vaultGuildIds: normalizeEmojiLibraryVaultIds(source.vaultGuildIds),
     items,
     galleries: source.galleries && typeof source.galleries === "object" && !Array.isArray(source.galleries) ? source.galleries : {},
@@ -121,6 +126,16 @@ function normalizeLibrary(value) {
     }
   };
 }
+export function getEmojiLibraryAutoRefreshAction(state = {}) {
+  const source = state && typeof state === "object" ? state : {};
+  const importState = source.importState && typeof source.importState === "object" ? source.importState : {};
+  const version = Math.max(0, Math.trunc(Number(source.autoRefreshVersion) || 0));
+  if (version < EMOJI_LIBRARY_AUTO_REFRESH_VERSION) return "reset";
+  if (["resetting", "reset-paused"].includes(importState.status)) return "resume-reset";
+  if (importState.completed && importState.status === "completed") return "verify";
+  return "import";
+}
+
 function loadLocal() {
   try { return normalizeLibrary(JSON.parse(fs.readFileSync(FILE, "utf8"))); }
   catch { return emptyLibrary(); }
@@ -142,8 +157,8 @@ export async function initializeEmojiLibraryStorage() {
     library.importState.completed = false;
     library.importState.lastError = library.importState.lastError ||
       (wasReset
-        ? "El reinicio anterior se interrumpió. Usa b;emoji-library resume para continuar desde los registros pendientes."
-        : "La importación anterior se interrumpió; puedes reanudarla con b;emoji-library resume.");
+        ? "El reinicio anterior se interrumpió. Bixie lo continuará automáticamente desde los registros pendientes."
+        : "La importación anterior se interrumpió. Bixie la continuará automáticamente al iniciar.");
     library.importState.recoveredAt = Date.now();
     await saveLibrary();
   }
@@ -1450,6 +1465,48 @@ export function startEmojiLibraryReset(client) {
   });
   return { started: true, resumed: library.importState.status === "reset-paused" };
 }
+export async function initializeEmojiLibraryAutomatically(client) {
+  let action = getEmojiLibraryAutoRefreshAction(library);
+  if (action === "reset") {
+    const startedAt = Date.now();
+    const resetTargets = getEmojiLibraryResetTargets();
+    library.autoRefreshVersion = EMOJI_LIBRARY_AUTO_REFRESH_VERSION;
+    library.autoRefreshStartedAt = startedAt;
+    library.autoRefreshCompletedAt = null;
+    library.importState = {
+      ...library.importState,
+      source: "emoji.gg",
+      status: "reset-paused",
+      completed: false,
+      resetStartedAt: startedAt,
+      resetProgress: { processed: 0, total: resetTargets.length, removed: 0, missing: 0 },
+      lastActivityAt: startedAt,
+      stopRequestedAt: null,
+      lastError: "Renovación automática programada: se retirarán los GIF administrados anteriores antes de importar el catálogo corregido."
+    };
+    await saveLibrary();
+    action = "resume-reset";
+    console.info("[BIXIE][EMOJI-LIBRARY] Primera ejecución de la renovación automática registrada. Elementos anteriores controlados:", resetTargets.length);
+  }
+
+  if (action === "resume-reset") {
+    const result = startEmojiLibraryReset(client);
+    if (!result.started && result.reason !== "resetting") {
+      throw new Error("No se pudo iniciar la renovación automática de la biblioteca: " + result.reason);
+    }
+    console.info("[BIXIE][EMOJI-LIBRARY] Renovación automática de GIF iniciada o reanudada sin comandos.");
+    return { ...result, action: "reset" };
+  }
+
+  const result = await seedDefaultEmojiLibrary(client);
+  if (result.started) {
+    console.info("[BIXIE][EMOJI-LIBRARY] Importación automática iniciada o reanudada sin comandos.");
+  } else {
+    console.info("[BIXIE][EMOJI-LIBRARY] Comprobación automática del catálogo:", result.reason || "sin cambios");
+  }
+  return { ...result, action: "import" };
+}
+
 export async function stopEmojiLibraryTask() {
   const active = emojiLibraryResetRunning || emojiCatalogSeedRunning;
   if (!active) {
