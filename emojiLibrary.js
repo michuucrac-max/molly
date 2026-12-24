@@ -6,6 +6,7 @@ import { isIP } from "node:net";
 import { SlashCommandBuilder, PermissionFlagsBits, ChannelType } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { buildEmbedFromTemplate, saveEmbedTemplate } from "./embedStorage.js";
+import { toDiscordEmojiImageData } from "./emojiImageData.js";
 
 export const EMOJI_LIBRARY_TARGET_VAULTS = 10;
 export const EMOJI_LIBRARY_AUTO_REFRESH_VERSION = 3;
@@ -857,7 +858,7 @@ async function createLibraryResource(client, options) {
     await options.onStage("Enviando solicitud de creación a Discord");
   }
   const emoji = options.existingEmoji || await guild.emojis.create({
-    attachment: asset.bytes,
+    attachment: toDiscordEmojiImageData(asset.bytes),
     name,
     reason: "Crear emoji de Bixie · " + categoryLabel(category)
   });
@@ -934,7 +935,7 @@ async function syncLibrary(client) {
         const asset = await fetchEmojiSource(item.imageUrl);
         guild = await chooseVault(client, item.category, asset.animated);
         emoji = await guild.emojis.create({
-          attachment: asset.bytes,
+          attachment: toDiscordEmojiImageData(asset.bytes),
           name: item.name,
           reason: "Migrar emoji anterior al servidor de reserva de Bixie"
         });
