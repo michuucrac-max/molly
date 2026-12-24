@@ -935,7 +935,6 @@ body>header,body>main,body>footer,main,.wrap,.site-shell{
 
 /* Medusas: ascenso corto, descenso suave y repetición en el mismo punto. */
 .molly-underwater-jellyfish{
-  left:var(--jelly-x,50%)!important;
   opacity:var(--opacity,.27);
   animation:molly-jellyfish-float var(--jelly-duration,10s) ease-in-out var(--jelly-delay,0s) infinite!important;
   transform-origin:50% 30%;
