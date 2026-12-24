@@ -30,4 +30,4 @@ La escena se genera desde `public/seasonal.js` y `public/seasonal.css`. El fondo
 
 
 ## Biblioteca de emojis privados
-Las URLs HTTPS de imagen son fuentes temporales. Bixie descarga el recurso y crea un emoji de servidor en uno de los servidores de reserva configurados; la biblioteca guarda `vaultGuildId`, `emojiId` y `emojiTag`. Las galerías se publican con `saveEmbedTemplate` y `buildEmbedFromTemplate`, el mismo sistema de plantillas que el editor de embeds de los usuarios. Los banners de ayuda y tienda utilizan las menciones de emoji guardadas, no miniaturas externas.
+La gestión vigente se realiza desde `/emoji` o `b;emoji`, con opciones para agregar, editar y eliminar emojis del servidor actual. La antigua biblioteca de emojis privados y sus comandos de consulta y administración están retirados. Al iniciar, el módulo de compatibilidad elimina los emojis cuyos IDs quedaron registrados en esa biblioteca; también busca elementos huérfanos solo cuando puede verificar su nombre de catálogo y que Bixie fue su autor. Los emojis creados con el gestor manual no se almacenan en esa biblioteca y se conservan.

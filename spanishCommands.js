@@ -273,10 +273,7 @@ const ROOT_DESCRIPTIONS_ES = {
   "channel-template":"Genera una plantilla editable para renombrar una categoría y sus canales sin cambiar sus IDs, permisos ni posiciones.",
   "role-template":"Genera una plantilla con los roles que puedes administrar; edita sus nombres y responde al mensaje para aplicar los cambios.",
   botprofile:"Personaliza el perfil que Bixie muestra en este servidor: nombre, descripción e imagen, sin cambiar su identidad global.",
-  emoji:"Abre el gestor para agregar emojis o editar el nombre y la imagen de los existentes.",
-  "emoji-delete":"Elimina uno o varios emojis por nombre, o todos los eliminables de este servidor tras confirmación.",
-  emojis:"Consulta todos los emojis propios de Bixie, con filtros por categoría y páginas.",
-  "emoji-library":"Administra la biblioteca global de emojis y stickers de Bixie y sus galerías por categoría.",
+  emoji:"Abre el gestor para agregar, editar o eliminar emojis del servidor.",
 };
 
 const SUBCOMMAND_DESCRIPTIONS_ES = {
@@ -617,8 +614,6 @@ const OPTION_DESCRIPTION_OVERRIDES_ES = {
   "channel-template.category_id":"ID de la categoría cuyos canales quieres incluir en la plantilla editable.",
   "emoji.value":"Nombre de un emoji existente o enlace directo/proxy de una imagen alojada en el CDN de Discord.",
   "emoji.name":"Nombre del nuevo emoji; utiliza entre 2 y 32 letras, números o guiones bajos.",
-  "emoji-delete.names":"Nombres de emojis separados por comas o espacios.",
-  "emoji-delete.all":"Marca esta opción para seleccionar todos los emojis eliminables del servidor.",
   "counter.edit.channel_id":"ID del canal de contador cuyos datos, etiqueta o rol quieres modificar.",
   "counter.edit.type":"Dato del servidor que se mostrará en el contador a partir de ahora.",
   "counter.edit.label":"Nuevo texto que aparecerá antes de la cifra del contador.",
@@ -805,7 +800,6 @@ const COMMAND_LABELS_ES = {
   sleep:"dormir"
 };
 const ROOT_COMMAND_EMOJIS = {
- "emoji-delete":"🗑️",
  help:"📖",dashboard:"⚙️",embed:"🧩",autoreact:"✨",tts:"🔊",verification:"🛡️",
  "bump-reminder":"🔔",register:"🌐",bump:"📣",profile:"👤","profile-customize":"🎨",
  voice:"🎙️",invite:"🔗",leaderboard:"🏆",ping:"📡",placeholders:"🧷","upload-file":"📎",

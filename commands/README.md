@@ -14,7 +14,7 @@ Esta carpeta contiene la organización editable de los comandos. Cada sección t
 1. Abre únicamente el JSON de la sección que necesitas.
 2. Para que un comando abra un panel agrupado, añádelo a `commands.dashboardRoutes`.
 3. Para conservarlo como comando individual, añádelo a `commands.standalone`.
-4. Los módulos personales se documentan en `commands.personalModules`. La sección Herramientas incluye `/emojis` (catálogo público paginado) y `/emoji-library` (administración de emojis privados creados en los servidores de reserva). Las URLs HTTPS se usan solo como imágenes fuente; después se conservan los IDs del servidor y el emoji real de Discord.
+4. Los módulos personales se documentan en `commands.personalModules`. La sección Herramientas conserva `/emoji` como gestor por servidor para agregar, editar y eliminar emojis; la biblioteca y los comandos antiguos de emojis ya no forman parte del catálogo. Las URLs HTTPS se usan solo como imágenes fuente; después se conservan los IDs del servidor y el emoji real de Discord.
 
 Los JSON organizan el catálogo y el enrutamiento; no contienen código ejecutable. La lógica de cada función permanece en los controladores JavaScript indicados en `controllers`. Por ejemplo, las reglas de economía se implementan en `economyFeatures.js`, mientras que su sección y sus comandos directos están descritos en `sections/economy.json`. Así un cambio de organización no obliga a editar los módulos de otras funciones.
 

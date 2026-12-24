@@ -30,18 +30,20 @@ test("emoji deletion parses multiple names and Discord emoji mentions safely", (
   assert.throws(() => parseEmojiRemovalNames(Array.from({length:101},(_,i)=>"emoji_"+i).join(",")), /hasta 100 nombres/i);
 });
 
-test("emoji deletion is registered for Slash and prefix and requires a confirmation control", async () => {
+test("emoji deletion is integrated into /emoji through a modal and confirmation control", async () => {
   const fs=await import("node:fs");
   const source=fs.readFileSync(new URL("../serverToolsFeatures.js",import.meta.url),"utf8");
-  assert.match(source,/setName\("emoji-delete"\)/);
-  assert.match(source,/commandName\|\|""\)\.toLowerCase\(\)==="emoji-delete"/);
-  assert.match(source,/i\.commandName==="emoji-delete"/);
+  assert.match(source,/label:"Eliminar emojis",value:"delete"/);
+  assert.match(source,/function emojiRemovalModal/);
+  assert.match(source,/bixie_emoji_delete_modal:/);
+  assert.match(source,/i\.showModal\(emojiRemovalModal/);
   assert.match(source,/bixie_emoji_delete:confirm:/);
   assert.match(source,/Confirmar eliminación/);
   assert.match(source,/i\.user\.id!==pending\.userId/);
   assert.match(source,/PermissionFlagsBits\.ManageGuildExpressions/);
- });
- 
+  assert.doesNotMatch(source,/["']emoji-delete["']/);
+});
+
 test("emoji deletion selects by exact name, reports missing names and skips integration-managed emojis", () => {
   const inventory=new Map([
    ["1",{id:"1",name:"wave",managed:false}],

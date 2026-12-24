@@ -12,13 +12,20 @@ import {
   EMOJI_LIBRARY_OPERATION_PACING_MS, isEmojiLibraryGuildComplete, EMOJI_LIBRARY_PER_GUILD_TARGET,
   EMOJI_LIBRARY_AUTO_REFRESH_VERSION, EMOJI_LIBRARY_ORPHAN_CLEANUP_VERSION,
   EMOJI_CATALOG_AUTOMATION_ENABLED, getEmojiLibraryAutoRefreshAction, getCatalogEmojiRemovalTargets, isEmojiCatalogNameMatch,
-  isBixieAuthoredAnimatedEmoji
+  isBixieAuthoredAnimatedEmoji, isBixieAuthoredCatalogEmoji
 } from "../emojiLibrary.js";
 
 function png(){const b=Buffer.alloc(24);Buffer.from([137,80,78,71,13,10,26,10]).copy(b);b.writeUInt32BE(72,16);b.writeUInt32BE(72,20);return b;}
 function gif(n=1){const parts=[Buffer.from("GIF89a"),Buffer.from([72,0,72,0,0,0,0])];for(let i=0;i<n;i++)parts.push(Buffer.from([0x2c,0,0,0,0,1,0,1,0,0,0x02,0x01,0,0]));parts.push(Buffer.from([0x3b]));return Buffer.concat(parts);}
 function animatedWebp(){return Buffer.concat([Buffer.from("RIFF"),Buffer.from([22,0,0,0]),Buffer.from("WEBPVP8X"),Buffer.from([10,0,0,0,2,0,0,0,0,0,0,0,0,0])]);}
 
+test("untracked catalog emojis are deleted only when the catalog name and creator both match",()=>{
+ const botId="987654321098765432";
+ assert.equal(isBixieAuthoredCatalogEmoji({id:"1",author:{id:botId}},botId,new Set(),true),true);
+ assert.equal(isBixieAuthoredCatalogEmoji({id:"2",author:{id:"other"}},botId,new Set(),true),false);
+ assert.equal(isBixieAuthoredCatalogEmoji({id:"3",author:{id:botId}},botId,new Set(["3"]),true),false);
+ assert.equal(isBixieAuthoredCatalogEmoji({id:"4",author:{id:botId}},botId,new Set(),false),false);
+});
 test("only untracked animated emojis created by Bixie qualify as orphan GIFs",()=>{
  const botId="1590000000000000999";
  assert.equal(isBixieAuthoredAnimatedEmoji({id:"1",animated:true,author:{id:botId}},botId,new Set(),true),true);
@@ -263,10 +270,15 @@ test("automatic animated-emoji cleanup verifies the creator and re-fetches Disco
  const source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
  assert.match(source,/removeOrphanedManagedAnimatedEmojis/);
  assert.match(source,/emoji\.fetchAuthor\(\)/);
- assert.match(source,/isBixieAuthoredAnimatedEmoji\(\{ id: emoji\.id, animated: emoji\.animated, author \}, client\.user\.id, trackedIds, catalogNameMatch\)/);
+ const orphanCleanup=source.slice(source.indexOf("async function removeOrphanedManagedAnimatedEmojis"),source.indexOf("async function removeUnsafeCatalogItems"));
+ assert.match(orphanCleanup,/isBixieAuthoredCatalogEmoji\(\{ id: emoji\.id, animated: emoji\.animated, author \}, client\.user\.id, trackedIds, catalogNameMatch\)/);
+ assert.doesNotMatch(orphanCleanup,/emoji\.animated !== true/);
  assert.match(source,/isEmojiCatalogNameMatch\(emoji\.name, candidate\)/);
  assert.match(source,/const verifiedInventory = await guild\.emojis\.fetch\(\)/);
  assert.match(source,/orphanedAnimatedCleanupVersion = CLEANUP_VERSION/);
+ assert.match(source,/fetchEmojiCommunityCatalog\(\)/);
+ assert.match(source,/orphanCleanupNeeded/);
+ assert.match(source,/removeOrphanedManagedAnimatedEmojis\(client, uniqueCandidates\)/);
  assert.doesNotMatch(source,/expectedHash === actualHash/);
 });
 test("catalogue preflight requires enough resources and all reserve servers before deleting old emojis",async()=>{
@@ -284,7 +296,7 @@ test("a completed library must rerun when orphan animated GIF cleanup has not be
  const fs=await import("node:fs");
  const source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
  const seed=source.slice(source.indexOf("export async function seedDefaultEmojiLibrary"),source.indexOf("async function resetManagedEmojiLibrary"));
- assert.equal(EMOJI_LIBRARY_ORPHAN_CLEANUP_VERSION,2);
+ assert.equal(EMOJI_LIBRARY_ORPHAN_CLEANUP_VERSION,3);
  assert.match(seed,/orphanCleanupVerified/);
  assert.match(seed,/library\.importState\.orphanedAnimatedCleanupCompleted === true/);
  assert.match(seed,/!force && orphanCleanupVerified/);

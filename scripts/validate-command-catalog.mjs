@@ -29,10 +29,15 @@ for (const command of dashboardCategories) {
 for (const command of ["setwelcome","setbye","setboost","setgoodbye","welcome-settings","goodbye-settings","private-welcome-settings","boost-settings","logs-settings","roles-settings","reaction-roles","activity-roles","tag-roles","self-roles","security-settings","captcha-settings","honeypot-settings","automod-settings","moderation-settings","levels-settings","community-settings","giveaway-settings","tools-settings","tickets-settings","server-settings","economy-settings","revival-settings","bump-settings","apply","alliances","automation","security-config","verification","tag-role","interactionrole","automod","counter","counting","autoreact","prefix","economy-dashboard","market","configure","set"]) {
   assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has(command), "El comando/atajo antiguo /" + command + " no debe publicarse.");
 }
-for (const command of ["help","embed","report","rankup","work","shop","avatar","giveaway","automessage","tickets","bump-reminder","botprofile","tools","economy","auction","house","birthday","invites","mod","purge","purgeall","role-template","emoji","emoji-delete"]) {
+for (const command of ["help","embed","report","rankup","work","shop","avatar","giveaway","automessage","tickets","bump-reminder","botprofile","tools","economy","auction","house","birthday","invites","mod","purge","purgeall","role-template","emoji"]) {
   assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "Debe conservarse el comando activo " + command);
 }
 assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has("set") && !DASHBOARD_ROUTED_COMMANDS.has("set"), "El comando retirado /set no debe figurar en los catálogos activos.");
+assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has("emoji-delete"), "La eliminación debe vivir dentro de /emoji, no como comando independiente.");
+assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has("emoji-library") && !CORE_STANDALONE_COMMAND_NAMES.has("emojis"), "Los comandos antiguos de la biblioteca deben estar retirados.");
+const emojiManager = fs.readFileSync("serverToolsFeatures.js", "utf8");
+assert.ok(emojiManager.includes('label:"Eliminar emojis",value:"delete"') && emojiManager.includes("bixie_emoji_delete_modal:"), "La eliminación debe estar integrada en el menú /emoji.");
+assert.ok(!emojiManager.includes('setName("emoji-delete")'), "No debe publicarse /emoji-delete.");
 assert.ok(CORE_STANDALONE_COMMAND_NAMES.has("birthday"), "Birthday must remain a standalone command.");
 assert.ok(COMMAND_SECTIONS.find(section => section.id === "community")?.controllers.includes("birthdayFeatures.js"), "Birthday feature controller must be in the community manifest.");
 assert.ok(PERSONAL_COMMAND_MODULES.includes("tts") && PERSONAL_COMMAND_MODULES.includes("interactions"), "Las funciones personales deben seguir registradas.");
@@ -41,18 +46,6 @@ for (const command of CORE_STANDALONE_COMMAND_NAMES) {
   assert.ok(localized.description && localized.description.length<=100, "El comando /"+command+" debe tener una descripción válida.");
   assert.ok(!/Consulta esta función del servidor|Abre las opciones para/.test(localized.description), "El comando /"+command+" no debe recurrir a una descripción genérica.");
 }
-const emojiDeleteDescription=localizeSlashCommand({
-  name:"emoji-delete",description:"Descripción provisional",
-  options:[
-    {type:3,name:"names",description:"Descripción provisional"},
-    {type:5,name:"all",description:"Descripción provisional"}
-  ]
-});
-assert.match(emojiDeleteDescription.description,/emojis por nombre/i,"/emoji-delete debe explicar la eliminación por nombre.");
-assert.equal(emojiDeleteDescription.options[0].name,"nombres","/emoji-delete debe mostrar el campo de nombres en español.");
-assert.equal(emojiDeleteDescription.options[1].name,"todos","/emoji-delete debe mostrar la selección de todos en español.");
-assert.match(emojiDeleteDescription.options[0].description,/nombres de emojis/i);
-assert.match(emojiDeleteDescription.options[1].description,/todos los emojis eliminables/i);
 const birthdayDescription=localizeSlashCommand({
   name:"birthday",description:"Descripción provisional",
   options:[{type:1,name:"set",description:"Subcomando provisional",options:[{type:3,name:"date",description:"Opción provisional"}]}]
@@ -60,7 +53,7 @@ const birthdayDescription=localizeSlashCommand({
 assert.match(birthdayDescription.description,/cumpleaños/i,"/birthday debe explicar su función.");
 assert.match(birthdayDescription.options[0].description,/fecha de cumpleaños/i,"/birthday set debe explicar qué registra.");
 assert.match(birthdayDescription.options[0].options[0].description,/fecha de nacimiento/i,"El campo de fecha de cumpleaños debe explicar su uso.");
-for(const command of ["avatar","channel-template","role-template","emoji","emoji-delete"]){
+for(const command of ["avatar","channel-template","role-template","emoji"]){
   const localized=localizeSlashCommand({name:command,description:"Descripción provisional"});
   assert.ok(localized.description.length>20&&!/Descripción provisional|Consulta esta función/.test(localized.description), "/"+command+" debe tener una descripción específica.");
 }
