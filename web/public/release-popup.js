@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.44.80";
+const VERSION="0.44.81";
 function releaseKey(data){return "bixie_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.44.80","title":"Confirmación visible de emojis importados","description":"La biblioteca muestra cuándo envía la creación a Discord, cuándo Discord la confirma y cuándo se guarda el registro. La consola también registra la primera creación confirmada."};
+let latestData={"version":"0.44.81","title":"Importador automático desactivado y emojis de catálogo retirados","description":"Bixie deja de importar automáticamente desde Emoji.gg y retira sus emojis registrados de catálogo al iniciar esta versión. El creador manual /emoji y sus plantillas se mantienen; los emojis creados manualmente se conservan."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
