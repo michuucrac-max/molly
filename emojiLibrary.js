@@ -1245,7 +1245,6 @@ async function runEmojiCatalogSeed(client) {
   await saveLibrary();
   try {
     assertEmojiLibraryNotStopped("el inicio de la importación");
-    summary.removedLegacy = await removeLegacyUnicodeEmojiSeed(client);
     const sourceCatalog = await fetchEmojiCommunityCatalog();
     const catalog = buildEmojiCatalogQueue(sourceCatalog);
     const sourceStatic = catalog.filter(item => !/\.gif(?:$|\?)/i.test(item.image)).length;
@@ -1280,6 +1279,7 @@ async function runEmojiCatalogSeed(client) {
     console.info("[BIXIE][EMOJI-LIBRARY] Servidores de reserva comprobados antes de la limpieza:",
       initialVaultPool.map(vault => ({ name: vault.guild.name, static: vault.availability.remaining.static, animated: vault.availability.remaining.animated }))
     );
+    summary.removedLegacy = await removeLegacyUnicodeEmojiSeed(client);
     summary.removedOldCatalog = await refreshImportedCommunityCatalog(client);
     const cleanup = await removeUnsafeCatalogItems(client, sourceCatalog);
     summary.removedUnsafe = cleanup.removed.length;
