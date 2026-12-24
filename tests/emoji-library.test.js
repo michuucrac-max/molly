@@ -41,8 +41,10 @@ test("emoji names normalize to Discord's 2–32 character name format",()=>{
  assert.throws(()=>normalizeEmojiLibraryName("x"),/2 y 32 caracteres/i);
  assert.throws(()=>normalizeEmojiLibraryName("a".repeat(33)),/2 y 32 caracteres/i);
 });
-test("the ten-server vault list deduplicates IDs and never exceeds ten",()=>{
+test("the ten-server vault list includes Core5, deduplicates IDs and never exceeds ten",()=>{
  const extra="1590000000000000001";
+ assert.equal(EMOJI_LIBRARY_DEFAULT_VAULT_IDS.length,EMOJI_LIBRARY_TARGET_VAULTS);
+ assert.ok(EMOJI_LIBRARY_DEFAULT_VAULT_IDS.includes("1585378518903034068"));
  const ids=normalizeEmojiLibraryVaultIds([extra,extra,"invalid","123",...EMOJI_LIBRARY_DEFAULT_VAULT_IDS]);
  assert.equal(ids.length,EMOJI_LIBRARY_TARGET_VAULTS);assert.equal(new Set(ids).size,ids.length);
  assert.ok(EMOJI_LIBRARY_DEFAULT_VAULT_IDS.every(id=>ids.includes(id)));assert.ok(ids.includes(extra));
