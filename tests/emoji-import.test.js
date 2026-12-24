@@ -34,8 +34,8 @@ test("emoji deletion is registered for Slash and prefix and requires a confirmat
   const fs=await import("node:fs");
   const source=fs.readFileSync(new URL("../serverToolsFeatures.js",import.meta.url),"utf8");
   assert.match(source,/setName\("emoji-delete"\)/);
-  assert.match(source,/commandName\|\|""\)\.toLowerCase\(\)===\\"emoji-delete\\"/);
-  assert.match(source,/i\.commandName===\\"emoji-delete\\"/);
+  assert.match(source,/commandName\|\|""\)\.toLowerCase\(\)==="emoji-delete"/);
+  assert.match(source,/i\.commandName==="emoji-delete"/);
   assert.match(source,/bixie_emoji_delete:confirm:/);
   assert.match(source,/Confirmar eliminación/);
   assert.match(source,/i\.user\.id!==pending\.userId/);
