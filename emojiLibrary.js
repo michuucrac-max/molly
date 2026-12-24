@@ -175,7 +175,7 @@ export async function initializeEmojiLibraryStorage() {
   }
   return true;
 }
-const EMOJI_GG_JOB_NAMES = /(?:maid|butler|housekeeper|blacksmith|smith|forger|forging|worker|work|job|career|chef|cook|baker|barista|farmer|miner|fisher|fishing|mechanic|builder|carpenter|tailor|teacher|doctor|nurse|artist|guard|postman|delivery|waiter|waitress|librarian|scientist|engineer|craftsman)/i;
+const EMOJI_GG_JOB_NAMES = /(?:maid|gardener|plumber|blacksmith|smith|tailor|electrician|mechanic|baker|barista|librarian|nurse.?assistant|nurse|courier|delivery|florist|firefighter|security.?guard|construction.?worker|butler|housekeeper|forger|forging|worker|work|job|career|chef|cook|farmer|miner|fisher|fishing|builder|carpenter|teacher|doctor|artist|postman|waiter|waitress|scientist|engineer|craftsman)/i;
 const EMOJI_GG_ANIME_NAMES = /(?:anime|manga|waifu|chibi|sakura|senpai|cosplay|neko)/i;
 const EMOJI_GG_GAME_NAMES = /(?:game|gaming|gamer|controller|joystick|console|arcade|pixel|pokemon|pok[eé]mon|pikachu|eevee|mario|sonic|minecraft|roblox|zelda|kirby|splatoon|fortnite|valorant|genshin|honkai|playstation|xbox|nintendo)/i;
 const EMOJI_GG_MEME_NAMES = /(?:meme|reaction|laugh|lol|bruh|sus|among.?us|troll|rage|facepalm|cringe|bonk|yeet)/i;
@@ -185,11 +185,11 @@ export function classifyEmojiCatalogItem(item) {
   const description = normalizeEmojiSafetyText(item?.description || "");
   const searchable = title + " " + description;
   if (categoryId === 9 || EMOJI_GG_BLOCKED_CONTENT.test(searchable) || EMOJI_GG_VIOLENT_NAMES.test(title)) return null;
+  if (EMOJI_GG_BABYFUR_NAMES.test(searchable)) return "babyfur";
+  if (EMOJI_GG_JOB_NAMES.test(searchable)) return "jobs";
   if (EMOJI_GG_HONEYPOT_NAMES.test(searchable) || EMOJI_GG_UNVERIFIED_NAMES.test(title) ||
       EMOJI_GG_VERIFICATION_NAMES.test(title) || EMOJI_GG_MODERATION_NAMES.test(title) ||
       EMOJI_GG_SECURITY_NAMES.test(title)) return "security";
-  if (EMOJI_GG_BABYFUR_NAMES.test(searchable)) return "babyfur";
-  if (EMOJI_GG_JOB_NAMES.test(searchable)) return "jobs";
   if (EMOJI_GG_POKEMON_NAMES.test(searchable) || EMOJI_GG_GAME_NAMES.test(searchable) ||
       [10, 21].includes(categoryId)) return "gaming";
   if (EMOJI_GG_ANIME_NAMES.test(searchable) || categoryId === 4) return "anime";
