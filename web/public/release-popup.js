@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.44.76";
+const VERSION="0.44.77";
 function releaseKey(data){return "bixie_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.44.76","title":"Importación comprobada y limpieza de GIF por autor","description":"Bixie ya identifica los GIF huérfanos por el autor real en Discord y sólo retira los creados por el propio bot. Los GIF de otros autores se conservan. Antes de limpiar, comprueba que Emoji.gg haya entregado suficientes recursos estáticos y animados; también registra el inventario y verifica las eliminaciones."};
+let latestData={"version":"0.44.77","title":"Décima reserva de emojis completada","description":"Se incorpora core5 a las diez reservas de la biblioteca, completando el objetivo de 1.000 emojis: 50 estáticos y 50 animados por servidor. Antes de limpiar o importar, Bixie comprueba que las diez reservas estén accesibles y tengan permisos y cupos suficientes. Si alguna validación falla, conserva los emojis actuales y pausa la importación."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
