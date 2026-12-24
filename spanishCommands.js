@@ -92,7 +92,7 @@ const OPTION_NAMES_ES = {
   area:"zona", side:"lado", enable:"activar", enabled:"activo", file:"archivo",
   permissions:"permisos", form:"formulario", phrase:"frase", response:"respuesta",
   idea:"idea", job:"trabajo", item:"articulo", winners:"ganadores", event:"evento", join_message:"mensaje_bienvenida", leave_message:"mensaje_despedida", response_channel:"canal_respuestas", new_prefix:"nuevo_prefijo", links:"enlaces", mentions:"menciones", spam:"spam", slot:"espacio", word:"palabra", title:"titulo", description:"descripcion", nickname:"apodo", level:"nivel", value:"valor", count:"cantidad", recipient:"destinatario", sides:"caras",
-  emoji:"emoji", image_url:"url_imagen", symbol:"simbolo", duration:"duracion", target:"destino", role_id:"id_rol", recipe:"receta", period:"periodo", text:"texto", text_channel:"canal_texto", voice_channel:"canal_voz", language:"idioma", voice:"voz", speed:"velocidad", volume:"volumen",
+  emoji:"emoji", names:"nombres", all:"todos", image_url:"url_imagen", symbol:"simbolo", duration:"duracion", target:"destino", role_id:"id_rol", recipe:"receta", period:"periodo", text:"texto", text_channel:"canal_texto", voice_channel:"canal_voz", language:"idioma", voice:"voz", speed:"velocidad", volume:"volumen",
   channel_id:"id_canal", bot_id:"id_bot", "bot-id":"id-bot", "message_id":"id_mensaje", bag:"bolsa", catalog:"catalogo", collection:"coleccion", counting:"conteo", luck:"suerte", pickaxe:"pico", rod:"cana", start_number:"numero_inicial", job:"trabajo", work:"trabajo", market:"mercado", fishing:"pesca", archery:"tiro_arco", bow:"arco", area:"zona", bot_id:"id_bot", form:"formulario", item:"articulo", shift:"turno", resign:"renunciar", review:"revisar", nick:"apodo", modlog:"canal_registros", status:"estado", number:"numero", sides:"caras", collection:"coleccion", catalog:"catalogo"
 };
 
@@ -274,6 +274,7 @@ const ROOT_DESCRIPTIONS_ES = {
   "role-template":"Genera una plantilla con los roles que puedes administrar; edita sus nombres y responde al mensaje para aplicar los cambios.",
   botprofile:"Personaliza el perfil que Bixie muestra en este servidor: nombre, descripción e imagen, sin cambiar su identidad global.",
   emoji:"Abre el gestor para agregar emojis o editar el nombre y la imagen de los existentes.",
+  "emoji-delete":"Elimina uno o varios emojis por nombre, o todos los eliminables de este servidor tras confirmación.",
   emojis:"Consulta todos los emojis propios de Bixie, con filtros por categoría y páginas.",
   "emoji-library":"Administra la biblioteca global de emojis y stickers de Bixie y sus galerías por categoría.",
 };
@@ -616,6 +617,8 @@ const OPTION_DESCRIPTION_OVERRIDES_ES = {
   "channel-template.category_id":"ID de la categoría cuyos canales quieres incluir en la plantilla editable.",
   "emoji.value":"Nombre de un emoji existente o enlace directo/proxy de una imagen alojada en el CDN de Discord.",
   "emoji.name":"Nombre del nuevo emoji; utiliza entre 2 y 32 letras, números o guiones bajos.",
+  "emoji-delete.names":"Nombres de emojis separados por comas o espacios.",
+  "emoji-delete.all":"Marca esta opción para seleccionar todos los emojis eliminables del servidor.",
   "counter.edit.channel_id":"ID del canal de contador cuyos datos, etiqueta o rol quieres modificar.",
   "counter.edit.type":"Dato del servidor que se mostrará en el contador a partir de ahora.",
   "counter.edit.label":"Nuevo texto que aparecerá antes de la cifra del contador.",
@@ -802,6 +805,7 @@ const COMMAND_LABELS_ES = {
   sleep:"dormir"
 };
 const ROOT_COMMAND_EMOJIS = {
+ "emoji-delete":"🗑️",
  help:"📖",dashboard:"⚙️",embed:"🧩",autoreact:"✨",tts:"🔊",verification:"🛡️",
  "bump-reminder":"🔔",register:"🌐",bump:"📣",profile:"👤","profile-customize":"🎨",
  voice:"🎙️",invite:"🔗",leaderboard:"🏆",ping:"📡",placeholders:"🧷","upload-file":"📎",
