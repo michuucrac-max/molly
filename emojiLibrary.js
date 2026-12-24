@@ -8,7 +8,7 @@ import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { buildEmbedFromTemplate, saveEmbedTemplate } from "./embedStorage.js";
 
 export const EMOJI_LIBRARY_TARGET_VAULTS = 10;
-export const EMOJI_LIBRARY_AUTO_REFRESH_VERSION = 1;
+export const EMOJI_LIBRARY_AUTO_REFRESH_VERSION = 2;
 export const EMOJI_LIBRARY_TARGET_ITEMS = 1000;
 export const EMOJI_LIBRARY_PER_GUILD_TARGET = Object.freeze({ static: 50, animated: 50 });
 export const EMOJI_LIBRARY_MAX_BYTES = 256 * 1024;
