@@ -1,4 +1,8 @@
 {
+  "0.44.89": {
+    "title": "Creación de emojis sin bloqueo por errores de almacenamiento",
+    "description": "• La importación ya no cancela la llamada a Discord si falla el guardado previo del inventario; intenta conservar una copia local y comunica cualquier aviso de persistencia.\\n• Una creación confirmada por Discord se reporta como exitosa aunque falle el guardado posterior del ID; el inventario puede reconciliarse con los emojis reales del servidor.\\n• Los errores de creación muestran el código de Discord y el estado HTTP para distinguir permisos, límites y rechazos de archivos.\\n• La comprobación de cupos utiliza la colección recién consultada y conserva los límites independientes de emojis normales y animados."
+  },
   "0.44.83": {
     "title": "Gestor de emojis unificado y retirada de la biblioteca antigua",
     "description": "• /emoji y b;emoji reúnen las acciones Agregar, Editar y Eliminar; la eliminación permite indicar varios nombres o TODOS desde un formulario y mantiene la vista previa y confirmación.\n• La confirmación caduca a los cinco minutos, solo puede usarla quien inició la solicitud y omite emojis administrados por integraciones.\n• Se retiran /emoji-delete, /emoji-library, /emojis y los alias antiguos de la biblioteca.\n• Al iniciar, Bixie elimina todos los emojis registrados en la antigua biblioteca, sin importar su etiqueta de origen. También retira emojis sin registro solo cuando puede verificar coincidencia de nombre de catálogo y autoría de Bixie. Los emojis manuales ajenos a esa biblioteca se conservan."

@@ -27,11 +27,30 @@ export async function initializeServerToolsStorage() {
 }
 
 async function save(){
-  // Persist to PostgreSQL first; keep an atomic local mirror for rollback/dev.
-  if (isDatabaseReady()) await setStoredJson("server-tools-config.json", data);
-  const t=FILE+".tmp";
-  fs.writeFileSync(t,JSON.stringify(data,null,2));
-  fs.renameSync(t,FILE);
+  // Attempt both durable stores even when the primary database temporarily fails.
+  // The caller still receives the database error, but the local recovery snapshot
+  // is no longer skipped by an early rejection.
+  let databaseError=null,localError=null;
+  if(isDatabaseReady()){
+    try{await setStoredJson("server-tools-config.json",data);}
+    catch(error){databaseError=error;}
+  }
+  try{
+    const t=FILE+".tmp";
+    fs.writeFileSync(t,JSON.stringify(data,null,2));
+    fs.renameSync(t,FILE);
+  }catch(error){localError=error;}
+  if(databaseError||localError){
+    const error=new Error(
+      databaseError
+        ? "No se pudo guardar server-tools-config.json en PostgreSQL"+(localError? " ni en la copia local.": "; la copia local sí se actualizó.")
+        : "No se pudo actualizar la copia local de server-tools-config.json."
+    );
+    error.code="BIXIE_SERVER_TOOLS_SAVE_FAILED";
+    if(databaseError)error.cause=databaseError;
+    if(localError)error.localCause=localError;
+    throw error;
+  }
 }
 function cfg(id){data.guilds||={};data.guilds[id]||={automod:{enabled:false,spam:true,links:false,invites:true,caps:false,mentions:true,timeoutMinutes:10,badWords:[]},counters:[],counting:null,automessages:{}};const c=data.guilds[id];c.automod||={enabled:false,spam:true,links:false,invites:true,caps:false,mentions:true,timeoutMinutes:10};c.counters||=[];c.automessages||={};return c;}
 const admin=m=>Boolean(m?.permissions?.has?.(PermissionFlagsBits.Administrator)||m?.permissions?.has?.(PermissionFlagsBits.ManageGuild)||m?.permissions?.has?.(PermissionFlagsBits.ManageMessages)||m?.permissions?.has?.(PermissionFlagsBits.ModerateMembers));
@@ -210,12 +229,13 @@ export function getEmojiSlotLimits(guild){
  // Discord mantiene cupos independientes para emojis normales y animados.
  return {static:limit,animated:limit,total:limit*2};
 }
-export function getEmojiSlotCounts(guild){
- const emojis=[...(guild?.emojis?.cache?.values?.()||[])];
+export function getEmojiSlotCounts(guild,inventory=null){
+ const source=inventory||guild?.emojis?.cache;
+ const emojis=[...(source?.values?.()||[])];
  return {static:emojis.filter(item=>!item.animated).length,animated:emojis.filter(item=>Boolean(item.animated)).length,total:emojis.length};
 }
-export function getEmojiSlotAvailability(guild){
- const limits=getEmojiSlotLimits(guild),counts=getEmojiSlotCounts(guild);
+export function getEmojiSlotAvailability(guild,inventory=null){
+ const limits=getEmojiSlotLimits(guild),counts=getEmojiSlotCounts(guild,inventory);
  const remainingStatic=Math.max(0,limits.static-counts.static);
  const remainingAnimated=Math.max(0,limits.animated-counts.animated);
  return {limits,counts,remaining:{static:remainingStatic,animated:remainingAnimated,total:remainingStatic+remainingAnimated}};
@@ -528,8 +548,17 @@ function saveEmojiInventoryRecord(guildId,item,emoji){
  delete state.pending[hash];
  return state.records[hash];
 }
+export function formatEmojiOperationError(error){
+ const message=String(error?.message||error||"Error desconocido");
+ const code=error?.rawError?.code??error?.discordCode??error?.code;
+ const status=error?.status??error?.httpStatus;
+ const details=[];
+ if(code!==undefined&&code!==null)details.push("código "+code);
+ if(status!==undefined&&status!==null)details.push("HTTP "+status);
+ return details.length?message+" ("+details.join(", ")+")":message;
+}
 function isEmojiCapacityError(error){
- return Number(error?.code)===30008||/maximum number of emojis|emoji.*limit|expression.*limit|slot.*limit|capacity.*emoji/i.test(String(error?.message||""));
+ return Number(error?.rawError?.code??error?.discordCode??error?.code)===30008||/maximum number of emojis|emoji.*limit|expression.*limit|slot.*limit|capacity.*emoji/i.test(String(error?.message||""));
 }
 async function findExistingEmojiForContent(inventory,item,state){
  const hash=String(item.contentHash||"");
@@ -559,25 +588,38 @@ async function findExistingEmojiForContent(inventory,item,state){
  }
  return candidate;
 }
-async function createEmojiWithInventory(guild,item,reason,inventory=null){
+export async function createEmojiWithInventory(guild,item,reason,inventory=null,dependencies={}){
  const current=inventory||await guild.emojis.fetch();
  const state=emojiInventoryForGuild(guild.id);
  const hash=String(item.contentHash||emojiContentHash(item.bytes));
  item.contentHash=hash;
+ const persist=typeof dependencies.save==="function"?dependencies.save:save;
+ const logger=dependencies.log||console;
+ const persistenceWarnings=[];
+ const persistBestEffort=async phase=>{
+  try{await persist();return true;}
+  catch(error){
+   const detail=formatEmojiOperationError(error);
+   persistenceWarnings.push(phase+": "+detail);
+   try{logger.error?.("[BIXIE][EMOJI] "+phase+"; se continuará sin bloquear la operación de Discord.",{guildId:guild.id,name:item.name,error});}catch{}
+   return false;
+  }
+ };
+ const persistenceWarning=()=>persistenceWarnings.length?persistenceWarnings.join(" · "):null;
  const duplicate=await findExistingEmojiForContent(current,item,state);
  if(duplicate){
   saveEmojiInventoryRecord(guild.id,item,duplicate);
-  await save();
-  return {emoji:duplicate,created:false};
+  await persistBestEffort("No se pudo guardar el ID del emoji ya existente");
+  return {emoji:duplicate,created:false,persistenceWarning:persistenceWarning()};
  }
- const availability=getEmojiSlotAvailability(guild);
+ const availability=getEmojiSlotAvailability(guild,current);
  if((item.animated?availability.remaining.animated:availability.remaining.static)<=0){
   state.pending[hash]={
    contentHash:hash,name:item.name,animated:Boolean(item.animated),
    imageUrl:item.url||null,status:"waiting-for-slot",
    requestedAt:state.pending[hash]?.requestedAt||Date.now()
   };
-  await save();
+  await persistBestEffort("No se pudo guardar el emoji pendiente por falta de cupo");
   const category=item.animated?"animados":"normales";
   const limit=item.animated?availability.limits.animated:availability.limits.static;
   const error=new Error("El servidor alcanzó su límite de **"+limit+"** emojis "+category+". Bixie guardó el progreso; cuando haya un cupo de ese tipo, continuará el lote.");
@@ -589,24 +631,35 @@ async function createEmojiWithInventory(guild,item,reason,inventory=null){
   requestedAt:state.pending[hash]?.requestedAt||Date.now(),
   lastAttemptAt:Date.now()
  };
- await save();
+ // The inventory checkpoint is important for recovery, but must never prevent
+ // the actual Discord API call when the storage backend is unavailable.
+ await persistBestEffort("No se pudo guardar el checkpoint previo a la creación");
+ let emoji;
  try{
-  const emoji=await guild.emojis.create({attachment:item.bytes,name:item.name,reason:reason||"Creación de emoji desde el gestor de Bixie"});
-  saveEmojiInventoryRecord(guild.id,item,emoji);
-  current.set?.(emoji.id,emoji);
-  guild.emojis.cache?.set?.(emoji.id,emoji);
-  await save();
-  return {emoji,created:true};
+  try{logger.info?.("[BIXIE][EMOJI] Solicitando creación a Discord.",{guildId:guild.id,name:item.name,animated:Boolean(item.animated),bytes:item.bytes?.length||0});}catch{}
+  emoji=await guild.emojis.create({attachment:item.bytes,name:item.name,reason:reason||"Creación de emoji desde el gestor de Bixie"});
  }catch(error){
   const pending=state.pending[hash]||{contentHash:hash,name:item.name,animated:Boolean(item.animated),imageUrl:item.url||null};
   pending.status=isEmojiCapacityError(error)?"waiting-for-slot":"queued";
   pending.lastAttemptAt=Date.now();
-  pending.lastError=String(error?.message||error).slice(0,500);
+  pending.lastError=formatEmojiOperationError(error).slice(0,500);
   state.pending[hash]=pending;
-  if(isEmojiCapacityError(error))error.code="BIXIE_EMOJI_CAPACITY";
-  await save().catch(()=>{});
+  try{logger.error?.("[BIXIE][EMOJI] Discord rechazó la creación.",{guildId:guild.id,name:item.name,animated:Boolean(item.animated),bytes:item.bytes?.length||0,code:error?.rawError?.code??error?.code,status:error?.status??error?.httpStatus,message:error?.message});}catch{}
+  await persistBestEffort("No se pudo guardar el error ni reencolar el emoji");
+  if(isEmojiCapacityError(error)){
+   error.discordCode=error?.rawError?.code??error?.code;
+   error.code="BIXIE_EMOJI_CAPACITY";
+  }
   throw error;
  }
+ // Once Discord returns an emoji, report success even if persisting its ID
+ // fails. The pending record remains in memory and name+image reconciliation
+ // can recover the created emoji on the next inventory check.
+ saveEmojiInventoryRecord(guild.id,item,emoji);
+ current.set?.(emoji.id,emoji);
+ guild.emojis.cache?.set?.(emoji.id,emoji);
+ await persistBestEffort("No se pudo guardar el ID y la huella del emoji creado");
+ return {emoji,created:true,persistenceWarning:persistenceWarning()};
 }
 
 export async function reconcileServerEmojiInventory(client){
@@ -1169,6 +1222,7 @@ async function handleEmojiEditTemplateReply(message,key,session,content){
   }else visualChunk+=next;
  }
  if(visualChunk)await message.channel.send("**Emojis resultantes:**\n"+visualChunk).catch(()=>{});
+ if(persistenceWarnings.length)await sendTextInChunks(message.channel,"**Avisos de persistencia del inventario**\n"+persistenceWarnings.map(item=>"• "+item.name+": "+item.error).join("\n"));
  return true;
 }
 
@@ -1201,7 +1255,7 @@ async function handleEmojiTemplateReply(message,key,session,content){
   }
  });
  const prepared=preparation.prepared,inventoryState=emojiInventoryForGuild(message.guild.id),batchId=randomBytes(8).toString("hex");
- const created=[],reused=[],failed=[...preparation.failed],waiting=[];
+ const created=[],reused=[],failed=[...preparation.failed],waiting=[],persistenceWarnings=[];
  if(!prepared.length){
   inventoryState.lastBatch={id:batchId,total:entries.length,created:0,reused:0,waiting:0,failed:failed.length,updatedAt:Date.now()};
   await save().catch(error=>console.error("[BIXIE][EMOJI] No pude guardar el resultado del lote:",error));
@@ -1224,6 +1278,7 @@ async function handleEmojiTemplateReply(message,key,session,content){
   try{
    const result=await createEmojiWithInventory(message.guild,item,"Creación mediante lote de emojis de Bixie · "+message.author.username,existing);
    if(result.created)created.push(result.emoji);else reused.push(result.emoji);
+   if(result.persistenceWarning)persistenceWarnings.push({name:item.name,error:result.persistenceWarning});
   }catch(error){
    if(error?.code==="BIXIE_EMOJI_CAPACITY"){
     for(const pendingItem of prepared.slice(index)){
@@ -1234,7 +1289,7 @@ async function handleEmojiTemplateReply(message,key,session,content){
     await save().catch(saveError=>console.error("[BIXIE][EMOJI] No pude guardar los emojis pendientes:",saveError));
     break;
    }
-   failed.push({name:item.name,error:String(error?.message||error).slice(0,300)});
+   failed.push({name:item.name,error:formatEmojiOperationError(error).slice(0,400)});
   }
   if((index+1)%5===0||index===prepared.length-1){
    await updateProgress("⏳ Creando emojis: **"+(index+1)+"/"+prepared.length+"** · Nuevos: **"+created.length+"** · Ya existentes: **"+reused.length+"** · Pendientes: **"+waiting.length+"** · Errores: **"+failed.length+"**.");
@@ -1251,6 +1306,7 @@ async function handleEmojiTemplateReply(message,key,session,content){
   "\nCupos restantes: **"+after.remaining.static+"** normales y **"+after.remaining.animated+"** animados."+
   (waiting.length?"\nBixie guardó los datos pendientes. Cuando haya espacio, vuelve a enviar la misma plantilla: verificará los IDs y huellas ya guardados y continuará sin crear duplicados.":"")+
   (inventorySaveWarning?"\n⚠️ "+inventorySaveWarning:"")+
+  (persistenceWarnings.length?"\n⚠️ "+persistenceWarnings.length+" emoji(s) se crearon o recuperaron, pero no se pudo confirmar el guardado del inventario. Bixie intentará conciliarlos con los IDs reales de Discord al iniciar.":"")+
   (cleanup.failed.length?"\n⚠️ No pude borrar todos los mensajes de esta sesión. Comprueba que Bixie conserve Gestionar mensajes en el canal.":"");
  await updateProgress(summary);
  if(!progressMessage)await message.channel.send(summary).catch(()=>{});

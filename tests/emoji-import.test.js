@@ -17,6 +17,8 @@ import {
   MAX_EMOJI_TEMPLATE_ITEMS,
   MAX_EMOJI_BYTES,
   prepareEmojiCreateEntries,
+  createEmojiWithInventory,
+  formatEmojiOperationError,
   isEmojiTemplateFinalizeCommand,
   isEmojiTemplateCancelCommand,
   normalizeEmojiTemplateCommand
@@ -200,6 +202,79 @@ test("emoji template cleanup waits for all deletions, deduplicates messages and 
   assert.equal(result.failed[0].error.code, 50013);
 });
 
+
+
+test("emoji creation continues when inventory persistence fails before and after the Discord API call", async () => {
+  const inventory = new Map();
+  let createCalls = 0;
+  let saveCalls = 0;
+  const createdEmoji = {
+    id: "1499063655558287001",
+    name: "persist_test",
+    animated: false,
+    toString: () => "<:persist_test:1499063655558287001>"
+  };
+  const guild = {
+    id: "1499063655558287002",
+    premiumTier: 0,
+    emojis: {
+      cache: inventory,
+      fetch: async () => inventory,
+      create: async options => {
+        createCalls++;
+        assert.equal(options.name, "persist_test");
+        assert.ok(Buffer.isBuffer(options.attachment));
+        inventory.set(createdEmoji.id, createdEmoji);
+        return createdEmoji;
+      }
+    }
+  };
+  const result = await createEmojiWithInventory(
+    guild,
+    {
+      name: "persist_test",
+      url: "https://cdn.discordapp.com/emojis/1499063655558287003.png",
+      bytes: Buffer.from("unique-persistence-regression-image"),
+      animated: false
+    },
+    "test",
+    inventory,
+    {
+      save: async () => {
+        saveCalls++;
+        throw new Error("simulated storage outage");
+      },
+      log: { info() {}, error() {} }
+    }
+  );
+  assert.equal(createCalls, 1, "Discord must still receive the create request");
+  assert.equal(saveCalls, 2, "the pre-create and post-create checkpoints are both attempted");
+  assert.equal(result.created, true);
+  assert.equal(result.emoji.id, createdEmoji.id);
+  assert.match(result.persistenceWarning, /simulated storage outage/i);
+  assert.equal(inventory.has(createdEmoji.id), true);
+});
+
+test("emoji capacity checks use the freshly fetched inventory collection", () => {
+  const cached = new Map();
+  const fetched = new Map();
+  for (let index = 0; index < 50; index++) fetched.set("normal-" + index, { animated: false });
+  const guild = { premiumTier: 0, emojis: { cache: cached } };
+  assert.deepEqual(getEmojiSlotAvailability(guild, fetched).remaining, {
+    static: 0,
+    animated: 50,
+    total: 50
+  });
+});
+
+test("emoji API failures include Discord error codes and HTTP status", () => {
+  const detail = formatEmojiOperationError(Object.assign(new Error("Missing Permissions"), {
+    code: 50013,
+    status: 403
+  }));
+  assert.match(detail, /50013/);
+  assert.match(detail, /403/);
+});
 
 test("emoji creation accepts 50 normal and 50 animated entries in one batch", () => {
   const lines = [];
