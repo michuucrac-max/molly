@@ -328,6 +328,37 @@ test("emoji batch creation uses only direct Discord create requests and one in-m
   assert.equal(inventory.has("direct-2"),true);
 });
 
+test("emoji direct creation reports aggregate timing metrics separately for normal and animated files", async () => {
+  const inventory=new Map(),logs=[];
+  const originalInfo=console.info;
+  console.info=(message,details)=>logs.push({message,details});
+  try{
+    const created=await createEmojiTemplateBatch({
+      emojis:{
+        async create(options){
+          const id="timed-"+options.name;
+          const emoji={id,name:options.name,animated:options.name.startsWith("animated"),async delete(){}};
+          return emoji;
+        }
+      }
+    },[
+      {name:"normal_one",bytes:Buffer.from("normal"),animated:false},
+      {name:"animated_one",bytes:Buffer.from("animated-one"),animated:true},
+      {name:"animated_two",bytes:Buffer.from("animated-two"),animated:true}
+    ],inventory,"timing test");
+    assert.equal(created.length,3);
+  }finally{
+    console.info=originalInfo;
+  }
+  const timing=logs.find(item=>String(item.message).includes("Tiempos de creación en Discord"));
+  assert.ok(timing,"the direct creation path must emit one aggregate timing record");
+  const metrics=JSON.parse(timing.details);
+  assert.equal(metrics.outcome,"success");
+  assert.equal(metrics.count,3);
+  assert.equal(metrics.normal.count,1);
+  assert.equal(metrics.animated.count,2);
+});
+
 test("emoji direct batch creation rolls back already-created emojis if Discord rejects a later item", async () => {
   const calls=[],deleted=[],inventory=new Map();
   let count=0;
@@ -604,7 +635,9 @@ test("emoji batch preparation isolates bad links and keeps valid entries", async
     }
   });
   assert.deepEqual(result.prepared.map(item => item.name), ["valid_emoji", "another_valid"]);
-  assert.equal(result.prepared[0].contentHash.length, 64);
+  assert.equal("contentHash" in result.prepared[0], false, "direct creation must not calculate the unused library hash");
+  assert.equal(result.timings.normal.count, 1);
+  assert.equal(result.timings.animated.count, 1);
   assert.deepEqual(result.failed, [{ name: "broken_emoji", error: "HTTP 404" }]);
 });
 
@@ -618,6 +651,9 @@ test("emoji batch preparation limits downloads and reports progress", async () =
   });
   assert.equal(result.prepared.length,12);assert.equal(result.failed.length,0);assert.equal(maximum,3);
   assert.deepEqual(progress,[1,2,3,4,5,6,7,8,9,10,11,12]);
+  assert.equal(result.timings.normal.count,12);
+  assert.equal(result.timings.animated.count,0);
+  assert.ok(result.elapsedMs>=0);
 });
 
 test("emoji batch processing does not capture or block the user's other commands", () => {
