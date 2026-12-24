@@ -469,8 +469,27 @@ function privateEmojiAddress(address){
  if(family===6)return value==="::"||value==="::1"||value.startsWith("fc")||value.startsWith("fd")||/^fe[89ab]/.test(value)||value.startsWith("ff")||value.startsWith("::ffff:");
  return true;
 }
+const emojiCdnDnsCache=new Map();
+const EMOJI_CDN_DNS_CACHE_TTL_MS=60_000;
 async function safeDiscordEmojiUrl(url){
- try{if(url.protocol!=="https:"||url.hostname.toLowerCase()!=="cdn.discordapp.com"||url.username||url.password||isIP(url.hostname))return false;const addresses=await lookup(url.hostname,{all:true,verbatim:true});return addresses.length>0&&addresses.every(x=>!privateEmojiAddress(x.address));}catch{return false;}
+ const host=String(url?.hostname||"").toLowerCase();
+ if(url?.protocol!=="https:"||host!=="cdn.discordapp.com"||url.username||url.password||isIP(host))return false;
+ let cached=emojiCdnDnsCache.get(host);
+ if(!cached||cached.expiresAt<=Date.now()){
+  const entry={expiresAt:Date.now()+EMOJI_CDN_DNS_CACHE_TTL_MS,promise:null};
+  entry.promise=lookup(host,{all:true,verbatim:true});
+  emojiCdnDnsCache.set(host,entry);
+  cached=entry;
+ }
+ try{
+  const addresses=await cached.promise;
+  const safe=addresses.length>0&&addresses.every(item=>!privateEmojiAddress(item.address));
+  if(!safe&&emojiCdnDnsCache.get(host)===cached)emojiCdnDnsCache.delete(host);
+  return safe;
+ }catch{
+  if(emojiCdnDnsCache.get(host)===cached)emojiCdnDnsCache.delete(host);
+  return false;
+ }
 }
 async function fetchEmojiFile(raw){
  const url=normalizeDiscordEmojiUrl(raw);
@@ -518,19 +537,34 @@ export function orderEmojiCreateEntries(entries=[]){
 export async function prepareEmojiCreateEntries(entries,attachments=[],dependencies={}){
  const list=[...(entries||[])],fetchUrl=dependencies.fetchUrl||fetchEmojiFile,fetchAttachment=dependencies.fetchAttachment||fetchUploadedEmojiFile;
  const results=new Array(list.length);let nextIndex=0,completed=0;
+ const batchStartedAt=Date.now();
  const concurrency=Math.max(1,Math.min(8,Math.floor(Number(dependencies.concurrency)||4)));
  const worker=async()=>{
   while(true){
    const index=nextIndex++;if(index>=list.length)return;
-   const entry=list[index];
-   try{const file=entry.attachmentIndex===null?await fetchUrl(entry.url):await fetchAttachment(attachments[entry.attachmentIndex]);results[index]={ok:true,item:{...file,name:entry.name,contentHash:emojiContentHash(file.bytes)}};}
-   catch(error){results[index]={ok:false,error:{name:entry?.name||"emoji",error:String(error?.message||error).slice(0,300)}};}
+   const entry=list[index],startedAt=Date.now();
+   try{
+    const file=entry.attachmentIndex===null?await fetchUrl(entry.url):await fetchAttachment(attachments[entry.attachmentIndex]);
+    results[index]={ok:true,item:{...file,name:entry.name},durationMs:Date.now()-startedAt};
+   }catch(error){
+    results[index]={ok:false,error:{name:entry?.name||"emoji",error:String(error?.message||error).slice(0,300)}};
+   }
    completed++;
    if(typeof dependencies.onProgress==="function"){try{await dependencies.onProgress({completed,total:list.length,prepared:results.filter(item=>item?.ok).length,failed:results.filter(item=>item&&!item.ok).length});}catch{}}
   }
  };
  await Promise.all(Array.from({length:Math.min(concurrency,list.length)},()=>worker()));
- return {prepared:results.filter(item=>item?.ok).map(item=>item.item),failed:results.filter(item=>item&&!item.ok).map(item=>item.error)};
+ const summarize=animated=>{
+  const durations=results.filter(item=>item?.ok&&Boolean(item.item?.animated)===animated).map(item=>item.durationMs);
+  const totalMs=durations.reduce((sum,value)=>sum+value,0);
+  return {count:durations.length,totalMs,averageMs:durations.length?Math.round(totalMs/durations.length):0,maxMs:durations.length?Math.max(...durations):0};
+ };
+ return {
+  prepared:results.filter(item=>item?.ok).map(item=>item.item),
+  failed:results.filter(item=>item&&!item.ok).map(item=>item.error),
+  elapsedMs:Date.now()-batchStartedAt,
+  timings:{normal:summarize(false),animated:summarize(true)}
+ };
 }
 
 function emojiInventoryForGuild(guildId){
@@ -1313,19 +1347,39 @@ async function handleEmojiEditTemplateReply(message,key,session,content){
 
 export async function createEmojiTemplateBatch(guild,entries=[],inventory=null,reason="Creación mediante lote de emojis de Bixie"){
  if(!guild?.emojis?.create)throw new TypeError("No se puede crear emojis en este servidor.");
- const created=[];
+ const created=[],createStartedAt=Date.now(),durations={normal:[],animated:[]};
+ const reportTimings=outcome=>{
+  const summarize=values=>{
+   const totalMs=values.reduce((sum,value)=>sum+value,0);
+   return {count:values.length,totalMs,averageMs:values.length?Math.round(totalMs/values.length):0,maxMs:values.length?Math.max(...values):0};
+  };
+  console.info("[BIXIE][EMOJI] Tiempos de creación en Discord:",JSON.stringify({
+   outcome,
+   count:(entries||[]).length,
+   elapsedMs:Date.now()-createStartedAt,
+   normal:summarize(durations.normal),
+   animated:summarize(durations.animated)
+  }));
+ };
  try{
   for(const item of entries||[]){
-   const emoji=await guild.emojis.create({
-    attachment:item.bytes,
-    name:item.name,
-    reason:reason||"Creación de emoji desde Bixie"
-   });
-   created.push(emoji);
-   inventory?.set?.(emoji.id,emoji);
+   const type=item?.animated?"animated":"normal",itemStartedAt=Date.now();
+   try{
+    const emoji=await guild.emojis.create({
+     attachment:item.bytes,
+     name:item.name,
+     reason:reason||"Creación de emoji desde Bixie"
+    });
+    created.push(emoji);
+    inventory?.set?.(emoji.id,emoji);
+   }finally{
+    durations[type].push(Date.now()-itemStartedAt);
+   }
   }
+  reportTimings("success");
   return created;
  }catch(error){
+  reportTimings("failed");
   const rollbackFailures=[];
   for(const emoji of [...created].reverse()){
    try{
@@ -1369,6 +1423,7 @@ async function handleEmojiTemplateReply(message,key,session,content){
   await fail("Estos nombres ya existen en el servidor: "+collisions.map(name=>"`"+name+"`").join(", ")+". Cambia los nombres y vuelve a enviar la plantilla.");return true;
  }
  const preparation=await prepareEmojiCreateEntries(entries,attachments,{concurrency:4});
+ console.info("[BIXIE][EMOJI] Tiempos de preparación:",JSON.stringify({elapsedMs:preparation.elapsedMs,normal:preparation.timings.normal,animated:preparation.timings.animated}));
  if(preparation.failed.length){
   const details=preparation.failed.map(item=>"• "+item.name+": "+item.error).join("\n");
   await fail("No se creó ningún emoji porque uno o varios archivos no pudieron validarse.\n"+details);return true;
