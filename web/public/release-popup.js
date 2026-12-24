@@ -2,7 +2,7 @@
 "use strict";
 const VERSION="0.44.74";
 function releaseKey(data){return "bixie_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.44.74","title":"Detección completa de emojis animados","description":"Bixie ya no confunde los GIF con emojis estáticos por un recuento de fotogramas. También reconoce WebP animados y verifica el tipo de emoji que Discord devuelve al crearlo."};
+let latestData={"version":"0.44.74","title":"Detección completa de emojis animados","description":"Bixie ya no confunde los GIF con emojis estáticos por un recuento de fotogramas y también reconoce WebP animados. En el primer arranque de esta versión, retirará su biblioteca administrada anterior y la reconstruirá desde cero con la clasificación corregida. Los emojis ajenos a la biblioteca se conservan."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
