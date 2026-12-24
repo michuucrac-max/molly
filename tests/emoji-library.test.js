@@ -110,6 +110,11 @@ test("emoji import processes vaults in order and verifies a server before progre
  assert.match(source,/const freshEmojis = await guild\.emojis\.fetch\(\)/);
  assert.match(source,/No pasaré al siguiente servidor/);
  assert.doesNotMatch(source,/chooseCatalogVault\(vaultPool/);
+ const pkg=JSON.parse(fs.readFileSync(new URL("../package.json",import.meta.url),"utf8"));
+ const index=fs.readFileSync(new URL("../index.js",import.meta.url),"utf8");
+ const popup=fs.readFileSync(new URL("../web/public/release-popup.js",import.meta.url),"utf8");
+ assert.match(index,new RegExp("bixie-sequential-emoji-vaults-"+pkg.version.replace(/\\./g,"\\\\.")+"-"));
+ assert.match(popup,new RegExp('const VERSION="'+pkg.version.replace(/\\./g,"\\\\.")+'"'));
 });
 test("catalogue names and source assets are deduplicated across styles",()=>{
  const used=new Set();
