@@ -661,10 +661,10 @@ export async function createEmojiWithInventory(guild,item,reason,inventory=null,
   emoji=await waitForEmojiCreation(createRequest,createTimeoutMs);
   try{logger.info?.("[BIXIE][EMOJI] Discord confirmó la creación.",{guildId:guild.id,name:item.name,emojiId:emoji.id,animated:Boolean(emoji.animated),elapsedMs:Date.now()-creationStartedAt});}catch{}
  }catch(error){
-  if(error?.code==="BIXIE_EMOJI_CREATE_TIMEOUT"){
-   try{logger.error?.("[BIXIE][EMOJI] Tiempo de espera agotado; verificando el inventario de Discord antes de marcar el emoji como pendiente.",{guildId:guild.id,name:item.name,timeoutMs:dependencies.createTimeoutMs||30000});}catch{}
+  if(!isEmojiCapacityError(error)){
+   try{logger.error?.("[BIXIE][EMOJI] La creación no se confirmó; verificando el inventario de Discord antes de marcar el emoji como pendiente.",{guildId:guild.id,name:item.name,timeout:error?.code==="BIXIE_EMOJI_CREATE_TIMEOUT",code:error?.rawError?.code??error?.code,status:error?.status??error?.httpStatus,message:error?.message});}catch{}
    const refreshed=await guild.emojis.fetch().catch(fetchError=>{
-    try{logger.warn?.("[BIXIE][EMOJI] No pude refrescar el inventario tras el tiempo de espera.",{guildId:guild.id,name:item.name,code:fetchError?.code,status:fetchError?.status,message:fetchError?.message});}catch{}
+    try{logger.warn?.("[BIXIE][EMOJI] No pude refrescar el inventario después del intento de creación.",{guildId:guild.id,name:item.name,code:fetchError?.code,status:fetchError?.status,message:fetchError?.message});}catch{}
     return null;
    });
    if(refreshed){
