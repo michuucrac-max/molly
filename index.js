@@ -94,6 +94,7 @@ import { handleInteractionFeatureButton, handleInteractionLibraryMessage, handle
 import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationBanChange, handleAutoModerationMemberRemove, handleAutoModerationMemberUpdate } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsPrefix, handleServerToolsMessage, hasActiveServerToolsTemplateSession, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, initializeServerToolsStorage, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
 import { initializeEmojiLibraryStorage } from "./emojiLibrary.js";
+import { attachDiscordRestDiagnostics } from "./discordRestDiagnostics.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
 import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove, initializeMultiServerStorage } from "./multiServerFeatures.js";
 import { handleBotProfileSlash, handleBotProfileInteraction } from "./botProfileFeatures.js";
@@ -280,6 +281,9 @@ const client = new Client({
     partials: [Partials.Message, Partials.Channel, Partials.Reaction]
 
 });
+
+// Diagnóstico seguro de solicitudes REST, con foco en la ruta de emojis.
+attachDiscordRestDiagnostics(client.rest);
 
 
 // =========================================================
