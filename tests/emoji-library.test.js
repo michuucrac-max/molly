@@ -10,7 +10,8 @@ import {
   getEmojiLibraryGuildCounts, getEmojiLibraryEmojiCounts, getVerifiedEmojiLibraryGuildCounts,
   getEmojiLibraryDeveloperIds, isEmojiLibraryDeveloper, getEmojiLibraryResetTargets,
   EMOJI_LIBRARY_OPERATION_PACING_MS, isEmojiLibraryGuildComplete, EMOJI_LIBRARY_PER_GUILD_TARGET,
-  EMOJI_LIBRARY_AUTO_REFRESH_VERSION, getEmojiLibraryAutoRefreshAction, isEmojiCatalogNameMatch,
+  EMOJI_LIBRARY_AUTO_REFRESH_VERSION, EMOJI_LIBRARY_ORPHAN_CLEANUP_VERSION,
+  getEmojiLibraryAutoRefreshAction, isEmojiCatalogNameMatch,
   isBixieAuthoredAnimatedEmoji
 } from "../emojiLibrary.js";
 
@@ -250,6 +251,15 @@ test("catalogue preflight requires enough resources and all reserve servers befo
  assert.match(seed,/sourceStatic < requiredPerType \|\| sourceAnimated < requiredPerType/);
  assert.match(seed,/const needed = Math\.max\(0, EMOJI_LIBRARY_PER_GUILD_TARGET\[type\] - managed\[type\]\)/);
  assert.match(seed,/Catálogo recibido y filtrado/);
+});
+test("a completed library must rerun when orphan animated GIF cleanup has not been verified",async()=>{
+ const fs=await import("node:fs");
+ const source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
+ const seed=source.slice(source.indexOf("export async function seedDefaultEmojiLibrary"),source.indexOf("async function resetManagedEmojiLibrary"));
+ assert.equal(EMOJI_LIBRARY_ORPHAN_CLEANUP_VERSION,2);
+ assert.match(seed,/orphanCleanupVerified/);
+ assert.match(seed,/library\.importState\.orphanedAnimatedCleanupCompleted === true/);
+ assert.match(seed,/!force && orphanCleanupVerified/);
 });
 test("automatic GIF refresh is versioned and resumes an interrupted reset without commands",()=>{
  assert.equal(EMOJI_LIBRARY_AUTO_REFRESH_VERSION,3);
