@@ -21,6 +21,7 @@ import {
   prepareEmojiCreateEntries,
   orderEmojiCreateEntries,
   createEmojiWithInventory,
+  createEmojiTemplateBatch,
   formatEmojiOperationError,
   isEmojiTemplateFinalizeCommand,
   isEmojiTemplateCancelCommand,
@@ -301,6 +302,61 @@ test("emoji batch mode can defer inventory writes until its grouped checkpoint",
   assert.equal(saveCalls, 0, "the batch owner performs one grouped save after several create calls");
   assert.equal(result.created, true);
   assert.equal(inventory.has(createdEmoji.id), true);
+});
+
+test("emoji batch creation uses only direct Discord create requests and one in-memory inventory", async () => {
+  const calls=[];
+  const inventory=new Map();
+  const guild={
+    emojis:{
+      async create(options){
+        calls.push({name:options.name,reason:options.reason});
+        const emoji={id:"direct-"+calls.length,name:options.name,animated:false,toString:()=>"<:"+options.name+":direct-"+calls.length+">",async delete(){throw new Error("No rollback expected");}};
+        return emoji;
+      }
+    }
+  };
+  const created=await createEmojiTemplateBatch(guild,[
+    {name:"normal_one",bytes:Buffer.from("one")},
+    {name:"normal_two",bytes:Buffer.from("two")}
+  ],inventory,"test direct path");
+  assert.deepEqual(calls.map(item=>item.name),["normal_one","normal_two"]);
+  assert.ok(calls.every(item=>item.reason==="test direct path"));
+  assert.equal(created.length,2);
+  assert.equal(inventory.size,2);
+  assert.equal(inventory.has("direct-1"),true);
+  assert.equal(inventory.has("direct-2"),true);
+});
+
+test("emoji direct batch creation rolls back already-created emojis if Discord rejects a later item", async () => {
+  const calls=[],deleted=[],inventory=new Map();
+  let count=0;
+  const guild={
+    emojis:{
+      async create(options){
+        count++;
+        calls.push(options.name);
+        if(count===3)throw Object.assign(new Error("Discord rejected third emoji"),{status:400,code:50035});
+        const emoji={id:"rollback-"+count,name:options.name,async delete(){deleted.push(this.name);}};
+        return emoji;
+      }
+    }
+  };
+  await assert.rejects(
+    createEmojiTemplateBatch(guild,[
+      {name:"first_emoji",bytes:Buffer.from("1")},
+      {name:"second_emoji",bytes:Buffer.from("2")},
+      {name:"third_emoji",bytes:Buffer.from("3")}
+    ],inventory,"rollback test"),
+    error=>{
+      assert.equal(error.createdBeforeFailure,2);
+      assert.equal(error.rollbackFailures.length,0);
+      return error.code===50035;
+    }
+  );
+  assert.deepEqual(calls,["first_emoji","second_emoji","third_emoji"]);
+  assert.deepEqual(deleted,["second_emoji","first_emoji"]);
+  assert.equal(inventory.size,0);
 });
 
 test("emoji batches process all normal entries before animated entries while preserving order within each type", () => {
