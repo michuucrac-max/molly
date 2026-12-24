@@ -261,7 +261,7 @@ async function publishEmojiTemplate(guild,channel,user){
   "**Bixie · Creador de emojis**\n"+
   "Cupos libres: **"+availability.remaining.static+"** normales y **"+availability.remaining.animated+"** animados. Los dos tipos tienen límites independientes.\n"+
   "Puedes crear varios emojis en un mismo lote, con enlaces CDN o adjuntando varias imágenes. Para cada archivo adjunto escribe una línea **EMOJI|nombre** y adjunta los archivos en el mismo orden. Para enlaces usa **EMOJI|URL_CDN|nombre**.\n"+
-  "Envía los datos en uno o varios mensajes normales, sin responder a esta publicación. Escribe **finalizar** cuando termines o **cancelar** para salir. Máximo "+MAX_EMOJI_TEMPLATE_ITEMS+" emojis por lote; nombres de 2 a 32 caracteres y archivos de menos de 256 KB.\n"+
+  "Envía los datos en uno o varios mensajes normales, sin responder a esta publicación. Para procesar el lote escribe **finalizar**, **terminar**, **listo** o **enviar**. Para salir puedes escribir **cancelar**. Máximo "+MAX_EMOJI_TEMPLATE_ITEMS+" emojis por lote; nombres de 2 a 32 caracteres y archivos de menos de 256 KB.\n"+
   "```text\n"+body+"\n```"
  );
  const session={guildId:guild.id,channelId:channel.id,userId:user.id,messages:[template],mode:"add",inputMessages:[],inputChunks:[]};
@@ -475,6 +475,25 @@ async function fetchUploadedEmojiFile(attachment){
  const bytes=Buffer.concat(chunks,total),format=detectEmojiFormat(bytes);
  if(!format)throw new Error("Uno de los archivos adjuntos no es PNG, JPEG, GIF, WebP o AVIF válido.");
  return {bytes,format,animated:isAnimatedEmojiFile(format,bytes,url.href),url:url.href};
+}
+
+// Valida cada recurso de forma independiente: un recurso inválido no cancela
+// toda la importación ni bloquea la creación de los demás emojis válidos.
+export async function prepareEmojiCreateEntries(entries,attachments=[],dependencies={}){
+ const fetchUrl=dependencies.fetchUrl||fetchEmojiFile;
+ const fetchAttachment=dependencies.fetchAttachment||fetchUploadedEmojiFile;
+ const prepared=[],failed=[];
+ for(const entry of entries||[]){
+  try{
+   const file=entry.attachmentIndex===null
+    ?await fetchUrl(entry.url)
+    :await fetchAttachment(attachments[entry.attachmentIndex]);
+   prepared.push({...file,name:entry.name,contentHash:emojiContentHash(file.bytes)});
+  }catch(error){
+   failed.push({name:entry?.name||"emoji",error:String(error?.message||error).slice(0,300)});
+  }
+ }
+ return {prepared,failed};
 }
 function emojiInventoryForGuild(guildId){
  const guildConfig=cfg(guildId);
@@ -1169,18 +1188,13 @@ async function handleEmojiTemplateReply(message,key,session,content){
  }
  const existing=await message.guild.emojis.fetch().catch(()=>null);
  if(!existing){await fail("No pude consultar los emojis del servidor. Vuelve a enviar el lote cuando esté disponible.");return true;}
- const prepared=[];
- try{
-  for(const entry of entries){
-   const file=entry.attachmentIndex===null
-    ?await fetchEmojiFile(entry.url)
-    :await fetchUploadedEmojiFile(attachments[entry.attachmentIndex]);
-   prepared.push({...file,name:entry.name,contentHash:emojiContentHash(file.bytes)});
-  }
- }catch(error){await fail(error.message||"No se pudo validar uno de los archivos. No se creó ningún emoji.");return true;}
+ const preparation=await prepareEmojiCreateEntries(entries,attachments);
+ const prepared=preparation.prepared;
  const inventoryState=emojiInventoryForGuild(message.guild.id);
  const batchId=randomBytes(8).toString("hex");
- const created=[],reused=[],failed=[],waiting=[];
+ // Los errores de descarga se aíslan por entrada; los recursos válidos siguen
+ // a la fase de creación aunque otro enlace del mismo lote esté roto.
+ const created=[],reused=[],failed=[...preparation.failed],waiting=[];
  for(const item of prepared){
   const hash=item.contentHash;
   inventoryState.pending[hash]={
@@ -1218,7 +1232,7 @@ async function handleEmojiTemplateReply(message,key,session,content){
   }
  }
  inventoryState.lastBatch={
-  id:batchId,total:prepared.length,created:created.length,reused:reused.length,
+  id:batchId,total:entries.length,created:created.length,reused:reused.length,
   waiting:waiting.length,failed:failed.length,updatedAt:Date.now()
  };
  await save();
@@ -1245,6 +1259,26 @@ async function handleEmojiTemplateReply(message,key,session,content){
  return true;
 }
 
+const EMOJI_TEMPLATE_FINALIZE_COMMANDS=new Set([
+ "finalizar","finalizado","finalizada","final","terminar","terminado","terminada",
+ "termine","ya termine","ya esta","listo","lista","hecho","hecha","enviar",
+ "enviado","procesar","procesar lote","crear","crear emojis","importar",
+ "importar emojis","done","finish","finished","complete","submit"
+]);
+const EMOJI_TEMPLATE_CANCEL_COMMANDS=new Set([
+ "cancelar","cancel","anular","salir","detener","stop","abort"
+]);
+export function normalizeEmojiTemplateCommand(value){
+ return String(value||"").normalize("NFD").replace(/\p{Diacritic}/gu,"").toLowerCase().trim()
+  .replace(/^[\s.!¡¿?/#:_-]+|[\s.!¡¿?/#:_-]+$/g,"").replace(/\s+/g," ");
+}
+export function isEmojiTemplateFinalizeCommand(value){
+ return EMOJI_TEMPLATE_FINALIZE_COMMANDS.has(normalizeEmojiTemplateCommand(value));
+}
+export function isEmojiTemplateCancelCommand(value){
+ return EMOJI_TEMPLATE_CANCEL_COMMANDS.has(normalizeEmojiTemplateCommand(value));
+}
+
 export function hasActiveServerToolsTemplateSession(message){
  if(!message?.guild||message.author?.bot||!message.channelId||!message.author?.id)return false;
  const key=channelTemplateKey(message.guild.id,message.channelId,message.author.id);
@@ -1265,15 +1299,15 @@ export async function handleServerToolsMessage(message, skipTemplateCapture=fals
      :channelSession
       ?()=>clearChannelTemplateSession(key,session,true)
       :()=>clearRoleTemplateSession(key,session,true);
-    if(command==="cancelar"){
+    if(isEmojiTemplateCancelCommand(command)){
      const cleanup=emojiSession?await clear([message]):(clear(),{failed:[]});
      await message.channel.send("Edición cancelada. No se aplicó ningún cambio."+(cleanup.failed.length?" No pude borrar todos los mensajes; comprueba el permiso Gestionar mensajes de Bixie.":"")).catch(()=>{});
      return true;
     }
-    if(command==="finalizar"){
+    if(isEmojiTemplateFinalizeCommand(command)){
      if(!(session.inputMessages||[]).length){
       await message.delete().catch(()=>{});
-      await message.channel.send("Todavía no recibí datos. Envía uno o varios bloques y después escribe **finalizar**.").catch(()=>{});
+      await message.channel.send("Todavía no recibí datos. Envía uno o varios bloques y después escribe **finalizar**, **terminar**, **listo** o **enviar**.").catch(()=>{});
       return true;
      }
      let submittedContent=(session.inputChunks||[]).join("\n");

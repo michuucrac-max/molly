@@ -15,7 +15,11 @@ import {
   parseEmojiRemovalNames,
   resolveEmojiRemovalSelection,
   MAX_EMOJI_TEMPLATE_ITEMS,
-  MAX_EMOJI_BYTES
+  MAX_EMOJI_BYTES,
+  prepareEmojiCreateEntries,
+  isEmojiTemplateFinalizeCommand,
+  isEmojiTemplateCancelCommand,
+  normalizeEmojiTemplateCommand
 } from "../serverToolsFeatures.js";
 
 const DIRECT = "https://cdn.discordapp.com/emojis/1499063655558287540.webp?size=60&animated=true";
@@ -194,6 +198,50 @@ test("emoji template cleanup waits for all deletions, deduplicates messages and 
   assert.equal(result.failed.length, 1);
   assert.equal(result.failed[0].id, "message-2");
   assert.equal(result.failed[0].error.code, 50013);
+});
+
+
+test("emoji creation accepts 50 normal and 50 animated entries in one batch", () => {
+  const lines = [];
+  for (let index = 0; index < 50; index++) {
+    const id = String(1499063655558287540n + BigInt(index));
+    lines.push("EMOJI|https://cdn.discordapp.com/emojis/" + id + ".png|normal_" + index);
+  }
+  for (let index = 0; index < 50; index++) {
+    const id = String(1499063655558287640n + BigInt(index));
+    lines.push("EMOJI|https://cdn.discordapp.com/emojis/" + id + ".gif|animated_" + index);
+  }
+  const entries = parseEmojiCreateTemplate(lines.join("\n"));
+  assert.equal(entries.length, 100);
+  assert.equal(entries.filter(item => item.url.endsWith(".png")).length, 50);
+  assert.equal(entries.filter(item => item.url.endsWith(".gif")).length, 50);
+});
+
+test("emoji batch preparation isolates bad links and keeps valid entries", async () => {
+  const result = await prepareEmojiCreateEntries([
+    { name: "valid_emoji", url: "https://cdn.discordapp.com/emojis/valid.png", attachmentIndex: null },
+    { name: "broken_emoji", url: "https://cdn.discordapp.com/emojis/broken.png", attachmentIndex: null },
+    { name: "another_valid", url: "https://cdn.discordapp.com/emojis/valid2.gif", attachmentIndex: null }
+  ], [], {
+    fetchUrl: async url => {
+      if (url.endsWith("broken.png")) throw new Error("HTTP 404");
+      return { bytes: Buffer.from(url.endsWith(".gif") ? "GIF89a" : "PNG"), format: url.endsWith(".gif") ? "gif" : "png", animated: url.endsWith(".gif"), url };
+    }
+  });
+  assert.deepEqual(result.prepared.map(item => item.name), ["valid_emoji", "another_valid"]);
+  assert.equal(result.prepared[0].contentHash.length, 64);
+  assert.deepEqual(result.failed, [{ name: "broken_emoji", error: "HTTP 404" }]);
+});
+
+test("emoji template finalizer accepts several natural finish words and punctuation", () => {
+  for (const value of ["finalizar", "¡Finalizar!", "terminar", "terminado", "ya terminé", "listo", "hecho", "enviar", "procesar lote", "done", "finish", "submit"]) {
+    assert.equal(isEmojiTemplateFinalizeCommand(value), true, value);
+  }
+  for (const value of ["cancelar", "CANCEL", "salir", "stop", "abort"]) {
+    assert.equal(isEmojiTemplateCancelCommand(value), true, value);
+  }
+  assert.equal(normalizeEmojiTemplateCommand("  ¡Ya terminé!  "), "ya termine");
+  assert.equal(isEmojiTemplateFinalizeCommand("todavía estoy enviando"), false);
 });
 
 test("emoji renaming uses Discord's setName method and verifies the returned name", async () => {
