@@ -234,7 +234,7 @@ test("automatic animated-emoji cleanup verifies the creator and re-fetches Disco
  const source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
  assert.match(source,/removeOrphanedManagedAnimatedEmojis/);
  assert.match(source,/emoji\.fetchAuthor\(\)/);
- assert.match(source,/isBixieAuthoredAnimatedEmoji\(\{ \.\.\.emoji, author \}, client\.user\.id, trackedIds, catalogNameMatch\)/);
+ assert.match(source,/isBixieAuthoredAnimatedEmoji\(\{ id: emoji\.id, animated: emoji\.animated, author \}, client\.user\.id, trackedIds, catalogNameMatch\)/);
  assert.match(source,/isEmojiCatalogNameMatch\(emoji\.name, candidate\)/);
  assert.match(source,/const verifiedInventory = await guild\.emojis\.fetch\(\)/);
  assert.match(source,/orphanedAnimatedCleanupVersion = CLEANUP_VERSION/);
