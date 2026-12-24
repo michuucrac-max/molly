@@ -717,7 +717,7 @@ export async function handleServerToolsPrefix(message, commandName, args = []) {
 export async function handleServerToolsSlash(i){
 
  if(i.isChatInputCommand()&&i.commandName==="emoji-delete"){
-  const names=i.options.getString("names")||"",removeAll=i.options.getBoolean("all")===true;
+  const names=i.options.getString("nombres")||"",removeAll=i.options.getBoolean("todos")===true;
   try{
    if(!names.trim()&&!removeAll)throw new Error("Indica names con uno o varios nombres, o activa all para seleccionar todos los emojis eliminables.");
    if(names.trim()&&removeAll)throw new Error("Usa names o all, pero no ambas opciones a la vez.");
