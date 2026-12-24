@@ -9,6 +9,7 @@ import { buildEmbedFromTemplate, saveEmbedTemplate } from "./embedStorage.js";
 
 export const EMOJI_LIBRARY_TARGET_VAULTS = 10;
 export const EMOJI_LIBRARY_AUTO_REFRESH_VERSION = 3;
+export const EMOJI_CATALOG_AUTOMATION_ENABLED = false;
 export const EMOJI_LIBRARY_ORPHAN_CLEANUP_VERSION = 2;
 export const EMOJI_LIBRARY_TARGET_ITEMS = 1000;
 export const EMOJI_LIBRARY_PER_GUILD_TARGET = Object.freeze({ static: 50, animated: 50 });
@@ -131,6 +132,7 @@ function normalizeLibrary(value) {
 export function getEmojiLibraryAutoRefreshAction(state = {}) {
   const source = state && typeof state === "object" ? state : {};
   const importState = source.importState && typeof source.importState === "object" ? source.importState : {};
+  if (!EMOJI_CATALOG_AUTOMATION_ENABLED || importState.autoImportDisabled === true) return "disabled";
   const version = Math.max(0, Math.trunc(Number(source.autoRefreshVersion) || 0));
   if (version < EMOJI_LIBRARY_AUTO_REFRESH_VERSION) return "reset";
   if (["resetting", "reset-paused"].includes(importState.status)) return "resume-reset";
@@ -152,16 +154,18 @@ async function saveLibrary() {
 export async function initializeEmojiLibraryStorage() {
   const stored = isDatabaseReady() ? await getStoredJson("bixie-emoji-library.json", null) : null;
   library = normalizeLibrary(stored || loadLocal());
-  if (!stored || Number(stored?.version) !== 4) await saveLibrary();
-  if (library.importState.status === "running" || library.importState.status === "resetting") {
-    const wasReset = library.importState.status === "resetting";
-    library.importState.status = wasReset ? "reset-paused" : "paused";
+  const wasActive = ["running", "resetting"].includes(library.importState.status);
+  library.importState.autoImportDisabled = true;
+  library.importState.autoImportDisabledAt = library.importState.autoImportDisabledAt || Date.now();
+  if (wasActive) {
+    library.importState.status = "paused";
     library.importState.completed = false;
-    library.importState.lastError = library.importState.lastError ||
-      (wasReset
-        ? "El reinicio anterior se interrumpió. Bixie lo continuará automáticamente desde los registros pendientes."
-        : "La importación anterior se interrumpió. Bixie la continuará automáticamente al iniciar.");
-    library.importState.recoveredAt = Date.now();
+    library.importState.stopRequestedAt = Date.now();
+    library.importState.currentVaultStatus = "disabled";
+    library.importState.lastError = "La importación automática del catálogo fue desactivada. El creador manual /emoji template permanece disponible.";
+    library.importState.lastActivityAt = Date.now();
+  }
+  if (!stored || Number(stored?.version) !== 4 || stored?.importState?.autoImportDisabled !== true || wasActive) {
     await saveLibrary();
   }
   return true;
@@ -541,6 +545,21 @@ export function getEmojiLibraryResetTargets(items = library.items) {
   }
   return [...targets.values()];
 }
+export function getCatalogEmojiRemovalTargets(items = library.items) {
+  const entries = Array.isArray(items) ? items.map(item => [item?.name, item]) : Object.entries(items || {});
+  const manualReferences = new Set(entries
+    .filter(([, item]) => String(item?.source || "").toLowerCase() !== "emoji.gg")
+    .map(([, item]) => String(item?.vaultGuildId || "") + ":" + String(item?.emojiId || ""))
+    .filter(key => !key.startsWith(":")));
+  const catalogOnly = entries
+    .filter(([name, item]) => {
+      const key = String(item?.vaultGuildId || "") + ":" + String(item?.emojiId || "");
+      return String(item?.source || "").toLowerCase() === "emoji.gg" && !manualReferences.has(key);
+    })
+    .map(([name, item]) => ({ ...item, name: String(item?.name || name || "") }));
+  return getEmojiLibraryResetTargets(catalogOnly);
+}
+
 async function getVaultCandidates(client, category = null, animated = false) {
   const candidates = [];
   const type = animated ? "animated" : "static";
@@ -793,7 +812,7 @@ async function statusData(client) {
 }
 function formatStatus(status) {
   const state = status.importState || {};
-  const stateLabel = state.status === "running" ? "en curso" : state.status === "resetting" ? "reiniciando" : state.status === "reset-paused" ? "reinicio pausado" : state.status === "completed" ? "completo" : state.status === "paused" ? "pausado" : "pendiente";
+  const stateLabel = state.autoImportDisabled ? "desactivada; creador manual disponible" : state.status === "running" ? "en curso" : state.status === "resetting" ? "reiniciando" : state.status === "reset-paused" ? "reinicio pausado" : state.status === "completed" ? "completo" : state.status === "paused" ? "pausado" : "pendiente";
   const lines = [
     "Biblioteca Bixie verificada en Discord: " + status.itemCount + "/" + EMOJI_LIBRARY_TARGET_ITEMS + " emojis",
     "Animados: " + status.animatedCount + " · Estáticos: " + status.staticCount,
@@ -965,6 +984,101 @@ async function syncLibrary(client) {
   await saveLibrary();
   return result;
 }
+export async function purgeCatalogImportedEmojiLibrary(client) {
+  const entries = Object.entries(library.items);
+  const manualReferences = new Set(entries
+    .filter(([, item]) => String(item?.source || "").toLowerCase() !== "emoji.gg")
+    .map(([, item]) => String(item?.vaultGuildId || "") + ":" + String(item?.emojiId || ""))
+    .filter(key => !key.startsWith(":")));
+  const result = { removed: 0, alreadyMissing: 0, preservedManualReferences: 0, failed: [] };
+  const sharedCatalogNames = [];
+
+  for (const [name, item] of entries) {
+    if (String(item?.source || "").toLowerCase() !== "emoji.gg") continue;
+    const key = String(item?.vaultGuildId || "") + ":" + String(item?.emojiId || "");
+    if (manualReferences.has(key)) {
+      sharedCatalogNames.push(name);
+      result.preservedManualReferences++;
+    }
+  }
+  for (const name of sharedCatalogNames) delete library.items[name];
+
+  const targets = getCatalogEmojiRemovalTargets(library.items);
+  const byGuild = new Map();
+  for (const target of targets) {
+    if (!byGuild.has(target.vaultGuildId)) byGuild.set(target.vaultGuildId, []);
+    byGuild.get(target.vaultGuildId).push(target);
+  }
+
+  for (const [guildId, guildTargets] of byGuild) {
+    const guild = client.guilds.cache.get(guildId) || await client.guilds.fetch(guildId).catch(() => null);
+    if (!guild) {
+      result.failed.push(guildId + ": Bixie no tiene acceso al servidor.");
+      continue;
+    }
+    const inventory = await guild.emojis.fetch().catch(error => {
+      result.failed.push(guild.name + ": no se pudo consultar el inventario: " + (error?.message || error));
+      return null;
+    });
+    if (!inventory) continue;
+
+    for (const target of guildTargets) {
+      const emoji = inventory.get(target.emojiId);
+      let confirmed = false;
+      if (!emoji) {
+        result.alreadyMissing++;
+        confirmed = true;
+      } else {
+        try {
+          await guild.emojis.delete(target.emojiId, "Retirar emojis importados automáticamente desde el catálogo de Bixie");
+          result.removed++;
+          confirmed = true;
+          await waitForEmojiSeed();
+        } catch (error) {
+          if (Number(error?.code) === 10014 || Number(error?.status) === 404) {
+            result.alreadyMissing++;
+            confirmed = true;
+          } else {
+            result.failed.push(guild.name + "/" + (emoji.name || target.emojiId) + ": " + (error?.message || "no se pudo eliminar"));
+          }
+        }
+      }
+      if (confirmed) {
+        for (const name of target.names) {
+          const current = library.items[name];
+          if (String(current?.source || "").toLowerCase() === "emoji.gg" &&
+              String(current?.emojiId || "") === target.emojiId &&
+              String(current?.vaultGuildId || "") === guildId) {
+            delete library.items[name];
+          }
+        }
+      }
+    }
+    await saveLibrary();
+    await publishGuildGallery(guild).catch(error => {
+      result.failed.push("Galería " + guild.name + ": " + (error?.message || "no se pudo actualizar"));
+    });
+  }
+
+  library.importState.autoImportDisabled = true;
+  library.importState.status = "paused";
+  library.importState.completed = false;
+  library.importState.total = Object.keys(library.items).length;
+  library.importState.catalogPurgeAt = Date.now();
+  library.importState.catalogPurgeResult = {
+    removed: result.removed,
+    alreadyMissing: result.alreadyMissing,
+    preservedManualReferences: result.preservedManualReferences,
+    failed: result.failed.length
+  };
+  library.importState.lastError = result.failed.length
+    ? "La importación automática está desactivada; quedan " + result.failed.length + " elementos de catálogo pendientes de retirar."
+    : "Importación automática desactivada. Se retiraron los emojis del catálogo; /emoji template sigue disponible.";
+  await saveLibrary();
+  console.info("[BIXIE][EMOJI-LIBRARY] Purga del catálogo:", JSON.stringify(result));
+  return result;
+}
+
 let emojiCatalogSeedRunning = false;
 let emojiLibraryResetRunning = false;
 let emojiLibraryStopRequested = false;
@@ -1626,6 +1740,7 @@ async function runEmojiCatalogSeed(client) {
   }
 }
 export async function seedDefaultEmojiLibrary(client, { force = false } = {}) {
+  if (!EMOJI_CATALOG_AUTOMATION_ENABLED) return { started: false, reason: "disabled" };
   if (emojiLibraryResetRunning || ["resetting", "reset-paused"].includes(library.importState.status)) {
     return { started: false, reason: "reset-required" };
   }
@@ -1762,6 +1877,7 @@ async function resetManagedEmojiLibrary(client) {
   return { removed, missing, resetAt };
 }
 export function startEmojiLibraryReset(client) {
+  if (!EMOJI_CATALOG_AUTOMATION_ENABLED) return { started: false, reason: "disabled" };
   if (emojiLibraryResetRunning) return { started: false, reason: "resetting" };
   if (emojiCatalogSeedRunning) return { started: false, reason: "already-running" };
   emojiLibraryStopRequested = false;
@@ -1801,6 +1917,7 @@ export function startEmojiLibraryReset(client) {
   return { started: true, resumed: library.importState.status === "reset-paused" };
 }
 export async function initializeEmojiLibraryAutomatically(client) {
+  if (!EMOJI_CATALOG_AUTOMATION_ENABLED) return { started: false, disabled: true, action: "disabled" };
   let action = getEmojiLibraryAutoRefreshAction(library);
   if (action === "reset") {
     const startedAt = Date.now();
