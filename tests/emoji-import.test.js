@@ -19,6 +19,7 @@ import {
   MAX_EMOJI_TEMPLATE_ITEMS,
   MAX_EMOJI_BYTES,
   prepareEmojiCreateEntries,
+  orderEmojiCreateEntries,
   createEmojiWithInventory,
   formatEmojiOperationError,
   isEmojiTemplateFinalizeCommand,
@@ -297,6 +298,19 @@ test("emoji batch mode can defer inventory writes until its grouped checkpoint",
   assert.equal(saveCalls, 0, "the batch owner performs one grouped save after several create calls");
   assert.equal(result.created, true);
   assert.equal(inventory.has(createdEmoji.id), true);
+});
+
+test("emoji batches process all normal entries before animated entries while preserving order within each type", () => {
+  const input = [
+    { name: "animated_first", animated: true },
+    { name: "normal_first", animated: false },
+    { name: "animated_second", animated: true },
+    { name: "normal_second", animated: false },
+    { name: "normal_third", animated: false }
+  ];
+  const ordered = orderEmojiCreateEntries(input);
+  assert.deepEqual(ordered.map(item => item.name), ["normal_first", "normal_second", "normal_third", "animated_first", "animated_second"]);
+  assert.deepEqual(input.map(item => item.name), ["animated_first", "normal_first", "animated_second", "normal_second", "normal_third"], "the source list must not be mutated");
 });
 
 test("a full static emoji pool does not block animated entries in the same batch", async () => {
