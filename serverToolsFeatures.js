@@ -3,6 +3,7 @@
 // ─────────────────────────────────────────────────────────────
 import fs from "node:fs";
 import path from "node:path";
+import { randomBytes } from "node:crypto";
 import { isIP } from "node:net";
 import { lookup } from "node:dns/promises";
 import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, ChannelType, ActionRowBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle, ChannelSelectMenuBuilder, StringSelectMenuBuilder } from "discord.js";
@@ -77,6 +78,7 @@ function clearRoleTemplateSession(key, session, deleteMessages=false){
  session.inputMessages=[];session.inputChunks=[];
 }
 const pendingEmojiTemplates = new Map();
+const pendingEmojiRemovals = new Map();
 function emojiTemplateKey(guildId,channelId,userId){return channelTemplateKey(guildId,channelId,userId);}
 async function clearEmojiTemplateSession(key,session,deleteMessages=false,extraMessages=[]){
  if(pendingEmojiTemplates.get(key)!==session)return {deleted:0,failed:[]};
@@ -185,6 +187,14 @@ const emojiCommand = new SlashCommandBuilder()
  .addStringOption(o=>o.setName("value").setDescription("Nombre de un emoji existente o enlace CDN/proxy de Discord.").setMaxLength(1000).setRequired(false))
  .addStringOption(o=>o.setName("name").setDescription("Nombre que tendrá el emoji nuevo (2–32 caracteres).").setMaxLength(32).setRequired(false));
 
+
+const emojiRemovalCommand = new SlashCommandBuilder()
+ .setName("emoji-delete")
+ .setDescription("Elimina emojis del servidor por nombre o todos los que se puedan gestionar.")
+ .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuildExpressions)
+ .addStringOption(o=>o.setName("names").setDescription("Nombres separados por comas o espacios.").setMaxLength(1000).setRequired(false))
+ .addBooleanOption(o=>o.setName("all").setDescription("Selecciona todos los emojis eliminables de este servidor.").setRequired(false));
+
 const EMOJI_HELP_EMBED = () => em("Bixie · Gestor de emojis",
  "Elige **Agregar emojis** para preparar una lista de nuevos emojis o **Editar emojis existentes** para cambiar nombres o imágenes por ID. Los enlaces deben pertenecer al CDN/proxy de Discord; se aceptan PNG, JPEG, GIF, WebP y AVIF de menos de 256 KB. Si el servidor está lleno, Bixie respalda y elimina el anterior para crear un reemplazo del mismo tipo, y lo restaura desde la copia si la creación falla.");
 
@@ -250,6 +260,68 @@ async function publishEmojiTemplate(guild,channel,user){
  pendingEmojiTemplates.set(key,session);
  return {message:template,availability};
 }
+
+export function parseEmojiRemovalNames(value) {
+ const unique=[...new Set(String(value||"").split(/[\\s,;|]+/).map(item=>item.trim()).filter(Boolean).map(item=>{
+  const mention=item.match(/^<a?:([a-z0-9_]{2,32}):\\d{17,20}>$/i);
+  const name=mention?.[1]||item.replace(/^:|:$/g,"");
+  if(!/^[a-z0-9_]{2,32}$/i.test(name))throw new Error("Cada nombre debe tener entre 2 y 32 caracteres y usar letras, números o guion bajo.");
+  return name.toLowerCase();
+ }))];
+ if(!unique.length)throw new Error("Indica uno o varios nombres separados por comas, o usa la opción de eliminar todos.");
+ if(unique.length>100)throw new Error("Puedes solicitar hasta 100 nombres por operación.");
+ return unique;
+}
+export function resolveEmojiRemovalSelection(emojis,names=[],removeAll=false) {
+ const inventory=[...(emojis?.values?.()||[])];
+ if(removeAll)return {targets:inventory.filter(emoji=>!emoji.managed),missing:[],managed:inventory.filter(emoji=>emoji.managed),total:inventory.length};
+ const byName=new Map(inventory.map(emoji=>[String(emoji.name||"").toLowerCase(),emoji]));
+ const targets=[],missing=[],managed=[];
+ for(const name of [...new Set((names||[]).map(item=>String(item||"").toLowerCase()))]){
+  const emoji=byName.get(name);
+  if(!emoji){missing.push(name);continue;}
+  if(emoji.managed){managed.push(name);continue;}
+  targets.push(emoji);
+ }
+ return {targets,missing,managed,total:inventory.length};
+}
+async function requestEmojiRemoval({guild,user,names,removeAll,reply,ephemeral=true}) {
+ if(!guild)throw new Error("Usa este comando dentro de un servidor.");
+ const actor=await guild.members.fetch(user.id).catch(()=>null);
+ const bot=guild.members.me||await guild.members.fetchMe().catch(()=>null);
+ if(!actor?.permissions.has(PermissionFlagsBits.ManageGuildExpressions))throw new Error("Necesitas el permiso **Gestionar expresiones** para eliminar emojis.");
+ if(!bot?.permissions.has(PermissionFlagsBits.ManageGuildExpressions))throw new Error("Bixie necesita el permiso **Gestionar expresiones** para eliminar emojis.");
+ const inventory=await guild.emojis.fetch().catch(()=>null);
+ if(!inventory)throw new Error("No pude consultar los emojis actuales de este servidor.");
+ const selection=resolveEmojiRemovalSelection(inventory,removeAll?[]:parseEmojiRemovalNames(names),removeAll);
+ if(!selection.targets.length){
+  const details=[];
+  if(selection.missing.length)details.push("No encontrados: "+selection.missing.join(", "));
+  if(selection.managed.length)details.push("Administrados por integraciones (no eliminables): "+selection.managed.join(", "));
+  if(!details.length)details.push("No hay emojis propios del servidor que Bixie pueda eliminar.");
+  const payload={content:details.join("\\n")};
+  await reply(ephemeral?{...payload,ephemeral:true}:payload);return true;
+ }
+ for(const [key,pending] of pendingEmojiRemovals)if(pending.expiresAt<=Date.now())pendingEmojiRemovals.delete(key);
+ while(pendingEmojiRemovals.size>=100)pendingEmojiRemovals.delete(pendingEmojiRemovals.keys().next().value);
+ const token=randomBytes(8).toString("hex");
+ pendingEmojiRemovals.set(token,{guildId:guild.id,userId:user.id,emojiIds:selection.targets.map(e=>e.id),expiresAt:Date.now()+300000});
+ const preview=selection.targets.slice(0,20).map(e=>e.name).join(", ");
+ const extra=selection.targets.length>20?" y "+(selection.targets.length-20)+" más":"";
+ const notes=[];
+ if(selection.missing.length)notes.push("No encontrados: "+selection.missing.join(", "));
+ if(selection.managed.length)notes.push("Omitidos por estar administrados por una integración: "+selection.managed.join(", "));
+ const row=new ActionRowBuilder().addComponents(
+  new ButtonBuilder().setCustomId("bixie_emoji_delete:confirm:"+token).setLabel("Confirmar eliminación").setStyle(ButtonStyle.Danger),
+  new ButtonBuilder().setCustomId("bixie_emoji_delete:cancel:"+token).setLabel("Cancelar").setStyle(ButtonStyle.Secondary)
+ );
+ const content=(removeAll?"Vas a eliminar todos los emojis eliminables de este servidor.":"Confirma la eliminación de los emojis seleccionados.")+
+  "\\nCantidad: **"+selection.targets.length+"**"+(preview?"\\n"+preview+extra:"")+
+  (notes.length?"\\n\\n"+notes.join("\\n"):"")+"\\n\\nEsta acción no se puede deshacer. La confirmación vence en 5 minutos.";
+ const payload={content,components:[row]};
+ await reply(ephemeral?{...payload,ephemeral:true}:payload);return true;
+}
+
 export function normalizeDiscordEmojiUrl(raw) {
  const input=new URL(String(raw||""));
  if(input.protocol!=="https:"||input.username||input.password)throw new Error("Usa un enlace HTTPS válido del CDN de Discord.");
@@ -433,7 +505,8 @@ export const serverToolSlashCommands=[
  new SlashCommandBuilder().setName("server-info").setDescription("Consulta información general, miembros y estadísticas del servidor."),
  channelTemplateCommand,
  roleTemplateCommand,
- emojiCommand
+ emojiCommand,
+ emojiRemovalCommand
 ].map(x=>x.toJSON());
 async function refresh(g){const c=cfg(g.id);for(const x of c.counters){const ch=await g.channels.fetch(x.channelId).catch(()=>null);if(!ch)continue;let n=g.memberCount;if(x.type==="humans"||x.type==="bots"){await g.members.fetch().catch(()=>{});n=g.members.cache.filter(m=>x.type==="bots"?m.user.bot:!m.user.bot).size;}else if(x.type==="role"){await g.members.fetch().catch(()=>{});n=g.members.cache.filter(m=>m.roles.cache.has(x.roleId)).size;}else if(x.type==="bans"){const b=await g.bans.fetch().catch(()=>null);if(b)n=b.size;}const name=(x.label.replace(/:$/,"")+":"+n).slice(0,100);if(ch.name!==name)await ch.setName(name,"Actualizar contador").catch(()=>{});}}
 function calc(src){let s=String(src).replace(/×/g,"*").replace(/÷/g,"/").replace(/√\s*(\d+(?:\.\d+)?)/g,"sqrt($1)").replace(/\s+/g,"");if(!/^[0-9.+\-*/()^a-z]+$/.test(s))return null;let i=0;function expr(){let v=term();while(s[i]==="+"||s[i]==="-"){let o=s[i++],b=term();v=o==="+"?v+b:v-b;}return v;}function term(){let v=pow();while(s[i]==="*"||s[i]==="/"){let o=s[i++],b=pow();if(o==="/"&&b===0)throw 0;v=o==="*"?v*b:v/b;}return v;}function pow(){let v=atom();if(s[i]==="^"){i++;v=Math.pow(v,pow());}return v;}function atom(){if(s.slice(i,i+4)==="sqrt"){i+=4;if(s[i++]!=="(")throw 0;let v=expr();if(s[i++]!==")"||v<0)throw 0;return Math.sqrt(v);}if(s[i]==="-"){i++;return -atom();}if(s[i]==="+"){i++;return atom();}if(s[i]==="("){i++;let v=expr();if(s[i++]!==")")throw 0;return v;}let m=s.slice(i).match(/^\d+(?:\.\d+)?/);if(!m)throw 0;i+=m[0].length;return Number(m[0]);}try{let v=expr();return i===s.length&&Number.isFinite(v)?v:null;}catch{return null;}}
@@ -474,6 +547,41 @@ export async function openServerToolsDashboardPanel(interaction,mode="counters")
  return true;
 }
 export async function handleServerToolsDashboardInteraction(i){
+
+ if(i.isButton()&&i.customId?.startsWith("bixie_emoji_delete:")){
+  const [,action,token]=i.customId.split(":");
+  const pending=pendingEmojiRemovals.get(token);
+  if(!pending||pending.expiresAt<=Date.now()){
+   pendingEmojiRemovals.delete(token);
+   await i.update({content:"Esta confirmación venció. Ejecuta el comando otra vez para consultar los emojis actuales.",components:[]}).catch(()=>{});return true;
+  }
+  if(!i.guild||i.guild.id!==pending.guildId||i.user.id!==pending.userId){
+   await i.reply({content:"Solo quien inició esta operación puede confirmarla en el servidor correspondiente.",ephemeral:true}).catch(()=>{});return true;
+  }
+  if(action==="cancel"){pendingEmojiRemovals.delete(token);await i.update({content:"Eliminación cancelada. No se modificó ningún emoji.",components:[]});return true;}
+  if(action!=="confirm")return false;
+  const actor=await i.guild.members.fetch(i.user.id).catch(()=>null);
+  const bot=i.guild.members.me||await i.guild.members.fetchMe().catch(()=>null);
+  if(!actor?.permissions.has(PermissionFlagsBits.ManageGuildExpressions)||!bot?.permissions.has(PermissionFlagsBits.ManageGuildExpressions)){
+   pendingEmojiRemovals.delete(token);await i.update({content:"No se realizó la eliminación. Tú y Bixie necesitáis conservar el permiso Gestionar expresiones.",components:[]}).catch(()=>{});return true;
+  }
+  await i.deferUpdate();pendingEmojiRemovals.delete(token);
+  let removed=0,missing=0,managed=0;const failed=[];
+  try{
+   const inventory=await i.guild.emojis.fetch();
+   for(const emojiId of pending.emojiIds){
+    const emoji=inventory.get(emojiId);
+    if(!emoji){missing++;continue;}
+    if(emoji.managed){managed++;continue;}
+    try{await i.guild.emojis.delete(emojiId,"Eliminación solicitada y confirmada por "+i.user.username+" mediante Bixie");removed++;}
+    catch(error){if(Number(error?.code)===10014||Number(error?.status)===404)missing++;else failed.push((emoji.name||emojiId)+": "+(error?.message||"Discord rechazó la eliminación"));}
+   }
+   const report=["Operación de emojis finalizada.","Eliminados: **"+removed+"**","Ya no existían: **"+missing+"**","Omitidos por integración: **"+managed+"**","Con errores: **"+failed.length+"**"];
+   if(failed.length)report.push(failed.slice(0,12).join("\\n"));
+   await i.message.edit({content:report.join("\\n"),components:[]});
+  }catch(error){await i.message.edit({content:"No pude terminar la eliminación: "+(error?.message||"error al consultar Discord")+". Ejecuta el comando nuevamente para revisar el inventario.",components:[]}).catch(()=>{});}
+  return true;
+ }
  if(i.isStringSelectMenu()&&i.customId?.startsWith("molly_emoji_mode:")){
   const [,guildId,ownerId]=i.customId.split(":");
   if(!i.guild||i.guild.id!==guildId||i.user.id!==ownerId){await i.reply({content:"Este menú pertenece a otra persona o servidor.",ephemeral:true});return true;}
@@ -562,6 +670,15 @@ export async function handleServerToolsDashboardInteraction(i){
 }
 
 export async function handleServerToolsPrefix(message, commandName, args = []) {
+
+ if(String(commandName||"").toLowerCase()==="emoji-delete"){
+  const input=Array.isArray(args)?args.join(" "):String(args||"");
+  const removeAll=/^--all$/i.test(input.trim());
+  try{
+   if(!input.trim()){await message.reply("Uso: b;emoji-delete nombre1,nombre2 o b;emoji-delete --all. La segunda forma solicita eliminar todos los emojis eliminables del servidor.");return true;}
+   return await requestEmojiRemoval({guild:message.guild,user:message.author,names:input,removeAll,ephemeral:false,reply:payload=>message.reply(payload)});
+  }catch(error){await message.reply(String(error?.message||"No pude preparar la eliminación de emojis.")).catch(()=>{});return true;}
+ }
  if(String(commandName||"").toLowerCase()==="emoji"){
   try{
    const input=Array.isArray(args)?args.join(" "):String(args||"");
@@ -598,6 +715,15 @@ export async function handleServerToolsPrefix(message, commandName, args = []) {
  return true;
 }
 export async function handleServerToolsSlash(i){
+
+ if(i.isChatInputCommand()&&i.commandName==="emoji-delete"){
+  const names=i.options.getString("names")||"",removeAll=i.options.getBoolean("all")===true;
+  try{
+   if(!names.trim()&&!removeAll)throw new Error("Indica names con uno o varios nombres, o activa all para seleccionar todos los emojis eliminables.");
+   if(names.trim()&&removeAll)throw new Error("Usa names o all, pero no ambas opciones a la vez.");
+   return await requestEmojiRemoval({guild:i.guild,user:i.user,names,removeAll,ephemeral:true,reply:payload=>i.reply(payload)});
+  }catch(error){await i.reply({content:String(error?.message||"No pude preparar la eliminación de emojis."),ephemeral:true}).catch(()=>{});return true;}
+ }
  if(i.isChatInputCommand()&&i.commandName==="emoji"){
   const value=i.options.getString("value")||"",name=i.options.getString("name")||"";
   try{
@@ -617,7 +743,7 @@ export async function handleServerToolsSlash(i){
   const section=i.options.getSubcommand(false);
   if(section==="counters"||section==="counting")return openServerToolsDashboardPanel(i,section);
  }
- if(!i.isChatInputCommand()||!["counter","counting","server-info","serverstatus","channel-template","role-template","emoji"].includes(i.commandName))return false;if(!i.guild){await i.reply({content:"Usá este comando dentro de un servidor.",ephemeral:true});return true;}const c=cfg(i.guild.id),n=i.commandName;if(!["server-info","serverstatus","channel-template","role-template"].includes(n)&&!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)&&!i.memberPermissions?.has(PermissionFlagsBits.Administrator)){await i.reply({content:"Necesitás Administrar servidor.",ephemeral:true});return true;}
+ if(!i.isChatInputCommand()||!["counter","counting","server-info","serverstatus","channel-template","role-template","emoji","emoji-delete"].includes(i.commandName))return false;if(!i.guild){await i.reply({content:"Usá este comando dentro de un servidor.",ephemeral:true});return true;}const c=cfg(i.guild.id),n=i.commandName;if(!["server-info","serverstatus","channel-template","role-template"].includes(n)&&!i.memberPermissions?.has(PermissionFlagsBits.ManageGuild)&&!i.memberPermissions?.has(PermissionFlagsBits.Administrator)){await i.reply({content:"Necesitás Administrar servidor.",ephemeral:true});return true;}
 if(n==="channel-template"){
  const botMember=i.guild.members.me;
  if(!i.memberPermissions?.has(PermissionFlagsBits.ManageChannels)||!botMember?.permissions?.has(PermissionFlagsBits.ManageChannels)){
