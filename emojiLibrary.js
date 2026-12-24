@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { lookup } from "node:dns/promises";
+import { Resolver } from "node:dns/promises";
 import { isIP } from "node:net";
 import { SlashCommandBuilder, PermissionFlagsBits, ChannelType } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
@@ -13,6 +13,7 @@ export const EMOJI_LIBRARY_ORPHAN_CLEANUP_VERSION = 2;
 export const EMOJI_LIBRARY_TARGET_ITEMS = 1000;
 export const EMOJI_LIBRARY_PER_GUILD_TARGET = Object.freeze({ static: 50, animated: 50 });
 export const EMOJI_LIBRARY_MAX_BYTES = 256 * 1024;
+export const EMOJI_LIBRARY_DNS_TIMEOUT_MS = 7000;
 export const EMOJI_LIBRARY_SOURCE_API = "https://emoji.gg/api";
 export const EMOJI_LIBRARY_DEFAULT_VAULT_IDS = Object.freeze([
   "1567006531738804224", "1585377430825337046", "1585377751009992859",
@@ -426,16 +427,40 @@ async function assertPublicEmojiHost(url) {
     if (isPrivateEmojiAddress(hostname)) throw new Error("La URL debe apuntar a una dirección pública.");
     return;
   }
-  let addresses;
-  try { addresses = await lookup(hostname, { all: true, verbatim: true }); }
-  catch { throw new Error("No pude comprobar el dominio de la imagen."); }
-  if (!addresses.length || addresses.some(item => isPrivateEmojiAddress(item.address))) {
+  const resolver = new Resolver();
+  let timer = null;
+  const pendingLookup = Promise.allSettled([
+    resolver.resolve4(hostname),
+    resolver.resolve6(hostname)
+  ]);
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      resolver.cancel();
+      const error = new Error("La comprobación DNS del dominio tardó más de " +
+        (EMOJI_LIBRARY_DNS_TIMEOUT_MS / 1000) + " segundos.");
+      error.code = "BIXIE_EMOJI_DNS_TIMEOUT";
+      reject(error);
+    }, EMOJI_LIBRARY_DNS_TIMEOUT_MS);
+  });
+  let results;
+  try { results = await Promise.race([pendingLookup, timeout]); }
+  finally { if (timer) clearTimeout(timer); }
+  const addresses = results.flatMap(result =>
+    result.status === "fulfilled" ? result.value.map(address => ({ address })) : []
+  );
+  if (!addresses.length) throw new Error("No pude comprobar el dominio de la imagen.");
+  if (addresses.some(item => isPrivateEmojiAddress(item.address))) {
     throw new Error("La URL debe apuntar a un servidor público.");
   }
 }
-export async function fetchEmojiSource(rawUrl) {
+export async function fetchEmojiSource(rawUrl, { onStage } = {}) {
+  const setStage = async stage => {
+    if (typeof onStage === "function") await onStage(stage);
+  };
   const url = normalizeEmojiSourceUrl(rawUrl);
+  await setStage("Comprobando DNS");
   await assertPublicEmojiHost(url);
+  await setStage("Descargando imagen");
   const response = await fetch(url.href, {
     redirect: "error",
     signal: AbortSignal.timeout(12000),
@@ -445,6 +470,7 @@ export async function fetchEmojiSource(rawUrl) {
   if (!response.body) throw new Error("El enlace no devolvió un archivo de imagen.");
   const declared = Number(response.headers.get("content-length") || 0);
   if (declared >= EMOJI_LIBRARY_MAX_BYTES) throw new Error("El emoji debe pesar menos de 256 KiB.");
+  await setStage("Validando imagen");
   const reader = response.body.getReader(), chunks = [];
   let total = 0;
   try {
@@ -779,7 +805,8 @@ function formatStatus(status) {
     const progress = state.catalogScanProgress;
     lines.push("Búsqueda de recursos: " + (progress.type === "animated" ? "GIF animados" : "imágenes estáticas") +
       " · " + (Number(progress.scanned) || 0) + "/" + (Number(progress.total) || 0) +
-      (progress.candidate ? " · " + progress.candidate : ""));
+      (progress.candidate ? " · " + progress.candidate : "") +
+      (progress.stage ? " · Etapa: " + progress.stage : ""));
   }
   if (state.currentVaultName && state.status === "running") {
     lines.push("Servidor en proceso: " + state.currentVaultName + " · " +
@@ -1340,6 +1367,7 @@ async function runEmojiCatalogSeed(client) {
           scanned,
           total: candidates.length,
           candidate: String(candidate.title || candidate.slug || candidate.sourceId || "").slice(0, 100),
+          stage: "Preparando recurso",
           updatedAt: Date.now()
         };
         state.lastActivityAt = Date.now();
@@ -1352,11 +1380,27 @@ async function runEmojiCatalogSeed(client) {
         if (sourceIds.has(candidate.sourceId)) { summary.skipped++; continue; }
         let asset;
         try {
-          asset = await fetchEmojiSource(candidate.image);
+          asset = await fetchEmojiSource(candidate.image, {
+            onStage: async stage => {
+              state.catalogScanProgress = {
+                ...state.catalogScanProgress,
+                stage,
+                updatedAt: Date.now()
+              };
+              state.lastActivityAt = Date.now();
+              await saveLibrary();
+            }
+          });
+          state.catalogScanProgress = {
+            ...state.catalogScanProgress,
+            stage: "Recurso listo para importar",
+            updatedAt: Date.now()
+          };
+          await saveLibrary();
           assertEmojiLibraryNotStopped("la descarga del catálogo");
         }
         catch (error) {
-          if (error?.code === "BIXIE_EMOJI_PAUSE") throw error;
+          if (error?.code === "BIXIE_EMOJI_PAUSE" || error?.code === "BIXIE_EMOJI_DNS_TIMEOUT") throw error;
           const failure = candidate.title + ": " + (error?.message || "imagen no válida");
           summary.failed.push(failure);
           if (summary.failed.length <= 12 || summary.failed.length % 25 === 0) {
