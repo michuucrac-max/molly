@@ -983,26 +983,26 @@ body>header,body>main,body>footer,main,.wrap,.site-shell{
   color:rgba(139,182,166,.34);
 }
 @keyframes molly-ocean-event-cross{
-  0%{
-    transform:translate3d(0,2vh,0) scaleX(var(--event-face,1));
-    opacity:0;
-  }
-  9%{opacity:.82}
-  45%{
-    transform:translate3d(var(--event-mid,50vw),-1vh,0) scaleX(var(--event-face,1));
-    opacity:.82;
-  }
-  78%{
-    transform:translate3d(var(--event-mid-2,105vw),1vh,0) scaleX(var(--event-face,1));
-    opacity:.72;
-  }
-  100%{
-    transform:translate3d(var(--event-travel,155vw),-1vh,0) scaleX(var(--event-face,1));
-    opacity:0;
-  }
+  0%{transform:translate3d(0,2vh,0) scale(.9);opacity:0}
+  9%{opacity:.56}
+  45%{transform:translate3d(var(--event-mid,50vw),-1vh,0) scale(1);opacity:.58}
+  78%{transform:translate3d(var(--event-mid-2,105vw),1vh,0) scale(1.02);opacity:.52}
+  100%{transform:translate3d(var(--event-travel,155vw),-1vh,0) scale(.92);opacity:0}
 }
 @media(max-width:760px){
   .molly-ocean-event-whale{width:clamp(190px,62vw,300px)}
   .molly-ocean-event-dolphins{width:clamp(170px,54vw,250px)}
   .molly-ocean-event-school{width:clamp(125px,42vw,190px)}
+}
+
+
+/* Los eventos se dibujan en una capa propia del viewport para que no queden ocultos tras el contenido. */
+#molly-ocean-events{
+  position:fixed!important;
+  inset:0!important;
+  z-index:3!important;
+  overflow:hidden!important;
+  pointer-events:none!important;
+  contain:strict;
+  isolation:isolate;
 }
