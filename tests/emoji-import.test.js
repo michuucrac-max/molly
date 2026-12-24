@@ -297,6 +297,60 @@ test("emoji batch mode can defer inventory writes until its grouped checkpoint",
   assert.equal(inventory.has(createdEmoji.id), true);
 });
 
+test("a timed-out Discord emoji creation is reconciled against the refreshed inventory", async () => {
+  const inventory = new Map();
+  const bytes = Buffer.from("emoji-created-before-discord-response");
+  const createdEmoji = {
+    id: "1499063655558287021",
+    name: "late_recovered",
+    animated: false,
+    url: "https://cdn.discordapp.com/emojis/1499063655558287021.png",
+    toString: () => "<:late_recovered:1499063655558287021>"
+  };
+  let createCalls = 0;
+  let fetchCalls = 0;
+  const guild = {
+    id: "1499063655558287022",
+    premiumTier: 0,
+    emojis: {
+      cache: inventory,
+      fetch: async () => {
+        fetchCalls++;
+        inventory.set(createdEmoji.id, createdEmoji);
+        return inventory;
+      },
+      create: async () => {
+        createCalls++;
+        return new Promise(() => {});
+      }
+    }
+  };
+  const result = await createEmojiWithInventory(
+    guild,
+    {
+      name: "late_recovered",
+      url: createdEmoji.url,
+      bytes,
+      animated: false
+    },
+    "test",
+    inventory,
+    {
+      persist: false,
+      createTimeoutMs: 5,
+      fetchUrl: async () => ({ bytes, animated: false, format: "png", url: createdEmoji.url }),
+      log: { info() {}, warn() {}, error() {} }
+    }
+  );
+  assert.equal(createCalls, 1, "the Discord create request must not be repeated during reconciliation");
+  assert.equal(fetchCalls, 1, "the inventory must be refreshed after the request times out");
+  assert.equal(result.created, false, "a resource confirmed in the refreshed inventory is reused");
+  assert.equal(result.recoveredAfterTimeout, true);
+  assert.equal(result.emoji.id, createdEmoji.id);
+  assert.equal(inventory.has(createdEmoji.id), true);
+});
+
+
 test("emoji capacity checks use the freshly fetched inventory collection", () => {
   const cached = new Map();
   const fetched = new Map();
