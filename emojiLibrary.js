@@ -190,9 +190,9 @@ export function classifyEmojiCatalogItem(item) {
       EMOJI_GG_SECURITY_NAMES.test(title)) return "security";
   if (EMOJI_GG_BABYFUR_NAMES.test(searchable)) return "babyfur";
   if (EMOJI_GG_JOB_NAMES.test(searchable)) return "jobs";
-  if (EMOJI_GG_ANIME_NAMES.test(searchable) || categoryId === 4) return "anime";
   if (EMOJI_GG_POKEMON_NAMES.test(searchable) || EMOJI_GG_GAME_NAMES.test(searchable) ||
       [10, 21].includes(categoryId)) return "gaming";
+  if (EMOJI_GG_ANIME_NAMES.test(searchable) || categoryId === 4) return "anime";
   if (EMOJI_GG_MEME_NAMES.test(searchable) || [1, 2, 3, 6, 7, 11, 12, 13, 15, 17, 20, 22].includes(categoryId)) return "memes";
   return EMOJI_GG_CATEGORY_MAP[categoryId] || null;
 }
