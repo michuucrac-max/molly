@@ -75,7 +75,7 @@ export function attachDiscordRestDiagnostics(rest, options = {}) {
     });
   });
 
-  listen("debug", message => {
+  listen("restDebug", message => {
     const value = String(message || "");
     const category = /rate.?limit|429/i.test(value)
       ? "rate-limit"
