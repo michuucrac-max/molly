@@ -29,7 +29,7 @@ for (const command of dashboardCategories) {
 for (const command of ["setwelcome","setbye","setboost","setgoodbye","welcome-settings","goodbye-settings","private-welcome-settings","boost-settings","logs-settings","roles-settings","reaction-roles","activity-roles","tag-roles","self-roles","security-settings","captcha-settings","honeypot-settings","automod-settings","moderation-settings","levels-settings","community-settings","giveaway-settings","tools-settings","tickets-settings","server-settings","economy-settings","revival-settings","bump-settings","apply","alliances","automation","security-config","verification","tag-role","interactionrole","automod","counter","counting","autoreact","prefix","economy-dashboard","market","configure","set"]) {
   assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has(command), "El comando/atajo antiguo /" + command + " no debe publicarse.");
 }
-for (const command of ["help","embed","report","rankup","work","shop","avatar","giveaway","automessage","tickets","bump-reminder","botprofile","tools","economy","auction","house","birthday","invites","mod","purge","purgeall","role-template","emoji"]) {
+for (const command of ["help","embed","report","rankup","work","shop","avatar","giveaway","automessage","tickets","bump-reminder","botprofile","tools","economy","auction","house","birthday","invites","mod","purge","purgeall","role-template","emoji","emoji-delete"]) {
   assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "Debe conservarse el comando activo " + command);
 }
 assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has("set") && !DASHBOARD_ROUTED_COMMANDS.has("set"), "El comando retirado /set no debe figurar en los catálogos activos.");
@@ -48,7 +48,7 @@ const birthdayDescription=localizeSlashCommand({
 assert.match(birthdayDescription.description,/cumpleaños/i,"/birthday debe explicar su función.");
 assert.match(birthdayDescription.options[0].description,/fecha de cumpleaños/i,"/birthday set debe explicar qué registra.");
 assert.match(birthdayDescription.options[0].options[0].description,/fecha de nacimiento/i,"El campo de fecha de cumpleaños debe explicar su uso.");
-for(const command of ["avatar","channel-template","role-template","emoji"]){
+for(const command of ["avatar","channel-template","role-template","emoji","emoji-delete"]){
   const localized=localizeSlashCommand({name:command,description:"Descripción provisional"});
   assert.ok(localized.description.length>20&&!/Descripción provisional|Consulta esta función/.test(localized.description), "/"+command+" debe tener una descripción específica.");
 }
