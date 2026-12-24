@@ -39,7 +39,9 @@ const siteEffects = fs.readFileSync("web/public/site-effects.js", "utf8");
 const homePage = fs.readFileSync("web/public/index.html", "utf8");
 
 
-{line}assert.ok(index.includes("payload instanceof EmbedBuilder"), "Prefix wrapper must normalize EmbedBuilder replies before adding controls.");
+assert.ok(community.includes('import { BIXIE_IMAGE_ASSETS, resolveBixieImageAsset } from "./discordImageAssets.js";') && community.includes('resolveBixieImageAsset(message.client,"bumpThanks")') && community.includes('resolveBixieImageAsset(client,"bumpReminder")') && community.includes('resolveBixieImageAsset(guild.client,"honeypot")'), "Bump and Honeypot embeds must refresh signed Discord attachment URLs from the resource channel.");
+assert.ok(serverTools.includes('persist:false') && serverTools.includes('if((index+1)%5===0){\\n   try{await save();}'), "Emoji batch creation must group inventory writes instead of persisting each emoji twice.");
+assert.ok(index.includes("payload instanceof EmbedBuilder"), "Prefix wrapper must normalize EmbedBuilder replies before adding controls.");
 assert.ok(index.includes("label.startsWith(action)"), "Prefix wrapper must recognize an existing Cerrar/Salir action and avoid duplicate exit buttons.");
 assert.ok(index.includes("split(/\\s+/).filter(Boolean)"), "TTS prefix arguments must split on actual whitespace.");
 assert.ok(!index.includes("split(/\\\\s+/)"), "TTS parser must not use a regex that matches a literal backslash-s.");
