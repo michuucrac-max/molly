@@ -1348,10 +1348,15 @@ export function isEmojiTemplateCancelCommand(value){
  return EMOJI_TEMPLATE_CANCEL_COMMANDS.has(normalizeEmojiTemplateCommand(value));
 }
 
+export function shouldCaptureServerToolsTemplateSession(session){
+ return Boolean(session&&!session.processing);
+}
 export function hasActiveServerToolsTemplateSession(message){
  if(!message?.guild||message.author?.bot||!message.channelId||!message.author?.id)return false;
  const key=channelTemplateKey(message.guild.id,message.channelId,message.author.id);
- return pendingEmojiTemplates.has(key)||pendingChannelTemplates.has(key)||pendingRoleTemplates.has(key);
+ return shouldCaptureServerToolsTemplateSession(pendingEmojiTemplates.get(key))
+  ||shouldCaptureServerToolsTemplateSession(pendingChannelTemplates.get(key))
+  ||shouldCaptureServerToolsTemplateSession(pendingRoleTemplates.get(key));
 }
 export async function handleServerToolsMessage(message, skipTemplateCapture=false) {
   if (!message.guild || message.author.bot) return false;
@@ -1361,7 +1366,10 @@ export async function handleServerToolsMessage(message, skipTemplateCapture=fals
    const channelSession=pendingChannelTemplates.get(key);
    const roleSession=pendingRoleTemplates.get(key);
    const session=emojiSession||channelSession||roleSession;
-   if(session){
+   // While a batch is being processed, do not consume the owner's other
+   // messages as template input. Prefix commands and normal features must
+   // continue through the regular message router.
+   if(shouldCaptureServerToolsTemplateSession(session)){
     const command=String(message.content||"").trim().toLocaleLowerCase("es");
     const clear=emojiSession
      ?(extra=[])=>clearEmojiTemplateSession(key,session,true,extra)
@@ -1392,7 +1400,13 @@ export async function handleServerToolsMessage(message, skipTemplateCapture=fals
        return "EMOJI|"+name;
       }).join("\n");
      }
-     if(emojiSession)return handleEmojiTemplateReply(message,key,session,submittedContent);
+     if(emojiSession){
+      session.processing=true;
+      try{return await handleEmojiTemplateReply(message,key,session,submittedContent);}
+      finally{
+       if(pendingEmojiTemplates.get(key)===session)session.processing=false;
+      }
+     }
      const replay=Object.create(message);
      Object.defineProperty(replay,"content",{value:submittedContent});
      Object.defineProperty(replay,"reference",{value:{messageId:session.messages?.[0]?.id}});
