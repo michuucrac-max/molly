@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "tools",
   "title": "Herramientas",
-  "description": "Embeds, biblioteca global de emojis, contadores, autorreacciones, prefijos y herramientas generales.",
+  "description": "Creador de emojis por servidor, embeds, contadores, autorreacciones, prefijos y herramientas generales.",
   "controllers": [
     "serverToolsFeatures.js",
     "logic.js",
@@ -26,9 +26,7 @@
       "tools",
       "channel-template",
       "role-template",
-      "emoji",
-      "emoji-library",
-      "emojis"
+      "emoji"
     ],
     "personalModules": []
   }
