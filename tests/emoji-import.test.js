@@ -1,3 +1,5 @@
+import { EventEmitter } from "node:events";
+import { attachDiscordRestDiagnostics } from "../discordRestDiagnostics.js";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { toDiscordEmojiImageData } from "../emojiImageData.js";
@@ -735,4 +737,49 @@ test("emoji renaming reports an API result that does not confirm the requested n
     renameGuildEmoji({ setName: async () => ({ name: "nombre_anterior" }) }, "nombre_nuevo"),
     /Discord no confirmó el nuevo nombre/i
   );
+});
+
+
+test("Discord REST diagnostics report emoji HTTP responses and rate limits without logging raw payloads", () => {
+  const rest = new EventEmitter();
+  const logs = [];
+  const logger = {
+    info: (message, details) => logs.push({ level: "info", message, details }),
+    warn: (message, details) => logs.push({ level: "warn", message, details })
+  };
+  let clock = 100;
+  const detach = attachDiscordRestDiagnostics(rest, { logger, now: () => clock });
+
+  rest.emit("response", { method: "POST", route: "/guilds/123/emojis" }, {
+    status: 201,
+    headers: { "retry-after": "0.5" },
+    body: { secret: "must-not-be-logged" }
+  });
+  clock = 250;
+  rest.emit("response", { method: "GET", route: "/guilds/123/channels" }, { status: 200 });
+  rest.emit("rateLimited", {
+    method: "POST",
+    route: "/guilds/123/emojis",
+    retryAfter: 1250,
+    limit: 2,
+    global: false,
+    scope: "shared"
+  });
+  rest.emit("rateLimited", { global: true, retryAfter: 2000 });
+  rest.emit("debug", "Rate limit queue retry request with hidden-token-value");
+
+  assert.equal(logs.length, 4);
+  assert.equal(logs[0].details.status, 201);
+  assert.equal(logs[0].details.retryAfterMs, 0.5);
+  assert.equal(logs[0].details.elapsedSinceDiagnosticsStartMs, 0);
+  assert.equal(logs[1].details.retryAfterMs, 1250);
+  assert.equal(logs[2].details.global, true);
+  assert.equal(logs[3].details.category, "rate-limit");
+  assert.equal(JSON.stringify(logs).includes("hidden-token-value"), false);
+  assert.equal(JSON.stringify(logs).includes("must-not-be-logged"), false);
+
+  detach();
+  const countAfterDetach = logs.length;
+  rest.emit("response", { method: "POST", route: "/guilds/123/emojis" }, { status: 500 });
+  assert.equal(logs.length, countAfterDetach, "detaching must remove every diagnostic listener");
 });
