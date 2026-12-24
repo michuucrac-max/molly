@@ -214,13 +214,14 @@ export function normalizeEmojiCatalogName(title, sourceId, usedNames = new Set()
   usedNames.add(candidate);
   return candidate;
 }
-export function isBixieAuthoredAnimatedEmoji(emoji, botUserId, trackedIds = new Set()) {
+export function isBixieAuthoredAnimatedEmoji(emoji, botUserId, trackedIds = new Set(), catalogNameMatch = false) {
   const emojiId = String(emoji?.id || "");
   const authorId = String(emoji?.author?.id || emoji?.user?.id || "");
   return Boolean(
     emoji?.animated === true &&
     emojiId &&
     !trackedIds.has(emojiId) &&
+    catalogNameMatch === true &&
     authorId &&
     authorId === String(botUserId || "")
   );
@@ -800,16 +801,24 @@ async function createLibraryResource(client, options) {
     name,
     reason: "Crear emoji de Bixie · " + categoryLabel(category)
   });
+  const discordAnimated = Boolean(emoji.animated);
+  if (discordAnimated !== Boolean(asset.animated)) {
+    if (!options.existingEmoji) {
+      await guild.emojis.delete(emoji.id, "Retirar un emoji cuyo tipo de animación no confirmó Discord").catch(() => {});
+    }
+    throw new Error("Discord no confirmó el tipo " + (asset.animated ? "animado" : "estático") +
+      " para " + name + " en " + guild.name + "; se evitó registrar una clasificación incorrecta.");
+  }
   const item = {
     name,
     category,
     emojiId: emoji.id,
-    emojiTag: buildGuildEmojiTag(emoji.name || name, emoji.id, Boolean(emoji.animated || asset.animated)),
+    emojiTag: buildGuildEmojiTag(emoji.name || name, emoji.id, discordAnimated),
     vaultGuildId: guild.id,
     storageType: "guild",
-    imageUrl: imageUrlForEmoji(emoji.id, Boolean(emoji.animated || asset.animated)),
+    imageUrl: imageUrlForEmoji(emoji.id, discordAnimated),
     sourceFormat: asset.format,
-    animated: Boolean(emoji.animated || asset.animated),
+    animated: discordAnimated,
     contentHash,
     source: options.sourceMeta?.source || "manual",
     sourceId: options.sourceMeta?.sourceId || null,
@@ -1045,6 +1054,7 @@ async function removeOrphanedManagedAnimatedEmojis(client, catalog = []) {
   state.orphanedAnimatedCleanupStatus = "running";
   state.orphanedAnimatedCleanupVersion = CLEANUP_VERSION;
   state.orphanedAnimatedCleanupLastError = null;
+  state.orphanedAnimatedCleanupFailures = [];
   await saveLibrary();
 
   try {
@@ -1067,11 +1077,12 @@ async function removeOrphanedManagedAnimatedEmojis(client, catalog = []) {
       for (const emoji of inventory.values()) {
         assertEmojiLibraryNotStopped("la verificación de GIF antiguos");
         if (emoji.animated !== true || trackedIds.has(String(emoji.id))) continue;
+        const catalogNameMatch = catalog.some(candidate => isEmojiCatalogNameMatch(emoji.name, candidate));
+        if (!catalogNameMatch) continue;
         scanned++;
 
-        // Discord exposes the creator through GuildEmoji.author/fetchAuthor.
-        // Only untracked animated emojis uploaded by Bixie's own bot account
-        // are treated as orphaned library assets; human-created GIFs remain.
+        // A matching Emoji.gg catalogue name and Bixie's own creator ID are
+        // both required. This leaves custom GIFs from other features/users alone.
         let author = emoji.author || emoji.user || null;
         if (!author?.id && typeof emoji.fetchAuthor === "function") {
           author = await emoji.fetchAuthor().catch(error => {
@@ -1080,8 +1091,8 @@ async function removeOrphanedManagedAnimatedEmojis(client, catalog = []) {
             return null;
           });
         }
-        const authorId = String(author?.id || "");
-        if (authorId !== String(client.user.id)) {
+        if (!author?.id) authorLookupFailures++;
+        if (!isBixieAuthoredAnimatedEmoji({ ...emoji, author }, client.user.id, trackedIds, catalogNameMatch)) {
           preservedOtherAuthors++;
           continue;
         }
