@@ -20,11 +20,11 @@ function animatedWebp(){return Buffer.concat([Buffer.from("RIFF"),Buffer.from([2
 
 test("only untracked animated emojis created by Bixie qualify as orphan GIFs",()=>{
  const botId="1590000000000000999";
- assert.equal(isBixieAuthoredAnimatedEmoji({id:"1",animated:true,author:{id:botId}},botId),true);
+ assert.equal(isBixieAuthoredAnimatedEmoji({id:"1",animated:true,author:{id:botId}},botId,new Set(),true),true);
  assert.equal(isBixieAuthoredAnimatedEmoji({id:"2",animated:false,author:{id:botId}},botId),false);
  assert.equal(isBixieAuthoredAnimatedEmoji({id:"3",animated:true,author:{id:"other"}},botId),false);
- assert.equal(isBixieAuthoredAnimatedEmoji({id:"4",animated:true,author:{id:botId}},botId,new Set(["4"])),false);
- assert.equal(isBixieAuthoredAnimatedEmoji({id:"5",animated:true,author:null},botId),false);
+ assert.equal(isBixieAuthoredAnimatedEmoji({id:"4",animated:true,author:{id:botId}},botId,new Set(["4"]),true),false);
+ assert.equal(isBixieAuthoredAnimatedEmoji({id:"5",animated:true,author:null},botId,new Set(),true),false);
 });
 test("orphan GIF cleanup matches deterministic catalogue names but not unrelated emojis",()=>{
  const candidate={title:"Cute Kitty",sourceId:"123456789012"};
@@ -234,7 +234,8 @@ test("automatic animated-emoji cleanup verifies the creator and re-fetches Disco
  const source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
  assert.match(source,/removeOrphanedManagedAnimatedEmojis/);
  assert.match(source,/emoji\.fetchAuthor\(\)/);
- assert.match(source,/authorId !== String\(client\.user\.id\)/);
+ assert.match(source,/isBixieAuthoredAnimatedEmoji\(\{ \.\.\.emoji, author \}, client\.user\.id, trackedIds, catalogNameMatch\)/);
+ assert.match(source,/isEmojiCatalogNameMatch\(emoji\.name, candidate\)/);
  assert.match(source,/const verifiedInventory = await guild\.emojis\.fetch\(\)/);
  assert.match(source,/orphanedAnimatedCleanupVersion = CLEANUP_VERSION/);
  assert.doesNotMatch(source,/expectedHash === actualHash/);
