@@ -637,7 +637,9 @@ export async function createEmojiWithInventory(guild,item,reason,inventory=null,
  let emoji;
  try{
   try{logger.info?.("[BIXIE][EMOJI] Solicitando creación a Discord.",{guildId:guild.id,name:item.name,animated:Boolean(item.animated),bytes:item.bytes?.length||0});}catch{}
+  const creationStartedAt=Date.now();
   emoji=await guild.emojis.create({attachment:item.bytes,name:item.name,reason:reason||"Creación de emoji desde el gestor de Bixie"});
+  try{logger.info?.("[BIXIE][EMOJI] Discord confirmó la creación.",{guildId:guild.id,name:item.name,emojiId:emoji.id,animated:Boolean(emoji.animated),elapsedMs:Date.now()-creationStartedAt});}catch{}
  }catch(error){
   const pending=state.pending[hash]||{contentHash:hash,name:item.name,animated:Boolean(item.animated),imageUrl:item.url||null};
   pending.status=isEmojiCapacityError(error)?"waiting-for-slot":"queued";
@@ -1244,8 +1246,24 @@ async function handleEmojiTemplateReply(message,key,session,content){
  }
  const existing=await message.guild.emojis.fetch().catch(()=>null);
  if(!existing){await fail("No pude consultar los emojis del servidor. Vuelve a enviar el lote cuando esté disponible.");return true;}
- const progressMessage=await message.channel.send("⏳ Bixie está comprobando **"+entries.length+"** emojis. Una URL fallida no detendrá las demás.").catch(()=>null);
- const updateProgress=content=>progressMessage?.edit({content}).catch(()=>{});
+ let progressMessage=await message.channel.send("⏳ Bixie está comprobando **"+entries.length+"** emojis. Una URL fallida no detendrá las demás.").catch(error=>{
+  console.error("[BIXIE][EMOJI] No pude publicar el mensaje inicial de progreso:",{guildId:message.guild.id,channelId:message.channel.id,code:error?.code,status:error?.status,message:error?.message});
+  return null;
+ });
+ const updateProgress=async content=>{
+  if(progressMessage){
+   try{await progressMessage.edit({content});return true;}
+   catch(error){
+    console.warn("[BIXIE][EMOJI] No pude editar el mensaje de progreso; intentaré publicar uno nuevo:",{guildId:message.guild.id,channelId:message.channel.id,messageId:progressMessage.id,code:error?.code,status:error?.status,message:error?.message});
+    progressMessage=null;
+   }
+  }
+  try{progressMessage=await message.channel.send(content);return true;}
+  catch(error){
+   console.error("[BIXIE][EMOJI] No pude publicar el avance del lote:",{guildId:message.guild.id,channelId:message.channel.id,code:error?.code,status:error?.status,message:error?.message});
+   return false;
+  }
+ };
  const preparation=await prepareEmojiCreateEntries(entries,attachments,{
   concurrency:4,
   onProgress:async progress=>{
@@ -1279,6 +1297,7 @@ async function handleEmojiTemplateReply(message,key,session,content){
  await updateProgress("📦 Enlaces comprobados: **"+prepared.length+" válidos** y **"+failed.length+" fallidos**. Comenzando la creación en Discord…");
  for(let index=0;index<prepared.length;index++){
   const item=prepared[index];
+  await updateProgress("⏳ Enviando a Discord el emoji **"+(index+1)+"/"+prepared.length+"**: `"+item.name+"`…");
   try{
    const result=await createEmojiWithInventory(message.guild,item,"Creación mediante lote de emojis de Bixie · "+message.author.username,existing,{persist:false});
    if(result.created)created.push(result.emoji);else reused.push(result.emoji);
