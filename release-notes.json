@@ -1,4 +1,8 @@
 {
+  "0.44.73": {
+    "title": "Renovación automática de la biblioteca de GIF",
+    "description": "• En la primera puesta en marcha de esta versión, Bixie retira los GIF antiguos que ya estaban registrados por su biblioteca en los servidores de reserva y reconstruye el catálogo desde emoji.gg.\n• La renovación conserva los GIF y emojis que no pertenecen a la biblioteca, vuelve a comprobar qué elementos son animados y cuáles estáticos, y mantiene el objetivo de 50 de cada tipo por servidor de reserva.\n• El avance y la versión de renovación quedan guardados; si Bixie se reinicia, continúa automáticamente sin requerir comandos."
+  },
   "0.44.50": {
     "title": "Apodos: validación de emojis y jerarquía de Discord",
     "description": "• Los formatos de apodo detectan y rechazan emojis personalizados en formato <:nombre:id>, incluidos los fragmentos incompletos que antes podían quedar cortados en el nombre.\n• También se detectan enlaces CDN de emojis y otros enlaces de imágenes: Discord los mostraría como texto en un apodo. Para que el icono se vea, hay que usar un emoji Unicode normal.\n• La sincronización informa por separado los miembros omitidos porque son propietarios del servidor, porque su rol está al mismo nivel o por encima de Bixie, o porque la regla antigua contiene un emoji/enlace no compatible.\n• Se agregan pruebas específicas para el formato de apodos y se actualizan la guía y las descripciones del dashboard."
