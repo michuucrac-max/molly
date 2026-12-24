@@ -17,6 +17,7 @@ import { setGuildLevel, setCommunityXpConfig } from "./logic.js";
 import { getSavedEmbeds, getSavedEmbed, saveEmbedTemplate, getDiscordEmbedTextLength } from "./embedStorage.js";
 import { serverToolSlashCommands } from "./serverToolsFeatures.js";
 import { resolveBixieEmojiText } from "./emojiLibrary.js";
+import { BIXIE_IMAGE_ASSETS, resolveBixieImageAsset } from "./discordImageAssets.js";
 import { inspectRoleNicknameTemplate, roleNicknameTemplateError, resolveRoleNicknameBaseName } from "./roleNicknameTemplate.js";
 import { moderationSlashCommands, purgeSlashCommands } from "./moderationFeatures.js";
 import { interactionSlashCommands } from "./interactionFeatures.js";
@@ -358,8 +359,8 @@ export function formatVerificationMessage(settings = {}, key, values = {}) {
   return resolveBixieEmojiText(rendered).slice(0, 1900);
 }
 
-const BUMP_REMINDER_IMAGE_URL = "https://cdn.discordapp.com/attachments/1567006532531658794/1585013738543513841/Gato_chibi_anuncia_un_Bixie_bump.png?ex=6b2c1e93&is=6b2acd13&hm=b336d708054a9fcf436fc738ce461892164e8735f0d6ba367414c5b00ede7704";
-const BUMP_THANKS_IMAGE_URL = "https://cdn.discordapp.com/attachments/1567006532531658794/1585014805004165350/Gatito_kawaii_agradeciendo_a_la_comunidad.png?ex=6b2c1f91&is=6b2ace11&hm=1e8eeee9822a360774aa931b0be32bdc090e4b680873d0abbd0391861038d12a";
+const BUMP_REMINDER_IMAGE_URL = BIXIE_IMAGE_ASSETS.bumpReminder.fallbackUrl;
+const BUMP_THANKS_IMAGE_URL = BIXIE_IMAGE_ASSETS.bumpThanks.fallbackUrl;
 
 function buildVerificationPanelEmbed(settings = {}, panel = null) {
   const style = ["code","math","buttons","web_wait","web_sequence","web_turnstile"].includes(settings.challengeStyle)
@@ -726,7 +727,11 @@ export async function publishAllWebVerificationPanels(guild) {
   return { published, failed: results.filter(item => item.error) };
 }
 
-const DEFAULT_HONEYPOT_BANNER_URL = "https://cdn.discordapp.com/attachments/1567006532531658794/1585057676994412644/Gatita_sonando_con_miel.png?ex=6b2c477f&is=6b2af5ff&hm=d679ac4411cd6bebf6e9652d5cf7aef75b362a59a23a665c40d0b4ac2828438b";
+const DEFAULT_HONEYPOT_BANNER_URL = BIXIE_IMAGE_ASSETS.honeypot.fallbackUrl;
+function isBixieDefaultHoneypotImage(value) {
+  const url=String(value||"");
+  return !url || [BIXIE_IMAGE_ASSETS.honeypot.attachmentId,...(BIXIE_IMAGE_ASSETS.honeypot.legacyAttachmentIds||[])].some(id=>url.includes("/"+id+"/"));
+}
 export function getWebHoneypotSettings(guildId) {
   const settings = config.security?.[String(guildId)] || {};
   return {
@@ -743,7 +748,7 @@ export function getWebHoneypotSettings(guildId) {
     embedAuthor: settings.trapEmbedAuthor || "",
     embedAuthorIcon: settings.trapEmbedAuthorIcon || "",
     embedThumbnail: settings.trapEmbedThumbnail || "",
-    embedImage: settings.trapEmbedImage || DEFAULT_HONEYPOT_BANNER_URL,
+    embedImage: isBixieDefaultHoneypotImage(settings.trapEmbedImage) ? DEFAULT_HONEYPOT_BANNER_URL : settings.trapEmbedImage,
     embedFooter: settings.trapEmbedFooter || ""
   };
 }
@@ -3031,7 +3036,7 @@ function honeypotEmbedEditorEmbed(guildId) {
   const settings = guildSettings("security", String(guildId));
   const color = String(settings.trapEmbedColor || "E7A1A1").replace(/^#/, "");
   const parsedColor = /^[0-9a-f]{6}$/i.test(color) ? Number.parseInt(color, 16) : 0xE7A1A1;
-  const image = settings.trapEmbedImage || DEFAULT_HONEYPOT_BANNER_URL;
+  const image = isBixieDefaultHoneypotImage(settings.trapEmbedImage) ? DEFAULT_HONEYPOT_BANNER_URL : settings.trapEmbedImage;
   return new EmbedBuilder().setColor(parsedColor)
     .setTitle(String(settings.trapEmbedTitle || "Editor del aviso Honeypot").slice(0, 256))
     .setDescription(String(settings.trapEmbedDescription || "Selecciona una parte del embed para modificarla. Los demás campos se conservarán.\n\n**Banner:** " + image).slice(0, 4096))
@@ -3039,7 +3044,7 @@ function honeypotEmbedEditorEmbed(guildId) {
       { name: "Autor", value: String(settings.trapEmbedAuthor || "Predeterminado").slice(0, 256), inline: true },
       { name: "Color", value: "#" + color, inline: true },
       { name: "Miniatura", value: settings.trapEmbedThumbnail ? "Personalizada" : "Predeterminada", inline: true },
-      { name: "Banner", value: settings.trapEmbedImage ? "Personalizado" : "Plantilla predeterminada", inline: true },
+      { name: "Banner", value: isBixieDefaultHoneypotImage(settings.trapEmbedImage) ? "Plantilla predeterminada" : "Personalizado", inline: true },
       { name: "Pie", value: String(settings.trapEmbedFooter || "Bixie • Seguridad del servidor").slice(0, 256), inline: true }
     )
     .setImage(image)
@@ -4354,7 +4359,11 @@ async function publishHoneypotNotice(guild, settings) {
       .setFooter({ text: resolveBixieEmojiText(String(settings.trapEmbedFooter || "Bixie • Seguridad del servidor")).slice(0, 2048) });
     if (settings.trapEmbedAuthor) embed.setAuthor({ name: resolveBixieEmojiText(String(settings.trapEmbedAuthor)).slice(0, 256), ...(settings.trapEmbedAuthorIcon ? { iconURL: settings.trapEmbedAuthorIcon } : {}) });
     if (settings.trapEmbedThumbnail) embed.setThumbnail(settings.trapEmbedThumbnail);
-    embed.setImage(settings.trapEmbedImage || DEFAULT_HONEYPOT_BANNER_URL);
+    const configuredImage=String(settings.trapEmbedImage||"");
+    const imageUrl=isBixieDefaultHoneypotImage(configuredImage)
+      ? await resolveBixieImageAsset(guild.client,"honeypot")
+      : configuredImage;
+    embed.setImage(imageUrl);
     payload = { content: null, embeds: [embed] };
   }
   const previousChannelId = settings.trapNoticeChannelId || "";
@@ -5586,13 +5595,14 @@ export async function handleBumpMessage(message, registerBump = null) {
     const thankLine = actorId
       ? "¡Gracias, <@" + actorId + ">, por hacer el bump y apoyar a la comunidad!"
       : "¡Gracias a quien hizo el bump por apoyar y dar visibilidad a la comunidad!";
+    const thanksImageUrl=await resolveBixieImageAsset(message.client,"bumpThanks");
     await message.channel.send({
       embeds: [new EmbedBuilder()
         .setColor(0xE8A8D8)
         .setTitle("💗 ¡Gracias por hacer Bixie Bump!")
         .setDescription("**" + message.guild.name + "** recibió un nuevo bump. " + thankLine + counterLine)
         .addFields({ name: "Próximo bump", value: "Podrás volver a hacer Bixie Bump dentro de aproximadamente 2 horas." })
-        .setImage(BUMP_THANKS_IMAGE_URL)
+        .setImage(thanksImageUrl)
         .setFooter({ text: "Bixie · Gracias por apoyar a la comunidad" })
         .setTimestamp(new Date())],
       allowedMentions: { parse: [], users: actorId ? [actorId] : [] }
@@ -8615,12 +8625,13 @@ export async function checkBumpReminder(client, guildId, guildState = getGuildSt
 
       return;
     }
-const reminderEmbed = new EmbedBuilder()
+const reminderImageUrl=await resolveBixieImageAsset(client,"bumpReminder");
+    const reminderEmbed = new EmbedBuilder()
       .setColor(0xE8A8D8)
       .setTitle("🌷 ¡Es hora de hacer Bixie Bump!")
       .setDescription("¡Ya puedes volver a hacer bump! Dale un empujoncito a **" + guild.name + "** para que más personas descubran esta comunidad.\n\nCuando estés listo, abre DISBOARD y pulsa el botón de bump.")
       .addFields({ name: "¡Vamos por otro bump!", value: "Tu apoyo ayuda a que la comunidad siga creciendo." })
-      .setImage(BUMP_REMINDER_IMAGE_URL)
+      .setImage(reminderImageUrl)
       .setFooter({ text: "Bixie · Recordatorio automático de bump" })
       .setTimestamp(new Date());
     const bumpLink = new ActionRowBuilder().addComponents(
