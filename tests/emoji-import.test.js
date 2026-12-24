@@ -8,6 +8,7 @@ import {
   getEmojiSlotCounts,
   getEmojiSlotAvailability,
   formatEmojiSlotAvailability,
+  isEmojiTransportFailure,
   planEmojiReplacementOrder,
   deleteEmojiTemplateMessages,
   renameGuildEmoji,
@@ -435,6 +436,14 @@ test("Discord's normal and animated emoji slots are counted independently from t
   assert.match(formatEmojiSlotAvailability(availability), /Total: \*\*50\/100\*\* usados \(50 libres\)/);
 });
 
+
+test("emoji transport failures pause the rest of a batch while validation errors do not", () => {
+  assert.equal(isEmojiTransportFailure(Object.assign(new Error("rate limited"), { status: 429 })), true);
+  assert.equal(isEmojiTransportFailure(Object.assign(new Error("Discord unavailable"), { status: 503 })), true);
+  assert.equal(isEmojiTransportFailure(Object.assign(new Error("fetch failed"), { code: "UND_ERR_CONNECT_TIMEOUT" })), true);
+  assert.equal(isEmojiTransportFailure(Object.assign(new Error("Missing Permissions"), { code: 50013, status: 403 })), false);
+  assert.equal(isEmojiTransportFailure(Object.assign(new Error("Invalid Form Body"), { code: 50035, status: 400 })), false);
+});
 
 test("emoji API failures include Discord error codes and HTTP status", () => {
   const detail = formatEmojiOperationError(Object.assign(new Error("Missing Permissions"), {
