@@ -13,8 +13,10 @@ function getRetryAfter(response = {}) {
   const value = typeof headers?.get === "function"
     ? headers.get("retry-after")
     : headers?.["retry-after"] ?? headers?.["Retry-After"];
-  const parsed = Number(value);
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+  if (value === null || value === undefined || String(value).trim() === "") return null;
+  // Discord's Retry-After response header is expressed in seconds.
+  const seconds = Number(value);
+  return Number.isFinite(seconds) && seconds >= 0 ? seconds * 1_000 : null;
 }
 
 function safeRequestDetails(request = {}) {
