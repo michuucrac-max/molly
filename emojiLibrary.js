@@ -17,6 +17,8 @@ export const EMOJI_LIBRARY_PER_GUILD_TARGET = Object.freeze({ static: 50, animat
 export const EMOJI_LIBRARY_MAX_BYTES = 256 * 1024;
 export const EMOJI_LIBRARY_DNS_TIMEOUT_MS = 7000;
 export const EMOJI_LIBRARY_SOURCE_API = "https://emoji.gg/api";
+export const EMOJI_LIBRARY_CHARACTER_SOURCE = "https://cdn.discordapp.com/emojis/1585361690264998018.webp?size=60&animated=true";
+export const EMOJI_LIBRARY_SLOW_REQUEST_THRESHOLD_MS = 12000;
 export const EMOJI_LIBRARY_DEFAULT_VAULT_IDS = Object.freeze([
   "1567006531738804224", "1585377430825337046", "1585377751009992859",
   "1585378006585712652", "1585378518903034068", "1585378261897183487",
@@ -41,10 +43,10 @@ export const BIXIE_SYSTEM_EMOJI_FALLBACKS = Object.freeze({
   economy: "🪙", roles: "🎭", success: "✅", error: "❌", info: "ℹ️", warning: "⚠️"
 });
 const EMOJI_GG_CATEGORY_MAP = Object.freeze({
-  1: "general", 2: "media", 3: "memes", 4: "anime", 5: "media", 6: "blobs",
-  7: "reactions", 8: "animated", 10: "gaming", 11: "general", 12: "general",
-  13: "memes", 14: "security", 15: "cute", 16: "security", 17: "animals",
-  18: "aesthetic", 19: "flags", 20: "hearts", 21: "pixel", 22: "reactions", 23: "aesthetic"
+  1: "memes", 2: "anime", 3: "memes", 4: "anime", 5: "anime", 6: "memes",
+  7: "memes", 8: "memes", 10: "gaming", 11: "memes", 12: "memes", 13: "memes",
+  14: "security", 15: "memes", 16: "security", 17: "memes", 18: "anime",
+  19: "security", 20: "memes", 21: "gaming", 22: "memes", 23: "anime"
 });
 const EMOJI_GG_BLOCKED_CONTENT = /(?:nsfw|18\+|porn|porno|hentai|nude|nudes|sex(?:ual)?|fetish|erotic|titty|boob|breast|nipple|penis|vagina|cock|dick|cum|lewd|ecchi|bdsm|abdl|age.?play|loli|shota|diaper(?:s)?|gore|guro|blood(?:y)?|mutilat|weapon|firearm|gun|knife|suicide|self.?harm)/i;
 const EMOJI_GG_VIOLENT_NAMES = /(?:^|\s)(?:weapons?|firearms?|guns?|knives|swords?|blades?|daggers?|spears?|bombs?|grenades?|explosions?|murder|kills?|shoot(?:s|ing)?|stab(?:s|bing)?|fights?|violence|violent|assault|punch(?:es|ing)?)(?:$|\s)/i;
@@ -141,11 +143,18 @@ function loadLocal() {
   catch { return emptyLibrary(); }
 }
 let library = loadLocal();
+let librarySaveQueue = Promise.resolve();
 async function saveLibrary() {
-  if (isDatabaseReady()) await setStoredJson("bixie-emoji-library.json", library);
-  const temporary = FILE + ".tmp";
-  fs.writeFileSync(temporary, JSON.stringify(library, null, 2));
-  fs.renameSync(temporary, FILE);
+  const write = async () => {
+    const snapshot = JSON.stringify(library, null, 2);
+    if (isDatabaseReady()) await setStoredJson("bixie-emoji-library.json", JSON.parse(snapshot));
+    const temporary = FILE + ".tmp";
+    fs.writeFileSync(temporary, snapshot);
+    fs.renameSync(temporary, FILE);
+  };
+  const task = librarySaveQueue.then(write, write);
+  librarySaveQueue = task.catch(() => {});
+  return task;
 }
 export async function initializeEmojiLibraryStorage() {
   const stored = isDatabaseReady() ? await getStoredJson("bixie-emoji-library.json", null) : null;
