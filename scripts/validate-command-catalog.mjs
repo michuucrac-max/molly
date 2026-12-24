@@ -41,6 +41,18 @@ for (const command of CORE_STANDALONE_COMMAND_NAMES) {
   assert.ok(localized.description && localized.description.length<=100, "El comando /"+command+" debe tener una descripción válida.");
   assert.ok(!/Consulta esta función del servidor|Abre las opciones para/.test(localized.description), "El comando /"+command+" no debe recurrir a una descripción genérica.");
 }
+const emojiDeleteDescription=localizeSlashCommand({
+  name:"emoji-delete",description:"Descripción provisional",
+  options:[
+    {type:3,name:"names",description:"Descripción provisional"},
+    {type:5,name:"all",description:"Descripción provisional"}
+  ]
+});
+assert.match(emojiDeleteDescription.description,/emojis por nombre/i,"/emoji-delete debe explicar la eliminación por nombre.");
+assert.equal(emojiDeleteDescription.options[0].name,"nombres","/emoji-delete debe mostrar el campo de nombres en español.");
+assert.equal(emojiDeleteDescription.options[1].name,"todos","/emoji-delete debe mostrar la selección de todos en español.");
+assert.match(emojiDeleteDescription.options[0].description,/nombres de emojis/i);
+assert.match(emojiDeleteDescription.options[1].description,/todos los emojis eliminables/i);
 const birthdayDescription=localizeSlashCommand({
   name:"birthday",description:"Descripción provisional",
   options:[{type:1,name:"set",description:"Subcomando provisional",options:[{type:3,name:"date",description:"Opción provisional"}]}]
