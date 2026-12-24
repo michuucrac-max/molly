@@ -241,7 +241,7 @@ test("emoji library reset targets only records tracked in configured vaults",()=
  assert.deepEqual(targets.find(item=>item.emojiId===emojiA),{vaultGuildId:vaultA,emojiId:emojiA,names:["first","duplicate"]});
  assert.deepEqual(targets.find(item=>item.emojiId===emojiB),{vaultGuildId:vaultB,emojiId:emojiB,names:["other"]});
 });
-test("catalog purge targets only Emoji.gg imports and preserves manual emoji references",()=>{
+test("catalog purge targets every emoji record from the legacy library regardless of source",()=>{
  const vault="1590000000000000001";
  const shared="1590000000000000101", catalog="1590000000000000102", manual="1590000000000000103";
  const targets=getCatalogEmojiRemovalTargets({
@@ -251,17 +251,23 @@ test("catalog purge targets only Emoji.gg imports and preserves manual emoji ref
   manual:{name:"manual",source:"manual",vaultGuildId:vault,emojiId:manual},
   invalid:{name:"invalid",source:"emoji.gg",vaultGuildId:"123",emojiId:"456"}
  });
- assert.deepEqual(targets,[{vaultGuildId:vault,emojiId:catalog,names:["imported"]}]);
+ assert.deepEqual(targets,[
+  {vaultGuildId:vault,emojiId:catalog,names:["imported"]},
+  {vaultGuildId:vault,emojiId:shared,names:["shared_catalog","manual_shared"]},
+  {vaultGuildId:vault,emojiId:manual,names:["manual"]}
+ ]);
  assert.equal(EMOJI_CATALOG_AUTOMATION_ENABLED,false);
 });
 
-test("emoji import uses short sequential pacing and supports a safe stop command",async()=>{
+test("legacy emoji library task commands are no longer exposed",async()=>{
  const fs=await import("node:fs"),source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
  assert.equal(EMOJI_LIBRARY_OPERATION_PACING_MS,100);
  assert.match(source,/export async function stopEmojiLibraryTask/);
  assert.match(source,/BIXIE_EMOJI_PAUSE/);
- assert.match(source,/setName\("stop"\)/);
  assert.match(source,/reset-paused/);
+ assert.doesNotMatch(source,/emojiLibrarySlashCommands|handleEmojiLibrarySlash|handleEmojiLibraryPrefix/);
+ assert.doesNotMatch(source,/setName\("(?:stop|resume|reset|status|sync|add|list|remove)"\)/);
+ assert.doesNotMatch(source,/setName\("emoji-library"\)|setName\("emojis"\)/);
  assert.doesNotMatch(source,/waitForEmojiSeed\((?:250|350|850)\)/);
 });
 
