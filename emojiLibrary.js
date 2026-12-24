@@ -1260,14 +1260,25 @@ async function runEmojiCatalogSeed(client) {
       staticCandidates: sourceStatic,
       animatedCandidates: sourceAnimated
     }));
-    if (catalog.length < 100 || sourceStatic < 50 || sourceAnimated < 50) {
-      throw new Error("El catálogo de emoji.gg no aporta suficientes recursos válidos: " +
+    if (library.vaultGuildIds.length < EMOJI_LIBRARY_TARGET_VAULTS) {
+      throw new Error("La biblioteca necesita " + EMOJI_LIBRARY_TARGET_VAULTS + " servidores de reserva; actualmente hay " +
+        library.vaultGuildIds.length + ". No se retirará ni importará ningún emoji hasta completar la configuración.");
+    }
+    const requiredPerType = EMOJI_LIBRARY_TARGET_VAULTS * EMOJI_LIBRARY_PER_GUILD_TARGET.static;
+    if (catalog.length < requiredPerType * 2 || sourceStatic < requiredPerType || sourceAnimated < requiredPerType) {
+      throw new Error("El catálogo de emoji.gg no aporta recursos suficientes para completar los diez servidores: " +
         catalog.length + " aceptados (" + sourceStatic + " estáticos y " + sourceAnimated +
-        " animados). No se eliminarán más recursos ni se iniciará una importación incompleta.");
+        " animados); se necesitan al menos " + requiredPerType + " de cada tipo. No se eliminará la colección anterior.");
     }
     summary.catalogCandidates = catalog.length;
     summary.catalogStaticCandidates = sourceStatic;
     summary.catalogAnimatedCandidates = sourceAnimated;
+
+    // Check every reserve server before touching the current collection.
+    const initialVaultPool = await loadEmojiVaultPool(client);
+    console.info("[BIXIE][EMOJI-LIBRARY] Servidores de reserva comprobados antes de la limpieza:",
+      initialVaultPool.map(vault => ({ name: vault.guild.name, static: vault.availability.remaining.static, animated: vault.availability.remaining.animated }))
+    );
     summary.removedOldCatalog = await refreshImportedCommunityCatalog(client);
     const cleanup = await removeUnsafeCatalogItems(client, sourceCatalog);
     summary.removedUnsafe = cleanup.removed.length;
@@ -1278,6 +1289,17 @@ async function runEmojiCatalogSeed(client) {
     summary.preservedOtherAuthors = orphanedAnimatedCleanup.preservedOtherAuthors || 0;
     const vaultPool = await loadEmojiVaultPool(client);
     if (!vaultPool.length) throw new Error("No hay servidores de reserva configurados con permisos para crear emojis.");
+    for (const vault of vaultPool) {
+      const managed = getVerifiedEmojiLibraryGuildCounts(Object.values(library.items), vault.guild.id, vault.guild.emojis.cache);
+      for (const type of ["static", "animated"]) {
+        const needed = Math.max(0, EMOJI_LIBRARY_PER_GUILD_TARGET[type] - managed[type]);
+        if (vault.availability.remaining[type] < needed) {
+          throw new Error(vault.guild.name + " no tiene cupos suficientes para completar la biblioteca: faltan " +
+            needed + " espacios " + (type === "static" ? "estáticos" : "animados") +
+            " y sólo quedan " + vault.availability.remaining[type] + ". Se conservarán los emojis restantes.");
+        }
+      }
+    }
     const poolByType = { static: [], animated: [] };
     const hashes = new Set(Object.values(library.items).map(item => item.contentHash).filter(Boolean));
     const sourceIds = new Set(Object.values(library.items).map(item => String(item.sourceId || "")).filter(Boolean));
