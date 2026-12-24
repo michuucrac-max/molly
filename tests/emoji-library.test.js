@@ -9,7 +9,7 @@ import {
   isBlockedEmojiCatalogItem, filterEmojiLibraryItems,
   getEmojiLibraryGuildCounts, getEmojiLibraryEmojiCounts, getVerifiedEmojiLibraryGuildCounts,
   getEmojiLibraryDeveloperIds, isEmojiLibraryDeveloper, getEmojiLibraryResetTargets,
-  isEmojiLibraryGuildComplete, EMOJI_LIBRARY_PER_GUILD_TARGET
+  EMOJI_LIBRARY_OPERATION_PACING_MS, isEmojiLibraryGuildComplete, EMOJI_LIBRARY_PER_GUILD_TARGET
 } from "../emojiLibrary.js";
 
 function png(){const b=Buffer.alloc(24);Buffer.from([137,80,78,71,13,10,26,10]).copy(b);b.writeUInt32BE(72,16);b.writeUInt32BE(72,20);return b;}
@@ -195,4 +195,14 @@ test("emoji library management commands are available to developers and include 
  assert.doesNotMatch(source,/setDefaultMemberPermissions\(PermissionFlagsBits\.ManageGuild\)/);
  assert.match(source,/setName\("reset"\)/);
  assert.match(source,/startEmojiLibraryReset/);
+});
+
+test("emoji import uses short sequential pacing and supports a safe stop command",async()=>{
+ const fs=await import("node:fs"),source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
+ assert.equal(EMOJI_LIBRARY_OPERATION_PACING_MS,100);
+ assert.match(source,/export async function stopEmojiLibraryTask/);
+ assert.match(source,/BIXIE_EMOJI_PAUSE/);
+ assert.match(source,/setName\("stop"\)/);
+ assert.match(source,/reset-paused/);
+ assert.doesNotMatch(source,/waitForEmojiSeed\((?:250|350|850)\)/);
 });
