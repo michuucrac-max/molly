@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.44.75";
+const VERSION="0.44.76";
 function releaseKey(data){return "bixie_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.44.75","title":"Limpieza verificada de GIF y eventos oceánicos","description":"Bixie ahora comprueba los GIF antiguos sin registro por nombre y contenido antes de retirarlos, y verifica su desaparición en Discord. Las medusas realizan un ascenso corto y un descenso suave; los eventos oceánicos aleatorios vuelven a verse en una capa independiente."};
+let latestData={"version":"0.44.76","title":"Importación comprobada y limpieza de GIF por autor","description":"Bixie ya identifica los GIF huérfanos por el autor real en Discord y sólo retira los creados por el propio bot. Los GIF de otros autores se conservan. Antes de limpiar, comprueba que Emoji.gg haya entregado suficientes recursos estáticos y animados; también registra el inventario y verifica las eliminaciones."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
