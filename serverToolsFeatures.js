@@ -1346,13 +1346,16 @@ async function handleEmojiEditTemplateReply(message,key,session,content){
  return true;
 }
 
-export const MAX_CONCURRENT_EMOJI_CREATIONS = 2;
+// Discord aplica límites especiales por servidor a las rutas de creación de emojis.
+// Mantener una sola solicitud activa evita apilar varios POST mientras la ruta está limitada.
+export const MAX_CONCURRENT_EMOJI_CREATIONS = 1;
 
 export async function createEmojiTemplateBatch(guild,entries=[],inventory=null,reason="Creación mediante lote de emojis de Bixie",dependencies={}){
  if(!guild?.emojis?.create)throw new TypeError("No se puede crear emojis en este servidor.");
  const list=[...(entries||[])],created=[],results=new Array(list.length);
  const configuredConcurrency=Math.floor(Number(dependencies.concurrency)||MAX_CONCURRENT_EMOJI_CREATIONS);
  const concurrency=Math.max(1,Math.min(MAX_CONCURRENT_EMOJI_CREATIONS,configuredConcurrency));
+ const logger=dependencies.log||console;
  const createStartedAt=Date.now(),durations={normal:[],animated:[]};
  let nextIndex=0,firstError=null,active=0,peakInFlight=0;
  const reportTimings=outcome=>{
@@ -1360,7 +1363,7 @@ export async function createEmojiTemplateBatch(guild,entries=[],inventory=null,r
    const totalMs=values.reduce((sum,value)=>sum+value,0);
    return {count:values.length,totalMs,averageMs:values.length?Math.round(totalMs/values.length):0,maxMs:values.length?Math.max(...values):0};
   };
-  console.info("[BIXIE][EMOJI] Tiempos de creación en Discord:",JSON.stringify({
+  logger.info?.("[BIXIE][EMOJI] Tiempos de creación en Discord:",JSON.stringify({
    outcome,
    count:list.length,
    concurrency,
@@ -1378,6 +1381,13 @@ export async function createEmojiTemplateBatch(guild,entries=[],inventory=null,r
     const item=list[index],type=item?.animated?"animated":"normal",itemStartedAt=Date.now();
     active++;
     peakInFlight=Math.max(peakInFlight,active);
+    const context={guildId:guild.id,index:index+1,total:list.length,name:item.name,animated:Boolean(item.animated),bytes:item.bytes?.length||0};
+    logger.info?.("[BIXIE][EMOJI] Solicitud enviada a discord.js:",JSON.stringify(context));
+    const heartbeatMs=Math.max(5000,Math.floor(Number(dependencies.progressIntervalMs)||15000));
+    const heartbeat=setInterval(()=>{
+     try{logger.warn?.("[BIXIE][EMOJI] Discord todavía no confirma la creación:",JSON.stringify({...context,elapsedMs:Date.now()-itemStartedAt}));}catch{}
+    },heartbeatMs);
+    heartbeat.unref?.();
     try{
      const emoji=await guild.emojis.create({
       attachment:toDiscordEmojiImageData(item.bytes),
@@ -1386,9 +1396,12 @@ export async function createEmojiTemplateBatch(guild,entries=[],inventory=null,r
      });
      results[index]=emoji;
      inventory?.set?.(emoji.id,emoji);
+     logger.info?.("[BIXIE][EMOJI] Discord confirmó la creación:",JSON.stringify({...context,emojiId:emoji.id,elapsedMs:Date.now()-itemStartedAt}));
     }catch(error){
+     logger.error?.("[BIXIE][EMOJI] Discord no confirmó la creación:",JSON.stringify({...context,elapsedMs:Date.now()-itemStartedAt,error:formatEmojiOperationError(error),code:error?.rawError?.code??error?.code,status:error?.status??error?.httpStatus}));
      if(!firstError)firstError=error;
     }finally{
+     clearInterval(heartbeat);
      active--;
      durations[type].push(Date.now()-itemStartedAt);
     }
@@ -1419,7 +1432,6 @@ export async function createEmojiTemplateBatch(guild,entries=[],inventory=null,r
   throw error;
  }
 }
-
 async function handleEmojiTemplateReply(message,key,session,content){
  if(session.mode==="edit")return handleEmojiEditTemplateReply(message,key,session,content);
  const fail=async text=>{
