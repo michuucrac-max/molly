@@ -262,8 +262,8 @@ async function publishEmojiTemplate(guild,channel,user){
 }
 
 export function parseEmojiRemovalNames(value) {
- const unique=[...new Set(String(value||"").split(/[\\s,;|]+/).map(item=>item.trim()).filter(Boolean).map(item=>{
-  const mention=item.match(/^<a?:([a-z0-9_]{2,32}):\\d{17,20}>$/i);
+ const unique=[...new Set(String(value||"").split(/[\s,;|]+/).map(item=>item.trim()).filter(Boolean).map(item=>{
+  const mention=item.match(/^<a?:([a-z0-9_]{2,32}):\d{17,20}>$/i);
   const name=mention?.[1]||item.replace(/^:|:$/g,"");
   if(!/^[a-z0-9_]{2,32}$/i.test(name))throw new Error("Cada nombre debe tener entre 2 y 32 caracteres y usar letras, números o guion bajo.");
   return name.toLowerCase();
@@ -299,7 +299,7 @@ async function requestEmojiRemoval({guild,user,names,removeAll,reply,ephemeral=t
   if(selection.missing.length)details.push("No encontrados: "+selection.missing.join(", "));
   if(selection.managed.length)details.push("Administrados por integraciones (no eliminables): "+selection.managed.join(", "));
   if(!details.length)details.push("No hay emojis propios del servidor que Bixie pueda eliminar.");
-  const payload={content:details.join("\\n")};
+  const payload={content:details.join("\n")};
   await reply(ephemeral?{...payload,ephemeral:true}:payload);return true;
  }
  for(const [key,pending] of pendingEmojiRemovals)if(pending.expiresAt<=Date.now())pendingEmojiRemovals.delete(key);
@@ -316,8 +316,8 @@ async function requestEmojiRemoval({guild,user,names,removeAll,reply,ephemeral=t
   new ButtonBuilder().setCustomId("bixie_emoji_delete:cancel:"+token).setLabel("Cancelar").setStyle(ButtonStyle.Secondary)
  );
  const content=(removeAll?"Vas a eliminar todos los emojis eliminables de este servidor.":"Confirma la eliminación de los emojis seleccionados.")+
-  "\\nCantidad: **"+selection.targets.length+"**"+(preview?"\\n"+preview+extra:"")+
-  (notes.length?"\\n\\n"+notes.join("\\n"):"")+"\\n\\nEsta acción no se puede deshacer. La confirmación vence en 5 minutos.";
+  "\nCantidad: **"+selection.targets.length+"**"+(preview?"\n"+preview+extra:"")+
+  (notes.length?"\n\n"+notes.join("\n"):"")+"\n\nEsta acción no se puede deshacer. La confirmación vence en 5 minutos.";
  const payload={content,components:[row]};
  await reply(ephemeral?{...payload,ephemeral:true}:payload);return true;
 }
@@ -577,8 +577,8 @@ export async function handleServerToolsDashboardInteraction(i){
     catch(error){if(Number(error?.code)===10014||Number(error?.status)===404)missing++;else failed.push((emoji.name||emojiId)+": "+(error?.message||"Discord rechazó la eliminación"));}
    }
    const report=["Operación de emojis finalizada.","Eliminados: **"+removed+"**","Ya no existían: **"+missing+"**","Omitidos por integración: **"+managed+"**","Con errores: **"+failed.length+"**"];
-   if(failed.length)report.push(failed.slice(0,12).join("\\n"));
-   await i.message.edit({content:report.join("\\n"),components:[]});
+   if(failed.length)report.push(failed.slice(0,12).join("\n"));
+   await i.message.edit({content:report.join("\n"),components:[]});
   }catch(error){await i.message.edit({content:"No pude terminar la eliminación: "+(error?.message||"error al consultar Discord")+". Ejecuta el comando nuevamente para revisar el inventario.",components:[]}).catch(()=>{});}
   return true;
  }
