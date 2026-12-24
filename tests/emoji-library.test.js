@@ -188,7 +188,7 @@ test("catalogue names and source assets are deduplicated across styles",()=>{
 });
 test("emoji gallery code creates guild emojis and uses the user's saved embed-template engine",async()=>{
  const fs=await import("node:fs"),source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
- assert.match(source,/guild\.emojis\.create/);assert.match(source,/vaultGuildId:\s*guild\.id/);
+ assert.match(source,/guild\.emojis\.create/);assert.match(source,/toDiscordEmojiImageData\(asset\.bytes\)/);assert.match(source,/vaultGuildId:\s*guild\.id/);
  assert.match(source,/saveEmbedTemplate\(guild\.id,\s*templateName,\s*initialDraft\)/);
  assert.match(source,/buildEmbedFromTemplate\(draft,\s*resolveBixieEmojiText\)/);
  assert.doesNotMatch(source,/client\.application\.emojis\.create/);assert.doesNotMatch(source,/guild\.stickers\.create/);
