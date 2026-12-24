@@ -1,4 +1,8 @@
 {
+  "0.44.82": {
+    "title": "Eliminación múltiple de emojis por nombre",
+    "description": "• Se añade /emoji-delete para seleccionar varios emojis por nombre o todos los emojis eliminables del servidor.\n• La vista previa requiere confirmación antes de borrar; la solicitud caduca a los cinco minutos y solo puede confirmarla quien la inició.\n• Se omiten los emojis administrados por integraciones y se informa de nombres no encontrados y errores.\n• También está disponible con prefijo: b;emoji-delete nombre1,nombre2 o b;emoji-delete --all."
+  },
   "0.44.81": {
     "title": "Importador automático desactivado y emojis de catálogo retirados",
     "description": "• Se desactiva por completo la importación automática desde Emoji.gg y se retiran sus comandos de administración.\n• Al iniciar esta versión, Bixie elimina únicamente los emojis registrados como importados desde Emoji.gg en sus servidores de reserva; conserva los emojis creados manualmente y cualquier referencia manual compartida.\n• El creador manual /emoji y su plantilla permanecen disponibles. Los emojis preexistentes de los servidores no se borran."
