@@ -1231,5 +1231,9 @@
   "0.44.68": {
     "title": "Biblioteca de 1.000 emojis personalizados",
     "description": "• Bixie prepara una biblioteca de hasta 1.000 emojis personalizados únicos, con diseños estáticos y animados de estilos como Cute, Furry, animales, reacciones, seguridad, anime, videojuegos, memes, pixel art, aesthetic, corazones y blobs.\n• Los recursos se consultan mediante la API para desarrolladores de Emoji.gg, se filtran antes de crear y se deduplican mediante el hash del archivo. Se excluye contenido NSFW y nombres con términos no aptos.\n• Cada recurso se crea como un emoji real en uno de los servidores privados de reserva. Se conservan el origen, el ID de origen, el creador y la licencia.\n• Cada servidor usado recibe una galería paginada en un canal general o de emojis. /emojis conserva el catálogo global y los mensajes usan los IDs reales de Discord.\n• Se retiran únicamente los emojis Unicode antiguos sembrados por Bixie; no se borran otros emojis de los servidores."
+  },
+  "0.44.69": {
+    "title": "Biblioteca de emojis verificada por servidor",
+    "description": "• La importación llena los servidores de reserva uno por uno, con una meta de 50 emojis estáticos y 50 animados por servidor.\n• Bixie comprueba los IDs directamente en Discord antes de dar un servidor por completado y comenzar con el siguiente.\n• El progreso queda guardado para reanudar la importación; los registros que no existan realmente en Discord se corrigen y los emojis agregados manualmente se conservan."
   }
 }
