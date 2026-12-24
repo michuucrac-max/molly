@@ -22,6 +22,8 @@ const logic = fs.readFileSync("logic.js", "utf8");
 const multiServer = fs.readFileSync("multiServerFeatures.js", "utf8");
 const botProfile = fs.readFileSync("botProfileFeatures.js", "utf8");
 const serverTools = fs.readFileSync("serverToolsFeatures.js", "utf8");
+const emojiLibrarySource = fs.readFileSync("emojiLibrary.js", "utf8");
+const emojiImageData = fs.readFileSync("emojiImageData.js", "utf8");
 const nicknameTemplateSource = fs.readFileSync("roleNicknameTemplate.js", "utf8");
 const tts = fs.readFileSync("ttsFeatures.js", "utf8");
 const engagement = fs.readFileSync("engagementFeatures.js", "utf8");
@@ -41,6 +43,9 @@ const homePage = fs.readFileSync("web/public/index.html", "utf8");
 
 assert.ok(community.includes('import { BIXIE_IMAGE_ASSETS, resolveBixieImageAsset } from "./discordImageAssets.js";') && community.includes('resolveBixieImageAsset(message.client,"bumpThanks")') && community.includes('resolveBixieImageAsset(client,"bumpReminder")') && community.includes('resolveBixieImageAsset(guild.client,"honeypot")'), "Bump and Honeypot embeds must refresh signed Discord attachment URLs from the resource channel.");
 assert.ok(serverTools.includes("export async function createEmojiTemplateBatch") && serverTools.includes("await guild.emojis.create({") && serverTools.includes("await emoji.delete(\"Revertir lote de emojis incompleto\")") && serverTools.includes("createEmojiTemplateBatch("), "Emoji creation must use the direct Discord create path and roll back only a partially-created batch.");
+assert.ok(serverTools.includes("toDiscordEmojiImageData") && emojiLibrarySource.includes("toDiscordEmojiImageData(asset.bytes)") && emojiImageData.includes('gif: "image/gif"') && emojiImageData.includes("data:\" + mime + \";base64,\""), "Every emoji creation path must pass a data URI with the original GIF/image MIME type.");
+assert.doesNotMatch(serverTools, /attachment:\s*(?:item|file|backup|asset)\.bytes/, "Emoji creation must not pass raw Buffers to discord.js because it labels them as JPEG by default.");
+assert.doesNotMatch(emojiLibrarySource, /attachment:\s*asset\.bytes/, "Emoji library creation and migration must preserve the source MIME type.");
 assert.ok(serverTools.includes("emojiCdnDnsCache") && serverTools.includes("Tiempos de preparación") && serverTools.includes("Tiempos de creación en Discord"), "Emoji preparation must reuse the validated Discord CDN DNS lookup and report aggregate preparation and API timings by animation type.");
 assert.ok(index.includes("payload instanceof EmbedBuilder"), "Prefix wrapper must normalize EmbedBuilder replies before adding controls.");
 assert.ok(index.includes("label.startsWith(action)"), "Prefix wrapper must recognize an existing Cerrar/Salir action and avoid duplicate exit buttons.");
