@@ -39,7 +39,7 @@ const siteEffects = fs.readFileSync("web/public/site-effects.js", "utf8");
 const homePage = fs.readFileSync("web/public/index.html", "utf8");
 
 
-assert.ok(index.includes("payload instanceof EmbedBuilder"), "Prefix wrapper must normalize EmbedBuilder replies before adding controls.");
+{line}assert.ok(index.includes("payload instanceof EmbedBuilder"), "Prefix wrapper must normalize EmbedBuilder replies before adding controls.");
 assert.ok(index.includes("label.startsWith(action)"), "Prefix wrapper must recognize an existing Cerrar/Salir action and avoid duplicate exit buttons.");
 assert.ok(index.includes("split(/\\s+/).filter(Boolean)"), "TTS prefix arguments must split on actual whitespace.");
 assert.ok(!index.includes("split(/\\\\s+/)"), "TTS parser must not use a regex that matches a literal backslash-s.");
