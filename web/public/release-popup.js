@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.44.73";
+const VERSION="0.44.74";
 function releaseKey(data){return "bixie_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.44.73","title":"Renovación automática de la biblioteca de GIF","description":"En la primera puesta en marcha, Bixie retira los GIF antiguos registrados por su biblioteca y reconstruye el catálogo con las comprobaciones corregidas. Los elementos ajenos a la biblioteca se conservan. El progreso se guarda y se reanuda automáticamente después de un reinicio, sin comandos."};
+let latestData={"version":"0.44.74","title":"Detección completa de emojis animados","description":"Bixie ya no confunde los GIF con emojis estáticos por un recuento de fotogramas. También reconoce WebP animados y verifica el tipo de emoji que Discord devuelve al crearlo."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
