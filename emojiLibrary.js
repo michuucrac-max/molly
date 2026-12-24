@@ -1754,6 +1754,511 @@ async function runEmojiCatalogSeed(client) {
     throw error;
   }
 }
+
+function isLegacyEmojiCatalogueItem(item) {
+  const source = String(item?.source || "").trim().toLowerCase();
+  return source === "emoji.gg" || source === "bixie-curated";
+}
+function isUnknownEmojiDeleteError(error) {
+  return Number(error?.code) === 10014 || Number(error?.status) === 404;
+}
+async function purgeCoreEmojiInventory(client, coreGuild) {
+  const state = library.importState;
+  if (state.corePurgeCompleted === true && String(state.corePurgeGuildId) === String(coreGuild.id)) {
+    return { skipped: true, removed: Number(state.corePurgeRemoved) || 0 };
+  }
+  const bot = coreGuild.members.me || await coreGuild.members.fetchMe().catch(() => null);
+  if (!bot?.permissions?.has(PermissionFlagsBits.ManageGuildExpressions)) {
+    throw new Error("Bixie necesita el permiso Administrar expresiones en Core para retirar todos sus emojis.");
+  }
+  state.corePurgeStatus = "running";
+  state.corePurgeGuildId = coreGuild.id;
+  state.corePurgeStartedAt = state.corePurgeStartedAt || Date.now();
+  state.corePurgeLastError = null;
+  await saveLibrary();
+  let removed = Number(state.corePurgeRemoved) || 0;
+  const inventory = await coreGuild.emojis.fetch();
+  for (const emoji of inventory.values()) {
+    assertEmojiLibraryNotStopped("la limpieza total de Core");
+    try {
+      await coreGuild.emojis.delete(emoji.id, "Renovación del catálogo de emojis de Bixie en Core");
+      removed++;
+    } catch (error) {
+      if (!isUnknownEmojiDeleteError(error)) {
+        state.corePurgeRemoved = removed;
+        state.corePurgeLastError = String(error?.message || error).slice(0, 500);
+        await saveLibrary();
+        throw new Error("No se pudo borrar " + (emoji.name || emoji.id) + " de Core: " + (error?.message || error));
+      }
+    }
+    state.corePurgeRemoved = removed;
+    state.corePurgeLastEmojiId = String(emoji.id);
+    state.lastActivityAt = Date.now();
+    if (removed % 10 === 0) await saveLibrary();
+    await waitForEmojiSeed();
+  }
+  const verified = await coreGuild.emojis.fetch();
+  if (verified.size !== 0) {
+    throw new Error("Discord todavía devuelve " + verified.size + " emojis en Core. La limpieza no se marcará como terminada.");
+  }
+  for (const [name, item] of Object.entries(library.items)) {
+    if (String(item?.vaultGuildId || "") === String(coreGuild.id)) delete library.items[name];
+  }
+  for (const key of Object.keys(library.galleries || {})) {
+    if (String(key).split(":")[0] === String(coreGuild.id)) delete library.galleries[key];
+  }
+  state.corePurgeCompleted = true;
+  state.corePurgeStatus = "completed";
+  state.corePurgeCompletedAt = Date.now();
+  state.corePurgeRemoved = removed;
+  state.total = Object.keys(library.items).length;
+  await saveLibrary();
+  console.info("[BIXIE][EMOJI-LIBRARY] Limpieza total de Core verificada:", JSON.stringify({
+    guildId: coreGuild.id, removed, remaining: verified.size
+  }));
+  return { skipped: false, removed };
+}
+async function removePreviousEmojiCatalogue(client, guildPool, coreGuildId) {
+  const oldItems = Object.entries(library.items).filter(([, item]) => isLegacyEmojiCatalogueItem(item));
+  const guildById = new Map(guildPool.map(entry => [String(entry.guild.id), entry.guild]));
+  const failures = [];
+  let removed = 0;
+  for (const [name, item] of oldItems) {
+    assertEmojiLibraryNotStopped("la sustitución del catálogo anterior");
+    const guildId = String(item?.vaultGuildId || "");
+    if (guildId === String(coreGuildId)) {
+      delete library.items[name];
+      removed++;
+      continue;
+    }
+    const guild = guildById.get(guildId);
+    if (!guild || !item?.emojiId) {
+      failures.push(name + ": no pude localizar el servidor o el ID anterior.");
+      continue;
+    }
+    const emoji = guild.emojis.cache.get(String(item.emojiId));
+    if (emoji) {
+      try {
+        await guild.emojis.delete(String(item.emojiId), "Sustituir el catálogo anterior de Bixie");
+      } catch (error) {
+        if (!isUnknownEmojiDeleteError(error)) {
+          failures.push(guild.name + "/" + name + ": " + (error?.message || "no se pudo borrar"));
+          continue;
+        }
+      }
+    }
+    delete library.items[name];
+    removed++;
+    stateLastCleanupCheckpoint();
+    if (removed % 10 === 0) await saveLibrary();
+    await waitForEmojiSeed();
+  }
+  if (failures.length) {
+    library.importState.catalogReplacementFailures = failures.slice(0, 30);
+    await saveLibrary();
+    throw new Error("No se pudieron retirar todos los emojis del catálogo anterior: " + failures.slice(0, 5).join(" · "));
+  }
+  library.importState.catalogReplacementFailures = [];
+  library.importState.catalogReplacementRemoved = removed;
+  await saveLibrary();
+  return removed;
+}
+function stateLastCleanupCheckpoint() {
+  library.importState.catalogReplacementLastActivityAt = Date.now();
+  library.importState.total = Object.keys(library.items).length;
+}
+async function awaitEmojiCreationWithoutBlockingOtherGuilds(promise, guild, name) {
+  let timer = null;
+  const settled = promise.then(
+    value => ({ kind: "settled", value }),
+    error => ({ kind: "settled", error })
+  );
+  const slow = new Promise(resolve => {
+    timer = setTimeout(() => resolve({ kind: "slow" }), EMOJI_LIBRARY_SLOW_REQUEST_THRESHOLD_MS);
+  });
+  const first = await Promise.race([settled, slow]);
+  if (timer) clearTimeout(timer);
+  if (first.kind === "slow") {
+    const state = library.importState;
+    state.slowRequests = Array.isArray(state.slowRequests) ? state.slowRequests : [];
+    state.slowRequests.push({
+      guildId: guild.id, guildName: guild.name, emojiName: name,
+      thresholdMs: EMOJI_LIBRARY_SLOW_REQUEST_THRESHOLD_MS, detectedAt: Date.now(),
+      status: "still-pending"
+    });
+    state.slowRequests = state.slowRequests.slice(-50);
+    state.lastActivityAt = Date.now();
+    await saveLibrary();
+    console.warn("[BIXIE][EMOJI-LIBRARY][SLOW] Discord tarda en confirmar el emoji; esta cola espera sin repetir el POST y las otras nueve colas siguen trabajando.", JSON.stringify({
+      guildId: guild.id, guildName: guild.name, name,
+      thresholdMs: EMOJI_LIBRARY_SLOW_REQUEST_THRESHOLD_MS
+    }));
+    // Never abandon or retry an unresolved create request: discord.js may still
+    // have it queued behind a guild-specific rate limit. Other guild workers run
+    // independently while this worker awaits the original promise.
+    const value = await promise;
+    const entry = state.slowRequests[state.slowRequests.length - 1];
+    if (entry && entry.guildId === guild.id && entry.emojiName === name) {
+      entry.status = "confirmed";
+      entry.completedAt = Date.now();
+      await saveLibrary();
+    }
+    return value;
+  }
+  if (first.error) throw first.error;
+  return first.value;
+}
+async function runManualEmojiCatalogDistribution(client) {
+  const state = library.importState;
+  const summary = {
+    target: EMOJI_LIBRARY_TARGET_ITEMS, targetPerGuild: { ...EMOJI_LIBRARY_PER_GUILD_TARGET },
+    created: 0, static: 0, animated: 0, removedOld: 0, removedCore: 0,
+    candidates: 0, categories: {}, failed: [], guilds: [], slowRequests: []
+  };
+  state.status = "running";
+  state.completed = false;
+  state.lastRunAt = Date.now();
+  state.lastError = null;
+  state.target = EMOJI_LIBRARY_TARGET_ITEMS;
+  state.lastActivityAt = Date.now();
+  await saveLibrary();
+
+  try {
+    assertEmojiLibraryNotStopped("la preparación del catálogo");
+    const [sourceCatalog, characterAsset] = await Promise.all([
+      fetchEmojiCommunityCatalog(),
+      fetchEmojiSource(EMOJI_LIBRARY_CHARACTER_SOURCE)
+    ]);
+    const catalog = buildEmojiCatalogQueue(sourceCatalog);
+    const characterCandidate = {
+      id: "1585361690264998018",
+      sourceId: "character-1585361690264998018",
+      title: "Bixie Character",
+      image: EMOJI_LIBRARY_CHARACTER_SOURCE,
+      category: "character",
+      animated: Boolean(characterAsset.animated),
+      asset: characterAsset,
+      curated: true
+    };
+    catalog.push(characterCandidate);
+    const catalogByType = splitEmojiCatalogByAnimation(catalog);
+    const categoryCounts = Object.fromEntries(EMOJI_LIBRARY_CATEGORIES.map(category => [category.value, 0]));
+    for (const item of catalog) if (categoryCounts[item.category] !== undefined) categoryCounts[item.category]++;
+    summary.categories = categoryCounts;
+    summary.candidates = catalog.length;
+    state.catalogReceived = sourceCatalog.length;
+    state.catalogAccepted = catalog.length;
+    state.catalogStatic = catalogByType.static.length;
+    state.catalogAnimated = catalogByType.animated.length;
+    state.catalogCheckedAt = Date.now();
+    state.catalogCategories = categoryCounts;
+    await saveLibrary();
+
+    if (library.vaultGuildIds.length !== EMOJI_LIBRARY_TARGET_VAULTS) {
+      throw new Error("La distribución necesita exactamente diez servidores configurados.");
+    }
+    const vaultPool = await loadEmojiVaultPool(client);
+    if (vaultPool.length !== EMOJI_LIBRARY_TARGET_VAULTS) {
+      throw new Error("Bixie no pudo verificar los diez servidores. No se borró ningún emoji.");
+    }
+    const coreMatches = vaultPool.filter(entry => String(entry.guild.name || "").trim().toLowerCase() === "core");
+    if (coreMatches.length !== 1) {
+      throw new Error("Debe existir exactamente un servidor llamado Core entre los diez servidores configurados. Se detuvo la operación sin borrar emojis.");
+    }
+    const coreGuild = coreMatches[0].guild;
+    const corePurgeAlreadyDone = state.corePurgeCompleted === true &&
+      String(state.corePurgeGuildId || "") === String(coreGuild.id);
+    if (!corePurgeAlreadyDone) {
+      const coreBot = coreGuild.members.me || await coreGuild.members.fetchMe().catch(() => null);
+      if (!coreBot?.permissions?.has(PermissionFlagsBits.ManageGuildExpressions)) {
+        throw new Error("Bixie necesita Administrar expresiones en Core para borrar todo su inventario. No se ha borrado nada.");
+      }
+    }
+
+    const oldByGuild = new Map();
+    for (const item of Object.values(library.items)) {
+      if (!isLegacyEmojiCatalogueItem(item) || !item?.emojiId || !item?.vaultGuildId) continue;
+      const guildId = String(item.vaultGuildId);
+      if (!oldByGuild.has(guildId)) oldByGuild.set(guildId, new Set());
+      oldByGuild.get(guildId).add(String(item.emojiId));
+    }
+    let requiredStatic = 0, requiredAnimated = 0;
+    for (const entry of vaultPool) {
+      const guild = entry.guild;
+      const inventory = guild.emojis.cache;
+      const counts = getEmojiLibraryEmojiCounts(guild, inventory);
+      const isCore = guild.id === coreGuild.id;
+      const afterStatic = isCore && !corePurgeAlreadyDone ? 0 :
+        Math.max(0, counts.static - [...(oldByGuild.get(guild.id) || [])].filter(id => !inventory.get(id)?.animated).length);
+      const afterAnimated = isCore && !corePurgeAlreadyDone ? 0 :
+        Math.max(0, counts.animated - [...(oldByGuild.get(guild.id) || [])].filter(id => inventory.get(id)?.animated).length);
+      const needStatic = Math.max(0, EMOJI_LIBRARY_PER_GUILD_TARGET.static - afterStatic);
+      const needAnimated = Math.max(0, EMOJI_LIBRARY_PER_GUILD_TARGET.animated - afterAnimated);
+      const limits = getEmojiLibraryEmojiLimits(guild);
+      if (needStatic > Math.max(0, limits.static - afterStatic) ||
+          needAnimated > Math.max(0, limits.animated - afterAnimated)) {
+        throw new Error(guild.name + " no tiene cupos suficientes para llegar a 50 emojis normales y 50 animados. No se borró ningún emoji.");
+      }
+      entry.distributionPlan = {
+        before: counts, afterCleanup: { static: afterStatic, animated: afterAnimated },
+        create: { static: needStatic, animated: needAnimated }
+      };
+      requiredStatic += needStatic;
+      requiredAnimated += needAnimated;
+    }
+    const missingCategories = Object.keys(categoryCounts).filter(category => categoryCounts[category] < 1);
+    if (missingCategories.length) {
+      throw new Error("El catálogo no contiene al menos un recurso seguro para estas categorías: " + missingCategories.join(", ") + ". No se borró ningún emoji.");
+    }
+    if (catalogByType.static.length < requiredStatic || catalogByType.animated.length < requiredAnimated) {
+      throw new Error("No hay suficientes imágenes válidas para completar los cupos sin riesgo: hacen falta " +
+        requiredStatic + " normales y " + requiredAnimated + " animadas; hay " +
+        catalogByType.static.length + " y " + catalogByType.animated.length + ". No se borró ningún emoji.");
+    }
+
+    console.info("[BIXIE][EMOJI-LIBRARY] Prevalidación de la distribución terminada:", JSON.stringify({
+      core: { name: coreGuild.name, id: coreGuild.id, purgeAlreadyDone: corePurgeAlreadyDone },
+      requiredStatic, requiredAnimated,
+      servers: vaultPool.map(entry => ({ name: entry.guild.name, ...entry.distributionPlan }))
+    }));
+
+    assertEmojiLibraryNotStopped("la limpieza de Core");
+    const corePurge = await purgeCoreEmojiInventory(client, coreGuild);
+    summary.removedCore = corePurge.removed;
+    await publishGuildGallery(coreGuild).catch(error => {
+      console.warn("[BIXIE][EMOJI-LIBRARY] No se pudo limpiar la galería anterior de Core:", error?.message || error);
+    });
+    summary.removedOld = await removePreviousEmojiCatalogue(client, vaultPool, coreGuild.id);
+
+    const poolByType = {
+      static: [...catalogByType.static],
+      animated: [...catalogByType.animated]
+    };
+    const sourceIds = new Set(Object.values(library.items).map(item => String(item.sourceId || "")).filter(Boolean));
+    const hashes = new Set(Object.values(library.items).map(item => String(item.contentHash || "")).filter(Boolean));
+    const usedNames = new Set(Object.keys(library.items));
+    let globalCreated = 0;
+    const nextAsset = async type => {
+      const queue = poolByType[type];
+      while (queue.length) {
+        assertEmojiLibraryNotStopped("la preparación de un emoji");
+        const candidate = queue.shift();
+        const sourceId = String(candidate.sourceId || candidate.id || "");
+        if (sourceIds.has(sourceId)) continue;
+        sourceIds.add(sourceId);
+        let asset;
+        try {
+          asset = candidate.asset || await fetchEmojiSource(candidate.image, {
+            onStage: stage => {
+              state.catalogScanProgress = {
+                type, candidate: String(candidate.title || candidate.slug || sourceId).slice(0, 100),
+                stage, updatedAt: Date.now()
+              };
+              state.lastActivityAt = Date.now();
+            }
+          });
+        } catch (error) {
+          summary.failed.push(String(candidate.title || sourceId) + ": " + (error?.message || "imagen no válida"));
+          continue;
+        }
+        const actualType = asset.animated ? "animated" : "static";
+        if (actualType !== type) {
+          poolByType[actualType].push({ ...candidate, asset, animated: asset.animated });
+          continue;
+        }
+        const contentHash = createHash("sha256").update(asset.bytes).digest("hex");
+        if (hashes.has(contentHash)) continue;
+        hashes.add(contentHash);
+        let name;
+        try {
+          name = normalizeEmojiCatalogName(candidate.title, sourceId, usedNames);
+        } catch {
+          name = normalizeEmojiCatalogName("bixie_" + sourceId.replace(/[^a-z0-9]/gi, "").slice(-12), sourceId, usedNames);
+        }
+        return { candidate, asset, contentHash, name };
+      }
+      return null;
+    };
+
+    const processVault = async (entry, index) => {
+      const guild = entry.guild;
+      const serverSummary = {
+        index: index + 1, guildId: guild.id, guildName: guild.name,
+        before: entry.distributionPlan.before,
+        created: { static: 0, animated: 0 },
+        verified: { ...entry.distributionPlan.afterCleanup },
+        status: "running"
+      };
+      state.vaultProgress = state.vaultProgress && typeof state.vaultProgress === "object" ? state.vaultProgress : {};
+      state.vaultProgress[guild.id] = { ...serverSummary, updatedAt: Date.now() };
+      await saveLibrary();
+      try {
+        for (const type of ["static", "animated"]) {
+          const target = EMOJI_LIBRARY_PER_GUILD_TARGET[type];
+          let inventory = await guild.emojis.fetch();
+          let counts = getEmojiLibraryEmojiCounts(guild, inventory);
+          while (counts[type] < target) {
+            assertEmojiLibraryNotStopped("la distribución de emojis");
+            const next = await nextAsset(type);
+            if (!next) throw new Error("Se agotaron los recursos " + (type === "static" ? "normales" : "animados") +
+              " antes de llenar " + guild.name + ". Se conservará el progreso y se podrá reanudar con b;emoji start.");
+            let name = next.name;
+            if (guild.emojis.cache.some(emoji => String(emoji.name).toLowerCase() === name.toLowerCase())) {
+              usedNames.delete(name);
+              name = normalizeEmojiCatalogName(next.candidate.title + "_" + String(next.candidate.sourceId).slice(-6), next.candidate.sourceId, usedNames);
+            }
+            const sourceMeta = {
+              source: "bixie-emoji-v2",
+              sourceId: String(next.candidate.sourceId || next.candidate.id),
+              creator: next.candidate.submitted_by || (next.candidate.curated ? "Bixie reference asset" : null),
+              title: next.candidate.title,
+              description: next.candidate.description || null,
+              page: next.candidate.curated ? "https://discord.com" : "https://emoji.gg",
+              license: next.candidate.license ?? null,
+              imageUrl: next.candidate.image
+            };
+            const creation = createLibraryResource(client, {
+              name,
+              category: next.candidate.category,
+              imageUrl: next.candidate.image,
+              asset: next.asset,
+              contentHash: next.contentHash,
+              guild,
+              skipFetch: true,
+              skipSave: true,
+              skipGallery: true,
+              sourceMeta
+            });
+            try {
+              const result = await awaitEmojiCreationWithoutBlockingOtherGuilds(creation, guild, name);
+              if (!result.item?.emojiId || String(result.item.vaultGuildId) !== String(guild.id)) {
+                throw new Error("Discord no confirmó el ID del emoji nuevo.");
+              }
+              serverSummary.created[type]++;
+              summary.created++;
+              summary[type]++;
+              globalCreated++;
+              inventory = guild.emojis.cache;
+              counts = getEmojiLibraryEmojiCounts(guild, inventory);
+              serverSummary.verified = { static: counts.static, animated: counts.animated };
+              state.total = Object.keys(library.items).length;
+              state.lastSourceId = sourceMeta.sourceId;
+              state.lastSourceTitle = sourceMeta.title;
+              state.lastActivityAt = Date.now();
+              state.vaultProgress[guild.id] = { ...serverSummary, updatedAt: Date.now() };
+              if (globalCreated % 5 === 0) await saveLibrary();
+              await waitForEmojiSeed();
+            } catch (error) {
+              summary.failed.push(guild.name + "/" + name + ": " + (error?.message || "falló la creación"));
+              console.warn("[BIXIE][EMOJI-LIBRARY] Se omitió un recurso sin repetir la solicitud de creación:", guild.name, name, error?.message || error);
+              if (Number(error?.code) === 50013 || Number(error?.status) === 403) {
+                throw new Error("Faltan permisos para continuar en " + guild.name + ": " + (error?.message || error));
+              }
+            }
+          }
+        }
+        const verifiedInventory = await guild.emojis.fetch();
+        const verifiedCounts = getEmojiLibraryEmojiCounts(guild, verifiedInventory);
+        serverSummary.verified = { static: verifiedCounts.static, animated: verifiedCounts.animated };
+        if (verifiedCounts.static < EMOJI_LIBRARY_PER_GUILD_TARGET.static ||
+            verifiedCounts.animated < EMOJI_LIBRARY_PER_GUILD_TARGET.animated) {
+          throw new Error("La verificación final no alcanzó 50 normales y 50 animados en " + guild.name + ".");
+        }
+        serverSummary.status = "completed";
+        state.vaultProgress[guild.id] = { ...serverSummary, verifiedAt: Date.now(), updatedAt: Date.now() };
+        await saveLibrary();
+        try {
+          const gallery = await publishGuildGallery(guild);
+          if (!gallery.channel && Object.values(library.items).some(item => item.vaultGuildId === guild.id)) {
+            throw new Error("No se pudo publicar la galería.");
+          }
+        } catch (error) {
+          summary.failed.push("Galería " + guild.name + ": " + (error?.message || error));
+          console.warn("[BIXIE][EMOJI-LIBRARY] La distribución se completó, pero falló la galería:", guild.name, error?.message || error);
+        }
+        summary.guilds.push({
+          guildId: guild.id, guildName: guild.name,
+          static: verifiedCounts.static, animated: verifiedCounts.animated
+        });
+        console.info("[BIXIE][EMOJI-LIBRARY] Servidor completado:", JSON.stringify({
+          name: guild.name, static: verifiedCounts.static, animated: verifiedCounts.animated
+        }));
+      } catch (error) {
+        serverSummary.status = "paused";
+        serverSummary.error = String(error?.message || error).slice(0, 500);
+        state.vaultProgress[guild.id] = { ...serverSummary, updatedAt: Date.now() };
+        summary.failed.push(guild.name + ": " + (error?.message || error));
+        state.lastActivityAt = Date.now();
+        await saveLibrary();
+        console.error("[BIXIE][EMOJI-LIBRARY] Una cola de servidor quedó pausada; las demás continúan:", guild.name, error?.stack || error);
+      }
+    };
+
+    const settled = await Promise.allSettled(vaultPool.map((entry, index) => processVault(entry, index)));
+    summary.serverWorkers = settled.map((result, index) => ({
+      guildId: vaultPool[index].guild.id,
+      status: result.status,
+      reason: result.status === "rejected" ? String(result.reason?.message || result.reason) : null
+    }));
+    summary.totalLibraryItems = Object.keys(library.items).length;
+    summary.verifiedTotal = summary.guilds.reduce((total, item) => total + item.static + item.animated, 0);
+    summary.slowRequests = (state.slowRequests || []).filter(item => item.detectedAt >= state.lastRunAt);
+    const completedGuilds = summary.guilds.length === EMOJI_LIBRARY_TARGET_VAULTS;
+    state.total = Object.keys(library.items).length;
+    state.verifiedTotal = summary.verifiedTotal;
+    state.status = completedGuilds ? "completed" : "paused";
+    state.completed = completedGuilds;
+    state.currentVaultId = null;
+    state.currentVaultStatus = completedGuilds ? "completed" : "paused";
+    state.finishedAt = Date.now();
+    state.lastError = completedGuilds ? null :
+      "Se completaron " + summary.guilds.length + "/" + EMOJI_LIBRARY_TARGET_VAULTS + " servidores. Ejecuta b;emoji start para continuar.";
+    if (summary.failed.length && !completedGuilds) state.lastError = summary.failed.slice(0, 6).join(" · ").slice(0, 1000);
+    await saveLibrary();
+    console.info("[BIXIE][EMOJI-LIBRARY] Distribución manual finalizada:", JSON.stringify(summary));
+    return summary;
+  } catch (error) {
+    state.status = "paused";
+    state.completed = false;
+    state.lastFailedAt = Date.now();
+    state.lastError = String(error?.message || error).slice(0, 1000);
+    state.lastActivityAt = Date.now();
+    await saveLibrary().catch(() => {});
+    console.error("[BIXIE][EMOJI-LIBRARY] La distribución manual se pausó:", error?.stack || error);
+    throw error;
+  }
+}
+export function startEmojiCatalogDistribution(client) {
+  if (emojiLibraryResetRunning || emojiCatalogSeedRunning) return { started: false, reason: "already-running" };
+  emojiLibraryStopRequested = false;
+  emojiCatalogSeedRunning = true;
+  setImmediate(() => {
+    runManualEmojiCatalogDistribution(client)
+      .catch(error => console.error("[BIXIE][EMOJI-LIBRARY] Distribución pendiente de reanudación:", error?.message || error))
+      .finally(() => { emojiCatalogSeedRunning = false; emojiLibraryStopRequested = false; });
+  });
+  console.info("[BIXIE][EMOJI-LIBRARY] Distribución manual iniciada por un programador.", JSON.stringify({
+    target: EMOJI_LIBRARY_TARGET_ITEMS, vaults: library.vaultGuildIds.length
+  }));
+  return { started: true, target: EMOJI_LIBRARY_TARGET_ITEMS, vaults: library.vaultGuildIds.length };
+}
+export async function handleEmojiLibraryPrefix(client, message, commandName, args = []) {
+  if (String(commandName || "").toLowerCase() !== "emoji") return false;
+  const words = Array.isArray(args) ? args : String(args || "").trim().split(/\s+/);
+  if (String(words[0] || "").toLowerCase() !== "start") return false;
+  if (!isEmojiLibraryDeveloper(message?.author?.id)) {
+    await message.reply("Este comando está reservado a los programadores verificados de Bixie.").catch(() => {});
+    return true;
+  }
+  const result = startEmojiCatalogDistribution(client);
+  if (!result.started) {
+    await message.reply("La distribución de emojis ya está en ejecución.").catch(() => {});
+    return true;
+  }
+  await message.reply("Distribución iniciada: Bixie revisará los diez servidores, limpiará Core y comenzará a llenar los cupos normales y animados. Las solicitudes lentas quedarán pendientes sin duplicarse mientras avanzan las otras colas.").catch(() => {});
+  return true;
+}
+
 export async function seedDefaultEmojiLibrary(client, { force = false } = {}) {
   if (!EMOJI_CATALOG_AUTOMATION_ENABLED) return { started: false, reason: "disabled" };
   if (emojiLibraryResetRunning || ["resetting", "reset-paused"].includes(library.importState.status)) {
