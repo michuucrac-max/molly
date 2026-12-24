@@ -1444,8 +1444,9 @@ async function handleEmojiTemplateReply(message,key,session,content){
   await fail("Estos nombres ya existen en el servidor: "+collisions.map(name=>"`"+name+"`").join(", ")+". Cambia los nombres y vuelve a enviar la plantilla.");return true;
  }
  const preparation=await prepareEmojiCreateEntries(entries,attachments,{concurrency:8});
- console.info("[BIXIE][EMOJI] Tiempos de preparación:",JSON.stringify({elapsedMs:preparation.elapsedMs,normal:preparation.timings.normal,animated:preparation.timings.animated}));
+ console.info("[BIXIE][EMOJI] Tiempos de preparación:",JSON.stringify({elapsedMs:preparation.elapsedMs,entries:entries.length,prepared:preparation.prepared.length,failed:preparation.failed.length,normal:preparation.timings.normal,animated:preparation.timings.animated}));
  if(preparation.failed.length){
+  console.warn("[BIXIE][EMOJI] Lote detenido durante la preparación:",JSON.stringify({failed:preparation.failed}));
   const details=preparation.failed.map(item=>"• "+item.name+": "+item.error).join("\n");
   await fail("No se creó ningún emoji porque uno o varios archivos no pudieron validarse.\n"+details);return true;
  }
@@ -1453,10 +1454,22 @@ async function handleEmojiTemplateReply(message,key,session,content){
  const availability=getEmojiSlotAvailability(message.guild,existing);
  const requiredStatic=prepared.filter(item=>!item.animated).length;
  const requiredAnimated=prepared.filter(item=>item.animated).length;
+ const capacityCheck={
+  guildId:message.guild.id,
+  guildName:message.guild.name,
+  premiumTier:Number(message.guild.premiumTier)||0,
+  required:{static:requiredStatic,animated:requiredAnimated,total:prepared.length},
+  used:availability.counts,
+  limits:availability.limits,
+  remaining:availability.remaining
+ };
+ console.info("[BIXIE][EMOJI] Prevalidación de cupos:",JSON.stringify(capacityCheck));
  if(requiredStatic>availability.remaining.static||requiredAnimated>availability.remaining.animated){
+  console.warn("[BIXIE][EMOJI] Lote detenido antes de crear: cupos insuficientes.",JSON.stringify(capacityCheck));
   await fail("No hay cupos suficientes para todo el lote. Quedan "+availability.remaining.static+" estáticos y "+availability.remaining.animated+" animados; se necesitan "+requiredStatic+" estáticos y "+requiredAnimated+" animados. No se creó ninguno.");return true;
  }
  let created;
+ console.info("[BIXIE][EMOJI] Inicio de creación en Discord:",JSON.stringify({guildId:message.guild.id,count:prepared.length,normal:requiredStatic,animated:requiredAnimated,concurrency:MAX_CONCURRENT_EMOJI_CREATIONS}));
  try{
   created=await createEmojiTemplateBatch(
    message.guild,
@@ -1465,6 +1478,7 @@ async function handleEmojiTemplateReply(message,key,session,content){
    "Creación mediante lote de emojis de Bixie · "+message.author.username
   );
  }catch(error){
+  console.error("[BIXIE][EMOJI] Falló la creación del lote en Discord:",JSON.stringify({guildId:message.guild.id,error:formatEmojiOperationError(error),createdBeforeFailure:error.createdBeforeFailure,rollbackFailures:error.rollbackFailures}));
   const rollback=error.rollbackFailures?.length
    ?"\nNo se pudieron revertir estos emojis ya creados: "+error.rollbackFailures.map(item=>item.name+" ("+item.id+")").join(", ")+"."
    :"\nLos emojis creados durante este intento fueron revertidos.";
