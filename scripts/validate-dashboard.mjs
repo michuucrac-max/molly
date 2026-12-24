@@ -85,6 +85,11 @@ assert.ok(help.includes('href="/dashboard"'), "La documentación debe enlazar a 
 assert.ok(!help.includes('href="/panel"'), "La documentación no debe usar la antigua ruta /panel.");
 assert.ok(seasonalCss.includes("--molly-season-image"), "Debe existir la imagen de fondo estacional.");
 assert.ok(seasonalCss.includes("#molly-season-particles"), "Debe existir el contenedor de partículas estacionales.");
+assert.ok(seasonalJs.includes('item.style.left = random(5, 95) + "%";') && seasonalJs.includes('--jelly-rise'), "Las medusas deben permanecer en una columna fija y moverse verticalmente en un ciclo corto.");
+assert.ok(seasonalCss.includes(".molly-underwater-jellyfish") && seasonalCss.includes("@keyframes molly-jellyfish-float"), "Las medusas deben tener una animación de ascenso y descenso independiente.");
+assert.ok(seasonalJs.includes('const kinds = ["whale", "school", "deep-ray", "dolphins", "turtle"]') && seasonalJs.includes("scheduleOceanEvent"), "Los eventos aleatorios del océano deben estar programados.");
+assert.ok(seasonalCss.includes(".molly-ocean-event") && seasonalCss.includes("@keyframes molly-ocean-event-cross"), "Los eventos oceánicos deben contar con estilos y una animación visible.");
+
 for (const season of ["winter","spring","summer","autumn"]) assert.ok(seasonalJs.includes(season), "Falta la estación "+season+".");
 assert.ok(home.includes('rel="stylesheet" href="/seasonal.css'), "La portada debe conservar el fondo estacional.");
 assert.ok(home.includes('src="/seasonal.js'), "La portada debe conservar las partículas.");
