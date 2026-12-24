@@ -998,13 +998,17 @@ body>header,body>main,body>footer,main,.wrap,.site-shell{
 
 /* Los eventos se dibujan en una capa propia del viewport para que no queden ocultos tras el contenido. */
 #molly-ocean-events{
-  position:fixed!important;
-  inset:0!important;
-  z-index:3!important;
-  overflow:hidden!important;
+  position:absolute!important;
+  top:0!important;
+  right:0!important;
+  bottom:0!important;
+  left:0!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:100vh!important;
+  z-index:2!important;
+  overflow:visible!important;
   pointer-events:none!important;
-  contain:strict;
-  isolation:isolate;
 }
 
 @media(prefers-reduced-motion:reduce){
