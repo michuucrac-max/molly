@@ -129,7 +129,7 @@ test("Babyfur includes verified safe baby-animal sources in both image types",()
  assert.equal(statics.length,5);
  assert.equal(animated.length,2);
  for(const item of EMOJI_LIBRARY_BABYFUR_CURATED_SOURCES){
-  assert.equal(item.category,undefined);
+  assert.equal(item.category,"babyfur");
   assert.ok(item.image.startsWith("https://cdn3.emoji.gg/emojis/"));
   assert.equal(item.license,"Basic License");
   assert.ok(item.page.startsWith("https://emoji.gg/emoji/"));
