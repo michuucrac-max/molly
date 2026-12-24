@@ -56,6 +56,7 @@ function cfg(id){data.guilds||={};data.guilds[id]||={automod:{enabled:false,spam
 const admin=m=>Boolean(m?.permissions?.has?.(PermissionFlagsBits.Administrator)||m?.permissions?.has?.(PermissionFlagsBits.ManageGuild)||m?.permissions?.has?.(PermissionFlagsBits.ManageMessages)||m?.permissions?.has?.(PermissionFlagsBits.ModerateMembers));
 const em=(t,d)=>new EmbedBuilder().setColor(0xE8A8D8).setTitle(t).setDescription(d).setFooter({text:"Bixie • Herramientas"});
 export const MAX_EMOJI_TEMPLATE_ITEMS = 250;
+export const MAX_EMOJI_TEMPLATE_MESSAGE_LENGTH = 2000;
 const pendingChannelTemplates = new Map();
 function channelTemplateKey(guildId, channelId, userId){return guildId+":"+channelId+":"+userId;}
 export async function deleteEmojiTemplateMessages(messages=[]){
@@ -289,8 +290,8 @@ async function publishEmojiTemplate(guild,channel,user){
  const template=await channel.send(
   "**Bixie · Creador de emojis**\n"+
   "Inventario de Discord: "+formatEmojiSlotAvailability(availability)+". Los cupos de normales y animados son independientes.\n"+
-  "Puedes crear varios emojis en un mismo lote, con enlaces CDN o adjuntando varias imágenes. Para cada archivo adjunto escribe una línea **EMOJI|nombre** y adjunta los archivos en el mismo orden. Para enlaces usa **EMOJI|URL_CDN|nombre**.\n"+
-  "Envía los datos en uno o varios mensajes normales, sin responder a esta publicación. Para procesar el lote escribe **finalizar**, **terminar**, **listo** o **enviar**. Para salir puedes escribir **cancelar**. Máximo "+MAX_EMOJI_TEMPLATE_ITEMS+" emojis por lote; nombres de 2 a 32 caracteres y archivos de menos de 256 KB.\n"+
+  "Puedes crear varios emojis en una sola solicitud, con enlaces CDN o adjuntando imágenes. Para cada archivo adjunto escribe una línea **EMOJI|nombre** y adjunta los archivos en ese mismo mensaje y en el mismo orden. Para enlaces usa **EMOJI|URL_CDN|nombre**.\n"+
+  "Envía todas las líneas en un único mensaje normal, sin responder a esta publicación. Bixie lo procesará automáticamente al recibirlo; no envíes varios mensajes ni escribas finalizar. Discord permite hasta 2000 caracteres por mensaje (normalmente caben unos 20-21 enlaces, según su longitud). Para cancelar, escribe **cancelar**. Cada emoji debe tener un nombre de 2 a 32 caracteres y pesar menos de 256 KB.\n"+
   "```text\n"+body+"\n```"
  );
  const session={guildId:guild.id,channelId:channel.id,userId:user.id,messages:[template],mode:"add",inputMessages:[],inputChunks:[]};
@@ -425,7 +426,9 @@ export function parseEmojiEditTemplate(content){
 }
 
 export function parseEmojiCreateTemplate(content, attachmentCount=0) {
- const lines=String(content||"").split(/\r?\n/).map(line=>line.trim()).filter(line=>line&&!line.startsWith("#")&&!/^\x60{3}/.test(line));
+ const source=String(content||"");
+ if(Array.from(source).length>MAX_EMOJI_TEMPLATE_MESSAGE_LENGTH)throw new Error("La plantilla debe caber en un único mensaje de Discord (máximo 2000 caracteres). Reduce la cantidad de emojis y vuelve a enviarla.");
+ const lines=source.split(/\r?\n/).map(line=>line.trim()).filter(line=>line&&!line.startsWith("#")&&!/^\x60{3}/.test(line));
  const entries=[];let attachmentIndex=0;
  for(const line of lines){
   const parts=line.split("|").map(part=>part.trim());
@@ -1457,6 +1460,14 @@ export function isEmojiTemplateCancelCommand(value){
 export function shouldCaptureServerToolsTemplateSession(session){
  return Boolean(session&&!session.processing);
 }
+export function isEmojiTemplateMessageWithinLimit(message){
+ return Array.from(String(message?.content||"")).length<=MAX_EMOJI_TEMPLATE_MESSAGE_LENGTH;
+}
+export function shouldAutoProcessEmojiTemplateMessage(session,message){
+ return Boolean(session?.mode==="add"&&!session.processing&&(
+  String(message?.content||"").trim()||Number(message?.attachments?.size||0)>0
+ ));
+}
 export function hasActiveServerToolsTemplateSession(message){
  if(!message?.guild||message.author?.bot||!message.channelId||!message.author?.id)return false;
  const key=channelTemplateKey(message.guild.id,message.channelId,message.author.id);
@@ -1488,46 +1499,79 @@ export async function handleServerToolsMessage(message, skipTemplateCapture=fals
      return true;
     }
     if(isEmojiTemplateFinalizeCommand(command)){
-     if(!(session.inputMessages||[]).length){
-      await message.delete().catch(()=>{});
-      await message.channel.send("Todavía no recibí datos. Envía uno o varios bloques y después escribe **finalizar**, **terminar**, **listo** o **enviar**.").catch(()=>{});
-      return true;
+      if(!(session.inputMessages||[]).length){
+       await message.delete().catch(()=>{});
+       const prompt=emojiSession&&session.mode==="add"
+        ?"No hace falta escribir finalizar. Envía todos los emojis en un único mensaje y Bixie lo procesará automáticamente al recibirlo. Escribe **cancelar** para salir."
+        :"Todavía no recibí datos. Envía uno o varios bloques y después escribe **finalizar**, **terminar**, **listo** o **enviar**.";
+       await message.channel.send(prompt).catch(()=>{});
+       return true;
+      }
+      let submittedContent=(session.inputChunks||[]).join("\n");
+      if(emojiSession&&session.mode==="add"&&!submittedContent.trim()){
+       const attachments=(session.inputMessages||[]).flatMap(item=>[...(item.attachments?.values?.()||[])]);
+       const usedNames=new Set();
+       submittedContent=attachments.map((file,index)=>{
+        const stem=path.parse(String(file.name||("emoji_"+(index+1)))).name;
+        const base=cleanEmojiName(stem,"emoji_"+(index+1));
+        let name=base,suffix=2;
+        while(usedNames.has(name.toLowerCase()))name=cleanEmojiName(base+"_"+suffix++,"emoji_"+(index+1));
+        usedNames.add(name.toLowerCase());
+        return "EMOJI|"+name;
+       }).join("\n");
+      }
+      if(emojiSession){
+       session.processing=true;
+       try{return await handleEmojiTemplateReply(message,key,session,submittedContent);}
+       finally{
+        if(pendingEmojiTemplates.get(key)===session)session.processing=false;
+       }
+      }
+      const replay=Object.create(message);
+      Object.defineProperty(replay,"content",{value:submittedContent});
+      Object.defineProperty(replay,"reference",{value:{messageId:session.messages?.[0]?.id}});
+      return handleServerToolsMessage(replay,true);
      }
-     let submittedContent=(session.inputChunks||[]).join("\n");
-     if(emojiSession&&session.mode==="add"&&!submittedContent.trim()){
-      const attachments=(session.inputMessages||[]).flatMap(item=>[...(item.attachments?.values?.()||[])]);
-      const usedNames=new Set();
-      submittedContent=attachments.map((file,index)=>{
-       const stem=path.parse(String(file.name||("emoji_"+(index+1)))).name;
-       const base=cleanEmojiName(stem,"emoji_"+(index+1));
-       let name=base,suffix=2;
-       while(usedNames.has(name.toLowerCase()))name=cleanEmojiName(base+"_"+suffix++,"emoji_"+(index+1));
-       usedNames.add(name.toLowerCase());
-       return "EMOJI|"+name;
-      }).join("\n");
-     }
-     if(emojiSession){
+     if(emojiSession&&shouldAutoProcessEmojiTemplateMessage(session,message)){
+      if(!isEmojiTemplateMessageWithinLimit(message)){
+       await message.channel.send("La plantilla debe caber en un único mensaje de Discord (máximo 2000 caracteres). Reduce la cantidad de emojis y vuelve a enviarla.").catch(()=>{});
+       return true;
+      }
+      const content=String(message.content||"");
+      const attachments=[...(message.attachments?.values?.()||[])];
+      session.inputMessages=[message];
+      session.inputChunks=content.trim()?[content]:[];
+      let submittedContent=content;
+      if(!submittedContent.trim()&&attachments.length){
+       const usedNames=new Set();
+       submittedContent=attachments.map((file,index)=>{
+        const stem=path.parse(String(file.name||("emoji_"+(index+1)))).name;
+        const base=cleanEmojiName(stem,"emoji_"+(index+1));
+        let name=base,suffix=2;
+        while(usedNames.has(name.toLowerCase()))name=cleanEmojiName(base+"_"+suffix++,"emoji_"+(index+1));
+        usedNames.add(name.toLowerCase());
+        return "EMOJI|"+name;
+       }).join("\n");
+      }
       session.processing=true;
       try{return await handleEmojiTemplateReply(message,key,session,submittedContent);}
       finally{
        if(pendingEmojiTemplates.get(key)===session)session.processing=false;
       }
      }
-     const replay=Object.create(message);
-     Object.defineProperty(replay,"content",{value:submittedContent});
-     Object.defineProperty(replay,"reference",{value:{messageId:session.messages?.[0]?.id}});
-     return handleServerToolsMessage(replay,true);
-    }
-    if(!String(message.content||"").trim()&&!(message.attachments?.size)){
-     await message.channel.send("Envía el contenido de la plantilla o adjunta las imágenes. Escribe **finalizar** al terminar y **cancelar** para salir.").catch(()=>{});
+     if(!String(message.content||"").trim()&&!(message.attachments?.size)){
+      const prompt=emojiSession&&session.mode==="add"
+       ?"Envía todas las líneas en un único mensaje normal. Bixie lo procesará automáticamente al recibirlo. Escribe **cancelar** para salir."
+       :"Envía el contenido de la plantilla o adjunta las imágenes. Escribe **finalizar** al terminar y **cancelar** para salir.";
+      await message.channel.send(prompt).catch(()=>{});
+      return true;
+     }
+     session.inputMessages||=[];
+     session.inputChunks||=[];
+     session.inputMessages.push(message);
+     if(String(message.content||"").trim())session.inputChunks.push(String(message.content));
+     await message.react("📥").catch(()=>{});
      return true;
-    }
-    session.inputMessages||=[];
-    session.inputChunks||=[];
-    session.inputMessages.push(message);
-    if(String(message.content||"").trim())session.inputChunks.push(String(message.content));
-    await message.react("📥").catch(()=>{});
-    return true;
    }
   }
   if (message.reference?.messageId) {
