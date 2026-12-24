@@ -1295,5 +1295,9 @@
   "0.44.84": {
     "title": "Inventario de emojis y recuperación de lotes",
     "description": "Bixie registra IDs y huellas de los emojis creados, verifica el inventario al iniciar y permite continuar lotes sin duplicar elementos. El límite de cada servidor se calcula como una capacidad compartida entre emojis estáticos y animados."
+  },
+  "0.44.85": {
+    "title": "Reanudación automática de lotes de emojis",
+    "description": "Antes de crear, Bixie guarda la huella, el nombre y el origen de cada elemento pendiente. Al iniciar verifica los IDs existentes, recupera operaciones interrumpidas y reanuda recursos pendientes cuando hay cupo, sin duplicar emojis."
   }
 }

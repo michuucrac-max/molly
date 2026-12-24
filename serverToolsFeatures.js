@@ -501,6 +501,7 @@ function saveEmojiInventoryRecord(guildId,item,emoji){
  state.records[hash]={
   contentHash:hash,emojiId:String(emoji.id),name:String(emoji.name),
   animated:Boolean(emoji.animated),emojiTag:emojiInventoryTag(emoji),
+  imageUrl:item.url||state.records[hash]?.imageUrl||null,
   source:"bixie-emoji-manager",status:"active",
   createdAt:Number(state.records[hash]?.createdAt)||Date.now(),
   verifiedAt:Date.now()
@@ -631,6 +632,34 @@ export async function reconcileServerEmojiInventory(client){
     result.recovered++;changed=true;
    }catch(error){
     pending.lastVerificationError=String(error?.message||error).slice(0,300);changed=true;
+   }
+  }
+  // Reanudar automáticamente los recursos que quedaron en cola. El ID o la
+  // huella se comprueban antes de crear, así un reinicio no duplica el emoji.
+  for(const [hash,pending] of Object.entries({...state.pending})){
+   if(!state.pending[hash]||pending?.status==="conflict"||!pending?.imageUrl)continue;
+   if(getEmojiSlotAvailability(guild).remaining.total<=0)break;
+   try{
+    const sourceUrl=new URL(String(pending.imageUrl));
+    const asset=sourceUrl.pathname.startsWith("/attachments/")
+     ?await fetchUploadedEmojiFile({url:sourceUrl.href,size:0})
+     :await fetchEmojiFile(sourceUrl.href);
+    if(emojiContentHash(asset.bytes)!==String(pending.contentHash||hash)){
+     pending.status="conflict";
+     pending.lastVerificationError="El archivo de origen ya no coincide con la huella guardada.";
+     changed=true;continue;
+    }
+    const resumed=await createEmojiWithInventory(guild,{
+     ...asset,name:String(pending.name),contentHash:String(pending.contentHash||hash)
+    },"Reanudar lote pendiente de Bixie",inventory);
+    if(resumed.created)result.resumed=(result.resumed||0)+1;
+    else result.recovered++;
+    changed=true;
+   }catch(error){
+    if(error?.code==="BIXIE_EMOJI_CAPACITY")break;
+    pending.status="queued";
+    pending.lastError=String(error?.message||error).slice(0,300);
+    changed=true;
    }
   }
   if(changed)await save();
@@ -1151,6 +1180,15 @@ async function handleEmojiTemplateReply(message,key,session,content){
  const inventoryState=emojiInventoryForGuild(message.guild.id);
  const batchId=randomBytes(8).toString("hex");
  const created=[],reused=[],failed=[],waiting=[];
+ for(const item of prepared){
+  const hash=item.contentHash;
+  inventoryState.pending[hash]={
+   contentHash:hash,name:item.name,animated:Boolean(item.animated),
+   imageUrl:item.url||null,status:"queued",batchId,
+   requestedAt:inventoryState.pending[hash]?.requestedAt||Date.now()
+  };
+ }
+ await save();
  for(let index=0;index<prepared.length;index++){
   const item=prepared[index];
   try{

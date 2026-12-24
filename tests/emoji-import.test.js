@@ -166,7 +166,7 @@ test("emoji replacement frees a full slot before creating a same-type replacemen
   const plan = planEmojiReplacementOrder([{ emoji: oldEmoji, file: newFile }], { static: 0, animated: 0 });
   assert.ok(plan);
   assert.equal(plan.ordered[0].deleteFirst, true);
-  assert.deepEqual(plan.remaining, { static: 0, animated: 0 });
+  assert.deepEqual(plan.remaining, { static: 0, animated: 0, total: 0 });
 });
 
 test("emoji replacement can free a shared slot when switching animation type", () => {
@@ -178,15 +178,16 @@ test("emoji replacement can free a shared slot when switching animation type", (
   assert.deepEqual(plan.remaining, { static: 0, animated: 0, total: 0 });
 });
 
-test("emoji replacement planner orders swaps so the first operation frees the next destination pool", () => {
+test("emoji replacement planner consumes the shared pool in template order", () => {
   const items = [
     { id: "static-to-animated", emoji: { animated: false }, file: { animated: true } },
     { id: "animated-to-static", emoji: { animated: true }, file: { animated: false } }
   ];
-  const plan = planEmojiReplacementOrder(items, { static: 1, animated: 0 });
+  const plan = planEmojiReplacementOrder(items, { static: 1, animated: 0, total: 1 });
   assert.ok(plan);
-  assert.deepEqual(plan.ordered.map(item => item.id), ["animated-to-static", "static-to-animated"]);
-  assert.deepEqual(plan.remaining, { static: 1, animated: 0 });
+  assert.deepEqual(plan.ordered.map(item => item.id), ["static-to-animated", "animated-to-static"]);
+  assert.deepEqual(plan.ordered.map(item => item.deleteFirst), [false, true]);
+  assert.deepEqual(plan.remaining, { static: 0, animated: 0, total: 0 });
 });
 
 
