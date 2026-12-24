@@ -299,6 +299,36 @@ test("emoji batch mode can defer inventory writes until its grouped checkpoint",
   assert.equal(inventory.has(createdEmoji.id), true);
 });
 
+test("a full static emoji pool does not block animated entries in the same batch", async () => {
+  const inventory = new Map();
+  const blockedTypes = new Set(["static"]);
+  let createCalls = 0;
+  const guild = {
+    id: "1499063655558287050",
+    premiumTier: 0,
+    emojis: {
+      cache: inventory,
+      create: async ({ name }) => {
+        createCalls++;
+        const emoji = { id: "1499063655558287051", name, animated: true, url: "https://cdn.discordapp.com/emojis/1499063655558287051.gif", toString: () => "<a:" + name + ":1499063655558287051>" };
+        inventory.set(emoji.id, emoji);
+        return emoji;
+      }
+    }
+  };
+  const staticItem = { name: "blocked_static", url: "https://cdn.discordapp.com/emojis/1499063655558287052.png", bytes: Buffer.from("blocked-static"), animated: false };
+  await assert.rejects(
+    createEmojiWithInventory(guild, staticItem, "test", inventory, { persist: false, capacityBlockedTypes: blockedTypes }),
+    error => error.code === "BIXIE_EMOJI_CAPACITY"
+  );
+  assert.equal(createCalls, 0, "the blocked type must not send another creation request");
+  const animatedItem = { name: "still_animated", url: "https://cdn.discordapp.com/emojis/1499063655558287053.gif", bytes: Buffer.from("animated-image"), animated: true };
+  const result = await createEmojiWithInventory(guild, animatedItem, "test", inventory, { persist: false, capacityBlockedTypes: blockedTypes, log: { info() {}, error() {} } });
+  assert.equal(result.created, true);
+  assert.equal(result.emoji.animated, true);
+  assert.equal(createCalls, 1, "the unblocked animation type must continue creating emojis");
+});
+
 test("a timed-out Discord emoji creation is reconciled against the refreshed inventory", async () => {
   const inventory = new Map();
   const bytes = Buffer.from("emoji-created-before-discord-response");
