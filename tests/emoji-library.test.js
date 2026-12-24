@@ -47,7 +47,7 @@ test("the ten-server vault list includes Core5, deduplicates IDs and never excee
  assert.ok(EMOJI_LIBRARY_DEFAULT_VAULT_IDS.includes("1585378518903034068"));
  const ids=normalizeEmojiLibraryVaultIds([extra,extra,"invalid","123",...EMOJI_LIBRARY_DEFAULT_VAULT_IDS]);
  assert.equal(ids.length,EMOJI_LIBRARY_TARGET_VAULTS);assert.equal(new Set(ids).size,ids.length);
- assert.ok(EMOJI_LIBRARY_DEFAULT_VAULT_IDS.every(id=>ids.includes(id)));assert.ok(ids.includes(extra));
+ assert.ok(EMOJI_LIBRARY_DEFAULT_VAULT_IDS.every(id=>ids.includes(id)));assert.ok(!ids.includes(extra));
 });
 test("source URLs must be HTTPS and are used only to create private server emojis",()=>{
  assert.equal(normalizeEmojiSourceUrl("https://cdn.example.com/smile.png").href,"https://cdn.example.com/smile.png");
