@@ -375,16 +375,38 @@ test("emoji direct creation reports aggregate timing metrics separately for norm
   assert.equal(metrics.animated.count,2);
 });
 
-test("emoji direct batch creation rolls back already-created emojis if Discord rejects a later item", async () => {
-  const calls=[],deleted=[],inventory=new Map();
-  let count=0;
+test("emoji direct creation uses bounded parallel requests and preserves input order", async () => {
+  const inventory=new Map();
+  let active=0,peak=0;
   const guild={
     emojis:{
       async create(options){
-        count++;
+        active++;
+        peak=Math.max(peak,active);
+        try{
+          await new Promise(resolve=>setTimeout(resolve,4));
+          const emoji={id:"parallel-"+options.name,name:options.name,animated:true,async delete(){}};
+          return emoji;
+        }finally{active--;}
+      }
+    }
+  };
+  const entries=Array.from({length:6},(_,index)=>({name:"animated_"+index,bytes:GIF_BYTES,animated:true}));
+  const created=await createEmojiTemplateBatch(guild,entries,inventory,"parallel test");
+  assert.equal(peak,2,"emoji creation concurrency must stay bounded to two requests");
+  assert.deepEqual(created.map(item=>item.name),entries.map(item=>item.name));
+  assert.equal(inventory.size,entries.length);
+});
+
+test("emoji direct batch creation rolls back already-created emojis if Discord rejects a later item", async () => {
+  const calls=[],deleted=[],inventory=new Map();
+  const guild={
+    emojis:{
+      async create(options){
         calls.push(options.name);
-        if(count===3)throw Object.assign(new Error("Discord rejected third emoji"),{status:400,code:50035});
-        const emoji={id:"rollback-"+count,name:options.name,async delete(){deleted.push(this.name);}};
+        if(options.name==="second_emoji")await new Promise(resolve=>setTimeout(resolve,5));
+        if(options.name==="third_emoji")throw Object.assign(new Error("Discord rejected third emoji"),{status:400,code:50035});
+        const emoji={id:"rollback-"+options.name,name:options.name,async delete(){deleted.push(this.name);}};
         return emoji;
       }
     }
