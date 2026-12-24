@@ -108,7 +108,7 @@ import { configureDiscordJsonStorage, getDiscordJsonStorageStatus, readDiscordSt
 const TOKEN = process.env.TOKEN;
 const PORT = Number(process.env.PORT || process.env.SERVER_PORT) || 25263;
 const OWNER_ID = process.env.OWNER_ID;
-const BUILD_MARKER = "bixie-emoji-batch-write-throttle-and-refresh-discord-image-assets-0.44.90-2026-12-24";
+const BUILD_MARKER = "bixie-sequential-emoji-vaults-0.44.90-emoji-batch-write-throttle-and-refresh-discord-image-assets-2026-12-24";
 const GLOBAL_INTERACTION_COMMAND_NAMES = new Set([...interactionSlashCommands, ...ttsSlashCommands].map(command => String(command.name).toLowerCase()).concat("afk-embed"));
 const GIF_TOKEN = process.env.GIF_TOKEN;
 const BIXIE_IMAGE_CHANNEL_ID = String(process.env.BIXIE_IMAGE_CHANNEL_ID || "1579210470450143403").trim();
