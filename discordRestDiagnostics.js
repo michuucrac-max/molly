@@ -1,7 +1,11 @@
 const EMOJI_ROUTE_PATTERN = /\/guilds\/[^/]+\/emojis(?:\/|$)/i;
 
 function getRoute(request = {}) {
-  return String(request.route || request.fullRoute || request.path || request.url || "");
+  const route = request.route;
+  const routeValue = typeof route === "string"
+    ? route
+    : route?.fullRoute || route?.bucketRoute || route?.path || route?.route || "";
+  return String(request.fullRoute || routeValue || request.path || request.url || "");
 }
 
 function getRetryAfter(response = {}) {
