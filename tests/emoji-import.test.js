@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { toDiscordEmojiImageData } from "../emojiImageData.js";
 import {
   normalizeDiscordEmojiUrl,
   detectEmojiFormat,
@@ -34,7 +35,17 @@ import {
 
 const DIRECT = "https://cdn.discordapp.com/emojis/1499063655558287540.webp?size=60&animated=true";
 const PROXY = "https://images-ext-1.discordapp.net/external/4FWFQutYRn6n-0eV26Dl71JpaHRjncguCCyRZz7Xnko/%3Fsize%3D60%26animated%3Dtrue/https/cdn.discordapp.com/emojis/1499063655558287540.webp?animated=true";
+const PNG_BYTES = Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,0x00]);
+const GIF_BYTES = Buffer.from("GIF89a\x01\x00\x01\x00");
 
+
+test("emoji upload data URIs preserve the real image MIME type instead of discord.js defaulting Buffers to JPEG", () => {
+  assert.ok(toDiscordEmojiImageData(GIF_BYTES).startsWith("data:image/gif;base64,"));
+  assert.ok(toDiscordEmojiImageData(PNG_BYTES).startsWith("data:image/png;base64,"));
+  assert.ok(toDiscordEmojiImageData({bytes:Buffer.from([0xff,0xd8,0xff,0x00]),format:"jpg"}).startsWith("data:image/jpeg;base64,"));
+  assert.throws(() => toDiscordEmojiImageData(Buffer.from("not an image")), /formato real/i);
+  assert.throws(() => toDiscordEmojiImageData({bytes:GIF_BYTES,format:"png"}), /no coincide/i);
+});
 
 test("emoji deletion parses multiple names and Discord emoji mentions safely", () => {
   assert.deepEqual(parseEmojiRemovalNames("wave, fox paw <a:dance:1499063655558287540>"), ["wave","fox","paw","dance"]);
@@ -231,7 +242,7 @@ test("emoji creation continues when inventory persistence fails before and after
       create: async options => {
         createCalls++;
         assert.equal(options.name, "persist_test");
-        assert.ok(Buffer.isBuffer(options.attachment));
+        assert.equal(options.attachment,toDiscordEmojiImageData(PNG_BYTES));
         inventory.set(createdEmoji.id, createdEmoji);
         return createdEmoji;
       }
@@ -242,7 +253,7 @@ test("emoji creation continues when inventory persistence fails before and after
     {
       name: "persist_test",
       url: "https://cdn.discordapp.com/emojis/1499063655558287003.png",
-      bytes: Buffer.from("unique-persistence-regression-image"),
+      bytes: PNG_BYTES,
       animated: false
     },
     "test",
@@ -291,7 +302,7 @@ test("emoji batch mode can defer inventory writes until its grouped checkpoint",
     {
       name: "batch_fast",
       url: "https://cdn.discordapp.com/emojis/1499063655558287013.png",
-      bytes: Buffer.from("unique-batch-fast-image"),
+      bytes: PNG_BYTES,
       animated: false
     },
     "test",
@@ -310,22 +321,27 @@ test("emoji batch creation uses only direct Discord create requests and one in-m
   const guild={
     emojis:{
       async create(options){
-        calls.push({name:options.name,reason:options.reason});
+        calls.push({name:options.name,reason:options.reason,attachment:options.attachment});
         const emoji={id:"direct-"+calls.length,name:options.name,animated:false,toString:()=>"<:"+options.name+":direct-"+calls.length+">",async delete(){throw new Error("No rollback expected");}};
         return emoji;
       }
     }
   };
   const created=await createEmojiTemplateBatch(guild,[
-    {name:"normal_one",bytes:Buffer.from("one")},
-    {name:"normal_two",bytes:Buffer.from("two")}
+    {name:"normal_one",bytes:PNG_BYTES},
+    {name:"normal_two",bytes:PNG_BYTES},
+    {name:"animated_one",bytes:GIF_BYTES,animated:true}
   ],inventory,"test direct path");
-  assert.deepEqual(calls.map(item=>item.name),["normal_one","normal_two"]);
+  assert.deepEqual(calls.map(item=>item.name),["normal_one","normal_two","animated_one"]);
+  assert.ok(calls[0].attachment.startsWith("data:image/png;base64,"));
+  assert.ok(calls[1].attachment.startsWith("data:image/png;base64,"));
+  assert.ok(calls[2].attachment.startsWith("data:image/gif;base64,"));
   assert.ok(calls.every(item=>item.reason==="test direct path"));
-  assert.equal(created.length,2);
-  assert.equal(inventory.size,2);
+  assert.equal(created.length,3);
+  assert.equal(inventory.size,3);
   assert.equal(inventory.has("direct-1"),true);
   assert.equal(inventory.has("direct-2"),true);
+  assert.equal(inventory.has("direct-3"),true);
 });
 
 test("emoji direct creation reports aggregate timing metrics separately for normal and animated files", async () => {
@@ -342,9 +358,9 @@ test("emoji direct creation reports aggregate timing metrics separately for norm
         }
       }
     },[
-      {name:"normal_one",bytes:Buffer.from("normal"),animated:false},
-      {name:"animated_one",bytes:Buffer.from("animated-one"),animated:true},
-      {name:"animated_two",bytes:Buffer.from("animated-two"),animated:true}
+      {name:"normal_one",bytes:PNG_BYTES,animated:false},
+      {name:"animated_one",bytes:GIF_BYTES,animated:true},
+      {name:"animated_two",bytes:GIF_BYTES,animated:true}
     ],inventory,"timing test");
     assert.equal(created.length,3);
   }finally{
@@ -375,9 +391,9 @@ test("emoji direct batch creation rolls back already-created emojis if Discord r
   };
   await assert.rejects(
     createEmojiTemplateBatch(guild,[
-      {name:"first_emoji",bytes:Buffer.from("1")},
-      {name:"second_emoji",bytes:Buffer.from("2")},
-      {name:"third_emoji",bytes:Buffer.from("3")}
+      {name:"first_emoji",bytes:PNG_BYTES},
+      {name:"second_emoji",bytes:PNG_BYTES},
+      {name:"third_emoji",bytes:PNG_BYTES}
     ],inventory,"rollback test"),
     error=>{
       assert.equal(error.createdBeforeFailure,2);
@@ -420,13 +436,13 @@ test("a full static emoji pool does not block animated entries in the same batch
       }
     }
   };
-  const staticItem = { name: "blocked_static", url: "https://cdn.discordapp.com/emojis/1499063655558287052.png", bytes: Buffer.from("blocked-static"), animated: false };
+  const staticItem = { name: "blocked_static", url: "https://cdn.discordapp.com/emojis/1499063655558287052.png", bytes: PNG_BYTES, animated: false };
   await assert.rejects(
     createEmojiWithInventory(guild, staticItem, "test", inventory, { persist: false, capacityBlockedTypes: blockedTypes }),
     error => error.code === "BIXIE_EMOJI_CAPACITY"
   );
   assert.equal(createCalls, 0, "the blocked type must not send another creation request");
-  const animatedItem = { name: "still_animated", url: "https://cdn.discordapp.com/emojis/1499063655558287053.gif", bytes: Buffer.from("animated-image"), animated: true };
+  const animatedItem = { name: "still_animated", url: "https://cdn.discordapp.com/emojis/1499063655558287053.gif", bytes: GIF_BYTES, animated: true };
   const result = await createEmojiWithInventory(guild, animatedItem, "test", inventory, { persist: false, capacityBlockedTypes: blockedTypes, log: { info() {}, error() {} } });
   assert.equal(result.created, true);
   assert.equal(result.emoji.animated, true);
@@ -435,7 +451,7 @@ test("a full static emoji pool does not block animated entries in the same batch
 
 test("a timed-out Discord emoji creation is reconciled against the refreshed inventory", async () => {
   const inventory = new Map();
-  const bytes = Buffer.from("emoji-created-before-discord-response");
+  const bytes = PNG_BYTES;
   const createdEmoji = {
     id: "1499063655558287021",
     name: "late_recovered",
@@ -489,7 +505,7 @@ test("a timed-out Discord emoji creation is reconciled against the refreshed inv
 
 test("an emoji create conflict reuses the matching emoji found in Discord", async () => {
   const inventory = new Map();
-  const bytes = Buffer.from("emoji-already-created-before-retry");
+  const bytes = PNG_BYTES;
   const existingEmoji = {
     id: "1499063655558287031",
     name: "already_there",
