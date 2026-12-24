@@ -899,6 +899,7 @@ async function fetchEmojiCommunityCatalog() {
 async function loadEmojiVaultPool(client) {
   const pool = [];
   for (const guildId of library.vaultGuildIds) {
+    assertEmojiLibraryNotStopped("la comprobación de servidores");
     const guild = client.guilds.cache.get(guildId) || await client.guilds.fetch(guildId).catch(() => null);
     if (!guild) throw new Error("No puedo acceder al servidor de reserva " + guildId + ". La importación se detuvo para no saltar el orden.");
     const bot = guild.members.me || await guild.members.fetchMe().catch(() => null);
@@ -921,6 +922,7 @@ async function removeLegacyUnicodeEmojiSeed(client) {
   if (library.importState.legacyCleanupCompleted) return 0;
   let removed = 0;
   for (const name of LEGACY_UNICODE_EMOJI_NAMES) {
+    assertEmojiLibraryNotStopped("la limpieza de emojis antiguos");
     const item = library.items[name];
     if (!item || item.storageType !== "guild" || !item.emojiId || !item.vaultGuildId) {
       delete library.items[name];
@@ -934,6 +936,7 @@ async function removeLegacyUnicodeEmojiSeed(client) {
     delete library.items[name];
   }
   for (const [key, gallery] of Object.entries(library.galleries || {})) {
+    assertEmojiLibraryNotStopped("la limpieza de galerías antiguas");
     const guildId = String(key).split(":")[0];
     const guild = client.guilds.cache.get(guildId) || await client.guilds.fetch(guildId).catch(() => null);
     if (guild && gallery?.channelId) {
@@ -955,6 +958,7 @@ async function refreshImportedCommunityCatalog(client) {
   let removed = 0;
   const failed = [];
   for (const item of previousItems) {
+    assertEmojiLibraryNotStopped("la renovación del catálogo anterior");
     const guild = item.vaultGuildId
       ? (client.guilds.cache.get(item.vaultGuildId) || await client.guilds.fetch(item.vaultGuildId).catch(() => null))
       : null;
@@ -992,6 +996,7 @@ async function removeUnsafeCatalogItems(client, sourceCatalog = []) {
   const sourceById = new Map((sourceCatalog || []).map(item => [String(item?.id || ""), item]));
   const removed = [], failed = [];
   for (const [name, stored] of Object.entries(library.items)) {
+    assertEmojiLibraryNotStopped("la revisión de contenido");
     const source = sourceById.get(String(stored.sourceId || ""));
     const probe = {
       ...stored,
@@ -1063,6 +1068,7 @@ async function runEmojiCatalogSeed(client) {
   state.currentVaultId = null;
   await saveLibrary();
   try {
+    assertEmojiLibraryNotStopped("el inicio de la importación");
     summary.removedLegacy = await removeLegacyUnicodeEmojiSeed(client);
     const sourceCatalog = await fetchEmojiCommunityCatalog();
     summary.removedOldCatalog = await refreshImportedCommunityCatalog(client);
@@ -1092,6 +1098,7 @@ async function runEmojiCatalogSeed(client) {
           assertEmojiLibraryNotStopped("la descarga del catálogo");
         }
         catch (error) {
+          if (error?.code === "BIXIE_EMOJI_PAUSE") throw error;
           summary.failed.push(candidate.title + ": " + (error?.message || "imagen no válida"));
           continue;
         }
