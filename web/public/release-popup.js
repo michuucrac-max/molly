@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.44.77";
+const VERSION="0.44.78";
 function releaseKey(data){return "bixie_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.44.77","title":"Décima reserva de emojis completada","description":"Se incorpora core5 a las diez reservas de la biblioteca, completando el objetivo de 1.000 emojis: 50 estáticos y 50 animados por servidor. Antes de limpiar o importar, Bixie comprueba que las diez reservas estén accesibles y tengan permisos y cupos suficientes. Si alguna validación falla, conserva los emojis actuales y pausa la importación."};
+let latestData={"version":"0.44.78","title":"Importación independiente de estáticos y animados","description":"Bixie ahora separa las descargas estáticas y animadas. Al completar los cupos de GIF, busca directamente recursos animados, informa el progreso y conserva los emojis ya verificados."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
