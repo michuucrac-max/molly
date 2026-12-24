@@ -15,6 +15,7 @@ import {
 
 function png(){const b=Buffer.alloc(24);Buffer.from([137,80,78,71,13,10,26,10]).copy(b);b.writeUInt32BE(72,16);b.writeUInt32BE(72,20);return b;}
 function gif(n=1){const parts=[Buffer.from("GIF89a"),Buffer.from([72,0,72,0,0,0,0])];for(let i=0;i<n;i++)parts.push(Buffer.from([0x2c,0,0,0,0,1,0,1,0,0,0x02,0x01,0,0]));parts.push(Buffer.from([0x3b]));return Buffer.concat(parts);}
+function animatedWebp(){return Buffer.concat([Buffer.from("RIFF"),Buffer.from([22,0,0,0]),Buffer.from("WEBPVP8X"),Buffer.from([10,0,0,0,2,0,0,0,0,0,0,0,0,0])]);}
 
 test("emoji names normalize to Discord's 2–32 character name format",()=>{
  assert.equal(normalizeEmojiLibraryName(" Café Dance! "),"cafe_dance");
@@ -39,9 +40,12 @@ test("image format detection accepts PNG, JPEG, GIF and WebP signatures",()=>{
  assert.equal(detectEmojiFormat(Buffer.from([0,0,0,12,0x66,0x74,0x79,0x70,0x61,0x76,0x69,0x66])),null);
  assert.equal(detectEmojiFormat(Buffer.from("not-image")),null);
 });
-test("only multi-frame GIF files create animated emojis",()=>{
- assert.equal(isAnimatedEmojiFile("gif",gif(1)),false);assert.equal(isAnimatedEmojiFile("gif",gif(2)),true);
- assert.equal(isAnimatedEmojiFile("png",png()),false);assert.equal(isAnimatedEmojiFile("webp",Buffer.from("RIFF0000WEBPVP8 ")),false);
+test("GIF files are never downgraded to static and animated WebP is detected from its feature flag",()=>{
+ assert.equal(isAnimatedEmojiFile("gif",gif(1)),true);
+ assert.equal(isAnimatedEmojiFile("gif",gif(2)),true);
+ assert.equal(isAnimatedEmojiFile("png",png()),false);
+ assert.equal(isAnimatedEmojiFile("webp",Buffer.from("RIFF0000WEBPVP8 ")),false);
+ assert.equal(isAnimatedEmojiFile("webp",animatedWebp()),true);
 });
 test("guild emoji mentions use the stored guild emoji ID",()=>{
  const id="1590000000000000001";
