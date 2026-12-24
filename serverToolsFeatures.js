@@ -288,7 +288,7 @@ async function publishEmojiTemplate(guild,channel,user){
  await clearOtherTemplateSessions(key,pendingEmojiTemplates);
  const template=await channel.send(
   "**Bixie · Creador de emojis**\n"+
-  "Cupos libres: **"+availability.remaining.static+"** normales y **"+availability.remaining.animated+"** animados. Los dos tipos tienen límites independientes.\n"+
+  "Inventario de Discord: "+formatEmojiSlotAvailability(availability)+". Los cupos de normales y animados son independientes.\n"+
   "Puedes crear varios emojis en un mismo lote, con enlaces CDN o adjuntando varias imágenes. Para cada archivo adjunto escribe una línea **EMOJI|nombre** y adjunta los archivos en el mismo orden. Para enlaces usa **EMOJI|URL_CDN|nombre**.\n"+
   "Envía los datos en uno o varios mensajes normales, sin responder a esta publicación. Para procesar el lote escribe **finalizar**, **terminar**, **listo** o **enviar**. Para salir puedes escribir **cancelar**. Máximo "+MAX_EMOJI_TEMPLATE_ITEMS+" emojis por lote; nombres de 2 a 32 caracteres y archivos de menos de 256 KB.\n"+
   "```text\n"+body+"\n```"
