@@ -163,7 +163,7 @@
       event.dataset.depth = kind === "school" ? "upper-water"
         : kind === "dolphins" ? "midwater"
         : kind === "whale" || kind === "turtle" ? "deepwater" : "abyss";
-      event.style.setProperty("--event-y", eventDepth + "%");
+      event.style.setProperty("--event-y", (window.scrollY + window.innerHeight * eventDepth / 100) + "px");
       event.style.setProperty("--event-travel", leftToRight ? "155vw" : "-155vw");
       event.style.setProperty("--event-mid", leftToRight ? "50vw" : "-50vw");
       event.style.setProperty("--event-mid-2", leftToRight ? "105vw" : "-105vw");
