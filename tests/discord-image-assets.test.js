@@ -1,6 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createDiscordAttachmentAssetResolver } from "../discordImageAssets.js";
+import { createDiscordAttachmentAssetResolver, BIXIE_IMAGE_ASSETS, BIXIE_IMAGE_CHANNEL_ID } from "../discordImageAssets.js";
+
+test("Bixie bump and honeypot image assets use the newly supplied attachments", () => {
+  assert.equal(BIXIE_IMAGE_CHANNEL_ID, "1578097808995782769");
+  assert.equal(BIXIE_IMAGE_ASSETS.bumpReminder.attachmentId, "1585747731933307062");
+  assert.equal(BIXIE_IMAGE_ASSETS.bumpThanks.attachmentId, "1585747732310659153");
+  assert.equal(BIXIE_IMAGE_ASSETS.honeypot.attachmentId, "1585747732692467753");
+  assert.ok(BIXIE_IMAGE_ASSETS.bumpReminder.fallbackUrl.includes("/1578097808995782769/1585747731933307062/"));
+  assert.ok(BIXIE_IMAGE_ASSETS.bumpThanks.fallbackUrl.includes("/1578097808995782769/1585747732310659153/"));
+  assert.ok(BIXIE_IMAGE_ASSETS.honeypot.fallbackUrl.includes("/1578097808995782769/1585747732692467753/"));
+  assert.deepEqual(BIXIE_IMAGE_ASSETS.honeypot.legacyAttachmentIds, ["1585645749721505974", "1585057676994412644"]);
+});
 
 test("Discord image asset resolver refreshes signed links from the source channel", async () => {
   const channelId = "1567006532531658794";
