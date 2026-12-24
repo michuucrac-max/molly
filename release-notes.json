@@ -1,4 +1,8 @@
 {
+  "0.44.78": {
+    "title": "Importación independiente de estáticos y animados",
+    "description": "• La biblioteca separa los candidatos estáticos y los GIF animados en colas independientes. Al llenar los cupos animados, Bixie ya no descarga imágenes estáticas antes de encontrar un GIF.\n• El estado muestra el servidor actual y el avance de exploración de recursos; la consola registra el progreso de descarga y los candidatos inspeccionados.\n• Se conserva el progreso previo y los 50 emojis estáticos existentes: la importación completa las plazas que faltan sin reiniciar la colección."
+  },
   "0.44.77": {
     "title": "Décima reserva de emojis completada",
     "description": "• Se incorpora core5 a las diez reservas de la biblioteca, completando la configuración prevista de 1.000 emojis: 50 estáticos y 50 animados por servidor.\n• La lista predeterminada se combina con los servidores ya guardados sin duplicarlos.\n• Antes de limpiar o importar, Bixie vuelve a comprobar que las diez reservas estén accesibles y tengan permisos y cupos suficientes. Si alguna validación falla, la importación permanece pausada y conserva los emojis actuales."
