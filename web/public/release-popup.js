@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.44.81";
+const VERSION="0.44.82";
 function releaseKey(data){return "bixie_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.44.81","title":"Importador automático desactivado y emojis de catálogo retirados","description":"Bixie deja de importar automáticamente desde Emoji.gg y retira sus emojis registrados de catálogo al iniciar esta versión. El creador manual /emoji y sus plantillas se mantienen; los emojis creados manualmente se conservan."};
+let latestData={"version":"0.44.82","title":"Eliminación múltiple de emojis por nombre","description":"Ahora puedes eliminar emojis de un servidor por nombre o seleccionar todos con /emoji-delete. Bixie muestra una vista previa y exige confirmación antes de borrar; los emojis administrados por integraciones se omiten."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
