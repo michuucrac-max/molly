@@ -11,7 +11,7 @@ import {
   getEmojiLibraryDeveloperIds, isEmojiLibraryDeveloper, getEmojiLibraryResetTargets,
   EMOJI_LIBRARY_OPERATION_PACING_MS, isEmojiLibraryGuildComplete, EMOJI_LIBRARY_PER_GUILD_TARGET,
   EMOJI_LIBRARY_AUTO_REFRESH_VERSION, EMOJI_LIBRARY_ORPHAN_CLEANUP_VERSION,
-  getEmojiLibraryAutoRefreshAction, isEmojiCatalogNameMatch,
+  EMOJI_CATALOG_AUTOMATION_ENABLED, getEmojiLibraryAutoRefreshAction, getCatalogEmojiRemovalTargets, isEmojiCatalogNameMatch,
   isBixieAuthoredAnimatedEmoji
 } from "../emojiLibrary.js";
 
@@ -234,14 +234,18 @@ test("emoji library reset targets only records tracked in configured vaults",()=
  assert.deepEqual(targets.find(item=>item.emojiId===emojiA),{vaultGuildId:vaultA,emojiId:emojiA,names:["first","duplicate"]});
  assert.deepEqual(targets.find(item=>item.emojiId===emojiB),{vaultGuildId:vaultB,emojiId:emojiB,names:["other"]});
 });
-test("emoji library management commands are available to developers and include a managed reset",async()=>{
- const fs=await import("node:fs");
- const source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
- assert.match(source,/requireDeveloper\(interaction\.user\.id\)/);
- assert.match(source,/requireDeveloper\(message\.author\.id\)/);
- assert.doesNotMatch(source,/setDefaultMemberPermissions\(PermissionFlagsBits\.ManageGuild\)/);
- assert.match(source,/setName\("reset"\)/);
- assert.match(source,/startEmojiLibraryReset/);
+test("catalog purge targets only Emoji.gg imports and preserves manual emoji references",()=>{
+ const vault="1590000000000000001";
+ const shared="1590000000000000101", catalog="1590000000000000102", manual="1590000000000000103";
+ const targets=getCatalogEmojiRemovalTargets({
+  imported:{name:"imported",source:"emoji.gg",vaultGuildId:vault,emojiId:catalog},
+  sharedCatalog:{name:"shared_catalog",source:"emoji.gg",vaultGuildId:vault,emojiId:shared},
+  manualShared:{name:"manual_shared",source:"manual",vaultGuildId:vault,emojiId:shared},
+  manual:{name:"manual",source:"manual",vaultGuildId:vault,emojiId:manual},
+  invalid:{name:"invalid",source:"emoji.gg",vaultGuildId:"123",emojiId:"456"}
+ });
+ assert.deepEqual(targets,[{vaultGuildId:vault,emojiId:catalog,names:["imported"]}]);
+ assert.equal(EMOJI_CATALOG_AUTOMATION_ENABLED,false);
 });
 
 test("emoji import uses short sequential pacing and supports a safe stop command",async()=>{
@@ -285,21 +289,27 @@ test("a completed library must rerun when orphan animated GIF cleanup has not be
  assert.match(seed,/library\.importState\.orphanedAnimatedCleanupCompleted === true/);
  assert.match(seed,/!force && orphanCleanupVerified/);
 });
-test("automatic GIF refresh is versioned and resumes an interrupted reset without commands",()=>{
+test("automatic emoji catalog automation is permanently disabled",()=>{
  assert.equal(EMOJI_LIBRARY_AUTO_REFRESH_VERSION,3);
- assert.equal(getEmojiLibraryAutoRefreshAction({}),"reset");
- assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:3,importState:{status:"reset-paused"}}),"resume-reset");
- assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:3,importState:{status:"resetting"}}),"resume-reset");
- assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:3,importState:{status:"paused",completed:false}}),"import");
- assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:3,importState:{status:"completed",completed:true}}),"verify");
+ assert.equal(EMOJI_CATALOG_AUTOMATION_ENABLED,false);
+ assert.equal(getEmojiLibraryAutoRefreshAction({}),"disabled");
+ assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:3,importState:{status:"reset-paused"}}),"disabled");
+ assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:3,importState:{status:"running"}}),"disabled");
+ assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:3,importState:{status:"completed",completed:true}}),"disabled");
 });
 
-test("Discord startup invokes the one-time automatic GIF refresh instead of requiring a seed command",async()=>{
+test("Discord startup removes catalog imports and no longer exposes catalog controls",async()=>{
  const fs=await import("node:fs");
- const source=fs.readFileSync(new URL("../index.js",import.meta.url),"utf8");
- assert.match(source,/initializeEmojiLibraryAutomatically/);
- assert.match(source,/renovación automática de GIF.*initializeEmojiLibraryAutomatically\(client\)/);
- assert.doesNotMatch(source,/seedDefaultEmojiLibrary\(client\)/);
+ const index=fs.readFileSync(new URL("../index.js",import.meta.url),"utf8");
+ const community=fs.readFileSync(new URL("../communityFeatures.js",import.meta.url),"utf8");
+ const manualCreator=fs.readFileSync(new URL("../serverToolsFeatures.js",import.meta.url),"utf8");
+ assert.match(index,/purgeCatalogImportedEmojiLibrary\(client\)/);
+ assert.doesNotMatch(index,/initializeEmojiLibraryAutomatically/);
+ assert.doesNotMatch(index,/handleEmojiLibraryPrefix/);
+ assert.doesNotMatch(index,/handleEmojiLibrarySlash/);
+ assert.doesNotMatch(community,/emojiLibrarySlashCommands/);
+ assert.match(manualCreator,/setName\("emoji"\)/);
+ assert.match(manualCreator,/Plantilla de creación publicada/);
 });
 
 test("emoji DNS verification is bounded, cancellable, and visible in import status",async()=>{
