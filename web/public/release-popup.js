@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.44.90";
+const VERSION="0.44.91";
 function releaseKey(data){return "bixie_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.44.90","title":"Importación rápida de emojis y enlaces de imágenes renovables","description":"Los lotes guardan el inventario en grupos de cinco para acelerar la creación. Los avisos de Bixie Bump y Honeypot usan las imágenes nuevas y renuevan los enlaces CDN al publicar."};
+let latestData={"version":"0.44.91","title":"Distribución manual de emojis en diez servidores","description":"Los programadores pueden iniciar la nueva biblioteca con b;emoji start. Bixie distribuye emojis normales y animados en diez servidores con colas independientes, categorías renovadas y enlaces de Discord actualizados."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
