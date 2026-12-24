@@ -453,7 +453,7 @@ async function prepareInteractionMedia(url){
  try{
   await fs.promises.writeFile(inputPath,input);
   await new Promise((resolve,reject)=>{
-   const args=["-y","-i",inputPath,"-t","4","-vf","fps=10,scale=420:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=96[p];[s1][p]paletteuse","-loop","0","-fs","7600000",outputPath];
+   const args=["-y","-i",inputPath,"-t","4","-filter_complex","[0:v]fps=10,scale=420:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=96[p];[s1][p]paletteuse[out]","-map","[out]","-an","-loop","0","-fs","7600000",outputPath];
    const child=spawn(ffmpegPath,args,{stdio:"ignore"});
    const timer=setTimeout(()=>child.kill("SIGKILL"),20000);
    child.once("error",error=>{clearTimeout(timer);reject(error);});
