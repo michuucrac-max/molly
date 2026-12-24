@@ -7,6 +7,7 @@ import {
   getEmojiSlotLimits,
   getEmojiSlotCounts,
   getEmojiSlotAvailability,
+  formatEmojiSlotAvailability,
   planEmojiReplacementOrder,
   deleteEmojiTemplateMessages,
   renameGuildEmoji,
@@ -413,6 +414,27 @@ test("emoji capacity checks use the freshly fetched inventory collection", () =>
     total: 50
   });
 });
+
+test("Discord's normal and animated emoji slots are counted independently from the fresh inventory", () => {
+  const staleCache = new Map(
+    Array.from({ length: 50 }, (_, index) => ["stale-" + index, { animated: false }])
+  );
+  const liveInventory = new Map([
+    ...Array.from({ length: 29 }, (_, index) => ["normal-" + index, { animated: false }]),
+    ...Array.from({ length: 21 }, (_, index) => ["animated-" + index, { animated: true }])
+  ]);
+  const guild = {
+    premiumTier: 0,
+    emojis: { cache: staleCache }
+  };
+  const availability = getEmojiSlotAvailability(guild, liveInventory);
+  assert.deepEqual(availability.counts, { static: 29, animated: 21, total: 50 });
+  assert.deepEqual(availability.remaining, { static: 21, animated: 29, total: 50 });
+  assert.match(formatEmojiSlotAvailability(availability), /Normales: \*\*29\/50\*\* usados \(21 libres\)/);
+  assert.match(formatEmojiSlotAvailability(availability), /Animados: \*\*21\/50\*\* usados \(29 libres\)/);
+  assert.match(formatEmojiSlotAvailability(availability), /Total: \*\*50\/100\*\* usados \(50 libres\)/);
+});
+
 
 test("emoji API failures include Discord error codes and HTTP status", () => {
   const detail = formatEmojiOperationError(Object.assign(new Error("Missing Permissions"), {
