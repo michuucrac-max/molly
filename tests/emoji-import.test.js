@@ -12,12 +12,39 @@ import {
   renameGuildEmoji,
   parseEmojiEditTemplate,
   parseEmojiCreateTemplate,
+  parseEmojiRemovalNames,
+  resolveEmojiRemovalSelection,
   MAX_EMOJI_TEMPLATE_ITEMS,
   MAX_EMOJI_BYTES
 } from "../serverToolsFeatures.js";
 
 const DIRECT = "https://cdn.discordapp.com/emojis/1499063655558287540.webp?size=60&animated=true";
 const PROXY = "https://images-ext-1.discordapp.net/external/4FWFQutYRn6n-0eV26Dl71JpaHRjncguCCyRZz7Xnko/%3Fsize%3D60%26animated%3Dtrue/https/cdn.discordapp.com/emojis/1499063655558287540.webp?animated=true";
+
+
+test("emoji deletion parses multiple names and Discord emoji mentions safely", () => {
+  assert.deepEqual(parseEmojiRemovalNames("wave, fox paw <a:dance:1499063655558287540>"), ["wave","fox","paw","dance"]);
+  assert.deepEqual(parseEmojiRemovalNames("FOX,fox;wave"), ["fox","wave"]);
+  assert.throws(() => parseEmojiRemovalNames("x"), /entre 2 y 32 caracteres/i);
+  assert.throws(() => parseEmojiRemovalNames(""), /uno o varios nombres/i);
+  assert.throws(() => parseEmojiRemovalNames(Array.from({length:101},(_,i)=>"emoji_"+i).join(",")), /hasta 100 nombres/i);
+});
+
+test("emoji deletion selects by exact name, reports missing names and skips integration-managed emojis", () => {
+  const inventory=new Map([
+   ["1",{id:"1",name:"wave",managed:false}],
+   ["2",{id:"2",name:"fox",managed:false}],
+   ["3",{id:"3",name:"managed_role",managed:true}]
+  ]);
+  const selected=resolveEmojiRemovalSelection(inventory,["FOX","missing","managed_role"]);
+  assert.deepEqual(selected.targets.map(item=>item.name),["fox"]);
+  assert.deepEqual(selected.missing,["missing"]);
+  assert.deepEqual(selected.managed,["managed_role"]);
+  assert.equal(selected.total,3);
+  const all=resolveEmojiRemovalSelection(inventory,[],true);
+  assert.deepEqual(all.targets.map(item=>item.name),["wave","fox"]);
+  assert.deepEqual(all.managed.map(item=>item.name),["managed_role"]);
+});
 
 test("Discord CDN emoji links are retained as canonical URLs", () => {
   assert.equal(normalizeDiscordEmojiUrl(DIRECT).href, DIRECT);
