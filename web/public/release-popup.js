@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.44.78";
+const VERSION="0.44.79";
 function releaseKey(data){return "bixie_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.44.78","title":"Importación independiente de estáticos y animados","description":"Bixie ahora separa las descargas estáticas y animadas. Al completar los cupos de GIF, busca directamente recursos animados, informa el progreso y conserva los emojis ya verificados."};
+let latestData={"version":"0.44.79","title":"Descargas de emojis con diagnóstico DNS","description":"La importación ahora limita las comprobaciones DNS, cancela consultas bloqueadas y muestra si está resolviendo el dominio, descargando, recibiendo o validando cada imagen. Los emojis ya verificados se conservan."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
