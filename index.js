@@ -92,7 +92,7 @@ import { startEngagementTracking, handleEngagementInteraction, handleEngagementM
 import { handleModerationSlash, handleModerationComponent, openModerationPanel, initializeModerationStorage } from "./moderationFeatures.js";
 import { handleInteractionFeatureButton, handleInteractionLibraryMessage, handleInteractionCatalogText, handleInteractionPrefix, handleInteractionFeatures, interactionSlashCommands, initializeInteractionLibrary, backfillInteractionLibrary } from "./interactionFeatures.js";
 import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationBanChange, handleAutoModerationMemberRemove, handleAutoModerationMemberUpdate } from "./automodFeatures.js";
-import { handleServerToolsSlash, handleServerToolsPrefix, handleServerToolsMessage, hasActiveServerToolsTemplateSession, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, initializeServerToolsStorage, reconcileServerEmojiInventory, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
+import { handleServerToolsSlash, handleServerToolsPrefix, handleServerToolsMessage, hasActiveServerToolsTemplateSession, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, initializeServerToolsStorage, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
 import { initializeEmojiLibraryStorage, purgeCatalogImportedEmojiLibrary } from "./emojiLibrary.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
 import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove, initializeMultiServerStorage } from "./multiServerFeatures.js";
@@ -625,7 +625,6 @@ client.once(
             ["economía", initializeEconomyStorage],
             ["configuración multi-servidor", initializeMultiServerStorage],
             ["herramientas del servidor", initializeServerToolsStorage],
-            ["inventario de emojis creados", () => reconcileServerEmojiInventory(client)],
             ["biblioteca de emojis", initializeEmojiLibraryStorage],
             ["retirada de emojis importados automáticamente", () => purgeCatalogImportedEmojiLibrary(client)],
             ["tickets", initializeTicketStorage],
