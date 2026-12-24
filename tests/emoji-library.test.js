@@ -9,7 +9,8 @@ import {
   isBlockedEmojiCatalogItem, filterEmojiLibraryItems,
   getEmojiLibraryGuildCounts, getEmojiLibraryEmojiCounts, getVerifiedEmojiLibraryGuildCounts,
   getEmojiLibraryDeveloperIds, isEmojiLibraryDeveloper, getEmojiLibraryResetTargets,
-  EMOJI_LIBRARY_OPERATION_PACING_MS, isEmojiLibraryGuildComplete, EMOJI_LIBRARY_PER_GUILD_TARGET
+  EMOJI_LIBRARY_OPERATION_PACING_MS, isEmojiLibraryGuildComplete, EMOJI_LIBRARY_PER_GUILD_TARGET,
+  EMOJI_LIBRARY_AUTO_REFRESH_VERSION, getEmojiLibraryAutoRefreshAction
 } from "../emojiLibrary.js";
 
 function png(){const b=Buffer.alloc(24);Buffer.from([137,80,78,71,13,10,26,10]).copy(b);b.writeUInt32BE(72,16);b.writeUInt32BE(72,20);return b;}
@@ -205,4 +206,21 @@ test("emoji import uses short sequential pacing and supports a safe stop command
  assert.match(source,/setName\("stop"\)/);
  assert.match(source,/reset-paused/);
  assert.doesNotMatch(source,/waitForEmojiSeed\((?:250|350|850)\)/);
+});
+
+test("automatic GIF refresh is versioned and resumes an interrupted reset without commands",()=>{
+ assert.equal(EMOJI_LIBRARY_AUTO_REFRESH_VERSION,1);
+ assert.equal(getEmojiLibraryAutoRefreshAction({}),"reset");
+ assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:1,importState:{status:"reset-paused"}}),"resume-reset");
+ assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:1,importState:{status:"resetting"}}),"resume-reset");
+ assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:1,importState:{status:"paused",completed:false}}),"import");
+ assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:1,importState:{status:"completed",completed:true}}),"verify");
+});
+
+test("Discord startup invokes the one-time automatic GIF refresh instead of requiring a seed command",async()=>{
+ const fs=await import("node:fs");
+ const source=fs.readFileSync(new URL("../index.js",import.meta.url),"utf8");
+ assert.match(source,/initializeEmojiLibraryAutomatically/);
+ assert.match(source,/renovación automática de GIF.*initializeEmojiLibraryAutomatically\(client\)/);
+ assert.doesNotMatch(source,/seedDefaultEmojiLibrary\(client\)/);
 });
