@@ -214,6 +214,17 @@ export function normalizeEmojiCatalogName(title, sourceId, usedNames = new Set()
   usedNames.add(candidate);
   return candidate;
 }
+export function isBixieAuthoredAnimatedEmoji(emoji, botUserId, trackedIds = new Set()) {
+  const emojiId = String(emoji?.id || "");
+  const authorId = String(emoji?.author?.id || emoji?.user?.id || "");
+  return Boolean(
+    emoji?.animated === true &&
+    emojiId &&
+    !trackedIds.has(emojiId) &&
+    authorId &&
+    authorId === String(botUserId || "")
+  );
+}
 export function isEmojiCatalogNameMatch(emojiName, candidate) {
   const actual = String(emojiName || "").trim().toLowerCase();
   if (!actual || !candidate?.title || !candidate?.sourceId) return false;
@@ -1011,7 +1022,9 @@ async function refreshImportedCommunityCatalog(client) {
 }
 async function removeOrphanedManagedAnimatedEmojis(client, catalog = []) {
   const state = library.importState;
-  if (state.orphanedAnimatedCleanupCompleted) {
+  const CLEANUP_VERSION = 2;
+  if (Number(state.orphanedAnimatedCleanupVersion) >= CLEANUP_VERSION &&
+      state.orphanedAnimatedCleanupCompleted) {
     return {
       removed: Number(state.orphanedAnimatedRemoved) || 0,
       scanned: Number(state.orphanedAnimatedScanned) || 0,
@@ -1022,13 +1035,15 @@ async function removeOrphanedManagedAnimatedEmojis(client, catalog = []) {
   const trackedIds = new Set(Object.values(library.items)
     .map(item => String(item.emojiId || ""))
     .filter(Boolean));
-  const sourceAssets = new Map();
   const removedByGuild = new Map();
   let removed = 0;
   let scanned = 0;
+  let preservedOtherAuthors = 0;
+  let authorLookupFailures = 0;
 
   state.orphanedAnimatedCleanupStartedAt = state.orphanedAnimatedCleanupStartedAt || Date.now();
   state.orphanedAnimatedCleanupStatus = "running";
+  state.orphanedAnimatedCleanupVersion = CLEANUP_VERSION;
   state.orphanedAnimatedCleanupLastError = null;
   await saveLibrary();
 
@@ -1045,78 +1060,92 @@ async function removeOrphanedManagedAnimatedEmojis(client, catalog = []) {
         throw new Error("No pude consultar todos los emojis de " + guild.name + " durante la limpieza de GIF antiguos: " + (error?.message || error));
       }
 
-      const candidates = [...inventory.values()].filter(emoji =>
-        Boolean(emoji.animated) &&
-        !trackedIds.has(String(emoji.id)) &&
-        catalog.some(candidate => isEmojiCatalogNameMatch(emoji.name, candidate))
-      );
+      const animatedBefore = [...inventory.values()].filter(emoji => emoji.animated === true).length;
+      let guildRemoved = 0;
+      const attemptedDeletionIds = [];
 
-      for (const emoji of candidates) {
+      for (const emoji of inventory.values()) {
         assertEmojiLibraryNotStopped("la verificación de GIF antiguos");
-        const matches = catalog.filter(candidate => isEmojiCatalogNameMatch(emoji.name, candidate));
+        if (emoji.animated !== true || trackedIds.has(String(emoji.id))) continue;
         scanned++;
-        let verifiedAsOldBixieGif = false;
 
-        for (const candidate of matches) {
-          const sourceId = String(candidate.sourceId || candidate.id || "");
-          if (!sourceId) continue;
-          let sourceAssetPromise = sourceAssets.get(sourceId);
-          if (!sourceAssetPromise) {
-            sourceAssetPromise = fetchEmojiSource(candidate.image);
-            sourceAssets.set(sourceId, sourceAssetPromise);
-          }
-          const sourceAsset = await sourceAssetPromise;
-          if (!sourceAsset.animated) continue;
-
-          const existingUrl = "https://cdn.discordapp.com/emojis/" + String(emoji.id) + ".gif";
-          const existingAsset = await fetchEmojiSource(existingUrl);
-          const expectedHash = createHash("sha256").update(sourceAsset.bytes).digest("hex");
-          const actualHash = createHash("sha256").update(existingAsset.bytes).digest("hex");
-          if (expectedHash === actualHash) {
-            verifiedAsOldBixieGif = true;
-            break;
-          }
+        // Discord exposes the creator through GuildEmoji.author/fetchAuthor.
+        // Only untracked animated emojis uploaded by Bixie's own bot account
+        // are treated as orphaned library assets; human-created GIFs remain.
+        let author = emoji.author || emoji.user || null;
+        if (!author?.id && typeof emoji.fetchAuthor === "function") {
+          author = await emoji.fetchAuthor().catch(error => {
+            authorLookupFailures++;
+            console.warn("[BIXIE][EMOJI-LIBRARY] No se pudo verificar el autor del GIF:", guild.name, emoji.name, error?.message || error);
+            return null;
+          });
+        }
+        const authorId = String(author?.id || "");
+        if (authorId !== String(client.user.id)) {
+          preservedOtherAuthors++;
+          continue;
         }
 
-        // Similar names are not enough: preserve the emoji unless its bytes
-        // match an animated asset from the known Bixie import catalogue.
-        if (!verifiedAsOldBixieGif) continue;
-
-        await guild.emojis.delete(emoji.id, "Retirar GIF antiguo de Bixie verificado por nombre y contenido");
-        trackedIds.add(String(emoji.id));
-        if (!removedByGuild.has(guildId)) removedByGuild.set(guildId, []);
-        removedByGuild.get(guildId).push(String(emoji.id));
-        removed++;
-        state.orphanedAnimatedRemoved = removed;
-        state.orphanedAnimatedScanned = scanned;
-        state.orphanedAnimatedCleanupLastGuildId = guildId;
-        state.orphanedAnimatedCleanupLastEmojiId = String(emoji.id);
-        state.lastActivityAt = Date.now();
-        if (removed % 10 === 0) await saveLibrary();
-        await waitForEmojiSeed();
-      }
-
-      const deletedIds = removedByGuild.get(guildId) || [];
-      if (deletedIds.length) {
-        const verifiedInventory = await guild.emojis.fetch();
-        const stillPresent = deletedIds.filter(id => verifiedInventory.has(id));
-        if (stillPresent.length) {
-          throw new Error("Discord todavía devuelve " + stillPresent.length + " GIF que Bixie intentó retirar de " + guild.name + ".");
+        try {
+          await guild.emojis.delete(emoji.id, "Retirar GIF huérfano creado por Bixie en la renovación de la biblioteca");
+          attemptedDeletionIds.push(String(emoji.id));
+          trackedIds.add(String(emoji.id));
+          removed++;
+          guildRemoved++;
+          state.orphanedAnimatedRemoved = removed;
+          state.orphanedAnimatedScanned = scanned;
+          state.orphanedAnimatedCleanupLastGuildId = guildId;
+          state.orphanedAnimatedCleanupLastEmojiId = String(emoji.id);
+          state.lastActivityAt = Date.now();
+          if (removed % 10 === 0) await saveLibrary();
+          await waitForEmojiSeed();
+        } catch (error) {
+          const message = guild.name + "/" + emoji.name + ": " + (error?.message || "no se pudo retirar");
+          state.orphanedAnimatedCleanupFailures = [
+            ...(Array.isArray(state.orphanedAnimatedCleanupFailures) ? state.orphanedAnimatedCleanupFailures : []),
+            message
+          ].slice(-50);
+          console.error("[BIXIE][EMOJI-LIBRARY] No se pudo retirar un GIF huérfano:", message);
         }
       }
+
+      const verifiedInventory = await guild.emojis.fetch();
+      const stillPresent = attemptedDeletionIds.filter(id => verifiedInventory.has(id));
+      if (stillPresent.length) {
+        const detail = stillPresent.slice(0, 5).join(", ");
+        throw new Error("Discord todavía devuelve " + stillPresent.length + " GIF que Bixie intentó retirar de " + guild.name + ": " + detail);
+      }
+
+      const animatedAfter = [...verifiedInventory.values()].filter(emoji => emoji.animated === true).length;
       state.orphanedAnimatedScanned = scanned;
       state.orphanedAnimatedRemoved = removed;
       state.orphanedAnimatedCleanupLastGuildId = guildId;
+      state.orphanedAnimatedCleanupProgress = {
+        guildId,
+        guildName: guild.name,
+        animatedBefore,
+        removed: guildRemoved,
+        animatedAfter,
+        verifiedAt: Date.now()
+      };
       await saveLibrary();
+      console.info("[BIXIE][EMOJI-LIBRARY] Limpieza GIF verificada · " + guild.name +
+        " · animados antes: " + animatedBefore +
+        " · retirados de Bixie: " + guildRemoved +
+        " · animados después: " + animatedAfter);
     }
 
     state.orphanedAnimatedCleanupCompleted = true;
+    state.orphanedAnimatedCleanupVersion = CLEANUP_VERSION;
     state.orphanedAnimatedCleanupStatus = "completed";
     state.orphanedAnimatedCleanupAt = Date.now();
     state.orphanedAnimatedCleanupLastError = null;
     await saveLibrary();
-    console.info("[BIXIE][EMOJI-LIBRARY] Limpieza de GIF antiguos verificados:", removed, "retirados ·", scanned, "coincidencias inspeccionadas · emojis ajenos conservados.");
-    return { removed, scanned, alreadyCompleted: false };
+    console.info("[BIXIE][EMOJI-LIBRARY] Limpieza de GIF huérfanos finalizada:", JSON.stringify({
+      removed, scanned, preservedOtherAuthors, authorLookupFailures,
+      cleanupVersion: CLEANUP_VERSION
+    }));
+    return { removed, scanned, preservedOtherAuthors, authorLookupFailures, alreadyCompleted: false };
   } catch (error) {
     state.orphanedAnimatedCleanupStatus = "paused";
     state.orphanedAnimatedCleanupLastError = String(error?.message || error).slice(0, 1000);
@@ -1206,14 +1235,36 @@ async function runEmojiCatalogSeed(client) {
     assertEmojiLibraryNotStopped("el inicio de la importación");
     summary.removedLegacy = await removeLegacyUnicodeEmojiSeed(client);
     const sourceCatalog = await fetchEmojiCommunityCatalog();
+    const catalog = buildEmojiCatalogQueue(sourceCatalog);
+    const sourceStatic = catalog.filter(item => !/\.gif(?:$|\?)/i.test(item.image)).length;
+    const sourceAnimated = catalog.length - sourceStatic;
+    state.catalogReceived = sourceCatalog.length;
+    state.catalogAccepted = catalog.length;
+    state.catalogStatic = sourceStatic;
+    state.catalogAnimated = sourceAnimated;
+    state.catalogCheckedAt = Date.now();
+    console.info("[BIXIE][EMOJI-LIBRARY] Catálogo recibido y filtrado:", JSON.stringify({
+      received: sourceCatalog.length,
+      accepted: catalog.length,
+      staticCandidates: sourceStatic,
+      animatedCandidates: sourceAnimated
+    }));
+    if (catalog.length < 100 || sourceStatic < 50 || sourceAnimated < 50) {
+      throw new Error("El catálogo de emoji.gg no aporta suficientes recursos válidos: " +
+        catalog.length + " aceptados (" + sourceStatic + " estáticos y " + sourceAnimated +
+        " animados). No se eliminarán más recursos ni se iniciará una importación incompleta.");
+    }
+    summary.catalogCandidates = catalog.length;
+    summary.catalogStaticCandidates = sourceStatic;
+    summary.catalogAnimatedCandidates = sourceAnimated;
     summary.removedOldCatalog = await refreshImportedCommunityCatalog(client);
     const cleanup = await removeUnsafeCatalogItems(client, sourceCatalog);
     summary.removedUnsafe = cleanup.removed.length;
     summary.failed.push(...cleanup.failed);
-    const catalog = buildEmojiCatalogQueue(sourceCatalog);
     const orphanedAnimatedCleanup = await removeOrphanedManagedAnimatedEmojis(client, catalog);
     summary.removedOrphanedAnimated = orphanedAnimatedCleanup.removed;
     summary.orphanedAnimatedScanned = orphanedAnimatedCleanup.scanned;
+    summary.preservedOtherAuthors = orphanedAnimatedCleanup.preservedOtherAuthors || 0;
     const vaultPool = await loadEmojiVaultPool(client);
     if (!vaultPool.length) throw new Error("No hay servidores de reserva configurados con permisos para crear emojis.");
     const poolByType = { static: [], animated: [] };
