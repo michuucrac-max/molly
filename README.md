@@ -2,7 +2,7 @@
 
 Bixie está creciendo mucho y cada vez llega a más comunidades. Seguimos ampliando sus herramientas y esperamos llegar a más usuarios y servidores.
 
-**Novedades 0.44.81:** el importador automático de Emoji.gg y sus comandos se desactivan. Al iniciar esta versión, Bixie retira los emojis registrados como importados desde ese catálogo, sin borrar emojis creados manualmente ni elementos que ya existían en los servidores. El creador manual `/emoji` y `b;emoji` sigue disponible.
+**Novedades 0.44.82:** se añade `/emoji-delete` para eliminar varios emojis por nombre o seleccionar todos los emojis eliminables del servidor. Bixie muestra una vista previa y exige confirmación; los emojis administrados por integraciones se omiten. También funciona con `b;emoji-delete nombres` y `b;emoji-delete --all`.
 
 **Novedades 0.44.68:** Bixie prepara una biblioteca de hasta 1.000 emojis personalizados distintos, con diseños estáticos y animados de estilos como Cute, Furry, animales, reacciones, seguridad, anime, videojuegos, memes, pixel art, aesthetic, corazones y blobs. Se filtran fuentes NSFW y se verifica el hash de cada archivo para evitar repetir imágenes. Los emojis se crean realmente en los servidores privados de reserva y se conserva la autoría del recurso. Cada servidor utilizado recibe una galería paginada en `#general` o `#emojis`; `/emojis` permite consultar el catálogo global.
 
@@ -10,10 +10,10 @@ Bixie está creciendo mucho y cada vez llega a más comunidades. Seguimos amplia
 **Novedades 0.44.64:** al añadir Bixie a un servidor nuevo, se sincronizan sus comandos administrativos en ese servidor sin volver a modificar el catálogo global. El dashboard y los paneles reconocen correctamente el permiso Administrador de Discord además de Gestionar servidor y la propiedad del servidor. Bixie comprueba automáticamente su rol identificador en los servidores existentes al iniciar y al incorporarse a uno nuevo; lo crea sin permisos propios y se lo asigna cuando el bot tiene Gestionar roles y la jerarquía lo permite. Los enlaces de instalación solicitan Gestionar servidor y Gestionar roles para habilitar estas funciones.
 
 
-**Gestor manual de emojis:** usa `/emoji` o `b;emoji` dentro del servidor y elige Agregar o Editar. La plantilla permite crear o modificar lotes de hasta 250 emojis con enlaces CDN de Discord o archivos adjuntos. El importador global de Emoji.gg y los comandos `/emoji-library` y `/emojis` están desactivados; la limpieza de esta versión solo retira recursos registrados por ese importador.
+**Gestor manual de emojis:** usa `/emoji` o `b;emoji` dentro del servidor y elige Agregar o Editar. La plantilla permite crear o modificar lotes de hasta 250 emojis con enlaces CDN de Discord o archivos adjuntos. El importador global de Emoji.gg y los comandos `/emoji-library` y `/emojis` están desactivados; la limpieza de esta versión solo retira recursos registrados por ese importador. Para retirar emojis del servidor, usa `/emoji-delete` con la opción `nombres` (separados por comas o espacios) o activa `todos`; por prefijo, usa `b;emoji-delete nombre1,nombre2` o `b;emoji-delete --all`. La eliminación siempre muestra una confirmación y requiere Gestionar expresiones.
 
 
-**Versión actual: 0.44.81**
+**Versión actual: 0.44.82**
 
 **Novedades 0.44.62:** se corrige la colocación de la vegetación para que algas, pastos, corales, anémonas y arrecifes queden anclados por su base al fondo marino. Los peces comunes vuelven a las aguas superiores; los peces luminosos permanecen en el abismo. Se corrige la orientación de peces y eventos para que coincida con su dirección de nado, manteniendo los eventos aleatorios.
 **Novedades 0.44.61:** los peces comunes nadan ahora en las aguas superiores y los peces bioluminiscentes quedan separados en la zona abisal. El ecosistema incorpora bosques de algas, pastos marinos, corales, anémonas y formaciones de arrecife. Los eventos aleatorios conservan ballenas, bancos de peces y mantarrayas, y suman delfines y tortugas marinas.
