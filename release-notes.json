@@ -1323,5 +1323,9 @@
   "0.44.91": {
     "title": "Distribución manual de emojis en diez servidores",
     "description": "La biblioteca de emojis ahora se inicia exclusivamente con b;emoji start y solo por programadores verificados.\\nCada servidor procesa su propia cola, de modo que una solicitud lenta de Discord no detiene las otras; una solicitud pendiente nunca se repite.\\nCore se limpia por completo tras la validación previa de los diez servidores y del catálogo. Los otros servidores solo sustituyen el catálogo antiguo administrado por Bixie.\\nLas siete categorías son Seguridad, Babyfur, Trabajos, Personaje, Memes, Anime y Videojuegos. Se regeneran las menciones, las imágenes CDN y las galerías."
+  },
+  "0.44.92": {
+    "title": "Catálogo Babyfur completado con recursos curados",
+    "description": "Se incorporan fuentes curadas de animales caricaturizados para completar la categoría Babyfur cuando el catálogo público no incluye suficientes etiquetas. La categoría exige al menos un emoji normal y uno animado antes de iniciar cualquier eliminación. Cada recurso conserva su página de origen y licencia."
   }
 }
