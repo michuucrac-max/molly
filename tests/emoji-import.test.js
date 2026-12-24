@@ -778,7 +778,7 @@ test("Discord REST diagnostics report emoji HTTP responses and rate limits witho
     "  Retry After    : 662ms",
     "  Sublimit       : 662ms",
     "  Scope          : shared"
-  ].join("\\n"));
+  ].join("\n"));
   rest.emit("restDebug", "[REST safe-hash:123] Waiting 662ms for rate limit to pass");
   rest.emit("restDebug", "Rate limit queue retry request with hidden-token-value");
 
