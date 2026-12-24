@@ -1,4 +1,8 @@
 {
+  "0.44.81": {
+    "title": "Importador automático desactivado y emojis de catálogo retirados",
+    "description": "• Se desactiva por completo la importación automática desde Emoji.gg y se retiran sus comandos de administración.\n• Al iniciar esta versión, Bixie elimina únicamente los emojis registrados como importados desde Emoji.gg en sus servidores de reserva; conserva los emojis creados manualmente y cualquier referencia manual compartida.\n• El creador manual /emoji y su plantilla permanecen disponibles. Los emojis preexistentes de los servidores no se borran."
+  },
   "0.44.80": {
     "title": "Confirmación visible de emojis importados",
     "description": "• La biblioteca ahora muestra cuándo Bixie prepara la solicitud, espera la respuesta de Discord, recibe la confirmación y guarda el registro del emoji.\n• La consola registra el primer emoji confirmado y continúa informando cada diez creaciones.\n• Se conserva el inventario existente y la importación puede reanudarse sin reiniciar los emojis verificados."
