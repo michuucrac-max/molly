@@ -25,6 +25,9 @@ import {
   isEmojiTemplateFinalizeCommand,
   isEmojiTemplateCancelCommand,
   shouldCaptureServerToolsTemplateSession,
+  isEmojiTemplateMessageWithinLimit,
+  shouldAutoProcessEmojiTemplateMessage,
+  MAX_EMOJI_TEMPLATE_MESSAGE_LENGTH,
   normalizeEmojiTemplateCommand
 } from "../serverToolsFeatures.js";
 
@@ -498,20 +501,39 @@ test("emoji API failures include Discord error codes and HTTP status", () => {
   assert.match(detail, /403/);
 });
 
-test("emoji creation accepts 50 normal and 50 animated entries in one batch", () => {
-  const lines = [];
-  for (let index = 0; index < 50; index++) {
+test("emoji creation accepts about 20 CDN entries inside one Discord message", () => {
+  const lines = Array.from({ length: 21 }, (_, index) => {
     const id = String(1499063655558287540n + BigInt(index));
-    lines.push("EMOJI|https://cdn.discordapp.com/emojis/" + id + ".png|normal_" + index);
-  }
-  for (let index = 0; index < 50; index++) {
-    const id = String(1499063655558287640n + BigInt(index));
-    lines.push("EMOJI|https://cdn.discordapp.com/emojis/" + id + ".gif|animated_" + index);
-  }
-  const entries = parseEmojiCreateTemplate(lines.join("\n"));
-  assert.equal(entries.length, 100);
-  assert.equal(entries.filter(item => item.url.endsWith(".png")).length, 50);
-  assert.equal(entries.filter(item => item.url.endsWith(".gif")).length, 50);
+    return "EMOJI|https://cdn.discordapp.com/emojis/" + id + ".png|normal_" + index;
+  });
+  const content = lines.join("\n");
+  assert.ok(content.length <= MAX_EMOJI_TEMPLATE_MESSAGE_LENGTH);
+  const entries = parseEmojiCreateTemplate(content);
+  assert.equal(entries.length, 21);
+  assert.equal(entries[0].name, "normal_0");
+  assert.equal(entries[20].name, "normal_20");
+});
+
+test("emoji creation rejects content above Discord's single-message limit", () => {
+  const message = { content: "x".repeat(MAX_EMOJI_TEMPLATE_MESSAGE_LENGTH + 1), attachments: { size: 0 } };
+  assert.equal(isEmojiTemplateMessageWithinLimit(message), false);
+  assert.throws(
+    () => parseEmojiCreateTemplate(message.content),
+    /único mensaje de Discord.*2000 caracteres/i
+  );
+  assert.equal(
+    isEmojiTemplateMessageWithinLimit({ content: "x".repeat(MAX_EMOJI_TEMPLATE_MESSAGE_LENGTH) }),
+    true
+  );
+});
+
+test("emoji create sessions auto-process one data message and do not capture multiple messages", () => {
+  const createSession = { mode: "add", processing: false };
+  assert.equal(shouldAutoProcessEmojiTemplateMessage(createSession, { content: "EMOJI|https://cdn.discordapp.com/emojis/1.png|one", attachments: { size: 0 } }), true);
+  assert.equal(shouldAutoProcessEmojiTemplateMessage(createSession, { content: "", attachments: { size: 2 } }), true);
+  assert.equal(shouldAutoProcessEmojiTemplateMessage({ mode: "edit", processing: false }, { content: "EMOJI|x" }), false);
+  assert.equal(shouldAutoProcessEmojiTemplateMessage({ mode: "add", processing: true }, { content: "EMOJI|x" }), false);
+  assert.equal(shouldAutoProcessEmojiTemplateMessage(createSession, { content: " ", attachments: { size: 0 } }), false);
 });
 
 test("emoji batch preparation isolates bad links and keeps valid entries", async () => {
