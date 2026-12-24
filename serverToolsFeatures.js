@@ -560,12 +560,13 @@ export async function handleServerToolsDashboardInteraction(i){
   }
   if(action==="cancel"){pendingEmojiRemovals.delete(token);await i.update({content:"Eliminación cancelada. No se modificó ningún emoji.",components:[]});return true;}
   if(action!=="confirm")return false;
+  await i.deferUpdate();
   const actor=await i.guild.members.fetch(i.user.id).catch(()=>null);
   const bot=i.guild.members.me||await i.guild.members.fetchMe().catch(()=>null);
   if(!actor?.permissions.has(PermissionFlagsBits.ManageGuildExpressions)||!bot?.permissions.has(PermissionFlagsBits.ManageGuildExpressions)){
-   pendingEmojiRemovals.delete(token);await i.update({content:"No se realizó la eliminación. Tú y Bixie necesitáis conservar el permiso Gestionar expresiones.",components:[]}).catch(()=>{});return true;
+   pendingEmojiRemovals.delete(token);await i.message.edit({content:"No se realizó la eliminación. Tú y Bixie necesitáis conservar el permiso Gestionar expresiones.",components:[]}).catch(()=>{});return true;
   }
-  await i.deferUpdate();pendingEmojiRemovals.delete(token);
+  pendingEmojiRemovals.delete(token);
   let removed=0,missing=0,managed=0;const failed=[];
   try{
    const inventory=await i.guild.emojis.fetch();
@@ -719,8 +720,8 @@ export async function handleServerToolsSlash(i){
  if(i.isChatInputCommand()&&i.commandName==="emoji-delete"){
   const names=i.options.getString("nombres")||"",removeAll=i.options.getBoolean("todos")===true;
   try{
-   if(!names.trim()&&!removeAll)throw new Error("Indica names con uno o varios nombres, o activa all para seleccionar todos los emojis eliminables.");
-   if(names.trim()&&removeAll)throw new Error("Usa names o all, pero no ambas opciones a la vez.");
+   if(!names.trim()&&!removeAll)throw new Error("Indica uno o varios nombres o activa la opción todos para seleccionar los emojis eliminables.");
+   if(names.trim()&&removeAll)throw new Error("Indica nombres o activa todos, pero no ambas opciones a la vez.");
    return await requestEmojiRemoval({guild:i.guild,user:i.user,names,removeAll,ephemeral:true,reply:payload=>i.reply(payload)});
   }catch(error){await i.reply({content:String(error?.message||"No pude preparar la eliminación de emojis."),ephemeral:true}).catch(()=>{});return true;}
  }
