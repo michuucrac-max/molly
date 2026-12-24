@@ -612,7 +612,7 @@ async function waitForEmojiCreation(request,timeoutMs){
  try{return await Promise.race([request,timeout]);}
  finally{clearTimeout(timer);}
 }
-function isEmojiTransportFailure(error){
+export function isEmojiTransportFailure(error){
  const code=String(error?.rawError?.code??error?.discordCode??error?.code??"");
  const status=Number(error?.status??error?.httpStatus??error?.rawError?.status??0);
  const detail=[error?.name,error?.message,code].filter(Boolean).join(" ").toLowerCase();
