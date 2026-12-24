@@ -29,6 +29,8 @@ jobs:
         run: npm run test:tts-panel
       - name: Test Discord emoji CDN and proxy imports
         run: npm run test:emoji-import
+      - name: Test refreshable Discord image assets
+        run: npm run test:discord-image-assets
       - name: Test shared emoji and sticker library
         run: npm run test:emoji-library
       - name: Test role nickname emoji and link validation
