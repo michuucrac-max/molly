@@ -240,12 +240,15 @@ test("automatic animated-emoji cleanup verifies the creator and re-fetches Disco
  assert.match(source,/orphanedAnimatedCleanupVersion = CLEANUP_VERSION/);
  assert.doesNotMatch(source,/expectedHash === actualHash/);
 });
-test("catalogue preflight validates static and animated inventory before deleting old emojis",async()=>{
+test("catalogue preflight requires enough resources and all reserve servers before deleting old emojis",async()=>{
  const fs=await import("node:fs");
  const source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
  const seed=source.slice(source.indexOf("async function runEmojiCatalogSeed"),source.indexOf("export async function seedDefaultEmojiLibrary"));
  assert.ok(seed.indexOf("state.catalogCheckedAt = Date.now()") < seed.indexOf("refreshImportedCommunityCatalog(client)"));
- assert.match(seed,/sourceAnimated < 50/);
+ assert.ok(seed.indexOf("loadEmojiVaultPool(client)") < seed.indexOf("refreshImportedCommunityCatalog(client)"));
+ assert.match(seed,/library\.vaultGuildIds\.length < EMOJI_LIBRARY_TARGET_VAULTS/);
+ assert.match(seed,/sourceStatic < requiredPerType \|\| sourceAnimated < requiredPerType/);
+ assert.match(seed,/const needed = Math\.max\(0, EMOJI_LIBRARY_PER_GUILD_TARGET\[type\] - managed\[type\]\)/);
  assert.match(seed,/Catálogo recibido y filtrado/);
 });
 test("automatic GIF refresh is versioned and resumes an interrupted reset without commands",()=>{
