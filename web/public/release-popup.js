@@ -1,6 +1,6 @@
 (()=>{
 "use strict";
-const VERSION="0.44.83";
+const VERSION="0.44.85";
 function releaseKey(data){return "bixie_release_seen_"+String(data?.version||VERSION);}
 let latestData={"version":"0.44.83","title":"Gestor de emojis unificado","description":"/emoji y b;emoji ahora permiten agregar, editar o eliminar emojis. Puedes borrar por nombre o seleccionar TODOS desde el menú; Bixie solicita confirmación y retira los emojis registrados por la antigua biblioteca."};
 function show(data,force=false){
