@@ -240,6 +240,14 @@ export function getEmojiSlotAvailability(guild,inventory=null){
  const remainingAnimated=Math.max(0,limits.animated-counts.animated);
  return {limits,counts,remaining:{static:remainingStatic,animated:remainingAnimated,total:remainingStatic+remainingAnimated}};
 }
+export function formatEmojiSlotAvailability(availability){
+ const limits=availability?.limits||{static:50,animated:50,total:100};
+ const counts=availability?.counts||{static:0,animated:0,total:0};
+ const remaining=availability?.remaining||{static:0,animated:0,total:0};
+ return "Normales: **"+counts.static+"/"+limits.static+"** usados ("+remaining.static+" libres) · "+
+  "Animados: **"+counts.animated+"/"+limits.animated+"** usados ("+remaining.animated+" libres) · "+
+  "Total: **"+counts.total+"/"+limits.total+"** usados ("+remaining.total+" libres)";
+}
 function isAnimatedEmojiFile(format,bytes,url){
  if(format==="gif")return true;
  if(format!=="webp")return false;
@@ -756,7 +764,7 @@ export async function reconcileServerEmojiInventory(client){
   // huella se comprueban antes de crear, así un reinicio no duplica el emoji.
   for(const [hash,pending] of Object.entries({...state.pending})){
    if(!state.pending[hash]||pending?.status==="conflict"||!pending?.imageUrl)continue;
-   const slots=getEmojiSlotAvailability(guild).remaining;
+   const slots=getEmojiSlotAvailability(guild,inventory).remaining;
    if((pending.animated?slots.animated:slots.static)<=0)continue;
    try{
     const sourceUrl=new URL(String(pending.imageUrl));
