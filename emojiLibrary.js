@@ -239,6 +239,16 @@ export function isEmojiCatalogNameMatch(emojiName, candidate) {
   return actual.startsWith(duplicatePrefix) && /^\d+$/.test(actual.slice(duplicatePrefix.length));
 }
 
+export function splitEmojiCatalogByAnimation(items = []) {
+  const queues = { static: [], animated: [] };
+  for (const item of Array.isArray(items) ? items : []) {
+    const image = String(item?.image || "").trim();
+    const type = /\.gif(?:$|\?)/i.test(image) ? "animated" : "static";
+    queues[type].push(item);
+  }
+  return queues;
+}
+
 export function buildEmojiCatalogQueue(items = []) {
   const queues = new Map(), sourceIds = new Set(), imageUrls = new Set();
   for (const item of items || []) {
@@ -765,6 +775,16 @@ function formatStatus(status) {
     "Servidores configurados: " + library.vaultGuildIds.length + "/" + EMOJI_LIBRARY_TARGET_VAULTS,
     "Servidores con cupos y permisos: " + status.available + "/" + library.vaultGuildIds.length
   ];
+  if (state.catalogScanProgress && state.status === "running") {
+    const progress = state.catalogScanProgress;
+    lines.push("Búsqueda de recursos: " + (progress.type === "animated" ? "GIF animados" : "imágenes estáticas") +
+      " · " + (Number(progress.scanned) || 0) + "/" + (Number(progress.total) || 0) +
+      (progress.candidate ? " · " + progress.candidate : ""));
+  }
+  if (state.currentVaultName && state.status === "running") {
+    lines.push("Servidor en proceso: " + state.currentVaultName + " · " +
+      (Number(state.currentVaultIndex) || 0) + "/" + (Number(state.currentVaultCount) || EMOJI_LIBRARY_TARGET_VAULTS));
+  }
   if (state.resetProgress && ["resetting", "reset-paused"].includes(state.status)) {
     const progress = state.resetProgress;
     lines.push("Reinicio de emojis: " + (Number(progress.processed) || 0) + "/" + (Number(progress.total) || 0) +
@@ -1247,8 +1267,9 @@ async function runEmojiCatalogSeed(client) {
     assertEmojiLibraryNotStopped("el inicio de la importación");
     const sourceCatalog = await fetchEmojiCommunityCatalog();
     const catalog = buildEmojiCatalogQueue(sourceCatalog);
-    const sourceStatic = catalog.filter(item => !/\.gif(?:$|\?)/i.test(item.image)).length;
-    const sourceAnimated = catalog.length - sourceStatic;
+    const catalogByType = splitEmojiCatalogByAnimation(catalog);
+    const sourceStatic = catalogByType.static.length;
+    const sourceAnimated = catalogByType.animated.length;
     state.catalogReceived = sourceCatalog.length;
     state.catalogAccepted = catalog.length;
     state.catalogStatic = sourceStatic;
@@ -1305,15 +1326,29 @@ async function runEmojiCatalogSeed(client) {
     const hashes = new Set(Object.values(library.items).map(item => item.contentHash).filter(Boolean));
     const sourceIds = new Set(Object.values(library.items).map(item => String(item.sourceId || "")).filter(Boolean));
     const usedNames = new Set(Object.keys(library.items));
-    let cursor = 0;
+    const cursors = { static: 0, animated: 0 };
     let fetchedAssets = 0;
-    let exhausted = false;
 
     async function nextAsset(type) {
-      while (!poolByType[type].length && !exhausted) {
+      const candidates = catalogByType[type] || [];
+      while (!poolByType[type].length && cursors[type] < candidates.length) {
         assertEmojiLibraryNotStopped("la descarga del catálogo");
-        if (cursor >= catalog.length) { exhausted = true; break; }
-        const candidate = catalog[cursor++];
+        const candidate = candidates[cursors[type]++];
+        const scanned = cursors[type];
+        state.catalogScanProgress = {
+          type,
+          scanned,
+          total: candidates.length,
+          candidate: String(candidate.title || candidate.slug || candidate.sourceId || "").slice(0, 100),
+          updatedAt: Date.now()
+        };
+        state.lastActivityAt = Date.now();
+        if (scanned === 1 || scanned % 25 === 0) {
+          console.info("[BIXIE][EMOJI-LIBRARY] Exploración de recursos " +
+            (type === "animated" ? "animados" : "estáticos") + ": " + scanned + "/" + candidates.length +
+            " · " + state.catalogScanProgress.candidate);
+          await saveLibrary();
+        }
         if (sourceIds.has(candidate.sourceId)) { summary.skipped++; continue; }
         let asset;
         try {
@@ -1329,10 +1364,18 @@ async function runEmojiCatalogSeed(client) {
           }
           continue;
         }
+        if (Boolean(asset.animated) !== (type === "animated")) {
+          const failure = candidate.title + ": el archivo descargado no coincide con el tipo " +
+            (type === "animated" ? "animado" : "estático") + " anunciado por el catálogo.";
+          summary.failed.push(failure);
+          if (summary.failed.length <= 12 || summary.failed.length % 25 === 0) {
+            console.warn("[BIXIE][EMOJI-LIBRARY] Tipo de archivo inesperado:", failure);
+          }
+          continue;
+        }
         const contentHash = createHash("sha256").update(asset.bytes).digest("hex");
         if (hashes.has(contentHash)) { summary.duplicateImages++; continue; }
-        const item = { candidate, asset, contentHash };
-        poolByType[asset.animated ? "animated" : "static"].push(item);
+        poolByType[type].push({ candidate, asset, contentHash });
         fetchedAssets++;
       }
       return poolByType[type].shift() || null;
@@ -1374,7 +1417,11 @@ async function runEmojiCatalogSeed(client) {
           const entry = await nextAsset(type);
           assertEmojiLibraryNotStopped("la importación");
           if (!entry) {
-            throw new Error("El catálogo de origen se agotó antes de completar " + guild.name + ": " +
+            const scanned = cursors[type];
+            const available = (catalogByType[type] || []).length;
+            throw new Error("El catálogo de origen se agotó para recursos " +
+              (type === "animated" ? "animados" : "estáticos") + " antes de completar " + guild.name + ": " +
+              scanned + "/" + available + " candidatos inspeccionados; el servidor quedó en " +
               managed.static + "/50 estáticos y " + managed.animated + "/50 animados. La importación quedó pausada.");
           }
           const { candidate, asset, contentHash } = entry;
@@ -1514,6 +1561,8 @@ async function runEmojiCatalogSeed(client) {
       catalogCandidates: summary.catalogCandidates || 0,
       catalogStaticCandidates: summary.catalogStaticCandidates || 0,
       catalogAnimatedCandidates: summary.catalogAnimatedCandidates || 0,
+      assetsScanned: { ...cursors },
+      catalogScanProgress: state.catalogScanProgress || null,
       removedOrphanedAnimated: summary.removedOrphanedAnimated || 0,
       failedCount: summary.failed.length,
       failed: summary.failed.slice(0, 20),
