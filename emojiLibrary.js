@@ -1304,7 +1304,6 @@ export async function seedDefaultEmojiLibrary(client, { force = false } = {}) {
   return { started: true, target: EMOJI_LIBRARY_TARGET_ITEMS, resume: true };
 }
 
-let emojiLibraryResetRunning = false;
 async function resetManagedEmojiLibrary(client) {
   const targets = getEmojiLibraryResetTargets();
   const byGuild = new Map();
