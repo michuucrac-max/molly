@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.44.70";
+const VERSION="0.44.71";
 function releaseKey(data){return "bixie_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.44.70","title":"Inventario de emojis confirmado en Discord","description":"Los contadores distinguen los registros guardados de los emojis que realmente existen en Discord. Bixie corrige el tipo estático o animado según la respuesta de Discord y vuelve a verificar los diez servidores al reanudar la importación."};
+let latestData={"version":"0.44.71","title":"Acceso de programadores y reinicio de emojis","description":"Los programadores verificados pueden administrar la biblioteca. El nuevo comando de reinicio elimina los emojis registrados por Bixie, limpia las galerías y vuelve a importar el catálogo desde cero; los emojis ajenos no se tocan."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
