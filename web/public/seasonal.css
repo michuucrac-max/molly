@@ -931,3 +931,79 @@ body>header,body>main,body>footer,main,.wrap,.site-shell{
   .molly-ocean-event-dolphins{width:clamp(185px,62vw,300px)!important}
   .molly-ocean-event-turtle{width:clamp(90px,28vw,140px)!important}
 }
+
+
+/* Medusas: ascenso corto, descenso suave y repetición en el mismo punto. */
+.molly-underwater-jellyfish{
+  left:var(--jelly-x,50%)!important;
+  opacity:var(--opacity,.27);
+  animation:molly-jellyfish-float var(--jelly-duration,10s) ease-in-out var(--jelly-delay,0s) infinite!important;
+  transform-origin:50% 30%;
+  will-change:transform;
+}
+@keyframes molly-jellyfish-float{
+  0%,100%{transform:translate3d(0,4px,0) scale(var(--scale,.85))}
+  42%{transform:translate3d(0,var(--jelly-rise,-16px),0) scale(var(--scale,.85))}
+  64%{transform:translate3d(0,-7px,0) scale(var(--scale,.85))}
+}
+
+/* Eventos oceánicos aleatorios: ballenas, bancos, mantarrayas, delfines y tortugas. */
+.molly-ocean-event{
+  position:absolute;
+  top:var(--event-y,50%);
+  display:block;
+  width:clamp(110px,25vw,320px);
+  height:auto;
+  color:rgba(151,190,211,.28);
+  opacity:0;
+  z-index:3;
+  pointer-events:none;
+  filter:drop-shadow(0 5px 12px rgba(0,10,25,.18));
+  animation:molly-ocean-event-cross var(--event-duration,38s) linear 0s 1 both;
+  will-change:transform,opacity;
+}
+.molly-ocean-event svg{display:block;width:100%;height:auto;overflow:visible}
+.molly-ocean-event-whale{
+  width:clamp(220px,39vw,440px);
+  color:rgba(148,188,208,.25);
+}
+.molly-ocean-event-school{
+  width:clamp(150px,24vw,265px);
+  color:rgba(181,211,224,.32);
+}
+.molly-ocean-event-deep-ray{
+  width:clamp(130px,22vw,240px);
+  color:rgba(134,163,198,.28);
+}
+.molly-ocean-event-dolphins{
+  width:clamp(190px,30vw,340px);
+  color:rgba(162,203,220,.32);
+}
+.molly-ocean-event-turtle{
+  width:clamp(90px,14vw,150px);
+  color:rgba(139,182,166,.34);
+}
+@keyframes molly-ocean-event-cross{
+  0%{
+    transform:translate3d(0,2vh,0) scaleX(var(--event-face,1));
+    opacity:0;
+  }
+  9%{opacity:.82}
+  45%{
+    transform:translate3d(var(--event-mid,50vw),-1vh,0) scaleX(var(--event-face,1));
+    opacity:.82;
+  }
+  78%{
+    transform:translate3d(var(--event-mid-2,105vw),1vh,0) scaleX(var(--event-face,1));
+    opacity:.72;
+  }
+  100%{
+    transform:translate3d(var(--event-travel,155vw),-1vh,0) scaleX(var(--event-face,1));
+    opacity:0;
+  }
+}
+@media(max-width:760px){
+  .molly-ocean-event-whale{width:clamp(190px,62vw,300px)}
+  .molly-ocean-event-dolphins{width:clamp(170px,54vw,250px)}
+  .molly-ocean-event-school{width:clamp(125px,42vw,190px)}
+}
