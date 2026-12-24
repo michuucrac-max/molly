@@ -10,13 +10,21 @@ import {
   getEmojiLibraryGuildCounts, getEmojiLibraryEmojiCounts, getVerifiedEmojiLibraryGuildCounts,
   getEmojiLibraryDeveloperIds, isEmojiLibraryDeveloper, getEmojiLibraryResetTargets,
   EMOJI_LIBRARY_OPERATION_PACING_MS, isEmojiLibraryGuildComplete, EMOJI_LIBRARY_PER_GUILD_TARGET,
-  EMOJI_LIBRARY_AUTO_REFRESH_VERSION, getEmojiLibraryAutoRefreshAction
+  EMOJI_LIBRARY_AUTO_REFRESH_VERSION, getEmojiLibraryAutoRefreshAction, isEmojiCatalogNameMatch
 } from "../emojiLibrary.js";
 
 function png(){const b=Buffer.alloc(24);Buffer.from([137,80,78,71,13,10,26,10]).copy(b);b.writeUInt32BE(72,16);b.writeUInt32BE(72,20);return b;}
 function gif(n=1){const parts=[Buffer.from("GIF89a"),Buffer.from([72,0,72,0,0,0,0])];for(let i=0;i<n;i++)parts.push(Buffer.from([0x2c,0,0,0,0,1,0,1,0,0,0x02,0x01,0,0]));parts.push(Buffer.from([0x3b]));return Buffer.concat(parts);}
 function animatedWebp(){return Buffer.concat([Buffer.from("RIFF"),Buffer.from([22,0,0,0]),Buffer.from("WEBPVP8X"),Buffer.from([10,0,0,0,2,0,0,0,0,0,0,0,0,0])]);}
 
+test("orphan GIF cleanup matches deterministic catalogue names but not unrelated emojis",()=>{
+ const candidate={title:"Cute Kitty",sourceId:"123456789012"};
+ assert.equal(isEmojiCatalogNameMatch("cute_kitty",candidate),true);
+ assert.equal(isEmojiCatalogNameMatch("cute_kitty_789012",candidate),true);
+ assert.equal(isEmojiCatalogNameMatch("cute_kitty_789012_2",candidate),true);
+ assert.equal(isEmojiCatalogNameMatch("unrelated_kitty",candidate),false);
+ assert.equal(isEmojiCatalogNameMatch("cute_kitty_123456",candidate),false);
+});
 test("emoji names normalize to Discord's 2–32 character name format",()=>{
  assert.equal(normalizeEmojiLibraryName(" Café Dance! "),"cafe_dance");
  assert.equal(normalizeEmojiLibraryName("Soft__Smile"),"soft_smile");
@@ -212,10 +220,18 @@ test("emoji import uses short sequential pacing and supports a safe stop command
  assert.doesNotMatch(source,/waitForEmojiSeed\((?:250|350|850)\)/);
 });
 
+test("automatic animated-emoji cleanup only removes orphaned assets with exact source-content verification",async()=>{
+ const fs=await import("node:fs");
+ const source=fs.readFileSync(new URL("../emojiLibrary.js",import.meta.url),"utf8");
+ assert.match(source,/removeOrphanedManagedAnimatedEmojis/);
+ assert.match(source,/expectedHash === actualHash/);
+ assert.match(source,/const verifiedInventory = await guild\.emojis\.fetch\(\)/);
+ assert.match(source,/orphanedAnimatedCleanupCompleted = true/);
+});
 test("automatic GIF refresh is versioned and resumes an interrupted reset without commands",()=>{
- assert.equal(EMOJI_LIBRARY_AUTO_REFRESH_VERSION,2);
+ assert.equal(EMOJI_LIBRARY_AUTO_REFRESH_VERSION,3);
  assert.equal(getEmojiLibraryAutoRefreshAction({}),"reset");
- assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:2,importState:{status:"reset-paused"}}),"resume-reset");
+ assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:3,importState:{status:"reset-paused"}}),"resume-reset");
  assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:2,importState:{status:"resetting"}}),"resume-reset");
  assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:2,importState:{status:"paused",completed:false}}),"import");
  assert.equal(getEmojiLibraryAutoRefreshAction({autoRefreshVersion:2,importState:{status:"completed",completed:true}}),"verify");
