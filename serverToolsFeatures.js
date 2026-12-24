@@ -508,6 +508,10 @@ async function fetchUploadedEmojiFile(attachment){
 
 // Valida cada recurso de forma independiente: un recurso inválido no cancela
 // toda la importación ni bloquea la creación de los demás emojis válidos.
+export function orderEmojiCreateEntries(entries=[]){
+ return [...(entries||[])].sort((left,right)=>Number(Boolean(left?.animated))-Number(Boolean(right?.animated)));
+}
+
 export async function prepareEmojiCreateEntries(entries,attachments=[],dependencies={}){
  const list=[...(entries||[])],fetchUrl=dependencies.fetchUrl||fetchEmojiFile,fetchAttachment=dependencies.fetchAttachment||fetchUploadedEmojiFile;
  const results=new Array(list.length);let nextIndex=0,completed=0;
@@ -1342,7 +1346,7 @@ async function handleEmojiTemplateReply(message,key,session,content){
    }
   }
  });
- const prepared=preparation.prepared,inventoryState=emojiInventoryForGuild(message.guild.id),batchId=randomBytes(8).toString("hex");
+ const prepared=orderEmojiCreateEntries(preparation.prepared),inventoryState=emojiInventoryForGuild(message.guild.id),batchId=randomBytes(8).toString("hex");
  const created=[],reused=[],failed=[...preparation.failed],waiting=[],paused=[],capacityBlockedTypes=new Set(),persistenceWarnings=[];
  if(!prepared.length){
   inventoryState.lastBatch={id:batchId,total:entries.length,created:0,reused:0,waiting:0,failed:failed.length,updatedAt:Date.now()};
