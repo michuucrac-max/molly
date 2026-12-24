@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.44.71";
+const VERSION="0.44.72";
 function releaseKey(data){return "bixie_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.44.71","title":"Acceso de programadores y reinicio de emojis","description":"Los programadores verificados pueden administrar la biblioteca. El nuevo comando de reinicio elimina los emojis registrados por Bixie, limpia las galerías y vuelve a importar el catálogo desde cero; los emojis ajenos no se tocan."};
+let latestData={"version":"0.44.72","title":"Importación rápida y pausa de emojis","description":"La importación usa esperas breves y muestra mejor su progreso. Los programadores pueden detener el proceso de forma segura, reanudar un reinicio interrumpido y recuperar estados que quedaron atascados tras un reinicio de Bixie."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
