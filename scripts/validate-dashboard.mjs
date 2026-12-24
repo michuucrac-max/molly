@@ -89,6 +89,8 @@ assert.ok(seasonalJs.includes('item.style.left = random(5, 95) + "%";') && seaso
 assert.ok(seasonalCss.includes(".molly-underwater-jellyfish") && seasonalCss.includes("@keyframes molly-jellyfish-float"), "Las medusas deben tener una animación de ascenso y descenso independiente.");
 assert.ok(seasonalJs.includes('const kinds = ["whale", "school", "deep-ray", "dolphins", "turtle"]') && seasonalJs.includes("scheduleOceanEvent"), "Los eventos aleatorios del océano deben estar programados.");
 assert.ok(seasonalCss.includes(".molly-ocean-event") && seasonalCss.includes("@keyframes molly-ocean-event-cross"), "Los eventos oceánicos deben contar con estilos y una animación visible.");
+assert.ok(seasonalJs.includes('eventLayer.id = "molly-ocean-events"') && seasonalJs.includes("eventLayer.append(event)") && seasonalJs.includes("document.body.append(host, eventLayer)"), "Los eventos deben renderizarse en una capa independiente visible.");
+assert.ok(seasonalCss.includes("#molly-ocean-events{"), "La capa independiente de eventos debe tener estilos propios y no interceptar clics.");
 
 for (const season of ["winter","spring","summer","autumn"]) assert.ok(seasonalJs.includes(season), "Falta la estación "+season+".");
 assert.ok(home.includes('rel="stylesheet" href="/seasonal.css'), "La portada debe conservar el fondo estacional.");
