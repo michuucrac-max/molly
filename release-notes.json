@@ -1319,5 +1319,9 @@
   "0.44.87": {
     "title": "Importación de emojis resistente y cierre flexible de lotes",
     "description": "• Un enlace o archivo inválido ya no cancela toda la importación: Bixie registra el error de esa entrada y continúa con los demás emojis válidos.\\n• Los lotes de emojis normales y animados respetan sus cupos independientes y conservan las entradas pendientes si Discord alcanza un límite.\\n• El creador acepta varias palabras para procesar el lote, como finalizar, terminar, listo, hecho, enviar o procesar."
+  },
+  "0.44.91": {
+    "title": "Distribución manual de emojis en diez servidores",
+    "description": "La biblioteca de emojis ahora se inicia exclusivamente con b;emoji start y solo por programadores verificados.\\nCada servidor procesa su propia cola, de modo que una solicitud lenta de Discord no detiene las otras; una solicitud pendiente nunca se repite.\\nCore se limpia por completo tras la validación previa de los diez servidores y del catálogo. Los otros servidores solo sustituyen el catálogo antiguo administrado por Bixie.\\nLas siete categorías son Seguridad, Babyfur, Trabajos, Personaje, Memes, Anime y Videojuegos. Se regeneran las menciones, las imágenes CDN y las galerías."
   }
 }
