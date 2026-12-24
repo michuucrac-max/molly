@@ -560,7 +560,7 @@ export function formatEmojiOperationError(error){
 function isEmojiCapacityError(error){
  return Number(error?.rawError?.code??error?.discordCode??error?.code)===30008||/maximum number of emojis|emoji.*limit|expression.*limit|slot.*limit|capacity.*emoji/i.test(String(error?.message||""));
 }
-async function findExistingEmojiForContent(inventory,item,state){
+async function findExistingEmojiForContent(inventory,item,state,dependencies={}){
  const hash=String(item.contentHash||"");
  const saved=state.records[hash];
  if(saved?.emojiId){
@@ -577,7 +577,10 @@ async function findExistingEmojiForContent(inventory,item,state){
   error.code="BIXIE_EMOJI_NAME_CONFLICT";throw error;
  }
  let actual;
- try{actual=await fetchEmojiFile(candidate.url);}
+ try{
+  const fetchUrl=dependencies.fetchUrl||fetchEmojiFile;
+  actual=await fetchUrl(candidate.url);
+ }
  catch(error){
   const wrapped=new Error("Ya existe un emoji con ese nombre y no pude verificar su imagen: "+(error.message||"error"));
   wrapped.code="BIXIE_EMOJI_NAME_CONFLICT";throw wrapped;
@@ -587,6 +590,18 @@ async function findExistingEmojiForContent(inventory,item,state){
   error.code="BIXIE_EMOJI_NAME_CONFLICT";throw error;
  }
  return candidate;
+}
+async function waitForEmojiCreation(request,timeoutMs){
+ let timer;
+ const timeout=new Promise((resolve,reject)=>{
+  timer=setTimeout(()=>{
+   const error=new Error("Discord no confirmó la creación del emoji en "+timeoutMs+" ms. Bixie comprobará el inventario antes de volver a intentarlo.");
+   error.code="BIXIE_EMOJI_CREATE_TIMEOUT";
+   reject(error);
+  },timeoutMs);
+ });
+ try{return await Promise.race([request,timeout]);}
+ finally{clearTimeout(timer);}
 }
 export async function createEmojiWithInventory(guild,item,reason,inventory=null,dependencies={}){
  const current=inventory||await guild.emojis.fetch();
@@ -607,7 +622,7 @@ export async function createEmojiWithInventory(guild,item,reason,inventory=null,
   }
  };
  const persistenceWarning=()=>persistenceWarnings.length?persistenceWarnings.join(" · "):null;
- const duplicate=await findExistingEmojiForContent(current,item,state);
+ const duplicate=await findExistingEmojiForContent(current,item,state,dependencies);
  if(duplicate){
   saveEmojiInventoryRecord(guild.id,item,duplicate);
   await persistBestEffort("No se pudo guardar el ID del emoji ya existente");
@@ -638,15 +653,42 @@ export async function createEmojiWithInventory(guild,item,reason,inventory=null,
  try{
   try{logger.info?.("[BIXIE][EMOJI] Solicitando creación a Discord.",{guildId:guild.id,name:item.name,animated:Boolean(item.animated),bytes:item.bytes?.length||0});}catch{}
   const creationStartedAt=Date.now();
-  emoji=await guild.emojis.create({attachment:item.bytes,name:item.name,reason:reason||"Creación de emoji desde el gestor de Bixie"});
+  const createTimeoutMs=Number.isFinite(Number(dependencies.createTimeoutMs))
+   ?Math.max(1,Math.min(120000,Number(dependencies.createTimeoutMs))):30000;
+  const createRequest=Promise.resolve().then(()=>guild.emojis.create({
+   attachment:item.bytes,name:item.name,reason:reason||"Creación de emoji desde el gestor de Bixie"
+  }));
+  emoji=await waitForEmojiCreation(createRequest,createTimeoutMs);
   try{logger.info?.("[BIXIE][EMOJI] Discord confirmó la creación.",{guildId:guild.id,name:item.name,emojiId:emoji.id,animated:Boolean(emoji.animated),elapsedMs:Date.now()-creationStartedAt});}catch{}
  }catch(error){
+  if(error?.code==="BIXIE_EMOJI_CREATE_TIMEOUT"){
+   try{logger.error?.("[BIXIE][EMOJI] Tiempo de espera agotado; verificando el inventario de Discord antes de marcar el emoji como pendiente.",{guildId:guild.id,name:item.name,timeoutMs:dependencies.createTimeoutMs||30000});}catch{}
+   const refreshed=await guild.emojis.fetch().catch(fetchError=>{
+    try{logger.warn?.("[BIXIE][EMOJI] No pude refrescar el inventario tras el tiempo de espera.",{guildId:guild.id,name:item.name,code:fetchError?.code,status:fetchError?.status,message:fetchError?.message});}catch{}
+    return null;
+   });
+   if(refreshed){
+    try{
+     const recovered=await findExistingEmojiForContent(refreshed,item,state,dependencies);
+     if(recovered){
+      saveEmojiInventoryRecord(guild.id,item,recovered);
+      current.set?.(recovered.id,recovered);
+      guild.emojis.cache?.set?.(recovered.id,recovered);
+      await persistBestEffort("No se pudo guardar el ID del emoji recuperado tras el tiempo de espera");
+      try{logger.info?.("[BIXIE][EMOJI] Emoji recuperado del inventario tras una respuesta tardía de Discord.",{guildId:guild.id,name:item.name,emojiId:recovered.id});}catch{}
+      return {emoji:recovered,created:false,recoveredAfterTimeout:true,persistenceWarning:persistenceWarning()};
+     }
+    }catch(reconcileError){
+     error.reconciliationError=String(reconcileError?.message||reconcileError).slice(0,300);
+    }
+   }
+  }
   const pending=state.pending[hash]||{contentHash:hash,name:item.name,animated:Boolean(item.animated),imageUrl:item.url||null};
-  pending.status=isEmojiCapacityError(error)?"waiting-for-slot":"queued";
+  pending.status=isEmojiCapacityError(error)?"waiting-for-slot":error?.code==="BIXIE_EMOJI_CREATE_TIMEOUT"?"unconfirmed":"queued";
   pending.lastAttemptAt=Date.now();
-  pending.lastError=formatEmojiOperationError(error).slice(0,500);
+  pending.lastError=(formatEmojiOperationError(error)+(error.reconciliationError?" · Revisión del inventario: "+error.reconciliationError:"")).slice(0,500);
   state.pending[hash]=pending;
-  try{logger.error?.("[BIXIE][EMOJI] Discord rechazó la creación.",{guildId:guild.id,name:item.name,animated:Boolean(item.animated),bytes:item.bytes?.length||0,code:error?.rawError?.code??error?.code,status:error?.status??error?.httpStatus,message:error?.message});}catch{}
+  try{logger.error?.("[BIXIE][EMOJI] Discord rechazó o no confirmó la creación.",{guildId:guild.id,name:item.name,animated:Boolean(item.animated),bytes:item.bytes?.length||0,code:error?.rawError?.code??error?.code,status:error?.status??error?.httpStatus,message:error?.message,reconciliationError:error.reconciliationError});}catch{}
   await persistBestEffort("No se pudo guardar el error ni reencolar el emoji");
   if(isEmojiCapacityError(error)){
    error.discordCode=error?.rawError?.code??error?.code;
