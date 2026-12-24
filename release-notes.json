@@ -1,5 +1,9 @@
 {
-  "0.44.79": {
+  "0.44.80": {
+    "title": "Confirmación visible de emojis importados",
+    "description": "• La biblioteca ahora muestra cuándo Bixie prepara la solicitud, espera la respuesta de Discord, recibe la confirmación y guarda el registro del emoji.\n• La consola registra el primer emoji confirmado y continúa informando cada diez creaciones.\n• Se conserva el inventario existente y la importación puede reanudarse sin reiniciar los emojis verificados."
+  },
+"0.44.79": {
     "title": "Descargas de emojis con diagnóstico y límite DNS",
     "description": "• La comprobación DNS de cada recurso tiene un límite de siete segundos y cancela las consultas que exceden ese tiempo; la importación se pausa con el error guardado en lugar de quedar bloqueada en el primer GIF.\n• El estado de la biblioteca muestra la etapa actual: comprobación DNS, descarga, recepción o validación de la imagen.\n• Se conserva el inventario y el progreso existente; no se reinicia ni se eliminan los emojis verificados."
   },
