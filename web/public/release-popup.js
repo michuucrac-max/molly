@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.44.79";
+const VERSION="0.44.80";
 function releaseKey(data){return "bixie_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.44.79","title":"Descargas de emojis con diagnóstico DNS","description":"La importación ahora limita las comprobaciones DNS, cancela consultas bloqueadas y muestra si está resolviendo el dominio, descargando, recibiendo o validando cada imagen. Los emojis ya verificados se conservan."};
+let latestData={"version":"0.44.80","title":"Confirmación visible de emojis importados","description":"La biblioteca muestra cuándo envía la creación a Discord, cuándo Discord la confirma y cuándo se guarda el registro. La consola también registra la primera creación confirmada."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}
