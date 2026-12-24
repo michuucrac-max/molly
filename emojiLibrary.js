@@ -237,17 +237,17 @@ export function getEmojiLibraryEmojiLimits(guildOrTier) {
   const limit = [50, 100, 150, 250][Math.max(0, Math.min(3, tier))];
   return { static: limit, animated: limit };
 }
-export function getEmojiLibraryEmojiCounts(guild) {
-  const emojis = [...(guild?.emojis?.cache?.values?.() || [])];
+export function getEmojiLibraryEmojiCounts(guild, emojiCollection = guild?.emojis?.cache) {
+  const emojis = [...(emojiCollection?.values?.() || [])];
   return {
     static: emojis.filter(item => !item.animated).length,
     animated: emojis.filter(item => Boolean(item.animated)).length,
     total: emojis.length
   };
 }
-export function getEmojiLibraryEmojiAvailability(guild) {
+export function getEmojiLibraryEmojiAvailability(guild, emojiCollection = guild?.emojis?.cache) {
   const limits = getEmojiLibraryEmojiLimits(guild);
-  const counts = getEmojiLibraryEmojiCounts(guild);
+  const counts = getEmojiLibraryEmojiCounts(guild, emojiCollection);
   return {
     limits,
     counts,
@@ -255,6 +255,20 @@ export function getEmojiLibraryEmojiAvailability(guild) {
       static: Math.max(0, limits.static - counts.static),
       animated: Math.max(0, limits.animated - counts.animated)
     }
+  };
+}
+export function getVerifiedEmojiLibraryGuildCounts(items = [], guildId, discordEmojis = []) {
+  const values = Array.isArray(discordEmojis)
+    ? discordEmojis
+    : [...(discordEmojis?.values?.() || [])];
+  const byId = new Map(values.filter(emoji => emoji?.id).map(emoji => [String(emoji.id), emoji]));
+  const verified = (Array.isArray(items) ? items : []).filter(item =>
+    String(item?.vaultGuildId || "") === String(guildId || "") && byId.has(String(item?.emojiId || ""))
+  );
+  return {
+    static: verified.filter(item => !Boolean(byId.get(String(item.emojiId))?.animated)).length,
+    animated: verified.filter(item => Boolean(byId.get(String(item.emojiId))?.animated)).length,
+    total: verified.length
   };
 }
 export function getEmojiLibraryGuildCounts(items = [], guildId) {
@@ -430,7 +444,7 @@ async function getVaultCandidates(client, category = null, animated = false) {
     await guild.channels.fetch().catch(() => null);
     const emojis = await guild.emojis.fetch().catch(() => null);
     if (!emojis || guild.channels.cache.size >= 480) continue;
-    const availability = getEmojiLibraryEmojiAvailability(guild);
+    const availability = getEmojiLibraryEmojiAvailability(guild, emojis);
     if (availability.remaining[type] <= 0) continue;
     const assigned = Object.values(library.items).filter(item => item.vaultGuildId === guildId).length;
     const usage = availability.counts[type] / Math.max(1, availability.limits[type]);
@@ -583,35 +597,84 @@ async function buildPublicEmojiList(_client, category = null, page = 1, animatio
   };
   return buildEmbedFromTemplate(draft, resolveBixieEmojiText);
 }
+function reconcileEmojiLibraryGuild(guild, discordEmojis) {
+  const byId = new Map([...(discordEmojis?.values?.() || [])].map(emoji => [String(emoji.id), emoji]));
+  let removed = 0;
+  let corrected = 0;
+  for (const [name, item] of Object.entries(library.items)) {
+    if (String(item.vaultGuildId || "") !== String(guild.id)) continue;
+    const emoji = byId.get(String(item.emojiId || ""));
+    if (!emoji) {
+      delete library.items[name];
+      removed++;
+      continue;
+    }
+    const animated = Boolean(emoji.animated);
+    const emojiTag = buildGuildEmojiTag(emoji.name || item.name, emoji.id, animated);
+    const imageUrl = imageUrlForEmoji(emoji.id, animated);
+    if (item.animated !== animated || item.emojiTag !== emojiTag || item.imageUrl !== imageUrl || item.storageType !== "guild") {
+      item.animated = animated;
+      item.emojiTag = emojiTag;
+      item.imageUrl = imageUrl;
+      item.storageType = "guild";
+      item.updatedAt = Date.now();
+      corrected++;
+    }
+  }
+  return {
+    removed,
+    corrected,
+    counts: getVerifiedEmojiLibraryGuildCounts(Object.values(library.items), guild.id, discordEmojis)
+  };
+}
 async function statusData(client) {
   const vaults = [];
+  let removedMissing = 0;
+  let correctedRecords = 0;
+  let needsSave = false;
   for (const id of library.vaultGuildIds) {
     const guild = client.guilds.cache.get(id) || await client.guilds.fetch(id).catch(() => null);
     if (!guild) {
-      vaults.push({ id, name: null, available: false, used: null, limits: { static: 0, animated: 0 }, remaining: { static: 0, animated: 0 } });
+      vaults.push({ id, name: null, available: false, verified: false, used: null, limits: { static: 0, animated: 0 }, remaining: { static: 0, animated: 0 }, managed: null });
       continue;
     }
     const bot = guild.members.me || await guild.members.fetchMe().catch(() => null);
     await guild.channels.fetch().catch(() => null);
     const emojis = await guild.emojis.fetch().catch(() => null);
+    if (!emojis) {
+      vaults.push({ id, name: guild.name, available: false, verified: false, used: null, limits: { static: 0, animated: 0 }, remaining: { static: 0, animated: 0 }, managed: null, channels: guild.channels.cache.size });
+      continue;
+    }
+    const reconciliation = reconcileEmojiLibraryGuild(guild, emojis);
+    removedMissing += reconciliation.removed;
+    correctedRecords += reconciliation.corrected;
+    needsSave ||= reconciliation.removed > 0 || reconciliation.corrected > 0;
     const canCreate = Boolean(bot?.permissions.has(PermissionFlagsBits.CreateGuildExpressions));
     const canManageChannels = Boolean(bot?.permissions.has(PermissionFlagsBits.ManageChannels));
-    const availability = getEmojiLibraryEmojiAvailability(guild);
-    const available = Boolean(emojis && canCreate && canManageChannels &&
+    const availability = getEmojiLibraryEmojiAvailability(guild, emojis);
+    const available = Boolean(canCreate && canManageChannels &&
       (availability.remaining.static > 0 || availability.remaining.animated > 0) && guild.channels.cache.size < 480);
-    const managed = getEmojiLibraryGuildCounts(Object.values(library.items), id);
     vaults.push({
-      id, name: guild.name, available, canCreate, canManageChannels,
+      id, name: guild.name, available, verified: true, canCreate, canManageChannels,
       used: availability.counts, limits: availability.limits, remaining: availability.remaining,
-      managed, managedTarget: { ...EMOJI_LIBRARY_PER_GUILD_TARGET },
+      managed: reconciliation.counts, managedTarget: { ...EMOJI_LIBRARY_PER_GUILD_TARGET },
       channels: guild.channels.cache.size
     });
   }
-  const items = Object.values(library.items);
+  if (needsSave) await saveLibrary();
+  const verifiedCounts = vaults.filter(item => item.verified && item.managed)
+    .reduce((total, item) => ({
+      static: total.static + item.managed.static,
+      animated: total.animated + item.managed.animated,
+      total: total.total + item.managed.total
+    }), { static: 0, animated: 0, total: 0 });
   return {
-    itemCount: items.length,
-    animatedCount: items.filter(item => Boolean(item.animated)).length,
-    staticCount: items.filter(item => !item.animated).length,
+    itemCount: verifiedCounts.total,
+    animatedCount: verifiedCounts.animated,
+    staticCount: verifiedCounts.static,
+    recordedCount: Object.keys(library.items).length,
+    removedMissing,
+    correctedRecords,
     importState: { ...library.importState },
     vaults,
     available: vaults.filter(item => item.available).length,
@@ -622,17 +685,20 @@ function formatStatus(status) {
   const state = status.importState || {};
   const stateLabel = state.status === "running" ? "en curso" : state.status === "completed" ? "completo" : state.status === "paused" ? "pausado" : "pendiente";
   const lines = [
-    "Biblioteca Bixie: " + status.itemCount + "/" + EMOJI_LIBRARY_TARGET_ITEMS + " emojis registrados",
+    "Biblioteca Bixie verificada en Discord: " + status.itemCount + "/" + EMOJI_LIBRARY_TARGET_ITEMS + " emojis",
     "Animados: " + status.animatedCount + " · Estáticos: " + status.staticCount,
+    "Registros guardados: " + status.recordedCount,
     "Importación secuencial: " + stateLabel + (state.lastError ? " · " + state.lastError : ""),
     "Servidores configurados: " + library.vaultGuildIds.length + "/" + EMOJI_LIBRARY_TARGET_VAULTS,
     "Servidores con cupos y permisos: " + status.available + "/" + library.vaultGuildIds.length
   ];
+  if (status.removedMissing) lines.push("Registros retirados porque Discord ya no contiene esos emojis: " + status.removedMissing + ".");
+  if (status.correctedRecords) lines.push("Registros corregidos según el tipo real de Discord: " + status.correctedRecords + ".");
   if (status.missing) lines.push("Faltan " + status.missing + " servidor(es) de reserva.");
   lines.push("", ...status.vaults.map((item, index) =>
     (index + 1) + ". " + (item.name || "No accesible") + " · " + item.id +
     (item.used ? " · En Discord: " + item.used.static + "/" + item.limits.static + " estáticos y " + item.used.animated + "/" + item.limits.animated + " animados" : "") +
-    (item.managed ? " · Bixie: " + item.managed.static + "/50 estáticos y " + item.managed.animated + "/50 animados" : "")
+    (item.managed ? " · Bixie verificados: " + item.managed.static + "/50 estáticos y " + item.managed.animated + "/50 animados" : item.verified === false ? " · Biblioteca Bixie: sin verificar" : "")
   ));
   return lines.join("\n");
 }
@@ -787,7 +853,7 @@ async function loadEmojiVaultPool(client) {
     const emojis = await guild.emojis.fetch().catch(() => null);
     if (!emojis) throw new Error("No pude verificar los emojis actuales de " + guild.name + ".");
     if (guild.channels.cache.size >= 480) throw new Error(guild.name + " está cerca del límite de canales y no puede publicar la galería.");
-    pool.push({ guild, availability: getEmojiLibraryEmojiAvailability(guild) });
+    pool.push({ guild, availability: getEmojiLibraryEmojiAvailability(guild, emojis) });
   }
   return pool;
 }
@@ -982,9 +1048,11 @@ async function runEmojiCatalogSeed(client) {
       state.currentVaultIndex = vaultIndex + 1;
       state.currentVaultCount = vaultPool.length;
       state.currentVaultStatus = "running";
-      await guild.emojis.fetch();
-      vault.availability = getEmojiLibraryEmojiAvailability(guild);
-      let managed = getEmojiLibraryGuildCounts(Object.values(library.items), guild.id);
+      const startingEmojis = await guild.emojis.fetch();
+      const startingReconciliation = reconcileEmojiLibraryGuild(guild, startingEmojis);
+      if (startingReconciliation.removed || startingReconciliation.corrected) await saveLibrary();
+      vault.availability = getEmojiLibraryEmojiAvailability(guild, startingEmojis);
+      let managed = startingReconciliation.counts;
       const serverSummary = {
         index: vaultIndex + 1, guildId: guild.id, guildName: guild.name,
         before: { static: managed.static, animated: managed.animated },
@@ -1040,7 +1108,7 @@ async function runEmojiCatalogSeed(client) {
             }
             sourceIds.add(candidate.sourceId);
             hashes.add(contentHash);
-            managed = getEmojiLibraryGuildCounts(Object.values(library.items), guild.id);
+            managed = getVerifiedEmojiLibraryGuildCounts(Object.values(library.items), guild.id, guild.emojis.cache);
             if (orphan) serverSummary.recovered[type]++;
             else {
               vault.availability.remaining[type]--;
@@ -1070,21 +1138,20 @@ async function runEmojiCatalogSeed(client) {
 
       await saveLibrary();
       const freshEmojis = await guild.emojis.fetch();
-      const actualEmojiIds = new Set([...freshEmojis.keys()].map(String));
-      const guildEntries = Object.values(library.items).filter(item => String(item.vaultGuildId) === String(guild.id));
-      const missingEntries = guildEntries.filter(item => !actualEmojiIds.has(String(item.emojiId)));
-      for (const item of missingEntries) {
-        delete library.items[item.name];
-        summary.failed.push(guild.name + "/" + item.name + ": el ID guardado no aparece en la verificación final de Discord.");
+      const finalReconciliation = reconcileEmojiLibraryGuild(guild, freshEmojis);
+      if (finalReconciliation.removed) {
+        summary.failed.push(...Array.from({ length: finalReconciliation.removed }, () =>
+          guild.name + ": se retiró un registro cuyo ID no existe en Discord."
+        ));
       }
-      managed = getEmojiLibraryGuildCounts(Object.values(library.items), guild.id);
+      managed = finalReconciliation.counts;
       serverSummary.verified = { static: managed.static, animated: managed.animated };
       serverSummary.status = managed.static >= 50 && managed.animated >= 50 ? "completed" : "paused";
       state.vaultProgress[guild.id] = { ...serverSummary, verifiedAt: Date.now(), updatedAt: Date.now() };
       await saveLibrary();
 
-      const verifiedStatic = guildEntries.filter(item => actualEmojiIds.has(String(item.emojiId)) && !item.animated).length;
-      const verifiedAnimated = guildEntries.filter(item => actualEmojiIds.has(String(item.emojiId)) && item.animated).length;
+      const verifiedStatic = managed.static;
+      const verifiedAnimated = managed.animated;
       if (verifiedStatic < 50 || verifiedAnimated < 50) {
         throw new Error("Verificación final fallida en " + guild.name + ": " +
           verifiedStatic + "/50 estáticos y " + verifiedAnimated + "/50 animados. No pasaré al siguiente servidor.");
@@ -1134,8 +1201,20 @@ async function runEmojiCatalogSeed(client) {
 }
 export async function seedDefaultEmojiLibrary(client, { force = false } = {}) {
   if (emojiCatalogSeedRunning) return { started: false, reason: "already-running" };
-  const complete = library.vaultGuildIds.length >= EMOJI_LIBRARY_TARGET_VAULTS &&
-    library.vaultGuildIds.every(guildId => isEmojiLibraryGuildComplete(Object.values(library.items), guildId));
+  let complete = library.vaultGuildIds.length >= EMOJI_LIBRARY_TARGET_VAULTS;
+  let needsSave = false;
+  if (complete && library.importState.completed && !force) {
+    for (const guildId of library.vaultGuildIds) {
+      const guild = client.guilds.cache.get(guildId) || await client.guilds.fetch(guildId).catch(() => null);
+      if (!guild) { complete = false; continue; }
+      const emojis = await guild.emojis.fetch().catch(() => null);
+      if (!emojis) { complete = false; continue; }
+      const reconciliation = reconcileEmojiLibraryGuild(guild, emojis);
+      needsSave ||= reconciliation.removed > 0 || reconciliation.corrected > 0;
+      if (reconciliation.counts.static < 50 || reconciliation.counts.animated < 50) complete = false;
+    }
+    if (needsSave) await saveLibrary();
+  }
   if (complete && library.importState.completed && !force) {
     return { started: false, reason: "already-complete", total: Object.keys(library.items).length };
   }
