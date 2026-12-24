@@ -4,6 +4,7 @@ import {
   normalizeEmojiLibraryName, normalizeEmojiLibraryVaultIds, normalizeEmojiSourceUrl,
   detectEmojiFormat, isAnimatedEmojiFile, buildGuildEmojiTag, replaceBixieEmojiTokens,
   getEmojiLibraryEmojiLimits, EMOJI_LIBRARY_DEFAULT_VAULT_IDS, EMOJI_LIBRARY_CATEGORIES,
+  EMOJI_LIBRARY_BABYFUR_CURATED_SOURCES,
   BIXIE_SYSTEM_EMOJI_FALLBACKS, EMOJI_LIBRARY_TARGET_VAULTS, EMOJI_LIBRARY_TARGET_ITEMS,
   classifyEmojiCatalogItem, normalizeEmojiCatalogName, buildEmojiCatalogQueue, splitEmojiCatalogByAnimation,
   isBlockedEmojiCatalogItem, filterEmojiLibraryItems,
@@ -121,6 +122,20 @@ test("the private catalogue has exactly the seven requested categories and one t
  assert.match(source,/EMOJI_LIBRARY_CHARACTER_SOURCE = "https:\/\/cdn\.discordapp\.com\/emojis\/1585361690264998018\.webp/);
  assert.doesNotMatch(source,/TWEMOJI_BASE|EMOJI_LIBRARY_BOOTSTRAP_ITEMS/);
 });
+test("Babyfur includes verified safe baby-animal sources in both image types",()=>{
+ assert.equal(EMOJI_LIBRARY_BABYFUR_CURATED_SOURCES.length,7);
+ const statics=EMOJI_LIBRARY_BABYFUR_CURATED_SOURCES.filter(item=>item.animated===false);
+ const animated=EMOJI_LIBRARY_BABYFUR_CURATED_SOURCES.filter(item=>item.animated===true);
+ assert.equal(statics.length,5);
+ assert.equal(animated.length,2);
+ for(const item of EMOJI_LIBRARY_BABYFUR_CURATED_SOURCES){
+  assert.equal(item.category,undefined);
+  assert.ok(item.image.startsWith("https://cdn3.emoji.gg/emojis/"));
+  assert.equal(item.license,"Basic License");
+  assert.ok(item.page.startsWith("https://emoji.gg/emoji/"));
+ }
+});
+
 test("catalogue classification maps safe resources into the seven requested categories",()=>{
  assert.equal(classifyEmojiCatalogItem({title:"CuteKitty",category:15}),"memes");
  assert.equal(classifyEmojiCatalogItem({title:"Fox_Wag",category:17}),"memes");
@@ -172,6 +187,9 @@ test("manual emoji distribution runs ten independent server queues and verifies 
  assert.match(seed,/coreMatches = vaultPool\.filter/);
  assert.match(seed,/purgeCoreEmojiInventory\(client, coreGuild\)/);
  assert.match(seed,/EMOJI_LIBRARY_CHARACTER_SOURCE/);
+ assert.match(seed,/EMOJI_LIBRARY_BABYFUR_CURATED_SOURCES/);
+ assert.match(seed,/babyfurStaticCount < 1 \|\| babyfurAnimatedCount < 1/);
+ assert.match(seed,/babyfurResults/);
  assert.match(seed,/No se borró ningún emoji/);
  assert.match(source,/EMOJI_LIBRARY_SLOW_REQUEST_THRESHOLD_MS = 12000/);
  assert.match(source,/Never abandon or retry an unresolved create request/);
