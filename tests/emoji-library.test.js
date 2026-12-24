@@ -7,7 +7,8 @@ import {
   BIXIE_SYSTEM_EMOJI_FALLBACKS, EMOJI_LIBRARY_TARGET_VAULTS, EMOJI_LIBRARY_TARGET_ITEMS,
   classifyEmojiCatalogItem, normalizeEmojiCatalogName, buildEmojiCatalogQueue,
   isBlockedEmojiCatalogItem, filterEmojiLibraryItems,
-  getEmojiLibraryGuildCounts, isEmojiLibraryGuildComplete, EMOJI_LIBRARY_PER_GUILD_TARGET
+  getEmojiLibraryGuildCounts, getEmojiLibraryEmojiCounts, getVerifiedEmojiLibraryGuildCounts,
+  isEmojiLibraryGuildComplete, EMOJI_LIBRARY_PER_GUILD_TARGET
 } from "../emojiLibrary.js";
 
 function png(){const b=Buffer.alloc(24);Buffer.from([137,80,78,71,13,10,26,10]).copy(b);b.writeUInt32BE(72,16);b.writeUInt32BE(72,20);return b;}
@@ -136,4 +137,30 @@ test("emoji gallery code creates guild emojis and uses the user's saved embed-te
  assert.match(source,/saveEmbedTemplate\(guild\.id,\s*templateName,\s*initialDraft\)/);
  assert.match(source,/buildEmbedFromTemplate\(draft,\s*resolveBixieEmojiText\)/);
  assert.doesNotMatch(source,/client\.application\.emojis\.create/);assert.doesNotMatch(source,/guild\.stickers\.create/);
+});
+
+test("live Discord inventory takes precedence over a stale emoji cache",()=>{
+ const guild={premiumTier:0,emojis:{cache:new Map([["old",{id:"old",animated:false}]])}};
+ const fresh=new Map([
+  ["one",{id:"one",animated:false}],
+  ["two",{id:"two",animated:true}],
+  ["three",{id:"three",animated:true}]
+ ]);
+ assert.deepEqual(getEmojiLibraryEmojiCounts(guild,fresh),{static:1,animated:2,total:3});
+});
+test("verified library counts use Discord IDs and the real animated flag",()=>{
+ const guildId="1590000000000000001";
+ const otherGuild="1590000000000000002";
+ const items=[
+  {vaultGuildId:guildId,emojiId:"static-one",animated:false},
+  {vaultGuildId:guildId,emojiId:"animated-one",animated:false},
+  {vaultGuildId:guildId,emojiId:"missing",animated:true},
+  {vaultGuildId:otherGuild,emojiId:"other",animated:true}
+ ];
+ const discord=new Map([
+  ["static-one",{id:"static-one",animated:false}],
+  ["animated-one",{id:"animated-one",animated:true}],
+  ["other",{id:"other",animated:true}]
+ ]);
+ assert.deepEqual(getVerifiedEmojiLibraryGuildCounts(items,guildId,discord),{static:1,animated:1,total:2});
 });
