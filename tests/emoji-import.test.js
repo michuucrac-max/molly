@@ -351,6 +351,57 @@ test("a timed-out Discord emoji creation is reconciled against the refreshed inv
 });
 
 
+test("an emoji create conflict reuses the matching emoji found in Discord", async () => {
+  const inventory = new Map();
+  const bytes = Buffer.from("emoji-already-created-before-retry");
+  const existingEmoji = {
+    id: "1499063655558287031",
+    name: "already_there",
+    animated: false,
+    url: "https://cdn.discordapp.com/emojis/1499063655558287031.png",
+    toString: () => "<:already_there:1499063655558287031>"
+  };
+  let createCalls = 0;
+  let fetchCalls = 0;
+  const guild = {
+    id: "1499063655558287032",
+    premiumTier: 0,
+    emojis: {
+      cache: inventory,
+      fetch: async () => {
+        fetchCalls++;
+        inventory.set(existingEmoji.id, existingEmoji);
+        return inventory;
+      },
+      create: async () => {
+        createCalls++;
+        throw Object.assign(new Error("Emoji name already exists"), { code: 50035, status: 400 });
+      }
+    }
+  };
+  const result = await createEmojiWithInventory(
+    guild,
+    {
+      name: "already_there",
+      url: existingEmoji.url,
+      bytes,
+      animated: false
+    },
+    "test",
+    inventory,
+    {
+      persist: false,
+      fetchUrl: async () => ({ bytes, animated: false, format: "png", url: existingEmoji.url }),
+      log: { info() {}, warn() {}, error() {} }
+    }
+  );
+  assert.equal(createCalls, 1, "Bixie must not repeat the rejected create request");
+  assert.equal(fetchCalls, 1, "Bixie must verify the current Discord inventory after a create conflict");
+  assert.equal(result.created, false);
+  assert.equal(result.emoji.id, existingEmoji.id);
+});
+
+
 test("emoji capacity checks use the freshly fetched inventory collection", () => {
   const cached = new Map();
   const fetched = new Map();
