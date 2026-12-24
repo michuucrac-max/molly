@@ -62,16 +62,24 @@
       const direction = Math.random() < .5 ? "right" : "left";
       item.dataset.direction = direction;
       if (kind === "fish" || kind === "surface-fish" || kind === "glow-fish") item.classList.add("molly-underwater-fish");
-      item.style.left = direction === "right" ? "-20vw" : "120vw";
-      item.style.setProperty("--travel-x", direction === "right" ? "145vw" : "-145vw");
-      item.style.setProperty("--mid-x", (direction === "right" ? 1 : -1) * random(48, 88) + "vw");
-      item.style.setProperty("--mid-y", random(-1.5, 1.5) + "vh");
-      item.style.setProperty("--travel-y", random(-1, 1) + "vh");
-      item.style.setProperty("--duration", random(
-        kind === "shark" ? 72 : kind === "ray" ? 48 : kind === "jellyfish" ? 38 : 24,
-        kind === "shark" ? 112 : kind === "ray" ? 76 : kind === "jellyfish" ? 64 : 48
-      ) + "s");
-      item.style.setProperty("--delay", (-random(0, 60)) + "s");
+      if (kind === "jellyfish") {
+        // Medusas stay in their water column: a small rise, a gentle dip, and repeat.
+        item.style.left = random(5, 95) + "%";
+        item.style.setProperty("--jelly-duration", random(8, 12) + "s");
+        item.style.setProperty("--jelly-delay", (-random(0, 12)) + "s");
+        item.style.setProperty("--jelly-rise", (-random(12, 20)) + "px");
+      } else {
+        item.style.left = direction === "right" ? "-20vw" : "120vw";
+        item.style.setProperty("--travel-x", direction === "right" ? "145vw" : "-145vw");
+        item.style.setProperty("--mid-x", (direction === "right" ? 1 : -1) * random(48, 88) + "vw");
+        item.style.setProperty("--mid-y", random(-1.5, 1.5) + "vh");
+        item.style.setProperty("--travel-y", random(-1, 1) + "vh");
+        item.style.setProperty("--duration", random(
+          kind === "shark" ? 72 : kind === "ray" ? 48 : 24,
+          kind === "shark" ? 112 : kind === "ray" ? 76 : 48
+        ) + "s");
+        item.style.setProperty("--delay", (-random(0, 60)) + "s");
+      }
       item.style.setProperty("--scale", String(random(kind === "shark" ? .72 : .58, kind === "shark" ? 1.12 : 1.08)));
       item.style.setProperty("--opacity", String(random(kind === "shark" ? .10 : .20, kind === "shark" ? .18 : .38)));
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
