@@ -322,7 +322,7 @@ test("Discord startup removes catalog imports and no longer exposes catalog cont
  const community=fs.readFileSync(new URL("../communityFeatures.js",import.meta.url),"utf8");
  const manualCreator=fs.readFileSync(new URL("../serverToolsFeatures.js",import.meta.url),"utf8");
  const toolsSection=JSON.parse(fs.readFileSync(new URL("../commands/sections/tools.json",import.meta.url),"utf8"));
- assert.match(index,/purgeCatalogImportedEmojiLibrary\(client\)/);
+ assert.doesNotMatch(index,/purgeCatalogImportedEmojiLibrary/);
  assert.doesNotMatch(index,/reconcileServerEmojiInventory/);
  assert.doesNotMatch(index,/inventario de emojis creados/);
  assert.doesNotMatch(index,/initializeEmojiLibraryAutomatically/);
