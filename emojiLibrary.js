@@ -845,11 +845,15 @@ async function createLibraryResource(client, options) {
   }
   const existing = guild.emojis.cache.find(item => String(item.name).toLowerCase() === name.toLowerCase());
   if (existing && existing.id !== options.existingEmoji?.id) throw new Error("El nombre ya está ocupado en el servidor de reserva " + guild.name + ".");
+  if (!options.existingEmoji && typeof options.onStage === "function") {
+    await options.onStage("Enviando solicitud de creación a Discord");
+  }
   const emoji = options.existingEmoji || await guild.emojis.create({
     attachment: asset.bytes,
     name,
     reason: "Crear emoji de Bixie · " + categoryLabel(category)
   });
+  if (typeof options.onStage === "function") await options.onStage("Discord confirmó la creación");
   const discordAnimated = Boolean(emoji.animated);
   if (discordAnimated !== Boolean(asset.animated)) {
     if (!options.existingEmoji) {
@@ -1356,6 +1360,15 @@ async function runEmojiCatalogSeed(client) {
     const usedNames = new Set(Object.keys(library.items));
     const cursors = { static: 0, animated: 0 };
     let fetchedAssets = 0;
+    const updateCatalogStage = async stage => {
+      state.catalogScanProgress = {
+        ...state.catalogScanProgress,
+        stage,
+        updatedAt: Date.now()
+      };
+      state.lastActivityAt = Date.now();
+      await saveLibrary();
+    };
 
     async function nextAsset(type) {
       const candidates = catalogByType[type] || [];
@@ -1381,17 +1394,7 @@ async function runEmojiCatalogSeed(client) {
         if (sourceIds.has(candidate.sourceId)) { summary.skipped++; continue; }
         let asset;
         try {
-          asset = await fetchEmojiSource(candidate.image, {
-            onStage: async stage => {
-              state.catalogScanProgress = {
-                ...state.catalogScanProgress,
-                stage,
-                updatedAt: Date.now()
-              };
-              state.lastActivityAt = Date.now();
-              await saveLibrary();
-            }
-          });
+          asset = await fetchEmojiSource(candidate.image, { onStage: updateCatalogStage });
           state.catalogScanProgress = {
             ...state.catalogScanProgress,
             stage: "Recurso listo para importar",
@@ -1474,6 +1477,7 @@ async function runEmojiCatalogSeed(client) {
           let orphan = guild.emojis.cache.find(emoji => emoji.name.toLowerCase() === name.toLowerCase()) || null;
           if (orphan) {
             try {
+              await updateCatalogStage("Verificando si el emoji ya existe en Discord");
               const orphanAsset = await fetchEmojiSource(imageUrlForEmoji(orphan.id, Boolean(orphan.animated)));
               const orphanHash = createHash("sha256").update(orphanAsset.bytes).digest("hex");
               if (orphanHash !== contentHash || Boolean(orphan.animated) !== Boolean(asset.animated)) orphan = null;
@@ -1493,7 +1497,8 @@ async function runEmojiCatalogSeed(client) {
                 creator: candidate.submitted_by || null, title: candidate.title,
                 description: candidate.description || null, page: "https://emoji.gg",
                 license: candidate.license ?? null, imageUrl: candidate.image
-              }
+              },
+              onStage: updateCatalogStage
             });
             const stored = result.item;
             if (!stored?.emojiId || String(stored.vaultGuildId) !== String(guild.id)) {
@@ -1517,7 +1522,9 @@ async function runEmojiCatalogSeed(client) {
             state.lastActivityAt = Date.now();
             serverSummary.verified[type] = managed[type];
             state.vaultProgress[guild.id] = { ...serverSummary, updatedAt: Date.now() };
-            if ((summary.created + summary.recovered) % 10 === 0) {
+            const confirmedTotal = summary.created + summary.recovered;
+            if (confirmedTotal === 1 || confirmedTotal % 10 === 0) {
+              await updateCatalogStage("Emoji guardado y verificado en Discord");
               await saveLibrary();
               console.info("[BIXIE][EMOJI-LIBRARY] " + guild.name + " · " + managed.static + "/50 estáticos · " + managed.animated + "/50 animados · ID confirmado: " + stored.emojiId);
             }
