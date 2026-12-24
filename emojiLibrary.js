@@ -1868,6 +1868,7 @@ function stateLastCleanupCheckpoint() {
   library.importState.total = Object.keys(library.items).length;
 }
 async function awaitEmojiCreationWithoutBlockingOtherGuilds(promise, guild, name) {
+  // Never abandon or retry an unresolved create request; it may still be queued in discord.js.
   let timer = null;
   const settled = promise.then(
     value => ({ kind: "settled", value }),
