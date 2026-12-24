@@ -1,8 +1,8 @@
 (()=>{
 "use strict";
-const VERSION="0.44.87";
+const VERSION="0.44.88";
 function releaseKey(data){return "bixie_release_seen_"+String(data?.version||VERSION);}
-let latestData={"version":"0.44.87","title":"Importación de emojis más resistente","description":"Un enlace inválido ya no detiene todo el lote: Bixie continúa con los recursos válidos. Puedes cerrarlo con finalizar, terminar, listo, hecho o enviar."};
+let latestData={"version":"0.44.88","title":"Importación de emojis con progreso y diagnóstico","description":"Bixie comprueba varios enlaces en paralelo sin permitir que una URL inválida detenga el lote. Muestra el avance de validación y creación, e informa los errores de cada emoji. Puedes finalizar con distintas palabras, como finalizar, terminar, listo, hecho, enviar o procesar."};
 function show(data,force=false){
  if(document.getElementById("molly-release-backdrop"))return;
  const key=releaseKey(data);let seen=false;try{seen=localStorage.getItem(key)==="1";}catch{}

@@ -233,6 +233,18 @@ test("emoji batch preparation isolates bad links and keeps valid entries", async
   assert.deepEqual(result.failed, [{ name: "broken_emoji", error: "HTTP 404" }]);
 });
 
+test("emoji batch preparation limits downloads and reports progress", async () => {
+  let active=0,maximum=0;const progress=[];
+  const entries=Array.from({length:12},(_,index)=>({name:"emoji_"+index,url:"https://cdn.discordapp.com/emojis/"+index+".png",attachmentIndex:null}));
+  const result=await prepareEmojiCreateEntries(entries,[],{
+    concurrency:3,
+    fetchUrl:async url=>{active++;maximum=Math.max(maximum,active);await new Promise(resolve=>setTimeout(resolve,2));active--;return {bytes:Buffer.from(url),format:"png",animated:false,url};},
+    onProgress:value=>progress.push(value.completed)
+  });
+  assert.equal(result.prepared.length,12);assert.equal(result.failed.length,0);assert.equal(maximum,3);
+  assert.deepEqual(progress,[1,2,3,4,5,6,7,8,9,10,11,12]);
+});
+
 test("emoji template finalizer accepts several natural finish words and punctuation", () => {
   for (const value of ["finalizar", "¡Finalizar!", "terminar", "terminado", "ya terminé", "listo", "hecho", "enviar", "procesar lote", "done", "finish", "submit"]) {
     assert.equal(isEmojiTemplateFinalizeCommand(value), true, value);

@@ -480,21 +480,23 @@ async function fetchUploadedEmojiFile(attachment){
 // Valida cada recurso de forma independiente: un recurso inválido no cancela
 // toda la importación ni bloquea la creación de los demás emojis válidos.
 export async function prepareEmojiCreateEntries(entries,attachments=[],dependencies={}){
- const fetchUrl=dependencies.fetchUrl||fetchEmojiFile;
- const fetchAttachment=dependencies.fetchAttachment||fetchUploadedEmojiFile;
- const prepared=[],failed=[];
- for(const entry of entries||[]){
-  try{
-   const file=entry.attachmentIndex===null
-    ?await fetchUrl(entry.url)
-    :await fetchAttachment(attachments[entry.attachmentIndex]);
-   prepared.push({...file,name:entry.name,contentHash:emojiContentHash(file.bytes)});
-  }catch(error){
-   failed.push({name:entry?.name||"emoji",error:String(error?.message||error).slice(0,300)});
+ const list=[...(entries||[])],fetchUrl=dependencies.fetchUrl||fetchEmojiFile,fetchAttachment=dependencies.fetchAttachment||fetchUploadedEmojiFile;
+ const results=new Array(list.length);let nextIndex=0,completed=0;
+ const concurrency=Math.max(1,Math.min(8,Math.floor(Number(dependencies.concurrency)||4)));
+ const worker=async()=>{
+  while(true){
+   const index=nextIndex++;if(index>=list.length)return;
+   const entry=list[index];
+   try{const file=entry.attachmentIndex===null?await fetchUrl(entry.url):await fetchAttachment(attachments[entry.attachmentIndex]);results[index]={ok:true,item:{...file,name:entry.name,contentHash:emojiContentHash(file.bytes)}};}
+   catch(error){results[index]={ok:false,error:{name:entry?.name||"emoji",error:String(error?.message||error).slice(0,300)}};}
+   completed++;
+   if(typeof dependencies.onProgress==="function"){try{await dependencies.onProgress({completed,total:list.length,prepared:results.filter(item=>item?.ok).length,failed:results.filter(item=>item&&!item.ok).length});}catch{}}
   }
- }
- return {prepared,failed};
+ };
+ await Promise.all(Array.from({length:Math.min(concurrency,list.length)},()=>worker()));
+ return {prepared:results.filter(item=>item?.ok).map(item=>item.item),failed:results.filter(item=>item&&!item.ok).map(item=>item.error)};
 }
+
 function emojiInventoryForGuild(guildId){
  const guildConfig=cfg(guildId);
  if(!guildConfig.emojiInventory||typeof guildConfig.emojiInventory!=="object"||Array.isArray(guildConfig.emojiInventory)){
@@ -1188,72 +1190,76 @@ async function handleEmojiTemplateReply(message,key,session,content){
  }
  const existing=await message.guild.emojis.fetch().catch(()=>null);
  if(!existing){await fail("No pude consultar los emojis del servidor. Vuelve a enviar el lote cuando esté disponible.");return true;}
- const preparation=await prepareEmojiCreateEntries(entries,attachments);
- const prepared=preparation.prepared;
- const inventoryState=emojiInventoryForGuild(message.guild.id);
- const batchId=randomBytes(8).toString("hex");
- // Los errores de descarga se aíslan por entrada; los recursos válidos siguen
- // a la fase de creación aunque otro enlace del mismo lote esté roto.
+ const progressMessage=await message.channel.send("⏳ Bixie está comprobando **"+entries.length+"** emojis. Una URL fallida no detendrá las demás.").catch(()=>null);
+ const updateProgress=content=>progressMessage?.edit({content}).catch(()=>{});
+ const preparation=await prepareEmojiCreateEntries(entries,attachments,{
+  concurrency:4,
+  onProgress:async progress=>{
+   if(progress.completed%10===0||progress.completed===progress.total){
+    await updateProgress("⏳ Comprobando enlaces: **"+progress.completed+"/"+progress.total+"** · Válidos: **"+progress.prepared+"** · Fallidos: **"+progress.failed+"**.");
+   }
+  }
+ });
+ const prepared=preparation.prepared,inventoryState=emojiInventoryForGuild(message.guild.id),batchId=randomBytes(8).toString("hex");
  const created=[],reused=[],failed=[...preparation.failed],waiting=[];
+ if(!prepared.length){
+  inventoryState.lastBatch={id:batchId,total:entries.length,created:0,reused:0,waiting:0,failed:failed.length,updatedAt:Date.now()};
+  await save().catch(error=>console.error("[BIXIE][EMOJI] No pude guardar el resultado del lote:",error));
+  const cleanup=await clearEmojiTemplateSession(key,session,true,[message]);
+  await updateProgress("No se creó ningún emoji: ninguna imagen pudo validarse.");
+  const detail=failed.map(item=>"• "+item.name+": "+item.error).join("\n");
+  await sendTextInChunks(message.channel,"**Detalles de los enlaces fallidos**\n"+detail+(cleanup.failed.length?"\nNo pude borrar todos los mensajes de entrada; revisa el permiso Gestionar mensajes.":""));
+  return true;
+ }
  for(const item of prepared){
   const hash=item.contentHash;
-  inventoryState.pending[hash]={
-   contentHash:hash,name:item.name,animated:Boolean(item.animated),
-   imageUrl:item.url||null,status:"queued",batchId,
-   requestedAt:inventoryState.pending[hash]?.requestedAt||Date.now()
-  };
+  inventoryState.pending[hash]={contentHash:hash,name:item.name,animated:Boolean(item.animated),imageUrl:item.url||null,status:"queued",batchId,requestedAt:inventoryState.pending[hash]?.requestedAt||Date.now()};
  }
- await save();
+ let inventorySaveWarning="";
+ try{await save();}
+ catch(error){inventorySaveWarning="No se pudo guardar la cola inicial del lote: "+String(error?.message||error).slice(0,200);console.error("[BIXIE][EMOJI] Error guardando la cola inicial:",error);}
+ await updateProgress("📦 Enlaces comprobados: **"+prepared.length+" válidos** y **"+failed.length+" fallidos**. Comenzando la creación en Discord…");
  for(let index=0;index<prepared.length;index++){
   const item=prepared[index];
   try{
-   const result=await createEmojiWithInventory(
-    message.guild,item,
-    "Creación mediante lote de emojis de Bixie · "+message.author.username,
-    existing
-   );
-   if(result.created)created.push(result.emoji);
-   else reused.push(result.emoji);
+   const result=await createEmojiWithInventory(message.guild,item,"Creación mediante lote de emojis de Bixie · "+message.author.username,existing);
+   if(result.created)created.push(result.emoji);else reused.push(result.emoji);
   }catch(error){
    if(error?.code==="BIXIE_EMOJI_CAPACITY"){
     for(const pendingItem of prepared.slice(index)){
      const hash=pendingItem.contentHash;
-     inventoryState.pending[hash]={
-      contentHash:hash,name:pendingItem.name,animated:Boolean(pendingItem.animated),
-      imageUrl:pendingItem.url||null,status:"waiting-for-slot",
-      batchId,requestedAt:inventoryState.pending[hash]?.requestedAt||Date.now()
-     };
+     inventoryState.pending[hash]={contentHash:hash,name:pendingItem.name,animated:Boolean(pendingItem.animated),imageUrl:pendingItem.url||null,status:"waiting-for-slot",batchId,requestedAt:inventoryState.pending[hash]?.requestedAt||Date.now()};
      waiting.push(pendingItem.name);
     }
-    await save();
+    await save().catch(saveError=>console.error("[BIXIE][EMOJI] No pude guardar los emojis pendientes:",saveError));
     break;
    }
    failed.push({name:item.name,error:String(error?.message||error).slice(0,300)});
   }
+  if((index+1)%5===0||index===prepared.length-1){
+   await updateProgress("⏳ Creando emojis: **"+(index+1)+"/"+prepared.length+"** · Nuevos: **"+created.length+"** · Ya existentes: **"+reused.length+"** · Pendientes: **"+waiting.length+"** · Errores: **"+failed.length+"**.");
+  }
  }
- inventoryState.lastBatch={
-  id:batchId,total:entries.length,created:created.length,reused:reused.length,
-  waiting:waiting.length,failed:failed.length,updatedAt:Date.now()
- };
- await save();
+ inventoryState.lastBatch={id:batchId,total:entries.length,created:created.length,reused:reused.length,waiting:waiting.length,failed:failed.length,updatedAt:Date.now()};
+ try{await save();}
+ catch(error){inventorySaveWarning+=(inventorySaveWarning?"\n":"")+"No se pudo guardar el resumen del lote: "+String(error?.message||error).slice(0,200);console.error("[BIXIE][EMOJI] Error guardando el resumen final:",error);}
  await message.guild.emojis.fetch().catch(()=>existing);
- const after=getEmojiSlotAvailability(message.guild);
- const visuals=[...created,...reused].map(emoji=>emoji.toString());
+ const after=getEmojiSlotAvailability(message.guild),visuals=[...created,...reused].map(emoji=>emoji.toString());
  const cleanup=await clearEmojiTemplateSession(key,session,true,[message]);
  const summary="**Lote procesado.** Nuevos: **"+created.length+"** · Ya existentes/recuperados: **"+reused.length+
   "** · Pendientes por cupo: **"+waiting.length+"** · Errores: **"+failed.length+"**."+
   "\nCupos restantes: **"+after.remaining.static+"** normales y **"+after.remaining.animated+"** animados."+
   (waiting.length?"\nBixie guardó los datos pendientes. Cuando haya espacio, vuelve a enviar la misma plantilla: verificará los IDs y huellas ya guardados y continuará sin crear duplicados.":"")+
-  (failed.length?"\n"+failed.slice(0,8).map(item=>"⚠️ "+item.name+": "+item.error).join("\n"):"")+
+  (inventorySaveWarning?"\n⚠️ "+inventorySaveWarning:"")+
   (cleanup.failed.length?"\n⚠️ No pude borrar todos los mensajes de esta sesión. Comprueba que Bixie conserve Gestionar mensajes en el canal.":"");
- await message.channel.send(summary).catch(()=>{});
+ await updateProgress(summary);
+ if(!progressMessage)await message.channel.send(summary).catch(()=>{});
+ if(failed.length)await sendTextInChunks(message.channel,"**Detalles de errores por emoji**\n"+failed.map(item=>"• "+item.name+": "+item.error).join("\n"));
  let visualChunk="";
  for(const visual of visuals){
   const next=(visualChunk?" ":"")+visual;
-  if(visualChunk&&visualChunk.length+next.length>1700){
-   await message.channel.send("**Emojis creados:**\n"+visualChunk).catch(()=>{});
-   visualChunk=visual;
-  }else visualChunk+=next;
+  if(visualChunk&&visualChunk.length+next.length>1700){await message.channel.send("**Emojis creados:**\n"+visualChunk).catch(()=>{});visualChunk=visual;}
+  else visualChunk+=next;
  }
  if(visualChunk)await message.channel.send("**Emojis creados:**\n"+visualChunk).catch(()=>{});
  return true;

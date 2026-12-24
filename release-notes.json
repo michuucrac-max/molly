@@ -1304,6 +1304,10 @@
     "title": "Límites independientes para emojis normales y animados",
     "description": "Los servidores sin mejoras disponen de 50 emojis normales y 50 animados. Los límites se calculan y consumen por separado; reemplazar un emoji solo libera espacio para otro del mismo tipo. El inventario y la reanudación automática respetan también estos cupos independientes."
   },
+  "0.44.88": {
+    "title": "Progreso y diagnóstico de importación de emojis",
+    "description": "• Bixie comprueba los enlaces en paralelo con concurrencia limitada. Una URL caída, eliminada o inválida se informa individualmente sin cancelar las demás.\n• El creador muestra el progreso durante la validación y la creación en Discord, y entrega los detalles de cada emoji que no pudo importarse.\n• Los errores al guardar el resumen final ya no ocultan la operación; cada creación sigue requiriendo guardar su estado antes de llamar a Discord.\n• Se mantienen los límites independientes y la prevención de duplicados por ID y huella SHA-256."
+  },
   "0.44.87": {
     "title": "Importación de emojis resistente y cierre flexible de lotes",
     "description": "• Un enlace o archivo inválido ya no cancela toda la importación: Bixie registra el error de esa entrada y continúa con los demás emojis válidos.\\n• Los lotes de emojis normales y animados respetan sus cupos independientes y conservan las entradas pendientes si Discord alcanza un límite.\\n• El creador acepta varias palabras para procesar el lote, como finalizar, terminar, listo, hecho, enviar o procesar."
