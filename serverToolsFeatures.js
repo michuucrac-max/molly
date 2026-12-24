@@ -597,6 +597,7 @@ export async function createEmojiWithInventory(guild,item,reason,inventory=null,
  const logger=dependencies.log||console;
  const persistenceWarnings=[];
  const persistBestEffort=async phase=>{
+  if(dependencies.persist===false)return true;
   try{await persist();return true;}
   catch(error){
    const detail=formatEmojiOperationError(error);
@@ -631,9 +632,8 @@ export async function createEmojiWithInventory(guild,item,reason,inventory=null,
   requestedAt:state.pending[hash]?.requestedAt||Date.now(),
   lastAttemptAt:Date.now()
  };
- // The inventory checkpoint is important for recovery, but must never prevent
- // the actual Discord API call when the storage backend is unavailable.
- await persistBestEffort("No se pudo guardar el checkpoint previo a la creación");
+ // Batch imports persist their entire pending queue before creating the first item.
+ // Avoid another storage round-trip here; confirmed IDs are flushed in groups.
  let emoji;
  try{
   try{logger.info?.("[BIXIE][EMOJI] Solicitando creación a Discord.",{guildId:guild.id,name:item.name,animated:Boolean(item.animated),bytes:item.bytes?.length||0});}catch{}
@@ -1270,13 +1270,17 @@ async function handleEmojiTemplateReply(message,key,session,content){
   inventoryState.pending[hash]={contentHash:hash,name:item.name,animated:Boolean(item.animated),imageUrl:item.url||null,status:"queued",batchId,requestedAt:inventoryState.pending[hash]?.requestedAt||Date.now()};
  }
  let inventorySaveWarning="";
+ const addInventorySaveWarning=error=>{
+  inventorySaveWarning+=(inventorySaveWarning?"\n":"")+"No se pudo guardar un checkpoint del inventario: "+String(error?.message||error).slice(0,200);
+  console.error("[BIXIE][EMOJI] Error guardando un checkpoint del inventario:",error);
+ };
  try{await save();}
  catch(error){inventorySaveWarning="No se pudo guardar la cola inicial del lote: "+String(error?.message||error).slice(0,200);console.error("[BIXIE][EMOJI] Error guardando la cola inicial:",error);}
  await updateProgress("📦 Enlaces comprobados: **"+prepared.length+" válidos** y **"+failed.length+" fallidos**. Comenzando la creación en Discord…");
  for(let index=0;index<prepared.length;index++){
   const item=prepared[index];
   try{
-   const result=await createEmojiWithInventory(message.guild,item,"Creación mediante lote de emojis de Bixie · "+message.author.username,existing);
+   const result=await createEmojiWithInventory(message.guild,item,"Creación mediante lote de emojis de Bixie · "+message.author.username,existing,{persist:false});
    if(result.created)created.push(result.emoji);else reused.push(result.emoji);
    if(result.persistenceWarning)persistenceWarnings.push({name:item.name,error:result.persistenceWarning});
   }catch(error){
@@ -1286,10 +1290,13 @@ async function handleEmojiTemplateReply(message,key,session,content){
      inventoryState.pending[hash]={contentHash:hash,name:pendingItem.name,animated:Boolean(pendingItem.animated),imageUrl:pendingItem.url||null,status:"waiting-for-slot",batchId,requestedAt:inventoryState.pending[hash]?.requestedAt||Date.now()};
      waiting.push(pendingItem.name);
     }
-    await save().catch(saveError=>console.error("[BIXIE][EMOJI] No pude guardar los emojis pendientes:",saveError));
+    try{await save();}catch(saveError){addInventorySaveWarning(saveError);}
     break;
    }
    failed.push({name:item.name,error:formatEmojiOperationError(error).slice(0,400)});
+  }
+  if((index+1)%5===0){
+   try{await save();}catch(checkpointError){addInventorySaveWarning(checkpointError);}
   }
   if((index+1)%5===0||index===prepared.length-1){
    await updateProgress("⏳ Creando emojis: **"+(index+1)+"/"+prepared.length+"** · Nuevos: **"+created.length+"** · Ya existentes: **"+reused.length+"** · Pendientes: **"+waiting.length+"** · Errores: **"+failed.length+"**.");
