@@ -248,10 +248,51 @@ test("emoji creation continues when inventory persistence fails before and after
     }
   );
   assert.equal(createCalls, 1, "Discord must still receive the create request");
-  assert.equal(saveCalls, 2, "the pre-create and post-create checkpoints are both attempted");
+  assert.equal(saveCalls, 1, "only the post-create inventory checkpoint is written");
   assert.equal(result.created, true);
   assert.equal(result.emoji.id, createdEmoji.id);
   assert.match(result.persistenceWarning, /simulated storage outage/i);
+  assert.equal(inventory.has(createdEmoji.id), true);
+});
+
+test("emoji batch mode can defer inventory writes until its grouped checkpoint", async () => {
+  const inventory = new Map();
+  let createCalls = 0;
+  let saveCalls = 0;
+  const createdEmoji = {
+    id: "1499063655558287011",
+    name: "batch_fast",
+    animated: false,
+    toString: () => "<:batch_fast:1499063655558287011>"
+  };
+  const guild = {
+    id: "1499063655558287012",
+    premiumTier: 0,
+    emojis: {
+      cache: inventory,
+      fetch: async () => inventory,
+      create: async () => {
+        createCalls++;
+        inventory.set(createdEmoji.id, createdEmoji);
+        return createdEmoji;
+      }
+    }
+  };
+  const result = await createEmojiWithInventory(
+    guild,
+    {
+      name: "batch_fast",
+      url: "https://cdn.discordapp.com/emojis/1499063655558287013.png",
+      bytes: Buffer.from("unique-batch-fast-image"),
+      animated: false
+    },
+    "test",
+    inventory,
+    { persist: false, save: async () => { saveCalls++; }, log: { info() {}, error() {} } }
+  );
+  assert.equal(createCalls, 1);
+  assert.equal(saveCalls, 0, "the batch owner performs one grouped save after several create calls");
+  assert.equal(result.created, true);
   assert.equal(inventory.has(createdEmoji.id), true);
 });
 
