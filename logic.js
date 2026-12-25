@@ -134,14 +134,14 @@ function buildHelpEmbed(page = 0) {
  const current=HELP_PAGES[index];
  return buildEmbedFromTemplate({
   title:getBixieSystemEmoji("help", "ℹ️")+" Bixie · "+current.title,
-  description:getBixieSystemEmoji("general", "✨")+" "+resolveBixieEmojiText("Una guía de Bixie para descubrir las herramientas, configuraciones y atajos disponibles.\\n\\n"+current.description),
+  description:getBixieSystemEmoji("general", "✨")+" "+resolveBixieEmojiText("¡Hola! Aquí tienes una guía sencilla para descubrir lo que puedes hacer con Bixie.\\n\\n"+current.description),
   color:"E8A8D8",
-  footer:"Bixie · Guía de comandos • Página "+(index+1)+" de "+HELP_PAGES.length
+  footer:"Bixie · Ayuda • Página "+(index+1)+" de "+HELP_PAGES.length
  }, resolveBixieEmojiText);
 }
 function helpRows(userId,page=0) {
  const current=Math.max(0,Math.min(HELP_PAGES.length-1,Number(page)||0));
- const select=new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_help_select:"+userId).setPlaceholder("Elige una constelación de la guía").addOptions(HELP_PAGES.map((item,index)=>({label:item.title,value:String(index),default:index===current}))));
+ const select=new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_help_select:"+userId).setPlaceholder("Elige una sección de la ayuda").addOptions(HELP_PAGES.map((item,index)=>({label:item.title,value:String(index),default:index===current}))));
  const navigation=new ActionRowBuilder().addComponents(
   new ButtonBuilder().setCustomId("molly_help_page:"+userId+":"+(current-1)).setEmoji("⬅️").setStyle(ButtonStyle.Secondary).setDisabled(current===0),
   new ButtonBuilder().setCustomId("molly_help_exit:"+userId).setLabel("Cerrar").setEmoji("✖️").setStyle(ButtonStyle.Danger),
