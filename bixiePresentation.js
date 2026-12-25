@@ -121,7 +121,7 @@ export function buildBixieEmbed({
   const emojiKey = FOOTER_EMOJI_KEYS[String(category || "general").toLowerCase()] || "general";
   const resolvedTitle = resolveBixieEmojiText(String(title || ""));
   const resolvedDescription = resolveBixieEmojiText(String(description || ""));
-  const titleStartsWithEmoji = /^(?:\\s*<a?:[a-z0-9_]{2,32}:\\d{17,20}>|\\s*\\p{Extended_Pictographic})/u.test(resolvedTitle);
+  const titleStartsWithEmoji = /^(?:\s*<a?:[a-z0-9_]{2,32}:\d{17,20}>|\s*\p{Extended_Pictographic})/u.test(resolvedTitle);
   if (resolvedTitle) embed.setTitle(titleStartsWithEmoji ? resolvedTitle : getBixieSystemEmoji(emojiKey, "✨") + " " + resolvedTitle);
   if (resolvedDescription) embed.setDescription(resolvedDescription);
   if (Array.isArray(fields) && fields.length) {
