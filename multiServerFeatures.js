@@ -1,3 +1,4 @@
+import { BIXIE_COLORS } from "./bixiePresentation.js";
 // =============================================================
 // 🐾 BIXIE • MULTI-SERVER COMMUNITY FEATURES
 // Each guild has an independent configuration and independent data.
@@ -193,7 +194,7 @@ const isAdmin = interaction => Boolean(
   interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)
 );
 const makeEmbed = (title, description) => new EmbedBuilder()
-  .setColor(0xE8A8D8).setTitle(title).setDescription(description)
+  .setColor(BIXIE_COLORS.brand).setTitle(title).setDescription(description)
   .setFooter({ text: "Bixie • Comunidad multi-servidor" });
 const clip = (value, max = 1800) => String(value || "").slice(0, max);
 
@@ -674,7 +675,7 @@ async function updateMuseumPost(reaction) {
 
   const author = message.author;
   const description = clip(message.content || "[Publicación sin texto]", 3000);
-  const card = new EmbedBuilder().setColor(0xE8A8D8).setTitle("🏛️ Museo comunitario")
+  const card = new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("🏛️ Museo comunitario")
     .setDescription(description)
     .addFields(
       { name: "Publicado por", value: clip(author?.tag || "Usuario", 100), inline: true },
