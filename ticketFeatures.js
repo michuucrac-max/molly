@@ -11,7 +11,7 @@ import {
 import { getSavedEmbed, getSavedEmbeds } from "./embedStorage.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { collectDashboardFields } from "./dashboardInput.js";
-import { resolveBixieEmojiText } from "./emojiLibrary.js";
+import { resolveBixieEmojiText, getBixieSystemEmoji } from "./emojiLibrary.js";
 
 const FILE = path.resolve("./tickets-state.json");
 const DEFAULT_TYPES = {
@@ -127,7 +127,7 @@ function applyTicketPlaceholders(value, guild, channel = null, user = null, extr
 }
 function makeEmbed(saved, title, description) {
   const embed = new EmbedBuilder()
-    .setColor(Number.parseInt(String(saved?.color || "E8A8D8").replace(/^#/, ""), 16) || BIXIE_COLORS.brand)
+    .setColor(Number.parseInt(String(saved?.color || "D9B5F5").replace(/^#/, ""), 16) || BIXIE_COLORS.brand)
     .setTitle(String(saved?.title || title).slice(0, 256))
     .setDescription(String(saved?.description || description).slice(0, 4096));
   return embed;
@@ -488,8 +488,8 @@ export function ticketDashboardEmbed(guildId) {
   const channel = id => id ? "<#" + id + ">" : "Sin configurar";
   const roles = rolesOf(cfg);
   const format = NAME_FORMATS.find(x => x.value === cfg.nameFormat)?.name || cfg.nameFormat;
-  return new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("🎟️ Bixie • Configuración de tickets")
-    .setDescription("Configure the ticket system from this panel. Changes are saved per server.")
+  return new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle(getBixieSystemEmoji("tickets", "🎟️") + " Bixie · Tickets del servidor")
+    .setDescription("¡Vamos a dejar los tickets a punto! Desde aquí puedes elegir dónde se publican, quién atiende las solicitudes y cómo se verán los mensajes.")
     .addFields(
       { name: "Panel", value: channel(cfg.panelChannelId), inline: true },
       { name: "Categoría", value: channel(cfg.categoryId), inline: true },
@@ -501,7 +501,7 @@ export function ticketDashboardEmbed(guildId) {
       { name: "Tickets abiertos", value: String(Object.values(cfg.records).filter(x=>x?.status==="open").length), inline: true },
       { name: "Tickets cerrados", value: String(Object.values(cfg.records).filter(x=>x?.status==="closed").length), inline: true },
       { name: "Valoración media", value: (()=>{const ratings=Object.values(cfg.records).map(x=>Number(x?.rating)).filter(x=>x>=1&&x<=5);return ratings.length?(ratings.reduce((a,b)=>a+b,0)/ratings.length).toFixed(1)+"/5 ("+ratings.length+")":"Sin valoraciones todavía";})(), inline: true },
-    ).setFooter({ text: "Bixie • Panel de administración" });
+    ).setFooter({ text: "Bixie · Tu espacio de soporte, bien organizado" });
 }
 function ticketCustomEmbedEditorRows(target, mode = "dashboard") {
   const options=[
