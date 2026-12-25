@@ -7,6 +7,7 @@ import {
   handleTtsInteraction,
   splitTtsText,
   formatTtsSpeakerText,
+  shouldAnnounceTtsSpeaker,
   buildTtsAudioBuffer
 } from "../ttsFeatures.js";
 
@@ -112,10 +113,19 @@ test("TTS chunks never exceed the configured limit at exact boundaries", () => {
 });
 
 
-test("TTS announces the speaker name before each message", () => {
-  assert.equal(formatTtsSpeakerText("MollyUser", "Hola a todos"), "MollyUser dice: Hola a todos");
+test("TTS announces the speaker only at the start of consecutive messages", () => {
+  assert.equal(formatTtsSpeakerText("BixieUser", "Hola a todos"), "BixieUser dice: Hola a todos");
+  assert.equal(formatTtsSpeakerText("BixieUser", "Sigo aquí", false), "Sigo aquí");
   assert.equal(formatTtsSpeakerText("  ", "Hola"), "Hola");
   assert.equal(formatTtsSpeakerText("Usuario", "   "), "");
+});
+
+test("TTS identifies a new speaker only when the previous spoken message was from someone else", () => {
+  assert.equal(shouldAnnounceTtsSpeaker(null, "user-a"), true);
+  assert.equal(shouldAnnounceTtsSpeaker("user-a", "user-a"), false);
+  assert.equal(shouldAnnounceTtsSpeaker("user-a", "user-b"), true);
+  assert.equal(shouldAnnounceTtsSpeaker("user-b", "user-a"), true);
+  assert.equal(shouldAnnounceTtsSpeaker("user-a", ""), false);
 });
 
 
