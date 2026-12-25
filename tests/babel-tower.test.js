@@ -204,4 +204,6 @@ test("Babel share links publish a large image preview", () => {
   assert.ok(page.includes('property="og:image" content="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_%28Vienna%29_-_Google_Art_Project.jpg/960px-Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_%28Vienna%29_-_Google_Art_Project.jpg"'));
   assert.ok(page.includes('name="twitter:card" content="summary_large_image"'));
   assert.ok(page.includes('name="twitter:image" content="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_%28Vienna%29_-_Google_Art_Project.jpg/960px-Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_%28Vienna%29_-_Google_Art_Project.jpg"'));
+  assert.equal((page.match(/property="og:site_name"/g) || []).length, 1);
+  assert.equal((page.match(/property="og:type"/g) || []).length, 1);
 });

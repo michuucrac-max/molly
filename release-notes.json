@@ -1378,6 +1378,6 @@
   },
   "0.46.2": {
     "title": "Animación de cierre y vista previa de Babel",
-    "description": "• Al terminar de abrirse la carta, el sobre desaparece. Al cerrar el mensaje, la hoja se pliega hacia el sobre y la solapa vuelve a cerrarse antes de retirar el diálogo.\\n• El enlace /babel incorpora metadatos Open Graph y Twitter con una imagen JPEG panorámica de la Torre de Babel para sus vistas previas al compartir."
+    "description": "• Al terminar de abrirse la carta, el sobre desaparece. Al cerrar el mensaje, la hoja se pliega hacia el sobre y la solapa vuelve a cerrarse antes de retirar el diálogo.\\n• El enlace /babel incorpora metadatos Open Graph y Twitter con una imagen JPEG pública de la Torre de Babel para sus vistas previas al compartir."
   }
 }
