@@ -479,7 +479,7 @@ assert.ok(babelJs.includes('article.setAttribute("role", "button")') &&
   babelJs.includes('aria-modal="true"') &&
   babelJs.includes('id="babel-letter-author"') &&
   babelJs.includes('id="babel-letter-message"') &&
-  babelCss.includes("@keyframes babel-letter-unfold") &&
+  babelCss.includes("@keyframes babel-letter-open") &&
   babelCss.includes(".babel-letter-overlay.is-open"),
   "Every Babel block must open an animated accessible letter showing its author and full message.");
 assert.ok(scheduledRoles.includes('const STORAGE_KEY = "scheduled-roles.json"') &&
