@@ -461,8 +461,10 @@ assert.ok(babelPage.includes('id="tower-stack"') &&
   babelPage.includes('href="/auth/discord?next=babel"') &&
   babelCss.includes("@keyframes babel-block-land") &&
   babelCss.includes(".babel-world .tower-stack{") &&
-  babelCss.includes("grid-template-columns:repeat(3,52px)") &&
-  babelCss.includes("align-content:end") &&
+  babelCss.includes("grid-template-columns:repeat(12,minmax(0,1fr))") &&
+  babelCss.includes("grid-template-columns:repeat(10,minmax(0,1fr))") &&
+  babelCss.includes("babel-masonry-place") &&
+  babelJs.includes("buildBabelMasonryCourses") && babelJs.includes('row.className = "tower-course"') &&
   babelJs.includes('new EventSource("/api/babel/events")') &&
   babelJs.includes('"/api/babel/blocks"'),
   "The Babel page must render an animated tower, show its global height, and support signed-in web contributions with live updates.");
@@ -472,9 +474,11 @@ assert.ok(babelPage.includes('id="babel-world"') &&
   babelPage.includes('data-animation="seasonal"') && babelPage.includes('data-particles="subtle"') &&
   !babelPage.includes("BIXIE") &&
   babelJs.includes('world.style.setProperty("--background-lift"') &&
-  babelJs.includes("stack.append(makeBlock(block, index, Number(block.number) === Number(animateNumber)))") &&
-  babelJs.includes("animateTowerShift"),
-  "The Babel page must use its own ground-to-space atmosphere, compact three-column rows and a side contribution panel without the Bixie global navigation.");
+  babelJs.includes("row.append(tile)") &&
+  babelJs.includes("animateTowerShift") &&
+  fs.existsSync("web/public/babelMasonry.js") &&
+  fs.readFileSync("web/public/babelMasonry.js", "utf8").includes("buildBabelMasonryCourses"),
+  "The Babel page must use its own ground-to-space atmosphere, running-bond masonry courses and a side contribution panel without the Bixie global navigation.");
 assert.ok(babelJs.includes('article.setAttribute("role", "button")') &&
   babelJs.includes('article.addEventListener("click", () => openBlockCard(block, article))') &&
   babelJs.includes('article.addEventListener("keydown"') &&
@@ -523,7 +527,10 @@ assert.ok(babelTower.includes("removeBabelTestBlock(state.blocks, 1)") &&
   babelCss.includes("@keyframes babel-envelope-arrive") &&
   babelCss.includes("@keyframes babel-envelope-flap") &&
   babelCss.includes("@keyframes babel-letter-unfold") &&
-  babelJs.includes('const letterShapes = ["sheet", "heart", "circle", "puppy", "flower"]'),
+  babelJs.includes('const letterShapes = ["sheet", "heart", "circle", "puppy", "flower"]') &&
+  fs.readFileSync("web/public/site-effects.js", "utf8").includes("bixie-dialog-arrive") &&
+  fs.readFileSync("web/public/site-effects.js", "utf8").includes("new MutationObserver") &&
+  babelPage.includes('site-effects.js?v=0.46.0'),
   "Babel must retire only test block #1, render tap-sized color-only tiles, and sequence the envelope before revealing a white shaped letter.");
 
 console.log("Feature regressions and custom Discord presence checks passed.");

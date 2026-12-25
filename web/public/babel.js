@@ -1,3 +1,4 @@
+import { buildBabelMasonryCourses, getBabelMasonryUnitCount } from "./babelMasonry.js";
 (() => {
   "use strict";
   const byId = id => document.getElementById(id);
@@ -139,11 +140,17 @@
     world.style.setProperty("--background-lift", -Math.round(progress * 760) + "px");
   }
 
-  function makeBlock(block, index, animate = false) {
+  function makeBlock(block, index, animate = false, layout = {}) {
     const article = document.createElement("article");
     const numberValue = Number(block.number) || index;
-    article.className = "tower-block tone-" + (Math.abs(numberValue) % 5) + (animate ? " is-landing" : "");
+    const span = Math.max(1, Math.min(3, Number(layout.span) || 2));
+    article.className = "tower-block tone-" + (Math.abs(numberValue) % 5) +
+      (layout.kind === "closure" ? " is-closure" : "") + (animate ? " is-landing" : "");
     article.dataset.blockNumber = String(block.number);
+    article.dataset.blockSpan = String(span);
+    article.dataset.courseIndex = String(layout.courseIndex ?? "");
+    article.style.gridColumn = "span " + span;
+    if (animate) article.style.setProperty("--brick-delay", Math.max(0, Number(layout.delay) || 0) + "ms");
     article.tabIndex = 0;
     article.setAttribute("role", "button");
     article.setAttribute("aria-haspopup", "dialog");
@@ -163,9 +170,18 @@
     return article;
   }
 
+  function captureBlockPositions() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return new Map();
+    const positions = new Map();
+    for (const element of stack.querySelectorAll(".tower-block[data-block-number]")) {
+      positions.set(element.dataset.blockNumber, element.getBoundingClientRect());
+    }
+    return positions;
+  }
+
   function animateTowerShift(previousPositions, animateNumber) {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const cards = [...stack.querySelectorAll(".tower-block[data-block-number]")].slice(0, 24);
+    const cards = stack.querySelectorAll(".tower-block[data-block-number]");
     for (const card of cards) {
       const number = card.dataset.blockNumber;
       if (Number(number) === Number(animateNumber)) continue;
@@ -176,13 +192,16 @@
       const dy = previous.top - current.top;
       if (Math.abs(dx) + Math.abs(dy) < 2) continue;
       card.animate(
-        [{ transform: "translate3d(" + dx + "px," + dy + "px,0)" }, { transform: "translate3d(0,0,0)" }],
-        { duration: 460, easing: "cubic-bezier(.18,.78,.24,1)" }
+        [
+          { transform: "translate3d(" + dx + "px," + dy + "px,0)", filter: "brightness(1.12)" },
+          { transform: "translate3d(0,0,0)", filter: "brightness(1)" }
+        ],
+        { duration: 720, easing: "cubic-bezier(.16,.84,.22,1)" }
       );
     }
   }
 
-  function renderTower(animateNumber = 0) {
+  function renderTower(animateNumber = 0, options = {}) {
     const previousPositions = animateNumber ? captureBlockPositions() : new Map();
     stack.replaceChildren();
     if (!state.blocks.length) {
@@ -199,15 +218,47 @@
       empty.append(symbol, title, description);
       stack.append(empty);
     } else {
-      state.blocks.slice(0, 80).forEach((block, index) => {
-        stack.append(makeBlock(block, index, Number(block.number) === Number(animateNumber)));
-      });
+      const oldestFirst = state.blocks.slice(0, 80).slice().reverse();
+      const unitCount = getBabelMasonryUnitCount(window.innerWidth);
+      const courses = buildBabelMasonryCourses(oldestFirst, unitCount);
+      for (const course of courses.slice().reverse()) {
+        const row = document.createElement("div");
+        row.className = "tower-course";
+        row.dataset.courseIndex = String(course.index);
+        row.setAttribute("role", "group");
+        row.setAttribute("aria-label", "Hilada " + (course.index + 1));
+        for (const brick of course.bricks) {
+          const isNewBlock = Number(brick.block.number) === Number(animateNumber);
+          const delay = options.initialBuild ? Math.min(brick.index * 14, 1050) : 0;
+          const tile = makeBlock(brick.block, brick.index, isNewBlock || Boolean(options.initialBuild), {
+            span: brick.span,
+            kind: brick.kind,
+            courseIndex: course.index,
+            delay
+          });
+          row.append(tile);
+        }
+        stack.append(row);
+      }
     }
     height.textContent = formatNumber(state.totalBlocks);
     visibleCount.textContent = state.blocks.length + " de " + formatNumber(state.totalBlocks) + " bloques";
     updateAtmosphere();
     if (animateNumber) animateTowerShift(previousPositions, animateNumber);
   }
+
+  let lastMasonryUnits = getBabelMasonryUnitCount(window.innerWidth);
+  let masonryResizeFrame = 0;
+  window.addEventListener("resize", () => {
+    const nextUnits = getBabelMasonryUnitCount(window.innerWidth);
+    if (nextUnits === lastMasonryUnits) return;
+    lastMasonryUnits = nextUnits;
+    if (masonryResizeFrame) window.cancelAnimationFrame(masonryResizeFrame);
+    masonryResizeFrame = window.requestAnimationFrame(() => {
+      masonryResizeFrame = 0;
+      renderTower();
+    });
+  }, { passive: true });
 
   function setFeedback(message,kind="") { feedback.textContent=message||""; feedback.className="form-feedback"+(kind?" "+kind:""); }
   function renderCooldown() {
@@ -233,7 +284,7 @@
     try {
       const responses=await Promise.all([fetch("/api/babel/status",{cache:"no-store"}),fetch("/api/babel/me",{cache:"no-store"})]);
       if(!responses[0].ok) throw new Error("No se pudo consultar la torre.");
-      const tower=await responses[0].json(); state.blocks=Array.isArray(tower.latest)?tower.latest:[]; state.totalBlocks=Number(tower.totalBlocks)||0; const foundationBlock=state.blocks[state.blocks.length-1]; renderTower(foundationBlock?.number||0);
+      const tower=await responses[0].json(); state.blocks=Array.isArray(tower.latest)?tower.latest:[]; state.totalBlocks=Number(tower.totalBlocks)||0; renderTower(0, { initialBuild: true });
       if(responses[1].ok) applyAccount(await responses[1].json()); else applyAccount({authenticated:false});
     } catch(error) { stack.textContent=error.message||"No se pudo cargar la Torre de Babel."; accountState.textContent="La cuenta de Discord estará disponible cuando el servicio se conecte."; }
   }

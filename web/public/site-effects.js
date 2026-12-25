@@ -11,7 +11,7 @@
     root.dataset.theme="dark";
     root.dataset.layout="default";
     root.dataset.visualStyle="default";
-    root.style.colorScheme="dark";
+    if(!document.body?.classList.contains("babel-page"))root.style.colorScheme="dark";
     organizePageInformation();
     installGlobalUiSystem();
     installEntranceAnimations();
@@ -52,21 +52,46 @@
   function installEntranceAnimations(){
     if(root.dataset.mollyEntranceInstalled==="true")return;
     root.dataset.mollyEntranceInstalled="true";
-    const selector="main>.panel,main>.card,main>.section,main>section,main .settings-group,main .profile-editor,main .post,main .feature,main .tile,main .category-card,main .stat-card,main .server-card,main .info-card,main .molly-page-info,main .callout,main .warning,main .notice";
-    const nodes=[...document.querySelectorAll(selector)].filter(el=>!el.closest("[hidden]")&&!el.matches("[role=status],[aria-live]"));
-    if(root.dataset.animation==="none"||root.dataset.optimization==="true"||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    if(!("IntersectionObserver"in window)){nodes.forEach(el=>el.classList.add("molly-enter-visible"));return;}
-    const observer=new IntersectionObserver(entries=>{
-      for(const entry of entries)if(entry.isIntersecting){
-        entry.target.classList.add("molly-enter-visible");
-        observer.unobserve(entry.target);
-      }
-    },{threshold:.08,rootMargin:"0px 0px -36px 0px"});
-    nodes.forEach((el,index)=>{
-      el.classList.add("molly-enter");
-      el.style.setProperty("--molly-enter-delay",Math.min(index%6,5)*55+"ms");
-      observer.observe(el);
-    });
+    const selector="main>.panel,main>.card,main>.section,main>section,main .settings-group,main .profile-editor,main .post,main .feature,main .tile,main .category-card,main .stat-card,main .server-card,main .info-card,main .molly-page-info,main .callout,main .warning,main .notice,main [data-motion-item]";
+    const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if(root.dataset.animation==="none"||root.dataset.optimization==="true"||reduced)return;
+    const seen=new WeakSet();
+    let sequence=0;
+    let observer=null;
+    if("IntersectionObserver"in window){
+      observer=new IntersectionObserver(entries=>{
+        for(const entry of entries){
+          if(!entry.isIntersecting)continue;
+          entry.target.classList.add("molly-enter-visible");
+          observer.unobserve(entry.target);
+          window.setTimeout(()=>entry.target.style.removeProperty("will-change"),1050);
+        }
+      },{threshold:.09,rootMargin:"0px 0px -44px 0px"});
+    }
+    const eligible=element=>element instanceof Element&&element.matches(selector)&&
+      !element.closest("[hidden],[data-no-motion],.tower-stack,.babel-letter-overlay,#molly-season-particles,#molly-ocean-events,[role=status],[aria-live]");
+    const prepare=element=>{
+      if(!eligible(element)||seen.has(element))return;
+      seen.add(element);
+      element.classList.add("molly-enter");
+      element.style.setProperty("--molly-enter-delay",Math.min(sequence++%8,7)*62+"ms");
+      element.style.willChange="opacity,transform,filter";
+      if(observer)observer.observe(element);
+      else element.classList.add("molly-enter-visible");
+    };
+    const scan=node=>{
+      if(!(node instanceof Element))return;
+      prepare(node);
+      node.querySelectorAll?.(selector).forEach(prepare);
+    };
+    document.querySelectorAll(selector).forEach(prepare);
+    if(document.body&&"MutationObserver"in window){
+      const mutations=new MutationObserver(records=>{
+        for(const record of records)for(const node of record.addedNodes)scan(node);
+      });
+      mutations.observe(document.body,{childList:true,subtree:true});
+    }
+    document.body?.classList.add("bixie-motion-ready");
   }
   function installGlobalUiSystem(){
     if(document.getElementById("molly-global-ui-system"))return;
@@ -112,6 +137,58 @@
       .molly-page-info-stack>*{margin:0!important;max-width:100%}
       @media(max-width:760px){main :is(.panel,.card,.section){max-width:100%}main :is(.hero,.head,.page-head){margin-block-end:14px}}
       @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.molly-enter{opacity:1!important;transform:none!important}}
+
+      .molly-enter{
+        opacity:0;transform:perspective(1200px) translate3d(0,26px,0) rotateX(5deg) scale(.975);
+        filter:blur(5px);transform-origin:50% 40%;
+        transition:opacity .72s cubic-bezier(.2,.72,.22,1) var(--molly-enter-delay,0ms),
+          transform .88s cubic-bezier(.16,.84,.22,1) var(--molly-enter-delay,0ms),
+          filter .78s ease var(--molly-enter-delay,0ms);
+        will-change:opacity,transform,filter;
+      }
+      .molly-enter.molly-enter-visible{
+        opacity:1;transform:perspective(1200px) translate3d(0,0,0) rotateX(0) scale(1);filter:blur(0);
+      }
+      body.bixie-motion-ready main{animation:bixie-page-arrive .64s cubic-bezier(.2,.75,.25,1) both}
+      @keyframes bixie-page-arrive{0%{opacity:.68;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+      @keyframes bixie-dialog-arrive{
+        0%{opacity:0;transform:perspective(1000px) translateY(24px) rotateX(6deg) scale(.965);filter:blur(4px)}
+        66%{opacity:1;transform:perspective(1000px) translateY(-3px) rotateX(-.8deg) scale(1.008);filter:blur(0)}
+        100%{opacity:1;transform:perspective(1000px) translateY(0) rotateX(0) scale(1)}
+      }
+      @media(hover:hover) and (pointer:fine){
+        main :is(.feature,.tile,.category-card,.server-card,.stat-card,.info-card,.connections-card,.overview-card,.guild-card):not(.molly-enter):hover,
+        main :is(.feature,.tile,.category-card,.server-card,.stat-card,.info-card,.connections-card,.overview-card,.guild-card).molly-enter-visible:hover{
+          transform:translateY(-5px) scale(1.008);border-color:color-mix(in srgb,var(--accent,#b99aff) 62%,transparent);
+          box-shadow:0 17px 38px #0005,0 0 0 1px color-mix(in srgb,var(--accent,#b99aff) 18%,transparent);
+        }
+      }
+      button,.btn,.button,input[type=button],input[type=submit]{
+        transition:transform .26s cubic-bezier(.2,.8,.2,1),filter .24s ease,
+          border-color .28s ease,box-shadow .3s ease,background-color .28s ease!important;
+      }
+      button:not(:disabled):active,.btn:not(:disabled):active,.button:not([aria-disabled=true]):active,
+      input[type=button]:active,input[type=submit]:active{transform:translateY(1px) scale(.975)!important;filter:brightness(.96)}
+      input:not([type=checkbox]):not([type=radio]):focus-visible,textarea:focus-visible,select:focus-visible{
+        outline:0;border-color:color-mix(in srgb,var(--accent,#c49aff) 72%,white);
+        box-shadow:0 0 0 4px color-mix(in srgb,var(--accent,#c49aff) 20%,transparent),0 7px 22px #0002;
+        transition:box-shadow .28s ease,border-color .28s ease;
+      }
+      .molly-nav-menu:not([hidden]),.molly-profile-menu:not([hidden]),
+      #server-modal.open #server-modal-card,.modal.open .modal-content,dialog[open]{
+        animation:bixie-dialog-arrive .46s cubic-bezier(.18,.82,.22,1) both;
+        transform-origin:50% 20%;
+      }
+      .success:not([hidden]),[role=alert].success{animation:bixie-success-settle .62s cubic-bezier(.18,.82,.22,1) both}
+      @keyframes bixie-success-settle{0%{opacity:.7;transform:translateY(7px) scale(.985)}65%{opacity:1;transform:translateY(-2px) scale(1.006)}100%{transform:translateY(0) scale(1)}}
+      html[data-animation="none"] .molly-enter,html[data-animation="none"] body.bixie-motion-ready main,
+      html[data-optimization="true"] .molly-enter,html[data-optimization="true"] body.bixie-motion-ready main{
+        animation:none!important;transition:none!important;opacity:1!important;transform:none!important;filter:none!important;
+      }
+      @media(prefers-reduced-motion:reduce){
+        body.bixie-motion-ready main{animation:none!important}
+        .molly-enter,.molly-enter.molly-enter-visible{animation:none!important;transition:none!important;opacity:1!important;transform:none!important;filter:none!important}
+      }
     `;
     document.head.append(style);
   }
