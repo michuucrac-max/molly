@@ -1555,13 +1555,13 @@ export async function handleCommand(
         if (!message.guild) return;
         const target = message.mentions.users.first() || message.author;
         const data = ensureProfile(target.id).guildStats?.[message.guild.id] || { level: 0, xp: 0 };
-        await message.reply({ embeds: [new EmbedBuilder().setColor(0xE8A8D8).setTitle("🏅 Rango de " + target.username).setDescription("Nivel **" + (data.level || 0) + "** · **" + (data.xp || 0) + "/100 XP**")] });
+        await message.reply({ embeds: [new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("🏅 Rango de " + target.username).setDescription("Nivel **" + (data.level || 0) + "** · **" + (data.xp || 0) + "/100 XP**")] });
         return;
     }
     if (normalized === "top" || normalized === "leaderboard") {
         if (!message.guild) return;
         const rows = getGuildLeaderboard(message.guild.id, 10);
-        await message.reply({ embeds: [new EmbedBuilder().setColor(0xE8A8D8).setTitle("🏆 Clasificación XP").setDescription(rows.length ? rows.map((x,i) => "**" + (i+1) + ".** <@" + x.userId + "> · Nivel **" + x.level + "** (" + x.xp + "/100 XP)").join("\n") : "Todavía no hay datos de XP.")], components:[listCloseRow(message.author.id)] });
+        await message.reply({ embeds: [new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("🏆 Clasificación XP").setDescription(rows.length ? rows.map((x,i) => "**" + (i+1) + ".** <@" + x.userId + "> · Nivel **" + x.level + "** (" + x.xp + "/100 XP)").join("\n") : "Todavía no hay datos de XP.")], components:[listCloseRow(message.author.id)] });
         return;
     }
 
@@ -1659,7 +1659,7 @@ export async function handleCommand(
                 { name: "Invitaciones", value: "{inviter} · Mención de quien creó el enlace\n{inviterName} · Nombre del invitador\n{inviterUsername} / {inviterTag} · Usuario y etiqueta\n{inviterId} · ID del invitador\n{inviteCode} · Código utilizado\n{inviteUrl} / {inviteLink} / {invite} · Enlace utilizado\n{inviteCount} · Total acumulado (también {invitesCount}, {inviterInviteCount} y {inviteUses})", inline: false },
                 { name: "Emojis compartidos", value: "Usa {emoji:nombre} en textos y embeds compatibles para insertar un emoji de la biblioteca global de Bixie. Consulta /emoji-library list para ver los nombres disponibles.", inline: false },
             )
-            .setColor(0xE8A8D8)
+            .setColor(BIXIE_COLORS.brand)
             .setFooter({ text: "Bixie • Ayuda de configuración" });
         await message.reply({ embeds: [embed] });
         return;
@@ -1762,7 +1762,7 @@ export async function handleSlashCommand(interaction) {
                 { name: "Cumpleaños", value: "`{birthday_date}` · Día y mes\n`{day}`, `{month}`, `{month_name}` · Día y mes desglosados\n`{age}` · Años que cumple (cálculo automático)\n`{age_line}` · Frase «Hoy cumple N años». El año de nacimiento no se publica.", inline: false },
                 { name: "Invitaciones", value: "`{inviter}` · Mención de quien creó el enlace\n`{inviterName}` · Nombre del invitador\n`{inviterUsername}` / `{inviterTag}` · Cuenta del invitador\n`{inviterId}` · ID del invitador\n`{inviteCode}` · Código utilizado\n`{inviteUrl}` o `{inviteLink}` · Enlace utilizado\n`{inviteCount}` · Total acumulado de entradas atribuidas (también `{invitesCount}`, `{inviterInviteCount}` y `{inviteUses}`)", inline: false },
                 { name: "Emojis compartidos", value: "Usa `{emoji:nombre}` en textos y embeds compatibles para insertar un emoji de la biblioteca global de Bixie. Consulta `/emoji-library list` para ver los nombres disponibles.", inline: false },
-            ).setColor(0xE8A8D8).setFooter({ text: "Bixie • Usa las variables solo en los sistemas compatibles" });
+            ).setColor(BIXIE_COLORS.brand).setFooter({ text: "Bixie • Usa las variables solo en los sistemas compatibles" });
         await interaction.reply({ embeds: [embed], ephemeral: interaction.context !== 1 });
         return true;
     }
@@ -1837,7 +1837,7 @@ Esta opción habilita tus comandos sociales compatibles en todos tus servidores,
         const stats = ensureProfile(target.id).guildStats?.[interaction.guild.id] || { level: 0, xp: 0 };
         const enabled = isXpSystemEnabled(interaction.guild.id);
         const embed = new EmbedBuilder()
-            .setColor(0xE8A8D8)
+            .setColor(BIXIE_COLORS.brand)
             .setTitle("🏅 Rango de " + (target.globalName || target.username))
             .setThumbnail(target.displayAvatarURL({ size: 128 }))
             .setDescription("**Nivel:** " + (Number(stats.level) || 0) + "\n**Experiencia:** " + (Number(stats.xp) || 0) + "/100 XP\n\n" + (enabled ? "El sistema de niveles está activo en este servidor." : "El sistema de niveles está desactivado en este servidor."));
@@ -1848,7 +1848,7 @@ Esta opción habilita tus comandos sociales compatibles en todos tus servidores,
         if (!interaction.guild) { await interaction.reply({ content: "Este comando solo funciona en servidores.", ephemeral: true }); return true; }
         const rows = getGuildLeaderboard(interaction.guild.id, 10);
         const description = rows.length ? rows.map((item, index) => "**" + (index + 1) + ".** <@" + item.userId + "> — Nivel **" + item.level + "** · " + item.xp + " XP").join("\n") : "Todavía no hay experiencia registrada en este servidor.";
-        await interaction.reply({ embeds: [new EmbedBuilder().setTitle("🏆 Bixie • Clasificación XP").setDescription(description).setColor(0xE8A8D8)], ephemeral: true });
+        await interaction.reply({ embeds: [new EmbedBuilder().setTitle("🏆 Bixie • Clasificación XP").setDescription(description).setColor(BIXIE_COLORS.brand)], ephemeral: true });
         return true;
     }
     if (command === "ping") {
@@ -1863,7 +1863,7 @@ Esta opción habilita tus comandos sociales compatibles en todos tus servidores,
 
     if (command === "social") {
         const socialEmbed = new EmbedBuilder()
-            .setColor(0xE8A8D8)
+            .setColor(BIXIE_COLORS.brand)
             .setTitle("Bixie · Social")
             .setDescription([
                 "Tu espacio social de Bixie reúne tu perfil público, tus conexiones y las interacciones con otras personas.",
@@ -1902,7 +1902,7 @@ Esta opción habilita tus comandos sociales compatibles en todos tus servidores,
             .setDescription(guild
                 ? `Nivel de verificación: **${guild.verificationLevel}**\nFiltro de contenido explícito: **${guild.explicitContentFilter}**\nNivel MFA del servidor: **${guild.mfaLevel}**\nPermiso Gestionar servidor: **${interaction.memberPermissions?.has("ManageGuild") ? "Sí" : "No"}**`
                 : "Este comando solo está disponible dentro de un servidor.")
-            .setColor(0xE8A8D8);
+            .setColor(BIXIE_COLORS.brand);
         await interaction.reply({ embeds: [embed], ephemeral: true });
         return true;
     }
@@ -1918,7 +1918,7 @@ Esta opción habilita tus comandos sociales compatibles en todos tus servidores,
         const status = !last ? "Todavía no hay un bump registrado." : remaining > 0
             ? `Último bump: <t:${Math.floor(last / 1000)}:R>\nRecordatorio estimado: <t:${Math.floor((last + wait) / 1000)}:R>`
             : `Último bump: <t:${Math.floor(last / 1000)}:R>\nYa debería estar disponible el siguiente bump.`;
-        await interaction.reply({ embeds: [new EmbedBuilder().setTitle("🔔 Bixie • Bump").setDescription(status).setColor(0xE8A8D8)], ephemeral: true });
+        await interaction.reply({ embeds: [new EmbedBuilder().setTitle("🔔 Bixie • Bump").setDescription(status).setColor(BIXIE_COLORS.brand)], ephemeral: true });
         return true;
     }
 
