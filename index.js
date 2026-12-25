@@ -1,4 +1,5 @@
 import "./buttonStyle.js";
+import { installBixieDeferredReplyFeedback } from "./bixiePresentation.js";
 import "dotenv/config";
 
 // =========================================================
@@ -1091,6 +1092,7 @@ client.on(
                 return;
             }
             if (interaction.isChatInputCommand() || interaction.isAutocomplete()) normalizeSpanishCommandInteraction(interaction);
+            installBixieDeferredReplyFeedback(interaction);
             if (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isModalSubmit()) {
                 if (await handleTtsInteraction(interaction)) return;
             }
