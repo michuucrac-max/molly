@@ -13,9 +13,9 @@ Bixie está creciendo mucho y cada vez llega a más comunidades. Seguimos amplia
 **Gestor manual de emojis:** usa `/emoji` o `b;emoji` dentro del servidor y elige Agregar, Editar o Eliminar. La plantilla de creación y edición admite lotes de hasta 250 emojis con enlaces CDN de Discord o archivos adjuntos. Para eliminar, selecciona Eliminar emojis y escribe nombres separados por comas o `TODOS`; Bixie muestra una vista previa y solicita confirmación. Solo quien inició la operación puede confirmarla durante cinco minutos. Los emojis administrados por integraciones se omiten. El importador y los comandos antiguos de la biblioteca ya no están disponibles.
 
 
-**Novedades 0.45.1:** la Torre de Babel ahora tiene una página web pública y animada. Cualquier usuario puede abrirla con `/babel` y aportar desde la web con su cuenta de Discord o directamente con `/babel mensaje`; todas las aportaciones comparten el enfriamiento global de una hora. Se conserva el sistema de entregas programadas de roles y la retirada de viviendas de la versión anterior.
+**Novedades 0.45.2:** la Torre de Babel ahora tiene una página web pública y animada. Cualquier usuario puede abrirla con `/babel` y aportar desde la web con su cuenta de Discord o directamente con `/babel mensaje`; todas las aportaciones comparten el enfriamiento global de una hora. Se conserva el sistema de entregas programadas de roles y la retirada de viviendas de la versión anterior.
 
-**Versión actual: 0.45.1**
+**Versión actual: 0.45.2**
 
 **Novedades 0.44.62:** se corrige la colocación de la vegetación para que algas, pastos, corales, anémonas y arrecifes queden anclados por su base al fondo marino. Los peces comunes vuelven a las aguas superiores; los peces luminosos permanecen en el abismo. Se corrige la orientación de peces y eventos para que coincida con su dirección de nado, manteniendo los eventos aleatorios.
 **Novedades 0.44.61:** los peces comunes nadan ahora en las aguas superiores y los peces bioluminiscentes quedan separados en la zona abisal. El ecosistema incorpora bosques de algas, pastos marinos, corales, anémonas y formaciones de arrecife. Los eventos aleatorios conservan ballenas, bancos de peces y mantarrayas, y suman delfines y tortugas marinas.

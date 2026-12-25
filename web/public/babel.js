@@ -6,15 +6,110 @@
   const feedback = byId("form-feedback"), accountState = byId("account-state"), loginLink = byId("discord-login");
   const cooldownState = byId("cooldown-state"), charCount = byId("char-count");
   const state = { blocks: [], totalBlocks: 0, user: null, csrfToken: "", cooldownUntil: 0 };
+  let activeBlockTrigger = null;
+  let letterCloseTimer = null;
+
+  const letterOverlay = document.createElement("div");
+  letterOverlay.className = "babel-letter-overlay";
+  letterOverlay.hidden = true;
+  letterOverlay.innerHTML = `
+    <div class="babel-letter-stage" role="dialog" aria-modal="true" aria-labelledby="babel-letter-kicker" aria-describedby="babel-letter-message" tabindex="-1">
+      <div class="babel-envelope" aria-hidden="true">
+        <div class="babel-envelope-back"></div>
+        <div class="babel-envelope-front"></div>
+        <div class="babel-envelope-flap"></div>
+      </div>
+      <article class="babel-letter-paper">
+        <div class="babel-letter-top">
+          <span id="babel-letter-kicker">TORRE DE BABEL · MENSAJE</span>
+          <button class="babel-letter-close" type="button" aria-label="Cerrar carta">×</button>
+        </div>
+        <div class="babel-letter-number"><span class="babel-letter-seal">✦</span><span id="babel-letter-number">BLOQUE #0</span></div>
+        <div class="babel-letter-divider"></div>
+        <p class="babel-letter-message" id="babel-letter-message"></p>
+        <div class="babel-letter-signature">
+          <span class="babel-letter-signature-label">Publicado por</span>
+          <strong id="babel-letter-author"></strong>
+        </div>
+        <div class="babel-letter-date" id="babel-letter-date"></div>
+        <div class="babel-letter-bottom-mark" aria-hidden="true">BIXIE <span>✦</span></div>
+      </article>
+    </div>`;
+  document.body.append(letterOverlay);
+
+  const letterStage = letterOverlay.querySelector(".babel-letter-stage");
+  const letterCloseButton = letterOverlay.querySelector(".babel-letter-close");
+
+  function openBlockCard(block, trigger) {
+    if (letterCloseTimer) window.clearTimeout(letterCloseTimer);
+    letterCloseTimer = null;
+    activeBlockTrigger = trigger || null;
+    byId("babel-letter-number").textContent = "BLOQUE #" + formatNumber(block.number);
+    byId("babel-letter-message").textContent = String(block.message || "").slice(0, 180);
+    byId("babel-letter-author").textContent = String(block.username || "Usuario").slice(0, 80);
+    byId("babel-letter-date").textContent = formatFullDate(block.createdAt);
+    letterOverlay.hidden = false;
+    letterOverlay.classList.remove("is-closing");
+    letterOverlay.classList.remove("is-open");
+    void letterOverlay.offsetWidth;
+    letterOverlay.classList.add("is-open");
+    letterStage.focus({ preventScroll: true });
+  }
+
+  function closeBlockCard() {
+    if (letterOverlay.hidden || letterOverlay.classList.contains("is-closing")) return;
+    letterOverlay.classList.remove("is-open");
+    letterOverlay.classList.add("is-closing");
+    letterCloseTimer = window.setTimeout(() => {
+      letterOverlay.hidden = true;
+      letterOverlay.classList.remove("is-closing");
+      if (activeBlockTrigger?.isConnected) activeBlockTrigger.focus({ preventScroll: true });
+      activeBlockTrigger = null;
+      letterCloseTimer = null;
+    }, 260);
+  }
+
+  letterCloseButton.addEventListener("click", closeBlockCard);
+  letterOverlay.addEventListener("click", event => {
+    if (event.target === letterOverlay) closeBlockCard();
+  });
+  document.addEventListener("keydown", event => {
+    if (letterOverlay.hidden) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeBlockCard();
+    } else if (event.key === "Tab") {
+      event.preventDefault();
+      letterCloseButton.focus();
+    }
+  });
 
   function formatNumber(value) { return Math.max(0, Number(value) || 0).toLocaleString("es-CO"); }
   function formatAgo(timestamp) {
     return new Intl.DateTimeFormat("es-CO", { day:"2-digit", month:"short", hour:"2-digit", minute:"2-digit" })
       .format(new Date(Number(timestamp) || Date.now()));
   }
+  function formatFullDate(timestamp) {
+    return new Intl.DateTimeFormat("es-CO", {
+      dateStyle: "long",
+      timeStyle: "short"
+    }).format(new Date(Number(timestamp) || Date.now()));
+  }
+
   function makeBlock(block, index, animate = false) {
     const article = document.createElement("article"), numberValue = Number(block.number) || index;
     article.className = "tower-block tone-" + (Math.abs(numberValue) % 5) + (animate ? " is-new" : "");
+    article.tabIndex = 0;
+    article.setAttribute("role", "button");
+    article.setAttribute("aria-haspopup", "dialog");
+    article.setAttribute("aria-label", "Abrir carta del bloque " + formatNumber(block.number) + ", publicado por " + String(block.username || "Usuario"));
+    article.addEventListener("click", () => openBlockCard(block, article));
+    article.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openBlockCard(block, article);
+      }
+    });
     article.style.setProperty("--inset", (Math.abs(numberValue) % 5) * 7 + "px");
     article.style.setProperty("--shift", (numberValue % 3 - 1) * 3 + "px");
     article.style.setProperty("--tilt", (numberValue % 2 ? .25 : -.25) + "deg");

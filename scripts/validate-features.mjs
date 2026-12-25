@@ -463,6 +463,15 @@ assert.ok(babelPage.includes('id="tower-stack"') &&
   babelJs.includes('new EventSource("/api/babel/events")') &&
   babelJs.includes('"/api/babel/blocks"'),
   "The Babel page must render an animated tower, show its global height, and support signed-in web contributions with live updates.");
+assert.ok(babelJs.includes('article.setAttribute("role", "button")') &&
+  babelJs.includes('article.addEventListener("click", () => openBlockCard(block, article))') &&
+  babelJs.includes('article.addEventListener("keydown"') &&
+  babelJs.includes('aria-modal", "true"') &&
+  babelJs.includes('id="babel-letter-author"') &&
+  babelJs.includes('id="babel-letter-message"') &&
+  babelCss.includes("@keyframes babel-letter-unfold") &&
+  babelCss.includes(".babel-letter-overlay.is-open"),
+  "Every Babel block must open an animated accessible letter showing its author and full message.");
 assert.ok(scheduledRoles.includes('const STORAGE_KEY = "scheduled-roles.json"') &&
   scheduledRoles.includes("parseScheduledRoleDate") &&
   scheduledRoles.includes("isScheduledRoleDue") &&

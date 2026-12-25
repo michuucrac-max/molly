@@ -1363,5 +1363,9 @@
   "0.45.1": {
     "title": "Torre de Babel · Página web animada y aportaciones desde Discord",
     "description": "• La Torre de Babel ahora es una página web pública en /babel; cualquier usuario puede abrirla con /babel, sin publicar paneles en canales.\n• La torre muestra los bloques recientes y su altura global con una construcción visual animada; las nuevas aportaciones llegan en directo a todas las sesiones abiertas.\n• Los usuarios pueden iniciar sesión con Discord para aportar desde la web o usar /babel mensaje para hacerlo directamente desde Discord.\n• Ambas vías comparten el mismo enfriamiento global: una aportación de hasta 180 caracteres cada 60 minutos por persona.\n• Los paneles antiguos de Discord se desactivan y se sustituyen por un enlace a la nueva página; se conserva el historial y el contador global."
+  },
+  "0.45.2": {
+    "title": "Cartas interactivas en la Torre de Babel",
+    "description": "Al seleccionar cualquier bloque de la Torre de Babel, se despliega una carta animada con el mensaje completo, el nombre de quien lo publicó, el número de bloque y la fecha. Las cartas se pueden cerrar con el botón, tocando fuera o pulsando Escape; los bloques también admiten navegación por teclado."
   }
 }

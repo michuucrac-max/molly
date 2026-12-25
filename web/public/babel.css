@@ -35,3 +35,35 @@ body.babel-page:before{content:"";position:fixed;inset:0;z-index:-2;pointer-even
 @media(max-width:850px){.babel-hero{grid-template-columns:minmax(0,1fr) 240px;gap:25px}.contribute-section{gap:24px}}
 @media(max-width:680px){.babel-shell{width:min(100% - 26px,1180px);padding-top:24px}.babel-hero{grid-template-columns:1fr;gap:22px;padding:35px 0 48px}.babel-hero h1{font-size:clamp(3rem,14vw,5rem)}.hero-stat{max-width:340px}.section-heading{align-items:flex-start;flex-direction:column}.tower-caption{font-size:.7rem}.tower-scene{padding:23px 8px 16px;min-height:380px;border-radius:17px}.tower-stack{min-height:280px;gap:4px}.tower-block{min-height:59px;padding:10px 12px}.tower-block .block-message{font-size:.84rem}.tower-foundation{width:100%;font-size:.52rem}.contribute-section{grid-template-columns:1fr;padding:36px 0;gap:18px}.contribute-card{padding:17px}.babel-footer{flex-direction:column;font-size:.61rem}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+/* Carta que se despliega al seleccionar un bloque */
+.tower-block{cursor:pointer;transition:filter .18s ease,box-shadow .18s ease}
+.tower-block:hover{filter:brightness(1.16);box-shadow:0 12px 24px #07040d88,inset 0 1px #ffffff35,inset 0 -5px 0 #00000020}
+.tower-block:focus-visible{outline:2px solid #f2c2f1;outline-offset:5px;filter:brightness(1.15)}
+.babel-letter-overlay{position:fixed;inset:0;z-index:30000;display:grid;place-items:center;padding:22px;background:#090510d9;backdrop-filter:blur(12px);opacity:0;visibility:hidden;transition:opacity .24s ease,visibility .24s ease}
+.babel-letter-overlay[hidden]{display:none}
+.babel-letter-overlay.is-open{opacity:1;visibility:visible}
+.babel-letter-overlay.is-closing{opacity:0;visibility:visible}
+.babel-letter-stage{position:relative;display:grid;place-items:center;width:min(590px,100%);min-height:430px;perspective:1100px;outline:none}
+.babel-envelope{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:min(490px,92%);height:230px;filter:drop-shadow(0 26px 36px #0009);animation:babel-envelope-arrive .72s cubic-bezier(.18,.8,.22,1) both}
+.babel-envelope-back{position:absolute;inset:0;border:1px solid #d2adea77;border-radius:15px 15px 19px 19px;background:linear-gradient(145deg,#72539a,#49315f 75%,#342044);clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.babel-envelope-front{position:absolute;inset:0;border-radius:15px 15px 19px 19px;background:linear-gradient(145deg,#9c78bd 0%,#684a8b 55%,#4b3268 100%);clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%);border:1px solid #e4c8f377}
+.babel-envelope-flap{position:absolute;inset:0 0 auto;height:76%;transform-origin:top center;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(180deg,#b695d0,#73518f);filter:drop-shadow(0 5px 6px #17102066);animation:babel-envelope-flap 1.05s .28s cubic-bezier(.2,.7,.25,1) both}
+.babel-letter-paper{position:relative;z-index:4;width:min(440px,calc(100vw - 52px));max-height:min(70vh,540px);overflow:auto;padding:27px 30px 22px;border:1px solid #e7d5ed;border-radius:13px;background:linear-gradient(160deg,#fffaf5 0%,#f4eaf4 100%);color:#392844;box-shadow:0 22px 65px #030108aa,inset 0 0 0 5px #ffffffa8;transform-origin:bottom center;animation:babel-letter-unfold .78s .12s cubic-bezier(.18,.82,.2,1) both}
+.babel-letter-top{display:flex;align-items:center;justify-content:space-between;gap:15px;color:#82618f;font-size:.62rem;font-weight:900;letter-spacing:.16em}
+.babel-letter-close{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border:1px solid #a78ab344;border-radius:50%;background:#fff9;color:#684878;font-size:1.45rem;line-height:1;cursor:pointer;transition:transform .18s ease,background .18s ease}
+.babel-letter-close:hover{transform:rotate(90deg);background:#eee1f3}
+.babel-letter-number{display:flex;align-items:center;gap:12px;margin:24px 0 18px;color:#624174;font-size:.72rem;font-weight:900;letter-spacing:.12em}
+.babel-letter-seal{display:grid;place-items:center;width:37px;height:37px;border-radius:50%;background:linear-gradient(145deg,#d99ac8,#9677c8);color:white;font-size:1.1rem;box-shadow:0 4px 12px #7c4d8c44}
+.babel-letter-divider{height:1px;background:linear-gradient(90deg,#a17bb755,#a17bb722,transparent);margin-bottom:21px}
+.babel-letter-message{margin:0;min-height:84px;color:#392844;font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.15rem,3vw,1.42rem);line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap}
+.babel-letter-signature{display:grid;gap:5px;margin-top:26px;padding-top:17px;border-top:1px solid #aa8bb033}
+.babel-letter-signature-label{color:#91799b;font-size:.62rem;font-weight:850;letter-spacing:.14em;text-transform:uppercase}
+.babel-letter-signature strong{color:#624174;font-size:1rem;font-weight:850}
+.babel-letter-date{margin-top:8px;color:#907e98;font-size:.69rem}
+.babel-letter-bottom-mark{margin-top:22px;text-align:right;color:#9f82a9;font-size:.57rem;font-weight:950;letter-spacing:.2em}
+.babel-letter-bottom-mark span{color:#c77cb9}
+@keyframes babel-letter-unfold{0%{opacity:0;transform:translateY(110px) rotateX(-24deg) scale(.88);filter:blur(7px)}55%{opacity:1;transform:translateY(-16px) rotateX(4deg) scale(1.015);filter:blur(0)}78%{transform:translateY(5px) rotateX(0) scale(.995)}100%{opacity:1;transform:translateY(0) rotateX(0) scale(1);filter:none}}
+@keyframes babel-envelope-arrive{0%{opacity:0;transform:translate(-50%,48px) scale(.86)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+@keyframes babel-envelope-flap{0%,35%{transform:rotateX(0);z-index:5}70%,100%{transform:rotateX(180deg);z-index:1}}
+@media(max-width:560px){.babel-letter-overlay{padding:14px}.babel-letter-stage{min-height:390px}.babel-letter-paper{padding:23px 21px 19px;max-height:68vh}.babel-envelope{height:185px;width:88%}.babel-letter-number{margin:18px 0 14px}.babel-letter-message{min-height:70px}}
+@media(prefers-reduced-motion:reduce){.babel-letter-paper,.babel-envelope,.babel-envelope-flap{animation:none!important}.babel-letter-overlay{transition:none!important}}
