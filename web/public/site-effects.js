@@ -147,10 +147,10 @@
         will-change:opacity,transform,filter;
       }
       .molly-enter.molly-enter-visible{
-        opacity:1;transform:perspective(1200px) translate3d(0,0,0) rotateX(0) scale(1);filter:blur(0);
+        opacity:1;transform:none;filter:none;
       }
       body.bixie-motion-ready main{animation:bixie-page-arrive .64s cubic-bezier(.2,.75,.25,1) both}
-      @keyframes bixie-page-arrive{0%{opacity:.68;transform:translateY(10px)}100%{opacity:1;transform:translateY(0)}}
+      @keyframes bixie-page-arrive{0%{opacity:.68}100%{opacity:1}}
       @keyframes bixie-dialog-arrive{
         0%{opacity:0;transform:perspective(1000px) translateY(24px) rotateX(6deg) scale(.965);filter:blur(4px)}
         66%{opacity:1;transform:perspective(1000px) translateY(-3px) rotateX(-.8deg) scale(1.008);filter:blur(0)}
