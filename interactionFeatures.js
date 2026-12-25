@@ -1,4 +1,4 @@
-import { BIXIE_COLORS } from "./bixiePresentation.js";
+import { BIXIE_COLORS, buildBixieFooterPayload } from "./bixiePresentation.js";
 // ─────────────────────────────────────────────────────────────
 // MÓDULO · Interacciones personales y catálogo de acciones.
 // ─────────────────────────────────────────────────────────────
@@ -282,7 +282,7 @@ function buildInteractionCatalogPages(){
 function buildInteractionCatalogEmbed(page,pages){
  return new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("Biblioteca GIF · Interacciones")
   .setDescription(pages[page]||pages[0])
-  .setFooter({text:"Catálogo de GIF · Página "+(page+1)+" de "+pages.length+" · Enlaces a las animaciones guardadas"});
+  .setFooter(buildBixieFooterPayload("Catálogo de GIF · Página "+(page+1)+" de "+pages.length+" · Enlaces a las animaciones guardadas", "media"));
 }
 function interactionCatalogRows(ownerId,page,total){
  return [new ActionRowBuilder().addComponents(
@@ -580,7 +580,7 @@ function buildWeddingEventEmbed(event,proposal,names,media={}){
  }
  if(media.image)embed.setImage(media.image);
  if(media.sourceUrl&&!media.image)embed.addFields({name:"Animación",value:"[Abrir GIF o vídeo]("+media.sourceUrl+")",inline:false});
- embed.setFooter({text:"Bixie · Bodas"});
+ embed.setFooter(buildBixieFooterPayload("Bixie · Bodas", "hearts"));
  if(proposal?.createdAt)embed.setTimestamp(new Date(proposal.respondedAt||proposal.createdAt));
  return embed;
 }
@@ -639,7 +639,7 @@ function buildInteractionStatsEmbed(target){
  return new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("Interacciones · "+userDisplayName(target))
   .addFields({name:"Enviadas",value:String(totalGiven),inline:true},{name:"Recibidas",value:String(totalReceived),inline:true},{name:"GIF enviados",value:String(p.gifs?.sent||0),inline:true},{name:"GIF recibidos",value:String(p.gifs?.received||0),inline:true},{name:"Catálogo de acciones",value:description})
   .setThumbnail("https://bixie.go.altare.global/assets/molly-avatar.webp")
-  .setFooter({text:"Bixie · Estadísticas de interacciones"});
+  .setFooter(buildBixieFooterPayload("Bixie · Estadísticas de interacciones", "social"));
 }
 export async function handleInteractionViewPrefix(message,args=[]){
  const mentioned=message.mentions?.users?.first?.();
@@ -702,7 +702,7 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
    .setDescription(selfAction
     ? "**"+userDisplayName(message.author)+"** "+(ACTION_VERBS[action]||"realiza esta acción")+"."
     : "**"+userDisplayName(message.author)+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+userDisplayName(target)+"**.")
-   .setFooter({text:"Bixie · Interacciones sociales"});
+   .setFooter(buildBixieFooterPayload("Bixie · Interacciones sociales", "social"));
   if(mediaForPost.image)embed.setImage(mediaForPost.image);
   interactionCountersEmbed(embed,userDisplayName(message.author),userDisplayName(target),action,sender,receiver,selfAction);
   const payload={...(mediaForPost.image?{}:{content:selectedUrl}),embeds:[embed],files:mediaForPost.files,allowedMentions:{parse:[]},...(selfAction?{}:{components:[buttons(action,message.author.id,target.id)]})};
@@ -795,7 +795,7 @@ export async function handleInteractionFeatures(i){
    .setDescription(selfAction
     ?"**"+userDisplayName(i.user)+"** "+(ACTION_VERBS[action]||"realiza esta acción.")+"."
     :"**"+userDisplayName(i.user)+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+userDisplayName(target)+"**.")
-   .setFooter({text:"Bixie · Interacciones sociales"});
+   .setFooter(buildBixieFooterPayload("Bixie · Interacciones sociales", "social"));
   interactionEmbed.setImage(media.image);
   interactionCountersEmbed(interactionEmbed,userDisplayName(i.user),userDisplayName(target),action,sender,receiver,selfAction);
   await i.editReply({embeds:[interactionEmbed],files:media.files,
@@ -906,7 +906,7 @@ export async function handleInteractionFeatureButton(i){
   const sender=profile(i.user.id),target=profile(originalId);
   const replyEmbed=new EmbedBuilder().setColor(BIXIE_COLORS.brand)
    .setDescription("**"+userDisplayName(i.user)+"** también "+(ACTION_VERBS[action]||"interactúa con")+" **"+await fetchDisplayName(i.client,originalId)+"**.")
-   .setFooter({text:"Bixie · Interacciones de la comunidad"});
+   .setFooter(buildBixieFooterPayload("Bixie · Interacciones de la comunidad", "community"));
   replyEmbed.setImage(media.image);
   interactionCountersEmbed(replyEmbed,userDisplayName(i.user),await fetchDisplayName(i.client,originalId),action,sender,target);
   await i.editReply({embeds:[replyEmbed],files:media.files,allowedMentions:{parse:[]}});
