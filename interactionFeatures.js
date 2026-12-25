@@ -805,7 +805,7 @@ export async function handleInteractionFeatures(i){
  if(i.commandName==="roll"){
   const sides=i.options.getInteger("caras")||6;
   const result=Math.floor(Math.random()*sides)+1;
-  await i.reply({embeds:[new EmbedBuilder().setColor(BIXIE_COLORS.brand).setDescription("🎲 **"+userDisplayName(i.user)+"** sacó **"+result+"** en un dado de **"+sides+"** caras.")]});
+  await i.reply({embeds:[new EmbedBuilder().setColor(BIXIE_COLORS.brand).setDescription(getBixieSystemEmoji("gaming", "🎲") + " **"+userDisplayName(i.user)+"** sacó **"+result+"** en un dado de **"+sides+"** caras.")]});
   return true;
  }
  if(i.commandName==="interactions"){
