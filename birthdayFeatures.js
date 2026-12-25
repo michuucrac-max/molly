@@ -8,6 +8,7 @@ import {
 } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { parseBirthdayDate } from "./birthdayDateParser.js";
+import { resolveBixieEmojiText } from "./emojiLibrary.js";
 
 const DATA_FILE = path.resolve("./.molly-data/birthday-data.json");
 const DEFAULT_DATA = { users: {}, guilds: {}, sent: {} };
@@ -18,10 +19,10 @@ let checking = false;
 
 const DEFAULT_TEMPLATE = Object.freeze({
   title: "¡Feliz cumpleaños, {username}!",
-  description: "Hoy celebramos a {mention}. Que tu día venga con buenos momentos, sorpresas bonitas y mucha torta. 🎂\n\n¡Hoy cumples **{age} años**! 🎈\n\n{birthday_date}",
+  description: "Hoy celebramos a {mention}. Que tu día venga con buenos momentos, sorpresas bonitas y mucha torta. {emoji:birthday}\n\n¡Hoy cumples **{age} años**! {emoji:birthday}\n\n{birthday_date}",
   color: "E8A8D8",
   author: "Bixie · Celebraciones",
-  footer: "Bixie · Haz que cada cumpleaños cuente 🎉",
+  footer: "Bixie · Haz que cada cumpleaños cuente {emoji:birthday}",
   image: "",
   thumbnail: ""
 });
@@ -117,17 +118,17 @@ function buildBirthdayEmbed(guild, channel, member, record, date, template) {
     month_name: monthName,
     birthday_date: dateLabel(Number(record?.day ?? date.day), Number(record?.month ?? date.month)),
     age: String(age),
-    age_line: "Hoy cumple " + age + " años. 🎈",
+    age_line: "Hoy cumple " + age + " años. {emoji:birthday}",
     birth_year: "",
     birth_date: ""
   };
   const colorText = String(template.color || DEFAULT_TEMPLATE.color).replace(/^#/, "");
   const color = /^[0-9a-f]{6}$/i.test(colorText) ? Number.parseInt(colorText, 16) : BIXIE_COLORS.brand;
   const embed = new EmbedBuilder().setColor(color);
-  const title = replaceVariables(template.title, values).slice(0, 256);
-  const description = replaceVariables(template.description, values).slice(0, 4096);
-  const author = replaceVariables(template.author, values).slice(0, 256);
-  const footer = replaceVariables(template.footer, values).slice(0, 2048);
+  const title = resolveBixieEmojiText(replaceVariables(template.title, values)).slice(0, 256);
+  const description = resolveBixieEmojiText(replaceVariables(template.description, values)).slice(0, 4096);
+  const author = resolveBixieEmojiText(replaceVariables(template.author, values)).slice(0, 256);
+  const footer = resolveBixieEmojiText(replaceVariables(template.footer, values)).slice(0, 2048);
   if (title) embed.setTitle(title);
   if (description) embed.setDescription(description);
   if (author) embed.setAuthor({ name: author });
