@@ -4,6 +4,7 @@ import {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
+  ChannelSelectMenuBuilder,
   ChannelType,
   EmbedBuilder,
   ModalBuilder,
@@ -47,8 +48,13 @@ const ROOM_SETUP_TTL_MS = 10 * 60 * 1000;
 export const temporaryVoiceSlashCommands = [
   new SlashCommandBuilder()
     .setName("voice-rooms")
-    .setDescription("Publica un panel para que cualquier miembro cree su sala temporal con nombre y límite.")
+    .setDescription("Publica un panel en un canal de voz para crear salas temporales.")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+    .addChannelOption(option => option
+      .setName("channel")
+      .setDescription("Canal de voz cuyo chat mostrará el panel público.")
+      .addChannelTypes(ChannelType.GuildVoice)
+      .setRequired(true))
     .addChannelOption(option => option
       .setName("category")
       .setDescription("Categoría opcional donde aparecerán las salas creadas por los miembros.")
@@ -60,6 +66,10 @@ export const temporaryVoiceSlashCommands = [
 function normalizeSnowflake(value) {
   const id = String(value || "");
   return /^[0-9]{17,20}$/.test(id) ? id : "";
+}
+
+export function isTemporaryVoicePanelChannel(channel) {
+  return Boolean(channel?.type === ChannelType.GuildVoice);
 }
 
 export function normalizeTemporaryRoomLimit(value) {
@@ -192,6 +202,35 @@ function publicPanelComponents() {
   ];
 }
 
+function voicePanelChannelPickerComponents() {
+  return [
+    new ActionRowBuilder().addComponents(
+      new ChannelSelectMenuBuilder()
+        .setCustomId("bixie_tempvoice:publish_channel")
+        .setPlaceholder("Selecciona el canal de voz")
+        .setMinValues(1)
+        .setMaxValues(1)
+        .addChannelTypes(ChannelType.GuildVoice)
+    )
+  ];
+}
+
+async function showVoiceChannelPicker(interaction) {
+  if (!interaction.guild || !canManageGuild(interaction)) {
+    await interaction.reply({
+      content: "Necesitas Gestionar servidor para publicar el panel de salas temporales.",
+      ephemeral: true
+    });
+    return true;
+  }
+  await interaction.reply({
+    content: "Selecciona el canal de voz donde se publicará el panel. Aparecerá en el chat integrado del canal.",
+    components: voicePanelChannelPickerComponents(),
+    ephemeral: true
+  });
+  return true;
+}
+
 function createRoomModal(panelMessageId) {
   const modal = new ModalBuilder()
     .setCustomId("bixie_tempvoice:create_modal:" + panelMessageId)
@@ -295,7 +334,7 @@ async function retirePreviousPanel(guild, config) {
   await message.edit({ embeds: [retired], components: [] }).catch(() => {});
 }
 
-async function publishPublicPanel(interaction) {
+async function publishPublicPanel(interaction, targetChannelOverride = null) {
   if (!interaction.guild || !canManageGuild(interaction)) {
     await interaction.reply({
       content: "Necesitas Gestionar servidor para publicar el panel público de salas temporales.",
@@ -303,10 +342,12 @@ async function publishPublicPanel(interaction) {
     });
     return true;
   }
-  const channel = interaction.channel;
-  if (!channel || ![ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(channel.type)) {
+
+  const channel = targetChannelOverride ||
+    (interaction.isChatInputCommand?.() ? interaction.options.getChannel("channel") : null);
+  if (!isTemporaryVoicePanelChannel(channel)) {
     await interaction.reply({
-      content: "Publica el panel desde un canal de texto del servidor.",
+      content: "Selecciona un canal de voz válido. El panel se publicará en su chat integrado, no en un canal de texto.",
       ephemeral: true
     });
     return true;
@@ -327,7 +368,6 @@ async function publishPublicPanel(interaction) {
     await interaction.reply({ content: "No pude verificar los permisos de Bixie en este servidor.", ephemeral: true });
     return true;
   }
-  const permissions = channel.permissionsFor(bot);
   if (!bot.permissions.has(PermissionFlagsBits.ManageChannels) ||
       !bot.permissions.has(PermissionFlagsBits.MoveMembers)) {
     await interaction.reply({
@@ -336,11 +376,13 @@ async function publishPublicPanel(interaction) {
     });
     return true;
   }
+
+  const permissions = channel.permissionsFor(bot);
   if (!permissions?.has(PermissionFlagsBits.ViewChannel) ||
       !permissions?.has(PermissionFlagsBits.SendMessages) ||
       !permissions?.has(PermissionFlagsBits.EmbedLinks)) {
     await interaction.reply({
-      content: "Bixie necesita Ver canal, Enviar mensajes e Insertar enlaces en este canal para publicar el dashboard.",
+      content: "Bixie necesita Ver canal, Enviar mensajes e Insertar enlaces en el canal de voz seleccionado para publicar el panel.",
       ephemeral: true
     });
     return true;
@@ -349,12 +391,28 @@ async function publishPublicPanel(interaction) {
   if (selectedCategory) config.categoryId = selectedCategory.id;
   else if (interaction.isChatInputCommand?.()) config.categoryId = "";
 
+  if (targetChannelOverride && interaction.isChannelSelectMenu?.()) {
+    await interaction.update({
+      content: "Publicando el panel en el chat del canal de voz seleccionado...",
+      components: []
+    });
+  } else {
+    await interaction.deferReply({ ephemeral: true });
+  }
   await retirePreviousPanel(interaction.guild, config);
-  await interaction.reply({
-    embeds: [publicPanelEmbed(interaction.guild, config)],
-    components: publicPanelComponents()
-  });
-  const published = await interaction.fetchReply();
+
+  let published;
+  try {
+    published = await channel.send({
+      embeds: [publicPanelEmbed(interaction.guild, config)],
+      components: publicPanelComponents()
+    });
+  } catch (error) {
+    console.error("[BIXIE][TEMP-VOICE] No se pudo publicar el panel en el canal de voz:", error);
+    await interaction.editReply("No pude publicar el panel en ese canal de voz. Comprueba que Bixie pueda ver el canal, enviar mensajes e insertar enlaces en su chat.");
+    return true;
+  }
+
   config.panelChannelId = channel.id;
   config.panelMessageId = published.id;
   try {
@@ -362,15 +420,11 @@ async function publishPublicPanel(interaction) {
   } catch (error) {
     await published.edit({ components: [] }).catch(() => {});
     console.error("[BIXIE][TEMP-VOICE] No se pudo guardar el panel publicado:", error);
-    await interaction.followUp({
-      content: "El panel se publicó, pero no pude guardar su registro. No lo uses hasta volver a publicarlo con /voice-rooms.",
-      ephemeral: true
-    }).catch(() => {});
+    await interaction.editReply("El panel se publicó, pero no pude guardar su registro. No lo uses hasta volver a publicarlo con /voice-rooms.");
     return true;
   }
-  await interaction.followUp({
-    content: "Panel público publicado en <#" + channel.id + ">. Todos los miembros pueden usar el botón **Crear mi sala**.",
-    ephemeral: true
+  await interaction.editReply({
+    content: "Panel público publicado en el chat del canal de voz <#" + channel.id + ">. Todos los miembros pueden abrir ese chat y usar **Crear mi sala**."
   }).catch(() => {});
   return true;
 }
@@ -598,7 +652,7 @@ export async function initializeTemporaryVoiceStorage(client = null) {
 }
 
 export async function openTemporaryVoiceDashboard(interaction) {
-  return publishPublicPanel(interaction);
+  return showVoiceChannelPicker(interaction);
 }
 
 export async function handleTemporaryVoiceSlash(interaction) {
@@ -670,7 +724,23 @@ export async function handleTemporaryVoiceInteraction(interaction) {
   if (interaction.isStringSelectMenu?.() &&
       customId === "molly_dash_server_action" &&
       interaction.values?.[0] === "temporary_voice") {
-    return publishPublicPanel(interaction);
+    return showVoiceChannelPicker(interaction);
+  }
+
+  if (interaction.isChannelSelectMenu?.() && customId === "bixie_tempvoice:publish_channel") {
+    if (!interaction.guild || !canManageGuild(interaction)) {
+      await interaction.reply({ content: "Necesitas Gestionar servidor para publicar el panel de salas temporales.", ephemeral: true });
+      return true;
+    }
+    const selectedId = interaction.values?.[0];
+    const channel = selectedId
+      ? await interaction.guild.channels.fetch(selectedId).catch(() => null)
+      : null;
+    if (!isTemporaryVoicePanelChannel(channel)) {
+      await interaction.reply({ content: "Selecciona un canal de voz válido.", ephemeral: true });
+      return true;
+    }
+    return publishPublicPanel(interaction, channel);
   }
 
   if (interaction.isButton?.() && customId === "bixie_tempvoice:create") {

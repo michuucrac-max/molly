@@ -1351,5 +1351,9 @@
   "0.44.98": {
     "title": "Salas de voz públicas y privadas",
     "description": "• Al crear una sala temporal, cada miembro puede elegir entre una sala pública o una privada.\\n• Las salas privadas bloquean el acceso general y permiten seleccionar hasta 25 miembros específicos; el creador conserva siempre el acceso.\\n• La selección de privacidad e invitados se realiza de forma privada y caduca después de diez minutos si no se completa.\\n• Se mantienen el nombre y límite personalizados, una sala activa por miembro y la eliminación automática de salas vacías."
+  },
+  "0.44.99": {
+    "title": "Panel de salas temporales publicado en canales de voz",
+    "description": "• La publicación del dashboard exige seleccionar un canal de voz y envía el panel a su chat integrado.\\n• /voice-rooms incluye un canal de voz obligatorio y conserva la categoría opcional donde aparecerán las salas creadas.\\n• El acceso desde el dashboard administrativo abre un selector de canal de voz antes de publicar.\\n• Bixie valida Ver canal, Enviar mensajes e Insertar enlaces en el canal elegido; todos los miembros pueden usar el panel para crear salas públicas o privadas."
   }
 }

@@ -4,6 +4,7 @@ import { ChannelType, PermissionFlagsBits } from "discord.js";
 import {
   formatTemporaryVoiceChannelName,
   isManagedTemporaryVoiceChannel,
+  isTemporaryVoicePanelChannel,
   normalizeTemporaryRoomLimit,
   temporaryRoomPermissions,
   temporaryVoiceSlashCommands
@@ -13,7 +14,18 @@ test("temporary voice panel is published by administrators for all members to us
   const command = temporaryVoiceSlashCommands[0];
   assert.equal(command.name, "voice-rooms");
   assert.equal(command.default_member_permissions, String(PermissionFlagsBits.ManageGuild));
-  assert.ok(command.description.includes("cualquier miembro"));
+  assert.ok(command.description.includes("canal de voz"));
+  const channelOption = command.options.find(option => option.name === "channel");
+  assert.equal(channelOption.required, true);
+  assert.deepEqual(channelOption.channel_types, [ChannelType.GuildVoice]);
+});
+
+test("the public panel destination must be a voice channel", () => {
+  assert.equal(isTemporaryVoicePanelChannel({ type: ChannelType.GuildVoice }), true);
+  assert.equal(isTemporaryVoicePanelChannel({ type: ChannelType.GuildText }), false);
+  assert.equal(isTemporaryVoicePanelChannel({ type: ChannelType.GuildAnnouncement }), false);
+  assert.equal(isTemporaryVoicePanelChannel({ type: ChannelType.GuildStageVoice }), false);
+  assert.equal(isTemporaryVoicePanelChannel(null), false);
 });
 
 test("member-provided temporary voice room names are sanitized", () => {
