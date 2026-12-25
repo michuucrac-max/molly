@@ -224,7 +224,7 @@ function panelPayload(guildId, page = "anonymous") {
   if (page === "anonymous") {
     description = "**Mensajes anónimos**\nCanal: " + (data.anonymous.channelId ? "<#" + data.anonymous.channelId + ">" : "Sin configurar") +
       "\nEstado: **" + (data.anonymous.enabled ? "Activado" : "Desactivado") + "**" +
-      "\nTítulo: **" + clip(data.anonymous.title, 100) + "**" +
+      "\nTítulo: **" + resolveBixieEmojiText(clip(data.anonymous.title, 100)) + "**" +
       "\nPie: **" + clip(data.anonymous.footer, 150) + "**" +
       "\nPausa por persona: **" + data.anonymous.cooldownSeconds + " segundos**\n\nUsa /anonymous para publicar sin mostrar tu identidad. Desde aquí puedes cambiar el canal, la presentación y el tiempo entre envíos.";
     rows.push(new ActionRowBuilder().addComponents(
@@ -588,7 +588,7 @@ export async function handleMultiServerPrefix(message, commandName, args = []) {
       await message.reply("Write a message after b;anonimo before sending it.").catch(()=>{});
       return true;
     }
-    await channel.send({embeds:[makeEmbed("🕊️ Anonymous message",body)],allowedMentions:{parse:[]}});
+    await channel.send({embeds:[makeEmbed(getBixieSystemEmoji("community", "🕊️") + " Anonymous message",body)],allowedMentions:{parse:[]}});
     anonymousCooldowns.set(cooldownKey,Date.now());
     await message.reply("Your anonymous message has been published.").catch(()=>{});
     return true;
@@ -604,7 +604,7 @@ export async function handleMultiServerPrefix(message, commandName, args = []) {
     await message.reply("Write your idea after b;sugerencia before sending it.").catch(()=>{});
     return true;
   }
-  const embed=makeEmbed("💡 New suggestion for Bixie",idea)
+  const embed=makeEmbed(getBixieSystemEmoji("info", "💡") + " New suggestion for Bixie",idea)
     .addFields(
       {name:"Server",value:clip(guild.name,100),inline:true},
       {name:"Suggested by",value:user.tag+" ("+user.id+")",inline:false}
@@ -1075,7 +1075,7 @@ export async function handleMultiServerInteraction(interaction) {
       { key: "footer", label: "pie del embed", maxLength: 150, prompt: "Escribe el texto del pie del embed anónimo. Usa «limpiar» para restaurar el texto predeterminado." }
     ]);
     if (!values) return true;
-    data.anonymous.title = values.title.trim() || "🕊️ Mensaje anónimo";
+    data.anonymous.title = values.title.trim() || "{emoji:community} Mensaje anónimo";
     data.anonymous.footer = values.footer.trim() || "Bixie · Mensajes anónimos";
     await saveStore();
     await interaction.editReply(panelPayload(interaction.guild.id, "anonymous")).catch(() => {});
@@ -1171,7 +1171,7 @@ export async function handleMultiServerInteraction(interaction) {
     }
     const [removed] = data.autoReplies.splice(index, 1);
     await saveStore();
-    await interaction.update({ ...panelPayload(interaction.guild.id, "autoreply"), content: "🗑️ Regla eliminada: " + removed.trigger });
+    await interaction.update({ ...panelPayload(interaction.guild.id, "autoreply"), content: getBixieSystemEmoji("not_verified", "🗑️") + " Regla eliminada: " + removed.trigger });
     return true;
   }
 
