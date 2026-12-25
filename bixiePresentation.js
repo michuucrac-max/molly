@@ -2,13 +2,53 @@ import { EmbedBuilder } from "discord.js";
 import { getBixieSystemEmoji, resolveBixieEmojiText } from "./emojiLibrary.js";
 
 export const BIXIE_COLORS = Object.freeze({
-  brand: 0xD9B5F5,
-  loading: 0xBDA7EF,
-  success: 0x91D6B2,
-  warning: 0xF2CF8D,
-  error: 0xE9A0AE,
-  info: 0xA9C8F2
+  brand: 0x8962D4,
+  loading: 0xA58BE8,
+  success: 0x69C6A2,
+  warning: 0xE9BD68,
+  error: 0xE47F99,
+  info: 0x7FA9EA
 });
+
+const FOOTER_EMOJI_KEYS = Object.freeze({
+  loading: "loading", success: "success", warning: "warning", error: "error",
+  info: "info", security: "security", moderation: "moderation", tools: "tools",
+  economy: "economy", community: "community", tickets: "tickets", support: "support",
+  experience: "experience", roles: "roles", social: "social", profile: "profile",
+  avatar: "avatar", race: "collectibles", collectibles: "collectibles", media: "media",
+  birthday: "birthday", general: "general"
+});
+const CUSTOM_EMOJI_TAG = /<(a?):([a-z0-9_]{2,32}):(\\d{17,20})>/i;
+const CUSTOM_EMOJI_TAG_GLOBAL = /<a?:[a-z0-9_]{2,32}:\\d{17,20}>/gi;
+
+/**
+ * Discord does not render custom emoji markup reliably in embed footers.
+ * Use the same emoji as the footer's image icon and keep only readable text.
+ */
+export function buildBixieFooterPayload(value, emojiKey = "general") {
+  const source = String(value ?? "").trim();
+  const safeKey = String(emojiKey || "general").toLowerCase().replace(/[^a-z0-9_]/g, "_");
+  const hasEmoji = /\\{emoji:[a-z0-9_]{2,32}\\}|<a?:[a-z0-9_]{2,32}:\\d{17,20}>|\\p{Extended_Pictographic}/u.test(source);
+  const prepared = source && !hasEmoji ? `{emoji:${safeKey}} ${source}` : (source || `{emoji:${safeKey}} Bixie`);
+  const resolved = resolveBixieEmojiText(prepared);
+  const match = resolved.match(CUSTOM_EMOJI_TAG);
+  if (!match) return { text: resolved.slice(0, 2048) || "Bixie" };
+
+  const [, animation, , emojiId] = match;
+  const extension = animation === "a" ? "gif" : "png";
+  const iconURL = `https://cdn.discordapp.com/emojis/${emojiId}.${extension}?size=64&quality=lossless`;
+  const text = resolved.replace(CUSTOM_EMOJI_TAG_GLOBAL, " ")
+    .replace(/^[\\s·•|—–:]+/, "")
+    .replace(/[ \\t]{2,}/g, " ")
+    .trim();
+  return { text: (text || "Bixie").slice(0, 2048), iconURL };
+}
+
+export function setBixieFooter(embed, value, emojiKey = "general") {
+  if (!embed || typeof embed.setFooter !== "function") return embed;
+  embed.setFooter(buildBixieFooterPayload(value, emojiKey));
+  return embed;
+}
 
 const PROCESS_LABELS = Object.freeze({
   "verification setup": "Preparando la verificación",
@@ -78,9 +118,11 @@ export function buildBixieEmbed({
   image = null
 } = {}) {
   const embed = new EmbedBuilder().setColor(color);
+  const emojiKey = FOOTER_EMOJI_KEYS[String(category || "general").toLowerCase()] || "general";
   const resolvedTitle = resolveBixieEmojiText(String(title || ""));
   const resolvedDescription = resolveBixieEmojiText(String(description || ""));
-  if (resolvedTitle) embed.setTitle(resolvedTitle);
+  const titleStartsWithEmoji = /^(?:\\s*<a?:[a-z0-9_]{2,32}:\\d{17,20}>|\\s*\\p{Extended_Pictographic})/u.test(resolvedTitle);
+  if (resolvedTitle) embed.setTitle(titleStartsWithEmoji ? resolvedTitle : getBixieSystemEmoji(emojiKey, "✨") + " " + resolvedTitle);
   if (resolvedDescription) embed.setDescription(resolvedDescription);
   if (Array.isArray(fields) && fields.length) {
     embed.addFields(fields.map(field => ({
@@ -91,7 +133,7 @@ export function buildBixieEmbed({
   }
   if (thumbnail) embed.setThumbnail(thumbnail);
   if (image) embed.setImage(image);
-  if (footer) embed.setFooter({ text: resolveBixieEmojiText(String(footer)).slice(0, 2048) });
+  if (footer) setBixieFooter(embed, footer, emojiKey);
   return embed;
 }
 
