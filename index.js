@@ -1,5 +1,5 @@
 import "./buttonStyle.js";
-import { installBixieDeferredReplyFeedback } from "./bixiePresentation.js";
+import { installBixieDeferredReplyFeedback, buildBixieEmbed, BIXIE_COLORS } from "./bixiePresentation.js";
 import "dotenv/config";
 
 // =========================================================
@@ -1176,6 +1176,19 @@ client.on(
             } catch (error) {
                 handlerErrors.push({ label, error });
                 console.error(`[BIXIE][INTERACTION][${label}] Error procesando ${interaction.isChatInputCommand() ? "/" + interaction.commandName : "componente"}:`, error);
+                if (interaction.__bixieLoadingFeedbackShown && interaction.deferred && !interaction.replied) {
+                    const failed = buildBixieEmbed({
+                        title: "🙈 No pude terminar esta vez",
+                        description: "Algo se trabó mientras preparaba esto. Puedes volver a intentarlo; ya dejé el error registrado para revisarlo.",
+                        color: BIXIE_COLORS.error,
+                        footer: "Bixie · Revisa los permisos si vuelve a pasar"
+                    });
+                    await interaction.editReply({
+                        embeds: [failed],
+                        components: [],
+                        allowedMentions: { parse: [] }
+                    }).catch(() => {});
+                }
                 // Si el módulo ya respondió o aplazó la interacción, no se debe
                 // permitir que otro módulo intente responderla por segunda vez.
                 return Boolean(interaction.replied || interaction.deferred);
