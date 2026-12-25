@@ -1,3 +1,4 @@
+import { BIXIE_COLORS } from "./bixiePresentation.js";
 // ─────────────────────────────────────────────────────────────
 // MÓDULO · Interacciones personales y catálogo de acciones.
 // ─────────────────────────────────────────────────────────────
@@ -278,7 +279,7 @@ function buildInteractionCatalogPages(){
  return pages.length?pages:["No hay categorías de interacción registradas."];
 }
 function buildInteractionCatalogEmbed(page,pages){
- return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Biblioteca GIF · Interacciones")
+ return new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("Biblioteca GIF · Interacciones")
   .setDescription(pages[page]||pages[0])
   .setFooter({text:"Catálogo de GIF · Página "+(page+1)+" de "+pages.length+" · Enlaces a las animaciones guardadas"});
 }
@@ -553,7 +554,7 @@ async function getWeddingMedia(client,event){
 function buildWeddingEventEmbed(event,proposal,names,media={}){
  const first=names?.first||"Usuario";
  const second=names?.second||"Usuario";
- const embed=new EmbedBuilder().setColor(0xE8A8D8);
+ const embed=new EmbedBuilder().setColor(BIXIE_COLORS.brand);
  if(event==="propose"){
   embed.setTitle("💍 Declaración de matrimonio")
    .setDescription("**"+first+"** le ha declarado su amor a **"+second+"** y le ha propuesto matrimonio.\n\n**"+second+"**, ¿aceptas la propuesta?")
@@ -634,7 +635,7 @@ function buildInteractionStatsEmbed(target){
   .filter(row=>row.uses||row.receivedUses||row.gifCount)
   .sort((a,b)=>(b.uses+b.receivedUses)-(a.uses+a.receivedUses)||b.gifCount-a.gifCount);
  const description=rows.length?rows.map(row=>"**"+row.label+"** — "+row.uses+" enviadas · "+row.receivedUses+" recibidas · "+row.gifCount+" GIF disponibles").join("\n").slice(0,3900):"Todavía no se han registrado interacciones ni GIF.";
- return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Interacciones · "+userDisplayName(target))
+ return new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("Interacciones · "+userDisplayName(target))
   .addFields({name:"Enviadas",value:String(totalGiven),inline:true},{name:"Recibidas",value:String(totalReceived),inline:true},{name:"GIF enviados",value:String(p.gifs?.sent||0),inline:true},{name:"GIF recibidos",value:String(p.gifs?.received||0),inline:true},{name:"Catálogo de acciones",value:description})
   .setThumbnail("https://bixie.go.altare.global/assets/molly-avatar.webp")
   .setFooter({text:"Bixie · Estadísticas de interacciones"});
@@ -656,7 +657,7 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
    return true;
   }
   const result = Math.floor(Math.random() * sides) + 1;
-  await message.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setDescription("🎲 **"+userDisplayName(message.author)+"** lanzó un dado de **"+sides+"** caras y obtuvo **"+result+"**.")]});
+  await message.reply({embeds:[new EmbedBuilder().setColor(BIXIE_COLORS.brand).setDescription("🎲 **"+userDisplayName(message.author)+"** lanzó un dado de **"+sides+"** caras y obtuvo **"+result+"**.")]});
   return true;
  }
  const action = findAction(commandName);
@@ -696,7 +697,7 @@ export async function handleInteractionPrefix(message, commandName, args = []) {
   const mediaForPost = media || { image: directGif ? selectedUrl : null, files: [] };
   registerInteraction(message.author.id,action,target.id,{countGif:true});
   const sender=profile(message.author.id),receiver=profile(target.id);
-  const embed=new EmbedBuilder().setColor(0xE8A8D8)
+  const embed=new EmbedBuilder().setColor(BIXIE_COLORS.brand)
    .setDescription(selfAction
     ? "**"+userDisplayName(message.author)+"** "+(ACTION_VERBS[action]||"realiza esta acción")+"."
     : "**"+userDisplayName(message.author)+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+userDisplayName(target)+"**.")
@@ -789,7 +790,7 @@ export async function handleInteractionFeatures(i){
   if(!media){await i.editReply({content:"No pude preparar esta animación para mostrarla en el observatorio. Inténtalo con otro GIF."});return true;}
   registerInteraction(i.user.id,action,target.id,{countGif:true});
   const sender=profile(i.user.id),receiver=profile(target.id);
-  const interactionEmbed=new EmbedBuilder().setColor(0xE8A8D8)
+  const interactionEmbed=new EmbedBuilder().setColor(BIXIE_COLORS.brand)
    .setDescription(selfAction
     ?"**"+userDisplayName(i.user)+"** "+(ACTION_VERBS[action]||"realiza esta acción.")+"."
     :"**"+userDisplayName(i.user)+"** "+(ACTION_VERBS[action]||"interactúa con")+" **"+userDisplayName(target)+"**.")
@@ -803,7 +804,7 @@ export async function handleInteractionFeatures(i){
  if(i.commandName==="roll"){
   const sides=i.options.getInteger("caras")||6;
   const result=Math.floor(Math.random()*sides)+1;
-  await i.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setDescription("🎲 **"+userDisplayName(i.user)+"** sacó **"+result+"** en un dado de **"+sides+"** caras.")]});
+  await i.reply({embeds:[new EmbedBuilder().setColor(BIXIE_COLORS.brand).setDescription("🎲 **"+userDisplayName(i.user)+"** sacó **"+result+"** en un dado de **"+sides+"** caras.")]});
   return true;
  }
  if(i.commandName==="interactions"){
@@ -902,7 +903,7 @@ export async function handleInteractionFeatureButton(i){
   if(!media){await i.editReply({content:"No pude preparar esta animación para mostrarla dentro del embed."});return true;}
   registerInteraction(i.user.id,action,originalId,{countGif:true});
   const sender=profile(i.user.id),target=profile(originalId);
-  const replyEmbed=new EmbedBuilder().setColor(0xE8A8D8)
+  const replyEmbed=new EmbedBuilder().setColor(BIXIE_COLORS.brand)
    .setDescription("**"+userDisplayName(i.user)+"** también "+(ACTION_VERBS[action]||"interactúa con")+" **"+await fetchDisplayName(i.client,originalId)+"**.")
    .setFooter({text:"Bixie · Interacciones de la comunidad"});
   replyEmbed.setImage(media.image);
