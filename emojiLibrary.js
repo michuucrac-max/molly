@@ -173,9 +173,9 @@ export function getBixieSystemEmojiItem(name, items = library.items) {
     const searchable = normalizeSystemEmojiSearchText([
       itemName, item.sourceTitle, item.sourceDescription, item.title
     ].filter(Boolean).join(" "));
-    const isExplicitlyNegative = /(?:^|\\s)(?:not verified|unverified|no verify|rejected|denied|invalid)(?:\s|$)/.test(searchable);
+    const isExplicitlyNegative = /(?:^|\s)(?:not verified|unverified|no verify|rejected|denied|invalid)(?:\s|$)/.test(searchable);
     if (["verification", "success"].includes(key) && isExplicitlyNegative) return null;
-    if (["not_verified", "error"].includes(key) && /(?:^|\\s)(?:verified|approved|success)(?:\s|$)/.test(searchable)) return null;
+    if (["not_verified", "error"].includes(key) && /(?:^|\s)(?:verified|approved|success)(?:\s|$)/.test(searchable)) return null;
     let score = 0;
     for (const candidate of rule.names || []) {
       const normalizedCandidate = normalizeSystemEmojiSearchText(candidate);
