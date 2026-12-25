@@ -5,6 +5,7 @@ import {
   formatTemporaryVoiceChannelName,
   isManagedTemporaryVoiceChannel,
   normalizeTemporaryRoomLimit,
+  temporaryRoomPermissions,
   temporaryVoiceSlashCommands
 } from "../temporaryVoiceFeatures.js";
 
@@ -40,6 +41,51 @@ test("member count limit accepts zero through 99 and rejects invalid values", ()
   assert.equal(normalizeTemporaryRoomLimit("   "), null);
 });
 
+test("public temporary rooms remain visible and connectable to the whole server", () => {
+  const guildId = "123456789012345678";
+  const botId = "123456789012345679";
+  const overwrites = temporaryRoomPermissions(guildId, botId);
+  assert.deepEqual(overwrites[0], {
+    id: guildId,
+    allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect, PermissionFlagsBits.Speak]
+  });
+  assert.deepEqual(overwrites[1], {
+    id: botId,
+    allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect, PermissionFlagsBits.Speak]
+  });
+});
+
+test("private temporary rooms deny the server by default and allow only the owner, selected members, and Bixie", () => {
+  const guildId = "123456789012345678";
+  const botId = "123456789012345679";
+  const ownerId = "123456789012345680";
+  const invitedId = "123456789012345681";
+  const overwrites = temporaryRoomPermissions(guildId, botId, {
+    visibility: "private",
+    ownerId,
+    allowedUserIds: [invitedId, invitedId, ownerId, guildId, botId]
+  });
+  const voicePermissions = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect, PermissionFlagsBits.Speak];
+  assert.deepEqual(overwrites[0], {
+    id: guildId,
+    deny: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect]
+  });
+  assert.deepEqual(overwrites.slice(1), [
+    { id: ownerId, allow: voicePermissions },
+    { id: invitedId, allow: voicePermissions },
+    { id: botId, allow: voicePermissions }
+  ]);
+});
+
+test("private room permission helper caps selected members at 25", () => {
+  const ids = Array.from({length: 30}, (_, index) => String(123456789012345700n + BigInt(index)));
+  const overwrites = temporaryRoomPermissions("123456789012345678", "123456789012345679", {
+    visibility: "private",
+    ownerId: "123456789012345680",
+    allowedUserIds: ids
+  });
+  assert.equal(overwrites.length, 28);
+});
 test("only registered voice channel IDs are treated as temporary rooms", () => {
   const known = ["123456789012345678"];
   assert.equal(isManagedTemporaryVoiceChannel({ id: "123456789012345678", type: ChannelType.GuildVoice }, known), true);

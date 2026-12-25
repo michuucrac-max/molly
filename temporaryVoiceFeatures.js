@@ -9,8 +9,10 @@ import {
   ModalBuilder,
   PermissionFlagsBits,
   SlashCommandBuilder,
+  StringSelectMenuBuilder,
   TextInputBuilder,
-  TextInputStyle
+  TextInputStyle,
+  UserSelectMenuBuilder
 } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { BIXIE_COLORS, buildBixieFooterPayload } from "./bixiePresentation.js";
@@ -39,6 +41,8 @@ store.guilds ||= {};
 let storageInitialized = false;
 const pendingRoomCreations = new Map();
 const pendingRoomCleanups = new Map();
+const pendingRoomSetups = new Map();
+const ROOM_SETUP_TTL_MS = 10 * 60 * 1000;
 
 export const temporaryVoiceSlashCommands = [
   new SlashCommandBuilder()
@@ -83,7 +87,15 @@ function normalizeRoomRecord(value) {
   const channelId = normalizeSnowflake(value.channelId);
   const ownerId = normalizeSnowflake(value.ownerId);
   if (!channelId || !ownerId) return null;
-  return { channelId, ownerId, createdAt: Number(value.createdAt) || Date.now() };
+  return {
+    channelId,
+    ownerId,
+    createdAt: Number(value.createdAt) || Date.now(),
+    visibility: value.visibility === "private" ? "private" : "public",
+    allowedUserIds: Array.isArray(value.allowedUserIds)
+      ? [...new Set(value.allowedUserIds.map(normalizeSnowflake).filter(id => id && id !== ownerId))].slice(0, 25)
+      : []
+  };
 }
 
 function normalizeConfig(value = {}) {
@@ -157,10 +169,11 @@ function publicPanelEmbed(guild, config) {
       "**Personalízala al crearla:**",
       "• Escribe el nombre que quieres que aparezca.",
       "• Define cuántas personas pueden entrar (0 significa sin límite).",
+      "• Elige si será pública o privada; en una privada podrás seleccionar hasta 25 miembros.",
       "",
       "**¿Qué ocurre después?**",
       "Bixie crea tu canal y, si ya estás conectado a voz, te mueve automáticamente. Si no estás conectado, podrás entrar desde el canal que aparece en la confirmación.",
-      "Las salas son accesibles para los miembros del servidor y se eliminan cuando quedan vacías. Cada miembro puede tener una sala activa a la vez.",
+      "Las salas públicas están disponibles para el servidor. Las privadas solo son visibles para ti y para los miembros que selecciones. Ambas se eliminan cuando quedan vacías. Cada miembro puede tener una sala activa a la vez.",
       "",
       "**Categoría:** " + (category ? category.name : "Canales sin categoría")
     ].join("\n"))
@@ -207,6 +220,67 @@ function createRoomModal(panelMessageId) {
     )
   );
   return modal;
+}
+
+function roomPrivacyComponents(token) {
+  return [
+    new ActionRowBuilder().addComponents(
+      new StringSelectMenuBuilder()
+        .setCustomId("bixie_tempvoice:privacy:" + token)
+        .setPlaceholder("Elige la privacidad de tu sala")
+        .setMinValues(1)
+        .setMaxValues(1)
+        .addOptions([
+          { label: "Pública", description: "Cualquier miembro del servidor podrá verla y entrar.", value: "public" },
+          { label: "Privada", description: "Solo tú y los miembros que selecciones podrán verla y entrar.", value: "private" }
+        ])
+    )
+  ];
+}
+
+function roomMemberSelectorComponents(token) {
+  return [
+    new ActionRowBuilder().addComponents(
+      new UserSelectMenuBuilder()
+        .setCustomId("bixie_tempvoice:members:" + token)
+        .setPlaceholder("Selecciona de 1 a 25 miembros")
+        .setMinValues(1)
+        .setMaxValues(25)
+    )
+  ];
+}
+
+function clearPendingRoomSetup(token) {
+  const setup = pendingRoomSetups.get(token);
+  if (!setup) return;
+  clearTimeout(setup.timer);
+  pendingRoomSetups.delete(token);
+  if (pendingRoomCreations.get(setup.lockKey) === token) {
+    pendingRoomCreations.delete(setup.lockKey);
+  }
+}
+
+function getPendingRoomSetup(interaction, token) {
+  const setup = pendingRoomSetups.get(token);
+  if (!setup || setup.userId !== interaction.user?.id ||
+      setup.guildId !== interaction.guild?.id) return null;
+  return setup;
+}
+
+async function completePendingRoomSetup(interaction, setup, visibility, allowedUserIds = []) {
+  await interaction.deferUpdate();
+  try {
+    const config = guildConfig(setup.guildId);
+    await createMemberRoom(interaction, config, setup.name, setup.userLimit, {
+      visibility,
+      allowedUserIds
+    });
+  } catch (error) {
+    console.error("[BIXIE][TEMP-VOICE] Error completando la configuración de la sala:", error);
+    await interaction.editReply("No pude completar la creación de tu sala. Inténtalo otra vez y revisa que Bixie tenga los permisos necesarios.").catch(() => {});
+  } finally {
+    clearPendingRoomSetup(setup.token);
+  }
 }
 
 async function retirePreviousPanel(guild, config) {
@@ -301,12 +375,28 @@ async function publishPublicPanel(interaction) {
   return true;
 }
 
-function temporaryRoomPermissions(guild, botId) {
+export function temporaryRoomPermissions(guildId, botId, options = {}) {
   const permissions = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect, PermissionFlagsBits.Speak];
-  return [
-    { id: guild.id, allow: permissions },
-    { id: botId, allow: permissions }
+  if (options.visibility !== "private") {
+    return [
+      { id: guildId, allow: permissions },
+      { id: botId, allow: permissions }
+    ];
+  }
+
+  const ownerId = normalizeSnowflake(options.ownerId);
+  const invitedIds = [...new Set((Array.isArray(options.allowedUserIds) ? options.allowedUserIds : [])
+    .map(normalizeSnowflake)
+    .filter(id => id && id !== guildId && id !== botId && id !== ownerId))];
+  const overwrites = [
+    { id: guildId, deny: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect] }
   ];
+  if (ownerId) overwrites.push({ id: ownerId, allow: permissions });
+  for (const userId of invitedIds.slice(0, 25)) {
+    overwrites.push({ id: userId, allow: permissions });
+  }
+  overwrites.push({ id: botId, allow: permissions });
+  return overwrites;
 }
 
 async function deleteTemporaryRoomIfEmpty(guild, channelId) {
@@ -347,7 +437,7 @@ function scheduleEmptyRoomCleanup(guild, channelId) {
   timer.unref?.();
 }
 
-async function createMemberRoom(interaction, config, name, userLimit) {
+async function createMemberRoom(interaction, config, name, userLimit, roomOptions = {}) {
   const guild = interaction.guild;
   const member = await guild.members.fetch(interaction.user.id).catch(() => null);
   if (!member || member.user.bot) {
@@ -407,7 +497,11 @@ async function createMemberRoom(interaction, config, name, userLimit) {
       type: ChannelType.GuildVoice,
       parent: parent?.id || undefined,
       userLimit,
-      permissionOverwrites: temporaryRoomPermissions(guild, bot.id),
+      permissionOverwrites: temporaryRoomPermissions(guild.id, bot.id, {
+        visibility: roomOptions.visibility,
+        ownerId: member.id,
+        allowedUserIds: roomOptions.allowedUserIds
+      }),
       reason: "Bixie: sala temporal solicitada por " + member.user.tag
     });
   } catch (error) {
@@ -416,7 +510,17 @@ async function createMemberRoom(interaction, config, name, userLimit) {
     return;
   }
 
-  config.rooms.push({ channelId: room.id, ownerId: member.id, createdAt: Date.now() });
+  const visibility = roomOptions.visibility === "private" ? "private" : "public";
+  const allowedUserIds = visibility === "private"
+    ? [...new Set((roomOptions.allowedUserIds || []).map(normalizeSnowflake).filter(id => id && id !== member.id))].slice(0, 25)
+    : [];
+  config.rooms.push({
+    channelId: room.id,
+    ownerId: member.id,
+    createdAt: Date.now(),
+    visibility,
+    allowedUserIds
+  });
   try {
     await saveStorage();
   } catch (error) {
@@ -440,6 +544,9 @@ async function createMemberRoom(interaction, config, name, userLimit) {
   if (!moved) scheduleEmptyRoomCleanup(guild, room.id);
   await interaction.editReply({
     content: "Tu sala está lista: <#" + room.id + ">.\n" +
+      (visibility === "private"
+        ? "Es privada: solo tú y los miembros que seleccionaste pueden verla y entrar. "
+        : "Es pública para los miembros del servidor. ") +
       (moved
         ? "Ya estás dentro. Se eliminará cuando salga la última persona."
         : "Entra desde el canal indicado para comenzar a usarla. Si permanece vacía durante cinco minutos, se eliminará automáticamente.")
@@ -502,6 +609,64 @@ export async function handleTemporaryVoiceSlash(interaction) {
 export async function handleTemporaryVoiceInteraction(interaction) {
   const customId = String(interaction.customId || "");
 
+  const privacyMatch = customId.match(/^bixie_tempvoice:privacy:([0-9]{17,20})$/);
+  if (interaction.isStringSelectMenu?.() && privacyMatch) {
+    const setup = getPendingRoomSetup(interaction, privacyMatch[1]);
+    if (!setup) {
+      await interaction.reply({ content: "Esta configuración ya no está activa. Vuelve al panel y crea tu sala otra vez.", ephemeral: true });
+      return true;
+    }
+    if (guildConfig(setup.guildId).panelMessageId !== setup.panelMessageId) {
+      clearPendingRoomSetup(setup.token);
+      await interaction.reply({ content: "El panel fue reemplazado. Abre el panel más reciente para crear tu sala.", ephemeral: true });
+      return true;
+    }
+    const visibility = interaction.values?.[0];
+    if (visibility === "public") {
+      await completePendingRoomSetup(interaction, setup, "public");
+      return true;
+    }
+    if (visibility === "private") {
+      await interaction.update({
+        content: "Selecciona los miembros que podrán ver y entrar en tu sala privada. Tú siempre tendrás acceso. Puedes elegir hasta 25 personas.",
+        components: roomMemberSelectorComponents(setup.token)
+      });
+      return true;
+    }
+    await interaction.reply({ content: "Selecciona una opción de privacidad válida.", ephemeral: true });
+    return true;
+  }
+
+  const membersMatch = customId.match(/^bixie_tempvoice:members:([0-9]{17,20})$/);
+  if (interaction.isUserSelectMenu?.() && membersMatch) {
+    const setup = getPendingRoomSetup(interaction, membersMatch[1]);
+    if (!setup) {
+      await interaction.reply({ content: "Esta configuración ya no está activa. Vuelve al panel y crea tu sala otra vez.", ephemeral: true });
+      return true;
+    }
+    if (guildConfig(setup.guildId).panelMessageId !== setup.panelMessageId) {
+      clearPendingRoomSetup(setup.token);
+      await interaction.reply({ content: "El panel fue reemplazado. Abre el panel más reciente para crear tu sala.", ephemeral: true });
+      return true;
+    }
+    const selectedIds = [...new Set((interaction.values || []).map(normalizeSnowflake).filter(Boolean))];
+    const selectedMembers = await Promise.all(selectedIds.map(id =>
+      interaction.guild.members.fetch(id).catch(() => null)
+    ));
+    const allowedUserIds = selectedMembers
+      .filter(member => member && !member.user.bot && member.id !== setup.userId)
+      .map(member => member.id);
+    if (allowedUserIds.length !== selectedIds.length || allowedUserIds.length === 0) {
+      await interaction.update({
+        content: "Selecciona al menos a otra persona del servidor. No puedes invitar bots ni seleccionarte a ti mismo.",
+        components: roomMemberSelectorComponents(setup.token)
+      });
+      return true;
+    }
+    await completePendingRoomSetup(interaction, setup, "private", allowedUserIds);
+    return true;
+  }
+
   if (interaction.isStringSelectMenu?.() &&
       customId === "molly_dash_server_action" &&
       interaction.values?.[0] === "temporary_voice") {
@@ -553,19 +718,33 @@ export async function handleTemporaryVoiceInteraction(interaction) {
 
   const lockKey = interaction.guild.id + ":" + interaction.user.id;
   if (pendingRoomCreations.has(lockKey)) {
-    await interaction.reply({ content: "Ya estoy preparando tu sala. Espera a que termine la creación actual.", ephemeral: true });
+    await interaction.reply({ content: "Ya tienes una configuración de sala en curso. Termínala antes de comenzar otra.", ephemeral: true });
     return true;
   }
-  const task = (async () => {
-    await interaction.deferReply({ ephemeral: true });
-    await createMemberRoom(interaction, config, sanitizedName, userLimit);
-  })().catch(async error => {
-    console.error("[BIXIE][TEMP-VOICE] Error creando la sala desde el dashboard:", error);
-    if (interaction.deferred || interaction.replied) {
-      await interaction.editReply("No pude completar la creación de tu sala. Inténtalo otra vez y revisa que Bixie tenga los permisos necesarios.").catch(() => {});
-    }
-  }).finally(() => pendingRoomCreations.delete(lockKey));
-  pendingRoomCreations.set(lockKey, task);
-  await task;
+
+  const token = String(interaction.id);
+  const timer = setTimeout(() => clearPendingRoomSetup(token), ROOM_SETUP_TTL_MS);
+  timer.unref?.();
+  pendingRoomSetups.set(token, {
+    token,
+    guildId: interaction.guild.id,
+    userId: interaction.user.id,
+    panelMessageId: modalMatch[1],
+    lockKey,
+    name: sanitizedName,
+    userLimit,
+    timer
+  });
+  pendingRoomCreations.set(lockKey, token);
+  try {
+    await interaction.reply({
+      content: "Tu nombre y límite están listos. Ahora elige si la sala será pública o privada. Esta selección caduca en 10 minutos.",
+      components: roomPrivacyComponents(token),
+      ephemeral: true
+    });
+  } catch (error) {
+    clearPendingRoomSetup(token);
+    throw error;
+  }
   return true;
 }

@@ -11,7 +11,7 @@
     "title": "Emociones y reacciones expresivas para TTS",
     "description": "• El TTS reconoce etiquetas de emoción como [feliz], [triste], [enojado], [susurro], [emocionado] y [calmado]; el tono se mantiene hasta la siguiente etiqueta y [normal] lo restablece.\\n• Se añaden reacciones habladas de risa moderada/exagerada y llanto/llanto suave, sin pronunciar los nombres de los placeholders.\\n• Las emociones ajustan velocidad, tono y volumen sobre las preferencias personales, sin cambiar la voz ni guardar configuraciones adicionales.\\n• El aviso predeterminado de invitaciones informa qué enlace se utilizó, quién invitó y el conteo atribuido, sin texto de bienvenida."
   },
-"0.44.90": {
+  "0.44.90": {
     "title": "Importación rápida de emojis y enlaces de imágenes renovables",
     "description": "• Los lotes de emojis guardan la cola antes de comenzar y agrupan las escrituras del inventario cada cinco elementos, evitando dos escrituras de almacenamiento por emoji sin perder la conciliación de elementos pendientes.\\n• Las imágenes de los avisos de Bixie Bump y Honeypot usan los nuevos adjuntos y renuevan sus enlaces firmados desde el canal de recursos, evitando que los enlaces CDN caducados rompan los embeds.\\n• Los valores antiguos del banner predeterminado de Honeypot se reconocen como plantilla predeterminada sin sobrescribir imágenes personalizadas."
   },
@@ -1347,6 +1347,9 @@
   "0.44.94": {
     "title": "Rediseño visual de Bixie y actualización de publicaciones",
     "description": "Los embeds propios de Bixie adoptan una presentación renovada con emojis de su biblioteca y una identidad violeta coherente.\\n• La bienvenida predeterminada por invitación ahora se publica como embed con el banner de invitaciones y muestra quién llegó, quién invitó y el total de invitaciones. Los mensajes personalizados de cada servidor se conservan.\\n• La tienda y la bolsa de empleo incorporan sus banners; los enlaces de imagen se renuevan desde el canal de recursos para evitar caducidades.\\n• En el primer inicio de esta versión, Bixie revisa sus embeds antiguos identificados por el pie de Bixie y actualiza sus emojis y detalles visuales. No modifica mensajes personalizados ni canales de almacenamiento; tampoco lee ni modifica la base de datos."
+  },
+  "0.44.98": {
+    "title": "Salas de voz públicas y privadas",
+    "description": "• Al crear una sala temporal, cada miembro puede elegir entre una sala pública o una privada.\\n• Las salas privadas bloquean el acceso general y permiten seleccionar hasta 25 miembros específicos; el creador conserva siempre el acceso.\\n• La selección de privacidad e invitados se realiza de forma privada y caduca después de diez minutos si no se completa.\\n• Se mantienen el nombre y límite personalizados, una sala activa por miembro y la eliminación automática de salas vacías."
   }
-
 }
