@@ -1,3 +1,4 @@
+import { BIXIE_COLORS } from "./bixiePresentation.js";
 // ─────────────────────────────────────────────────────────────
 // MÓDULO · AutoMod, filtros y protección automática.
 // ─────────────────────────────────────────────────────────────
@@ -237,7 +238,7 @@ async function sendSecurityAlert(guild,title,description,key){
   const mod=await import("./moderationFeatures.js");
   const data=await mod.getModerationDashboardSettings(guild.id);
   const channel=data.logChannelId?await guild.channels.fetch(data.logChannelId).catch(()=>null):null;
-  if(channel?.isTextBased())await channel.send({embeds:[{color:0xE8A8D8,title,description,timestamp:new Date().toISOString()}],allowedMentions:{parse:[]}});
+  if(channel?.isTextBased())await channel.send({embeds:[{color:BIXIE_COLORS.brand,title,description,timestamp:new Date().toISOString()}],allowedMentions:{parse:[]}});
  }catch(error){console.warn("[BIXIE][SECURITY] No se pudo enviar alerta:",error.message);}
 }
 export async function handleAutoModerationMemberAdd(member){
