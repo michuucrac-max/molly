@@ -146,9 +146,9 @@ const SYSTEM_EMOJI_RULES = Object.freeze({
   warning: { names: ["warning", "alert", "caution", "attention"], categories: ["security"] }
 });
 function normalizeSystemEmojiSearchText(value) {
-  return String(value || "").normalize("NFKD").replace(/\\p{M}/gu, "")
+  return String(value || "").normalize("NFKD").replace(/\p{M}/gu, "")
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ").replace(/\\s+/g, " ").trim();
+    .replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
 }
 function getSystemEmojiEntries(items) {
   if (!items || typeof items !== "object") return [];
@@ -173,9 +173,9 @@ export function getBixieSystemEmojiItem(name, items = library.items) {
     const searchable = normalizeSystemEmojiSearchText([
       itemName, item.sourceTitle, item.sourceDescription, item.title
     ].filter(Boolean).join(" "));
-    const isExplicitlyNegative = /(?:^|\\s)(?:not verified|unverified|no verify|rejected|denied|invalid)(?:\\s|$)/.test(searchable);
+    const isExplicitlyNegative = /(?:^|\\s)(?:not verified|unverified|no verify|rejected|denied|invalid)(?:\s|$)/.test(searchable);
     if (["verification", "success"].includes(key) && isExplicitlyNegative) return null;
-    if (["not_verified", "error"].includes(key) && /(?:^|\\s)(?:verified|approved|success)(?:\\s|$)/.test(searchable)) return null;
+    if (["not_verified", "error"].includes(key) && /(?:^|\\s)(?:verified|approved|success)(?:\s|$)/.test(searchable)) return null;
     let score = 0;
     for (const candidate of rule.names || []) {
       const normalizedCandidate = normalizeSystemEmojiSearchText(candidate);
