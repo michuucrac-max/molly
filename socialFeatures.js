@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { getBixieSystemEmoji } from "./emojiLibrary.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import {
   ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder,
@@ -318,7 +319,7 @@ export async function handleSocialInteraction(interaction) {
     }
     try { updateSocialProfile(userId, { bio, status, color: color || "E8A8D8", avatarUrl: avatar, bannerUrl: banner }); await flushSocialStorage(); }
     catch (error) { await interaction.reply({ content: error.message, ephemeral: interaction.context !== 1 }); return true; }
-    await interaction.reply({ content: "✨ Tu perfil público fue actualizado y sincronizado con la web.", ephemeral: interaction.context !== 1 });
+    await interaction.reply({ content: getBixieSystemEmoji("success", "✨") + " Tu perfil público fue actualizado y sincronizado con la web.", ephemeral: interaction.context !== 1 });
     return true;
   }
   if (interaction.isModalSubmit() && interaction.customId.startsWith("molly_guild_profile_submit:")) {
@@ -340,7 +341,7 @@ export async function handleSocialInteraction(interaction) {
         await interaction.reply({ content: "Opción de personalización desconocida.", ephemeral: interaction.context !== 1 });
         return true;
       }
-      await interaction.reply({ content: "✅ Perfil de Bixie actualizado solo en **" + interaction.guild.name + "**.", ephemeral: interaction.context !== 1 });
+      await interaction.reply({ content: getBixieSystemEmoji("success", "✅") + " Perfil de Bixie actualizado solo en **" + interaction.guild.name + "**.", ephemeral: interaction.context !== 1 });
     } catch (error) {
       await interaction.reply({ content: "No pude aplicar el cambio: " + String(error.message || "Discord rechazó la solicitud").slice(0, 250), ephemeral: interaction.context !== 1 });
     }
