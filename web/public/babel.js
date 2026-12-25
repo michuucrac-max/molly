@@ -120,15 +120,6 @@ import { buildBabelMasonryCourses, getBabelMasonryUnitCount } from "./babelMason
     }).format(new Date(Number(timestamp) || Date.now()));
   }
 
-  function captureBlockPositions() {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return new Map();
-    const positions = new Map();
-    for (const element of [...stack.querySelectorAll(".tower-block[data-block-number]")].slice(0, 24)) {
-      positions.set(element.dataset.blockNumber, element.getBoundingClientRect());
-    }
-    return positions;
-  }
-
   function updateAtmosphere() {
     if (!world) return;
     const count = Math.max(0, Number(state.totalBlocks) || 0);
