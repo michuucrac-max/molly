@@ -1,4 +1,4 @@
-import { BIXIE_COLORS } from "./bixiePresentation.js";
+import { BIXIE_COLORS, buildBixieFooterPayload } from "./bixiePresentation.js";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, SlashCommandBuilder } from "discord.js";
 
 export const avatarSlashCommands = [
@@ -25,7 +25,7 @@ function avatarPayload(target) {
     .setTitle("Avatar de " + name)
     .setDescription("Imagen de perfil de Discord en tamaño completo.")
     .setImage(url)
-    .setFooter({ text: animated ? "Bixie · Avatar animado" : "Bixie · Avatar" });
+    .setFooter(buildBixieFooterPayload(animated ? "Bixie · Avatar animado" : "Bixie · Avatar", "avatar"));
   const link = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setLabel("Abrir avatar original")
