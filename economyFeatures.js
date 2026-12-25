@@ -504,7 +504,7 @@ function shopEmbedFor(category="all"){
   crates:["crates","🎁"],housing:["housing","🏡"],avatar:["avatar","👤"]
  };
  const [emojiKey,fallback]=categoryIcons[selected]||["shop","🛍️"];
- const categoryEmoji=getBixieSystemEmoji(emojiKey,fallback);
+ const categoryEmoji=selected==="all"?getBixieSystemEmoji("shop","🛍️"):getBixieSystemEmoji(emojiKey,fallback);
  const lines=listed.map(([id,item])=>item.emoji+" **"+item.name+"** — **"+fmt(item.price)+" Bolts** · "+item.rarity+"\nID: `"+itemDisplayId(id)+"` · "+String(item.description||"").slice(0,180));
  const intro=selected==="all"
   ?"¡Bienvenido a la tiendita! Aquí encontrarás cositas para tus aventuras, herramientas y personalización. Elige una categoría en el menú y luego selecciona lo que quieras comprar."
