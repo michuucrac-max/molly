@@ -84,7 +84,123 @@ const LEGACY_UNICODE_EMOJI_NAMES = Object.freeze([
 ]);
 const FILE = path.resolve("./bixie-emoji-library.json");
 const CATEGORY_NAMES = Object.freeze({ ...Object.fromEntries(EMOJI_LIBRARY_CATEGORIES.map(item => [item.value, item.name])), general: "General" });
-const SYSTEM_ALIASES = Object.freeze({ help: "security", community: "memes", shop: "jobs", economy: "memes", roles: "security" });
+const SYSTEM_ALIASES = Object.freeze({
+  help: "security", community: "memes", shop: "jobs", economy: "memes", roles: "security",
+  success: "verification", error: "not_verified", warning: "security", info: "help"
+});
+
+// Mapea las funciones internas de Bixie al catálogo ya cargado en sus servidores.
+// Primero busca por nombre/título; la categoría solo se usa como último recurso.
+const SYSTEM_EMOJI_RULES = Object.freeze({
+  cute: { names: ["cute", "kawaii", "kitty", "kitten", "bunny", "rabbit", "mochi", "baby"], categories: ["babyfur", "character", "anime"] },
+  furry: { names: ["furry", "fox", "wolf", "paw", "fluffy", "fursona"], categories: ["babyfur", "character"] },
+  babyfur: { names: ["babyfur", "baby", "cub", "plush"], categories: ["babyfur"] },
+  pokemon: { names: ["pokemon", "pikachu", "eevee", "mew", "piplup"], categories: ["gaming"] },
+  pokemon_cute: { names: ["pokemon", "eevee", "pikachu", "cute"], categories: ["gaming"] },
+  animals: { names: ["animal", "cat", "dog", "bunny", "fox", "paw"], categories: ["babyfur", "character"] },
+  reactions: { names: ["reaction", "laugh", "wink", "wave", "blush", "smile"], categories: ["memes", "babyfur"] },
+  verification: { names: ["verified", "verify", "verification", "checkmark", "captcha", "approved", "human_check"], categories: ["security"] },
+  not_verified: { names: ["not_verified", "unverified", "no_verify", "reject", "denied", "invalid", "cross_mark"], categories: ["security"] },
+  security: { names: ["shield", "security", "secure", "lock", "guard", "protect", "key"], categories: ["security"] },
+  moderation: { names: ["moderation", "moderator", "mod", "ban", "mute", "kick", "warn", "purge", "automod"], categories: ["security"] },
+  honeypot: { names: ["honeypot", "honey", "honey_pot", "beehive"], categories: ["security"] },
+  anime: { names: ["anime", "manga", "sakura", "neko", "waifu"], categories: ["anime"] },
+  anime_cute: { names: ["anime", "chibi", "sakura", "kawaii", "cute"], categories: ["anime", "character"] },
+  gaming: { names: ["gaming", "game", "controller", "pixel", "arcade"], categories: ["gaming"] },
+  jobs: { names: ["work", "job", "career", "maid", "gardener", "chef", "worker", "tool"], categories: ["jobs"] },
+  character: { names: ["character", "avatar", "face", "portrait", "sparkle"], categories: ["character", "babyfur", "anime"] },
+  memes: { names: ["meme", "reaction", "laugh", "lol", "bruh"], categories: ["memes"] },
+  pixel: { names: ["pixel", "8bit", "retro", "arcade"], categories: ["gaming", "memes"] },
+  aesthetic: { names: ["aesthetic", "pastel", "sparkle", "sakura", "cute"], categories: ["character", "anime"] },
+  hearts: { names: ["heart", "love", "kiss", "affection"], categories: ["character", "babyfur", "anime"] },
+  blobs: { names: ["blob", "slime", "bubble", "bubbles"], categories: ["character", "memes"] },
+  animated: { names: ["animated", "dance", "motion", "spin"], categories: ["memes", "anime", "character"], animated: true },
+  media: { names: ["media", "video", "movie", "camera", "film"], categories: ["memes", "gaming"] },
+  flags: { names: ["flag", "country", "world"], categories: ["character", "memes"] },
+  general: { names: ["sparkle", "star", "shine", "cute"], categories: ["character", "babyfur", "anime"] },
+  help: { names: ["help", "info", "guide", "question", "faq", "book"], categories: ["security", "character"] },
+  community: { names: ["community", "group", "people", "welcome", "party"], categories: ["memes", "character"] },
+  shop: { names: ["shop", "store", "shopping", "bag", "cart"], categories: ["jobs", "memes"] },
+  economy: { names: ["coin", "money", "bolt", "wallet", "currency", "cash"], categories: ["jobs", "memes"] },
+  roles: { names: ["role", "mask", "badge", "theater"], categories: ["security", "character"] },
+  tools: { names: ["tool", "wrench", "hammer", "gear", "work"], categories: ["jobs"] },
+  support: { names: ["support", "ticket", "help", "message"], categories: ["security", "memes"] },
+  tickets: { names: ["ticket", "support", "help", "envelope"], categories: ["security", "memes"] },
+  experience: { names: ["experience", "xp", "level", "star", "trophy", "achievement"], categories: ["gaming", "character"] },
+  voice: { names: ["voice", "audio", "sound", "speaker", "microphone", "wave"], categories: ["memes", "gaming"] },
+  profile: { names: ["profile", "avatar", "user", "face", "portrait"], categories: ["character", "babyfur"] },
+  birthday: { names: ["birthday", "cake", "party", "balloon", "gift"], categories: ["character", "memes", "babyfur"] },
+  social: { names: ["social", "chat", "message", "speech", "people", "heart"], categories: ["memes", "character"] },
+  consumables: { names: ["potion", "food", "drink", "snack", "medicine", "item"], categories: ["jobs", "character"] },
+  cosmetics: { names: ["cosmetic", "makeup", "bow", "ribbon", "clothes", "style"], categories: ["character", "anime"] },
+  materials: { names: ["material", "thread", "fabric", "stone", "wood", "iron", "craft"], categories: ["jobs"] },
+  collectibles: { names: ["collectible", "trophy", "medal", "badge", "gem", "crystal", "card"], categories: ["gaming", "memes"] },
+  crates: { names: ["crate", "box", "gift", "loot", "treasure"], categories: ["gaming", "memes"] },
+  housing: { names: ["house", "home", "room", "furniture", "bed"], categories: ["jobs", "character"] },
+  avatar: { names: ["avatar", "profile", "user", "face", "portrait"], categories: ["character", "anime"] },
+  market: { names: ["market", "shop", "store", "coin", "money"], categories: ["jobs", "memes"] },
+  loading: { names: ["loading", "wait", "clock", "hourglass", "spin"], categories: ["memes", "character"], animated: true },
+  success: { names: ["success", "verified", "checkmark", "approved", "done"], categories: ["security"] },
+  error: { names: ["error", "wrong", "reject", "denied", "cross"], categories: ["security"] },
+  info: { names: ["info", "help", "question", "guide"], categories: ["security", "character"] },
+  warning: { names: ["warning", "alert", "caution", "attention"], categories: ["security"] }
+});
+function normalizeSystemEmojiSearchText(value) {
+  return String(value || "").normalize("NFKD").replace(/\\p{M}/gu, "")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ").replace(/\\s+/g, " ").trim();
+}
+function getSystemEmojiEntries(items) {
+  if (!items || typeof items !== "object") return [];
+  const values = items instanceof Map ? [...items.entries()] : Object.entries(items);
+  return values.filter(([, item]) => item && typeof item === "object" &&
+    (typeof item.emojiTag === "string" && item.emojiTag.length > 0));
+}
+export function getBixieSystemEmojiItem(name, items = library.items) {
+  const key = String(name || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "_");
+  const alias = SYSTEM_ALIASES[key];
+  const direct = items?.[key] || (alias ? items?.[alias] : null);
+  if (direct?.emojiTag) return direct;
+
+  const rule = SYSTEM_EMOJI_RULES[key] || (alias ? SYSTEM_EMOJI_RULES[alias] : null);
+  if (!rule) return null;
+  const entries = getSystemEmojiEntries(items);
+  if (!entries.length) return null;
+
+  const ranked = entries.map(([rawName, item]) => {
+    const itemName = String(item.name || rawName || "").toLowerCase();
+    const nameText = normalizeSystemEmojiSearchText(itemName);
+    const searchable = normalizeSystemEmojiSearchText([
+      itemName, item.sourceTitle, item.sourceDescription, item.title
+    ].filter(Boolean).join(" "));
+    const isExplicitlyNegative = /(?:^|\\s)(?:not verified|unverified|no verify|rejected|denied|invalid)(?:\\s|$)/.test(searchable);
+    if (["verification", "success"].includes(key) && isExplicitlyNegative) return null;
+    if (["not_verified", "error"].includes(key) && /(?:^|\\s)(?:verified|approved|success)(?:\\s|$)/.test(searchable)) return null;
+    let score = 0;
+    for (const candidate of rule.names || []) {
+      const normalizedCandidate = normalizeSystemEmojiSearchText(candidate);
+      if (!normalizedCandidate) continue;
+      if (nameText === normalizedCandidate) score = Math.max(score, 1000);
+      else if (nameText.includes(normalizedCandidate)) score = Math.max(score, 100 + normalizedCandidate.length);
+      else if (searchable.includes(normalizedCandidate)) score = Math.max(score, 25 + normalizedCandidate.length);
+    }
+    if (rule.animated === true && item.animated === true) score += 2;
+    if (rule.animated !== true && item.animated === false) score += 1;
+    return { item, score, name: itemName };
+  }).filter(Boolean);
+  const bestNamed = ranked.filter(entry => entry.score > 0)
+    .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name))[0];
+  if (bestNamed) return bestNamed.item;
+
+  const categoryOrder = Array.isArray(rule.categories) ? rule.categories : [];
+  for (const category of categoryOrder) {
+    const match = ranked.filter(entry => String(entry.item.category || "") === category)
+      .sort((a, b) => Number(Boolean(a.item.animated)) - Number(Boolean(b.item.animated)) ||
+        a.name.localeCompare(b.name))[0];
+    if (match) return match.item;
+  }
+  return null;
+}
 
 function emptyLibrary() {
   return {
@@ -379,7 +495,7 @@ export function resolveBixieEmojiText(value) {
 }
 export function getBixieSystemEmoji(name, fallback = null) {
   const key = String(name || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "_");
-  const item = library.items[key] || library.items[SYSTEM_ALIASES[key]];
+  const item = getBixieSystemEmojiItem(key, library.items);
   return String(item?.emojiTag || fallback || BIXIE_SYSTEM_EMOJI_FALLBACKS[key] || "✨");
 }
 
