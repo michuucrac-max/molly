@@ -120,6 +120,7 @@ test("TTS announces the speaker only at the start of consecutive messages", () =
   assert.equal(formatTtsSpeakerText("BixieUser", "Sigo aquí", false), "Sigo aquí");
   assert.equal(formatTtsSpeakerText("  ", "Hola"), "Hola");
   assert.equal(formatTtsSpeakerText("Usuario", "   "), "");
+  assert.equal(formatTtsSpeakerText("Usuario", "[risa_exagerada]Hola"), "Usuario dice: [risa_exagerada]Hola");
 });
 
 test("TTS identifies a new speaker only when the previous spoken message was from someone else", () => {

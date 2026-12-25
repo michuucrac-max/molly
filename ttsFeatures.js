@@ -114,6 +114,22 @@ function cleanText(content) {
     .trim();
 }
 
+function cleanTtsMessageText(content) {
+  const tags = [];
+  const protectedText = String(content || "").replace(
+    /\\[(feliz|triste|enojado|susurro|emocionado|calmado|normal|neutral|risa|risa_moderada|risa_exagerada|llanto|llanto_suave)\\]/giu,
+    tag => {
+      const marker = "BIXIETTSEmotion" + tags.length + "End";
+      tags.push(tag);
+      return marker;
+    }
+  );
+  return cleanText(protectedText).replace(
+    /BIXIETTSEmotion([0-9]+)End/g,
+    (_, index) => tags[Number(index)] || ""
+  );
+}
+
 export function shouldAnnounceTtsSpeaker(previousUserId, currentUserId) {
   const current = String(currentUserId || "").trim();
   if (!current) return false;
@@ -122,7 +138,7 @@ export function shouldAnnounceTtsSpeaker(previousUserId, currentUserId) {
 
 export function formatTtsSpeakerText(displayName, content, includeSpeaker = true) {
   const speaker = includeSpeaker ? cleanText(displayName).slice(0, 80) : "";
-  const message = cleanText(content);
+  const message = cleanTtsMessageText(content);
   if (!message) return "";
   return speaker ? speaker + " dice: " + message : message;
 }
@@ -162,7 +178,7 @@ export function getTtsEmotionPreferences(prefs = {}, emotion = "normal") {
 // Las etiquetas de risa/llanto añaden una reacción hablada y mantienen ese tono.
 export function parseTtsEmotionSegments(value) {
   const source = String(value || "");
-  const tagPattern = /\\[(feliz|triste|enojado|susurro|emocionado|calmado|normal|neutral|risa|risa_moderada|risa_exagerada|llanto|llanto_suave)\\]/giu;
+  const tagPattern = /\[(feliz|triste|enojado|susurro|emocionado|calmado|normal|neutral|risa|risa_moderada|risa_exagerada|llanto|llanto_suave)\]/giu;
   const segments = [];
   let activeEmotion = "normal";
   let cursor = 0;
