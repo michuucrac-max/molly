@@ -117,7 +117,7 @@ function cleanText(content) {
 function cleanTtsMessageText(content) {
   const tags = [];
   const protectedText = String(content || "").replace(
-    /\\[(feliz|triste|enojado|susurro|emocionado|calmado|normal|neutral|risa|risa_moderada|risa_exagerada|llanto|llanto_suave)\\]/giu,
+    /\[(feliz|triste|enojado|susurro|emocionado|calmado|normal|neutral|risa|risa_moderada|risa_exagerada|llanto|llanto_suave)\]/giu,
     tag => {
       const marker = "BIXIETTSEmotion" + tags.length + "End";
       tags.push(tag);
