@@ -61,6 +61,8 @@ import { handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handle
 import { birthdaySlashCommands, handleBirthdaySlash, handleBirthdayInteraction, initializeBirthdayStorage, startBirthdayEvents, stopBirthdayEvents, flushBirthdayStorage } from "./birthdayFeatures.js";
 import { handleTtsMessage, handleTtsPrefix, handleTtsSlash, handleTtsInteraction, ttsSlashCommands, initializeTts, stopTts } from "./ttsFeatures.js";
 import { handleTemporaryVoiceSlash, handleTemporaryVoiceInteraction, handleTemporaryVoiceStateUpdate, initializeTemporaryVoiceStorage } from "./temporaryVoiceFeatures.js";
+import { handleBabelTowerSlash, handleBabelTowerInteraction, initializeBabelTowerStorage } from "./babelTowerFeatures.js";
+import { handleScheduledRoleSlash, initializeScheduledRoleStorage, stopScheduledRoleEvents } from "./scheduledRoleFeatures.js";
 import { handleRaceSlash, handleRacePrefix, handleRaceInteraction, initializeRaceStorage } from "./raceFeatures.js";
 import { communityAutomationSlashCommands, handleCommunityAutomationSlash, handleCommunityAutomationMessage, initializeCommunityAutomationStorage } from "./communityAutomationFeatures.js";
 
@@ -637,7 +639,9 @@ client.once(
             ["Social", refreshSocialStorage],
             ["formularios e invitaciones", initializeEngagementStorage],
             ["prefijos", loadPrefixConfig],
-            ["salas de voz temporales", () => initializeTemporaryVoiceStorage(readyClient)]
+            ["salas de voz temporales", () => initializeTemporaryVoiceStorage(readyClient)],
+            ["Torre de Babel global", () => initializeBabelTowerStorage(readyClient)],
+            ["entregas programadas de roles", () => initializeScheduledRoleStorage(readyClient)]
         ];
         for (const [label, initialize] of primaryStorageInitializers) {
             try {
@@ -1284,6 +1288,8 @@ client.on(
                 ["community-automation", handleCommunityAutomationSlash],
                 ["tts", handleTtsSlash],
                 ["temporary-voice", handleTemporaryVoiceSlash],
+                ["babel-tower", handleBabelTowerSlash],
+                ["scheduled-roles", handleScheduledRoleSlash],
                 ["birthday", handleBirthdaySlash],
                 ["interactions", handleInteractionFeatures],
                 ["community-dashboard", handleDashboardInteraction],
@@ -1308,6 +1314,7 @@ client.on(
                 ["moderation-components", handleModerationComponent],
                 ["server-tools-dashboard", handleServerToolsDashboardInteraction],
                 ["temporary-voice-dashboard", handleTemporaryVoiceInteraction],
+                ["babel-tower-components", handleBabelTowerInteraction],
                 // Registra los botones, menús y modales del dashboard principal de comunidad.
                 ["bot-profile-components", handleBotProfileInteraction],
                 ["community-dashboard", handleDashboardInteraction],
@@ -1353,6 +1360,7 @@ async function gracefulShutdown(signal) {
     stopLogicBackgroundTasks();
     stopEconomyEvents();
     stopBirthdayEvents();
+    stopScheduledRoleEvents();
     stopCommunityFeatures();
     stopServerTools();
     stopTts();

@@ -4,7 +4,7 @@ import { createWebButtonWordChallenge } from "../verificationCaptcha.js";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { getProfile } from "../logic.js";
-import { getGlobalEconomyProfile, getGlobalEconomyRank, getVirtualHouse, updateVirtualHouse } from "../economyFeatures.js";
+import { getGlobalEconomyProfile, getGlobalEconomyRank } from "../economyFeatures.js";
 import { getRaceProfile, setActiveRace, getRaceCatalog, getRaceMutations, createWebRaceRoll, chooseWebRaceResults, replaceWebRaceSlots, rejectWebRaceRoll } from "../raceFeatures.js";
 import { getSocialProfile, getSocialUpdates, getSocialFeed, getSocialSuggestions, getSocialConnections, getSocialFollowActivity, updateSocialProfile, updateSocialIdentity, getSocialIdentity, isFollowing, toggleFollow, publishSocialUpdate, editSocialUpdate, deleteSocialUpdate, flushSocialStorage, refreshSocialStorage } from "../socialFeatures.js";
 import { getEngagementProfile } from "../engagementFeatures.js";
@@ -548,60 +548,6 @@ export function mountWebPortal(app, client) {
     if (!Number.isInteger(slot) || slot<0 || slot>2 || !await setActiveRace(userId,slot)) return res.status(400).json({error:"Ese espacio de raza no está disponible."});
     return res.json({ok:true,races:getRaceProfile(userId)});
   });
-  app.get("/house/:userId", (req, res) => {
-    if (!snowflake(String(req.params.userId))) return res.status(404).send("Vivienda no encontrada.");
-    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
-    return res.sendFile("house.html", { root: WEB_PUBLIC_DIR });
-  });
-  app.get("/api/houses/:userId", async (req, res) => {
-    const userId = String(req.params.userId);
-    if (!snowflake(userId)) return res.status(404).json({ error: "Vivienda no encontrada." });
-    try {
-      const house = getVirtualHouse(userId);
-      if (!house) return res.status(404).json({ error: "Esta persona todavía no tiene una vivienda." });
-      let viewerId = "";
-      try { viewerId = String((await getSession(req))?.user?.id || ""); } catch {}
-      const isOwner = viewerId === userId;
-      const isInvited = Boolean(viewerId && house.visitors.includes(viewerId));
-      if (!isOwner && !isInvited && house.visibility !== "public") {
-        return res.status(403).json({ error: "Esta vivienda es privada. Su propietario debe invitarte para que puedas visitarla." });
-      }
-      const owner = await client.users.fetch(userId).catch(() => null);
-      return res.json({
-        house: { ...house, visitors: isOwner ? house.visitors : [], furniture: isOwner ? (house.furniture || []) : (house.furniture || []).map(item => ({ ...item, amount: (house.layout || []).filter(slot => slot.id === item.id).length })).filter(item => item.amount > 0), avatarItems: isOwner ? (house.avatarItems || []) : [], avatarAccessories: isOwner ? house.avatarAccessories : [], avatarAccessoryDisplay: house.avatarAccessoryDisplay || [] },
-        owner: { id: userId, name: owner?.globalName || owner?.username || "Propietario", avatarUrl: owner ? avatarUrl(owner) : "" },
-        isOwner, isInvited, authenticated: Boolean(viewerId)
-      });
-    } catch (error) {
-      console.error("[BIXIE][HOUSE][VIEW]", error.message);
-      return res.status(503).json({ error: "No se pudo abrir esta vivienda." });
-    }
-  });
-  app.post("/api/houses/:userId/customize", requireSession, async (req, res) => {
-    if (!requireCsrf(req, res, req.mollySession)) return;
-    const userId = String(req.params.userId);
-    if (!snowflake(userId) || userId !== String(req.mollySession.user.id)) {
-      return res.status(403).json({ error: "Solo el propietario puede editar esta vivienda." });
-    }
-    try {
-      const house = await updateVirtualHouse(userId, {
-        name: safeText(req.body?.name, 50),
-        visibility: safeText(req.body?.visibility, 12),
-        accent: safeText(req.body?.accent, 7),
-        wall: safeText(req.body?.wall, 7),
-        floor: safeText(req.body?.floor, 12),
-        avatar: safeText(req.body?.avatar, 12),
-        layout: Array.isArray(req.body?.layout) ? req.body.layout.slice(0, 25) : undefined,
-        avatarAccessories: Array.isArray(req.body?.avatarAccessories) ? req.body.avatarAccessories.slice(0, 3) : undefined
-      });
-      if (!house) return res.status(404).json({ error: "Primero debes comprar una vivienda." });
-      return res.json({ ok: true, house });
-    } catch (error) {
-      console.error("[BIXIE][HOUSE][SAVE]", error.message);
-      return res.status(400).json({ error: error.message || "No se pudo guardar la vivienda." });
-    }
-  });
-
   app.get("/profile/:userId", (req, res) => {
     if (!snowflake(String(req.params.userId))) return res.status(404).send("Perfil no encontrado.");
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");

@@ -2,13 +2,14 @@
   "schemaVersion": 1,
   "id": "community",
   "title": "Comunidad",
-  "description": "Bienvenida, despedida, cumpleaños, boosts, automatizaciones, formularios, sorteos, alianzas e invitaciones.",
+  "description": "Bienvenida, despedida, cumpleaños, Torre de Babel global, boosts, automatizaciones, formularios, sorteos, alianzas e invitaciones.",
   "controllers": [
     "communityFeatures.js",
     "communityAutomationFeatures.js",
     "multiServerFeatures.js",
     "engagementFeatures.js",
-    "birthdayFeatures.js"
+    "birthdayFeatures.js",
+    "babelTowerFeatures.js"
   ],
   "commands": {
     "dashboardRoutes": [
@@ -26,7 +27,8 @@
       "community",
       "giveaway",
       "automessage",
-      "birthday"
+      "birthday",
+      "babel"
     ],
     "personalModules": []
   }

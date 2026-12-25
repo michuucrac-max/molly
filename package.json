@@ -1,6 +1,6 @@
 {
   "name": "bixie",
-  "version": "0.44.99",
+  "version": "0.45.0",
   "description": "Bixie — bot de Discord para comunidad, seguridad y administración",
   "main": "index.js",
   "type": "module",
@@ -32,7 +32,9 @@
     "test:nickname-template": "node --test tests/nickname-template.test.js",
     "test:bixie-presentation": "node --test tests/bixie-presentation.test.js",
     "test:bixie-visual-migration": "node --test tests/bixie-message-visual-migration.test.js",
-    "test:temporary-voice": "node --test tests/temporary-voice.test.js"
+    "test:temporary-voice": "node --test tests/temporary-voice.test.js",
+    "test:babel-tower": "node --test tests/babel-tower.test.js",
+    "test:scheduled-roles": "node --test tests/scheduled-roles.test.js"
   },
   "author": "nachi",
   "license": "MIT",

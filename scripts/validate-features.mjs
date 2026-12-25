@@ -421,4 +421,45 @@ assert.ok(logic.includes("resolveBixieEmojiText(fill(config.author))") && logic.
 assert.ok(tickets.includes("resolveBixieEmojiText(applyTicketPlaceholders") && engagement.includes("resolveBixieEmojiText(fill(cfg.joinMessage") && engagement.includes("resolveBixieEmojiText(fill(cfg.leaveMessage"), "Ticket templates and invitation join/leave messages must resolve shared emoji tokens.");
 assert.ok(communityAutomation.includes("resolveBixieEmojiText(rule.response"), "Automatic message responses must resolve shared emoji tokens.");
 
+
+const babelTower = fs.readFileSync("babelTowerFeatures.js", "utf8");
+const scheduledRoles = fs.readFileSync("scheduledRoleFeatures.js", "utf8");
+assert.ok(!economy.includes('setName("house")') &&
+  !economy.includes('i.commandName==="house"') &&
+  !economy.includes("HOUSE_CATALOG") &&
+  !economy.includes("getVirtualHouse") &&
+  !economy.includes("updateVirtualHouse") &&
+  !economy.includes("/house"),
+  "The virtual housing commands and active economy implementation must be removed.");
+assert.ok(economy.includes("RETIRED_HOUSING_ITEM_IDS") &&
+  economy.includes("RETIRED_HOUSING_ITEM_IDS.has(id)") &&
+  economy.includes("RETIRED_HOUSING_ITEM_IDS.has(val)"),
+  "Old housing objects must remain in stored inventories but must not be sold from the shop or repurchased.");
+assert.ok(!portal.includes("/api/houses/") && !portal.includes('"/house/:userId"') &&
+  !portal.includes("getVirtualHouse") && !fs.existsSync("web/public/house.html"),
+  "The old public house page and its API endpoints must be removed.");
+assert.ok(babelTower.includes('const STORAGE_KEY = "babel-tower.json"') &&
+  babelTower.includes("GLOBAL_COOLDOWN_MS = 60 * 60 * 1000") &&
+  babelTower.includes("updateRegisteredPanels") &&
+  babelTower.includes("normalizeBabelBlockMessage") &&
+  babelTower.includes("handleBabelTowerInteraction"),
+  "The global Babel Tower must persist messages, apply a global hourly cooldown and update every registered panel.");
+assert.ok(scheduledRoles.includes('const STORAGE_KEY = "scheduled-roles.json"') &&
+  scheduledRoles.includes("parseScheduledRoleDate") &&
+  scheduledRoles.includes("isScheduledRoleDue") &&
+  scheduledRoles.includes("initializeScheduledRoleStorage") &&
+  scheduledRoles.includes("America/Bogota") &&
+  scheduledRoles.includes("handleScheduledRoleSlash"),
+  "Scheduled role assignments must support validated dates, automatic execution and Colombia's local timezone.");
+assert.ok(index.includes("initializeBabelTowerStorage(readyClient)") &&
+  index.includes("initializeScheduledRoleStorage(readyClient)") &&
+  index.includes("handleBabelTowerSlash") &&
+  index.includes("handleScheduledRoleSlash") &&
+  index.includes("stopScheduledRoleEvents"),
+  "Both new systems must be initialized, routed and stopped during graceful shutdown.");
+assert.ok(helpPage.includes("Torre de Babel") &&
+  helpPage.includes("/role-schedule add") &&
+  helpPage.includes("DD-MM") &&
+  helpPage.includes("YYYY-MM-DD"),
+  "Public help must explain the Babel Tower and scheduled role dates.");
 console.log("Feature regressions and custom Discord presence checks passed.");

@@ -1,6 +1,6 @@
 import { BIXIE_COLORS, buildBixieFooterPayload } from "./bixiePresentation.js";
 // ─────────────────────────────────────────────────────────────
-// MÓDULO · Economía global, tienda, trabajos y viviendas.
+// MÓDULO · Economía global, tienda, trabajos y actividades.
 // ─────────────────────────────────────────────────────────────
 import fs from "node:fs";
 import path from "node:path";
@@ -284,7 +284,7 @@ export async function initializeEconomyStorage() {
 }
 
 function guild(g){state.guilds[g]||={users:{},marketChannelId:null,market:null,lastMarketCheck:0};return state.guilds[g];}
-function user(g,u){state.globalUsers ||= {};state.globalUsers[u]||={coins:350,inventory:{},cooldowns:{},dailyAt:0,stats:{jobs:0,mined:0,fished:0,gathered:0,crimes:0,sold:0,dailyClaims:0}};const x=state.globalUsers[u];x.userId=String(u);x.jobReapplyAt=Number(x.jobReapplyAt)||0;x.discordIdentity||=null;x.coins=Number.isFinite(Number(x.coins))?Number(x.coins):350;x.inventory||={};x.cooldowns||={};x.dailyAt=Number(x.dailyAt)||0;x.stats||={};x.stats.jobs??=0;x.stats.mined??=0;x.stats.fished??=0;x.stats.gathered??=0;x.stats.archery??=0;x.stats.crimes??=0;x.stats.sold??=0;x.stats.dailyClaims??=0;x.job??=null;if(x.job?.id){const legacyJobIds={observatory:"electrician",anomaly_mapper:"construction_worker",relic_restorer:"mechanic",storm_listener:"security_guard"};if(legacyJobIds[x.job.id])x.job.id=legacyJobIds[x.job.id];}x.jobExpired??=false;x.upgrades||={};x.upgrades.rodLevel??=0;x.upgrades.bowLevel??=0;x.boosts||={};x.bank=Math.max(0,Math.min(BANK_LIMIT,Number(x.bank)||0));x.bankHistory=Array.isArray(x.bankHistory)?x.bankHistory:[];x.missions||={};x.collections||={claimed:[]};x.collections.claimed||=[];x.stats.crafted??=0;x.stats.missionClaims??=0;x.house??=null;refreshMissionPeriods(x);return x;}
+function user(g,u){state.globalUsers ||= {};state.globalUsers[u]||={coins:350,inventory:{},cooldowns:{},dailyAt:0,stats:{jobs:0,mined:0,fished:0,gathered:0,crimes:0,sold:0,dailyClaims:0}};const x=state.globalUsers[u];x.userId=String(u);x.jobReapplyAt=Number(x.jobReapplyAt)||0;x.discordIdentity||=null;x.coins=Number.isFinite(Number(x.coins))?Number(x.coins):350;x.inventory||={};x.cooldowns||={};x.dailyAt=Number(x.dailyAt)||0;x.stats||={};x.stats.jobs??=0;x.stats.mined??=0;x.stats.fished??=0;x.stats.gathered??=0;x.stats.archery??=0;x.stats.crimes??=0;x.stats.sold??=0;x.stats.dailyClaims??=0;x.job??=null;if(x.job?.id){const legacyJobIds={observatory:"electrician",anomaly_mapper:"construction_worker",relic_restorer:"mechanic",storm_listener:"security_guard"};if(legacyJobIds[x.job.id])x.job.id=legacyJobIds[x.job.id];}x.jobExpired??=false;x.upgrades||={};x.upgrades.rodLevel??=0;x.upgrades.bowLevel??=0;x.boosts||={};x.bank=Math.max(0,Math.min(BANK_LIMIT,Number(x.bank)||0));x.bankHistory=Array.isArray(x.bankHistory)?x.bankHistory:[];x.missions||={};x.collections||={claimed:[]};x.collections.claimed||=[];x.stats.crafted??=0;x.stats.missionClaims??=0;refreshMissionPeriods(x);return x;}
 const fmt=n=>Number(n).toLocaleString("es-CO");
 
 const BANK_LIMIT=1000000000;
@@ -295,16 +295,18 @@ const CRAFTING_RECIPES={
  small_key:{output:"small_key",materials:{iron_ingot:1,copper_ore:2},cost:100},
  security_key:{output:"security_key",materials:{iron_ingot:3,silver_ore:1},cost:250}
 };
-const ITEM_CATEGORY_LABELS={all:"Todos",tools:"Herramientas",consumables:"Consumibles",cosmetics:"Personalización",materials:"Materiales",collectibles:"Coleccionables",crates:"Cajas",housing:"Vivienda",avatar:"Avatares"};
+const ITEM_CATEGORY_LABELS={all:"Todos",tools:"Herramientas",consumables:"Consumibles",cosmetics:"Personalización",materials:"Materiales",collectibles:"Coleccionables",crates:"Cajas"};
+const RETIRED_HOUSING_ITEM_IDS = new Set([
+  "small_sofa","moon_lamp","star_window","lunar_rug","oak_bookshelf","tiny_tea_table",
+  "glass_planter","aurora_canvas","avatar_fox_ears","avatar_star_crown","avatar_lunar_cape"
+]);
 const ITEM_CATEGORY_MAP={
  tools:["rusty_pickaxe","willow_rod","canvas_bag","astral_bow","rod_upgrade_kit","pickaxe_upgrade_kit","bag_upgrade_kit","bow_upgrade_kit"],
  consumables:["lucky_bait","glow_bait","focus_charm","festival_bento","lucky_tea","expedition_pass"],
  cosmetics:["sakura_hairpin","starry_background","lunar_profile_frame"],
  materials:["copper_ore","silver_ore","gold_ore","crystal_shard","iron_ingot","forest_herb","silk_thread","starlight_shard","moon_dust","enchanted_wood","rune_fragment","small_key","security_key"],
  collectibles:["lucky_charm","ancient_gem","target_medal","moonstone","river_fish","river_trout","golden_koi","silver_salmon","crystal_carp","moon_jelly","star_whale","sealed_letter","starlight_relic","cracked_crown","blue_flower","honey_bread","parcel","moon_lantern","fox_mask"],
- crates:["mystery_crate","supply_crate","locked_toolbox","locked_case"],
- housing:["small_sofa","moon_lamp","star_window","lunar_rug","oak_bookshelf","tiny_tea_table","glass_planter","aurora_canvas"],
- avatar:["avatar_fox_ears","avatar_star_crown","avatar_lunar_cape"]
+ crates:["mystery_crate","supply_crate","locked_toolbox","locked_case"]
 };
 function normalizeItemQuery(value){
  return String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
@@ -454,32 +456,6 @@ function merchantComment(id,condition){if(condition==="blessed")return "«¡Qué
 function add(u,id,c="normal"){u.inventory[id]||=[];const s=u.inventory[id].find(x=>x.condition===c);if(s)s.amount++;else u.inventory[id].push({amount:1,condition:c});}
 function take(u,id,c){const a=u.inventory[id]||[],s=a.find(x=>x.condition===c&&x.amount>0);if(!s)return false;s.amount--;u.inventory[id]=a.filter(x=>x.amount>0);if(!u.inventory[id].length)delete u.inventory[id];return true;}
 function stacks(u){return Object.entries(u.inventory).flatMap(([id,a])=>a.map(s=>({id,...s})).filter(s=>s.amount>0));}
-const HOUSE_CATALOG={
- cottage:{name:"Casa pequeña",emoji:"🏡",price:6500,description:"Una casa compacta con sala, cocina y un pequeño espacio exterior."},
- apartment:{name:"Apartamento",emoji:"🏢",price:14500,description:"Un apartamento urbano con sala de estar y ventanas amplias."},
- observatory:{name:"Ático",emoji:"🏙️",price:32000,description:"Un ático amplio con una distribución abierta y espacio adicional."}
-};
-function houseOwnedFurniture(u){return stacks(u).filter(s=>economyItemCategory(s.id)==="housing").map(s=>({id:s.id,name:items[s.id].name,emoji:items[s.id].emoji,amount:s.amount}));}
-export function getVirtualHouse(userId){
- const u=state.globalUsers?.[String(userId)];if(!u?.house)return null;
- const h=u.house,definition=HOUSE_CATALOG[h.type]||HOUSE_CATALOG.cottage;
- return {ownerId:String(userId),type:h.type,name:String(({"Casa del claro":"Casa pequeña","Apartamento lunar":"Apartamento","Observatorio astral":"Ático"}[String(h.name||"")]||h.name||definition.name)).slice(0,50),emoji:definition.emoji,description:definition.description,createdAt:Number(h.createdAt)||0,visibility:h.visibility==="public"?"public":"private",visitors:[...new Set((h.visitors||[]).map(String))].slice(0,50),accent:/^#[0-9a-f]{6}$/i.test(h.accent||"")?h.accent:"#E8A8D8",wall:/^#[0-9a-f]{6}$/i.test(h.wall||"")?h.wall:"#33263D",floor:["wood","stone","night"].includes(h.floor)?h.floor:"wood",avatar:({fox:"person",owl:"dog",star:"plant"}[h.avatar]||(["person","dog","cat","plant"].includes(h.avatar)?h.avatar:"person")),avatarAccessories:(h.avatarAccessories||[]).filter(id=>economyItemCategory(id)==="avatar"&&count(u,id)>0),avatarAccessoryDisplay:(h.avatarAccessories||[]).filter(id=>economyItemCategory(id)==="avatar"&&count(u,id)>0).map(id=>items[id]?.emoji||"").filter(Boolean),avatarItems:stacks(u).filter(s=>economyItemCategory(s.id)==="avatar").map(s=>({id:s.id,name:items[s.id].name,emoji:items[s.id].emoji,amount:s.amount})),layout:(h.layout||[]).filter(x=>x&&Number.isInteger(x.slot)&&x.slot>=0&&x.slot<25&&economyItemCategory(x.id)==="housing").slice(0,25),furniture:houseOwnedFurniture(u),catalog:HOUSE_CATALOG};
-}
-export async function updateVirtualHouse(userId,changes={}){
- const u=user("dm",String(userId));if(!u.house)return null;const h=u.house;
- if(changes.name!==undefined)h.name=String(changes.name).replace(/[\u0000-\u001f]/g," ").trim().slice(0,50)||HOUSE_CATALOG[h.type]?.name||"Mi casa";
- if(changes.visibility!==undefined)h.visibility=changes.visibility==="public"?"public":"private";
- if(changes.accent!==undefined&&/^#[0-9a-f]{6}$/i.test(String(changes.accent)))h.accent=String(changes.accent).toUpperCase();
- if(changes.wall!==undefined&&/^#[0-9a-f]{6}$/i.test(String(changes.wall)))h.wall=String(changes.wall).toUpperCase();
- if(changes.floor!==undefined&&["wood","stone","night"].includes(changes.floor))h.floor=changes.floor;
- if(changes.avatar!==undefined&&["person","dog","cat","plant"].includes(changes.avatar))h.avatar=changes.avatar;
- if(Array.isArray(changes.layout)){
-  const owned=Object.fromEntries(houseOwnedFurniture(u).map(x=>[x.id,x.amount])),used={},seen=new Set(),next=[];
-  for(const raw of changes.layout.slice(0,25)){const id=String(raw?.id||""),slot=Number(raw?.slot);if(!Number.isInteger(slot)||slot<0||slot>=25||seen.has(slot)||!owned[id]||economyItemCategory(id)!=="housing")continue;used[id]=(used[id]||0)+1;if(used[id]>owned[id])continue;seen.add(slot);next.push({id,slot});}h.layout=next;
- }
- if(Array.isArray(changes.avatarAccessories))h.avatarAccessories=[...new Set(changes.avatarAccessories.filter(id=>economyItemCategory(String(id))==="avatar"&&count(u,String(id))>0))].slice(0,3);
- await save();return getVirtualHouse(userId);
-}
 function rollCondition(u){const lucky=Number(u?.boosts?.luckUntil||0)>Date.now();const r=Math.random();return r<(lucky ? 0.22 : 0.08)?"blessed":r<0.16?"cursed":"normal";}
 let economyVisualAssets = { shop: null, work: null };
 
@@ -528,11 +504,11 @@ function inventoryText(u){const a=stacks(u);return a.length?a.map(s=>items[s.id]
 
 function shopEmbedFor(category="all"){
  const selected=Object.prototype.hasOwnProperty.call(ITEM_CATEGORY_LABELS,category)?category:"all";
- const listed=Object.entries(items).filter(([id,item])=>Number(item.price)>0&&(selected==="all"||economyItemCategory(id)===selected));
+ const listed=Object.entries(items).filter(([id,item])=>!RETIRED_HOUSING_ITEM_IDS.has(id)&&Number(item.price)>0&&(selected==="all"||economyItemCategory(id)===selected));
  const categoryIcons={
   all:["shop","🛍️"],tools:["tools","🧰"],consumables:["consumables","🧪"],
   cosmetics:["cosmetics","🎀"],materials:["materials","🧵"],collectibles:["collectibles","🏆"],
-  crates:["crates","🎁"],housing:["housing","🏡"],avatar:["avatar","👤"]
+  crates:["crates","🎁"]
  };
  const [emojiKey,fallback]=categoryIcons[selected]||["shop","🛍️"];
  const categoryEmoji=selected==="all"?getBixieSystemEmoji("shop","🛍️"):getBixieSystemEmoji(emojiKey,fallback);
@@ -935,7 +911,7 @@ export const economySlashCommands=[
  new SlashCommandBuilder().setName("archery").setDescription("🏹 Resuelve desafíos de dianas."),
  new SlashCommandBuilder().setName("fish").setDescription("🎣 Explora aguas y encuentra peces raros.").addStringOption(o=>o.setName("area").setDescription("Elige una zona de pesca.").setRequired(false).addChoices({name:"Río de los Sauces",value:"river"},{name:"Lago Espejo",value:"lake"},{name:"Aguas profundas",value:"deep"})),
  new SlashCommandBuilder().setName("gather").setDescription("🌿 Reúne recursos y hallazgos del bosque."),
- new SlashCommandBuilder().setName("shop").setDescription("🛍️ Explora objetos, muebles y accesorios.").addStringOption(o=>o.setName("category").setDescription("Filtra los artículos por categoría.").setRequired(false).addChoices({name:"Todos",value:"all"},{name:"Herramientas",value:"tools"},{name:"Consumibles",value:"consumables"},{name:"Personalización",value:"cosmetics"},{name:"Materiales",value:"materials"},{name:"Coleccionables",value:"collectibles"},{name:"Cajas",value:"crates"},{name:"Vivienda",value:"housing"},{name:"Avatares",value:"avatar"})),
+ new SlashCommandBuilder().setName("shop").setDescription("🛍️ Explora objetos, herramientas y accesorios.").addStringOption(o=>o.setName("category").setDescription("Filtra los artículos por categoría.").setRequired(false).addChoices({name:"Todos",value:"all"},{name:"Herramientas",value:"tools"},{name:"Consumibles",value:"consumables"},{name:"Personalización",value:"cosmetics"},{name:"Materiales",value:"materials"},{name:"Coleccionables",value:"collectibles"},{name:"Cajas",value:"crates"})),
  new SlashCommandBuilder().setName("buy").setDescription("🪙 Compra un artículo con Bolts.").addStringOption(o=>o.setName("item").setDescription("ID numérico o nombre del artículo.").setRequired(true)),
  new SlashCommandBuilder().setName("sell").setDescription("💰 Vende objetos de tu inventario."),
  new SlashCommandBuilder().setName("daily").setDescription("🎁 Reclama tu recompensa diaria."),
@@ -973,12 +949,6 @@ export const economySlashCommands=[
   .addSubcommand(s=>s.setName("shift").setDescription("🧩 Inicia un turno interactivo."))
   .addSubcommand(s=>s.setName("status").setDescription("Consulta tu empleo, pago y próximo turno."))
   .addSubcommand(s=>s.setName("resign").setDescription("Renuncia a tu empleo actual.")),
- new SlashCommandBuilder().setName("house").setDescription("🏡 Compra, visita y personaliza tu casa virtual.")
-  .addSubcommand(s=>s.setName("view").setDescription("🔗 Obtén el enlace para ver tu casa."))
-  .addSubcommand(s=>s.setName("catalog").setDescription("Consulta las viviendas disponibles."))
-  .addSubcommand(s=>s.setName("buy").setDescription("Compra tu primera vivienda con Bolts.").addStringOption(o=>o.setName("type").setDescription("Elige tu vivienda.").setRequired(true).addChoices({name:"Casa pequeña · 6,500 Bolts",value:"cottage"},{name:"Apartamento · 14,500 Bolts",value:"apartment"},{name:"Ático · 32,000 Bolts",value:"observatory"})))
-  .addSubcommand(s=>s.setName("invite").setDescription("💌 Invita a una amistad a visitar tu casa.").addUserOption(o=>o.setName("user").setDescription("Persona a la que quieres invitar.").setRequired(true)))
-  .addSubcommand(s=>s.setName("privacy").setDescription("Configura quién puede visitar tu casa.").addStringOption(o=>o.setName("visibility").setDescription("Elige pública o solo por invitación.").setRequired(true).addChoices({name:"Pública",value:"public"},{name:"Solo con invitación",value:"private"}))),
  new SlashCommandBuilder().setName("auction").setDescription("Subasta objetos a otros miembros usando Bolts del juego.")
   .addSubcommand(s=>s.setName("list").setDescription("Consulta las subastas activas de este servidor."))
   .addSubcommand(s=>s.setName("create").setDescription("Publica objetos de tu inventario en una subasta.")
@@ -1011,45 +981,6 @@ export async function handleEconomySlash(i){
    u.boosts||={};const sub=i.options.getSubcommand(),id=sub==="luck"?"lucky_bait":sub==="archery"?"focus_charm":"glow_bait";
    if(!take(u,id,"normal"))await i.reply({content:"Te falta **"+items[id].name+"**. Puedes conseguirlo en /tienda.",ephemeral});
    else{if(sub==="luck")u.boosts.luckUntil=Date.now()+30*60*1000;else if(sub==="archery")u.boosts.archeryUntil=Date.now()+30*60*1000;else u.boosts.fishUntil=Date.now()+30*60*1000;await save();await i.reply({embeds:[embed("✨ Potenciador activado","**"+items[id].name+"** estará activo durante 30 minutos.")]});}
-  }
-  return true;
- }
- if(i.commandName==="house"){
-  const u=user(g,i.user.id),sub=i.options.getSubcommand(),rawBase=String(process.env.PUBLIC_BASE_URL||"https://bixie.go.altare.global"),base=rawBase.endsWith("/")?rawBase.slice(0,-1):rawBase;
-  if(sub==="catalog"){
-   const lines=Object.entries(HOUSE_CATALOG).map(([id,h])=>h.emoji+" **"+h.name+"** — **"+fmt(h.price)+" Bolts**\n"+h.description);
-   await i.reply({embeds:[embed("🏡 Catálogo de viviendas",lines.join("\n\n"))],ephemeral});
-  }else if(sub==="buy"){
-   const type=i.options.getString("type"),home=HOUSE_CATALOG[type];
-   if(u.house)await i.reply({content:"🏡 Ya tienes una vivienda. Puedes ampliarla y decorarla desde su enlace.",ephemeral});
-   else if(!home)await i.reply({content:"🏡 Elige una vivienda del catálogo.",ephemeral});
-   else if(u.coins<home.price)await i.reply({content:"🪙 Necesitas "+fmt(home.price-u.coins)+" Bolts más para comprarla.",ephemeral});
-   else{
-    u.coins-=home.price;
-    u.house={type,name:home.name,createdAt:Date.now(),visibility:"private",visitors:[],layout:[],avatar:"person",avatarAccessories:[],accent:"#E8A8D8",wall:"#33263D",floor:"wood"};
-    await save();
-    await i.reply({embeds:[embed("🏡 ¡Tu casa ya es tuya!",home.emoji+" **"+home.name+"** está lista.\n\nDecórala con /shop en la categoría Vivienda y ábrela con /house view.")],ephemeral});
-   }
-  }else if(sub==="view"){
-   const home=getVirtualHouse(i.user.id);
-   await i.reply({embeds:[embed("🏡 Tu espacio",home?"**"+home.name+"**\n"+base+"/house/"+i.user.id+"\n\n"+(home.visibility==="public"?"🌐 Casa pública":"🔒 Solo personas invitadas"):"Aún no tienes una casa. Usa /house catalog para ver las viviendas disponibles.")],ephemeral});
-  }else if(sub==="invite"){
-   const target=i.options.getUser("user",true);
-   if(!u.house)await i.reply({content:"🏡 Primero compra una vivienda con /house buy.",ephemeral});
-   else if(target.bot||target.id===i.user.id)await i.reply({content:"👥 Elige a otra persona para invitar.",ephemeral});
-   else{
-    u.house.visitors=Array.isArray(u.house.visitors)?u.house.visitors:[];
-    if(u.house.visitors.includes(target.id))await i.reply({content:"👥 Esa persona ya puede visitar tu casa.",ephemeral});
-    else if(u.house.visitors.length>=50)await i.reply({content:"👥 Tu lista de invitados está llena.",ephemeral});
-    else{
-     u.house.visitors.push(target.id);await save();
-     const houseUrl=base+"/house/"+i.user.id;await target.send({content:"💌 Te invitaron a visitar **"+(u.house.name||"una casa de Bixie")+"**. Puedes verla aquí: "+houseUrl}).catch(()=>null);
-     await i.reply({embeds:[embed("💌 Invitación enviada","Invitaste a **"+(target.globalName||target.username)+"** a conocer tu casa.\n"+houseUrl)],ephemeral});
-    }
-   }
-  }else if(sub==="privacy"){
-   if(!u.house)await i.reply({content:"🏡 Primero compra una vivienda con /house buy.",ephemeral});
-   else{u.house.visibility=i.options.getString("visibility")==="public"?"public":"private";await save();await i.reply({content:u.house.visibility==="public"?"🌐 Tu casa ahora es pública.":"🔒 Tu casa ahora requiere invitación.",ephemeral});}
   }
   return true;
  }
@@ -1122,7 +1053,7 @@ export async function handleEconomySlash(i){
   const listing=shopEmbedFor(i.options.getString("category")||"all");
   await i.reply({embeds:[listing.embed],components:shopComponentsFor(uid,listing.category),ephemeral});
  }
- else if(n==="buy"){const id=resolveEconomyItemId(i.options.getString("item")),it=id?items[id]:null;if(!it||!it.price||u.coins<it.price)await i.reply({content:"No puedes comprarlo o no tienes suficientes monedas.",ephemeral});else{u.coins-=it.price;add(u,id);await i.reply({embeds:[embed("🛍️ Compra realizada","Compraste **"+it.name+"** por "+fmt(it.price)+" monedas.")]});}}
+ else if(n==="buy"){const id=resolveEconomyItemId(i.options.getString("item")),it=id?items[id]:null;if(!it||RETIRED_HOUSING_ITEM_IDS.has(id)||!it.price||u.coins<it.price)await i.reply({content:"No puedes comprarlo o no tienes suficientes monedas.",ephemeral});else{u.coins-=it.price;add(u,id);await i.reply({embeds:[embed("🛍️ Compra realizada","Compraste **"+it.name+"** por "+fmt(it.price)+" monedas.")]});}}
  else if(n==="work"||n==="mine"||n==="fish"||n==="gather"||n==="archery"){
   const tool=n==="mine"?"rusty_pickaxe":n==="fish"?"willow_rod":n==="gather"?"canvas_bag":n==="archery"?"astral_bow":null;
   if(tool&&!count(u,tool))await i.reply({content:"Necesitas "+items[tool].emoji+" **"+items[tool].name+"**. Consíguelo en /tienda.",ephemeral});
@@ -1149,7 +1080,7 @@ export async function handleEconomySlash(i){
 }
 
 export async function handleEconomyPrefix(message,command,args=[]){
- const aliases=["balance","bal","inventory","inv","bag","wordgame","word","work","house","home","casa","upgrade","boost","mine","minar","fish","pescar","archery","tiroarco","gather","recolectar","shop","tienda","buy","comprar","sell","vender","crime","crimen","prank","courier","vault","museum","econ-daily","coin-daily","economy","economia","market","mercado","economy-top","topmoney","coin-leaderboard","bank","banco","craft","fabricar","missions","misiones","collection","coleccion","use","usar","auction","subasta","subastas"];
+ const aliases=["balance","bal","inventory","inv","bag","wordgame","word","work","upgrade","boost","mine","minar","fish","pescar","archery","tiroarco","gather","recolectar","shop","tienda","buy","comprar","sell","vender","crime","crimen","prank","courier","vault","museum","econ-daily","coin-daily","economy","economia","market","mercado","economy-top","topmoney","coin-leaderboard","bank","banco","craft","fabricar","missions","misiones","collection","coleccion","use","usar","auction","subasta","subastas"];
  if(!aliases.includes(command))return false;
  const rawReply=message.reply.bind(message);
  const send=payload=>{
@@ -1233,17 +1164,9 @@ export async function handleEconomyPrefix(message,command,args=[]){
    else if(["shift","turno"].includes(sub)){if(!u.job)await send(u.jobExpired?"💼 Tu empleo anterior terminó por inactividad. Puedes solicitar otro con "+activePrefix+"work apply PUESTO.":"💼 No tienes empleo. Usa "+activePrefix+"work list para revisar los puestos.");else if(!JOB_CATALOG[u.job.id])await send("Tu puesto guardado ya no está disponible. Usa "+activePrefix+"work resign y solicita uno nuevo.");else if(cooldown(u,"work"))await send("⏳ Tu próximo turno estará disponible <t:"+Math.ceil((now+cooldown(u,"work"))/1000)+":R>.");else{const ss=startWorkSession(g,uid,u);if(!ss)await send("No pude iniciar el turno porque tu empleo ya no está disponible.");else await send({embeds:[sessionEmbed(ss)],components:challengeRows(uid,ss)});}}
    else await send("🧰 Usa "+activePrefix+"work para ver tu empleo; "+activePrefix+"work list para explorar puestos; "+activePrefix+"work apply PUESTO para solicitar uno; "+activePrefix+"work shift para trabajar; "+activePrefix+"work resign para renunciar.");
   }
-  else if(["house","home","casa"].includes(command)){
-   const sub=(args[0]||"view").toLowerCase(),baseRaw=String(process.env.PUBLIC_BASE_URL||"https://bixie.go.altare.global"),base=baseRaw.endsWith("/")?baseRaw.slice(0,-1):baseRaw;
-   if(["catalog","catalogo","catálogo"].includes(sub))await send({embeds:[embed("🏡 Catálogo de viviendas",Object.entries(HOUSE_CATALOG).map(([key,h])=>h.emoji+" **"+h.name+"** — **"+fmt(h.price)+" Bolts**\n"+h.description+"\nID: "+key).join("\n\n"))]});
-   else if(["buy","comprar"].includes(sub)){const type=(args[1]||"").toLowerCase(),home=HOUSE_CATALOG[type];if(u.house)await send("🏡 Ya tienes una vivienda. Usa "+activePrefix+"house view para abrirla.");else if(!home)await send("🏡 Elige un tipo: cottage, apartment u observatory. Revisa "+activePrefix+"house catalog.");else if(u.coins<home.price)await send("🪙 Necesitas "+fmt(home.price-u.coins)+" Bolts más para comprarla.");else{u.coins-=home.price;u.house={type,name:home.name,createdAt:Date.now(),visibility:"private",visitors:[],layout:[],avatar:"person",avatarAccessories:[],accent:"#E8A8D8",wall:"#33263D",floor:"wood"};await save();await send({embeds:[embed("🏡 ¡Tu casa ya es tuya!",home.emoji+" **"+home.name+"**\nDecórala comprando muebles en "+activePrefix+"shop housing y abre "+base+"/house/"+uid)]});}}
-   else if(["invite","invitar"].includes(sub)){const target=String(args[1]||"").replace(/[<@!>]/g,"");if(!u.house)await send("🏡 Primero compra una casa con "+activePrefix+"house buy TIPO.");else if(!/^\d{17,20}$/.test(target)||target===uid)await send("👥 Menciona a una persona válida: "+activePrefix+"house invite @usuario.");else{u.house.visitors=Array.isArray(u.house.visitors)?u.house.visitors:[];if(u.house.visitors.includes(target))await send("👥 Esa persona ya puede visitar tu casa.");else if(u.house.visitors.length>=50)await send("👥 Tu lista de invitados está llena.");else{u.house.visitors.push(target);await save();const houseUrl=base+"/house/"+uid;await message.client.users.fetch(target).then(friend=>friend.send({content:"💌 Te invitaron a visitar una vivienda de Bixie: "+houseUrl})).catch(()=>false);await send({embeds:[embed("💌 Invitación enviada","Invitaste a <@"+target+"> a visitar tu casa.\n"+houseUrl)]});}}}
-   else if(["public","publica","pública","privada","private"].includes(sub)){if(!u.house)await send("🏡 Primero compra una vivienda.");else{u.house.visibility=["public","publica","pública"].includes(sub)?"public":"private";await save();await send(u.house.visibility==="public"?"🌐 Tu casa ahora es pública.":"🔒 Tu casa ahora requiere invitación.");}}
-   else{const home=getVirtualHouse(uid);await send({embeds:[embed("🏡 Tu espacio virtual",home?"**"+home.name+"**\n"+base+"/house/"+uid+"\n"+(home.visibility==="public"?"🌐 Pública":"🔒 Por invitación")+"\n\nComandos: "+activePrefix+"house invite @usuario · "+activePrefix+"house public/private":"Todavía no tienes casa. Usa "+activePrefix+"house catalog y "+activePrefix+"house buy TIPO.")]});}
-  }
  else if(["wordgame","word"].includes(command)){const q={question:"¿Cuál es un anagrama de ROMA?",options:["AMOR","MESA","LUNA"],correct:0};const ss=start(g,uid,"wordgame","🔤 Juego de palabras","Elegí la respuesta correcta. Tenés "+(config.guilds?.[g]?.attempts||3)+" intentos.",[],[q]);await send({embeds:[sessionEmbed(ss)],components:challengeRows(uid,ss)});}
  else if(["shop","tienda"].includes(command)){const categoryMap={todos:"all",herramientas:"tools",consumibles:"consumables",personalizacion:"cosmetics",personalización:"cosmetics",materiales:"materials",coleccionables:"collectibles",cajas:"crates"};const requested=(args[0]||"all").toLowerCase(),category=categoryMap[requested]||requested;const listing=shopEmbedFor(category);await send({embeds:[listing.embed],components:shopComponentsFor(uid,listing.category)});}
- else if(["buy","comprar"].includes(command)){const id=resolveEconomyItemId(args.join(" ")),it=id?items[id]:null;if(!id){const listing=shopEmbedFor("all");await send({embeds:[listing.embed],components:shopComponentsFor(uid,"all")});}else if(!it||!it.price)await send("Indica un ID válido. Usa b;tienda para elegir por categoría.");else if(u.coins<it.price)await send("No tienes suficientes Bolts para comprar **"+it.name+"**.");else{u.coins-=it.price;add(u,id);await send({embeds:[embed("🛍️ Compra realizada","Compraste "+it.emoji+" **"+it.name+"** por **"+fmt(it.price)+" Bolts**. Tu saldo actual es **"+fmt(u.coins)+" Bolts**.")]});}}
+ else if(["buy","comprar"].includes(command)){const id=resolveEconomyItemId(args.join(" ")),it=id?items[id]:null;if(!id){const listing=shopEmbedFor("all");await send({embeds:[listing.embed],components:shopComponentsFor(uid,"all")});}else if(!it||RETIRED_HOUSING_ITEM_IDS.has(id)||!it.price)await send("Ese artículo ya no está disponible en la tienda. Usa b;tienda para ver el catálogo actual.");else if(u.coins<it.price)await send("No tienes suficientes Bolts para comprar **"+it.name+"**.");else{u.coins-=it.price;add(u,id);await send({embeds:[embed("🛍️ Compra realizada","Compraste "+it.emoji+" **"+it.name+"** por **"+fmt(it.price)+" Bolts**. Tu saldo actual es **"+fmt(u.coins)+" Bolts**.")]});}}
  else if(["sell","vender"].includes(command)){const query=args.join(" "),id=query?resolveEconomyItemId(query):null,available=stacks(u).filter(stack=>items[stack.id]?.sell>0&&(!query||stack.id===id));if(!available.length)await send(query&&!id?"No reconocí ese objeto. Usa su ID numérico o su nombre.":id?"No tienes ese objeto disponible para vender.":"Tu inventario no contiene objetos que el vendedor pueda comprar.");else await send({embeds:[embed("💰 Vendedor ambulante",id?"Selecciona la condición del objeto que quieres vender.":"Selecciona un objeto de tu inventario. El vendedor puede rechazar objetos malditos.")],components:sellComponentsFor(uid,u,id)});}
  else if(["daily","econ-daily","coin-daily"].includes(command)){const left=86400000-(Date.now()-u.dailyAt);if(left>0)await send("🎁 Ya reclamaste tu recompensa diaria.");else{const coins=250+Math.floor(Math.random()*251);u.coins+=coins;u.dailyAt=Date.now();u.stats.dailyClaims++;await send("🎁 Recibiste **"+fmt(coins)+" Bolts**.");}}
  else if(["market","mercado"].includes(command)){const m=guild(g).market;if(!m||m.endsAt<Date.now())await send("🌙 El mercado temporal está cerrado.");else{const opts=m.stock.map(id=>({label:items[id].name,value:id,description:fmt(blackMarketPrice(id))+" Bolts"}));await send({embeds:[embed("🌑 Mercado negro","El vendedor se marchará <t:"+Math.ceil(m.endsAt/1000)+":R>. Elige un objeto.")],components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("econ:"+uid+":blackmarket:select").setPlaceholder("Comprar un objeto especial").addOptions(opts))]});}}
@@ -1335,7 +1258,7 @@ export async function handleEconomyComponent(i){
    await i.update({embeds:[embed(result.title,result.message)],components:[economyCloseRow(uid)]});
    return true;
   }
-  if(action==="buy"){const it=items[val];if(!it||!it.price||u.coins<it.price){await i.reply({content:"No puedes comprarlo o te faltan monedas.",ephemeral});return true;}u.coins-=it.price;add(u,val);await i.update({embeds:[embed("🛍️ Compra realizada","Compraste **"+it.name+"**.")],components:[]});}
+  if(action==="buy"){const it=items[val];if(!it||RETIRED_HOUSING_ITEM_IDS.has(val)||!it.price||u.coins<it.price){await i.reply({content:"No puedes comprarlo o te faltan monedas.",ephemeral});return true;}u.coins-=it.price;add(u,val);await i.update({embeds:[embed("🛍️ Compra realizada","Compraste **"+it.name+"**.")],components:[]});}
   else if(action==="sell"){const [id,c]=val.split(":");if(c==="cursed"&&Math.random()<.45){await i.update({embeds:[embed("🧤 Oferta rechazada","«No, gracias. Esa pieza trae mala suerte».")],components:[]});return true;}if(!take(u,id,c)){await i.reply({content:"Ese objeto ya no está disponible.",ephemeral});return true;}const v=price(items[id].sell,c);u.coins+=v;u.stats.sold++;recordMissionProgress(u,"sell",1);await i.update({embeds:[embed("🤝 Trato cerrado",merchantComment(id,c)+"\nCompra "+items[id].name+conditionName(c)+" por **"+fmt(v)+" monedas**.")] ,components:[]});}
   else if(action==="blackmarket"){const m=serverState?.market,it=items[val],v=blackMarketPrice(val);if(!m||m.endsAt<Date.now()||!m.stock.includes(val)){await i.reply({content:"El vendedor ya se marchó o agotó ese objeto.",ephemeral});return true;}if(u.coins<v){await i.reply({content:"No tienes suficientes monedas.",ephemeral});return true;}u.coins-=v;add(u,val);m.stock=m.stock.filter(x=>x!==val);await i.update({embeds:[embed("🌑 Compra especial","Conseguiste **"+it.name+"** por "+fmt(v)+" monedas.")] ,components:[]});}
   await save();return true;

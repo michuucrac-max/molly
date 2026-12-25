@@ -2,18 +2,20 @@
   "schemaVersion": 1,
   "id": "roles",
   "title": "Roles",
-  "description": "Autorroles, roles por etiqueta, actividad, reacción, asignación manual y roles persistentes.",
+  "description": "Autorroles, roles por etiqueta, actividad, reacción, asignación manual, roles persistentes y entregas programadas.",
   "controllers": [
     "communityFeatures.js",
     "multiServerFeatures.js",
-    "logic.js"
+    "logic.js",
+    "scheduledRoleFeatures.js"
   ],
   "commands": {
     "dashboardRoutes": [
       "roles"
     ],
     "standalone": [
-      "roles"
+      "roles",
+      "role-schedule"
     ],
     "personalModules": []
   }

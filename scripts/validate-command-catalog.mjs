@@ -29,13 +29,19 @@ for (const command of dashboardCategories) {
 for (const command of ["setwelcome","setbye","setboost","setgoodbye","welcome-settings","goodbye-settings","private-welcome-settings","boost-settings","logs-settings","roles-settings","reaction-roles","activity-roles","tag-roles","self-roles","security-settings","captcha-settings","honeypot-settings","automod-settings","moderation-settings","levels-settings","community-settings","giveaway-settings","tools-settings","tickets-settings","server-settings","economy-settings","revival-settings","bump-settings","apply","alliances","automation","security-config","verification","tag-role","interactionrole","automod","counter","counting","autoreact","prefix","economy-dashboard","market","configure","set"]) {
   assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has(command), "El comando/atajo antiguo /" + command + " no debe publicarse.");
 }
-for (const command of ["help","embed","report","rankup","work","shop","avatar","giveaway","automessage","tickets","bump-reminder","botprofile","tools","economy","auction","house","birthday","invites","mod","purge","purgeall","role-template","emoji","voice-rooms"]) {
+for (const command of ["help","embed","report","rankup","work","shop","avatar","giveaway","automessage","tickets","bump-reminder","botprofile","tools","economy","auction","babel","birthday","invites","mod","purge","purgeall","role-template","emoji","voice-rooms","role-schedule"]) {
   assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "Debe conservarse el comando activo " + command);
 }
 assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has("set") && !DASHBOARD_ROUTED_COMMANDS.has("set"), "El comando retirado /set no debe figurar en los catálogos activos.");
 assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has("emoji-delete"), "La eliminación debe vivir dentro de /emoji, no como comando independiente.");
 assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has("emoji-library") && !CORE_STANDALONE_COMMAND_NAMES.has("emojis"), "Los comandos antiguos de la biblioteca deben estar retirados.");
 const temporaryVoiceSection = COMMAND_SECTIONS.find(section => section.id === "server");
+const communitySection = COMMAND_SECTIONS.find(section => section.id === "community");
+const rolesSection = COMMAND_SECTIONS.find(section => section.id === "roles");
+assert.ok(CORE_STANDALONE_COMMAND_NAMES.has("babel"), "La Torre de Babel debe ser un comando independiente.");
+assert.ok(communitySection?.controllers.includes("babelTowerFeatures.js"), "La Torre de Babel debe estar vinculada a Comunidad.");
+assert.ok(CORE_STANDALONE_COMMAND_NAMES.has("role-schedule"), "La programación de roles debe estar disponible como comando independiente.");
+assert.ok(rolesSection?.controllers.includes("scheduledRoleFeatures.js"), "El planificador de roles debe estar vinculado a Roles.");
 assert.ok(CORE_STANDALONE_COMMAND_NAMES.has("voice-rooms"), "El dashboard de salas temporales debe ser un comando independiente.");
 assert.ok(temporaryVoiceSection?.controllers.includes("temporaryVoiceFeatures.js"), "El módulo de salas temporales debe estar vinculado a la sección Servidor.");
 const temporaryVoiceModule = fs.readFileSync("temporaryVoiceFeatures.js", "utf8");

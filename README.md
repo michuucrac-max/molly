@@ -13,7 +13,9 @@ Bixie está creciendo mucho y cada vez llega a más comunidades. Seguimos amplia
 **Gestor manual de emojis:** usa `/emoji` o `b;emoji` dentro del servidor y elige Agregar, Editar o Eliminar. La plantilla de creación y edición admite lotes de hasta 250 emojis con enlaces CDN de Discord o archivos adjuntos. Para eliminar, selecciona Eliminar emojis y escribe nombres separados por comas o `TODOS`; Bixie muestra una vista previa y solicita confirmación. Solo quien inició la operación puede confirmarla durante cinco minutos. Los emojis administrados por integraciones se omiten. El importador y los comandos antiguos de la biblioteca ya no están disponibles.
 
 
-**Versión actual: 0.44.83**
+**Novedades 0.45.0:** la vivienda virtual se sustituye por la Torre de Babel, una torre global de mensajes construida por toda la comunidad con un bloque por usuario cada hora. Los paneles activos se actualizan con animación al crecer. Se incorpora `/role-schedule` para entregar roles en una fecha anual o única a todo el servidor o a una persona concreta. Los saldos e inventarios existentes se conservan; los artículos antiguos de decoración dejan de venderse.
+
+**Versión actual: 0.45.0**
 
 **Novedades 0.44.62:** se corrige la colocación de la vegetación para que algas, pastos, corales, anémonas y arrecifes queden anclados por su base al fondo marino. Los peces comunes vuelven a las aguas superiores; los peces luminosos permanecen en el abismo. Se corrige la orientación de peces y eventos para que coincida con su dirección de nado, manteniendo los eventos aleatorios.
 **Novedades 0.44.61:** los peces comunes nadan ahora en las aguas superiores y los peces bioluminiscentes quedan separados en la zona abisal. El ecosistema incorpora bosques de algas, pastos marinos, corales, anémonas y formaciones de arrecife. Los eventos aleatorios conservan ballenas, bancos de peces y mantarrayas, y suman delfines y tortugas marinas.
@@ -69,16 +71,18 @@ Las operaciones de escritura requieren una sesión válida y token CSRF. El serv
 
 El sitio público conserva fondos ilustrados por estación (imágenes locales de invierno, primavera, verano y otoño) y partículas animadas. El diario de Bixie y sus accesos ocultos fueron retirados. Las animaciones respetan la preferencia de movimiento reducido del sistema.
 
-## Economía, trabajos y viviendas
+## Economía, trabajos y Torre de Babel
 
-La economía es global por usuario: los Bolts, el banco, los objetos, los empleos y la vivienda acompañan a la cuenta entre servidores. Los niveles y la experiencia siguen siendo específicos de cada servidor.
+La economía es global por usuario: los Bolts, el banco, los objetos y los empleos acompañan a la cuenta entre servidores. Los niveles y la experiencia siguen siendo específicos de cada servidor.
 
 - Empleo: `/work list`, `/work apply`, `/work status`, `/work shift` y `/work resign`. Con prefijo: `b;work`, `b;work list`, `b;work apply PUESTO`, `b;work shift` y `b;work resign`. Cada turno es un minijuego de tres preguntas cortas A/B/C, narradas desde el punto de vista del trabajador. Los comienzos de turno y las situaciones tienen detalles aleatorios propios de cada oficio, personajes secundarios peculiares, contratiempos simpáticos y opciones para conseguir propina extra. Cuando el empleo admite propinas, acertar el plan especial añade un 18 % del pago base; los bonos de combo se mantienen.
-- Vivienda: `/house catalog`, `/house buy`, `/house view`, `/house invite` y `/house privacy`. Con prefijo: `b;house catalog`, `b;house buy cottage|apartment|observatory (casa pequeña, apartamento o ático)`, `b;house view`, `b;house invite @usuario` y `b;house public/private`.
-- Decoración y avatar: compra mobiliario y accesorios desde `/shop`, en las categorías Vivienda y Avatares. Abre tu casa mediante el enlace personal que genera `/house view` para editar distribución, colores, suelo, privacidad y avatar.
-- Perfil: el editor del perfil permite restaurar avatar, banner, fondo, transparencia, color, paleta y distribución. Cada usuario solo puede editar su propio perfil y su propia casa.
+- Perfil: el editor del perfil permite restaurar avatar, banner, fondo, transparencia, color, paleta y distribución. Cada usuario solo puede editar su propio perfil.
 
-La presencia de transmisión utiliza la variable existente `BIXIE_STREAM_URL`. Discord requiere una URL HTTPS compatible de Twitch o YouTube para mostrar el tipo de actividad Transmitiendo.
+### Torre de Babel
+
+La Torre de Babel es una construcción global compartida por todos los servidores de Bixie. Un administrador publica el panel con `/babel`; cualquier miembro puede pulsar **Añadir mi bloque** y dejar un mensaje personalizado de hasta 180 caracteres. Cada persona puede aportar un bloque cada 60 minutos, y ese enfriamiento es global: cambiar de servidor no lo reinicia.
+
+Cuando entra un bloque nuevo, los paneles registrados se actualizan para mostrar el crecimiento de la torre y una breve animación de colocación. La torre conserva su altura total y muestra los bloques recientes. El contenido aportado se comparte públicamente en los paneles de todos los servidores que hayan publicado la torre.
 
 ## Comandos personales
 
@@ -123,6 +127,16 @@ No hace falta memorizar un comando diferente para cada ajuste. Las funciones de 
 - `/birthday set`, `/birthday show` y `/birthday remove` son opciones personales; `/birthday panel` administra la configuración del servidor.
 
 Los identificadores de comandos y subcomandos están en inglés. Las descripciones, los paneles y las respuestas visibles de Bixie se muestran en español.
+
+## Entrega programada de roles
+
+Usa `/role-schedule add` para programar la entrega de un rol. Selecciona el rol y el destino; puedes dejar el miembro vacío para entregarlo a todas las personas del servidor o elegir a una sola cuenta.
+
+- Una fecha como `12-12` se repite cada año, el 12 de diciembre.
+- Una fecha completa como `2027-12-12` se ejecuta una sola vez.
+- `/role-schedule list` muestra las programaciones activas y `/role-schedule remove` permite retirar una usando su ID.
+
+Las entregas se procesan automáticamente cada minuto usando la fecha local de Colombia (America/Bogota). Si Bixie estuvo desconectada en la fecha indicada, recuperará la tarea al volver a iniciar. El bot necesita Gestionar roles y su rol debe estar por encima del rol que se entregará.
 
 ## Roles
 

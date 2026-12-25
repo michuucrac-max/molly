@@ -29,6 +29,10 @@ jobs:
         run: npm run test:tts-panel
       - name: Test temporary voice room names and registered channels
         run: npm run test:temporary-voice
+      - name: Test global Babel Tower messages and cooldown
+        run: npm run test:babel-tower
+      - name: Test scheduled role dates and recurrence
+        run: npm run test:scheduled-roles
       - name: Test Discord emoji CDN and proxy imports
         run: npm run test:emoji-import
       - name: Test refreshable Discord image assets

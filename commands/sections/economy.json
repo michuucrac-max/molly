@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "economy",
   "title": "Economía",
-  "description": "Saldo global, tienda, banco, trabajos, misiones, objetos, mercado y viviendas.",
+  "description": "Saldo global, tienda, banco, trabajos, misiones, objetos, mercado y colecciones.",
   "controllers": [
     "economyFeatures.js"
   ],
@@ -37,7 +37,6 @@
       "courier",
       "vault",
       "museum",
-      "house",
       "economy"
     ],
     "personalModules": []
