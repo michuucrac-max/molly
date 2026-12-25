@@ -136,8 +136,8 @@ function securityPanelEmbed(guild,d,view="actions",auto=null){
  if(view==="automod"){
   const s=auto||getAutoModerationDashboardSettings(guild.id);
   const waveActionLabel=value=>value==="timeout_actor"?"Timeout al responsable":value==="ban_actor"?"Ban al responsable":"Solo alerta";
-  return new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle(getBixieSystemEmoji("security","🛡️")+" Bixie · Centro de seguridad y moderación")
-   .setDescription("Protección automática para contenido, spam, bots externos, raids y acciones administrativas.")
+  return new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle(getBixieSystemEmoji("security","🛡️")+" Bixie · Seguridad del servidor")
+   .setDescription("Desde aquí puedes revisar las protecciones del servidor y ajustar cómo responde Bixie ante spam, enlaces, raids y otras situaciones.")
    .addFields(
     {name:"Estado general",value:s.enabled?"Activo":"Pausado",inline:true},
     {name:"No proteger al staff",value:s.noStaffProtection?"Activado · el staff también queda sujeto a las respuestas automáticas":"Desactivado · se omiten filtros y anti-raid para el staff",inline:true},
@@ -153,14 +153,14 @@ function securityPanelEmbed(guild,d,view="actions",auto=null){
    ).setFooter({text:"Los cambios se guardan por servidor. Ajusta los límites desde el formulario."});
  }
  if(view==="logs"){
-  return new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle(getBixieSystemEmoji("security","🛡️")+" Bixie · Centro de seguridad y moderación")
+  return new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle(getBixieSystemEmoji("security","🛡️")+" Bixie · Seguridad del servidor")
    .setDescription("Registros y expedientes del servidor **"+guild.name+"**.")
    .addFields({name:"Canal de registros",value:d.logChannelId?"<#"+d.logChannelId+">":"No configurado",inline:true},{name:"Expedientes guardados",value:String(d.cases.length),inline:true},{name:"Siguiente número",value:"#"+d.nextCase,inline:true})
-   .setFooter({text:"Selecciona un canal de texto para guardar los próximos registros."});
+   .setFooter({text:"Elige dónde quieres guardar los próximos registros."});
  }
  const autoSettings=auto||getAutoModerationDashboardSettings(guild.id);
- return new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle(getBixieSystemEmoji("security","🛡️")+" Bixie · Centro de seguridad y moderación")
-  .setDescription("Gestiona advertencias, sanciones, roles, canales y expedientes. La protección automática y los registros están disponibles en las otras vistas.")
+ return new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle(getBixieSystemEmoji("security","🛡️")+" Bixie · Seguridad del servidor")
+  .setDescription("Aquí tienes a mano las acciones de moderación, los registros y las herramientas de protección. Elige una sección en el menú para continuar.")
   .addFields({name:"Canal de registros",value:d.logChannelId?"<#"+d.logChannelId+">":"No configurado",inline:true},{name:"Expedientes guardados",value:String(d.cases.length),inline:true},{name:"AutoMod",value:autoSettings.enabled?"Activo":"Pausado",inline:true},{name:"Protección anti-raid",value:autoSettings.raidEnabled?"Activa":"Pausada",inline:true})
   .setFooter({text:"Solo miembros con permisos de administración pueden abrir este centro."});
 }
