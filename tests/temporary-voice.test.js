@@ -6,7 +6,7 @@ import {
   isManagedTemporaryVoiceChannel,
   isTemporaryVoicePanelChannel,
   normalizeTemporaryRoomLimit,
-  roomPrivacyComponents,
+  roomCreationMenuComponents,
   roomMemberSelectorComponents,
   temporaryRoomPermissions,
   temporaryVoiceSlashCommands
@@ -108,17 +108,14 @@ test("only registered voice channel IDs are treated as temporary rooms", () => {
 });
 
 
-test("the member-facing room dashboard offers public/private visibility and specific member selection", () => {
-  const token = "123456789012345678";
-  const privacy = roomPrivacyComponents(token)[0].components[0].toJSON();
-  assert.equal(privacy.custom_id, "bixie_tempvoice:privacy:" + token);
-  assert.deepEqual(
-    privacy.options.map(option => option.value),
-    ["public", "private"]
-  );
-  assert.equal(privacy.min_values, 1);
-  assert.equal(privacy.max_values, 1);
+test("the public panel uses a dropdown instead of a Discord modal for public/private rooms", () => {
+  const creation = roomCreationMenuComponents()[0].components[0].toJSON();
+  assert.equal(creation.custom_id, "bixie_tempvoice:create");
+  assert.deepEqual(creation.options.map(option => option.value), ["public", "private"]);
+  assert.equal(creation.min_values, 1);
+  assert.equal(creation.max_values, 1);
 
+  const token = "123456789012345678";
   const invitedMembers = roomMemberSelectorComponents(token)[0].components[0].toJSON();
   assert.equal(invitedMembers.custom_id, "bixie_tempvoice:members:" + token);
   assert.equal(invitedMembers.min_values, 1);

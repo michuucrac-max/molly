@@ -6,6 +6,10 @@ const releases = JSON.parse(fs.readFileSync("release-notes.json", "utf8"));
 const portal = fs.readFileSync("web/portal.js", "utf8");
 const index = fs.readFileSync("index.js", "utf8");
 const dashboard = fs.readFileSync("web/public/dashboard.html", "utf8");
+const builder = fs.readFileSync("web/public/builder.html", "utf8");
+const builderJs = fs.readFileSync("web/public/builder.js", "utf8");
+const builderCss = fs.readFileSync("web/public/builder.css", "utf8");
+const pageBuilder = fs.readFileSync("pageBuilderFeatures.js", "utf8");
 const help = fs.readFileSync("web/public/help.html", "utf8");
 const nav = fs.readFileSync("web/public/global-nav.js", "utf8");
 const home = fs.readFileSync("web/public/index.html", "utf8");
@@ -35,6 +39,27 @@ for (const [pageName, page] of [["Bixie Servers", serversPage], ["Bixie Bots", b
 assert.ok(index.includes("build: BUILD_MARKER") && index.includes('version: JSON.parse(fs.readFileSync(path.join(__dirname, "package.json"), "utf8")).version') && index.includes("databaseReady: isDatabaseReady()"), "El estado público debe mostrar compilación, versión y disponibilidad de PostgreSQL.");
 assert.ok(portal.includes("WEB_PUBLIC_DIR"), "El servidor debe servir los recursos desde web/public.");
 assert.ok(!fs.existsSync("public"), "La carpeta public/ antigua no debe permanecer en la raíz.");
+assert.ok(portal.includes('app.get("/builder"') && portal.includes('sendFile("builder.html"'), "Bixie Studio debe tener una ruta web.");
+for (const route of [
+  'app.get("/api/page-builder/access"',
+  'app.get("/api/page-builder/projects"',
+  'app.post("/api/page-builder/preview"',
+  'app.post("/api/page-builder/projects"',
+  'app.put("/api/page-builder/projects/:projectId"',
+  'app.delete("/api/page-builder/projects/:projectId"',
+  'app.post("/api/page-builder/projects/:projectId/publish"',
+  'app.post("/api/page-builder/projects/:projectId/unpublish"',
+  'app.get("/p/:userId/:slug"'
+]) assert.ok(portal.includes(route), "Falta una ruta de Bixie Studio: " + route);
+assert.ok(nav.includes('href="/builder"') && nav.includes('data-section="builder"'), "La navegación global debe enlazar al creador web.");
+assert.ok(builder.includes("/builder.js?v=0.48.0") && builder.includes("/builder.css?v=0.48.0"), "Bixie Studio debe cargar sus recursos versionados.");
+assert.ok(builder.includes('id="code-html"') && builder.includes('id="code-css"') && builder.includes('id="code-js"') && builder.includes('id="blocks-editor"'), "El editor debe ofrecer HTML, CSS, JavaScript y bloques visuales.");
+assert.ok(builder.includes('id="invite-progress"') && builder.includes("DESBLOQUEO PERMANENTE Y GRATUITO") && builder.includes("10 personas distintas"), "La pantalla de acceso debe explicar el desbloqueo gratuito permanente por 10 invitaciones.");
+assert.ok(builderJs.includes("/api/page-builder/preview") && builderJs.includes("/api/page-builder/projects") && builderJs.includes("moveBlock") && builderJs.includes("publishProject"), "El editor debe tener vista previa, proyectos, orden de bloques y publicación.");
+assert.ok(pageBuilder.includes("REQUIRED_INVITES = 10") && pageBuilder.includes("addUniquePageBuilderInvite") && pageBuilder.includes("unlockedAt"), "El desbloqueo debe requerir diez invitaciones únicas y persistir permanentemente.");
+assert.ok(pageBuilder.includes('sandbox="allow-scripts allow-forms allow-popups"') && !pageBuilder.includes("allow-same-origin"), "Las páginas publicadas deben usar un iframe aislado sin acceso same-origin.");
+assert.ok(builderCss.includes(".editor-layout") && builderCss.includes(".block-row") && builderCss.includes(".preview-panel"), "El estudio debe incluir estilos para el editor de bloques y la vista previa.");
+
 
 assert.ok(releases[pkg.version], "La versión del paquete debe tener una entrada de novedades.");
 for (const suffix of ["overview","moderation","settings","embeds","tickets","community","entertainment","verification","honeypot","activity-roles","roles","channels","autoreactions","alliances","forms","bot-profile"]) {

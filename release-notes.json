@@ -1383,5 +1383,9 @@
   "0.47.0": {
     "title": "Canales privados, comunidad, tickets y emojis",
     "description": "• El menú de Servidor incorpora un asistente para crear canales públicos o privados de texto, voz, anuncios y foro, con categoría y acceso configurable por rol o miembro.\n• Se añade /confess con canal configurable, presentación y pausa individual; las confesiones se publican sin mostrar la identidad de quien las envía. El sistema privado de sugerencias ahora usa categorías, referencias y estados de seguimiento con notificación al autor.\n• Los tickets admiten participantes adicionales, motivo obligatorio de cierre y restauración del acceso al reabrir; se conservan la asignación, los registros, los transcripts y la valoración.\n• El gestor de emojis reconoce huellas de imagen, omite los duplicados, evita colisiones de nombres y conserva los cupos separados para emojis estáticos y animados. La biblioteca de diez servidores también mejora la recuperación de emojis existentes.\n• Las respuestas finales de texto retiran la tarjeta de carga y los emojis personalizados usados en pies de embed pasan a mostrarse como iconos."
+  },
+  "0.48.0": {
+    "title": "Bixie Studio y salas temporales con menú desplegable",
+    "description": "• El panel de salas de voz temporales ahora usa un menú para crear salas públicas o privadas; las privadas permiten seleccionar hasta 25 personas, con nombre automático y sin formulario de Discord.\n• Se incorpora Bixie Studio, un creador web gratuito con editor HTML/CSS/JavaScript y constructor visual mediante bloques, proyectos guardados, vista previa y publicación mediante enlace.\n• El acceso a Bixie Studio se desbloquea de forma permanente al invitar a 10 cuentas distintas al servidor oficial mediante invitaciones atribuidas; el acceso no se revoca si esas personas salen después.\n• Las páginas publicadas se ejecutan en un iframe aislado y con una política de contenido restrictiva."
   }
 }

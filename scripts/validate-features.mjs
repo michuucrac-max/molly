@@ -39,6 +39,7 @@ const seasonal = fs.readFileSync("web/public/seasonal.js", "utf8");
 const seasonalCss = fs.readFileSync("web/public/seasonal.css", "utf8");
 const siteEffects = fs.readFileSync("web/public/site-effects.js", "utf8");
 const homePage = fs.readFileSync("web/public/index.html", "utf8");
+const pageBuilder = fs.readFileSync("pageBuilderFeatures.js", "utf8");
 
 
 assert.ok(community.includes('import { BIXIE_IMAGE_ASSETS, resolveBixieImageAsset } from "./discordImageAssets.js";') && community.includes('resolveBixieImageAsset(message.client,"bumpThanks")') && community.includes('resolveBixieImageAsset(client,"bumpReminder")') && community.includes('resolveBixieImageAsset(guild.client,"honeypot")'), "Bump and Honeypot embeds must refresh signed Discord attachment URLs from the resource channel.");
@@ -599,4 +600,17 @@ assert.ok(
   "Final text replies must remove obsolete loading cards and custom footer emojis must become Discord footer icons."
 );
 
+assert.ok(
+  community.includes('import { recordPageBuilderInvite } from "./pageBuilderFeatures.js";') &&
+  community.includes("inviteAttribution.inviterBot === false") &&
+  community.includes("recordPageBuilderInvite(member, inviteAttribution.inviterId, inviteAttribution.inviterBot)"),
+  "El seguimiento de invitaciones del servidor oficial debe acreditar cuentas invitadas al creador web."
+);
+assert.ok(
+  pageBuilder.includes("inviterBot !== false") &&
+  pageBuilder.includes("member?.user?.bot") &&
+  pageBuilder.includes("inviter === inviteeId") &&
+  pageBuilder.includes("REQUIRED_INVITES = 10"),
+  "El desbloqueo debe validar diez cuentas distintas y excluir bots y auto-invitaciones."
+);
 console.log("Feature regressions and custom Discord presence checks passed.");

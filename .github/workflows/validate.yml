@@ -29,6 +29,8 @@ jobs:
         run: npm run test:tts-panel
       - name: Test temporary voice room names and registered channels
         run: npm run test:temporary-voice
+      - name: Test Bixie Studio access, projects and page isolation
+        run: npm run test:page-builder
       - name: Test channel creator privacy and permissions
         run: npm run test:channel-creator
       - name: Test suggestions and anonymous confessions

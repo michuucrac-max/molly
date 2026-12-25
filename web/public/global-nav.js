@@ -73,6 +73,7 @@
         '<a href="/bots" data-section="bots" title="Directorio de bots">Bots</a>',
         '<a href="/babel" data-section="babel" title="Torre de Babel">Torre</a>',
         '<a href="/dashboard" data-section="dashboard" title="Configura Bixie">Dashboard</a>',
+        '<a href="/builder" data-section="builder" title="Creador de páginas web">Creador web</a>',
         '<a href="/help" data-section="help" title="Manual y comandos">Documentación</a>',
       '</div>',
       '<div class="molly-profile">',
@@ -106,6 +107,7 @@
   const currentPath = location.pathname.replace(/\/$/, "") || "/";
   const activeSection = currentPath === "/" ? "home"
     : currentPath.startsWith("/dashboard") ? "dashboard"
+    : currentPath.startsWith("/builder") ? "builder"
     : currentPath.startsWith("/servers") ? "servers"
     : currentPath.startsWith("/bots") ? "bots"
     : currentPath.startsWith("/babel") ? "babel"

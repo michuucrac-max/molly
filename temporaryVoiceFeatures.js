@@ -2,17 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   ActionRowBuilder,
-  ButtonBuilder,
-  ButtonStyle,
   ChannelSelectMenuBuilder,
   ChannelType,
   EmbedBuilder,
-  ModalBuilder,
   PermissionFlagsBits,
   SlashCommandBuilder,
   StringSelectMenuBuilder,
-  TextInputBuilder,
-  TextInputStyle,
   UserSelectMenuBuilder
 } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
@@ -177,9 +172,9 @@ function publicPanelEmbed(guild, config) {
       "Pulsa el botón para crear tu propia sala temporal.",
       "",
       "**Personalízala al crearla:**",
-      "• Escribe el nombre que quieres que aparezca.",
-      "• Define cuántas personas pueden entrar (0 significa sin límite).",
-      "• Elige si será pública o privada; en una privada podrás seleccionar hasta 25 miembros.",
+      "• Elige en el menú una sala pública o privada; no tendrás que rellenar formularios.",
+      "• En las salas privadas podrás seleccionar hasta 25 miembros y solo esas personas y tú tendrán acceso.",
+      "• Bixie asigna automáticamente el nombre y deja la sala sin límite de participantes.",
       "",
       "**¿Qué ocurre después?**",
       "Bixie crea tu canal y, si ya estás conectado a voz, te mueve automáticamente. Si no estás conectado, podrás entrar desde el canal que aparece en la confirmación.",
@@ -190,18 +185,25 @@ function publicPanelEmbed(guild, config) {
     .setFooter(buildBixieFooterPayload("Bixie · Salas temporales de la comunidad", "server"));
 }
 
-function publicPanelComponents() {
+export function roomCreationMenuComponents() {
   return [
     new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
+      new StringSelectMenuBuilder()
         .setCustomId("bixie_tempvoice:create")
-        .setLabel("Crear mi sala")
-        .setEmoji("🔊")
-        .setStyle(ButtonStyle.Primary)
+        .setPlaceholder("Elige qué sala quieres crear")
+        .setMinValues(1)
+        .setMaxValues(1)
+        .addOptions([
+          { label: "Sala pública", description: "Visible y accesible para todo el servidor.", value: "public", emoji: "🌐" },
+          { label: "Sala privada", description: "Selecciona hasta 25 miembros que podrán entrar.", value: "private", emoji: "🔒" }
+        ])
     )
   ];
 }
 
+function publicPanelComponents() {
+  return roomCreationMenuComponents();
+}
 function voicePanelChannelPickerComponents() {
   return [
     new ActionRowBuilder().addComponents(
@@ -229,52 +231,6 @@ async function showVoiceChannelPicker(interaction) {
     ephemeral: true
   });
   return true;
-}
-
-function createRoomModal(panelMessageId) {
-  const modal = new ModalBuilder()
-    .setCustomId("bixie_tempvoice:create_modal:" + panelMessageId)
-    .setTitle("Crear mi sala temporal");
-  modal.addComponents(
-    new ActionRowBuilder().addComponents(
-      new TextInputBuilder()
-        .setCustomId("room_name")
-        .setLabel("Nombre de tu sala")
-        .setStyle(TextInputStyle.Short)
-        .setRequired(true)
-        .setMinLength(1)
-        .setMaxLength(100)
-        .setPlaceholder("Ejemplo: Sala de juegos")
-    ),
-    new ActionRowBuilder().addComponents(
-      new TextInputBuilder()
-        .setCustomId("user_limit")
-        .setLabel("Límite de miembros (0 = sin límite)")
-        .setStyle(TextInputStyle.Short)
-        .setRequired(true)
-        .setMinLength(1)
-        .setMaxLength(2)
-        .setValue("0")
-        .setPlaceholder("0")
-    )
-  );
-  return modal;
-}
-
-export function roomPrivacyComponents(token) {
-  return [
-    new ActionRowBuilder().addComponents(
-      new StringSelectMenuBuilder()
-        .setCustomId("bixie_tempvoice:privacy:" + token)
-        .setPlaceholder("Elige la privacidad de tu sala")
-        .setMinValues(1)
-        .setMaxValues(1)
-        .addOptions([
-          { label: "Pública", description: "Cualquier miembro del servidor podrá verla y entrar.", value: "public" },
-          { label: "Privada", description: "Solo tú y los miembros que selecciones podrán verla y entrar.", value: "private" }
-        ])
-    )
-  ];
 }
 
 export function roomMemberSelectorComponents(token) {
@@ -644,10 +600,31 @@ async function cleanupEmptyTemporaryRooms(client) {
   await saveStorage();
 }
 
+async function refreshExistingVoicePanels(client) {
+  for (const guild of client.guilds.cache.values()) {
+    const config = guildConfig(guild.id);
+    if (!config.panelChannelId || !config.panelMessageId) continue;
+    try {
+      const channel = await guild.channels.fetch(config.panelChannelId).catch(() => null);
+      const message = await channel?.messages?.fetch(config.panelMessageId).catch(() => null);
+      if (!message || (client.user?.id && message.author?.id !== client.user.id)) continue;
+      await message.edit({
+        embeds: [publicPanelEmbed(guild, config)],
+        components: publicPanelComponents()
+      });
+    } catch (error) {
+      console.warn("[BIXIE][TEMP-VOICE] No se pudo actualizar el panel existente:", guild.id, error.message);
+    }
+  }
+}
+
 export async function initializeTemporaryVoiceStorage(client = null) {
   await ensureStorage();
   for (const guildId of Object.keys(store.guilds)) guildConfig(guildId);
-  if (client) await cleanupEmptyTemporaryRooms(client);
+  if (client) {
+    await cleanupEmptyTemporaryRooms(client);
+    await refreshExistingVoicePanels(client);
+  }
   return true;
 }
 
@@ -663,31 +640,95 @@ export async function handleTemporaryVoiceSlash(interaction) {
 export async function handleTemporaryVoiceInteraction(interaction) {
   const customId = String(interaction.customId || "");
 
-  const privacyMatch = customId.match(/^bixie_tempvoice:privacy:([0-9]{17,20})$/);
-  if (interaction.isStringSelectMenu?.() && privacyMatch) {
-    const setup = getPendingRoomSetup(interaction, privacyMatch[1]);
-    if (!setup) {
-      await interaction.reply({ content: "Esta configuración ya no está activa. Vuelve al panel y crea tu sala otra vez.", ephemeral: true });
+  if (interaction.isStringSelectMenu?.() &&
+      customId === "molly_dash_server_action" &&
+      interaction.values?.[0] === "temporary_voice") {
+    return showVoiceChannelPicker(interaction);
+  }
+
+  if (interaction.isChannelSelectMenu?.() && customId === "bixie_tempvoice:publish_channel") {
+    if (!interaction.guild || !canManageGuild(interaction)) {
+      await interaction.reply({ content: "Necesitas Gestionar servidor para publicar el panel de salas temporales.", ephemeral: true });
       return true;
     }
-    if (guildConfig(setup.guildId).panelMessageId !== setup.panelMessageId) {
-      clearPendingRoomSetup(setup.token);
-      await interaction.reply({ content: "El panel fue reemplazado. Abre el panel más reciente para crear tu sala.", ephemeral: true });
+    const selectedId = interaction.values?.[0];
+    const channel = selectedId
+      ? await interaction.guild.channels.fetch(selectedId).catch(() => null)
+      : null;
+    if (!isTemporaryVoicePanelChannel(channel)) {
+      await interaction.reply({ content: "Selecciona un canal de voz válido.", ephemeral: true });
       return true;
     }
-    const visibility = interaction.values?.[0];
+    return publishPublicPanel(interaction, channel);
+  }
+
+  if (interaction.isStringSelectMenu?.() && customId === "bixie_tempvoice:create") {
+    if (!interaction.guild || interaction.user?.bot) {
+      await interaction.reply({ content: "Este menú solo está disponible para miembros del servidor.", ephemeral: true });
+      return true;
+    }
+    await ensureStorage();
+    const config = guildConfig(interaction.guild.id);
+    if (String(interaction.message?.id || "") !== config.panelMessageId ||
+        String(interaction.channelId || "") !== config.panelChannelId) {
+      await interaction.reply({ content: "Este panel ya no está activo. Pide a la administración que publique uno nuevo.", ephemeral: true });
+      return true;
+    }
+
+    const visibility = String(interaction.values?.[0] || "");
+    if (!["public", "private"].includes(visibility)) {
+      await interaction.reply({ content: "Elige una modalidad de sala válida.", ephemeral: true });
+      return true;
+    }
+
+    const lockKey = interaction.guild.id + ":" + interaction.user.id;
+    if (pendingRoomCreations.has(lockKey)) {
+      await interaction.reply({ content: "Ya tienes una configuración de sala en curso. Termínala antes de comenzar otra.", ephemeral: true });
+      return true;
+    }
+
+    const memberName = interaction.member?.displayName ||
+      interaction.member?.nick ||
+      interaction.user?.globalName ||
+      interaction.user?.username ||
+      "Mi sala";
+    const name = formatTemporaryVoiceChannelName("Sala de " + memberName) || "Sala temporal";
+    const token = String(interaction.id);
+
     if (visibility === "public") {
-      await completePendingRoomSetup(interaction, setup, "public");
+      pendingRoomCreations.set(lockKey, token);
+      try {
+        await interaction.deferReply({ ephemeral: true });
+        await createMemberRoom(interaction, config, name, 0, { visibility: "public" });
+      } finally {
+        if (pendingRoomCreations.get(lockKey) === token) pendingRoomCreations.delete(lockKey);
+      }
       return true;
     }
-    if (visibility === "private") {
-      await interaction.update({
-        content: "Selecciona los miembros que podrán ver y entrar en tu sala privada. Tú siempre tendrás acceso. Puedes elegir hasta 25 personas.",
-        components: roomMemberSelectorComponents(setup.token)
+
+    const timer = setTimeout(() => clearPendingRoomSetup(token), ROOM_SETUP_TTL_MS);
+    timer.unref?.();
+    pendingRoomSetups.set(token, {
+      token,
+      guildId: interaction.guild.id,
+      userId: interaction.user.id,
+      panelMessageId: config.panelMessageId,
+      lockKey,
+      name,
+      userLimit: 0,
+      timer
+    });
+    pendingRoomCreations.set(lockKey, token);
+    try {
+      await interaction.reply({
+        content: "Selecciona quién podrá ver y entrar en tu sala privada. Tú siempre conservarás el acceso. Puedes elegir hasta 25 personas.",
+        components: roomMemberSelectorComponents(token),
+        ephemeral: true
       });
-      return true;
+    } catch (error) {
+      clearPendingRoomSetup(token);
+      throw error;
     }
-    await interaction.reply({ content: "Selecciona una opción de privacidad válida.", ephemeral: true });
     return true;
   }
 
@@ -721,100 +762,6 @@ export async function handleTemporaryVoiceInteraction(interaction) {
     return true;
   }
 
-  if (interaction.isStringSelectMenu?.() &&
-      customId === "molly_dash_server_action" &&
-      interaction.values?.[0] === "temporary_voice") {
-    return showVoiceChannelPicker(interaction);
-  }
-
-  if (interaction.isChannelSelectMenu?.() && customId === "bixie_tempvoice:publish_channel") {
-    if (!interaction.guild || !canManageGuild(interaction)) {
-      await interaction.reply({ content: "Necesitas Gestionar servidor para publicar el panel de salas temporales.", ephemeral: true });
-      return true;
-    }
-    const selectedId = interaction.values?.[0];
-    const channel = selectedId
-      ? await interaction.guild.channels.fetch(selectedId).catch(() => null)
-      : null;
-    if (!isTemporaryVoicePanelChannel(channel)) {
-      await interaction.reply({ content: "Selecciona un canal de voz válido.", ephemeral: true });
-      return true;
-    }
-    return publishPublicPanel(interaction, channel);
-  }
-
-  if (interaction.isButton?.() && customId === "bixie_tempvoice:create") {
-    if (!interaction.guild || interaction.user?.bot) {
-      await interaction.reply({ content: "Este botón solo está disponible para miembros del servidor.", ephemeral: true });
-      return true;
-    }
-    await ensureStorage();
-    const config = guildConfig(interaction.guild.id);
-    if (String(interaction.message?.id || "") !== config.panelMessageId ||
-        String(interaction.channelId || "") !== config.panelChannelId) {
-      await interaction.reply({ content: "Este panel ya no está activo. Pide a la administración que publique uno nuevo.", ephemeral: true });
-      return true;
-    }
-    await interaction.showModal(createRoomModal(config.panelMessageId));
-    return true;
-  }
-
-  const modalMatch = customId.match(/^bixie_tempvoice:create_modal:([0-9]{17,20})$/);
-  if (!interaction.isModalSubmit?.() || !modalMatch) return false;
-  if (!interaction.guild || interaction.user?.bot) {
-    await interaction.reply({ content: "Solo los miembros del servidor pueden crear salas temporales.", ephemeral: true });
-    return true;
-  }
-
-  await ensureStorage();
-  const config = guildConfig(interaction.guild.id);
-  if (modalMatch[1] !== config.panelMessageId) {
-    await interaction.reply({ content: "El panel desde el que empezaste ya no está activo. Abre el panel actual y vuelve a intentarlo.", ephemeral: true });
-    return true;
-  }
-
-  const name = interaction.fields.getTextInputValue("room_name");
-  const rawLimit = interaction.fields.getTextInputValue("user_limit");
-  const sanitizedName = formatTemporaryVoiceChannelName(name);
-  const userLimit = normalizeTemporaryRoomLimit(rawLimit);
-  if (!sanitizedName) {
-    await interaction.reply({ content: "Escribe un nombre válido para tu sala.", ephemeral: true });
-    return true;
-  }
-  if (userLimit === null) {
-    await interaction.reply({ content: "El límite debe ser un número entero entre 0 y 99. Usa 0 para no limitar la sala.", ephemeral: true });
-    return true;
-  }
-
-  const lockKey = interaction.guild.id + ":" + interaction.user.id;
-  if (pendingRoomCreations.has(lockKey)) {
-    await interaction.reply({ content: "Ya tienes una configuración de sala en curso. Termínala antes de comenzar otra.", ephemeral: true });
-    return true;
-  }
-
-  const token = String(interaction.id);
-  const timer = setTimeout(() => clearPendingRoomSetup(token), ROOM_SETUP_TTL_MS);
-  timer.unref?.();
-  pendingRoomSetups.set(token, {
-    token,
-    guildId: interaction.guild.id,
-    userId: interaction.user.id,
-    panelMessageId: modalMatch[1],
-    lockKey,
-    name: sanitizedName,
-    userLimit,
-    timer
-  });
-  pendingRoomCreations.set(lockKey, token);
-  try {
-    await interaction.reply({
-      content: "Tu nombre y límite están listos. Ahora elige si la sala será pública o privada. Esta selección caduca en 10 minutos.",
-      components: roomPrivacyComponents(token),
-      ephemeral: true
-    });
-  } catch (error) {
-    clearPendingRoomSetup(token);
-    throw error;
-  }
-  return true;
+  return false;
 }
+

@@ -11,6 +11,7 @@ import { socialSlashCommands } from "./socialFeatures.js";
 import { avatarSlashCommands } from "./avatarFeatures.js";
 import path from "node:path";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
+import { recordPageBuilderInvite } from "./pageBuilderFeatures.js";
 import { randomBytes, randomInt } from "node:crypto";
 import { createButtonWordChallenge, applyButtonWordChallengeStep } from "./verificationCaptcha.js";
 import { setGuildLevel, setCommunityXpConfig } from "./logic.js";
@@ -4654,6 +4655,7 @@ function makeInviteSnapshotRecord(invite) {
     uses: Math.max(0, Number(invite?.uses) || 0),
     maxUses: Math.max(0, Number(invite?.maxUses) || 0),
     inviterId: String(inviter?.id || invite?.inviterId || ""),
+    inviterBot: inviter ? Boolean(inviter.bot) : null,
     inviterName: String(inviter?.globalName || inviter?.username || ""),
     inviterUsername: String(inviter?.username || ""),
     inviterTag: String(inviter?.tag || ""),
@@ -4719,6 +4721,7 @@ async function syncGuildInviteSnapshot(guild, { forJoin = false } = {}) {
       attribution = {
         code: selected.code,
         inviterId: selected.inviterId,
+        inviterBot: typeof selected.inviterBot === "boolean" ? selected.inviterBot : null,
         inviterName: selected.inviterName,
         inviterUsername: selected.inviterUsername,
         inviterTag: selected.inviterTag,
@@ -4874,7 +4877,16 @@ export async function handleGuildMemberAdd(member) {
   }
   try {
     const inviteAttribution = await resolveMemberInvite(member);
-    if (inviteAttribution) await sendInviteJoinNotice(member, inviteAttribution);
+    if (inviteAttribution) {
+      if (inviteAttribution.inviterBot === false) {
+        try {
+          await recordPageBuilderInvite(member, inviteAttribution.inviterId, inviteAttribution.inviterBot);
+        } catch (error) {
+          console.warn("[BIXIE][PAGE-BUILDER] No se pudo registrar una invitación válida:", error.message);
+        }
+      }
+      await sendInviteJoinNotice(member, inviteAttribution);
+    }
   } catch (error) {
     console.warn("[BIXIE][INVITES] No se pudo procesar la invitación de entrada de " + member.id + ":", error.message);
   }

@@ -20,6 +20,7 @@ import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettin
 import { getModerationDashboardSettings, updateModerationLogChannel, executeModerationDashboardAction } from "../moderationFeatures.js";
 import { getWebApplicationForm, getWebApplicationSettings, listWebApplicationForms, createWebApplicationForm, updateWebApplicationForm, publishWebApplicationPanel, flushEngagementStorage, submitWebApplication, notifyApplicationResponse, deleteApplicationForm, canManageApplications, canManageApplicationForm } from "../engagementFeatures.js";
 import { getBabelTowerStatus, getBabelTowerCooldownForUser, addBabelTowerBlock, subscribeBabelTowerUpdates } from "../babelTowerFeatures.js";
+import { getPageBuilderAccess, getPageBuilderProjects, savePageBuilderProject, deletePageBuilderProject, setPageBuilderProjectPublished, getPublishedPage, sanitizePageBuilderProject, buildPageDocument, renderPublishedPageWrapper, getPageBuilderPublicUrl } from "../pageBuilderFeatures.js";
 
 // ─────────────────────────────────────────────────────────────
 // WEB FILES · El portal sirve desde web/public, sin depender del cwd.
@@ -461,6 +462,111 @@ function webApiRateLimit(req, res, next) {
 export function mountWebPortal(app, client) {
   portalClient = client;
   app.use("/api", webApiRateLimit);
+
+  app.get("/api/page-builder/access", requireSession, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+    try {
+      const access = await getPageBuilderAccess(req.mollySession.user.id);
+      return res.json({ access, csrfToken: req.mollySession.csrfToken });
+    } catch (error) {
+      console.error("[BIXIE][PAGE-BUILDER][ACCESS]", error.message);
+      return res.status(503).json({ error: "No se pudo consultar tu progreso de invitaciones." });
+    }
+  });
+
+  app.get("/api/page-builder/projects", requireSession, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+    try {
+      const access = await getPageBuilderAccess(req.mollySession.user.id);
+      if (!access.unlocked) return res.status(403).json({
+        error: "El creador web se desbloquea al invitar a 10 personas distintas al servidor oficial de Bixie.",
+        access
+      });
+      return res.json({ projects: await getPageBuilderProjects(req.mollySession.user.id), access });
+    } catch (error) {
+      console.error("[BIXIE][PAGE-BUILDER][PROJECTS]", error.message);
+      return res.status(503).json({ error: "No se pudieron cargar tus proyectos." });
+    }
+  });
+
+  app.post("/api/page-builder/preview", requireSession, async (req, res) => {
+    if (!requireCsrf(req, res, req.mollySession)) return;
+    try {
+      const access = await getPageBuilderAccess(req.mollySession.user.id);
+      if (!access.unlocked) return res.status(403).json({ error: "Invita a 10 personas al servidor oficial de Bixie para desbloquear el creador.", access });
+      const project = sanitizePageBuilderProject(req.body?.project || {});
+      const document = buildPageDocument(project);
+      return res.json({ document });
+    } catch (error) {
+      return res.status(400).json({ error: error.message || "No se pudo preparar la vista previa." });
+    }
+  });
+
+  app.post("/api/page-builder/projects", requireSession, async (req, res) => {
+    if (!requireCsrf(req, res, req.mollySession)) return;
+    try {
+      const project = await savePageBuilderProject(req.mollySession.user.id, req.body?.project || req.body || {});
+      return res.status(201).json({ ok: true, project, url: project.published ? getPageBuilderPublicUrl(req.mollySession.user.id, project.slug) : null });
+    } catch (error) {
+      return res.status(error.access ? 403 : 400).json({ error: error.message || "No se pudo guardar el proyecto.", ...(error.access ? { access: error.access } : {}) });
+    }
+  });
+
+  app.put("/api/page-builder/projects/:projectId", requireSession, async (req, res) => {
+    if (!requireCsrf(req, res, req.mollySession)) return;
+    try {
+      const project = await savePageBuilderProject(req.mollySession.user.id, req.body?.project || req.body || {}, req.params.projectId);
+      return res.json({ ok: true, project, url: project.published ? getPageBuilderPublicUrl(req.mollySession.user.id, project.slug) : null });
+    } catch (error) {
+      return res.status(error.access ? 403 : 400).json({ error: error.message || "No se pudo actualizar el proyecto.", ...(error.access ? { access: error.access } : {}) });
+    }
+  });
+
+  app.delete("/api/page-builder/projects/:projectId", requireSession, async (req, res) => {
+    if (!requireCsrf(req, res, req.mollySession)) return;
+    try {
+      await deletePageBuilderProject(req.mollySession.user.id, req.params.projectId);
+      return res.json({ ok: true });
+    } catch (error) {
+      return res.status(error.access ? 403 : 400).json({ error: error.message || "No se pudo eliminar el proyecto.", ...(error.access ? { access: error.access } : {}) });
+    }
+  });
+
+  app.post("/api/page-builder/projects/:projectId/publish", requireSession, async (req, res) => {
+    if (!requireCsrf(req, res, req.mollySession)) return;
+    try {
+      const project = await setPageBuilderProjectPublished(req.mollySession.user.id, req.params.projectId, true);
+      return res.json({ ok: true, project, url: getPageBuilderPublicUrl(req.mollySession.user.id, project.slug) });
+    } catch (error) {
+      return res.status(error.access ? 403 : 400).json({ error: error.message || "No se pudo publicar la página.", ...(error.access ? { access: error.access } : {}) });
+    }
+  });
+
+  app.post("/api/page-builder/projects/:projectId/unpublish", requireSession, async (req, res) => {
+    if (!requireCsrf(req, res, req.mollySession)) return;
+    try {
+      const project = await setPageBuilderProjectPublished(req.mollySession.user.id, req.params.projectId, false);
+      return res.json({ ok: true, project, url: null });
+    } catch (error) {
+      return res.status(error.access ? 403 : 400).json({ error: error.message || "No se pudo retirar la página.", ...(error.access ? { access: error.access } : {}) });
+    }
+  });
+
+  app.get("/p/:userId/:slug", async (req, res) => {
+    try {
+      const project = await getPublishedPage(req.params.userId, req.params.slug);
+      if (!project) return res.status(404).send("Esta página no existe o no está publicada.");
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Referrer-Policy", "no-referrer");
+      return res.send(renderPublishedPageWrapper(project));
+    } catch (error) {
+      console.error("[BIXIE][PAGE-BUILDER][PUBLISH]", error.message);
+      return res.status(503).send("No se pudo cargar esta página.");
+    }
+  });
+
 
   app.get("/babel", (_req, res) => {
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
@@ -956,6 +1062,11 @@ export function mountWebPortal(app, client) {
   // ─────────────────────────────────────────────────────────
   // PUBLIC PAGES · Páginas HTML, documentación y dashboard.
   // ─────────────────────────────────────────────────────────
+  app.get("/builder", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+    res.setHeader("Pragma", "no-cache");
+    res.sendFile("builder.html", { root: WEB_PUBLIC_DIR });
+  });
   app.get("/dashboard", (_req, res) => {
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
     res.setHeader("Pragma", "no-cache");
@@ -1008,7 +1119,7 @@ export function mountWebPortal(app, client) {
     const requestedNext = String(req.query.next || "");
     const requestedVerifier=String(req.query.verifier||"");
     const verifierQuery=/^[a-f0-9]{16}$/.test(requestedVerifier)?"&verifier="+requestedVerifier:"";
-    const next=requestedNext==="babel"?"/babel":requestedNext==="verify"&&snowflake(requestedServer)?"/verify?guild="+requestedServer+verifierQuery:["servers","bots","dashboard"].includes(requestedNext)?"/"+requestedNext:snowflake(requestedServer)?"/dashboard?server="+requestedServer:"/dashboard";
+    const next=requestedNext==="babel"?"/babel":requestedNext==="verify"&&snowflake(requestedServer)?"/verify?guild="+requestedServer+verifierQuery:["servers","bots","dashboard","builder"].includes(requestedNext)?"/"+requestedNext:snowflake(requestedServer)?"/dashboard?server="+requestedServer:"/dashboard";
     res.setHeader("Set-Cookie", [
       "bixie_oauth_state=" + encodeURIComponent(state) + "; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=600" + (secureRequest(req) ? "; Secure" : ""),
       "bixie_oauth_next=" + encodeURIComponent(next) + "; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=600" + (secureRequest(req) ? "; Secure" : "")
@@ -1022,7 +1133,7 @@ export function mountWebPortal(app, client) {
     const { code, state, error } = req.query;
     const expectedState = cookieValue(req, "bixie_oauth_state");
     const savedNext = cookieValue(req, "bixie_oauth_next");
-    const oauthNext=["/servers","/bots","/dashboard","/babel"].includes(savedNext)?savedNext:/^\/dashboard\?server=\d{17,20}$/.test(savedNext)||/^\/verify\?guild=\d{17,20}(?:&verifier=[a-f0-9]{16})?$/.test(savedNext)?savedNext:"/dashboard";
+    const oauthNext=["/servers","/bots","/dashboard","/babel","/builder"].includes(savedNext)?savedNext:/^\/dashboard\?server=\d{17,20}$/.test(savedNext)||/^\/verify\?guild=\d{17,20}(?:&verifier=[a-f0-9]{16})?$/.test(savedNext)?savedNext:"/dashboard";
     res.append("Set-Cookie", "bixie_oauth_state=; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=0" + (secureRequest(req) ? "; Secure" : ""));
     res.append("Set-Cookie", "bixie_oauth_next=; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=0" + (secureRequest(req) ? "; Secure" : ""));
     if (error || !code || !state || !expectedState || String(state) !== expectedState) {

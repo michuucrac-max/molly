@@ -35,7 +35,7 @@ footer{border-top-color:#ffffff12}
 
 @media(max-width:680px){.honeypot-hero{grid-template-columns:1fr}.honeypot-hero img{height:175px}}</style>
 
-<link rel="stylesheet" href="/seasonal.css?v=0.47.0">
+<link rel="stylesheet" href="/seasonal.css?v=0.48.0">
 <style id="molly-server-picker-refresh">
 #server-picker{
   width:min(100%,900px);max-width:900px;
@@ -167,7 +167,7 @@ footer{border-top-color:#ffffff12}
   <input id="dashboard-tool-search" type="search" placeholder="¿Qué quieres configurar?" autocomplete="off" aria-label="Buscar herramienta del dashboard">
   <div id="dashboard-tool-results" hidden aria-live="polite"></div>
   <div id="recent-dashboard-tools"><h4>Usaste recientemente</h4><div id="recent-dashboard-tool-list"></div></div>
-</section><div class="notice">También podés <a href="/servers">explorar Bixie Servers</a>, descubrir bots en <a href="/bots">Bixie Bots</a> o visitar el <a href="/fanarts">muro de fanarts</a>.</div><div class="chart-wrap"><div class="page-head"><div><h3>📊 Estadísticas del servidor</h3><p class="muted" id="stats-notice">Las estadísticas comienzan a registrarse cuando activás cada sistema.</p></div></div><div class="form-grid"><div class="field"><label for="chart-metric">Dato</label><select id="chart-metric"><option value="messages">Mensajes</option><option value="joins">Nuevos miembros</option><option value="leaves">Miembros que salieron</option><option value="bumps">Bumps</option></select></div><div class="field"><label for="chart-type">Tipo de gráfica</label><select id="chart-type"><option value="bar">Barras</option><option value="line">Líneas</option><option value="doughnut">Dona · resumen</option></select></div></div><canvas id="server-chart" width="900" height="280" aria-label="Gráfica de actividad del servidor"></canvas></div>
+</section><div class="notice">También podés <a href="/builder">crear tu propia página web con Bixie Studio</a>, explorar <a href="/servers">Bixie Servers</a>, descubrir bots en <a href="/bots">Bixie Bots</a> o visitar el <a href="/fanarts">muro de fanarts</a>.</div><div class="chart-wrap"><div class="page-head"><div><h3>📊 Estadísticas del servidor</h3><p class="muted" id="stats-notice">Las estadísticas comienzan a registrarse cuando activás cada sistema.</p></div></div><div class="form-grid"><div class="field"><label for="chart-metric">Dato</label><select id="chart-metric"><option value="messages">Mensajes</option><option value="joins">Nuevos miembros</option><option value="leaves">Miembros que salieron</option><option value="bumps">Bumps</option></select></div><div class="field"><label for="chart-type">Tipo de gráfica</label><select id="chart-type"><option value="bar">Barras</option><option value="line">Líneas</option><option value="doughnut">Dona · resumen</option></select></div></div><canvas id="server-chart" width="900" height="280" aria-label="Gráfica de actividad del servidor"></canvas></div>
 
 </section>
 <section id="home" class="panel empty"><div class="eyebrow">BIENVENIDO/A</div><h2 id="home-title">Elegí un servidor</h2><p class="muted" id="home-description">Desde acá podés recorrer las herramientas sin mezclar sus controles.</p></section>
@@ -1359,8 +1359,8 @@ $("autoreact-add")?.addEventListener("click",()=>{const channelIds=[...$("autore
 $("autoreact-save")?.addEventListener("click",saveAutoReactions);
 $("alliance-save")?.addEventListener("click",saveAlliances);
 boot();setInterval(()=>{if(document.visibilityState!=="visible"||$("app").classList.contains("hidden"))return;if(!$("server-picker").classList.contains("hidden"))loadGuilds({silent:true});else if(selected&&!$("server-overview").classList.contains("hidden"))loadOverview();},60000);
-</script><script defer src="/site-effects.js?v=0.47.0"></script>
-  <script src="/seasonal.js?v=0.47.0" defer></script>
-<script defer src="/global-nav.js?v=0.44.92"></script>
+</script><script defer src="/site-effects.js?v=0.48.0"></script>
+  <script src="/seasonal.js?v=0.48.0" defer></script>
+<script defer src="/global-nav.js?v=0.48.0"></script>
 
 </body></html>
