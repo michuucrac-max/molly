@@ -185,8 +185,8 @@ b;work apply baker</pre><p>Los accesos de administración usan nombres de catego
 <h3>Entregas programadas por fecha</h3>
 <p>Usa <code>/role-schedule add</code> para entregar un rol en una fecha del calendario. Selecciona el rol y la fecha; deja el campo <strong>Miembro</strong> vacío para entregarlo a todos los miembros del servidor o selecciona una persona concreta.</p>
 <ul>
-<li><code>12-12</code> significa el 12 de diciembre de cada año.</li>
-<li><code>2027-12-12</code> significa el 12 de diciembre de 2027, una sola vez.</li>
+<li>Formato <code>DD-MM</code>: por ejemplo, <code>12-12</code> significa el 12 de diciembre de cada año.</li>
+<li>Formato <code>YYYY-MM-DD</code>: por ejemplo, <code>2027-12-12</code> significa el 12 de diciembre de 2027, una sola vez.</li>
 <li><code>/role-schedule list</code> muestra las programaciones y sus IDs; <code>/role-schedule remove</code> elimina la programación indicada.</li>
 </ul>
 <p>Bixie revisa las fechas automáticamente cada minuto según la hora de Colombia. Si estuvo desconectada cuando llegó la fecha, recupera la entrega pendiente al volver a iniciar. Necesita <strong>Gestionar roles</strong> y su rol más alto debe estar por encima del rol que se entregará. Los miembros que Bixie no pueda administrar por jerarquía se omiten.</p>
