@@ -1367,5 +1367,9 @@
   "0.45.2": {
     "title": "Cartas interactivas en la Torre de Babel",
     "description": "Al seleccionar cualquier bloque de la Torre de Babel, se despliega una carta animada con el mensaje completo, el nombre de quien lo publicó, el número de bloque y la fecha. Las cartas se pueden cerrar con el botón, tocando fuera o pulsando Escape; los bloques también admiten navegación por teclado."
+  },
+  "0.46.0": {
+    "title": "Mampostería alternada y animaciones renovadas",
+    "description": "• La Torre de Babel ahora se levanta por hiladas de aparejo a soga: cinco piezas en una hilada y cuatro piezas principales más dos cierres pequeños en la siguiente. Las juntas verticales quedan desplazadas y cada fila completa el ancho modular de la pared.\\n• En escritorio se utilizan doce módulos de ancho; en pantallas estrechas la pared se adapta a diez módulos para evitar desbordamientos.\\n• La carga inicial construye la pared desde la base hacia arriba y las nuevas aportaciones aterrizan mientras las piezas existentes se acomodan. Los bloques conservan su número y solo muestran el mensaje al abrirlos.\\n• Se renueva el sistema de movimiento de las páginas: entradas con profundidad, desplazamiento escalonado, transiciones de controles, enfoque, tarjetas y diálogos, además de soporte para contenido insertado dinámicamente. Se respeta la preferencia de movimiento reducido."
   }
 }
