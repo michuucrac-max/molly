@@ -11,6 +11,7 @@ import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, ChannelType, Ac
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { collectDashboardFields } from "./dashboardInput.js";
 import { toDiscordEmojiImageData } from "./emojiImageData.js";
+import { getBixieSystemEmoji } from "./emojiLibrary.js";
 const FILE=path.resolve("./server-tools-config.json");
 function loadLocal(){try{return JSON.parse(fs.readFileSync(FILE,"utf8"));}catch{return {guilds:{}};}}
 let data = isDatabaseReady() ? (await getStoredJson("server-tools-config.json", null) ?? loadLocal()) : loadLocal();
@@ -283,7 +284,7 @@ async function publishEmojiTemplate(guild,channel,user){
  const existingNames=new Set([...inventory.values()].map(item=>String(item.name||"").toLowerCase()));
  let sampleName="emoji_ejemplo",suffix=2;
  while(existingNames.has(sampleName.toLowerCase()))sampleName="emoji_ejemplo_"+suffix++;
- const sampleVisual=sample?sample.toString()+" · "+sample.name:"✨ · "+sampleName;
+ const sampleVisual=sample?sample.toString()+" · "+sample.name:getBixieSystemEmoji("tools", "✨")+" · "+sampleName;
  const body=["# Ejemplo visual: "+sampleVisual,"# URL: EMOJI|URL_CDN_DE_DISCORD|nombre","# Archivo adjunto: EMOJI|nombre (adjunta los archivos en el mismo orden)","EMOJI|"+sampleUrl+"|"+sampleName].join("\n");
  const key=emojiTemplateKey(guild.id,channel.id,user.id);
  const previous=pendingEmojiTemplates.get(key);
@@ -1109,7 +1110,7 @@ export async function handleServerToolsPrefix(message, commandName, args = []) {
  await guild.members.fetch().catch(()=>{});
  const humans=guild.members.cache.filter(member=>!member.user.bot).size;
  const bots=Math.max(0,guild.memberCount-humans);
- const embed=em("📊 Server information · "+guild.name,
+ const embed=em("Información del servidor · "+guild.name,
   "Members: "+guild.memberCount+
   "\nPeople: "+humans+" · Bots: "+bots+
   "\nChannels: "+guild.channels.cache.size+
@@ -1329,10 +1330,10 @@ async function handleEmojiEditTemplateReply(message,key,session,content){
  const afterInventory=await message.guild.emojis.fetch().catch(()=>message.guild.emojis.cache);
  const after=getEmojiSlotAvailability(message.guild,afterInventory);
  const details="**Edición de emojis finalizada.**\nCorrectos: **"+success+"** · Con errores: **"+failed+"**\n"+
-  results.map(item=>(item.ok?"✅ ":"⚠️ ")+item.detail).join("\n")+
+  results.map(item=>(item.ok?getBixieSystemEmoji("success", "✅")+" ":getBixieSystemEmoji("warning", "⚠️")+" ")+item.detail).join("\n")+
   "\n\nInventario final: "+formatEmojiSlotAvailability(after)+".";
  const cleanup=await clearEmojiTemplateSession(key,session,true,[message]);
- await sendTextInChunks(message.channel,details+(cleanup.failed.length?"\n\n⚠️ No pude borrar todos los mensajes de esta sesión. Comprueba que Bixie conserve Gestionar mensajes en el canal.":""));
+ await sendTextInChunks(message.channel,details+(cleanup.failed.length?"\n\n"+getBixieSystemEmoji("warning", "⚠️")+" No pude borrar todos los mensajes de esta sesión. Comprueba que Bixie conserve Gestionar mensajes en el canal.":""));
  const visuals=results.map(item=>item.visual).filter(Boolean);
  let visualChunk="";
  for(const visual of visuals){
@@ -1500,7 +1501,7 @@ async function handleEmojiTemplateReply(message,key,session,content){
  const after=getEmojiSlotAvailability(message.guild,existing);
  const visuals=created.map(emoji=>emoji.toString());
  const cleanup=await clearEmojiTemplateSession(key,session,true,[message]);
- await message.channel.send("**Lote aplicado.** Emojis creados: **"+created.length+"**.\nCupos restantes: **"+after.remaining.static+"** estáticos y **"+after.remaining.animated+"** animados."+(cleanup.failed.length?"\n⚠️ No pude borrar todos los mensajes de la sesión. Comprueba que Bixie conserve Gestionar mensajes en este canal.":"")).catch(()=>{});
+ await message.channel.send("**Lote aplicado.** Emojis creados: **"+created.length+"**.\nCupos restantes: **"+after.remaining.static+"** estáticos y **"+after.remaining.animated+"** animados."+(cleanup.failed.length?"\n"+getBixieSystemEmoji("warning", "⚠️")+" No pude borrar todos los mensajes de la sesión. Comprueba que Bixie conserve Gestionar mensajes en este canal.":"")).catch(()=>{});
  let visualChunk="";
  for(const visual of visuals){
   const next=(visualChunk?" ":"")+visual;
@@ -1646,7 +1647,7 @@ export async function handleServerToolsMessage(message, skipTemplateCapture=fals
      session.inputChunks||=[];
      session.inputMessages.push(message);
      if(String(message.content||"").trim())session.inputChunks.push(String(message.content));
-     await message.react("📥").catch(()=>{});
+     await message.react(getBixieSystemEmoji("media", "📥")).catch(()=>{});
      return true;
    }
   }
@@ -1800,10 +1801,10 @@ export async function handleServerToolsMessage(message, skipTemplateCapture=fals
   if (value !== null && Math.abs(value - expected) < 1e-9 && settings.counting.lastUserId !== message.author.id) {
     settings.counting.next++;
     settings.counting.lastUserId = message.author.id;
-    await message.react("✅").catch(() => {});
+    await message.react(getBixieSystemEmoji("success", "✅")).catch(() => {});
     await save();
   } else {
-    await message.react("❌").catch(() => {});
+    await message.react(getBixieSystemEmoji("not_verified", "❌")).catch(() => {});
     await message.reply("Ese no era el número correcto. Sigue siendo " + expected + ".").catch(() => {});
   }
   return false;
