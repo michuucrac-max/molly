@@ -24,7 +24,8 @@ test("system emoji resolver prefers uploaded Bixie emojis by name and semantic t
  const items={
   verified_flower:{name:"verified_flower",category:"security",emojiTag:"<:verified_flower:1590000000000000001>",sourceTitle:"Verified Flower"},
   unverified_cross:{name:"unverified_cross",category:"security",emojiTag:"<:unverified_cross:1590000000000000002>",sourceTitle:"Unverified Cross"},
-  coin_pouch:{name:"coin_pouch",category:"jobs",emojiTag:"<:coin_pouch:1590000000000000003>"}
+  coin_pouch:{name:"coin_pouch",category:"jobs",emojiTag:"<:coin_pouch:1590000000000000003>"},
+  memes:{name:"memes",category:"memes",emojiTag:"<:memes:1590000000000000004>"}
  };
  assert.equal(getBixieSystemEmojiItem("verification",items),items.verified_flower);
  assert.equal(getBixieSystemEmojiItem("success",items),items.verified_flower);
