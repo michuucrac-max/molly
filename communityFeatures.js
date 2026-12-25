@@ -16,7 +16,8 @@ import { createButtonWordChallenge, applyButtonWordChallengeStep } from "./verif
 import { setGuildLevel, setCommunityXpConfig } from "./logic.js";
 import { getSavedEmbeds, getSavedEmbed, saveEmbedTemplate, getDiscordEmbedTextLength } from "./embedStorage.js";
 import { serverToolSlashCommands } from "./serverToolsFeatures.js";
-import { resolveBixieEmojiText } from "./emojiLibrary.js";
+import { resolveBixieEmojiText, getBixieSystemEmoji } from "./emojiLibrary.js";
+import { buildBixieEmbed, buildBixieProgressEmbed, BIXIE_COLORS } from "./bixiePresentation.js";
 import { BIXIE_IMAGE_ASSETS, resolveBixieImageAsset } from "./discordImageAssets.js";
 import { inspectRoleNicknameTemplate, roleNicknameTemplateError, resolveRoleNicknameBaseName } from "./roleNicknameTemplate.js";
 import { moderationSlashCommands, purgeSlashCommands } from "./moderationFeatures.js";
@@ -322,28 +323,28 @@ const DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS = Object.freeze({
   web_turnstile: "Inicia sesión con Discord y completa la comprobación externa de seguridad para continuar."
 });
 const DEFAULT_VERIFICATION_MESSAGES = Object.freeze({
-  verificationWrongMessage: "❌ Código incorrecto. A {mention} le quedan {attempts} intentos.",
-  verificationAttemptsExhaustedMessage: "❌ {mention}, agotaste los intentos. Pulsa **Verificarme** para comenzar de nuevo.",
-  verificationExpiredMessage: "⌛ {mention}, tu desafío de verificación caducó. Pulsa **Verificarme** para generar otro.",
-  verificationSuccessMessage: "✅ {mention}, ¡verificación completada! Ya tienes acceso al servidor.",
-  verificationSystemErrorMessage: "⚠️ {mention}, la respuesta era correcta, pero no pude completar la verificación. Avísale a un moderador."
+  verificationWrongMessage: "{emoji:error} Ese código no coincide, {mention}. Te quedan {attempts} intentos.",
+  verificationAttemptsExhaustedMessage: "{emoji:warning} Se agotaron los intentos, {mention}. Puedes tocar **Verificarme** para empezar otra vez.",
+  verificationExpiredMessage: "{emoji:info} El desafío caducó, {mention}. Pulsa **Verificarme** para intentarlo de nuevo.",
+  verificationSuccessMessage: "{emoji:success} ¡Listo, {mention}! Ya puedes entrar y disfrutar del servidor.",
+  verificationSystemErrorMessage: "{emoji:warning} Tu respuesta fue correcta, {mention}, pero Bixie no pudo asignar el rol. Avísale a un moderador."
 });
 
 function defaultVerificationMessage(settings = {}, key) {
   const style = String(settings.challengeStyle || "code");
   const discordButtonDefaults = {
-    verificationWrongMessage: "Esa no era la opción correcta. Te quedan {attempts} intentos.",
-    verificationAttemptsExhaustedMessage: "Se agotaron los intentos. Pulsa Verificarme para generar un nuevo desafío.",
-    verificationExpiredMessage: "El desafío caducó. Pulsa Verificarme para comenzar de nuevo.",
-    verificationSuccessMessage: "Verificación completada. Ya tienes acceso al servidor.",
-    verificationSystemErrorMessage: "La respuesta era correcta, pero Bixie no pudo asignar el rol. Avísale a un moderador."
+    verificationWrongMessage: "{emoji:error} Esa no era la opción correcta. Te quedan {attempts} intentos.",
+    verificationAttemptsExhaustedMessage: "{emoji:warning} Se agotaron los intentos. Toca **Verificarme** para generar otro desafío.",
+    verificationExpiredMessage: "{emoji:info} El desafío caducó. Toca **Verificarme** para empezar de nuevo.",
+    verificationSuccessMessage: "{emoji:success} ¡Todo listo! Ya tienes acceso al servidor.",
+    verificationSystemErrorMessage: "{emoji:warning} La respuesta era correcta, pero Bixie no pudo asignar el rol. Avísale a un moderador."
   };
   const webDefaults = {
-    verificationWrongMessage: "La palabra no coincide. Intentos restantes: {attempts}.",
-    verificationAttemptsExhaustedMessage: "Se agotaron los intentos. Podés iniciar un nuevo desafío.",
-    verificationExpiredMessage: "El desafío venció. Iniciá uno nuevo.",
-    verificationSuccessMessage: "¡Verificación completada! Ya tienes acceso al servidor. Podés volver a Discord.",
-    verificationSystemErrorMessage: "No se pudo completar la verificación. Avísale a un moderador."
+    verificationWrongMessage: "{emoji:error} La palabra no coincide. Te quedan {attempts} intentos.",
+    verificationAttemptsExhaustedMessage: "{emoji:warning} Se agotaron los intentos. Puedes iniciar otro desafío cuando quieras.",
+    verificationExpiredMessage: "{emoji:info} El desafío terminó. Inicia uno nuevo para continuar.",
+    verificationSuccessMessage: "{emoji:success} ¡Verificación completada! Ya puedes volver a Discord.",
+    verificationSystemErrorMessage: "{emoji:warning} No se pudo completar la verificación. Avísale a un moderador."
   };
   if (style === "buttons" && Object.hasOwn(discordButtonDefaults, key)) return discordButtonDefaults[key];
   if (["web_wait","web_sequence","web_turnstile"].includes(style) && Object.hasOwn(webDefaults, key)) return webDefaults[key];
@@ -366,13 +367,22 @@ function buildVerificationPanelEmbed(settings = {}, panel = null) {
   const style = ["code","math","buttons","web_wait","web_sequence","web_turnstile"].includes(settings.challengeStyle)
     ? settings.challengeStyle
     : "code";
-  const title = resolveBixieEmojiText(String(panel?.title ?? settings.verificationPanelTitle ?? "🔐 Verificación de Bixie")).slice(0, 256);
-  const description = resolveBixieEmojiText(String(panel?.description ?? settings.verificationPanelDescription ?? DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS[style])).slice(0, 4096);
-  const color = String(panel?.color ?? settings.verificationPanelColor ?? "E8A8D8").replace(/^#/, "");
-  const numericColor = /^[0-9a-f]{6}$/i.test(color) ? Number.parseInt(color, 16) : 0xE8A8D8;
-  const embed = new EmbedBuilder().setColor(numericColor).setTitle(title).setDescription(description || DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS[style]);
-  if (panel?.name && panel.id !== "main") embed.setFooter({ text: "Bixie · " + String(panel.name).slice(0, 200) });
-  return embed;
+  const configuredTitle = panel?.title ?? settings.verificationPanelTitle;
+  const title = resolveBixieEmojiText(String(configuredTitle || (getBixieSystemEmoji("verification", "✅") + " Verificación de Bixie"))).slice(0, 256);
+  const configuredDescription = panel?.description ?? settings.verificationPanelDescription;
+  const defaultDescription = getBixieSystemEmoji("general", "✨") + " " + DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS[style];
+  const description = resolveBixieEmojiText(String(configuredDescription || defaultDescription)).slice(0, 4096);
+  const color = String(panel?.color ?? settings.verificationPanelColor ?? "").replace(/^#/, "");
+  const numericColor = /^[0-9a-f]{6}$/i.test(color) ? Number.parseInt(color, 16) : BIXIE_COLORS.brand;
+  return buildBixieEmbed({
+    title,
+    description: description || defaultDescription,
+    color: numericColor,
+    category: "verification",
+    footer: panel?.name && panel.id !== "main"
+      ? "Bixie · " + String(panel.name).slice(0, 200)
+      : "Bixie · Un pasito y ya casi estás dentro"
+  });
 }
 
 export function getWebVerificationSettings(guildId, verifierId = "default") {
@@ -5874,12 +5884,24 @@ export async function handleVerificationInteraction(interaction) {
         return true;
       }
 
+      await interaction.deferReply({ ephemeral: true });
+      const updateSetupProgress = currentStep => interaction.editReply({
+        embeds: [buildBixieProgressEmbed({
+          title: "Preparando la verificación",
+          description: "Estoy dejando listo el acceso al servidor. Voy revisando cada parte contigo.",
+          steps: ["Revisar roles y permisos", "Guardar los ajustes", "Publicar el panel", "Confirmar la publicación"],
+          currentStep
+        })],
+        allowedMentions: { parse: [] }
+      });
+      await updateSetupProgress(0);
+
       const botMember = guild.members.me || await guild.members.fetchMe().catch(() => null);
       const actorMember = await guild.members.fetch(interaction.user.id).catch(() => null);
       const isOwner = guild.ownerId === interaction.user.id;
       const isAdministrator = interaction.memberPermissions?.has(PermissionFlagsBits.Administrator);
       if (!botMember?.permissions.has(PermissionFlagsBits.ManageRoles)) {
-        await interaction.reply({ content: "Bixie necesita el permiso Gestionar roles para asignar los roles de verificación.", ephemeral: true });
+        await interaction.editReply({ content: "Bixie necesita el permiso Gestionar roles para asignar los roles de verificación.", embeds: [] });
         return true;
       }
 
@@ -5901,7 +5923,7 @@ export async function handleVerificationInteraction(interaction) {
         (!isOwner && !isAdministrator && (!actorMember || item.position >= actorMember.roles.highest.position))
       );
       if (invalidRole || optionalRoleIds.some(id => !guild.roles.cache.has(id))) {
-        await interaction.reply({ content: "Uno de los roles no existe o no se puede gestionar por integración o jerarquía. Comprueba los roles de Bixie y los tuyos.", ephemeral: true });
+        await interaction.editReply({ content: "Uno de los roles no existe o no se puede gestionar por integración o jerarquía. Comprueba los roles de Bixie y los tuyos.", embeds: [] });
         return true;
       }
 
@@ -5910,7 +5932,7 @@ export async function handleVerificationInteraction(interaction) {
         PermissionFlagsBits.SendMessages,
         PermissionFlagsBits.EmbedLinks
       ])) {
-        await interaction.reply({ content: "Bixie necesita Ver canal, Enviar mensajes e Insertar enlaces en el canal de verificación.", ephemeral: true });
+        await interaction.editReply({ content: "Bixie necesita Ver canal, Enviar mensajes e Insertar enlaces en el canal de verificación.", embeds: [] });
         return true;
       }
 
@@ -5928,10 +5950,12 @@ export async function handleVerificationInteraction(interaction) {
         temporaryMinutes: interaction.options.getInteger("duration_minutes") || Number(current.temporaryMinutes) || 60,
         challengeStyle: style
       };
+      await updateSetupProgress(1);
       config.verification ||= {};
       config.verification[guild.id] = settings;
       saveConfig();
       await flushCommunityStorage();
+      await updateSetupProgress(2);
 
       const webMode = ["web_wait","web_sequence","web_turnstile"].includes(style);
       const panel = buildVerificationPanelEmbed(settings);
@@ -5947,11 +5971,26 @@ export async function handleVerificationInteraction(interaction) {
         settings.panelChannelId=channel.id;
         config.verification[guild.id]=settings;
         saveConfig();
+        await updateSetupProgress(3);
         await flushCommunityStorage();
-        await interaction.reply({ content: "Verificación activada en " + channel + ". El rol de verificado será " + role + ". El panel quedó registrado para que futuras actualizaciones editen esta misma publicación.", ephemeral: true });
+        const done = buildBixieEmbed({
+          title: getBixieSystemEmoji("success", "✅") + " ¡Verificación lista!",
+          description: "Ya publiqué el panel en " + channel + " y el rol de verificado será " + role + ".\n\nCuando alguien entre, podrá completar el desafío desde ese canal.",
+          color: BIXIE_COLORS.success,
+          category: "verification",
+          footer: "Bixie · Todo preparado"
+        });
+        await interaction.editReply({ content: "", embeds: [done], components: [], allowedMentions: { parse: [] } });
       } catch (error) {
         console.error("[BIXIE][VERIFICATION] No se pudo publicar el panel:", error);
-        await interaction.reply({ content: "La configuración se guardó, pero no pude publicar el panel. Revisa los permisos del canal y vuelve a publicarlo desde Dashboard → Seguridad → CAPTCHA y verificación.", ephemeral: true });
+        const failed = buildBixieEmbed({
+          title: getBixieSystemEmoji("warning", "⚠️") + " Casi está listo",
+          description: "Guardé la configuración, pero no pude publicar el panel. Revisa los permisos del canal y vuelve a intentarlo desde **Dashboard → Seguridad → CAPTCHA y verificación**.",
+          color: BIXIE_COLORS.warning,
+          category: "verification",
+          footer: "Bixie · Revisa los permisos del canal"
+        });
+        await interaction.editReply({ content: "", embeds: [failed], components: [], allowedMentions: { parse: [] } });
       }
       return true;
     }
