@@ -505,7 +505,7 @@ assert.ok(babelCss.includes(".babel-world .tower-block{") &&
   babelCss.includes("min-height:56px") &&
   babelCss.includes(".babel-world .tower-block:before") &&
   babelCss.includes("display:none!important") &&
-  babelJs.includes("babel-envelope-flap") === false &&
+  babelJs.includes('class="babel-envelope-flap"') && babelCss.includes("@keyframes babel-envelope-flap") &&
   babelJs.includes("class=\"babel-envelope\"") &&
   babelCss.includes("@keyframes babel-letter-unfold"),
   "The Babel page must keep compact flat blocks, restore the animated letter envelope and remove decorative block streaks.");
