@@ -5915,7 +5915,7 @@ export async function handleVerificationInteraction(interaction) {
       const configuredRoles = [role, ...optionalRoleIds.map(id => id ? guild.roles.cache.get(id) : null).filter(Boolean)];
       const roleIds = [role.id, ...optionalRoleIds.filter(Boolean)];
       if (new Set(roleIds).size !== roleIds.length) {
-        await interaction.reply({ content: "Cada función de CAPTCHA necesita un rol distinto. Revisa el rol verificado, temporal, final y el que se retira.", ephemeral: true });
+        await interaction.editReply({ content: "Cada función de CAPTCHA necesita un rol distinto. Revisa el rol verificado, temporal, final y el que se retira.", embeds: [] });
         return true;
       }
       const invalidRole = configuredRoles.find(item =>
