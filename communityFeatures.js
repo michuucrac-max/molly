@@ -17,7 +17,7 @@ import { setGuildLevel, setCommunityXpConfig } from "./logic.js";
 import { getSavedEmbeds, getSavedEmbed, saveEmbedTemplate, getDiscordEmbedTextLength } from "./embedStorage.js";
 import { serverToolSlashCommands } from "./serverToolsFeatures.js";
 import { resolveBixieEmojiText, getBixieSystemEmoji } from "./emojiLibrary.js";
-import { buildBixieEmbed, buildBixieProgressEmbed, BIXIE_COLORS } from "./bixiePresentation.js";
+import { buildBixieEmbed, buildBixieProgressEmbed, BIXIE_COLORS, buildBixieFooterPayload } from "./bixiePresentation.js";
 import { BIXIE_IMAGE_ASSETS, resolveBixieImageAsset } from "./discordImageAssets.js";
 import { inspectRoleNicknameTemplate, roleNicknameTemplateError, resolveRoleNicknameBaseName } from "./roleNicknameTemplate.js";
 import { moderationSlashCommands, purgeSlashCommands } from "./moderationFeatures.js";
@@ -2945,7 +2945,7 @@ function dashboardEmbed(section = "general", guildId = null) {
     .setTitle(sectionEmoji + " " + cleanDashboardText(title))
     .setDescription(resolveBixieEmojiText(cleanDashboardText(description)))
     .setColor(common.color)
-    .setFooter({ text: getBixieSystemEmoji("general", "✨") + " " + translateDashboardText("Bixie · Usa el menú para cambiar de sección", locale) })
+    .setFooter(buildBixieFooterPayload(translateDashboardText("Bixie · Usa el menú para cambiar de sección", locale), "general"))
     .setTimestamp();
   if (section === "general") {
     const translateLabel = value => translateDashboardText(value, locale);
@@ -3069,7 +3069,7 @@ function honeypotEmbedEditorEmbed(guildId) {
       { name: "Pie", value: String(settings.trapEmbedFooter || "Bixie • Seguridad del servidor").slice(0, 256), inline: true }
     )
     .setImage(image)
-    .setFooter({ text: "Cada edición modifica solo el campo elegido." });
+    .setFooter(buildBixieFooterPayload("Cada edición modifica solo el campo elegido.", "security"));
 }
 
 function honeypotEmbedEditorRows() {
@@ -3338,7 +3338,7 @@ function eventEditorEmbed(guildId, prefix) {
   const embed = new EmbedBuilder().setColor(BIXIE_COLORS.brand)
     .setTitle("Configuración de " + (names[prefix] || prefix))
     .setDescription(details.join("\n"))
-    .setFooter({ text: prefix === "invites" ? "Bixie · Seguimiento de invitaciones" : "Este embed se guarda únicamente en la configuración de este evento." });
+    .setFooter(buildBixieFooterPayload(prefix === "invites" ? "Bixie · Seguimiento de invitaciones" : "Este embed se guarda únicamente en la configuración de este evento.", "community"));
   if (!["welcomeDm", "goodbyeDm"].includes(prefix)) {
     embed.addFields({ name: "Canal de publicación", value: inviteChannelId ? "<#" + inviteChannelId + ">" : "Sin configurar", inline: true });
   }
@@ -5624,7 +5624,7 @@ export async function handleBumpMessage(message, registerBump = null) {
         .setDescription("**" + message.guild.name + "** recibió un nuevo bump. " + thankLine + counterLine)
         .addFields({ name: "Próximo bump", value: "Podrás volver a hacer Bixie Bump dentro de aproximadamente 2 horas." })
         .setImage(thanksImageUrl)
-        .setFooter({ text: "Bixie · Gracias por apoyar a la comunidad" })
+        .setFooter(buildBixieFooterPayload("Bixie · Gracias por apoyar a la comunidad", "community"))
         .setTimestamp(new Date())],
       allowedMentions: { parse: [], users: actorId ? [actorId] : [] }
     }).catch(error => console.warn("[BIXIE][BUMP] No se pudo publicar el anuncio:", error.message));
@@ -6413,7 +6413,7 @@ export async function handleDashboardInteraction(interaction) {
         "\n**Seguimiento de avisos:** " + (settings.invitesEnabled === true ? "Activado" : "Desactivado") +
         "\n**Canal:** " + (settings.invitesChannelId ? "<#" + settings.invitesChannelId + ">" : "Sin configurar"))
       .addFields({ name: "Invitadores con más entradas", value: top.slice(0, 1024), inline: false })
-      .setFooter({ text: "Los contadores se conservan por servidor." });
+      .setFooter(buildBixieFooterPayload("Los contadores se conservan por servidor.", "community"));
     await interaction.reply({ embeds: [embed], ephemeral: true });
     return true;
   }
@@ -8682,7 +8682,7 @@ const reminderImageUrl=await resolveBixieImageAsset(client,"bumpReminder");
       .setDescription("¡Ya puedes volver a hacer bump! Dale un empujoncito a **" + guild.name + "** para que más personas descubran esta comunidad.\n\nCuando estés listo, abre DISBOARD y pulsa el botón de bump.")
       .addFields({ name: "¡Vamos por otro bump!", value: "Tu apoyo ayuda a que la comunidad siga creciendo." })
       .setImage(reminderImageUrl)
-      .setFooter({ text: "Bixie · Recordatorio automático de bump" })
+      .setFooter(buildBixieFooterPayload("Bixie · Recordatorio automático de bump", "community"))
       .setTimestamp(new Date());
     const bumpLink = new ActionRowBuilder().addComponents(
       new ButtonBuilder().setLabel("Hacer Bixie Bump").setStyle(ButtonStyle.Link).setURL("https://disboard.org/server/" + guild.id)
@@ -8758,7 +8758,7 @@ export async function sendRankupMessage(guild, member, xpResult) {
       const defaultEmbed = new EmbedBuilder().setColor(BIXIE_COLORS.brand)
         .setTitle("¡Nuevo nivel desbloqueado!")
         .setDescription(applyPlaceholders("{member} llegó al nivel **{level}** en **{server}**. ¡Sigue así!", guild, channel, extra) + " ✨")
-        .setFooter({ text: "Bixie · Experiencia del servidor" });
+        .setFooter(buildBixieFooterPayload("Bixie · Experiencia del servidor", "experience"));
       payload.embeds = [defaultEmbed];
     }
     await channel.send(payload).catch(() => {});
