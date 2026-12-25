@@ -13,13 +13,33 @@ import {
   EMOJI_LIBRARY_OPERATION_PACING_MS, isEmojiLibraryGuildComplete, EMOJI_LIBRARY_PER_GUILD_TARGET,
   EMOJI_LIBRARY_AUTO_REFRESH_VERSION, EMOJI_LIBRARY_ORPHAN_CLEANUP_VERSION,
   EMOJI_CATALOG_AUTOMATION_ENABLED, getEmojiLibraryAutoRefreshAction, getCatalogEmojiRemovalTargets, isEmojiCatalogNameMatch,
-  isBixieAuthoredAnimatedEmoji, isBixieAuthoredCatalogEmoji
+  isBixieAuthoredAnimatedEmoji, isBixieAuthoredCatalogEmoji, getBixieSystemEmojiItem
 } from "../emojiLibrary.js";
 
 function png(){const b=Buffer.alloc(24);Buffer.from([137,80,78,71,13,10,26,10]).copy(b);b.writeUInt32BE(72,16);b.writeUInt32BE(72,20);return b;}
 function gif(n=1){const parts=[Buffer.from("GIF89a"),Buffer.from([72,0,72,0,0,0,0])];for(let i=0;i<n;i++)parts.push(Buffer.from([0x2c,0,0,0,0,1,0,1,0,0,0x02,0x01,0,0]));parts.push(Buffer.from([0x3b]));return Buffer.concat(parts);}
 function animatedWebp(){return Buffer.concat([Buffer.from("RIFF"),Buffer.from([22,0,0,0]),Buffer.from("WEBPVP8X"),Buffer.from([10,0,0,0,2,0,0,0,0,0,0,0,0,0])]);}
 
+test("system emoji resolver prefers uploaded Bixie emojis by name and semantic title",()=>{
+ const items={
+  verified_flower:{name:"verified_flower",category:"security",emojiTag:"<:verified_flower:1590000000000000001>",sourceTitle:"Verified Flower"},
+  unverified_cross:{name:"unverified_cross",category:"security",emojiTag:"<:unverified_cross:1590000000000000002>",sourceTitle:"Unverified Cross"},
+  coin_pouch:{name:"coin_pouch",category:"jobs",emojiTag:"<:coin_pouch:1590000000000000003>"}
+ };
+ assert.equal(getBixieSystemEmojiItem("verification",items),items.verified_flower);
+ assert.equal(getBixieSystemEmojiItem("success",items),items.verified_flower);
+ assert.equal(getBixieSystemEmojiItem("not_verified",items),items.unverified_cross);
+ assert.equal(getBixieSystemEmojiItem("economy",items),items.coin_pouch);
+});
+test("system emoji resolver falls back to a matching uploaded category and keeps aliases",()=>{
+ const items={
+  jobs_first:{name:"maid_work",category:"jobs",emojiTag:"<:maid_work:1590000000000000010>"},
+  security_first:{name:"shield_custom",category:"security",emojiTag:"<:shield_custom:1590000000000000011>"}
+ };
+ assert.equal(getBixieSystemEmojiItem("shop",items),items.jobs_first);
+ assert.equal(getBixieSystemEmojiItem("help",items),items.security_first);
+ assert.equal(getBixieSystemEmojiItem("unknown",items),null);
+});
 test("untracked catalog emojis are deleted only when the catalog name and creator both match",()=>{
  const botId="987654321098765432";
  assert.equal(isBixieAuthoredCatalogEmoji({id:"1",author:{id:botId}},botId,new Set(),true),true);
