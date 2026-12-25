@@ -55,7 +55,7 @@ test("deferred interactions receive one loading card and can replace it", async 
   assert.equal(calls.length, 2);
   assert.equal(calls[0][0], "defer");
   assert.equal(calls[1][0], "edit");
-  assert.match(calls[1][1].embeds[0].data.title, /editor de mensajes/i);
+  assert.match(calls[1][1].embeds[0].toJSON().title, /editor de mensajes/i);
 
   await interaction.editReply({ content: "Terminado", embeds: [] });
   assert.equal(calls.length, 3);
