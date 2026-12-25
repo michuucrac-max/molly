@@ -13,6 +13,18 @@ const LOCAL_FILE = path.resolve("./.molly-data/babel-tower.json");
 const GLOBAL_COOLDOWN_MS = 60 * 60 * 1000;
 const MAX_STORED_BLOCKS = 10000;
 const DEFAULT_STATUS_BLOCKS = 80;
+const BABEL_NUMBERING_VERSION = 2;
+const BABEL_LETTER_SHAPES = Object.freeze(["sheet", "heart", "circle", "puppy", "flower"]);
+
+export function normalizeBabelLetterShape(value) {
+  const shape = String(value || "").trim().toLowerCase();
+  return BABEL_LETTER_SHAPES.includes(shape) ? shape : "sheet";
+}
+
+export function normalizeBabelLetterColor(value) {
+  const color = String(value || "").trim();
+  return /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : "#ffffff";
+}
 let clientRef = null;
 let initialized = false;
 let writeQueue = Promise.resolve();
@@ -51,7 +63,9 @@ function normalizeState(value = {}) {
         userId: normalizeSnowflake(item.userId),
         username: String(item.username || "Usuario").slice(0, 80),
         message: String(item.message).slice(0, 180),
-        createdAt: Number(item.createdAt) || Date.now()
+        createdAt: Number(item.createdAt) || Date.now(),
+        shape: normalizeBabelLetterShape(item.shape),
+        color: normalizeBabelLetterColor(item.color)
       }))
     : [];
   const blocks = sortBabelTowerBlocks(normalizedBlocks);
@@ -76,9 +90,41 @@ function normalizeState(value = {}) {
   return {
     totalBlocks: Math.max(highestBlock, Number(value.totalBlocks) || 0),
     nextNumber: Math.max(highestBlock + 1, Number(value.nextNumber) || 1),
+    numberingVersion: Math.max(0, Math.floor(Number(value.numberingVersion) || 0)),
     blocks,
     cooldowns,
     panels
+  };
+}
+
+
+/**
+ * One-time renumbering after the test block #1 was retired.
+ * Both the saved messages and global counters move down exactly once.
+ */
+export function rebaseBabelNumberingState(value = {}) {
+  const source = normalizeState(value);
+  if (source.numberingVersion >= BABEL_NUMBERING_VERSION) {
+    return { state: source, migrated: false, shiftedBlocks: 0 };
+  }
+
+  const blocks = source.blocks
+    .filter(block => block.number > 1)
+    .map(block => ({ ...block, number: block.number - 1 }));
+  const highestBlock = blocks.reduce((highest, block) => Math.max(highest, block.number), 0);
+  const totalBlocks = Math.max(highestBlock, Math.max(0, source.totalBlocks - 1));
+  const nextNumber = Math.max(highestBlock + 1, Math.max(1, source.nextNumber - 1));
+
+  return {
+    state: {
+      ...source,
+      totalBlocks,
+      nextNumber,
+      numberingVersion: BABEL_NUMBERING_VERSION,
+      blocks
+    },
+    migrated: true,
+    shiftedBlocks: blocks.length
   };
 }
 
@@ -118,7 +164,9 @@ function publicBlock(block) {
     number: Number(block.number) || 0,
     username: String(block.username || "Usuario"),
     message: String(block.message || ""),
-    createdAt: Number(block.createdAt) || 0
+    createdAt: Number(block.createdAt) || 0,
+    shape: normalizeBabelLetterShape(block.shape),
+    color: normalizeBabelLetterColor(block.color)
   };
 }
 
@@ -144,6 +192,23 @@ export const babelTowerSlashCommands = [
       .setName("message")
       .setDescription("Mensaje personalizado para añadir como bloque (máximo 180 caracteres).")
       .setMaxLength(180)
+      .setRequired(false))
+    .addStringOption(option => option
+      .setName("shape")
+      .setDescription("Forma de la carta (por defecto, hoja de papel).")
+      .addChoices(
+        { name: "Hoja de papel", value: "sheet" },
+        { name: "Corazón", value: "heart" },
+        { name: "Círculo", value: "circle" },
+        { name: "Perrito", value: "puppy" },
+        { name: "Flor", value: "flower" }
+      )
+      .setRequired(false))
+    .addStringOption(option => option
+      .setName("color")
+      .setDescription("Color hexadecimal de la carta, por ejemplo #D9B8FF.")
+      .setMinLength(7)
+      .setMaxLength(7)
       .setRequired(false))
     .toJSON()
 ];
@@ -186,7 +251,7 @@ export function subscribeBabelTowerUpdates(listener) {
   return () => updateListeners.delete(listener);
 }
 
-export async function addBabelTowerBlock({ userId, username, message, now = Date.now() } = {}) {
+export async function addBabelTowerBlock({ userId, username, message, shape, color, now = Date.now() } = {}) {
   return enqueueWrite(async () => {
     const id = normalizeSnowflake(userId);
     const cleanMessage = normalizeBabelBlockMessage(message);
@@ -209,7 +274,9 @@ export async function addBabelTowerBlock({ userId, username, message, now = Date
         .trim()
         .slice(0, 80) || "Usuario",
       message: cleanMessage,
-      createdAt: timestamp
+      createdAt: timestamp,
+      shape: normalizeBabelLetterShape(shape),
+      color: normalizeBabelLetterColor(color)
     };
     state.totalBlocks++;
     state.nextNumber++;
@@ -263,11 +330,12 @@ export async function initializeBabelTowerStorage(client = null) {
     });
     if (stored && typeof stored === "object" && !Array.isArray(stored)) state = normalizeState(stored);
   }
-  const testCleanup = removeBabelTestBlock(state.blocks, 1);
-  if (testCleanup.removedCount > 0) {
-    state.blocks = testCleanup.blocks;
+  const numberingMigration = rebaseBabelNumberingState(state);
+  if (numberingMigration.migrated) {
+    state = numberingMigration.state;
     await saveState();
-    console.info("[BIXIE][BABEL] Se retiró el bloque de prueba #1 sin alterar la numeración ni el contador global.");
+    console.info("[BIXIE][BABEL] Numeración corregida: el antiguo bloque #2 ahora es #1; se ajustaron " +
+      numberingMigration.shiftedBlocks + " bloques y los contadores globales.");
   }
   initialized = true;
   await retireLegacyPanels().catch(error => {
@@ -281,6 +349,8 @@ export async function handleBabelTowerSlash(interaction) {
   const baseUrl = String(process.env.PUBLIC_BASE_URL || "https://bixie.go.altare.global").replace(/\/+$/, "");
   const pageUrl = baseUrl + "/babel";
   const message = interaction.options.getString("message");
+  const shape = interaction.options.getString("shape");
+  const color = interaction.options.getString("color");
 
   if (!message) {
     await interaction.reply({
@@ -302,7 +372,9 @@ export async function handleBabelTowerSlash(interaction) {
     const result = await addBabelTowerBlock({
       userId: interaction.user.id,
       username: interaction.member?.displayName || interaction.user.globalName || interaction.user.username,
-      message
+      message,
+      shape,
+      color
     });
     if (!result.ok && result.error === "cooldown") {
       await interaction.editReply("Ya aportaste un bloque. Podrás añadir otro <t:" +

@@ -5,6 +5,8 @@ import { buildBabelMasonryCourses, getBabelMasonryUnitCount } from "./babelMason
   const stack = byId("tower-stack"), height = byId("tower-height"), visibleCount = byId("visible-count");
   const world = byId("babel-world");
   const form = byId("babel-form"), messageInput = byId("block-message"), submitButton = byId("submit-block");
+  const letterShapeInput = byId("block-shape"), letterColorInput = byId("block-color");
+  const letterPreview = byId("letter-preview");
   const feedback = byId("form-feedback"), accountState = byId("account-state"), loginLink = byId("discord-login");
   const cooldownState = byId("cooldown-state"), charCount = byId("char-count");
   const state = { blocks: [], totalBlocks: 0, user: null, csrfToken: "", cooldownUntil: 0 };
@@ -45,8 +47,6 @@ import { buildBabelMasonryCourses, getBabelMasonryUnitCount } from "./babelMason
   const letterEnvelope = letterOverlay.querySelector(".babel-envelope");
   const letterEnvelopeFlap = letterOverlay.querySelector(".babel-envelope-flap");
   const letterPaper = letterOverlay.querySelector(".babel-letter-paper");
-  const letterShapes = ["sheet", "heart", "circle", "puppy", "flower"];
-
   letterEnvelope.addEventListener("animationend", event => {
     if (event.target !== letterEnvelope || event.animationName !== "babel-envelope-arrive") return;
     if (!letterOverlay.classList.contains("is-open") || letterOverlay.classList.contains("is-closing")) return;
@@ -67,7 +67,7 @@ import { buildBabelMasonryCourses, getBabelMasonryUnitCount } from "./babelMason
     byId("babel-letter-message").textContent = String(block.message || "").slice(0, 180);
     byId("babel-letter-author").textContent = String(block.username || "Usuario").slice(0, 80);
     byId("babel-letter-date").textContent = formatFullDate(block.createdAt);
-    letterPaper.dataset.shape = letterShapes[Math.abs(blockNumber) % letterShapes.length];
+    applyLetterAppearance(letterPaper, block.shape, block.color);
     letterOverlay.hidden = false;
     letterOverlay.classList.remove("is-closing", "is-open", "is-flap-opening", "is-paper-visible");
     void letterOverlay.offsetWidth;
@@ -107,6 +107,55 @@ import { buildBabelMasonryCourses, getBabelMasonryUnitCount } from "./babelMason
       letterCloseButton.focus();
     }
   });
+
+
+  const LETTER_SHAPES = new Set(["sheet", "heart", "circle", "puppy", "flower"]);
+  const LETTER_SHAPE_LABELS = {
+    sheet: "Hoja de papel",
+    heart: "Corazón",
+    circle: "Círculo",
+    puppy: "Perrito",
+    flower: "Flor"
+  };
+
+  function normalizeLetterShape(value) {
+    const shape = String(value || "").trim().toLowerCase();
+    return LETTER_SHAPES.has(shape) ? shape : "sheet";
+  }
+
+  function normalizeLetterColor(value) {
+    const color = String(value || "").trim();
+    return /^#[0-9a-f]{6}$/i.test(color) ? color.toLowerCase() : "#ffffff";
+  }
+
+  function contrastingLetterInk(color) {
+    const hex = normalizeLetterColor(color).slice(1);
+    const channels = [0, 2, 4].map(offset => parseInt(hex.slice(offset, offset + 2), 16) / 255);
+    const linear = channels.map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
+    const luminance = .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2];
+    return luminance > .43 ? "#26352f" : "#fffdfa";
+  }
+
+  function applyLetterAppearance(element, shapeValue, colorValue) {
+    const shape = normalizeLetterShape(shapeValue);
+    const color = normalizeLetterColor(colorValue);
+    element.dataset.shape = shape;
+    element.style.setProperty("--letter-paper-color", color);
+    element.style.setProperty("--letter-ink-color", contrastingLetterInk(color));
+    return { shape, color };
+  }
+
+  function updateLetterPreview() {
+    if (!letterShapeInput || !letterColorInput || !letterPreview) return;
+    const appearance = applyLetterAppearance(letterPreview, letterShapeInput.value, letterColorInput.value);
+    letterPreview.setAttribute("aria-label", appearance.shape === "sheet"
+      ? "Hoja de papel de color " + appearance.color
+      : LETTER_SHAPE_LABELS[appearance.shape] + " de color " + appearance.color);
+  }
+
+  letterShapeInput?.addEventListener("change", updateLetterPreview);
+  letterColorInput?.addEventListener("input", updateLetterPreview);
+  updateLetterPreview();
 
   function formatNumber(value) { return Math.max(0, Number(value) || 0).toLocaleString("es-CO"); }
   function formatAgo(timestamp) {
@@ -299,7 +348,11 @@ import { buildBabelMasonryCourses, getBabelMasonryUnitCount } from "./babelMason
     if(!message||!state.csrfToken) return; if(Date.now()<state.cooldownUntil) return renderCooldown();
     submitButton.disabled=true; submitButton.textContent="Colocando tu bloque…"; setFeedback("Tu mensaje está llegando a la torre.");
     try {
-      const response=await fetch("/api/babel/blocks",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":state.csrfToken},body:JSON.stringify({message})});
+      const response=await fetch("/api/babel/blocks",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":state.csrfToken},body:JSON.stringify({
+        message,
+        shape: letterShapeInput?.value || "sheet",
+        color: normalizeLetterColor(letterColorInput?.value || "#ffffff")
+      })});
       const result=await response.json().catch(()=>({}));
       if(response.status===401){window.location.href="/auth/discord?next=babel";return;}
       if(response.status===429){state.cooldownUntil=Date.now()+Math.max(0,Number(result.remainingMs)||0);setFeedback(result.error||"Todavía debes esperar antes de aportar otro bloque.","error");renderCooldown();return;}

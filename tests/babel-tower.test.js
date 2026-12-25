@@ -5,7 +5,9 @@ import {
   getBabelTowerCooldownRemaining,
   normalizeBabelBlockMessage,
   sortBabelTowerBlocks,
-  removeBabelTestBlock
+  normalizeBabelLetterShape,
+  normalizeBabelLetterColor,
+  rebaseBabelNumberingState
 } from "../babelTowerFeatures.js";
 import {
   buildBabelMasonryCourses,
@@ -20,6 +22,12 @@ test("the Babel Tower command is public and supports optional direct contributio
   assert.equal(command.options[0].name, "message");
   assert.equal(command.options[0].required, false);
   assert.equal(command.options[0].max_length, 180);
+  assert.equal(command.options[1].name, "shape");
+  assert.deepEqual(command.options[1].choices.map(choice => choice.value),
+    ["sheet", "heart", "circle", "puppy", "flower"]);
+  assert.equal(command.options[2].name, "color");
+  assert.equal(command.options[2].min_length, 7);
+  assert.equal(command.options[2].max_length, 7);
 });
 
 test("Babel Tower messages are sanitized without breaking ordinary custom text", () => {
@@ -71,17 +79,67 @@ test("legacy Babel blocks are ordered by number so older messages settle at the 
   );
 });
 
-test("the test message block #1 is removed without changing the remaining block numbers", () => {
-  const source = [
-    { number: 1, message: "mensaje de prueba" },
-    { number: 2, message: "mensaje real" },
-    { number: 3, message: "otro mensaje" }
-  ];
-  const result = removeBabelTestBlock(source, 1);
-  assert.equal(result.removedCount, 1);
-  assert.deepEqual(result.blocks.map(block => block.number), [2, 3]);
-  assert.equal(result.blocks[0].message, "mensaje real");
-  assert.deepEqual(source.map(block => block.number), [1, 2, 3]);
+test("Babel letter design defaults to a white paper sheet and validates user choices", () => {
+  assert.equal(normalizeBabelLetterShape(undefined), "sheet");
+  assert.equal(normalizeBabelLetterShape("HEART"), "heart");
+  assert.equal(normalizeBabelLetterShape("unknown-shape"), "sheet");
+  assert.equal(normalizeBabelLetterColor(undefined), "#ffffff");
+  assert.equal(normalizeBabelLetterColor("#D9B8FF"), "#d9b8ff");
+  assert.equal(normalizeBabelLetterColor("red"), "#ffffff");
+});
+
+test("Babel numbering migration moves the former block #2 to #1 when test #1 was already removed", () => {
+  const source = {
+    totalBlocks: 5,
+    nextNumber: 6,
+    blocks: [2, 3, 4, 5].map(number => ({
+      number, userId: "123456789012345678", username: "Persona",
+      message: "Mensaje " + number, createdAt: number * 1000
+    })),
+    cooldowns: { "123456789012345678": 5000 },
+    panels: {}
+  };
+  const result = rebaseBabelNumberingState(source);
+  assert.equal(result.migrated, true);
+  assert.equal(result.shiftedBlocks, 4);
+  assert.deepEqual(result.state.blocks.map(block => block.number), [1, 2, 3, 4]);
+  assert.equal(result.state.blocks[0].message, "Mensaje 2");
+  assert.equal(result.state.totalBlocks, 4);
+  assert.equal(result.state.nextNumber, 5);
+  assert.equal(result.state.numberingVersion, 2);
+  assert.equal(result.state.cooldowns["123456789012345678"], 5000);
+  assert.deepEqual(source.blocks.map(block => block.number), [2, 3, 4, 5],
+    "Numbering migration must not mutate the source snapshot.");
+});
+
+test("Babel numbering migration removes the old test #1 and closes the numbering gap", () => {
+  const source = {
+    totalBlocks: 3,
+    nextNumber: 4,
+    blocks: [1, 2, 3].map(number => ({
+      number, userId: "123456789012345678", username: "Persona",
+      message: number === 1 ? "Mensaje de prueba" : "Mensaje real " + number,
+      createdAt: number * 1000
+    }))
+  };
+  const result = rebaseBabelNumberingState(source);
+  assert.deepEqual(result.state.blocks.map(block => block.number), [1, 2]);
+  assert.equal(result.state.blocks[0].message, "Mensaje real 2");
+  assert.equal(result.state.totalBlocks, 2);
+  assert.equal(result.state.nextNumber, 3);
+});
+
+test("Babel numbering migration is idempotent after its version marker is stored", () => {
+  const first = rebaseBabelNumberingState({
+    totalBlocks: 2,
+    nextNumber: 3,
+    blocks: [{ number: 2, userId: "123456789012345678", username: "Persona", message: "Primero" }]
+  });
+  const second = rebaseBabelNumberingState(first.state);
+  assert.equal(second.migrated, false);
+  assert.equal(second.state.blocks[0].number, 1);
+  assert.equal(second.state.totalBlocks, 1);
+  assert.equal(second.state.nextNumber, 2);
 });
 
 

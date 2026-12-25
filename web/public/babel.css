@@ -495,3 +495,76 @@ html.babel-page,html.babel-page body{background-image:none!important}
 @media(prefers-reduced-motion:reduce){
   .babel-world .tower-course .tower-block.is-landing{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
 }
+
+/* Cada aportación conserva la forma y el color elegidos por su autor. */
+.letter-customizer{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.72fr);
+  gap:11px;margin:15px 0 13px;padding:13px;
+  border:1px solid #e0e7dc;border-radius:12px;background:#f0f4eb;
+}
+.letter-option{display:grid;align-content:start;gap:6px;min-width:0}
+.letter-option label{margin:0!important;color:#405743!important;font-size:.68rem!important;font-weight:850}
+.letter-option select{
+  width:100%;min-width:0;min-height:39px;padding:7px 9px;
+  border:1px solid #cbd8c7;border-radius:8px;background:#fff;color:#293a2f;
+  font:inherit;font-size:.74rem;outline:none;
+}
+.letter-option select:focus-visible,.letter-option input:focus-visible{
+  border-color:#729775;outline:3px solid #72977533;outline-offset:1px;
+}
+.letter-option input[type="color"]{
+  display:block;width:100%;height:39px;min-width:0;padding:4px;
+  border:1px solid #cbd8c7;border-radius:8px;background:#fff;cursor:pointer;
+}
+.letter-preview-wrap{
+  grid-column:1/-1;display:flex;align-items:center;gap:12px;
+  min-height:61px;padding-top:9px;border-top:1px solid #dce4d8;
+}
+.letter-preview-wrap>span{color:#607361;font-size:.68rem;font-weight:800}
+.letter-preview{
+  position:relative;display:block;width:92px;height:58px;flex:0 0 92px;
+  overflow:hidden;border:1px solid color-mix(in srgb,var(--letter-ink-color,#26352f) 22%,transparent);
+  border-radius:7px;background:var(--letter-paper-color,#fff);
+  box-shadow:0 4px 10px #1c2b1d1e,inset 0 1px #ffffff8a;
+  transition:background-color .18s ease,border-radius .24s ease,clip-path .24s ease,box-shadow .24s ease;
+}
+.letter-preview>span{
+  position:absolute;left:17%;right:17%;top:29%;height:2px;
+  border-radius:4px;background:var(--letter-ink-color,#26352f);opacity:.2;
+  box-shadow:0 9px 0 var(--letter-ink-color,#26352f),0 18px 0 var(--letter-ink-color,#26352f);
+}
+.letter-preview[data-shape="sheet"]{border-radius:7px 2px 7px 7px}
+.letter-preview[data-shape="sheet"]:after{
+  content:"";position:absolute;top:0;right:0;width:18px;height:18px;
+  background:linear-gradient(225deg,#dce4d8 0 48%,#aab8a7 50% 53%,transparent 55%);
+}
+.letter-preview[data-shape="heart"]{
+  border:0;border-radius:0;clip-path:polygon(50% 98%,14% 68%,5% 57%,0 43%,3% 27%,13% 13%,27% 7%,39% 11%,50% 25%,61% 11%,73% 7%,87% 13%,97% 27%,100% 43%,95% 57%,86% 68%);
+}
+.letter-preview[data-shape="circle"]{border-radius:50%}
+.letter-preview[data-shape="puppy"]{border-radius:7px 21px 7px 7px}
+.letter-preview[data-shape="puppy"]:after{
+  content:"";position:absolute;top:0;right:0;width:21px;height:21px;
+  border-radius:0 5px 0 6px;background:linear-gradient(225deg,#dce4d8 0 48%,#aab8a7 50% 53%,transparent 55%);
+}
+.letter-preview[data-shape="flower"]{
+  border:0;border-radius:0;
+  clip-path:polygon(50% 0,58% 8%,70% 4%,76% 15%,89% 16%,90% 29%,100% 39%,94% 50%,100% 61%,90% 71%,89% 84%,76% 85%,70% 96%,58% 92%,50% 100%,42% 92%,30% 96%,24% 85%,11% 84%,10% 71%,0 61%,6% 50%,0 39%,10% 29%,11% 16%,24% 15%,30% 4%,42% 8%);
+}
+.babel-letter-overlay .babel-letter-paper{
+  background:linear-gradient(150deg,
+    color-mix(in srgb,var(--letter-paper-color,#ffffff) 92%,#ffffff),
+    color-mix(in srgb,var(--letter-paper-color,#ffffff) 94%,#000000))!important;
+  color:var(--letter-ink-color,#26352f)!important;
+  border-color:color-mix(in srgb,var(--letter-ink-color,#26352f) 19%,var(--letter-paper-color,#ffffff))!important;
+}
+.babel-letter-overlay .babel-letter-paper :is(.babel-letter-top,.babel-letter-number,.babel-letter-message,.babel-letter-signature-label,.babel-letter-signature strong,.babel-letter-date,.babel-letter-bottom-mark){
+  color:var(--letter-ink-color,#26352f)!important;
+}
+.babel-letter-overlay .babel-letter-divider{
+  background:linear-gradient(90deg,color-mix(in srgb,var(--letter-ink-color,#26352f) 42%,transparent),transparent)!important;
+}
+.babel-letter-overlay .babel-letter-signature{border-top-color:color-mix(in srgb,var(--letter-ink-color,#26352f) 20%,transparent)!important}
+@media(max-width:420px){
+  .letter-customizer{grid-template-columns:minmax(0,1fr) minmax(0,.72fr);gap:8px;padding:10px}
+}

@@ -518,8 +518,10 @@ assert.ok(babelCss.includes(".babel-world .tower-block{") &&
 assert.ok(babelTower.includes("sortBabelTowerBlocks(state.blocks, true, safeLimit)") &&
   babelTower.includes("sortBabelTowerBlocks(normalizedBlocks)"),
   "Legacy tower blocks must be normalized chronologically before being displayed.");
-assert.ok(babelTower.includes("removeBabelTestBlock(state.blocks, 1)") &&
-  babelTower.includes("sin alterar la numeración ni el contador global") &&
+assert.ok(babelTower.includes("rebaseBabelNumberingState(state)") &&
+  babelTower.includes("numberingVersion: BABEL_NUMBERING_VERSION") &&
+  babelTower.includes("const totalBlocks = Math.max(highestBlock, Math.max(0, source.totalBlocks - 1))") &&
+  babelTower.includes("const nextNumber = Math.max(highestBlock + 1, Math.max(1, source.nextNumber - 1))") &&
   babelJs.includes('marker.className = "block-index"') &&
   !babelJs.includes('content.className = "block-message"') &&
   babelJs.includes('letterOverlay.classList.add("is-flap-opening")') &&
@@ -527,10 +529,17 @@ assert.ok(babelTower.includes("removeBabelTestBlock(state.blocks, 1)") &&
   babelCss.includes("@keyframes babel-envelope-arrive") &&
   babelCss.includes("@keyframes babel-envelope-flap") &&
   babelCss.includes("@keyframes babel-letter-unfold") &&
-  babelJs.includes('const letterShapes = ["sheet", "heart", "circle", "puppy", "flower"]') &&
+  babelJs.includes("block.shape") && babelJs.includes("block.color") &&
+  babelJs.includes("letterShapeInput?.value") &&
+  babelJs.includes("letterColorInput?.value") &&
+  babelPage.includes('id="block-shape"') && babelPage.includes('id="block-color"') &&
+  babelTower.includes('setName("shape")') && babelTower.includes('setName("color")') &&
+  portal.includes("shape: req.body?.shape") && portal.includes("color: req.body?.color") &&
+  babelCss.includes(".letter-preview[data-shape=\"heart\"]") &&
+  babelCss.includes("--letter-paper-color") &&
   fs.readFileSync("web/public/site-effects.js", "utf8").includes("bixie-dialog-arrive") &&
   fs.readFileSync("web/public/site-effects.js", "utf8").includes("new MutationObserver") &&
-  babelPage.includes('site-effects.js?v=0.46.0'),
-  "Babel must retire only test block #1, render tap-sized color-only tiles, and sequence the envelope before revealing a white shaped letter.");
+  babelPage.includes('site-effects.js?v=0.46.1'),
+  "Babel must migrate the sequence exactly once, give every legacy entry a white paper default, and let authors choose each new letter shape and color.");
 
 console.log("Feature regressions and custom Discord presence checks passed.");

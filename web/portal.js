@@ -517,7 +517,9 @@ export function mountWebPortal(app, client) {
       const result = await addBabelTowerBlock({
         userId: user.id,
         username: user.globalName || user.username || "Usuario",
-        message: req.body?.message
+        message: req.body?.message,
+        shape: req.body?.shape,
+        color: req.body?.color
       });
       if (!result.ok && result.error === "cooldown") {
         return res.status(429).json({

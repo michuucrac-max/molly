@@ -1371,5 +1371,9 @@
   "0.46.0": {
     "title": "Mampostería alternada y animaciones renovadas",
     "description": "• La Torre de Babel ahora se levanta por hiladas de aparejo a soga: cinco piezas en una hilada y cuatro piezas principales más dos cierres pequeños en la siguiente. Las juntas verticales quedan desplazadas y cada fila completa el ancho modular de la pared.\\n• En escritorio se utilizan doce módulos de ancho; en pantallas estrechas la pared se adapta a diez módulos para evitar desbordamientos.\\n• La carga inicial construye la pared desde la base hacia arriba y las nuevas aportaciones aterrizan mientras las piezas existentes se acomodan. Los bloques conservan su número y solo muestran el mensaje al abrirlos.\\n• Se renueva el sistema de movimiento de las páginas: entradas con profundidad, desplazamiento escalonado, transiciones de controles, enfoque, tarjetas y diálogos, además de soporte para contenido insertado dinámicamente. Se respeta la preferencia de movimiento reducido."
+  },
+  "0.46.1": {
+    "title": "Cartas personalizables y numeración de Babel corregida",
+    "description": "• Cada persona puede elegir la forma y el color de su carta al aportar un mensaje desde la web o mediante /babel. Se ofrecen hoja, corazón, círculo, perrito y flor; el selector de color permite introducir cualquier tono hexadecimal.\\n• La hoja blanca vuelve a ser el diseño predeterminado. Los bloques antiguos sin preferencias guardadas también se muestran como hojas blancas, sin asignarles formas o colores según su número.\\n• Se corrige la numeración global de Babel una sola vez: el antiguo bloque #2 pasa a ser #1 y todos los números posteriores se desplazan una posición. El contador total y el siguiente número también se ajustan, sin borrar los mensajes restantes."
   }
 }
