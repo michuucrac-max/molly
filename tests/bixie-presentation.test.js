@@ -52,6 +52,7 @@ test("deferred interactions receive one loading card and can replace it", async 
 
   assert.equal(installBixieDeferredReplyFeedback(interaction), true);
   assert.equal(await interaction.deferReply({ ephemeral: true }), "deferred");
+  assert.equal(interaction.__bixieLoadingFeedbackShown, true);
   assert.equal(calls.length, 2);
   assert.equal(calls[0][0], "defer");
   assert.equal(calls[1][0], "edit");
