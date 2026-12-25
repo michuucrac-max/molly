@@ -18,8 +18,8 @@ const FOOTER_EMOJI_KEYS = Object.freeze({
   avatar: "avatar", race: "collectibles", collectibles: "collectibles", media: "media",
   birthday: "birthday", general: "general"
 });
-const CUSTOM_EMOJI_TAG = /<(a?):([a-z0-9_]{2,32}):(\\d{17,20})>/i;
-const CUSTOM_EMOJI_TAG_GLOBAL = /<a?:[a-z0-9_]{2,32}:\\d{17,20}>/gi;
+const CUSTOM_EMOJI_TAG = /<(a?):([a-z0-9_]{2,32}):(\d{17,20})>/i;
+const CUSTOM_EMOJI_TAG_GLOBAL = /<a?:[a-z0-9_]{2,32}:\d{17,20}>/gi;
 
 /**
  * Discord does not render custom emoji markup reliably in embed footers.
@@ -28,7 +28,7 @@ const CUSTOM_EMOJI_TAG_GLOBAL = /<a?:[a-z0-9_]{2,32}:\\d{17,20}>/gi;
 export function buildBixieFooterPayload(value, emojiKey = "general") {
   const source = String(value ?? "").trim();
   const safeKey = String(emojiKey || "general").toLowerCase().replace(/[^a-z0-9_]/g, "_");
-  const hasEmoji = /\\{emoji:[a-z0-9_]{2,32}\\}|<a?:[a-z0-9_]{2,32}:\\d{17,20}>|\\p{Extended_Pictographic}/u.test(source);
+  const hasEmoji = /\{emoji:[a-z0-9_]{2,32}\}|<a?:[a-z0-9_]{2,32}:\d{17,20}>|\p{Extended_Pictographic}/u.test(source);
   const prepared = source && !hasEmoji ? `{emoji:${safeKey}} ${source}` : (source || `{emoji:${safeKey}} Bixie`);
   const resolved = resolveBixieEmojiText(prepared);
   const match = resolved.match(CUSTOM_EMOJI_TAG);
@@ -38,8 +38,8 @@ export function buildBixieFooterPayload(value, emojiKey = "general") {
   const extension = animation === "a" ? "gif" : "png";
   const iconURL = `https://cdn.discordapp.com/emojis/${emojiId}.${extension}?size=64&quality=lossless`;
   const text = resolved.replace(CUSTOM_EMOJI_TAG_GLOBAL, " ")
-    .replace(/^[\\s·•|—–:]+/, "")
-    .replace(/[ \\t]{2,}/g, " ")
+    .replace(/^[\s·•|—–:]+/, "")
+    .replace(/[ \t]{2,}/g, " ")
     .trim();
   return { text: (text || "Bixie").slice(0, 2048), iconURL };
 }
