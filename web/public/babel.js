@@ -2,6 +2,7 @@
   "use strict";
   const byId = id => document.getElementById(id);
   const stack = byId("tower-stack"), height = byId("tower-height"), visibleCount = byId("visible-count");
+  const world = byId("babel-world");
   const form = byId("babel-form"), messageInput = byId("block-message"), submitButton = byId("submit-block");
   const feedback = byId("form-feedback"), accountState = byId("account-state"), loginLink = byId("discord-login");
   const cooldownState = byId("cooldown-state"), charCount = byId("char-count");
@@ -14,11 +15,6 @@
   letterOverlay.hidden = true;
   letterOverlay.innerHTML = `
     <div class="babel-letter-stage" role="dialog" aria-modal="true" aria-labelledby="babel-letter-kicker" aria-describedby="babel-letter-message" tabindex="-1">
-      <div class="babel-envelope" aria-hidden="true">
-        <div class="babel-envelope-back"></div>
-        <div class="babel-envelope-front"></div>
-        <div class="babel-envelope-flap"></div>
-      </div>
       <article class="babel-letter-paper">
         <div class="babel-letter-top">
           <span id="babel-letter-kicker">TORRE DE BABEL · MENSAJE</span>
@@ -32,7 +28,7 @@
           <strong id="babel-letter-author"></strong>
         </div>
         <div class="babel-letter-date" id="babel-letter-date"></div>
-        <div class="babel-letter-bottom-mark" aria-hidden="true">BIXIE <span>✦</span></div>
+        <div class="babel-letter-bottom-mark" aria-hidden="true">GUARDADO EN LA TORRE</div>
       </article>
     </div>`;
   document.body.append(letterOverlay);
@@ -53,6 +49,7 @@
     letterOverlay.classList.remove("is-open");
     void letterOverlay.offsetWidth;
     letterOverlay.classList.add("is-open");
+    document.body.classList.add("babel-letter-open");
     letterStage.focus({ preventScroll: true });
   }
 
@@ -63,10 +60,11 @@
     letterCloseTimer = window.setTimeout(() => {
       letterOverlay.hidden = true;
       letterOverlay.classList.remove("is-closing");
+      document.body.classList.remove("babel-letter-open");
       if (activeBlockTrigger?.isConnected) activeBlockTrigger.focus({ preventScroll: true });
       activeBlockTrigger = null;
       letterCloseTimer = null;
-    }, 260);
+    }, 220);
   }
 
   letterCloseButton.addEventListener("click", closeBlockCard);
@@ -96,9 +94,31 @@
     }).format(new Date(Number(timestamp) || Date.now()));
   }
 
+  function captureBlockPositions() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return new Map();
+    const positions = new Map();
+    for (const element of [...stack.querySelectorAll(".tower-block[data-block-number]")].slice(0, 24)) {
+      positions.set(element.dataset.blockNumber, element.getBoundingClientRect());
+    }
+    return positions;
+  }
+
+  function updateAtmosphere() {
+    if (!world) return;
+    const count = Math.max(0, Number(state.totalBlocks) || 0);
+    const progress = Math.min(1, count / 180);
+    const altitude = count < 24 ? "ground" : count < 72 ? "clouds" : count < 144 ? "upper-atmosphere" : "space";
+    world.dataset.altitude = altitude;
+    world.style.setProperty("--space-opacity", (0.04 + progress * 0.96).toFixed(3));
+    world.style.setProperty("--cloud-opacity", (1 - progress).toFixed(3));
+    world.style.setProperty("--background-lift", -Math.round(progress * 760) + "px");
+  }
+
   function makeBlock(block, index, animate = false) {
-    const article = document.createElement("article"), numberValue = Number(block.number) || index;
-    article.className = "tower-block tone-" + (Math.abs(numberValue) % 5) + (animate ? " is-new" : "");
+    const article = document.createElement("article");
+    const numberValue = Number(block.number) || index;
+    article.className = "tower-block tone-" + (Math.abs(numberValue) % 5) + (animate ? " is-landing" : "");
+    article.dataset.blockNumber = String(block.number);
     article.tabIndex = 0;
     article.setAttribute("role", "button");
     article.setAttribute("aria-haspopup", "dialog");
@@ -110,29 +130,79 @@
         openBlockCard(block, article);
       }
     });
-    article.style.setProperty("--inset", (Math.abs(numberValue) % 5) * 7 + "px");
-    article.style.setProperty("--shift", (numberValue % 3 - 1) * 3 + "px");
-    article.style.setProperty("--tilt", (numberValue % 2 ? .25 : -.25) + "deg");
-    const top = document.createElement("div"); top.className = "block-top";
-    const author = document.createElement("span"); author.textContent = String(block.username || "Usuario").slice(0,80);
-    const number = document.createElement("span"); number.className = "block-number"; number.textContent = "#" + formatNumber(block.number);
+    const top = document.createElement("div");
+    top.className = "block-top";
+    const author = document.createElement("span");
+    author.textContent = String(block.username || "Usuario").slice(0, 80);
+    const number = document.createElement("span");
+    number.className = "block-number";
+    number.textContent = "#" + formatNumber(block.number);
     top.append(author, number);
-    const content = document.createElement("p"); content.className = "block-message"; content.textContent = String(block.message || "").slice(0,180);
-    const meta = document.createElement("div"); meta.className = "block-meta"; meta.textContent = formatAgo(block.createdAt);
-    article.append(top, content, meta); return article;
+
+    const content = document.createElement("p");
+    content.className = "block-message";
+    content.textContent = String(block.message || "").slice(0, 180);
+
+    const meta = document.createElement("div");
+    meta.className = "block-meta";
+    meta.textContent = formatAgo(block.createdAt);
+    article.append(top, content, meta);
+    return article;
   }
+
+  function animateTowerShift(previousPositions, animateNumber) {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cards = [...stack.querySelectorAll(".tower-block[data-block-number]")].slice(0, 24);
+    for (const card of cards) {
+      const number = card.dataset.blockNumber;
+      if (Number(number) === Number(animateNumber)) continue;
+      const previous = previousPositions.get(number);
+      if (!previous) continue;
+      const current = card.getBoundingClientRect();
+      const dx = previous.left - current.left;
+      const dy = previous.top - current.top;
+      if (Math.abs(dx) + Math.abs(dy) < 2) continue;
+      card.animate(
+        [{ transform: "translate3d(" + dx + "px," + dy + "px,0)" }, { transform: "translate3d(0,0,0)" }],
+        { duration: 460, easing: "cubic-bezier(.18,.78,.24,1)" }
+      );
+    }
+  }
+
   function renderTower(animateNumber = 0) {
+    const previousPositions = animateNumber ? captureBlockPositions() : new Map();
     stack.replaceChildren();
     if (!state.blocks.length) {
-      const empty = document.createElement("div"); empty.className = "tower-empty";
-      const symbol = document.createElement("span"); symbol.className = "empty-symbol"; symbol.textContent = "🧱";
-      const title = document.createElement("strong"); title.textContent = "La primera piedra todavía espera.";
-      const description = document.createElement("span"); description.textContent = "Sé quien coloque el primer bloque y deja el comienzo de una historia compartida.";
-      empty.append(symbol,title,description); stack.append(empty);
-    } else state.blocks.slice(0,80).forEach((block,index) => stack.append(makeBlock(block,index,Number(block.number)===Number(animateNumber))));
+      const empty = document.createElement("div");
+      empty.className = "tower-empty";
+      const symbol = document.createElement("span");
+      symbol.className = "empty-symbol";
+      symbol.textContent = "🧱";
+      const title = document.createElement("strong");
+      title.textContent = "Todavía no hay bloques.";
+      const description = document.createElement("span");
+      description.textContent = "Coloca el primero y comienza a levantar la torre desde tierra firme.";
+      empty.append(symbol, title, description);
+      stack.append(empty);
+    } else {
+      const visibleBlocks = state.blocks.slice(0, 80);
+      for (let offset = 0; offset < visibleBlocks.length; offset += 3) {
+        const row = document.createElement("div");
+        row.className = "tower-row";
+        row.setAttribute("role", "group");
+        row.setAttribute("aria-label", "Fila de bloques " + (Math.floor(offset / 3) + 1));
+        visibleBlocks.slice(offset, offset + 3).forEach((block, position) => {
+          row.append(makeBlock(block, offset + position, Number(block.number) === Number(animateNumber)));
+        });
+        stack.append(row);
+      }
+    }
     height.textContent = formatNumber(state.totalBlocks);
     visibleCount.textContent = state.blocks.length + " de " + formatNumber(state.totalBlocks) + " bloques";
+    updateAtmosphere();
+    if (animateNumber) animateTowerShift(previousPositions, animateNumber);
   }
+
   function setFeedback(message,kind="") { feedback.textContent=message||""; feedback.className="form-feedback"+(kind?" "+kind:""); }
   function renderCooldown() {
     if (form.hidden) return;

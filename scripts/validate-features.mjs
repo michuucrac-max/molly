@@ -459,10 +459,20 @@ assert.ok(portal.includes('app.get("/babel"') &&
 assert.ok(babelPage.includes('id="tower-stack"') &&
   babelPage.includes('id="tower-height"') &&
   babelPage.includes('href="/auth/discord?next=babel"') &&
-  babelCss.includes("@keyframes babel-block-drop") &&
+  babelCss.includes("@keyframes babel-block-land") &&
+  babelCss.includes(".tower-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))") &&
   babelJs.includes('new EventSource("/api/babel/events")') &&
   babelJs.includes('"/api/babel/blocks"'),
   "The Babel page must render an animated tower, show its global height, and support signed-in web contributions with live updates.");
+assert.ok(babelPage.includes('id="babel-world"') &&
+  babelPage.includes('<aside class="contribute-panel" id="aportar"') &&
+  !babelPage.includes("global-nav.js") &&
+  babelPage.includes('data-animation="none"') &&
+  !babelPage.includes("BIXIE") &&
+  babelJs.includes('world.style.setProperty("--background-lift"') &&
+  babelJs.includes('row.className = "tower-row"') &&
+  babelJs.includes("animateTowerShift"),
+  "The Babel page must use its own ground-to-space atmosphere, compact three-column rows and a side contribution panel without the Bixie global navigation.");
 assert.ok(babelJs.includes('article.setAttribute("role", "button")') &&
   babelJs.includes('article.addEventListener("click", () => openBlockCard(block, article))') &&
   babelJs.includes('article.addEventListener("keydown"') &&

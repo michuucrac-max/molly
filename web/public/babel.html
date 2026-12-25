@@ -1,42 +1,83 @@
 <!doctype html>
-<html lang="es" data-animation="seasonal" data-button-animation="glow" data-background="solid" data-particles="subtle">
+<html lang="es" data-animation="none" data-button-animation="none" data-background="ground" data-particles="none">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#100b18">
-<meta name="description" content="La Torre de Babel de Bixie: una construcción global de mensajes, bloque a bloque, entre toda la comunidad.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e9efe4">
+<meta name="description" content="Una construcción colectiva que empieza en tierra firme y crece hasta alcanzar el espacio. Cada mensaje es un bloque de la Torre de Babel.">
 <link rel="canonical" href="https://bixie.go.altare.global/babel">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Bixie">
-<meta property="og:title" content="Torre de Babel · Bixie">
-<meta property="og:description" content="Cada mensaje se convierte en un bloque. Mira cómo crece la torre global de Bixie.">
-<title>Torre de Babel · Bixie</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Torre de Babel">
+<meta property="og:title" content="Torre de Babel">
+<meta property="og:description" content="Cada mensaje se convierte en un bloque de una construcción colectiva.">
+<title>Torre de Babel</title>
 <link rel="stylesheet" href="/seasonal.css?v=0.45.2">
-<link rel="stylesheet" href="/babel.css?v=0.45.2">
-<script src="/global-nav.js?v=0.45.2" defer></script>
+<link rel="stylesheet" href="/babel.css?v=0.45.3">
 <script src="/seasonal.js?v=0.45.2" defer></script>
-<script src="/babel.js?v=0.45.2" defer></script>
+<script src="/babel.js?v=0.45.3" defer></script>
 </head>
 <body class="babel-page">
 <main class="babel-shell">
-<section class="babel-hero">
-<div class="hero-copy">
-<span class="eyebrow"><span class="live-dot"></span> CONSTRUCCIÓN GLOBAL · EN DIRECTO</span>
-<h1>Una torre.<br><span>Incontables voces.</span></h1>
-<p>Cada persona deja un mensaje. Cada mensaje se convierte en un bloque. No importa desde qué servidor participes: todas las aportaciones construyen la misma Torre de Babel.</p>
-<div class="hero-actions"><a class="primary-link" href="#aportar">Añadir mi bloque <span aria-hidden="true">↗</span></a><span class="cooldown-note">Una aportación por persona cada 60 minutos</span></div>
-</div>
-<div class="hero-stat"><span class="stat-label">ALTURA GLOBAL</span><strong id="tower-height">—</strong><span class="stat-unit">bloques construidos</span><div class="stat-divider"></div><span class="stat-live"><span class="live-dot"></span> Actualización en directo</span></div>
+<header class="babel-header">
+  <div class="header-copy">
+    <span class="eyebrow"><span class="live-dot"></span> CONSTRUCCIÓN COLECTIVA · EN DIRECTO</span>
+    <h1>La Torre de Babel</h1>
+    <p>Un lugar donde cada persona deja unas palabras y ayuda a levantar una torre compartida. Empieza en tierra firme; con cada bloque, el paisaje asciende hacia el cielo y más allá.</p>
+  </div>
+  <div class="height-card" aria-live="polite">
+    <span class="stat-label">ALTURA GLOBAL</span>
+    <strong id="tower-height">—</strong>
+    <span class="stat-unit">bloques construidos</span>
+    <span class="stat-live"><span class="live-dot"></span> Actualización en directo</span>
+  </div>
+</header>
+
+<section class="babel-world" id="babel-world" data-altitude="ground" aria-label="Torre global y panel de aportaciones">
+  <div class="world-stars" aria-hidden="true"></div>
+  <div class="world-clouds" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <section class="tower-column" aria-labelledby="tower-title">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow section-eyebrow">EL CRECIMIENTO DE TODOS</span>
+        <h2 id="tower-title">Bloque a bloque</h2>
+      </div>
+      <span class="tower-caption" id="visible-count">Cargando bloques…</span>
+    </div>
+
+    <div class="tower-scene">
+      <div class="tower-stack" id="tower-stack" aria-live="polite" aria-relevant="additions">
+        <div class="tower-loading"><span class="loading-orbit"></span><span>Levantando la torre…</span></div>
+      </div>
+      <div class="tower-foundation" aria-hidden="true"><span>TIERRA FIRME</span></div>
+    </div>
+    <p class="history-note">Se muestran las 80 aportaciones más recientes. Cada bloque se puede abrir para leer el mensaje completo.</p>
+  </section>
+
+  <aside class="contribute-panel" id="aportar" aria-labelledby="contribute-title">
+    <span class="panel-kicker">TU HUELLA EN LA TORRE</span>
+    <h2 id="contribute-title">Coloca tu bloque</h2>
+    <p class="panel-description">Escribe algo que quieras dejar aquí. Tu bloque llevará tu nombre y pasará a formar parte de la construcción global.</p>
+    <div class="panel-rules">
+      <span>Máximo 180 caracteres</span>
+      <span>Una aportación cada 60 minutos</span>
+    </div>
+    <div class="account-state" id="account-state">Comprobando tu cuenta de Discord…</div>
+    <a class="discord-login" id="discord-login" href="/auth/discord?next=babel" hidden>Continuar con Discord <span aria-hidden="true">↗</span></a>
+    <form id="babel-form" hidden>
+      <label for="block-message">Tu mensaje</label>
+      <textarea id="block-message" name="message" maxlength="180" minlength="1" placeholder="Escribe aquí tus palabras…" required></textarea>
+      <div class="form-meta"><span id="char-count">0 / 180</span><span id="cooldown-state">Una aportación cada hora</span></div>
+      <button class="submit-block" id="submit-block" type="submit">Colocar bloque <span aria-hidden="true">↗</span></button>
+    </form>
+    <p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p>
+  </aside>
 </section>
-<section class="tower-section" aria-labelledby="tower-title">
-<div class="section-heading"><div><span class="eyebrow">EL CRECIMIENTO DE TODOS</span><h2 id="tower-title">La Torre de Babel</h2></div><div class="tower-caption"><span id="visible-count">Cargando bloques…</span><span class="caption-dot">·</span><span>Últimas aportaciones</span></div></div>
-<div class="tower-scene"><div class="scene-stars" aria-hidden="true"></div><div class="scene-glow" aria-hidden="true"></div><div class="tower-stack" id="tower-stack" aria-live="polite" aria-relevant="additions"><div class="tower-loading"><span class="loading-orbit"></span><span>Levantando la torre…</span></div></div><div class="tower-foundation" aria-hidden="true"><span>FUNDACIÓN DE LA COMUNIDAD</span></div><div class="scene-floor" aria-hidden="true"></div></div>
-<p class="history-note">La torre conserva su altura global. En esta vista se muestran los 80 bloques más recientes.</p>
-</section>
-<section class="contribute-section" id="aportar" aria-labelledby="contribute-title">
-<div class="contribute-copy"><span class="eyebrow">TU HUELLA EN LA TORRE</span><h2 id="contribute-title">Deja algo que merezca quedarse.</h2><p>Escribe un pensamiento, una idea o unas palabras para la comunidad. Tu mensaje aparecerá en un bloque con tu nombre y formará parte de la construcción global.</p><div class="contribute-rules"><span>✦ Máximo 180 caracteres</span><span>✦ Un bloque cada 60 minutos</span><span>✦ Visible para todos</span></div></div>
-<div class="contribute-card"><div class="account-state" id="account-state">Comprobando tu cuenta de Discord…</div><a class="discord-login" id="discord-login" href="/auth/discord?next=babel" hidden>Continuar con Discord <span aria-hidden="true">↗</span></a>
-<form id="babel-form" hidden><label for="block-message">Tu mensaje</label><textarea id="block-message" name="message" maxlength="180" minlength="1" placeholder="Escribe aquí las palabras que quieras dejar en la torre…" required></textarea><div class="form-meta"><span id="char-count">0 / 180</span><span id="cooldown-state">Una aportación cada hora</span></div><button class="submit-block" id="submit-block" type="submit">Colocar mi bloque <span aria-hidden="true">✦</span></button></form><p class="form-feedback" id="form-feedback" role="status" aria-live="polite"></p></div>
-</section>
-<footer class="babel-footer"><span>BIXIE · TORRE DE BABEL</span><span>Construida por todos, bloque a bloque.</span></footer>
+
+<footer class="babel-footer">
+  <span>TORRE DE BABEL</span>
+  <span>Una construcción compartida, mensaje a mensaje.</span>
+</footer>
 </main>
 </body>
 </html>
