@@ -4766,7 +4766,7 @@ async function sendInviteJoinNotice(member, attribution) {
       fields,
       image: await resolveBixieImageAsset(member.client || member.guild.client, "invitationBanner"),
       footer: "Bixie · Seguimiento de invitaciones"
-    }););
+    });
     await channel.send({ embeds: [inviteEmbed], allowedMentions })
       .catch(error => console.warn("[BIXIE][INVITES] No se pudo publicar el aviso de entrada:", error.message));
     return;
