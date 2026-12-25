@@ -8,21 +8,21 @@
     previewTimer: null, previewSequence: 0
   };
 
-  const starterHtml = \`<main class="welcome">
+  const starterHtml = `<main class="welcome">
   <span class="eyebrow">MI PRIMERA WEB</span>
   <h1>Una idea puede llegar muy lejos.</h1>
   <p>Esta es tu página. Cambia el texto, añade secciones y dale tu propio estilo.</p>
   <a class="button" href="https://example.com">Descubrir más</a>
-</main>\`;
-  const starterCss = \`body { margin: 0; font-family: system-ui, sans-serif; background: #100d18; color: #f5f1fb; }
+</main>`;
+  const starterCss = `body { margin: 0; font-family: system-ui, sans-serif; background: #100d18; color: #f5f1fb; }
 .welcome { min-height: 80vh; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 8vw; }
 .eyebrow { color: #d5a2f1; letter-spacing: .18em; font-weight: 800; }
 h1 { max-width: 800px; font-size: clamp(2.6rem, 8vw, 6rem); line-height: .98; letter-spacing: -.06em; }
 p { max-width: 600px; color: #c8bbd5; line-height: 1.7; }
-.button { display: inline-flex; padding: 13px 20px; border-radius: 999px; background: #8555a9; color: white; text-decoration: none; font-weight: 800; }\`;
-  const starterJs = \`document.querySelector("h1")?.addEventListener("click", () => {
+.button { display: inline-flex; padding: 13px 20px; border-radius: 999px; background: #8555a9; color: white; text-decoration: none; font-weight: 800; }`;
+  const starterJs = `document.querySelector("h1")?.addEventListener("click", () => {
   console.log("¡Tu primera interacción funciona!");
-});\`;
+});`;
 
   async function api(url, options = {}) {
     const headers = { ...(options.headers || {}) };
