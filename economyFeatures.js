@@ -1,3 +1,4 @@
+import { BIXIE_COLORS } from "./bixiePresentation.js";
 // ─────────────────────────────────────────────────────────────
 // MÓDULO · Economía global, tienda, trabajos y viviendas.
 // ─────────────────────────────────────────────────────────────
@@ -1218,7 +1219,7 @@ export async function handleEconomyDashboardInteraction(i){
  const d=guild(i.guild.id);
  if(i.isStringSelectMenu()&&i.customId==="econ_dash_target"){
   const target=i.values[0];
-  const embed= new EmbedBuilder().setColor(0xE8A8D8).setTitle("🪙 Bixie • Economía")
+  const embed= new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("🪙 Bixie • Economía")
    .setDescription("**Mercado nocturno:** "+(config.market?.enabled?"Activado":"Desactivado")+"\n**Canal de anuncios:** "+(d.marketChannelId?"<#"+d.marketChannelId+">":"Sin configurar")+"\n**Horario:** puede aparecer entre las 20:00 y las 05:00 (hora de Colombia).");
   const rows=[economyDashboardCategoryRow()];
   rows.push(new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ_dash_game_settings").setLabel("Configurar intentos y eventos").setStyle(ButtonStyle.Primary)));
@@ -1231,7 +1232,7 @@ export async function handleEconomyDashboardInteraction(i){
   const ch=await i.guild.channels.fetch(i.values[0]).catch(()=>null);
   if(!ch?.isTextBased()||ch.type!==ChannelType.GuildText){await i.reply({content:"Selecciona un canal de texto válido.",ephemeral:true});return true;}
   d.marketChannelId=ch.id;await save();
-  await i.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🪙 Bixie • Economía").setDescription("Canal del mercado nocturno: "+ch+"\nMercado: "+(config.market?.enabled?"Activado":"Desactivado"))],components:[economyDashboardCategoryRow(),new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ_dash_toggle_market").setLabel(config.market?.enabled?"Desactivar mercado":"Activar mercado").setStyle(config.market?.enabled?ButtonStyle.Danger:ButtonStyle.Success)),economyDashboardReturnRow()]});return true;
+  await i.update({embeds:[new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("🪙 Bixie • Economía").setDescription("Canal del mercado nocturno: "+ch+"\nMercado: "+(config.market?.enabled?"Activado":"Desactivado"))],components:[economyDashboardCategoryRow(),new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ_dash_toggle_market").setLabel(config.market?.enabled?"Desactivar mercado":"Activar mercado").setStyle(config.market?.enabled?ButtonStyle.Danger:ButtonStyle.Success)),economyDashboardReturnRow()]});return true;
  }
  if(i.isButton()&&i.customId==="econ_dash_game_settings"){
   const current=config.guilds?.[i.guild.id]||{attempts:3,eventChance:0.18};
@@ -1247,7 +1248,7 @@ export async function handleEconomyDashboardInteraction(i){
  }
  if(i.isButton()&&i.customId==="econ_dash_toggle_market"){
   config.market ||= {...defaultConfig.market};config.market.enabled=!config.market.enabled;await saveConfig();
-  await i.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🪙 Bixie • Economía").setDescription("Mercado nocturno: **"+(config.market.enabled?"Activado":"Desactivado")+"**\nCanal: "+(d.marketChannelId?"<#"+d.marketChannelId+">":"Sin configurar"))],components:[economyDashboardCategoryRow(),new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ_dash_toggle_market").setLabel(config.market.enabled?"Desactivar mercado":"Activar mercado").setStyle(config.market.enabled?ButtonStyle.Danger:ButtonStyle.Success)),economyDashboardReturnRow()]});return true;
+  await i.update({embeds:[new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("🪙 Bixie • Economía").setDescription("Mercado nocturno: **"+(config.market.enabled?"Activado":"Desactivado")+"**\nCanal: "+(d.marketChannelId?"<#"+d.marketChannelId+">":"Sin configurar"))],components:[economyDashboardCategoryRow(),new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ_dash_toggle_market").setLabel(config.market.enabled?"Desactivar mercado":"Activar mercado").setStyle(config.market.enabled?ButtonStyle.Danger:ButtonStyle.Success)),economyDashboardReturnRow()]});return true;
  }
  return false;
 }
