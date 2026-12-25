@@ -1735,7 +1735,10 @@ async function runEmojiCatalogSeed(client) {
           }
           const { candidate, asset, contentHash } = entry;
           let name = normalizeEmojiCatalogName(candidate.title, candidate.sourceId, usedNames);
-          let orphan = guild.emojis.cache.find(emoji => emoji.name.toLowerCase() === name.toLowerCase()) || null;
+          let orphan = guild.emojis.cache.find(emoji =>
+            Boolean(emoji.animated) === Boolean(asset.animated) &&
+            isEmojiCatalogNameMatch(emoji.name, candidate)
+          ) || null;
           if (orphan) {
             try {
               await updateCatalogStage("Verificando si el emoji ya existe en Discord");

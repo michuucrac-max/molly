@@ -7,6 +7,7 @@ import {
   buildBixieFooterPayload,
   installBixieDeferredReplyFeedback
 } from "../bixiePresentation.js";
+import { buildEmbedFromTemplate } from "../embedStorage.js";
 
 test("progress embed shows only the real current stage", () => {
   const embed = buildBixieProgressEmbed({
@@ -61,6 +62,10 @@ test("deferred interactions receive one loading card and can replace it", async 
 
   await interaction.editReply({ content: "Terminado", embeds: [] });
   assert.equal(calls.length, 3);
+  await interaction.editReply({ content: "Respuesta normal del comando" });
+  assert.equal(calls.length, 4);
+  assert.deepEqual(calls[3][1].embeds, []);
+  assert.equal(calls[3][1].content, "Respuesta normal del comando");
 });
 
 
@@ -90,4 +95,32 @@ test("Bixie footers include a readable fallback when a custom emoji is unavailab
   const footer = buildBixieFooterPayload("Bixie · Herramientas", "tools");
   assert.match(footer.text, /^🧰 Bixie · Herramientas$/u);
   assert.equal(footer.iconURL, undefined);
+});
+
+
+test("custom emoji in a saved embed footer is rendered as the actual Discord footer icon", () => {
+  const embed = buildEmbedFromTemplate({
+    title: "Aviso",
+    footer: "<a:bixie_wave:1590000000000000002> Bixie · Comunidad"
+  }).toJSON();
+  assert.equal(embed.footer.text, "Bixie · Comunidad");
+  assert.equal(embed.footer.icon_url, "https://cdn.discordapp.com/emojis/1590000000000000002.gif?size=64&quality=lossless");
+});
+
+test("custom footer icon takes precedence and emoji markup is removed from footer text", () => {
+  const embed = buildEmbedFromTemplate({
+    footer: "<:bixie_star:1590000000000000001> Bixie · Soporte",
+    footerIcon: "https://cdn.example.com/custom-footer.png"
+  }).toJSON();
+  assert.equal(embed.footer.text, "Bixie · Soporte");
+  assert.equal(embed.footer.icon_url, "https://cdn.example.com/custom-footer.png");
+});
+
+
+test("embed templates preserve object footers and their configured icon", () => {
+  const embed = buildEmbedFromTemplate({
+    footer: { text: "<:bixie_star:1590000000000000001> Bixie · Plantilla", iconURL: "https://cdn.example.com/saved-footer.png" }
+  }).toJSON();
+  assert.equal(embed.footer.text, "Bixie · Plantilla");
+  assert.equal(embed.footer.icon_url, "https://cdn.example.com/saved-footer.png");
 });

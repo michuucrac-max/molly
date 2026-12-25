@@ -5,7 +5,7 @@ import { BIXIE_COLORS, buildBixieFooterPayload } from "./bixiePresentation.js";
 import fs from "node:fs";
 import path from "node:path";
 import {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, ChannelSelectMenuBuilder, RoleSelectMenuBuilder,
+  ActionRowBuilder, ButtonBuilder, ButtonStyle, ChannelType, EmbedBuilder, ChannelSelectMenuBuilder, RoleSelectMenuBuilder, UserSelectMenuBuilder,
   ModalBuilder, PermissionFlagsBits, StringSelectMenuBuilder, TextInputBuilder, TextInputStyle, SlashCommandBuilder, AttachmentBuilder
 } from "discord.js";
 import { getSavedEmbed, getSavedEmbeds } from "./embedStorage.js";
@@ -273,8 +273,9 @@ async function openTicket(interaction, key, description) {
       permissionOverwrites: overwrites, reason: "Ticket abierto por " + interaction.user.tag
     });
     const closeRow = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("molly_ticket_claim:" + channel.id).setLabel("🙋 Tomar ticket").setStyle(ButtonStyle.Primary),
-      new ButtonBuilder().setCustomId("molly_ticket_close:" + channel.id).setLabel("🔒 Cerrar ticket").setStyle(ButtonStyle.Danger)
+      new ButtonBuilder().setCustomId("molly_ticket_claim:" + channel.id).setLabel("Tomar ticket").setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId("molly_ticket_add_member:" + channel.id).setLabel("Añadir participante").setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId("molly_ticket_close:" + channel.id).setLabel("Cerrar ticket").setStyle(ButtonStyle.Danger)
     );
     const mentions = validRoles.map(id => "<@&" + id + ">").join(" ");
     try {
@@ -286,7 +287,7 @@ async function openTicket(interaction, key, description) {
     } catch (e) { await channel.delete("No se pudo inicializar el ticket").catch(() => {}); throw e; }
 
     cfg.open[interaction.user.id] = channel.id;
-    cfg.records[channel.id] = { userId: interaction.user.id, category: key, categoryLabel: type.label, description, number, openedAt, status: "open", roleIds: validRoles };
+    cfg.records[channel.id] = { userId: interaction.user.id, category: key, categoryLabel: type.label, description, number, openedAt, status: "open", roleIds: validRoles, participantIds: [] };
     await save();
     await interaction.editReply("✅ Tu ticket está listo: " + channel);
     await log(guild, cfg, new EmbedBuilder().setColor(BIXIE_COLORS.success).setTitle("🎟️ Ticket abierto")
@@ -316,6 +317,8 @@ async function buildTicketTranscript(channel, record) {
     "Número: " + String(record.number || "—"),
     "Usuario: " + String(record.userId || "—"),
     "Tipo: " + String(record.categoryLabel || record.category || "—"),
+    "Motivo de cierre: " + String(record.closureReason || "No indicado"),
+    "Participantes autorizados: " + (Array.isArray(record.participantIds) ? record.participantIds.join(", ") : "Ninguno"),
     "Mensajes incluidos: " + messages.length,
     ""
   ];
@@ -348,7 +351,36 @@ async function buildTicketTranscript(channel, record) {
   });
 }
 
-async function closeTicket(interaction, channelId) {
+async function requestTicketClose(interaction, channelId) {
+  const channel = interaction.channel;
+  if (!interaction.guild || !channel || channel.id !== channelId) {
+    await interaction.reply({ content: "Este botón no corresponde a un ticket.", ephemeral: true });
+    return;
+  }
+  const cfg = cfgFor(interaction.guild.id), record = cfg.records[channel.id];
+  if (!record || record.status !== "open") {
+    await interaction.reply({ content: "Este ticket ya está cerrado o no tiene un registro válido.", ephemeral: true });
+    return;
+  }
+  const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+  const allowed = record.userId === interaction.user.id || rolesOf(cfg).some(id => member?.roles.cache.has(id)) ||
+    interaction.memberPermissions?.has(PermissionFlagsBits.ManageChannels);
+  if (!allowed) {
+    await interaction.reply({ content: "Solo quien abrió el ticket o el equipo autorizado puede cerrarlo.", ephemeral: true });
+    return;
+  }
+  const modal = new ModalBuilder().setCustomId("molly_ticket_close_reason:" + channelId)
+    .setTitle("Cerrar ticket")
+    .addComponents(new ActionRowBuilder().addComponents(
+      new TextInputBuilder().setCustomId("reason").setLabel("Motivo del cierre")
+        .setStyle(TextInputStyle.Paragraph).setMinLength(5).setMaxLength(500)
+        .setPlaceholder("Resume la solución o el motivo por el que se cierra esta solicitud.")
+        .setRequired(true)
+    ));
+  await interaction.showModal(modal);
+}
+
+async function closeTicket(interaction, channelId, closureReason = "") {
   const channel = interaction.channel;
   if (!interaction.guild || !channel || channel.id !== channelId) { await interaction.reply({ content: "Este botón no corresponde a un ticket.", ephemeral: true }); return; }
   const cfg = cfgFor(interaction.guild.id), record = cfg.records[channel.id];
@@ -362,7 +394,13 @@ async function closeTicket(interaction, channelId) {
     try { transcript = await buildTicketTranscript(channel, record); }
     catch (error) { console.warn("[BIXIE][TICKETS] No se pudo generar el transcript:", error.message); }
     await channel.permissionOverwrites.edit(record.userId, { ViewChannel: false, SendMessages: false });
+    for (const participantId of Array.isArray(record.participantIds) ? record.participantIds : []) {
+      await channel.permissionOverwrites.edit(participantId, { ViewChannel: false, SendMessages: false }).catch(error =>
+        console.warn("[BIXIE][TICKETS] No se pudo retirar el acceso al participante " + participantId + ":", error.message)
+      );
+    }
     record.status = "closed"; record.closedAt = Date.now(); record.closedBy = interaction.user.id;
+    record.closureReason = String(closureReason || "").trim().slice(0, 500);
     if (cfg.open[record.userId] === channel.id) delete cfg.open[record.userId];
     await save();
     await channel.setName(("cerrado-" + channel.name).slice(0, 100), "Ticket cerrado").catch(() => {});
@@ -372,7 +410,7 @@ async function closeTicket(interaction, channelId) {
     );
     if (interaction.message) await interaction.message.edit({ components: [reopenRow] }).catch(() => {});
     await log(interaction.guild, cfg, new EmbedBuilder().setColor(BIXIE_COLORS.error).setTitle("🔒 Ticket cerrado")
-      .setDescription("Canal: <#" + channel.id + ">\nAbierto por: <@" + record.userId + ">\nCerrado por: <@" + interaction.user.id + ">")
+      .setDescription("Canal: <#" + channel.id + ">\nAbierto por: <@" + record.userId + ">\nCerrado por: <@" + interaction.user.id + ">\n\n**Motivo:** " + String(record.closureReason || "No indicado"))
       .addFields({ name: "Tipo", value: String(record.categoryLabel || record.category || "—"), inline: true },
         { name: "Duración", value: Math.max(1, Math.round((record.closedAt - record.openedAt) / 60000)) + " min", inline: true })
       .setTimestamp(new Date(record.closedAt)), transcript ? [transcript] : []);
@@ -421,9 +459,15 @@ async function reopenTicket(interaction, channelId) {
     cfg.open[record.userId] = channel.id;
     await save();
     await channel.setName(channel.name.replace(/^cerrado-/, "").slice(0, 100), "Ticket reabierto").catch(() => {});
+    for (const participantId of Array.isArray(record.participantIds) ? record.participantIds : []) {
+      await channel.permissionOverwrites.edit(participantId, {
+        ViewChannel: true, SendMessages: true, ReadMessageHistory: true, AttachFiles: true, EmbedLinks: true
+      }).catch(error => console.warn("[BIXIE][TICKETS] No se pudo restaurar el acceso al participante " + participantId + ":", error.message));
+    }
     const row = new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("molly_ticket_claim:" + channel.id).setLabel("🙋 Tomar ticket").setStyle(ButtonStyle.Primary),
-      new ButtonBuilder().setCustomId("molly_ticket_close:" + channel.id).setLabel("🔒 Cerrar ticket").setStyle(ButtonStyle.Danger)
+      new ButtonBuilder().setCustomId("molly_ticket_claim:" + channel.id).setLabel("Tomar ticket").setStyle(ButtonStyle.Primary),
+      new ButtonBuilder().setCustomId("molly_ticket_add_member:" + channel.id).setLabel("Añadir participante").setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId("molly_ticket_close:" + channel.id).setLabel("Cerrar ticket").setStyle(ButtonStyle.Danger)
     );
     await interaction.update({ content: "🔓 Ticket reabierto por <@" + interaction.user.id + ">.", components: [row] });
     await log(interaction.guild, cfg, new EmbedBuilder().setColor(BIXIE_COLORS.success).setTitle("🔓 Ticket reabierto")
@@ -786,8 +830,9 @@ export async function handleTicketsInteraction(interaction) {
     if(record.claimedBy&&record.claimedBy!==interaction.user.id){await interaction.reply({content:"Este ticket ya está asignado a <@"+record.claimedBy+">.",ephemeral:true});return true;}
     record.claimedBy=interaction.user.id;record.claimedAt=Date.now();await save();
     const row=new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("molly_ticket_claim:"+channelId).setLabel("✅ Asignado a "+interaction.user.username.slice(0,65)).setStyle(ButtonStyle.Success).setDisabled(true),
-      new ButtonBuilder().setCustomId("molly_ticket_close:"+channelId).setLabel("🔒 Cerrar ticket").setStyle(ButtonStyle.Danger)
+      new ButtonBuilder().setCustomId("molly_ticket_claim:"+channelId).setLabel("Asignado a "+interaction.user.username.slice(0,65)).setStyle(ButtonStyle.Success).setDisabled(true),
+      new ButtonBuilder().setCustomId("molly_ticket_add_member:"+channelId).setLabel("Añadir participante").setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId("molly_ticket_close:"+channelId).setLabel("Cerrar ticket").setStyle(ButtonStyle.Danger)
     );
     await interaction.update({components:[row]});
     await log(interaction.guild,cfg,new EmbedBuilder().setColor(BIXIE_COLORS.info).setTitle("🙋 Ticket asignado").setDescription("Canal: <#"+channelId+">\nResponsable: <@"+interaction.user.id+">"));
@@ -806,11 +851,78 @@ export async function handleTicketsInteraction(interaction) {
     await interaction.update({content:"¡Gracias por valorar la atención! Tu respuesta quedó registrada.",components:[]});
     return true;
   }
+  if (interaction.isButton() && interaction.customId.startsWith("molly_ticket_add_member:")) {
+    const channelId = interaction.customId.split(":")[1], channel = interaction.channel;
+    const cfg = cfgFor(interaction.guild?.id), record = cfg.records[channelId];
+    if (!interaction.guild || channel?.id !== channelId || !record || record.status !== "open") {
+      await interaction.reply({ content: "Este ticket no está abierto o no corresponde a este canal.", ephemeral: true }); return true;
+    }
+    const member = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+    const allowed = record.userId === interaction.user.id || rolesOf(cfg).some(id => member?.roles.cache.has(id)) ||
+      interaction.memberPermissions?.has(PermissionFlagsBits.ManageChannels);
+    if (!allowed) { await interaction.reply({ content: "Solo quien abrió el ticket o el equipo de soporte puede invitar participantes.", ephemeral: true }); return true; }
+    const selector = new UserSelectMenuBuilder().setCustomId("molly_ticket_add_member_select:" + channelId)
+      .setPlaceholder("Selecciona hasta 10 participantes").setMinValues(1).setMaxValues(10);
+    await interaction.reply({ content: "Selecciona las personas que podrán ver y participar en este ticket.", components: [new ActionRowBuilder().addComponents(selector)], ephemeral: true });
+    return true;
+  }
+  if (interaction.isUserSelectMenu() && interaction.customId.startsWith("molly_ticket_add_member_select:")) {
+    const channelId = interaction.customId.split(":")[1], channel = interaction.channel;
+    const cfg = cfgFor(interaction.guild?.id), record = cfg.records[channelId];
+    if (!interaction.guild || channel?.id !== channelId || !record || record.status !== "open") {
+      await interaction.reply({ content: "Este ticket ya no está abierto.", ephemeral: true }); return true;
+    }
+    const actor = await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
+    const allowed = record.userId === interaction.user.id || rolesOf(cfg).some(id => actor?.roles.cache.has(id)) ||
+      interaction.memberPermissions?.has(PermissionFlagsBits.ManageChannels);
+    if (!allowed) { await interaction.reply({ content: "No tienes permiso para invitar participantes a este ticket.", ephemeral: true }); return true; }
+    await interaction.deferReply({ ephemeral: true });
+    const participantIds = new Set(Array.isArray(record.participantIds) ? record.participantIds : []);
+    const added = [], skipped = [];
+    for (const id of interaction.values || []) {
+      const member = await interaction.guild.members.fetch(id).catch(() => null);
+      if (!member || member.user.bot || member.id === record.userId || participantIds.has(member.id)) { skipped.push(id); continue; }
+      try {
+        await channel.permissionOverwrites.edit(member.id, {
+          ViewChannel: true, SendMessages: true, ReadMessageHistory: true, AttachFiles: true, EmbedLinks: true
+        });
+        participantIds.add(member.id);
+        added.push(member.id);
+      } catch (error) {
+        console.warn("[BIXIE][TICKETS] No se pudo añadir participante:", error.message);
+        skipped.push(member.id);
+      }
+    }
+    record.participantIds = [...participantIds];
+    await save();
+    if (added.length) {
+      await channel.send({
+        content: "Se ha autorizado a " + added.map(id => "<@" + id + ">").join(", ") + " para participar en este ticket.",
+        allowedMentions: { users: added }
+      }).catch(() => {});
+      await log(interaction.guild, cfg, new EmbedBuilder().setColor(BIXIE_COLORS.info).setTitle("Participantes añadidos al ticket")
+        .setDescription("Canal: <#" + channelId + ">\nInvitados por: <@" + interaction.user.id + ">\nParticipantes: " + added.map(id => "<@" + id + ">").join(", ")));
+    }
+    await interaction.editReply(added.length
+      ? "Participantes añadidos: **" + added.length + "**." + (skipped.length ? " Omitidos: **" + skipped.length + "**." : "")
+      : "No se añadieron participantes. Comprueba que sigan en el servidor y que no estén ya autorizados.");
+    return true;
+  }
+  if (interaction.isModalSubmit() && interaction.customId.startsWith("molly_ticket_close_reason:")) {
+    const channelId = interaction.customId.split(":")[1];
+    const reason = interaction.fields.getTextInputValue("reason").trim();
+    if (reason.length < 5) {
+      await interaction.reply({ content: "El motivo debe contener al menos cinco caracteres.", ephemeral: true });
+      return true;
+    }
+    await closeTicket(interaction, channelId, reason);
+    return true;
+  }
   if (interaction.isButton() && interaction.customId.startsWith("molly_ticket_reopen:")) {
     await reopenTicket(interaction, interaction.customId.split(":")[1]); return true;
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_ticket_close:")) {
-    await closeTicket(interaction, interaction.customId.split(":")[1]); return true;
+    await requestTicketClose(interaction, interaction.customId.split(":")[1]); return true;
   }
   return false;
 }

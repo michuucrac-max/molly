@@ -29,6 +29,12 @@ jobs:
         run: npm run test:tts-panel
       - name: Test temporary voice room names and registered channels
         run: npm run test:temporary-voice
+      - name: Test channel creator privacy and permissions
+        run: npm run test:channel-creator
+      - name: Test suggestions and anonymous confessions
+        run: npm run test:multi-server-community
+      - name: Test professional ticket management
+        run: npm run test:ticket-professional
       - name: Test global Babel Tower messages and cooldown
         run: npm run test:babel-tower
       - name: Test scheduled role dates and recurrence

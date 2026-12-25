@@ -546,7 +546,57 @@ assert.ok(babelTower.includes("rebaseBabelNumberingState(state)") &&
   babelCss.includes("--letter-paper-color") &&
   fs.readFileSync("web/public/site-effects.js", "utf8").includes("bixie-dialog-arrive") &&
   fs.readFileSync("web/public/site-effects.js", "utf8").includes("new MutationObserver") &&
-  babelPage.includes('site-effects.js?v=0.46.2'),
+  babelPage.includes('site-effects.js?v=0.47.0'),
   "Babel must migrate the sequence exactly once, give every legacy entry a white paper default, and let authors choose each new letter shape and color.");
+
+
+const channelCreator = fs.readFileSync("channelCreatorFeatures.js", "utf8");
+const ticketFeatures = fs.readFileSync("ticketFeatures.js", "utf8");
+const embedStorage = fs.readFileSync("embedStorage.js", "utf8");
+const bixiePresentation = fs.readFileSync("bixiePresentation.js", "utf8");
+assert.ok(
+  community.includes('value:"create_channel"') &&
+  index.includes('interaction.values?.[0] === "create_channel"') &&
+  index.includes('["channel-creator", handleChannelCreatorInteraction]') &&
+  channelCreator.includes('setCustomId("bixie_channel_creator:visibility:"') &&
+  channelCreator.includes("channelCreatorPermissions") &&
+  channelCreator.includes("PermissionFlagsBits.ViewChannel") &&
+  channelCreator.includes('setPlaceholder("4 · Roles autorizados') &&
+  channelCreator.includes('setPlaceholder("5 · Miembros autorizados'),
+  "The server dashboard must launch a complete public/private channel wizard with category, role and member permissions."
+);
+assert.ok(
+  multiServer.includes('setName("confess")') &&
+  multiServer.includes("async function publishConfession") &&
+  multiServer.includes("molly_tools_confessions_channel") &&
+  multiServer.includes("SUGGESTION_STATUS_LABELS") &&
+  multiServer.includes("bixie_suggestion_status:") &&
+  multiServer.includes("PROGRAMMER_IDS.includes(interaction.user.id)"),
+  "Anonymous confessions and the professional, private suggestion tracking system must be routed and configurable."
+);
+assert.ok(
+  ticketFeatures.includes("molly_ticket_add_member_select:") &&
+  ticketFeatures.includes("molly_ticket_close_reason:") &&
+  ticketFeatures.includes("record.closureReason") &&
+  ticketFeatures.includes("record.participantIds") &&
+  ticketFeatures.includes('setCustomId("molly_ticket_add_member:"+channelId)') &&
+  index.includes("interaction.isUserSelectMenu()"),
+  "Tickets must support authorized participants, a closure reason and access revocation/restoration."
+);
+assert.ok(
+  serverTools.includes("findAvailableEmojiName") &&
+  serverTools.includes("findExistingEmojiForContent(existing,item,inventoryState)") &&
+  serverTools.includes("BIXIE_EMOJI_VERIFY_FAILED") &&
+  serverTools.includes("Omitidos por existir o repetirse") &&
+  emojiLibrarySource.includes("isEmojiCatalogNameMatch(emoji.name, candidate)") &&
+  emojiLibrarySource.includes("hashes.has(contentHash)"),
+  "Emoji creation must avoid known duplicate assets, reconcile existing catalog names and preserve the ten-server hash inventory."
+);
+assert.ok(
+  bixiePresentation.includes("clearObsoleteLoadingEmbed(payload)") &&
+  embedStorage.includes("resolvedFooter.match(/<(a?):[a-z0-9_]{2,32}:(\\d{17,20})>/i)") &&
+  embedStorage.includes("cdn.discordapp.com/emojis/"),
+  "Final text replies must remove obsolete loading cards and custom footer emojis must become Discord footer icons."
+);
 
 console.log("Feature regressions and custom Discord presence checks passed.");

@@ -1379,5 +1379,9 @@
   "0.46.2": {
     "title": "Animación de cierre y vista previa de Babel",
     "description": "• Al terminar de abrirse la carta, el sobre desaparece. Al cerrar el mensaje, la hoja se pliega hacia el sobre y la solapa vuelve a cerrarse antes de retirar el diálogo.\\n• El enlace /babel incorpora metadatos Open Graph y Twitter con una imagen JPEG pública de la Torre de Babel para sus vistas previas al compartir."
+  },
+  "0.47.0": {
+    "title": "Canales privados, comunidad, tickets y emojis",
+    "description": "• El menú de Servidor incorpora un asistente para crear canales públicos o privados de texto, voz, anuncios y foro, con categoría y acceso configurable por rol o miembro.\n• Se añade /confess con canal configurable, presentación y pausa individual; las confesiones se publican sin mostrar la identidad de quien las envía. El sistema privado de sugerencias ahora usa categorías, referencias y estados de seguimiento con notificación al autor.\n• Los tickets admiten participantes adicionales, motivo obligatorio de cierre y restauración del acceso al reabrir; se conservan la asignación, los registros, los transcripts y la valoración.\n• El gestor de emojis reconoce huellas de imagen, omite los duplicados, evita colisiones de nombres y conserva los cupos separados para emojis estáticos y animados. La biblioteca de diez servidores también mejora la recuperación de emojis existentes.\n• Las respuestas finales de texto retiran la tarjeta de carga y los emojis personalizados usados en pies de embed pasan a mostrarse como iconos."
   }
 }

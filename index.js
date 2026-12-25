@@ -61,6 +61,7 @@ import { handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handle
 import { birthdaySlashCommands, handleBirthdaySlash, handleBirthdayInteraction, initializeBirthdayStorage, startBirthdayEvents, stopBirthdayEvents, flushBirthdayStorage } from "./birthdayFeatures.js";
 import { handleTtsMessage, handleTtsPrefix, handleTtsSlash, handleTtsInteraction, ttsSlashCommands, initializeTts, stopTts } from "./ttsFeatures.js";
 import { handleTemporaryVoiceSlash, handleTemporaryVoiceInteraction, handleTemporaryVoiceStateUpdate, initializeTemporaryVoiceStorage } from "./temporaryVoiceFeatures.js";
+import { handleChannelCreatorInteraction } from "./channelCreatorFeatures.js";
 import { handleBabelTowerSlash, handleBabelTowerInteraction, initializeBabelTowerStorage } from "./babelTowerFeatures.js";
 import { handleScheduledRoleSlash, initializeScheduledRoleStorage, stopScheduledRoleEvents } from "./scheduledRoleFeatures.js";
 import { handleRaceSlash, handleRacePrefix, handleRaceInteraction, initializeRaceStorage } from "./raceFeatures.js";
@@ -1256,6 +1257,12 @@ client.on(
             await createDashboardSavedEmbed(interaction, eventPrefix);
             return;
         }
+        if (interaction.isStringSelectMenu() &&
+            interaction.customId === "molly_dash_server_action" &&
+            interaction.values?.[0] === "create_channel") {
+            await handleChannelCreatorInteraction(interaction);
+            return;
+        }
         const isDashboardComponent =
             (interaction.isButton() || interaction.isStringSelectMenu() || interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() || interaction.isModalSubmit()) &&
             (customId.startsWith("molly_dash_") || customId.startsWith("molly_dashboard_") ||
@@ -1308,12 +1315,14 @@ client.on(
 
         // Component handlers are kept separate from slash command execution.
         if (interaction.isButton() || interaction.isStringSelectMenu() ||
-            interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() || interaction.isModalSubmit()) {
+            interaction.isChannelSelectMenu() || interaction.isRoleSelectMenu() ||
+            interaction.isUserSelectMenu() || interaction.isModalSubmit()) {
             const componentHandlers = [
                 ["interaction-buttons", handleInteractionFeatureButton],
                 ["moderation-components", handleModerationComponent],
                 ["server-tools-dashboard", handleServerToolsDashboardInteraction],
                 ["temporary-voice-dashboard", handleTemporaryVoiceInteraction],
+                ["channel-creator", handleChannelCreatorInteraction],
                 ["babel-tower-components", handleBabelTowerInteraction],
                 // Registra los botones, menús y modales del dashboard principal de comunidad.
                 ["bot-profile-components", handleBotProfileInteraction],

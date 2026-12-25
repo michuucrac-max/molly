@@ -422,3 +422,14 @@ test("catalog import exposes Discord creation stages and records its first confi
  assert.match(seed,/confirmedTotal === 1 \|\| confirmedTotal % 10 === 0/);
  assert.match(seed,/Emoji guardado y verificado en Discord/);
 });
+
+
+test("emoji vault seeding reconciles deterministic catalog names and duplicate suffixes before creating", async () => {
+  const fs = await import("node:fs");
+  const source = fs.readFileSync(new URL("../emojiLibrary.js", import.meta.url), "utf8");
+  const seed = source.slice(source.indexOf("async function runEmojiCatalogSeed"), source.indexOf("export async function seedDefaultEmojiLibrary"));
+  assert.match(seed, /isEmojiCatalogNameMatch\(emoji\.name, candidate\)/);
+  assert.match(seed, /Boolean\(emoji\.animated\) === Boolean\(asset\.animated\)/);
+  assert.match(seed, /existingEmoji: orphan/);
+  assert.match(seed, /hashes\.has\(contentHash\)/);
+});

@@ -1,6 +1,7 @@
 import { EventEmitter } from "node:events";
 import { attachDiscordRestDiagnostics } from "../discordRestDiagnostics.js";
 import test from "node:test";
+import fs from "node:fs";
 import assert from "node:assert/strict";
 import { toDiscordEmojiImageData } from "../emojiImageData.js";
 import {
@@ -25,6 +26,8 @@ import {
   orderEmojiCreateEntries,
   createEmojiWithInventory,
   createEmojiTemplateBatch,
+  emojiContentHash,
+  findAvailableEmojiName,
   formatEmojiOperationError,
   isEmojiTemplateFinalizeCommand,
   isEmojiTemplateCancelCommand,
@@ -815,4 +818,34 @@ test("Discord REST diagnostics report emoji HTTP responses and rate limits witho
   const countAfterDetach = logs.length;
   rest.emit("response", { method: "POST", route: "/guilds/123/emojis" }, { status: 500 });
   assert.equal(logs.length, countAfterDetach, "detaching must remove every diagnostic listener");
+});
+
+
+test("emoji uploads use SHA-256 inventory keys and choose an available name when a name collides", () => {
+  const inventory = new Map([
+    ["1", { id: "1", name: "wave", animated: false }],
+    ["2", { id: "2", name: "wave_2", animated: false }]
+  ]);
+  assert.equal(emojiContentHash(PNG_BYTES).length, 64);
+  assert.equal(emojiContentHash(PNG_BYTES), emojiContentHash(Buffer.from(PNG_BYTES)));
+  assert.equal(findAvailableEmojiName("wave", inventory), "wave_3");
+  assert.equal(findAvailableEmojiName("fresh", inventory), "fresh");
+  assert.equal(findAvailableEmojiName("wave", inventory, ["wave_3"]), "wave_4");
+});
+
+test("emoji template imports deduplicate by stored image hash and no longer abort on name collisions", async () => {
+  const fs = await import("node:fs");
+  const source = fs.readFileSync(new URL("../serverToolsFeatures.js", import.meta.url), "utf8");
+  assert.match(source, /findExistingEmojiForContent\(existing,item,inventoryState\)/);
+  assert.match(source, /alreadyPresent\.push/);
+  assert.match(source, /saveEmojiInventoryRecord\(message\.guild\.id,item,emoji\)/);
+  assert.match(source, /Omitidos por existir o repetirse/);
+  assert.doesNotMatch(source, /Estos nombres ya existen en el servidor/);
+});
+
+
+test("an emoji that cannot be verified as an existing duplicate is never re-created under another name", () => {
+  const source = fs.readFileSync(new URL("../serverToolsFeatures.js", import.meta.url), "utf8");
+  assert.match(source, /BIXIE_EMOJI_VERIFY_FAILED/);
+  assert.match(source, /No pude verificar un posible duplicado; no crearé otro emoji/);
 });

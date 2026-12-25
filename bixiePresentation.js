@@ -194,6 +194,15 @@ export function installBixieDeferredReplyFeedback(interaction) {
 
   const originalDeferReply = interaction.deferReply.bind(interaction);
   const originalEditReply = interaction.editReply.bind(interaction);
+  const clearObsoleteLoadingEmbed = payload => {
+    if (typeof payload === "string") return { content: payload, embeds: [] };
+    if (payload && typeof payload === "object" &&
+        Object.prototype.hasOwnProperty.call(payload, "content") &&
+        !Object.prototype.hasOwnProperty.call(payload, "embeds")) {
+      return { ...payload, embeds: [] };
+    }
+    return payload;
+  };
   try {
     Object.defineProperty(interaction, "__bixieLoadingFeedbackInstalled", {
       value: true,
@@ -206,6 +215,7 @@ export function installBixieDeferredReplyFeedback(interaction) {
       configurable: false,
       enumerable: false
     });
+    interaction.editReply = async payload => originalEditReply(clearObsoleteLoadingEmbed(payload));
     interaction.deferReply = async (...args) => {
       const result = await originalDeferReply(...args);
       try {
