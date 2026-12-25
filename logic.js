@@ -17,6 +17,7 @@ import {
 import fs from "fs";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { resolveBixieEmojiText, getBixieSystemEmoji } from "./emojiLibrary.js";
+import { buildBixieEmbed, BIXIE_COLORS } from "./bixiePresentation.js";
 
 import {
     saveEmbedTemplate, getSavedEmbeds, getSavedEmbed, removeSavedEmbed, flushEmbedStorage,
@@ -132,12 +133,13 @@ const HELP_PAGES = [
 function buildHelpEmbed(page = 0) {
  const index=Math.max(0,Math.min(HELP_PAGES.length-1,Number(page)||0));
  const current=HELP_PAGES[index];
- return buildEmbedFromTemplate({
+ return buildBixieEmbed({
   title:getBixieSystemEmoji("help", "ℹ️")+" Bixie · "+current.title,
   description:getBixieSystemEmoji("general", "✨")+" "+resolveBixieEmojiText("¡Hola! Aquí tienes una guía sencilla para descubrir lo que puedes hacer con Bixie.\\n\\n"+current.description),
-  color:"E8A8D8",
+  color:BIXIE_COLORS.brand,
+  category:"help",
   footer:"Bixie · Ayuda • Página "+(index+1)+" de "+HELP_PAGES.length
- }, resolveBixieEmojiText);
+ });
 }
 function helpRows(userId,page=0) {
  const current=Math.max(0,Math.min(HELP_PAGES.length-1,Number(page)||0));
