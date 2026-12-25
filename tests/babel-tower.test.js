@@ -9,7 +9,7 @@ import {
 test("the Babel Tower command is public and supports optional direct contributions", () => {
   const command = babelTowerSlashCommands[0];
   assert.equal(command.name, "babel");
-  assert.equal(command.default_member_permissions, undefined);
+  assert.ok(command.default_member_permissions == null);
   assert.equal(command.options[0].name, "message");
   assert.equal(command.options[0].required, false);
   assert.equal(command.options[0].max_length, 180);
