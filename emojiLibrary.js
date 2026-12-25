@@ -51,6 +51,8 @@ export const BIXIE_SYSTEM_EMOJI_FALLBACKS = Object.freeze({
   flags: "🏳️", general: "✨", help: "ℹ️", community: "👥", shop: "🛍️",
   economy: "🪙", roles: "🎭", tools: "🧰", support: "🎟️", tickets: "🎟️",
   experience: "⭐", voice: "🔊", profile: "👤", birthday: "🎂", social: "💬",
+  consumables: "🧪", cosmetics: "🎀", materials: "🧵", collectibles: "🏆",
+  crates: "🎁", housing: "🏡", avatar: "👤", market: "🌙",
   moderation: "🛡️", loading: "⏳", success: "✅", error: "❌", info: "ℹ️", warning: "⚠️"
 });
 const EMOJI_GG_CATEGORY_MAP = Object.freeze({
