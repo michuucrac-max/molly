@@ -4,7 +4,8 @@ import {
   babelTowerSlashCommands,
   getBabelTowerCooldownRemaining,
   normalizeBabelBlockMessage,
-  sortBabelTowerBlocks
+  sortBabelTowerBlocks,
+  removeBabelTestBlock
 } from "../babelTowerFeatures.js";
 
 test("the Babel Tower command is public and supports optional direct contributions", () => {
@@ -64,3 +65,17 @@ test("legacy Babel blocks are ordered by number so older messages settle at the 
     "Sorting the tower must not mutate the saved block array."
   );
 });
+
+test("the test message block #1 is removed without changing the remaining block numbers", () => {
+  const source = [
+    { number: 1, message: "mensaje de prueba" },
+    { number: 2, message: "mensaje real" },
+    { number: 3, message: "otro mensaje" }
+  ];
+  const result = removeBabelTestBlock(source, 1);
+  assert.equal(result.removedCount, 1);
+  assert.deepEqual(result.blocks.map(block => block.number), [2, 3]);
+  assert.equal(result.blocks[0].message, "mensaje real");
+  assert.deepEqual(source.map(block => block.number), [1, 2, 3]);
+});
+

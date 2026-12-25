@@ -35,6 +35,13 @@ export function sortBabelTowerBlocks(blocks, newestFirst = false, limit = MAX_ST
   return newestFirst ? bounded.reverse() : bounded;
 }
 
+export function removeBabelTestBlock(blocks, blockNumber = 1) {
+  const source = Array.isArray(blocks) ? blocks : [];
+  const target = Number(blockNumber);
+  const remaining = source.filter(block => Number(block?.number) !== target);
+  return { blocks: remaining, removedCount: source.length - remaining.length };
+}
+
 function normalizeState(value = {}) {
   const normalizedBlocks = Array.isArray(value.blocks)
     ? value.blocks.filter(item => item && Number.isSafeInteger(Number(item.number)) &&
@@ -255,6 +262,12 @@ export async function initializeBabelTowerStorage(client = null) {
       return null;
     });
     if (stored && typeof stored === "object" && !Array.isArray(stored)) state = normalizeState(stored);
+  }
+  const testCleanup = removeBabelTestBlock(state.blocks, 1);
+  if (testCleanup.removedCount > 0) {
+    state.blocks = testCleanup.blocks;
+    await saveState();
+    console.info("[BIXIE][BABEL] Se retiró el bloque de prueba #1 sin alterar la numeración ni el contador global.");
   }
   initialized = true;
   await retireLegacyPanels().catch(error => {

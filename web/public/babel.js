@@ -41,20 +41,40 @@
   const letterStage = letterOverlay.querySelector(".babel-letter-stage");
   const letterCloseButton = letterOverlay.querySelector(".babel-letter-close");
 
+  const letterEnvelope = letterOverlay.querySelector(".babel-envelope");
+  const letterEnvelopeFlap = letterOverlay.querySelector(".babel-envelope-flap");
+  const letterPaper = letterOverlay.querySelector(".babel-letter-paper");
+  const letterShapes = ["sheet", "heart", "circle", "puppy", "flower"];
+
+  letterEnvelope.addEventListener("animationend", event => {
+    if (event.target !== letterEnvelope || event.animationName !== "babel-envelope-arrive") return;
+    if (!letterOverlay.classList.contains("is-open") || letterOverlay.classList.contains("is-closing")) return;
+    letterOverlay.classList.add("is-flap-opening");
+  });
+  letterEnvelopeFlap.addEventListener("animationend", event => {
+    if (event.target !== letterEnvelopeFlap || event.animationName !== "babel-envelope-flap") return;
+    if (!letterOverlay.classList.contains("is-open") || letterOverlay.classList.contains("is-closing")) return;
+    letterOverlay.classList.add("is-paper-visible");
+  });
+
   function openBlockCard(block, trigger) {
     if (letterCloseTimer) window.clearTimeout(letterCloseTimer);
     letterCloseTimer = null;
     activeBlockTrigger = trigger || null;
+    const blockNumber = Number(block.number) || 0;
     byId("babel-letter-number").textContent = "BLOQUE #" + formatNumber(block.number);
     byId("babel-letter-message").textContent = String(block.message || "").slice(0, 180);
     byId("babel-letter-author").textContent = String(block.username || "Usuario").slice(0, 80);
     byId("babel-letter-date").textContent = formatFullDate(block.createdAt);
+    letterPaper.dataset.shape = letterShapes[Math.abs(blockNumber) % letterShapes.length];
     letterOverlay.hidden = false;
-    letterOverlay.classList.remove("is-closing");
-    letterOverlay.classList.remove("is-open");
+    letterOverlay.classList.remove("is-closing", "is-open", "is-flap-opening", "is-paper-visible");
     void letterOverlay.offsetWidth;
     letterOverlay.classList.add("is-open");
     document.body.classList.add("babel-letter-open");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      letterOverlay.classList.add("is-flap-opening", "is-paper-visible");
+    }
     letterStage.focus({ preventScroll: true });
   }
 
@@ -64,7 +84,7 @@
     letterOverlay.classList.add("is-closing");
     letterCloseTimer = window.setTimeout(() => {
       letterOverlay.hidden = true;
-      letterOverlay.classList.remove("is-closing");
+      letterOverlay.classList.remove("is-closing", "is-open", "is-flap-opening", "is-paper-visible");
       document.body.classList.remove("babel-letter-open");
       if (activeBlockTrigger?.isConnected) activeBlockTrigger.focus({ preventScroll: true });
       activeBlockTrigger = null;
@@ -127,7 +147,8 @@
     article.tabIndex = 0;
     article.setAttribute("role", "button");
     article.setAttribute("aria-haspopup", "dialog");
-    article.setAttribute("aria-label", "Abrir carta del bloque " + formatNumber(block.number) + ", publicado por " + String(block.username || "Usuario"));
+    article.setAttribute("aria-label", "Abrir el mensaje del bloque " + formatNumber(block.number) + ", publicado por " + String(block.username || "Usuario"));
+    article.title = "Abrir bloque #" + formatNumber(block.number);
     article.addEventListener("click", () => openBlockCard(block, article));
     article.addEventListener("keydown", event => {
       if (event.key === "Enter" || event.key === " ") {
@@ -135,23 +156,10 @@
         openBlockCard(block, article);
       }
     });
-    const top = document.createElement("div");
-    top.className = "block-top";
-    const author = document.createElement("span");
-    author.textContent = String(block.username || "Usuario").slice(0, 80);
-    const number = document.createElement("span");
-    number.className = "block-number";
-    number.textContent = "#" + formatNumber(block.number);
-    top.append(author, number);
-
-    const content = document.createElement("p");
-    content.className = "block-message";
-    content.textContent = String(block.message || "").slice(0, 180);
-
-    const meta = document.createElement("div");
-    meta.className = "block-meta";
-    meta.textContent = formatAgo(block.createdAt);
-    article.append(top, content, meta);
+    const marker = document.createElement("span");
+    marker.className = "block-index";
+    marker.textContent = "#" + formatNumber(block.number);
+    article.append(marker);
     return article;
   }
 
@@ -180,6 +188,7 @@
     if (!state.blocks.length) {
       const empty = document.createElement("div");
       empty.className = "tower-empty";
+      empty.style.gridColumn = "1 / -1";
       const symbol = document.createElement("span");
       symbol.className = "empty-symbol";
       symbol.textContent = "🧱";
@@ -190,17 +199,9 @@
       empty.append(symbol, title, description);
       stack.append(empty);
     } else {
-      const visibleBlocks = state.blocks.slice(0, 80);
-      for (let offset = 0; offset < visibleBlocks.length; offset += 3) {
-        const row = document.createElement("div");
-        row.className = "tower-row";
-        row.setAttribute("role", "group");
-        row.setAttribute("aria-label", "Fila de bloques " + (Math.floor(offset / 3) + 1));
-        visibleBlocks.slice(offset, offset + 3).forEach((block, position) => {
-          row.append(makeBlock(block, offset + position, Number(block.number) === Number(animateNumber)));
-        });
-        stack.append(row);
-      }
+      state.blocks.slice(0, 80).forEach((block, index) => {
+        stack.append(makeBlock(block, index, Number(block.number) === Number(animateNumber)));
+      });
     }
     height.textContent = formatNumber(state.totalBlocks);
     visibleCount.textContent = state.blocks.length + " de " + formatNumber(state.totalBlocks) + " bloques";
@@ -232,7 +233,7 @@
     try {
       const responses=await Promise.all([fetch("/api/babel/status",{cache:"no-store"}),fetch("/api/babel/me",{cache:"no-store"})]);
       if(!responses[0].ok) throw new Error("No se pudo consultar la torre.");
-      const tower=await responses[0].json(); state.blocks=Array.isArray(tower.latest)?tower.latest:[]; state.totalBlocks=Number(tower.totalBlocks)||0; renderTower();
+      const tower=await responses[0].json(); state.blocks=Array.isArray(tower.latest)?tower.latest:[]; state.totalBlocks=Number(tower.totalBlocks)||0; const foundationBlock=state.blocks[state.blocks.length-1]; renderTower(foundationBlock?.number||0);
       if(responses[1].ok) applyAccount(await responses[1].json()); else applyAccount({authenticated:false});
     } catch(error) { stack.textContent=error.message||"No se pudo cargar la Torre de Babel."; accountState.textContent="La cuenta de Discord estará disponible cuando el servicio se conecte."; }
   }

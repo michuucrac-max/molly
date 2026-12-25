@@ -460,7 +460,9 @@ assert.ok(babelPage.includes('id="tower-stack"') &&
   babelPage.includes('id="tower-height"') &&
   babelPage.includes('href="/auth/discord?next=babel"') &&
   babelCss.includes("@keyframes babel-block-land") &&
-  babelCss.includes(".tower-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))") &&
+  babelCss.includes(".babel-world .tower-stack{") &&
+  babelCss.includes("grid-template-columns:repeat(auto-fill,minmax(48px,56px))") &&
+  babelCss.includes("align-content:end") &&
   babelJs.includes('new EventSource("/api/babel/events")') &&
   babelJs.includes('"/api/babel/blocks"'),
   "The Babel page must render an animated tower, show its global height, and support signed-in web contributions with live updates.");
@@ -470,7 +472,7 @@ assert.ok(babelPage.includes('id="babel-world"') &&
   babelPage.includes('data-animation="seasonal"') && babelPage.includes('data-particles="subtle"') &&
   !babelPage.includes("BIXIE") &&
   babelJs.includes('world.style.setProperty("--background-lift"') &&
-  babelJs.includes('row.className = "tower-row"') &&
+  babelJs.includes("stack.append(makeBlock(block, index, Number(block.number) === Number(animateNumber)))") &&
   babelJs.includes("animateTowerShift"),
   "The Babel page must use its own ground-to-space atmosphere, compact three-column rows and a side contribution panel without the Bixie global navigation.");
 assert.ok(babelJs.includes('article.setAttribute("role", "button")') &&
@@ -502,7 +504,7 @@ assert.ok(helpPage.includes("Torre de Babel") &&
   "Public help must explain the Babel web page and scheduled role dates.");
 
 assert.ok(babelCss.includes(".babel-world .tower-block{") &&
-  babelCss.includes("min-height:56px") &&
+  babelCss.includes("min-width:48px") &&
   babelCss.includes(".babel-world .tower-block:before") &&
   babelCss.includes("display:none!important") &&
   babelJs.includes('class="babel-envelope-flap"') && babelCss.includes("@keyframes babel-envelope-flap") &&
@@ -512,5 +514,16 @@ assert.ok(babelCss.includes(".babel-world .tower-block{") &&
 assert.ok(babelTower.includes("sortBabelTowerBlocks(state.blocks, true, safeLimit)") &&
   babelTower.includes("sortBabelTowerBlocks(normalizedBlocks)"),
   "Legacy tower blocks must be normalized chronologically before being displayed.");
+assert.ok(babelTower.includes("removeBabelTestBlock(state.blocks, 1)") &&
+  babelTower.includes("sin alterar la numeración ni el contador global") &&
+  babelJs.includes('marker.className = "block-index"') &&
+  !babelJs.includes('content.className = "block-message"') &&
+  babelJs.includes('letterOverlay.classList.add("is-flap-opening")') &&
+  babelJs.includes('letterOverlay.classList.add("is-paper-visible")') &&
+  babelCss.includes("@keyframes babel-envelope-arrive") &&
+  babelCss.includes("@keyframes babel-envelope-flap") &&
+  babelCss.includes("@keyframes babel-letter-unfold") &&
+  babelJs.includes('const letterShapes = ["sheet", "heart", "circle", "puppy", "flower"]'),
+  "Babel must retire only test block #1, render tap-sized color-only tiles, and sequence the envelope before revealing a white shaped letter.");
 
 console.log("Feature regressions and custom Discord presence checks passed.");
