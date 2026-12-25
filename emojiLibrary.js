@@ -159,10 +159,10 @@ function getSystemEmojiEntries(items) {
 export function getBixieSystemEmojiItem(name, items = library.items) {
   const key = String(name || "").trim().toLowerCase().replace(/[^a-z0-9_]/g, "_");
   const alias = SYSTEM_ALIASES[key];
-  const direct = items?.[key] || (alias ? items?.[alias] : null);
+  const direct = items?.[key];
   if (direct?.emojiTag) return direct;
 
-  const rule = SYSTEM_EMOJI_RULES[key] || (alias ? SYSTEM_EMOJI_RULES[alias] : null);
+  const rule = SYSTEM_EMOJI_RULES[key];
   if (!rule) return null;
   const entries = getSystemEmojiEntries(items);
   if (!entries.length) return null;
@@ -199,7 +199,8 @@ export function getBixieSystemEmojiItem(name, items = library.items) {
         a.name.localeCompare(b.name))[0];
     if (match) return match.item;
   }
-  return null;
+  const aliasItem = alias ? items?.[alias] : null;
+  return aliasItem?.emojiTag ? aliasItem : null;
 }
 
 function emptyLibrary() {
