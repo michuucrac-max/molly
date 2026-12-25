@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { SlashCommandBuilder, PermissionFlagsBits } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
-import { resolveBixieEmojiText } from "./emojiLibrary.js";
+import { resolveBixieEmojiText, getBixieSystemEmoji } from "./emojiLibrary.js";
 
 const KEY="molly-community-automation.json";
 const FILE=path.resolve("./molly-community-automation.json");
@@ -44,7 +44,7 @@ export async function handleCommunityAutomationSlash(i){
   if(!key){await i.reply({content:"La frase no puede estar vacía.",ephemeral:true});return true;}
   const old=d.autoMessages.find(x=>x.channelId===ch.id&&normalize(x.trigger)===key);
   if(old){old.response=response;old.roleId=role?.id||null;}else d.autoMessages.push({id:Date.now().toString(36),channelId:ch.id,trigger,response,roleId:role?.id||null});
-  await save();await i.reply({content:"✅ Respuesta configurada en "+ch+" para **"+trigger+"**"+(role?" · Rol: "+role:"")+".",ephemeral:true});
+  await save();await i.reply({content:getBixieSystemEmoji("success", "✅")+" Respuesta configurada en "+ch+" para **"+trigger+"**"+(role?" · Rol: "+role:"")+".",ephemeral:true});
  }else if(sub==="edit"){
   const channel=i.options.getChannel("channel",true),trigger=normalize(i.options.getString("phrase",true));
   const existing=d.autoMessages.find(x=>x.channelId===channel.id&&normalize(x.trigger)===trigger);
@@ -52,13 +52,13 @@ export async function handleCommunityAutomationSlash(i){
   const response=clean(i.options.getString("response",true),1600),role=i.options.getRole("role");
   if(!response){await i.reply({content:"La respuesta no puede quedar vacía.",ephemeral:true});return true;}
   existing.response=response;existing.roleId=role?.id||null;existing.updatedAt=Date.now();await save();
-  await i.reply({content:"✅ Respuesta automática actualizada para **"+existing.trigger+"** en "+channel+".",ephemeral:true});
+  await i.reply({content:getBixieSystemEmoji("success", "✅")+" Respuesta automática actualizada para **"+existing.trigger+"** en "+channel+".",ephemeral:true});
  }else if(sub==="remove"){
   const trigger=normalize(i.options.getString("phrase",true)),before=d.autoMessages.length;
   d.autoMessages=d.autoMessages.filter(x=>normalize(x.trigger)!==trigger);await save();
-  await i.reply({content:before===d.autoMessages.length?"No encontré esa frase.":"🗑️ Respuesta eliminada.",ephemeral:true});
+  await i.reply({content:before===d.autoMessages.length?"No encontré esa frase.":getBixieSystemEmoji("not_verified", "🗑️")+" Respuesta eliminada.",ephemeral:true});
  }else{
-  await i.reply({embeds:[{color:BIXIE_COLORS.brand,title:"💬 Respuestas automáticas",description:d.autoMessages.map((x,n)=>(n+1)+". **"+x.trigger+"** · <#"+x.channelId+"> · "+(x.roleId?"<@&"+x.roleId+">":"Sin rol")).join("\n")||"No hay respuestas configuradas."}],ephemeral:true});
+  await i.reply({embeds:[{color:BIXIE_COLORS.brand,title:getBixieSystemEmoji("social", "💬")+" Respuestas automáticas",description:d.autoMessages.map((x,n)=>(n+1)+". **"+x.trigger+"** · <#"+x.channelId+"> · "+(x.roleId?"<@&"+x.roleId+">":"Sin rol")).join("\n")||"No hay respuestas configuradas."}],ephemeral:true});
  }
  return true;
 }
