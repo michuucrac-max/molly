@@ -487,9 +487,11 @@ export function buildGuildEmojiTag(name, id, animated = false) {
   return "<" + (animated ? "a" : "") + ":" + safeName + ":" + id + ">";
 }
 export function replaceBixieEmojiTokens(value, items = library.items) {
-  return String(value ?? "").replace(/\{emoji:([a-z0-9_]{2,32})\}/gi, (match, rawName) =>
-    items[String(rawName).toLowerCase()]?.emojiTag || match
-  );
+  return String(value ?? "").replace(/\{emoji:([a-z0-9_]{2,32})\}/gi, (match, rawName) => {
+    const key = String(rawName).toLowerCase();
+    const item = getBixieSystemEmojiItem(key, items);
+    return item?.emojiTag || BIXIE_SYSTEM_EMOJI_FALLBACKS[key] || match;
+  });
 }
 export function resolveBixieEmojiText(value) {
   return replaceBixieEmojiTokens(value, library.items);
