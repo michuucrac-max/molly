@@ -11,14 +11,14 @@ ButtonBuilder.prototype.setLabel = function (label) {
   const hasWords = /[\p{L}\p{N}]/u.test(value);
 
   if (!hasWords) value = (value ? value + " " : "") + "Abrir";
-  if (!hasSeparateEmoji && !hasInlineEmoji) value = "🔹 " + value;
+  if (!hasSeparateEmoji && !hasInlineEmoji) value = "✨ " + value;
 
   return originalSetLabel.call(this, value.slice(0, 80));
 };
 
 const originalEmojiSetter = originalSetEmoji;
 ButtonBuilder.prototype.setEmoji = function (emoji) {
-  if (typeof this.data?.label === "string" && this.data.label.startsWith("🔹 ")) {
+  if (typeof this.data?.label === "string" && this.data.label.startsWith("✨ ")) {
     originalSetLabel.call(this, this.data.label.slice(3));
   }
   return originalEmojiSetter.call(this, emoji);
