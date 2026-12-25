@@ -1,3 +1,4 @@
+import { BIXIE_COLORS } from "./bixiePresentation.js";
 // ─────────────────────────────────────────────────────────────
 // MÓDULO · Tickets, paneles y canales privados de soporte.
 // ─────────────────────────────────────────────────────────────
@@ -126,7 +127,7 @@ function applyTicketPlaceholders(value, guild, channel = null, user = null, extr
 }
 function makeEmbed(saved, title, description) {
   const embed = new EmbedBuilder()
-    .setColor(Number.parseInt(String(saved?.color || "E8A8D8").replace(/^#/, ""), 16) || 0xE8A8D8)
+    .setColor(Number.parseInt(String(saved?.color || "E8A8D8").replace(/^#/, ""), 16) || BIXIE_COLORS.brand)
     .setTitle(String(saved?.title || title).slice(0, 256))
     .setDescription(String(saved?.description || description).slice(0, 4096));
   return embed;
@@ -487,7 +488,7 @@ export function ticketDashboardEmbed(guildId) {
   const channel = id => id ? "<#" + id + ">" : "Sin configurar";
   const roles = rolesOf(cfg);
   const format = NAME_FORMATS.find(x => x.value === cfg.nameFormat)?.name || cfg.nameFormat;
-  return new EmbedBuilder().setColor(0xE8A8D8).setTitle("🎟️ Bixie • Configuración de tickets")
+  return new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("🎟️ Bixie • Configuración de tickets")
     .setDescription("Configure the ticket system from this panel. Changes are saved per server.")
     .addFields(
       { name: "Panel", value: channel(cfg.panelChannelId), inline: true },
@@ -798,7 +799,7 @@ export async function handleTicketsInteraction(interaction) {
     if(!record||record.userId!==interaction.user.id||record.status!=="closed"){await interaction.reply({content:"Esta encuesta no corresponde a tu ticket.",ephemeral:true});return true;}
     if(record.rating){await interaction.reply({content:"Ya registramos tu valoración. ¡Gracias!",ephemeral:true});return true;}
     record.rating=score;record.ratedAt=Date.now();await save();
-    await log(guild,cfg,new EmbedBuilder().setColor(0xE8A8D8).setTitle("⭐ Valoración de ticket").setDescription("Canal: <#"+channelId+">\nUsuario: <@"+interaction.user.id+">\nPuntuación: **"+score+"/5**"));
+    await log(guild,cfg,new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("⭐ Valoración de ticket").setDescription("Canal: <#"+channelId+">\nUsuario: <@"+interaction.user.id+">\nPuntuación: **"+score+"/5**"));
     await interaction.update({content:"¡Gracias por valorar la atención! Tu respuesta quedó registrada.",components:[]});
     return true;
   }
