@@ -461,7 +461,7 @@ assert.ok(babelPage.includes('id="tower-stack"') &&
   babelPage.includes('href="/auth/discord?next=babel"') &&
   babelCss.includes("@keyframes babel-block-land") &&
   babelCss.includes(".babel-world .tower-stack{") &&
-  babelCss.includes("grid-template-columns:repeat(auto-fill,minmax(48px,56px))") &&
+  babelCss.includes("grid-template-columns:repeat(3,52px)") &&
   babelCss.includes("align-content:end") &&
   babelJs.includes('new EventSource("/api/babel/events")') &&
   babelJs.includes('"/api/babel/blocks"'),

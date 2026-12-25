@@ -320,8 +320,8 @@ html.babel-page,html.babel-page body{background-image:none!important}
 .babel-world .tower-scene{display:flex;align-items:stretch}
 .babel-world .tower-stack{
   display:grid;width:100%;min-height:460px;
-  grid-template-columns:repeat(auto-fill,minmax(48px,56px));
-  grid-auto-rows:56px;justify-content:center;align-content:end;
+  grid-template-columns:repeat(3,52px);
+  grid-auto-rows:52px;justify-content:center;align-content:end;
   align-items:stretch;gap:8px;
 }
 .babel-world .tower-block{
@@ -352,11 +352,11 @@ html.babel-page,html.babel-page body{background-image:none!important}
   100%{opacity:1;transform:translate3d(0,0,0) rotate(0) scale(1);filter:none}
 }
 @media(max-width:760px){
-  .babel-world .tower-stack{min-height:430px;grid-template-columns:repeat(auto-fill,minmax(48px,52px));grid-auto-rows:52px;gap:7px}
+  .babel-world .tower-stack{min-height:430px;grid-template-columns:repeat(3,48px);grid-auto-rows:48px;gap:7px}
   .babel-world .tower-block{height:52px}
 }
 @media(max-width:420px){
-  .babel-world .tower-stack{grid-template-columns:repeat(auto-fill,minmax(46px,48px));grid-auto-rows:48px;gap:6px}
+  .babel-world .tower-stack{grid-template-columns:repeat(3,46px);grid-auto-rows:46px;gap:6px}
   .babel-world .tower-block{height:48px;min-width:46px}
   .babel-world .tower-block .block-index{font-size:.57rem}
 }
