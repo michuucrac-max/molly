@@ -1,3 +1,4 @@
+import { BIXIE_COLORS } from "./bixiePresentation.js";
 import fs from "node:fs";
 import path from "node:path";
 import { Readable } from "node:stream";
@@ -96,7 +97,7 @@ async function save() {
 }
 
 const embed = (title, description) => new EmbedBuilder()
-  .setColor(0xE8A8D8)
+  .setColor(BIXIE_COLORS.brand)
   .setTitle(title)
   .setDescription(description)
   .setFooter({ text: "Bixie · TTS personal" });
