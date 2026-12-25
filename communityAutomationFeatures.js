@@ -1,3 +1,4 @@
+import { BIXIE_COLORS } from "./bixiePresentation.js";
 import fs from "node:fs";
 import path from "node:path";
 import { SlashCommandBuilder, PermissionFlagsBits } from "discord.js";
@@ -57,7 +58,7 @@ export async function handleCommunityAutomationSlash(i){
   d.autoMessages=d.autoMessages.filter(x=>normalize(x.trigger)!==trigger);await save();
   await i.reply({content:before===d.autoMessages.length?"No encontré esa frase.":"🗑️ Respuesta eliminada.",ephemeral:true});
  }else{
-  await i.reply({embeds:[{color:0xE8A8D8,title:"💬 Respuestas automáticas",description:d.autoMessages.map((x,n)=>(n+1)+". **"+x.trigger+"** · <#"+x.channelId+"> · "+(x.roleId?"<@&"+x.roleId+">":"Sin rol")).join("\n")||"No hay respuestas configuradas."}],ephemeral:true});
+  await i.reply({embeds:[{color:BIXIE_COLORS.brand,title:"💬 Respuestas automáticas",description:d.autoMessages.map((x,n)=>(n+1)+". **"+x.trigger+"** · <#"+x.channelId+"> · "+(x.roleId?"<@&"+x.roleId+">":"Sin rol")).join("\n")||"No hay respuestas configuradas."}],ephemeral:true});
  }
  return true;
 }
