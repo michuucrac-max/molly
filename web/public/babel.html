@@ -68,6 +68,28 @@
     <form id="babel-form" hidden>
       <label for="block-message">Tu mensaje</label>
       <textarea id="block-message" name="message" maxlength="180" minlength="1" placeholder="Escribe aquí tus palabras…" required></textarea>
+      <section class="letter-customizer" aria-label="Personaliza tu carta">
+        <div class="letter-option">
+          <label for="block-shape">Forma de la carta</label>
+          <select id="block-shape" name="shape">
+            <option value="sheet" selected>Hoja de papel</option>
+            <option value="heart">Corazón</option>
+            <option value="circle">Círculo</option>
+            <option value="puppy">Perrito</option>
+            <option value="flower">Flor</option>
+          </select>
+        </div>
+        <div class="letter-option">
+          <label for="block-color">Color de la carta</label>
+          <input id="block-color" name="color" type="color" value="#ffffff" aria-label="Elegir el color de la carta">
+        </div>
+        <div class="letter-preview-wrap">
+          <span>Vista previa</span>
+          <div id="letter-preview" class="letter-preview" data-shape="sheet" role="img" aria-label="Hoja de papel blanca">
+            <span></span>
+          </div>
+        </div>
+      </section>
       <div class="form-meta"><span id="char-count">0 / 180</span><span id="cooldown-state">Una aportación cada hora</span></div>
       <button class="submit-block" id="submit-block" type="submit">Colocar bloque <span aria-hidden="true">↗</span></button>
     </form>
