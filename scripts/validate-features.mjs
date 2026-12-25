@@ -547,7 +547,7 @@ assert.ok(babelTower.includes("rebaseBabelNumberingState(state)") &&
   babelCss.includes("--letter-paper-color") &&
   fs.readFileSync("web/public/site-effects.js", "utf8").includes("bixie-dialog-arrive") &&
   fs.readFileSync("web/public/site-effects.js", "utf8").includes("new MutationObserver") &&
-  babelPage.includes('site-effects.js?v=0.47.0'),
+  babelPage.includes('site-effects.js?v=0.48.0'),
   "Babel must migrate the sequence exactly once, give every legacy entry a white paper default, and let authors choose each new letter shape and color.");
 
 
