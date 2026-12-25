@@ -84,7 +84,7 @@ const LEGACY_UNICODE_EMOJI_NAMES = Object.freeze([
 ]);
 const FILE = path.resolve("./bixie-emoji-library.json");
 const CATEGORY_NAMES = Object.freeze({ ...Object.fromEntries(EMOJI_LIBRARY_CATEGORIES.map(item => [item.value, item.name])), general: "General" });
-const SYSTEM_ALIASES = Object.freeze({ help: "security", community: "memes", shop: "jobs", economy: "memes", roles: "security", moderation: "security", tools: "general", tickets: "security", support: "security", experience: "jobs", social: "memes", voice: "general", profile: "animals", birthday: "cute" });
+const SYSTEM_ALIASES = Object.freeze({ help: "security", community: "memes", shop: "jobs", economy: "memes", roles: "security" });
 
 function emptyLibrary() {
   return {
