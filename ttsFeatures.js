@@ -43,6 +43,7 @@ store.users ||= {};
 // Older builds stored server-wide channel settings in guilds. They remain legacy data.
 // The new voice preferences are keyed by Discord user ID.
 const queues = new Map();
+const lastSpokenUserByChannel = new Map();
 const sessions = new Map();
 const monitoredConnections = new WeakSet();
 
@@ -113,8 +114,14 @@ function cleanText(content) {
     .trim();
 }
 
-export function formatTtsSpeakerText(displayName, content) {
-  const speaker = cleanText(displayName).slice(0, 80);
+export function shouldAnnounceTtsSpeaker(previousUserId, currentUserId) {
+  const current = String(currentUserId || "").trim();
+  if (!current) return false;
+  return String(previousUserId || "") !== current;
+}
+
+export function formatTtsSpeakerText(displayName, content, includeSpeaker = true) {
+  const speaker = includeSpeaker ? cleanText(displayName).slice(0, 80) : "";
   const message = cleanText(content);
   if (!message) return "";
   return speaker ? speaker + " dice: " + message : message;
@@ -428,18 +435,18 @@ function play(player, resource) {
 async function speakText(client, guildId, voiceChannelId, text, prefs, userId) {
   const safeText = cleanText(text);
   const parts = splitTtsText(safeText);
-  if (!parts.length) return;
+  if (!parts.length) return false;
 
   let session = null;
   for (let index = 0; index < parts.length; index++) {
-    if (userId && !settings(userId).enabled) return;
+    if (userId && !settings(userId).enabled) return false;
 
     // Generar cada fragmento por separado evita el límite del WebSocket de Edge TTS.
     const audio = await getAudio(parts[index], prefs);
-    if (userId && !settings(userId).enabled) return;
+    if (userId && !settings(userId).enabled) return false;
 
     session ||= await connect(client, guildId, voiceChannelId);
-    if (userId && !settings(userId).enabled) return;
+    if (userId && !settings(userId).enabled) return false;
 
     const resource = createAudioResource(Readable.from([audio]), {
       inputType: StreamType.Arbitrary,
@@ -459,6 +466,7 @@ async function speakText(client, guildId, voiceChannelId, text, prefs, userId) {
       });
     }
   }
+  return true;
 }
 
 async function processQueue(client, guildId, queue) {
@@ -473,9 +481,17 @@ async function processQueue(client, guildId, queue) {
       }
       try {
         let lastError = null;
+        let didSpeak = false;
+        const speakerKey = String(guildId) + ":" + String(job.voiceChannelId || "");
+        const previousSpeakerId = lastSpokenUserByChannel.get(speakerKey) || null;
+        const textToSpeak = formatTtsSpeakerText(
+          job.displayName,
+          job.text,
+          shouldAnnounceTtsSpeaker(previousSpeakerId, job.userId)
+        );
         for (let attempt = 1; attempt <= 2; attempt++) {
           try {
-            await speakText(client, guildId, job.voiceChannelId, job.text, job.prefs, job.userId);
+            didSpeak = await speakText(client, guildId, job.voiceChannelId, textToSpeak, job.prefs, job.userId);
             lastError = null;
             break;
           } catch (error) {
@@ -486,6 +502,7 @@ async function processQueue(client, guildId, queue) {
           }
         }
         if (lastError) throw lastError;
+        if (didSpeak) lastSpokenUserByChannel.set(speakerKey, String(job.userId));
         job.resolve?.();
       } catch (error) {
         console.warn("[BIXIE][TTS] Mensaje no reproducido:", {
@@ -527,6 +544,9 @@ function enqueueSpeech(client, guildId, job) {
 
 function removeQueuedForUser(userId) {
   const target = String(userId);
+  for (const [key, lastUserId] of lastSpokenUserByChannel) {
+    if (lastUserId === target) lastSpokenUserByChannel.delete(key);
+  }
   for (const [guildId, queue] of queues) {
     const kept = [];
     for (const job of queue.items) {
@@ -585,7 +605,8 @@ export async function handleTtsMessage(message, prefix = "b;") {
   void enqueueSpeech(message.client, message.guild.id, {
     userId: message.author.id,
     voiceChannelId,
-    text: formatTtsSpeakerText(member?.displayName || message.author.globalName || message.author.username, text),
+    displayName: member?.displayName || message.author.globalName || message.author.username,
+    text,
     messageId: message.id,
     onFailure: error => notifyTtsFailure(message, error),
     prefs: { ...prefs }
