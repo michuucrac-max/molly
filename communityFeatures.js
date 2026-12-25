@@ -2903,19 +2903,19 @@ function dashboardDirectCommandSummary(guildId, commandNames = []) {
 function dashboardEmbed(section = "general", guildId = null) {
   const common = { color: BIXIE_COLORS.brand, footer: { text: "Bixie • Panel de administración" } };
   const pages = {
-    general: ["General", "🌷 **Chat Revival:** "+(config.chatRevival.enabled?"Activado":"Desactivado")+" · "+config.chatRevival.inactiveMinutes+" min · Canal: "+(config.chatRevival.channelIds?.[guildId]?"<#"+config.chatRevival.channelIds[guildId]+">":"sin configurar")+" · Rol: "+(config.chatRevival.roleId?"<@&"+config.chatRevival.roleId+">":"sin configurar")+"\nSelecciona un ajuste para editar intervalos y mensajes."],
+    general: ["General", "¡Hola! Este es el panel de tu servidor. Desde aquí puedes ajustar la comunidad, seguridad, roles y herramientas sin perderte entre tantos comandos.\n\n🌷 **Chat Revival:** "+(config.chatRevival.enabled?"Activado":"Desactivado")+" · "+config.chatRevival.inactiveMinutes+" min · Canal: "+(config.chatRevival.channelIds?.[guildId]?"<#"+config.chatRevival.channelIds[guildId]+">":"sin configurar")+" · Rol: "+(config.chatRevival.roleId?"<@&"+config.chatRevival.roleId+">":"sin configurar")+"\nSelecciona un ajuste para editar intervalos y mensajes."],
     revival: ["Chat Revival", `🌷 Estado: **${config.chatRevival.enabled ? "Activado" : "Desactivado"}**\n⏱️ Inactividad: **${config.chatRevival.inactiveMinutes} minutos**\n🔔 Rol: ${config.chatRevival.roleId ? "<@&"+config.chatRevival.roleId+">" : "Sin configurar"}\n📨 Canal: ${config.chatRevival.channelIds?.[guildId] ? "<#"+config.chatRevival.channelIds[guildId]+">" : "Sin configurar"}\n\nElegí un canal fijo para que Bixie publique allí los avisos.`],
     bump: ["Bump", `Estado: **${config.bump.enabled ? "Activado" : "Desactivado"}**\nRecordatorio: **${config.bump.reminderMinutes} minutos** después de un bump confirmado.\nBot verificado: <@${config.bump.botId}>`],
     server: ["Servidor y visibilidad", `**Perfil de Bixie:** cambia su apodo, avatar, banner y biografía solo en este servidor con /botprofile.\n**Ficha del directorio:** /register · Edita la descripción, invitación, etiquetas, categoría y portada desde el dashboard web.\n**Destacar servidor:** /bump\n**Recordatorio:** /bump-reminder\n\nLa identidad del bot y la ficha pública del servidor son configuraciones distintas.`],
     community: ["Comunidad", (() => { const e=guildSettings("guildEvents",guildId); return "**Bienvenida:** "+(e.welcomeChannelId?"<#"+e.welcomeChannelId+">":"sin configurar")+" · Modalidad: "+({public:"Pública",private:"Privada",both:"Ambas"}[e.welcomeMode||"public"])+"\n**Despedida:** "+(e.goodbyeChannelId?"<#"+e.goodbyeChannelId+">":"sin configurar")+"\n**Boost:** "+(e.boostChannelId?"<#"+e.boostChannelId+">":"sin configurar")+" · Rol para quien impulsa: "+(e.boostRoleId?"<@&"+e.boostRoleId+">":"sin configurar")+"\n**Registros:** "+(e.logChannelId?"<#"+e.logChannelId+">":"sin configurar")+"\n\n**Funciones de comunidad:** bienvenida pública o privada, despedida, anuncio y rol de boost, registros, alianzas, invitaciones, formularios y sorteos.\n**Comandos directos:** /apply · /invites · /alliances · /giveaway start · /giveaway end · /community test"; })()],
     xp: ["XP y rangos", (() => { const r=config.rankup?.[guildId], x=config.xpSettings?.[guildId], t=config.thoughts?.[guildId]; const active=x?.multiplierExpiresAt>Date.now(); const enabled=r?.enabled===true; return "**Sistema de niveles:** **"+(enabled?"Activado":"Desactivado")+"** · "+(enabled?"XP en curso":"No se acumula XP")+"\nPuedes activarlo o pausarlo con el control de esta sección; los niveles y recompensas guardados se conservan.\n**Canal rankup:** "+(r?.channelId?"<#"+r.channelId+">":"sin configurar")+"\n**Multiplicador:** x"+(active?(x.multiplier||1):1)+(active?" (temporal)":"")+"\n**Canal de consejos:** "+(t?.channelId?"<#"+t.channelId+">":"sin configurar"); })()],
-    security: ["Seguridad y moderación", (() => { const v=config.verification?.[guildId]||{}, trap=config.security?.[guildId]||{}, autoModLog=trap.autoModLogChannelId; return "Administra CAPTCHA y los roles que forman parte de la verificación, además de Honeypot y protección automática. Los autoroles generales se administran por separado en Roles.\n\n**Centro de seguridad y moderación**\nAbre esta herramienta para gestionar medidas de protección, anti-raid, acciones de moderación y expedientes.\n\n**AutoMod nativo de Discord**\nRegistro de acciones: "+(autoModLog?"<#"+autoModLog+">":"sin configurar")+"\nMolly también puede registrar las reglas nativas configuradas en Ajustes del servidor → AutoMod.\n\n**Verificación CAPTCHA**\nEstado: **"+(v.enabled?"Activada":"Desactivada")+"** · Canal: "+(v.channelId?"<#"+v.channelId+">":"Sin configurar")+"\nMétodo: **"+({code:"Código privado",math:"Operación matemática",buttons:"Desafío con botones",web_wait:"Verificación web por espera",web_sequence:"Verificación web por secuencia",web_turnstile:"Cloudflare Turnstile"}[v.challengeStyle]||"Código privado")+"** · Vigencia: **"+(v.expiresSeconds||300)+" s** · Intentos: **"+(v.maxAttempts||5)+"**\nRol verificado: "+(v.roleId?"<@&"+v.roleId+">":"sin configurar")+" · Temporal: "+(v.temporaryRoleId?"<@&"+v.temporaryRoleId+">":"sin configurar")+" · Final: "+(v.finalRoleId?"<@&"+v.finalRoleId+">":"sin configurar")+" · Retirar al verificar: "+(v.removeOnVerifyRoleId?"<@&"+v.removeOnVerifyRoleId+">":"ninguno"); })()],
+    security: ["Seguridad y moderación", (() => { const v=config.verification?.[guildId]||{}, trap=config.security?.[guildId]||{}, autoModLog=trap.autoModLogChannelId; return "Administra CAPTCHA y los roles que forman parte de la verificación, además de Honeypot y protección automática. Los autoroles generales se administran por separado en Roles.\n\n**Centro de seguridad y moderación**\nAbre esta herramienta para gestionar medidas de protección, anti-raid, acciones de moderación y expedientes.\n\n**AutoMod nativo de Discord**\nRegistro de acciones: "+(autoModLog?"<#"+autoModLog+">":"sin configurar")+"\nBixie también puede registrar las reglas nativas configuradas en Ajustes del servidor → AutoMod.\n\n**Verificación CAPTCHA**\nEstado: **"+(v.enabled?"Activada":"Desactivada")+"** · Canal: "+(v.channelId?"<#"+v.channelId+">":"Sin configurar")+"\nMétodo: **"+({code:"Código privado",math:"Operación matemática",buttons:"Desafío con botones",web_wait:"Verificación web por espera",web_sequence:"Verificación web por secuencia",web_turnstile:"Cloudflare Turnstile"}[v.challengeStyle]||"Código privado")+"** · Vigencia: **"+(v.expiresSeconds||300)+" s** · Intentos: **"+(v.maxAttempts||5)+"**\nRol verificado: "+(v.roleId?"<@&"+v.roleId+">":"sin configurar")+" · Temporal: "+(v.temporaryRoleId?"<@&"+v.temporaryRoleId+">":"sin configurar")+" · Final: "+(v.finalRoleId?"<@&"+v.finalRoleId+">":"sin configurar")+" · Retirar al verificar: "+(v.removeOnVerifyRoleId?"<@&"+v.removeOnVerifyRoleId+">":"ninguno"); })()],
     roles: ["Roles", (() => { const tag=config.serverTagRoles?.[guildId], activity=config.activityRoleRules?.[guildId]||[], reactions=config.interactionRoles?.[guildId]||[], nicknameRules=config.roleNicknameFormats?.[guildId]||[]; return "Administra las asignaciones de roles del servidor desde una sola sección.\n\n**Autoroles:** selecciona hasta cinco roles que Bixie asigna automáticamente cuando una persona entra.\n**Roles permanentes:** Bixie guarda y restaura los roles configurados cuando el miembro regresa.\n**Rol por etiqueta:** "+(tag?"<@&"+tag+">":"sin configurar")+"\n**Reglas de actividad:** "+activity.length+" · **Roles por reacción:** "+reactions.length+"\n**Formatos de apodo:** "+nicknameRules.length+" roles configurados\n\nTambién puedes asignar o retirar roles manualmente respetando permisos y jerarquías. CAPTCHA mantiene sus propios roles dentro de Seguridad."; })()],
     tickets: ["Tickets", "Configura el canal del panel, la categoría donde se crearán los tickets, el canal de registros, los roles de soporte, el formato de los canales, los embeds guardados, el diseño visual de los embeds del panel y del ticket, y los tipos de solicitud."],
     tools: ["Herramientas", "Accedé al creador de embeds, contadores, juego de conteo, autorreacciones y utilidades disponibles para este servidor."],
     economy: ["Economía", "Configura el mercado nocturno, su canal de anuncios y si puede aparecer."],
     entertainment: ["Entretenimiento", "Configura mensajes anónimos, respuestas automáticas, museo comunitario y sugerencias."],
-    appearance: ["Apariencia", "Tema: rosa pastel y lavanda. Los cambios de apariencia no alteran los mensajes ni los perfiles."]
+    appearance: ["Apariencia", "Los paneles propios de Bixie usan tonos lavanda y emojis para que sea más fácil reconocer cada sección. Los embeds que hayas personalizado para tu servidor conservan su propio diseño."]
   };
   const locale=dashboardLocale(guildId);
   const [rawTitle,rawDescription]=pages[section]||pages.general;
@@ -2932,18 +2932,29 @@ function dashboardEmbed(section = "general", guildId = null) {
     economy:["economy","work","shop","daily"]
   };
   const description=translateDashboardText(rawDescription+dashboardDirectCommandSummary(guildId,commandCatalog[section]||[]),locale);
-  const cleanDashboardText = value => String(value ?? "").replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, "").replace(/[ \t]{2,}/g, " ").trim();
-  const embed = new EmbedBuilder().setAuthor({ name: "BIXIE CONTROL CENTER" })
-    .setTitle(cleanDashboardText(title)).setDescription(cleanDashboardText(description)).setColor(common.color)
-    .setFooter({ text: cleanDashboardText(translateDashboardText("Bixie · Panel privado · Usa los selectores para navegar",locale)) }).setTimestamp();
+  const cleanDashboardText = value => String(value ?? "").replace(/[ \t]{2,}/g, " ").trim();
+  const sectionEmojiKeys = {
+    general: "general", revival: "community", bump: "community", server: "profile",
+    community: "community", xp: "experience", security: "security", roles: "roles",
+    tickets: "tickets", tools: "tools", economy: "economy", entertainment: "social",
+    appearance: "aesthetic"
+  };
+  const sectionEmoji = getBixieSystemEmoji(sectionEmojiKeys[section] || "general", "✨");
+  const embed = new EmbedBuilder()
+    .setAuthor({ name: "Bixie · Tu panel del servidor" })
+    .setTitle(sectionEmoji + " " + cleanDashboardText(title))
+    .setDescription(resolveBixieEmojiText(cleanDashboardText(description)))
+    .setColor(common.color)
+    .setFooter({ text: getBixieSystemEmoji("general", "✨") + " " + translateDashboardText("Bixie · Usa el menú para cambiar de sección", locale) })
+    .setTimestamp();
   if (section === "general") {
-    const translateLabel = value => cleanDashboardText(translateDashboardText(value,locale));
+    const translateLabel = value => translateDashboardText(value, locale);
     embed.addFields(
-      { name: translateLabel("Comunidad"), value: translateLabel("Bienvenida · despedida · boosts · invitaciones"), inline: true },
-      { name: translateLabel("Seguridad"), value: translateLabel("Moderación · AutoMod · CAPTCHA · Honeypot · registros"), inline: true },
-      { name: translateLabel("Progreso"), value: translateLabel("XP · rangos · recompensas · actividad"), inline: true },
-      { name: translateLabel("Administración"), value: translateLabel("Tickets · embeds · contadores · economía · herramientas"), inline: true },
-      { name: translateLabel("Entretenimiento"), value: translateLabel("Mensajes anónimos · museo · respuestas automáticas · sugerencias"), inline: true }
+      { name: getBixieSystemEmoji("community", "👥") + " " + translateLabel("Comunidad"), value: translateLabel("Bienvenida · despedida · boosts · invitaciones"), inline: true },
+      { name: getBixieSystemEmoji("security", "🛡️") + " " + translateLabel("Seguridad"), value: translateLabel("Moderación · AutoMod · CAPTCHA · Honeypot · registros"), inline: true },
+      { name: getBixieSystemEmoji("experience", "⭐") + " " + translateLabel("Progreso"), value: translateLabel("XP · rangos · recompensas · actividad"), inline: true },
+      { name: getBixieSystemEmoji("tools", "🧰") + " " + translateLabel("Administración"), value: translateLabel("Tickets · embeds · contadores · economía · herramientas"), inline: true },
+      { name: getBixieSystemEmoji("social", "💬") + " " + translateLabel("Entretenimiento"), value: translateLabel("Mensajes anónimos · museo · respuestas automáticas · sugerencias"), inline: true }
     );
   }
   return embed;
