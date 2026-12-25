@@ -111,7 +111,7 @@ export function buildBixieProgressEmbed({
       ? getBixieSystemEmoji("success", "✅")
       : status === "active"
         ? getBixieSystemEmoji("loading", "⏳")
-        : "▫️";
+        : getBixieSystemEmoji("general", "▫️");
     const suffix = status === "active" ? " · ahora" : "";
     return icon + " **" + String(step.label || "Preparando").slice(0, 100) + "**" + suffix;
   });
