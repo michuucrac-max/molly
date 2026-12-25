@@ -2901,7 +2901,7 @@ function dashboardDirectCommandSummary(guildId, commandNames = []) {
 }
 
 function dashboardEmbed(section = "general", guildId = null) {
-  const common = { color: 0xE8A8D8, footer: { text: "Bixie • Panel de administración" } };
+  const common = { color: BIXIE_COLORS.brand, footer: { text: "Bixie • Panel de administración" } };
   const pages = {
     general: ["General", "🌷 **Chat Revival:** "+(config.chatRevival.enabled?"Activado":"Desactivado")+" · "+config.chatRevival.inactiveMinutes+" min · Canal: "+(config.chatRevival.channelIds?.[guildId]?"<#"+config.chatRevival.channelIds[guildId]+">":"sin configurar")+" · Rol: "+(config.chatRevival.roleId?"<@&"+config.chatRevival.roleId+">":"sin configurar")+"\nSelecciona un ajuste para editar intervalos y mensajes."],
     revival: ["Chat Revival", `🌷 Estado: **${config.chatRevival.enabled ? "Activado" : "Desactivado"}**\n⏱️ Inactividad: **${config.chatRevival.inactiveMinutes} minutos**\n🔔 Rol: ${config.chatRevival.roleId ? "<@&"+config.chatRevival.roleId+">" : "Sin configurar"}\n📨 Canal: ${config.chatRevival.channelIds?.[guildId] ? "<#"+config.chatRevival.channelIds[guildId]+">" : "Sin configurar"}\n\nElegí un canal fijo para que Bixie publique allí los avisos.`],
@@ -3324,7 +3324,7 @@ function eventEditorEmbed(guildId, prefix) {
       levelMatch ? "Esta plantilla se utiliza únicamente al alcanzar el nivel " + levelMatch[1] + "." : "Esta plantilla se utiliza cuando no existe un embed más específico para el nivel alcanzado."
     );
   }
-  const embed = new EmbedBuilder().setColor(0xE8A8D8)
+  const embed = new EmbedBuilder().setColor(BIXIE_COLORS.brand)
     .setTitle("Configuración de " + (names[prefix] || prefix))
     .setDescription(details.join("\n"))
     .setFooter({ text: prefix === "invites" ? "Bixie · Seguimiento de invitaciones" : "Este embed se guarda únicamente en la configuración de este evento." });
@@ -3392,7 +3392,7 @@ function eventEditorRows(guildId, prefix) {
 
 function allianceDashboardEmbed(guildId){
   const a=config.alliances?.[guildId]||{};
-  return new EmbedBuilder().setColor(0xE8A8D8).setTitle("Bixie · Sistema de alianzas")
+  return new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("Bixie · Sistema de alianzas")
     .setDescription("Configura el canal donde se reciben las solicitudes y el mensaje que Bixie publicará cuando se registre una comunidad aliada.")
     .addFields(
       {name:"Estado",value:a.enabled?"Activado":"Desactivado",inline:true},
@@ -4413,7 +4413,7 @@ export async function handleAutoModerationAction(execution) {
     { name: "Usuario", value: execution.userId ? "<@" + execution.userId + "> (`" + execution.userId + "`)" : "No disponible", inline: false },
     { name: "Canal", value: execution.channelId ? "<#" + execution.channelId + ">" : "No disponible", inline: true }
   ];
-  const embed = new EmbedBuilder().setColor(0xE8A8D8).setTitle("🛡️ AutoMod de Discord · Acción detectada")
+  const embed = new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("🛡️ AutoMod de Discord · Acción detectada")
     .setDescription("Discord ha ejecutado una acción de una regla nativa de AutoMod.")
     .addFields(fields).setTimestamp();
   if (execution.messageId && execution.channelId) embed.addFields({ name: "Mensaje", value: "[Abrir mensaje](https://discord.com/channels/" + guild.id + "/" + execution.channelId + "/" + execution.messageId + ")" });
@@ -4441,7 +4441,7 @@ function buildManualCommunityEmbed(settings, prefix, guild, channel, member, rol
   const thumbnail = settings[prefix + "EmbedThumbnail"] || "";
   if (!(title || description || footer || author || authorIcon || image || thumbnail)) return null;
   const rawColor = String(settings[prefix + "EmbedColor"] || "E8A8D8").replace(/^#/, "");
-  const color = /^[0-9a-f]{6}$/i.test(rawColor) ? parseInt(rawColor, 16) : 0xE8A8D8;
+  const color = /^[0-9a-f]{6}$/i.test(rawColor) ? parseInt(rawColor, 16) : BIXIE_COLORS.brand;
   const fill = value => fillEventText(value, guild, channel, member, roleId, extra);
   const renderedAuthor = author || authorIcon
     ? (author ? resolveBixieEmojiText(fill(author)).slice(0, 256) : (member?.user?.globalName || member?.user?.username || member?.username || "Usuario"))
@@ -4466,7 +4466,7 @@ function buildManualCommunityEmbed(settings, prefix, guild, channel, member, rol
 }
 function buildSavedCommunityEmbed(template, guild, channel, member, roleId = null) {
   const rawColor = String(template?.color || "E8A8D8").replace(/^#/, "");
-  const color = /^[0-9a-f]{6}$/i.test(rawColor) ? Number.parseInt(rawColor, 16) : 0xE8A8D8;
+  const color = /^[0-9a-f]{6}$/i.test(rawColor) ? Number.parseInt(rawColor, 16) : BIXIE_COLORS.brand;
   const renderedAuthor = template?.author || template?.authorIcon
     ? (template?.author
       ? resolveBixieEmojiText(fillEventText(template.author, guild, channel, member, roleId)).slice(0, 256)
@@ -5479,7 +5479,7 @@ async function handleAllianceSubmission(message) {
     await message.reply("No pude publicar el embed de alianza: los placeholders superan el límite combinado de texto que permite Discord. Reduce alguno de los campos.").catch(()=>{});
     return true;
   }
-  const embed=new EmbedBuilder().setColor(parseInt(String(settings.embedColor||"E8A8D8").replace(/^#/,""),16)||0xE8A8D8);
+  const embed=new EmbedBuilder().setColor(parseInt(String(settings.embedColor||"E8A8D8").replace(/^#/,""),16)||BIXIE_COLORS.brand);
   if(title)embed.setTitle(title);if(allianceEmbedDescription)embed.setDescription(allianceEmbedDescription);
   if(footer)embed.setFooter({text:footer});
   if(icon)embed.setThumbnail(icon);
@@ -5608,7 +5608,7 @@ export async function handleBumpMessage(message, registerBump = null) {
     const thanksImageUrl=await resolveBixieImageAsset(message.client,"bumpThanks");
     await message.channel.send({
       embeds: [new EmbedBuilder()
-        .setColor(0xE8A8D8)
+        .setColor(BIXIE_COLORS.brand)
         .setTitle("💗 ¡Gracias por hacer Bixie Bump!")
         .setDescription("**" + message.guild.name + "** recibió un nuevo bump. " + thankLine + counterLine)
         .addFields({ name: "Próximo bump", value: "Podrás volver a hacer Bixie Bump dentro de aproximadamente 2 horas." })
@@ -6284,7 +6284,7 @@ async function finishGiveaway(guild,messageId){
   if(!message)return "El sorteo se cerró en la base de datos, pero no encontré su mensaje.";
   const entrants=[...new Set(giveaway.entrants||[])], winners=[];
   while(entrants.length&&winners.length<Math.min(giveaway.winners||1,entrants.length))winners.push(entrants.splice(randomInt(entrants.length),1)[0]);
-  const embed=new EmbedBuilder().setColor(0xE8A8D8).setTitle("🎉 Sorteo finalizado: "+giveaway.prize)
+  const embed=new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("🎉 Sorteo finalizado: "+giveaway.prize)
     .setDescription(winners.length?"Ganador(es): "+winners.map(id=>"<@"+id+">").join(", ")+"\nParticipantes: **"+giveaway.entrants.length+"**":"No hubo participantes.\nParticipantes: **0**");
   await message.edit({embeds:[embed],components:[]});
   if(winners.length)await channel.send({content:"🎊 Felicidades "+winners.map(id=>"<@"+id+">").join(", ")+" — ganaste **"+giveaway.prize+"**.",allowedMentions:{users:winners}});
@@ -6396,7 +6396,7 @@ export async function handleDashboardInteraction(interaction) {
       (index + 1) + ". <@" + userId + "> — **" + count.toLocaleString("es-CO") + "**"
     ).join("\n") || "Todavía no hay invitaciones atribuidas.";
     const settings = guildSettings("guildEvents", interaction.guild.id);
-    const embed = new EmbedBuilder().setColor(0xE8A8D8).setTitle("Bixie · Estadísticas de invitaciones")
+    const embed = new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("Bixie · Estadísticas de invitaciones")
       .setDescription("**Entradas atribuidas:** " + total.toLocaleString("es-CO") +
         "\n**Invitadores registrados:** " + totals.length +
         "\n**Seguimiento de avisos:** " + (settings.invitesEnabled === true ? "Activado" : "Desactivado") +
@@ -6654,7 +6654,7 @@ export async function handleDashboardInteraction(interaction) {
         }
         await interaction.deferReply({ephemeral:true});
         const endsAt = Date.now() + minutes * 60000;
-        const embed = new EmbedBuilder().setColor(0xE8A8D8)
+        const embed = new EmbedBuilder().setColor(BIXIE_COLORS.brand)
           .setTitle("Sorteo: " + prize)
           .setDescription("Pulsa el botón para participar.\nGanadores: **" + winners +
             "**\nFinaliza: <t:" + Math.floor(endsAt / 1000) + ":R>\nParticipantes: **0**");
@@ -6687,7 +6687,7 @@ export async function handleDashboardInteraction(interaction) {
         return true;
       }
       await interaction.reply({
-        embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Bixie · Sorteos").setDescription("Administra los sorteos desde este panel. Puedes crear uno nuevo o finalizar un sorteo activo.")],
+        embeds:[new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("Bixie · Sorteos").setDescription("Administra los sorteos desde este panel. Puedes crear uno nuevo o finalizar un sorteo activo.")],
         components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_giveaway_action").setPlaceholder("Seleccioná una acción").addOptions([
           {label:"Crear sorteo",value:"start",description:"Configurar premio, canal, duración y ganadores"},
           {label:"Finalizar sorteo",value:"end",description:"Cerrar un sorteo activo por ID de mensaje"}
@@ -6757,7 +6757,7 @@ export async function handleDashboardInteraction(interaction) {
     }
     const action=interaction.values[0], guildId=interaction.guild.id;
     if (action === "add") {
-      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Bixie · Crear rol por reacción").setDescription("Primero, selecciona el canal que contiene el mensaje.")],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_interaction_channel").setPlaceholder("Seleccioná un canal de texto").setChannelTypes(ChannelType.GuildText)),new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dashboard_return:roles:interaction_roles").setLabel("Volver a Roles").setStyle(ButtonStyle.Secondary))]});
+      await interaction.update({embeds:[new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("Bixie · Crear rol por reacción").setDescription("Primero, selecciona el canal que contiene el mensaje.")],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_interaction_channel").setPlaceholder("Seleccioná un canal de texto").setChannelTypes(ChannelType.GuildText)),new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dashboard_return:roles:interaction_roles").setLabel("Volver a Roles").setStyle(ButtonStyle.Secondary))]});
       return true;
     }
     const rules=config.interactionRoles?.[guildId]||[];
@@ -6771,7 +6771,7 @@ export async function handleDashboardInteraction(interaction) {
         await interaction.reply({content:"Todavía no hay reglas para eliminar.",ephemeral:true});
         return true;
       }
-      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Bixie · Eliminar rol por reacción").setDescription("Selecciona la regla que quieres eliminar.")],components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_pick:interactionremove").setPlaceholder("Seleccioná una regla").addOptions(options)),new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dashboard_return:roles:interaction_roles").setLabel("Volver a Roles").setStyle(ButtonStyle.Secondary))]});
+      await interaction.update({embeds:[new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("Bixie · Eliminar rol por reacción").setDescription("Selecciona la regla que quieres eliminar.")],components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_pick:interactionremove").setPlaceholder("Seleccioná una regla").addOptions(options)),new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_dashboard_return:roles:interaction_roles").setLabel("Volver a Roles").setStyle(ButtonStyle.Secondary))]});
       return true;
     }
   }
@@ -6797,7 +6797,7 @@ export async function handleDashboardInteraction(interaction) {
         return true;
       }
       const endsAt=Date.now()+minutes*60000;
-      const embed=new EmbedBuilder().setColor(0xE8A8D8).setTitle("Sorteo: "+prize).setDescription("Pulsa el botón para participar.\nGanadores: **"+winners+"**\nFinaliza: <t:"+Math.floor(endsAt/1000)+":R>\nParticipantes: **0**");
+      const embed=new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("Sorteo: "+prize).setDescription("Pulsa el botón para participar.\nGanadores: **"+winners+"**\nFinaliza: <t:"+Math.floor(endsAt/1000)+":R>\nParticipantes: **0**");
       const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_giveaway_join:pending").setLabel("Participar (0)").setStyle(ButtonStyle.Success));
       const sent=await channel.send({embeds:[embed],components:[row]});
       row.components[0].setCustomId("molly_giveaway_join:"+sent.id);
@@ -7035,11 +7035,11 @@ export async function handleDashboardInteraction(interaction) {
     if (!interaction.guild || !isAdmin(interaction)) { await interaction.reply({content:"Necesitas Gestionar servidor.",ephemeral:true}); return true; }
     const action=interaction.values[0], rules=config.autoReactions?.[interaction.guild.id]||[],media=config.autoReactionSettings?.[interaction.guild.id]||[];
     if(action==="add"){
-      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Bixie · Nueva autorreacción").setDescription("Primero, selecciona uno o varios canales de texto. Después podrás elegir el tipo de mensaje y el emoji.")],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_autoreact_channels").setPlaceholder("Selecciona los canales").setChannelTypes(ChannelType.GuildText).setMinValues(1).setMaxValues(25))]});return true;
+      await interaction.update({embeds:[new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("Bixie · Nueva autorreacción").setDescription("Primero, selecciona uno o varios canales de texto. Después podrás elegir el tipo de mensaje y el emoji.")],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_autoreact_channels").setPlaceholder("Selecciona los canales").setChannelTypes(ChannelType.GuildText).setMinValues(1).setMaxValues(25))]});return true;
     }
     if(action==="remove"){
       const options=media.slice(0,25).map((rule,index)=>({label:(rule.mode==="all"?"Todos los mensajes":rule.mode==="images"?"Mensajes con imágenes":"Mensajes con archivos").slice(0,100),value:String(index),description:(rule.channelIds||[]).map(id=>"#"+id).join(", ").slice(0,100)+" · "+rule.emoji}));
-      if(options.length)await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Bixie · Eliminar autorreacción").setDescription("Selecciona la regla por canal y tipo de mensaje.")],components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_autoreact_remove_media").setPlaceholder("Selecciona una regla").addOptions(options))]});
+      if(options.length)await interaction.update({embeds:[new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("Bixie · Eliminar autorreacción").setDescription("Selecciona la regla por canal y tipo de mensaje.")],components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("molly_dash_autoreact_remove_media").setPlaceholder("Selecciona una regla").addOptions(options))]});
       else await interaction.reply({content:"No hay reglas por tipo de mensaje para eliminar.",ephemeral:true});return true;
     }
     const mediaText=media.map(rule=>"• "+({all:"Todos los mensajes",images:"Mensajes con imágenes",files:"Mensajes con archivos"}[rule.mode]||rule.mode)+" · "+(rule.channelIds||[]).map(id=>"<#"+id+">").join(", ")+" → "+rule.emoji).join("\n");
@@ -7049,7 +7049,7 @@ export async function handleDashboardInteraction(interaction) {
   if(interaction.isChannelSelectMenu()&&interaction.customId==="molly_dash_autoreact_channels"){
     pendingAutoReactionSetup.set(interaction.guild.id+":"+interaction.user.id,{channelIds:interaction.values});
     const menu=new StringSelectMenuBuilder().setCustomId("molly_dash_autoreact_mode").setPlaceholder("¿Qué mensajes deben activar la reacción?").addOptions([{label:"Todos los mensajes",value:"all",description:"Texto, imágenes, archivos y mensajes mixtos"},{label:"Mensajes con imágenes",value:"images",description:"Detecta imágenes aunque también tengan texto"},{label:"Mensajes con archivos",value:"files",description:"Cualquier archivo adjunto"}]);
-    await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Bixie · Tipo de mensaje").setDescription("Elige cuándo debe reaccionar Bixie.")],components:[new ActionRowBuilder().addComponents(menu)]});return true;
+    await interaction.update({embeds:[new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("Bixie · Tipo de mensaje").setDescription("Elige cuándo debe reaccionar Bixie.")],components:[new ActionRowBuilder().addComponents(menu)]});return true;
   }
   if(interaction.isStringSelectMenu()&&interaction.customId==="molly_dash_autoreact_mode"){
     const key=interaction.guild.id+":"+interaction.user.id,pending=pendingAutoReactionSetup.get(key);if(!pending){await interaction.reply({content:"La configuración expiró. Vuelve a iniciar la regla.",ephemeral:true});return true;}
@@ -7059,7 +7059,7 @@ export async function handleDashboardInteraction(interaction) {
     pendingAutoReactionSetup.delete(key);if(emoji===null)return true;
     if(!emoji.trim()){await interaction.followUp({content:"Debes escribir un emoji válido.",ephemeral:true}).catch(()=>{});return true;}
     const list=config.autoReactionSettings[interaction.guild.id]||=[];list.push({id:String(randomInt(1,1e9)),channelIds:pending.channelIds,mode,emoji:emoji.trim(),enabled:true});config.autoReactionSettings[interaction.guild.id]=list;saveConfig();
-    await interaction.editReply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Bixie · Autorreacciones").setDescription("Regla guardada: **"+({all:"Todos los mensajes",images:"Mensajes con imágenes",files:"Mensajes con archivos"}[mode])+"** → "+emoji.trim()+"\nCanales: "+pending.channelIds.map(id=>"<#"+id+">").join(", "))],components:[]}).catch(()=>{});return true;
+    await interaction.editReply({embeds:[new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("Bixie · Autorreacciones").setDescription("Regla guardada: **"+({all:"Todos los mensajes",images:"Mensajes con imágenes",files:"Mensajes con archivos"}[mode])+"** → "+emoji.trim()+"\nCanales: "+pending.channelIds.map(id=>"<#"+id+">").join(", "))],components:[]}).catch(()=>{});return true;
   }
   if(interaction.isStringSelectMenu()&&interaction.customId==="molly_dash_autoreact_remove_media"){
     const list=config.autoReactionSettings?.[interaction.guild.id]||[],index=Number(interaction.values[0]);if(!Number.isInteger(index)||!list[index]){await interaction.reply({content:"Esa regla ya no existe.",ephemeral:true});return true;}
@@ -7844,7 +7844,7 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
   }
 
   if(interaction.isButton()&&interaction.customId==="molly_dash_roles_bulk_help"){
-    await interaction.reply({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("Bixie · Asignar o quitar roles").setDescription("**Asignar un rol**\nUsa `b;roles add @rol [@usuario]`. Si omites la persona, Bixie intentará asignarlo a los miembros que puedas gestionar.\n\n**Quitar uno o varios roles**\nUsa `b;roles remove @rol1 @rol2 [@usuario]`. Puedes mencionar varios roles para retirarlos en una sola operación.\n\nEstas acciones requieren Gestionar roles. Bixie respeta las jerarquías del servidor y no modifica roles de integraciones.")],ephemeral:true});
+    await interaction.reply({embeds:[new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("Bixie · Asignar o quitar roles").setDescription("**Asignar un rol**\nUsa `b;roles add @rol [@usuario]`. Si omites la persona, Bixie intentará asignarlo a los miembros que puedas gestionar.\n\n**Quitar uno o varios roles**\nUsa `b;roles remove @rol1 @rol2 [@usuario]`. Puedes mencionar varios roles para retirarlos en una sola operación.\n\nEstas acciones requieren Gestionar roles. Bixie respeta las jerarquías del servidor y no modifica roles de integraciones.")],ephemeral:true});
     return true;
   }
 
@@ -8408,7 +8408,7 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
         ? "Este comando es esencial y no se puede desactivar."
         : "Estado actual: **" + (enabled ? "activado" : "desactivado") + "**. El cambio se aplica solo a este servidor.";
       await interaction.update({
-        embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("⚙️ Bixie • /" + command).setDescription(label + "\n\n**Ejecuciones registradas**\nEn este servidor: **" + usage.guild.toLocaleString("es-CO") + "** · Globales: **" + usage.total.toLocaleString("es-CO") + "**\nSlash: " + usage.guildSlash.toLocaleString("es-CO") + " · Prefijo: " + usage.guildPrefix.toLocaleString("es-CO") + (usage.guildLastUsedAt ? "\nÚltima ejecución aquí: <t:" + Math.floor(usage.guildLastUsedAt / 1000) + ":R>." : "\nTodavía no se ejecutó en este servidor."))],
+        embeds:[new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("⚙️ Bixie • /" + command).setDescription(label + "\n\n**Ejecuciones registradas**\nEn este servidor: **" + usage.guild.toLocaleString("es-CO") + "** · Globales: **" + usage.total.toLocaleString("es-CO") + "**\nSlash: " + usage.guildSlash.toLocaleString("es-CO") + " · Prefijo: " + usage.guildPrefix.toLocaleString("es-CO") + (usage.guildLastUsedAt ? "\nÚltima ejecución aquí: <t:" + Math.floor(usage.guildLastUsedAt / 1000) + ":R>." : "\nTodavía no se ejecutó en este servidor."))],
         components:dashboardRows(interaction.guild.id,category,command)
       });
       return true;
@@ -8427,14 +8427,14 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
       await interaction.update({embeds:[allianceDashboardEmbed(interaction.guild.id)],components:allianceDashboardRows(interaction.guild.id)});return true;
     }
     if (command === "interactionadd") {
-      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 Bixie • Crear interaction role").setDescription("Primero, selecciona el canal donde está el mensaje.")],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_interaction_channel").setPlaceholder("Seleccioná un canal de texto").setChannelTypes(ChannelType.GuildText))]});
+      await interaction.update({embeds:[new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("🌷 Bixie • Crear interaction role").setDescription("Primero, selecciona el canal donde está el mensaje.")],components:[new ActionRowBuilder().addComponents(new ChannelSelectMenuBuilder().setCustomId("molly_dash_interaction_channel").setPlaceholder("Seleccioná un canal de texto").setChannelTypes(ChannelType.GuildText))]});
       return true;
     }
     if (command === "interactionremove") {
       const guildId=interaction.guild.id, options=(config.interactionRoles?.[guildId]||[]).slice(0,25).map((item,index)=>({label:(item.emoji+" · "+item.roleId).slice(0,100),value:String(index),description:"Canal "+item.channelId+" · mensaje "+item.messageId}));
       if(!options.length){await interaction.reply({content:"Todavía no hay elementos guardados para seleccionar.",ephemeral:true});return true;}
       const menu=new StringSelectMenuBuilder().setCustomId("molly_dash_pick:interactionremove").setPlaceholder("Elegí una regla").addOptions(options);
-      await interaction.update({embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("🌷 Bixie • Eliminar interaction role").setDescription("Selecciona una regla.")],components:[new ActionRowBuilder().addComponents(menu)]});return true;
+      await interaction.update({embeds:[new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("🌷 Bixie • Eliminar interaction role").setDescription("Selecciona una regla.")],components:[new ActionRowBuilder().addComponents(menu)]});return true;
     }
     const actionForms={
       rewards:[{key:"level",label:"nivel requerido",maxLength:5,prompt:"Escribe el nivel requerido (1 a 10000)."},{key:"role",label:"ID del rol",maxLength:20,prompt:"Escribe el ID del rol que se entregará."}],
@@ -8496,7 +8496,7 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
         const channel=await guild.channels.fetch(values.channel.trim()).catch(()=>null),prize=values.prize.trim(),minutes=Number(values.minutes),winners=Number(values.winners||1);
         if(!channel?.isTextBased()||!prize||!Number.isInteger(minutes)||minutes<1||minutes>10080||!Number.isInteger(winners)||winners<1||winners>10){await interaction.followUp({content:"Revisa el canal, premio, duración (1–10080) y ganadores (1–10).",ephemeral:true}).catch(()=>{});return true;}
         const endsAt=Date.now()+minutes*60000;
-        const embed=new EmbedBuilder().setColor(0xE8A8D8).setTitle("Sorteo: "+prize).setDescription("Pulsa el botón para participar.\nGanadores: **"+winners+"**\nFinaliza: <t:"+Math.floor(endsAt/1000)+":R>\nParticipantes: **0**");
+        const embed=new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("Sorteo: "+prize).setDescription("Pulsa el botón para participar.\nGanadores: **"+winners+"**\nFinaliza: <t:"+Math.floor(endsAt/1000)+":R>\nParticipantes: **0**");
         const row=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("molly_giveaway_join:pending").setLabel("Participar (0)").setStyle(ButtonStyle.Success));
         const sent=await channel.send({embeds:[embed],components:[row]});
         row.components[0].setCustomId("molly_giveaway_join:"+sent.id);await sent.edit({components:[row]});
@@ -8539,7 +8539,7 @@ if(interaction.isButton()&&interaction.customId.startsWith("molly_dash_captcha_p
     config.commandSettings[interaction.guild.id][commandName] = nextEnabled;
     saveConfig();
     await interaction.update({
-      embeds:[new EmbedBuilder().setColor(0xE8A8D8).setTitle("⚙️ Bixie • /" + commandName)
+      embeds:[new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("⚙️ Bixie • /" + commandName)
         .setDescription("Estado actual: **" + (nextEnabled ? "activado" : "desactivado") + "**. El cambio se aplica solo a este servidor.")],
       components:dashboardRows(interaction.guild.id,category,commandName)
     });
@@ -8666,7 +8666,7 @@ export async function checkBumpReminder(client, guildId, guildState = getGuildSt
     }
 const reminderImageUrl=await resolveBixieImageAsset(client,"bumpReminder");
     const reminderEmbed = new EmbedBuilder()
-      .setColor(0xE8A8D8)
+      .setColor(BIXIE_COLORS.brand)
       .setTitle("🌷 ¡Es hora de hacer Bixie Bump!")
       .setDescription("¡Ya puedes volver a hacer bump! Dale un empujoncito a **" + guild.name + "** para que más personas descubran esta comunidad.\n\nCuando estés listo, abre DISBOARD y pulsa el botón de bump.")
       .addFields({ name: "¡Vamos por otro bump!", value: "Tu apoyo ayuda a que la comunidad siga creciendo." })
@@ -8737,14 +8737,14 @@ export async function sendRankupMessage(guild, member, xpResult) {
     if (general) {
       payload.embeds = [general];
     } else if (settings.embedTitle || settings.embedDescription) {
-      const legacy = new EmbedBuilder().setColor(0xE8A8D8);
+      const legacy = new EmbedBuilder().setColor(BIXIE_COLORS.brand);
       if (settings.embedTitle) legacy.setTitle(applyPlaceholders(settings.embedTitle, guild, channel, extra).slice(0, 256));
       if (settings.embedDescription) legacy.setDescription(applyPlaceholders(settings.embedDescription, guild, channel, extra).slice(0, 4096));
       payload.embeds = [legacy];
     } else if (settings.message) {
       payload.content = applyPlaceholders(settings.message, guild, channel, extra).slice(0, 1900);
     } else {
-      const defaultEmbed = new EmbedBuilder().setColor(0xE8A8D8)
+      const defaultEmbed = new EmbedBuilder().setColor(BIXIE_COLORS.brand)
         .setTitle("¡Nuevo nivel desbloqueado!")
         .setDescription(applyPlaceholders("{member} llegó al nivel **{level}** en **{server}**. ¡Sigue así!", guild, channel, extra) + " ✨")
         .setFooter({ text: "Bixie · Experiencia del servidor" });
