@@ -261,7 +261,7 @@ function createRoomModal(panelMessageId) {
   return modal;
 }
 
-function roomPrivacyComponents(token) {
+export function roomPrivacyComponents(token) {
   return [
     new ActionRowBuilder().addComponents(
       new StringSelectMenuBuilder()
@@ -277,7 +277,7 @@ function roomPrivacyComponents(token) {
   ];
 }
 
-function roomMemberSelectorComponents(token) {
+export function roomMemberSelectorComponents(token) {
   return [
     new ActionRowBuilder().addComponents(
       new UserSelectMenuBuilder()
