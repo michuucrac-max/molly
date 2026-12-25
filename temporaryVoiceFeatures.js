@@ -302,7 +302,7 @@ async function publishPublicPanel(interaction) {
 }
 
 function temporaryRoomPermissions(guild, botId) {
-  const permissions = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect];
+  const permissions = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.Connect, PermissionFlagsBits.Speak];
   return [
     { id: guild.id, allow: permissions },
     { id: botId, allow: permissions }
