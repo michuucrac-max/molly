@@ -29,7 +29,8 @@
     "test:emoji-import": "node --test tests/emoji-import.test.js",
     "test:discord-image-assets": "node --test tests/discord-image-assets.test.js",
     "test:emoji-library": "node --test tests/emoji-library.test.js",
-    "test:nickname-template": "node --test tests/nickname-template.test.js"
+    "test:nickname-template": "node --test tests/nickname-template.test.js",
+    "test:bixie-presentation": "node --test tests/bixie-presentation.test.js"
   },
   "author": "nachi",
   "license": "MIT",
