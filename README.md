@@ -275,3 +275,10 @@ Para validar los archivos JavaScript, ejecuta `node --check` sobre los archivos 
 ### TTS para canales de voz
 
 TTS no tiene canales ni ajustes globales del servidor: cada usuario gestiona su propia lectura desde el panel privado. Usa `/tts` o `b;tts` para abrirlo. El panel incluye 22 variantes regionales de español y 22 opciones de otros idiomas, cinco tipos de voz, prueba de audio y ajustes de velocidad, tono y volumen. También puedes usar placeholders en los mensajes: `[feliz]`, `[triste]`, `[enojado]`, `[susurro]`, `[emocionado]` y `[calmado]`; cada emoción dura hasta la siguiente etiqueta y `[normal]` restaura la voz habitual. Las reacciones `[risa]` / `[risa_moderada]`, `[risa_exagerada]`, `[llanto]` y `[llanto_suave]` insertan una vocalización breve. Estas expresiones ajustan la prosodia disponible del motor, no generan efectos vocales independientes. Los cambios de voz se guardan globalmente por usuario. Después, envía un mensaje normal mientras estás conectado a voz y Bixie lo leerá automáticamente.
+
+
+### Salas de voz temporales
+
+El comando /voice-rooms abre el dashboard administrativo de salas temporales. Selecciona un canal de voz generador, define un nombre como Sala de {user} y un límite de usuarios (0 significa sin límite). Cuando alguien entra en el generador, Bixie crea una sala dentro de la misma categoría y lo mueve allí. La sala se elimina cuando se queda vacía; si otros miembros permanecen, no se elimina hasta que se marche la última persona. Bixie necesita Gestionar canales, Mover miembros, Ver canal y Conectar en el canal generador.
+
+La limpieza solo afecta a salas registradas por este sistema. Los comandos /purge y /purgeall se mantienen como comandos independientes; ya no existen como subcomandos duplicados dentro de /mod.

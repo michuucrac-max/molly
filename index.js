@@ -60,6 +60,7 @@ import {
 import { handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handleEconomyDashboardInteraction, initializeEconomyStorage, initializeEconomyVisualAssets, startEconomyEvents, stopEconomyEvents } from "./economyFeatures.js";
 import { birthdaySlashCommands, handleBirthdaySlash, handleBirthdayInteraction, initializeBirthdayStorage, startBirthdayEvents, stopBirthdayEvents, flushBirthdayStorage } from "./birthdayFeatures.js";
 import { handleTtsMessage, handleTtsPrefix, handleTtsSlash, handleTtsInteraction, ttsSlashCommands, initializeTts, stopTts } from "./ttsFeatures.js";
+import { handleTemporaryVoiceSlash, handleTemporaryVoiceInteraction, handleTemporaryVoiceStateUpdate, initializeTemporaryVoiceStorage } from "./temporaryVoiceFeatures.js";
 import { handleRaceSlash, handleRacePrefix, handleRaceInteraction, initializeRaceStorage } from "./raceFeatures.js";
 import { communityAutomationSlashCommands, handleCommunityAutomationSlash, handleCommunityAutomationMessage, initializeCommunityAutomationStorage } from "./communityAutomationFeatures.js";
 
@@ -635,7 +636,8 @@ client.once(
             ["tickets", initializeTicketStorage],
             ["Social", refreshSocialStorage],
             ["formularios e invitaciones", initializeEngagementStorage],
-            ["prefijos", loadPrefixConfig]
+            ["prefijos", loadPrefixConfig],
+            ["salas de voz temporales", () => initializeTemporaryVoiceStorage(readyClient)]
         ];
         for (const [label, initialize] of primaryStorageInitializers) {
             try {
@@ -1070,6 +1072,11 @@ client.on(Events.GuildMemberUpdate, async (oldMember, newMember) => {
     catch (error) { console.error("[BIXIE] Error actualizando roles y formato de apodo:", error); }
 });
 
+client.on(Events.VoiceStateUpdate, async (oldState, newState) => {
+    try { await handleTemporaryVoiceStateUpdate(oldState, newState); }
+    catch (error) { console.error("[BIXIE][TEMP-VOICE] Error procesando un cambio de canal de voz:", error); }
+});
+
 client.on(Events.UserUpdate, async (oldUser, newUser) => {
     try {
         await handleRoleNicknameUserUpdate(oldUser, newUser, client);
@@ -1276,6 +1283,7 @@ client.on(
                 ["autorreactions", handleAutoReactInteraction],
                 ["community-automation", handleCommunityAutomationSlash],
                 ["tts", handleTtsSlash],
+                ["temporary-voice", handleTemporaryVoiceSlash],
                 ["birthday", handleBirthdaySlash],
                 ["interactions", handleInteractionFeatures],
                 ["community-dashboard", handleDashboardInteraction],
@@ -1299,6 +1307,7 @@ client.on(
                 ["interaction-buttons", handleInteractionFeatureButton],
                 ["moderation-components", handleModerationComponent],
                 ["server-tools-dashboard", handleServerToolsDashboardInteraction],
+                ["temporary-voice-dashboard", handleTemporaryVoiceInteraction],
                 // Registra los botones, menús y modales del dashboard principal de comunidad.
                 ["bot-profile-components", handleBotProfileInteraction],
                 ["community-dashboard", handleDashboardInteraction],

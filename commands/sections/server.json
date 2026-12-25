@@ -6,7 +6,8 @@
   "controllers": [
     "multiServerFeatures.js",
     "communityFeatures.js",
-    "botProfileFeatures.js"
+    "botProfileFeatures.js",
+    "temporaryVoiceFeatures.js"
   ],
   "commands": {
     "dashboardRoutes": [
@@ -15,7 +16,8 @@
     "standalone": [
       "server",
       "bump-reminder",
-      "botprofile"
+      "botprofile",
+      "voice-rooms"
     ],
     "personalModules": []
   }

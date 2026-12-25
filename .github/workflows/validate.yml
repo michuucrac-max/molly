@@ -27,6 +27,8 @@ jobs:
         run: npm run test:tts-languages
       - name: Test TTS control panel and temporary audio export
         run: npm run test:tts-panel
+      - name: Test temporary voice room names and registered channels
+        run: npm run test:temporary-voice
       - name: Test Discord emoji CDN and proxy imports
         run: npm run test:emoji-import
       - name: Test refreshable Discord image assets

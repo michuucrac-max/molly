@@ -1,4 +1,8 @@
 {
+  "0.44.96": {
+    "title": "Dashboard de salas temporales y catálogo de moderación unificado",
+    "description": "• Se añade /voice-rooms y una sección en el dashboard del servidor para seleccionar un canal generador, personalizar el nombre con {user} y establecer un límite de usuarios.\\n• Al entrar al canal generador, Bixie crea una sala de voz dentro de la misma categoría y mueve a la persona. La sala se elimina cuando queda vacía; las salas con otros miembros permanecen activas.\\n• Las salas temporales se registran en un documento independiente para limpiar salas vacías tras un reinicio sin tocar otros canales.\\n• /purge y /purgeall quedan como accesos únicos; se retiran sus duplicados dentro de /mod. Las demás acciones de moderación se conservan y sus descripciones se precisan."
+  },
   "0.44.95": {
     "title": "Emociones y reacciones expresivas para TTS",
     "description": "• El TTS reconoce etiquetas de emoción como [feliz], [triste], [enojado], [susurro], [emocionado] y [calmado]; el tono se mantiene hasta la siguiente etiqueta y [normal] lo restablece.\\n• Se añaden reacciones habladas de risa moderada/exagerada y llanto/llanto suave, sin pronunciar los nombres de los placeholders.\\n• Las emociones ajustan velocidad, tono y volumen sobre las preferencias personales, sin cambiar la voz ni guardar configuraciones adicionales.\\n• El aviso predeterminado de invitaciones informa qué enlace se utilizó, quién invitó y el conteo atribuido, sin texto de bienvenida."

@@ -29,12 +29,23 @@ for (const command of dashboardCategories) {
 for (const command of ["setwelcome","setbye","setboost","setgoodbye","welcome-settings","goodbye-settings","private-welcome-settings","boost-settings","logs-settings","roles-settings","reaction-roles","activity-roles","tag-roles","self-roles","security-settings","captcha-settings","honeypot-settings","automod-settings","moderation-settings","levels-settings","community-settings","giveaway-settings","tools-settings","tickets-settings","server-settings","economy-settings","revival-settings","bump-settings","apply","alliances","automation","security-config","verification","tag-role","interactionrole","automod","counter","counting","autoreact","prefix","economy-dashboard","market","configure","set"]) {
   assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has(command), "El comando/atajo antiguo /" + command + " no debe publicarse.");
 }
-for (const command of ["help","embed","report","rankup","work","shop","avatar","giveaway","automessage","tickets","bump-reminder","botprofile","tools","economy","auction","house","birthday","invites","mod","purge","purgeall","role-template","emoji"]) {
+for (const command of ["help","embed","report","rankup","work","shop","avatar","giveaway","automessage","tickets","bump-reminder","botprofile","tools","economy","auction","house","birthday","invites","mod","purge","purgeall","role-template","emoji","voice-rooms"]) {
   assert.ok(CORE_STANDALONE_COMMAND_NAMES.has(command), "Debe conservarse el comando activo " + command);
 }
 assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has("set") && !DASHBOARD_ROUTED_COMMANDS.has("set"), "El comando retirado /set no debe figurar en los catálogos activos.");
 assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has("emoji-delete"), "La eliminación debe vivir dentro de /emoji, no como comando independiente.");
 assert.ok(!CORE_STANDALONE_COMMAND_NAMES.has("emoji-library") && !CORE_STANDALONE_COMMAND_NAMES.has("emojis"), "Los comandos antiguos de la biblioteca deben estar retirados.");
+const temporaryVoiceSection = COMMAND_SECTIONS.find(section => section.id === "server");
+assert.ok(CORE_STANDALONE_COMMAND_NAMES.has("voice-rooms"), "El dashboard de salas temporales debe ser un comando independiente.");
+assert.ok(temporaryVoiceSection?.controllers.includes("temporaryVoiceFeatures.js"), "El módulo de salas temporales debe estar vinculado a la sección Servidor.");
+const temporaryVoiceModule = fs.readFileSync("temporaryVoiceFeatures.js", "utf8");
+assert.ok(temporaryVoiceModule.includes("handleTemporaryVoiceStateUpdate") && temporaryVoiceModule.includes("temporaryVoiceSlashCommands"), "El módulo debe exponer los controladores y el comando Slash.");
+const moderationFeatures = fs.readFileSync("moderationFeatures.js", "utf8");
+const modBuilderStart = moderationFeatures.indexOf("const cmd=new SlashCommandBuilder().setName(" + String.fromCharCode(34) + "mod" + String.fromCharCode(34) + ")");
+const modBuilderEnd = moderationFeatures.indexOf("const reportCommand", modBuilderStart);
+const modBuilder = moderationFeatures.slice(modBuilderStart, modBuilderEnd);
+assert.ok(!modBuilder.includes('setName("purge")') && !modBuilder.includes('setName("purgeall")'), "/mod no debe volver a publicar /purge ni /purgeall como subcomandos duplicados.");
+assert.ok(moderationFeatures.includes("export const purgeSlashCommands"), "/purge y /purgeall deben seguir disponibles como comandos independientes.");
 const emojiManager = fs.readFileSync("serverToolsFeatures.js", "utf8");
 assert.ok(emojiManager.includes('label:"Eliminar emojis",value:"delete"') && emojiManager.includes("bixie_emoji_delete_modal:"), "La eliminación debe estar integrada en el menú /emoji.");
 assert.ok(!emojiManager.includes('setName("emoji-delete")'), "No debe publicarse /emoji-delete.");
