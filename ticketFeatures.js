@@ -1,4 +1,4 @@
-import { BIXIE_COLORS } from "./bixiePresentation.js";
+import { BIXIE_COLORS, buildBixieFooterPayload } from "./bixiePresentation.js";
 // ─────────────────────────────────────────────────────────────
 // MÓDULO · Tickets, paneles y canales privados de soporte.
 // ─────────────────────────────────────────────────────────────
@@ -137,7 +137,7 @@ function panelEmbed(guildId, cfg, guild = null) {
   const embed = makeEmbed(saved, "🎟️ Centro de tickets", "Selecciona el tipo de solicitud. Después tendrás que describir brevemente tu situación para crear el ticket.");
   if (saved?.title) embed.setTitle(resolveBixieEmojiText(applyTicketPlaceholders(saved.title, guild)).slice(0,256));
   if (saved?.description) embed.setDescription(resolveBixieEmojiText(applyTicketPlaceholders(saved.description, guild)).slice(0,4096));
-  return embed.setFooter({ text: saved ? "Bixie • " + saved.name : "Bixie • Sistema de tickets" });
+  return embed.setFooter(buildBixieFooterPayload(saved ? "Bixie • " + saved.name : "Bixie • Sistema de tickets", "tickets"));
 }
 export function getTicketDashboardSettings(guildId) {
   const cfg = cfgFor(String(guildId));
@@ -198,6 +198,9 @@ function panelRow(cfg) {
 function rolesOf(cfg) { return [...new Set(cfg.supportRoleIds || [])].slice(0, 5); }
 async function log(guild, cfg, embed, files = []) {
   if (!cfg.logsChannelId) return;
+  if (!embed?.data?.footer && typeof embed?.setFooter === "function") {
+    embed.setFooter(buildBixieFooterPayload("Bixie · Registro de tickets", "tickets"));
+  }
   const ch = await guild.channels.fetch(cfg.logsChannelId).catch(() => null);
   if (!ch?.isTextBased()) return;
   try {
@@ -223,7 +226,7 @@ function ticketEmbed(guildId, cfg, key, user, description, number, date, guild) 
     { name: "Tipo", value: String(type.label).slice(0, 256), inline: true },
     { name: "Información proporcionada", value: String(description || "Sin descripción").slice(0, 1024) }
   ).setTimestamp(new Date(date));
-  if (saved) embed.setFooter({ text: "Bixie • " + saved.name });
+  if (saved) embed.setFooter(buildBixieFooterPayload("Bixie • " + saved.name, "tickets"));
   return embed;
 }
 async function openTicket(interaction, key, description) {
@@ -286,7 +289,7 @@ async function openTicket(interaction, key, description) {
     cfg.records[channel.id] = { userId: interaction.user.id, category: key, categoryLabel: type.label, description, number, openedAt, status: "open", roleIds: validRoles };
     await save();
     await interaction.editReply("✅ Tu ticket está listo: " + channel);
-    await log(guild, cfg, new EmbedBuilder().setColor(0x8ED6A8).setTitle("🎟️ Ticket abierto")
+    await log(guild, cfg, new EmbedBuilder().setColor(BIXIE_COLORS.success).setTitle("🎟️ Ticket abierto")
       .setDescription("Canal: " + channel + "\nUsuario: <@" + interaction.user.id + ">\nTipo: " + type.label)
       .addFields({ name: "Información", value: String(description).slice(0, 1024) }).setTimestamp(new Date(openedAt)));
   } catch (e) {
@@ -368,7 +371,7 @@ async function closeTicket(interaction, channelId) {
       new ButtonBuilder().setCustomId("molly_ticket_reopen:" + channel.id).setLabel("Reabrir ticket").setStyle(ButtonStyle.Secondary)
     );
     if (interaction.message) await interaction.message.edit({ components: [reopenRow] }).catch(() => {});
-    await log(interaction.guild, cfg, new EmbedBuilder().setColor(0xE7A1A1).setTitle("🔒 Ticket cerrado")
+    await log(interaction.guild, cfg, new EmbedBuilder().setColor(BIXIE_COLORS.error).setTitle("🔒 Ticket cerrado")
       .setDescription("Canal: <#" + channel.id + ">\nAbierto por: <@" + record.userId + ">\nCerrado por: <@" + interaction.user.id + ">")
       .addFields({ name: "Tipo", value: String(record.categoryLabel || record.category || "—"), inline: true },
         { name: "Duración", value: Math.max(1, Math.round((record.closedAt - record.openedAt) / 60000)) + " min", inline: true })
@@ -423,7 +426,7 @@ async function reopenTicket(interaction, channelId) {
       new ButtonBuilder().setCustomId("molly_ticket_close:" + channel.id).setLabel("🔒 Cerrar ticket").setStyle(ButtonStyle.Danger)
     );
     await interaction.update({ content: "🔓 Ticket reabierto por <@" + interaction.user.id + ">.", components: [row] });
-    await log(interaction.guild, cfg, new EmbedBuilder().setColor(0x8ED6A8).setTitle("🔓 Ticket reabierto")
+    await log(interaction.guild, cfg, new EmbedBuilder().setColor(BIXIE_COLORS.success).setTitle("🔓 Ticket reabierto")
       .setDescription("Canal: <#" + channel.id + ">\nReabierto por: <@" + interaction.user.id + ">\nUsuario: <@" + record.userId + ">")
       .setTimestamp(new Date(record.reopenedAt)));
   } catch (error) {
@@ -501,7 +504,7 @@ export function ticketDashboardEmbed(guildId) {
       { name: "Tickets abiertos", value: String(Object.values(cfg.records).filter(x=>x?.status==="open").length), inline: true },
       { name: "Tickets cerrados", value: String(Object.values(cfg.records).filter(x=>x?.status==="closed").length), inline: true },
       { name: "Valoración media", value: (()=>{const ratings=Object.values(cfg.records).map(x=>Number(x?.rating)).filter(x=>x>=1&&x<=5);return ratings.length?(ratings.reduce((a,b)=>a+b,0)/ratings.length).toFixed(1)+"/5 ("+ratings.length+")":"Sin valoraciones todavía";})(), inline: true },
-    ).setFooter({ text: "Bixie · Tu espacio de soporte, bien organizado" });
+    ).setFooter(buildBixieFooterPayload("Bixie · Tu espacio de soporte, bien organizado", "tickets"));
 }
 function ticketCustomEmbedEditorRows(target, mode = "dashboard") {
   const options=[
@@ -787,7 +790,7 @@ export async function handleTicketsInteraction(interaction) {
       new ButtonBuilder().setCustomId("molly_ticket_close:"+channelId).setLabel("🔒 Cerrar ticket").setStyle(ButtonStyle.Danger)
     );
     await interaction.update({components:[row]});
-    await log(interaction.guild,cfg,new EmbedBuilder().setColor(0x9BC7F2).setTitle("🙋 Ticket asignado").setDescription("Canal: <#"+channelId+">\nResponsable: <@"+interaction.user.id+">"));
+    await log(interaction.guild,cfg,new EmbedBuilder().setColor(BIXIE_COLORS.info).setTitle("🙋 Ticket asignado").setDescription("Canal: <#"+channelId+">\nResponsable: <@"+interaction.user.id+">"));
     return true;
   }
   if (interaction.isButton() && interaction.customId.startsWith("molly_ticket_rating:")) {
