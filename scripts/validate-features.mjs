@@ -30,7 +30,7 @@ const engagement = fs.readFileSync("engagementFeatures.js", "utf8");
 const tickets = fs.readFileSync("ticketFeatures.js", "utf8");
 const emojiLibrary = fs.readFileSync("emojiLibrary.js", "utf8");
 const communityAutomation = fs.readFileSync("communityAutomationFeatures.js", "utf8");
-const embedStorage = fs.readFileSync("embedStorage.js", "utf8");
+const embedStorageSource = fs.readFileSync("embedStorage.js", "utf8");
 const database = fs.readFileSync("database.js", "utf8");
 const socialSection = fs.readFileSync("commands/sections/social.json", "utf8");
 const socialFeatures = fs.readFileSync("socialFeatures.js", "utf8");
@@ -113,11 +113,11 @@ assert.ok(!embedPublish.includes("saveEmbedTemplate") && !embedPublish.includes(
 assert.ok(embedPublish.includes("No se guardó en la biblioteca") && embedPublish.includes("no podrás editar este mensaje desde Bixie"), "The publish confirmation must make the non-persistent and non-editable behavior clear.");
 assert.ok(!logic.includes("getPublishedEmbeds") && !logic.includes("getPublishedEmbed(") && !logic.includes("savePublishedEmbed(") && !logic.includes("removePublishedEmbed("), "The Discord editor must not maintain a catalog of published messages.");
 assert.ok(!logic.includes("backfillPublishedEmbedHistory") && !logic.includes("Routes.guildMessagesSearch") && !logic.includes("startPublishedEmbedsHistoryMigration"), "Automatic historical publication indexing must be removed.");
-assert.ok(embedStorage.includes("export function getSavedEmbed(") && embedStorage.includes("export function saveEmbedTemplate(") && embedStorage.includes("export function removeSavedEmbed("), "The embed library must expose only explicit template CRUD.");
-assert.ok(embedStorage.includes("delete data.published") && embedStorage.includes('delete data.migrations.publishedEmbedHistory') && embedStorage.includes("normalized.cleaned"), "Initialization must purge old published-message indexes and snapshots while retaining saved templates.");
-assert.ok(!embedStorage.includes("getPublishedEmbeds") && !embedStorage.includes("savePublishedEmbedsBatch"), "Published Discord messages must not remain in the persistent embed library.");
+assert.ok(embedStorageSource.includes("export function getSavedEmbed(") && embedStorageSource.includes("export function saveEmbedTemplate(") && embedStorageSource.includes("export function removeSavedEmbed("), "The embed library must expose only explicit template CRUD.");
+assert.ok(embedStorageSource.includes("delete data.published") && embedStorageSource.includes('delete data.migrations.publishedEmbedHistory') && embedStorageSource.includes("normalized.cleaned"), "Initialization must purge old published-message indexes and snapshots while retaining saved templates.");
+assert.ok(!embedStorageSource.includes("getPublishedEmbeds") && !embedStorageSource.includes("savePublishedEmbedsBatch"), "Published Discord messages must not remain in the persistent embed library.");
 assert.ok(index.includes("await initializeEmbedStorage()") && !index.includes("startPublishedEmbedsHistoryMigration"), "Startup must clean the embed library without starting historical message imports.");
-assert.ok(logic.includes('["url", "Enlace del título", "URL HTTPS opcional"]') && embedStorage.includes("if (draft.url) embed.setURL(String(draft.url)") && logic.includes("draft.url = url.toString()"), "The embed editor must preserve and allow changing the embed title URL in an unsaved draft through the shared template renderer.");
+assert.ok(logic.includes('["url", "Enlace del título", "URL HTTPS opcional"]') && embedStorageSource.includes("if (draft.url) embed.setURL(String(draft.url)") && logic.includes("draft.url = url.toString()"), "The embed editor must preserve and allow changing the embed title URL in an unsaved draft through the shared template renderer.");
 assert.ok(logic.includes("embedDeleteConfirmationRows(ownerId)") && logic.includes("Confirmar eliminación de plantilla"), "Deleting a saved template must require confirmation.");
 assert.ok(!logic.includes("findManagedEmbedMessage") && !logic.includes("Escribe el ID del mensaje que contiene el embed"), "The editor must not ask users to find managed messages by ID.");
 assert.ok(logic.includes("Biblioteca de plantillas:") && logic.includes("Guardar plantilla") && logic.includes("Publicar embed"), "The Discord editor must distinguish saving a template from publishing a message.");
@@ -240,7 +240,7 @@ assert.ok(community.includes("captchaManagementActionRow") && community.includes
 assert.ok(community.includes("molly_dashboard_tools_action") && community.includes("molly_dash_nickname_action") && index.includes("molly_dashboard_tools_action") && botProfile.includes("molly_dash_server_action"), "Tools and nickname dashboards must route their dropdown actions to the correct editors.");
 assert.ok(moderation.includes('setCustomId("molly_mod_action_menu:"+userId)') && moderation.includes("molly_security_automod_options:") && moderation.includes("molly_security_automod_waves:") && moderation.includes("molly_mod_action_menu:"), "The moderation centre must group manual actions and AutoMod settings into dropdowns while keeping the legacy handlers.");
 assert.ok(tickets.includes('setCustomId("molly_ticket_dash_action")') && tickets.includes("design_panel") && tickets.includes("design_ticket") && tickets.includes('setCustomId("molly_ticket_dash_embed_action:"+target+":"+mode)') && tickets.includes('embedEditorContext?.endsWith(":dashboard")') && tickets.includes('embedEditorContext?.endsWith(":direct")'), "The ticket dashboard and embed editor must group actions into menus and preserve dashboard navigation context.");
-assert.ok(embedStorage.includes("getDiscordEmbedTextLength") && embedStorage.includes("> 6000") && logic.includes("description: 4096") && logic.includes("footer: 2048"), "Embed editors must support Discord expanded field limits and enforce the combined 6000-character budget.");
+assert.ok(embedStorageSource.includes("getDiscordEmbedTextLength") && embedStorageSource.includes("> 6000") && logic.includes("description: 4096") && logic.includes("footer: 2048"), "Embed editors must support Discord expanded field limits and enforce the combined 6000-character budget.");
 assert.ok(serverTools.includes("fetchUploadedEmojiFile") && serverTools.includes("attachmentIndex") && serverTools.includes("Emojis resultantes") && serverTools.includes("Emojis creados"), "Bulk emoji editor and creator must accept multiple uploaded files and display the resulting custom emoji tags.");
 assert.ok(serverTools.includes("export async function deleteEmojiTemplateMessages") && serverTools.includes("Promise.allSettled(entries.map(([,message])=>message.delete()))") && serverTools.includes("await clearEmojiTemplateSession(key,session,true,[message])"), "Emoji creation and editing must await deletion of prompts, submitted blocks and finalizer messages.");
 assert.ok(serverTools.includes("bot.permissionsIn(channel)?.has(PermissionFlagsBits.ManageMessages)") && serverTools.includes("Bixie también necesita el permiso **Gestionar mensajes**"), "The emoji editor must check the channel permission required to delete user-submitted messages and explain it before publishing templates.");
@@ -403,7 +403,7 @@ assert.ok(dashboardInput.includes("const longInput = Number(maxLength) > 1900") 
 assert.ok(community.includes("synchronizeRoleNicknameMembers") && community.includes("guild.members.fetch()") && community.includes("skippedHierarchy") && community.includes("applyRoleNicknameFormat(null, member, { force: true })"), "Role nickname rules must synchronize existing members, including manageable administrators, and report hierarchy-blocked members.");
 assert.ok(community.includes("font,updatedAt:Date.now()"), "Role nickname font selections must be persisted per role.");
 assert.ok(serverTools.includes('if(i.isChatInputCommand()&&i.commandName==="emoji")') && serverTools.includes("EMOJI_HELP_EMBED"), "The slash emoji command must show instructions when called without a value.");
-assert.ok(embedStorage.includes("getDiscordEmbedTextLength") && embedStorage.includes("> 6000") && logic.includes("description: 4096") && logic.includes("footer: 2048"), "Embed editors must support the full Discord field limits and enforce the combined 6000-character budget.");
+assert.ok(embedStorageSource.includes("getDiscordEmbedTextLength") && embedStorageSource.includes("> 6000") && logic.includes("description: 4096") && logic.includes("footer: 2048"), "Embed editors must support the full Discord field limits and enforce the combined 6000-character budget.");
 assert.ok(emojiLibrary.includes("fetchEmojiSource") && emojiLibrary.includes("guild.emojis.create") && emojiLibrary.includes("vaultGuildId: guild.id") && emojiLibrary.includes("seedDefaultEmojiLibrary") && !emojiLibrary.includes("client.application.emojis.create") && !emojiLibrary.includes("guild.stickers.create"), "Image URLs must bootstrap private server emojis, then persist guild and emoji IDs without creating app emojis or stickers.");
 assert.ok(emojiLibrary.includes("EMOJI_LIBRARY_TARGET_ITEMS = 1000") && emojiLibrary.includes("EMOJI_LIBRARY_SOURCE_API") && emojiLibrary.includes("classifyEmojiCatalogItem") && emojiLibrary.includes("buildEmojiCatalogQueue") && emojiLibrary.includes("LEGACY_UNICODE_EMOJI_NAMES") && emojiLibrary.includes("CreateGuildExpressions"), "The private emoji bootstrap must import a diverse 1,000-item custom catalogue, filter NSFW entries and remove the previous Unicode seed.");
 assert.ok(!emojiLibrary.includes('.setName("emojis")') && !emojiLibrary.includes('.setName("emoji-library")') && !emojiLibrary.includes('emojiLibrarySlashCommands') && !emojiLibrary.includes('handleEmojiLibrarySlash'), "The retired public and slash administration emoji-library commands must not be registered or routed.");
@@ -550,19 +550,19 @@ assert.ok(babelTower.includes("rebaseBabelNumberingState(state)") &&
   "Babel must migrate the sequence exactly once, give every legacy entry a white paper default, and let authors choose each new letter shape and color.");
 
 
-const channelCreator = fs.readFileSync("channelCreatorFeatures.js", "utf8");
-const ticketFeatures = fs.readFileSync("ticketFeatures.js", "utf8");
-const embedStorage = fs.readFileSync("embedStorage.js", "utf8");
-const bixiePresentation = fs.readFileSync("bixiePresentation.js", "utf8");
+const channelCreatorSource = fs.readFileSync("channelCreatorFeatures.js", "utf8");
+const ticketFeaturesSource = fs.readFileSync("ticketFeatures.js", "utf8");
+const embedStorageSource = fs.readFileSync("embedStorage.js", "utf8");
+const bixiePresentationSource = fs.readFileSync("bixiePresentation.js", "utf8");
 assert.ok(
   community.includes('value:"create_channel"') &&
   index.includes('interaction.values?.[0] === "create_channel"') &&
   index.includes('["channel-creator", handleChannelCreatorInteraction]') &&
-  channelCreator.includes('setCustomId("bixie_channel_creator:visibility:"') &&
-  channelCreator.includes("channelCreatorPermissions") &&
-  channelCreator.includes("PermissionFlagsBits.ViewChannel") &&
-  channelCreator.includes('setPlaceholder("4 · Roles autorizados') &&
-  channelCreator.includes('setPlaceholder("5 · Miembros autorizados'),
+  channelCreatorSource.includes('setCustomId("bixie_channel_creator:visibility:"') &&
+  channelCreatorSource.includes("channelCreatorPermissions") &&
+  channelCreatorSource.includes("PermissionFlagsBits.ViewChannel") &&
+  channelCreatorSource.includes('setPlaceholder("4 · Roles autorizados') &&
+  channelCreatorSource.includes('setPlaceholder("5 · Miembros autorizados'),
   "The server dashboard must launch a complete public/private channel wizard with category, role and member permissions."
 );
 assert.ok(
@@ -575,11 +575,11 @@ assert.ok(
   "Anonymous confessions and the professional, private suggestion tracking system must be routed and configurable."
 );
 assert.ok(
-  ticketFeatures.includes("molly_ticket_add_member_select:") &&
-  ticketFeatures.includes("molly_ticket_close_reason:") &&
-  ticketFeatures.includes("record.closureReason") &&
-  ticketFeatures.includes("record.participantIds") &&
-  ticketFeatures.includes('setCustomId("molly_ticket_add_member:"+channelId)') &&
+  ticketFeaturesSource.includes("molly_ticket_add_member_select:") &&
+  ticketFeaturesSource.includes("molly_ticket_close_reason:") &&
+  ticketFeaturesSource.includes("record.closureReason") &&
+  ticketFeaturesSource.includes("record.participantIds") &&
+  ticketFeaturesSource.includes('setCustomId("molly_ticket_add_member:"+channelId)') &&
   index.includes("interaction.isUserSelectMenu()"),
   "Tickets must support authorized participants, a closure reason and access revocation/restoration."
 );
@@ -593,9 +593,9 @@ assert.ok(
   "Emoji creation must avoid known duplicate assets, reconcile existing catalog names and preserve the ten-server hash inventory."
 );
 assert.ok(
-  bixiePresentation.includes("clearObsoleteLoadingEmbed(payload)") &&
-  embedStorage.includes("resolvedFooter.match(/<(a?):[a-z0-9_]{2,32}:(\\d{17,20})>/i)") &&
-  embedStorage.includes("cdn.discordapp.com/emojis/"),
+  bixiePresentationSource.includes("clearObsoleteLoadingEmbed(payload)") &&
+  embedStorageSource.includes("resolvedFooter.match(/<(a?):[a-z0-9_]{2,32}:(\\d{17,20})>/i)") &&
+  embedStorageSource.includes("cdn.discordapp.com/emojis/"),
   "Final text replies must remove obsolete loading cards and custom footer emojis must become Discord footer icons."
 );
 
