@@ -1,7 +1,7 @@
 {
   "0.44.95": {
     "title": "Emociones y reacciones expresivas para TTS",
-    "description": "• El TTS reconoce etiquetas de emoción como [feliz], [triste], [enojado], [susurro], [emocionado] y [calmado]; el tono se mantiene hasta la siguiente etiqueta y [normal] lo restablece.\\n• Se añaden reacciones habladas de risa moderada/exagerada y llanto/llanto suave, sin pronunciar los nombres de los placeholders.\\n• Las emociones ajustan velocidad, tono y volumen sobre las preferencias personales, sin cambiar la voz ni guardar configuraciones adicionales."
+    "description": "• El TTS reconoce etiquetas de emoción como [feliz], [triste], [enojado], [susurro], [emocionado] y [calmado]; el tono se mantiene hasta la siguiente etiqueta y [normal] lo restablece.\\n• Se añaden reacciones habladas de risa moderada/exagerada y llanto/llanto suave, sin pronunciar los nombres de los placeholders.\\n• Las emociones ajustan velocidad, tono y volumen sobre las preferencias personales, sin cambiar la voz ni guardar configuraciones adicionales.\n• El aviso predeterminado de invitaciones informa qué enlace se utilizó, quién invitó y el conteo atribuido, sin texto de bienvenida."
   },
 "0.44.90": {
     "title": "Importación rápida de emojis y enlaces de imágenes renovables",

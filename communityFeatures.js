@@ -4753,20 +4753,20 @@ async function sendInviteJoinNotice(member, attribution) {
   const allowedMentions = { parse: [], users: [member.id, attribution.inviterId] };
   if (defaultMessage) {
     const fields = [
-      { name: "Nueva persona", value: "<@" + member.id + ">", inline: true },
-      { name: "Invitación de", value: inviterMention, inline: true },
-      { name: "Invitaciones totales", value: String(attribution.inviteCount), inline: true }
+      { name: "Miembro invitado", value: "<@" + member.id + ">", inline: true },
+      { name: "Invitador", value: inviterMention, inline: true },
+      { name: "Invitaciones atribuidas al invitador", value: String(attribution.inviteCount), inline: true }
     ];
-    if (attribution.code) fields.push({ name: "Código", value: String(attribution.code).slice(0, 80), inline: true });
+    if (attribution.code) fields.push({ name: "Código utilizado", value: String(attribution.code).slice(0, 80), inline: true });
     const inviteEmbed = buildBixieEmbed({
-      title: "¡Una nueva persona llegó!",
-      description: "Démosle la bienvenida a <@" + member.id + "> a **" + String(member.guild.name || "esta comunidad").slice(0, 100) + "**.\n\nSe unió gracias a la invitación de <@" + attribution.inviterId + ">.",
+      title: "Invitación utilizada",
+      description: "Se registró una nueva entrada en **" + String(member.guild.name || "esta comunidad").slice(0, 100) + "** mediante un enlace de invitación.",
       color: BIXIE_COLORS.brand,
       category: "community",
       fields,
       image: await resolveBixieImageAsset(member.client || member.guild.client, "invitationBanner"),
       footer: "Bixie · Seguimiento de invitaciones"
-    });
+    }););
     await channel.send({ embeds: [inviteEmbed], allowedMentions })
       .catch(error => console.warn("[BIXIE][INVITES] No se pudo publicar el aviso de entrada:", error.message));
     return;
