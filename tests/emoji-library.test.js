@@ -130,6 +130,15 @@ test("shared emoji tokens resolve to previously created guild emojis",()=>{
  assert.equal(replaceBixieEmojiTokens("Hola {emoji:WAVE} · {emoji:missing}",items),"Hola <:wave:1590000000000000001> · {emoji:missing}");
  assert.equal(replaceBixieEmojiTokens(null,items),"");
 });
+test("default emoji tokens resolve to semantic matches and keep Unicode fallbacks when needed",()=>{
+ const items={
+  verified_flower:{name:"verified_flower",category:"security",emojiTag:"<:verified_flower:1590000000000000020>",sourceTitle:"Verified Flower"},
+  coin_pouch:{name:"coin_pouch",category:"jobs",emojiTag:"<:coin_pouch:1590000000000000021>"},
+  memes:{name:"memes",category:"memes",emojiTag:"<:memes:1590000000000000022>"}
+ };
+ assert.equal(replaceBixieEmojiTokens("{emoji:verification} {emoji:economy} {emoji:loading} {emoji:missing}",items),
+  "<:verified_flower:1590000000000000020> <:coin_pouch:1590000000000000021> ⏳ {emoji:missing}");
+});
 test("emoji capacity is checked separately for static and animated resources",()=>{
  assert.deepEqual([0,1,2,3].map(getEmojiLibraryEmojiLimits),[
   {static:50,animated:50},{static:100,animated:100},{static:150,animated:150},{static:250,animated:250}
