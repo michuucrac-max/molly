@@ -1,4 +1,4 @@
-import { BIXIE_COLORS } from "./bixiePresentation.js";
+import { BIXIE_COLORS, buildBixieFooterPayload } from "./bixiePresentation.js";
 // =============================================================
 // 🐾 BIXIE • MULTI-SERVER COMMUNITY FEATURES
 // Each guild has an independent configuration and independent data.
@@ -196,7 +196,7 @@ const isAdmin = interaction => Boolean(
 );
 const makeEmbed = (title, description) => new EmbedBuilder()
   .setColor(BIXIE_COLORS.brand).setTitle(resolveBixieEmojiText(title)).setDescription(resolveBixieEmojiText(description))
-  .setFooter({ text: "Bixie • " + getBixieSystemEmoji("community", "👥") + " Comunidad multi-servidor" });
+  .setFooter(buildBixieFooterPayload("Bixie • Comunidad multi-servidor", "community"));
 const clip = (value, max = 1800) => String(value || "").slice(0, max);
 
 // =============================================================
@@ -683,7 +683,7 @@ async function updateMuseumPost(reaction) {
       { name: "Reconocimientos", value: museum.emoji + " **" + count + "**", inline: true },
       { name: "Publicación original", value: "[Ver mensaje](" + message.url + ")" }
     )
-    .setFooter({ text: guild.name + " • Museo de la comunidad" });
+    .setFooter(buildBixieFooterPayload(guild.name + " • Museo de la comunidad", "collectibles"));
 
   let museumMessage = existing?.messageId ? await output.messages.fetch(existing.messageId).catch(() => null) : null;
   if (museumMessage) {
