@@ -13,9 +13,9 @@ Bixie está creciendo mucho y cada vez llega a más comunidades. Seguimos amplia
 **Gestor manual de emojis:** usa `/emoji` o `b;emoji` dentro del servidor y elige Agregar, Editar o Eliminar. La plantilla de creación y edición admite lotes de hasta 250 emojis con enlaces CDN de Discord o archivos adjuntos. Para eliminar, selecciona Eliminar emojis y escribe nombres separados por comas o `TODOS`; Bixie muestra una vista previa y solicita confirmación. Solo quien inició la operación puede confirmarla durante cinco minutos. Los emojis administrados por integraciones se omiten. El importador y los comandos antiguos de la biblioteca ya no están disponibles.
 
 
-**Novedades 0.45.0:** la vivienda virtual se sustituye por la Torre de Babel, una torre global de mensajes construida por toda la comunidad con un bloque por usuario cada hora. Los paneles activos se actualizan con animación al crecer. Se incorpora `/role-schedule` para entregar roles en una fecha anual o única a todo el servidor o a una persona concreta. Los saldos e inventarios existentes se conservan; los artículos antiguos de decoración dejan de venderse.
+**Novedades 0.45.1:** la Torre de Babel ahora tiene una página web pública y animada. Cualquier usuario puede abrirla con `/babel` y aportar desde la web con su cuenta de Discord o directamente con `/babel mensaje`; todas las aportaciones comparten el enfriamiento global de una hora. Se conserva el sistema de entregas programadas de roles y la retirada de viviendas de la versión anterior.
 
-**Versión actual: 0.45.0**
+**Versión actual: 0.45.1**
 
 **Novedades 0.44.62:** se corrige la colocación de la vegetación para que algas, pastos, corales, anémonas y arrecifes queden anclados por su base al fondo marino. Los peces comunes vuelven a las aguas superiores; los peces luminosos permanecen en el abismo. Se corrige la orientación de peces y eventos para que coincida con su dirección de nado, manteniendo los eventos aleatorios.
 **Novedades 0.44.61:** los peces comunes nadan ahora en las aguas superiores y los peces bioluminiscentes quedan separados en la zona abisal. El ecosistema incorpora bosques de algas, pastos marinos, corales, anémonas y formaciones de arrecife. Los eventos aleatorios conservan ballenas, bancos de peces y mantarrayas, y suman delfines y tortugas marinas.
@@ -80,9 +80,9 @@ La economía es global por usuario: los Bolts, el banco, los objetos y los emple
 
 ### Torre de Babel
 
-La Torre de Babel es una construcción global compartida por todos los servidores de Bixie. Un administrador publica el panel con `/babel`; cualquier miembro puede pulsar **Añadir mi bloque** y dejar un mensaje personalizado de hasta 180 caracteres. Cada persona puede aportar un bloque cada 60 minutos, y ese enfriamiento es global: cambiar de servidor no lo reinicia.
+La Torre de Babel es una página web pública en `/babel`, compartida por todos los servidores de Bixie. Cualquier usuario puede abrirla con `/babel`; la página muestra la torre, sus bloques y la altura global. Para aportar desde la web, inicia sesión con Discord. También puedes añadir un bloque directamente con `/babel mensaje`. Cada aportación admite hasta 180 caracteres y añade un bloque firmado con el nombre de Discord del autor.
 
-Cuando entra un bloque nuevo, los paneles registrados se actualizan para mostrar el crecimiento de la torre y una breve animación de colocación. La torre conserva su altura total y muestra los bloques recientes. El contenido aportado se comparte públicamente en los paneles de todos los servidores que hayan publicado la torre.
+La torre se actualiza en directo cuando alguien participa, con una animación de llegada y colocación del nuevo bloque. Cada persona puede aportar una vez cada 60 minutos en toda Bixie; el enfriamiento es común para la web y Discord y no se reinicia al cambiar de servidor. La página es pública para consultar la torre, y el inicio de sesión solo se requiere para enviar una aportación desde la web.
 
 ## Comandos personales
 

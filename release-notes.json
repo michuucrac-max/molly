@@ -1359,5 +1359,9 @@
   "0.45.0": {
     "title": "Torre de Babel global y entregas programadas de roles",
     "description": "• Se retira el sistema de vivienda, sus comandos y su página web. Se conservan intactos los saldos, inventarios y objetos antiguos de los usuarios; los muebles y accesorios de casa dejan de estar disponibles en la tienda.\\n• La Torre de Babel sustituye la vivienda: todos los servidores comparten una torre global de bloques con mensajes personalizados. Cada persona puede aportar una vez cada hora en toda Bixie; los paneles publicados se animan y actualizan cuando la torre crece.\\n• /role-schedule permite programar la entrega de un rol a todos los miembros del servidor o a una persona concreta. DD-MM se repite cada año y YYYY-MM-DD se ejecuta una vez. Las tareas se recuperan al reiniciar Bixie."
+  },
+  "0.45.1": {
+    "title": "Torre de Babel · Página web animada y aportaciones desde Discord",
+    "description": "• La Torre de Babel ahora es una página web pública en /babel; cualquier usuario puede abrirla con /babel, sin publicar paneles en canales.\n• La torre muestra los bloques recientes y su altura global con una construcción visual animada; las nuevas aportaciones llegan en directo a todas las sesiones abiertas.\n• Los usuarios pueden iniciar sesión con Discord para aportar desde la web o usar /babel mensaje para hacerlo directamente desde Discord.\n• Ambas vías comparten el mismo enfriamiento global: una aportación de hasta 180 caracteres cada 60 minutos por persona.\n• Los paneles antiguos de Discord se desactivan y se sustituyen por un enlace a la nueva página; se conserva el historial y el contador global."
   }
 }

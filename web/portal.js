@@ -19,6 +19,7 @@ import { getTicketDashboardSettings, updateTicketDashboardSettings, publishTicke
 import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettings } from "../automodFeatures.js";
 import { getModerationDashboardSettings, updateModerationLogChannel, executeModerationDashboardAction } from "../moderationFeatures.js";
 import { getWebApplicationForm, getWebApplicationSettings, listWebApplicationForms, createWebApplicationForm, updateWebApplicationForm, publishWebApplicationPanel, flushEngagementStorage, submitWebApplication, notifyApplicationResponse, deleteApplicationForm, canManageApplications, canManageApplicationForm } from "../engagementFeatures.js";
+import { getBabelTowerStatus, getBabelTowerCooldownForUser, addBabelTowerBlock, subscribeBabelTowerUpdates } from "../babelTowerFeatures.js";
 
 // ─────────────────────────────────────────────────────────────
 // WEB FILES · El portal sirve desde web/public, sin depender del cwd.
@@ -460,6 +461,80 @@ function webApiRateLimit(req, res, next) {
 export function mountWebPortal(app, client) {
   portalClient = client;
   app.use("/api", webApiRateLimit);
+
+  app.get("/babel", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+    res.sendFile("babel.html", { root: WEB_PUBLIC_DIR });
+  });
+
+  app.get("/api/babel/status", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, public");
+    return res.json(getBabelTowerStatus(80));
+  });
+
+  app.get("/api/babel/me", async (req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+    try {
+      const session = await getSession(req);
+      if (!session?.user?.id) return res.json({ authenticated: false });
+      return res.json({
+        authenticated: true,
+        user: session.user,
+        csrfToken: session.csrfToken,
+        cooldownRemainingMs: getBabelTowerCooldownForUser(session.user.id)
+      });
+    } catch (error) {
+      console.error("[BIXIE][BABEL][SESSION]", error.message);
+      return res.status(503).json({ authenticated: false, error: "No se pudo comprobar tu sesión." });
+    }
+  });
+
+  app.get("/api/babel/events", (req, res) => {
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders?.();
+    res.write(": Torre de Babel conectada\n\n");
+    const heartbeat = setInterval(() => {
+      if (!res.writableEnded) res.write(": keep-alive\n\n");
+    }, 25000);
+    heartbeat.unref?.();
+    const unsubscribe = subscribeBabelTowerUpdates(payload => {
+      if (!res.writableEnded) res.write("data: " + JSON.stringify(payload) + "\n\n");
+    });
+    const close = () => {
+      clearInterval(heartbeat);
+      unsubscribe();
+    };
+    req.on("aborted", close);
+    res.on("close", close);
+  });
+
+  app.post("/api/babel/blocks", requireSession, async (req, res) => {
+    if (!requireCsrf(req, res, req.mollySession)) return;
+    const user = req.mollySession.user || {};
+    try {
+      const result = await addBabelTowerBlock({
+        userId: user.id,
+        username: user.globalName || user.username || "Usuario",
+        message: req.body?.message
+      });
+      if (!result.ok && result.error === "cooldown") {
+        return res.status(429).json({
+          error: "Ya aportaste un bloque. Podrás añadir otro cuando termine el tiempo de espera.",
+          remainingMs: result.remainingMs
+        });
+      }
+      if (!result.ok && result.error === "empty_message") {
+        return res.status(400).json({ error: "Escribe un mensaje antes de añadir tu bloque." });
+      }
+      if (!result.ok) return res.status(400).json({ error: "No se pudo validar tu aportación." });
+      return res.status(201).json({ ok: true, block: result.block, totalBlocks: result.totalBlocks });
+    } catch (error) {
+      console.error("[BIXIE][BABEL][CREATE]", error.message);
+      return res.status(503).json({ error: "No se pudo guardar el bloque. No se ha añadido a la torre." });
+    }
+  });
   app.get("/api/developer/metrics", requireSession, async (req, res) => {
     const developerId = String(req.mollySession.user.id);
     if (!isMollyDeveloper(developerId)) return res.status(403).json({ error: "Acceso reservado al equipo de desarrollo." });
@@ -931,7 +1006,7 @@ export function mountWebPortal(app, client) {
     const requestedNext = String(req.query.next || "");
     const requestedVerifier=String(req.query.verifier||"");
     const verifierQuery=/^[a-f0-9]{16}$/.test(requestedVerifier)?"&verifier="+requestedVerifier:"";
-    const next=requestedNext==="verify"&&snowflake(requestedServer)?"/verify?guild="+requestedServer+verifierQuery:["servers","bots","dashboard"].includes(requestedNext)?"/"+requestedNext:snowflake(requestedServer)?"/dashboard?server="+requestedServer:"/dashboard";
+    const next=requestedNext==="babel"?"/babel":requestedNext==="verify"&&snowflake(requestedServer)?"/verify?guild="+requestedServer+verifierQuery:["servers","bots","dashboard"].includes(requestedNext)?"/"+requestedNext:snowflake(requestedServer)?"/dashboard?server="+requestedServer:"/dashboard";
     res.setHeader("Set-Cookie", [
       "bixie_oauth_state=" + encodeURIComponent(state) + "; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=600" + (secureRequest(req) ? "; Secure" : ""),
       "bixie_oauth_next=" + encodeURIComponent(next) + "; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=600" + (secureRequest(req) ? "; Secure" : "")
@@ -945,7 +1020,7 @@ export function mountWebPortal(app, client) {
     const { code, state, error } = req.query;
     const expectedState = cookieValue(req, "bixie_oauth_state");
     const savedNext = cookieValue(req, "bixie_oauth_next");
-    const oauthNext=["/servers","/bots","/dashboard"].includes(savedNext)?savedNext:/^\/dashboard\?server=\d{17,20}$/.test(savedNext)||/^\/verify\?guild=\d{17,20}(?:&verifier=[a-f0-9]{16})?$/.test(savedNext)?savedNext:"/dashboard";
+    const oauthNext=["/servers","/bots","/dashboard","/babel"].includes(savedNext)?savedNext:/^\/dashboard\?server=\d{17,20}$/.test(savedNext)||/^\/verify\?guild=\d{17,20}(?:&verifier=[a-f0-9]{16})?$/.test(savedNext)?savedNext:"/dashboard";
     res.append("Set-Cookie", "bixie_oauth_state=; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=0" + (secureRequest(req) ? "; Secure" : ""));
     res.append("Set-Cookie", "bixie_oauth_next=; Path=/auth/discord; HttpOnly; SameSite=Lax; Max-Age=0" + (secureRequest(req) ? "; Secure" : ""));
     if (error || !code || !state || !expectedState || String(state) !== expectedState) {

@@ -135,7 +135,7 @@ const ROOT_DESCRIPTIONS_ES = {
   profile:"Muestra tu perfil público o el de otra persona y sus estadísticas.",
   voice:"Conecta Bixie a tu canal de voz o desconéctalo; la conexión se controla con join y leave.",
   "voice-rooms":"Publica el panel en el chat de un canal de voz para crear salas temporales.",
-  babel:"Publica la Torre de Babel global para que todos los miembros añadan bloques con mensajes.",
+  babel:"Abre la Torre de Babel web o añade un bloque con tu mensaje directamente desde Discord.",
   "role-schedule":"Programa la entrega de un rol en una fecha, a todo el servidor o a un miembro concreto.",
   invite:"Genera un enlace para invitar a Bixie con permisos recomendados o de administrador.",
   leaderboard:"Muestra la clasificación de miembros de este servidor según su nivel y experiencia.",
@@ -610,6 +610,7 @@ const OPTION_DESCRIPTIONS_ES = {
 
 const OPTION_DESCRIPTION_OVERRIDES_ES = {
   "voice-rooms.channel":"Canal de voz cuyo chat mostrará el panel público de creación.",
+  "babel.message":"Mensaje personalizado que quieres añadir a la Torre de Babel (máximo 180 caracteres).",
   "role-schedule.date":"DD-MM para repetir cada año o YYYY-MM-DD para una sola entrega.",
   "role-schedule.member":"Miembro concreto; déjalo vacío para todo el servidor.",
   "voice-rooms.category":"Categoría opcional donde se crearán las salas temporales de los miembros.",

@@ -1,16 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PermissionFlagsBits } from "discord.js";
 import {
   babelTowerSlashCommands,
   getBabelTowerCooldownRemaining,
   normalizeBabelBlockMessage
 } from "../babelTowerFeatures.js";
 
-test("the Babel Tower panel is published by server administrators", () => {
+test("the Babel Tower command is public and supports optional direct contributions", () => {
   const command = babelTowerSlashCommands[0];
   assert.equal(command.name, "babel");
-  assert.equal(command.default_member_permissions, String(PermissionFlagsBits.ManageGuild));
+  assert.equal(command.default_member_permissions, undefined);
+  assert.equal(command.options[0].name, "message");
+  assert.equal(command.options[0].required, false);
+  assert.equal(command.options[0].max_length, 180);
 });
 
 test("Babel Tower messages are sanitized without breaking ordinary custom text", () => {

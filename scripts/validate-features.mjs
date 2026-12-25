@@ -440,10 +440,29 @@ assert.ok(!portal.includes("/api/houses/") && !portal.includes('"/house/:userId"
   "The old public house page and its API endpoints must be removed.");
 assert.ok(babelTower.includes('const STORAGE_KEY = "babel-tower.json"') &&
   babelTower.includes("GLOBAL_COOLDOWN_MS = 60 * 60 * 1000") &&
-  babelTower.includes("updateRegisteredPanels") &&
+  babelTower.includes("addBabelTowerBlock") &&
+  babelTower.includes("subscribeBabelTowerUpdates") &&
   babelTower.includes("normalizeBabelBlockMessage") &&
-  babelTower.includes("handleBabelTowerInteraction"),
-  "The global Babel Tower must persist messages, apply a global hourly cooldown and update every registered panel.");
+  babelTower.includes("handleBabelTowerInteraction") &&
+  !babelTower.includes("setDefaultMemberPermissions"),
+  "The public Babel Tower must persist global blocks, share the hourly cooldown and remain available to every server member.");
+const babelPage = fs.readFileSync("web/public/babel.html", "utf8");
+const babelCss = fs.readFileSync("web/public/babel.css", "utf8");
+const babelJs = fs.readFileSync("web/public/babel.js", "utf8");
+assert.ok(portal.includes('app.get("/babel"') &&
+  portal.includes('app.get("/api/babel/status"') &&
+  portal.includes('app.get("/api/babel/events"') &&
+  portal.includes('app.post("/api/babel/blocks"') &&
+  portal.includes('requestedNext==="babel"?"/babel"') &&
+  portal.includes('"/babel"].includes(savedNext)'),
+  "The Babel web page must be public, use Discord OAuth and expose live status, events and protected block submission.");
+assert.ok(babelPage.includes('id="tower-stack"') &&
+  babelPage.includes('id="tower-height"') &&
+  babelPage.includes('href="/auth/discord?next=babel"') &&
+  babelCss.includes("@keyframes babel-block-drop") &&
+  babelJs.includes('new EventSource("/api/babel/events")') &&
+  babelJs.includes('"/api/babel/blocks"'),
+  "The Babel page must render an animated tower, show its global height, and support signed-in web contributions with live updates.");
 assert.ok(scheduledRoles.includes('const STORAGE_KEY = "scheduled-roles.json"') &&
   scheduledRoles.includes("parseScheduledRoleDate") &&
   scheduledRoles.includes("isScheduledRoleDue") &&
@@ -461,5 +480,5 @@ assert.ok(helpPage.includes("Torre de Babel") &&
   helpPage.includes("/role-schedule add") &&
   helpPage.includes("DD-MM") &&
   helpPage.includes("YYYY-MM-DD"),
-  "Public help must explain the Babel Tower and scheduled role dates.");
+  "Public help must explain the Babel web page and scheduled role dates.");
 console.log("Feature regressions and custom Discord presence checks passed.");

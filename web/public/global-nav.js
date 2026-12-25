@@ -71,6 +71,7 @@
         '<a href="/" data-section="home" title="Inicio">Inicio</a>',
         '<a href="/servers" data-section="servers" title="Directorio de servidores">Servidores</a>',
         '<a href="/bots" data-section="bots" title="Directorio de bots">Bots</a>',
+        '<a href="/babel" data-section="babel" title="Torre de Babel">Torre</a>',
         '<a href="/dashboard" data-section="dashboard" title="Configura Bixie">Dashboard</a>',
         '<a href="/help" data-section="help" title="Manual y comandos">Documentación</a>',
       '</div>',
@@ -107,6 +108,7 @@
     : currentPath.startsWith("/dashboard") ? "dashboard"
     : currentPath.startsWith("/servers") ? "servers"
     : currentPath.startsWith("/bots") ? "bots"
+    : currentPath.startsWith("/babel") ? "babel"
     : currentPath.startsWith("/help") ? "help"
     : currentPath.startsWith("/privacy") || currentPath.startsWith("/terms") ? "privacy" : "";
   const activeLink = header.querySelector('.molly-global-links a[data-section="' + activeSection + '"]');
