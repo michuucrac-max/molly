@@ -16,6 +16,7 @@ import {
 } from "discord.js";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { collectDashboardText, collectDashboardFields } from "./dashboardInput.js";
+import { getBixieSystemEmoji, resolveBixieEmojiText } from "./emojiLibrary.js";
 
 // =============================================================
 // 🔧 GLOBAL SETTINGS
@@ -28,7 +29,7 @@ const PROGRAMMER_IDS = ["1427297946151551148", "1508212371439751261"];
 // between servers. The file is created automatically on first use.
 const DATA_PATH = path.resolve("./multi-server-community.json");
 const DEFAULT_GUILD_CONFIG = {
-  anonymous: { enabled: false, channelId: null, title: "🕊️ Mensaje anónimo", footer: "Bixie · Mensajes anónimos", cooldownSeconds: 30 },
+  anonymous: { enabled: false, channelId: null, title: "{emoji:community} Mensaje anónimo", footer: "Bixie · Mensajes anónimos", cooldownSeconds: 30 },
   autoReplies: [],
   museum: { enabled: false, sourceChannelId: null, outputChannelId: null, emoji: "⭐", posts: {} },
   roles: { autoRoleIds: [], persistentRoleIds: [], persistentEnabled: false },
@@ -194,8 +195,8 @@ const isAdmin = interaction => Boolean(
   interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)
 );
 const makeEmbed = (title, description) => new EmbedBuilder()
-  .setColor(BIXIE_COLORS.brand).setTitle(title).setDescription(description)
-  .setFooter({ text: "Bixie • Comunidad multi-servidor" });
+  .setColor(BIXIE_COLORS.brand).setTitle(resolveBixieEmojiText(title)).setDescription(resolveBixieEmojiText(description))
+  .setFooter({ text: "Bixie • " + getBixieSystemEmoji("community", "👥") + " Comunidad multi-servidor" });
 const clip = (value, max = 1800) => String(value || "").slice(0, max);
 
 // =============================================================
@@ -206,11 +207,11 @@ const clip = (value, max = 1800) => String(value || "").slice(0, max);
 function panelPayload(guildId, page = "anonymous") {
   const data = guildConfig(guildId);
   const pageOptions = [
-    { label: "Mensajes anónimos", value: "anonymous", emoji: "🕊️" },
-    { label: "Respuestas automáticas", value: "autoreply", emoji: "💬" },
-    { label: "Museo comunitario", value: "museum", emoji: "🏛️" },
-    { label: "Autoroles y permroles", value: "roles", emoji: "🎭" },
-    { label: "Sugerencias a programadores", value: "suggestions", emoji: "💡" }
+    { label: "Mensajes anónimos", value: "anonymous", emoji: getBixieSystemEmoji("community", "🕊️") },
+    { label: "Respuestas automáticas", value: "autoreply", emoji: getBixieSystemEmoji("social", "💬") },
+    { label: "Museo comunitario", value: "museum", emoji: getBixieSystemEmoji("collectibles", "🏛️") },
+    { label: "Autoroles y permroles", value: "roles", emoji: getBixieSystemEmoji("roles", "🎭") },
+    { label: "Sugerencias a programadores", value: "suggestions", emoji: getBixieSystemEmoji("info", "💡") }
   ];
   const selector = new ActionRowBuilder().addComponents(
     new StringSelectMenuBuilder().setCustomId("molly_tools_page")
@@ -233,7 +234,7 @@ function panelPayload(guildId, page = "anonymous") {
     rows.push(new ActionRowBuilder().addComponents(
       new ButtonBuilder().setCustomId("molly_tools_toggle:anonymous")
         .setLabel(data.anonymous.enabled ? "Desactivar mensajes anónimos" : "Activar mensajes anónimos")
-        .setEmoji(data.anonymous.enabled ? "🔕" : "🕊️")
+        .setEmoji(data.anonymous.enabled ? getBixieSystemEmoji("not_verified", "🔕") : getBixieSystemEmoji("community", "🕊️"))
         .setStyle(data.anonymous.enabled ? ButtonStyle.Danger : ButtonStyle.Success),
       new ButtonBuilder().setCustomId("molly_tools_anonymous_design").setLabel("Editar presentación").setStyle(ButtonStyle.Secondary),
       new ButtonBuilder().setCustomId("molly_tools_anonymous_cooldown").setLabel("Cambiar pausa").setStyle(ButtonStyle.Secondary)
@@ -241,8 +242,8 @@ function panelPayload(guildId, page = "anonymous") {
   } else if (page === "autoreply") {
     description = "**Respuestas automáticas exactas**\nReglas configuradas: **" + data.autoReplies.length + "**\n\nUna regla solo responde si el mensaje completo coincide con el disparador. No responde si la palabra aparece dentro de otra frase.\n\nEjemplo: `Que` → `so` ✓ · `Que pasa con los leopardos` → sin respuesta · `Queremos` → sin respuesta.";
     rows.push(new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("molly_tools_autoreply_add").setLabel("Añadir regla").setEmoji("➕").setStyle(ButtonStyle.Success),
-      new ButtonBuilder().setCustomId("molly_tools_autoreply_list").setLabel("Ver reglas").setEmoji("📋").setStyle(ButtonStyle.Secondary)
+      new ButtonBuilder().setCustomId("molly_tools_autoreply_add").setLabel("Añadir regla").setEmoji(getBixieSystemEmoji("success", "➕")).setStyle(ButtonStyle.Success),
+      new ButtonBuilder().setCustomId("molly_tools_autoreply_list").setLabel("Ver reglas").setEmoji(getBixieSystemEmoji("help", "📋")).setStyle(ButtonStyle.Secondary)
     ));
     if (data.autoReplies.length) {
       const ruleOptions = data.autoReplies.slice(0, 25).map((rule, index) => ({
@@ -273,7 +274,7 @@ function panelPayload(guildId, page = "anonymous") {
         .setPlaceholder("2 · Canal donde se expondrán").setChannelTypes(ChannelType.GuildText)
     ));
     rows.push(new ActionRowBuilder().addComponents(
-      new ButtonBuilder().setCustomId("molly_tools_museum_emoji").setLabel("Cambiar emoji").setEmoji("⭐").setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId("molly_tools_museum_emoji").setLabel("Cambiar emoji").setEmoji(getBixieSystemEmoji("collectibles", "⭐")).setStyle(ButtonStyle.Secondary),
       new ButtonBuilder().setCustomId("molly_tools_toggle:museum")
         .setLabel(museum.enabled ? "Desactivar museo" : "Activar museo")
         .setStyle(museum.enabled ? ButtonStyle.Danger : ButtonStyle.Success)
@@ -311,7 +312,7 @@ function panelPayload(guildId, page = "anonymous") {
     description = "**Configuración de comunidad**\nSelecciona un módulo en el menú para editar los ajustes disponibles.";
   }
 
-  return { embeds: [makeEmbed("🐾 Bixie • Configuración de comunidad", description)], components: rows };
+  return { embeds: [makeEmbed(getBixieSystemEmoji("furry", "🐾") + " Bixie • Configuración de comunidad", description)], components: rows };
 }
 
 
@@ -494,11 +495,11 @@ async function publishAnonymous(interaction) {
     await interaction.reply({ content: "Escribí un mensaje antes de enviarlo.", ephemeral: true });
     return;
   }
-  const embed = makeEmbed(data.anonymous.title || "🕊️ Mensaje anónimo", body)
+  const embed = makeEmbed(data.anonymous.title || "{emoji:community} Mensaje anónimo", body)
     .setFooter({ text: data.anonymous.footer || "Bixie · Mensajes anónimos" });
   await channel.send({ embeds: [embed], allowedMentions: { parse: [] } });
   anonymousCooldowns.set(cooldownKey, Date.now());
-  await interaction.reply({ content: "✅ Tu mensaje anónimo fue publicado.", ephemeral: true });
+  await interaction.reply({ content: getBixieSystemEmoji("success", "✅") + " Tu mensaje anónimo fue publicado.", ephemeral: true });
 }
 
 // =============================================================
@@ -527,7 +528,7 @@ async function sendSuggestion(interaction) {
     await interaction.reply({ content: "Escribí tu idea antes de enviarla.", ephemeral: true });
     return;
   }
-  const embed = makeEmbed("💡 Nueva sugerencia para Bixie", idea)
+  const embed = makeEmbed(getBixieSystemEmoji("info", "💡") + " Nueva sugerencia para Bixie", idea)
     .addFields(
       { name: "Servidor", value: clip(interaction.guild.name, 100), inline: true },
       { name: "Propuesta por", value: interaction.user.tag + " (" + interaction.user.id + ")", inline: false }
@@ -543,7 +544,7 @@ async function sendSuggestion(interaction) {
     return;
   }
   suggestionCooldowns.set(key, Date.now());
-  await interaction.reply({ content: "✅ Tu sugerencia fue enviada al equipo de Bixie. ¡Gracias por ayudar a mejorar el bot!", ephemeral: true });
+  await interaction.reply({ content: getBixieSystemEmoji("success", "✅") + " Tu sugerencia fue enviada al equipo de Bixie. ¡Gracias por ayudar a mejorar el bot!", ephemeral: true });
 }
 
 // =============================================================
@@ -675,7 +676,7 @@ async function updateMuseumPost(reaction) {
 
   const author = message.author;
   const description = clip(message.content || "[Publicación sin texto]", 3000);
-  const card = new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("🏛️ Museo comunitario")
+  const card = new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle(getBixieSystemEmoji("collectibles", "🏛️") + " Museo comunitario")
     .setDescription(description)
     .addFields(
       { name: "Publicado por", value: clip(author?.tag || "Usuario", 100), inline: true },
