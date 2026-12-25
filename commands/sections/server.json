@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "server",
   "title": "Servidor",
-  "description": "Identidad de Bixie en cada servidor, ficha pública, estado y directorio de comunidades.",
+  "description": "Identidad de Bixie por servidor, directorio de comunidades y panel público para crear salas de voz temporales.",
   "controllers": [
     "multiServerFeatures.js",
     "communityFeatures.js",

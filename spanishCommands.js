@@ -134,7 +134,7 @@ const ROOT_DESCRIPTIONS_ES = {
   bump:"Destaca la ficha de este servidor en Bixie Servers para darle más visibilidad.",
   profile:"Muestra tu perfil público o el de otra persona y sus estadísticas.",
   voice:"Conecta Bixie a tu canal de voz o desconéctalo; la conexión se controla con join y leave.",
-  "voice-rooms":"Abre el dashboard para elegir un canal generador, definir el nombre y el límite, y activar salas temporales que se eliminan al quedar vacías.",
+  "voice-rooms":"Publica un panel para crear salas temporales con nombre y límite personalizados.",
   invite:"Genera un enlace para invitar a Bixie con permisos recomendados o de administrador.",
   leaderboard:"Muestra la clasificación de miembros de este servidor según su nivel y experiencia.",
   rank:"Consulta tu nivel y experiencia, o los de otro miembro de este servidor.",
@@ -608,6 +608,7 @@ const OPTION_DESCRIPTIONS_ES = {
 };
 
 const OPTION_DESCRIPTION_OVERRIDES_ES = {
+  "voice-rooms.category":"Categoría opcional donde se crearán las salas temporales de los miembros.",
   "birthday.set.date":"Tu fecha de nacimiento. Se guarda de forma privada y se usa para anunciar tu cumpleaños.",
   "channel-template.category_id":"ID de la categoría cuyos canales quieres incluir en la plantilla editable.",
   "emoji.value":"Nombre de un emoji existente o enlace directo/proxy de una imagen alojada en el CDN de Discord.",

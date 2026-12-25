@@ -1,18 +1,43 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { ChannelType } from "discord.js";
-import { formatTemporaryVoiceChannelName, isManagedTemporaryVoiceChannel } from "../temporaryVoiceFeatures.js";
+import { ChannelType, PermissionFlagsBits } from "discord.js";
+import {
+  formatTemporaryVoiceChannelName,
+  isManagedTemporaryVoiceChannel,
+  normalizeTemporaryRoomLimit,
+  temporaryVoiceSlashCommands
+} from "../temporaryVoiceFeatures.js";
 
-test("temporary voice room names replace the member placeholder and sanitize channel characters", () => {
-  assert.equal(formatTemporaryVoiceChannelName("Sala de {user}", "Molly User"), "Sala de Molly User");
-  assert.equal(formatTemporaryVoiceChannelName("Grupo: {user}/privado", "Ana"), "Grupo Ana privado");
-  assert.equal(formatTemporaryVoiceChannelName("{user}", "  Usuario   de   prueba  "), "Usuario de prueba");
+test("temporary voice panel is published by administrators for all members to use", () => {
+  const command = temporaryVoiceSlashCommands[0];
+  assert.equal(command.name, "voice-rooms");
+  assert.equal(command.default_member_permissions, String(PermissionFlagsBits.ManageGuild));
+  assert.ok(command.description.includes("cualquier miembro"));
 });
 
-test("temporary voice room names are bounded to Discord channel name length", () => {
-  const value = formatTemporaryVoiceChannelName("Sala de {user}", "A".repeat(120));
-  assert.ok(value.length <= 100);
-  assert.match(value, /^Sala de A/);
+test("member-provided temporary voice room names are sanitized", () => {
+  assert.equal(formatTemporaryVoiceChannelName("Sala de juegos"), "Sala de juegos");
+  assert.equal(formatTemporaryVoiceChannelName("Grupo: Ana/amigos"), "Grupo: Ana amigos");
+  assert.equal(formatTemporaryVoiceChannelName("  Sala   privada  "), "Sala privada");
+  assert.equal(formatTemporaryVoiceChannelName("@everyone"), "everyone");
+  assert.equal(formatTemporaryVoiceChannelName("   "), "");
+});
+
+test("member-provided room names respect Discord's channel name limit", () => {
+  const value = formatTemporaryVoiceChannelName("A".repeat(120));
+  assert.equal(value.length, 100);
+  assert.match(value, /^A+$/);
+});
+
+test("member count limit accepts zero through 99 and rejects invalid values", () => {
+  assert.equal(normalizeTemporaryRoomLimit("0"), 0);
+  assert.equal(normalizeTemporaryRoomLimit("1"), 1);
+  assert.equal(normalizeTemporaryRoomLimit("99"), 99);
+  assert.equal(normalizeTemporaryRoomLimit("-1"), null);
+  assert.equal(normalizeTemporaryRoomLimit("100"), null);
+  assert.equal(normalizeTemporaryRoomLimit("2.5"), null);
+  assert.equal(normalizeTemporaryRoomLimit("abc"), null);
+  assert.equal(normalizeTemporaryRoomLimit("   "), null);
 });
 
 test("only registered voice channel IDs are treated as temporary rooms", () => {

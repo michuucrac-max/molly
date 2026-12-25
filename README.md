@@ -279,6 +279,6 @@ TTS no tiene canales ni ajustes globales del servidor: cada usuario gestiona su 
 
 ### Salas de voz temporales
 
-El comando /voice-rooms abre el dashboard administrativo de salas temporales. Selecciona un canal de voz generador, define un nombre como Sala de {user} y un límite de usuarios (0 significa sin límite). Cuando alguien entra en el generador, Bixie crea una sala dentro de la misma categoría y lo mueve allí. La sala se elimina cuando se queda vacía; si otros miembros permanecen, no se elimina hasta que se marche la última persona. Bixie necesita Gestionar canales, Mover miembros, Ver canal y Conectar en el canal generador.
+Un administrador publica el panel público con \`/voice-rooms\` desde un canal de texto. Opcionalmente puede elegir la categoría donde aparecerán las salas. Después, cualquier miembro del servidor puede pulsar **Crear mi sala**, indicar un nombre y establecer el límite de participantes (0 significa sin límite). Si ya está conectado a voz, Bixie lo mueve a su nueva sala; de lo contrario, puede entrar desde el canal mencionado en la confirmación. Las salas son accesibles para los miembros del servidor y se eliminan cuando quedan vacías. Cada miembro puede tener una sala activa a la vez.
 
-La limpieza solo afecta a salas registradas por este sistema. Los comandos /purge y /purgeall se mantienen como comandos independientes; ya no existen como subcomandos duplicados dentro de /mod.
+Bixie necesita Gestionar canales y Mover miembros para el sistema. Las salas se registran para que Bixie solo elimine los canales temporales que ha creado. Los comandos \`/purge\` y \`/purgeall\` se mantienen como accesos independientes, sin duplicarse dentro de \`/mod\`.

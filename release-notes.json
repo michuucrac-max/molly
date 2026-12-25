@@ -1,4 +1,8 @@
 {
+  "0.44.97": {
+    "title": "Panel público para crear salas de voz temporales",
+    "description": "• /voice-rooms ahora publica un panel visible para toda la comunidad; solo los administradores pueden publicarlo o reemplazarlo.\\n• Cualquier miembro puede crear su propia sala desde el botón, elegir el nombre y establecer el límite de participantes (0–99; 0 significa sin límite).\\n• Si el miembro ya está en voz, Bixie lo mueve a la sala nueva; si no, recibe el canal para entrar manualmente.\\n• Cada miembro puede mantener una sala activa; las salas se eliminan al quedar vacías y las que no se usan se limpian automáticamente.\\n• La administración puede elegir la categoría donde se crearán las salas."
+  },
   "0.44.96": {
     "title": "Dashboard de salas temporales y catálogo de moderación unificado",
     "description": "• Se añade /voice-rooms y una sección en el dashboard del servidor para seleccionar un canal generador, personalizar el nombre con {user} y establecer un límite de usuarios.\\n• Al entrar al canal generador, Bixie crea una sala de voz dentro de la misma categoría y mueve a la persona. La sala se elimina cuando queda vacía; las salas con otros miembros permanecen activas.\\n• Las salas temporales se registran en un documento independiente para limpiar salas vacías tras un reinicio sin tocar otros canales.\\n• /purge y /purgeall quedan como accesos únicos; se retiran sus duplicados dentro de /mod. Las demás acciones de moderación se conservan y sus descripciones se precisan."
