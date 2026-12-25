@@ -49,7 +49,9 @@ export const BIXIE_SYSTEM_EMOJI_FALLBACKS = Object.freeze({
   gaming: "🎮", jobs: "🧰", character: "✨", memes: "😂", pixel: "👾",
   aesthetic: "✨", hearts: "💖", blobs: "🫧", animated: "🎞️", media: "🎬",
   flags: "🏳️", general: "✨", help: "ℹ️", community: "👥", shop: "🛍️",
-  economy: "🪙", roles: "🎭", success: "✅", error: "❌", info: "ℹ️", warning: "⚠️"
+  economy: "🪙", roles: "🎭", tools: "🧰", support: "🎟️", tickets: "🎟️",
+  experience: "⭐", voice: "🔊", profile: "👤", birthday: "🎂", social: "💬",
+  moderation: "🛡️", loading: "⏳", success: "✅", error: "❌", info: "ℹ️", warning: "⚠️"
 });
 const EMOJI_GG_CATEGORY_MAP = Object.freeze({
   1: "memes", 2: "anime", 3: "memes", 4: "anime", 5: "anime", 6: "memes",
@@ -80,7 +82,7 @@ const LEGACY_UNICODE_EMOJI_NAMES = Object.freeze([
 ]);
 const FILE = path.resolve("./bixie-emoji-library.json");
 const CATEGORY_NAMES = Object.freeze({ ...Object.fromEntries(EMOJI_LIBRARY_CATEGORIES.map(item => [item.value, item.name])), general: "General" });
-const SYSTEM_ALIASES = Object.freeze({ help: "security", community: "memes", shop: "jobs", economy: "memes", roles: "security" });
+const SYSTEM_ALIASES = Object.freeze({ help: "security", community: "memes", shop: "jobs", economy: "memes", roles: "security", moderation: "security", tools: "general", tickets: "security", support: "security", experience: "jobs", social: "memes", voice: "general", profile: "animals", birthday: "cute" });
 
 function emptyLibrary() {
   return {
