@@ -223,7 +223,8 @@ const ROOT_DESCRIPTIONS_ES = {
   tickets:"Abre el editor privado para configurar paneles, categorías, permisos y soporte.",
   roles:"Asigna o retira uno o varios roles a una persona o a todos los miembros del servidor.",
   anonymous:"Publica un mensaje en el canal anónimo configurado sin mostrar tu identidad.",
-  suggestion:"Envía una idea o sugerencia al equipo de Bixie.",
+  confess:"Publica una confesión sin mostrar tu identidad en el canal que configuró la administración.",
+  suggestion:"Envía una propuesta estructurada y privada al equipo de Bixie para que pueda revisarla y actualizar su estado.",
   apply:"Crea, configura, edita, publica y revisa los formularios de postulación del servidor.",
   invites:"Configura el seguimiento de invitaciones y consulta quién invita a los nuevos miembros.",
   automessage:"Configura respuestas automáticas cuando alguien escribe una frase en un canal.",
@@ -716,7 +717,8 @@ const OPTION_DESCRIPTION_OVERRIDES_ES = {
   "roles.add.usuario":"Miembro que recibirá el rol; déjalo vacío para asignarlo a todos.",
   "roles.quitar.usuario":"Miembro al que se le quitarán los roles; déjalo vacío para aplicarlo a todos.",
   "anonymous.message":"Contenido que Bixie publicará de forma anónima en el canal configurado.",
-  "suggestion.idea":"Describe la sugerencia que quieres enviar al equipo de Bixie.",
+  "confess.message":"Texto que Bixie publicará en el canal de confesiones sin incluir tu nombre ni tu mención.",
+  "suggestion.idea":"Explica la propuesta, el problema que quieres resolver y el resultado esperado.",
   "apply.configure.form":"Formulario que quieres configurar; déjalo vacío para usar el formulario activo.",
   "apply.configure.channel":"Canal de texto donde Bixie publicará el panel del formulario.",
   "apply.configure.response_channel":"Canal privado donde Bixie enviará las respuestas recibidas.",
@@ -789,7 +791,7 @@ const COMMAND_LABELS_ES = {
   "bixie-customize":"el perfil del bot en este servidor", automod:"la moderación automática", tickets:"los tickets",
   rank:"consultar tu rango y experiencia", alliances:"la configuración de alianzas del servidor",
   role:"la configuración de roles", "social-config":"la configuración de Social",
-  anonymous:"los mensajes anónimos", suggestion:"enviar sugerencias al equipo de Bixie",
+  anonymous:"los mensajes anónimos", confess:"las confesiones anónimas", suggestion:"enviar propuestas al equipo de Bixie",
   prefix:"el prefijo del servidor",
   hug:"enviar abrazos", kiss:"enviar besos", pat:"acariciar", cuddle:"acurrucarse",
   slap:"enviar una bofetada de broma", handhold:"tomar de la mano", bite:"dar un mordisquito de broma",
@@ -932,7 +934,7 @@ const PREFIX_COMMAND_NAMES_ES = {
   "hacer-puchero":"pout", asentir:"nod", aplaudir:"clap", alegrarse:"happy",
   confundirse:"confused", asustarse:"scared", dormir:"sleep", acurrucarse:"cuddle",
   "destacar-servidor":"bump", "recordatorio-bump":"bump-reminder", recordatorio:"bump-reminder", "bump-reminder":"bump-reminder", "recompensa-monedas":"coin-daily", "clasificacion-economia":"coin-leaderboard",
-  voz:"voice", volver:"back", "info-servidor":"server-info", "ajustes-embed-afk":"afk-embed", "mision":"crime", "travesura":"prank", "encargo":"courier", "boveda":"vault", "museo":"museum", anonimo:"anonymous", sugerencia:"suggestion"
+  voz:"voice", volver:"back", "info-servidor":"server-info", "ajustes-embed-afk":"afk-embed", "mision":"crime", "travesura":"prank", "encargo":"courier", "boveda":"vault", "museo":"museum", anonimo:"anonymous", confesar:"confess", confesión:"confess", confesiones:"confess", sugerencia:"suggestion"
 };
 
 const PREFIX_SUBCOMMANDS_ES = {
