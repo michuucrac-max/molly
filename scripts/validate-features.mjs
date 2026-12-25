@@ -550,19 +550,19 @@ assert.ok(babelTower.includes("rebaseBabelNumberingState(state)") &&
   "Babel must migrate the sequence exactly once, give every legacy entry a white paper default, and let authors choose each new letter shape and color.");
 
 
-const channelCreatorSource = fs.readFileSync("channelCreatorFeatures.js", "utf8");
-const ticketFeaturesSource = fs.readFileSync("ticketFeatures.js", "utf8");
-const embedStorageSource = fs.readFileSync("embedStorage.js", "utf8");
-const bixiePresentationSource = fs.readFileSync("bixiePresentation.js", "utf8");
+const _bixie0470ChannelWizardCheck = fs.readFileSync("channelCreatorFeatures.js", "utf8");
+const _bixie0470TicketWorkflowCheck = fs.readFileSync("ticketFeatures.js", "utf8");
+const _bixie0470EmbedFooterCheck = fs.readFileSync("embedStorage.js", "utf8");
+const _bixie0470LoadingFeedbackCheck = fs.readFileSync("bixiePresentation.js", "utf8");
 assert.ok(
   community.includes('value:"create_channel"') &&
   index.includes('interaction.values?.[0] === "create_channel"') &&
   index.includes('["channel-creator", handleChannelCreatorInteraction]') &&
-  channelCreatorSource.includes('setCustomId("bixie_channel_creator:visibility:"') &&
-  channelCreatorSource.includes("channelCreatorPermissions") &&
-  channelCreatorSource.includes("PermissionFlagsBits.ViewChannel") &&
-  channelCreatorSource.includes('setPlaceholder("4 · Roles autorizados') &&
-  channelCreatorSource.includes('setPlaceholder("5 · Miembros autorizados'),
+  _bixie0470ChannelWizardCheck.includes('setCustomId("bixie_channel_creator:visibility:"') &&
+  _bixie0470ChannelWizardCheck.includes("channelCreatorPermissions") &&
+  _bixie0470ChannelWizardCheck.includes("PermissionFlagsBits.ViewChannel") &&
+  _bixie0470ChannelWizardCheck.includes('setPlaceholder("4 · Roles autorizados') &&
+  _bixie0470ChannelWizardCheck.includes('setPlaceholder("5 · Miembros autorizados'),
   "The server dashboard must launch a complete public/private channel wizard with category, role and member permissions."
 );
 assert.ok(
@@ -575,11 +575,11 @@ assert.ok(
   "Anonymous confessions and the professional, private suggestion tracking system must be routed and configurable."
 );
 assert.ok(
-  ticketFeaturesSource.includes("molly_ticket_add_member_select:") &&
-  ticketFeaturesSource.includes("molly_ticket_close_reason:") &&
-  ticketFeaturesSource.includes("record.closureReason") &&
-  ticketFeaturesSource.includes("record.participantIds") &&
-  ticketFeaturesSource.includes('setCustomId("molly_ticket_add_member:"+channelId)') &&
+  _bixie0470TicketWorkflowCheck.includes("molly_ticket_add_member_select:") &&
+  _bixie0470TicketWorkflowCheck.includes("molly_ticket_close_reason:") &&
+  _bixie0470TicketWorkflowCheck.includes("record.closureReason") &&
+  _bixie0470TicketWorkflowCheck.includes("record.participantIds") &&
+  _bixie0470TicketWorkflowCheck.includes('setCustomId("molly_ticket_add_member:"+channelId)') &&
   index.includes("interaction.isUserSelectMenu()"),
   "Tickets must support authorized participants, a closure reason and access revocation/restoration."
 );
@@ -593,9 +593,9 @@ assert.ok(
   "Emoji creation must avoid known duplicate assets, reconcile existing catalog names and preserve the ten-server hash inventory."
 );
 assert.ok(
-  bixiePresentationSource.includes("clearObsoleteLoadingEmbed(payload)") &&
-  embedStorageSource.includes("resolvedFooter.match(/<(a?):[a-z0-9_]{2,32}:(\\d{17,20})>/i)") &&
-  embedStorageSource.includes("cdn.discordapp.com/emojis/"),
+  _bixie0470LoadingFeedbackCheck.includes("clearObsoleteLoadingEmbed(payload)") &&
+  _bixie0470EmbedFooterCheck.includes("resolvedFooter.match(/<(a?):[a-z0-9_]{2,32}:(\\d{17,20})>/i)") &&
+  _bixie0470EmbedFooterCheck.includes("cdn.discordapp.com/emojis/"),
   "Final text replies must remove obsolete loading cards and custom footer emojis must become Discord footer icons."
 );
 
