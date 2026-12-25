@@ -368,7 +368,7 @@ function buildVerificationPanelEmbed(settings = {}, panel = null) {
     ? settings.challengeStyle
     : "code";
   const configuredTitle = panel?.title ?? settings.verificationPanelTitle;
-  const title = resolveBixieEmojiText(String(configuredTitle || (getBixieSystemEmoji("verification", "✅") + " Verificación de Bixie"))).slice(0, 256);
+  const title = resolveBixieEmojiText(String(panel?.title ?? settings.verificationPanelTitle ?? (getBixieSystemEmoji("verification", "✅") + " Verificación de Bixie"))).slice(0, 256);
   const configuredDescription = panel?.description ?? settings.verificationPanelDescription;
   const defaultDescription = getBixieSystemEmoji("general", "✨") + " " + DEFAULT_VERIFICATION_PANEL_DESCRIPTIONS[style];
   const description = resolveBixieEmojiText(String(configuredDescription || defaultDescription)).slice(0, 4096);
