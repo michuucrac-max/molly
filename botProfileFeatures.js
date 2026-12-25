@@ -1,3 +1,4 @@
+import { BIXIE_COLORS } from "./bixiePresentation.js";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -188,7 +189,7 @@ function errorText(error) {
 async function panelPayload(guild) {
   const profile = await getGuildBotProfile(guild);
   const embed = new EmbedBuilder()
-    .setColor(0xE8A8D8)
+    .setColor(BIXIE_COLORS.brand)
     .setTitle("Perfil de Bixie · " + profile.guildName)
     .setDescription("Esta identidad solo se muestra en este servidor. El perfil global de Bixie no cambia.")
     .setThumbnail(profile.avatarUrl)
