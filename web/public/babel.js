@@ -15,6 +15,11 @@
   letterOverlay.hidden = true;
   letterOverlay.innerHTML = `
     <div class="babel-letter-stage" role="dialog" aria-modal="true" aria-labelledby="babel-letter-kicker" aria-describedby="babel-letter-message" tabindex="-1">
+      <div class="babel-envelope" aria-hidden="true">
+        <div class="babel-envelope-back"></div>
+        <div class="babel-envelope-front"></div>
+        <div class="babel-envelope-flap"></div>
+      </div>
       <article class="babel-letter-paper">
         <div class="babel-letter-top">
           <span id="babel-letter-kicker">TORRE DE BABEL · MENSAJE</span>

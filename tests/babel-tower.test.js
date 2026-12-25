@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   babelTowerSlashCommands,
   getBabelTowerCooldownRemaining,
-  normalizeBabelBlockMessage
+  normalizeBabelBlockMessage,
+  sortBabelTowerBlocks
 } from "../babelTowerFeatures.js";
 
 test("the Babel Tower command is public and supports optional direct contributions", () => {
@@ -41,4 +42,25 @@ test("Babel Tower cooldown is global-hour based and expires at 60 minutes", () =
   assert.equal(getBabelTowerCooldownRemaining(now - 59 * 60 * 1000, now), 60 * 1000);
   assert.equal(getBabelTowerCooldownRemaining(now - 60 * 60 * 1000, now), 0);
   assert.equal(getBabelTowerCooldownRemaining(now - 61 * 60 * 1000, now), 0);
+});
+
+test("legacy Babel blocks are ordered by number so older messages settle at the foundation", () => {
+  const unordered = [
+    { number: 7, message: "nuevo" },
+    { number: 2, message: "antiguo" },
+    { number: 5, message: "medio" }
+  ];
+  assert.deepEqual(
+    sortBabelTowerBlocks(unordered).map(block => block.number),
+    [2, 5, 7]
+  );
+  assert.deepEqual(
+    sortBabelTowerBlocks(unordered, true, 2).map(block => block.number),
+    [7, 5]
+  );
+  assert.deepEqual(
+    unordered.map(block => block.number),
+    [7, 2, 5],
+    "Sorting the tower must not mutate the saved block array."
+  );
 });

@@ -23,11 +23,22 @@ function normalizeSnowflake(value) {
   return /^[0-9]{17,20}$/.test(id) ? id : "";
 }
 
+export function sortBabelTowerBlocks(blocks, newestFirst = false, limit = MAX_STORED_BLOCKS) {
+  const safeLimit = Math.max(1, Math.min(MAX_STORED_BLOCKS, Math.floor(Number(limit) || MAX_STORED_BLOCKS)));
+  const ordered = (Array.isArray(blocks) ? blocks : [])
+    .slice()
+    .sort((left, right) =>
+      (Number(left?.number) || 0) - (Number(right?.number) || 0) ||
+      (Number(left?.createdAt) || 0) - (Number(right?.createdAt) || 0)
+    );
+  const bounded = ordered.slice(-safeLimit);
+  return newestFirst ? bounded.reverse() : bounded;
+}
+
 function normalizeState(value = {}) {
-  const blocks = Array.isArray(value.blocks)
+  const normalizedBlocks = Array.isArray(value.blocks)
     ? value.blocks.filter(item => item && Number.isSafeInteger(Number(item.number)) &&
         normalizeSnowflake(item.userId) && typeof item.message === "string")
-      .slice(-MAX_STORED_BLOCKS)
       .map(item => ({
         number: Number(item.number),
         userId: normalizeSnowflake(item.userId),
@@ -36,6 +47,7 @@ function normalizeState(value = {}) {
         createdAt: Number(item.createdAt) || Date.now()
       }))
     : [];
+  const blocks = sortBabelTowerBlocks(normalizedBlocks);
   const cooldowns = {};
   if (value.cooldowns && typeof value.cooldowns === "object" && !Array.isArray(value.cooldowns)) {
     for (const [userId, timestamp] of Object.entries(value.cooldowns)) {
@@ -157,7 +169,7 @@ export function getBabelTowerStatus(limit = DEFAULT_STATUS_BLOCKS) {
   const safeLimit = Math.max(1, Math.min(200, Math.floor(Number(limit) || DEFAULT_STATUS_BLOCKS)));
   return {
     totalBlocks: state.totalBlocks,
-    latest: state.blocks.slice(-safeLimit).reverse().map(publicBlock)
+    latest: sortBabelTowerBlocks(state.blocks, true, safeLimit).map(publicBlock)
   };
 }
 

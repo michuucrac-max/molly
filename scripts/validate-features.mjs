@@ -467,7 +467,7 @@ assert.ok(babelPage.includes('id="tower-stack"') &&
 assert.ok(babelPage.includes('id="babel-world"') &&
   babelPage.includes('<aside class="contribute-panel" id="aportar"') &&
   !babelPage.includes("global-nav.js") &&
-  babelPage.includes('data-animation="none"') &&
+  babelPage.includes('data-animation="seasonal"') && babelPage.includes('data-particles="subtle"') &&
   !babelPage.includes("BIXIE") &&
   babelJs.includes('world.style.setProperty("--background-lift"') &&
   babelJs.includes('row.className = "tower-row"') &&
@@ -500,4 +500,17 @@ assert.ok(helpPage.includes("Torre de Babel") &&
   helpPage.includes("DD-MM") &&
   helpPage.includes("YYYY-MM-DD"),
   "Public help must explain the Babel web page and scheduled role dates.");
+
+assert.ok(babelCss.includes(".babel-world .tower-block{") &&
+  babelCss.includes("min-height:56px") &&
+  babelCss.includes(".babel-world .tower-block:before") &&
+  babelCss.includes("display:none!important") &&
+  babelJs.includes("babel-envelope-flap") === false &&
+  babelJs.includes("class=\"babel-envelope\"") &&
+  babelCss.includes("@keyframes babel-letter-unfold"),
+  "The Babel page must keep compact flat blocks, restore the animated letter envelope and remove decorative block streaks.");
+assert.ok(babelTower.includes("sortBabelTowerBlocks(state.blocks, true, safeLimit)") &&
+  babelTower.includes("sortBabelTowerBlocks(normalizedBlocks)"),
+  "Legacy tower blocks must be normalized chronologically before being displayed.");
+
 console.log("Feature regressions and custom Discord presence checks passed.");

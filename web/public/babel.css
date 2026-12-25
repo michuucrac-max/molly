@@ -185,3 +185,132 @@ body.babel-letter-open{overflow:hidden}
   *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .world-clouds{display:none!important}
 }
+
+/* Torre compacta: bloques de aproximadamente la mitad de altura y sin franjas decorativas. */
+.babel-world .tower-stack{gap:5px}
+.babel-world .tower-row{gap:5px}
+.babel-world .tower-block{
+  min-height:56px;
+  padding:5px 7px 5px;
+  border-radius:5px;
+  box-shadow:0 1px 0 #263d2e42,inset 0 1px #ffffff55;
+  transition:filter .14s ease,box-shadow .14s ease;
+}
+.babel-world .tower-block:hover{
+  box-shadow:0 2px 0 #263d2e42,inset 0 1px #ffffff66;
+}
+.babel-world .tower-block:before,
+.babel-world .tower-block:after,
+.babel-world .tower-foundation:before{display:none!important}
+.babel-world .tower-block .block-top{
+  gap:4px;
+  margin-bottom:3px;
+  font-size:.57rem;
+  line-height:1.1;
+}
+.babel-world .tower-block .block-number{font-size:.55rem}
+.babel-world .tower-block .block-message{
+  font-size:.65rem;
+  line-height:1.22;
+  -webkit-line-clamp:2;
+}
+.babel-world .tower-block .block-meta{display:none}
+@media(max-width:980px){
+  .babel-world .tower-block{min-height:54px;padding:5px 6px}
+}
+@media(max-width:420px){
+  .babel-world .tower-stack{gap:4px}
+  .babel-world .tower-row{gap:4px}
+  .babel-world .tower-block{min-height:51px;padding:4px 5px}
+  .babel-world .tower-block .block-top{font-size:.52rem}
+  .babel-world .tower-block .block-number{font-size:.5rem}
+  .babel-world .tower-block .block-message{font-size:.59rem;line-height:1.18;-webkit-line-clamp:2}
+}
+/* La página conserva su paisaje, sin rayas globales, pero vuelve a mostrar los eventos animados. */
+body.babel-page:before,body.babel-page:after{display:none!important;background:none!important}
+html.babel-page,html.babel-page body{background-image:none!important}
+
+/* Sobre y carta: primero se abre la solapa y después el papel se desliza hacia arriba. */
+.babel-letter-stage{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:min(590px,100%);
+  min-height:430px;
+  perspective:1100px;
+  outline:none;
+}
+.babel-envelope{
+  position:absolute;
+  left:50%;
+  bottom:5px;
+  width:min(480px,90%);
+  height:220px;
+  transform:translateX(-50%);
+  filter:drop-shadow(0 19px 27px #10231855);
+  animation:babel-envelope-arrive 620ms cubic-bezier(.18,.8,.22,1) both;
+}
+.babel-envelope-back{
+  position:absolute;
+  inset:0;
+  border:1px solid #9aa98e;
+  border-radius:13px 13px 16px 16px;
+  background:linear-gradient(145deg,#b9c7a9,#899c7c 76%,#718567);
+}
+.babel-envelope-front{
+  position:absolute;
+  inset:0;
+  z-index:2;
+  border:1px solid #9ba98c;
+  border-radius:13px 13px 16px 16px;
+  background:linear-gradient(145deg,#d1dcc2,#9eaf90);
+  clip-path:polygon(0 0,50% 57%,100% 0,100% 100%,0 100%);
+}
+.babel-envelope-flap{
+  position:absolute;
+  z-index:3;
+  inset:0 0 auto;
+  height:76%;
+  transform-origin:50% 0;
+  clip-path:polygon(0 0,100% 0,50% 100%);
+  background:linear-gradient(180deg,#e4ebd8,#9daf8e);
+  filter:drop-shadow(0 4px 5px #40533d33);
+  animation:babel-envelope-flap 720ms 80ms cubic-bezier(.2,.72,.2,1) both;
+}
+.babel-letter-paper{
+  position:relative;
+  z-index:4;
+  width:min(440px,calc(100vw - 50px));
+  max-height:min(70vh,540px);
+  overflow:auto;
+  padding:26px 29px 22px;
+  border:1px solid #e3e8d9;
+  border-radius:12px;
+  background:linear-gradient(160deg,#fffef8,#f2f5e9);
+  color:#2f4033;
+  box-shadow:0 20px 55px #09140d70,inset 0 0 0 4px #ffffffa8;
+  transform-origin:bottom center;
+  animation:babel-letter-unfold 820ms 130ms cubic-bezier(.18,.82,.2,1) both;
+}
+@keyframes babel-envelope-arrive{
+  0%{opacity:0;transform:translate(-50%,42px) scale(.9)}
+  100%{opacity:1;transform:translate(-50%,0) scale(1)}
+}
+@keyframes babel-envelope-flap{
+  0%,28%{transform:rotateX(0);z-index:5}
+  72%,100%{transform:rotateX(180deg);z-index:1}
+}
+@keyframes babel-letter-unfold{
+  0%{opacity:0;transform:translateY(112px) rotateX(-18deg) scale(.94);filter:blur(5px)}
+  52%{opacity:1;transform:translateY(-17px) rotateX(3deg) scale(1.015);filter:blur(0)}
+  76%{transform:translateY(5px) rotateX(0) scale(.995)}
+  100%{opacity:1;transform:translateY(0) rotateX(0) scale(1);filter:none}
+}
+@media(max-width:560px){
+  .babel-letter-stage{min-height:390px}
+  .babel-envelope{height:185px;width:88%}
+  .babel-letter-paper{padding:22px 20px 18px;max-height:68vh}
+}
+@media(prefers-reduced-motion:reduce){
+  .babel-envelope,.babel-envelope-flap,.babel-letter-paper{animation:none!important}
+}
