@@ -466,7 +466,7 @@ assert.ok(babelPage.includes('id="tower-stack"') &&
 assert.ok(babelJs.includes('article.setAttribute("role", "button")') &&
   babelJs.includes('article.addEventListener("click", () => openBlockCard(block, article))') &&
   babelJs.includes('article.addEventListener("keydown"') &&
-  babelJs.includes('aria-modal", "true"') &&
+  babelJs.includes('aria-modal="true"') &&
   babelJs.includes('id="babel-letter-author"') &&
   babelJs.includes('id="babel-letter-message"') &&
   babelCss.includes("@keyframes babel-letter-unfold") &&
