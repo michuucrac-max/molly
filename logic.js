@@ -17,7 +17,7 @@ import {
 import fs from "fs";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
 import { resolveBixieEmojiText, getBixieSystemEmoji } from "./emojiLibrary.js";
-import { buildBixieEmbed, BIXIE_COLORS } from "./bixiePresentation.js";
+import { buildBixieEmbed, BIXIE_COLORS, buildBixieFooterPayload } from "./bixiePresentation.js";
 
 import {
     saveEmbedTemplate, getSavedEmbeds, getSavedEmbed, removeSavedEmbed, flushEmbedStorage,
@@ -1660,7 +1660,7 @@ export async function handleCommand(
                 { name: "Emojis compartidos", value: "Usa {emoji:nombre} en textos y embeds compatibles para insertar un emoji de la biblioteca global de Bixie. Consulta /emoji-library list para ver los nombres disponibles.", inline: false },
             )
             .setColor(BIXIE_COLORS.brand)
-            .setFooter({ text: "Bixie • Ayuda de configuración" });
+            .setFooter(buildBixieFooterPayload("Bixie • Ayuda de configuración", "tools"));
         await message.reply({ embeds: [embed] });
         return;
     }
@@ -1762,7 +1762,7 @@ export async function handleSlashCommand(interaction) {
                 { name: "Cumpleaños", value: "`{birthday_date}` · Día y mes\n`{day}`, `{month}`, `{month_name}` · Día y mes desglosados\n`{age}` · Años que cumple (cálculo automático)\n`{age_line}` · Frase «Hoy cumple N años». El año de nacimiento no se publica.", inline: false },
                 { name: "Invitaciones", value: "`{inviter}` · Mención de quien creó el enlace\n`{inviterName}` · Nombre del invitador\n`{inviterUsername}` / `{inviterTag}` · Cuenta del invitador\n`{inviterId}` · ID del invitador\n`{inviteCode}` · Código utilizado\n`{inviteUrl}` o `{inviteLink}` · Enlace utilizado\n`{inviteCount}` · Total acumulado de entradas atribuidas (también `{invitesCount}`, `{inviterInviteCount}` y `{inviteUses}`)", inline: false },
                 { name: "Emojis compartidos", value: "Usa `{emoji:nombre}` en textos y embeds compatibles para insertar un emoji de la biblioteca global de Bixie. Consulta `/emoji-library list` para ver los nombres disponibles.", inline: false },
-            ).setColor(BIXIE_COLORS.brand).setFooter({ text: "Bixie • Usa las variables solo en los sistemas compatibles" });
+            ).setColor(BIXIE_COLORS.brand).setFooter(buildBixieFooterPayload("Bixie • Usa las variables solo en los sistemas compatibles", "tools"));
         await interaction.reply({ embeds: [embed], ephemeral: interaction.context !== 1 });
         return true;
     }
@@ -1877,7 +1877,7 @@ Esta opción habilita tus comandos sociales compatibles en todos tus servidores,
                 "",
                 "Las funciones sociales también están disponibles en la web de Bixie."
             ].join("\n"))
-            .setFooter({text:"Bixie · Social"});
+            .setFooter(buildBixieFooterPayload("Bixie · Social", "social"));
         const row = new ActionRowBuilder().addComponents(
             new ButtonBuilder().setLabel("Abrir Social en la web").setStyle(ButtonStyle.Link).setURL("https://bixie.go.altare.global/social")
         );
