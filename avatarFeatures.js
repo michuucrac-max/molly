@@ -1,3 +1,4 @@
+import { BIXIE_COLORS } from "./bixiePresentation.js";
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, SlashCommandBuilder } from "discord.js";
 
 export const avatarSlashCommands = [
@@ -20,7 +21,7 @@ function avatarPayload(target) {
   });
   const name = String(target.globalName || target.username || "Usuario").slice(0, 80);
   const embed = new EmbedBuilder()
-    .setColor(0xE8A8D8)
+    .setColor(BIXIE_COLORS.brand)
     .setTitle("Avatar de " + name)
     .setDescription("Imagen de perfil de Discord en tamaño completo.")
     .setImage(url)
