@@ -56,7 +56,7 @@ async function save(){
 }
 function cfg(id){data.guilds||={};data.guilds[id]||={automod:{enabled:false,spam:true,links:false,invites:true,caps:false,mentions:true,timeoutMinutes:10,badWords:[]},counters:[],counting:null,automessages:{}};const c=data.guilds[id];c.automod||={enabled:false,spam:true,links:false,invites:true,caps:false,mentions:true,timeoutMinutes:10};c.counters||=[];c.automessages||={};return c;}
 const admin=m=>Boolean(m?.permissions?.has?.(PermissionFlagsBits.Administrator)||m?.permissions?.has?.(PermissionFlagsBits.ManageGuild)||m?.permissions?.has?.(PermissionFlagsBits.ManageMessages)||m?.permissions?.has?.(PermissionFlagsBits.ModerateMembers));
-const em=(t,d)=>buildBixieEmbed({title:t,description:d,color:BIXIE_COLORS.brand,category:"tools",footer:"Bixie · Herramientas"});
+const em=(t,d)=>buildBixieEmbed({title:"{emoji:tools} "+t,description:d,color:BIXIE_COLORS.brand,category:"tools",footer:"Bixie · Herramientas"});
 export const MAX_EMOJI_TEMPLATE_ITEMS = 250;
 export const MAX_EMOJI_TEMPLATE_MESSAGE_LENGTH = 2000;
 const pendingChannelTemplates = new Map();
