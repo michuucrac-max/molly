@@ -682,7 +682,7 @@ export async function handleTtsMessage(message, prefix = "b;") {
   const prefs = settings(message.author.id);
   if (!prefs.enabled) return false;
 
-  const text = cleanText(rawText);
+  const text = cleanTtsMessageText(rawText);
   if (!text) return false;
 
   const member = message.member || await message.guild.members.fetch(message.author.id).catch(() => null);
