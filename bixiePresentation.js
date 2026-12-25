@@ -158,6 +158,12 @@ export function installBixieDeferredReplyFeedback(interaction) {
       configurable: false,
       enumerable: false
     });
+    Object.defineProperty(interaction, "__bixieLoadingFeedbackShown", {
+      value: false,
+      writable: true,
+      configurable: false,
+      enumerable: false
+    });
     interaction.deferReply = async (...args) => {
       const result = await originalDeferReply(...args);
       try {
@@ -165,6 +171,7 @@ export function installBixieDeferredReplyFeedback(interaction) {
           embeds: [buildBixieLoadingEmbed(interaction)],
           allowedMentions: { parse: [] }
         });
+        interaction.__bixieLoadingFeedbackShown = true;
       } catch {}
       return result;
     };
