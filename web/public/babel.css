@@ -568,3 +568,51 @@ html.babel-page,html.babel-page body{background-image:none!important}
 @media(max-width:420px){
   .letter-customizer{grid-template-columns:minmax(0,1fr) minmax(0,.72fr);gap:8px;padding:10px}
 }
+
+
+/* El sobre se retira cuando la hoja ya está visible y vuelve durante el cierre. */
+.babel-letter-overlay.is-paper-visible .babel-envelope{
+  animation:babel-envelope-disappear 360ms 90ms cubic-bezier(.35,0,.75,.25) forwards;
+  pointer-events:none;
+}
+@keyframes babel-envelope-disappear{
+  0%{opacity:1;transform:translateX(-50%) translateY(0) scale(1);filter:blur(0)}
+  100%{opacity:0;transform:translateX(-50%) translateY(28px) scale(.82);filter:blur(3px)}
+}
+.babel-letter-overlay.is-closing{
+  opacity:1;
+  visibility:visible;
+  background:#17231d00;
+  backdrop-filter:blur(0);
+  transition:background-color 460ms ease,backdrop-filter 460ms ease;
+}
+.babel-letter-overlay.is-closing .babel-envelope{
+  animation:babel-envelope-return 470ms cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes babel-envelope-return{
+  0%{opacity:0;transform:translateX(-50%) translateY(24px) scale(.84)}
+  100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+}
+.babel-letter-overlay.is-closing .babel-envelope-flap{
+  z-index:5!important;
+  animation:babel-envelope-close-flap 280ms 170ms cubic-bezier(.35,0,.2,1) both!important;
+}
+@keyframes babel-envelope-close-flap{
+  0%{transform:rotateX(180deg);z-index:5}
+  100%{transform:rotateX(0);z-index:5}
+}
+.babel-letter-overlay.is-closing .babel-letter-paper{
+  animation:babel-letter-fold 460ms cubic-bezier(.3,0,.7,.35) both!important;
+  pointer-events:none;
+}
+@keyframes babel-letter-fold{
+  0%{opacity:1;transform:translateY(0) rotateX(0) scale(1);filter:blur(0)}
+  48%{opacity:.96;transform:translateY(25px) rotateX(-9deg) scale(.88,.92);filter:blur(0)}
+  100%{opacity:0;transform:translateY(112px) rotateX(-20deg) scale(.38,.46);filter:blur(3px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .babel-letter-overlay.is-paper-visible .babel-envelope{opacity:0;animation:none!important}
+  .babel-letter-overlay.is-closing .babel-envelope,
+  .babel-letter-overlay.is-closing .babel-envelope-flap,
+  .babel-letter-overlay.is-closing .babel-letter-paper{animation:none!important}
+}

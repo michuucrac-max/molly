@@ -79,18 +79,31 @@ import { buildBabelMasonryCourses, getBabelMasonryUnitCount } from "./babelMason
     letterStage.focus({ preventScroll: true });
   }
 
+  function finishBlockCardClose() {
+    if (!letterOverlay.classList.contains("is-closing")) return;
+    if (letterCloseTimer) window.clearTimeout(letterCloseTimer);
+    letterCloseTimer = null;
+    letterOverlay.hidden = true;
+    letterOverlay.classList.remove("is-closing", "is-open", "is-flap-opening", "is-paper-visible");
+    document.body.classList.remove("babel-letter-open");
+    if (activeBlockTrigger?.isConnected) activeBlockTrigger.focus({ preventScroll: true });
+    activeBlockTrigger = null;
+  }
+
+  letterPaper.addEventListener("animationend", event => {
+    if (event.target !== letterPaper || event.animationName !== "babel-letter-fold") return;
+    finishBlockCardClose();
+  });
+
   function closeBlockCard() {
     if (letterOverlay.hidden || letterOverlay.classList.contains("is-closing")) return;
     letterOverlay.classList.remove("is-open");
     letterOverlay.classList.add("is-closing");
-    letterCloseTimer = window.setTimeout(() => {
-      letterOverlay.hidden = true;
-      letterOverlay.classList.remove("is-closing", "is-open", "is-flap-opening", "is-paper-visible");
-      document.body.classList.remove("babel-letter-open");
-      if (activeBlockTrigger?.isConnected) activeBlockTrigger.focus({ preventScroll: true });
-      activeBlockTrigger = null;
-      letterCloseTimer = null;
-    }, 220);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finishBlockCardClose();
+      return;
+    }
+    letterCloseTimer = window.setTimeout(finishBlockCardClose, 620);
   }
 
   letterCloseButton.addEventListener("click", closeBlockCard);

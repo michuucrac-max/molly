@@ -1,4 +1,5 @@
 import test from "node:test";
+import fs from "node:fs";
 import assert from "node:assert/strict";
 import {
   babelTowerSlashCommands,
@@ -183,4 +184,24 @@ test("Babel masonry has a compact ten-unit mobile bond and keeps the top course 
   assert.equal(courses[0].isComplete, true);
   assert.equal(courses[1].isComplete, false);
   assert.deepEqual(courses[1].spans, [1, 2]);
+});
+
+
+test("Babel letter animations dismiss the envelope and fold the letter before closing", () => {
+  const script = fs.readFileSync("web/public/babel.js", "utf8");
+  const styles = fs.readFileSync("web/public/babel.css", "utf8");
+  assert.ok(script.includes("function finishBlockCardClose()"));
+  assert.ok(script.includes('event.animationName !== "babel-letter-fold"'));
+  assert.ok(styles.includes(".babel-letter-overlay.is-paper-visible .babel-envelope"));
+  assert.ok(styles.includes("@keyframes babel-envelope-disappear"));
+  assert.ok(styles.includes("@keyframes babel-envelope-return"));
+  assert.ok(styles.includes("@keyframes babel-envelope-close-flap"));
+  assert.ok(styles.includes("@keyframes babel-letter-fold"));
+});
+
+test("Babel share links publish a large image preview", () => {
+  const page = fs.readFileSync("web/public/babel.html", "utf8");
+  assert.ok(page.includes('property="og:image" content="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_%28Vienna%29_-_Google_Art_Project.jpg/960px-Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_%28Vienna%29_-_Google_Art_Project.jpg"'));
+  assert.ok(page.includes('name="twitter:card" content="summary_large_image"'));
+  assert.ok(page.includes('name="twitter:image" content="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_%28Vienna%29_-_Google_Art_Project.jpg/960px-Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_%28Vienna%29_-_Google_Art_Project.jpg"'));
 });

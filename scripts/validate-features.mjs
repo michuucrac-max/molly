@@ -529,6 +529,13 @@ assert.ok(babelTower.includes("rebaseBabelNumberingState(state)") &&
   babelCss.includes("@keyframes babel-envelope-arrive") &&
   babelCss.includes("@keyframes babel-envelope-flap") &&
   babelCss.includes("@keyframes babel-letter-unfold") &&
+  babelJs.includes("function finishBlockCardClose()") &&
+  babelJs.includes('event.animationName !== "babel-letter-fold"') &&
+  babelCss.includes(".babel-letter-overlay.is-paper-visible .babel-envelope") &&
+  babelCss.includes("@keyframes babel-envelope-disappear") &&
+  babelCss.includes("@keyframes babel-letter-fold") &&
+  babelPage.includes('property="og:image" content="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_%28Vienna%29_-_Google_Art_Project.jpg/960px-Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_%28Vienna%29_-_Google_Art_Project.jpg"') &&
+  babelPage.includes('name="twitter:card" content="summary_large_image"') &&
   babelJs.includes("block.shape") && babelJs.includes("block.color") &&
   babelJs.includes("letterShapeInput?.value") &&
   babelJs.includes("letterColorInput?.value") &&
@@ -539,7 +546,7 @@ assert.ok(babelTower.includes("rebaseBabelNumberingState(state)") &&
   babelCss.includes("--letter-paper-color") &&
   fs.readFileSync("web/public/site-effects.js", "utf8").includes("bixie-dialog-arrive") &&
   fs.readFileSync("web/public/site-effects.js", "utf8").includes("new MutationObserver") &&
-  babelPage.includes('site-effects.js?v=0.46.1'),
+  babelPage.includes('site-effects.js?v=0.46.2'),
   "Babel must migrate the sequence exactly once, give every legacy entry a white paper default, and let authors choose each new letter shape and color.");
 
 console.log("Feature regressions and custom Discord presence checks passed.");

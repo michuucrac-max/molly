@@ -1375,5 +1375,9 @@
   "0.46.1": {
     "title": "Cartas personalizables y numeración de Babel corregida",
     "description": "• Cada persona puede elegir la forma y el color de su carta al aportar un mensaje desde la web o mediante /babel. Se ofrecen hoja, corazón, círculo, perrito y flor; el selector de color permite introducir cualquier tono hexadecimal.\\n• La hoja blanca vuelve a ser el diseño predeterminado. Los bloques antiguos sin preferencias guardadas también se muestran como hojas blancas, sin asignarles formas o colores según su número.\\n• Se corrige la numeración global de Babel una sola vez: el antiguo bloque #2 pasa a ser #1 y todos los números posteriores se desplazan una posición. El contador total y el siguiente número también se ajustan, sin borrar los mensajes restantes."
+  },
+  "0.46.2": {
+    "title": "Animación de cierre y vista previa de Babel",
+    "description": "• Al terminar de abrirse la carta, el sobre desaparece. Al cerrar el mensaje, la hoja se pliega hacia el sobre y la solapa vuelve a cerrarse antes de retirar el diálogo.\\n• El enlace /babel incorpora metadatos Open Graph y Twitter con una imagen JPEG panorámica de la Torre de Babel para sus vistas previas al compartir."
   }
 }
