@@ -94,7 +94,7 @@ import { handleModerationSlash, handleModerationComponent, openModerationPanel, 
 import { handleInteractionFeatureButton, handleInteractionLibraryMessage, handleInteractionCatalogText, handleInteractionPrefix, handleInteractionFeatures, interactionSlashCommands, initializeInteractionLibrary, backfillInteractionLibrary } from "./interactionFeatures.js";
 import { handleAutoModerationMessage, handleAutoModerationMemberAdd, handleAutoModerationBanChange, handleAutoModerationMemberRemove, handleAutoModerationMemberUpdate } from "./automodFeatures.js";
 import { handleServerToolsSlash, handleServerToolsPrefix, handleServerToolsMessage, hasActiveServerToolsTemplateSession, handleServerToolsMemberAdd, handleServerToolsMemberRemove, handleServerToolsMemberUpdate, handleServerToolsBanChange, initializeServerToolsStorage, startServerTools, stopServerTools, openServerToolsDashboardPanel, handleServerToolsDashboardInteraction } from "./serverToolsFeatures.js";
-import { initializeEmojiLibraryStorage, handleEmojiLibraryPrefix } from "./emojiLibrary.js";
+import { initializeEmojiLibraryStorage, handleEmojiLibraryPrefix, getBixieSystemEmoji } from "./emojiLibrary.js";
 import { attachDiscordRestDiagnostics } from "./discordRestDiagnostics.js";
 // Multi-server community systems: anonymous messages, exact auto replies, museum and persistent roles.
 import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServerMessage, handleMultiServerMemberAdd, handleMultiServerMemberRemove, handleMuseumReactionAdd, handleMuseumReactionRemove, initializeMultiServerStorage } from "./multiServerFeatures.js";
@@ -1178,7 +1178,7 @@ client.on(
                 console.error(`[BIXIE][INTERACTION][${label}] Error procesando ${interaction.isChatInputCommand() ? "/" + interaction.commandName : "componente"}:`, error);
                 if (interaction.__bixieLoadingFeedbackShown && interaction.deferred) {
                     const failed = buildBixieEmbed({
-                        title: "🙈 No pude terminar esta vez",
+                        title: getBixieSystemEmoji("error", "🙈") + " No pude terminar esta vez",
                         description: "Algo se trabó mientras preparaba esto. Puedes volver a intentarlo; ya dejé el error registrado para revisarlo.",
                         color: BIXIE_COLORS.error,
                         footer: "Bixie · Revisa los permisos si vuelve a pasar"
