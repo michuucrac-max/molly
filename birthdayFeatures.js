@@ -1,4 +1,4 @@
-import { BIXIE_COLORS } from "./bixiePresentation.js";
+import { BIXIE_COLORS, buildBixieFooterPayload } from "./bixiePresentation.js";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -174,7 +174,7 @@ function birthdayPanelEmbed(guild, config) {
       { name: "Edad", value: "Se calcula automáticamente y se muestra mediante {age}.", inline: false },
       { name: "Año de nacimiento", value: "Siempre permanece privado y no se incluye en el anuncio.", inline: false }
     )
-    .setFooter({ text: guild.name + " · Solo el equipo administrador puede usar este panel" });
+    .setFooter(buildBixieFooterPayload(guild.name + " · Solo el equipo administrador puede usar este panel", "birthday"));
 }
 function birthdayPanelPayload(guild, userId, config) {
   const channel = new ChannelSelectMenuBuilder()
