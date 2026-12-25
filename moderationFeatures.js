@@ -1,3 +1,4 @@
+import { BIXIE_COLORS } from "./bixiePresentation.js";
 // ─────────────────────────────────────────────────────────────
 // MÓDULO · Moderación, sanciones, reportes y registros.
 // ─────────────────────────────────────────────────────────────
@@ -103,7 +104,7 @@ const requiredPerm={
 };
 const has=(interaction,p)=>Boolean(interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)||interaction.memberPermissions?.has(p));
 function createCase(d,action,targetId,moderatorId,reason,extra={}){const entry={id:d.nextCase++,action,targetId:String(targetId),moderatorId:String(moderatorId),reason:String(reason||"Sin motivo indicado").slice(0,500),createdAt:new Date().toISOString(),...extra};d.cases.push(entry);if(d.cases.length>1000)d.cases.splice(0,d.cases.length-1000);return entry;}
-async function log(guild,d,entry){if(!d.logChannelId)return;const ch=await guild.channels.fetch(d.logChannelId).catch(()=>null);if(!ch?.isTextBased?.()||!ch.send)return;const e=new EmbedBuilder().setColor(0xE8A8D8).setTitle("Registro de moderación · Caso #"+entry.id).setThumbnail("https://bixie.go.altare.global/assets/molly-companion.webp").addFields({name:"Acción",value:entry.action,inline:true},{name:"Usuario / recurso",value:String(entry.targetId),inline:true},{name:"Moderador",value:"<@"+entry.moderatorId+">",inline:true},{name:"Motivo",value:entry.reason}).setTimestamp(new Date(entry.createdAt));await ch.send({embeds:[e],allowedMentions:{parse:[]}}).catch(()=>{});}
+async function log(guild,d,entry){if(!d.logChannelId)return;const ch=await guild.channels.fetch(d.logChannelId).catch(()=>null);if(!ch?.isTextBased?.()||!ch.send)return;const e=new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("Registro de moderación · Caso #"+entry.id).setThumbnail("https://bixie.go.altare.global/assets/molly-companion.webp").addFields({name:"Acción",value:entry.action,inline:true},{name:"Usuario / recurso",value:String(entry.targetId),inline:true},{name:"Moderador",value:"<@"+entry.moderatorId+">",inline:true},{name:"Motivo",value:entry.reason}).setTimestamp(new Date(entry.createdAt));await ch.send({embeds:[e],allowedMentions:{parse:[]}}).catch(()=>{});}
 async function record(guild,d,action,targetId,moderatorId,reason,extra={}){const entry=createCase(d,action,targetId,moderatorId,reason,extra);await save();await log(guild,d,entry);return entry;}
 export async function getModerationDashboardSettings(guildId){
  await ensureModerationStore();const d=dataFor(String(guildId));
@@ -134,7 +135,7 @@ function securityPanelEmbed(guild,d,view="actions",auto=null){
  if(view==="automod"){
   const s=auto||getAutoModerationDashboardSettings(guild.id);
   const waveActionLabel=value=>value==="timeout_actor"?"Timeout al responsable":value==="ban_actor"?"Ban al responsable":"Solo alerta";
-  return new EmbedBuilder().setColor(0xE8A8D8).setTitle("🛡️ Bixie · Centro de seguridad y moderación")
+  return new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("🛡️ Bixie · Centro de seguridad y moderación")
    .setDescription("Protección automática para contenido, spam, bots externos, raids y acciones administrativas.")
    .addFields(
     {name:"Estado general",value:s.enabled?"Activo":"Pausado",inline:true},
@@ -151,13 +152,13 @@ function securityPanelEmbed(guild,d,view="actions",auto=null){
    ).setFooter({text:"Los cambios se guardan por servidor. Ajusta los límites desde el formulario."});
  }
  if(view==="logs"){
-  return new EmbedBuilder().setColor(0xE8A8D8).setTitle("🛡️ Bixie · Centro de seguridad y moderación")
+  return new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("🛡️ Bixie · Centro de seguridad y moderación")
    .setDescription("Registros y expedientes del servidor **"+guild.name+"**.")
    .addFields({name:"Canal de registros",value:d.logChannelId?"<#"+d.logChannelId+">":"No configurado",inline:true},{name:"Expedientes guardados",value:String(d.cases.length),inline:true},{name:"Siguiente número",value:"#"+d.nextCase,inline:true})
    .setFooter({text:"Selecciona un canal de texto para guardar los próximos registros."});
  }
  const autoSettings=auto||getAutoModerationDashboardSettings(guild.id);
- return new EmbedBuilder().setColor(0xE8A8D8).setTitle("🛡️ Bixie · Centro de seguridad y moderación")
+ return new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("🛡️ Bixie · Centro de seguridad y moderación")
   .setDescription("Gestiona advertencias, sanciones, roles, canales y expedientes. La protección automática y los registros están disponibles en las otras vistas.")
   .addFields({name:"Canal de registros",value:d.logChannelId?"<#"+d.logChannelId+">":"No configurado",inline:true},{name:"Expedientes guardados",value:String(d.cases.length),inline:true},{name:"AutoMod",value:autoSettings.enabled?"Activo":"Pausado",inline:true},{name:"Protección anti-raid",value:autoSettings.raidEnabled?"Activa":"Pausada",inline:true})
   .setFooter({text:"Solo miembros con permisos de administración pueden abrir este centro."});
@@ -460,7 +461,7 @@ export async function handleModerationSlash(i){
   if(!d.logChannelId){await reply("El equipo de moderación todavía no ha configurado su canal de registros. Puedes avisar directamente a un moderador.");return true;}
   const channel=await i.guild.channels.fetch(d.logChannelId).catch(()=>null);
   if(!channel?.isTextBased()||typeof channel.send!=="function"){await reply("El canal de registros configurado ya no está disponible. Avisa a un moderador.");return true;}
-  const embed=new EmbedBuilder().setColor(0xE8A8D8).setTitle("Nuevo reporte de la comunidad")
+  const embed=new EmbedBuilder().setColor(BIXIE_COLORS.brand).setTitle("Nuevo reporte de la comunidad")
    .setDescription(body.slice(0,1000))
    .addFields(
     {name:"Miembro relacionado",value:related?"<@"+related.id+">":"No especificado",inline:true},
