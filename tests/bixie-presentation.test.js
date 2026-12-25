@@ -4,6 +4,7 @@ import {
   BIXIE_COLORS,
   buildBixieLoadingEmbed,
   buildBixieProgressEmbed,
+  buildBixieFooterPayload,
   installBixieDeferredReplyFeedback
 } from "../bixiePresentation.js";
 
@@ -60,4 +61,33 @@ test("deferred interactions receive one loading card and can replace it", async 
 
   await interaction.editReply({ content: "Terminado", embeds: [] });
   assert.equal(calls.length, 3);
+});
+
+
+test("custom emoji in Bixie footers becomes a real Discord footer icon", () => {
+  const staticFooter = buildBixieFooterPayload(
+    "<:bixie_star:1590000000000000001> Bixie · Hecho con cariño",
+    "general"
+  );
+  assert.equal(staticFooter.text, "Bixie · Hecho con cariño");
+  assert.equal(
+    staticFooter.iconURL,
+    "https://cdn.discordapp.com/emojis/1590000000000000001.png?size=64&quality=lossless"
+  );
+
+  const animatedFooter = buildBixieFooterPayload(
+    "<a:bixie_wave:1590000000000000002> Bixie · Comunidad",
+    "community"
+  );
+  assert.equal(animatedFooter.text, "Bixie · Comunidad");
+  assert.equal(
+    animatedFooter.iconURL,
+    "https://cdn.discordapp.com/emojis/1590000000000000002.gif?size=64&quality=lossless"
+  );
+});
+
+test("Bixie footers include a readable fallback when a custom emoji is unavailable", () => {
+  const footer = buildBixieFooterPayload("Bixie · Herramientas", "tools");
+  assert.match(footer.text, /^🧰 Bixie · Herramientas$/u);
+  assert.equal(footer.iconURL, undefined);
 });
