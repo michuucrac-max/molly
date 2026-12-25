@@ -486,8 +486,8 @@ function embed(title,description,extra={}){
  return buildEmbedFromTemplate({
   title,
   description,
-  color:"E8A8D8",
-  footer:"Bixie • Economía",
+  color:"D9B5F5",
+  footer:"Bixie · Economía",
   timestamp:new Date().toISOString(),
   ...extra
  },resolveBixieEmojiText);
@@ -498,10 +498,20 @@ function inventoryText(u){const a=stacks(u);return a.length?a.map(s=>items[s.id]
 function shopEmbedFor(category="all"){
  const selected=Object.prototype.hasOwnProperty.call(ITEM_CATEGORY_LABELS,category)?category:"all";
  const listed=Object.entries(items).filter(([id,item])=>Number(item.price)>0&&(selected==="all"||economyItemCategory(id)===selected));
+ const categoryIcons={
+  all:["shop","🛍️"],tools:["tools","🧰"],consumables:["consumables","🧪"],
+  cosmetics:["cosmetics","🎀"],materials:["materials","🧵"],collectibles:["collectibles","🏆"],
+  crates:["crates","🎁"],housing:["housing","🏡"],avatar:["avatar","👤"]
+ };
+ const [emojiKey,fallback]=categoryIcons[selected]||["shop","🛍️"];
+ const categoryEmoji=getBixieSystemEmoji(emojiKey,fallback);
  const lines=listed.map(([id,item])=>item.emoji+" **"+item.name+"** — **"+fmt(item.price)+" Bolts** · "+item.rarity+"\nID: `"+itemDisplayId(id)+"` · "+String(item.description||"").slice(0,180));
- let description=lines.join("\n\n")||"No hay artículos disponibles en esta categoría.";
- if(listed.length>25)description+="\n\nSelecciona una categoría para ver artículos adicionales en el menú.";
- return {embed:embed(getBixieSystemEmoji("shop", "🛍️")+" Tienda de Bixie · "+ITEM_CATEGORY_LABELS[selected],description.slice(0,3900)),listed,category:selected};
+ const intro=selected==="all"
+  ?"¡Bienvenido a la tiendita! Aquí encontrarás cositas para tus aventuras, herramientas y personalización. Elige una categoría en el menú y luego selecciona lo que quieras comprar."
+  :"¡Vamos con "+ITEM_CATEGORY_LABELS[selected].toLowerCase()+"! Revisa los artículos y sus precios; puedes elegir uno directamente en el menú de abajo.";
+ let description=intro+"\n\n**Artículos disponibles:** "+listed.length+"\n\n"+(lines.join("\n\n")||"Por ahora no hay artículos en esta categoría. Prueba con otra sección.");
+ if(listed.length>25)description+="\n\nLa lista es larga; el menú te muestra hasta 25 opciones de esta categoría.";
+ return {embed:embed(categoryEmoji+" Tiendita de Bixie · "+ITEM_CATEGORY_LABELS[selected],description.slice(0,3900),{footer:"Bixie · Compra con tus Bolts y disfruta tu colección"}),listed,category:selected};
 }
 function economyCloseRow(userId){
  return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ:"+userId+":close:x").setLabel("Salir").setStyle(ButtonStyle.Secondary));
