@@ -26,11 +26,12 @@ const CHANNEL_TYPES = Object.freeze({
 
 export function normalizeChannelCreatorName(value, type = "text") {
   const source = String(value || "").normalize("NFKC")
-    .replace(/[\\/\\\\]/g, " ")
-    .replace(/[\\u0000-\\u001f\\u007f]/g, " ")
+    .replace(/[\/\\\\]/g, " ")
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
     .replace(/@(?:everyone|here)/gi, "")
+    .replace(/[^\p{L}\p{N}_ -]/gu, " ")
     .trim()
-    .replace(/\\s+/g, "-")
+    .replace(/\s+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "");
   const name = type === "voice" ? source : source.toLowerCase();
