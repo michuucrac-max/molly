@@ -1176,7 +1176,7 @@ client.on(
             } catch (error) {
                 handlerErrors.push({ label, error });
                 console.error(`[BIXIE][INTERACTION][${label}] Error procesando ${interaction.isChatInputCommand() ? "/" + interaction.commandName : "componente"}:`, error);
-                if (interaction.__bixieLoadingFeedbackShown && interaction.deferred && !interaction.replied) {
+                if (interaction.__bixieLoadingFeedbackShown && interaction.deferred) {
                     const failed = buildBixieEmbed({
                         title: "🙈 No pude terminar esta vez",
                         description: "Algo se trabó mientras preparaba esto. Puedes volver a intentarlo; ya dejé el error registrado para revisarlo.",
