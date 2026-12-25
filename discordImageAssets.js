@@ -9,6 +9,18 @@ export const BIXIE_IMAGE_ASSETS = Object.freeze({
     attachmentId: "1585747732310659153",
     fallbackUrl: "https://cdn.discordapp.com/attachments/1578097808995782769/1585747732310659153/Gatito_kawaii_agradeciendo_a_la_comunidad.png?ex=6b2eca29&is=6b2d78a9&hm=aa38c3c09f3b6f75add225cf1c939e823bfebad0ffda8baf601a3ada9986b0dc&"
   }),
+  invitationBanner: Object.freeze({
+    attachmentId: "1586004263509958656",
+    fallbackUrl: "https://cdn.discordapp.com/attachments/1578097808995782769/1586004263509958656/805a289c-d4d9-4610-98f4-dcd8834ea705.png?ex=6b2fb912&is=6b2e6792&hm=1c83e0969a43095ac0f177a9299f3883f4007a69fefa098a9789f43e4110c008&"
+  }),
+  shopBanner: Object.freeze({
+    attachmentId: "1586004660932837476",
+    fallbackUrl: "https://cdn.discordapp.com/attachments/1578097808995782769/1586004660932837476/38bb7431-a928-40f6-b69b-a008f6acb77d.png?ex=6b2fb971&is=6b2e67f1&hm=88950c7be70b017b5c730d6dd98d141ec6275fc1d0bab4476afb5070a786bb4b&"
+  }),
+  workBanner: Object.freeze({
+    attachmentId: "1586006190423539764",
+    fallbackUrl: "https://cdn.discordapp.com/attachments/1578097808995782769/1586006190423539764/43d473ba-3b36-467c-9578-84fc24a6b30f.png?ex=6b2fbade&is=6b2e695e&hm=a3a6ae572da8b5150df84f93f4fc30c3c691d704d1155ad87699980b301a861f&"
+  }),
   honeypot: Object.freeze({
     attachmentId: "1585747732692467753",
     legacyAttachmentIds: Object.freeze(["1585645749721505974", "1585057676994412644"]),

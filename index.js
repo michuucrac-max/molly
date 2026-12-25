@@ -57,7 +57,7 @@ import {
     stopLogicBackgroundTasks
 } from "./logic.js";
 
-import { handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handleEconomyDashboardInteraction, initializeEconomyStorage, startEconomyEvents, stopEconomyEvents } from "./economyFeatures.js";
+import { handleEconomyPrefix, handleEconomySlash, handleEconomyComponent, handleEconomyDashboardInteraction, initializeEconomyStorage, initializeEconomyVisualAssets, startEconomyEvents, stopEconomyEvents } from "./economyFeatures.js";
 import { birthdaySlashCommands, handleBirthdaySlash, handleBirthdayInteraction, initializeBirthdayStorage, startBirthdayEvents, stopBirthdayEvents, flushBirthdayStorage } from "./birthdayFeatures.js";
 import { handleTtsMessage, handleTtsPrefix, handleTtsSlash, handleTtsInteraction, ttsSlashCommands, initializeTts, stopTts } from "./ttsFeatures.js";
 import { handleRaceSlash, handleRacePrefix, handleRaceInteraction, initializeRaceStorage } from "./raceFeatures.js";
@@ -101,6 +101,7 @@ import { handleMultiServerInteraction, handleMultiServerPrefix, handleMultiServe
 import { handleBotProfileSlash, handleBotProfileInteraction } from "./botProfileFeatures.js";
 import { startDiscordStorageGuard } from "./discordStorageGuard.js";
 import { configureDiscordJsonStorage, getDiscordJsonStorageStatus, readDiscordStoredJson } from "./discordJsonStorage.js";
+import { runBixieMessageVisualMigration } from "./bixieMessageVisualMigration.js";
 
 
 // =========================================================
@@ -658,6 +659,7 @@ client.once(
             [...readyClient.guilds.cache.values()].map(guild => ensureBixieGuildRole(guild))
         );
         console.info("[BIXIE][GUILD-ROLE] Revisión completada en " + guildRoleResults.length + " servidores.");
+        await initializeEconomyVisualAssets(readyClient).catch(error => console.warn("[BIXIE][ECONOMY] No se pudieron preparar los banners:", error.message));
         await registerDashboard(readyClient);
         setXpSystemEnabledCallback(isRankupEnabled);
         setRankupCallback(sendRankupMessage);
@@ -665,6 +667,12 @@ client.once(
         startEconomyEvents(readyClient);
         startServerTools(readyClient);
         await startEngagementTracking(readyClient);
+
+        // Actualiza una sola vez los embeds propios identificados por el pie de Bixie.
+        // Omite los canales de almacenamiento y no lee ni modifica la base de datos.
+        void runBixieMessageVisualMigration(readyClient).catch(error =>
+            console.warn("[BIXIE][VISUAL-MIGRATION] No se pudo completar la actualización visual:", error.message)
+        );
 
         // Retirar las publicaciones antiguas de documentación y novedades de Discord.
         // La documentación y el historial de versiones permanecen exclusivamente en la web.

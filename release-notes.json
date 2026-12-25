@@ -1331,5 +1331,10 @@
   "0.44.93": {
     "title": "Bixie está cambiando su estilo visual",
     "description": "Los embeds propios de Bixie dentro de Discord están recibiendo una apariencia más amigable: el dashboard, la tienda, la ayuda, la verificación, los tickets y otros paneles.\\n• Los paneles usan tonos lavanda y emojis de la biblioteca compartida para reconocer más rápido cada sección.\\n• La tienda presenta sus categorías y artículos de una forma más clara y cercana.\\n• Los procesos que tardan un poco muestran una tarjeta de espera y, cuando corresponde, pasos reales para que sepas qué está haciendo Bixie.\\n• Los diseños y colores personalizados por cada servidor se conservan."
+  },
+  "0.44.94": {
+    "title": "Rediseño visual de Bixie y actualización de publicaciones",
+    "description": "Los embeds propios de Bixie adoptan una presentación renovada con emojis de su biblioteca y una identidad violeta coherente.\\n• La bienvenida predeterminada por invitación ahora se publica como embed con el banner de invitaciones y muestra quién llegó, quién invitó y el total de invitaciones. Los mensajes personalizados de cada servidor se conservan.\\n• La tienda y la bolsa de empleo incorporan sus banners; los enlaces de imagen se renuevan desde el canal de recursos para evitar caducidades.\\n• En el primer inicio de esta versión, Bixie revisa sus embeds antiguos identificados por el pie de Bixie y actualiza sus emojis y detalles visuales. No modifica mensajes personalizados ni canales de almacenamiento; tampoco lee ni modifica la base de datos."
   }
+
 }

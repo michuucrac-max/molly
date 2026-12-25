@@ -3308,7 +3308,7 @@ function eventEditorEmbed(guildId, prefix) {
   const details = prefix === "invites"
     ? [
         "**Seguimiento:** " + (settings.invitesEnabled === true ? "Activado" : "Desactivado"),
-        "**Formato:** texto normal; no se publica como embed.",
+        "**Formato predeterminado:** embed de Bixie con banner e información de la invitación. Un texto personalizado se conserva como mensaje normal.",
         "",
         "**Mensaje predeterminado**",
         message.slice(0, 900),
@@ -4748,7 +4748,31 @@ async function sendInviteJoinNotice(member, attribution) {
   const channel = await member.guild.channels.fetch(String(settings.invitesChannelId)).catch(() => null);
   if (!channel?.isTextBased() || channel.guildId !== member.guild.id) return;
   const inviterMention = "<@" + attribution.inviterId + ">";
-  const content = applyPlaceholders(settings.invitesMessage || DEFAULT_INVITE_MESSAGE, member.guild, channel, {
+  const customMessage = String(settings.invitesMessage || "").trim();
+  const defaultMessage = !customMessage || customMessage === DEFAULT_INVITE_MESSAGE;
+  const allowedMentions = { parse: [], users: [member.id, attribution.inviterId] };
+  if (defaultMessage) {
+    const fields = [
+      { name: "Nueva persona", value: "<@" + member.id + ">", inline: true },
+      { name: "Invitación de", value: inviterMention, inline: true },
+      { name: "Invitaciones totales", value: String(attribution.inviteCount), inline: true }
+    ];
+    if (attribution.code) fields.push({ name: "Código", value: String(attribution.code).slice(0, 80), inline: true });
+    const inviteEmbed = buildBixieEmbed({
+      title: "¡Una nueva persona llegó!",
+      description: "Démosle la bienvenida a <@" + member.id + "> a **" + String(member.guild.name || "esta comunidad").slice(0, 100) + "**.\n\nSe unió gracias a la invitación de <@" + attribution.inviterId + ">.",
+      color: BIXIE_COLORS.brand,
+      category: "community",
+      fields,
+      image: await resolveBixieImageAsset(member.client || member.guild.client, "invitationBanner"),
+      footer: "Bixie · Seguimiento de invitaciones"
+    });
+    await channel.send({ embeds: [inviteEmbed], allowedMentions })
+      .catch(error => console.warn("[BIXIE][INVITES] No se pudo publicar el aviso de entrada:", error.message));
+    return;
+  }
+
+  const content = applyPlaceholders(customMessage, member.guild, channel, {
     member: "<@" + member.id + ">",
     user: "<@" + member.id + ">",
     author: member.user?.username || "",
@@ -4770,10 +4794,8 @@ async function sendInviteJoinNotice(member, attribution) {
     inviteUses: String(attribution.inviteCount)
   }).trim().slice(0, 1900);
   if (!content) return;
-  await channel.send({
-    content,
-    allowedMentions: { parse: [], users: [member.id, attribution.inviterId] }
-  }).catch(error => console.warn("[BIXIE][INVITES] No se pudo publicar el aviso de entrada:", error.message));
+  await channel.send({ content, allowedMentions })
+    .catch(error => console.warn("[BIXIE][INVITES] No se pudo publicar el aviso de entrada:", error.message));
 }
 
 export async function handleGuildMemberAdd(member) {

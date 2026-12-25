@@ -11,6 +11,9 @@ test("Bixie bump and honeypot image assets use the newly supplied attachments", 
   assert.ok(BIXIE_IMAGE_ASSETS.bumpThanks.fallbackUrl.includes("/1578097808995782769/1585747732310659153/"));
   assert.ok(BIXIE_IMAGE_ASSETS.honeypot.fallbackUrl.includes("/1578097808995782769/1585747732692467753/"));
   assert.deepEqual(BIXIE_IMAGE_ASSETS.honeypot.legacyAttachmentIds, ["1585645749721505974", "1585057676994412644"]);
+  assert.equal(BIXIE_IMAGE_ASSETS.invitationBanner.attachmentId, "1586004263509958656");
+  assert.equal(BIXIE_IMAGE_ASSETS.shopBanner.attachmentId, "1586004660932837476");
+  assert.equal(BIXIE_IMAGE_ASSETS.workBanner.attachmentId, "1586006190423539764");
 });
 
 test("Discord image asset resolver refreshes signed links from the source channel", async () => {

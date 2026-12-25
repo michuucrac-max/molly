@@ -1,4 +1,4 @@
-import { BIXIE_COLORS } from "./bixiePresentation.js";
+import { BIXIE_COLORS, buildBixieFooterPayload } from "./bixiePresentation.js";
 // ─────────────────────────────────────────────────────────────
 // MÓDULO · Economía global, tienda, trabajos y viviendas.
 // ─────────────────────────────────────────────────────────────
@@ -11,6 +11,7 @@ import { collectDashboardFields } from "./dashboardInput.js";
 import { getGuildPrefix } from "./prefixConfig.js";
 import { buildEmbedFromTemplate } from "./embedStorage.js";
 import { resolveBixieEmojiText, getBixieSystemEmoji } from "./emojiLibrary.js";
+import { resolveBixieImageAsset } from "./discordImageAssets.js";
 
 const STATE_PATH=path.resolve("./economy-state.json");
 const ITEMS_PATH=path.resolve("./economy-items.json");
@@ -480,17 +481,47 @@ export async function updateVirtualHouse(userId,changes={}){
  await save();return getVirtualHouse(userId);
 }
 function rollCondition(u){const lucky=Number(u?.boosts?.luckUntil||0)>Date.now();const r=Math.random();return r<(lucky ? 0.22 : 0.08)?"blessed":r<0.16?"cursed":"normal";}
-// Los embeds de economía son deliberadamente textuales. No dependen de
-// archivos antiguos, rutas /assets ni imágenes externas que puedan dejar de existir.
+let economyVisualAssets = { shop: null, work: null };
+
+export async function initializeEconomyVisualAssets(client) {
+ const [shop, work] = await Promise.all([
+  resolveBixieImageAsset(client, "shopBanner").catch(error => {
+   console.warn("[BIXIE][ECONOMY] No se pudo cargar el banner de la tienda:", error.message);
+   return null;
+  }),
+  resolveBixieImageAsset(client, "workBanner").catch(error => {
+   console.warn("[BIXIE][ECONOMY] No se pudo cargar el banner de trabajos:", error.message);
+   return null;
+  })
+ ]);
+ economyVisualAssets = { shop, work };
+ return { shop: Boolean(shop), work: Boolean(work) };
+}
+
 function embed(title,description,extra={}){
- return buildEmbedFromTemplate({
+ const brandHex = BIXIE_COLORS.brand.toString(16).padStart(6, "0").toUpperCase();
+ const result = buildEmbedFromTemplate({
   title,
   description,
-  color:"D9B5F5",
+  color: brandHex,
   footer:"Bixie · Economía",
   timestamp:new Date().toISOString(),
   ...extra
  },resolveBixieEmojiText);
+ const data = result.toJSON();
+ const resolvedTitle = resolveBixieEmojiText(String(data.title || ""));
+ if (resolvedTitle) {
+  const startsWithEmoji = /^(?:<a?:[a-z0-9_]{2,32}:\d{17,20}>|\p{Extended_Pictographic})/u.test(resolvedTitle);
+  result.setTitle(startsWithEmoji ? resolvedTitle : getBixieSystemEmoji("economy", "🪙") + " " + resolvedTitle);
+ }
+ result.setFooter(buildBixieFooterPayload(String(data.footer?.text || "Bixie · Economía"), "economy"));
+ return result;
+}
+
+function workEmbed(title, description, extra = {}) {
+ const result = embed(title, description, extra);
+ if (economyVisualAssets.work) result.setImage(economyVisualAssets.work);
+ return result;
 }
 function row(uid,action,opts){return new ActionRowBuilder().addComponents(opts.map(([v,label])=>new ButtonBuilder().setCustomId("econ:"+uid+":"+action+":"+v).setLabel(label).setStyle(ButtonStyle.Primary)));}
 function inventoryText(u){const a=stacks(u);return a.length?a.map(s=>items[s.id].emoji+" **"+items[s.id].name+"** ×"+s.amount+conditionName(s.condition)+" · "+fmt(price(items[s.id].sell,s.condition))+" Bolts\nID: `"+itemDisplayId(s.id)+"`").join("\n").slice(0,3900):"Tu inventario está vacío.";}
@@ -511,7 +542,9 @@ function shopEmbedFor(category="all"){
   :"¡Vamos con "+ITEM_CATEGORY_LABELS[selected].toLowerCase()+"! Revisa los artículos y sus precios; puedes elegir uno directamente en el menú de abajo.";
  let description=intro+"\n\n**Artículos disponibles:** "+listed.length+"\n\n"+(lines.join("\n\n")||"Por ahora no hay artículos en esta categoría. Prueba con otra sección.");
  if(listed.length>25)description+="\n\nLa lista es larga; el menú te muestra hasta 25 opciones de esta categoría.";
- return {embed:embed(categoryEmoji+" Tiendita de Bixie · "+ITEM_CATEGORY_LABELS[selected],description.slice(0,3900),{footer:"Bixie · Compra con tus Bolts y disfruta tu colección"}),listed,category:selected};
+ const shopEmbed = embed(categoryEmoji+" Tiendita de Bixie · "+ITEM_CATEGORY_LABELS[selected],description.slice(0,3900),{footer:"Bixie · Compra con tus Bolts y disfruta tu colección"});
+ if (economyVisualAssets.shop) shopEmbed.setImage(economyVisualAssets.shop);
+ return {embed:shopEmbed,listed,category:selected};
 }
 function economyCloseRow(userId){
  return new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ:"+userId+":close:x").setLabel("Salir").setStyle(ButtonStyle.Secondary));
@@ -567,13 +600,13 @@ function workCategoryMenu(userId,category=null){
  const selected=normalizeJobCategory(category),categories=Object.entries(JOB_CATEGORIES);
  if(!JOB_CATEGORIES[selected]){
   const description=categories.map(([id,x])=>x.emoji+" **"+x.label+"** — "+x.description+" ("+x.jobs.length+" puestos)").join("\n");
-  return {embeds:[embed("🧰 Bolsa de empleo · Categorías","Elige una categoría para consultar sus puestos.\n\n"+description+"\n\nCada categoría muestra únicamente los trabajos que pertenecen a ella.")],
+  return {embeds:[workEmbed("🧰 Bolsa de empleo · Categorías","Elige una categoría para consultar sus puestos.\n\n"+description+"\n\nCada categoría muestra únicamente los trabajos que pertenecen a ella.")],
    components:[new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("econ:"+userId+":workcategory:select").setPlaceholder("Selecciona una categoría de trabajo").addOptions(categories.map(([id,x])=>({label:x.label,value:id,description:x.description.slice(0,100)})))),economyCloseRow(userId)]};
  }
  const group=JOB_CATEGORIES[selected];
  const jobOptions=group.jobs.map(id=>{const job=JOB_CATALOG[id];return {label:(job.emoji+" "+job.name).slice(0,100),value:id,description:(job.description+" · "+fmt(job.pay)+" Bolts · ambiente "+job.risk).slice(0,100)};});
  const list=group.jobs.map(id=>{const job=JOB_CATALOG[id];return job.emoji+" **"+job.name+"** — "+job.description+"\nPago por turno: **"+fmt(job.pay)+" Bolts** · Ambiente: **"+job.risk+"**";}).join("\n\n");
- return {embeds:[embed(group.emoji+" "+group.label,list+"\n\nSelecciona un puesto para probarlo. Solo puedes mantener un empleo activo.")],
+ return {embeds:[workEmbed(group.emoji+" "+group.label,list+"\n\nSelecciona un puesto para probarlo. Solo puedes mantener un empleo activo.")],
   components:[
    new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("econ:"+userId+":workapply:select").setPlaceholder("Selecciona un puesto para solicitarlo").addOptions(jobOptions)),
    new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId("econ:"+userId+":workcategory:select").setPlaceholder("Cambiar de categoría").addOptions(categories.map(([id,x])=>({label:x.label,value:id,default:id===selected})))),
@@ -594,7 +627,22 @@ function applyForJob(u,id){
 function cooldown(u,k){const base=k==="work"?2400000:(config.cooldowns[k]||600000),mods=getRaceModifiers(u.userId);const reduction=k==="work"?mods.cooldownReductionMs:(mods.cooldownReductionByActivity?.[k]||0);const ms=Math.max(60000,base-reduction);return Math.max(0,ms-(Date.now()-(u.cooldowns[k]||0)));}
 function setCooldown(u,k){u.cooldowns[k]=Date.now();}
 function start(g,uid,type,title,description,pool,challenge=null){const notes=ACTIVITY_OPENERS[type];if(notes?.length)description+="\n\n"+notes[Math.floor(Math.random()*notes.length)];const prepared=challenge?challenge.map(q=>{const choices=q.options.map((value,index)=>({value,correct:index===q.correct})).sort(()=>Math.random()-.5);return {...q,options:choices.map(x=>x.value),correct:choices.findIndex(x=>x.correct)};}):null;const s={guildId:g,userId:uid,type,title,description,pool,challenge:prepared,step:0,score:0,lives:Math.max(1,Math.min(5,Number(config.guilds?.[g]?.attempts??config.attempts)||3)),sequence:Array.from({length:3},()=>Math.random()<.5?"a":"b"),createdAt:Date.now()};sessions.set(g+":"+uid,s);return s;}
-function sessionEmbed(s){if(s.mode==="word"){const blanks=Array.from(s.word||"").map((letter,index)=>index<(s.letterProgress||0)?letter:"＿").join(" ");return embed(s.title,s.description+"\n\n🔤 **Forma la palabra:** "+blanks+"\nPulsa las letras en el orden correcto.\n**Progreso:** "+(s.letterProgress||0)+"/"+s.word.length+" · **Intentos:** "+s.lives+(s.notice?"\n\n"+s.notice:""));}if(s.mode==="sequence"){const preview=s.phase==="memorize"?"\n\n👀 **Memoriza esta secuencia:**\n"+s.sequence.map(x=>x.label).join(" → ")+"\nPulsa «Ya la memoricé» cuando estés listo.":"\n\n🧠 **Repite la secuencia sin verla.**\n**Paso:** "+(s.step+1)+"/"+s.sequence.length+" · **Intentos:** "+s.lives+(s.notice?"\n"+s.notice:"");return embed(s.title,s.description+preview);}if(s.challenge){const q=s.challenge[s.step];return embed(s.title,s.description+"\n\n**"+q.question+"**\n"+q.options.map((v,k)=>String.fromCharCode(65+k)+") "+v).join("\n")+"\n\n**Pregunta "+(s.step+1)+"/"+s.challenge.length+"** · Aciertos: "+s.score+" · Intentos: "+s.lives);}return embed(s.title,s.description+"\n\n**Memorizá la secuencia:** "+s.sequence.map(x=>String(x).toUpperCase()).join(" → ")+"\n**Paso "+(s.step+1)+"/3** · Aciertos: "+s.score+" · Intentos: "+s.lives+"\nRepetí la secuencia con los botones.");}
+function sessionEmbed(s){
+ const makeEmbed = s.type === "work" ? workEmbed : embed;
+ if(s.mode==="word"){
+  const blanks=Array.from(s.word||"").map((letter,index)=>index<(s.letterProgress||0)?letter:"＿").join(" ");
+  return makeEmbed(s.title,s.description+"\n\n🔤 **Forma la palabra:** "+blanks+"\nPulsa las letras en el orden correcto.\n**Progreso:** "+(s.letterProgress||0)+"/"+s.word.length+" · **Intentos:** "+s.lives+(s.notice?"\n\n"+s.notice:""));
+ }
+ if(s.mode==="sequence"){
+  const preview=s.phase==="memorize"?"\n\n👀 **Memoriza esta secuencia:**\n"+s.sequence.map(x=>x.label).join(" → ")+"\nPulsa «Ya la memoricé» cuando estés listo.":"\n\n🧠 **Repite la secuencia sin verla.**\n**Paso:** "+(s.step+1)+"/"+s.sequence.length+" · **Intentos:** "+s.lives+(s.notice?"\n"+s.notice:"");
+  return makeEmbed(s.title,s.description+preview);
+ }
+ if(s.challenge){
+  const q=s.challenge[s.step];
+  return makeEmbed(s.title,s.description+"\n\n**"+q.question+"**\n"+q.options.map((v,k)=>String.fromCharCode(65+k)+") "+v).join("\n")+"\n\n**Pregunta "+(s.step+1)+"/"+s.challenge.length+"** · Aciertos: "+s.score+" · Intentos: "+s.lives);
+ }
+ return makeEmbed(s.title,s.description+"\n\n**Memorizá la secuencia:** "+s.sequence.map(x=>String(x).toUpperCase()).join(" → ")+"\n**Paso "+(s.step+1)+"/3** · Aciertos: "+s.score+" · Intentos: "+s.lives+"\nRepetí la secuencia con los botones.");
+}
 function challengeRows(uid,s){let controls;if(s.mode==="word")controls=row(uid,"letter",s.letterOptions.map((letter,index)=>[String(index),"🔤 "+letter]));else if(s.mode==="sequence"&&s.phase==="memorize")controls=new ActionRowBuilder().addComponents(new ButtonBuilder().setCustomId("econ:"+uid+":sequence:start").setLabel("👀 Ya la memoricé").setStyle(ButtonStyle.Success));else if(s.mode==="sequence")controls=row(uid,"sequence",s.sequenceOptions.map(option=>[option.value,option.label]));else{const q=s.challenge?.[s.step];controls=q?row(uid,"step",q.options.map((v,k)=>[String.fromCharCode(97+k),"🔹 "+v.slice(0,76)])):row(uid,"step",[["a","🔵 Azul"],["b","🟣 Violeta"]]);}return s.type==="work"?[controls,economyCloseRow(uid)]:[controls];}
 const jobChallenges={
  maid:[
