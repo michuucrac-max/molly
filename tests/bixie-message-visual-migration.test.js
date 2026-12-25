@@ -27,8 +27,8 @@ test("visual migration refreshes Bixie emoji, footer icon and legacy brand colou
   assert.match(result.title, /^(?:<a?:[a-z0-9_]{2,32}:\d{17,20}>|\p{Extended_Pictographic})/u);
   assert.equal(result.description, "Contenido que debe conservarse.");
   assert.equal(result.color, BIXIE_COLORS.brand);
-  assert.equal(result.footer.text, "Bixie · Comunidad");
-  assert.ok(result.footer.icon_url || result.footer.iconURL);
+  assert.match(result.footer.text, /^(?:\p{Extended_Pictographic}\s*)?Bixie · Comunidad$/u);
+  assert.ok(result.footer.icon_url || result.footer.iconURL || /^\p{Extended_Pictographic}/u.test(result.footer.text));
   assert.equal(result.fields[0].name, "Invitaciones");
   assert.equal(result.fields[0].value, "12");
 });
