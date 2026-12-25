@@ -1,3 +1,4 @@
+import { BIXIE_COLORS } from "./bixiePresentation.js";
 import fs from "node:fs";
 import path from "node:path";
 import {
@@ -121,7 +122,7 @@ function buildBirthdayEmbed(guild, channel, member, record, date, template) {
     birth_date: ""
   };
   const colorText = String(template.color || DEFAULT_TEMPLATE.color).replace(/^#/, "");
-  const color = /^[0-9a-f]{6}$/i.test(colorText) ? Number.parseInt(colorText, 16) : 0xE8A8D8;
+  const color = /^[0-9a-f]{6}$/i.test(colorText) ? Number.parseInt(colorText, 16) : BIXIE_COLORS.brand;
   const embed = new EmbedBuilder().setColor(color);
   const title = replaceVariables(template.title, values).slice(0, 256);
   const description = replaceVariables(template.description, values).slice(0, 4096);
@@ -162,7 +163,7 @@ function guildBirthdayConfig(guildId) {
 function birthdayPanelEmbed(guild, config) {
   const template = templateFor(config);
   return new EmbedBuilder()
-    .setColor(0xE8A8D8)
+    .setColor(BIXIE_COLORS.brand)
     .setTitle("Cumpleaños · Panel de administración")
     .setDescription("Configura dónde y cómo Bixie celebrará los cumpleaños. Cada persona registra su propia fecha mediante **/birthday set**; el panel no permite consultar ni modificar fechas personales.")
     .addFields(
