@@ -1,5 +1,9 @@
 {
-  "0.44.90": {
+  "0.44.95": {
+    "title": "Emociones y reacciones expresivas para TTS",
+    "description": "• El TTS reconoce etiquetas de emoción como [feliz], [triste], [enojado], [susurro], [emocionado] y [calmado]; el tono se mantiene hasta la siguiente etiqueta y [normal] lo restablece.\\n• Se añaden reacciones habladas de risa moderada/exagerada y llanto/llanto suave, sin pronunciar los nombres de los placeholders.\\n• Las emociones ajustan velocidad, tono y volumen sobre las preferencias personales, sin cambiar la voz ni guardar configuraciones adicionales."
+  },
+"0.44.90": {
     "title": "Importación rápida de emojis y enlaces de imágenes renovables",
     "description": "• Los lotes de emojis guardan la cola antes de comenzar y agrupan las escrituras del inventario cada cinco elementos, evitando dos escrituras de almacenamiento por emoji sin perder la conciliación de elementos pendientes.\\n• Las imágenes de los avisos de Bixie Bump y Honeypot usan los nuevos adjuntos y renuevan sus enlaces firmados desde el canal de recursos, evitando que los enlaces CDN caducados rompan los embeds.\\n• Los valores antiguos del banner predeterminado de Honeypot se reconocen como plantilla predeterminada sin sobrescribir imágenes personalizadas."
   },

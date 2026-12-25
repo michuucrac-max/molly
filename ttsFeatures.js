@@ -127,6 +127,74 @@ export function formatTtsSpeakerText(displayName, content, includeSpeaker = true
   return speaker ? speaker + " dice: " + message : message;
 }
 
+const TTS_EMOTION_PRESETS = Object.freeze({
+  normal: { rate: 0, pitch: 0, volume: 0 },
+  feliz: { rate: 10, pitch: 8, volume: 2 },
+  triste: { rate: -16, pitch: -6, volume: -8 },
+  enojado: { rate: 7, pitch: 4, volume: 8 },
+  susurro: { rate: -10, pitch: -8, volume: -30 },
+  emocionado: { rate: 20, pitch: 14, volume: 7 },
+  calmado: { rate: -10, pitch: -2, volume: -4 },
+  risa_moderada: { rate: 14, pitch: 12, volume: 5 },
+  risa_exagerada: { rate: 24, pitch: 20, volume: 10 },
+  llanto: { rate: -20, pitch: -6, volume: -15 },
+  llanto_suave: { rate: -13, pitch: -4, volume: -24 }
+});
+
+const TTS_EMOTION_REACTIONS = Object.freeze({
+  risa_moderada: "ja, ja, ja",
+  risa_exagerada: "¡JA, JA, JA, JA!",
+  llanto: "snif... snif...",
+  llanto_suave: "snif..."
+});
+
+export function getTtsEmotionPreferences(prefs = {}, emotion = "normal") {
+  const preset = TTS_EMOTION_PRESETS[emotion] || TTS_EMOTION_PRESETS.normal;
+  return {
+    ...prefs,
+    rate: clampProsody(clampProsody(prefs.rate) + preset.rate),
+    pitch: clampProsody(clampProsody(prefs.pitch) + preset.pitch),
+    volume: clampProsody(clampProsody(prefs.volume) + preset.volume)
+  };
+}
+
+// Los marcadores de emoción duran hasta que aparece otro marcador.
+// Las etiquetas de risa/llanto añaden una reacción hablada y mantienen ese tono.
+export function parseTtsEmotionSegments(value) {
+  const source = String(value || "");
+  const tagPattern = /\\[(feliz|triste|enojado|susurro|emocionado|calmado|normal|neutral|risa|risa_moderada|risa_exagerada|llanto|llanto_suave)\\]/giu;
+  const segments = [];
+  let activeEmotion = "normal";
+  let cursor = 0;
+
+  const append = (text, emotion = activeEmotion) => {
+    const cleaned = cleanText(text);
+    if (!cleaned) return;
+    const previous = segments[segments.length - 1];
+    if (previous?.emotion === emotion) previous.text += " " + cleaned;
+    else segments.push({ text: cleaned, emotion });
+  };
+
+  for (const match of source.matchAll(tagPattern)) {
+    append(source.slice(cursor, match.index));
+    const tag = match[1].toLocaleLowerCase("es");
+    if (tag === "neutral" || tag === "normal") {
+      activeEmotion = "normal";
+    } else if (tag === "risa" || tag === "risa_moderada") {
+      activeEmotion = "risa_moderada";
+      append(TTS_EMOTION_REACTIONS.risa_moderada);
+    } else if (Object.hasOwn(TTS_EMOTION_REACTIONS, tag)) {
+      activeEmotion = tag;
+      append(TTS_EMOTION_REACTIONS[tag]);
+    } else {
+      activeEmotion = tag;
+    }
+    cursor = match.index + match[0].length;
+  }
+  append(source.slice(cursor));
+  return segments;
+}
+
 // Edge TTS funciona de forma más fiable con fragmentos moderados. Cada parte
 // se sintetiza y reproduce en secuencia, así el mensaje completo nunca se corta.
 export function splitTtsText(value, maxLength = 1200) {
@@ -433,40 +501,45 @@ function play(player, resource) {
 }
 
 async function speakText(client, guildId, voiceChannelId, text, prefs, userId) {
-  const safeText = cleanText(text);
-  const parts = splitTtsText(safeText);
-  if (!parts.length) return false;
+  const segments = parseTtsEmotionSegments(text);
+  if (!segments.length) return false;
 
   let session = null;
-  for (let index = 0; index < parts.length; index++) {
-    if (userId && !settings(userId).enabled) return false;
+  let spoken = false;
+  for (const segment of segments) {
+    const parts = splitTtsText(segment.text);
+    const segmentPrefs = getTtsEmotionPreferences(prefs, segment.emotion);
+    for (let index = 0; index < parts.length; index++) {
+      if (userId && !settings(userId).enabled) return spoken;
 
-    // Generar cada fragmento por separado evita el límite del WebSocket de Edge TTS.
-    const audio = await getAudio(parts[index], prefs);
-    if (userId && !settings(userId).enabled) return false;
+      // Cada segmento usa el mismo motor y voz; solo cambian sus parámetros de prosodia.
+      const audio = await getAudio(parts[index], segmentPrefs);
+      if (userId && !settings(userId).enabled) return spoken;
 
-    session ||= await connect(client, guildId, voiceChannelId);
-    if (userId && !settings(userId).enabled) return false;
+      session ||= await connect(client, guildId, voiceChannelId);
+      if (userId && !settings(userId).enabled) return spoken;
 
-    const resource = createAudioResource(Readable.from([audio]), {
-      inputType: StreamType.Arbitrary,
-      inlineVolume: true
-    });
-    resource.volume?.setVolume(0.85);
-
-    try {
-      await play(session.player, resource);
-    } catch (error) {
-      // Evita que un player o una conexión en estado incompleto bloquee la cola.
-      try { session.player.stop(true); } catch {}
-      try { session.connection.destroy(); } catch {}
-      if (sessions.get(String(guildId)) === session) sessions.delete(String(guildId));
-      throw new Error("Falló la reproducción del fragmento " + (index + 1) + "/" + parts.length + ": " + describeTtsError(error), {
-        cause: error
+      const resource = createAudioResource(Readable.from([audio]), {
+        inputType: StreamType.Arbitrary,
+        inlineVolume: true
       });
+      resource.volume?.setVolume(0.85);
+
+      try {
+        await play(session.player, resource);
+        spoken = true;
+      } catch (error) {
+        // Evita que un player o una conexión en estado incompleto bloquee la cola.
+        try { session.player.stop(true); } catch {}
+        try { session.connection.destroy(); } catch {}
+        if (sessions.get(String(guildId)) === session) sessions.delete(String(guildId));
+        throw new Error("Falló la reproducción del fragmento " + (index + 1) + "/" + parts.length + ": " + describeTtsError(error), {
+          cause: error
+        });
+      }
     }
   }
-  return true;
+  return spoken;
 }
 
 async function processQueue(client, guildId, queue) {
@@ -627,6 +700,10 @@ function ttsPanelEmbed(prefs) {
     "**Velocidad:** " + asSetting(prefs.rate),
     "**Tono personalizado:** " + asSetting(prefs.pitch),
     "**Volumen:** " + asSetting(prefs.volume),
+    "",
+    "**Emociones:** `[feliz]`, `[triste]`, `[enojado]`, `[susurro]`, `[emocionado]`, `[calmado]`.",
+    "**Reacciones:** `[risa]` / `[risa_moderada]`, `[risa_exagerada]`, `[llanto]`, `[llanto_suave]`.",
+    "Cada etiqueta se mantiene hasta la siguiente; `[normal]` restaura el tono habitual.",
     "",
     "Selecciona tus preferencias con los menús. Los cambios se guardan en tu cuenta y se aplican en todos los servidores.",
     "La prueba utiliza el canal de voz al que estás conectado."

@@ -8,6 +8,8 @@ import {
   splitTtsText,
   formatTtsSpeakerText,
   shouldAnnounceTtsSpeaker,
+  parseTtsEmotionSegments,
+  getTtsEmotionPreferences,
   buildTtsAudioBuffer
 } from "../ttsFeatures.js";
 
@@ -126,6 +128,44 @@ test("TTS identifies a new speaker only when the previous spoken message was fro
   assert.equal(shouldAnnounceTtsSpeaker("user-a", "user-b"), true);
   assert.equal(shouldAnnounceTtsSpeaker("user-b", "user-a"), true);
   assert.equal(shouldAnnounceTtsSpeaker("user-a", ""), false);
+});
+
+test("TTS emotion placeholders create ordered speech segments and never become spoken text", () => {
+  assert.deepEqual(
+    parseTtsEmotionSegments("Hola [feliz]Qué alegría [risa]verte [llanto]no puedo [normal]ya"),
+    [
+      { text: "Hola", emotion: "normal" },
+      { text: "Qué alegría", emotion: "feliz" },
+      { text: "ja, ja, ja verte", emotion: "risa_moderada" },
+      { text: "snif... snif... no puedo", emotion: "llanto" },
+      { text: "ya", emotion: "normal" }
+    ]
+  );
+});
+
+test("TTS supports exaggerated laughter and soft crying reactions, including tag aliases", () => {
+  assert.deepEqual(parseTtsEmotionSegments("[risa_exagerada]¡Qué bueno! [llanto_suave]Estoy bien."), [
+    { text: "¡JA, JA, JA, JA! ¡Qué bueno!", emotion: "risa_exagerada" },
+    { text: "snif... Estoy bien.", emotion: "llanto_suave" }
+  ]);
+  assert.deepEqual(parseTtsEmotionSegments("[FELIZ]Hola [neutral]adiós"), [
+    { text: "Hola", emotion: "feliz" },
+    { text: "adiós", emotion: "normal" }
+  ]);
+});
+
+test("TTS emotion prosody layers on top of user preferences and stays within supported limits", () => {
+  const base = { language: "es-CO", voice: "female", rate: 35, pitch: 45, volume: 48 };
+  const laughing = getTtsEmotionPreferences(base, "risa_exagerada");
+  assert.deepEqual({ rate: laughing.rate, pitch: laughing.pitch, volume: laughing.volume }, {
+    rate: 50, pitch: 50, volume: 50
+  });
+  const neutral = getTtsEmotionPreferences(base, "normal");
+  assert.deepEqual({ rate: neutral.rate, pitch: neutral.pitch, volume: neutral.volume }, {
+    rate: 35, pitch: 45, volume: 48
+  });
+  assert.equal(laughing.voice, "female");
+  assert.equal(laughing.language, "es-CO");
 });
 
 
