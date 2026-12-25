@@ -137,7 +137,8 @@ test("default emoji tokens resolve to semantic matches and keep Unicode fallback
   memes:{name:"memes",category:"memes",emojiTag:"<:memes:1590000000000000022>"}
  };
  assert.equal(replaceBixieEmojiTokens("{emoji:verification} {emoji:economy} {emoji:loading} {emoji:missing}",items),
-  "<:verified_flower:1590000000000000020> <:coin_pouch:1590000000000000021> ⏳ {emoji:missing}");
+  "<:verified_flower:1590000000000000020> <:coin_pouch:1590000000000000021> <:memes:1590000000000000022> {emoji:missing}");
+ assert.equal(replaceBixieEmojiTokens("{emoji:loading}",{}),"⏳");
 });
 test("emoji capacity is checked separately for static and animated resources",()=>{
  assert.deepEqual([0,1,2,3].map(getEmojiLibraryEmojiLimits),[
