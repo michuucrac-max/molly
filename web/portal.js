@@ -20,7 +20,7 @@ import { getAutoModerationDashboardSettings, updateAutoModerationDashboardSettin
 import { getModerationDashboardSettings, updateModerationLogChannel, executeModerationDashboardAction } from "../moderationFeatures.js";
 import { getWebApplicationForm, getWebApplicationSettings, listWebApplicationForms, createWebApplicationForm, updateWebApplicationForm, publishWebApplicationPanel, flushEngagementStorage, submitWebApplication, notifyApplicationResponse, deleteApplicationForm, canManageApplications, canManageApplicationForm } from "../engagementFeatures.js";
 import { getBabelTowerStatus, getBabelTowerCooldownForUser, addBabelTowerBlock, subscribeBabelTowerUpdates } from "../babelTowerFeatures.js";
-import { getPageBuilderAccess, getPageBuilderProjects, savePageBuilderProject, deletePageBuilderProject, setPageBuilderProjectPublished, getPublishedPage, sanitizePageBuilderProject, buildPageDocument, renderPublishedPageWrapper, getPageBuilderPublicUrl } from "../pageBuilderFeatures.js";
+import { configurePageBuilder, getPageBuilderAccess, getPageBuilderProjects, savePageBuilderProject, deletePageBuilderProject, setPageBuilderProjectPublished, getPublishedPage, sanitizePageBuilderProject, buildPageDocument, renderPublishedPageWrapper, getPageBuilderPublicUrl } from "../pageBuilderFeatures.js";
 
 // ─────────────────────────────────────────────────────────────
 // WEB FILES · El portal sirve desde web/public, sin depender del cwd.
@@ -461,100 +461,180 @@ function webApiRateLimit(req, res, next) {
 }
 export function mountWebPortal(app, client) {
   portalClient = client;
+  configurePageBuilder(client);
   app.use("/api", webApiRateLimit);
+
+  const resolvePageBuilderGuild = async (req, res, guildId) => {
+    const id = String(guildId || "");
+    const sessionGuilds = Array.isArray(req.mollySession?.guilds) ? req.mollySession.guilds : [];
+    if (!snowflake(id) || !sessionGuilds.some(item => String(item.id) === id)) {
+      res.status(403).json({ error: "Ese servidor no pertenece a la cuenta de Discord conectada." });
+      return null;
+    }
+    const guild = client?.guilds?.cache?.get(id) || await client?.guilds?.fetch(id).catch(() => null);
+    if (!guild) {
+      res.status(403).json({ error: "Bixie no está instalada en este servidor. Agrégala desde el selector y vuelve a intentarlo." });
+      return null;
+    }
+    const member = await guild.members.fetch({ user: String(req.mollySession.user.id), force: true }).catch(() => null);
+    if (!member) {
+      res.status(403).json({ error: "Tu cuenta ya no pertenece a este servidor." });
+      return null;
+    }
+    return guild;
+  };
+
+  app.get("/api/page-builder/guilds", requireSession, async (req, res) => {
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+    try {
+      if (!client?.isReady?.()) return res.status(503).json({ error: "Bixie todavía está conectándose a Discord." });
+      const candidates = (Array.isArray(req.mollySession.guilds) ? req.mollySession.guilds : [])
+        .filter(item => snowflake(String(item.id)));
+      const guilds = [];
+      for (const item of candidates) {
+        const id = String(item.id);
+        const guild = client.guilds.cache.get(id);
+        if (guild) {
+          const member = await guild.members.fetch({ user: String(req.mollySession.user.id), force: true }).catch(() => null);
+          if (!member) continue;
+        }
+        const canInvite = userCanManageGuild(item);
+        const inviteParams = new URLSearchParams({
+          client_id: String(process.env.DISCORD_CLIENT_ID || ""),
+          scope: "bot applications.commands",
+          permissions: "101392",
+          guild_id: id,
+          disable_guild_select: "true"
+        });
+        guilds.push({
+          id,
+          name: String(guild?.name || item.name || ("Servidor · " + id.slice(-4))),
+          icon: guild?.iconURL?.({ size: 128, extension: "png" }) ||
+            (item.icon ? "https://cdn.discordapp.com/icons/" + id + "/" + item.icon + ".png?size=128" : null),
+          installed: Boolean(guild),
+          inviteUrl: guild || !canInvite ? null : "https://discord.com/oauth2/authorize?" + inviteParams.toString()
+        });
+      }
+      return res.json({ guilds });
+    } catch (error) {
+      console.error("[BIXIE][PAGE-BUILDER][GUILDS]", error.message);
+      return res.status(503).json({ error: "No se pudieron consultar tus servidores de Discord." });
+    }
+  });
 
   app.get("/api/page-builder/access", requireSession, async (req, res) => {
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
     try {
-      const access = await getPageBuilderAccess(req.mollySession.user.id);
+      const guildId = String(req.query.guildId || "");
+      if (!await resolvePageBuilderGuild(req, res, guildId)) return;
+      const access = await getPageBuilderAccess(req.mollySession.user.id, guildId);
       return res.json({ access, csrfToken: req.mollySession.csrfToken });
     } catch (error) {
       console.error("[BIXIE][PAGE-BUILDER][ACCESS]", error.message);
-      return res.status(503).json({ error: "No se pudo consultar tu progreso de invitaciones." });
+      return res.status(error.status || 503).json({ error: error.message || "No se pudo comprobar el servidor seleccionado." });
     }
   });
 
   app.get("/api/page-builder/projects", requireSession, async (req, res) => {
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
     try {
-      const access = await getPageBuilderAccess(req.mollySession.user.id);
-      if (!access.unlocked) return res.status(403).json({
-        error: "El creador web se desbloquea al invitar a 10 personas distintas al servidor oficial de Bixie.",
-        access
-      });
-      return res.json({ projects: await getPageBuilderProjects(req.mollySession.user.id), access });
+      const guildId = String(req.query.guildId || "");
+      if (!await resolvePageBuilderGuild(req, res, guildId)) return;
+      const access = await getPageBuilderAccess(req.mollySession.user.id, guildId);
+      const projects = await getPageBuilderProjects(req.mollySession.user.id, guildId);
+      return res.json({ projects, access });
     } catch (error) {
       console.error("[BIXIE][PAGE-BUILDER][PROJECTS]", error.message);
-      return res.status(503).json({ error: "No se pudieron cargar tus proyectos." });
+      return res.status(error.status || 503).json({ error: error.message || "No se pudieron cargar los proyectos desde Discord." });
     }
   });
 
   app.post("/api/page-builder/preview", requireSession, async (req, res) => {
     if (!requireCsrf(req, res, req.mollySession)) return;
     try {
-      const access = await getPageBuilderAccess(req.mollySession.user.id);
-      if (!access.unlocked) return res.status(403).json({ error: "Invita a 10 personas al servidor oficial de Bixie para desbloquear el creador.", access });
+      const guildId = String(req.body?.guildId || "");
+      if (!await resolvePageBuilderGuild(req, res, guildId)) return;
+      await getPageBuilderAccess(req.mollySession.user.id, guildId);
       const project = sanitizePageBuilderProject(req.body?.project || {});
       const document = buildPageDocument(project);
       return res.json({ document });
     } catch (error) {
-      return res.status(400).json({ error: error.message || "No se pudo preparar la vista previa." });
+      return res.status(error.status || 400).json({ error: error.message || "No se pudo preparar la vista previa." });
     }
   });
 
   app.post("/api/page-builder/projects", requireSession, async (req, res) => {
     if (!requireCsrf(req, res, req.mollySession)) return;
     try {
-      const project = await savePageBuilderProject(req.mollySession.user.id, req.body?.project || req.body || {});
-      return res.status(201).json({ ok: true, project, url: project.published ? getPageBuilderPublicUrl(req.mollySession.user.id, project.slug) : null });
+      const guildId = String(req.body?.guildId || "");
+      if (!await resolvePageBuilderGuild(req, res, guildId)) return;
+      const project = await savePageBuilderProject(req.mollySession.user.id, guildId, req.body?.project || req.body || {});
+      return res.status(201).json({
+        ok: true, project,
+        url: project.published ? getPageBuilderPublicUrl(guildId, req.mollySession.user.id, project.slug) : null
+      });
     } catch (error) {
-      return res.status(error.access ? 403 : 400).json({ error: error.message || "No se pudo guardar el proyecto.", ...(error.access ? { access: error.access } : {}) });
+      return res.status(error.status || 400).json({ error: error.message || "No se pudo guardar el proyecto." });
     }
   });
 
   app.put("/api/page-builder/projects/:projectId", requireSession, async (req, res) => {
     if (!requireCsrf(req, res, req.mollySession)) return;
     try {
-      const project = await savePageBuilderProject(req.mollySession.user.id, req.body?.project || req.body || {}, req.params.projectId);
-      return res.json({ ok: true, project, url: project.published ? getPageBuilderPublicUrl(req.mollySession.user.id, project.slug) : null });
+      const guildId = String(req.body?.guildId || "");
+      if (!await resolvePageBuilderGuild(req, res, guildId)) return;
+      const project = await savePageBuilderProject(req.mollySession.user.id, guildId, req.body?.project || req.body || {}, req.params.projectId);
+      return res.json({
+        ok: true, project,
+        url: project.published ? getPageBuilderPublicUrl(guildId, req.mollySession.user.id, project.slug) : null
+      });
     } catch (error) {
-      return res.status(error.access ? 403 : 400).json({ error: error.message || "No se pudo actualizar el proyecto.", ...(error.access ? { access: error.access } : {}) });
+      return res.status(error.status || 400).json({ error: error.message || "No se pudo actualizar el proyecto." });
     }
   });
 
   app.delete("/api/page-builder/projects/:projectId", requireSession, async (req, res) => {
     if (!requireCsrf(req, res, req.mollySession)) return;
     try {
-      await deletePageBuilderProject(req.mollySession.user.id, req.params.projectId);
+      const guildId = String(req.body?.guildId || "");
+      if (!await resolvePageBuilderGuild(req, res, guildId)) return;
+      await deletePageBuilderProject(req.mollySession.user.id, guildId, req.params.projectId);
       return res.json({ ok: true });
     } catch (error) {
-      return res.status(error.access ? 403 : 400).json({ error: error.message || "No se pudo eliminar el proyecto.", ...(error.access ? { access: error.access } : {}) });
+      return res.status(error.status || 400).json({ error: error.message || "No se pudo eliminar el proyecto." });
     }
   });
 
   app.post("/api/page-builder/projects/:projectId/publish", requireSession, async (req, res) => {
     if (!requireCsrf(req, res, req.mollySession)) return;
     try {
-      const project = await setPageBuilderProjectPublished(req.mollySession.user.id, req.params.projectId, true);
-      return res.json({ ok: true, project, url: getPageBuilderPublicUrl(req.mollySession.user.id, project.slug) });
+      const guildId = String(req.body?.guildId || "");
+      if (!await resolvePageBuilderGuild(req, res, guildId)) return;
+      const project = await setPageBuilderProjectPublished(req.mollySession.user.id, guildId, req.params.projectId, true);
+      return res.json({
+        ok: true, project,
+        url: getPageBuilderPublicUrl(guildId, req.mollySession.user.id, project.slug)
+      });
     } catch (error) {
-      return res.status(error.access ? 403 : 400).json({ error: error.message || "No se pudo publicar la página.", ...(error.access ? { access: error.access } : {}) });
+      return res.status(error.status || 400).json({ error: error.message || "No se pudo publicar la página." });
     }
   });
 
   app.post("/api/page-builder/projects/:projectId/unpublish", requireSession, async (req, res) => {
     if (!requireCsrf(req, res, req.mollySession)) return;
     try {
-      const project = await setPageBuilderProjectPublished(req.mollySession.user.id, req.params.projectId, false);
+      const guildId = String(req.body?.guildId || "");
+      if (!await resolvePageBuilderGuild(req, res, guildId)) return;
+      const project = await setPageBuilderProjectPublished(req.mollySession.user.id, guildId, req.params.projectId, false);
       return res.json({ ok: true, project, url: null });
     } catch (error) {
-      return res.status(error.access ? 403 : 400).json({ error: error.message || "No se pudo retirar la página.", ...(error.access ? { access: error.access } : {}) });
+      return res.status(error.status || 400).json({ error: error.message || "No se pudo retirar la página." });
     }
   });
 
-  app.get("/p/:userId/:slug", async (req, res) => {
+  app.get("/p/:guildId/:userId/:slug", async (req, res) => {
     try {
-      const project = await getPublishedPage(req.params.userId, req.params.slug);
+      const project = await getPublishedPage(req.params.guildId, req.params.userId, req.params.slug);
       if (!project) return res.status(404).send("Esta página no existe o no está publicada.");
       res.setHeader("Content-Type", "text/html; charset=utf-8");
       res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
@@ -566,7 +646,6 @@ export function mountWebPortal(app, client) {
       return res.status(503).send("No se pudo cargar esta página.");
     }
   });
-
 
   app.get("/babel", (_req, res) => {
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");

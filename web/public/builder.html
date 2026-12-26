@@ -3,43 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#09070e">
+  <meta name="theme-color" content="#15152e">
   <title>Bixie Studio · Creador web</title>
-  <meta name="description" content="Diseña y publica tus propias páginas web con Bixie Studio, usando código o bloques visuales.">
-  <link rel="stylesheet" href="/seasonal.css?v=0.48.0">
-  <link rel="stylesheet" href="/builder.css?v=0.48.0">
+  <meta name="description" content="Diseña, guarda y publica sitios web con Bixie Studio. Código, bloques visuales y herramientas de publicación.">
+  <link rel="stylesheet" href="/seasonal.css?v=0.49.0">
+  <link rel="stylesheet" href="/builder.css?v=0.49.0">
 </head>
 <body>
   <main class="builder-shell">
     <section class="studio-intro">
       <div class="eyebrow">BIXIE STUDIO</div>
       <h1>Tu idea, <span>tu página.</span></h1>
-      <p>Diseña una web desde cero, escribe tu propio código o construye cada sección con bloques. Guarda tus proyectos y publícalos con un enlace propio.</p>
+      <p>Un espacio de creación web sencillo y completo: construye con bloques, escribe código, prueba distintos tamaños, guarda proyectos y publícalos desde tu servidor de Discord.</p>
     </section>
 
     <section id="login-gate" class="gate-card" hidden>
       <div class="gate-icon">✦</div>
       <h2>Conecta tu cuenta de Discord</h2>
-      <p>Inicia sesión para consultar tus invitaciones y guardar tus proyectos.</p>
+      <p>Inicia sesión para identificar tu cuenta y los servidores que administras.</p>
       <a class="studio-button primary" href="/auth/discord?next=builder">Continuar con Discord</a>
     </section>
 
-    <section id="unlock-gate" class="gate-card" hidden>
+    <section id="server-gate" class="gate-card" hidden>
       <div class="gate-icon">⌘</div>
-      <div class="eyebrow">DESBLOQUEO PERMANENTE Y GRATUITO</div>
-      <h2>Activa Bixie Studio</h2>
-      <p>Invita a 10 personas distintas al servidor oficial de Bixie. Cuando se complete el objetivo, el creador será tuyo para siempre, aunque tus invitados abandonen el servidor más adelante.</p>
-      <div class="invite-progress-head"><strong id="invite-count">0 de 10</strong><span>Invitaciones válidas</span></div>
-      <div class="invite-progress-track" role="progressbar" aria-label="Progreso de desbloqueo" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="invite-progress">
-        <span id="invite-progress-fill"></span>
-      </div>
-      <div class="invite-dots" id="invite-dots" aria-hidden="true"></div>
-      <p class="gate-note">Para sumar invitaciones, crea un enlace propio desde un canal del servidor oficial y compártelo. Solo se cuentan cuentas distintas que entren mediante una invitación atribuida a ti; los bots y las entradas que Discord no pueda atribuir no suman progreso.</p>
+      <div class="eyebrow">ALMACENAMIENTO EN DISCORD</div>
+      <h2>Elige tu servidor</h2>
+      <p>Bixie Studio guarda tus proyectos en un canal privado del servidor que selecciones. No necesitas invitar personas ni desbloquear funciones: solo instalar Bixie y tener permisos de administración.</p>
+      <label class="server-picker">Servidor de Discord
+        <select id="server-select"><option value="">Cargando servidores…</option></select>
+      </label>
+      <p id="server-hint" class="gate-note">Selecciona un servidor donde Bixie ya esté instalada.</p>
       <div class="gate-actions">
-        <a class="studio-button primary" href="https://discord.gg/Ep5PucrYQP" target="_blank" rel="noopener noreferrer">Unirme al servidor oficial ↗</a>
-        <a class="studio-button secondary" href="/auth/discord?next=builder">Actualizar mi progreso</a>
+        <a id="add-bixie" class="studio-button primary" href="#" target="_blank" rel="noopener noreferrer" hidden>Agregar Bixie al servidor ↗</a>
+        <button id="connect-server" class="studio-button primary" type="button" disabled>Abrir este servidor</button>
+        <a class="studio-button secondary" href="/auth/discord?next=builder">Actualizar servidores</a>
       </div>
-      <p id="gate-status" class="status-line" aria-live="polite"></p>
+      <p id="server-status" class="status-line" aria-live="polite"></p>
     </section>
 
     <section id="studio" class="studio-workspace" hidden>
@@ -47,10 +46,16 @@
         <div>
           <div class="eyebrow">TU ESPACIO DE CREACIÓN</div>
           <h2>Editor de páginas</h2>
-          <p>Hasta 5 proyectos guardados. Guarda antes de publicar.</p>
+          <p>Hasta 5 proyectos por servidor. Los borradores solo los puede gestionar su propietario.</p>
         </div>
         <div class="workspace-user"><span class="online-dot"></span><span id="studio-user">Cuenta conectada</span></div>
       </header>
+
+      <div class="active-server-row">
+        <span>Almacenamiento:</span>
+        <strong id="active-server-name">Servidor seleccionado</strong>
+        <button class="studio-button secondary" id="change-server" type="button">Cambiar servidor</button>
+      </div>
 
       <div class="project-toolbar">
         <label class="project-picker">Proyecto
@@ -62,23 +67,37 @@
       </div>
 
       <div class="project-meta">
-        <label>Nombre de la página<input id="project-title" maxlength="70" value="Mi primera página" autocomplete="off"></label>
-        <label>Dirección del enlace<input id="project-slug" maxlength="48" value="mi-primera-pagina" autocomplete="off" spellcheck="false"></label>
+        <label>Nombre del sitio<input id="project-title" maxlength="70" value="Mi primer sitio" autocomplete="off"></label>
+        <label>Dirección del enlace<input id="project-slug" maxlength="48" value="mi-primer-sitio" autocomplete="off" spellcheck="false"></label>
+        <label class="full-field">Descripción para buscadores<input id="project-description" maxlength="180" placeholder="Describe tu sitio en una frase." autocomplete="off"></label>
+        <label class="full-field">Icono del sitio (URL HTTPS)<input id="project-favicon" type="url" placeholder="https://ejemplo.com/icono.png" autocomplete="off"></label>
         <div class="publish-control">
-          <button class="studio-button publish" id="project-publish" type="button" disabled>Publicar página</button>
+          <button class="studio-button publish" id="project-publish" type="button" disabled>Publicar sitio</button>
           <button class="studio-button secondary" id="project-unpublish" type="button" disabled>Retirar</button>
         </div>
       </div>
 
       <div id="published-share" class="published-share" hidden>
-        <span><strong>Tu página está publicada.</strong><small id="published-url"></small></span>
+        <span><strong>Tu sitio está publicado.</strong><small id="published-url"></small></span>
         <button class="studio-button secondary" type="button" id="copy-published-url">Copiar enlace</button>
+      </div>
+
+      <div class="template-row">
+        <label>Plantilla inicial
+          <select id="starter-template">
+            <option value="portfolio">Portafolio</option>
+            <option value="landing">Página de presentación</option>
+            <option value="business">Negocio o proyecto</option>
+          </select>
+        </label>
+        <button class="studio-button secondary" id="apply-template" type="button">Aplicar plantilla</button>
+        <button class="studio-button secondary" id="download-html" type="button">Exportar HTML</button>
       </div>
 
       <div class="editor-mode-row">
         <div>
           <h3>Forma de editar</h3>
-          <p>Elige el estilo de trabajo que prefieras. Puedes cambiarlo cuando quieras.</p>
+          <p>Usa el editor de código o construye secciones visuales.</p>
         </div>
         <div class="mode-switch" role="group" aria-label="Modo de edición">
           <button type="button" class="mode-option active" data-mode="html" aria-pressed="true">Código HTML</button>
@@ -96,15 +115,20 @@
           </div>
 
           <div id="blocks-editor" class="mode-panel" hidden>
-            <div class="panel-heading"><div><h3>Constructor visual</h3><p>Agrega secciones, edita su contenido y ordénalas como quieras.</p></div><span class="editor-tag">BLOQUES</span></div>
+            <div class="panel-heading"><div><h3>Constructor visual</h3><p>Agrega secciones, edita su contenido y cambia el orden del sitio.</p></div><span class="editor-tag">BLOQUES</span></div>
             <div class="block-add-row">
               <label>Tipo de bloque<select id="block-type">
                 <option value="hero">Portada principal</option>
                 <option value="heading">Título</option>
                 <option value="text">Texto</option>
                 <option value="image">Imagen</option>
+                <option value="video">Vídeo</option>
                 <option value="button">Botón / enlace</option>
                 <option value="cards">Tarjetas</option>
+                <option value="quote">Cita</option>
+                <option value="list">Lista</option>
+                <option value="faq">Preguntas frecuentes</option>
+                <option value="notice">Aviso destacado</option>
                 <option value="divider">Separador</option>
                 <option value="spacer">Espacio</option>
                 <option value="footer">Pie de página</option>
@@ -113,7 +137,7 @@
             </div>
             <div id="block-list" class="block-list" aria-label="Bloques de la página"></div>
             <div id="block-properties" class="block-properties">
-              <div class="empty-block-state"><strong>Tu lienzo está esperando.</strong><span>Añade un bloque para empezar a construir la página.</span></div>
+              <div class="empty-block-state"><strong>Tu lienzo está esperando.</strong><span>Añade un bloque para empezar a construir el sitio.</span></div>
             </div>
           </div>
 
@@ -124,15 +148,23 @@
         </section>
 
         <section class="preview-panel">
-          <div class="preview-head"><div><h3>Vista previa</h3><p>Así se verá la página al publicarla.</p></div><span class="preview-live"><span></span> Vista aislada</span></div>
-          <iframe id="page-preview" title="Vista previa de tu página" sandbox="allow-scripts allow-forms allow-popups" referrerpolicy="no-referrer"></iframe>
+          <div class="preview-head">
+            <div><h3>Vista previa</h3><p>Prueba cómo se adapta a distintos dispositivos.</p></div>
+            <div class="device-switch" role="group" aria-label="Tamaño de vista previa">
+              <button type="button" data-device="desktop" class="active" aria-pressed="true">PC</button>
+              <button type="button" data-device="tablet" aria-pressed="false">Tablet</button>
+              <button type="button" data-device="mobile" aria-pressed="false">Móvil</button>
+            </div>
+          </div>
+          <div id="preview-frame-wrap" data-device="desktop">
+            <iframe id="page-preview" title="Vista previa de tu sitio" sandbox="allow-scripts allow-forms allow-popups" referrerpolicy="no-referrer"></iframe>
+          </div>
         </section>
       </div>
-      <div class="studio-footnote">Bixie Studio · Tus proyectos son privados hasta que decidas publicarlos. Las páginas publicadas se ejecutan en un entorno aislado.</div>
+      <div class="studio-footnote">Bixie Studio · Los proyectos se almacenan cifrados en Discord, dentro del servidor seleccionado. Las páginas solo son públicas cuando las publicas.</div>
     </section>
   </main>
-  <script src="/seasonal.js?v=0.48.0" defer></script>
-  <script src="/global-nav.js?v=0.48.0" defer></script>
-  <script src="/builder.js?v=0.48.0" defer></script>
+  <script src="/global-nav.js?v=0.49.0" defer></script>
+  <script src="/builder.js?v=0.49.0" defer></script>
 </body>
 </html>

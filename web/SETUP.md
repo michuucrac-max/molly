@@ -39,10 +39,12 @@ Bixie se ejecuta en Altare con Node.js 22 y utiliza PostgreSQL externo. Configur
 | `DISCORD_CLIENT_ID` | Application ID de Discord. |
 | `DISCORD_CLIENT_SECRET` | Client Secret OAuth2. |
 | `DISCORD_REDIRECT_URL` | Callback OAuth2 exacto; debe coincidir con la URL registrada en Discord Developer Portal. |
-| `DATABASE_URL` | URL de conexión PostgreSQL externa. |
+| `DATABASE_URL` | URL de conexión PostgreSQL externa para los módulos generales del bot y portal. No guarda los proyectos de Bixie Studio. |
 | `PUBLIC_BASE_URL` | URL pública del portal: `https://bixie.go.altare.global`. |
 | `WEB_SESSION_SECRET` | Secreto privado para las sesiones web. |
 | `GITHUB_TOKEN` | Token de GitHub, si el flujo de la aplicación lo requiere. |
+| `BIXIE_STORAGE_SECRET` | Secreto aleatorio de al menos 32 caracteres para cifrar los archivos JSON guardados en Discord, incluidos los proyectos de Bixie Studio. Debe permanecer estable para poder descifrarlos. |
+| `BIXIE_STORAGE_GUILD_ID` | Servidor privado de respaldo del almacenamiento runtime general, independiente de los canales de proyectos de cada servidor. |
 | `BIXIE_IMAGE_CHANNEL_ID` | ID del canal de Discord que contiene la biblioteca de GIF. |
 | `BIXIE_STREAM_URL` | URL HTTPS opcional de Twitch o YouTube para la actividad Transmitiendo. |
 | `BIXIE_HOME_GUILD_ID` | ID del servidor oficial, si utilizas la incorporación OAuth a ese servidor. |
@@ -77,11 +79,25 @@ El registro y la edición de una ficha pública de Bixie Servers requieren cumpl
 
 ## 5 bis. Funciones disponibles desde la web
 
-El dashboard web comparte los datos de configuración de Bixie y expone paneles para el resumen, eventos de comunidad, plantillas de embeds y botones, formularios, tickets, moderación/AutoMod, CAPTCHA, Honeypot, roles por actividad, autorreacciones, alianzas y la ficha pública de Bixie Servers. No todos los módulos tienen una pantalla web equivalente: el dashboard de Discord sigue siendo la ruta principal para los controles específicos de cada módulo.
+El dashboard web comparte los datos de configuración de Bixie y expone paneles para el resumen, eventos de comunidad, plantillas de embeds y botones, formularios, tickets, moderación/AutoMod, CAPTCHA, Honeypot, roles por actividad, autorreacciones, alianzas y la ficha pública de Bixie Servers. Bixie Studio (`/builder`) es un creador independiente de sitios web y guarda cada proyecto dentro del servidor de Discord seleccionado, no en PostgreSQL.
 
 El selector de servidor requiere que Bixie esté instalada para ejecutar acciones. Los formularios públicos pueden responderse desde la web cuando el administrador habilita el modo web o ambos modos. Los cambios muestran el resultado o el error que entrega la API y se guardan en el almacenamiento correspondiente del bot.
 
-Las páginas públicas conservan `web/public/seasonal.css` y `web/public/seasonal.js`: cargan una imagen local por estación y partículas animadas. El perfil mantiene su estilo independiente; el diario de Bixie ya no forma parte del sitio. Los efectos respetan la preferencia de movimiento reducido.
+Las páginas generales utilizan un fondo fijo de tonos violetas, azules y morados, sin fondos estacionales, fotografías de fondo ni partículas. La Torre de Babel (`/babel`) conserva su escena independiente y su paleta propia.
+
+### Bixie Studio: almacenamiento en el servidor de Discord
+
+Cada proyecto está separado por el ID del servidor y el ID de la cuenta que lo creó. Cuando una persona abre /builder, OAuth2 identifica su cuenta y la lista de servidores a los que pertenece. En un servidor donde Bixie ya está instalada, cualquier miembro puede utilizar su espacio personal de proyectos; no se exige una cuota de invitaciones ni que un desarrollador incorpore manualmente a cada usuario.
+
+La primera vez que se guarda un proyecto en un servidor, Bixie crea el canal #bixie-pages-data. El canal se crea con acceso denegado para @everyone y permisos explícitos para Bixie. Como Discord permite que los administradores del servidor inspeccionen canales privados, el contenido no se guarda en texto plano: los proyectos se serializan, comprimen y cifran con AES-256-GCM antes de adjuntarse a un mensaje de Bixie. La clave solo está en el entorno del bot. El contenido se mantiene separado por servidor y usuario, y cada archivo incluye una comprobación de integridad. No se debe borrar ni modificar el canal o los mensajes de almacenamiento.
+
+Bixie necesita estos permisos para crear y utilizar el canal: Gestionar canales, Ver canales, Enviar mensajes, Leer el historial de mensajes y Adjuntar archivos. Si Bixie ya estaba instalada con permisos más limitados, vuelve a autorizarla con los permisos requeridos desde el selector del creador.
+
+Configura BIXIE_STORAGE_SECRET con un secreto aleatorio de al menos 32 caracteres. No lo cambies después de guardar proyectos: los archivos existentes dependen de esa clave para poder descifrarse. Si falta la clave o Bixie no tiene los permisos, el creador debe mostrar un error y no debe guardar datos de los proyectos en DATABASE_URL.
+
+Los enlaces públicos mantienen el dominio y la ruta de páginas de Bixie, ampliados para identificar el origen del almacenamiento: /p/:guildId/:userId/:slug. Por ejemplo, cambiar el servidor o el usuario produce un espacio diferente aunque el nombre de la página sea el mismo. Las páginas permanecen privadas como borradores hasta que su propietario decide publicarlas; retirar una publicación no borra el proyecto.
+
+Bixie Studio incluye editor HTML/CSS/JavaScript, constructor por bloques, plantillas de portafolio/presentación/negocio, vista previa de escritorio/tablet/móvil, metadatos SEO, icono del sitio, exportación HTML, y controles para guardar, publicar, retirar y eliminar proyectos. Los sitios publicados se ejecutan en un iframe aislado con política de contenido restrictiva.
 
 ## 6. Bumps
 

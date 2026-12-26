@@ -1015,3 +1015,33 @@ body>header,body>main,body>footer,main,.wrap,.site-shell{
   #molly-ocean-events{display:none!important;animation:none!important}
   .molly-underwater-jellyfish{display:none!important;animation:none!important}
 }
+
+
+/* Bixie global site background: no seasonal art, images, particles or visual overlays. */
+:root{
+  --molly-season-background:none!important;
+  --molly-season-image:none!important;
+  --molly-season-tint:transparent!important;
+  --bg:#11132e!important;
+  --panel:#1a2040!important;
+  --panel2:#23264b!important;
+  --accent:#a99af3!important;
+  --accent2:#7fa8ff!important;
+  --purple:#a99af3!important;
+  --violet:#8d83ee!important;
+  --molly-season-accent:#a99af3!important;
+  --molly-block-bg:rgba(27,31,66,.84)!important;
+  --molly-block-border:rgba(157,166,255,.23)!important;
+}
+html,html[data-background],body{
+  background-color:#11132e!important;
+  background-image:linear-gradient(132deg,#10132c 0%,#17284b 52%,#2b1947 100%)!important;
+  background-attachment:fixed!important;
+}
+body::before,body::after,#molly-seasonal-particles,#molly-season-particles,#molly-ocean-events{
+  display:none!important;content:none!important;background:none!important;animation:none!important
+}
+.molly-season-particle,.molly-underwater-creature,.molly-underwater-ship,.molly-ocean-event{display:none!important}
+a{color:#b7bdff}
+.gradient-text,.brand span{background:linear-gradient(100deg,#9ebaff 5%,#b7a3ff 92%)!important;background-clip:text!important;-webkit-background-clip:text!important}
+.eyebrow,.kicker{color:#b8b1ff!important}

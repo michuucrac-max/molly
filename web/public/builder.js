@@ -3,7 +3,8 @@
 
   const $ = id => document.getElementById(id);
   const state = {
-    csrf: "", access: null, projects: [], projectId: "", mode: "html",
+    csrf: "", user: null, guilds: [], guildId: "", guildName: "",
+    projects: [], projectId: "", mode: "html",
     blocks: [], selectedBlock: -1, slugEdited: false,
     previewTimer: null, previewSequence: 0
   };
@@ -37,47 +38,89 @@ p { max-width: 600px; color: #c8bbd5; line-height: 1.7; }
     return data;
   }
 
-  function status(message, error = false) {
-    const node = $("editor-status");
+  function status(message, error = false, target = "editor-status") {
+    const node = $(target);
     if (node) { node.textContent = message || ""; node.classList.toggle("is-error", Boolean(error)); }
   }
   function showGate(kind) {
     $("login-gate").hidden = kind !== "login";
-    $("unlock-gate").hidden = kind !== "locked";
+    $("server-gate").hidden = kind !== "server";
     $("studio").hidden = kind !== "studio";
-  }
-  function renderProgress(access) {
-    const count = Math.max(0, Math.min(10, Number(access?.invitedCount) || 0));
-    $("invite-count").textContent = count + " de 10";
-    $("invite-progress-fill").style.width = (count * 10) + "%";
-    $("invite-progress").setAttribute("aria-valuenow", String(count));
-    const dots = $("invite-dots"); dots.replaceChildren();
-    for (let i = 0; i < 10; i++) {
-      const dot = document.createElement("span");
-      if (i < count) dot.className = "filled";
-      dots.append(dot);
-    }
-    $("gate-status").textContent = count
-      ? "Ya tienes " + count + " invitaciones válidas registradas."
-      : "Todavía no hay invitaciones válidas registradas en tu cuenta.";
   }
 
   async function initialize() {
     try {
-      const result = await api("/api/page-builder/access");
-      state.csrf = result.csrfToken || "";
-      state.access = result.access;
-      if (!state.access?.unlocked) { renderProgress(state.access || {}); showGate("locked"); return; }
-      $("studio-user").textContent = "Acceso permanente activado";
+      const me = await api("/api/auth/me");
+      if (!me.authenticated) { showGate("login"); return; }
+      state.user = me.user || null;
+      state.csrf = me.csrfToken || "";
+      const result = await api("/api/page-builder/guilds");
+      state.guilds = Array.isArray(result.guilds) ? result.guilds : [];
+      renderServerChoices();
+      showGate("server");
+      const requested = new URLSearchParams(location.search).get("server");
+      const preferred = state.guilds.find(guild => guild.id === requested && guild.installed);
+      const installed = state.guilds.filter(guild => guild.installed);
+      if (preferred) await openGuild(preferred.id);
+      else if (installed.length === 1) await openGuild(installed[0].id);
+      else if (!installed.length) status("No hay servidores con Bixie instalada. Selecciona uno para agregarla.", false, "server-status");
+    } catch (error) {
+      showGate(error.status === 401 ? "login" : "server");
+      status(error.message || "No se pudieron consultar tus servidores.", true, "server-status");
+    }
+  }
+
+  function renderServerChoices() {
+    const select = $("server-select");
+    select.replaceChildren();
+    for (const guild of state.guilds) {
+      const option = document.createElement("option");
+      option.value = guild.id;
+      option.textContent = guild.name + (guild.installed ? "" : " · Bixie no está instalada");
+      select.append(option);
+    }
+    if (!state.guilds.length) {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "No hay servidores administrables";
+      select.append(option);
+    }
+    updateServerChoice();
+  }
+
+  function updateServerChoice() {
+    const selected = state.guilds.find(guild => guild.id === $("server-select").value);
+    const add = $("add-bixie");
+    $("connect-server").disabled = !selected?.installed;
+    add.hidden = !selected || selected.installed || !selected.inviteUrl;
+    if (selected && !selected.installed && selected.inviteUrl) {
+      add.href = selected.inviteUrl;
+      $("server-hint").textContent = "Agrega Bixie a este servidor y vuelve a autorizar Discord para seleccionarlo.";
+    } else if (selected?.installed) {
+      $("server-hint").textContent = "Bixie está instalada. Puedes abrir el creador en este servidor.";
+    } else {
+      $("server-hint").textContent = "Selecciona un servidor donde tengas permisos de administración.";
+    }
+  }
+
+  async function openGuild(guildId) {
+    const guild = state.guilds.find(item => item.id === guildId && item.installed);
+    if (!guild) return;
+    status("Comprobando permisos y almacenamiento en Discord…", false, "server-status");
+    try {
+      const result = await api("/api/page-builder/access?guildId=" + encodeURIComponent(guildId));
+      state.csrf = result.csrfToken || state.csrf;
+      state.guildId = guildId;
+      state.guildName = result.access?.guildName || guild.name;
+      $("active-server-name").textContent = state.guildName;
+      $("studio-user").textContent = state.user?.globalName || state.user?.username || "Cuenta conectada";
       showGate("studio");
       await loadProjects();
       await updatePreview();
+      history.replaceState(null, "", "/builder?server=" + encodeURIComponent(guildId));
     } catch (error) {
-      showGate("login");
-      if (error.status !== 401) {
-        $("login-gate").querySelector("p").textContent =
-          error.message || "No se pudo consultar tu cuenta. Vuelve a conectar Discord.";
-      }
+      showGate("server");
+      status(error.message || "No se pudo abrir este servidor.", true, "server-status");
     }
   }
 
@@ -89,6 +132,8 @@ p { max-width: 600px; color: #c8bbd5; line-height: 1.7; }
   function currentProject() {
     return {
       title: $("project-title").value.trim(), slug: $("project-slug").value.trim(),
+      description: $("project-description").value.trim(),
+      faviconUrl: $("project-favicon").value.trim(),
       mode: state.mode, html: $("code-html").value, css: $("code-css").value,
       js: $("code-js").value, blocks: state.blocks
     };
@@ -102,6 +147,8 @@ p { max-width: 600px; color: #c8bbd5; line-height: 1.7; }
     state.slugEdited = Boolean(project?.slug);
     $("project-title").value = project?.title || "Mi primera página";
     $("project-slug").value = project?.slug || slugify($("project-title").value);
+    $("project-description").value = project?.description || "";
+    $("project-favicon").value = project?.faviconUrl || "";
     $("code-html").value = project?.html || starterHtml;
     $("code-css").value = project?.css || starterCss;
     $("code-js").value = project?.js || starterJs;
@@ -118,7 +165,8 @@ p { max-width: 600px; color: #c8bbd5; line-height: 1.7; }
     const published = Boolean(project?.published && project?.slug && state.projectId);
     $("published-share").hidden = !published;
     if (published) {
-      const url = location.origin + "/p/" + encodeURIComponent(project.ownerId) + "/" + encodeURIComponent(project.slug);
+      const url = location.origin + "/p/" + encodeURIComponent(project.guildId || state.guildId) + "/" +
+        encodeURIComponent(project.ownerId) + "/" + encodeURIComponent(project.slug);
       $("published-url").textContent = url; $("published-url").dataset.url = url;
     } else {
       $("published-url").textContent = ""; $("published-url").dataset.url = "";
@@ -126,7 +174,7 @@ p { max-width: 600px; color: #c8bbd5; line-height: 1.7; }
     $("project-publish").textContent = published ? "Actualizar publicación" : "Publicar página";
   }
   async function loadProjects(preferredId = "") {
-    const data = await api("/api/page-builder/projects");
+    const data = await api("/api/page-builder/projects?guildId=" + encodeURIComponent(state.guildId));
     state.projects = Array.isArray(data.projects) ? data.projects : [];
     const select = $("project-list"); select.replaceChildren();
     const fresh = document.createElement("option");
@@ -153,7 +201,9 @@ p { max-width: 600px; color: #c8bbd5; line-height: 1.7; }
 
   const blockLabels = {
     hero: "Portada principal", heading: "Título", text: "Texto", image: "Imagen",
-    button: "Botón / enlace", cards: "Tarjetas", divider: "Separador", spacer: "Espacio", footer: "Pie de página"
+    video: "Vídeo", button: "Botón / enlace", cards: "Tarjetas", quote: "Cita",
+    list: "Lista", faq: "Preguntas frecuentes", notice: "Aviso destacado",
+    divider: "Separador", spacer: "Espacio", footer: "Pie de página"
   };
   function defaultBlock(type) {
     const id = crypto.randomUUID();
@@ -161,7 +211,12 @@ p { max-width: 600px; color: #c8bbd5; line-height: 1.7; }
       hero: { id, type, eyebrow: "BIENVENIDO/A", title: "Tu página empieza aquí", text: "Cuenta lo que haces y deja que las personas descubran tu proyecto.", buttonText: "Conocer más", buttonUrl: "https://example.com" },
       heading: { id, type, title: "Una nueva sección", level: "h2" },
       text: { id, type, title: "Sobre el proyecto", text: "Escribe aquí la historia, la información y los detalles que quieras compartir." },
-      image: { id, type, src: "https://placehold.co/1200x700/251a31/f5f1fb?text=Tu+imagen", alt: "Imagen de presentación", caption: "" },
+      image: { id, type, src: "", alt: "Imagen de presentación", caption: "" },
+      video: { id, type, src: "", poster: "", caption: "" },
+      quote: { id, type, text: "Una frase importante para destacar.", author: "Autor" },
+      list: { id, type, title: "Puntos importantes", items: [{ text: "Primer punto" }, { text: "Segundo punto" }] },
+      faq: { id, type, title: "Preguntas frecuentes", items: [{ title: "¿Cómo funciona?", text: "Escribe aquí la respuesta." }] },
+      notice: { id, type, title: "Aviso importante", text: "Añade aquí información destacada." },
       button: { id, type, label: "Visitar enlace", url: "https://example.com" },
       cards: { id, type, title: "Descubre más", items: [{ title: "Primera tarjeta", text: "Una breve descripción.", url: "" }, { title: "Segunda tarjeta", text: "Otra idea para compartir.", url: "" }] },
       divider: { id, type }, spacer: { id, type }, footer: { id, type, text: "© 2026 · Mi página" }
@@ -223,7 +278,7 @@ p { max-width: 600px; color: #c8bbd5; line-height: 1.7; }
       if (key === "items") {
         try {
           const parsed = JSON.parse(input.value); if (!Array.isArray(parsed)) throw new Error("invalid");
-          block.items = parsed.slice(0, 6).map(item => ({ title: String(item?.title || ""), text: String(item?.text || ""), url: String(item?.url || "") }));
+          block.items = parsed.slice(0, 12).map(item => ({ title: String(item?.title || ""), text: String(item?.text || ""), url: String(item?.url || "") }));
           input.setCustomValidity("");
         } catch { input.setCustomValidity("Escribe una lista JSON válida de tarjetas."); return; }
       } else block[key] = input.value;
@@ -262,6 +317,19 @@ p { max-width: 600px; color: #c8bbd5; line-height: 1.7; }
         add("Enlace HTTPS de la imagen", "src", block.src, { url: true, full: true });
         add("Texto alternativo", "alt", block.alt, { full: true });
         add("Descripción bajo la imagen", "caption", block.caption, { full: true }); break;
+      case "video":
+        add("Enlace HTTPS del vídeo", "src", block.src, { url: true, full: true });
+        add("Imagen de portada", "poster", block.poster, { url: true, full: true });
+        add("Descripción", "caption", block.caption, { full: true }); break;
+      case "quote":
+        add("Cita", "text", block.text, { multiline: true, full: true });
+        add("Autor", "author", block.author, { full: true }); break;
+      case "list":
+      case "faq":
+        add("Título de sección", "title", block.title, { full: true });
+        add(block.type === "faq" ? "Preguntas y respuestas (JSON)" : "Elementos de lista (JSON)", "items", JSON.stringify(block.items || [], null, 2), { multiline: true, full: true }); break;
+      case "notice":
+        add("Título", "title", block.title); add("Contenido", "text", block.text, { multiline: true, full: true }); break;
       case "button":
         add("Texto del botón", "label", block.label); add("Destino HTTPS", "url", block.url, { url: true }); break;
       case "cards":
@@ -283,16 +351,23 @@ p { max-width: 600px; color: #c8bbd5; line-height: 1.7; }
   }
   async function updatePreview() {
     const sequence = ++state.previewSequence;
-    const result = await api("/api/page-builder/preview", { method: "POST", body: JSON.stringify({ project: currentProject() }) });
+    if (!state.guildId) return;
+    const result = await api("/api/page-builder/preview", {
+      method: "POST", body: JSON.stringify({ guildId: state.guildId, project: currentProject() })
+    });
     if (sequence !== state.previewSequence) return;
     $("page-preview").srcdoc = result.document || "<!doctype html><html lang='es'><body></body></html>";
     status("Vista previa actualizada. Guarda los cambios para conservarlos.");
   }
 
   async function saveProject() {
-    const project = currentProject(); status("Guardando proyecto…");
+    if (!state.guildId) throw new Error("Selecciona un servidor primero.");
+    const project = currentProject(); status("Guardando proyecto en Discord…");
     const url = state.projectId ? "/api/page-builder/projects/" + encodeURIComponent(state.projectId) : "/api/page-builder/projects";
-    const result = await api(url, { method: state.projectId ? "PUT" : "POST", body: JSON.stringify({ project }) });
+    const result = await api(url, {
+      method: state.projectId ? "PUT" : "POST",
+      body: JSON.stringify({ guildId: state.guildId, project })
+    });
     state.projectId = result.project.id;
     await loadProjects(state.projectId); status("Proyecto guardado correctamente.");
     return result.project;
@@ -300,7 +375,9 @@ p { max-width: 600px; color: #c8bbd5; line-height: 1.7; }
   async function publishProject() {
     try {
       const project = await saveProject();
-      const result = await api("/api/page-builder/projects/" + encodeURIComponent(project.id) + "/publish", { method: "POST", body: JSON.stringify({}) });
+      const result = await api("/api/page-builder/projects/" + encodeURIComponent(project.id) + "/publish", {
+        method: "POST", body: JSON.stringify({ guildId: state.guildId })
+      });
       await loadProjects(project.id);
       const url = result.url || "";
       $("published-url").textContent = url; $("published-url").dataset.url = url;
@@ -308,7 +385,67 @@ p { max-width: 600px; color: #c8bbd5; line-height: 1.7; }
     } catch (error) { status(error.message, true); }
   }
 
+  const starterTemplates = {
+    portfolio: {
+      title: "Mi portafolio",
+      html: "<main class=\"site\"><span class=\"eyebrow\">PORTAFOLIO PERSONAL</span><h1>Diseño ideas que se convierten en proyectos.</h1><p>Presenta quién eres, qué haces y qué te gustaría crear.</p><section><h2>Proyectos destacados</h2><div class=\"cards\"><article><h3>Proyecto uno</h3><p>Describe aquí un trabajo o una idea.</p></article><article><h3>Proyecto dos</h3><p>Presenta otra creación.</p></article></div></section></main>",
+      css: "*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#111026,#172344 55%,#24143a);color:#f7f4ff;font:16px system-ui}.site{width:min(1050px,90%);margin:auto;padding:12vh 0}.eyebrow{color:#a6b9ff;letter-spacing:.16em;font-size:.75rem;font-weight:800}h1{max-width:850px;font-size:clamp(2.8rem,8vw,6rem);line-height:.98;letter-spacing:-.06em}p{color:#cbcce8;line-height:1.75;max-width:650px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.cards article{padding:23px;border:1px solid #ffffff28;border-radius:15px;background:#292b5680}"
+    },
+    landing: {
+      title: "Página de presentación",
+      html: "<main class=\"landing\"><span class=\"eyebrow\">PRESENTACIÓN</span><h1>Haz que tu próximo proyecto empiece aquí.</h1><p>Explica tu idea con claridad y permite que las personas descubran lo que puedes ofrecer.</p><a class=\"button\" href=\"https://example.com\">Conocer más</a></main>",
+      css: "*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#10132c,#1b3155 54%,#342052);color:#f8f7ff;font-family:system-ui}.landing{width:min(1000px,88%);margin:auto;min-height:85vh;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.eyebrow{font-size:.76rem;letter-spacing:.19em;font-weight:850;color:#b5bcff}h1{max-width:850px;font-size:clamp(3rem,9vw,6.5rem);line-height:.96;letter-spacing:-.065em}p{max-width:650px;color:#d1d4ef;line-height:1.8}.button{padding:14px 22px;border-radius:12px;background:linear-gradient(120deg,#536fc3,#8259b4);color:white;text-decoration:none;font-weight:800}"
+    },
+    business: {
+      title: "Mi negocio",
+      html: "<main class=\"business\"><span class=\"eyebrow\">BIENVENIDO</span><h1>Una buena experiencia empieza aquí.</h1><p>Presenta tu negocio, tus servicios y la manera de contactar contigo.</p><h2>Lo que ofrecemos</h2><div class=\"cards\"><article><h3>Servicio uno</h3><p>Explica brevemente este servicio.</p></article><article><h3>Servicio dos</h3><p>Explica otra opción para tus clientes.</p></article></div></main>",
+      css: "*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#12112c,#172b50 55%,#2b1b46);color:#f8f6ff;font:16px system-ui}.business{width:min(1100px,90%);margin:auto;padding:12vh 0}.eyebrow{color:#b2baff;font-size:.75rem;letter-spacing:.18em;font-weight:850}h1{max-width:880px;font-size:clamp(2.8rem,8vw,6.1rem);line-height:.97;letter-spacing:-.06em}p{max-width:650px;color:#d1d1e8;line-height:1.75}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.cards article{padding:23px;border-radius:16px;border:1px solid #ffffff22;background:#28295185}"
+    }
+  };
+
+  function applyTemplate() {
+    const template = starterTemplates[$("starter-template").value] || starterTemplates.portfolio;
+    if ((state.projectId || $("code-html").value !== starterHtml) &&
+        !window.confirm("La plantilla reemplazará el contenido actual. ¿Continuar?")) return;
+    $("project-title").value = template.title;
+    $("project-slug").value = slugify(template.title);
+    $("project-description").value = "Sitio creado con Bixie Studio.";
+    $("project-favicon").value = "";
+    $("code-html").value = template.html;
+    $("code-css").value = template.css;
+    $("code-js").value = "";
+    state.blocks = [];
+    state.selectedBlock = -1;
+    state.slugEdited = false;
+    setMode("html");
+    renderBlocks();
+    status("Plantilla aplicada. Guarda el proyecto para conservarla.");
+    schedulePreview();
+  }
+
+  async function downloadHtml() {
+    try {
+      const result = await api("/api/page-builder/preview", {
+        method: "POST",
+        body: JSON.stringify({ guildId: state.guildId, project: currentProject() })
+      });
+      const blob = new Blob([result.document || ""], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = url;
+      anchor.download = slugify($("project-title").value || "mi-sitio") + ".html";
+      document.body.append(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(url);
+      status("Archivo HTML exportado.");
+    } catch (error) { status(error.message, true); }
+  }
+
   function bindEvents() {
+    $("server-select").addEventListener("change", updateServerChoice);
+    $("connect-server").addEventListener("click", () => openGuild($("server-select").value));
+    $("change-server").addEventListener("click", () => showGate("server"));
     $("project-list").addEventListener("change", () => setProject(state.projects.find(item => item.id === $("project-list").value) || null));
     $("project-new").addEventListener("click", () => {
       $("project-list").value = ""; setProject(null);
@@ -322,6 +459,9 @@ p { max-width: 600px; color: #c8bbd5; line-height: 1.7; }
       state.slugEdited = true; $("project-slug").value = slugify($("project-slug").value);
       status("Tienes cambios sin guardar.");
     });
+    for (const id of ["project-description", "project-favicon"]) {
+      $(id).addEventListener("input", () => { status("Tienes cambios sin guardar."); schedulePreview(); });
+    }
     for (const id of ["code-html", "code-css", "code-js"]) {
       $(id).addEventListener("input", () => { status("Tienes cambios sin guardar."); if (state.mode === "html") schedulePreview(); });
     }
@@ -337,17 +477,33 @@ p { max-width: 600px; color: #c8bbd5; line-height: 1.7; }
     $("project-unpublish").addEventListener("click", async () => {
       if (!state.projectId || !window.confirm("¿Retirar esta página de Internet? Tu proyecto se conservará como borrador.")) return;
       try {
-        await api("/api/page-builder/projects/" + encodeURIComponent(state.projectId) + "/unpublish", { method: "POST", body: JSON.stringify({}) });
+        await api("/api/page-builder/projects/" + encodeURIComponent(state.projectId) + "/unpublish", {
+          method: "POST", body: JSON.stringify({ guildId: state.guildId })
+        });
         await loadProjects(state.projectId); status("La página dejó de estar publicada. El proyecto sigue guardado.");
       } catch (error) { status(error.message, true); }
     });
     $("project-delete").addEventListener("click", async () => {
       if (!state.projectId || !window.confirm("¿Eliminar este proyecto? Esta acción no se puede deshacer.")) return;
       try {
-        await api("/api/page-builder/projects/" + encodeURIComponent(state.projectId), { method: "DELETE" });
+        await api("/api/page-builder/projects/" + encodeURIComponent(state.projectId), {
+          method: "DELETE", body: JSON.stringify({ guildId: state.guildId })
+        });
         await loadProjects(); status("Proyecto eliminado.");
       } catch (error) { status(error.message, true); }
     });
+    $("apply-template").addEventListener("click", applyTemplate);
+    $("download-html").addEventListener("click", downloadHtml);
+    for (const button of document.querySelectorAll(".device-switch button")) {
+      button.addEventListener("click", () => {
+        for (const item of document.querySelectorAll(".device-switch button")) {
+          const active = item === button;
+          item.classList.toggle("active", active);
+          item.setAttribute("aria-pressed", String(active));
+        }
+        $("preview-frame-wrap").dataset.device = button.dataset.device;
+      });
+    }
     $("copy-published-url").addEventListener("click", async () => {
       const url = $("published-url").dataset.url || $("published-url").textContent;
       try { await navigator.clipboard.writeText(url); $("copy-published-url").textContent = "Copiado"; }
