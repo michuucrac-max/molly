@@ -1,0 +1,76 @@
+/* Bixie website · minimal visual system */
+:root{
+  color-scheme:dark;
+  --bixie-site-bg:#0e1127;
+  --bixie-site-panel:#151a34;
+  --bixie-site-panel-soft:#1b2142;
+  --bixie-site-line:#9daaff30;
+  --bixie-site-text:#f1f2fb;
+  --bixie-site-muted:#b3b9d8;
+  --bixie-site-accent:#a5afff;
+}
+html{min-height:100%;scroll-behavior:smooth}
+body:not(.babel-page):not(.builder-page){
+  min-height:100vh;
+  background:linear-gradient(145deg,#0d1024 0%,#111a35 54%,#1e1738 100%)!important;
+  background-attachment:fixed!important;
+  color:var(--bixie-site-text);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  text-rendering:optimizeLegibility;
+}
+body:not(.babel-page):not(.builder-page) :where(h1,h2,h3,h4,h5,h6){
+  font-family:Inter,ui-sans-serif,system-ui,sans-serif!important;
+  letter-spacing:-.045em;
+}
+body:not(.babel-page):not(.builder-page) :where(h1){font-weight:780}
+body:not(.babel-page):not(.builder-page) :where(p,li,small,.muted,.description,.subtitle){line-height:1.65}
+body:not(.babel-page):not(.builder-page) :where(a){text-underline-offset:3px}
+body:not(.babel-page):not(.builder-page) :where(a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible){
+  outline:2px solid #aab7ff!important;outline-offset:3px;
+}
+body:not(.babel-page):not(.builder-page) :where(button,.button,.btn,[role=button]){
+  border-radius:8px!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  text-shadow:none!important;
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease,opacity .16s ease!important;
+}
+body:not(.babel-page):not(.builder-page) :where(button:hover,.button:hover,.btn:hover,[role=button]:hover){
+  box-shadow:none!important;
+  filter:brightness(1.08);
+}
+body:not(.babel-page):not(.builder-page) :where(input,select,textarea){
+  border-radius:8px!important;
+  box-shadow:none;
+}
+body:not(.babel-page):not(.builder-page) :where(.card,.panel,.panel-card,.feature-card,.server-card,.bot-card,.profile-card,.content-card,.dashboard-card,.settings-card,.modal-card,.stat-card,.support-card,.command-card,.category-card,.info-card,.guild-card,.surface,.widget-card){
+  border-radius:12px!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  border-color:var(--bixie-site-line)!important;
+}
+body:not(.babel-page):not(.builder-page) :where(.card,.panel,.panel-card,.feature-card,.server-card,.bot-card,.profile-card,.content-card,.dashboard-card,.settings-card,.modal-card,.stat-card,.support-card,.command-card,.category-card,.info-card,.guild-card,.surface,.widget-card){
+  background:#151a34d9!important;
+}
+body:not(.babel-page):not(.builder-page) :where(hr){border-color:var(--bixie-site-line);opacity:1}
+body:not(.babel-page):not(.builder-page) :where(table){border-collapse:collapse}
+body:not(.babel-page):not(.builder-page) :where(th,td){border-color:var(--bixie-site-line)}
+body:not(.babel-page):not(.builder-page) :where(img,video,iframe){max-width:100%}
+body:not(.babel-page):not(.builder-page) :where(dialog,.modal,.popover,.dropdown-menu){
+  border:1px solid var(--bixie-site-line)!important;
+  border-radius:12px!important;
+  box-shadow:0 16px 48px #0006!important;
+}
+body:not(.babel-page):not(.builder-page) :where(.badge,.chip,.tag){box-shadow:none!important}
+body:not(.babel-page):not(.builder-page):not(.builder-page) :where(main,.page-shell,.content-shell,.container){
+  scroll-margin-top:18px;
+}
+body:not(.babel-page):not(.builder-page) ::selection{background:#8091ff55;color:#fff}
+@media(max-width:760px){
+  body:not(.babel-page):not(.builder-page) :where(.card,.panel,.panel-card,.feature-card,.server-card,.bot-card,.profile-card,.content-card,.dashboard-card,.settings-card,.modal-card,.stat-card,.support-card,.command-card,.category-card,.info-card,.guild-card,.surface,.widget-card){border-radius:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  body:not(.babel-page):not(.builder-page) *{transition:none!important;animation:none!important}
+}

@@ -169,3 +169,35 @@ test("published multipage sites link to the home page and all categorized pages"
   assert.ok(wrapper.includes("Guía de uso"));
   assert.ok(wrapper.includes('sandbox="allow-scripts allow-forms allow-popups"'));
 });
+
+
+test("visual canvas previews expose selectable blocks and keep internal routes inside the editor", () => {
+  const project = {
+    title: "Sitio de prueba",
+    slug: "sitio-de-prueba",
+    guildId: "123456789012345678",
+    ownerId: "123456789012345679",
+    homePageTitle: "Inicio",
+    mode: "blocks",
+    blocks: [
+      { type: "hero", title: "Portada", buttonText: "Abrir contacto", buttonUrl: "https://example.com" },
+      { type: "pageLink", label: "Ver manual", pageId: "manual" }
+    ],
+    categories: [{ id: "docs", name: "Documentación" }],
+    pages: [{
+      id: "manual", title: "Manual", slug: "manual", categoryId: "docs",
+      mode: "blocks", blocks: [{ type: "text", title: "Ayuda", text: "Contenido." }]
+    }]
+  };
+  const preview = buildPageDocument(project, "home", { preview: true });
+  assert.ok(preview.includes('<base href="https://bixie.go.altare.global/p/123456789012345678/123456789012345679/sitio-de-prueba/">'));
+  assert.ok(preview.includes('data-bixie-block="0"'));
+  assert.ok(preview.includes('data-bixie-block="1"'));
+  assert.ok(preview.includes("bixie-canvas-select"));
+  assert.ok(preview.includes("bixie-preview-navigate"));
+  assert.ok(preview.includes("bixie-preview-external"));
+
+  const published = buildPageDocument(project, "home");
+  assert.ok(published.includes("bixie-site-nav"));
+  assert.ok(!published.includes("bixie-preview-navigate"));
+});

@@ -1395,5 +1395,9 @@
   "0.50.0": {
     "title": "Bixie Studio multipágina y rediseño minimalista",
     "description": "• Bixie Studio permite crear sitios multipágina con hasta 30 páginas, agrupadas en categorías y conectadas por navegación interna; cada página tiene su nombre y URL.\n• Todas las páginas incluyen acceso a Inicio y enlaces agrupados por categoría. Se pueden crear, duplicar, cambiar de categoría y eliminar páginas.\n• El editor añade personalización global del fondo (color, degradado o imagen), paleta, tipografía, ancho y redondeado, además de nuevas plantillas y componentes visuales.\n• Se incorpora la importación HTML: separa contenido, estilos y scripts integrados. Los recursos CSS y JavaScript externos se indican como omitidos.\n• La plantilla de demostración crea una página de bot ficticia e interactiva, sin llamar a un bot real ni a servicios externos.\n• La Torre de Babel conserva su paisaje y construcción colectiva, con controles y bloques más limpios. El resto de la web adopta una presentación minimalista."
+  },
+  "0.51.0": {
+    "title": "Bixie web minimalista y Bixie Studio Canvas",
+    "description": "• El creador web se reorganiza como un editor visual tipo Canvas: panel de elementos, lienzo central y panel de propiedades.\n• Se puede seleccionar cada bloque directamente en el lienzo, ver su contorno, editar sus propiedades y reordenarlo arrastrándolo en la lista.\n• Las vistas previas interceptan las rutas internas y abren las páginas del proyecto dentro del lienzo; enlaces externos se abren aparte y nunca sacan al editor hacia el selector de servidores.\n• Se añade un sistema visual minimalista compartido a todas las páginas públicas de Bixie, con superficies, controles, navegación y tipografía más uniformes.\n• La Torre de Babel recibe un acabado más limpio y compacto, conservando su paisaje, bloques y aportaciones en directo."
   }
 }

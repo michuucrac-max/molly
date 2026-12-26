@@ -561,7 +561,7 @@ export function mountWebPortal(app, client) {
         ownerId: String(req.mollySession.user.id)
       };
       const pageId = String(req.body?.pageId || "home");
-      const document = buildPageDocument(project, pageId);
+      const document = buildPageDocument(project, pageId, { preview: true });
       return res.json({ document });
     } catch (error) {
       return res.status(error.status || 400).json({ error: error.message || "No se pudo preparar la vista previa." });

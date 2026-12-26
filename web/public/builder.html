@@ -6,10 +6,11 @@
   <meta name="theme-color" content="#11132e">
   <title>Bixie Studio · Creador web</title>
   <meta name="description" content="Crea sitios multipágina con Bixie Studio, personaliza su diseño e importa HTML.">
-  <link rel="stylesheet" href="/seasonal.css?v=0.50.0">
-  <link rel="stylesheet" href="/builder.css?v=0.50.0">
+  <link rel="stylesheet" href="/seasonal.css?v=0.51.0">
+  <link rel="stylesheet" href="/builder.css?v=0.51.0">
+  <link rel="stylesheet" href="/site-minimal.css?v=0.51.0">
 </head>
-<body>
+<body class="builder-page">
 <main class="builder-shell">
   <header class="studio-top">
     <div class="studio-mark"><span>BIXIE</span><span>STUDIO</span></div>
@@ -127,40 +128,66 @@
       <div class="mode-switch"><button class="mode-option active" data-mode="blocks" type="button">Visual</button><button class="mode-option" data-mode="html" type="button">Código</button></div>
     </div>
 
-    <div class="editor-layout">
-      <section class="editor-panel">
+    <div class="canvas-toolbar">
+      <div class="canvas-mode-copy">
+        <p class="eyebrow">LIENZO DE EDICIÓN</p>
+        <strong>Selecciona un elemento en la página para modificarlo</strong>
+        <span>Arrastra elementos en la lista para cambiar su orden.</span>
+      </div>
+      <div class="canvas-quick-actions">
+        <button id="preview-update" class="studio-button subtle" type="button">Actualizar lienzo</button>
+        <button id="canvas-home" class="studio-button subtle" type="button">← Ver inicio</button>
+      </div>
+    </div>
+    <div class="editor-layout canvas-layout">
+      <aside class="editor-panel canvas-elements-panel">
+        <div class="canvas-panel-heading">
+          <span class="eyebrow">01 · ELEMENTOS</span>
+          <h3>Contenido</h3>
+          <p class="muted">Añade secciones y ordénalas como quieras.</p>
+        </div>
         <div id="blocks-editor" class="mode-panel">
           <div class="block-add-row">
-            <label class="field">Añadir componente<select id="block-type">
+            <label class="field">Añadir elemento<select id="block-type">
               <optgroup label="Estructura"><option value="hero">Portada</option><option value="heading">Título</option><option value="text">Texto</option><option value="columns">Columnas</option><option value="divider">Separador</option><option value="spacer">Espaciado</option><option value="footer">Pie de página</option></optgroup>
               <optgroup label="Contenido"><option value="image">Imagen</option><option value="gallery">Galería</option><option value="video">Vídeo</option><option value="cards">Tarjetas</option><option value="quote">Cita</option><option value="list">Lista</option><option value="faq">Preguntas frecuentes</option><option value="accordion">Acordeón</option><option value="notice">Aviso</option><option value="stat">Dato destacado</option></optgroup>
               <optgroup label="Navegación y acción"><option value="button">Botón / enlace</option><option value="pageLink">Enlace a otra página</option><option value="cta">Llamada a la acción</option></optgroup>
             </select></label>
-            <button id="block-add" class="studio-button primary" type="button">Añadir componente</button>
+            <button id="block-add" class="studio-button primary" type="button">+ Añadir</button>
           </div>
           <div id="block-list" class="block-list"></div>
-          <div id="block-properties" class="block-properties"><p class="muted">Selecciona un componente para editarlo.</p></div>
         </div>
         <div id="code-editor" class="mode-panel" hidden>
           <label class="code-field">HTML<textarea id="code-html" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
           <label class="code-field">CSS<textarea id="code-css" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
           <label class="code-field">JavaScript<textarea id="code-js" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></label>
         </div>
-        <div class="editor-actions"><button id="preview-update" class="studio-button subtle" type="button">Actualizar vista previa</button><span id="editor-status" class="status-line" aria-live="polite"></span></div>
-      </section>
+      </aside>
 
-      <section class="preview-panel">
-        <div class="preview-head"><div><p class="eyebrow">VISTA EN VIVO</p><h3>Previsualización</h3></div>
+      <section class="preview-panel canvas-stage">
+        <div class="preview-head">
+          <div><p class="eyebrow">02 · LIENZO</p><h3>Tu página</h3><p class="muted">Haz clic sobre cualquier bloque para seleccionarlo.</p></div>
           <div class="device-switch"><button class="active" data-device="desktop" type="button">PC</button><button data-device="tablet" type="button">Tablet</button><button data-device="mobile" type="button">Móvil</button></div>
         </div>
-        <div id="preview-frame-wrap" data-device="desktop"><iframe id="page-preview" title="Vista previa del sitio" sandbox="allow-scripts allow-forms allow-popups" referrerpolicy="no-referrer"></iframe></div>
+        <div id="preview-frame-wrap" data-device="desktop"><iframe id="page-preview" title="Lienzo visual de tu sitio" sandbox="allow-scripts allow-forms allow-popups" referrerpolicy="no-referrer"></iframe></div>
+        <div class="canvas-status"><span id="editor-status" class="status-line" aria-live="polite">Selecciona un bloque para editar sus propiedades.</span></div>
       </section>
+
+      <aside class="properties-panel">
+        <div class="canvas-panel-heading">
+          <span class="eyebrow">03 · PROPIEDADES</span>
+          <h3>Editar selección</h3>
+          <p class="muted">Los cambios se reflejan en el lienzo.</p>
+        </div>
+        <div id="block-properties" class="block-properties"><p class="muted">Selecciona un elemento en el lienzo o en la lista.</p></div>
+        <div id="code-hint" class="code-hint" hidden><strong>Edición por código</strong><p class="muted">Los archivos importados pueden editarse en las pestañas HTML, CSS y JavaScript del panel Elementos.</p></div>
+      </aside>
     </div>
     <footer class="studio-footnote">Bixie Studio · Los proyectos se guardan cifrados en Discord. Puedes publicar el sitio cuando esté listo.</footer>
   </section>
 </main>
-<script src="/seasonal.js?v=0.50.0" defer></script>
-<script src="/global-nav.js?v=0.50.0" defer></script>
-<script src="/builder.js?v=0.50.0" defer></script>
+<script src="/seasonal.js?v=0.51.0" defer></script>
+<script src="/global-nav.js?v=0.51.0" defer></script>
+<script src="/builder.js?v=0.51.0" defer></script>
 </body>
 </html>

@@ -569,10 +569,11 @@ export function buildBlockPage(blocks = [], context = {}) {
     return safe ? esc(safe) : "#";
   };
   const pageUrl = pageId => context.pages?.find(page => page.id === String(pageId))?.url || "";
-  const markup = blocks.map(block => {
+  const markup = blocks.map((block, index) => {
     const value = sanitizeBlock(block);
     if (!value) return "";
-    switch (value.type) {
+    const rendered = (() => {
+      switch (value.type) {
       case "hero":
         return '<header class="builder-hero"><span class="builder-eyebrow">' + esc(value.eyebrow || "TU SITIO") +
           '</span><h1>' + esc(value.title || "Tu nueva página") + '</h1><p>' +
@@ -652,7 +653,9 @@ export function buildBlockPage(blocks = [], context = {}) {
       case "spacer": return '<div class="builder-spacer" aria-hidden="true"></div>';
       case "footer": return '<footer class="builder-footer">' + esc(value.text || "Hecho con Bixie") + '</footer>';
       default: return "";
-    }
+      }
+    })();
+    return rendered ? '<div class="bixie-canvas-block" data-bixie-block="' + index + '">' + rendered + '</div>' : "";
   }).join("\n");
   const css = [
     ":root{color-scheme:dark;font-family:Inter,system-ui,sans-serif;background:#111026;color:#f5f1fb}",
@@ -717,7 +720,7 @@ function themeCss(themeInput) {
     '.bixie-site-category>span{font-size:.68rem;opacity:.7;margin-right:3px}';
 }
 
-export function buildPageDocument(project, pageId = "home") {
+export function buildPageDocument(project, pageId = "home", options = {}) {
   const selectedPage = pageId && pageId !== "home"
     ? (project?.pages || []).find(page => page.id === String(pageId)) : null;
   const active = selectedPage || project || {};
@@ -734,8 +737,12 @@ export function buildPageDocument(project, pageId = "home") {
   const title = plainText(active.title || project?.title, 70) || "Mi página";
   const description = plainText(project?.description, 180);
   const favicon = safeHttpUrl(project?.faviconUrl);
-  const policy = "default-src 'none'; img-src https: data: blob:; media-src https: data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src https: data:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'";
+  const policy = "default-src 'none'; img-src https: data: blob:; media-src https: data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src https: data:; connect-src 'none'; frame-src 'none'; form-action 'none'; base-uri https:; object-src 'none'";
+  const publicBase = project?.guildId && project?.ownerId
+    ? getPageBuilderPublicUrl(project.guildId, project.ownerId, project.slug) + "/"
+    : "";
   const headContent = '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    (publicBase ? '<base href="' + escapeAttribute(publicBase) + '">' : "") +
     '<meta name="description" content="' + escapeAttribute(description) + '">' +
     '<meta name="theme-color" content="' + escapeAttribute(sanitizeTheme(project?.theme).backgroundColor) + '">' +
     (favicon ? '<link rel="icon" href="' + escapeAttribute(favicon) + '">' : "") +
@@ -748,8 +755,46 @@ export function buildPageDocument(project, pageId = "home") {
   }
   const navigation = buildSiteNavigation(project, selectedPage?.id || "home");
   if (navigation && /<body[^>]*>/i.test(source)) source = source.replace(/<body[^>]*>/i, match => match + navigation);
-  const script = generated.js ? "<script>" + generated.js.replace(/<\/script/gi, "<\\/script") + "</script>" : "";
-  if (/<\/body>/i.test(source)) source = source.replace(/<\/body>/i, script + "</body>");
+  const canvasPreviewScript = options.preview ? String.raw`(() => {
+    const parentWindow = window.parent;
+    const notify = data => parentWindow.postMessage(data, "*");
+    const style = document.createElement("style");
+    style.textContent = ".bixie-canvas-block{min-height:1px;cursor:pointer}.bixie-canvas-block:hover{outline:1px dashed #a7b2ff88;outline-offset:3px}.bixie-canvas-picked{outline:2px solid #9baeff!important;outline-offset:4px!important;border-radius:3px}";
+    document.head.append(style);
+    const highlight = index => {
+      document.querySelectorAll(".bixie-canvas-picked").forEach(node => node.classList.remove("bixie-canvas-picked"));
+      const selected = document.querySelector('[data-bixie-block="' + Number(index) + '"]');
+      if (selected) selected.classList.add("bixie-canvas-picked");
+    };
+    document.addEventListener("click", event => {
+      const block = event.target.closest("[data-bixie-block]");
+      if (block) notify({ type: "bixie-canvas-select", blockIndex: Number(block.dataset.bixieBlock) });
+    }, true);
+    document.addEventListener("click", event => {
+      const anchor = event.target.closest("a[href]");
+      if (!anchor) return;
+      const rawHref = anchor.getAttribute("href") || "";
+      if (!rawHref || rawHref.startsWith("#") || /^(mailto:|tel:|javascript:)/i.test(rawHref)) return;
+      let destination;
+      try { destination = new URL(rawHref, document.baseURI); } catch { event.preventDefault(); return; }
+      const base = new URL(document.querySelector("base")?.href || document.baseURI);
+      if (destination.origin !== base.origin) {
+        event.preventDefault();
+        notify({ type: "bixie-preview-external", href: destination.href });
+        return;
+      }
+      event.preventDefault();
+      notify({ type: "bixie-preview-navigate", href: destination.href, base: base.href });
+    }, true);
+    window.addEventListener("message", event => {
+      if (event.source !== parentWindow || event.data?.type !== "bixie-canvas-focus") return;
+      highlight(event.data.blockIndex);
+    });
+  })();` : "";
+  const scripts = [generated.js, canvasPreviewScript].filter(Boolean).map(code =>
+    "<script>" + code.replace(/<\/script/gi, "<\\/script") + "</script>"
+  ).join("");
+  if (/<\/body>/i.test(source)) source = source.replace(/<\/body>/i, scripts + "</body>");
   else source += script;
   return source;
 }
