@@ -601,16 +601,14 @@ assert.ok(
 );
 
 assert.ok(
-  community.includes('import { recordPageBuilderInvite } from "./pageBuilderFeatures.js";') &&
-  community.includes("inviteAttribution.inviterBot === false") &&
-  community.includes("recordPageBuilderInvite(member, inviteAttribution.inviterId, inviteAttribution.inviterBot)"),
-  "El seguimiento de invitaciones del servidor oficial debe acreditar cuentas invitadas al creador web."
+  !community.includes("recordPageBuilderInvite") &&
+  community.includes("await sendInviteJoinNotice(member, inviteAttribution)"),
+  "El seguimiento normal de invitaciones debe continuar sin bloquear ni desbloquear Bixie Studio."
 );
 assert.ok(
-  pageBuilder.includes("inviterBot !== false") &&
-  pageBuilder.includes("member?.user?.bot") &&
-  pageBuilder.includes("inviter === inviteeId") &&
-  pageBuilder.includes("REQUIRED_INVITES = 10"),
-  "El desbloqueo debe validar diez cuentas distintas y excluir bots y auto-invitaciones."
+  !pageBuilder.includes("REQUIRED_INVITES") &&
+  !pageBuilder.includes("recordPageBuilderInvite") &&
+  !pageBuilder.includes("addUniquePageBuilderInvite"),
+  "Bixie Studio no debe conservar cuotas ni dependencias de invitaciones."
 );
 console.log("Feature regressions and custom Discord presence checks passed.");

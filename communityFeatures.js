@@ -11,7 +11,6 @@ import { socialSlashCommands } from "./socialFeatures.js";
 import { avatarSlashCommands } from "./avatarFeatures.js";
 import path from "node:path";
 import { getStoredJson, setStoredJson, isDatabaseReady } from "./database.js";
-import { recordPageBuilderInvite } from "./pageBuilderFeatures.js";
 import { randomBytes, randomInt } from "node:crypto";
 import { createButtonWordChallenge, applyButtonWordChallengeStep } from "./verificationCaptcha.js";
 import { setGuildLevel, setCommunityXpConfig } from "./logic.js";
@@ -4878,13 +4877,6 @@ export async function handleGuildMemberAdd(member) {
   try {
     const inviteAttribution = await resolveMemberInvite(member);
     if (inviteAttribution) {
-      if (inviteAttribution.inviterBot === false) {
-        try {
-          await recordPageBuilderInvite(member, inviteAttribution.inviterId, inviteAttribution.inviterBot);
-        } catch (error) {
-          console.warn("[BIXIE][PAGE-BUILDER] No se pudo registrar una invitación válida:", error.message);
-        }
-      }
       await sendInviteJoinNotice(member, inviteAttribution);
     }
   } catch (error) {
