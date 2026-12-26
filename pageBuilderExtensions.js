@@ -23,7 +23,8 @@ export function sanitizePageExtensions(input) {
     const id = cleanText(value?.id, 48);
     if (!VALID_EXTENSION_IDS.has(id)) continue;
     const rawSelector = cleanText(value?.selector, 240);
-    const selector = rawSelector && SAFE_SELECTOR.test(rawSelector) ? rawSelector : "";
+    if (rawSelector && !SAFE_SELECTOR.test(rawSelector)) continue;
+    const selector = rawSelector;
     const placementKey = id + "|" + selector;
     if (seen.has(placementKey)) continue;
     const position = VALID_POSITIONS.has(value?.position) ? value.position : "page-end";
