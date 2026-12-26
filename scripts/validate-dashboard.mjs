@@ -49,14 +49,14 @@ for (const route of [
   'app.delete("/api/page-builder/projects/:projectId"',
   'app.post("/api/page-builder/projects/:projectId/publish"',
   'app.post("/api/page-builder/projects/:projectId/unpublish"',
-  'app.get("/p/:userId/:slug"'
+  'app.get("/p/:guildId/:userId/:slug"'
 ]) assert.ok(portal.includes(route), "Falta una ruta de Bixie Studio: " + route);
 assert.ok(nav.includes('href="/builder"') && nav.includes('data-section="builder"'), "La navegación global debe enlazar al creador web.");
-assert.ok(builder.includes("/builder.js?v=0.48.0") && builder.includes("/builder.css?v=0.48.0"), "Bixie Studio debe cargar sus recursos versionados.");
+assert.ok(builder.includes("/builder.js?v=0.49.0") && builder.includes("/builder.css?v=0.49.0"), "Bixie Studio debe cargar sus recursos versionados.");
 assert.ok(builder.includes('id="code-html"') && builder.includes('id="code-css"') && builder.includes('id="code-js"') && builder.includes('id="blocks-editor"'), "El editor debe ofrecer HTML, CSS, JavaScript y bloques visuales.");
-assert.ok(builder.includes('id="invite-progress"') && builder.includes("DESBLOQUEO PERMANENTE Y GRATUITO") && builder.includes("10 personas distintas"), "La pantalla de acceso debe explicar el desbloqueo gratuito permanente por 10 invitaciones.");
+assert.ok(builder.includes('id="server-gate"') && builder.includes('id="server-select"') && builder.includes('id="add-bixie"') && !builder.includes("invite-progress") && !builder.includes("10 personas distintas"), "Bixie Studio debe seleccionar un servidor e instalar Bixie sin cuotas de invitaciones.");
 assert.ok(builderJs.includes("/api/page-builder/preview") && builderJs.includes("/api/page-builder/projects") && builderJs.includes("moveBlock") && builderJs.includes("publishProject"), "El editor debe tener vista previa, proyectos, orden de bloques y publicación.");
-assert.ok(pageBuilder.includes("REQUIRED_INVITES = 10") && pageBuilder.includes("addUniquePageBuilderInvite") && pageBuilder.includes("unlockedAt"), "El desbloqueo debe requerir diez invitaciones únicas y persistir permanentemente.");
+assert.ok(pageBuilder.includes("STORAGE_TOPIC_PREFIX") && pageBuilder.includes("BIXIE_PAGE_BUILDER_V1") && pageBuilder.includes("aes-256-gcm") && pageBuilder.includes("PermissionFlagsBits.ManageChannels") && !pageBuilder.includes("getStoredJson") && !pageBuilder.includes("setStoredJson"), "Bixie Studio debe cifrar y almacenar los proyectos en Discord, separados por servidor.");
 assert.ok(pageBuilder.includes('sandbox="allow-scripts allow-forms allow-popups"') && !pageBuilder.includes("allow-same-origin"), "Las páginas publicadas deben usar un iframe aislado sin acceso same-origin.");
 assert.ok(builderCss.includes(".editor-layout") && builderCss.includes(".block-row") && builderCss.includes(".preview-panel"), "El estudio debe incluir estilos para el editor de bloques y la vista previa.");
 
@@ -108,18 +108,15 @@ const guildDiscoveryRoute = portal.slice(portal.indexOf('app.get("/api/dashboard
 assert.ok(guildDiscoveryRoute.includes("guild.members.fetch({ user: userId, force: true })") && guildDiscoveryRoute.includes("currentManageable.push(...batch.filter(Boolean))"), "Los servidores instalados deben revalidar en Discord los permisos actuales del usuario.");
 assert.ok(help.includes('href="/dashboard"'), "La documentación debe enlazar a la ruta web existente.");
 assert.ok(!help.includes('href="/panel"'), "La documentación no debe usar la antigua ruta /panel.");
-assert.ok(seasonalCss.includes("--molly-season-image"), "Debe existir la imagen de fondo estacional.");
-assert.ok(seasonalCss.includes("#molly-season-particles"), "Debe existir el contenedor de partículas estacionales.");
-assert.ok(seasonalJs.includes('item.style.left = random(5, 95) + "%";') && seasonalJs.includes('--jelly-rise'), "Las medusas deben permanecer en una columna fija y moverse verticalmente en un ciclo corto.");
-assert.ok(seasonalCss.includes(".molly-underwater-jellyfish") && seasonalCss.includes("@keyframes molly-jellyfish-float"), "Las medusas deben tener una animación de ascenso y descenso independiente.");
-assert.ok(seasonalJs.includes('const kinds = ["whale", "school", "deep-ray", "dolphins", "turtle"]') && seasonalJs.includes("scheduleOceanEvent"), "Los eventos aleatorios del océano deben estar programados.");
-assert.ok(seasonalCss.includes(".molly-ocean-event") && seasonalCss.includes("@keyframes molly-ocean-event-cross"), "Los eventos oceánicos deben contar con estilos y una animación visible.");
-assert.ok(seasonalJs.includes('eventLayer.id = "molly-ocean-events"') && seasonalJs.includes("eventLayer.append(event)") && seasonalJs.includes("document.body.append(host, eventLayer)"), "Los eventos deben renderizarse en una capa independiente visible.");
-assert.ok(seasonalCss.includes("#molly-ocean-events{"), "La capa independiente de eventos debe tener estilos propios y no interceptar clics.");
+assert.ok(seasonalCss.includes("linear-gradient(132deg,#10132c 0%,#17284b 52%,#2b1947 100%)"), "Las páginas deben usar un fondo fijo de tonos violetas, azules y morados.");
+assert.ok(seasonalCss.includes("body:not(.babel-page)") && seasonalCss.includes("body::before,body::after") && seasonalCss.includes("display:none!important"), "El fondo global debe evitar imágenes y partículas y excluir la Torre de Babel.");
+assert.ok(seasonalJs.includes('root.dataset.animation = "none"') && seasonalJs.includes('root.dataset.particles = "none"') && seasonalJs.includes('root.dataset.background = "solid"'), "Las páginas generales deben desactivar los fondos estacionales y partículas.");
+assert.ok(seasonalCss.includes(".molly-underwater-jellyfish") && seasonalCss.includes(".molly-ocean-event"), "Los estilos antiguos deben permanecer anulados por la capa de fondo minimalista.");
+assert.ok(seasonalJs.includes('document.getElementById("molly-season-particles")?.remove()') && seasonalJs.includes('document.getElementById("molly-ocean-events")?.remove()'), "No deben permanecer capas de partículas ni eventos oceánicos.");
+assert.ok(!seasonalJs.includes("scheduleOceanEvent") && !seasonalJs.includes("Math.random"), "La carga global no debe crear efectos de fondo aleatorios.");
 
-for (const season of ["winter","spring","summer","autumn"]) assert.ok(seasonalJs.includes(season), "Falta la estación "+season+".");
-assert.ok(home.includes('rel="stylesheet" href="/seasonal.css'), "La portada debe conservar el fondo estacional.");
-assert.ok(home.includes('src="/seasonal.js'), "La portada debe conservar las partículas.");
+assert.ok(home.includes('rel="stylesheet" href="/seasonal.css'), "La portada debe conservar la hoja global de fondo.");
+assert.ok(home.includes('src="/seasonal.js'), "La portada debe cargar el controlador minimalista de fondo.");
 assert.ok(!nav.includes("molly-minimal.css") && !nav.includes("cosmic-sky.js"), "La navegación no debe imponer el tema cósmico minimalista.");
 assert.ok(!nav.includes("recordDiarySecretClick") && !nav.includes("molly_diary"), "La navegación no debe conservar los secretos del diario.");
 assert.ok(!home.includes("molly-diary") && !home.includes("mollyDiary") && !home.includes("mollyMemoryFragments"), "La portada no debe incluir el diario ni sus fragmentos.");
