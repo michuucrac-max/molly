@@ -1049,9 +1049,9 @@ html[data-background] body:not(.babel-page) .molly-season-particle,
 html[data-background] body:not(.babel-page) .molly-underwater-creature,
 html[data-background] body:not(.babel-page) .molly-underwater-ship,
 html[data-background] body:not(.babel-page) .molly-ocean-event{display:none!important}
-a{color:#b7bdff}
-.gradient-text,.brand span{background:linear-gradient(100deg,#9ebaff 5%,#b7a3ff 92%)!important;background-clip:text!important;-webkit-background-clip:text!important}
-.eyebrow,.kicker{color:#b8b1ff!important}
+body:not(.babel-page) a{color:#b7bdff}
+body:not(.babel-page) .gradient-text,body:not(.babel-page) .brand span{background:linear-gradient(100deg,#9ebaff 5%,#b7a3ff 92%)!important;background-clip:text!important;-webkit-background-clip:text!important}
+body:not(.babel-page) .eyebrow,body:not(.babel-page) .kicker{color:#b8b1ff!important}
 
 
 /* Higher-specificity page canvas override; Babel is intentionally excluded. */
