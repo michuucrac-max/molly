@@ -132,7 +132,7 @@ export async function getPageBuilderAccess(userId, guildId) {
   };
 }
 
-async function resolveStorageChannel(guild) {
+async function resolveStorageChannel(guild, createIfMissing = true) {
   const id = String(guild.id);
   if (channelCache.has(id)) return channelCache.get(id);
   if (channelLoads.has(id)) return channelLoads.get(id);
@@ -142,6 +142,7 @@ async function resolveStorageChannel(guild) {
       item?.type === ChannelType.GuildText &&
       String(item.topic || "").startsWith(STORAGE_TOPIC_PREFIX + id)
     ) || null;
+    if (!channel && !createIfMissing) return null;
     if (!channel) {
       const botMember = await guild.members.fetchMe();
       const required = [PermissionFlagsBits.ManageChannels, PermissionFlagsBits.ViewChannel,
@@ -447,7 +448,8 @@ export async function getPublishedPage(guildId, ownerId, slug) {
   if (!normalizedSlug || !discordClient?.isReady?.()) return null;
   const guild = discordClient.guilds.cache.get(String(guildId)) || await discordClient.guilds.fetch(String(guildId)).catch(() => null);
   if (!guild) return null;
-  const channel = await resolveStorageChannel(guild);
+  const channel = await resolveStorageChannel(guild, false);
+  if (!channel) return null;
   const state = await readUserDocument(guild, channel, String(ownerId));
   const project = state.projects.find(item => item.published === true && item.slug === normalizedSlug);
   return project ? clone(project) : null;
