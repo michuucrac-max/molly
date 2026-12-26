@@ -579,10 +579,10 @@ export function renderPublishedPageWrapper(project) {
   const documentSource = escapeAttribute(buildPageDocument(project));
   return '<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta name="robots" content="index,follow"><title>' + title + '</title><style>' +
-    "*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#111026;color:#f5f1fb;font-family:system-ui,sans-serif}" +
-    "body{min-height:100vh;background:linear-gradient(135deg,#111026 0%,#172344 52%,#24143a 100%)}iframe{display:block;width:100%;height:100vh;min-height:100vh;border:0;background:transparent}" +
-    "</style></head><body><iframe title=\"" + title + "\" sandbox=\"allow-scripts allow-forms allow-popups\" " +
-    "referrerpolicy=\"no-referrer\" srcdoc=\"" + documentSource + "\"></iframe></body></html>";
+    '*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#111026;color:#f5f1fb;font-family:system-ui,sans-serif}' +
+    'body{min-height:100vh;background:linear-gradient(135deg,#111026 0%,#172344 52%,#24143a 100%)}iframe{display:block;width:100%;height:100vh;min-height:100vh;border:0;background:transparent}' +
+    '</style></head><body><iframe title="' + title + '" sandbox="allow-scripts allow-forms allow-popups" ' +
+    'referrerpolicy="no-referrer" srcdoc="' + documentSource + '"></iframe></body></html>';
 }
 
 export function getPageBuilderPublicUrl(guildId, ownerId, slug) {
