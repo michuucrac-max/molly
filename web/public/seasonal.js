@@ -13,16 +13,19 @@
   const labels = { spring: "Primavera", summer: "Verano", autumn: "Otoño", winter: "Invierno" };
   const image = 'url("/assets/' + season + '.webp")';
 
+  const isBabelPage = document.body?.classList.contains("babel-page") === true;
   root.dataset.season = season;
-  root.dataset.atmosphere = "minimal";
-  root.dataset.animation = "none";
-  root.dataset.buttonAnimation = "glow";
-  root.dataset.background = "solid";
-  root.dataset.particles = "none";
   root.dataset.seasonName = labels[season];
-  root.style.removeProperty("--molly-season-image");
-  root.style.removeProperty("--molly-season-background");
-  root.dataset.oceanEvents = "false";
+  if (!isBabelPage) {
+    root.dataset.atmosphere = "minimal";
+    root.dataset.animation = "none";
+    root.dataset.buttonAnimation = "glow";
+    root.dataset.background = "solid";
+    root.dataset.particles = "none";
+    root.style.removeProperty("--molly-season-image");
+    root.style.removeProperty("--molly-season-background");
+    root.dataset.oceanEvents = "false";
+  }
 
   const installParticles = () => {
     if (!document.body || document.getElementById("molly-season-particles")) return;
