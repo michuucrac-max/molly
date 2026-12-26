@@ -1045,3 +1045,11 @@ body::before,body::after,#molly-seasonal-particles,#molly-season-particles,#moll
 a{color:#b7bdff}
 .gradient-text,.brand span{background:linear-gradient(100deg,#9ebaff 5%,#b7a3ff 92%)!important;background-clip:text!important;-webkit-background-clip:text!important}
 .eyebrow,.kicker{color:#b8b1ff!important}
+
+
+/* Higher-specificity page canvas override; Babel is intentionally excluded. */
+html[data-background] body:not(.babel-page){
+  background-color:#11132e!important;
+  background-image:linear-gradient(132deg,#10132c 0%,#17284b 52%,#2b1947 100%)!important;
+  background-attachment:fixed!important;
+}
