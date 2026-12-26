@@ -1,5 +1,9 @@
 {
-  "0.44.97": {
+  "0.52.0": {
+    "title": "Asistente de extensiones para Bixie Studio y nueva Torre de Babel",
+    "description": "• Bixie Studio incorpora un asistente local que relaciona respuestas libres con el contenido del proyecto y recomienda extensiones manuales, sin usar una IA externa.\\n• Se añaden extensiones curadas de animaciones, páginas, textos, optimización de medios, emojis, stickers y enlaces externos seguros.\\n• Puedes seleccionar elementos directamente en el lienzo y pedir a Bixie que coloque una extensión en ese destino; las extensiones se guardan junto a cada página.\\n• La Torre de Babel ahora tiene fondo blanco, elimina las criaturas marinas y mejora las transiciones y la animación de los bloques."
+  },
+"0.44.97": {
     "title": "Panel público para crear salas de voz temporales",
     "description": "• /voice-rooms ahora publica un panel visible para toda la comunidad; solo los administradores pueden publicarlo o reemplazarlo.\\n• Cualquier miembro puede crear su propia sala desde el botón, elegir el nombre y establecer el límite de participantes (0–99; 0 significa sin límite).\\n• Si el miembro ya está en voz, Bixie lo mueve a la sala nueva; si no, recibe el canal para entrar manualmente.\\n• Cada miembro puede mantener una sala activa; las salas se eliminan al quedar vacías y las que no se usan se limpian automáticamente.\\n• La administración puede elegir la categoría donde se crearán las salas."
   },

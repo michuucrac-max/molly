@@ -889,3 +889,39 @@ body.babel-page .babel-footer{
   body.babel-page .tower-block .block-message{font-size:.57rem;-webkit-line-clamp:2}
   body.babel-page .babel-footer{flex-direction:column;gap:5px}
 }
+
+
+/* Acabado claro y movimiento refinado de la Torre de Babel. */
+:root{color-scheme:light;--babel-ink:#202638;--babel-muted:#687083;--babel-line:#e6e9f0;--babel-green:#647bd4;--babel-paper:#fff}
+html,html[data-animation],body.babel-page{background:#fff!important;background-image:none!important;color:#202638}
+body.babel-page{background-color:#fff!important;background-image:none!important;color:#202638}
+body.babel-page .babel-shell{background:#fff}
+body.babel-page .babel-header h1{color:#202638}
+body.babel-page .babel-header p{color:#687083}
+body.babel-page .eyebrow{color:#647bd4}
+body.babel-page .live-dot{background:#7b8fe2;box-shadow:0 0 0 4px #7b8fe21d}
+body.babel-page .height-card,body.babel-page .babel-world,body.babel-page .contribute-panel{background:#fff;border:1px solid #e7eaf1;box-shadow:0 10px 32px #28324a0a}
+body.babel-page .babel-world{background:#fff}
+body.babel-page .tower-scene{background:#fff!important;border:1px solid #edf0f5;border-radius:12px}
+body.babel-page .world-stars,body.babel-page .world-clouds{display:none!important}
+body.babel-page .tower-foundation{background:#f6f7fb!important;border-color:#e5e8f0!important;box-shadow:none!important}
+body.babel-page .tower-block{border:1px solid #ffffffb0;border-radius:8px;box-shadow:0 3px 9px #2d385018,inset 0 1px #ffffffb0;transition:transform .28s cubic-bezier(.2,.75,.25,1),box-shadow .28s ease,filter .28s ease}
+body.babel-page .tower-block:hover{transform:translateY(-3px) scale(1.025);filter:saturate(1.08);box-shadow:0 8px 18px #2d385022,inset 0 1px #ffffffc0}
+body.babel-page .tower-block:active{transform:translateY(0) scale(.985)}
+body.babel-page .tower-block .block-index{color:#263047;text-shadow:none}
+body.babel-page .tower-block.tone-0{background:linear-gradient(145deg,#dce5ff,#b9c9f5)}
+body.babel-page .tower-block.tone-1{background:linear-gradient(145deg,#e5ddff,#cbbcf2)}
+body.babel-page .tower-block.tone-2{background:linear-gradient(145deg,#f8e5ef,#eac9dc)}
+body.babel-page .tower-block.tone-3{background:linear-gradient(145deg,#dceff2,#b9dce5)}
+body.babel-page .tower-block.tone-4{background:linear-gradient(145deg,#f3ead7,#e6d7b8)}
+body.babel-page .tower-loading,body.babel-page .tower-empty{color:#586176}
+body.babel-page .section-heading h2,body.babel-page .contribute-panel h2{color:#252c40}
+body.babel-page .contribute-panel p,body.babel-page .form-meta,body.babel-page .letter-preview-wrap>span{color:#6d7486}
+body.babel-page .letter-preview-wrap,body.babel-page .letter-option select,body.babel-page .letter-option input{background:#fff;border-color:#e4e8f0;color:#30384e}
+body.babel-page .letter-preview{box-shadow:0 4px 16px #28324a12}
+body.babel-page .submit-block,body.babel-page .discord-login{background:#647bd4;border-color:#647bd4;color:#fff;box-shadow:0 5px 14px #647bd426;transition:transform .22s ease,box-shadow .22s ease,background .22s ease}
+body.babel-page .submit-block:hover,body.babel-page .discord-login:hover{background:#536bc6;transform:translateY(-2px);box-shadow:0 8px 18px #647bd43b}
+body.babel-page .babel-footer{color:#8b91a1;border-color:#eceef3}
+body.babel-page .tower-block.is-landing{animation:babel-block-land-refined .72s cubic-bezier(.16,.84,.25,1) both}
+@keyframes babel-block-land-refined{0%{opacity:0;transform:translateY(-22px) scale(.92)}60%{opacity:1;transform:translateY(3px) scale(1.035)}82%{transform:translateY(-2px) scale(.995)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){body.babel-page .tower-block,body.babel-page .submit-block,body.babel-page .discord-login{transition:none!important;animation:none!important}}

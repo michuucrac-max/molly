@@ -8,6 +8,7 @@ import {
   renderPublishedPageWrapper,
   getPageBuilderPublicUrl
 } from "../pageBuilderFeatures.js";
+import { sanitizePageExtensions, buildPageExtensionRuntime } from "../pageBuilderExtensions.js";
 
 test("page slugs are stable, readable and bounded", () => {
   assert.equal(normalizePageSlug("Mi Página Súper Genial!"), "mi-pagina-super-genial");
@@ -200,4 +201,38 @@ test("visual canvas previews expose selectable blocks and keep internal routes i
   const published = buildPageDocument(project, "home");
   assert.ok(published.includes("bixie-site-nav"));
   assert.ok(!published.includes("bixie-preview-navigate"));
+});
+
+
+test("manual page extensions are allowlisted, sanitized and rendered without arbitrary scripts", () => {
+  const extensions = sanitizePageExtensions([
+    { id:"faq-section", selector:"body > main > section:nth-of-type(2)", position:"after", settings:{title:"Ayuda",text:"Respuesta"} },
+    { id:"sticker-gallery", position:"page-end", settings:{stickers:["https://cdn.example/sticker.webp","javascript:alert(1)"]} },
+    { id:"unknown-plugin", position:"page-end", settings:{html:"<script>alert(1)</script>"} },
+    { id:"motion-reveal", selector:"body > main > section;body", position:"after" }
+  ]);
+  assert.equal(extensions.length, 2);
+  assert.equal(extensions[0].selector, "body > main > section:nth-of-type(2)");
+  assert.equal(extensions[0].settings.title, "Ayuda");
+  assert.deepEqual(extensions[1].settings.stickers, ["https://cdn.example/sticker.webp"]);
+  const runtime = buildPageExtensionRuntime(extensions);
+  assert.ok(runtime.css.includes("bixie-ext-faq"));
+  assert.ok(runtime.script.includes("bixie-ext-stickers"));
+  assert.ok(!runtime.script.includes("alert(1)"));
+});
+
+test("page extensions persist on home and subpages and render in published documents", () => {
+  const project = sanitizePageBuilderProject({
+    title:"Web con extensiones",slug:"web-extensiones",mode:"blocks",
+    blocks:[{type:"hero",title:"Inicio"}],
+    extensions:[{id:"gradient-heading",position:"page-end"}],
+    pages:[{id:"faq",title:"Preguntas",slug:"preguntas",mode:"html",html:"<main><h1>Ayuda</h1></main>",
+      extensions:[{id:"faq-section",selector:"body > main > h1",position:"after",settings:{title:"Dudas"}}]}]
+  });
+  assert.equal(project.extensions[0].id,"gradient-heading");
+  assert.equal(project.pages[0].extensions[0].id,"faq-section");
+  const home=buildPageDocument({...project,guildId:"123456789012345678",ownerId:"123456789012345679"},"home");
+  const subpage=buildPageDocument({...project,guildId:"123456789012345678",ownerId:"123456789012345679"},"faq");
+  assert.ok(home.includes("bixie-ext-gradient-heading"));
+  assert.ok(subpage.includes("bixie-ext-faq"));
 });

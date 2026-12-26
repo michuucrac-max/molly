@@ -141,5 +141,5 @@ console.log("Dashboard, OAuth guild discovery, seasonal theme and diary removal 
 const publicHtmlPages = fs.readdirSync("web/public").filter(name => name.endsWith(".html"));
 for (const name of publicHtmlPages) {
   const html = fs.readFileSync("web/public/" + name, "utf8");
-  assert.ok(html.includes("/site-minimal.css?v=0.51.0"), "La página pública " + name + " debe cargar el estilo minimalista global.");
+  assert.ok(html.includes("/site-minimal.css?v=0.51.0") || html.includes("/site-minimal.css?v=0.52.0"), "La página pública " + name + " debe cargar el estilo minimalista global.");
 }

@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#11132e">
   <title>Bixie Studio · Creador web</title>
   <meta name="description" content="Crea sitios multipágina con Bixie Studio, personaliza su diseño e importa HTML.">
-  <link rel="stylesheet" href="/seasonal.css?v=0.51.0">
-  <link rel="stylesheet" href="/builder.css?v=0.51.0">
-  <link rel="stylesheet" href="/site-minimal.css?v=0.51.0">
+  <link rel="stylesheet" href="/seasonal.css?v=0.52.0">
+  <link rel="stylesheet" href="/builder.css?v=0.52.0">
+  <link rel="stylesheet" href="/site-minimal.css?v=0.52.0">
 </head>
 <body class="builder-page">
 <main class="builder-shell">
@@ -47,6 +47,14 @@
     </div>
     <div class="active-server-row"><span>Guardando en</span><strong id="active-server-name">Servidor</strong><button id="change-server" class="text-button" type="button">Cambiar</button></div>
 
+    <section class="bixie-assistant-dock" aria-labelledby="assistant-heading">
+      <div class="assistant-heading-row"><div><p class="eyebrow">ASISTENTE LOCAL · EXTENSIONES</p><h3 id="assistant-heading">Bixie te ayuda a mejorar tu web</h3><p class="muted">Describe tu idea. Bixie revisa el contenido del editor y recomienda extensiones preparadas por el equipo.</p></div><button id="assistant-open" class="studio-button subtle" type="button">Responder preguntas</button></div>
+      <div class="assistant-command-row"><label class="field" for="assistant-command">Pide una mejora o indica dónde colocarla<textarea id="assistant-command" rows="2" maxlength="700" placeholder="Ejemplo: añade una sección de preguntas frecuentes al final, o pon una animación en este título…"></textarea></label><button id="assistant-apply" class="studio-button primary" type="button">Aplicar indicación</button></div>
+      <p class="assistant-target" id="assistant-target">Destino: haz clic en un título, sección o bloque del lienzo para elegir dónde colocar la extensión.</p>
+      <h4 class="assistant-subheading">Extensiones en esta página</h4><div id="assistant-installed" class="assistant-catalog-list" aria-live="polite"></div>
+      <div id="assistant-recommendations" class="assistant-recommendations" aria-live="polite"><p class="muted">Cuando respondas las preguntas iniciales, aparecerán aquí las extensiones recomendadas.</p></div>
+      <details class="assistant-catalog"><summary>Explorar todas las extensiones</summary><div id="assistant-catalog-list" class="assistant-catalog-list"></div></details>
+    </section>
     <section class="site-toolbar">
       <label class="field">Sitio<select id="project-list"><option value="">Sitio nuevo</option></select></label>
       <button id="project-new" class="studio-button subtle" type="button">Nuevo sitio</button>
@@ -186,8 +194,19 @@
     <footer class="studio-footnote">Bixie Studio · Los proyectos se guardan cifrados en Discord. Puedes publicar el sitio cuando esté listo.</footer>
   </section>
 </main>
-<script src="/seasonal.js?v=0.51.0" defer></script>
-<script src="/global-nav.js?v=0.51.0" defer></script>
-<script src="/builder.js?v=0.51.0" defer></script>
+<dialog id="bixie-assistant-dialog" class="bixie-assistant-dialog" aria-labelledby="assistant-dialog-title">
+  <form method="dialog" class="assistant-dialog-card">
+    <p class="eyebrow">BIENVENIDO/A A BIXIE STUDIO</p>
+    <h2 id="assistant-dialog-title">Cuéntame qué quieres construir.</h2>
+    <p class="muted">No soy una IA externa: relaciono tus respuestas con un catálogo de extensiones creadas manualmente y reviso el proyecto que tienes abierto.</p>
+    <label class="field">¿Qué tipo de sitio estás creando y para quién?<textarea id="assistant-purpose" rows="3" maxlength="500" placeholder="Ejemplo: una web para mi comunidad, donde presentar el servidor y sus novedades…"></textarea></label>
+    <label class="field">¿Qué te gustaría que pudiera hacer o qué quieres mejorar?<textarea id="assistant-goal" rows="3" maxlength="700" placeholder="Ejemplo: animaciones suaves, preguntas frecuentes, stickers y mejores medidas de seguridad…"></textarea></label>
+    <div class="assistant-dialog-actions"><button id="assistant-skip" class="studio-button subtle" type="button">Ahora no</button><button id="assistant-analyze" class="studio-button primary" type="button">Analizar mi proyecto</button></div>
+  </form>
+</dialog>
+<script src="/seasonal.js?v=0.52.0" defer></script>
+<script src="/global-nav.js?v=0.52.0" defer></script>
+<script src="/builder-extensions.js?v=0.52.0" defer></script>
+<script src="/builder.js?v=0.52.0" defer></script>
 </body>
 </html>

@@ -1,6 +1,7 @@
 import { randomUUID, createHash, randomBytes, scryptSync, createCipheriv, createDecipheriv } from "node:crypto";
 import { gzipSync, gunzipSync } from "node:zlib";
 import { PermissionFlagsBits, ChannelType } from "discord.js";
+import { sanitizePageExtensions, buildPageExtensionRuntime } from "./pageBuilderExtensions.js";
 
 const STORAGE_TOPIC_PREFIX = "BIXIE_PAGE_BUILDER_STORAGE_V1|";
 const STORAGE_MARKER = "BIXIE_PAGE_BUILDER_V1";
@@ -398,7 +399,8 @@ function sanitizePageRecord(input, categories, index) {
     html: plainText(input?.html, 120_000),
     css: plainText(input?.css, 40_000),
     js: plainText(input?.js, 40_000),
-    blocks
+    blocks,
+    extensions: sanitizePageExtensions(input?.extensions)
   };
 }
 
@@ -432,6 +434,7 @@ export function sanitizePageBuilderProject(input = {}) {
   }
   const project = {
     title, slug, description, faviconUrl, mode, html, css, js, blocks,
+    extensions: sanitizePageExtensions(input.extensions),
     homePageTitle: plainText(input.homePageTitle, 70) || "Inicio",
     pages, categories,
     theme: sanitizeTheme(input.theme)
@@ -724,6 +727,7 @@ export function buildPageDocument(project, pageId = "home", options = {}) {
   const selectedPage = pageId && pageId !== "home"
     ? (project?.pages || []).find(page => page.id === String(pageId)) : null;
   const active = selectedPage || project || {};
+  const extensionRuntime = buildPageExtensionRuntime(active.extensions);
   const generated = active.mode === "blocks"
     ? buildBlockPage(active.blocks, {
       pages: (project?.pages || []).map(page => ({
@@ -747,7 +751,7 @@ export function buildPageDocument(project, pageId = "home", options = {}) {
     '<meta name="theme-color" content="' + escapeAttribute(sanitizeTheme(project?.theme).backgroundColor) + '">' +
     (favicon ? '<link rel="icon" href="' + escapeAttribute(favicon) + '">' : "") +
     '<meta http-equiv="Content-Security-Policy" content="' + policy + '"><style>' +
-    generated.css.replace(/<\/style/gi, "<\\/style") + "\n" + themeCss(project?.theme) + "</style>";
+    generated.css.replace(/<\/style/gi, "<\\/style") + "\n" + extensionRuntime.css + "\n" + themeCss(project?.theme) + "</style>";
   if (/<head[\s>]/i.test(source)) {
     source = source.replace(/<head[^>]*>/i, match => match + "<title>" + escapeAttribute(title) + "</title>" + headContent);
   } else {
@@ -766,8 +770,29 @@ export function buildPageDocument(project, pageId = "home", options = {}) {
       const selected = document.querySelector('[data-bixie-block="' + Number(index) + '"]');
       if (selected) selected.classList.add("bixie-canvas-picked");
     };
+    const selectorPath = node => {
+      if (!node || node === document.body) return "body";
+      const parts = [];
+      let current = node;
+      while (current && current !== document.body && parts.length < 7) {
+        let part = current.tagName.toLowerCase();
+        const parent = current.parentElement;
+        if (parent) {
+          const siblings = [...parent.children].filter(item => item.tagName === current.tagName);
+          if (siblings.length > 1) part += ":nth-of-type(" + (siblings.indexOf(current) + 1) + ")";
+        }
+        parts.unshift(part);
+        current = parent;
+      }
+      return "body" + (parts.length ? " > " + parts.join(" > ") : "");
+    };
     document.addEventListener("click", event => {
-      const block = event.target.closest("[data-bixie-block]");
+      const clicked = event.target instanceof Element ? event.target : null;
+      if (!clicked || clicked.closest("[data-bixie-extension]")) return;
+      const block = clicked.closest("[data-bixie-block]");
+      const selected = block || clicked.closest("h1,h2,h3,h4,section,article,header,footer,p,button,a,figure,main,div") || clicked;
+      const label = (selected.innerText || selected.getAttribute("aria-label") || selected.tagName.toLowerCase()).trim().replace(/\s+/g, " ").slice(0, 90);
+      notify({ type: "bixie-canvas-target", selector: selectorPath(selected), label: label || selected.tagName.toLowerCase() });
       if (block) notify({ type: "bixie-canvas-select", blockIndex: Number(block.dataset.bixieBlock) });
     }, true);
     document.addEventListener("click", event => {
@@ -791,7 +816,7 @@ export function buildPageDocument(project, pageId = "home", options = {}) {
       highlight(event.data.blockIndex);
     });
   })();` : "";
-  const scripts = [generated.js, canvasPreviewScript].filter(Boolean).map(code =>
+  const scripts = [generated.js, canvasPreviewScript, extensionRuntime.script].filter(Boolean).map(code =>
     "<script>" + code.replace(/<\/script/gi, "<\\/script") + "</script>"
   ).join("");
   if (/<\/body>/i.test(source)) source = source.replace(/<\/body>/i, scripts + "</body>");
