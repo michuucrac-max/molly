@@ -110,11 +110,10 @@ assert.ok(help.includes('href="/dashboard"'), "La documentación debe enlazar a 
 assert.ok(!help.includes('href="/panel"'), "La documentación no debe usar la antigua ruta /panel.");
 assert.ok(seasonalCss.includes("linear-gradient(132deg,#10132c 0%,#17284b 52%,#2b1947 100%)"), "Las páginas deben usar un fondo fijo de tonos violetas, azules y morados.");
 assert.ok(seasonalCss.includes("body:not(.babel-page)") && seasonalCss.includes("body::before,body::after") && seasonalCss.includes("display:none!important"), "El fondo global debe evitar imágenes y partículas y excluir la Torre de Babel.");
-assert.ok(seasonalJs.includes('root.dataset.animation = "none"') && seasonalJs.includes('root.dataset.particles = "none"') && seasonalJs.includes('root.dataset.background = "solid"'), "Las páginas generales deben desactivar los fondos estacionales y partículas.");
-assert.ok(seasonalCss.includes(".molly-underwater-jellyfish") && seasonalCss.includes(".molly-ocean-event"), "Los estilos antiguos deben permanecer anulados por la capa de fondo minimalista.");
-assert.ok(seasonalJs.includes('document.getElementById("molly-season-particles")?.remove()') && seasonalJs.includes('document.getElementById("molly-ocean-events")?.remove()'), "No deben permanecer capas de partículas ni eventos oceánicos.");
-assert.ok(!seasonalJs.includes("scheduleOceanEvent") && !seasonalJs.includes("Math.random"), "La carga global no debe crear efectos de fondo aleatorios.");
-
+assert.ok(seasonalJs.includes('root.dataset.animation = "none"') && seasonalJs.includes('root.dataset.particles = "none"') && seasonalJs.includes('root.dataset.oceanEvents = "false"'), "Las páginas generales deben desactivar los fondos estacionales y partículas sin retirar el código del sistema.");
+assert.ok(seasonalCss.includes("body:not(.babel-page)") && seasonalCss.includes("display:none!important"), "El fondo y los efectos decorativos deben limitarse a las páginas normales, sin alterar la Torre de Babel.");
+assert.ok(seasonalJs.includes("scheduleOceanEvent") && seasonalJs.includes('const kinds = ["whale", "school", "deep-ray", "dolphins", "turtle"]'), "El catálogo original de eventos estacionales debe permanecer disponible aunque esté desactivado visualmente.");
+assert.ok(seasonalCss.includes(".molly-underwater-jellyfish") && seasonalCss.includes(".molly-ocean-event"), "Los estilos anteriores deben permanecer disponibles, ocultos en páginas normales.");
 assert.ok(home.includes('rel="stylesheet" href="/seasonal.css'), "La portada debe conservar la hoja global de fondo.");
 assert.ok(home.includes('src="/seasonal.js'), "La portada debe cargar el controlador minimalista de fondo.");
 assert.ok(!nav.includes("molly-minimal.css") && !nav.includes("cosmic-sky.js"), "La navegación no debe imponer el tema cósmico minimalista.");
