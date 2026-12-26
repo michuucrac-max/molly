@@ -555,8 +555,13 @@ export function mountWebPortal(app, client) {
       const guildId = String(req.body?.guildId || "");
       if (!await resolvePageBuilderGuild(req, res, guildId)) return;
       await getPageBuilderAccess(req.mollySession.user.id, guildId);
-      const project = sanitizePageBuilderProject(req.body?.project || {});
-      const document = buildPageDocument(project);
+      const project = {
+        ...sanitizePageBuilderProject(req.body?.project || {}),
+        guildId,
+        ownerId: String(req.mollySession.user.id)
+      };
+      const pageId = String(req.body?.pageId || "home");
+      const document = buildPageDocument(project, pageId);
       return res.json({ document });
     } catch (error) {
       return res.status(error.status || 400).json({ error: error.message || "No se pudo preparar la vista previa." });
@@ -629,6 +634,21 @@ export function mountWebPortal(app, client) {
       return res.json({ ok: true, project, url: null });
     } catch (error) {
       return res.status(error.status || 400).json({ error: error.message || "No se pudo retirar la página." });
+    }
+  });
+
+  app.get("/p/:guildId/:userId/:slug/:pageSlug", async (req, res) => {
+    try {
+      const project = await getPublishedPage(req.params.guildId, req.params.userId, req.params.slug, req.params.pageSlug);
+      if (!project) return res.status(404).send("Esta página no existe o no está publicada.");
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, private");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Referrer-Policy", "no-referrer");
+      return res.send(renderPublishedPageWrapper(project));
+    } catch (error) {
+      console.error("[BIXIE][PAGE-BUILDER][PUBLISH]", error.message);
+      return res.status(503).send("No se pudo cargar esta página.");
     }
   });
 

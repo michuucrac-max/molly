@@ -100,3 +100,72 @@ test("public page links are scoped to server, owner and normalized slug", () => 
     /\/p\/123456789012345678\/123456789012345679\/mi-pagina$/
   );
 });
+
+
+test("multi-page sites sanitize categories, themes and connected page records", () => {
+  const project = sanitizePageBuilderProject({
+    title: "Sitio multipágina",
+    slug: "sitio",
+    mode: "blocks",
+    blocks: [{ type: "hero", title: "Inicio" }],
+    categories: [{ id: "docs", name: "Documentación" }, { id: "community", name: "Comunidad" }],
+    pages: [
+      { id: "manual", title: "Manual", slug: "manual", categoryId: "docs", mode: "blocks", blocks: [{ type: "text", title: "Ayuda", text: "Contenido" }] },
+      { id: "about", title: "Acerca de", slug: "acerca-de", categoryId: "community", mode: "html", html: "<main>Hola</main>" }
+    ],
+    theme: {
+      backgroundType: "image",
+      backgroundImage: "javascript:alert(1)",
+      overlayOpacity: 120,
+      backgroundColor: "#123456",
+      accentColor: "#abcdef",
+      fontFamily: "Comic Sans MS"
+    }
+  });
+  assert.equal(project.pages.length, 2);
+  assert.equal(project.pages[0].categoryId, "docs");
+  assert.equal(project.pages[1].slug, "acerca-de");
+  assert.equal(project.theme.backgroundType, "image");
+  assert.equal(project.theme.backgroundImage, "");
+  assert.equal(project.theme.overlayOpacity, 90);
+  assert.equal(project.theme.backgroundColor, "#123456");
+  assert.equal(project.theme.accentColor, "#abcdef");
+  assert.equal(project.theme.fontFamily, "Inter, ui-sans-serif, system-ui, sans-serif");
+});
+
+test("published multipage sites link to the home page and all categorized pages", () => {
+  const project = {
+    title: "Mi sitio",
+    slug: "mi-sitio",
+    guildId: "123456789012345678",
+    ownerId: "123456789012345679",
+    homePageTitle: "Inicio",
+    mode: "blocks",
+    blocks: [{ type: "pageLink", pageId: "manual", label: "Leer el manual" }],
+    categories: [{ id: "docs", name: "Documentación" }],
+    pages: [{
+      id: "manual",
+      title: "Manual",
+      slug: "manual",
+      categoryId: "docs",
+      mode: "blocks",
+      blocks: [{ type: "hero", title: "Guía de uso", text: "Contenido del manual." }]
+    }],
+    theme: { backgroundType: "solid", backgroundColor: "#10152b", textColor: "#ffffff" }
+  };
+  const home = buildPageDocument(project, "home");
+  assert.ok(home.includes("bixie-site-nav"));
+  assert.ok(home.includes("Documentación"));
+  assert.ok(home.includes("Inicio"));
+  assert.ok(home.includes("/p/123456789012345678/123456789012345679/mi-sitio/manual"));
+  assert.ok(home.includes("Leer el manual"));
+
+  const subpage = buildPageDocument(project, "manual");
+  assert.ok(subpage.includes("<title>Manual</title>"));
+  assert.ok(subpage.includes("Guía de uso"));
+  assert.ok(subpage.includes('class="bixie-site-home"'));
+  assert.ok(subpage.includes('href="https://bixie.go.altare.global/p/123456789012345678/123456789012345679/mi-sitio"'));
+  const wrapper = renderPublishedPageWrapper({ ...project, activePageId: "manual" });
+  assert.ok(wrapper.includes("Guía de uso"));
+  assert.ok(wrapper.includes("sandbox=\\"allow-scripts allow-forms allow-popups\\""));
+});

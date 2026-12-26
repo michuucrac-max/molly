@@ -1391,5 +1391,9 @@
   "0.49.0": {
     "title": "Bixie Studio: sitios web almacenados en Discord",
     "description": "• Bixie Studio guarda ahora cada proyecto cifrado en un canal privado del servidor de Discord seleccionado, separado por cuenta y servidor; el creador ya no usa la base de datos central para los proyectos web.\n• Se elimina el desbloqueo por invitaciones. Cualquier miembro de un servidor donde Bixie esté instalada puede crear y administrar sus propios proyectos.\n• Los enlaces públicos conservan el formato de Bixie e identifican servidor, usuario y página. Los borradores siguen siendo privados hasta su publicación.\n• El editor incorpora plantillas, metadatos SEO, icono del sitio, exportación HTML, vista previa para PC/tablet/móvil y nuevos bloques de contenido.\n• Las páginas generales adoptan fondos violetas, azules y morados sin escenas ni partículas; la Torre de Babel conserva su diseño independiente."
+  },
+  "0.50.0": {
+    "title": "Bixie Studio multipágina y rediseño minimalista",
+    "description": "• Bixie Studio permite crear sitios multipágina con hasta 30 páginas, agrupadas en categorías y conectadas por navegación interna; cada página tiene su nombre y URL.\n• Todas las páginas incluyen acceso a Inicio y enlaces agrupados por categoría. Se pueden crear, duplicar, cambiar de categoría y eliminar páginas.\n• El editor añade personalización global del fondo (color, degradado o imagen), paleta, tipografía, ancho y redondeado, además de nuevas plantillas y componentes visuales.\n• Se incorpora la importación HTML: separa contenido, estilos y scripts integrados. Los recursos CSS y JavaScript externos se indican como omitidos.\n• La plantilla de demostración crea una página de bot ficticia e interactiva, sin llamar a un bot real ni a servicios externos.\n• La Torre de Babel conserva su paisaje y construcción colectiva, con controles y bloques más limpios. El resto de la web adopta una presentación minimalista."
   }
 }

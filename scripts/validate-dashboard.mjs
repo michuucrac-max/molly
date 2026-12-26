@@ -49,14 +49,16 @@ for (const route of [
   'app.delete("/api/page-builder/projects/:projectId"',
   'app.post("/api/page-builder/projects/:projectId/publish"',
   'app.post("/api/page-builder/projects/:projectId/unpublish"',
-  'app.get("/p/:guildId/:userId/:slug"'
+  'app.get("/p/:guildId/:userId/:slug"',
+  'app.get("/p/:guildId/:userId/:slug/:pageSlug"'
 ]) assert.ok(portal.includes(route), "Falta una ruta de Bixie Studio: " + route);
 assert.ok(nav.includes('href="/builder"') && nav.includes('data-section="builder"'), "La navegación global debe enlazar al creador web.");
-assert.ok(builder.includes("/builder.js?v=0.49.0") && builder.includes("/builder.css?v=0.49.0"), "Bixie Studio debe cargar sus recursos versionados.");
+assert.ok(builder.includes("/builder.js?v=0.50.0") && builder.includes("/builder.css?v=0.50.0"), "Bixie Studio debe cargar sus recursos versionados.");
+assert.ok(builder.includes('id="page-add"') && builder.includes('id="active-page-category"') && builder.includes('id="theme-background-type"') && builder.includes('id="import-html"'), "El estudio debe ofrecer páginas, categorías, personalización del tema e importación HTML.");
 assert.ok(builder.includes('id="code-html"') && builder.includes('id="code-css"') && builder.includes('id="code-js"') && builder.includes('id="blocks-editor"'), "El editor debe ofrecer HTML, CSS, JavaScript y bloques visuales.");
 assert.ok(builder.includes('id="server-gate"') && builder.includes('id="server-select"') && builder.includes('id="add-bixie"') && !builder.includes("invite-progress") && !builder.includes("10 personas distintas"), "Bixie Studio debe seleccionar un servidor e instalar Bixie sin cuotas de invitaciones.");
-assert.ok(builderJs.includes("/api/page-builder/preview") && builderJs.includes("/api/page-builder/projects") && builderJs.includes("moveBlock") && builderJs.includes("publishProject"), "El editor debe tener vista previa, proyectos, orden de bloques y publicación.");
-assert.ok(pageBuilder.includes("STORAGE_TOPIC_PREFIX") && pageBuilder.includes("BIXIE_PAGE_BUILDER_V1") && pageBuilder.includes("aes-256-gcm") && pageBuilder.includes("PermissionFlagsBits.ManageChannels") && !pageBuilder.includes("getStoredJson") && !pageBuilder.includes("setStoredJson"), "Bixie Studio debe cifrar y almacenar los proyectos en Discord, separados por servidor.");
+assert.ok(builderJs.includes("/api/page-builder/preview") && builderJs.includes("/api/page-builder/projects") && builderJs.includes("function addPage") && builderJs.includes("function createBotDemoPage") && builderJs.includes("async function importHtmlFile") && builderJs.includes("publishProject"), "El editor debe soportar sitios multipágina, demo simulada, importación HTML y publicación.");
+assert.ok(pageBuilder.includes("STORAGE_TOPIC_PREFIX") && pageBuilder.includes("BIXIE_PAGE_BUILDER_V1") && pageBuilder.includes("aes-256-gcm") && pageBuilder.includes("PermissionFlagsBits.ManageChannels") && pageBuilder.includes("MAX_SITE_PAGES") && pageBuilder.includes("sanitizeTheme") && pageBuilder.includes("buildSiteNavigation") && !pageBuilder.includes("getStoredJson") && !pageBuilder.includes("setStoredJson"), "Bixie Studio debe cifrar proyectos multipágina y sus temas en Discord, separados por servidor.");
 assert.ok(pageBuilder.includes("createIfMissing = true") && pageBuilder.includes("resolveStorageChannel(guild, false)") && pageBuilder.includes("if (!channel) return null"), "Las páginas públicas no deben crear canales de almacenamiento al recibir visitas anónimas.");
 assert.ok(pageBuilder.includes('sandbox="allow-scripts allow-forms allow-popups"') && !pageBuilder.includes("allow-same-origin"), "Las páginas publicadas deben usar un iframe aislado sin acceso same-origin.");
 assert.ok(builderCss.includes(".editor-layout") && builderCss.includes(".block-row") && builderCss.includes(".preview-panel"), "El estudio debe incluir estilos para el editor de bloques y la vista previa.");

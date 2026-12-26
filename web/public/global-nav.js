@@ -53,6 +53,19 @@
       "@media(max-width:760px){.molly-global-nav{display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px}.molly-global-brand{order:0}.molly-profile{order:1;margin-left:auto}.molly-global-links{order:2;flex:1 0 100%;margin:0;justify-content:center;flex-wrap:wrap;gap:4px}}",
       "@media(max-width:420px){.molly-global-links{justify-content:center}.molly-global-links>a{padding:0 7px;font-size:.77rem}}"
     ].join("");
+    style.textContent += [
+      "body:not(.babel-page){font-family:Inter,ui-sans-serif,system-ui,sans-serif!important;background:linear-gradient(135deg,#10132c,#17284b 56%,#24183d)!important;background-attachment:fixed!important;color:#f3f4ff}",
+      "body:not(.babel-page) h1,body:not(.babel-page) h2,body:not(.babel-page) h3{letter-spacing:-.045em}",
+      "body:not(.babel-page) :where(.card,.panel,.feature-card,.server-card,.bot-card,.profile-card,.content-card,.dashboard-card,.gate-card){box-shadow:none!important;backdrop-filter:none!important;border-radius:12px!important;border-color:#a6afff25!important}",
+      "body:not(.babel-page) :where(button,a.button,.button,.btn,input,select,textarea){border-radius:8px}",
+      "body:not(.babel-page) :where(button,.button,.btn){box-shadow:none!important;transition:background-color .16s,border-color .16s,color .16s}",
+      "body:not(.babel-page) :where(input,select,textarea){background-color:#111733;border-color:#a6afff35;color:#f4f4ff}",
+      ".molly-global-brand{color:#b7c0ff!important;font-weight:800!important;letter-spacing:-.04em}",
+      ".molly-global-links>a,.molly-nav-trigger{color:#d8dcf4!important;font-weight:600!important;font-size:.82rem!important}",
+      ".molly-global-links>a[aria-current=page]{color:#fff!important;text-decoration:none!important}",
+      ".molly-profile-menu{border-radius:10px!important;background:#11152b!important;border-color:#a6afff35!important;box-shadow:0 12px 32px #0005!important}",
+      "@media(prefers-reduced-motion:reduce){body:not(.babel-page) *{animation:none!important;transition:none!important}}"
+    ].join("");
     document.head.append(style);
   }
 
