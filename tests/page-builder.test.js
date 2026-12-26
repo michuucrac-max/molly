@@ -167,5 +167,5 @@ test("published multipage sites link to the home page and all categorized pages"
   assert.ok(subpage.includes('href="https://bixie.go.altare.global/p/123456789012345678/123456789012345679/mi-sitio"'));
   const wrapper = renderPublishedPageWrapper({ ...project, activePageId: "manual" });
   assert.ok(wrapper.includes("Guía de uso"));
-  assert.ok(wrapper.includes("sandbox=\\"allow-scripts allow-forms allow-popups\\""));
+  assert.ok(wrapper.includes('sandbox="allow-scripts allow-forms allow-popups"'));
 });
