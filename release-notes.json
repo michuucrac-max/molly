@@ -1387,5 +1387,9 @@
   "0.48.0": {
     "title": "Bixie Studio y salas temporales con menú desplegable",
     "description": "• El panel de salas de voz temporales ahora usa un menú para crear salas públicas o privadas; las privadas permiten seleccionar hasta 25 personas, con nombre automático y sin formulario de Discord.\n• Se incorpora Bixie Studio, un creador web gratuito con editor HTML/CSS/JavaScript y constructor visual mediante bloques, proyectos guardados, vista previa y publicación mediante enlace.\n• El acceso a Bixie Studio se desbloquea de forma permanente al invitar a 10 cuentas distintas al servidor oficial mediante invitaciones atribuidas; el acceso no se revoca si esas personas salen después.\n• Las páginas publicadas se ejecutan en un iframe aislado y con una política de contenido restrictiva."
+  },
+  "0.49.0": {
+    "title": "Bixie Studio: sitios web almacenados en Discord",
+    "description": "• Bixie Studio guarda ahora cada proyecto cifrado en un canal privado del servidor de Discord seleccionado, separado por cuenta y servidor; el creador ya no usa la base de datos central para los proyectos web.\n• Se elimina el desbloqueo por invitaciones. Cualquier miembro de un servidor donde Bixie esté instalada puede crear y administrar sus propios proyectos.\n• Los enlaces públicos conservan el formato de Bixie e identifican servidor, usuario y página. Los borradores siguen siendo privados hasta su publicación.\n• El editor incorpora plantillas, metadatos SEO, icono del sitio, exportación HTML, vista previa para PC/tablet/móvil y nuevos bloques de contenido.\n• Las páginas generales adoptan fondos violetas, azules y morados sin escenas ni partículas; la Torre de Babel conserva su diseño independiente."
   }
 }
