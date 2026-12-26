@@ -168,7 +168,8 @@ async function resolveStorageChannel(guild) {
     if (!everyone?.deny.has(PermissionFlagsBits.ViewChannel)) {
       throw new Error("El canal de datos de Bixie no es privado. Se detuvo la operación para no exponer proyectos.");
     }
-    const permissions = channel.permissionsFor(discordClient.user);
+    const resolvedBotMember = await guild.members.fetchMe().catch(() => null);
+    const permissions = resolvedBotMember ? channel.permissionsFor(resolvedBotMember) : null;
     const required = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages,
       PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AttachFiles];
     if (required.some(permission => !permissions?.has(permission))) {
