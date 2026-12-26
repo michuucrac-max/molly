@@ -53,7 +53,7 @@ for (const route of [
   'app.get("/p/:guildId/:userId/:slug/:pageSlug"'
 ]) assert.ok(portal.includes(route), "Falta una ruta de Bixie Studio: " + route);
 assert.ok(nav.includes('href="/builder"') && nav.includes('data-section="builder"'), "La navegación global debe enlazar al creador web.");
-assert.ok(builder.includes("/builder.js?v=0.51.0") && builder.includes("/builder.css?v=0.51.0"), "Bixie Studio debe cargar sus recursos versionados.");
+assert.ok(builder.includes("/builder.js?v=0.52.0") && builder.includes("/builder.css?v=0.52.0") && builder.includes("/builder-extensions.js?v=0.52.0"), "Bixie Studio debe cargar sus recursos versionados y el catálogo local de extensiones.");
 assert.ok(builder.includes('id="page-add"') && builder.includes('id="active-page-category"') && builder.includes('id="theme-background-type"') && builder.includes('id="import-html"'), "El estudio debe ofrecer páginas, categorías, personalización del tema e importación HTML.");
 assert.ok(builder.includes('id="code-html"') && builder.includes('id="code-css"') && builder.includes('id="code-js"') && builder.includes('id="blocks-editor"'), "El editor debe ofrecer HTML, CSS, JavaScript y bloques visuales.");
 assert.ok(builder.includes("canvas-layout") && builder.includes('id="block-properties"') && builder.includes('id="page-preview"') && builder.includes('id="canvas-home"'), "El creador debe tener panel de elementos, lienzo, propiedades y acceso a Inicio.");

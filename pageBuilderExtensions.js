@@ -89,7 +89,7 @@ export function buildPageExtensionRuntime(input) {
     const query = selector => { try { return selector ? document.querySelector(selector) : null; } catch { return null; } };
     const insert = item => {
       const target = query(item.selector);
-      const host = target || document.querySelector("main") || document.body;
+      const host = document.querySelector("main") || document.body;
       if (!item.html) return;
       const template = document.createElement("template");
       template.innerHTML = item.html;
